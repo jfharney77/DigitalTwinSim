@@ -167,6 +167,16 @@ class ClickState(CamelModel):
     cycle_cost: int = 1
 
 
+class StageSpan(CamelModel):
+    """One stage of one setting's click, on the same clock as the trace."""
+
+    stage: str
+    start_ms: float = camel("startMs", ge=0)
+    end_ms: float = camel("endMs", ge=0)
+    # How long this stage runs alongside the stage before it.
+    overlap_ms: float = camel("overlapMs", default=0.0, ge=0)
+
+
 class ModeRow(CamelModel):
     """The same click under one setting and one bottleneck, from the same model."""
 
@@ -191,6 +201,9 @@ class ModeRow(CamelModel):
     # Against Reflex off under the same bottleneck.
     saved_ms: float = camel("savedMs")
     basis: str
+    # Every stage's start and end under this setting, in stage order; the
+    # clock strip draws these.
+    spans_ms: list[StageSpan] = camel("spansMs", default_factory=list)
 
 
 class ClickResponse(CamelModel):
@@ -228,6 +241,57 @@ class ScenarioClickResponse(ClickResponse):
     """``GET /api/click?scenario=<id>``: the same shape, plus which scenario."""
 
     scenario: ScenarioInfo
+
+
+class JitterPoint(CamelModel):
+    """The frame loop with wobbling times, at one safety margin."""
+
+    margin_ms: float = camel("marginMs", ge=0)
+    mean_latency_ms: float = camel("meanLatencyMs")
+    p99_latency_ms: float = camel("p99LatencyMs")
+    # Share of GPU time spent idle: counted in the simulation, and from the
+    # normal loss function.
+    gpu_idle_pct: float = camel("gpuIdlePct")
+    closed_form_idle_pct: float = camel("closedFormIdlePct")
+    # Chance that a given frame finds the GPU idle, from the closed form.
+    idle_frame_pct: float = camel("idleFramePct")
+
+
+class JitterQuantile(CamelModel):
+    """The margin at which a chosen share of frames leaves the GPU waiting."""
+
+    idle_frame_pct: float = camel("idleFramePct")
+    margin_ms: float = camel("marginMs")
+
+
+class JitterStudy(CamelModel):
+    """``jitter.py``'s results. Every input is an estimate of this twin's."""
+
+    sigma_cpu_ms: float = camel("sigmaCpuMs")
+    sigma_gpu_ms: float = camel("sigmaGpuMs")
+    sigma_ms: float = camel("sigmaMs")
+    cpu_ms: float = camel("cpuMs")
+    gpu_ms: float = camel("gpuMs")
+    frames: int
+    seed: int
+    predictor: str
+    # w / k: what a millisecond of latency is worth against a millisecond of
+    # GPU idle. The best margin is where the idle-frame chance equals it.
+    latency_weight: float = camel("latencyWeight")
+    best: JitterPoint
+    # Sample to end of GPU render with exact frame times: Reflex on, and off.
+    exact_latency_ms: float = camel("exactLatencyMs")
+    off_latency_ms: float = camel("offLatencyMs")
+    points: list[JitterPoint]
+    quantiles: list[JitterQuantile]
+    summary: str
+    model_note: str = camel("modelNote")
+
+
+class JitterClickResponse(ScenarioClickResponse):
+    """``?scenario=jitter``: the exact-times click plus the jitter study."""
+
+    jitter: JitterStudy
 
 
 class CatalogOption(CamelModel):

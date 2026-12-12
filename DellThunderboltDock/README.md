@@ -131,6 +131,37 @@ laptop that would sit on this cable), `PhysicsDisplay/` (the same
 delivered-power-is-not-heat lesson for a monitor's USB-C hub), `PhysicsClient/`
 (the undersized-charger scenario is this twin's shortfall column as physics).
 
+## The USB-C sibling: Pro Dock WD25 (`?model=wd25`, DCI-202)
+
+The same page draws Dell's USB-C dock when the picker (or `#wd25`) chooses it.
+`GET /api/dock`, `/api/anatomy` and `/api/catalog` take `model=sd25tb5` (the
+default, answering exactly as before) or `model=wd25`. The tour and the use
+cases are the Thunderbolt dock's only. Constants and the lane arithmetic are in
+`backend/app/docks.py`, the trace in `app/wd25.py`, the map and catalog in
+`app/wd25_extras.py`; `tests/test_wd25.py` pins them.
+
+The one idea there: **two DisplayPort lanes set the pixels.** Two HBR3 lanes
+give 2 x 8.1 x 0.8 x 63/64 = 12.758 Gb/s to streams. A mode reserves pixel
+clock x 24 bit x 1.006. One 4K, two QHD, three FHD and four SXGA screens at
+60 Hz fit; two 4K, three QHD and four FHD do not (four lanes would take them).
+Ledgers on every step: `adapterWatts == hostWatts + downstreamWatts +
+dockWatts` under 130 W, `streamGbps <= dpLanes x 6.48 x 63/64`, and USB plus
+Ethernet inside 10 Gb/s.
+
+Sourced, from the WD25/WD25Z/SD25 User's Guide Rev. A00 (mirrored copy): the
+two-lane split ("HBR3 x 2 lanes - 12.9 Gbps"), 130 W, 100 W / 96 W, port
+budgets, 2.5 GbE, 0.9 m, up to four displays, the resolution table. Computed:
+the stream budget and every mode's need (VESA timings). Assumed: 3:1 for DSC.
+Illustrative: every watt drawn, data rates, timings. Not read: US price, dock
+weight, how the dock shares the 30 W left beside a 100 W laptop (port budgets
+alone total 40.5 W).
+
+Where sources differ: the guide's quad row is 1280 x 1024, the family brochure
+(as DCI-202 recorded it, not re-read) 1280 x 720. Dell's 12.8 Gb/s minimum for
+4K at 60 Hz is above the 12.758 multi-stream budget and under the 12.96 raw
+rate; the guide asks for monitor MST to be off on that row. The DSC rows fit at
+3:1, but so do sets Dell does not list, so DSC upper limits are not derived.
+
 ## Photos
 
 The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.

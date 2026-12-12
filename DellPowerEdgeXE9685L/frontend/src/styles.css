@@ -626,3 +626,48 @@ select:hover {
     transition: none;
   }
 }
+
+/* Share panel (DCI-209). */
+.share-panel h3 {
+  margin: 18px 0 6px;
+  font-size: 15px;
+}
+.share-model {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.share-panel .share-tick {
+  fill: var(--dell-text);
+  font-size: 11px;
+}
+.share-dell {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.share-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.share-key span {
+  border-bottom: 3px solid;
+  padding-bottom: 1px;
+}
+.share-key .share-key-dell {
+  border-bottom: 2px dashed var(--dell-text);
+}
+.share-table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 10px 0;
+}
+.share-table th,
+.share-table td {
+  text-align: right;
+  padding: 3px 14px 3px 0;
+}

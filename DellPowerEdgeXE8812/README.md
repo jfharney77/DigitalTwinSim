@@ -125,3 +125,15 @@ opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## Where the heat goes, on the rack (DCI-221)
+
+The rack map carries an overlay: each drawn board's cold-plate branch is
+tinted by the coolant rise (0.1 °C with the boards just powered, 10.0 °C at
+full load) and drawn as thick as the board's watts (80 to 8,330 W, on a
+square-root scale); from the fuse each board's four GPUs sit in their own ring
+(4 drawn boards stand for 36 NVL4 domains); SuperNIC ticks appear with the
+scale-out fabric; and an air chute reads 0 W on every step. The tint is the
+same on every branch because the design flow splits evenly. The helpers are
+`frontend/src/heatGlyphs.ts` (`npm test`).
+

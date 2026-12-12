@@ -99,3 +99,14 @@ Key points beyond the R760Thermal pattern:
   because every entry in `EXPLAINS` must be a lab criterion's equation.
   `frontend/src/feel.ts` words both readouts (pure, `npm test`);
   `backend/tests/test_feel_fixture.py` keeps its small fixture current.
+
+## All-in-one and Pro Max 18 Plus (DCI-162, DCI-212)
+
+- `form_factor="aio"` (product `pro`) is neither laptop nor desktop: branch on
+  `== "laptop"`, not `== "desktop"`, when adding a mechanic. Its supply heat
+  stays in the shell; its panel is `panel_w`, on the wire as `panelPowerW` only
+  where modeled.
+- `DeviceConfig` and `SimState` omit the new fields while unset, so older
+  digests are unchanged. Keep it that way.
+- The empty-pack rule (plugged in, short, pack at `battery_shutdown_pct`) is
+  the model's, not Dell's. Facts and sources: `app/pm18.py`, `app/pro24.py`.

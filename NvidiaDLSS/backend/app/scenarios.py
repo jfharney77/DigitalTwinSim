@@ -48,7 +48,13 @@ Same purity rule as the engine: no FastAPI, no IO, no timers, no randomness.
 from __future__ import annotations
 
 from .anatomy import ANATOMY
-from .engine import run_steps
+from .engine import (
+    FIXED_SHARE_STEPS,
+    max_rendered_fps,
+    native_fps,
+    run_steps,
+    speedup_vs_native,
+)
 from .leveling import L
 from .models import PixelState, ScenarioInfo, SourceLink
 
@@ -117,7 +123,95 @@ SCENARIO = ScenarioInfo(
     sources=_SOURCES,
 )
 
-SCENARIOS = [HAPPY, SCENARIO]
+FIXED_SHARE_ID = "fixed-share"
+
+FIXED_SHARE_PHASES = ["share-0", "share-20", "share-40", "share-60"]
+
+#: The sentence the what-if is about, said once.
+FIXED_SHARE_SENTENCE = (
+    "Part of every frame does not depend on how many pixels you render; the "
+    "larger that part, the less a lower render scale buys."
+)
+
+FIXED_SHARE_INFO = ScenarioInfo(
+    id=FIXED_SHARE_ID,
+    name="Part of the frame does not shrink",
+    summary=FIXED_SHARE_SENTENCE,
+    hero_metric="frame rate with every output pixel rendered",
+    holds=(
+        "The 1080p frame costs the same on every step, so the frames "
+        "Performance mode delivers do not change. Only the native 4K "
+        "comparison moves."
+    ),
+    basis=(
+        "The fixed share is illustrative: a dial, not a measured value, and "
+        "it differs by game and by graphics card. The 1.05 ms Super "
+        "Resolution time is NVIDIA's RTX 5090 figure at 4K, and the scene's "
+        "12.5 ms at 1080p is the twin's illustrative figure."
+    ),
+    sources=[_source("DLSS_Programming_Guide")],
+)
+
+SCENARIOS = [HAPPY, SCENARIO, FIXED_SHARE_INFO]
+
+
+def _share_step(phase: str, f: float) -> dict:
+    """One step of the what-if. Every number in the prose is computed."""
+    fps = max_rendered_fps("standard", "performance", 1, True, False, f)
+    native = native_fps("standard", f)
+    frame_ms = 1000 / native
+    times = speedup_vs_native("standard", "performance", f)
+    ultra = speedup_vs_native("standard", "ultra-performance", f)
+    part = round(f * 100)
+    label = (
+        f"{part}% of the 1080p frame fixed (illustrative): native 4K "
+        f"{frame_ms:g} ms, Performance {times:.2f}x faster"
+    )
+    return dict(
+        phase=phase,
+        label=label,
+        description=L(
+            novice=(
+                f"Suppose {part} of every 100 parts of the work on a small "
+                "picture would be there however big the picture was: moving "
+                "the characters, casting shadows, running the game's rules. "
+                "That share is made up, to show what it does. Then a "
+                f"full-size picture takes {frame_ms:g} thousandths of a "
+                f"second, about {native:.0f} pictures a second. With DLSS "
+                "Performance the card draws small pictures and enlarges "
+                f"them, {fps} a second on every step of this story. So "
+                f"DLSS makes each picture {times:.2f} times faster here. "
+                + FIXED_SHARE_SENTENCE
+            ),
+            standard=(
+                f"A fixed share of {part}% (illustrative): that part of the "
+                "12.5 ms the scene costs at 1080p does not scale with "
+                "pixels, and the rest does. Native 4K is then "
+                f"{frame_ms:g} ms a frame, {native:.1f} frames a second. "
+                "Performance mode renders 1080p, where the cost is 12.5 ms "
+                "whatever the share, plus 1.05 ms of Super Resolution "
+                f"(NVIDIA, RTX 5090): {fps} whole frames fit in the second. "
+                f"The speedup over native is {times:.2f}x for Performance "
+                f"and {ultra:.2f}x for Ultra Performance. "
+                + FIXED_SHARE_SENTENCE
+            ),
+            expert=(
+                f"f = {f:g} (illustrative): native {frame_ms:g} ms, "
+                f"Performance {times:.2f}x, Ultra Performance {ultra:.2f}x, "
+                f"{fps} rendered fps."
+            ),
+        ),
+        scene="standard", mode="performance", fps=fps, mult=1,
+        upscaling=True, generating=False, paced=False, on_panel=True,
+        duration=1000, cost=1, fixed_share=f,
+    )
+
+
+def simulate_fixed_share() -> list[PixelState]:
+    """Performance mode, Super Resolution only, at each fixed share."""
+    return run_steps(
+        [_share_step(p, f) for p, f in zip(FIXED_SHARE_PHASES, FIXED_SHARE_STEPS)]
+    )
 
 
 def _steps() -> list[dict]:

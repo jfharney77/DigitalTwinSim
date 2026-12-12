@@ -1,0 +1,73 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "room",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".tw-traceviz", ".verdict-panel", ".tw-controls-bar", ".thermo"],
+      "text": ["250 W processors, 96 GB DIMMs, 12 x 3.5-inch with rear drives, BOSS: 30 °C", "Your build, by Dell's tables", "45 °C (A4)"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=cage-swapped",
+      "name": "phase-cage-swapped",
+      "svg": true,
+      "visible": [".phase", ".room-limit"],
+      "text": ["The same 250 W processor in the 16 x 2.5-inch cage, 64 GB, no BOSS: 35 °C", "set by Xeon 6548Y+"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#step=10",
+      "name": "step-10",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["An A2 in the 12 x 3.5-inch chassis: not allowed", "NVIDIA A2 GPU is Not supported in this cage"]
+    },
+    {
+      "hash": "#build=4514Y/32-5200/nobp/1/0/2",
+      "name": "build-boss",
+      "svg": true,
+      "visible": [".verdict-panel"],
+      "text": ["35 °C (A2)", "set by BOSS-N1 boot card", "drop the BOSS card, 45 °C"]
+    },
+    {
+      "hash": "#build=4514Y/32-5200/nobp/0/0/1",
+      "name": "build-one-psu",
+      "svg": true,
+      "visible": [".verdict-panel"],
+      "text": ["35 °C (A2)", "a single PSU"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell Technologies · 2U two-socket server", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Drive cage", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get", "Judge this build"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["One table, many numbers"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/the-cage-sets-the-room",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["The cage sets the room"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

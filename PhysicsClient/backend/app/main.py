@@ -218,6 +218,33 @@ def post_age(profile: AgingProfile) -> AgingResult:
         raise HTTPException(422, str(e)) from None
 
 
+# --- Dell Pro 24 All-in-One (DCI-162) and Pro Max 18 Plus (DCI-212) -----------
+
+def _facts(facts: dict) -> dict[str, object]:
+    def camel(k: str) -> str:
+        head, *rest = k.split("_")
+        return head + "".join(w.title() for w in rest)
+    return {camel(k): f._asdict() for k, f in facts.items()}
+
+
+@app.get("/api/pro24")
+def get_pro24() -> dict[str, object]:
+    """The all-in-one's figures with their sources, and what is not confirmed."""
+    from .pro24 import FACTS, NOTES
+    return {"facts": _facts(FACTS), "notes": NOTES}
+
+
+@app.get("/api/pm18")
+def get_pm18() -> dict[str, object]:
+    """The Pro Max 18 Plus's figures with their sources."""
+    from .pm18 import FACTS, NOTES, battery_test_average_w
+    return {
+        "facts": _facts(FACTS),
+        "batteryTestAverageW": round(battery_test_average_w(), 1),
+        "notes": NOTES,
+    }
+
+
 # --- Dell Pro Max 14 (DCI-157) -------------------------------------------------
 
 @app.get("/api/pm14")

@@ -133,6 +133,28 @@
       }
     },
     {
+      "hash": "#scenario=fixed-share&phase=share-40",
+      "name": "scenario-fixed-share",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-note",
+        ".fixed-share svg"
+      ],
+      "text": [
+        "What if: Part of the frame does not shrink",
+        "Speedup over native 4K, by fixed share",
+        "40% fixed (illustrative), native 35 ms (this step)",
+        "2.58x Performance",
+        "3.73x Ultra Performance"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

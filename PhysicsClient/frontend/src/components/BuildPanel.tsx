@@ -2,6 +2,8 @@ import type { ConfigPreset, DeviceConfig, ShellMaterial, SkinCapMode, Validation
 import { MATERIAL_LABEL } from "../feel";
 import { AgingPanel } from "./AgingPanel";
 import {
+  AIO_PL2_W,
+  AIO_PSU_W,
   BATTERY_WH,
   CHARGER_W,
   DESKTOP_CPU_PL1,
@@ -13,6 +15,32 @@ import {
 
 // The build panel: product, form factor, silicon tiers, battery/PSU —
 // with validation results inline.
+
+/**
+ * The config after a change of product. The Pro 24 All-in-One is one machine
+ * (its own form factor and supply), so moving onto it sets those, and moving
+ * off it takes them away again.
+ */
+export function withProduct(config: DeviceConfig, product: DeviceConfig["product"]): DeviceConfig {
+  if (product === "pro") {
+    return {
+      ...config, product, formFactor: "aio", cpuPl1W: 65, cpuPl2W: 121, gpuTgpW: 0, npu: false,
+      ramGb: 16, nvmeCount: 1, psuCapacityW: 160, psuClass: "bronze", panelW: 15, fanCount: null,
+    };
+  }
+  const next: DeviceConfig = { ...config, product, fanCount: null };
+  if (config.formFactor === "aio") {
+    Object.assign(next, {
+      formFactor: "laptop", cpuPl1W: 55, gpuTgpW: 140, ramGb: 32, psuCapacityW: 1000,
+    });
+    delete next.cpuPl2W;
+    delete next.psuClass;
+    delete next.panelW;
+  }
+  if (product === "promax") next.formFactor = "laptop";
+  else next.npu = false;
+  return next;
+}
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -37,11 +65,16 @@ export function BuildPanel({
   onPreset: (p: ConfigPreset) => void;
 }) {
   const laptop = config.formFactor === "laptop";
+  const aio = config.formFactor === "aio";
   const cpuTiers = laptop ? LAPTOP_CPU_PL1 : DESKTOP_CPU_PL1;
   const gpuTiers = laptop ? LAPTOP_GPU_TGP : DESKTOP_GPU_TGP;
 
   const set = (patch: Partial<DeviceConfig>) => {
     const next = { ...config, ...patch };
+    if (next.formFactor === "aio") {
+      onChange(next);
+      return;
+    }
     // Keep tiers legal across form-factor / product moves.
     if (next.product === "promax") next.formFactor = "laptop";
     const cps = next.formFactor === "laptop" ? LAPTOP_CPU_PL1 : DESKTOP_CPU_PL1;
@@ -69,10 +102,11 @@ export function BuildPanel({
       <Row label="Product">
         <select
           value={config.product}
-          onChange={(e) => set({ product: e.target.value as DeviceConfig["product"] })}
+          onChange={(e) => onChange(withProduct(config, e.target.value as DeviceConfig["product"]))}
         >
           <option value="alienware">Alienware</option>
           <option value="promax">Pro Max Plus</option>
+          <option value="pro">Dell Pro 24 All-in-One</option>
         </select>
       </Row>
       {config.product === "alienware" && (
@@ -88,6 +122,43 @@ export function BuildPanel({
           </select>
         </Row>
       )}
+      {aio && (
+        <>
+          <Row label="CPU base power">
+            <span>{config.cpuPl1W} W</span>
+          </Row>
+          <Row label="CPU turbo limit">
+            <select value={config.cpuPl2W ?? 121} onChange={(e) => set({ cpuPl2W: +e.target.value })}>
+              {AIO_PL2_W.map((t) => (
+                <option key={t} value={t}>{t} W</option>
+              ))}
+            </select>
+          </Row>
+          <Row label="Internal supply">
+            <select
+              value={config.psuCapacityW}
+              onChange={(e) => {
+                const w = +e.target.value;
+                set({ psuCapacityW: w, psuClass: w === 160 ? "bronze" : "platinum" });
+              }}
+            >
+              {AIO_PSU_W.map((w) => (
+                <option key={w} value={w}>
+                  {w === 160 ? "160 W, 80 PLUS Bronze" : "240 W, 80 PLUS Platinum (pairing to confirm)"}
+                </option>
+              ))}
+            </select>
+          </Row>
+          <Row label="Panel">
+            <span>{config.panelW ?? 0} W (estimate)</span>
+          </Row>
+          <div className="mini aio-note">
+            Both efficiency curves are 80 PLUS thresholds, not measurements of
+            Dell's supplies.
+          </div>
+        </>
+      )}
+      {!aio && (<>
       <Row label={laptop ? "CPU PL1 tier" : "CPU tier"}>
         <select value={config.cpuPl1W} onChange={(e) => set({ cpuPl1W: +e.target.value })}>
           {cpuTiers.map((t) => (
@@ -102,6 +173,7 @@ export function BuildPanel({
           ))}
         </select>
       </Row>
+      </>)}
       {config.product === "promax" && (
         <Row label="Discrete NPU">
           <select
@@ -146,6 +218,7 @@ export function BuildPanel({
           </Row>
         </>
       )}
+      {!aio && (<>
       <Row label={laptop ? "Palm rest" : "Side panel"}>
         <select
           aria-label={laptop ? "Palm rest material" : "Side panel material"}
@@ -187,7 +260,8 @@ export function BuildPanel({
         on the pages read for this model, so the product presets leave it
         unstated. Choosing one here is a what-if.
       </div>
-      {!laptop && (
+      </>)}
+      {!laptop && !aio && (
         <Row label="PSU">
           <select value={config.psuCapacityW} onChange={(e) => set({ psuCapacityW: +e.target.value })}>
             {DESKTOP_PSU_W.map((c) => (

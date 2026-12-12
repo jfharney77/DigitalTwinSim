@@ -57,6 +57,20 @@ it.
   cannot leave the building, an agent development loop with no metered API,
   and a field engineer where there is no connectivity at all.
 
+## Context that fits (`GET /api/context`)
+
+The panel beside the trace turns the 3 GB of headroom into tokens of context
+(`backend/app/context.py`, pure). At 196,608 bytes a token (48 layers, 8 KV
+heads of dimension 128, 16-bit keys and values) it holds 15,258 tokens, or
+12,715 with 0.5 GB kept back for the runtime. If the 36 chunked layers kept
+only 8,192 tokens of cache each, it would hold 36,459 (97,494 with an 8-bit
+cache). Qualcomm's public export code, as read on 12 December 2026, allocates
+one cache length for every layer, so the full cache is the default. Decode
+slows from 22 tokens/s as the cache is read with the active weights: 21.1 at
+2,048 tokens, and 17.0 at 32,768 under the chunked pattern. The trace itself
+is unchanged. All of this is estimated from the model's shape; nothing was
+measured on the card.
+
 ## Run
 
 ```
@@ -137,6 +151,9 @@ the other twins.
 - [Laptop Mag — Dell's new laptop ditches the GPU for a discrete NPU](https://www.laptopmag.com/laptops/dells-new-laptop-ditches-gpu-for-npu)
 - [Phoronix — shipping on Ubuntu 24.04 ahead of Windows 11](https://www.phoronix.com/news/Dell-Pro-Max-With-Qualcomm-NPU)
 - [Intel — Core Ultra 9 285HX specifications](https://www.intel.com/content/www/us/en/products/sku/242297/intel-core-ultra-9-processor-285hx-36m-cache-up-to-5-50-ghz/specifications.html)
+- [Hugging Face Transformers: Llama 4 text configuration](https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/llama4/configuration_llama4.py)
+- [Qualcomm efficient-transformers: export code](https://raw.githubusercontent.com/quic/efficient-transformers/main/QEfficient/transformers/models/modeling_auto.py)
+- [Qualcomm efficient-transformers: Llama 4 modeling](https://raw.githubusercontent.com/quic/efficient-transformers/main/QEfficient/transformers/models/llama4/modeling_llama4.py)
 - [Qualcomm Cloud AI SDK — architecture](https://quic.github.io/cloud-ai-sdk-pages/latest/Getting-Started/Architecture/)
 - [Serving LLMs on Cloud AI 100 Ultra vs NVIDIA GPUs (arXiv 2507.00418)](https://arxiv.org/abs/2507.00418)
 

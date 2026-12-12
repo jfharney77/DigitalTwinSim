@@ -1,0 +1,62 @@
+/* Graded labs panel. Page chrome, so scoped under the Dell skin and painted
+   with theme tokens only; no divider rules, no eyebrow text, no highlighted
+   text. */
+.app.dell .lab-panel {
+  grid-column: 1 / -1;
+  background: var(--dell-surface);
+  padding: 28px 32px 24px;
+  color: var(--dell-text);
+  min-width: 0;
+}
+.app.dell .lab-panel h2 { margin: 0; font-size: 40px; font-weight: 300; }
+.app.dell .lab-panel .lab-lede { margin: 8px 0 0; max-width: 860px; font-size: 15px; line-height: 1.5; color: var(--dell-muted); }
+.app.dell .lab-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 8px; }
+@media (max-width: 1100px) { .app.dell .lab-grid { grid-template-columns: minmax(0, 1fr); } }
+.app.dell .lab-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 12px; }
+.app.dell .lab-list button { text-align: left; }
+.app.dell .lab-list button.active { background: var(--dell-blue); color: var(--dell-on-blue); }
+.app.dell .lab-best { font-weight: 400; margin-left: 8px; }
+.app.dell .lab-goal h3 { margin: 0 0 6px; font-size: 20px; font-weight: 500; }
+.app.dell .lab-goal p { margin: 0 0 8px; line-height: 1.5; font-size: 14px; }
+.app.dell .lab-goal ul { margin: 0 0 8px; padding-left: 18px; line-height: 1.5; font-size: 14px; }
+.app.dell .lab-meta { color: var(--dell-muted); }
+.app.dell .lab-actions { margin: 12px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.app.dell .lab-controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 16px; margin: 12px 0 4px; }
+.app.dell .lab-controls label.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--dell-muted); }
+.app.dell .lab-controls input,
+.app.dell .lab-controls select {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--dell-surface);
+  color: var(--dell-text);
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 14px;
+}
+.app.dell .lab-run-stats { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: var(--dell-muted); }
+.app.dell .lab-run-stats strong { color: var(--dell-text); font-weight: 500; }
+.app.dell .lab-score { font-size: 28px; font-weight: 300; margin: 0; }
+.app.dell .lab-score.pass { color: var(--dell-ok); }
+.app.dell .lab-score.fail { color: var(--dell-warning); }
+.app.dell .lab-verdict { margin: 2px 0 10px; line-height: 1.45; font-size: 14px; }
+.app.dell .lab-criterion { margin: 0 0 8px; line-height: 1.45; }
+.app.dell .lab-criterion summary { cursor: pointer; font-size: 14px; }
+.app.dell .lab-criterion .mark-pass { color: var(--dell-ok); font-weight: 700; }
+.app.dell .lab-criterion .mark-fail { color: var(--dell-error); font-weight: 700; }
+.app.dell .lab-measured { font-family: monospace; color: var(--dell-muted); margin-left: 6px; }
+.app.dell .lab-why { margin: 4px 0 0 18px; font-size: 13px; line-height: 1.5; }
+.app.dell .lab-eq { font-family: monospace; font-weight: 600; display: block; margin-bottom: 2px; }
+.app.dell .lab-explain { margin: 6px 0 0; color: var(--dell-muted); }
+.app.dell .lab-hint { margin: 6px 0 0; font-size: 13px; line-height: 1.5; }
+.app.dell .lab-objective-bar { height: 6px; background: var(--dell-track); border-radius: 3px; margin: 4px 0 10px; }
+.app.dell .lab-objective-fill { height: 100%; border-radius: 3px; background: var(--dell-blue); transition: width 0.3s; }
+@media (max-width: 880px) {
+  .app.dell .lab-panel { padding: 20px 16px; }
+  .app.dell .lab-panel h2 { font-size: 28px; }
+  .app.dell .lab-measured { display: block; margin-left: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .app.dell .lab-objective-fill { transition: none; } }
+/* The hero gives way to the labs panel while a lab is open. */
+.app.dell .an-hero[hidden] { display: none; }

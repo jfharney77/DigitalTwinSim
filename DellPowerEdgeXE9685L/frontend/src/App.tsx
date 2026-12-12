@@ -8,6 +8,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { ChassisView } from "./components/ChassisView";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
+import { SharePanel } from "./components/SharePanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
@@ -368,6 +369,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              <SharePanel />
               <div className="mini an-hint">
                 Highlighted blocks are the parts drawing power at this step.
                 The dashed box between the coolant supply and return is the

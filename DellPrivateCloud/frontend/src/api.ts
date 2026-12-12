@@ -5,6 +5,8 @@ import type {
   CatalogCategory,
   CloudAnatomy,
   CloudResponse,
+  PlanInputs,
+  PlanResponse,
   UseCase,
 } from "./types";
 
@@ -44,5 +46,23 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The growth planner carries no leveled prose, so no ?level=. With no body it
+// is the default plan; with one, the reader's own rates (run in the browser by
+// the real planner.py on the hosted site).
+export async function fetchPlan(inputs?: PlanInputs): Promise<PlanResponse> {
+  const r = await apiFetch(
+    `${BASE}/plan`,
+    inputs
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(inputs),
+        }
+      : undefined,
+  );
+  if (!r.ok) throw new Error(`plan ${r.status}`);
   return r.json();
 }

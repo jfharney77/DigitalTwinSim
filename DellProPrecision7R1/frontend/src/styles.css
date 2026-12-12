@@ -600,3 +600,51 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Seats per link (DCI-225) and the turbo view (DCI-173). */
+.seats,
+.turbo-section {
+  margin-top: 24px;
+}
+.seats h3,
+.seats p {
+  margin: 0 0 8px;
+}
+.seats-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.seats svg {
+  width: 100%;
+  max-width: 420px;
+}
+.seats svg text {
+  fill: var(--dell-muted);
+  font-size: 9px;
+}
+.seats-bar {
+  fill: var(--dell-blue);
+}
+.seats-bar.over {
+  fill: var(--dell-error);
+}
+.seats table {
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.seats th,
+.seats td {
+  text-align: left;
+  padding: 2px 16px 2px 0;
+  font-weight: 400;
+}
+.seats thead th {
+  color: var(--dell-muted);
+}
+.seats-note {
+  font-size: 13px;
+  color: var(--dell-muted);
+}

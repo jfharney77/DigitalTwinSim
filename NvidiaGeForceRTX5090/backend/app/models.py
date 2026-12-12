@@ -294,3 +294,105 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the pins over time (DCI-168, ``contact.py``; GET /api/connector) --------
+
+
+class PinPath(CamelModel):
+    """One 12 V path at one moment."""
+
+    pin: int
+    card_contact_mohm: float
+    supply_contact_mohm: float
+    wire_mohm: float
+    amps: float
+    contact_watts: float
+    wire_watts_per_m: float
+    terminal_c: float
+    wire_c: float
+
+
+class ConnectorState(CamelModel):
+    """One aging sample. ``years`` are model years at an assumed rate."""
+
+    years: float
+    paths: list[PinPath]
+    max_pin_amps: float
+    pins_over_rating: int
+    # No steady temperature, or a terminal at the model's ceiling.
+    runaway: bool
+
+
+class AgingCase(CamelModel):
+    id: Literal["even", "one-worn", "reseated-badly", "uniform-hot"]
+    ea_ev: float
+    ambient_c: float
+    start_contacts_mohm: list[float]
+    stopped_at_year: float | None
+    samples: list[ConnectorState]
+
+
+class CrowdingRow(CamelModel):
+    paths_open: int
+    amps_per_wire: float
+    wire_rise_k: int | None  # None: no steady state
+
+
+class UnevenRow(CamelModel):
+    """Path resistance four pins need for the other two to carry 22 A each."""
+
+    good_path_mohm: float
+    bad_path_mohm: int
+    bad_pin_amps: float
+
+
+class BlowupRow(CamelModel):
+    ea_ev: float
+    linearised_years: float
+    linearised_ratio: float
+    exact_years_to_ceiling: float
+
+
+class SweepResult(CamelModel):
+    """One conclusion and how much of the swept box it survives."""
+
+    id: str
+    statement: str
+    holds_at_estimates: bool
+    points_holding: int
+    points: int
+    # The part of the box whose 9.2 A temperature rise is within 30 K.
+    compliant_holding: int
+    compliant_points: int
+    survives: bool
+
+
+class ConnectorReport(CamelModel):
+    title: str
+    intro: str
+    spec_note: str
+    load_amps: float
+    pin_rating_amps: float
+    llcr_limit_mohm: float
+    wire_mohm: float
+    uneven_good_amps: float
+    uneven_poor_amps: float
+    peak_contact_mohm: float
+    peak_contact_milliwatts: int
+    even_contact_milliwatts: int
+    run_amps: float
+    contraction_bound: float
+    gain_without_redistribution: float
+    worse_pin_kelvin_per_mohm: float
+    other_pin_kelvin_per_mohm: float
+    critical_contact_mohm: int
+    ceiling_contact_mohm: int
+    rise_at_rating_k: float
+    rise_limit_k: float
+    crowding: list[CrowdingRow]
+    uneven_needs: list[UnevenRow]
+    blowup: list[BlowupRow]
+    cases: list[AgingCase]
+    results: list[SweepResult]
+    assumptions: list[str]

@@ -1,0 +1,71 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-poweredge-hs5610-cold-aisle-service-blind-mate-rail-kit",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "The rails allow power to be connected and the HS5610 then removed or serviced without needing hot-aisle access",
+   "Blind mate power rails are static rails that include extra power pass-through bracket assemblies",
+   "These rails do not allow for hot-swapping of internal components or in-rack serviceability",
+   "Not compatible with strain relief bars (SRBs) or cable management arms (CMAs)",
+   "Compatible with the HS5610 cold-aisle-service configuration only; 19-inch EIA-310-E 4-post racks and Dell Titan racks",
+   "Install step 1: PSU power-cord pigtails plugged in when the chassis members are fitted; step 2: external power plugged into the outer bracket receptacles",
+   "Install step 3: Go around to the hot aisle and plug in the PSUs to power on the server.",
+   "Any cables that do not come out the front need to have blind-mate functionality."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-hs5610",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Up to 2 x 5th generation Intel Xeon Scalable processors with up to 32 cores (4th Gen also offered)",
+   "16 DDR5 DIMM slots, up to 5600 MT/s, 2 TB maximum",
+   "Front bays up to 10 x 2.5-inch or 4 x 3.5-inch, or none; rear up to 2 x 2.5-inch SAS/SATA/NVMe",
+   "BOSS-N1: HWRAID 1, 2 x M.2 NVMe SSDs",
+   "1 CPU: up to 2 PCIe slots (1 x16 Gen4 + 1 x8 Gen5); 2 CPU: up to 3 PCIe Gen4 slots (1 x16 Gen4 + 2 x8 Gen4)",
+   "1 x OCP card 3.0 (optional): 2 slots on the front and 1 slot on rear for 6 x 2.5-inch configuration",
+   "PSUs 700 W to 1800 W, including 1100 W LVDC -48 to -60 VDC",
+   "Height 42.8 mm, width 482 mm, depth 712.95 mm without bezel",
+   "Management: iDRAC9 and Open Server Manager built on OpenBMC",
+   "Offered through Contact Sales, no online price"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-ca/open-server-manager/open_server_manager_2.0/url-support",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Open Server Manager is a Dell implementation of OpenBMC for PowerEdge servers, designed, tested and validated to run securely on select PowerEdge platforms"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-hs5610/hs5610_ism_pub/thermal-restrictions",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ }
+]

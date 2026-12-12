@@ -1,0 +1,35 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/connectrix-ds-7710b",
+  "label": "Dell — Connectrix DS-7710B Fibre Channel Switch product page (read 2026-12-10): 8-24 ports, POD kits of 8, 8/16/32/64 Gb/s, line rates, one integrated power and fan unit, 0-40 °C, 1U, 4.24 kg, SANnav, Contact Sales",
+  "publisher": "Dell Technologies (dell.com)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "8 – 24 ports; base configuration 8 ports enabled",
+   "Ports on Demand kits enable 8 additional ports at 32G or 64G",
+   "auto-sensing 8, 16, 32 and 64 Gbps",
+   "line rates 8.5, 14.025, 28.05 and 57.8 Gb/s full duplex",
+   "a single integrated power and fan unit, hot-swappable, rear-to-front airflow (heading: Three integrated fans)",
+   "100–240 VAC, 50–60 Hz",
+   "1U, 428.8 x 42.9 x 306.6 mm, 4.24 kg",
+   "0 to 40 °C operating; –40 to 70 °C storage",
+   "SANnav; hardware zoning with ACLs; user-defined RBAC",
+   "no price: Contact Sales"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/h18424-connectrix-b-series-ds-7700b-ss.pdf",
+  "label": "Dell — Connectrix B-Series DS-7700B switches spec sheet, H18424 (refused 403 on 2026-12-10; covers DS-7720B and DS-7730B; no figure from it is used)",
+  "publisher": "Dell Technologies (delltechnologies.com)",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

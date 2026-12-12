@@ -92,7 +92,25 @@ export interface PowerOnState {
   cycleCost: number;
 }
 
+// What one traffic pattern puts on one link.
+export interface LinkUse {
+  linkId: string;
+  forward: boolean; // a -> b carries traffic
+  backward: boolean; // b -> a carries traffic
+}
+
+export interface TrafficPattern {
+  id: "pair" | "ring" | "three-rings" | "seven-rings";
+  label: string;
+  linksUsed: number;
+  arcsUsed: number;
+  gpuEgressShare: number;
+  gpuEgressGbps: number;
+  uses: LinkUse[];
+}
+
 export interface PowerOnResponse {
+  patterns: TrafficPattern[];
   trace: PowerOnState[];
   viz?: Viz | null;
   // Leveled landing prose for the Power-on page (backend/app/anatomy.py).

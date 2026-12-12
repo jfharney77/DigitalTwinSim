@@ -431,6 +431,7 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   channelStates={state?.channelStates}
+                  ledger={trace.length ? { trace, cursor: Math.min(cursor, trace.length - 1) } : undefined}
                 />
               )}
               {state && (

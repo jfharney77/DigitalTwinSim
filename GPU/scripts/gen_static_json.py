@@ -36,10 +36,22 @@ bodies = [
     {"profile": p.model_dump(mode="json", by_alias=True), "workload": DEFAULT_WORKLOAD}
     for p in PROFILES.values()
 ]
+# DCI-208: the mixture-of-experts panel's first paint (MoePanel.tsx).
+MOE_WORKLOAD = {
+    "kind": "matmul", "N": 8, "dtype": "fp32", "seed": 0, "tileSize": 4,
+    "doubleBuffer": False, "steps": 1, "execution": "cuda",
+}
+MOE = {"topK": 2, "skew": 0.5, "capacityFactor": 1, "mode": "padded",
+       "placement": "index"}
+h100 = PROFILES["H100-SXM"].model_dump(mode="json", by_alias=True)
+moe_bodies = [
+    {"profile": h100, "workload": MOE_WORKLOAD, "moe": m}
+    for m in (MOE, {**MOE, "mode": "dropless", "placement": "lpt"})
+]
 cfg = {
     "skip": ["/api/live"],
     "params": {"lesson": lessons, "asProfile": list(PROFILES)},
-    "postBodies": {"/api/simulate": bodies},
+    "postBodies": {"/api/simulate": bodies, "/api/moe": moe_bodies},
 }
 out = HERE.parent / "frontend" / "static.json"
 out.write_text(json.dumps(cfg, indent=1) + "\n")

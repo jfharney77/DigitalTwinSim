@@ -9,9 +9,16 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY
 from .catalog import CATALOG
+from .context import CONTEXT_RESPONSE
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, DeviceAnatomy, InferenceResponse, UseCase
+from .models import (
+    CatalogCategory,
+    ContextResponse,
+    DeviceAnatomy,
+    InferenceResponse,
+    UseCase,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -30,6 +37,12 @@ def get_anatomy(level: int = Level) -> DeviceAnatomy:
 @app.get("/api/inference", response_model=InferenceResponse)
 def get_inference(level: int = Level) -> InferenceResponse:
     return leveled(InferenceResponse(viz=VIZ, trace=simulate()), level)
+
+
+@app.get("/api/context", response_model=ContextResponse)
+def get_context(level: int = Level) -> ContextResponse:
+    """How much context fits beside the weights (DCI-164). Not the trace."""
+    return leveled(CONTEXT_RESPONSE, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

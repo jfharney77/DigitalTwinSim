@@ -802,6 +802,166 @@
     "profile": "H100-SXM",
     "rampNs": 184
    }
+  ],
+  "/api/moe": [
+   {
+    "profile": {
+     "name": "H100-SXM",
+     "sm": {
+      "rows": 12,
+      "cols": 11
+     },
+     "coresPerSM": {
+      "rows": 4,
+      "cols": 8
+     },
+     "memory": {
+      "stacks": 5,
+      "label": "HBM3"
+     },
+     "hasL2Bus": true,
+     "bandwidth": {
+      "bytesPerCycle": 16,
+      "macsPerCycle": 16
+     },
+     "maxThreadsPerSm": 2048,
+     "maxBlocksPerSm": 32,
+     "warpSize": 32,
+     "tensor": {
+      "unitsPerSM": 4,
+      "mmaM": 16,
+      "mmaN": 16,
+      "mmaK": 16,
+      "multipliers": {
+       "fp16": 4.0,
+       "bf16": 4.0,
+       "int8": 8.0,
+       "fp8": 8.0
+      }
+     },
+     "dieId": "gh100",
+     "power": {
+      "idleW": 60.0,
+      "laneW": 0.13,
+      "byteW": 6.0
+     },
+     "link": {
+      "label": "NVLink4",
+      "bytesPerCycle": 4
+     },
+     "smemBytesPerSm": 233472,
+     "thermal": {
+      "cooling": "liquid",
+      "rDs": 0.04,
+      "rSa": 0.02,
+      "cDie": 60.0,
+      "cSink": 400.0,
+      "tAmbient": 35.0,
+      "tThrottle": 87.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
+     }
+    },
+    "workload": {
+     "kind": "matmul",
+     "N": 8,
+     "dtype": "fp32",
+     "seed": 0,
+     "tileSize": 4,
+     "doubleBuffer": false,
+     "steps": 1,
+     "execution": "cuda"
+    },
+    "moe": {
+     "topK": 2,
+     "skew": 0.5,
+     "capacityFactor": 1,
+     "mode": "padded",
+     "placement": "index"
+    }
+   },
+   {
+    "profile": {
+     "name": "H100-SXM",
+     "sm": {
+      "rows": 12,
+      "cols": 11
+     },
+     "coresPerSM": {
+      "rows": 4,
+      "cols": 8
+     },
+     "memory": {
+      "stacks": 5,
+      "label": "HBM3"
+     },
+     "hasL2Bus": true,
+     "bandwidth": {
+      "bytesPerCycle": 16,
+      "macsPerCycle": 16
+     },
+     "maxThreadsPerSm": 2048,
+     "maxBlocksPerSm": 32,
+     "warpSize": 32,
+     "tensor": {
+      "unitsPerSM": 4,
+      "mmaM": 16,
+      "mmaN": 16,
+      "mmaK": 16,
+      "multipliers": {
+       "fp16": 4.0,
+       "bf16": 4.0,
+       "int8": 8.0,
+       "fp8": 8.0
+      }
+     },
+     "dieId": "gh100",
+     "power": {
+      "idleW": 60.0,
+      "laneW": 0.13,
+      "byteW": 6.0
+     },
+     "link": {
+      "label": "NVLink4",
+      "bytesPerCycle": 4
+     },
+     "smemBytesPerSm": 233472,
+     "thermal": {
+      "cooling": "liquid",
+      "rDs": 0.04,
+      "rSa": 0.02,
+      "cDie": 60.0,
+      "cSink": 400.0,
+      "tAmbient": 35.0,
+      "tThrottle": 87.0,
+      "hysteresis": 3.0,
+      "clockFloor": 0.3,
+      "leakFraction": 0.5,
+      "tRef": 40.0,
+      "leakDoublingK": 25.0
+     }
+    },
+    "workload": {
+     "kind": "matmul",
+     "N": 8,
+     "dtype": "fp32",
+     "seed": 0,
+     "tileSize": 4,
+     "doubleBuffer": false,
+     "steps": 1,
+     "execution": "cuda"
+    },
+    "moe": {
+     "topK": 2,
+     "skew": 0.5,
+     "capacityFactor": 1,
+     "mode": "dropless",
+     "placement": "lpt"
+    }
+   }
   ]
  }
 }

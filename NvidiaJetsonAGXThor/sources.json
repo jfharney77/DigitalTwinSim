@@ -231,10 +231,13 @@
    "Benchmarked on Jetson AGX Thor Developer Kit, JetPack 7.2, MAXN, GR00T-N1.7-LIBERO/libero_10, 4 denoising steps, 1 camera, batch size 1; medians over 20 iterations",
    "TensorRT optimized + mixed NVFP4: backbone 13.6 ms, action head 17.2 ms, about 40 ms end to end (39.9 ms median in the expected output), 25.1 Hz: the default trace's inference stages",
    "TensorRT optimized + FP8 about 44 ms; TensorRT bf16 full pipeline about 81 ms; torch.compile about 105 ms; PyTorch eager about 126 ms",
-   "Linked from NVIDIA's Isaac-GR00T deployment guide as the Thor quantization recipe"
+   "Linked from NVIDIA's Isaac-GR00T deployment guide as the Thor quantization recipe",
+   "E2E median 39.9 ms, mean 41.0 ± 1.8 ms",
+   "Latencies are medians over 20 iterations after 5 warmup iterations"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/chunking.py"
   ]
  },
  {
@@ -249,6 +252,59 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/getting_started/policy.md",
+  "label": "Isaac-GR00T policy guide (execution horizon: 16 default for open-loop evaluation, 8 common for real-time deployment). Raw Markdown, December 11, 2026.",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "--execution-horizon defaults and the base checkpoint's action_horizon 40"
+  ],
+  "citedIn": [
+   "backend/app/chunking.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/getting_started/real_world_deployment.md",
+  "label": "Isaac-GR00T real-world deployment guide (30 FPS action execution; synchronous pseudo-code; asynchronous inference supported, RTC experimental). Raw Markdown, December 11, 2026.",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "30 FPS action execution recommended",
+   "Asynchronous inference supported; real-time chunking not wired into the policy client"
+  ],
+  "citedIn": [
+   "backend/app/chunking.py"
+  ]
+ },
+ {
+  "url": "https://huggingface.co/nvidia/GR00T-N1.7-LIBERO/blob/main/libero_10/processor_config.json",
+  "label": "GR00T-N1.7-LIBERO libero_10 processor configuration (libero_sim action delta_indices 0 to 15). Raw JSON, December 11, 2026.",
+  "publisher": "huggingface.co",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "The timed checkpoint returns 16 actions of the model's 40"
+  ],
+  "citedIn": [
+   "backend/app/chunking.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/demo_data/libero_demo/meta/info.json",
+  "label": "Isaac-GR00T LIBERO demonstration data (fps 20). Raw JSON, December 11, 2026.",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "The LIBERO demonstration data is at 20 fps"
+  ],
+  "citedIn": [
+   "backend/app/chunking.py"
   ]
  }
 ]

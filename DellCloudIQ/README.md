@@ -58,6 +58,21 @@ taken, run the backend elsewhere and point Vite at it:
   fix a performance anomaly (noisy neighbor), and watch cybersecurity posture
   across the fleet — each with the capabilities it leans on.
 
+## Days to full, with the error left in
+
+`#capacity` forecasts when an array fills and turns that into the decision an
+operator makes: when to order, given a lead time. The forecast carries the
+daily noise and the error in the estimated growth rate. On simulated arrays
+(600, 45-day lead) ordering at 5% predictive risk runs out 2.3% of the time;
+ordering when "days to full" reaches the lead time runs out 45.7% of the time.
+`#capacity/growth-step` triples growth on day 200 and shows a CUSUM change
+detector restarting the estimate. Derivations, tables and limits are in
+`spec_capacity.md`. Every input is illustrative, and this is the twin's model,
+not a description of how Dell AIOps forecasts.
+
+API: `GET /api/capacity?series=capacity-forecast|growth-step` (45 days, 5%) and
+`POST /api/capacity/forecast` with `{series, leadDays, alpha}`.
+
 ## Failure scenario: connected, but no data
 
 The onboarding failure people report most (see the Dell Community thread "OME

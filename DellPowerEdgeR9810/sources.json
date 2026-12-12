@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://chipsandcheese.com/p/hot-chips-2026-intels-diamond-rapids",
+  "label": null,
+  "publisher": "chipsandcheese.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "no published Diamond Rapids SNC modes (DCI-219)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://cloud.watch.impress.co.jp/docs/event/2110149.html",
   "label": "Impress Cloud Watch (Japanese): 18th-generation PowerEdge, R9810 as the P-core Diamond Rapids model",
   "publisher": "cloud.watch.impress.co.jp",
@@ -78,6 +91,19 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.theregister.com/hpc/2026/08/25/intel-diamond-rapids-xeon-7-cpu-deep-dive/5292427",
+  "label": null,
+  "publisher": "theregister.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "no published Diamond Rapids SNC modes (DCI-219)"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  }
 ]

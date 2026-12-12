@@ -209,3 +209,36 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class LeverRow(CamelModel):
+    """One case of the lever table (DCI-200)."""
+
+    id: str
+    label: str
+    recycled_percent: float
+    first_life_years: float
+    second_life_years: float | None
+    virgin_kg: float  # per device-year of service
+    change_percent: float  # against no repair and no reuse
+    single: bool  # exactly one lever pulled
+
+
+class Levers(CamelModel):
+    repaired_years: float
+    second_life_years: float
+    feedstock_yield: float
+    refurbished_devices: int
+    next_recycled_percent: float
+    carry_over_next_percent: float
+    carry_over_after_percent: float
+    rows: list[LeverRow]
+    ranking: list[str]  # the single levers, largest cut first
+    notes: list[str]
+
+
+class LeverRequest(CamelModel):
+    repaired_years: float = Field(default=7, ge=4, le=12)
+    second_life_years: float = Field(default=3, ge=0, le=8)
+    feedstock_yield: float = Field(default=0.543, ge=0, le=1)
+    level: int = Field(default=3, ge=1, le=5)

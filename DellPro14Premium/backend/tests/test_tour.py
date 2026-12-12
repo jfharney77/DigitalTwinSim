@@ -93,6 +93,19 @@ def test_the_limits_beat_points_at_the_modem_and_the_power():
     assert {"wwan", "ac-adapter", "battery"} <= set(step.region_ids)
 
 
+def test_the_label_beat_counts_the_cards_as_transcribed():
+    """"The label on the card" says eleven of fifteen, and two $2,015 cards
+    that differ only in the label (tests/test_models_catalog.py)."""
+    from app.models_catalog import PLUS_CONFIGS
+
+    step = STEPS["the-label-on-the-card"]
+    assert sum(c.vpro for c in PLUS_CONFIGS) == 11 and len(PLUS_CONFIGS) == 15
+    assert "11 of the 15" in step.script and "$2,015.00" in step.script
+    assert "eleven" in registry()[step.script][1]
+    ids = [s.id for s in TOUR.steps]
+    assert ids.index("where-it-stops") < ids.index(step.id) < ids.index("nothing-shipped")
+
+
 def test_beats_with_windows_down_never_light_windows():
     trace = simulate()
     for step in TOUR.steps:

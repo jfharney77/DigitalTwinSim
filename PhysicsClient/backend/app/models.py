@@ -34,8 +34,12 @@ class Constant(CamelModel):
 
 # --- Configuration --------------------------------------------------------
 
-Product = Literal["alienware", "promax"]
-FormFactor = Literal["laptop", "desktop"]
+Product = Literal["alienware", "promax", "pro"]     # "pro": Dell Pro (DCI-162)
+# "aio": an all-in-one (DCI-162): no battery, an internal supply, and the
+# panel is a load on that supply.
+FormFactor = Literal["laptop", "desktop", "aio"]
+# The 80 PLUS class of an internal supply; None keeps the tower's curve.
+PsuClass = Literal["bronze", "platinum"]
 PerfMode = Literal["quiet", "balanced", "performance"]
 InferenceEngine = Literal["cpu", "gpu", "npu"]
 
@@ -88,13 +92,27 @@ class DeviceConfig(CamelModel):
     # Left out of serialization while default, so earlier bodies and
     # digests are byte-identical.
     fan_controller: FanController = "integral"
+    # DCI-162 / DCI-212. All four are left out of serialization while unset,
+    # so every earlier body and digest is byte-identical.
+    panel_w: int = Field(0, ge=0, le=60)    # a built-in panel's draw (all-in-one)
+    psu_class: PsuClass | None = None       # internal supply's 80 PLUS class
+    cpu_pl2_w: int | None = Field(None, ge=10, le=400)  # None: PL1 x pl2_multiplier
+    fan_count: int | None = Field(None, ge=1, le=8)     # None: the form factor's
 
     @model_serializer(mode="wrap")
-    def _omit_default_fan_controller(self, handler):
+    def _omit_defaults(self, handler):
         data = handler(self)
-        if self.fan_controller == "integral":
-            data.pop("fan_controller", None)
-            data.pop("fanController", None)
+        unset = [
+            ("fan_controller", "fanController", self.fan_controller == "integral"),
+            ("panel_w", "panelW", self.panel_w == 0),
+            ("psu_class", "psuClass", self.psu_class is None),
+            ("cpu_pl2_w", "cpuPl2W", self.cpu_pl2_w is None),
+            ("fan_count", "fanCount", self.fan_count is None),
+        ]
+        for name, alias, is_default in unset:
+            if is_default:
+                data.pop(name, None)
+                data.pop(alias, None)
         return data
 
 
@@ -163,7 +181,11 @@ class Validation(CamelModel):
 
 # --- Simulation output ----------------------------------------------------
 
-PlState = Literal["idle", "pl2-boost", "pl1", "skin-limited", "budget-limited"]
+# "adapter-limited" (DCI-212): plugged in, the pack at its reserve, and the
+# silicon cut to what the adapter can carry.
+PlState = Literal[
+    "idle", "pl2-boost", "pl1", "skin-limited", "budget-limited", "adapter-limited",
+]
 
 
 class SimState(CamelModel):
@@ -214,6 +236,17 @@ class SimState(CamelModel):
     system_tokens_per_joule: float  # per system watt — what the battery sees
     active_engine: InferenceEngine | None
     region_temps: dict[str, float]
+    # A built-in panel's watts (DCI-162); part of system_power_w. None, and
+    # absent from the wire, on a machine whose panel is not modeled apart.
+    panel_power_w: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_panel(self, handler):
+        data = handler(self)
+        if self.panel_power_w is None:
+            data.pop("panel_power_w", None)
+            data.pop("panelPowerW", None)
+        return data
 
 
 class LogEntry(CamelModel):
@@ -250,7 +283,7 @@ class SimResponse(CamelModel):
 
 RegionKind = Literal[
     "cpu", "gpu", "npu", "memory", "storage", "battery", "cooling",
-    "power", "board", "skin",
+    "power", "board", "skin", "display",
 ]
 
 

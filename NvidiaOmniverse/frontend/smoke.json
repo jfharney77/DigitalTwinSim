@@ -116,6 +116,44 @@
       }
     },
     {
+      "hash": "#scenario=variants-and-payloads",
+      "name": "scenario-variants",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note",
+        ".variant-on"
+      ],
+      "text": [
+        "A robot with two modes, and its geometry in a payload",
+        "1 / 6",
+        "robot variant set: mode",
+        "geometry payload: 2 meshes loaded"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 5
+      }
+    },
+    {
+      "hash": "#scenario=variants-and-payloads&phase=unload",
+      "name": "scenario-variants-unload",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".variant-on"
+      ],
+      "text": [
+        "The geometry payload is unloaded",
+        "5 / 6",
+        "geometry payload: not loaded",
+        "0.25 m/s from robot.usd",
+        "collaborative from layout.usda"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

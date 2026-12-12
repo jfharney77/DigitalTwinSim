@@ -600,3 +600,32 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- Build and conditions (DCI-217, DCI-218) --- */
+.setup-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.setup-notes {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+.setup-notes table {
+  border-collapse: collapse;
+}
+.setup-notes th,
+.setup-notes td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 14px 4px 0;
+}
+.setup-notes th {
+  font-weight: 600;
+  color: var(--txt-dim);
+}
+.setup-notes tr.played td {
+  font-weight: 700;
+}

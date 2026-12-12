@@ -1,5 +1,21 @@
 [
  {
+  "url": "https://cdn2.hubspot.net/hubfs/1885982/dell-emc-powermax-reliability-availability-and-serviceability-technical-white-paper.pdf",
+  "label": "Dell EMC PowerMax Reliability, Availability, and Serviceability white paper H17064.2, October 2018 (PowerMax 2000/8000, a mirror copy)",
+  "publisher": "cdn2.hubspot.net",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "PowerMax 2000/8000 standby power supplies are lithium-ion, two per engine",
+   "They maintain power during vaulting for up to 5 minutes",
+   "The part of global memory that is saved is written to flash in multiple copies (dirty-only versus whole cache not stated)",
+   "The system resumes once the supplies are recharged enough for another vault"
+  ],
+  "citedIn": [
+   "backend/app/study.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/dell-powermax-nvme-storage/sf/powermax",
   "label": "Dell PowerMax product page",
   "publisher": "dell.com",

@@ -10,7 +10,14 @@ from .anatomy import ANATOMY, POWERON_INTRO, POWERON_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import rack_arithmetic, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PowerOnResponse, ServerAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    PowerOnResponse,
+    ServerAnatomy,
+    SweepResponse,
+    UseCase,
+)
+from .sweep import sweep
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -39,6 +46,12 @@ def get_poweron(level: int = Level) -> PowerOnResponse:
         ),
         level,
     )
+
+
+@app.get("/api/sweep", response_model=SweepResponse)
+def get_sweep(level: int = Level) -> SweepResponse:
+    """The liquid and air watts at every GPU load (``sweep.py``)."""
+    return leveled(sweep(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerEdgeR470 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="26.3" y="26" width="267.4" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="31.1" y="138.2" width="257.8" height="31" rx="2" fill="#e3c24c"/>
+<rect x="31.1" y="114.3" width="257.8" height="16.7" rx="2" fill="#a0e2fc"/>
+<rect x="40.6" y="59.4" width="62.1" height="47.7" rx="2" fill="#a76ff6"/>
+<rect x="217.3" y="59.4" width="62.1" height="47.7" rx="2" fill="#a76ff6"/>
+<rect x="121.8" y="73.7" width="76.4" height="33.4" rx="2" fill="#70bbfb"/>
+<rect x="64.5" y="30.8" width="71.6" height="21.5" rx="2" fill="#59626e"/>
+<rect x="112.3" y="57" width="95.5" height="14.3" rx="2" fill="#a0e2fc"/>
+<rect x="140.9" y="30.8" width="33.4" height="21.5" rx="2" fill="#87e8a2"/>
+<rect x="31.1" y="30.8" width="28.6" height="21.5" rx="2" fill="#f25751"/>
+<rect x="179.1" y="30.8" width="28.6" height="21.5" rx="2" fill="#a9b1b6"/>
+<rect x="260.3" y="30.8" width="28.6" height="21.5" rx="2" fill="#f25751"/>
+</g>
+</svg>

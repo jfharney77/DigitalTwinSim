@@ -8,6 +8,8 @@ import type {
   LiveSessionInfo,
   LiveState,
   Measurements,
+  MoeParams,
+  MoeResponse,
   PdnLadder,
   PdnView,
   SessionSummary,
@@ -217,5 +219,20 @@ export async function fetchPdnView(profile: string, rampNs: number): Promise<Pdn
     body: JSON.stringify({ profile, rampNs }),
   });
   if (!r.ok) throw new Error(`pdn ${r.status}`);
+  return r.json();
+}
+
+// DCI-208: one mixture-of-experts layer on the two dies, plus the scale table.
+export async function fetchMoe(
+  profile: GpuProfile,
+  workload: Workload,
+  moe: MoeParams,
+): Promise<MoeResponse> {
+  const r = await apiFetch(`${BASE}/moe${lv()}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profile, workload, moe }),
+  });
+  if (!r.ok) throw new Error(`moe ${r.status}`);
   return r.json();
 }

@@ -101,6 +101,24 @@
       ]
     },
     {
+      "hash": "#scenario=intermittent&phase=verdict",
+      "name": "scenario-intermittent",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scan-panel",
+        ".sp-first",
+        ".sp-pick"
+      ],
+      "text": [
+        "Read what changed, and copy 3 is the answer",
+        "How much to read",
+        "first alarm",
+        "newest quiet copy",
+        "files before alarm"
+      ]
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

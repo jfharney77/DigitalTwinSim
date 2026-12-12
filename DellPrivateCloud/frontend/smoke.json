@@ -129,11 +129,16 @@
       "name": "usecases-lopsided-growth",
       "svg": true,
       "visible": [
-        ".uc-build table tbody tr"
+        ".uc-build table tbody tr",
+        ".fy .fy-svg",
+        ".fy-verdict"
       ],
       "text": [
         "A business whose data grows and whose compute does not",
-        "Build sheet"
+        "Build sheet",
+        "Five years",
+        "Stranding starts in year 1",
+        "8,877 cores idle"
       ]
     },
     {

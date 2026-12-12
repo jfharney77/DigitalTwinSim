@@ -136,3 +136,47 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+export interface AvailabilityCase {
+  id: string;
+  label: string;
+  downFraction: number;
+  hoursPerSite: number;
+  siteHours: number;
+}
+
+export interface AvailabilityLever {
+  id: string;
+  label: string;
+  mtbfHours: number;
+  repairHours: number;
+  witnessAvailability: number;
+  siteHours: number;
+}
+
+export interface Availability {
+  mtbfHours: number;
+  repairHours: number;
+  witnessAvailability: number;
+  witnessOutageHours: number;
+  sites: number;
+  cases: AvailabilityCase[];
+  causes: AvailabilityCase[];
+  firstOrderDown: number;
+  repairVisitsPerYear: number;
+  exposedSiteHours: number;
+  levers: AvailabilityLever[];
+  quorumRule: string;
+  visitsNote: string;
+  useCaseNote: string;
+  sources: { label: string; url: string }[];
+}
+
+export interface AvailabilityRequest {
+  mtbfHours: number;
+  repairHours: number;
+  witnessAvailability: number;
+  witnessOutageHours: number;
+  sites: number;
+  level: number;
+}

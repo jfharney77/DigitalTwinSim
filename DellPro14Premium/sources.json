@@ -22,6 +22,19 @@
   ]
  },
  {
+  "url": "https://device-management-toolkit.github.io/docs/2.29/Reference/Console/Features/ocr",
+  "label": "Device Management Toolkit — One-Click Recovery feature reference",
+  "publisher": "device-management-toolkit.github.io",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "KVM optional for a remote WinRE boot"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://device-management-toolkit.github.io/docs/2.29/Tutorials/ocrTutorial",
   "label": "Device Management Toolkit — One-Click Recovery tutorial (HTTPS boot, WinRE and local PBA targets; HTTPS boot wired-only in 2.27)",
   "publisher": "device-management-toolkit.github.io",
@@ -77,6 +90,92 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/shop/dell-laptops/spd/dellproplus14laptoppb14250",
+  "label": "Dell — Dell Pro 14 Plus (PB14250) US product page: 15 configuration cards and spec block",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "processor, memory, storage, display, price and vPro label of each card",
+   "RJ45 not offered on 2-in-1 or 200V"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/models_catalog.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-mz/dell-pro-pb14250-2-in-1-laptop/dell_pro_plus14_pb-14250_om/memory",
+  "label": "Dell — PB14250 owner's manual (200V): memory",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "200V: memory on package, not upgradeable"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/models_catalog.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pb14250-2-in-1-laptop/dellpro-14-plus_om_arl/ethernet",
+  "label": "Dell — PB14250 owner's manual: Ethernet",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "I219-LM for vPro configurations, I219-V for non-vPro"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/models_catalog.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pb14250-2-in-1-laptop/dellpro-14-plus_om_arl/memory",
+  "label": "Dell — PB14250 owner's manual (200U): memory",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "200U: two SODIMM slots, DDR5"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/models_catalog.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-pb14250-2-in-1-laptop/dellpro-14-plus_om_arl/system-setup-options",
+  "label": "Dell — PB14250 owner's manual: BIOS setup options",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "BIOS lists Intel AMT Capability"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/models_catalog.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/docs/active-management-technology/developer-guide/2021/getting-started-with-intel-active-management.html",
+  "label": "Intel — AMT Developers Guide: getting started",
+  "publisher": "intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "AMT over a shared Intel Ethernet adapter",
+   "AC needed in S2-S5"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/models_catalog.py"
+  ]
+ },
+ {
   "url": "https://www.intel.com/content/www/us/en/docs/active-management-technology/developer-guide/2021/wi-fi-connections.html",
   "label": "Intel — AMT Developers Guide: Wi-Fi connections (profiles, shared IP, firmware takes the radio when the OS is down)",
   "publisher": "intel.com",
@@ -85,6 +184,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/82185/intel-ethernet-connection-i219lm/specifications.html",
+  "label": "Intel — Ethernet Connection I219-LM specifications",
+  "publisher": "intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "I219-LM supported under vPro"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/models_catalog.py"
   ]
  },
  {

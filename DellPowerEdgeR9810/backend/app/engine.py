@@ -28,8 +28,12 @@ one. The two-socket counterfactual is a yardstick, not a Dell product.
 
 from __future__ import annotations
 
+from fractions import Fraction
+
+from twinkit import numa
+
 from .leveling import L
-from .models import PlacementState
+from .models import PlacementState, SncMode, SncResponse, SncState, SncWhatIf
 
 FANS = [f"fan-{i}" for i in range(1, 7)]
 DIMMS = ["dimm-a", "dimm-b", "dimm-c", "dimm-d"]
@@ -112,13 +116,13 @@ def cross_socket_accesses_m(
     touched it (first-touch allocation). The shared pool is spread evenly
     across the sockets, so a thread finds ``(sockets - 1) / sockets`` of it
     on some other socket."""
-    shared = ACCESSES_PER_THREAD_M * SHARED_PERMILLE // 1000
-    private = ACCESSES_PER_THREAD_M - shared
+    # The shares are ``twinkit.numa``'s spread rule (DCI-220), one thread
+    # at a time: a thread that has moved finds its private memory far.
+    shared = Fraction(ACCESSES_PER_THREAD_M * SHARED_PERMILLE // 1000, ACCESSES_PER_THREAD_M)
     total = 0
     for now, home in zip(running_on, first_touched_on):
-        if now != home:
-            total += private
-        total += shared * (sockets - 1) // sockets
+        shares = numa.first_touch_shares(sockets, shared, migrated=int(now != home))
+        total += int(shares[numa.FAR] * ACCESSES_PER_THREAD_M)
     return total
 
 
@@ -910,3 +914,163 @@ def simulate() -> list[PlacementState]:
             elapsed_seconds=450,
         ),
     ]
+
+
+# --- sub-NUMA clustering (DCI-219) ------------------------------------------
+# A firmware setting that splits the one socket into memory domains. The
+# default trace above has it off; this is the same workload through the same
+# placement function with domains where the sockets were. Neither Intel nor
+# Dell has published which modes Diamond Rapids supports (see README), so
+# the modes are data, marked to confirm.
+
+SNC_MODES = {"off": 1, "snc2": 2, "snc4": 4}
+#: Illustrative: what an access to another domain of the same die costs, as a
+#: percentage of a near-domain access, and the slider's range.
+FAR_DOMAIN_PERCENT = 115
+FAR_DOMAIN_PERCENTS = list(range(105, 131))
+MIGRATED_PERCENTS = list(range(0, 101, 5))
+#: The migration step of the trace moves one thread in ``MIGRATE_EVERY``.
+MIGRATED_PERCENT = 100 // MIGRATE_EVERY
+
+
+def domain_latency(cross_share: Fraction, far_percent: int = FAR_DOMAIN_PERCENT) -> float:
+    """``1 + x (r_d - 1)``: the mean access, as a multiple of a near one."""
+    return float(numa.mean_cost(
+        {numa.NEAR: 1 - cross_share, numa.FAR: cross_share},
+        {
+            numa.NEAR: numa.Tier("near-domain", 1),
+            numa.FAR: numa.Tier("far-domain", Fraction(far_percent, 100)),
+        },
+    ))
+
+
+def snc_off_latency(domains: int, far_percent: int = FAR_DOMAIN_PERCENT) -> float:
+    """With SNC off every address is interleaved over all the channels, so
+    the average access already pays ``(k - 1) / k`` of the far penalty."""
+    return domain_latency(numa.interleaved_shares(domains)[numa.FAR], far_percent)
+
+
+def domain_cross_share(domains: int, migrated: Fraction) -> Fraction:
+    """The share of accesses that leave the thread's own domain when a share
+    ``migrated`` of the threads has moved."""
+    return numa.first_touch_shares(
+        domains, Fraction(SHARED_PERMILLE, 1000), migrated
+    )[numa.FAR]
+
+
+def break_even_percent(domains: int) -> float:
+    """The migrated share at which SNC stops winning, ``(k - 1) / k``."""
+    return float(100 * numa.interleaved_shares(domains)[numa.FAR])
+
+
+def capacity_warning(workload_gb: int, domains: int) -> str:
+    """Empty while each domain's share of the workload fits its memory."""
+    share, room = workload_gb / domains, MEMORY_GB // domains
+    if share <= room:
+        return ""
+    return (
+        f"{workload_gb} GB puts {share:g} GB in each of {domains} domains, "
+        f"over the {room} GB a domain holds."
+    )
+
+
+def what_if(domains: int) -> SncWhatIf:
+    shares = [domain_cross_share(domains, Fraction(m, 100)) for m in MIGRATED_PERCENTS]
+    return SncWhatIf(
+        far_ratio_percents=FAR_DOMAIN_PERCENTS,
+        migrated_percents=MIGRATED_PERCENTS,
+        mean_latency=[
+            [round(domain_latency(x, r), 5) for x in shares] for r in FAR_DOMAIN_PERCENTS
+        ],
+        snc_off_latency=[round(snc_off_latency(domains, r), 5) for r in FAR_DOMAIN_PERCENTS],
+        cross_domain_percent=[float(100 * x) for x in shares],
+    )
+
+
+def snc_trace(mode: str) -> list[SncState]:
+    """The default trace's steps with the socket split into domains."""
+    k = SNC_MODES[mode]
+    home = initial_placement(THREADS, k)
+    states = []
+    for base in simulate():
+        running = base.memory_accesses_m > 0
+        cross = latency = off = percent = None
+        if k > 1:
+            cross, latency, off, percent = 0, 0.0, 0.0, 0.0
+            if running:
+                now = migrate(home, k) if base.phase == "steady" else home
+                cross = cross_socket_accesses_m(now, home, k)
+                share = Fraction(cross, base.memory_accesses_m)
+                percent = float(100 * share)
+                latency = round(domain_latency(share), 5)
+                off = round(snc_off_latency(k), 5)
+        states.append(SncState(
+            step=base.step,
+            phase=base.phase,
+            numa_nodes=numa_nodes(k) if base.numa_nodes else 0,
+            domain_used_gb=[WORKLOAD_GB // k] * k if base.memory_allocated_gb else [],
+            memory_accesses_m=base.memory_accesses_m,
+            cross_socket_accesses_m=base.cross_socket_accesses_m,
+            cross_domain_accesses_m=cross,
+            cross_domain_percent=percent,
+            mean_latency_multiple=latency,
+            snc_off_latency_multiple=off,
+        ))
+    return states
+
+
+def _domain_gbs(domains: int) -> float:
+    """A domain's peak bus rate: its channels x MT/s x 8 bytes."""
+    return MEMORY_CHANNELS // domains * MEMORY_MTS * 8 / 1000
+
+
+def snc() -> SncResponse:
+    return SncResponse(
+        modes=[
+            SncMode(
+                id=mode,
+                label={"off": "SNC off", "snc2": "SNC2", "snc4": "SNC4"}[mode],
+                domains=k,
+                cores_per_domain=CORES // k,
+                channels_per_domain=MEMORY_CHANNELS // k,
+                memory_per_domain_gb=MEMORY_GB // k,
+                threads_per_domain=THREADS // k,
+                bandwidth_per_domain_gbs=_domain_gbs(k),
+                total_bandwidth_gbs=round(k * _domain_gbs(k), 1),
+                break_even_percent=break_even_percent(k) if k > 1 else None,
+                capacity_warning=capacity_warning(WORKLOAD_GB, k),
+                trace=snc_trace(mode),
+                what_if=what_if(k) if k > 1 else None,
+            )
+            for mode, k in SNC_MODES.items()
+        ],
+        far_ratio_percent=FAR_DOMAIN_PERCENT,
+        migrated_percent=MIGRATED_PERCENT,
+        note=L(
+            novice=(
+                "A setting in the server's firmware can split its one processor "
+                "into two or four neighbourhoods, each with its own share of the "
+                "memory. Some reads then cross from one neighbourhood to another. "
+                "Crossing more does not mean waiting more: with the setting off, "
+                "every program's data is already scattered over the whole chip. "
+                "Intel and Dell have not said which of these settings exist on "
+                "this processor, and the delay figure used here is a guess."
+            ),
+            standard=(
+                "Sub-NUMA clustering splits the one socket into memory domains. "
+                "Domain crossings appear, but with SNC off every address is "
+                "already interleaved over all the channels, so the average "
+                "access was paying most of the far penalty anyway. SNC wins "
+                "while fewer than (k - 1) / k of the threads have moved away from "
+                "their data. Which modes Diamond Rapids offers is to confirm; "
+                "the far-domain ratio is illustrative. The model assumes a "
+                "perfectly uniform interleave with SNC off and ignores L3 "
+                "sharing."
+            ),
+            expert=(
+                "SNC modes to confirm; r_d illustrative. SNC on: x far, SNC off: "
+                "(k-1)/k far. Break-even at migration (k-1)/k. Uniform interleave "
+                "assumed; L3 effects ignored."
+            ),
+        ),
+    )

@@ -127,6 +127,19 @@ class PowerOnState(CamelModel):
     power_watts: int
     # Shared fan speed, percent. Follows the hottest sled present.
     fan_percent: int = Field(ge=0, le=100)
+    # What each sled's own draw would ask of the fans, percent, sled 1 first
+    # (0 when off or removed); the sled whose request wins (lowest number on
+    # a tie, None with nothing on); and the fan watts without that request.
+    # The arbitration is this twin's reading and the watts are illustrative.
+    fan_requests: list[int] = Field(min_length=4, max_length=4)
+    fan_winner: int | None = None
+    fan_watts_without_winner: int = 0
+    # The four fans' own draw at the speed they run, and one supply's rating,
+    # so the drawing types in neither constant (both illustrative).
+    fan_watts: int = 0
+    supply_watts: int = 0
+    # Wall draw as a percentage of one supply (the rating is illustrative).
+    supply_load_percent: float = Field(ge=0)
     # Power supplies online, 0 then 2.
     psus_online: int = Field(ge=0, le=2)
     # Management controllers answering, one per sled present and powered.

@@ -600,3 +600,11 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Where the accesses go (DCI-216): the gauges under the map. */
+svg.access-traffic {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+}

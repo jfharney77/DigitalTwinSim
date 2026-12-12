@@ -91,7 +91,12 @@ export type PixelPhase =
   | "steady"
   | "heavier"
   | "ceiling"
-  | "starved";
+  | "starved"
+  // the fixed-share what-if
+  | "share-0"
+  | "share-20"
+  | "share-40"
+  | "share-60";
 
 export interface PixelState {
   step: number;
@@ -158,6 +163,23 @@ export interface ModeRow {
   inputSampleHz: number;
   holdBackMs: number;
   basis: string;
+}
+
+export interface SpeedupRow extends ModeRow {
+  speedupVsNative: number;
+}
+
+// GET /api/fixedshare: the mode comparison with part of the frame fixed.
+export interface FixedShareResponse {
+  title: string;
+  note: string;
+  basis: string;
+  columns: {
+    fixedShare: number;
+    nativeMs: number;
+    nativeFps: number;
+    rows: SpeedupRow[];
+  }[];
 }
 
 export interface PixelsResponse {

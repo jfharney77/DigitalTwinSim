@@ -25,7 +25,7 @@ the longest stage in the trace.
 ```
 backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{BoxView,AnatomyPage,
-           CatalogPage,UseCasePage,PowerOnControls,PowerOnCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,WeatherPanel,PowerOnControls,PowerOnCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -72,8 +72,12 @@ Key invariants (enforced in `backend/tests/`):
   `cycleCost` and the unique minimum `headroomC` of any powered step (still
   ≥ 0), with the pump at 100% and all 15 sectors on air.
 - **The hot-day limit is real** — `max_ambient_c()` for full load in sun
-  lands just above Dell's 46 °C rating, one degree past it exceeds the
+  is the hottest design day whose worst quarter-hour stays within the limit
+  (about 52.9 °C for the default box), one degree past it exceeds the
   silicon limit, and shade or a lighter load raises it.
+- **The shell balance closes** — convection plus radiation equals the
+  electrical load plus absorbed sunlight to 0.01 W at every quarter-hour of
+  every paint, orientation and wind (`tests/test_weather.py`).
 - **The margin comes back with the weather alone** — `evening` has the same
   load and pump speed as `hotday` and far more headroom.
 - **The pump is the thermostat** — slowest in the cold, faster on a mild
@@ -88,6 +92,34 @@ Key invariants (enforced in `backend/tests/`):
 - **The tour's signature step `sealed-against-the-weather`** pins the trace
   step labelled "A working day: every watt leaves through the sealed
   shell"; the beat after it pins the longest stage.
+
+## The sunlit afternoon (DCI-188)
+
+The hot step used to add a flat 8 K for the sun. It now solves a two-node
+energy balance on the shell for a clear-sky design day (`app/weather.py`)
+and reports the worst quarter-hour: **headroom moved from 2.3 K to 7.1 K**
+for a mid-gray box with its broad faces east and west in a 1 m/s breeze. No
+other step's numbers moved; the evening and every shaded step still use the
+0.05 K/W resistance the balance is calibrated to. In still air the same box
+is over the model's limit, and a dark one holds only up to a 39.5 °C design
+day, below Dell's 46 °C rating.
+
+`GET /api/weather?paint=white|gray|dark&orientation=ew|ns&wind=calm|breeze|windy`
+replays the hot step; the panel is under the trace (`#scenario=weather`).
+Equations, calibration, tables and where they differ from DCI-188:
+[`spec_shell_balance.md`](spec_shell_balance.md). Every figure is a
+clear-sky estimate from textbook approximations and illustrative
+dimensions; only the 46 °C rating is Dell's.
+
+Sources for the formulas:
+
+- Meinel clear-sky beam formula: https://en.wikipedia.org/wiki/Air_mass_%28solar_energy%29
+- Swinbank sky temperature and McAdams wind coefficient (search summary of
+  two papers that use both, not opened):
+  https://arxiv.org/pdf/1312.1295 and
+  https://jestec.taylors.edu.my/Vol%2018%20Issue%206%20December%202023/18_6_24.pdf
+- ASHRAE hourly profile, as EnergyPlus hard-codes it:
+  https://raw.githubusercontent.com/NREL/EnergyPlus/develop/src/EnergyPlus/WeatherManager.cc
 
 What is sourced and what is not:
 
@@ -113,9 +145,9 @@ What is sourced and what is not:
   configuration, port counts and speeds, core counts, software vendors,
   behaviour above 46 °C, any customer deployment.
 - Illustrative: every wattage, temperature, thermal resistance, pump
-  percentage and timing in the trace. The resistances were chosen so the
-  model's own ceiling (about 48 °C at full load in sun) lands near Dell's
-  rating; they are not Dell data. All three use cases are representative.
+  percentage and timing in the trace. The shaded resistance (0.05 K/W), the
+  shell's dimensions, its paint and the design day are choices of this
+  model; none is Dell data. All three use cases are representative.
 
 Sources opened:
 

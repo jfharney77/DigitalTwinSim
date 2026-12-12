@@ -36,8 +36,9 @@ via CXL; this twin removes one).
 
 - The brief's idea held, with three limits the copy now states: (1) **sub-NUMA
   clustering** can split one large Intel socket into several nodes, so "one
-  node" is a firmware setting, not a law — the twin models it off, and the
-  hero counter counts *socket* crossings, which stay zero either way; (2)
+  node" is a firmware setting, not a law — the trace models it off, and the
+  hero counter counts *socket* crossings, which stay zero either way (the
+  setting itself is the what-if below); (2)
   **"one licence-counted socket" only helps per-socket licences** — per-core
   licences (most hypervisors, Windows Server, commercial databases) are
   unchanged, and Dell's own release makes its licensing-cost claim for the
@@ -50,6 +51,35 @@ via CXL; this twin removes one).
   socket before). Techzine reports Intel at Hot Chips 2026 describing up to
   256 for the family. The twin uses Dell's 192 for Dell's server and states
   both.
+
+## Sub-NUMA clustering, as a what-if (DCI-219)
+
+`GET /api/snc` runs the same trace with the socket split into 1, 2 or 4 memory
+domains, through the same placement function (`twinkit/numa.py`, shared with
+the R960 and R7725). The trace page has the control; one tour beat
+(`more-crossings-less-waiting`, with its question on the signature beat) tells
+the story. `/api/placement` is unchanged.
+
+| Mode | Cross-domain, run / migrated | Mean latency, on | Off, same split |
+|---|---|---|---|
+| SNC2 | 35.0% / 41.0% | 1.0525 / 1.0615 | 1.075 |
+| SNC4 | 52.5% / 58.5% | 1.07875 / 1.08775 | 1.1125 |
+
+SNC on wins while the migrated share is below `(k - 1) / k`.
+
+- **To confirm:** which SNC modes Diamond Rapids offers. A search on
+  2026-12-11 found no Intel or Dell statement. Chips and Cheese's Hot Chips
+  article (https://chipsandcheese.com/p/hot-chips-2026-intels-diamond-rapids),
+  read through a summary, states none. The Register
+  (https://www.theregister.com/hpc/2026/08/25/intel-diamond-rapids-xeon-7-cpu-deep-dive/5292427),
+  seen only as a search summary, says Intel aimed for uniform memory access and
+  has not confirmed how NUMA modes will work.
+- **Illustrative:** the far-to-near domain ratio, 1.15 (slider 1.05 to 1.30).
+- **Limits of the model:** SNC off is taken as a perfectly uniform interleave
+  over all channels, and SNC's effect on L3 sharing is left out. The "SNC off"
+  figure is computed on the same split as the mode it is compared with, so it
+  is 1.075 beside SNC2 and 1.1125 beside SNC4: a flat two-level ratio cannot
+  give one die a single SNC-off latency for both splits.
 
 ## Run, test, build
 

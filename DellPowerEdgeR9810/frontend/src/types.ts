@@ -139,3 +139,52 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- sub-NUMA clustering (GET /api/snc, DCI-219) ---------------------------
+
+export type SncModeId = "off" | "snc2" | "snc4";
+
+export interface SncState {
+  step: number;
+  phase: PlacementPhase;
+  numaNodes: number;
+  domainUsedGb: number[];
+  memoryAccessesM: number;
+  crossSocketAccessesM: number;
+  // Null with SNC off: there is only one domain to be in.
+  crossDomainAccessesM: number | null;
+  crossDomainPercent: number | null;
+  meanLatencyMultiple: number | null;
+  sncOffLatencyMultiple: number | null;
+}
+
+export interface SncWhatIf {
+  farRatioPercents: number[];
+  migratedPercents: number[];
+  meanLatency: number[][];
+  sncOffLatency: number[];
+  crossDomainPercent: number[];
+}
+
+export interface SncMode {
+  id: SncModeId;
+  label: string;
+  domains: number;
+  coresPerDomain: number;
+  channelsPerDomain: number;
+  memoryPerDomainGb: number;
+  threadsPerDomain: number;
+  bandwidthPerDomainGbs: number;
+  totalBandwidthGbs: number;
+  breakEvenPercent: number | null;
+  capacityWarning: string;
+  trace: SncState[];
+  whatIf: SncWhatIf | null;
+}
+
+export interface SncResponse {
+  modes: SncMode[];
+  farRatioPercent: number;
+  migratedPercent: number;
+  note: string;
+}

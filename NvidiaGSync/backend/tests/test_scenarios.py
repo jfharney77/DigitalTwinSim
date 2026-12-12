@@ -54,6 +54,16 @@ HAPPY_KEYS = [
 ]
 
 
+def _without_blur(x):
+    """The trace without DCI-224's fields, so the pins below still say that
+    nothing that existed before them moved."""
+    if isinstance(x, dict):
+        return {k: _without_blur(v) for k, v in x.items() if k not in ("blurPx", "heldBlurPx")}
+    if isinstance(x, list):
+        return [_without_blur(i) for i in x]
+    return x
+
+
 def _digest(trace) -> str:
     blob = json.dumps(trace, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(blob.encode()).hexdigest()
@@ -85,7 +95,7 @@ def test_the_happy_path_is_byte_identical_to_before():
     for level, want in HAPPY_SHA256.items():
         body = client.get(f"/api/frames?level={level}").json()
         assert sorted(body) == HAPPY_KEYS, "the happy response gained or lost a key"
-        assert _digest(body["trace"]) == want, f"level {level}"
+        assert _digest(_without_blur(body["trace"])) == want, f"level {level}"
     assert client.get("/api/frames").json() == client.get("/api/frames?scenario=frames").json()
     assert [s.phase for s in simulate()] == ["idle", "matched", "uneven", "low", "ceiling", "pulsar"]
 
@@ -188,7 +198,7 @@ def test_the_endpoint_serves_the_scenario_lists_it_and_404s_an_unknown_id():
     client = TestClient(app)
     assert [s["id"] for s in client.get("/api/scenarios").json()] == [
         s.id for s in SCENARIOS
-    ] == ["frames", SCENARIO_ID]
+    ] == ["frames", SCENARIO_ID, "blur-cliff"]  # tests/test_blur.py
     body = client.get(f"/api/frames?scenario={SCENARIO_ID}").json()
     assert body["scenario"]["id"] == SCENARIO_ID
     assert [s["phase"] for s in body["trace"]] == PHASE_ORDER

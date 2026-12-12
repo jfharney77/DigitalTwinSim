@@ -1,6 +1,9 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  DropsResponse,
+  Mount,
+  ThermalResponse,
   SessionResponse,
   StackAnatomy,
   UseCase,
@@ -44,5 +47,17 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchDrops(): Promise<DropsResponse> {
+  const r = await apiFetch(url("/drops"));
+  if (!r.ok) throw new Error(`drops ${r.status}`);
+  return r.json();
+}
+
+export async function fetchThermal(room: number, mount: Mount): Promise<ThermalResponse> {
+  const r = await apiFetch(`${BASE}/thermal?level=${getLevel()}&room=${room}&mount=${mount}`);
+  if (!r.ok) throw new Error(`thermal ${r.status}`);
   return r.json();
 }

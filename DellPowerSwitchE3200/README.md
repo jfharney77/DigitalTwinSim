@@ -22,6 +22,8 @@ backend/   FastAPI + pure engine
     engine.py    pure simulate() -> BootState[]  (AC → line-rate forwarding)
     catalog.py   models, NOS, PoE, uplinks, power, cooling, management
     usecases.py  deployment scenarios (Wi-Fi edge, PoE access, fiber distribution)
+    poe.py       PoE planner requests and the trace's cable mix (physics: twinkit/poe.py)
+    labs.py      the graded lab
     main.py      FastAPI: /api/health, /api/anatomy, /api/boot, /api/catalog, /api/usecases
   tests/         trace + geometry + catalog invariant tests
 
@@ -63,6 +65,13 @@ cd frontend && npm run build                                 # typecheck / build
   subsystem, switching ASIC, control-plane CPU, uplinks, fans, PSUs.
 - **Components & options** — the three models and their PoE / uplink / power /
   OS / management choices.
+- **PoE planner** (`#poe`) — how much of each port's power reaches the device,
+  how warm a bundle of powered cables gets, and which ports the supplies, the
+  bundle or the current allocation turn down. Derivation, sources and estimates
+  in [`spec_poe.md`](spec_poe.md). The boot page's `#scenario=poe-plan` shows
+  where the trace's PoE watts go.
+- **Lab** (`#lab=where-90-watts-go`) — full power to 48 access points through a
+  hot ceiling.
 - **Use cases** — Wi-Fi 6E/7 campus edge, enterprise PoE access floor, fiber
   branch distribution.
 

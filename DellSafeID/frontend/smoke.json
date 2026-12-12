@@ -66,6 +66,17 @@
       ]
     },
     {
+      "hash": "#phase=limits",
+      "name": "link-traffic",
+      "svg": true,
+      "text": [
+        "Crossed the link so far (byte counts illustrative)",
+        "commands in · 3 messages · 196 B",
+        "credentials out · 0 messages · 0 B",
+        "held in the chip: 1,088 bytes"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

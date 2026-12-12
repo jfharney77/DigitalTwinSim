@@ -680,3 +680,53 @@ select:hover {
     animation: none;
   }
 }
+
+/* --- Battery panel (power-on page, battery-aging scenario) --- */
+.sps-scenarios {
+  margin-top: 14px;
+}
+.sps-panel {
+  margin-top: 16px;
+}
+.sps-panel h2 {
+  margin: 0 0 8px;
+}
+.sps-panel h3 {
+  margin: 24px 0 8px;
+}
+.sps-panel p,
+.sps-panel li {
+  max-width: 860px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.sps-panel .uc-tabs {
+  margin-top: 10px;
+}
+.sps-readout {
+  max-width: 460px;
+  margin-top: 12px;
+}
+.sps-plot {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+}
+.sps-plot text {
+  font-size: 13px;
+  fill: var(--dell-muted, var(--txt-dim));
+}
+.sps-table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.sps-table th,
+.sps-table td {
+  text-align: left;
+  padding: 4px 14px 4px 0;
+  border: none;
+  vertical-align: top;
+}
+.sps-table th {
+  font-weight: 500;
+}

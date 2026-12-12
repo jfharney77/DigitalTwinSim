@@ -22,6 +22,30 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/blog/the-new-xps-13-a-commitment-delivered/",
+  "label": "Dell blog, The New XPS 13: A Commitment Delivered, 31 May 2026",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/machines.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/this-is-xps-now/",
+  "label": "Dell blog, This is XPS Now, 5 January 2026 (XPS 14 battery footnotes)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/machines.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~1~dell-technologies-at-ces-2026.htm",
   "label": "Dell newsroom — Dell Technologies at CES 2026: XPS returns (27 h Netflix / 40+ h local video claims and test conditions)",
   "publisher": "dell.com",
@@ -33,6 +57,18 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/shop/dell-laptops/new-xps-13-laptop/spd/xps13dx13260laptop",
+  "label": "Dell US product page, XPS 13 (DX13260), read 2026-12-11",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/machines.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/dell-laptops/xps-14-laptop-2026/spd/xps-da14260-laptop",
   "label": "Dell — XPS 14 (DA14260) product and tech specs page (70 Wh 3-cell, displays, ports, weight)",
   "publisher": "dell.com",
@@ -40,7 +76,8 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/machines.py"
   ]
  },
  {
@@ -73,7 +110,32 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/machines.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/246018/intel-core-5-processor-320-6m-cache-up-to-4-60-ghz/specifications.html",
+  "label": "Intel ARK, Core 5 processor 320",
+  "publisher": "intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/machines.py"
+  ]
+ },
+ {
+  "url": "https://www.mediaexpert.pl/products/files/13/13013291/Instrukcja-obslugi-DELL-XPS-13-DX13260.pdf",
+  "label": "Dell XPS 13 DX13260 setup and specifications, Polish edition, July 2026, rev A01 (a retailer's copy)",
+  "publisher": "mediaexpert.pl",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/machines.py"
   ]
  },
  {

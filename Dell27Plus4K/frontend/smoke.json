@@ -1,0 +1,52 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "link",
+      "svg": true,
+      "visible": [".phase", ".day-desc", ".tw-traceviz", ".tw-ch-line"],
+      "text": ["Telemetry", "Monitor on mains, no computer", "Modes on DisplayPort 1.4", "HDMI 2.1 at 120 Hz"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#phase=refuse",
+      "name": "phase-refuse",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["It does not fit: 124.5% of the link", "124.5%"]
+    },
+    {
+      "hash": "#phase=eight_bit",
+      "name": "phase-eight-bit",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Fallback: 120 Hz at 8 bits, with 0.4% to spare", "25.82 Gb/s"]
+    },
+    {
+      "hash": "#step=9",
+      "name": "hdmi",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["not established", "not published"]
+    },
+    { "hash": "#anatomy", "name": "anatomy", "svg": true, "text": ["Overview", "Dell 27 Plus 4K Monitor · S2725QS", "Sources"] },
+    { "hash": "#components", "name": "components", "text": ["Categories", "The three inputs", "Where it lives"] },
+    { "hash": "#usecases", "name": "usecases", "text": ["Build sheet", "What you get"] },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["The cable decides", "One laptop, one monitor"],
+      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+    },
+    {
+      "hash": "#tour/cable-decides-the-picture",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["The cable decides what the panel shows"],
+      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    }
+  ]
+}

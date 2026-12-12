@@ -1,11 +1,37 @@
 [
  {
+  "url": "https://arxiv.org/pdf/1312.1295",
+  "label": null,
+  "publisher": "arxiv.org",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "Swinbank sky temperature 0.0552 T^1.5"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://datacentremagazine.com/news/dell-poweredge-xr9700-conquers-harsh-edge-environments",
   "label": null,
   "publisher": "datacentremagazine.com",
   "howRead": "unrecorded",
   "dateAccessed": null,
   "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Air_mass_%28solar_energy%29",
+  "label": null,
+  "publisher": "en.wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "Meinel clear-sky direct beam 1353 x 0.7^(AM^0.678)"
+  ],
   "citedIn": [
    "README.md"
   ]
@@ -31,6 +57,33 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://jestec.taylors.edu.my/Vol%2018%20Issue%206%20December%202023/18_6_24.pdf",
+  "label": null,
+  "publisher": "jestec.taylors.edu.my",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "Swinbank sky temperature",
+   "wind coefficient 5.7 + 3.8 v"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/NREL/EnergyPlus/develop/src/EnergyPlus/WeatherManager.cc",
+  "label": null,
+  "publisher": "raw.githubusercontent.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "ASHRAE default hourly fraction of the daily temperature range"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

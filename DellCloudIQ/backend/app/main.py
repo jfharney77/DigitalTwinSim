@@ -11,10 +11,14 @@ from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY
+from .capacity_view import capacity_response
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import (
+    CapacityRequest,
+    CapacityResponse,
+    CapacitySeriesId,
     CatalogCategory,
     PipelineResponse,
     PlatformMap,
@@ -58,6 +62,23 @@ def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The selectable traces: the healthy pipeline and the failure scenarios,
     each failure carrying the sources its behaviour is anchored to."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/capacity", response_model=CapacityResponse)
+def get_capacity(
+    level: int = Level,
+    series: CapacitySeriesId = Query("capacity-forecast", description="Which drawn array"),
+) -> CapacityResponse:
+    """The capacity forecast at the default lead time and risk (DCI-183)."""
+    return leveled(capacity_response(series), level)
+
+
+@app.post("/api/capacity/forecast", response_model=CapacityResponse)
+def post_capacity(request: CapacityRequest, level: int = Level) -> CapacityResponse:
+    """The same forecast at the reader's lead time and risk."""
+    return leveled(
+        capacity_response(request.series, request.lead_days, round(request.alpha, 3)), level
+    )
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

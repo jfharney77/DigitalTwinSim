@@ -96,6 +96,8 @@ def test_api_surface_snapshot() -> None:
         "/api/live/sessions/{session_id}/trace",
         "/api/live/stream",
         "/api/measurements",
+        # DCI-208: the mixture-of-experts layer, its own route.
+        "/api/moe",
         # DCI-118: the droop what-if and the ladder list, 26 -> 28.
         "/api/pdn",
         "/api/pdn/ladders",

@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  BlurModel,
   CatalogCategory,
   FramesResponse,
   RunResponse,
@@ -75,5 +76,11 @@ export async function runFrames(scenario: Scenario): Promise<RunResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`frames ${r.status}`);
+  return r.json();
+}
+
+export async function fetchBlur(): Promise<BlurModel> {
+  const r = await apiFetch(url("/blur"));
+  if (!r.ok) throw new Error(`blur ${r.status}`);
   return r.json();
 }

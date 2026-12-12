@@ -41,7 +41,7 @@ def test_tour_is_deterministic():
 
 def test_whole_map_first_and_last():
     steps = TOUR.steps
-    assert 6 <= len(steps) <= 9
+    assert 6 <= len(steps) <= 10
     assert steps[0].layer_reveal == 0
     assert (steps[0].camera.w, steps[0].camera.h) == (ANATOMY.width, ANATOMY.height)
     assert steps[1].layer_reveal >= 1
@@ -237,3 +237,17 @@ def test_the_correct_choice_is_what_the_signature_trace_step_shows():
         assert phrase in pinned, phrase
     for wrong in (c for c in q.choices if not c.correct):
         assert wrong.text != right.text
+
+
+def test_the_heat_beat_says_what_the_thermal_model_computes():
+    """The one beat whose claim is not the trace's: it must be the model's."""
+    from app.thermal import build
+
+    step = STEPS["touch-limit-sets-the-watts"]
+    flat, behind = build(25.0, "flat"), build(25.0, "behind-monitor")
+    al = {p.id: p for p in flat.profiles}["aluminium"]
+    hidden = {p.id: p for p in behind.profiles}["aluminium"]
+    for text in (step.script, registry()[step.script][5]):
+        assert f"{al.max_power_touch_w:.1f} W" in text
+        assert f"{hidden.max_power_touch_w:.1f} W" in text
+    assert all(p.binding == "touch" for p in flat.profiles + behind.profiles)

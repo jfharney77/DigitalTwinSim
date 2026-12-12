@@ -600,3 +600,47 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+.allreduce-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 12px;
+}
+.allreduce-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+  font-size: 13px;
+}
+.allreduce-bars {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.allreduce-bar {
+  display: grid;
+  grid-template-columns: 160px 1fr 70px;
+  gap: 10px;
+  align-items: center;
+}
+.allreduce-track {
+  display: block;
+  height: 14px;
+}
+.allreduce-fill {
+  display: block;
+  height: 100%;
+  background: var(--dell-blue);
+}
+.allreduce table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.allreduce th,
+.allreduce td {
+  text-align: left;
+  padding: 3px 16px 3px 0;
+}

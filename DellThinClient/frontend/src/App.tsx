@@ -8,6 +8,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { StackView } from "./components/StackView";
 import { SessionControls } from "./components/SessionControls";
 import { SessionCounters } from "./components/SessionCounters";
+import { DropsPanel } from "./components/DropsPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -351,6 +352,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              <DropsPanel />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Watch user data on device: it reads zero from power on to

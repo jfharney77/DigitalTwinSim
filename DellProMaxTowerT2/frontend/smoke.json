@@ -13,12 +13,14 @@
         ".tw-ledgerflow",
         ".tw-hero-counter",
         "[data-flow-legend]",
-        ".flowpath-layer"
+        ".flowpath-layer",
+        ".tw-turbo svg"
       ],
       "text": [
         "Telemetry",
         "Under the desk, switched off",
-        "The same sum, other builds"
+        "The same sum, other builds",
+        "How long the processor's 250 W lasts"
       ],
       "play": {
         "click": "button:text-is('Step')",

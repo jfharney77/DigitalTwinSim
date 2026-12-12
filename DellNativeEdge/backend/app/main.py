@@ -4,16 +4,19 @@ state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
+from . import availability
 from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import (
+    Availability,
+    AvailabilityRequest,
     CatalogCategory,
     OnboardResponse,
     PlatformMap,
@@ -80,3 +83,42 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+@app.get("/api/availability", response_model=Availability)
+def get_availability(
+    level: int = Level,
+    mtbfHours: float = Query(availability.MTBF_HOURS, ge=1_000, le=1_000_000),
+    repairHours: float = Query(availability.REPAIR_HOURS, ge=1, le=720),
+    witnessAvailability: float = Query(availability.WITNESS_AVAILABILITY, ge=0.9, le=0.999999),
+    witnessOutageHours: float = Query(availability.WITNESS_OUTAGE_HOURS, ge=0.1, le=168),
+    sites: int = Query(availability.SITES, ge=1, le=100_000),
+) -> Availability:
+    """Downtime of one node, two, and two with a witness (DCI-210). Additive:
+    the deployment trace is untouched."""
+    return leveled(
+        availability.build(
+            mtbf_h=mtbfHours,
+            repair_h=repairHours,
+            witness_avail=witnessAvailability,
+            witness_mttr_h=witnessOutageHours,
+            sites=sites,
+        ),
+        level,
+    )
+
+
+@app.post("/api/availability", response_model=Availability)
+def post_availability(req: AvailabilityRequest) -> Availability:
+    """The same model for the panel's sliders. A POST so the hosted build can
+    answer any slider position with this code."""
+    return leveled(
+        availability.build(
+            mtbf_h=req.mtbf_hours,
+            repair_h=req.repair_hours,
+            witness_avail=req.witness_availability,
+            witness_mttr_h=req.witness_outage_hours,
+            sites=req.sites,
+        ),
+        req.level,
+    )

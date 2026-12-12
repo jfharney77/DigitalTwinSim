@@ -600,3 +600,68 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- The approval wait (DCI-229) and the alert storm (DCI-169) --- */
+.controls h2.approval-h {
+  margin-top: 22px;
+}
+.approval-table h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.approval-scroll {
+  overflow-x: auto;
+}
+.approval-table table,
+.storm-table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.approval-table th,
+.approval-table td,
+.storm-table th,
+.storm-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 12px 6px 0;
+}
+.storm-table tr.current td {
+  font-weight: 700;
+}
+.storm-chart {
+  margin: 8px 0;
+}
+.storm-verdict {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.storm-check {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--txt-dim);
+}
+.storm-moment {
+  margin-top: 10px;
+}
+.app.dell .approval-table h3 {
+  color: var(--dell-text);
+  font-size: 20px;
+  font-weight: 500;
+}
+.app.dell .storm-verdict {
+  color: var(--dell-text);
+  font-size: 15px;
+}
+.app.dell .approval-table table,
+.app.dell .storm-table {
+  color: var(--dell-text);
+  font-size: 14px;
+}
+.app.dell .storm-check {
+  color: var(--dell-muted);
+  font-size: 13px;
+}

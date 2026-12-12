@@ -89,6 +89,26 @@
       }
     },
     {
+      "hash": "#regcache",
+      "name": "regcache",
+      "svg": true,
+      "visible": [
+        ".regcache",
+        ".regcache-table"
+      ],
+      "text": [
+        "When setup returns to the data path",
+        "Showing a registration cache",
+        "76.2% of the link, 609 Gb/s",
+        "(all, pinned once)"
+      ],
+      "play": {
+        "click": ".regcache-switch input",
+        "watch": ".regcache-result",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

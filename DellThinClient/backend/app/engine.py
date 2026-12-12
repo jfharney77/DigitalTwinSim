@@ -27,6 +27,7 @@ Rates, sizes and timings are illustrative.
 
 from __future__ import annotations
 
+from .drops import WORKED, classify
 from .leveling import L
 from .models import SessionState
 
@@ -871,6 +872,8 @@ def simulate() -> list[SessionState]:
                 round_trip_ms=s["rtt"],
                 work_paused_seconds=paused,
                 cycle_cost=s["cost"],
+                # The drop step alone is classified, by the seconds it adds.
+                drop_band=classify(s["paused"], WORKED) if s["phase"] == "drop" else None,
             )
         )
     return states

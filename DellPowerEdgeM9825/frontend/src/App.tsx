@@ -7,6 +7,7 @@ import { RackView } from "./components/RackView";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
+import { MarginPanel } from "./components/MarginPanel";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -360,6 +361,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              <MarginPanel />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Watch cores online against the cores the rack can pay for:

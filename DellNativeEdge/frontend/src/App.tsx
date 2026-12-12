@@ -10,6 +10,7 @@ import { ArchitecturePage } from "./components/ArchitecturePage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { PlatformView } from "./components/PlatformView";
+import { AvailabilityPanel } from "./components/AvailabilityPanel";
 import { OnboardControls } from "./components/OnboardControls";
 import { OnboardCounters, elapsed } from "./components/OnboardCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -523,6 +524,7 @@ export function App() {
                   whole sequence.
                 </div>
               )}
+              <AvailabilityPanel />
             </div>
           </div>
 

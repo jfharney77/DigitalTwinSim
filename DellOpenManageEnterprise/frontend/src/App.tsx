@@ -8,6 +8,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { FleetView } from "./components/FleetView";
 import { FleetTable } from "./components/FleetTable";
 import { PlanPanel } from "./components/PlanPanel";
+import { StalenessPanel } from "./components/StalenessPanel";
 import { BaselineControls } from "./components/BaselineControls";
 import { BaselineCounters } from "./components/BaselineCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -389,6 +390,7 @@ export function App() {
                 is; the full map lives under The console and the fleet.
               </div>
               <PlanPanel />
+              <StalenessPanel />
             </div>
           </div>
 

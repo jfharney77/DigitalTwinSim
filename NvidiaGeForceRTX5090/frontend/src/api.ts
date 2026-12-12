@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   ScenarioInfo,
   CatalogCategory,
+  ConnectorReport,
   PowerResponse,
   CardAnatomy,
   UseCase,
@@ -62,5 +63,11 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchConnector(): Promise<ConnectorReport> {
+  const r = await apiFetch(url("/connector"));
+  if (!r.ok) throw new Error(`connector ${r.status}`);
   return r.json();
 }

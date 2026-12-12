@@ -1,0 +1,693 @@
+{
+ "systems": [
+  {
+   "id": "identity",
+   "name": "Identity",
+   "tb": 2.0,
+   "costPerH": 5.0,
+   "needs": []
+  },
+  {
+   "id": "erp",
+   "name": "ERP",
+   "tb": 20.0,
+   "costPerH": 40.0,
+   "needs": [
+    "identity"
+   ]
+  },
+  {
+   "id": "email",
+   "name": "Email",
+   "tb": 30.0,
+   "costPerH": 10.0,
+   "needs": [
+    "identity"
+   ]
+  },
+  {
+   "id": "files",
+   "name": "File shares",
+   "tb": 100.0,
+   "costPerH": 4.0,
+   "needs": [
+    "identity"
+   ]
+  },
+  {
+   "id": "analytics",
+   "name": "Analytics",
+   "tb": 48.0,
+   "costPerH": 1.0,
+   "needs": [
+    "identity"
+   ]
+  }
+ ],
+ "as-planned": {
+  "policy": "as-planned",
+  "orderedAtH": 120,
+  "moveStartsAfterH": 6.0,
+  "failedFirstAttempt": false,
+  "totalCostPerH": 60.0,
+  "weightedDowntime": 976.1,
+  "lastBackAtH": 61.56,
+  "systems": [
+   {
+    "id": "identity",
+    "name": "Identity",
+    "tb": 2.0,
+    "costPerH": 5.0,
+    "needs": [],
+    "pipeHours": 0.56,
+    "startH": 6.0,
+    "backAtH": 6.56
+   },
+   {
+    "id": "erp",
+    "name": "ERP",
+    "tb": 20.0,
+    "costPerH": 40.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 5.56,
+    "startH": 6.56,
+    "backAtH": 12.11
+   },
+   {
+    "id": "email",
+    "name": "Email",
+    "tb": 30.0,
+    "costPerH": 10.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 8.33,
+    "startH": 12.11,
+    "backAtH": 20.44
+   },
+   {
+    "id": "files",
+    "name": "File shares",
+    "tb": 100.0,
+    "costPerH": 4.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 27.78,
+    "startH": 20.44,
+    "backAtH": 48.22
+   },
+   {
+    "id": "analytics",
+    "name": "Analytics",
+    "tb": 48.0,
+    "costPerH": 1.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 13.33,
+    "startH": 48.22,
+    "backAtH": 61.56
+   }
+  ],
+  "policies": [
+   {
+    "policy": "one-block",
+    "weightedDowntime": 3693.3,
+    "backAtH": {
+     "identity": 61.56,
+     "erp": 61.56,
+     "email": 61.56,
+     "files": 61.56,
+     "analytics": 61.56
+    }
+   },
+   {
+    "policy": "largest-first",
+    "weightedDowntime": 3240.0,
+    "backAtH": {
+     "identity": 6.56,
+     "erp": 61.56,
+     "email": 56.0,
+     "files": 34.33,
+     "analytics": 47.67
+    }
+   },
+   {
+    "policy": "shared",
+    "weightedDowntime": 1848.3,
+    "backAtH": {
+     "identity": 6.56,
+     "erp": 28.78,
+     "email": 37.11,
+     "files": 61.56,
+     "analytics": 47.11
+    }
+   },
+   {
+    "policy": "as-planned",
+    "weightedDowntime": 976.1,
+    "backAtH": {
+     "identity": 6.56,
+     "erp": 12.11,
+     "email": 20.44,
+     "files": 48.22,
+     "analytics": 61.56
+    }
+   }
+  ],
+  "bruteForceChecked": true,
+  "bestWeightedDowntime": 976.1,
+  "bestOrder": [
+   "identity",
+   "erp",
+   "email",
+   "files",
+   "analytics"
+  ],
+  "greedyIsOptimal": true,
+  "weightsNote": "Cost per hour is your input: a relative weight for an hour of each system being down. It is not data about any company."
+ },
+ "shareAtTick": {
+  "120": 0.0,
+  "126": 0.0,
+  "127": 8.3,
+  "133": 75.0,
+  "141": 91.7,
+  "169": 98.3,
+  "181": 98.3,
+  "182": 100.0
+ },
+ "largest-first": {
+  "policy": "largest-first",
+  "orderedAtH": 120,
+  "moveStartsAfterH": 6.0,
+  "failedFirstAttempt": false,
+  "totalCostPerH": 60.0,
+  "weightedDowntime": 3240.0,
+  "lastBackAtH": 61.56,
+  "systems": [
+   {
+    "id": "identity",
+    "name": "Identity",
+    "tb": 2.0,
+    "costPerH": 5.0,
+    "needs": [],
+    "pipeHours": 0.56,
+    "startH": 6.0,
+    "backAtH": 6.56
+   },
+   {
+    "id": "files",
+    "name": "File shares",
+    "tb": 100.0,
+    "costPerH": 4.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 27.78,
+    "startH": 6.56,
+    "backAtH": 34.33
+   },
+   {
+    "id": "analytics",
+    "name": "Analytics",
+    "tb": 48.0,
+    "costPerH": 1.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 13.33,
+    "startH": 34.33,
+    "backAtH": 47.67
+   },
+   {
+    "id": "email",
+    "name": "Email",
+    "tb": 30.0,
+    "costPerH": 10.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 8.33,
+    "startH": 47.67,
+    "backAtH": 56.0
+   },
+   {
+    "id": "erp",
+    "name": "ERP",
+    "tb": 20.0,
+    "costPerH": 40.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 5.56,
+    "startH": 56.0,
+    "backAtH": 61.56
+   }
+  ],
+  "policies": [
+   {
+    "policy": "one-block",
+    "weightedDowntime": 3693.3,
+    "backAtH": {
+     "identity": 61.56,
+     "erp": 61.56,
+     "email": 61.56,
+     "files": 61.56,
+     "analytics": 61.56
+    }
+   },
+   {
+    "policy": "largest-first",
+    "weightedDowntime": 3240.0,
+    "backAtH": {
+     "identity": 6.56,
+     "erp": 61.56,
+     "email": 56.0,
+     "files": 34.33,
+     "analytics": 47.67
+    }
+   },
+   {
+    "policy": "shared",
+    "weightedDowntime": 1848.3,
+    "backAtH": {
+     "identity": 6.56,
+     "erp": 28.78,
+     "email": 37.11,
+     "files": 61.56,
+     "analytics": 47.11
+    }
+   },
+   {
+    "policy": "as-planned",
+    "weightedDowntime": 976.1,
+    "backAtH": {
+     "identity": 6.56,
+     "erp": 12.11,
+     "email": 20.44,
+     "files": 48.22,
+     "analytics": 61.56
+    }
+   }
+  ],
+  "bruteForceChecked": true,
+  "bestWeightedDowntime": 976.1,
+  "bestOrder": [
+   "identity",
+   "erp",
+   "email",
+   "files",
+   "analytics"
+  ],
+  "greedyIsOptimal": true,
+  "weightsNote": "Cost per hour is your input: a relative weight for an hour of each system being down. It is not data about any company."
+ },
+ "shared": {
+  "policy": "shared",
+  "orderedAtH": 120,
+  "moveStartsAfterH": 6.0,
+  "failedFirstAttempt": false,
+  "totalCostPerH": 60.0,
+  "weightedDowntime": 1848.3,
+  "lastBackAtH": 61.56,
+  "systems": [
+   {
+    "id": "identity",
+    "name": "Identity",
+    "tb": 2.0,
+    "costPerH": 5.0,
+    "needs": [],
+    "pipeHours": 0.56,
+    "startH": 6.0,
+    "backAtH": 6.56
+   },
+   {
+    "id": "erp",
+    "name": "ERP",
+    "tb": 20.0,
+    "costPerH": 40.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 5.56,
+    "startH": 6.56,
+    "backAtH": 28.78
+   },
+   {
+    "id": "email",
+    "name": "Email",
+    "tb": 30.0,
+    "costPerH": 10.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 8.33,
+    "startH": 6.56,
+    "backAtH": 37.11
+   },
+   {
+    "id": "analytics",
+    "name": "Analytics",
+    "tb": 48.0,
+    "costPerH": 1.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 13.33,
+    "startH": 6.56,
+    "backAtH": 47.11
+   },
+   {
+    "id": "files",
+    "name": "File shares",
+    "tb": 100.0,
+    "costPerH": 4.0,
+    "needs": [
+     "identity"
+    ],
+    "pipeHours": 27.78,
+    "startH": 6.56,
+    "backAtH": 61.56
+   }
+  ],
+  "policies": [
+   {
+    "policy": "one-block",
+    "weightedDowntime": 3693.3,
+    "backAtH": {
+     "identity": 61.56,
+     "erp": 61.56,
+     "email": 61.56,
+     "files": 61.56,
+     "analytics": 61.56
+    }
+   },
+   {
+    "policy": "largest-first",
+    "weightedDowntime": 3240.0,
+    "backAtH": {
+     "identity": 6.56,
+     "erp": 61.56,
+     "email": 56.0,
+     "files": 34.33,
+     "analytics": 47.67
+    }
+   },
+   {
+    "policy": "shared",
+    "weightedDowntime": 1848.3,
+    "backAtH": {
+     "identity": 6.56,
+     "erp": 28.78,
+     "email": 37.11,
+     "files": 61.56,
+     "analytics": 47.11
+    }
+   },
+   {
+    "policy": "as-planned",
+    "weightedDowntime": 976.1,
+    "backAtH": {
+     "identity": 6.56,
+     "erp": 12.11,
+     "email": 20.44,
+     "files": 48.22,
+     "analytics": 61.56
+    }
+   }
+  ],
+  "bruteForceChecked": true,
+  "bestWeightedDowntime": 976.1,
+  "bestOrder": [
+   "identity",
+   "erp",
+   "email",
+   "files",
+   "analytics"
+  ],
+  "greedyIsOptimal": true,
+  "weightsNote": "Cost per hour is your input: a relative weight for an hour of each system being down. It is not data about any company."
+ },
+ "trap": {
+  "policy": "as-planned",
+  "orderedAtH": -1,
+  "moveStartsAfterH": 6.0,
+  "failedFirstAttempt": false,
+  "totalCostPerH": 110.0,
+  "weightedDowntime": 1521.1,
+  "lastBackAtH": 14.33,
+  "systems": [
+   {
+    "id": "x",
+    "name": "X",
+    "tb": 10.0,
+    "costPerH": 10.0,
+    "needs": [],
+    "pipeHours": 2.78,
+    "startH": 6.0,
+    "backAtH": 8.78
+   },
+   {
+    "id": "a",
+    "name": "A",
+    "tb": 10.0,
+    "costPerH": 0.0,
+    "needs": [],
+    "pipeHours": 2.78,
+    "startH": 8.78,
+    "backAtH": 11.56
+   },
+   {
+    "id": "b",
+    "name": "B",
+    "tb": 10.0,
+    "costPerH": 100.0,
+    "needs": [
+     "a"
+    ],
+    "pipeHours": 2.78,
+    "startH": 11.56,
+    "backAtH": 14.33
+   }
+  ],
+  "policies": [
+   {
+    "policy": "one-block",
+    "weightedDowntime": 1576.7,
+    "backAtH": {
+     "x": 14.33,
+     "a": 14.33,
+     "b": 14.33
+    }
+   },
+   {
+    "policy": "largest-first",
+    "weightedDowntime": 1521.1,
+    "backAtH": {
+     "x": 8.78,
+     "a": 11.56,
+     "b": 14.33
+    }
+   },
+   {
+    "policy": "shared",
+    "weightedDowntime": 1548.9,
+    "backAtH": {
+     "x": 11.56,
+     "a": 11.56,
+     "b": 14.33
+    }
+   },
+   {
+    "policy": "as-planned",
+    "weightedDowntime": 1521.1,
+    "backAtH": {
+     "x": 8.78,
+     "a": 11.56,
+     "b": 14.33
+    }
+   }
+  ],
+  "bruteForceChecked": true,
+  "bestWeightedDowntime": 1298.9,
+  "bestOrder": [
+   "a",
+   "b",
+   "x"
+  ],
+  "greedyIsOptimal": false,
+  "weightsNote": "Cost per hour is your input: a relative weight for an hour of each system being down. It is not data about any company."
+ },
+ "unchecked": {
+  "policy": "as-planned",
+  "orderedAtH": -1,
+  "moveStartsAfterH": 6.0,
+  "failedFirstAttempt": false,
+  "totalCostPerH": 36.0,
+  "weightedDowntime": 549.3,
+  "lastBackAtH": 31.0,
+  "systems": [
+   {
+    "id": "s8",
+    "name": "S8",
+    "tb": 10.0,
+    "costPerH": 8.0,
+    "needs": [],
+    "pipeHours": 2.78,
+    "startH": 6.0,
+    "backAtH": 8.78
+   },
+   {
+    "id": "s7",
+    "name": "S7",
+    "tb": 10.0,
+    "costPerH": 7.0,
+    "needs": [],
+    "pipeHours": 2.78,
+    "startH": 8.78,
+    "backAtH": 11.56
+   },
+   {
+    "id": "s6",
+    "name": "S6",
+    "tb": 10.0,
+    "costPerH": 6.0,
+    "needs": [],
+    "pipeHours": 2.78,
+    "startH": 11.56,
+    "backAtH": 14.33
+   },
+   {
+    "id": "s5",
+    "name": "S5",
+    "tb": 10.0,
+    "costPerH": 5.0,
+    "needs": [],
+    "pipeHours": 2.78,
+    "startH": 14.33,
+    "backAtH": 17.11
+   },
+   {
+    "id": "s4",
+    "name": "S4",
+    "tb": 10.0,
+    "costPerH": 4.0,
+    "needs": [],
+    "pipeHours": 2.78,
+    "startH": 17.11,
+    "backAtH": 19.89
+   },
+   {
+    "id": "s3",
+    "name": "S3",
+    "tb": 10.0,
+    "costPerH": 3.0,
+    "needs": [],
+    "pipeHours": 2.78,
+    "startH": 19.89,
+    "backAtH": 22.67
+   },
+   {
+    "id": "s2",
+    "name": "S2",
+    "tb": 10.0,
+    "costPerH": 2.0,
+    "needs": [],
+    "pipeHours": 2.78,
+    "startH": 22.67,
+    "backAtH": 25.44
+   },
+   {
+    "id": "s1",
+    "name": "S1",
+    "tb": 10.0,
+    "costPerH": 1.0,
+    "needs": [],
+    "pipeHours": 2.78,
+    "startH": 25.44,
+    "backAtH": 28.22
+   },
+   {
+    "id": "s0",
+    "name": "S0",
+    "tb": 10.0,
+    "costPerH": 0.0,
+    "needs": [],
+    "pipeHours": 2.78,
+    "startH": 28.22,
+    "backAtH": 31.0
+   }
+  ],
+  "policies": [
+   {
+    "policy": "one-block",
+    "weightedDowntime": 1116.0,
+    "backAtH": {
+     "s0": 31.0,
+     "s1": 31.0,
+     "s2": 31.0,
+     "s3": 31.0,
+     "s4": 31.0,
+     "s5": 31.0,
+     "s6": 31.0,
+     "s7": 31.0,
+     "s8": 31.0
+    }
+   },
+   {
+    "policy": "largest-first",
+    "weightedDowntime": 882.7,
+    "backAtH": {
+     "s0": 8.78,
+     "s1": 11.56,
+     "s2": 14.33,
+     "s3": 17.11,
+     "s4": 19.89,
+     "s5": 22.67,
+     "s6": 25.44,
+     "s7": 28.22,
+     "s8": 31.0
+    }
+   },
+   {
+    "policy": "shared",
+    "weightedDowntime": 1116.0,
+    "backAtH": {
+     "s0": 31.0,
+     "s1": 31.0,
+     "s2": 31.0,
+     "s3": 31.0,
+     "s4": 31.0,
+     "s5": 31.0,
+     "s6": 31.0,
+     "s7": 31.0,
+     "s8": 31.0
+    }
+   },
+   {
+    "policy": "as-planned",
+    "weightedDowntime": 549.3,
+    "backAtH": {
+     "s0": 31.0,
+     "s1": 28.22,
+     "s2": 25.44,
+     "s3": 22.67,
+     "s4": 19.89,
+     "s5": 17.11,
+     "s6": 14.33,
+     "s7": 11.56,
+     "s8": 8.78
+    }
+   }
+  ],
+  "bruteForceChecked": false,
+  "bestWeightedDowntime": null,
+  "bestOrder": [],
+  "greedyIsOptimal": null,
+  "weightsNote": "Cost per hour is your input: a relative weight for an hour of each system being down. It is not data about any company."
+ }
+}

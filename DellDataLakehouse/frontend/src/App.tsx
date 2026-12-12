@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchQuery, fetchTour, fetchCounterfactual } from "./api";
+import { fetchAnatomy, fetchQuery, fetchTour, fetchCounterfactual, fetchCompaction } from "./api";
 import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
 import type { Counterfactual } from "./types";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
@@ -9,6 +9,8 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { QueryPathView } from "./components/QueryPathView";
 import { QueryControls } from "./components/QueryControls";
+import { CompactionPanel } from "./components/CompactionPanel";
+import type { CompactionInputs } from "./components/CompactionPanel";
 import { QueryCounters } from "./components/QueryCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -19,6 +21,7 @@ import type {
   LakehouseAnatomy,
   QueryState,
   SourceLedger,
+  CompactionResponse,
 } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
@@ -159,6 +162,32 @@ export function App() {
       .catch((e) => setError(String(e)));
   }, [level, cfWanted]);
 
+  // DCI-185: the small-files question, off until asked for (#small-files).
+  const [smallFiles, setSmallFiles] = useState(() => window.location.hash === "#small-files");
+  const [compaction, setCompaction] = useState<CompactionResponse | null>(null);
+  const [inputs, setInputs] = useState<CompactionInputs>({
+    filesPerH: 240,
+    hotShare: 0.8,
+    compactionCostS: 600,
+    intervalH: null,
+  });
+  useEffect(() => {
+    if (!smallFiles) return;
+    let live = true;
+    // Untouched inputs send no parameters, so a static snapshot answers them.
+    fetchCompaction({
+      ...(inputs.filesPerH !== 240 && { files_per_h: inputs.filesPerH }),
+      ...(inputs.hotShare !== 0.8 && { hot_share: inputs.hotShare }),
+      ...(inputs.compactionCostS !== 600 && { compaction_cost_s: inputs.compactionCostS }),
+      ...(inputs.intervalH !== null && { interval_h: inputs.intervalH }),
+    })
+      .then((d) => live && setCompaction(d))
+      .catch((e) => live && setError(String(e)));
+    return () => {
+      live = false;
+    };
+  }, [smallFiles, inputs, level]);
+
   const state = trace[cursor] ?? null;
   // What is lit in the other design's pane: what the trace lights, plus each
   // promoted part whose litWith regions are lit, minus the parts that design
@@ -212,6 +241,7 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      setSmallFiles(window.location.hash === "#small-files");
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -359,6 +389,16 @@ export function App() {
               onClick={() => setPage(page === "compare" ? "query" : "compare")}
             >
               {page === "compare" ? "Back to the single map" : "Compare side by side"}
+            </button>{" "}
+            <button
+              className="poweron-tour-link"
+              aria-pressed={smallFiles}
+              onClick={() => {
+                window.location.hash = smallFiles ? "" : "small-files";
+                setSmallFiles(!smallFiles);
+              }}
+            >
+              {smallFiles ? "Hide small files" : "Small files in the lake table"}
             </button>
           </div>
           <div className="stage">
@@ -425,6 +465,9 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {smallFiles && compaction && (
+                <CompactionPanel data={compaction} inputs={inputs} onInputs={setInputs} />
+              )}
               {sql && (
                 <details className="sql-block">
                   <summary>The query this trace follows</summary>
@@ -467,6 +510,7 @@ export function App() {
             <QueryCounters
               state={state}
               ledger={ledger}
+              lakeNote={smallFiles ? compaction?.ledgerNote : undefined}
               stepIndex={cursor}
               stepCount={trace.length}
             />

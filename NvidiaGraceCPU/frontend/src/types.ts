@@ -189,3 +189,52 @@ export interface Counterfactual {
   anatomy: NodeAnatomy;
   litWith: Record<string, string[]>;
 }
+
+// GET /api/capplan (DCI-198): cap or count under the rack's fixed budget.
+export type Overlap = "roofline" | "additive";
+
+export interface CapRow {
+  nodes: number;
+  fGhz: number;
+  coresWatts: number;
+  memoryWatts: number;
+  restWatts: number;
+  nodeWatts: number;
+  rackWatts: number;
+  throughput: number;
+  costPerUnit: number;
+}
+
+export interface CapPlan {
+  overlap: Overlap;
+  overlapName: string;
+  m: number;
+  budgetWatts: number;
+  slots: number;
+  nodeCost: number;
+  energyPrice: number;
+  pue: number;
+  intro: string;
+  overlapNote: string;
+  verdict: string;
+  otherModel: string;
+  sameReading: string;
+  howToCap: string;
+  uncapped: CapRow;
+  filled: CapRow;
+  rows: CapRow[];
+  throughputGainPct: number;
+  costChangePct: number;
+  breakEvenKind: "always" | "never" | "below" | "above";
+  breakEvenNodeCost: number | null;
+  cheapestNodes: number;
+  energyOptimalGhz: number;
+  lowClock: {
+    nodes: number;
+    fGhz: number;
+    rackWatts: number;
+    throughputLossPct: number;
+    savingPerYear: number;
+  };
+  estimates: string[];
+}

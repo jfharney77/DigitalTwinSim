@@ -631,3 +631,13 @@ select:hover {
 .fit-table .fit-yes {
   color: var(--dell-blue);
 }
+
+/* DCI-181: the fan-layout chips above the map. */
+.layout-chips {
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.layout-note {
+  margin-bottom: 8px;
+}

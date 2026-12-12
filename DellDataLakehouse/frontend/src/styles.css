@@ -662,3 +662,88 @@ select:hover {
   line-height: 1.45;
   overflow-x: auto;
 }
+
+/* DCI-185: the small-files panel. */
+.sf-panel {
+  margin-top: 16px;
+}
+.sf-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.sf-lead {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sf-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 11px;
+  align-items: center;
+}
+.sf-inputs input {
+  width: 130px;
+  vertical-align: middle;
+}
+.sf-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+/* The charts sit on the page, not on the diagram's ground, so they take the
+   page's ink in both themes. */
+.app.dell .sf-charts {
+  --txt: var(--dell-text);
+  --txt-dim: var(--dell-muted);
+  --accent: var(--dell-blue);
+  --line: var(--dell-muted);
+}
+.sf-charts figure {
+  margin: 8px 0;
+}
+.sf-charts figcaption {
+  font-size: 11px;
+  color: var(--txt-dim);
+}
+.sf-axes line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.sf-charts text {
+  font-size: 9px;
+  fill: var(--txt);
+}
+.sf-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.sf-best line,
+.sf-cap line {
+  stroke: var(--txt-dim);
+  stroke-width: 1;
+}
+.sf-cap line {
+  stroke-dasharray: 3 3;
+}
+.sf-table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.sf-table th,
+.sf-table td {
+  text-align: left;
+  padding: 3px 18px 3px 0;
+}
+.sf-table tr.sf-own td {
+  color: var(--accent);
+  font-weight: 700;
+}
+.sf-ledger-note {
+  margin-top: 6px;
+}
+.app.dell .sf-panel a {
+  display: block;
+  color: var(--dell-blue);
+}

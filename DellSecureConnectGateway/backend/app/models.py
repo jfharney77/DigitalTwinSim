@@ -76,7 +76,7 @@ SupportPhase = Literal[
 
 CaseStatus = Literal["none", "open", "closed"]
 PartStatus = Literal["none", "dispatched", "installed"]
-SessionStatus = Literal["none", "requested", "approved", "open", "ended"]
+SessionStatus = Literal["none", "requested", "approved", "open", "ended", "denied"]
 
 
 class Photo(CamelModel):

@@ -200,3 +200,23 @@ from the modelled head start and is not an NVIDIA figure.
 **Checks run** are in the helper's report to `settle` (pytest for this twin,
 `npm run build`, and `scripts/smoke.sh NvidiaReflex` in light, dark, mobile
 and keyboard modes).
+
+## Frame-time jitter and the clock strip (DCI-180, DCI-211; December 11, 2026)
+
+**No NVIDIA source read for this twin describes a safety margin.** The
+`jitter` scenario is the twin's model of a trade, not a statement of how the
+driver sizes its sleep. Its inputs are estimates: CPU jitter 1.0 ms and GPU
+jitter 1.5 ms (standard deviation, independent, normal) and a latency weight
+of 0.10. No new URL was read.
+
+The margin study runs the trace's own frame loop (`engine.frame_loop`) for
+40,000 frames, seed 7. With no jitter it returns the trace's 13.5 ms from
+input sample to render end. The closed form is the normal loss function,
+E = sigma phi(m/sigma) - m Q(m/sigma), in ms per frame. As a share of GPU
+time it is E / (G + E), which agrees with the simulation to within 0.05
+points at every margin. Dividing by G alone, as the spec's table did, reads
+0.5 points high at no margin; the cause is the denominator, not the floor on
+sampled times.
+
+The clock strip draws the spans each mode row now carries (`spansMs`). The
+trace and every figure in it are unchanged.

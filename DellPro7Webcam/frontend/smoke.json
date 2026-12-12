@@ -1,0 +1,72 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "call",
+      "svg": true,
+      "visible": [".phase", ".shift-desc", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-charts", ".noise-patch"],
+      "text": ["Telemetry", "The call starts in a sunlit room", "The call"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=dusk",
+      "name": "phase-dusk",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["dusk"]
+    },
+    {
+      "hash": "#scenario=switch-1080p30",
+      "name": "scenario-switch-1080p30",
+      "svg": true,
+      "visible": [".phase", ".scenario-select"],
+      "text": ["Telemetry", "SNR 10.3 becomes 29.3"]
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["The frame time caps the light"]
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [".lab-panel", ".lab-controls"],
+      "text": ["Keep the picture clean without a lamp"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell Pro 7 Webcam 4K · WB726 · a photon budget", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Resolution and frame rate"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["Light, a face, a lens, a sensor"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/frame-time-caps-the-light",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["The frame time caps the light", "SNR 19.5"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

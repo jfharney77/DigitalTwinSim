@@ -4,6 +4,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { StackView } from "./components/StackView";
+import { CapacityPanel } from "./components/CapacityPanel";
 import { TaskControls } from "./components/TaskControls";
 import { TaskCounters } from "./components/TaskCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -389,6 +390,7 @@ export function App() {
               stepCount={trace.length}
               economics={economics}
             />
+            <CapacityPanel />
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

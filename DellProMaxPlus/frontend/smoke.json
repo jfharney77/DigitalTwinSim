@@ -9,6 +9,14 @@
       "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
     },
     {
+      "hash": "#phase=resident",
+      "name": "context-resident",
+      "svg": true,
+      "visible": [".context-panel", ".context-note", ".context-max"],
+      "text": ["Context that fits beside the weights", "15,258 tokens", "21.1 tok/s"],
+      "play": { "click": ".context-panel label:has-text('Chunked') input", "watch": ".context-max", "times": 1 }
+    },
+    {
       "hash": "#phase=load",
       "name": "inference-phase-load",
       "svg": true,

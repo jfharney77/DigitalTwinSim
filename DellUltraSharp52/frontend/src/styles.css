@@ -627,3 +627,36 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+.monitor-chips {
+  margin-bottom: 8px;
+}
+.app.dell .monitor-chips button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+.split-row {
+  margin-bottom: 12px;
+}
+.split-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 4px 0;
+}
+.split-bar span {
+  flex-basis: 0;
+}
+.split-key {
+  display: inline-block;
+  margin-right: 10px;
+}
+.split-key i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+}

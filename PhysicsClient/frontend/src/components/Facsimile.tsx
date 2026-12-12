@@ -5,7 +5,7 @@
 
 export type FacsimileShape =
   | "laptop" | "tower" | "server" | "rack" | "storage" | "switch"
-  | "console";
+  | "console" | "aio";
 
 const INK = "#0d1420";
 const EDGE = "#2a3a52";
@@ -40,6 +40,15 @@ export function Facsimile({ shape, size = 100 }: { shape: FacsimileShape; size?:
       aria-label={`${shape} illustration`}
     >
       <rect x={0} y={0} width={100} height={62} rx={3} fill={INK} />
+      {shape === "aio" && (
+        <g>
+          <rect x={16} y={4} width={68} height={42} rx={2} fill={EDGE} />
+          <rect x={19} y={7} width={62} height={33} rx={1} fill="#16233a" />
+          <rect x={45} y={46} width={10} height={8} fill={EDGE} />
+          <rect x={33} y={53} width={34} height={4} rx={1.5} fill={EDGE} />
+          <circle cx={50} cy={43} r={1.2} fill={LED} />
+        </g>
+      )}
       {shape === "laptop" && (
         <g>
           <rect x={18} y={8} width={64} height={34} rx={2} fill={EDGE} />

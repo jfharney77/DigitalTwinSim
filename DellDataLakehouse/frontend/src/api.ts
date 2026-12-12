@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   Counterfactual,
   CatalogCategory,
+  CompactionResponse,
   LakehouseAnatomy,
   QueryResponse,
   UseCase,
@@ -51,5 +52,16 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchCounterfactual(): Promise<Counterfactual> {
   const r = await apiFetch(url("/counterfactual"));
   if (!r.ok) throw new Error(`counterfactual ${r.status}`);
+  return r.json();
+}
+
+export async function fetchCompaction(
+  query: { files_per_h?: number; hot_share?: number; compaction_cost_s?: number; interval_h?: number },
+): Promise<CompactionResponse> {
+  const extra = Object.entries(query)
+    .map(([k, v]) => `&${k}=${v}`)
+    .join("");
+  const r = await apiFetch(url("/compaction") + extra);
+  if (!r.ok) throw new Error(`compaction ${r.status}`);
   return r.json();
 }

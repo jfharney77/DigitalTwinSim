@@ -10,6 +10,7 @@ from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, FRAMES_INTRO, FRAMES_INTRO_TITLE
+from .blur import blur_model
 from .catalog import CATALOG
 from .engine import (
     HOLD_TICKS,
@@ -24,6 +25,7 @@ from .engine import (
 )
 from .leveling import leveled, leveled_all
 from .models import (
+    BlurModel,
     CatalogCategory,
     ChainAnatomy,
     FixedRefreshRow,
@@ -34,11 +36,15 @@ from .models import (
 )
 from .scenarios import (
     ALL_FRAMES as SCENARIO_FRAMES,
+    BLUR_CLIFF_FRAMES,
+    BLUR_CLIFF_ID,
+    BLUR_CLIFF_INFO,
     DEFAULT_ID,
     SCENARIO,
     SCENARIO_ID,
     SCENARIOS,
     simulate_below_the_floor,
+    simulate_blur_cliff,
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -88,6 +94,22 @@ def scenario_response() -> ScenarioFramesResponse:
     )
 
 
+def blur_cliff_response() -> ScenarioFramesResponse:
+    """The blur cliff in the same shape, over its own frames."""
+    base = frames_response()
+    frames = [d for _, batch in BLUR_CLIFF_FRAMES for d in batch]
+    return ScenarioFramesResponse(
+        **{
+            **{name: getattr(base, name) for name in FramesResponse.model_fields},
+            "trace": simulate_blur_cliff(),
+            "fixed_refresh_table": [
+                FixedRefreshRow(**row) for row in fixed_refresh_table(frames)
+            ],
+        },
+        scenario=BLUR_CLIFF_INFO,
+    )
+
+
 @app.get("/api/frames", response_model=FramesResponse | ScenarioFramesResponse)
 def get_frames(
     level: int = Level, scenario: str = DEFAULT_ID
@@ -99,6 +121,8 @@ def get_frames(
         return leveled(frames_response(), level)
     if scenario == SCENARIO_ID:
         return leveled(scenario_response(), level)
+    if scenario == BLUR_CLIFF_ID:
+        return leveled(blur_cliff_response(), level)
     raise HTTPException(
         status_code=404,
         detail=f"unknown scenario {scenario!r}; see /api/scenarios",
@@ -109,6 +133,12 @@ def get_frames(
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The traces this twin can play: the stretch of play and its failure."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/blur", response_model=BlurModel)
+def get_blur(level: int = Level) -> BlurModel:
+    """The persistence-blur strip's formula, speed and limits."""
+    return leveled(blur_model(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

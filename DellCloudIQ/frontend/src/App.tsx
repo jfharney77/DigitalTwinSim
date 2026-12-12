@@ -7,6 +7,7 @@ import {
   fetchTour,
 } from "./api";
 import { ArchitecturePage } from "./components/ArchitecturePage";
+import { CapacityPage } from "./components/CapacityPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { PlatformView } from "./components/PlatformView";
@@ -29,10 +30,17 @@ import { kindSwatches } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "pipeline" | "architecture" | "capabilities" | "usecases" | "tour";
+type Page =
+  | "pipeline"
+  | "capacity"
+  | "architecture"
+  | "capabilities"
+  | "usecases"
+  | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
+  if (h.startsWith("#capacity")) return "capacity";
   if (h.startsWith("#architecture")) return "architecture";
   if (h.startsWith("#capabilities")) return "capabilities";
   if (h.startsWith("#usecases")) return "usecases";
@@ -42,6 +50,7 @@ function pageFromHash(): Page {
 
 const PAGE_HASH: Record<Page, string> = {
   pipeline: "",
+  capacity: "capacity",
   architecture: "architecture",
   capabilities: "capabilities",
   usecases: "usecases",
@@ -124,7 +133,7 @@ export function App() {
         ? `scenario=${scenarioRef.current}`
         : PAGE_HASH[page];
     const h = window.location.hash;
-    const elsewhere = /^#(architecture|capabilities|usecases|tour)/.test(h);
+    const elsewhere = /^#(capacity|architecture|capabilities|usecases|tour)/.test(h);
     // A scenario deep link may put its parameters in either order
     // (#phase=stale&scenario=...), so match the parameter, not a prefix.
     const onPage =
@@ -312,6 +321,12 @@ export function App() {
             Pipeline
           </button>
           <button
+            className={page === "capacity" ? "active" : ""}
+            onClick={() => setPage("capacity")}
+          >
+            Days to full
+          </button>
+          <button
             className={page === "architecture" ? "active" : ""}
             onClick={() => setPage("architecture")}
           >
@@ -345,6 +360,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "capacity" && <CapacityPage />}
       {page === "architecture" && <ArchitecturePage />}
       {page === "capabilities" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}

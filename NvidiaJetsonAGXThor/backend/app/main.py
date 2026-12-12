@@ -11,6 +11,7 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, LOOP_INTRO, LOOP_INTRO_TITLE
 from .catalog import CATALOG
+from .chunking import chunking
 from .developer import (
     SCENARIO as DEVELOPER_SCENARIO,
     SCENARIO_ID as DEVELOPER_ID,
@@ -21,6 +22,7 @@ from .engine import arithmetic, simulate
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    ChunkingResponse,
     LoopResponse,
     OverrunResponse,
     RobotAnatomy,
@@ -111,6 +113,14 @@ def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The traces this twin can play: the control cycle, its failure, and
     the former default as a counterfactual."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/chunking", response_model=ChunkingResponse)
+def get_chunking(level: int = Level) -> ChunkingResponse:
+    """Deadline or buffer (DCI-203): the same loop with the model called
+    every h ticks and the last chunk of actions played meanwhile. A separate
+    answer: the trace and its counters are untouched."""
+    return leveled(chunking(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

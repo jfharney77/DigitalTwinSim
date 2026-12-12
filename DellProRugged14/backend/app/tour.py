@@ -1,6 +1,6 @@
 """The narrated tour of the Dell Pro Rugged 14 — pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: eight beats
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats
 that move a camera across the power map, peel it from the parts that use
 power (panel, processor, memory, radios) to the battery bays and then to the
 bus and selector that join them, pin the shift trace at the moments that
@@ -388,6 +388,62 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
         ),
         TourStep(
             id="spare-seated",
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "It is winter, -29 °C outside. A fully charged spare battery was left "
+                        "in the vehicle for an hour and a half before the worker brings it in "
+                        "and seats it. The laptop has switched off. What can that battery do?"
+                    ),
+                    standard=(
+                        "At -29 °C a fully charged spare has been in the vehicle for 90 minutes. "
+                        "It is seated in a laptop that has lost power. What happens?"
+                    ),
+                    expert="-29 °C, spare cold for 90 min, machine off. Outcome on seating?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="It starts the laptop at once, because a full battery is a full battery",
+                        standard="It boots the machine normally: it is fully charged",
+                        expert="Boots: it is full",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice=(
+                            "It cannot start the laptop. It is full, but too cold to give power "
+                            "out as fast as starting up needs"
+                        ),
+                        standard=(
+                            "It cannot boot the machine: full, but too cold to give the 26 W a "
+                            "boot asks for"
+                        ),
+                        expert="Cannot deliver 26 W; no boot",
+                    )),
+                    TourChoice(text=L(
+                        novice="It charges itself back up from the laptop first, then starts it",
+                        standard="It takes a short charge from the system first, then boots",
+                        expert="Charges, then boots",
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "A cold battery resists giving energy out. In this twin's model a full "
+                        "pack needs to be warmer than about -21.5 °C to give the 26 watts that "
+                        "starting up takes, and after 90 minutes in the vehicle the spare is "
+                        "about -28.9 °C. A spare kept in an inside pocket would have started "
+                        "the laptop. The figures for the battery are estimates."
+                    ),
+                    standard=(
+                        "In the cold model a full pack needs to be above about -21.5 °C to give "
+                        "26 W. After 90 minutes at -29 °C the spare is at about -28.9 °C, so it "
+                        "cannot boot the machine. A pocket-warm spare can. The pack constants "
+                        "are estimates."
+                    ),
+                    expert=(
+                        "Boot floor about -21.5 °C at full charge; spare at -28.9 °C. No boot. "
+                        "Constants estimated."
+                    ),
+                ),
+            ),
             title="A charged spare goes in",
             script=L(
                 novice=(
@@ -419,6 +475,38 @@ def build_tour(anatomy: LaptopAnatomy) -> Tour:
             layer_reveal=_BUS,
             trace_cursor=6,
             duration_ms=24_000,
+        ),
+        TourStep(
+            id="spare-in-the-truck",
+            title="The spare in the truck",
+            script=L(
+                novice=(
+                    "Everything so far happened on a mild day. In the deep cold a full battery "
+                    "is not the same as a usable one. Batteries push energy out more slowly the "
+                    "colder they get, and a laptop asks for a steady number of watts. So a "
+                    "spare that rode in an inside pocket can take over, while the same spare "
+                    "left in the truck for an hour and a half cannot even start the machine. "
+                    "The map here still shows the mild day. The cold version of the whole "
+                    "shift is on the shift page, under conditions."
+                ),
+                standard=(
+                    "This trace is a mild day. At -29 °C the pack's resistance is many times "
+                    "higher, and at a constant load it reaches its cut-off voltage with charge "
+                    "left. A spare carried in a pocket can boot and run the machine; one left "
+                    "in the vehicle for 90 minutes cannot. Dell rates the pack to discharge "
+                    "only down to -20 °C. The cold shift is on the shift page, under "
+                    "conditions."
+                ),
+                expert=(
+                    "Mild trace shown. At -29 °C a 90-minute vehicle spare cannot boot; a "
+                    "pocket spare can. Pack rated to -20 °C. Cold shift on the shift page."
+                ),
+            ),
+            camera=power,
+            region_ids=["bay-right", "latch-left", "selector", "bus"],
+            layer_reveal=_BUS,
+            trace_cursor=6,
+            duration_ms=26_000,
         ),
         TourStep(
             id="the-same-swap-mirrored",

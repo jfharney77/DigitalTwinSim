@@ -9,9 +9,12 @@
         ".poweron-desc",
         ".tw-traceviz .tw-tl",
         ".tw-traceviz .tw-viz",
-        "[data-flow-legend]"
+        "[data-flow-legend]",
+        ".margin-panel .margin-bar"
       ],
       "text": [
+        "Which limit binds",
+        "Binding limit: slots",
         "Telemetry",
         "Racked and plumbed, dry and dark"
       ],

@@ -141,3 +141,52 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// Another build (DCI-217) and the cold shift (DCI-218).
+export interface BuildFact {
+  label: string;
+  value: string;
+  provenance: "Dell" | "reported" | "estimate" | "illustrative";
+  url: string | null;
+  read: string | null;
+}
+
+export interface BuildShiftResponse extends ShiftResponse {
+  model: string;
+  secondBay: string;
+  panelLabel: string;
+  powerLostAtSeconds: number | null;
+  unservedWhTotal: number;
+  facts: BuildFact[];
+}
+
+export interface ColdShiftState extends ShiftState {
+  leftBayTempC: number | null;
+  rightBayTempC: number | null;
+  leftBayAvailW: number | null;
+  rightBayAvailW: number | null;
+  powered: boolean;
+  offSeconds: number;
+  chargeNote: string;
+}
+
+export interface ColdCase {
+  id: string;
+  label: string;
+  powerInterruptions: number;
+  powerLostAtSeconds: number | null;
+  deliveredWh: number;
+  unservedWh: number;
+  offSeconds: number;
+}
+
+export interface ColdShiftResponse extends ShiftResponse {
+  trace: ColdShiftState[];
+  model: string;
+  spare: string;
+  bootWatts: number;
+  bootThresholdC: number;
+  cases: ColdCase[];
+  caveats: string[];
+  provenance: BuildFact[];
+}

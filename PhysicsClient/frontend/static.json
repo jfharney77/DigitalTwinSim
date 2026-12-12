@@ -2,12 +2,14 @@
   "params": {
     "product": [
       "alienware",
-      "promax"
+      "promax",
+      "pro"
     ],
     "view": [
       "aw-laptop",
       "aw-desktop",
-      "promax"
+      "promax",
+      "aio"
     ]
   },
   "postBodies": {

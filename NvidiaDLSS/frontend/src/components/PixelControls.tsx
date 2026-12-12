@@ -1,3 +1,4 @@
+import { FIXED_SHARE_SCENARIO } from "../api";
 import type { ScenarioInfo } from "../types";
 
 export function PixelControls({
@@ -63,7 +64,11 @@ export function PixelControls({
       )}
       {failure && current && (
         <div className="mini scenario-note" style={{ marginTop: 8 }}>
-          <strong>When it goes wrong: {current.name}.</strong> {current.summary}
+          <strong>
+            {current.id === FIXED_SHARE_SCENARIO ? "What if" : "When it goes wrong"}:{" "}
+            {current.name}.
+          </strong>{" "}
+          {current.summary}
           <br />
           <strong>What still holds.</strong> {current.holds}
           <br />

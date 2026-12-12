@@ -8,10 +8,17 @@ from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import AGENT_INTRO, AGENT_INTRO_TITLE, ANATOMY
+from .capacity import capacity_response
 from .catalog import CATALOG
 from .engine import economics, simulate
 from .leveling import leveled, leveled_all
-from .models import AgentResponse, CatalogCategory, StackAnatomy, UseCase
+from .models import (
+    AgentResponse,
+    CapacityResponse,
+    CatalogCategory,
+    StackAnatomy,
+    UseCase,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -40,6 +47,13 @@ def get_agent(level: int = Level) -> AgentResponse:
         ),
         level,
     )
+
+
+@app.get("/api/capacity", response_model=CapacityResponse)
+def get_capacity(level: int = Level) -> CapacityResponse:
+    """The queue as a function of the workgroup's load (DCI-165). Not the
+    trace, which stays one task behind two."""
+    return leveled(capacity_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

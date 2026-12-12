@@ -735,4 +735,68 @@ CATALOG: list[CatalogCategory] = [
             ),
         ],
     ),
+    CatalogCategory(
+        id="rugged-13",
+        name="Pro Rugged 13 siblings",
+        blurb=(
+            "The fully rugged 13-inch machines that share the 53.5 Wh pack and the two bays. "
+            "The shift page can run this twin's day on either of them. Each figure says whether "
+            "it is Dell's, reported by a reviewer, or this twin's estimate."
+        ),
+        limits="A separate product line from the Pro Rugged 14, not an option on it",
+        region_ids=["panel", "bay-left", "bay-right"],
+        options=[
+            CatalogOption(
+                id="ra13250",
+                name="Pro Rugged 13 RA13250",
+                summary="Dell: 13.3 in at 1,400 nits, two swappable 53.5 Wh batteries, from 2.40 kg.",
+                details=L(
+                    standard=(
+                        "Dell's owner's manual: a 13.3-inch 1920 x 1080 panel at 1,400 nits "
+                        "typical and 7.5 W at most, two swappable batteries (primary and "
+                        "optional), operation from -29 to 63 °C, from 2.40 kg. Dell's New Zealand "
+                        "configurator lists the second battery with airbay cover options, so it "
+                        "can be bought with one pack and a blank. On the shift page that build "
+                        "loses power partway through the day."
+                    ),
+                    novice=(
+                        "This is a smaller, tougher laptop from the same family. Its screen is "
+                        "13.3 inches and very bright, 1,400 nits, so it can be read in full sun. "
+                        "Like the larger one it has two battery slots. It can be bought with a "
+                        "battery in both, or with a blank cover in the second slot, and then it "
+                        "cannot change batteries while running. These figures are Dell's own."
+                    ),
+                    expert=(
+                        "Dell: 13.3 in FHD, 1,400 nit, 7.5 W max; two swappable 53.5 Wh; -29 to "
+                        "63 °C; from 2.40 kg. Airbay cover option (NZ configurator)."
+                    ),
+                ),
+            ),
+            CatalogOption(
+                id="pr713260",
+                name="Pro Rugged 13 Extreme PR713260 (2026 refresh)",
+                summary="Reported: Core Ultra Series 3, IP66, 1.82 m drops, up to two batteries.",
+                details=L(
+                    standard=(
+                        "Reported by StorageReview and Notebookcheck, with no Dell page for it "
+                        "read here: Core Ultra 5 335, 5 338H or X7 368H, 13.3 inches at up to "
+                        "1,400 nits, up to two hot-swappable 53.5 Wh batteries, IP66, six-foot "
+                        "drops, -29 to 63 °C, from 2.41 kg. Dell's claim of a cold boot on "
+                        "battery down to -20 °C is reported by Notebookcheck."
+                    ),
+                    novice=(
+                        "This is the newer version of the small tough laptop. What is written "
+                        "here comes from technology news sites rather than from a Dell page: "
+                        "newer processors, strong protection against water and dust, two battery "
+                        "slots, and a claim that it can start from its battery in weather as cold "
+                        "as -20 °C."
+                    ),
+                    expert=(
+                        "Reported: Series 3, 13.3 in up to 1,400 nit, two 53.5 Wh hot swap, IP66, "
+                        "-29 to 63 °C, 2.41 kg, claimed cold boot -20 °C."
+                    ),
+                ),
+            ),
+        ],
+    ),
 ]

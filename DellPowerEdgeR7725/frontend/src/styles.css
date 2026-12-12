@@ -600,3 +600,38 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Scenario picker and the drive-heat panel (DCI-178). */
+.scenario-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.app.dell .scenario-picker button.active {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.thermal-panel h2 {
+  font-size: 15px;
+  margin: 12px 0 4px;
+}
+.thermal-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px 16px;
+  margin: 8px 0;
+}
+.thermal-figures dt,
+.thermal-constants dd {
+  font-size: 12px;
+  opacity: 0.75;
+}
+.thermal-figures dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.thermal-constants dd {
+  margin: 0 0 8px;
+}

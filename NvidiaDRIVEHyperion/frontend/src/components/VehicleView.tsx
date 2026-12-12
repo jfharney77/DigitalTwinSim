@@ -1,5 +1,8 @@
+import { useEffect, useState } from "react";
+import { AuthorityLedger, BAND } from "./AuthorityLedger";
 import type {
   ChannelState,
+  DriveState,
   RegionKind,
   VehicleAnatomy,
   VehicleRegion,
@@ -30,6 +33,19 @@ const CHANNEL_TAG: Record<ChannelState, string> = {
   driving: "IN AUTHORITY",
   faulted: "FAULT",
 };
+
+// A phone-width window, where the ledger's ribbon keeps its last few chapters.
+function useNarrow(): boolean {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 640px)");
+    const update = () => setNarrow(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return narrow;
+}
 
 const ERROR = "#e0685a";
 // The same red, lifted for text on a region's fill (5.5:1 there; the line
@@ -77,6 +93,7 @@ export function VehicleView({
   camera: tourCamera,
   regionLook,
   channelStates,
+  ledger,
 }: {
   anatomy: VehicleAnatomy;
   // What each channel is doing, A first; omit on pages with no trace.
@@ -93,6 +110,9 @@ export function VehicleView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // The trace and the cursor: draws the authority ledger in a band under the
+  // map. Without it (and in the tour) the map draws exactly as before.
+  ledger?: { trace: DriveState[]; cursor: number };
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -115,16 +135,21 @@ export function VehicleView({
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: { x: number }) => r.x + MARGIN;
   const ry = (r: { y: number }) => r.y + MARGIN;
+  const narrow = useNarrow();
   const lanes = lanesOf(anatomy.regions);
   const stateOf = (channel: string): ChannelState | undefined =>
     channelStates?.[channel === "a" ? 0 : 1];
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
+  // With the ledger the box is taller, at rest and zoomed alike, so the map
+  // does not change height when the reader zooms.
+  const grow = ledger ? (H + 4 + BAND) / (H + 4) : 1;
   const viewBox = camera
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
-        camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
+        (camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)) * grow
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W} ${H + 4 + (ledger ? BAND : 0)}`;
+  const laneB = lanes.find((l) => l.channel === "b");
 
   return (
     <MapFrame map={a11yMap}>
@@ -315,6 +340,15 @@ export function VehicleView({
       >
         THE VEHICLE: steering and brakes, not NVIDIA's
       </text>
+      {ledger && (
+        <AuthorityLedger
+          {...ledger}
+          compact={narrow}
+          width={W}
+          top={H + 4}
+          laneB={laneB && { x: rx(laneB), y: ry(laneB), w: laneB.w }}
+        />
+      )}
     </svg>
     </MapFrame>
   );

@@ -120,3 +120,34 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The grant-lifetime planner (backend/app/ttl.py).
+export interface TtlInputs {
+  sessions: number;
+  engineRate: number;
+  detectDelayS: number | null;
+  jitter: number;
+  targetLoad: number;
+  ttlS: number;
+}
+
+export interface TtlRow {
+  ttlS: number;
+  decisionsPerS: number;
+  load: number;
+  meanDecisionS: number | null;
+  exposureNoPushS: number;
+  exposurePushS: number | null;
+  stormRenewals: number | null;
+  stormRenewalsRedrawn: number | null;
+}
+
+export interface TtlResponse {
+  inputs: TtlInputs;
+  chosen: TtlRow;
+  rows: TtlRow[];
+  ttlFloorS: number;
+  ttlFloorAtTargetS: number;
+  burstDrainS: number;
+  estimates: string[];
+}

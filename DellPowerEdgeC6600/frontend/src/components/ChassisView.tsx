@@ -1,9 +1,12 @@
 import type {
   ChassisAnatomy,
   ChassisRegion,
+  PowerOnState,
   RegionKind,
   SledPhase,
 } from "../types";
+import { FanOverlay } from "./FanOverlay";
+import { setBy } from "../fanGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven enclosure map: draws whatever regions the backend sends, so a
@@ -74,10 +77,15 @@ export function ChassisView({
   camera: tourCamera,
   regionLook,
   sledPhases,
+  state,
+  previous,
 }: {
   anatomy: ChassisAnatomy;
   // What each sled is doing, sled 1 first; omit on pages with no trace.
   sledPhases?: SledPhase[];
+  // The current and previous trace steps, for the shared-fan overlay.
+  state?: PowerOnState | null;
+  previous?: PowerOnState | null;
   active?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -131,7 +139,7 @@ export function ChassisView({
             sledPhases.map((p, i) => `sled ${i + 1} ${SLED_TAG[p]}`).join(", ") +
             "."
           : ""
-      }`}
+      }${state ? ` ${setBy(state)}.` : ""}`}
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -279,6 +287,7 @@ export function ChassisView({
           })}
         </g>
       )}
+      {state && <FanOverlay state={state} previous={previous} lanes={lanes} margin={MARGIN} />}
       {/* Orientation: a logical map, front at the left. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         FRONT — drive bays, wired per sled

@@ -13,11 +13,18 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { AirflowState, LayoutRow, TowerAnatomy, } from "./types";
+import { layoutBalance } from "./airGlyphs";
 import { Legend } from "@twinsim/twin-ui";
 
 // Seven intakes at full speed in the backend's illustrative model
 // (engine.FULL_SPEED_CFM); used only to scale the arrows.
 const FULL_SPEED_CFM = 480;
+
+const LAYOUT_CHIP: Record<string, string> = {
+  "as-built": "As built",
+  "add-rear-fan": "Plus a rear fan",
+  flipped: "Top and bottom flipped",
+};
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -83,6 +90,9 @@ export function App() {
     null,
   );
   const [layoutRows, setLayoutRows] = useState<LayoutRow[]>([]);
+  // A fan layout picked above the map: a what-if at full speed. Null follows
+  // the trace, and playback returns to it.
+  const [picked, setPicked] = useState<string | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -145,6 +155,7 @@ export function App() {
 
   const run = useCallback(() => {
     if (timer.current !== null || trace.length === 0) return;
+    setPicked(null);
     setCursor((c) => (c >= trace.length - 1 ? 0 : c));
     setRunning(true);
     dwell.current = 0;
@@ -171,13 +182,17 @@ export function App() {
 
   const step = useCallback(() => {
     stop();
+    setPicked(null);
     setCursor((c) => Math.min(c + 1, trace.length - 1));
   }, [trace, stop]);
 
   const reset = useCallback(() => {
     stop();
+    setPicked(null);
     setCursor(0);
   }, [stop]);
+
+  useEffect(() => setPicked(null), [cursor]);
 
   // In-app hash changes (the use-case page's "Go deeper" buttons), the back
   // button, and a #step=/#phase= link typed into an open tab all change the
@@ -205,6 +220,24 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
+
+  const pickedRow = layoutRows.find((r) => r.id === picked) ?? null;
+  // What the map draws: the picked layout's full-speed balance, or this step.
+  const air = pickedRow
+    ? layoutBalance(pickedRow)
+    : state && {
+        layout: undefined,
+        banks: [
+          { id: "fans-front", cfm: state.frontCfm },
+          { id: "fans-bottom", cfm: state.bottomCfm },
+          { id: "fans-top", cfm: state.topCfm },
+        ],
+        rear: state.rearVentCfm,
+        slot: state.slotVentCfm,
+        fanOut: 0,
+        pa: state.pressurePa,
+        unfiltered: state.unfilteredIntakeCfm,
+      };
 
   return (
     <div className="app dell">
@@ -329,23 +362,57 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
+              {anatomy && layoutRows.length > 0 && (
+                <div className="btnrow layout-chips" role="group" aria-label="Fan layout">
+                  <span className="mini">At full speed:</span>
+                  {layoutRows.map((r) => (
+                    <button
+                      key={r.id}
+                      className={picked === r.id ? "primary" : ""}
+                      aria-pressed={picked === r.id}
+                      title={r.name}
+                      onClick={() => {
+                        stop();
+                        setPicked(picked === r.id ? null : r.id);
+                      }}
+                    >
+                      {LAYOUT_CHIP[r.id] ?? r.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {pickedRow && (
+                <div className="mini layout-note">
+                  What-if at full speed: {pickedRow.name}. Flows are
+                  illustrative, so the widths show proportions. The trace
+                  below still plays the layout Dell ships; press the chip
+                  again, Step or Run to return to it.
+                </div>
+              )}
               {anatomy && (
                 <TowerView
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  banks={air?.banks}
+                  exits={air ?? undefined}
+                  pressurePa={air?.pa}
+                  unfilteredCfm={air?.unfiltered}
+                  layout={air?.layout}
                   overlay={
-                    <FlowLayer
-                      paths={anatomy.flowPaths}
-                      state={state}
-                      trace={trace}
-                      offset={2.5}
-                    />
+                    pickedRow ? undefined : (
+                      <FlowLayer
+                        paths={anatomy.flowPaths}
+                        state={state}
+                        trace={trace}
+                        offset={2.5}
+                      />
+                    )
                   }
                 />
               )}
-              {anatomy && (
+              {anatomy && !pickedRow && (
                 <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
               {state && (
@@ -368,7 +435,11 @@ export function App() {
                 moving markers at the three fan banks are air blown in; the
                 markers at the rear vents are air leaving with no fan behind
                 them, and each line speeds up with its own airflow in the
-                trace. Watch the exhaust-fan count: it reads
+                trace. The solid arrows are as wide as their air; the
+                column at the lower right is the case pressure, riding the
+                square law, and the ticks along the edges mark where a
+                case above room pressure leaks outward, not measured
+                leaks. Watch the exhaust-fan count: it reads
                 zero on every step, including the one where the graphics
                 card is at its limit. Click a block to pin what it is; the
                 full tour lives under Guided tour.

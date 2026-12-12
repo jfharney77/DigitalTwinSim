@@ -8,6 +8,8 @@ import { UseCasePage } from "./components/UseCasePage";
 import { ChassisView } from "./components/ChassisView";
 import { BootControls } from "./components/BootControls";
 import { BootCounters } from "./components/BootCounters";
+import { LabPage } from "./components/LabPage";
+import { PoePage } from "./components/PoePage";
 import { LevelControl } from "./components/LevelControl";
 import { TourPlayer, TwinLayout } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -17,7 +19,14 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "boot" | "anatomy" | "components" | "usecases" | "tour";
+type Page =
+  | "boot"
+  | "anatomy"
+  | "components"
+  | "usecases"
+  | "poe"
+  | "labs"
+  | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -25,6 +34,8 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#poe")) return "poe";
+  if (h.startsWith("#lab")) return "labs";
   return "boot";
 }
 
@@ -34,6 +45,8 @@ const TABS = [
   { id: "anatomy", label: "Inside the switch" },
   { id: "components", label: "Components & options" },
   { id: "usecases", label: "Use cases" },
+  { id: "poe", label: "PoE planner" },
+  { id: "labs", label: "Lab" },
   { id: "tour", label: "Guided tour" },
 ] as const satisfies readonly { id: Page; label: string }[];
 
@@ -42,6 +55,8 @@ const PAGE_HASH: Record<Page, string> = {
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
+  poe: "poe",
+  labs: "labs",
   tour: "tour",
 };
 
@@ -67,6 +82,12 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
   return null;
 }
 
+const POE_PLAN = "poe-plan";
+
+function scenarioFromHash(): string | null {
+  return window.location.hash === `#scenario=${POE_PLAN}` ? POE_PLAN : null;
+}
+
 // Keep in sync with KIND_STYLE in ChassisView.tsx.
 
 const KIND_LABEL: Record<RegionKind, string> = {
@@ -90,9 +111,12 @@ export function App() {
     // rewrites the hash when it still names another page.
     const want = PAGE_HASH[page];
     const h = window.location.hash;
-    const onPage = want
-      ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+    const onPage =
+      page === "labs"
+        ? h.startsWith("#lab")
+        : want
+          ? h.startsWith(`#${want}`)
+          : !/^#(anatomy|components|usecases|tour|poe|lab)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -100,7 +124,10 @@ export function App() {
   // Follow hash changes made outside the tabs (the use-case page's "Go
   // deeper" buttons, the browser's back/forward) so the URL and page agree.
   useEffect(() => {
-    const onHash = () => setPage(pageFromHash());
+    const onHash = () => {
+      setPage(pageFromHash());
+      if (pageFromHash() === "boot") setScenario(scenarioFromHash());
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -114,6 +141,8 @@ export function App() {
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const level = useLevel();
+  // "Where the PoE watts go": the same trace with three extra fields.
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
@@ -137,19 +166,21 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchBoot()])
+    Promise.all([fetchAnatomy(), fetchBoot(scenario)])
       .then(([an, bt]) => {
         setAnatomy(an);
         setTrace(bt.trace);
         setViz(bt.viz ?? null);
         if (!hashApplied.current) {
           hashApplied.current = true;
-          const start = initialStepFromHash(bt.trace);
+          const start = scenarioFromHash()
+            ? bt.trace.findIndex((s) => s.cableNote)
+            : initialStepFromHash(bt.trace);
           if (start !== null) setCursor(start);
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, scenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (its narration is leveled prose).
@@ -228,6 +259,8 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "poe" && <PoePage />}
+      {page === "labs" && <LabPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -315,6 +348,26 @@ export function App() {
               onClick={() => setPage("tour")}
             >
               Guided tour
+            </button>{" "}
+            <button
+              className="poweron-tour-link poe-toggle"
+              aria-pressed={scenario === POE_PLAN}
+              onClick={() => {
+                const next = scenario ? null : POE_PLAN;
+                setScenario(next);
+                window.history.replaceState(
+                  null,
+                  "",
+                  next ? `#scenario=${next}` : window.location.pathname,
+                );
+                if (next) {
+                  // Go to the step where PoE comes up.
+                  stop();
+                  setCursor((c) => Math.max(c, 10));
+                }
+              }}
+            >
+              {scenario ? "Hide the cable losses" : "Where the PoE watts go"}
             </button>
           </div>
           <div className="stage">
@@ -331,6 +384,9 @@ export function App() {
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
+                  {state.cableNote && (
+                    <p className="poe-note">{state.cableNote}</p>
+                  )}
                 </div>
               )}
               <TraceViz

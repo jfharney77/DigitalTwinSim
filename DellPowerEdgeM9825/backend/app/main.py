@@ -10,7 +10,16 @@ from .anatomy import ANATOMY, POWERON_INTRO, POWERON_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PowerOnResponse, RackAnatomy, UseCase
+from .margins import NOTES, limit_rows, shelf_loss_rows, socket_sweep
+from .models import (
+    CatalogCategory,
+    MarginRequest,
+    MarginResponse,
+    MarginsPage,
+    PowerOnResponse,
+    RackAnatomy,
+    UseCase,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -37,6 +46,27 @@ def get_poweron(level: int = Level) -> PowerOnResponse:
         ),
         level,
     )
+
+
+@app.get("/api/margins", response_model=MarginsPage)
+def get_margins(level: int = Level) -> MarginsPage:
+    """Every limit at the twin's own settings, the socket sweep and the shelf
+    loss rows (``margins.py``)."""
+    return leveled(
+        MarginsPage(
+            current=limit_rows(),
+            socket_sweep=socket_sweep(),
+            shelf_loss=shelf_loss_rows(),
+            notes=NOTES,
+        ),
+        level,
+    )
+
+
+@app.post("/api/margins", response_model=MarginResponse)
+def post_margins(request: MarginRequest) -> MarginResponse:
+    """The same rows at the reader's slider settings. Numbers only."""
+    return limit_rows(request.socket_watts, request.flow_lpm, request.shelves_on)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -264,48 +264,81 @@ CATALOG: list[CatalogCategory] = [
                 ),
             ),
             CatalogOption(
-                id="other-arcs",
-                name="Inherits, variant sets, relocates, payloads, specializes",
+                id="variants-payloads",
+                name="Variant sets and payloads (the V and the P)",
                 summary=(
-                    "The rest of the ordering. Real, widely used, and not "
-                    "modelled by this twin."
+                    "Named alternatives with one selected, and references "
+                    "that can be left unloaded."
+                ),
+                details=L(
+                    standard=(
+                        "A variant set holds named alternatives on a prim, "
+                        "such as a standard and a collaborative mode, and the "
+                        "selection is itself an opinion, settled by strength. "
+                        "A variant is weaker than every local opinion of the "
+                        "layer stack that authored the set, so selecting one "
+                        "does not override a value stated directly. A payload "
+                        "is a reference, weaker than references, that a stage "
+                        "may leave unloaded. Unloading removes its prims and "
+                        "their opinions and writes no file. Both are modelled "
+                        "in the engine and shown in the variants-and-payloads "
+                        "scenario. Not modelled: arcs or selections authored "
+                        "inside a variant."
+                    ),
+                    novice=(
+                        "A variant set is a list of named choices kept on an "
+                        "object, such as a fast mode and a careful mode for a "
+                        "robot, of which one is picked. The pick is a "
+                        "statement like any other, and the stronger file's "
+                        "pick wins. Picking a mode does not beat a value that "
+                        "the same file states directly on the object. A "
+                        "payload is a link to more of the scene that can be "
+                        "left unopened, to keep a large scene quick. Leaving "
+                        "it unopened removes what only it said, and changes no "
+                        "file. The twin's variants-and-payloads scenario shows "
+                        "both."
+                    ),
+                    expert=(
+                        "V: named variants, selection resolved "
+                        "strongest-first; weaker than the authoring stack's "
+                        "local opinions. P: deferrable reference, weaker than "
+                        "R; unload is stage state. Both modelled; arcs and "
+                        "selections inside variants are not."
+                    ),
+                ),
+            ),
+            CatalogOption(
+                id="other-arcs",
+                name="Inherits, relocates, specializes",
+                summary=(
+                    "The rest of the ordering. Real, used, and not modelled "
+                    "by this twin."
                 ),
                 details=L(
                     standard=(
                         "Inherits lets many prims take opinions from a shared "
-                        "class prim. Variant sets hold named alternatives, such "
-                        "as three grippers, of which one is selected. Payloads "
-                        "are references that can be left unloaded to keep a "
-                        "large scene openable. Specializes is a weaker, "
-                        "fallback form of inheritance. Relocates, a newer arc "
-                        "that moves a prim to a different path, is why the "
-                        "acronym is now LIVERPS where older material says "
-                        "LIVRPS. This twin's resolver "
-                        "implements none of these and says so; the factory "
-                        "cell in the trace uses none of them."
+                        "class prim. Specializes is a weaker, fallback form "
+                        "of inheritance. Relocates, a newer arc that moves a "
+                        "prim to a different path, is why the acronym is now "
+                        "LIVERPS where older material says LIVRPS. This "
+                        "twin's resolver implements none of these three and "
+                        "says so."
                     ),
                     novice=(
-                        "OpenUSD has several other ways of combining layers, and "
+                        "OpenUSD has three more ways of combining layers, and "
                         "this twin does not model them. Inherits lets many "
-                        "objects take values from one shared pattern. Variant "
-                        "sets hold named alternatives, such as three different "
-                        "grippers for a robot, of which one is chosen. Payloads "
-                        "are references that can be left unloaded, so that a very "
-                        "large scene can still be opened. Specializes is a "
-                        "weaker, fall-back form of inheritance. Relocates is a "
-                        "newer one that moves an object to a different address. "
-                        "It is the reason the memory aid for the order of "
-                        "strength is now spelled LIVERPS, where older material "
-                        "says LIVRPS. This twin's engine carries out none of "
-                        "these, and says so. The factory cell in the trace uses "
-                        "none of them."
+                        "objects take values from one shared pattern. "
+                        "Specializes is a weaker, fall-back form of "
+                        "inheritance. Relocates is a newer one that moves an "
+                        "object to a different address. It is the reason the "
+                        "memory aid for the order of strength is now spelled "
+                        "LIVERPS, where older material says LIVRPS. This "
+                        "twin's engine carries out none of these, and says so."
                     ),
                     expert=(
-                        "Not modelled: inherits (shared class prims), variant "
-                        "sets (named alternatives), payloads (deferrable "
-                        "references), specializes (fallback inheritance) and "
-                        "relocates, the newer arc behind LIVERPS replacing "
-                        "LIVRPS. The trace's cell uses none."
+                        "Not modelled: inherits (shared class prims), "
+                        "specializes (fallback inheritance) and relocates, the "
+                        "newer arc behind LIVERPS replacing LIVRPS."
                     ),
                 ),
             ),

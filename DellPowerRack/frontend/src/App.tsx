@@ -5,6 +5,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { RackView } from "./components/RackView";
+import { FactoryPanel } from "./components/FactoryPanel";
 import { DeliveryControls } from "./components/DeliveryControls";
 import { DeliveryCounters } from "./components/DeliveryCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -374,6 +375,7 @@ export function App() {
                 than Dell has published. Click a block to
                 pin what it is; the full map lives under Inside the racks.
               </div>
+              <FactoryPanel />
             </div>
           </div>
 

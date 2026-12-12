@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://edc.intel.com/content/www/us/en/design/products/platforms/details/arrow-lake-s/core-ultra-200s-series-processors-datasheet-volume-1-of-2/package-power-control/",
+  "label": "Intel — Core Ultra 200S datasheet, Package Power Control (PL1, PL2, Tau)",
+  "publisher": "edc.intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/graphics/workstations/radeon-pro/w7400.html",
+  "label": "AMD — Radeon Pro W7400 (55 W, from a search summary; the page did not answer)",
+  "publisher": "amd.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-max-slim-desktop/spd/dell-pro-max-fcs1250-slim-desktop/xcto_fcs1250_usx",
+  "label": "Dell — Pro Max Slim (FCS1250) US product page: processors, coolers, graphics, slots (read for the twin's spec on 2026-12-10, not reopened)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/docs/processors/core-ultra/core-ultra-desktop-processors-series-2-brief.html",
+  "label": "Intel — Core Ultra 200S desktop processors brief (base and maximum turbo power)",
+  "publisher": "intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.jarcomputers.com/images/custom/docs/dell-pro-max-small-f0s1250-owners-manual-en-us-1762903828.pdf",
+  "label": "Dell Pro Max Slim FCS1250 Owner's Manual, Rev. A00 (March 2025), third-party mirror: dimensions, rails, connectors, slots, processors",
+  "publisher": "jarcomputers.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/",
+  "label": "NVIDIA — professional desktop GPUs (maximum power and card height)",
+  "publisher": "nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

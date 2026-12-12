@@ -136,6 +136,44 @@ label.field {
   font-size: 11px;
   color: var(--txt-dim);
 }
+.weather-panel {
+  margin-top: 20px;
+}
+.weather-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px 20px;
+}
+.weather-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.weather-result[data-over="true"] {
+  font-weight: 600;
+}
+.weather-day {
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+}
+.weather-winds {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.weather-winds th,
+.weather-winds td {
+  text-align: left;
+  padding: 3px 8px 3px 0;
+  font-weight: 400;
+}
+.weather-winds thead th,
+.weather-winds tr[aria-current="true"] > * {
+  font-weight: 600;
+}
+
 input[type="range"] {
   width: 100%;
   accent-color: var(--accent);

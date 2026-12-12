@@ -1,0 +1,809 @@
+[
+ {
+  "activeRegions": [
+   "sign-in",
+   "host-os"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 0,
+  "credentialBytesInVault": 64,
+  "credentialBytesOnHost": 0,
+  "crossings": [],
+  "cycleCost": 1,
+  "description": "The laptop is running and the user has signed in with a password, which is how a first enrolment begins. Nothing biometric exists yet. ControlVault holds its device keys, which Cisco Talos describes as an AES key and an HMAC key in one-time-programmable memory; the 64 bytes shown is the twin's illustrative size. Host memory holds the session token Windows obtained at sign-in, a Kerberos ticket or a primary refresh token in Microsoft's terms. The ledger classes it as a session, not a credential: it expires, and it lives on the host by design. Credential bytes on the host: 0.",
+  "elapsedMs": 1000,
+  "handlesOnHost": 0,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "session-token",
+    "klass": "session",
+    "label": "Windows session token",
+    "regionId": "host-memory",
+    "sizeBytes": 2048
+   }
+  ],
+  "hostCompromised": false,
+  "label": "Signed in with a password, no fingerprint enrolled",
+  "malwareReadGb": 0.0,
+  "matchResult": "none",
+  "phase": "idle",
+  "referenceBytesOnHost": 0,
+  "sessionBytesOnHost": 2048,
+  "signedIn": true,
+  "step": 0,
+  "templatesEnrolled": 0
+ },
+ {
+  "activeRegions": [
+   "sign-in",
+   "host-os",
+   "host-memory",
+   "usb-link",
+   "secure-processor",
+   "cv-firmware"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 0,
+  "credentialBytesInVault": 64,
+  "credentialBytesOnHost": 0,
+  "crossings": [
+   {
+    "direction": "to-vault",
+    "klass": "command",
+    "label": "Open a session, begin enrolment",
+    "sizeBytes": 64
+   },
+   {
+    "direction": "to-host",
+    "klass": "reference",
+    "label": "Session handle",
+    "sizeBytes": 8
+   }
+  ],
+  "cycleCost": 1,
+  "description": "The user starts enrolment in Windows settings. The request goes down the stack Cisco Talos describes: the Windows Biometric Service, a ControlVault library that offers more than 160 cv_ commands, and a USB driver that serialises each command and sends it to the chip. The first is an open, and the firmware answers with a session handle. The link carries a command one way and a reference the other. The ledger classes every crossing, and the running total of credential bytes sent towards the host is 0. Message sizes are illustrative.",
+  "elapsedMs": 1800,
+  "handlesOnHost": 0,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "session-token",
+    "klass": "session",
+    "label": "Windows session token",
+    "regionId": "host-memory",
+    "sizeBytes": 2048
+   },
+   {
+    "id": "session-handle",
+    "klass": "reference",
+    "label": "ControlVault session handle",
+    "regionId": "host-memory",
+    "sizeBytes": 8
+   }
+  ],
+  "hostCompromised": false,
+  "label": "Enrolment starts — the host opens a session across the link",
+  "malwareReadGb": 0.0,
+  "matchResult": "none",
+  "phase": "enrol",
+  "referenceBytesOnHost": 8,
+  "sessionBytesOnHost": 2048,
+  "signedIn": true,
+  "step": 1,
+  "templatesEnrolled": 0
+ },
+ {
+  "activeRegions": [
+   "fingerprint-reader",
+   "secure-processor",
+   "cv-firmware",
+   "usb-link",
+   "host-os",
+   "sign-in"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 0,
+  "credentialBytesInVault": 92224,
+  "credentialBytesOnHost": 0,
+  "crossings": [
+   {
+    "direction": "to-host",
+    "klass": "reference",
+    "label": "Progress: touch again, capture accepted",
+    "sizeBytes": 8
+   }
+  ],
+  "cycleCost": 5,
+  "description": "The user touches the sensor repeatedly. Cisco Talos lists the fingerprint reader among the peripherals connected to the ControlVault board, so each capture arrives at the secure processor without visiting the host. The ledger shows a raw image of 92,160 bytes (illustrative; sensor resolution is not published) in the secure processor, classed as a credential, since a raw biometric sample is the most sensitive form of the data. What crosses the link towards the host is status: touch again, capture accepted. This is the stage a person actually waits for, half a minute of touching, though it is not the longest stage in the trace.",
+  "elapsedMs": 26800,
+  "handlesOnHost": 0,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "session-token",
+    "klass": "session",
+    "label": "Windows session token",
+    "regionId": "host-memory",
+    "sizeBytes": 2048
+   },
+   {
+    "id": "session-handle",
+    "klass": "reference",
+    "label": "ControlVault session handle",
+    "regionId": "host-memory",
+    "sizeBytes": 8
+   },
+   {
+    "id": "fingerprint-image",
+    "klass": "credential",
+    "label": "Fingerprint image (raw capture)",
+    "regionId": "secure-processor",
+    "sizeBytes": 92160
+   }
+  ],
+  "hostCompromised": false,
+  "label": "Finger on the sensor — the image goes to the chip, not the host",
+  "malwareReadGb": 0.0,
+  "matchResult": "none",
+  "phase": "enrol",
+  "referenceBytesOnHost": 8,
+  "sessionBytesOnHost": 2048,
+  "signedIn": true,
+  "step": 2,
+  "templatesEnrolled": 0
+ },
+ {
+  "activeRegions": [
+   "secure-processor",
+   "cv-firmware",
+   "secure-store",
+   "usb-link",
+   "host-os",
+   "host-drive"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 0,
+  "credentialBytesInVault": 1088,
+  "credentialBytesOnHost": 0,
+  "crossings": [
+   {
+    "direction": "to-host",
+    "klass": "reference",
+    "label": "Object handle for the new template",
+    "sizeBytes": 4
+   }
+  ],
+  "cycleCost": 2,
+  "description": "The firmware builds a template from the captures and stores it as an object in ControlVault's own storage, which Dell calls a secure bank for passwords, biometric templates and security codes. The raw images are dropped from the ledger. Across the link comes an object handle, which Talos notes is a random number and not an address. The host keeps it; the twin draws it on the drive, since it must survive a restart. The ledger now has a 1,024-byte template (illustrative; template size is not published) in the credential store and a 4-byte reference on the host. A reference is useless without the chip that issued it.",
+  "elapsedMs": 28000,
+  "handlesOnHost": 1,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "session-token",
+    "klass": "session",
+    "label": "Windows session token",
+    "regionId": "host-memory",
+    "sizeBytes": 2048
+   },
+   {
+    "id": "session-handle",
+    "klass": "reference",
+    "label": "ControlVault session handle",
+    "regionId": "host-memory",
+    "sizeBytes": 8
+   },
+   {
+    "id": "template",
+    "klass": "credential",
+    "label": "Fingerprint template",
+    "regionId": "secure-store",
+    "sizeBytes": 1024
+   },
+   {
+    "id": "object-handle",
+    "klass": "reference",
+    "label": "Object handle for the template",
+    "regionId": "host-drive",
+    "sizeBytes": 4
+   }
+  ],
+  "hostCompromised": false,
+  "label": "Template built and stored inside; the host gets a handle",
+  "malwareReadGb": 0.0,
+  "matchResult": "none",
+  "phase": "store",
+  "referenceBytesOnHost": 12,
+  "sessionBytesOnHost": 2048,
+  "signedIn": true,
+  "step": 3,
+  "templatesEnrolled": 1
+ },
+ {
+  "activeRegions": [
+   "sign-in",
+   "host-os",
+   "tpm"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 256,
+  "credentialBytesInVault": 1088,
+  "credentialBytesOnHost": 0,
+  "crossings": [],
+  "cycleCost": 2,
+  "description": "Enrolling a finger for Windows Hello also provisions a key. Microsoft's documentation: a public and private key pair is generated, bound to the Trusted Platform Module (TPM) if one is available, and the private key cannot be exported; a PIN or a biometric gesture later releases it for use. This is where Dell's two SafeID options meet. The discrete TPM, standard on Dell commercial PCs and FIPS 140-3 Level 1 certified by Dell's account, holds the key, with the operating system driving the exchange. ControlVault holds the template that decides whether the key may be used. The ledger adds a 256-byte private key (illustrative) in the TPM. That the two combine this way on a ControlVault laptop is the twin's reading of the two vendors' documents, not a Dell statement.",
+  "elapsedMs": 31000,
+  "handlesOnHost": 1,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "session-token",
+    "klass": "session",
+    "label": "Windows session token",
+    "regionId": "host-memory",
+    "sizeBytes": 2048
+   },
+   {
+    "id": "session-handle",
+    "klass": "reference",
+    "label": "ControlVault session handle",
+    "regionId": "host-memory",
+    "sizeBytes": 8
+   },
+   {
+    "id": "template",
+    "klass": "credential",
+    "label": "Fingerprint template",
+    "regionId": "secure-store",
+    "sizeBytes": 1024
+   },
+   {
+    "id": "object-handle",
+    "klass": "reference",
+    "label": "Object handle for the template",
+    "regionId": "host-drive",
+    "sizeBytes": 4
+   },
+   {
+    "id": "hello-private-key",
+    "klass": "credential",
+    "label": "Windows Hello private key",
+    "regionId": "tpm",
+    "sizeBytes": 256
+   }
+  ],
+  "hostCompromised": false,
+  "label": "Windows Hello makes its sign-in key in the TPM",
+  "malwareReadGb": 0.0,
+  "matchResult": "none",
+  "phase": "store",
+  "referenceBytesOnHost": 12,
+  "sessionBytesOnHost": 2048,
+  "signedIn": true,
+  "step": 4,
+  "templatesEnrolled": 1
+ },
+ {
+  "activeRegions": [
+   "sign-in",
+   "host-os",
+   "host-drive",
+   "usb-link",
+   "fingerprint-reader",
+   "cv-firmware"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 256,
+  "credentialBytesInVault": 93248,
+  "credentialBytesOnHost": 0,
+  "crossings": [
+   {
+    "direction": "to-vault",
+    "klass": "command",
+    "label": "Identify: does the finger match this handle?",
+    "sizeBytes": 68
+   }
+  ],
+  "cycleCost": 1,
+  "description": "A cold start has cleared host memory, so the session token is gone from the ledger and the user is signed out. At the lock screen the user touches the sensor. Talos describes what the host does next: it sends a list of object handles to the firmware's fingerprint identify command and asks whether any stored template matches the finger on the reader. Here the list has one entry. The fresh image is a new credential holding, at the reader. Both movements are towards the chip. The host has asked a question it has no way to answer itself.",
+  "elapsedMs": 32500,
+  "handlesOnHost": 1,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "template",
+    "klass": "credential",
+    "label": "Fingerprint template",
+    "regionId": "secure-store",
+    "sizeBytes": 1024
+   },
+   {
+    "id": "object-handle",
+    "klass": "reference",
+    "label": "Object handle for the template",
+    "regionId": "host-drive",
+    "sizeBytes": 4
+   },
+   {
+    "id": "hello-private-key",
+    "klass": "credential",
+    "label": "Windows Hello private key",
+    "regionId": "tpm",
+    "sizeBytes": 256
+   },
+   {
+    "id": "fingerprint-image",
+    "klass": "credential",
+    "label": "Fingerprint image (raw capture)",
+    "regionId": "fingerprint-reader",
+    "sizeBytes": 92160
+   }
+  ],
+  "hostCompromised": false,
+  "label": "Next morning — a cold start, and a finger on the sensor",
+  "malwareReadGb": 0.0,
+  "matchResult": "none",
+  "phase": "capture",
+  "referenceBytesOnHost": 4,
+  "sessionBytesOnHost": 0,
+  "signedIn": false,
+  "step": 5,
+  "templatesEnrolled": 1
+ },
+ {
+  "activeRegions": [
+   "fingerprint-reader",
+   "secure-processor",
+   "cv-firmware",
+   "secure-store"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 256,
+  "credentialBytesInVault": 93248,
+  "credentialBytesOnHost": 0,
+  "crossings": [],
+  "cycleCost": 3,
+  "description": "The match. The secure processor extracts features from the fresh capture, reads the enrolled template out of the credential store, and compares them, all under the ControlVault firmware. Talos calls this a pseudo matching-in-sensor design, adopted to avoid storing fingerprint templates on the host; Dell's datasheet says usage of keys and templates is isolated from the host. Four regions are lit and all four are to the right of the link. The crossing list for this step is empty. This is the moment at which a host-matched design must have the template in host memory, and the contrast table beside the map counts that case with the same function: 2,048 bytes against 0. Compare the DellProMaxPlus twin, whose model weights cross a boundary once and never come back. Here the secret does not cross at all.",
+  "elapsedMs": 32900,
+  "handlesOnHost": 1,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "template",
+    "klass": "credential",
+    "label": "Fingerprint template",
+    "regionId": "secure-store",
+    "sizeBytes": 1024
+   },
+   {
+    "id": "object-handle",
+    "klass": "reference",
+    "label": "Object handle for the template",
+    "regionId": "host-drive",
+    "sizeBytes": 4
+   },
+   {
+    "id": "hello-private-key",
+    "klass": "credential",
+    "label": "Windows Hello private key",
+    "regionId": "tpm",
+    "sizeBytes": 256
+   },
+   {
+    "id": "fingerprint-image",
+    "klass": "credential",
+    "label": "Fingerprint image (raw capture)",
+    "regionId": "secure-processor",
+    "sizeBytes": 92160
+   }
+  ],
+  "hostCompromised": false,
+  "label": "Matched inside the chip, against a template that never leaves",
+  "malwareReadGb": 0.0,
+  "matchResult": "none",
+  "phase": "match",
+  "referenceBytesOnHost": 4,
+  "sessionBytesOnHost": 0,
+  "signedIn": false,
+  "step": 6,
+  "templatesEnrolled": 1
+ },
+ {
+  "activeRegions": [
+   "secure-processor",
+   "cv-firmware",
+   "usb-link",
+   "host-os",
+   "host-memory"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 256,
+  "credentialBytesInVault": 1088,
+  "credentialBytesOnHost": 0,
+  "crossings": [
+   {
+    "direction": "to-host",
+    "klass": "reference",
+    "label": "Result: the offered handle matched",
+    "sizeBytes": 8
+   }
+  ],
+  "cycleCost": 1,
+  "description": "The firmware returns the outcome of the identify command: which of the offered handles matched. The fresh capture leaves the ledger and the template stays in the store. The host gains an 8-byte result (illustrative), a reference like the handle. Running total of credential bytes sent towards the host: still 0. Whether the result is signed by the chip is not stated in the sources read for this twin, and the twin does not claim it. What Talos demonstrated is the other side of that trust: firmware altered to answer yes to any finger was believed by Windows. The host counter says where the secret is. It says nothing about whether the answer is true.",
+  "elapsedMs": 32950,
+  "handlesOnHost": 1,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "template",
+    "klass": "credential",
+    "label": "Fingerprint template",
+    "regionId": "secure-store",
+    "sizeBytes": 1024
+   },
+   {
+    "id": "object-handle",
+    "klass": "reference",
+    "label": "Object handle for the template",
+    "regionId": "host-drive",
+    "sizeBytes": 4
+   },
+   {
+    "id": "hello-private-key",
+    "klass": "credential",
+    "label": "Windows Hello private key",
+    "regionId": "tpm",
+    "sizeBytes": 256
+   },
+   {
+    "id": "match-result",
+    "klass": "reference",
+    "label": "Match result",
+    "regionId": "host-memory",
+    "sizeBytes": 8
+   }
+  ],
+  "hostCompromised": false,
+  "label": "The host receives an answer, and nothing else",
+  "malwareReadGb": 0.0,
+  "matchResult": "match",
+  "phase": "assert",
+  "referenceBytesOnHost": 12,
+  "sessionBytesOnHost": 0,
+  "signedIn": false,
+  "step": 7,
+  "templatesEnrolled": 1
+ },
+ {
+  "activeRegions": [
+   "sign-in",
+   "host-os",
+   "tpm",
+   "host-memory"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 256,
+  "credentialBytesInVault": 1088,
+  "credentialBytesOnHost": 0,
+  "crossings": [],
+  "cycleCost": 2,
+  "description": "The result releases the Windows Hello key. In Microsoft's account, the gesture triggers Windows to use the private key to sign data sent to the identity provider, and what comes back is a token for single sign-on: a Kerberos ticket or a primary refresh token. The TPM does the signing and the key stays in it. The ledger gains a session token of 2,048 bytes (illustrative) in host memory, class session. Two counters now disagree, usefully. Credential bytes on the host is 0: no template, no private key. Session bytes on the host is not, and nothing in SafeID is meant to change that. An operating system that is signed in has to hold proof of it.",
+  "elapsedMs": 33850,
+  "handlesOnHost": 1,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "template",
+    "klass": "credential",
+    "label": "Fingerprint template",
+    "regionId": "secure-store",
+    "sizeBytes": 1024
+   },
+   {
+    "id": "object-handle",
+    "klass": "reference",
+    "label": "Object handle for the template",
+    "regionId": "host-drive",
+    "sizeBytes": 4
+   },
+   {
+    "id": "hello-private-key",
+    "klass": "credential",
+    "label": "Windows Hello private key",
+    "regionId": "tpm",
+    "sizeBytes": 256
+   },
+   {
+    "id": "session-token",
+    "klass": "session",
+    "label": "Windows session token",
+    "regionId": "host-memory",
+    "sizeBytes": 2048
+   }
+  ],
+  "hostCompromised": false,
+  "label": "The TPM-held key signs, and a session token lands on the host",
+  "malwareReadGb": 0.0,
+  "matchResult": "match",
+  "phase": "assert",
+  "referenceBytesOnHost": 4,
+  "sessionBytesOnHost": 2048,
+  "signedIn": true,
+  "step": 8,
+  "templatesEnrolled": 1
+ },
+ {
+  "activeRegions": [
+   "sign-in",
+   "host-os",
+   "host-memory",
+   "host-drive"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 256,
+  "credentialBytesInVault": 1088,
+  "credentialBytesOnHost": 0,
+  "crossings": [],
+  "cycleCost": 8,
+  "description": "The compromised-host step. Malware runs with full host privileges and reads everything the host can read: 32 GB of memory and a 512 GB drive (an illustrative laptop), about twenty minutes of reading and the longest stage here. The engine computes what it finds as the credential bytes inside the regions the map marks as host: 0. The template and the device keys are across the link; the Hello private key is in the TPM. What it does find is the object handle, a reference, and 2,048 bytes of session token, which Microsoft describes as bound to the device but which malware on that device can use while it is valid. So SafeID narrows the loss; it does not cancel it. The session can be revoked and the host rebuilt. The fingerprint, which could never be reissued, was not there to take. The DellThinClient twin makes the same argument about user data, and DellFortZero is about what the stolen session can then reach.",
+  "elapsedMs": 1233850,
+  "handlesOnHost": 1,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "template",
+    "klass": "credential",
+    "label": "Fingerprint template",
+    "regionId": "secure-store",
+    "sizeBytes": 1024
+   },
+   {
+    "id": "object-handle",
+    "klass": "reference",
+    "label": "Object handle for the template",
+    "regionId": "host-drive",
+    "sizeBytes": 4
+   },
+   {
+    "id": "hello-private-key",
+    "klass": "credential",
+    "label": "Windows Hello private key",
+    "regionId": "tpm",
+    "sizeBytes": 256
+   },
+   {
+    "id": "session-token",
+    "klass": "session",
+    "label": "Windows session token",
+    "regionId": "host-memory",
+    "sizeBytes": 2048
+   }
+  ],
+  "hostCompromised": true,
+  "label": "Malware with full host privileges reads memory and the drive",
+  "malwareReadGb": 544.0,
+  "matchResult": "match",
+  "phase": "compromise",
+  "referenceBytesOnHost": 4,
+  "sessionBytesOnHost": 2048,
+  "signedIn": true,
+  "step": 9,
+  "templatesEnrolled": 1
+ },
+ {
+  "activeRegions": [
+   "host-os",
+   "usb-link",
+   "cv-firmware",
+   "secure-processor"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 256,
+  "credentialBytesInVault": 1088,
+  "credentialBytesOnHost": 0,
+  "crossings": [
+   {
+    "direction": "to-vault",
+    "klass": "command",
+    "label": "Commands from the compromised host",
+    "sizeBytes": 64
+   },
+   {
+    "direction": "to-host",
+    "klass": "reference",
+    "label": "Ordinary results (patched firmware)",
+    "sizeBytes": 8
+   }
+  ],
+  "cycleCost": 4,
+  "description": "Counting bytes on the host says where the secret is. It does not say the chip can be trusted, and in 2025 it turned out that, unpatched, it could not. Cisco Talos reported five vulnerabilities, named ReVault, in ControlVault3 and ControlVault3 Plus: four in the firmware (CVE-2025-24311, CVE-2025-25050, CVE-2025-25215, CVE-2025-24922) and an unsafe deserialization in the Windows interface (CVE-2025-24919). Talos showed two attacks. From Windows, a user with no administrator rights could send crafted commands over this link, run code inside the chip, read out its key material and install altered firmware that persists across a Windows reinstall. With the laptop open, an attacker could connect to the board's USB directly and need no login at all, and altered firmware can be made to accept any fingerprint. In every one of those cases the host counter would still read 0. Dell's advisory DSA-2025-053, first published 13 June 2025 and rated critical, covers about 100 Dell Pro, Latitude and Precision models and gives the fixed packages: ControlVault3 5.15.10.14 and ControlVault3 Plus 6.2.26.36, or later. The trace assumes them. Dell's datasheet calls the FIPS 140-3 Level 3 chip tamper-proof. That is Dell's word. A certification is evidence about a design, not a promise about every line of firmware; the DellIDRAC twin makes the same point about another always-on processor, and the sibling DellSafeBIOS twin covers firmware below the operating system.",
+  "elapsedMs": 1293850,
+  "handlesOnHost": 1,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "template",
+    "klass": "credential",
+    "label": "Fingerprint template",
+    "regionId": "secure-store",
+    "sizeBytes": 1024
+   },
+   {
+    "id": "object-handle",
+    "klass": "reference",
+    "label": "Object handle for the template",
+    "regionId": "host-drive",
+    "sizeBytes": 4
+   },
+   {
+    "id": "hello-private-key",
+    "klass": "credential",
+    "label": "Windows Hello private key",
+    "regionId": "tpm",
+    "sizeBytes": 256
+   },
+   {
+    "id": "session-token",
+    "klass": "session",
+    "label": "Windows session token",
+    "regionId": "host-memory",
+    "sizeBytes": 2048
+   }
+  ],
+  "hostCompromised": true,
+  "label": "What the boundary does not promise — the ReVault flaws",
+  "malwareReadGb": 544.0,
+  "matchResult": "match",
+  "phase": "limits",
+  "referenceBytesOnHost": 4,
+  "sessionBytesOnHost": 2048,
+  "signedIn": true,
+  "step": 10,
+  "templatesEnrolled": 1
+ },
+ {
+  "activeRegions": [
+   "secure-store",
+   "fingerprint-reader",
+   "smartcard-reader",
+   "nfc-reader",
+   "tpm",
+   "host-memory"
+  ],
+  "credentialBytesCrossedToHost": 0,
+  "credentialBytesFound": 0,
+  "credentialBytesInTpm": 256,
+  "credentialBytesInVault": 1088,
+  "credentialBytesOnHost": 0,
+  "crossings": [],
+  "cycleCost": 1,
+  "description": "The account at the end. The host remains compromised in the trace and must be rebuilt; the session token must be revoked at the identity provider. Neither credential has to be replaced: the template is in the credential store and the Hello private key is in the TPM, where they were. The smart-card and NFC readers, unused here, hang off the same chip and are lit to make the point that the boundary is the same for all three. Credential bytes on the host: 0 on all twelve steps, and 0 credential bytes ever sent towards the host. What is left is maintenance, in Talos's words and Dell's: keep ControlVault firmware current, enable chassis intrusion detection where the model has it, consider Windows Enhanced Sign-in Security, and disable the ControlVault services and device where no reader is in use. The DellPERC13 twin is the same shape of argument in storage: a small processor with its own memory keeps a promise the host cannot keep for itself.",
+  "elapsedMs": 1294850,
+  "handlesOnHost": 1,
+  "holdings": [
+   {
+    "id": "device-keys",
+    "klass": "credential",
+    "label": "ControlVault device keys",
+    "regionId": "secure-store",
+    "sizeBytes": 64
+   },
+   {
+    "id": "template",
+    "klass": "credential",
+    "label": "Fingerprint template",
+    "regionId": "secure-store",
+    "sizeBytes": 1024
+   },
+   {
+    "id": "object-handle",
+    "klass": "reference",
+    "label": "Object handle for the template",
+    "regionId": "host-drive",
+    "sizeBytes": 4
+   },
+   {
+    "id": "hello-private-key",
+    "klass": "credential",
+    "label": "Windows Hello private key",
+    "regionId": "tpm",
+    "sizeBytes": 256
+   },
+   {
+    "id": "session-token",
+    "klass": "session",
+    "label": "Windows session token",
+    "regionId": "host-memory",
+    "sizeBytes": 2048
+   }
+  ],
+  "hostCompromised": true,
+  "label": "What was taken, and what was not",
+  "malwareReadGb": 544.0,
+  "matchResult": "match",
+  "phase": "aftermath",
+  "referenceBytesOnHost": 4,
+  "sessionBytesOnHost": 2048,
+  "signedIn": true,
+  "step": 11,
+  "templatesEnrolled": 1
+ }
+]

@@ -1,0 +1,335 @@
+{
+  "_comment": "Sentences tools/claim_lint.py finds that describe no order a trace could show: an instrument's name, a manual's wording, a question to the reader. Each entry names the component, the file under backend/app, words that overlap the ordering word, and a reason. A sentence the trace contradicts does not belong here: it stays a claim in the component's KNOWN_FALSE_CLAIMS.",
+  "allow": [
+    {
+      "component": "PhysicsCDU",
+      "file": "presets.py",
+      "contains": "the warmest water this cooling box is sold for",
+      "reason": "Restates Dell's rating for the C7000 (facility water up to 40 °C, constant c7000_max_facility_c); nothing in a run is ranked. PhysicsCDU/backend/tests/test_claims.py checks the number against the constant, the scenario and validation."
+    },
+    {
+      "component": "PhysicsCDU",
+      "file": "presets.py",
+      "contains": "the warmest water Dell states the C7000 accepts",
+      "reason": "Quotes Dell's stated 40 °C inlet rating; nothing in a run is ranked. Checked against the constant in PhysicsCDU/backend/tests/test_claims.py."
+    },
+    {
+      "component": "PhysicsCDU",
+      "file": "presets.py",
+      "contains": "the warmest water Dell says this unit accepts",
+      "reason": "Quotes Dell's stated 40 °C inlet rating as the ride-through's first limit; nothing in a run is ranked. The 8.6 min to that limit is checked in PhysicsCDU/backend/tests/test_claims.py and test_ridethrough.py."
+    },
+    {
+      "component": "PhysicsCompute",
+      "file": "anatomy.py",
+      "contains": "the instruments show hottest and coolest GPU separately",
+      "reason": "Names the two instrument readouts (gpu_temp_hot_c, gpu_temp_cool_c); it does not say which seat is which. The ordering half of the sentence carries its own claim."
+    },
+    {
+      "component": "PhysicsCompute",
+      "file": "anatomy.py",
+      "contains": "hottest/coolest spread is the instrument",
+      "reason": "Names the same two instrument readouts at the expert reading level."
+    },
+    {
+      "component": "DellAlienware",
+      "file": "anatomy.py",
+      "contains": "the two hottest chips",
+      "reason": "The twin's trace carries no per-region temperature, so there is no order to check; names which parts the heat pipe serves."
+    },
+    {
+      "component": "DellAlienwareArea51",
+      "file": "anatomy.py",
+      "contains": "The radiator gets the coolest air there is",
+      "reason": "The twin's trace carries no per-region temperature, so there is no order to check; the trace has only an exhaust rise. Describes Dell's all-intake fan layout."
+    },
+    {
+      "component": "DellAlienwareArea51",
+      "file": "anatomy.py",
+      "contains": "the radiator always gets the coolest air available",
+      "reason": "The twin's trace carries no per-region temperature, so there is no order to check; describes Dell's all-intake fan layout (novice reading)."
+    },
+    {
+      "component": "DellAlienwareArea51",
+      "file": "anatomy.py",
+      "contains": "Coolest air to the radiator",
+      "reason": "The twin's trace carries no per-region temperature, so there is no order to check; describes Dell's all-intake fan layout (expert reading)."
+    },
+    {
+      "component": "DellAlienwareArea51",
+      "file": "anatomy.py",
+      "contains": "so the hottest part gets air that has passed nothing else first",
+      "reason": "Paraphrases Dell's description of the floor intakes; the trace has no per-region temperature."
+    },
+    {
+      "component": "DellAlienwareArea51",
+      "file": "anatomy.py",
+      "contains": "That is the hottest part in the machine",
+      "reason": "Paraphrases Dell's description of the floor intakes (novice reading); the trace has no per-region temperature."
+    },
+    {
+      "component": "DellAlienwareArea51",
+      "file": "anatomy.py",
+      "contains": "first-pass air for the hottest part",
+      "reason": "Paraphrases Dell's description of the floor intakes (expert reading); the trace has no per-region temperature."
+    },
+    {
+      "component": "DellAlienwareArea51",
+      "file": "tour.py",
+      "contains": "The radiator always gets the coolest air there is",
+      "reason": "The twin's trace carries no per-region temperature, so there is no order to check; the tour restates Dell's fan layout."
+    },
+    {
+      "component": "DellAlienwareArea51",
+      "file": "tour.py",
+      "contains": "Coolest air to the fins",
+      "reason": "The twin's trace carries no per-region temperature, so there is no order to check; the tour restates Dell's fan layout (expert reading)."
+    },
+    {
+      "component": "DellIDRAC",
+      "file": "anatomy.py",
+      "contains": "this controller that sets the fan speed",
+      "reason": "States which controller owns the fans; an architecture fact, not an order on the trace."
+    },
+    {
+      "component": "DellIR7000",
+      "file": "tour.py",
+      "contains": "the hottest chips wear a cold plate",
+      "reason": "Names which chips carry cold plates; the trace is a loop heat balance with no per-chip temperature."
+    },
+    {
+      "component": "DellPowerEdgeC6600",
+      "file": "usecases.py",
+      "contains": "liquid-cooled sleds for the hottest processors",
+      "reason": "Dell's sizing advice for high-TDP processors; orders nothing in the trace."
+    },
+    {
+      "component": "DellPowerEdgeC6600",
+      "file": "usecases.py",
+      "contains": "For the hottest processors it chooses sleds cooled by liquid",
+      "reason": "Dell's sizing advice for high-TDP processors (novice reading)."
+    },
+    {
+      "component": "DellPowerEdgeC6600",
+      "file": "usecases.py",
+      "contains": "the hottest processors get liquid-cooled sleds",
+      "reason": "Dell's sizing advice for high-TDP processors (expert reading)."
+    },
+    {
+      "component": "DellPowerEdgeC6600",
+      "file": "usecases.py",
+      "contains": "Cold plates carry the hottest processors' heat",
+      "reason": "Dell's sizing advice for high-TDP processors (outcome caption)."
+    },
+    {
+      "component": "DellPowerEdgeM9825",
+      "file": "anatomy.py",
+      "contains": "the processors are the hottest thing on it",
+      "reason": "A CPU-only sled has no GPU; a statement about the parts list, and the trace has no per-part temperature."
+    },
+    {
+      "component": "DellPowerEdgeM9825",
+      "file": "anatomy.py",
+      "contains": "the processors are the hottest parts on it",
+      "reason": "The same statement about the parts list (novice reading)."
+    },
+    {
+      "component": "DellPowerEdgeR6725",
+      "file": "anatomy.py",
+      "contains": "For the hottest ones in some versions it says Require DLC",
+      "reason": "Quotes Dell's thermal restriction table for the highest-TDP processors; a rule, not a trace order."
+    },
+    {
+      "component": "DellPowerEdgeR6725",
+      "file": "anatomy.py",
+      "contains": "In the hottest class of room Dell does not support it",
+      "reason": "Names an ASHRAE ambient class in Dell's restriction table; a rule."
+    },
+    {
+      "component": "DellPowerEdgeR6725",
+      "file": "anatomy.py",
+      "contains": "in the hottest class it does not support the card at all",
+      "reason": "Names an ASHRAE ambient class in Dell's restriction table; a rule."
+    },
+    {
+      "component": "DellPowerEdgeR7725",
+      "file": "usecases.py",
+      "contains": "Slow first hour",
+      "reason": "False hit: a caption about the first hour after a spill, not a throttle order."
+    },
+    {
+      "component": "DellPowerEdgeR960",
+      "file": "anatomy.py",
+      "contains": "also sets the speed",
+      "reason": "False hit: DIMM population sets the memory speed, nothing about fans or throttling."
+    },
+    {
+      "component": "DellPowerEdgeXE9712",
+      "file": "usecases.py",
+      "contains": "keep the hottest traffic",
+      "reason": "Figurative: the busiest traffic class, not a temperature."
+    },
+    {
+      "component": "DellPowerEdgeXE9780",
+      "file": "anatomy.py",
+      "contains": "sets the speed of every fan",
+      "reason": "States the iDRAC's role; an architecture fact, not an order on the trace."
+    },
+    {
+      "component": "DellPowerEdgeXE9785L",
+      "file": "tour.py",
+      "contains": "liquid is piped straight onto the hottest chips",
+      "reason": "Names which chips carry cold plates; the trace has no per-chip temperature."
+    },
+    {
+      "component": "DellPowerEdgeXE9685L",
+      "file": "anatomy.py",
+      "contains": "liquid is piped onto metal plates pressed against the hottest chips",
+      "reason": "Names which chips carry cold plates; the trace has only a coolant rise."
+    },
+    {
+      "component": "DellPowerEdgeXE9685L",
+      "file": "anatomy.py",
+      "contains": "liquid has to be flowing over its hottest chips",
+      "reason": "Names which chips carry cold plates; the trace has only a coolant rise."
+    },
+    {
+      "component": "DellPowerEdgeXE9685L",
+      "file": "tour.py",
+      "contains": "liquid is piped onto its hottest chips",
+      "reason": "Names which chips carry cold plates; the trace has only a coolant rise."
+    },
+    {
+      "component": "DellPowerEdgeXE9685L",
+      "file": "tour.py",
+      "contains": "pressed onto the hottest chips",
+      "reason": "Names which chips carry cold plates; the trace has only a coolant rise."
+    },
+    {
+      "component": "DellPowerEdgeXE9685L",
+      "file": "anatomy.py",
+      "contains": "in the coolest air the fans draw in",
+      "reason": "Front-to-back airflow places the drive bay at the intake; the trace has no per-region air temperature."
+    },
+    {
+      "component": "DellPowerEdgeXE9685L",
+      "file": "anatomy.py",
+      "contains": "where the air the fans pull in is coolest",
+      "reason": "Front-to-back airflow places the drive bay at the intake (novice reading); no per-region air temperature in the trace."
+    },
+    {
+      "component": "DellPowerEdgeXE9685L",
+      "file": "anatomy.py",
+      "contains": "in the coolest inlet air",
+      "reason": "Front-to-back airflow places the drive bay at the intake (expert reading); no per-region air temperature in the trace."
+    },
+    {
+      "component": "DellPowerEdgeXR9700",
+      "file": "anatomy.py",
+      "contains": "the hottest afternoon it is rated for, 46 °C",
+      "reason": "Dell's rated ambient maximum; a rating, not a trace order."
+    },
+    {
+      "component": "DellPowerEdgeXR9700",
+      "file": "anatomy.py",
+      "contains": "For the coldest mornings it has a heater",
+      "reason": "Dell's rated ambient minimum and the heater; a rating."
+    },
+    {
+      "component": "DellPowerEdgeXR9700",
+      "file": "anatomy.py",
+      "contains": "to the hottest afternoon the box is rated for",
+      "reason": "Names the trace's last stage by Dell's rated maximum; a rating."
+    },
+    {
+      "component": "DellPowerEdgeXR9700",
+      "file": "anatomy.py",
+      "contains": "to the hottest rated afternoon",
+      "reason": "Names the trace's last stage by Dell's rated maximum; a rating."
+    },
+    {
+      "component": "DellPowerEdgeXR9700",
+      "file": "tour.py",
+      "contains": "to the hottest afternoon it is built for",
+      "reason": "Names the tour's last stage by Dell's rated maximum; a rating."
+    },
+    {
+      "component": "DellPowerEdgeXR9700",
+      "file": "usecases.py",
+      "contains": "planned around its warmest hours",
+      "reason": "Site-planning advice; orders nothing in the trace."
+    },
+    {
+      "component": "DellPowerEdgeXR9700",
+      "file": "usecases.py",
+      "contains": "plans the site around its hottest hour",
+      "reason": "Site-planning advice; orders nothing in the trace."
+    },
+    {
+      "component": "DellPowerMax",
+      "file": "usecases.py",
+      "contains": "hottest data",
+      "reason": "Storage usage: the most frequently read data, not a temperature."
+    },
+    {
+      "component": "DellPowerMax",
+      "file": "usecases.py",
+      "contains": "hottest synchronous reads",
+      "reason": "Storage usage: the most frequent reads, not a temperature."
+    },
+    {
+      "component": "DellProMaxGB10",
+      "file": "tour.py",
+      "contains": "how quickly memory can supply it sets the speed",
+      "reason": "False hit: memory bandwidth sets token speed, nothing about fans or throttling."
+    },
+    {
+      "component": "NvidiaGeForceRTX5090",
+      "file": "usecases.py",
+      "contains": "Hottest pin (illustrative contacts)",
+      "reason": "An outcome label for the pin carrying the most current; a readout name, not a claimed order."
+    },
+    {
+      "component": "NvidiaOmniverse",
+      "file": "tour.py",
+      "contains": "sets the speed limit to 1.5 metres per second",
+      "reason": "False hit: a USD attribute value, nothing about fans or throttling."
+    },
+    {
+      "component": "PhysicsCompute",
+      "file": "presets.py",
+      "contains": "the gap between the hottest and coolest card grow",
+      "reason": "Names the two instrument readouts (gpu_temp_hot_c, gpu_temp_cool_c) the reader should watch; which seat is which is claimed separately."
+    },
+    {
+      "component": "PhysicsCompute",
+      "file": "presets.py",
+      "contains": "the hottest-GPU and coolest-GPU readouts diverge",
+      "reason": "Names the same two instrument readouts at the expert reading level."
+    },
+    {
+      "component": "PhysicsCompute",
+      "file": "presets.py",
+      "contains": "hottest GPU temperature",
+      "reason": "An Explain panel's input name: the gpu_temp_hot_c readout."
+    },
+    {
+      "component": "PhysicsCompute",
+      "file": "presets.py",
+      "contains": "every swing in the hottest GPU's temperature",
+      "reason": "Defines the solder-wear instrument's input; names a readout."
+    },
+    {
+      "component": "PhysicsCompute",
+      "file": "presets.py",
+      "contains": "The hottest GPU's temperature is rainflow-counted",
+      "reason": "Defines the solder-wear instrument's input; names a readout."
+    },
+    {
+      "component": "PhysicsMX7000",
+      "file": "presets.py",
+      "contains": "hottest sled",
+      "reason": "An Explain panel's input name: the hottest_slot readout. The controller's choice is claimed on the map and in the narration."
+    }
+  ]
+}

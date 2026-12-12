@@ -600,3 +600,155 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* ---- Link drops (DCI-184) and the fanless box (DCI-213) ---------------- */
+.drops-panel,
+.heat-panel {
+  --series-surface: #2a78d6;
+  --series-chip: #eb6834;
+  --band-hold: #0ca30c;
+  --band-auto: #2a78d6;
+  --band-signin: #c98500;
+  --band-lost: #d03b3b;
+  margin-top: 24px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .drops-panel,
+  :root:not([data-theme="light"]) .heat-panel {
+    --series-surface: #3987e5;
+    --series-chip: #d95926;
+  }
+}
+:root[data-theme="dark"] .drops-panel,
+:root[data-theme="dark"] .heat-panel {
+  --series-surface: #3987e5;
+  --series-chip: #d95926;
+}
+.drops-panel h3,
+.heat-panel h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.heat-panel h4 {
+  margin: 20px 0 4px;
+  font-size: 15px;
+}
+.drops-controls,
+.heat-controls {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.drops-band {
+  opacity: 0.22;
+}
+.drops-hold {
+  fill: var(--band-hold);
+  background: var(--band-hold);
+}
+.drops-auto {
+  fill: var(--band-auto);
+  background: var(--band-auto);
+}
+.drops-signin {
+  fill: var(--band-signin);
+  background: var(--band-signin);
+}
+.drops-lost {
+  fill: var(--band-lost);
+  background: var(--band-lost);
+}
+.drops-hatch-line {
+  stroke: var(--dell-muted);
+  stroke-width: 1.5;
+}
+.drops-density {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 2;
+}
+.drops-mark {
+  stroke: var(--dell-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.drops-text,
+.heat-label {
+  fill: var(--dell-text);
+  font-size: 12px;
+}
+.drops-tick,
+.heat-tick {
+  fill: var(--dell-muted);
+  font-size: 10px;
+}
+.drops-table,
+.heat-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+.drops-table th,
+.drops-table td,
+.heat-table th,
+.heat-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 12px 4px 0;
+}
+.drops-swatch,
+.heat-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  margin-right: 8px;
+}
+.drops-sources {
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.drops-sources a {
+  color: var(--dell-blue);
+}
+.heat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.heat-fig {
+  margin: 0;
+}
+.heat-key {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.heat-swatch.heat-surface {
+  background: var(--series-surface);
+}
+.heat-swatch.heat-chip {
+  background: var(--series-chip);
+}
+.heat-line {
+  fill: none;
+  stroke-width: 2;
+}
+.heat-limit {
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.heat-line.heat-surface,
+.heat-limit.heat-surface {
+  stroke: var(--series-surface);
+}
+.heat-line.heat-chip,
+.heat-limit.heat-chip {
+  stroke: var(--series-chip);
+}

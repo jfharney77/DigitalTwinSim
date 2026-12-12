@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAnatomy, fetchDetect, fetchScenarios, fetchTour } from "./api";
 import { RestorePanel } from "./components/RestorePanel";
+import { ScanPanel } from "./components/ScanPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -17,6 +18,7 @@ import type { TourResponse } from "@twinsim/twin-ui";
 import type {
   DetectAnatomy,
   DetectState,
+  IntermittentPanelData,
   RestorePanelData,
   ScenarioInfo,
 } from "./types";
@@ -142,6 +144,7 @@ export function App() {
   const [anatomy, setAnatomy] = useState<DetectAnatomy | null>(null);
   const [trace, setTrace] = useState<DetectState[]>([]);
   const [restore, setRestore] = useState<RestorePanelData | null>(null);
+  const [scans, setScans] = useState<IntermittentPanelData | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
@@ -188,6 +191,7 @@ export function App() {
         setAnatomy(an);
         setTrace(det.trace);
         setRestore(det.restore ?? null);
+        setScans(det.intermittent ?? null);
         setViz(det.viz ?? null);
         setScenarios(sc);
         setError(null);
@@ -467,6 +471,7 @@ export function App() {
                 />
               )}
               {restore && <RestorePanel data={restore} state={state} />}
+              {scans && <ScanPanel data={scans} state={state} />}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {emph(state.description)}
@@ -485,7 +490,9 @@ export function App() {
               {scenarioInfo && scenarioInfo.id !== BASELINE && (
                 <div className="mini an-hint">
                   <strong>{scenarioInfo.name}.</strong> {scenarioInfo.summary}{" "}
-                  {restore
+                  {scans
+                    ? "The attack, the scan policies and every rate are modelled and estimated: Dell does not publish which files or blocks Cyber Detect reads."
+                    : restore
                     ? "The count model, its rates and the prior are estimates: Dell and Index Engines do not publish how a copy is scored."
                     : "The per-copy results and the vault recovery follow Dell and Index Engines documentation; the hours, counts and the seven-day retention window are illustrative."}
                 </div>

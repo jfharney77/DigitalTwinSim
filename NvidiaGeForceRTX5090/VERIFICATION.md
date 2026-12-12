@@ -26,6 +26,10 @@ claim stands), `corrected` (the source was read and the twin was changed),
 | LanOC review (was a search summary) | confirmed | 2026-11-25 | https://lanoc.org/review/video-cards/nvidia-rtx-5090-founders-edition?start=8 | 613 W average, 648 W peak, slot included. |
 | Current price and availability | still unavailable | 2026-11-25 | https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/ (placeholder "$XXX.00"); NVIDIA's marketplace page timed out; Guru3D's 2026 pricing story returned 403 | Nothing in the twin's copy quotes a price. Launch price $2,000 is in Gamers Nexus's review. Search summaries (not opened) say $1,999 is unchanged and Founders Edition stock is sporadic. |
 | Internet Archive copies of the 403 pages | still unavailable | 2026-11-25 | none (web.archive.org cannot be fetched from this environment) | — |
+| Connector requirements for the contact model (DCI-168) | confirmed | 2026-12-11 | https://cdrdv2-public.intel.com/336521/336521_Rev2p1a.pdf (text extracted; pages 59, 61 and 65) | 9.2 A with at most 30 K rise, all twelve contacts energized; tin-plated copper alloy; 16 AWG on all twelve pins; rise by EIA 364-70; contact resistance under 6 mOhm new and after 30 insertions, no pin more than 50% from its group's average; temperature life at 65 °C after 50 insertions. |
+| 16 AWG resistance (DCI-168) | confirmed | 2026-12-11 | https://www.powerstream.com/Wire_Size.htm | 13.17248 ohm per km; 22 A chassis-wiring rating. |
+| Terminal maker's datasheet (DCI-168) | still unavailable | 2026-12-11 | Amphenol's specification returned 403; Molex's and Mouser's pages did not answer | No plating or contact figure is taken from a terminal maker. |
+| Activation energy of contact creep (DCI-168) | still unavailable | 2026-12-11 | Searched; no source for this terminal found | 0.5 to 0.9 eV stays an estimate. |
 
 ## What changed in the twin
 

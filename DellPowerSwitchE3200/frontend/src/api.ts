@@ -5,6 +5,12 @@ import type {
   BootResponse,
   CatalogCategory,
   ChassisAnatomy,
+  Explain,
+  Lab,
+  LabResult,
+  PoePage,
+  PoeReport,
+  PoeRequest,
   UseCase,
 } from "./types";
 
@@ -23,8 +29,9 @@ export async function fetchAnatomy(): Promise<ChassisAnatomy> {
   return r.json();
 }
 
-export async function fetchBoot(): Promise<BootResponse> {
-  const r = await apiFetch(url("/boot"));
+export async function fetchBoot(scenario?: string | null): Promise<BootResponse> {
+  const extra = scenario ? `&scenario=${scenario}` : "";
+  const r = await apiFetch(url("/boot") + extra);
   if (!r.ok) throw new Error(`boot ${r.status}`);
   return r.json();
 }
@@ -46,3 +53,26 @@ export async function fetchTour(): Promise<TourResponse> {
   if (!r.ok) throw new Error(`tour ${r.status}`);
   return r.json();
 }
+
+async function get<T>(path: string): Promise<T> {
+  const r = await apiFetch(url(path));
+  if (!r.ok) throw new Error(`${path} ${r.status}`);
+  return r.json();
+}
+
+async function post<T>(path: string, body: PoeRequest): Promise<T> {
+  const r = await apiFetch(url(path), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`${path} ${r.status}`);
+  return r.json();
+}
+
+export const fetchPoe = () => get<PoePage>("/poe");
+export const fetchExplain = () => get<Explain[]>("/explain");
+export const fetchLabs = () => get<Lab[]>("/labs");
+export const planPoe = (body: PoeRequest) => post<PoeReport>("/poe/plan", body);
+export const gradeLab = (id: string, body: PoeRequest) =>
+  post<LabResult>(`/labs/${id}/grade`, body);

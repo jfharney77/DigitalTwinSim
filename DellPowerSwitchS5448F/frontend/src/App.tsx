@@ -286,6 +286,7 @@ export function App() {
                   forwarding={state ? new Set(state.leavesForwarding) : undefined}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  glyphs={arithmetic ? { trace, cursor, arithmetic } : undefined}
                 />
               )}
               aside={
@@ -333,6 +334,7 @@ export function App() {
                   forwarding={state ? new Set(state.leavesForwarding) : undefined}
                   selected={regionId}
                   onSelect={setRegionId}
+                  glyphs={arithmetic ? { trace, cursor, arithmetic } : undefined}
                 />
               )}
               {state && (
@@ -353,7 +355,10 @@ export function App() {
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Green cables run to a leaf that is forwarding; a dashed cable
-                runs to a leaf that is away or holding its ports down. Watch
+                runs to a leaf that is away or holding its ports down. The two
+                dots on each bond are its member links (left to leaf A, right
+                to leaf B), hollow when that leaf is not forwarding; the ring
+                on a leaf is the delay-restore wait. Watch
                 two lines in the telemetry together: bonds down, which stays
                 at zero while a single switch would lose all 48 servers, and
                 capacity, which drops to 50% for as long as one leaf is out.

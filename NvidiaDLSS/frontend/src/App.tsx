@@ -3,8 +3,10 @@ import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import {
   DEFAULT_SCENARIO,
+  FIXED_SHARE_SCENARIO,
   SCENARIO_IDS,
   fetchAnatomy,
+  fetchFixedShare,
   fetchPixels,
   fetchScenarios,
   fetchTour,
@@ -20,7 +22,14 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ScenarioInfo, PixelState, PipelineAnatomy, ModeRow, } from "./types";
+import type {
+  FixedShareResponse,
+  ScenarioInfo,
+  PixelState,
+  PipelineAnatomy,
+  ModeRow,
+} from "./types";
+import { FixedShareBars } from "./components/FixedShareBars";
 import { FlowLayer, FlowLegend, Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -146,6 +155,15 @@ export function App() {
 
   // The tour narrates the happy path, so it always plays that trace.
   const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
+
+  // The grouped bars of the fixed-share what-if, fetched when it is chosen.
+  const [fixedShare, setFixedShare] = useState<FixedShareResponse | null>(null);
+  useEffect(() => {
+    if (liveScenario !== FIXED_SHARE_SCENARIO) return;
+    fetchFixedShare()
+      .then(setFixedShare)
+      .catch((e) => setError(String(e)));
+  }, [level, liveScenario]);
 
   useEffect(() => {
     fetchScenarios()
@@ -495,6 +513,16 @@ export function App() {
               onStep={step}
               onReset={reset}
             />
+            {liveScenario === FIXED_SHARE_SCENARIO && fixedShare && (
+              <FixedShareBars
+                data={fixedShare}
+                current={
+                  state?.phase.startsWith("share-")
+                    ? Number(state.phase.slice(6)) / 100
+                    : null
+                }
+              />
+            )}
             <PixelCounters
               viz={viz}
               trace={trace}

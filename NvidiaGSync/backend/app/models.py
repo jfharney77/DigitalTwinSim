@@ -61,6 +61,8 @@ FramePhase = Literal[
     "crossing",  # the first frames under the floor: the guess is not settled
     "held",      # held at 30 frames a second: one repeat scan for each frame
     "deep",      # held at 15 frames a second: three repeat scans for each
+    # The blur-cliff scenario only (``app/scenarios.py``).
+    "sharp", "straddle", "smeared",
 ]
 
 # Where a frame's render time falls against the panel's refresh range.
@@ -163,6 +165,10 @@ class FrameRecord(CamelModel):
     variable_repeats: int
     variable_interval_ticks: int
     strobed: bool
+    # Persistence blur at the illustrative pan speed (app/blur.py): as shown
+    # (quartered when strobed), and the same frame without strobing.
+    blur_px: float = camel("blurPx")
+    held_blur_px: float = camel("heldBlurPx")
 
 
 class FramesState(CamelModel):
@@ -189,6 +195,10 @@ class FramesState(CamelModel):
     frames_in_range: int
     frames_below_range: int
     frames_above_range: int
+
+    # Mean persistence blur over this step's frames, pixels; 0 with no frames.
+    blur_px: float = camel("blurPx")
+    held_blur_px: float = camel("heldBlurPx")
 
     # The hero counters: what the variable-refresh path did to frames that
     # arrived inside the panel's range. Constrained to zero so a nonzero
@@ -232,6 +242,16 @@ class FixedRefreshRow(CamelModel):
     torn_frames: int
     ms_waited: float
     worst_wait_ms: float
+
+
+class BlurModel(CamelModel):
+    """``GET /api/blur``: what the smear strip is drawing."""
+
+    speed_px_per_s: int = camel("speedPxPerS")
+    formula: str
+    title: str
+    note: str
+    limits: str
 
 
 class FramesResponse(CamelModel):

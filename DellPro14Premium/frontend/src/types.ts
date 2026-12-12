@@ -154,3 +154,69 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+export interface LaptopConfigRow {
+  id: string;
+  family: "200U" | "200V";
+  processor: string;
+  memory: string;
+  storage: string;
+  display: string;
+  price: string;
+  vproLabel: string | null;
+  vpro: boolean;
+  rj45: boolean;
+  outOfStock: boolean;
+  devicesShipped: number;
+  badge: string;
+}
+
+export interface LaptopModel {
+  id: string;
+  name: string;
+  configs: LaptopConfigRow[];
+}
+
+export interface ModelsResponse {
+  models: LaptopModel[];
+  readDate: string;
+  source: string;
+  countLine: string;
+  notes: string[];
+}
+
+export interface FleetRequest {
+  n: number;
+  technicians: number;
+  provisioned: number;
+  wifi: number;
+  on: number;
+  ac: number;
+  scriptAc: number;
+  deadlineH: number | null;
+  repairMinutes: number | null;
+}
+
+export interface FleetRow {
+  id: "today" | "script";
+  label: string;
+  ac: number;
+  reachableShare: number;
+  reachable: number;
+  rescued: number;
+  shipped: number;
+  rounds: number;
+  wallMinutes: number;
+}
+
+export interface FleetResponse {
+  request: FleetRequest;
+  rows: FleetRow[];
+  rescueMinutes: number;
+  outOfBandMinutes: number;
+  perTechnician: number | null;
+  introTitle: string;
+  intro: string;
+  takeaway: string;
+  caveats: string[];
+}

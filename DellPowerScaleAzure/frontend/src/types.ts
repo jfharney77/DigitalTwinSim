@@ -152,3 +152,34 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// DCI-189: GET /api/schedule.
+export interface ScheduleRow {
+  intervalMinutes: number;
+  label: string;
+  jobMinutes: number;
+  worstLossMinutes: number;
+}
+
+export interface ScheduleBurst {
+  intervalMinutes: number;
+  burstTb: number;
+  jobMinutes: number;
+  overruns: boolean;
+  startsMissed: number;
+  drainMinutes: number;
+  worstLossMinutes: number;
+}
+
+export interface ScheduleResponse {
+  fixedMinutes: number;
+  businessHours: number;
+  peakUtilisation: number;
+  minIntervalMinutes: number;
+  rows: ScheduleRow[];
+  chips: ScheduleRow[];
+  bursts: ScheduleBurst[];
+  note: string;
+  source: string;
+  sourceUrl: string;
+}

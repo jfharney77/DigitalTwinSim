@@ -82,6 +82,16 @@ export interface PowerOnState {
   plantWatts: number;
   powerWatts: number;
   fanPercent: number;
+  // Each sled's own request (0 when off or removed), the winner (lowest
+  // number on a tie) and the fan watts without it.
+  fanRequests: number[];
+  fanWinner: number | null;
+  fanWattsWithoutWinner: number;
+  // The four fans' draw now, and one supply's rating (both illustrative).
+  fanWatts: number;
+  supplyWatts: number;
+  // Wall draw as a percentage of one supply (illustrative rating).
+  supplyLoadPercent: number;
   psusOnline: number;
   bmcsUp: number;
   sledsInOs: number;

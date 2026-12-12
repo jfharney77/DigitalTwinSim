@@ -149,3 +149,73 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- capacity forecast (DCI-183) -------------------------------------------
+
+export type CapacitySeriesId = "capacity-forecast" | "growth-step";
+
+export interface CapacityDay {
+  day: number;
+  usedTb: number;
+  p10: number | null;
+  p50: number | null;
+  p90: number | null;
+}
+
+export interface CapacityForecast {
+  day: number;
+  headroomTb: number;
+  muHat: number;
+  sigmaHat: number;
+  windowDays: number;
+  daysToFullMedian: number | null;
+  daysToFullP10: number | null;
+  daysToFullP90: number | null;
+  plainDaysToFull: number | null;
+  pFullWithinLead: number;
+  orderNow: boolean;
+  regimeChangeDay: number | null;
+}
+
+export interface CapacityRule {
+  id: string;
+  label: string;
+  orderDay: number | null;
+  runOut: number;
+  medianSpareDays: number;
+  medianOrderDay: number | null;
+}
+
+export interface CapacityOneDay {
+  headroomTb: number;
+  plainDays: number;
+  known: number;
+  n365: number;
+  n90: number;
+  n30: number;
+}
+
+export interface CapacityResponse {
+  series: CapacitySeriesId;
+  title: string;
+  intro: string;
+  leadDays: number;
+  alpha: number;
+  capacityTb: number;
+  mu: number;
+  sigma: number;
+  muAfter: number | null;
+  stepDay: number | null;
+  historyDays: number;
+  fillDay: number;
+  alarmDay: number | null;
+  orderDay: number | null;
+  days: CapacityDay[];
+  forecast: CapacityForecast;
+  rules: CapacityRule[];
+  paths: number;
+  oneDay: CapacityOneDay[];
+  alphaNote: string;
+  cusumNote: string;
+  honesty: string;
+}

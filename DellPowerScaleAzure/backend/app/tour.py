@@ -432,7 +432,8 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
                     "About two percent changed, which is 2.16 terabytes, "
                     "and that takes 36 minutes where the first copy took 30 "
                     "hours. Be clear about what this is. The cloud copy is "
-                    "only as fresh as the last run. And it follows the "
+                    "only as fresh as the last run, so you can lose the time "
+                    "between runs plus the time a run takes. And it follows the "
                     "original faithfully, mistakes included: a file deleted "
                     "at home is deleted in the cloud at the next run. A "
                     "copy kept in step is not a backup. The PowerProtect "
@@ -443,14 +444,15 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
                     "the source with its snapshot from the previous run and "
                     "sends only changed blocks. A 2% daily change is 2.16 "
                     "terabytes, 36 minutes at the same rate. The target "
-                    "trails the source by up to one schedule interval. "
+                    "trails the source by up to one interval plus one job's "
+                    "run. "
                     "Replication is not a backup: deletions and encrypted "
                     "files replicate too. The PowerProtect twin covers what "
                     "an isolated copy requires."
                 ),
                 expert=(
-                    "Incremental: 2.16 TB, 36 min. RPO equals the schedule "
-                    "interval. Replication is not backup."
+                    "Incremental: 2.16 TB, 36 min. RPO = schedule interval + "
+                    "job time. Replication is not backup."
                 ),
             ),
             camera=frame("ns-onprem", "synciq", "ns-azure", "link", *_NODES, *_VMS, pad=2.0),

@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   Counterfactual,
   CatalogCategory,
+  UpdateWindowResponse,
   PlatformAnatomy,
   PolicyResponse,
   UseCase,
@@ -51,5 +52,13 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchCounterfactual(): Promise<Counterfactual> {
   const r = await apiFetch(url("/counterfactual"));
   if (!r.ok) throw new Error(`counterfactual ${r.status}`);
+  return r.json();
+}
+
+export async function fetchUpdateWindow(overlapMin: number): Promise<UpdateWindowResponse> {
+  // No overlap sends no parameter, so a static snapshot answers it.
+  const extra = overlapMin === 0 ? "" : `&overlap_min=${overlapMin}`;
+  const r = await apiFetch(url("/update-window") + extra);
+  if (!r.ok) throw new Error(`update-window ${r.status}`);
   return r.json();
 }

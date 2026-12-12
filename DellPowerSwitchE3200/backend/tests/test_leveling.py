@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
+import app.labs  # noqa: F401
+import app.poe  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 import app.usecases  # noqa: F401
 from app.anatomy import ANATOMY
@@ -28,6 +30,7 @@ from app.models import BootResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+simulate("poe-plan")
 
 
 def test_levels_are_one_to_five():

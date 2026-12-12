@@ -105,6 +105,23 @@ export interface DockState {
   ethernetMbps: number;
   elapsedMs: number;
   cycleCost: number;
+  // WD25 only (DCI-202): absent from the Thunderbolt dock's answer.
+  dpLanes?: number;
+  streamGbps?: number;
+  streamBudgetGbps?: number;
+  refused?: string;
+}
+
+export interface DisplayFitRow {
+  screens: number;
+  mode: string;
+  timing: string;
+  dsc: boolean;
+  pixelClockMhz: number;
+  needGbps: number;
+  fitsTwoLanes: boolean;
+  fitsFourLanes: boolean;
+  dell: string;
 }
 
 export interface HostContract {
@@ -130,6 +147,11 @@ export interface DockResponse {
   // Leveled landing prose for the plug-in page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // WD25 only.
+  modes?: DisplayFitRow[];
+  streamBudgetGbps?: number;
+  dscRatio?: number;
+  notes?: string[];
 }
 
 export interface CatalogOption {

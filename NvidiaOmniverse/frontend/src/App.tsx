@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { fmtSpeed } from "./speed";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import {
@@ -53,7 +54,11 @@ function hashParams(): Record<string, string> {
   return out;
 }
 
-const SCENARIO_IDS = [DEFAULT_SCENARIO, "broken-reference"];
+const SCENARIO_IDS = [
+  DEFAULT_SCENARIO,
+  "broken-reference",
+  "variants-and-payloads",
+];
 
 function scenarioFromHash(): string {
   const s = hashParams().scenario;
@@ -407,7 +412,7 @@ export function App() {
                         Speed limit{" "}
                         {state.composedMaxSpeed === null
                           ? "—"
-                          : `${state.composedMaxSpeed.toFixed(1)} m/s`}{" "}
+                          : `${fmtSpeed(state.composedMaxSpeed)} m/s`}{" "}
                         · opinions on it {state.opinions.length} · files
                         changed by a non-owner{" "}
                         {state.sourceLayersModifiedByOthers} · by their owner{" "}

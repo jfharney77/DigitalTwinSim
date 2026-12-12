@@ -344,3 +344,14 @@ count). Also `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
 ## Photos
 
 No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "BlueField DPU", "BlueField-3", "BlueField-2", "Mellanox BlueField", "Nvidia DPU", "SmartNIC" and "data processing unit DPU card", and through the categories "Mellanox", "Nvidia products" and "NVIDIA ConnectX-7 SmartNIC". Nothing showing a BlueField card of any generation was found, and no look-alike adapter is shown in its place.
+
+## The refusals on the map
+
+From the compromise on, the tenant page draws each attempt in the trace's
+`attempts` as an arrow from the host OS: a refused one stops at the PCIe link,
+the dropped packets cross it and stop in the pipeline, and in the
+left-in-DPU-mode scenario the allowed ones run on to what they reach. Sixteen
+cells in the Arm-cores block show `dpuArmCoresBusy`, and a bar on the pipeline
+shows `packetsViaArm` against `packetsFromHost`. The geometry is
+`frontend/src/attemptGlyphs.ts`, tested by `npm test`. Which region each channel
+reaches is the twin's reading; NVIDIA publishes no such map.

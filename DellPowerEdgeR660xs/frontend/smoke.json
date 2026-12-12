@@ -1,0 +1,66 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "climb",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".tw-traceviz", ".tw-ch-line", ".findings", ".tw-controls-bar"],
+      "text": ["8 x 2.5-inch SAS3 at 150 W: rated to A3", "Rated to A3"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=crossing",
+      "name": "phase-crossing",
+      "svg": true,
+      "visible": [".phase", ".findings"],
+      "text": ["A2 meets A3 at 3,000.0 m"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["the top of the range", "0.11 °C apart"]
+    },
+    {
+      "hash": "#build=4x35/225/0",
+      "name": "build-refused",
+      "svg": true,
+      "visible": [".verdict-refused"],
+      "text": ["Refused", "marked *"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Sources", "Fan wall (up to 7)"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Storage configuration", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get", "Play this build"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["A 1U server with a warm-room rating"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/altitude-erases-the-class",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["Altitude erases the class"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

@@ -94,6 +94,33 @@ Key invariants (enforced in `backend/tests/`):
   rear, in airflow order; each processor between two memory banks and drawn
   larger than any one old server.
 
+## What the map draws from the trace
+
+With a trace step, `NodeView` also draws (helpers in
+`frontend/src/nodeGlyphs.ts`, tested by `npm test`): one pip per workload, in
+its old server or in a tray beside the R9825 footprint, with a 450 ms stop on
+the network when the trace steps forward; a 16 x 16 core grid on each
+processor, filled with the committed cores; the empty, powered old row dashed
+with an ember and labelled `WAY BACK` with its watts; retired servers dark,
+pulled servers faded; and a rack-unit ruler (26, 29, 3). The per-server
+figures are the trace fields `oldPerServer` and `oldPoweredPerServer`. The
+anatomy page passes no step and draws the map alone.
+
+## How long to keep the way back
+
+`backend/app/fallback.py` (pure) treats the trace's 168-hour soak as a
+decision: `J(T) = c_h T + L p exp(-T/theta)`, lowest at
+`T* = theta ln(L p / (theta c_h))`. At the defaults (c_h $0.585 an hour, L
+$40,000, p 5 %, theta 72 h) the best hold is 277.9 h and costs $204.7 in
+expectation, against $292.2 for 168 h and $2,000 for retiring at once. A
+Lomax (shape 1.5) heavy tail with the same median is the dashed alternative
+(353 h). A second clock, off but racked (L_cold $10,000, rack space $0.50 an
+hour), switches off at 178 h and pulls at 269 h. Every input except the idle
+draw and the trace's hold is illustrative, and the idle draw rests on this
+twin's illustrative 250 W a server. `GET /api/fallback` answers the defaults;
+`POST /api/fallback` takes the reader's figures. The panel is on the trace
+page (`#fallback`).
+
 Tour: seven beats, 202 s, signature step `thirteen-off-none-stranded`,
 pinned to the trace step labelled "Thirteen old servers powered off, none
 holding a workload".

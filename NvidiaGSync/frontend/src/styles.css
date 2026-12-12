@@ -642,3 +642,20 @@ select:hover {
   display: block;
   margin-top: 4px;
 }
+
+/* --- Smear strip (DCI-224) ------------------------------------------------ */
+.blur-strip {
+  margin-top: 20px;
+}
+.blur-strip h2 {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.blur-strip .blur-mean {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.blur-strip svg {
+  width: 100%;
+}

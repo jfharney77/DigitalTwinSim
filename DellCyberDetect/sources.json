@@ -22,6 +22,19 @@
   ]
  },
  {
+  "url": "https://cloudsecurityalliance.org/blog/2022/10/03/crimeware-trends-ransomware-developers-turn-to-intermittent-encryption-to-evade-detection/",
+  "label": "SentinelLabs, 'Ransomware developers turn to intermittent encryption' (2022, Cloud Security Alliance copy): LockFile, BlackCat, PLAY, Black Basta and the patterns they use",
+  "publisher": "cloudsecurityalliance.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "LockFile encrypts every other 16 bytes; Black Basta 64 bytes then skips 128 or 192; BlackCat has head-only and patterned modes; PLAY alternates 1 MiB chunks (DCI-223)"
+  ],
+  "citedIn": [
+   "backend/app/scenario_intermittent.py"
+  ]
+ },
+ {
   "url": "https://indexengines.com/cybersense-frequently-asked-questions/",
   "label": "Index Engines CyberSense FAQ: last known clean copy, forensic reports, impacted-file lists, slow-acting variants",
   "publisher": "indexengines.com",
@@ -36,12 +49,15 @@
   "url": "https://indexengines.com/products/dell-cyber-detect/",
   "label": "Index Engines — Dell Cyber Detect, powered by CyberSense (7,500+ variants, 99.99% claim)",
   "publisher": "indexengines.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "Content-level analysis; partial encryption listed among the corruption identified, method not described; sampling and scan scope not stated (DCI-223)"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py",
+   "backend/app/scenario_intermittent.py",
    "backend/app/scenarios.py"
   ]
  },

@@ -1,0 +1,6 @@
+{
+  "params": {
+    "overlap": ["roofline", "additive"],
+    "m": ["0.4", "2.0"]
+  }
+}

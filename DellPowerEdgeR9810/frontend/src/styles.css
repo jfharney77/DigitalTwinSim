@@ -600,3 +600,29 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Sub-NUMA clustering (DCI-219). */
+.snc-modes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.snc-slider {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.snc-slider input {
+  display: block;
+  width: 100%;
+}
+.snc-even {
+  position: relative;
+  height: 12px;
+  margin: 0 8px;
+  font-size: 9px;
+}
+.snc-even span {
+  position: absolute;
+  transform: translateX(-50%);
+}

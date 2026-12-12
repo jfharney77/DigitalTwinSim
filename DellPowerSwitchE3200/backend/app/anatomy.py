@@ -385,11 +385,11 @@ ANATOMY = ChassisAnatomy(
                     "or DC (add two 550W DC supplies for DC redundancy). Optional "
                     "external MPS-1S / MPS-3S power shelves add still more supplies "
                     "to extend the PoE budget on the E3248P and E3248PXE beyond "
-                    "what fits internally. Dell's installation guide puts the "
-                    "ceiling at 1440W of PoE on the E3248P and 4800W on the "
-                    "E3248PXE, and the second figure is reachable only with an "
-                    "MPS-3S shelf — the way you power a full row of 90W Wi-Fi "
-                    "access points."
+                    "what fits internally. Dell's Warnings and Specifications "
+                    "document gives total PoE budgets of 1440W on the E3248P "
+                    "and 4320W on the E3248PXE, and the second is more than "
+                    "two internal 1600W supplies give — the shelf is how you "
+                    "power a full row of 90W Wi-Fi access points."
                 ),
                 novice=(
                     "The second power supply. On the fibre model it can be a "
@@ -397,17 +397,17 @@ ANATOMY = ChassisAnatomy(
                     "company buildings. The two models that power devices can "
                     "also take a separate box of extra power supplies, to send "
                     "out more power than the two inside can provide. Dell's "
-                    "installation guide puts the limit at 1,440 watts for the "
-                    "30 watt model and 4,800 watts for the top model. The "
-                    "second figure can be reached only with the larger box. "
-                    "That is how a whole row of 90 watt Wi-Fi access points "
-                    "gets its power."
+                    "specification document puts the limit at 1,440 watts for "
+                    "the 30 watt model and 4,320 watts for the top model. The "
+                    "second figure is more than the two inside supplies give. "
+                    "The extra box is how a whole row of 90 watt Wi-Fi access "
+                    "points gets its power."
                 ),
                 expert=(
                     "Second hot-swap PSU; AC or DC on the E3224F. External "
                     "MPS-1S / MPS-3S shelves extend the PoE budget on the "
-                    "E3248P and E3248PXE. Ceilings per Dell's installation "
-                    "guide: 1440W and 4800W, the latter only with an MPS-3S."
+                    "E3248P and E3248PXE. PoE budgets per Dell's Warnings and "
+                    "Specifications: 1440W and 4320W."
                 ),
             ),
         ),
@@ -455,7 +455,7 @@ ANATOMY = ChassisAnatomy(
         Stat(label="PoE", value="802.3at 30W or 802.3bt 90W (48-port models)"),
         Stat(label="Power", value="Dual hot-swap 80 PLUS Platinum PSU"),
         Stat(label="Cooling", value="3 pluggable fan modules · I/O-to-PSU airflow"),
-        Stat(label="Max PoE budget", value="1440 W (E3248P) / 4800 W (E3248PXE, with MPS-3S)"),
+        Stat(label="Max PoE budget", value="1440 W (E3248P) / 4320 W (E3248PXE, with external supplies)"),
         Stat(label="Network OS", value="SmartFabric OS10 or Enterprise SONiC (ONIE)"),
     ],
     sources=[
@@ -474,6 +474,14 @@ ANATOMY = ChassisAnatomy(
         SourceLink(
             label="N3200-ON/E3200-ON Installation Guide: PoE budget specifications",
             url="https://www.dell.com/support/manuals/en-us/networking-n3200-series/n3200-on_e3200-on_install_pub/poe-budget-specifications?guid=guid-20cfc11e-210e-4984-85ad-82e8110525d1&lang=en-us",
+        ),
+        SourceLink(
+            label="N3200-ON/E3200-ON Series Warnings and Specifications: total PoE budget (reseller copy of Dell's PDF)",
+            url="https://www.sklep-dell.pl/media/products/4ba7a49348b56bc1d1f5c95d2c96c2fc/attachments/pl_PL/n3200-e3200-specyfikajca-eng.pdf",
+        ),
+        SourceLink(
+            label="IEEE P802.3bt draft Annex 145C (Nov 2017): where the 12.5 ohm loop figure comes from",
+            url="https://grouper.ieee.org/groups/802/3/bt/public/nov17/Annex_145C_markup.docx",
         ),
         SourceLink(
             label="N3248/E3248 2x100G port support in OS6, OS10 and Enterprise SONiC (Dell KB)",

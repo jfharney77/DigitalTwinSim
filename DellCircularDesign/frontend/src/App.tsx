@@ -4,6 +4,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { LoopView } from "./components/LoopView";
+import { LeversPanel } from "./components/LeversPanel";
 import { LifecycleControls } from "./components/LifecycleControls";
 import {
   LifecycleCounters,
@@ -391,6 +392,7 @@ export function App() {
                 exactly how much. Click a block to pin what it is; the full
                 tour lives under The loop itself.
               </div>
+              <LeversPanel />
             </div>
           </div>
 

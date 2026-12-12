@@ -1642,3 +1642,61 @@ label.check input {
 .app.dell .droop-table td:first-child {
   text-align: left;
 }
+
+/* DCI-208: the mixture-of-experts panel; its diagrams reuse .thermal-strip. */
+.moe-panel .moe-bars,
+.moe-panel .moe-dies {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin-top: 6px;
+}
+.app.dell .moe-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 6px 0;
+}
+.app.dell .moe-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.moe-bars .moe-bar {
+  fill: var(--core-on);
+}
+.moe-bars .moe-bar-dropped {
+  fill: var(--core-hot, var(--accent));
+}
+.moe-bars .moe-capacity {
+  fill: var(--txt);
+}
+.moe-dies .moe-seg {
+  fill: #2f52a8; /* dark enough for the expert labels to read on it */
+}
+.moe-dies .moe-seg.now {
+  stroke: var(--txt);
+  stroke-width: 2;
+}
+.app.dell .moe-play {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.app.dell .moe-play input {
+  flex: 1 1 100%;
+}
+.app.dell .moe-panel .moe-table {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.app.dell .moe-panel .moe-table th,
+.app.dell .moe-panel .moe-table td {
+  padding: 2px 0 2px 3px;
+}
+.app.dell .moe-controls select {
+  min-width: 0;
+  width: 100%;
+}

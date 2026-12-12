@@ -11,6 +11,84 @@
   ]
  },
  {
+  "url": "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/policies/reference/ica-policy-settings/auto-client-reconnect-policy-settings.html",
+  "label": null,
+  "publisher": "docs.citrix.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "auto client reconnect timeout 120 s by default"
+  ],
+  "citedIn": [
+   "backend/app/drops.py"
+  ]
+ },
+ {
+  "url": "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/policies/reference/ica-policy-settings/session-limits-policy-settings.html",
+  "label": null,
+  "publisher": "docs.citrix.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "disconnected sessions not logged off by default; 1,440 min if the timer is on"
+  ],
+  "citedIn": [
+   "backend/app/drops.py"
+  ]
+ },
+ {
+  "url": "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/policies/reference/ica-policy-settings/session-reliability-policy-settings.html",
+  "label": null,
+  "publisher": "docs.citrix.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "session reliability timeout 180 s by default"
+  ],
+  "citedIn": [
+   "backend/app/drops.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/fast-reconnect",
+  "label": "Microsoft Learn — Session Auto-Reconnect, Azure Virtual Desktop",
+  "publisher": "learn.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "about 30 s retry window, then a prompt"
+  ],
+  "citedIn": [
+   "backend/app/drops.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/ee791886%28v=ws.10%29",
+  "label": "Microsoft Learn — Session Time Limits (Windows Server 2008 R2)",
+  "publisher": "learn.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "disconnected sessions kept for an unlimited time by default"
+  ],
+  "citedIn": [
+   "backend/app/drops.py"
+  ]
+ },
+ {
+  "url": "https://shop.sumillion.com/client-devices/thin-clients/dell-q9m1260-dell-thinos-10-black-n150-r889w.html",
+  "label": null,
+  "publisher": "shop.sumillion.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "operating temperature 10 to 35 C; fanless"
+  ],
+  "citedIn": [
+   "backend/app/thermal.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/community/en/conversations/wyse-thinos/thinos-10-released/67a0cabad70d260e8abb640c",
   "label": "Dell Community — ThinOS 10 released (February 2025)",
   "publisher": "dell.com",
@@ -63,6 +141,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/dellpromicroq9m1260tc",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "182 x 178 x 36 mm; 0.89 kg; no shell material, vents or operating range stated"
+  ],
+  "citedIn": [
+   "backend/app/thermal.py"
   ]
  },
  {
@@ -132,6 +223,19 @@
   ]
  },
  {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/241636/intel-processor-n150-6m-cache-up-to-3-60-ghz/specifications.html",
+  "label": null,
+  "publisher": "intel.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "6 W processor base power; TJunction 105 C"
+  ],
+  "citedIn": [
+   "backend/app/thermal.py"
+  ]
+ },
+ {
   "url": "https://www.notebookcheck.net/Dell-releases-new-mini-PC-globally-with-1-GbE-Optical-Fiber.1271510.0.html",
   "label": "Notebookcheck — Dell releases new mini PC globally (Q9M1260: Twin Lake, DDR5-5600, M.2 2230 UFS/PCIe, passive cooling, 65 W USB-C, dimensions)",
   "publisher": "notebookcheck.net",
@@ -139,7 +243,8 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/thermal.py"
   ]
  }
 ]

@@ -221,7 +221,8 @@ USE_CASES: list[UseCase] = [
                     "files. A real stage of this size would also use payloads, "
                     "which let parts of the scene stay unloaded, and variant "
                     "sets, for alternatives such as a robot with and without a "
-                    "lift. This twin's engine models neither and says so."
+                    "lift. This twin shows both in its variants-and-payloads "
+                    "scenario, not at this scale."
                 ),
                 novice=(
                     "The building comes from an architect's design program. The "
@@ -233,15 +234,16 @@ USE_CASES: list[UseCase] = [
                     "use two features this twin leaves out. Payloads let parts of "
                     "the scene stay unloaded until they are needed. Variant sets "
                     "hold alternatives, such as a robot with a lift and one "
-                    "without. This twin's engine models neither of them, and says "
-                    "so."
+                    "without. This twin shows both in a scenario of its own, on "
+                    "one robot rather than two hundred."
                 ),
                 expert=(
                     "Building from an architecture tool, racking and conveyors "
                     "from a layout tool, robot models from their makers. Robots "
                     "are references: two hundred on the stage point at a handful "
                     "of asset files. A real stage this size would also use "
-                    "payloads and variant sets, neither modelled here."
+                    "payloads and variant sets, shown on one robot in the "
+                    "variants-and-payloads scenario."
                 ),
             ),
             L(
@@ -295,10 +297,10 @@ USE_CASES: list[UseCase] = [
                 ),
             ),
             UseCaseItem(
-                category_id="composition", option_id="other-arcs", qty=1,
+                category_id="composition", option_id="variants-payloads", qty=1,
                 rationale=(
                     "Payloads and variant sets are what make a stage this "
-                    "large practical. Not modelled by this twin."
+                    "large practical."
                 ),
             ),
             UseCaseItem(

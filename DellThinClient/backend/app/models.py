@@ -67,6 +67,9 @@ SessionPhase = Literal[
     "empty",      # afterwards: the device holds what it held at the start
 ]
 
+# Which of the broker's timers a link drop outlasts (drops.py).
+DropBand = Literal["hold", "auto", "signin", "lost"]
+
 # The desktop session as the datacentre sees it.
 SessionStatus = Literal["none", "active", "disconnected"]
 
@@ -160,6 +163,9 @@ class SessionState(CamelModel):
     work_paused_seconds: int = Field(ge=0)
     # UI dwell ticks; the link drop gets the most.
     cycle_cost: int = 1
+    # On the drop step only: which of the broker's timers this outage falls
+    # within (drops.classify under the worked policy). None elsewhere.
+    drop_band: DropBand | None = None
 
 
 class SessionResponse(CamelModel):
@@ -171,6 +177,132 @@ class SessionResponse(CamelModel):
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Names fields; holds no numbers.
     viz: Viz | None = None
+
+
+# --- link drops against the broker's timers (DCI-184) --------------------------
+
+TimerStatus = Literal["read", "to-confirm", "estimate"]
+
+
+class DropTimer(CamelModel):
+    """One timer and how well it is known. ``value_s`` None means never."""
+
+    value_s: float | None
+    status: TimerStatus
+    source: str
+    url: str | None = None
+
+
+class DropBroker(CamelModel):
+    id: str
+    name: str
+    hold: DropTimer
+    auto_reconnect: DropTimer
+    logoff: DropTimer
+    # What the user sees in each band, in the vendor's terms as far as read.
+    band_labels: dict[str, str]
+    note: str
+
+
+class DropCase(CamelModel):
+    """The shares for one broker at one hold timer and one median outage."""
+
+    broker: str
+    hold_s: float
+    median_s: float
+    hold_share: float
+    auto_share: float
+    signin_share: float
+    lost_share: float
+    mean_outage_s: float
+    mean_pause_s: float
+
+
+class DensityPoint(CamelModel):
+    s: float
+    d: float
+
+
+class DropDensity(CamelModel):
+    median_s: float
+    points: list[DensityPoint]
+
+
+class DropsResponse(CamelModel):
+    brokers: list[DropBroker]
+    cases: list[DropCase]
+    hold_stops_s: list[float]
+    median_stops_s: list[float]
+    densities: list[DropDensity]
+    sigma_ln: float
+    reconnect_s: float
+    signin_s: float
+    trace_outage_s: float
+    default_median_s: float
+    condition: str
+    illustration: str
+
+
+# --- the fanless box (DCI-213) -------------------------------------------------
+
+Mount = Literal["flat", "vertical", "behind-monitor"]
+
+
+class SweepPoint(CamelModel):
+    power_w: float
+    hotspot_c: float
+    junction_c: float
+
+
+class ThermalProfile(CamelModel):
+    id: str
+    label: str
+    vented: bool
+    sweep: list[SweepPoint]
+    max_power_touch_w: float
+    max_power_junction_w: float
+    binding: Literal["touch", "junction"]
+    # Seconds from cold to the touch limit at the burst power; None if never.
+    burst_to_touch_s: float | None
+
+
+class ProfilePoint(CamelModel):
+    r_mm: float
+    ratio: float
+
+
+class ShellSpread(CamelModel):
+    id: str
+    label: str
+    length_mm: float
+    efficiency_pct: float
+    # Pad rise if base power left through this one face, K.
+    rise_at_base_k: float
+    points: list[ProfilePoint]
+
+
+class ThermalInput(CamelModel):
+    name: str
+    value: str
+    status: Literal["intel", "dell", "notebookcheck", "retailer", "estimate"]
+    url: str | None = None
+
+
+class ThermalResponse(CamelModel):
+    room_c: float
+    mount: Mount
+    effective_room_c: float
+    touch_limit_c: float
+    junction_limit_c: float
+    base_power_w: float
+    burst_power_w: float
+    profiles: list[ThermalProfile]
+    spreading: list[ShellSpread]
+    spreading_h: float
+    inputs: list[ThermalInput]
+    finding: str
+    unknown: str
+    conservative: str
 
 
 class CatalogOption(CamelModel):

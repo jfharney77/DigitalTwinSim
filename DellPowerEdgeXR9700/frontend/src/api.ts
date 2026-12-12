@@ -4,6 +4,8 @@ import type {
   PowerOnResponse,
   BoxAnatomy,
   UseCase,
+  WeatherChoice,
+  WeatherResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -44,5 +46,14 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The weather replay is numbers only, so it takes no reading level.
+export async function fetchWeather(c: WeatherChoice): Promise<WeatherResponse> {
+  const r = await apiFetch(
+    `${BASE}/weather?paint=${c.paint}&orientation=${c.orientation}&wind=${c.wind}`,
+  );
+  if (!r.ok) throw new Error(`weather ${r.status}`);
   return r.json();
 }

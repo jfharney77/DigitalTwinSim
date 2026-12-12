@@ -12,6 +12,7 @@ from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import AccessResponse, CatalogCategory, UseCase, ZeroTrustMap
 from .tour import TOUR_RESPONSE
+from .ttl import TtlInputs, TtlResponse, plan
 from .usecases import USE_CASES
 from .viz import VIZ
 
@@ -48,3 +49,15 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+@app.get("/api/ttl", response_model=TtlResponse)
+def get_ttl() -> TtlResponse:
+    """How long should a grant live? The planner at its default estimates."""
+    return plan(TtlInputs())
+
+
+@app.post("/api/ttl", response_model=TtlResponse)
+def post_ttl(inputs: TtlInputs) -> TtlResponse:
+    """The same planner with the reader's own figures."""
+    return plan(inputs)

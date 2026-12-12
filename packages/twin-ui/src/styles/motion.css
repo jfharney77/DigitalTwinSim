@@ -1,0 +1,70 @@
+/* motion.css: the two things every twin's map animates, in one place, and the
+   one rule that stops them (DCI-115).
+
+   It is imported by twin-ui's entry (src/index.ts), which a twin's main.tsx
+   reaches through `./App` before it imports its own styles.css. So these
+   rules come first in the bundle and a twin's own rule of equal specificity
+   still wins: `.region-hung rect { animation: none; }` needs nothing extra,
+   and a twin that wants a different pulse sets `animation-name` on
+   `.region-active rect` and keeps its own keyframes under its own name.
+
+   Do not copy these keyframes into a twin's styles.css:
+   `tools/dedupe_motion_css.py --check` fails on a copy, and
+   `e2e/reduced_motion.check.mjs` fails on anything that repeats for ever
+   under reduced motion. */
+
+/* Regions carrying power or activity in the current trace step. */
+.region-active rect {
+  animation: region-pulse 1.4s ease-in-out infinite;
+}
+@keyframes region-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* Dashed air and coolant lines whose speed follows a fan or pump: the group
+   carries the class, its <line>s or <path>s carry the dashes. */
+.flow-slow :is(line, path) {
+  animation: flowdash 3s linear infinite;
+}
+.flow-mid :is(line, path) {
+  animation: flowdash 1.5s linear infinite;
+}
+.flow-fast :is(line, path) {
+  animation: flowdash 0.6s linear infinite;
+}
+@keyframes flowdash {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+
+/* Reduced motion: nothing on the map repeats. The lit region keeps its active
+   fill and colour at full opacity (the pulse's brightest frame) and its
+   outline goes from 0.5 to 0.75, one and a half times as heavy, so "which
+   region is active" does not depend on the motion. The selector names the
+   0.5 the views draw a lit outline with, so marks nested inside a region and
+   the heavier tour outline (0.9) are left alone. The flow lines keep their
+   dashes, stand still, and gain an arrowhead at their downstream end (every
+   view draws a flow line from source to sink, the way its dashes travel), so
+   direction is still said without motion. The marker is one element that
+   MapFrame adds to the page (flowArrow.ts). `!important` is deliberate: a
+   twin's own animation on these selectors must not outlive the reader's
+   setting. */
+@media (prefers-reduced-motion: reduce) {
+  .region-active rect,
+  :is(.flow-slow, .flow-mid, .flow-fast) :is(line, path) {
+    animation: none !important;
+  }
+  :is(.flow-slow, .flow-mid, .flow-fast) :is(line, path) {
+    marker-end: url(#twin-flow-arrow);
+  }
+  .region-active rect[stroke-width="0.5"] {
+    stroke-width: var(--region-still-stroke, 0.75);
+  }
+}

@@ -91,6 +91,18 @@ Key invariants (enforced in `backend/tests/`):
 Tour: nine beats, 258 s, signature step `neighbours-never-notice`, pinned to
 the trace step labeled "Sled 3 faults; three neighbours never notice".
 
+## The shared fans (DCI-196)
+
+The map carries the one thing a neighbour can move. A fan bar holds one tick
+per sled (each sled's own `fan_percent_for`), the winning tick ringed, and the
+fan watts the winner alone causes: 21 W of sled 3 when all four run. At the
+fault step the fans fall from 75 to 63 %, so sleds 1, 2 and 4 get less air
+with unchanged draw, and `neighboursDisturbed` stays 0 because it counts draw.
+A second bar puts the wall draw against one supply: 1,034 W of 2,400 W at
+peak. Taking the highest request is this twin's fan rule (Dell's guide does
+not publish one), and the fan watts and the supply rating are illustrative.
+The drawing helpers are `frontend/src/fanGlyphs.ts` (`npm test`).
+
 ## Honesty notes
 
 - The map is a logical map, not a floorplan. In the real box the sleds sit

@@ -32,6 +32,8 @@ tiering sequence on this card (it follows the kernel's documentation).
 
 from __future__ import annotations
 
+from twinkit import numa
+
 from .leveling import L
 from .models import MemoryState
 
@@ -97,8 +99,15 @@ def cxl_access_share(hot_in_cxl_gb: int, cold_in_cxl_gb: int) -> float:
 
 
 def mean_access_ns(cxl_share: float) -> int:
-    """Mean memory access latency for a given share of accesses on CXL."""
-    return round(DIMM_NS * (1 - cxl_share) + CXL_NS * cxl_share)
+    """Mean memory access latency for a given share of accesses on CXL.
+
+    Two tiers, ``twinkit.numa`` (DCI-220). Every DIMM access is counted as
+    local although there are two sockets; that question is open, see
+    ``tests/test_numa_question.py``."""
+    return round(numa.mean_cost(
+        {numa.NEAR: 1 - cxl_share, "cxl": cxl_share},
+        {numa.NEAR: numa.Tier("near", DIMM_NS), "cxl": numa.Tier("cxl", CXL_NS)},
+    ))
 
 
 def dimm_bandwidth_gbps(channels: int) -> float:

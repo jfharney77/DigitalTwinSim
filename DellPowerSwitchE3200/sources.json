@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://grouper.ieee.org/groups/802/3/bt/public/nov17/Annex_145C_markup.docx",
+  "label": "IEEE P802.3bt draft Annex 145C (Nov 2017): where the 12.5 ohm loop figure comes from",
+  "publisher": "grouper.ieee.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "12.5 ohm pairset limit: 90 m horizontal at 65 C, 10 m patch cord, four connectors",
+   "71.3 W at the device, 18.7 W in the cable at 52 V"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
   "url": "https://infohub.delltechnologies.com/static/media/client/7phukh/57ae5efd-8700-40e4-a268-37a88b6763fc.pdf",
   "label": "Dell EMC Networking ONIE Technology Guide (PDF, Sept 2019)",
   "publisher": "infohub.delltechnologies.com",
@@ -105,6 +119,20 @@
   "howRead": "unrecorded",
   "dateAccessed": null,
   "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.sklep-dell.pl/media/products/4ba7a49348b56bc1d1f5c95d2c96c2fc/attachments/pl_PL/n3200-e3200-specyfikajca-eng.pdf",
+  "label": "N3200-ON/E3200-ON Series Warnings and Specifications: total PoE budget (reseller copy of Dell's PDF)",
+  "publisher": "sklep-dell.pl",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "total PoE budget 4320 W (E3248PXE) and 1440 W (E3248P)",
+   "325.72 W maximum without PoE (E3248PXE)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

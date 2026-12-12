@@ -6,6 +6,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { VaultView } from "./components/VaultView";
+import { tally } from "./linkGlyphs";
 import { SignInControls } from "./components/SignInControls";
 import { SignInCounters } from "./components/SignInCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -339,6 +340,8 @@ export function App() {
                   onSelect={setRegionId}
                   holdings={state?.holdings}
                   compromised={state?.hostCompromised}
+                  crossings={state?.crossings}
+                  tally={state ? tally(trace, cursor) : undefined}
                 />
               )}
               {state && (
@@ -362,8 +365,11 @@ export function App() {
                 for credentials, grey for references such as a handle or an
                 answer, amber for the session token. Watch the red pills:
                 every one of them stays right of the thin USB link or in the
-                TPM, and the link is dark while the match is made. Click a
-                block to pin what it is.
+                TPM, and the link is dark while the match is made. The arrows
+                on the link are this step's messages, taller for more bytes,
+                and the card under the map counts everything that has crossed
+                so far; its credential row stays empty. Click a block to pin
+                what it is.
               </div>
             </div>
           </div>

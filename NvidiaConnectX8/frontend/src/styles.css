@@ -639,3 +639,50 @@ select:hover {
 .region-failed text {
   fill: color-mix(in srgb, var(--dell-error) 45%, #ffffff);
 }
+
+/* --- Registration cache (DCI-199) ----------------------------------------- */
+.regcache {
+  margin-top: 28px;
+}
+.regcache h2 {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.regcache p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.regcache p.mini {
+  font-size: 11px;
+}
+.regcache-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 20px;
+}
+.regcache .regcache-switch {
+  flex-direction: row;
+  align-items: center;
+}
+.regcache-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.regcache-table caption {
+  text-align: left;
+  padding-bottom: 6px;
+}
+.regcache-table th,
+.regcache-table td {
+  text-align: right;
+  padding: 4px 8px 4px 0;
+  font-weight: 400;
+}
+.regcache-table thead th {
+  font-weight: 700;
+}
+.regcache-table th:first-child {
+  text-align: left;
+}

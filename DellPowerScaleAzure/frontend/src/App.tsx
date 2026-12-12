@@ -6,6 +6,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { HybridView } from "./components/HybridView";
+import { SchedulePanel } from "./components/SchedulePanel";
 import { ExtendControls } from "./components/ExtendControls";
 import { ExtendCounters, formatElapsed } from "./components/ExtendCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -393,6 +394,9 @@ export function App() {
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {state && ["incremental", "attach", "steady"].includes(state.phase) && (
+                <SchedulePanel level={level} />
               )}
               <TraceViz
                 viz={viz}

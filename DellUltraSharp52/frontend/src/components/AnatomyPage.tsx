@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { DeskView } from "./DeskView";
-import type { Photo, DeskAnatomy, RegionKind } from "../types";
+import type { Photo, DeskAnatomy, MonitorId, RegionKind } from "../types";
 import { kindSwatches } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
 
@@ -35,6 +35,7 @@ export const KIND_LABEL: Record<RegionKind, string> = {
   hub: "USB hub",
   peripheral: "keyboard + mouse",
   network: "Ethernet",
+  sensor: "light sensor",
   power: "power supply",
 };
 
@@ -54,10 +55,11 @@ export const KIND_SWATCH = kindSwatches<RegionKind>([
   "hub",
   "peripheral",
   "network",
+  "sensor",
   "power",
 ]);
 
-export function AnatomyPage() {
+export function AnatomyPage({ monitor = "u5226kw" }: { monitor?: MonitorId }) {
   const [anatomy, setAnatomy] = useState<DeskAnatomy | null>(null);
   // Honor a /#anatomy/<regionId> deep link for the initial selection.
   const [regionId, setRegionId] = useState<string | null>(
@@ -74,10 +76,10 @@ export function AnatomyPage() {
   }, []);
 
   useEffect(() => {
-    fetchAnatomy()
+    fetchAnatomy(monitor)
       .then(setAnatomy)
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, monitor]);
 
   useEffect(() => {
     window.location.hash = regionId ? `anatomy/${regionId}` : "anatomy";
@@ -109,6 +111,16 @@ export function AnatomyPage() {
               onHover={onHover}
             />
             <div className="mini an-hint">
+              {monitor === "u3225qe" ? (
+                <>
+                  Hover a block to see what it is; click to pin its details. Two
+                  computers and a second screen are on the left, the 32-inch
+                  monitor on the right. This is a block diagram of functions,
+                  not a board layout; Dell does not publish the monitor's
+                  internal design.
+                </>
+              ) : (
+                <>
               Hover a block to see what it is; click to pin its details. Four
               computers are on the left and the monitor on the right, with
               nothing between them but cables: one for the laptop on the
@@ -118,6 +130,8 @@ export function AnatomyPage() {
               four quarters in its true proportion over one backlight. This
               is a block diagram of functions, not a board layout; Dell does
               not publish the monitor's internal design.
+                </>
+              )}
             </div>
           </div>
         )}

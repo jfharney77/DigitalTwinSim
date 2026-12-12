@@ -21,6 +21,20 @@
       }
     },
     {
+      "hash": "",
+      "name": "availability",
+      "svg": true,
+      "visible": [
+        ".av-row[data-case='two-witness']",
+        ".av-table tbody tr[data-lever='link']"
+      ],
+      "text": [
+        "What if a server fails at a site nobody visits?",
+        "2,521 site-h",
+        "6.9 site-h"
+      ]
+    },
+    {
       "hash": "#phase=managed",
       "name": "deeplink-phase",
       "svg": true,
@@ -84,7 +98,8 @@
       "svg": true,
       "visible": [
         ".uc-tabs",
-        ".uc-build table"
+        ".uc-build table",
+        ".uc-availability"
       ],
       "text": [
         "Capabilities used",

@@ -19,6 +19,7 @@ import { AttentionBooks } from "./components/AttentionBooks";
 import { SpecPanel } from "./components/SpecPanel";
 import { ThermalStrip } from "./components/ThermalStrip";
 import { DroopStrip } from "./components/DroopStrip";
+import { MoePanel } from "./components/MoePanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle, useReducedMotion } from "@twinsim/twin-ui";
 import { useLaneHeat } from "./laneHeat";
@@ -169,6 +170,11 @@ export function App() {
         doubleBuffer: true, dtype: "fp32", execution: "cuda", gpus: 1,
         profileName: "H100-SXM", thermal: true, thermalSeconds: 300,
         ambientC: null, l2Blocks: 0, smemLayout: "row", tileOrder: "row", wear: true };
+    // DCI-208: #moe opens the mixture-of-experts layer on a linked die.
+    if (window.location.hash === "#moe")
+      return { ...stored, kind: "matmul", n: 8, m: 0, k: 0, tileSize: 4,
+        doubleBuffer: false, dtype: "fp32", execution: "cuda", gpus: 1,
+        profileName: "H100-SXM" };
     // DCI-118: #droop opens the H100 at the spec's teaching size with the
     // trace's own edges priced on its power-delivery ladder.
     if (window.location.hash === "#droop")
@@ -177,6 +183,8 @@ export function App() {
         profileName: "H100-SXM", pdnProfile: "H100-SXM" };
     return stored;
   })();
+  // DCI-208: read once, before the page effect clears the hash.
+  const [moeLink] = useState(() => window.location.hash === "#moe");
   const [profiles, setProfiles] = useState<GpuProfile[]>([]);
   const [profile, setProfile] = useState<GpuProfile | null>(null);
   const [n, setN] = useState<number>(saved.n ?? 4);
@@ -933,6 +941,15 @@ export function App() {
             traceOn={pdnProfile === profile.name}
             tracePdn={pdnProfile === profile.name ? summary?.pdn : null}
             onTracePdn={(on) => setPdnProfile(on ? profile.name : null)}
+          />
+        )}
+        {profile && (
+          <MoePanel
+            profile={profile}
+            dtype={dtype}
+            execution={execution}
+            doubleBuffer={doubleBuffer}
+            initiallyOpen={moeLink}
           />
         )}
         {summary?.thermal && kind === "matmul" && (

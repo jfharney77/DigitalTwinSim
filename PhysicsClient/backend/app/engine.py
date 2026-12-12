@@ -33,6 +33,7 @@ from twinkit.fancontrol import FanLoop, central_difference, settling_speed
 from twinkit.fancontrol import step as fan_step
 
 from .constants import (
+    PSU_CLASS_CURVES,
     PSU_EFFICIENCY_CURVE,
     SKIN_EFFUSIVITY,
     shell_effusivity,
@@ -74,9 +75,10 @@ def steady_air_c(base_c: float, rise_at_full_cooling: float, rpm: float) -> floa
     ``ambient + preheat + P·R / cool`` with ``cool = 0.35 + 0.65·rpm``."""
     return base_c + rise_at_full_cooling / (0.35 + 0.65 * (rpm / 100.0))
 
-def psu_efficiency(load_fraction: float) -> float:
-    """Piecewise-linear interpolation over the desktop PSU curve."""
-    pts = PSU_EFFICIENCY_CURVE
+def psu_efficiency(load_fraction: float, psu_class: str | None = None) -> float:
+    """Piecewise-linear interpolation over the supply's curve: the tower's by
+    default, or an internal supply's 80 PLUS thresholds (DCI-162)."""
+    pts = PSU_CLASS_CURVES[psu_class] if psu_class else PSU_EFFICIENCY_CURVE
     if load_fraction <= pts[0][0]:
         return pts[0][1]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
@@ -120,8 +122,10 @@ def contact_temp_c(
 def thermal_budget_w(cfg: DeviceConfig, env: Environment) -> float:
     """Sustained heat the chassis can dissipate — the laptop's shared
     ceiling. Desktops have separate towers of fin per component; modeled
-    as unbounded (their limits are the PSU and per-part throttle)."""
-    if cfg.form_factor == "desktop":
+    as unbounded (their limits are the PSU and per-part throttle). An
+    all-in-one is treated the same way: its limits are the supply and the
+    CPU throttle."""
+    if cfg.form_factor != "laptop":
         return 10_000.0
     budget = C("budget_laptop_base_w") + C("budget_per_gpu_tier_w") * cfg.gpu_tgp_w
     if env.perf_mode == "quiet":
@@ -173,18 +177,28 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     wl: Workload = scenario.workload.model_copy()
     events = sorted(scenario.events, key=lambda e: e.at_s)
     laptop = cfg.form_factor == "laptop"
+    aio = cfg.form_factor == "aio"
 
     pl1 = float(cfg.cpu_pl1_w)
-    pl2 = pl1 * C("pl2_multiplier")
+    pl2 = float(cfg.cpu_pl2_w) if cfg.cpu_pl2_w is not None else pl1 * C("pl2_multiplier")
     tgp = float(cfg.gpu_tgp_w)
     npu_max = C("npu_max_w") if cfg.npu else 0.0
-    fan_n = int(C("fan_count_laptop") if laptop else C("fan_count_desktop"))
-    fan_pmax = C("fan_pmax_laptop_w") if laptop else C("fan_pmax_desktop_w")
+    if laptop:
+        fan_n, fan_pmax, platform_w = C("fan_count_laptop"), C("fan_pmax_laptop_w"), C("base_laptop_w")
+    elif aio:
+        fan_n, fan_pmax, platform_w = C("fan_count_aio"), C("fan_pmax_aio_w"), C("base_aio_w")
+    else:
+        fan_n, fan_pmax, platform_w = C("fan_count_desktop"), C("fan_pmax_desktop_w"), C("base_desktop_w")
+    fan_n = int(cfg.fan_count if cfg.fan_count is not None else fan_n)
     base_w = (
-        (C("base_laptop_w") if laptop else C("base_desktop_w"))
+        platform_w
         + C("ram_w_per_16gb") * cfg.ram_gb / 16.0
         + C("nvme_w_each") * cfg.nvme_count
     )
+    # A built-in panel is one more load on the same supply (DCI-162).
+    has_panel = aio or cfg.panel_w > 0
+    reserve_pct = C("battery_shutdown_pct")
+    was_capped = False
     capacity_wh = cfg.battery_wh * cfg.battery_health_pct / 100.0
     room = env.room_dba if env.room_dba is not None else C("room_dba")
 
@@ -193,6 +207,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     plugged = env.plugged_in
     charger_w = float(cfg.charger_w)
     energy_wh = capacity_wh * env.start_charge_pct / 100.0 if laptop else 0.0
+    # A fixed countdown, re-armed on a load step. Intel's limit is a moving
+    # average, so a second burst after a short pause is shorter than the
+    # first; twinkit/turbo.py models that. Moving this app onto it is a
+    # separate decision (DCI-173).
     boost_left = C("pl2_tau_s")  # a cold start is itself a load step
     skin_clamp = 1.0
     cpu_clamp = 1.0
@@ -225,6 +243,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     steps = int(scenario.duration_s / DT)
     for step in range(steps + 1):
         t = int(step * DT)
+        capped = False
+        starved = False
 
         # Apply due events.
         while ei < len(events) and events[ei].at_s <= t:
@@ -323,7 +343,37 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 cpu_w, gpu_w, npu_w = cpu_demand, gpu_demand, npu_demand
 
             fan_w = fan_n * fan_pmax * (rpm / 100.0) ** 3
-            system_w = cpu_w + gpu_w + npu_w + base_w + fan_w
+            panel_w = float(cfg.panel_w)
+            system_w = cpu_w + gpu_w + npu_w + base_w + fan_w + panel_w
+
+            # --- Empty-pack rule (DCI-212) --------------------------------
+            # Plugged in, short, and the pack at the reserve an unplugged
+            # machine shuts down at: there is nothing left to borrow, so the
+            # silicon is scaled to what the adapter can carry. The rule is
+            # this model's, not a vendor's firmware.
+            if (
+                laptop and plugged and system_w > charger_w
+                and 100.0 * energy_wh / capacity_wh <= reserve_pct
+            ):
+                capped = True
+                silicon = cpu_w + gpu_w + npu_w
+                headroom = charger_w - (base_w + fan_w)
+                # An adapter that cannot even carry the platform: power off.
+                starved = headroom < 0
+                k = max(0.0, headroom) / silicon if silicon > 0 else 0.0
+                cpu_w, gpu_w, npu_w = cpu_w * k, gpu_w * k, npu_w * k
+                system_w = cpu_w + gpu_w + npu_w + base_w + fan_w
+                if not starved:
+                    system_w = min(system_w, charger_w)
+                if not was_capped:
+                    log.append(LogEntry(
+                        t=t, severity="warning",
+                        message=(
+                            f"Battery at its {reserve_pct:g}% reserve — CPU and GPU "
+                            f"cut to fit the {charger_w:g} W adapter"
+                        ),
+                    ))
+            was_capped = capped
 
             # --- Supply side ---------------------------------------------
             charge_w = 0.0
@@ -362,7 +412,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 energy_wh = max(0.0, energy_wh)
             else:
                 load_frac = system_w / max(cfg.psu_capacity_w, 1)
-                eff = psu_efficiency(min(load_frac, 1.2))
+                eff = psu_efficiency(min(load_frac, 1.2), cfg.psu_class)
                 ac_w = system_w / eff
                 adapter_dc = system_w
                 if system_w > C("psu_trip_fraction") * cfg.psu_capacity_w:
@@ -372,7 +422,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         shutdown_reason = "PSU overcurrent trip"
                         log.append(LogEntry(
                             t=t, severity="critical",
-                            message="Sustained overcurrent — PSU tripped, tower hard-off",
+                            message="Sustained overcurrent — PSU tripped, "
+                            + ("all-in-one" if aio else "tower") + " hard-off",
                         ))
                 else:
                     overcurrent_s = 0.0
@@ -385,11 +436,19 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 extra_heat += C("battery_health_r_heat_w") * wear * (
                     batt_out / max(system_w, 1.0)
                 )
-            internal_heat = system_w + extra_heat
+            # An all-in-one's supply is inside the shell, so its losses heat
+            # the same case as everything else: the whole wall draw.
+            internal_heat = (ac_w if aio else system_w) + extra_heat
 
             cool = 0.35 + 0.65 * (rpm / 100.0)          # airflow factor
             preheat = 6.0 if (env.on_lap and laptop) else 0.0
-            r_cpu = C("cpu_r_th") if laptop else C("cpu_r_th_desktop")
+            if aio:
+                # The panel warms the air the CPU's heat sink is given.
+                preheat = panel_w * C("aio_panel_preheat_r")
+            if laptop:
+                r_cpu = C("cpu_r_th")
+            else:
+                r_cpu = C("cpu_r_th_aio") if aio else C("cpu_r_th_desktop")
             if not laptop:
                 r_gpu = C("gpu_r_th_desktop")
             elif cfg.product == "promax":
@@ -402,7 +461,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 if tgp else env.ambient_c
             )
             lap_block = 1.0 - (0.45 if (env.on_lap and laptop) else 0.0)
-            r_skin = C("skin_r_th") if laptop else C("skin_r_th_desktop")
+            if laptop:
+                r_skin = C("skin_r_th")
+            else:
+                r_skin = C("skin_r_th_aio") if aio else C("skin_r_th_desktop")
             t_skin_ss = env.ambient_c + internal_heat * r_skin / lap_block
 
             t_cpu += (t_cpu_ss - t_cpu) * DT / C("cpu_tau")
@@ -495,8 +557,15 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 shutdown_reason = "battery exhausted"
                 log.append(LogEntry(t=t, severity="critical",
                                     message="Battery exhausted — emergency power-off"))
+            if starved:
+                powered_on = False
+                shutdown_reason = "battery exhausted"
+                log.append(LogEntry(
+                    t=t, severity="critical",
+                    message="Adapter cannot carry the platform and the battery is at its reserve — power-off",
+                ))
         else:
-            cpu_w = gpu_w = npu_w = fan_w = 0.0
+            cpu_w = gpu_w = npu_w = fan_w = panel_w = 0.0
             system_w = ac_w = adapter_dc = charge_w = batt_out = 0.0
             eff = 1.0
             noise = room  # nothing turning: the meter reads the room
@@ -513,6 +582,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             pl_state: PlState = "idle"
         elif skin_clamp < 1.0:
             pl_state = "skin-limited"
+        elif capped:
+            pl_state = "adapter-limited"
         elif budget_limited:
             pl_state = "budget-limited"
         elif boosting:
@@ -598,6 +669,13 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 region_temps["npu"] = round(
                     amb if (off or not cfg.npu) else amb + 8 + npu_w * 0.5, 1
                 )
+        elif aio:
+            region_temps = {
+                **{k: v for k, v in common.items() if k != "gpu"},
+                "fan-0": round(amb if off else amb + 3, 1),
+                "psu": round(amb if off else amb + 15, 1),
+                "panel": round(amb if off else amb + 10, 1),
+            }
         else:
             region_temps = {
                 **common,
@@ -640,6 +718,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             system_tokens_per_joule=round(sys_tokpj, 4),
             active_engine=active,
             region_temps=region_temps,
+            panel_power_w=round(panel_w, 1) if has_panel else None,
         ))
 
     minute = int(60 / DT)

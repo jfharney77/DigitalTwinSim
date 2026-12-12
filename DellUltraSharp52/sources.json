@@ -44,6 +44,19 @@
   ]
  },
  {
+  "url": "https://www.manualslib.com/manual/3753117/Dell-Ultrasharp-U2725qe.html",
+  "label": "Dell U2725QE / U3225QE user's guide, ManualsLib copy (ports, preset modes p. 18, power table p. 22, KVM p. 77)",
+  "publisher": "manualslib.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "U3225QE power figures, port list, 140 W and 15 W, 4K 120 Hz pixel clock, DSC, KVM only in PBP/PIP"
+  ],
+  "citedIn": [
+   "backend/app/monitors.py"
+  ]
+ },
+ {
   "url": "https://www.tomshardware.com/monitors/dell-debuts-monstrously-large-52-inch-6k-ultrawide-monitor-curved-120hz-unit-supports-up-to-four-pcs-simultaneously",
   "label": "Tom's Hardware — Dell debuts 52-inch 6K ultrawide; supports up to four PCs simultaneously (headline only was readable)",
   "publisher": "tomshardware.com",

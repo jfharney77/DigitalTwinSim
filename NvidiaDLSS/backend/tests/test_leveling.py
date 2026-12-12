@@ -41,9 +41,10 @@ def _day() -> PixelsResponse:
 # registry is complete.
 simulate()
 # The failure scenario's steps are leveled prose too.
-from app.scenarios import simulate_input_starved  # noqa: E402
+from app.scenarios import simulate_fixed_share, simulate_input_starved  # noqa: E402
 
 simulate_input_starved()
+simulate_fixed_share()
 
 
 def test_levels_are_one_to_five():

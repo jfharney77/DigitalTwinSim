@@ -638,3 +638,57 @@ select:hover {
 .region-denied rect {
   filter: none;
 }
+
+/* --- The slow attack (DCI-228) --- */
+.slow-page {
+  grid-column: 1 / -1;
+  overflow: auto;
+  padding: 24px;
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app.dell .slow-page {
+  grid-row: 2 / -1;
+}
+.slow-page h2 {
+  font-size: 28px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+.slow-page h3 {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 28px 0 8px;
+}
+.slow-window {
+  max-width: 320px;
+}
+.slow-owner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.slow-owner input {
+  font: inherit;
+  padding: 6px 8px;
+  background: var(--dell-surface);
+  color: var(--dell-text);
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+}
+.app.dell .slow-table tr.slow-chosen td {
+  font-weight: 700;
+}
+@media (max-width: 880px) {
+  .slow-page {
+    padding: 16px;
+  }
+  .slow-table {
+    display: block;
+    overflow-x: auto;
+  }
+}

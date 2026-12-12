@@ -248,6 +248,85 @@ class ScenarioLoopResponse(CamelModel):
     intro: str = ""
 
 
+class SyncMissRow(CamelModel):
+    """Synchronous loop: the chance one tick is missed at spread ``sigma``."""
+
+    sigma: float
+    miss_probability: float
+
+
+class ChunkPlan(CamelModel):
+    """Re-plan every ``h`` ticks. The age and power fields are absent when
+    the plan does not run (calls overlap, or the buffer empties)."""
+
+    h: int
+    # h intervals are longer than the call, so calls do not overlap.
+    feasible: bool
+    # At the median time the next chunk lands after the buffer has emptied.
+    runs_dry: bool
+    gpu_duty: float
+    underrun_probability: float
+    overlap_probability: float
+    delay_ticks: int | None = None
+    mean_age_ms: float | None = None
+    max_age_ms: float | None = None
+    average_watts: float | None = None
+
+
+class ChunkMode(CamelModel):
+    """One inference time (a power mode, or a slower build)."""
+
+    id: str
+    label: str
+    inference_ms: float
+    horizon: int
+    basis: str
+    sync_misses: list[SyncMissRow]
+    max_replan_interval: int
+    plans: list[ChunkPlan]
+
+
+class BufferSetup(CamelModel):
+    """The dry condition under another chunk length or action rate."""
+
+    label: str
+    horizon: int
+    actions_per_second: int
+    max_h_maxn: int = camel("maxHMaxn")
+    max_h_70w: int = camel("maxH70w")
+    basis: str
+
+
+class CorrelatedMisses(CamelModel):
+    """Synchronous misses when the module's slow spells persist."""
+
+    persistence: float
+    miss_probability: float
+    two_in_a_row_probability: float
+    mean_run_ticks: float
+    pairs_per_hour: float
+
+
+class ChunkingResponse(CamelModel):
+    """``GET /api/chunking`` (DCI-203): deadline or buffer."""
+
+    period_ms: float
+    horizon: int
+    sync_limit_ms: float
+    sigma: float
+    # NVIDIA's printed standard deviation over its mean, 20 calls.
+    sigma_from_nvidia_spread: float
+    eval_default_horizon: int
+    realtime_horizon: int
+    intro: str
+    assumptions: str
+    age_note: str
+    modes: list[ChunkMode]
+    buffers: list[BufferSetup]
+    correlation: list[CorrelatedMisses]
+    sources: list[SourceLink]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

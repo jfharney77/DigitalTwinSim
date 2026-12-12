@@ -812,6 +812,8 @@ _STATUS_AFTER = {
     "approve": "approved",
     "open": "open",
     "end": "ended",
+    # Only coverage.py's timed-out request emits this (DCI-229).
+    "deny": "denied",
 }
 
 

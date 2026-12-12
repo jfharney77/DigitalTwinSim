@@ -145,6 +145,22 @@ its beat, scripts at levels 1/3/5, and vendor figures labelled as NVIDIA's.
 
 `test_catalog.py`, `test_leveling.py`: as in every twin.
 
+## Pin once or pin per message: the registration cache
+
+`backend/app/regcache.py` (DCI-199), `GET /api/regcache` (the panel's sliders
+`POST` the same inputs) and the panel at `#regcache`. On the twin's own
+constants (800 Gb/s, 1 GB messages, an 8 ms pin): pinning on every message
+takes 18 ms instead of 10, 444 Gb/s of 800. An LRU registration cache of 64
+of 192 buffers (hit rate 0.609 by Che's approximation) gives 76.2% of the
+link; pipelining the pin hides it for messages of 0.8 GB or more; pinning the
+pool once beats both when it fits what the host can pin. A single buffer of
+1.2 GB is where setup plus RDMA matches the socket path.
+
+Illustrative: the buffer mix (equal buffers, Zipf popularity). The twin's
+choice: the 8 ms pin, inside NVIDIA's "up to milliseconds" and the same at
+every size, because the guide states no relation between pin time and region
+size. Not charged: unpinning on eviction.
+
 ## Where research changed the brief
 
 - The brief's idea held. Two refinements came from reading the sources.

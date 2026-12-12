@@ -91,6 +91,35 @@ export interface DetectState {
   flaggedFiles?: number[];
   pDirty?: number[];
   restoreAdvice?: RestoreAdvice;
+  // intermittent scenario only (DCI-223); absent elsewhere.
+  ruinedFiles?: number;
+  fileEntropyBits?: number;
+}
+
+export interface ScanRow {
+  pattern: string;
+  policy: string;
+  pFile: number;
+  threshold: number;
+  filesToAlarm: number | null;
+  pAlarm: number[];
+  firstAlarm: number | null;
+  thresholdPick: number;
+  pDirty: number[];
+}
+
+// The scan-policy panel (DCI-223, backend/app/scenario_intermittent.py).
+export interface IntermittentPanelData {
+  snapshots: number[];
+  ruinedBySnapshot: number[];
+  patterns: { id: string; label: string; blocksEncrypted: number; work: number; entropyBits: number }[];
+  policies: { id: string; label: string; reads: number }[];
+  rows: ScanRow[];
+  drip: { newFiles: number; pAlarm: number }[];
+  sweep: { fb: number; sample: number; full: number; changed: number }[];
+  defaultPattern: string;
+  defaultPolicy: string;
+  note: string;
 }
 
 export interface RestoreAdvice {
@@ -131,6 +160,7 @@ export interface DetectResponse {
   viz?: Viz | null;
   scenario: string;
   restore?: RestorePanelData;
+  intermittent?: IntermittentPanelData;
 }
 
 export interface ScenarioInfo {

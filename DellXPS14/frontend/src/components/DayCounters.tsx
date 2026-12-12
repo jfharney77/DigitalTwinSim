@@ -1,4 +1,4 @@
-import type { Cluster, DayPhase, DayState } from "../types";
+import type { Cluster, DayPhase, DayState, MachineId, MachineInfo } from "../types";
 
 const PHASE_LABEL: Record<DayPhase, string> = {
   lid: "lid opening",
@@ -39,16 +39,43 @@ export function DayCounters({
   stepCount,
   batteryWhFull,
   ceilingWatts,
+  machine,
+  info,
+  onMachine,
 }: {
   state: DayState | null;
   stepIndex: number;
   stepCount: number;
   batteryWhFull: number;
   ceilingWatts: number;
+  machine: MachineId;
+  info: MachineInfo | null;
+  onMachine: (m: MachineId) => void;
 }) {
+  const p = info?.pCores ?? 4;
+  const e = info?.eCores ?? 8;
+  const lp = info?.lpCores ?? 4;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
+      <div className="machine-switch" role="group" aria-label="Which laptop">
+        {(["xps14", "xps13"] as const).map((id) => (
+          <button
+            key={id}
+            className={machine === id ? "active" : ""}
+            aria-pressed={machine === id}
+            onClick={() => onMachine(id)}
+          >
+            {id === "xps14" ? "XPS 14" : "XPS 13"}
+          </button>
+        ))}
+      </div>
+      {info && (
+        <div className="mini runtime-sum claim-line">
+          Streams at about {info.claimWatts.toFixed(2)} W (Dell's claim,{" "}
+          {info.batteryWh} Wh ÷ {info.claimHours} h).
+        </div>
+      )}
       <div className="stat">
         <span>phase</span>
         <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
@@ -65,15 +92,15 @@ export function DayCounters({
       </div>
       <div className="stat">
         <span>P-cores awake</span>
-        <span className="hero">{state ? `${state.pCoresAwake} / 4` : "0 / 4"}</span>
+        <span className="hero">{`${state?.pCoresAwake ?? 0} / ${p}`}</span>
       </div>
       <div className="stat">
         <span>E-cores awake</span>
-        <span>{state ? `${state.eCoresAwake} / 8` : "0 / 8"}</span>
+        <span>{e === 0 ? "none on this chip" : `${state?.eCoresAwake ?? 0} / ${e}`}</span>
       </div>
       <div className="stat">
         <span>LP E-cores awake</span>
-        <span>{state ? `${state.lpCoresAwake} / 4` : "0 / 4"}</span>
+        <span>{`${state?.lpCoresAwake ?? 0} / ${lp}`}</span>
       </div>
       <div className="stat">
         <span>package power</span>
@@ -116,12 +143,13 @@ export function DayCounters({
         <span>{state ? `+${fmtClock(state.elapsedSeconds)}` : "+0:00"}</span>
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        P-cores awake reads zero in every light stretch: the low-power island
-        carries the work and the big cores are power-gated. In light stretches
+        P-cores awake reads zero in every light stretch: the low-power cores
+        carry the work and the big cores are power-gated. In light stretches
         the package stays under {ceilingWatts} W. The battery falls by watts
         times time, and the hours figure is the charge left divided by the
-        draw right now. The watts are illustrative; the 70 Wh pack is Dell's
-        figure.
+        draw right now. The watts are illustrative
+        {machine === "xps13" ? ", except where a step names Dell or Intel" : ""};
+        the {batteryWhFull} Wh pack is Dell's figure.
       </div>
     </div>
   );

@@ -296,6 +296,30 @@
       }
     },
     {
+      "hash": "#moe",
+      "name": "sim-moe",
+      "svg": true,
+      "visible": [
+        ".moe-panel",
+        "svg.moe-bars",
+        ".moe-bars .moe-capacity",
+        "svg.moe-dies",
+        ".moe-drops",
+        ".moe-places"
+      ],
+      "text": [
+        "Mixture of experts",
+        "capacity factor",
+        "64 experts, top 8, 8 GPUs",
+        "teaching knob"
+      ],
+      "play": {
+        "click": "button.moe-next",
+        "watch": ".moe-now",
+        "times": 3
+      }
+    },
+    {
       "hash": "#droop",
       "name": "sim-droop",
       "svg": true,

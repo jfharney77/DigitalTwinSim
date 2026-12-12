@@ -102,6 +102,8 @@ export interface SessionState {
   roundTripMs: number;
   workPausedSeconds: number;
   cycleCost: number;
+  // The drop step only: which broker timer the outage falls within.
+  dropBand: DropBand | null;
 }
 
 export interface SessionResponse {
@@ -144,4 +146,93 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// --- link drops against the broker's timers (backend/app/drops_panel.py) ----
+
+export type DropBand = "hold" | "auto" | "signin" | "lost";
+
+export interface DropTimer {
+  valueS: number | null; // null: never
+  status: "read" | "to-confirm" | "estimate";
+  source: string;
+  url: string | null;
+}
+
+export interface DropBroker {
+  id: string;
+  name: string;
+  hold: DropTimer;
+  autoReconnect: DropTimer;
+  logoff: DropTimer;
+  bandLabels: Record<DropBand, string>;
+  note: string;
+}
+
+export interface DropCase {
+  broker: string;
+  holdS: number;
+  medianS: number;
+  holdShare: number;
+  autoShare: number;
+  signinShare: number;
+  lostShare: number;
+  meanOutageS: number;
+  meanPauseS: number;
+}
+
+export interface DropsResponse {
+  brokers: DropBroker[];
+  cases: DropCase[];
+  holdStopsS: number[];
+  medianStopsS: number[];
+  densities: { medianS: number; points: { s: number; d: number }[] }[];
+  sigmaLn: number;
+  reconnectS: number;
+  signinS: number;
+  traceOutageS: number;
+  defaultMedianS: number;
+  condition: string;
+  illustration: string;
+}
+
+// --- the fanless box (backend/app/thermal.py) -------------------------------
+
+export type Mount = "flat" | "vertical" | "behind-monitor";
+
+export interface ThermalProfile {
+  id: string;
+  label: string;
+  vented: boolean;
+  sweep: { powerW: number; hotspotC: number; junctionC: number }[];
+  maxPowerTouchW: number;
+  maxPowerJunctionW: number;
+  binding: "touch" | "junction";
+  burstToTouchS: number | null;
+}
+
+export interface ShellSpread {
+  id: string;
+  label: string;
+  lengthMm: number;
+  efficiencyPct: number;
+  riseAtBaseK: number;
+  points: { rMm: number; ratio: number }[];
+}
+
+export interface ThermalResponse {
+  roomC: number;
+  mount: Mount;
+  effectiveRoomC: number;
+  touchLimitC: number;
+  junctionLimitC: number;
+  basePowerW: number;
+  burstPowerW: number;
+  profiles: ThermalProfile[];
+  spreading: ShellSpread[];
+  spreadingH: number;
+  inputs: { name: string; value: string; status: string; url: string | null }[];
+  finding: string;
+  unknown: string;
+  conservative: string;
 }

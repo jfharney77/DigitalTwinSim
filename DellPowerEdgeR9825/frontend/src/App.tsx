@@ -6,6 +6,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { NodeView } from "./components/NodeView";
 import { ConsolidateControls } from "./components/ConsolidateControls";
 import { ConsolidateCounters } from "./components/ConsolidateCounters";
+import { FallbackPanel } from "./components/FallbackPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -290,6 +291,7 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  state={state ?? undefined}
                 />
               )}
               aside={
@@ -303,6 +305,15 @@ export function App() {
                       {state.oldServersRetired} of 13 · {state.totalWatts.toLocaleString()} W ·{" "}
                       {state.rackUnitsOccupied}U
                     </p>
+                  )}
+                  {(state?.phase === "migrate" || state?.phase === "soak") && (
+                    <button
+                      onClick={() => {
+                        window.location.hash = "fallback";
+                      }}
+                    >
+                      How long to keep the way back
+                    </button>
                   )}
                   {selectedRegion && (
                     <div>
@@ -338,6 +349,7 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  state={state ?? undefined}
                 />
               )}
               {state && (
@@ -360,12 +372,16 @@ export function App() {
                 on the right the R9825, opened up, and below it the same
                 server as a small box at the old row&apos;s scale. Watch the
                 old row stay lit after it is empty: a drained server is not a
-                retired one. The R9825&apos;s figures are Dell&apos;s; the old
+                retired one. While it is the way back it is dashed, with an
+                ember. Each small square is a workload, and each filled cell
+                on a processor is a committed core; a move is drawn per step,
+                not at real speed. The R9825&apos;s figures are Dell&apos;s; the old
                 row, the order of the project, watts and hours are this
                 twin&apos;s and illustrative. Click a block to pin what it is;
                 the full tour lives under Guided tour.
               </div>
             </div>
+            <FallbackPanel level={level} />
           </div>
 
           <aside className="controls">

@@ -9,6 +9,7 @@ from __future__ import annotations
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
+import app.staleness  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.anatomy import ANATOMY
 from app.engine import BASELINE_INFO, simulate

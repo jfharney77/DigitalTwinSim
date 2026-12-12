@@ -71,11 +71,18 @@ export type ComposePhase =
   | "composed"
   | "missing"
   | "reads"
-  | "restored";
+  | "restored"
+  // The variants-and-payloads scenario's own steps.
+  | "stock"
+  | "select"
+  | "unmask"
+  | "variant"
+  | "unload"
+  | "deselect";
 
 export interface Opinion {
   layer: string;
-  arc: "local" | "reference";
+  arc: "local" | "variant" | "reference" | "payload";
   value: number;
   wins: boolean;
 }
@@ -119,6 +126,20 @@ export interface ComposeState {
   unresolvedReferences?: number;
   missingFiles?: string[];
   primsOnStage?: number;
+  // Only on the variants-and-payloads trace.
+  variantSets?: VariantSetState[];
+  payloadFile?: string;
+  payloadLoaded?: boolean;
+  payloadPrims?: string[];
+  opinionsUnselected?: number;
+  opinionsUnloaded?: number;
+}
+
+export interface VariantSetState {
+  name: string;
+  options: string[];
+  selection: string | null;
+  selectedBy: string | null;
 }
 
 export interface ComposeResponse {

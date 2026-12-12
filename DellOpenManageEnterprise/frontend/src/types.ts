@@ -221,3 +221,33 @@ export interface Plan {
   groups: GroupPlan[];
   ruleNote: string;
 }
+
+export interface StalenessRow {
+  hours: number;
+  misreported: number;
+  rightTogether: number;
+  rightSpread: number;
+  meanHoursToSee: number;
+}
+
+export interface Staleness {
+  servers: number;
+  daysBetweenChanges: number;
+  inventoryMinutes: number;
+  weight: number;
+  selected: StalenessRow;
+  table: StalenessRow[];
+  bestHours: number;
+  bestByWeight: { weight: number; hours: number }[];
+  assumptionNote: string;
+  scheduleNote: string;
+}
+
+export interface StalenessRequest {
+  n: number;
+  daysBetweenChanges: number;
+  c: number;
+  w: number;
+  hours: number;
+  level: number;
+}

@@ -18,6 +18,7 @@ export type RegionKind =
   | "hub"
   | "peripheral"
   | "network"
+  | "sensor"
   | "power";
 
 export interface Photo {
@@ -84,6 +85,7 @@ export type DeskPhase =
   | "split"
   | "kvm"
   | "four"
+  | "chain"
   | "roam"
   | "steady";
 
@@ -164,6 +166,43 @@ export interface DeskResponse {
   // Leveled landing prose for the desk page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+}
+
+export type MonitorId = "u5226kw" | "u3225qe";
+
+export interface PowerPart {
+  id: string;
+  label: string;
+  watts: number;
+}
+
+export interface MonitorFigure {
+  field: string;
+  says: string;
+  source: string;
+  url: string | null;
+}
+
+export interface MonitorInfo {
+  id: MonitorId;
+  name: string;
+  short: string;
+  diagonalInches: number;
+  widthPx: number;
+  heightPx: number;
+  refreshHz: number;
+  operatingWatts: number;
+  maxWatts: number;
+  standbyWatts: number;
+  pdUpWatts: number;
+  pdDownWatts: number;
+  wattsPerMegapixel: number;
+  maxOverTypical: number;
+  maxLessPassedOnWatts: number;
+  powerSplit: PowerPart[];
+  activeGbpsFullPanel: number;
+  dp14Gbps: number;
+  figures: MonitorFigure[];
 }
 
 export interface CatalogOption {

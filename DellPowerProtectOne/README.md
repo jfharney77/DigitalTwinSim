@@ -23,6 +23,23 @@ arithmetic. `DellCyberDetect/` asks which copy is clean. `DellCloudIQ/`
 watches a whole estate. None of that is retold here; this twin counts consoles
 and hand-offs.
 
+**What one window costs** (`backend/app/window.py`, `GET /api/update-window`,
+shown on the trace's `update` step). One click updates both halves in one
+window as long as the two together. A window can be hidden from a policy only
+if `W <= R - d`: recovery point objective minus one job's run, started as a run
+ends (proof in the module docstring). With the illustrative mix (300 hourly
+policies with a 90-minute objective and 20-minute jobs, 100 four-hourly, 50
+daily) a 45-minute and a 30-minute window can each be placed between jobs, and
+the single 75-minute window cannot: its best start, 01:00, still misses all 300
+hourly policies once. If jobs are instead spread evenly over their periods, no
+start time helps and even the 45-minute window misses 75 jobs on average. Dell
+publishes no update duration for PowerProtect One and does not say whether jobs
+wait or fail, so every time here is an estimate and "no job starts inside the
+window" is the model's assumption. For Data Manager alone, Dell's upgrade
+article says the update stops and removes most running jobs
+(<https://www.dell.com/support/kbdoc/en-ca/000323604/powerprotect-data-manager-upgrade-best-practices-and-recommendations>,
+read through a summary).
+
 ```
 backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{PlatformView,AnatomyPage,

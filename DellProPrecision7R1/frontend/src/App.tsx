@@ -12,6 +12,8 @@ import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
+import { SeatsPanel } from "./components/SeatsPanel";
+import { TurboSection } from "./components/TurboSection";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { SessionState, StackAnatomy, } from "./types";
@@ -369,6 +371,8 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              <SeatsPanel level={level} />
+              <TurboSection level={level} />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Watch the two desk counters: project data and workstation

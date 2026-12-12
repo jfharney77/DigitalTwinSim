@@ -153,3 +153,55 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// How many seats a link carries (DCI-225).
+export interface SeatMixRow {
+  activity: string;
+  phase: string;
+  rateMbps: number;
+  sharePercent: number;
+}
+
+export interface SeatLink {
+  linkMbps: number;
+  name: string;
+  usableMbps: number;
+  peakSized: number;
+  averageSized: number;
+  averageSizedOverflow: number;
+}
+
+export interface SeatChoice {
+  linkMbps: number;
+  linkName: string;
+  usableMbps: number;
+  risk: number;
+  seats: number;
+  overflowProbability: number;
+  histogram: number[];
+  uplinkMbps: number;
+}
+
+export interface SeatSensitivity {
+  linkMbps: number;
+  name: string;
+  risk: number;
+  seatsLow: number;
+  seatsHigh: number;
+}
+
+export interface SeatsResponse {
+  title: string;
+  intro: string;
+  mix: SeatMixRow[];
+  meanMbps: number;
+  sdMbps: number;
+  peakMbps: number;
+  links: SeatLink[];
+  risks: number[];
+  choices: SeatChoice[];
+  chosen: SeatChoice | null;
+  sweep: SeatSensitivity[];
+  sweepNote: string;
+  notes: string[];
+}

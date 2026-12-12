@@ -37,6 +37,22 @@ export function BootCounters({
         <span>total draw (incl. PoE)</span>
         <span>{state ? `${state.powerWatts} W` : "0 W"}</span>
       </div>
+      {state?.pdTotalW != null && state.cableTotalW != null && (
+        <>
+          <div className="stat">
+            <span>PoE at the devices</span>
+            <span>{Math.round(state.pdTotalW)} W</span>
+          </div>
+          <div className="stat">
+            <span>PoE lost in cable</span>
+            <span>{Math.round(state.cableTotalW)} W</span>
+          </div>
+          <div className="stat">
+            <span>bundle core (estimate)</span>
+            <span>{state.bundleCoreC?.toFixed(1)} C</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>fan speed</span>
         <span>{state ? `${state.fanPercent}%` : "0%"}</span>

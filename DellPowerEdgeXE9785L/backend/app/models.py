@@ -148,6 +148,29 @@ class PowerOnState(CamelModel):
     cycle_cost: int = 1
 
 
+class LinkUse(CamelModel):
+    """What one traffic pattern puts on one link."""
+
+    link_id: str
+    forward: bool  # a -> b carries traffic
+    backward: bool  # b -> a carries traffic
+
+
+class TrafficPattern(CamelModel):
+    """A way of using the mesh (``patterns.py``): which links, which way, and
+    the share of one GPU's fabric it reaches."""
+
+    id: Literal["pair", "ring", "three-rings", "seven-rings"]
+    label: str
+    links_used: int = Field(ge=0, le=28)  # distinct links with any traffic
+    arcs_used: int = Field(ge=0, le=56)  # directed, out of 56
+    # Links one GPU sends on, over its seven (the most any GPU reaches).
+    gpu_egress_share: float = Field(ge=0, le=1)
+    # That share of one direction of the GPU's fabric, GB/s.
+    gpu_egress_gbps: float = Field(ge=0)
+    uses: list[LinkUse]
+
+
 class PowerOnResponse(CamelModel):
     trace: list[PowerOnState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -157,6 +180,9 @@ class PowerOnResponse(CamelModel):
     # text in the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # Traffic patterns the map can draw on the trained mesh. Not part of the
+    # trace: they are what the wiring allows, not what a step does.
+    patterns: list[TrafficPattern] = Field(default_factory=list)
 
 
 class CatalogOption(CamelModel):

@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.flow import FlowPath
@@ -161,6 +161,63 @@ class PowerOnState(CamelModel):
     elapsed_seconds: int
     # UI dwell ticks; the long stage (the hot afternoon) gets the most.
     cycle_cost: int = 1
+    # The shell balance behind a sunlit step (app/weather.py). Present only
+    # while the sun is on the shell; left off the wire everywhere else.
+    sun_watts: int | None = None       # sunlight absorbed by the shell, W
+    sky_c: float | None = None         # clear-sky radiating temperature
+    shell_c: float | None = None       # the shell itself
+    wind_ms: float | None = None
+    paint: str | None = None           # white | gray | dark
+    orientation: str | None = None     # where the broad faces point: ew | ns
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_weather(self, handler):
+        dumped = handler(self)
+        for key in ("sun_watts", "sunWatts", "sky_c", "skyC", "shell_c", "shellC",
+                    "wind_ms", "windMs", "paint", "orientation"):
+            if dumped.get(key, 0) is None:
+                del dumped[key]
+        return dumped
+
+
+class WeatherHour(CamelModel):
+    """One quarter-hour of the design day, pump at full flow."""
+
+    solar_hour: float
+    air_c: float
+    sun_w: int
+    silicon_c: float
+
+
+class WeatherWind(CamelModel):
+    """The day's worst quarter-hour in one wind, with and without the sun."""
+
+    wind: str
+    wind_ms: float
+    silicon_c: float
+    shade_silicon_c: float
+    sun_cost_k: float
+    hottest_day_c: float
+
+
+class WeatherResponse(CamelModel):
+    """``GET /api/weather``: the hot step replayed for one paint, orientation
+    and wind. A clear-sky estimate; no figure in it is Dell's but the rating."""
+
+    paint: str
+    absorptance: float
+    orientation: str
+    wind: str
+    wind_ms: float
+    state: PowerOnState
+    peak_solar_hour: float
+    rated_max_c: float
+    limit_c: float
+    hottest_day_c: float
+    # What going from a 1 m/s breeze to still air costs, in shade.
+    calm_cost_k: float
+    winds: list[WeatherWind]
+    day: list[WeatherHour]
 
 
 class PowerOnResponse(CamelModel):
@@ -172,6 +229,8 @@ class PowerOnResponse(CamelModel):
     # the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # What the weather panel says about its own numbers, leveled.
+    weather_note: str = ""
 
 
 class CatalogOption(CamelModel):

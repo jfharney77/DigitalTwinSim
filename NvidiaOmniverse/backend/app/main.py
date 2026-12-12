@@ -27,6 +27,7 @@ from .models import (
     ScenarioInfo,
     StageAnatomy,
     UseCase,
+    VariantsResponse,
 )
 from .scenarios import (
     DEFAULT_ID,
@@ -37,6 +38,7 @@ from .scenarios import (
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .variants import VARIANTS, VARIANTS_ID, simulate_variants
 from .viz import VIZ
 
 app = make_app(
@@ -51,13 +53,17 @@ def get_anatomy(level: int = Level) -> StageAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/compose", response_model=ComposeResponse | BrokenReferenceResponse)
+@app.get(
+    "/api/compose",
+    response_model=ComposeResponse | BrokenReferenceResponse | VariantsResponse,
+)
 def get_compose(
     level: int = Level, scenario: str = DEFAULT_ID
-) -> ComposeResponse | BrokenReferenceResponse:
+) -> ComposeResponse | BrokenReferenceResponse | VariantsResponse:
     """The trace. With no ``scenario`` (or ``compose``) this is the
     composition exactly as before; ``?scenario=broken-reference`` serves the
-    failure trace, whose states carry three extra fields."""
+    failure trace, whose states carry three extra fields, and
+    ``?scenario=variants-and-payloads`` the variant-set and payload trace."""
     if scenario == DEFAULT_ID:
         return leveled(ComposeResponse(trace=simulate(), viz=VIZ), level)
     if scenario == SCENARIO_ID:
@@ -65,6 +71,11 @@ def get_compose(
             BrokenReferenceResponse(
                 scenario=SCENARIO, trace=simulate_broken_reference(), viz=VIZ
             ),
+            level,
+        )
+    if scenario == VARIANTS_ID:
+        return leveled(
+            VariantsResponse(scenario=VARIANTS, trace=simulate_variants(), viz=VIZ),
             level,
         )
     raise HTTPException(
@@ -75,8 +86,9 @@ def get_compose(
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
-    """The traces this twin can play: the composition and its failure."""
-    return leveled_all(SCENARIOS, level)
+    """The traces this twin can play: the composition, its failure, and the
+    variant sets and payloads."""
+    return leveled_all([*SCENARIOS, VARIANTS], level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

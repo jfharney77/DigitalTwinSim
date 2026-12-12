@@ -37,6 +37,24 @@
       }
     },
     {
+      "hash": "#phase=update",
+      "name": "update-window",
+      "svg": true,
+      "visible": [
+        ".uw-panel .uw-table tbody tr"
+      ],
+      "text": [
+        "What the one update window costs",
+        "One window of 75 min fits nowhere. At its best start, 01:00, 300 jobs miss their objective and 0 are cut off.",
+        "231.25"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=7",
       "name": "step-7",
       "svg": true,

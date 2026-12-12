@@ -24,6 +24,14 @@
       }
     },
     {
+      "hash": "",
+      "name": "capacity",
+      "svg": true,
+      "visible": [".capacity-panel", ".capacity-line"],
+      "text": ["How many colleagues this box serves", "10 colleagues at 3 tasks an hour each wait about 45 s"],
+      "play": { "click": ".capacity-panel .capacity-check input", "watch": ".capacity-line", "times": 1 }
+    },
+    {
       "hash": "#phase=queue",
       "name": "phase-queue",
       "svg": true,

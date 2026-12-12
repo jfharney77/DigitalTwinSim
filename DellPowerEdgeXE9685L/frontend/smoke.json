@@ -8,9 +8,12 @@
         ".phase",
         ".poweron-desc",
         ".heat-split",
-        "[data-flow-legend]"
+        "[data-flow-legend]",
+        ".share-panel svg"
       ],
       "text": [
+        "Liquid and air at every GPU load",
+        "Dell, full load",
         "Telemetry",
         "Racked in the IR5000, dark",
         "One rack at full load"

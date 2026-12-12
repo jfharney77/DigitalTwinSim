@@ -21,6 +21,26 @@
       }
     },
     {
+      "hash": "#small-files",
+      "name": "small-files",
+      "svg": true,
+      "visible": [
+        ".sf-panel .sf-table tbody tr",
+        ".sf-charts svg",
+        ".sf-ledger-note"
+      ],
+      "text": [
+        "Small files: when to rewrite the Iceberg table",
+        "Lowest cost: rewrite every 1.61 h",
+        "387 just before a rewrite"
+      ],
+      "play": {
+        "click": "button:text-is('Hide small files')",
+        "watch": ".an-hero button[aria-pressed] >> nth=1",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=pushdown",
       "name": "phase-pushdown",
       "svg": true,

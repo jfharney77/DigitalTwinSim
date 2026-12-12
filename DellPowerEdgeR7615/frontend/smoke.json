@@ -1,0 +1,73 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "assemble",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".tw-traceviz", ".verdict-panel", ".tw-controls-bar"],
+      "text": ["The page's default build: one EPYC 9124, twelve 5600 MT/s DIMMs", "Your build, by Dell's pages", "Allowed."],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=upgrade-6400",
+      "name": "phase-upgrade-6400",
+      "svg": true,
+      "visible": [".phase", ".peak-bw"],
+      "text": ["6400 MT/s DIMMs: the label rises, the speed stays at 4800", "460.8 GB/s", "153.6 GB/s"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [".phase", ".gpu-verdict"],
+      "text": ["A third double-width GPU: refused", "max-two-double-width"]
+    },
+    {
+      "hash": "#build=9124/6400/64/12x35/0/rc3-2/h100/2/hpr-gold/l-type",
+      "name": "build-refused",
+      "svg": true,
+      "visible": [".verdict-panel"],
+      "text": ["Not allowed.", "12 x 3.5-inch and rear drive configuration systems do not support GPU card."]
+    },
+    {
+      "hash": "#build=9124/6400/64/16x25/0/rc3-2/h100/2/hpr-gold/l-type",
+      "name": "build-legal",
+      "svg": true,
+      "visible": [".verdict-panel"],
+      "text": ["Allowed.", "2 x NVIDIA H100"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell Technologies · 2U one-socket server", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "GPUs and the GPU kit", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get", "Judge this build"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["One socket, twelve channels"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/the-label-is-not-the-speed",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["The label is not the speed"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

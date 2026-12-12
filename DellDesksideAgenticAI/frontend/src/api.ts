@@ -1,6 +1,7 @@
 import { getLevel } from "./level";
 import type {
   AgentResponse,
+  CapacityResponse,
   CatalogCategory,
   StackAnatomy,
   UseCase,
@@ -44,5 +45,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchCapacity(): Promise<CapacityResponse> {
+  const r = await apiFetch(url("/capacity"));
+  if (!r.ok) throw new Error(`capacity ${r.status}`);
   return r.json();
 }

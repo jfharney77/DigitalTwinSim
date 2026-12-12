@@ -49,6 +49,24 @@
       ]
     },
     {
+      "hash": "#machine=xps13",
+      "name": "xps13",
+      "svg": true,
+      "visible": [".phase", ".claim-line"],
+      "text": ["Lid opens on a 52 Wh pack", "Streams at about 3.06 W", "52 Wh pack is Dell's figure"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#claims",
+      "name": "claims",
+      "visible": [".claim-ledger"],
+      "text": ["3.059 W", "2.593 W", "Processor and everything else", "Ports by processor"]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

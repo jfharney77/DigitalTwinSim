@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchDesk, fetchTour } from "./api";
+import { fetchAnatomy, fetchDesk, fetchMonitors, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,7 +13,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { DeskState, DeskAnatomy, LayoutRow, } from "./types";
+import type { DeskState, DeskAnatomy, LayoutRow, MonitorId, MonitorInfo } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -36,6 +36,13 @@ const PAGE_HASH: Record<Page, string> = {
   usecases: "usecases",
   tour: "tour",
 };
+
+// /?monitor=u3225qe (or /#monitor=u3225qe) opens the 32-inch desk.
+function monitorFromUrl(): MonitorId {
+  const q = new URLSearchParams(window.location.search).get("monitor");
+  const h = window.location.hash.match(/^#monitor=([a-z0-9]+)$/i)?.[1];
+  return (q ?? h) === "u3225qe" ? "u3225qe" : "u5226kw";
+}
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
 function tourStepFromHash(): string | null {
@@ -89,6 +96,10 @@ export function App() {
   const [viz, setViz] = useState<Viz | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
+  const [monitor, setMonitor] = useState<MonitorId>(monitorFromUrl);
+  const [monitors, setMonitors] = useState<MonitorInfo[]>([]);
+  // The guided tour, the ports catalog and the use cases are about the 52-inch.
+  const shownMonitor: MonitorId = page === "day" || page === "anatomy" ? monitor : "u5226kw";
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
 
@@ -113,10 +124,11 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchDesk()])
+    Promise.all([fetchAnatomy(shownMonitor), fetchDesk(shownMonitor)])
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
+        setCursor((c) => Math.min(c, po.trace.length - 1));
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setPanelPixels(po.panelPixels);
@@ -129,7 +141,28 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, shownMonitor]);
+
+  useEffect(() => {
+    fetchMonitors()
+      .then(setMonitors)
+      .catch((e) => setError(String(e)));
+  }, []);
+
+  const pickMonitor = useCallback(
+    (id: MonitorId) => {
+      stop();
+      setCursor(0);
+      setRegionId(null);
+      setMonitor(id);
+      const u = new URL(window.location.href);
+      if (id === "u5226kw") u.searchParams.delete("monitor");
+      else u.searchParams.set("monitor", id);
+      if (u.hash.startsWith("#monitor=")) u.hash = "";
+      window.history.replaceState(null, "", u.toString());
+    },
+    [stop],
+  );
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -216,7 +249,7 @@ export function App() {
   return (
     <div className="app dell">
       <header>
-        <h1>Dell UltraSharp 52 Hub Monitor</h1>
+        <h1>Dell UltraSharp {shownMonitor === "u3225qe" ? "32" : "52"} Hub Monitor</h1>
         <nav className="nav">
           <button
             className={page === "day" ? "active" : ""}
@@ -260,7 +293,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
-      {page === "anatomy" && <AnatomyPage />}
+      {page === "anatomy" && <AnatomyPage monitor={monitor} />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
 
@@ -386,6 +419,9 @@ export function App() {
               running={running}
               done={done}
               phaseLabel={state?.label ?? "—"}
+              monitor={monitor}
+              monitors={monitors}
+              onMonitor={pickMonitor}
               onSpeed={setSpeed}
               onRun={run}
               onPause={stop}
@@ -399,6 +435,8 @@ export function App() {
               panelPixels={panelPixels}
               maxWallWatts={maxWall}
               layouts={layouts}
+              monitor={monitor}
+              monitors={monitors}
             />
             {selectedRegion && (
               <section className="an-panel">

@@ -1,6 +1,9 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  FleetRequest,
+  FleetResponse,
+  ModelsResponse,
   LaptopAnatomy,
   RepairResponse,
   UseCase,
@@ -23,9 +26,37 @@ export async function fetchAnatomy(): Promise<LaptopAnatomy> {
   return r.json();
 }
 
-export async function fetchRepair(): Promise<RepairResponse> {
-  const r = await apiFetch(url("/repair"));
+// `config` is a Pro 14 Plus card id; null is the Pro 14 Premium's trace.
+export async function fetchRepair(
+  config: string | null = null,
+): Promise<RepairResponse> {
+  const build = config
+    ? `&model=pb14250&config=${encodeURIComponent(config)}`
+    : "";
+  const r = await apiFetch(`${url("/repair")}${build}`);
   if (!r.ok) throw new Error(`repair ${r.status}`);
+  return r.json();
+}
+
+export async function fetchModels(): Promise<ModelsResponse> {
+  const r = await apiFetch(url("/models"));
+  if (!r.ok) throw new Error(`models ${r.status}`);
+  return r.json();
+}
+
+export async function fetchFleet(): Promise<FleetResponse> {
+  const r = await apiFetch(url("/fleet"));
+  if (!r.ok) throw new Error(`fleet ${r.status}`);
+  return r.json();
+}
+
+export async function postFleet(body: FleetRequest): Promise<FleetResponse> {
+  const r = await apiFetch(url("/fleet"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`fleet ${r.status}`);
   return r.json();
 }
 

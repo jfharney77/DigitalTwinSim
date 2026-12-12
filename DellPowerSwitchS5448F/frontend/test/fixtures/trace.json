@@ -1,0 +1,231 @@
+{
+ "arithmetic": {
+  "serverPorts": 48,
+  "serverPortGbps": 100,
+  "uplinkPorts": 8,
+  "uplinkPortGbps": 400,
+  "interconnectPorts": 2,
+  "spineUplinkPorts": 6,
+  "servers": 48,
+  "bondGbps": 200,
+  "switchFabricGbps": 16000,
+  "oversubscription": 2.0,
+  "delayRestoreSeconds": 90,
+  "heartbeatSeconds": 30
+ },
+ "trace": [
+  {
+   "leavesUp": [],
+   "leavesForwarding": [],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 1
+   },
+   "versionsInDomain": 0,
+   "bondMembersUp": 0,
+   "serverFacingGbps": 0,
+   "elapsedSeconds": 0
+  },
+  {
+   "leavesUp": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leavesForwarding": [],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 1
+   },
+   "versionsInDomain": 1,
+   "bondMembersUp": 0,
+   "serverFacingGbps": 0,
+   "elapsedSeconds": 240
+  },
+  {
+   "leavesUp": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leavesForwarding": [],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 1
+   },
+   "versionsInDomain": 1,
+   "bondMembersUp": 0,
+   "serverFacingGbps": 0,
+   "elapsedSeconds": 300
+  },
+  {
+   "leavesUp": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leavesForwarding": [],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 1
+   },
+   "versionsInDomain": 1,
+   "bondMembersUp": 0,
+   "serverFacingGbps": 0,
+   "elapsedSeconds": 305
+  },
+  {
+   "leavesUp": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leavesForwarding": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 1
+   },
+   "versionsInDomain": 1,
+   "bondMembersUp": 2,
+   "serverFacingGbps": 9600,
+   "elapsedSeconds": 320
+  },
+  {
+   "leavesUp": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leavesForwarding": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 1
+   },
+   "versionsInDomain": 1,
+   "bondMembersUp": 2,
+   "serverFacingGbps": 9600,
+   "elapsedSeconds": 360
+  },
+  {
+   "leavesUp": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leavesForwarding": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 1
+   },
+   "versionsInDomain": 1,
+   "bondMembersUp": 2,
+   "serverFacingGbps": 9600,
+   "elapsedSeconds": 3600
+  },
+  {
+   "leavesUp": [
+    "leaf-a"
+   ],
+   "leavesForwarding": [
+    "leaf-a"
+   ],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 1
+   },
+   "versionsInDomain": 1,
+   "bondMembersUp": 1,
+   "serverFacingGbps": 4800,
+   "elapsedSeconds": 3660
+  },
+  {
+   "leavesUp": [
+    "leaf-a"
+   ],
+   "leavesForwarding": [
+    "leaf-a"
+   ],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 1
+   },
+   "versionsInDomain": 1,
+   "bondMembersUp": 1,
+   "serverFacingGbps": 4800,
+   "elapsedSeconds": 3960
+  },
+  {
+   "leavesUp": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leavesForwarding": [
+    "leaf-a"
+   ],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 2
+   },
+   "versionsInDomain": 2,
+   "bondMembersUp": 1,
+   "serverFacingGbps": 4800,
+   "elapsedSeconds": 3990
+  },
+  {
+   "leavesUp": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leavesForwarding": [
+    "leaf-a"
+   ],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 2
+   },
+   "versionsInDomain": 2,
+   "bondMembersUp": 1,
+   "serverFacingGbps": 4800,
+   "elapsedSeconds": 4080
+  },
+  {
+   "leavesUp": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leavesForwarding": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 2
+   },
+   "versionsInDomain": 2,
+   "bondMembersUp": 2,
+   "serverFacingGbps": 9600,
+   "elapsedSeconds": 4085
+  },
+  {
+   "leavesUp": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leavesForwarding": [
+    "leaf-a",
+    "leaf-b"
+   ],
+   "leafVersions": {
+    "leaf-a": 1,
+    "leaf-b": 2
+   },
+   "versionsInDomain": 2,
+   "bondMembersUp": 2,
+   "serverFacingGbps": 9600,
+   "elapsedSeconds": 4200
+  }
+ ]
+}

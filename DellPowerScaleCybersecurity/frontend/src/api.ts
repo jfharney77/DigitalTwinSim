@@ -4,6 +4,9 @@ import type {
   PlatformAnatomy,
   IncidentResponse,
   UseCase,
+  DetectorId,
+  OwnerProfile,
+  SlowReport,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -26,6 +29,27 @@ export async function fetchAnatomy(): Promise<PlatformAnatomy> {
 export async function fetchIncident(): Promise<IncidentResponse> {
   const r = await apiFetch(url("/incident"));
   if (!r.ok) throw new Error(`incident ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSlowIncident(
+  detector: DetectorId,
+): Promise<IncidentResponse> {
+  const r = await apiFetch(
+    `${BASE}/incident?attacker=slow&detector=${detector}&level=${getLevel()}`,
+  );
+  if (!r.ok) throw new Error(`slow incident ${r.status}`);
+  return r.json();
+}
+
+export async function postSlow(profile: OwnerProfile): Promise<SlowReport> {
+  const r = await apiFetch(url("/slow"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profile }),
+  });
+  if (r.status === 422) throw new Error("A figure is outside the range its box allows.");
+  if (!r.ok) throw new Error(`slow ${r.status}`);
   return r.json();
 }
 

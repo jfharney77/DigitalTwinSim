@@ -7,6 +7,7 @@ this test file — if you change one, change them all.
 from __future__ import annotations
 
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
+import app.contact  # noqa: F401
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
@@ -30,6 +31,7 @@ from app.models import PowerResponse
 # registry is complete.
 simulate()
 simulate_half_seated()
+app.contact.connector_report()
 
 
 def test_levels_are_one_to_five():

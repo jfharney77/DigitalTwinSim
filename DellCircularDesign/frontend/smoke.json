@@ -21,6 +21,18 @@
       }
     },
     {
+      "hash": "",
+      "name": "levers",
+      "svg": true,
+      "visible": [
+        ".levers-table tbody tr[data-case='repair-reuse']"
+      ],
+      "text": [
+        "Which lever saves the most new material?",
+        "Repair alone (42.9%), Reuse alone (31.7%), Recycled share alone (18.2%)"
+      ]
+    },
+    {
       "hash": "#phase=sort",
       "name": "deeplink-sort",
       "svg": true,

@@ -15,8 +15,8 @@ and every load draws from the bus, never from a particular bay. So either pack
 can be pulled and replaced while the other carries the whole load, and a shift
 longer than any battery is run by swapping, with no shutdown and no charger.
 The hero counter is `powerInterruptions`, which exists to be 0. It is not a
-constant: the engine's pack ledger counts any stretch in which no seated pack
-could cover the load, and `run_shift(with_spares=False)` runs the same shift
+constant: the engine's pack ledger counts each time no seated pack could cover
+the load, and `run_shift(with_spares=False)` runs the same shift
 without the swaps to show the counter move.
 
 The trace is not a power-on but a **field shift** of about eleven hours, and
@@ -101,7 +101,9 @@ Key invariants (enforced in `backend/tests/`):
 
 ## Sourced, illustrative, unpublished
 
-**Sourced** (URLs in the anatomy `sources`, all opened on 2026-11-06):
+**Sourced** (URLs in the anatomy `sources`; the first group opened on 2026-11-06,
+Dell's owner's manual pages, Notebookcheck and StorageReview for the sibling
+read through a summarising fetch on 2026-12-11):
 
 - Both generations: up to two hot-swappable 3-cell 53.5 Wh packs; IP53;
   MIL-STD-810H; 36 in (0.91 m) drops; -29 to 63 C operating; 33.6 mm thick
@@ -117,6 +119,14 @@ Key invariants (enforced in `backend/tests/`):
   option (StorageReview names Airoha); Wi-Fi 7; RTX Pro 500 option with the
   366H only; from 2.13 kg; on Dell.com from early October 2026 (StorageReview
   news, Notebookcheck).
+
+- Both owner's manuals (2026-12-11): 3-cell 53.5 Wh, 11.4 V, at most 0.265 kg;
+  discharge -20 to 70 °C; charging 0 to 50 °C. Panel power at most 2.5 W (400
+  nits) and 5.95 W (1,100 nits) on the RB14250; 7.5 W on the RA13250's
+  1,400-nit panel. RA13250: two swappable batteries, -29 to 63 °C, from 2.40 kg.
+- The RA13250's "airbay cover options" battery line is from Dell's New Zealand
+  configurator as the catalog item recorded it; the page was not re-read, and
+  the owner's manual pages read do not mention a cover.
 
 **Illustrative** (the twin's own numbers): every watt (0.2, 26, 8.5 and 17 W
 and their split into computing, panel and radio), every duration, the
@@ -152,6 +162,32 @@ representative, not reported customers.
 - A Canaltech article that gives IP65 for the Pro Rugged 14, contradicting
   the IP53 stated by StorageReview, Notebookcheck and the reseller listing.
   The twin uses IP53.
+
+## Other builds, the watts on the map, and the cold
+
+**The watts on the map.** On the shift page the map draws the load split
+(computing, panel, radios) above the bus, the lit links and bus as thick as
+the watts, an "alone for" dial on the feeding bay (outlined while the other bay
+is open: 3.1 h at 17 W against 6.3 h at 8.5 W), and a strip of delivered energy
+by pack against the 107 Wh installed, passed 70 minutes into step 11. The
+arithmetic is `frontend/src/powerGlyphs.ts` (`npm test`).
+
+**Other builds** (`GET /api/shift?model=ra13250|pr713260&second_bay=airbay`,
+`#build=ra13250-airbay`). The same schedule on the Pro Rugged 13 and the Rugged
+13 Extreme. With one pack and a blank cover the machine loses power once: Rugged
+14 at 16,721 s of the trace (64.90 Wh unserved), Rugged 13 at 16,876 s
+(62.90 Wh). With two packs and two spares it never does.
+
+The Rugged 13's outdoor panel figure is Dell's 7.5 W maximum, so both machines
+draw 17 W outdoors. That is an artefact worth knowing: this twin's illustrative
+7.5 W for the Rugged 14 is above Dell's published 5.95 W maximum for its
+1,100-nit panel. On Dell's figures alone the 13's panel draws 1.55 W more.
+
+**The cold shift** (`GET /api/coldshift?spare=pocket|vehicle20|vehicle90`,
+`#scenario=cold-shift`; tables at `GET /api/coldtables`). The same schedule at
+-29 °C through the pack model in `twinkit/battery/cold.py`; derivations,
+assumptions and results are in [`spec_cold.md`](spec_cold.md). Every cell
+constant is an estimate. Dell rates the pack to discharge only down to -20 °C.
 
 Cross-references: `DellXPS14/` (a day on one fixed battery; this twin is what
 changes when the battery can be replaced mid-day), `DellAlienware/` (the

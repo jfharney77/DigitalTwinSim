@@ -1,0 +1,132 @@
+[
+ {
+  "url": "https://cdn.shopify.com/s/files/1/0587/2150/1393/files/poweredge-r760xa-spec-sheet.pdf",
+  "label": "Dell: PowerEdge R760xa spec sheet, mirror copy (up to 4 double-width or 12 single-width cards, 32 DIMM slots)",
+  "publisher": "cdn.shopify.com (mirror of a Dell spec sheet)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "4 double-width or 12 single-width (8 at x16)",
+   "32 DIMM slots; six fans; front-facing accelerators up to 350 W"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r760xa",
+  "label": "Dell: PowerEdge R760xa product page (processors, drive bays, 12 PCIe slots, 2800 W and 2400 W supplies, air cooled)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "Up to two 5th gen Xeon, to 64 cores",
+   "6 x 2.5 NVMe or 8 x 2.5 SAS/SATA/NVMe",
+   "up to 12 PCIe slots",
+   "2800 W Titanium and 2400 W Platinum supplies",
+   "air cooled; no price shown"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xa/r760xa_ism_pub/environmental-specifications?guid=guid-c75a7625-3df5-48d0-aa6f-dd5b45018d3b&lang=en-us",
+  "label": "Dell: same manual, Environmental specifications (class ranges and altitude derating)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "A2 10-35, A3 5-40, A4 5-45 C",
+   "derate above 900 m: 300, 175, 125 m per C"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xa/r760xa_ism_pub/expansion-card-installation-guidelines?guid=guid-ac875fab-425e-40d6-9f84-e1ad4c8784b1&lang=en-us",
+  "label": "Dell: R760xa Installation and Service Manual, Expansion card installation guidelines (risers, slots, processors, maximum cards)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "RF1A slots 36, 38 processor 1; RF2A 31, 33 processor 2",
+   "RF1B 35-38 processor 1; RF2B 31-34 processor 2",
+   "fill order with and without GPU bridge",
+   "4 double-width; 8 A2/L4; 4 A16/L40; 12 A2 in config 1; PVC 300 W",
+   "slots are not hot-swappable"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xa/r760xa_ism_pub/inside-the-system?guid=guid-9cb209e8-f68e-419d-b445-12cc6104a3dd&lang=en-us",
+  "label": "Dell: same manual, Inside the system (parts list; the drawing itself was not seen)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "parts list; drawing not seen"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xa/r760xa_ism_pub/psu-specifications?guid=guid-2ebf92fd-db27-464f-b853-d8b7b93e8ec1&lang=en-us",
+  "label": "Dell: same manual, PSU specifications (3200, 2800 and 2400 W; 1400 W at low line)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "3200, 2800, 2400 W; 2400 W is 1400 W on 100-120 V"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xa/r760xa_ism_pub/thermal-air-restrictions?guid=guid-4dcc861a-ca7a-4604-a042-879517a107eb&lang=en-us",
+  "label": "Dell: same manual, Thermal air restrictions (A2, A3 and A4)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "A2, A3 and A4 restrictions"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xa/r760xa_ism_pub/thermal-restriction-matrix?guid=guid-b571fa4a-72cb-4908-922f-bd96e1fa33cc&lang=en-us",
+  "label": "Dell: same manual, Thermal restriction matrix (35 degrees C, six STD fans, 96 GB DIMM limits)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "front GPU 350 W or less, 8 x 2.5, STD fan, 35 C",
+   "all processors at 35 C except 8470Q and 6458Q",
+   "six fans required, one type",
+   "96 GB DIMM limits"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-poweredge-r760xa-released",
+  "label": "StorageReview: Dell PowerEdge R760xa released, May 2023 (GPU bays at the front sides, ahead of six fans)",
+  "publisher": "storagereview.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "GPU bays at the front sides with first access to air, six fans"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

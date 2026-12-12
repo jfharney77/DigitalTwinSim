@@ -30,7 +30,8 @@
         ".phase"
       ],
       "text": [
-        "Sled 3 faults; three neighbours never notice"
+        "Sled 3 faults; three neighbours never notice",
+        "the counter counts draw, not air"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -47,6 +48,29 @@
       ],
       "text": [
         "Four boots on four clocks"
+      ]
+    },
+    {
+      "hash": "#step=5",
+      "name": "step-5-fans",
+      "svg": true,
+      "visible": [
+        ".fan-overlay"
+      ],
+      "text": [
+        "set by sled 3",
+        "sled 3 causes 21 W of fan"
+      ]
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6-bystanders",
+      "svg": true,
+      "visible": [
+        ".fan-overlay .air-loss"
+      ],
+      "text": [
+        "Fans slowed under sleds 1, 2 and 4: the counter counts draw, not air"
       ]
     },
     {

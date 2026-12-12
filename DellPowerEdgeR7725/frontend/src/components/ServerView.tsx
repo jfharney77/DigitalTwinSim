@@ -1,4 +1,5 @@
-import type { ServerAnatomy, ServerRegion, RegionKind } from "../types";
+import type { ServerAnatomy, ServerRegion, RegionKind, ThermalBlock } from "../types";
+import type { FanPolicy } from "./ThermalPanel";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven block-map renderer: draws whatever regions the backend sends,
@@ -30,6 +31,8 @@ export function ServerView({
   camera: tourCamera,
   regionLook,
   cxlBusy,
+  thermal,
+  policy,
 }: {
   anatomy: ServerAnatomy;
   active?: Set<string>;
@@ -44,6 +47,9 @@ export function ServerView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // True while pages are read from, or migrated to, CXL memory.
   cxlBusy?: boolean;
+  // The drive-heat scenarios' block for this step, and the fan policy shown.
+  thermal?: ThermalBlock | null;
+  policy?: FanPolicy;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -169,6 +175,7 @@ export function ServerView({
         );
       })}
       {cxlBusy && cxlPath(anatomy)}
+      {thermal && airflow(anatomy, thermal, policy ?? "coolDrives")}
       {/* Orientation: what the OS sees on top, where the memory sits to the right. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         TOP — the NUMA nodes the OS sees
@@ -216,6 +223,47 @@ function cxlPath(anatomy: ServerAnatomy) {
           />
         );
       })}
+    </g>
+  );
+}
+
+// Air from the drive bays, through the fans, into both processors, with the
+// temperatures it produces and which part's limit set the fan speed.
+function airflow(anatomy: ServerAnatomy, thermal: ThermalBlock, policy: FanPolicy) {
+  const drives = anatomy.regions.find((r) => r.kind === "storage");
+  const cpus = anatomy.regions.filter((r) => r.kind === "cpu");
+  if (!drives || cpus.length === 0) return null;
+  const p = thermal[policy];
+  const top = drives.y + MARGIN;
+  const lane = top - 0.9; // between the drives and the fan row
+  const air = "#8fd0f0";
+  return (
+    <g pointerEvents="none">
+      {cpus.map((cpu, i) => {
+        const x = i === 0 ? centre(drives).x : centre(cpu).x;
+        const from = centre(drives).x;
+        const end = cpu.y + cpu.h + MARGIN;
+        return (
+          <g key={cpu.id}>
+            <path
+              d={`M ${from} ${top} L ${from} ${lane} L ${x} ${lane} L ${x} ${end + 0.8}`}
+              fill="none"
+              stroke={air}
+              strokeWidth={0.6}
+            />
+            <path d={`M ${x - 1} ${end + 1.4} L ${x} ${end} L ${x + 1} ${end + 1.4} Z`} fill={air} />
+            <text x={x + 1.6} y={end + 1.6} fill={air} fontSize={1.4}>
+              {`inlet +${p.preheatKelvin.toFixed(1)} K · ${p.cpuTempC.toFixed(0)} °C`}
+            </text>
+          </g>
+        );
+      })}
+      <text x={centre(drives).x} y={top + drives.h - 1.4} textAnchor="middle" fill={air} fontSize={1.4}>
+        {`${p.driveWatts.toFixed(1)} W · ${p.driveTempC.toFixed(0)} °C`}
+      </text>
+      <text x={drives.x + MARGIN} y={top + drives.h + 2.1} fill={air} fontSize={1.7}>
+        {`${p.binds === "drives" ? "Drives" : "Processors"} set the fans: ${p.airflowCfm.toFixed(0)} CFM, ${p.fanWatts.toFixed(0)} W${p.throttled ? " · drives throttled" : ""}`}
+      </text>
     </g>
   );
 }

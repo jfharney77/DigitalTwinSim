@@ -385,6 +385,102 @@ def build_tour(anatomy: NodeAnatomy) -> Tour:
             layer_reveal=_ON_THE_BOARD,
             trace_cursor=8,
             duration_ms=42_000,
+            # Asked before the sub-NUMA beat, which answers it (DCI-219).
+            question=TourQuestion(
+                prompt=L(
+                    novice=(
+                        "A firmware setting can split this one processor into four "
+                        "neighbourhoods of memory. Some of the program's reads would "
+                        "then cross from one neighbourhood to another. What do you "
+                        "think happens to the average wait for a read?"
+                    ),
+                    standard=(
+                        "Sub-NUMA clustering splits the socket into four memory "
+                        "domains, and about half of the accesses would then cross one. "
+                        "What happens to the mean access latency of this workload, "
+                        "compared with the setting off?"
+                    ),
+                    expert="SNC4 on, same workload: mean latency against SNC off?",
+                ),
+                choices=[
+                    TourChoice(text=L(
+                        novice="It gets longer, because now many reads have to cross",
+                        standard="It rises: crossings appear, and each one costs time",
+                        expert="Rises with the crossings",
+                    )),
+                    TourChoice(text=L(
+                        novice="It stays exactly the same, because it is one chip either way",
+                        standard="No change: it is the same die and the same channels",
+                        expert="Unchanged",
+                    )),
+                    TourChoice(correct=True, text=L(
+                        novice="It gets a little shorter, even though more reads cross",
+                        standard="It falls a little, although crossings appear",
+                        expert="Falls slightly despite crossings",
+                    )),
+                ],
+                explanation=L(
+                    novice=(
+                        "The wait gets a little shorter. With the setting off, the "
+                        "program's data is scattered evenly over the whole chip, so "
+                        "most reads were already going to a far part of it. With the "
+                        "setting on, each worker's own data stays close. Only the "
+                        "shared data is far, as much as before. The delay figures "
+                        "behind this are guesses; which way it goes does not depend "
+                        "on them."
+                    ),
+                    standard=(
+                        "It falls, by about 3 percent at the illustrative ratio. SNC "
+                        "off interleaves every address over all sixteen channels, so "
+                        "the average access already paid three quarters of the far "
+                        "penalty. SNC on keeps each thread's private pages near, and "
+                        "the shared pool averages what it did before."
+                    ),
+                    expert=(
+                        "Falls about 3% (r_d 1.15, illustrative): off pays 3/4 of the "
+                        "far penalty, SNC4 pays it on 52.5%."
+                    ),
+                ),
+            ),
+        ),
+        TourStep(
+            id="more-crossings-less-waiting",
+            title="More crossings, less waiting",
+            script=L(
+                novice=(
+                    "Now suppose the setting that splits the processor into four "
+                    "neighbourhoods were switched on. Intel and Dell have not said "
+                    "that this processor offers it, so treat it as a what-if. The "
+                    "same program now crosses between neighbourhoods on more than "
+                    "half of its reads. The count of crossings between processors "
+                    "is still zero. And the average wait is about 3 in 100 shorter "
+                    "than with the setting off, because each worker's own data is "
+                    "now close by. This stops being true only if the operating "
+                    "system moves three workers in every four away from their data. "
+                    "The delay figures are illustrative."
+                ),
+                standard=(
+                    "A what-if, with the SNC modes to confirm. Split the socket "
+                    "into four domains and 52.5 percent of accesses cross one, yet "
+                    "mean latency is 1.079 times a near access against 1.113 with "
+                    "SNC off, about 3 percent lower. Off already spreads every "
+                    "address over all channels. SNC stops winning only when three "
+                    "quarters of the threads have migrated away from their memory; "
+                    "with two domains, half. Peak bandwidth is the same either way, "
+                    "and cross-socket accesses stay zero. The far-domain ratio of "
+                    "1.15 is illustrative."
+                ),
+                expert=(
+                    "SNC4 (to confirm): 52.5% cross-domain, mean 1.079 vs 1.113 off "
+                    "(r_d 1.15, illustrative). Break-even migration 75%, SNC2 50%. "
+                    "Bandwidth flat; cross-socket 0."
+                ),
+            ),
+            camera=frame(*_BOARD, pad=4.0),
+            region_ids=_BOARD,
+            layer_reveal=_ON_THE_BOARD,
+            trace_cursor=8,
+            duration_ms=36_000,
         ),
         TourStep(
             id="what-one-socket-costs",

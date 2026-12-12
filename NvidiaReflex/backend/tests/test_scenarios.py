@@ -84,8 +84,8 @@ def test_naming_the_default_scenario_changes_nothing():
 
 def test_scenarios_are_listed_and_served():
     listed = client.get("/api/scenarios").json()
-    assert [s["id"] for s in listed] == [DEFAULT_ID, SCENARIO_ID]
-    assert [s.id for s in SCENARIOS] == [DEFAULT_ID, SCENARIO_ID]
+    assert [s["id"] for s in listed] == [DEFAULT_ID, SCENARIO_ID, "jitter"]
+    assert [s.id for s in SCENARIOS] == [DEFAULT_ID, SCENARIO_ID, "jitter"]
     body = client.get(f"/api/click?scenario={SCENARIO_ID}").json()
     assert body["scenario"]["id"] == SCENARIO_ID
     assert len(body["trace"]) == len(simulate_cpu_bound())

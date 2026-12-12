@@ -1,0 +1,52 @@
+[
+ {
+  "url": "https://www.dell.com/en-uk/shop/ipovw/poweredge-xr5610",
+  "label": "Dell: PowerEdge XR5610 product page, UK (processor, memory, storage, PCIe, accelerators, PSU list, depth by chassis, bezel with dust filter)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "One 4th Generation Intel Xeon Scalable processor with up to 32 cores per processor",
+   "Eight DDR5 DIMM slots with ECC; up to 4800 MT/s; RDIMM 1 TB max",
+   "Up to 4 x 2.5-inch SATA, SAS or NVMe SSD, max 61 TB",
+   "Up to 2 PCIe slots (2 x16 Gen5); up to 1 OCP 3.0",
+   "Accelerators: up to 2 x 75 W (single-width, full-height, half-length)",
+   "PSUs: 1800 W Titanium RAF; 1400 W Platinum NAF and RAF; 1100 W Titanium NAF; 1100 W -48 VDC NAF and -20C RAF; 800 W Platinum NAF; 800 W -48 Vdc NAF and RAF",
+   "Height 42.8 mm; rear accessed depth 463 mm without bezel, 487.7 mm with; front accessed 472.7 mm without bezel, 566.05 mm with",
+   "Optional bezel or security bezel with dust filter"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-xr5610/pexr5610_ism_pub/thermal-restriction-matrix?guid=guid-2be68e60-c101-4a96-a15c-9531b7bc43bb&lang=en-us",
+  "label": "Dell: XR5610 Installation and Service Manual, Thermal restriction matrix (Tables 1 to 6, front and rear accessed; operating range; cold boot; fans; PSU redundancy above 50 °C)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Table 1 and Table 4: thirteen processors with STD or HPR heat sink per class, front and rear accessed; Xeon Silver 4514Y not supported at Edge2 rear accessed",
+   "Tables 2 and 5: 16, 32 and 64 GB RDIMMs at every class; 96 and 128 GB at A2 only",
+   "Tables 3 and 6: NVIDIA A2 and L4 to Edge1 (50 °C) front accessed and to A3 (40 °C) rear accessed",
+   "2.5-inch NVMe SSD to 35 °C in both chassis; SAS SSD to 45 °C; rear BOSS-N1 M.2 drives to 35 °C",
+   "Rear accessed: 70 °C optics to 35 °C, 85 °C optics to 45 °C; OCP cards to 35 °C; non-Dell OCP and PCIe cards not supported",
+   "Dual PSU in redundant mode is required while ambient > 50 °C",
+   "Operating -5 to 55 °C; minimum cold boot 5 °C; hot-swap fans not supported"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-nz/products/servers/technical-support/poweredge-xr5610-technical-guide.pdf",
+  "label": "Dell: PowerEdge XR5610 Technical Guide, Rev. A02 (not opened: the server returned 403; the altitude slope, the conversion and keying statements and the filter interval are the spec's reading of it)",
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

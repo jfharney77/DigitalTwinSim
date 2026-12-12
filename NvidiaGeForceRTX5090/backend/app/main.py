@@ -11,11 +11,13 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, POWER_INTRO, POWER_INTRO_TITLE
 from .catalog import CATALOG
+from .contact import connector_report
 from .engine import sense_table, sharing_table, simulate
 from .leveling import leveled, leveled_all
 from .models import (
     CardAnatomy,
     CatalogCategory,
+    ConnectorReport,
     PowerResponse,
     ScenarioInfo,
     ScenarioPowerResponse,
@@ -85,6 +87,13 @@ def get_power(
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The traces this twin can play: the seated plug and its failure."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/connector", response_model=ConnectorReport)
+def get_connector(level: int = Level) -> ConnectorReport:
+    """The six 12 V paths with wire, temperature and wear (``app/contact.py``).
+    Beside the trace: ``/api/power`` does not change."""
+    return leveled(connector_report(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

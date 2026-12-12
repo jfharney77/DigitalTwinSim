@@ -121,3 +121,56 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// Context that fits beside the weights (backend/app/context.py).
+export type CacheMode = "full" | "chunked";
+
+export interface ContextBank {
+  regionId: string;
+  layers: number;
+  globalLayers: number;
+  weightsGb: number;
+  kvGb: number;
+  headroomGb: number;
+  fits: boolean;
+}
+
+export interface ContextCase {
+  contextTokens: number;
+  cacheMode: CacheMode;
+  kvBits: number;
+  npu1Layers: number;
+  kvGb: number;
+  headroomLeftGb: number;
+  fits: boolean;
+  tokensPerSecond: number | null;
+  banks: ContextBank[];
+  message: string;
+}
+
+export interface ContextMode {
+  cacheMode: CacheMode;
+  kvBits: number;
+  npu1Layers: number;
+  maxTokens: number;
+  maxTokensWithReserve: number;
+  firstBankToFill: string | null;
+  note: string;
+}
+
+export interface ContextResponse {
+  title: string;
+  intro: string;
+  notes: string;
+  contextLengths: number[];
+  defaultTokens: number;
+  defaultCacheMode: CacheMode;
+  defaultKvBits: number;
+  defaultNpu1Layers: number;
+  npu1LayerChoices: number[];
+  headroomGb: number;
+  reserveGb: number;
+  modes: ContextMode[];
+  cases: ContextCase[];
+  sources: SourceLink[];
+}

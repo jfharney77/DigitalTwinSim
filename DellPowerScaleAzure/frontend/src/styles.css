@@ -625,3 +625,48 @@ select:hover {
   width: min(100%, calc(52vh * var(--tour-aspect, 1.47)));
   margin: 0 auto;
 }
+
+/* DCI-189: the SyncIQ schedule panel. */
+.sq-panel {
+  margin-top: 16px;
+}
+.sq-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.sq-toggle {
+  font-size: 12px;
+  align-self: center;
+}
+.sq-lead {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sq-table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.sq-table th,
+.sq-table td {
+  text-align: left;
+  padding: 3px 18px 3px 0;
+}
+.sq-table tr.sq-own td {
+  color: var(--accent);
+  font-weight: 700;
+}
+.sq-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+  font-size: 11px;
+}
+.sq-inputs input {
+  width: 140px;
+  vertical-align: middle;
+}
+.app.dell .sq-panel a {
+  display: block;
+  color: var(--dell-blue);
+}

@@ -223,6 +223,67 @@ shutdown floor) at the burst and at the sustained point. Code:
   from, and the engine's chassis budget and skin model are 16-inch ones, so
   the preset runs on them and the README says so.
 
+## Dell Pro 24 All-in-One (DCI-162)
+
+A third form factor, `aio`: no battery, an internal supply (`psuClass`
+bronze or platinum) and a panel (`panelW`) that draws from that supply
+whenever the machine is on. Presets `pro24-aio` and `pro24-aio-240`, guided
+scenario `#scenario=label-says-65w`, lab `#lab=the-label-says-65w`, device map
+`aio`, figures and sources at `GET /api/pro24` (`backend/app/pro24.py`).
+
+    P_wall x eta(load) = P_cpu + P_panel + P_platform (+ fan)
+
+Under stress the CPU holds 121 W for the boost window (28 s, an estimate) and
+65 W after it; the supply peaks at 151.5 W of 160 and settles at 93.6 W. The
+wall draws 110.8 W on Bronze and 102.6 W on Platinum on the plateau.
+
+- **Read 2026-12-11.** Dell's QC24250 owner's manual, power ratings: one
+  supply, 160 W 80 PLUS Bronze
+  (https://www.dell.com/support/manuals/en-ie/dell-pro-qc24250-aio/dell-pro-24-aio-low65-qc24250-owners-manual/power-ratings?guid=guid-6a7c038c-fdc3-45bf-bbe9-bc03a27ec594&lang=en-us).
+  Operating environment: 10 to 35 °C
+  (https://www.dell.com/support/manuals/en-ie/dell-pro-qc24250-aio/dell-pro-24-aio-low65-qc24250-owners-manual/operating-and-storage-environment?guid=guid-66716c57-d0fe-4f69-ab0b-1ed03be929ae&lang=en-us).
+  Ports: a PowerShare port, no wattage stated, so USB loads are not modeled.
+  80 PLUS thresholds, summarised: https://en.wikipedia.org/wiki/80_Plus
+- **Taken from DCI-162, not re-read.** Intel's 65 W and 121 W, the panel's
+  23.8 in and 250 nits, the 240 W Platinum supply in Dell's brochure.
+- **Estimates.** Panel 15 W, platform about 15 W, the all-in-one's thermal
+  resistances and preheat.
+- **Pairing to confirm.** The 240 W preset is a what-if: the owner's manual
+  lists only the 160 W supply for this model.
+- Both efficiency curves are thresholds a badge requires, not measurements.
+
+## Dell Pro Max 18 Plus (DCI-212)
+
+Presets `promax18-165` and `promax18-280`, guided scenario
+`#scenario=adapter-in-the-box`, figures at `GET /api/pm18`
+(`backend/app/pm18.py`).
+
+**The empty-pack rule** applies to every laptop: plugged in, short of power and
+the pack at its 2 % reserve, CPU, GPU and NPU are scaled together so the
+system draws no more than the adapter (`plState` `adapter-limited`). It is
+this model's rule. On 165 W under stress the pack reaches 2 % at t=4,670 s and
+the GPU then holds about 106 W of 175 and the CPU 33 W of 55; on 280 W the pack
+never moves; unplugged the machine powers off at 1,316 s.
+
+- **Read 2026-12-11.** Dell's owner's manual asks for 280 W with discrete
+  graphics, says a smaller adapter charges more slowly and warns, and names
+  90 W as the minimum
+  (https://www.dell.com/support/manuals/en-us/dell-pro-max-mb18250-laptop/dell-pro-max-18-plus-mb18250-owners-manual/power-adapter-requirements-of-dell-pro-max-18-plus-mb18250?guid=guid-0c16b42c-281e-49a3-8778-bc65f3ad058a&lang=en-us).
+  Its 280 W adapter delivers 48 V at 5.83 A
+  (https://www.dell.com/support/manuals/en-us/dell-pro-max-mb18250-laptop/dell-pro-max-18-plus-mb18250-owners-manual/power-adapter?guid=guid-734fb61c-7d03-4130-b047-91788f27d9bd&lang=en-us).
+  StorageReview, summarised: 175 W GPU limit, 3 h 39 min PCMark battery run
+  (26.3 W average)
+  (https://www.storagereview.com/review/dell-pro-max-18-plus-blackwell-rtx-pro-5000-performance-to-go).
+- Dell documents a gentler scheme on older models, summarised: Hybrid Power
+  draws at most about 5 % an hour and is off below 20 %
+  (https://www.dell.com/support/kbdoc/en-us/000143915/). The MB18250 is not
+  listed. The real machine may therefore cap far earlier than this model does.
+- **Not stated** on any page read: GPU watts from Dell, or how firmware shares
+  power on the 165 W adapter.
+- The preset runs on the 16-inch chassis budget, skin model, fan resistance and
+  two-fan map; three fans change only the fan power. The model is skin-limited
+  from about five minutes on either adapter.
+
 ## Brand-map page (`#brands`)
 
 The static explainer from `physics_specs/10-additional-products.md` §8:

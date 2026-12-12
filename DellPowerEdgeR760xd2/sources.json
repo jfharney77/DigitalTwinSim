@@ -1,0 +1,134 @@
+[
+ {
+  "url": "https://docs.oracle.com/en/servers/options/hdd-ssd/hdd-specifications/twentytwo-tb-sas-hdd-spec/index.html",
+  "label": null,
+  "publisher": "docs.oracle.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Maximum peak operational power 10.0 W max workload",
+   "Idle 0.41 A at 5 V and 0.33 A at 12 V",
+   "Operating case 0-50 °C; maximum sustained 60 °C; AFR derating above 40 °C"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r760xd2",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Up to 2 x 4th or 5th Gen Xeon Scalable",
+   "16 DDR5 RDIMM slots, 1.5 TB, 5600 MT/s limited to 4800",
+   "Front and mid bays up to 12 x 3.5-inch each (264 TB); rear options",
+   "Accelerators: 2 x 75 W SW, 75 W + 150 W SW, or 1 x 180 W DW",
+   "86.8 x 481.6 x 837 mm, 46.3 kg",
+   "Contact Sales only, no price shown"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xd2/r760xd2_ism/cooling-fan-specifications?guid=guid-4e63b8b1-e9b4-4072-8b04-f6491c460911&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Up to 6 hot-swappable STD fans"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xd2/r760xd2_ism/drives?guid=guid-68ff9dff-4378-4dff-be3b-8b15ea2364bc&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "24 x 3.5-inch front SAS/SATA; rear 4 x 3.5-inch or 2.5-inch NVMe in carriers, 2 x 2.5-inch NVMe, 4 x E3.S"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xd2/r760xd2_ism/environmental-specifications?guid=guid-e105174b-330d-4ae9-b6a8-f5aaf2990492&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "A2 10-35 °C, 1 °C per 300 m above 900 m",
+   "A3 5-40 °C, 1 °C per 175 m",
+   "A4 5-45 °C, 1 °C per 125 m"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xd2/r760xd2_ism/inside-the-system?guid=guid-5482d220-584d-40f9-9bb0-eca419561b3b&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Figure titles pairing rear modules with slot layouts (Figures 1, 5, 8); part callouts, not positions"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xd2/r760xd2_ism/psu-specifications?guid=guid-953e0e4d-39e4-4f1c-889f-f185165427ee&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "700 W to 1800 W AC and 1100 W -48 V DC supplies",
+   "1100 W and 1400 W mixed-mode units give 1050 W at 100-120 V"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xd2/r760xd2_ism/thermal-air-restrictions?guid=guid-dea64346-b5ce-4f91-9f64-69a2b8c76ce4&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Fresh air, A3, A4: two PSUs in redundant mode, no BOSS-N1, no GPU or FPGA, no rear storage module, no card over 25 W, no OCP over 25G",
+   "A4: CPU TDP equal or greater than 185 W are not supported"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760xd2/r760xd2_ism/thermal-restriction-matrix?guid=guid-c6af7863-312b-4630-9e37-d07fa0a897a9&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Table 3: 125 W and 150 W at 35 °C in all four columns; 165 W and 185 W NA in the first two",
+   "Table 4: GPU only in the last column (configuration 3), 30 °C",
+   "Maximum CPU TDP supported is 185 W in configuration 2 and configuration 3",
+   "96 GB memory and the 960 GB BOSS in configurations 2 and 3 need 30 °C",
+   "Rear 2.5-inch storage limited to 7.68 TB"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
+ }
+]

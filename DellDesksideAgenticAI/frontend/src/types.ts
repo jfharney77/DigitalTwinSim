@@ -160,3 +160,44 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The queue as a function of load (backend/app/capacity.py).
+export interface CapacityMode {
+  batch: number;
+  c: number;
+  keepsUp: boolean;
+  meanWaitS: number | null;
+  meanResponseS: number | null;
+  p90ResponseS: number | null;
+}
+
+export interface CapacityRow {
+  tasksPerHour: number;
+  utilisation: number;
+  modes: CapacityMode[];
+}
+
+export interface CapacityLimit {
+  tasksPerPersonHour: number;
+  batch: number;
+  c: number;
+  colleagues: number;
+}
+
+export interface CapacityResponse {
+  title: string;
+  intro: string;
+  notes: string;
+  serviceSeconds: number;
+  traceTasksAhead: number;
+  traceWaitSeconds: number;
+  batchSize: number;
+  cValues: number[];
+  colleagueChoices: number[];
+  rateChoices: number[];
+  defaultColleagues: number;
+  defaultRate: number;
+  rows: CapacityRow[];
+  limits: CapacityLimit[];
+  sources: SourceLink[];
+}

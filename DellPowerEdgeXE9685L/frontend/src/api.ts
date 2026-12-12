@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   PowerOnResponse,
   ServerAnatomy,
+  SweepResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -44,5 +45,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSweep(): Promise<SweepResponse> {
+  const r = await apiFetch(url("/sweep"));
+  if (!r.ok) throw new Error(`sweep ${r.status}`);
   return r.json();
 }

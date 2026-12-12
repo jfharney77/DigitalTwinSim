@@ -270,7 +270,7 @@ export function DockView({
         fontSize={1.7}
         letterSpacing={0.3}
       >
-        DOCK — and its 330 W adapter
+        DOCK — and its {anatomy.regions.find((r) => r.kind === "adapter")?.label ?? "adapter"}
       </text>
     </svg>
     </MapFrame>

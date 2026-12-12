@@ -4,6 +4,8 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { RackView } from "./components/RackView";
+import { HeatOverlay } from "./components/HeatOverlay";
+import { boardWatts, boardsPerRack } from "./heatGlyphs";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -331,17 +333,27 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   overlay={
-                    <FlowLayer
-                      paths={anatomy.flowPaths}
-                      state={state}
-                      trace={trace}
-                      offset={2.5}
-                    />
+                    <>
+                      <HeatOverlay regions={anatomy.regions} state={state} trace={trace} margin={2.5} />
+                      <FlowLayer
+                        paths={anatomy.flowPaths}
+                        state={state}
+                        trace={trace}
+                        offset={2.5}
+                      />
+                    </>
                   }
                 />
               )}
               {anatomy && (
                 <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
+              )}
+              {state && (
+                <p className="mini heat-legend">
+                  Branch colour: return minus supply, now {state.coolantRiseC.toFixed(1)} °C. Branch width: the
+                  board's watts, now {Math.round(boardWatts(state, boardsPerRack(trace))).toLocaleString("en-US")} W.
+                  Rings: one NVLink domain each.
+                </p>
               )}
               {state && (
                 <div className="poweron-desc">

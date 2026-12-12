@@ -127,6 +127,30 @@ The guided tour narrates the happy path only. Its steps drive the shared
 playback cursor by index, so opening the tour switches the sim back to the
 happy-path trace.
 
+## Availability: two nodes and a witness (DCI-210)
+
+`GET` and `POST /api/availability` (`backend/app/availability.py`, pure;
+panel `frontend/src/components/AvailabilityPanel.tsx` under the trace, and a
+note on the retail use case). The deployment trace is untouched.
+
+With the estimates MTBF 100,000 h, repair 72 h, witness reachable 99.9% and
+400 sites: one node is down 2,521 site-hours a year; two nodes without a
+witness 5,040 (worse, under a strict-majority rule; Dell requires a witness);
+two nodes and a witness 6.9, of which 1.8 is both nodes down and 5.0 one node
+down with the witness unreachable. Visits: about 70 a year. A witness link
+ten times better (99.99%) gives 2.3; repair twice as fast gives 3.0; repair
+three times as fast (24 h) gives 1.9; nodes failing twice as often gives 17.3.
+The length of a witness outage does not move these long-run averages.
+
+Sources, opened 2026-12-12: the NativeEdge 4.2 Administration Guide
+(a two-node cluster requires a software-based quorum witness; only one
+endpoint failure is permitted), Dell's InfoHub clustering white paper for
+Distributed Private Cloud (where the witness can run, up to 200 ms latency,
+applications continue if the witness fails) and KB 000457924. **None states a
+vote count; 2 of 3 is the twin's assumption.** MTBF, repair time and witness
+availability are estimates. Sites are treated as independent; a central host
+running many witnesses would correlate them, a follow-up.
+
 ## Photos
 
 None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

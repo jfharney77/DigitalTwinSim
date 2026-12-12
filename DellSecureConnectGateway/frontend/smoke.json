@@ -111,6 +111,53 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=alert-storm",
+      "name": "alert-storm",
+      "svg": true,
+      "visible": [
+        ".storm-chart",
+        ".storm-verdict"
+      ],
+      "text": [
+        "Collection-bound",
+        "The last case opens after",
+        "Before the storm"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".session-desc",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#approval/office/fri-1900",
+      "name": "approval-friday",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".approval-table"
+      ],
+      "text": [
+        "3678 min",
+        "weekday office hours, estimate",
+        "The wait, by who can answer"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#approval/office/fri-1900/60",
+      "name": "approval-refused",
+      "svg": true,
+      "text": [
+        "Timed out — Policy Manager denies the request",
+        "denied, nothing opened"
+      ]
     }
   ]
 }

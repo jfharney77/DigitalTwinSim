@@ -102,6 +102,10 @@ export interface PlacementState {
   latencyMultiple: number;
   bandwidthPerSocketGbs: number;
   bandwidthLimiter: Limiter;
+  // Per thousand of one socket-to-socket path, and the traffic per socket at
+  // which the paths are full; both 0 while no query runs.
+  linkUtilPermille: number;
+  linkCeilingGbs: number;
   cycleCost: number;
 }
 

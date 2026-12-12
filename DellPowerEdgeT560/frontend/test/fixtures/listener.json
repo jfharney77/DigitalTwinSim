@@ -1,0 +1,980 @@
+{
+ "hard-1-1": {
+  "listener": {
+   "distanceM": 1.0,
+   "room": "hard",
+   "towers": 1
+  },
+  "room": {
+   "id": "hard",
+   "name": "Hard office",
+   "basis": "Illustrative: 5 x 4 x 2.7 m, plasterboard, glass and a hard floor, furnished. Mean absorption 0.15 is an estimate.",
+   "lengthM": 5.0,
+   "widthM": 4.0,
+   "heightM": 2.7,
+   "surfaceM2": 88.6,
+   "absorption": 0.15,
+   "roomConstantM2": 15.6,
+   "criticalDistanceM": 0.79,
+   "offsets": [
+    {
+     "distanceM": 1.0,
+     "offsetDb": -3.8
+    },
+    {
+     "distanceM": 2.0,
+     "offsetDb": -5.3
+    },
+    {
+     "distanceM": 3.0,
+     "offsetDb": -5.6
+    },
+    {
+     "distanceM": 5.0,
+     "offsetDb": -5.8
+    }
+   ]
+  },
+  "rooms": [
+   {
+    "id": "hard",
+    "name": "Hard office",
+    "basis": "Illustrative: 5 x 4 x 2.7 m, plasterboard, glass and a hard floor, furnished. Mean absorption 0.15 is an estimate.",
+    "lengthM": 5.0,
+    "widthM": 4.0,
+    "heightM": 2.7,
+    "surfaceM2": 88.6,
+    "absorption": 0.15,
+    "roomConstantM2": 15.6,
+    "criticalDistanceM": 0.79,
+    "offsets": [
+     {
+      "distanceM": 1.0,
+      "offsetDb": -3.8
+     },
+     {
+      "distanceM": 2.0,
+      "offsetDb": -5.3
+     },
+     {
+      "distanceM": 3.0,
+      "offsetDb": -5.6
+     },
+     {
+      "distanceM": 5.0,
+      "offsetDb": -5.8
+     }
+    ]
+   },
+   {
+    "id": "treated",
+    "name": "Treated office",
+    "basis": "Illustrative: the same room with carpet and an absorbent ceiling. Mean absorption 0.30 is an estimate.",
+    "lengthM": 5.0,
+    "widthM": 4.0,
+    "heightM": 2.7,
+    "surfaceM2": 88.6,
+    "absorption": 0.3,
+    "roomConstantM2": 38.0,
+    "criticalDistanceM": 1.23,
+    "offsets": [
+     {
+      "distanceM": 1.0,
+      "offsetDb": -5.8
+     },
+     {
+      "distanceM": 2.0,
+      "offsetDb": -8.4
+     },
+     {
+      "distanceM": 3.0,
+      "offsetDb": -9.1
+     },
+     {
+      "distanceM": 5.0,
+      "offsetDb": -9.5
+     }
+    ]
+   },
+   {
+    "id": "free",
+    "name": "No room",
+    "basis": "Only the floor reflects, as outdoors on a hard surface or in the test chamber a sound-power figure is measured in.",
+    "lengthM": null,
+    "widthM": null,
+    "heightM": null,
+    "surfaceM2": null,
+    "absorption": null,
+    "roomConstantM2": null,
+    "criticalDistanceM": null,
+    "offsets": [
+     {
+      "distanceM": 1.0,
+      "offsetDb": -8.0
+     },
+     {
+      "distanceM": 2.0,
+      "offsetDb": -14.0
+     },
+     {
+      "distanceM": 3.0,
+      "offsetDb": -17.5
+     },
+     {
+      "distanceM": 5.0,
+      "offsetDb": -22.0
+     }
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "step": 0,
+    "phase": "off",
+    "soundMode": "silent",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 1,
+    "phase": "standby",
+    "soundMode": "unpublished",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 2,
+    "phase": "poweron",
+    "soundMode": "unpublished",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 3,
+    "phase": "post",
+    "soundMode": "unpublished",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 4,
+    "phase": "idle",
+    "soundMode": "idle",
+    "soundBels": 4.3,
+    "dellBystanderDba": 35,
+    "soundAtListenerDba": 39.2,
+    "directDba": 35.0,
+    "reverberantDba": 37.1,
+    "tableDba": [
+     [
+      39.2,
+      37.7,
+      37.4,
+      37.2
+     ],
+     [
+      37.2,
+      34.6,
+      33.9,
+      33.5
+     ],
+     [
+      35.0,
+      29.0,
+      25.5,
+      21.0
+     ]
+    ]
+   },
+   {
+    "step": 5,
+    "phase": "work",
+    "soundMode": "operating",
+    "soundBels": 4.4,
+    "dellBystanderDba": 36,
+    "soundAtListenerDba": 40.2,
+    "directDba": 36.0,
+    "reverberantDba": 38.1,
+    "tableDba": [
+     [
+      40.2,
+      38.7,
+      38.4,
+      38.2
+     ],
+     [
+      38.2,
+      35.6,
+      34.9,
+      34.5
+     ],
+     [
+      36.0,
+      30.0,
+      26.5,
+      22.0
+     ]
+    ]
+   },
+   {
+    "step": 6,
+    "phase": "warm",
+    "soundMode": "idle",
+    "soundBels": 5.0,
+    "dellBystanderDba": 42,
+    "soundAtListenerDba": 46.2,
+    "directDba": 42.0,
+    "reverberantDba": 44.1,
+    "tableDba": [
+     [
+      46.2,
+      44.7,
+      44.4,
+      44.2
+     ],
+     [
+      44.2,
+      41.6,
+      40.9,
+      40.5
+     ],
+     [
+      42.0,
+      36.0,
+      32.5,
+      28.0
+     ]
+    ]
+   },
+   {
+    "step": 7,
+    "phase": "cordpull",
+    "soundMode": "idle",
+    "soundBels": 5.0,
+    "dellBystanderDba": 42,
+    "soundAtListenerDba": 46.2,
+    "directDba": 42.0,
+    "reverberantDba": 44.1,
+    "tableDba": [
+     [
+      46.2,
+      44.7,
+      44.4,
+      44.2
+     ],
+     [
+      44.2,
+      41.6,
+      40.9,
+      40.5
+     ],
+     [
+      42.0,
+      36.0,
+      32.5,
+      28.0
+     ]
+    ]
+   },
+   {
+    "step": 8,
+    "phase": "settled",
+    "soundMode": "idle",
+    "soundBels": 4.3,
+    "dellBystanderDba": 35,
+    "soundAtListenerDba": 39.2,
+    "directDba": 35.0,
+    "reverberantDba": 37.1,
+    "tableDba": [
+     [
+      39.2,
+      37.7,
+      37.4,
+      37.2
+     ],
+     [
+      37.2,
+      34.6,
+      33.9,
+      33.5
+     ],
+     [
+      35.0,
+      29.0,
+      25.5,
+      21.0
+     ]
+    ]
+   }
+  ],
+  "secondTowerDb": 3.0
+ },
+ "treated-3-2": {
+  "listener": {
+   "distanceM": 3.0,
+   "room": "treated",
+   "towers": 2
+  },
+  "room": {
+   "id": "treated",
+   "name": "Treated office",
+   "basis": "Illustrative: the same room with carpet and an absorbent ceiling. Mean absorption 0.30 is an estimate.",
+   "lengthM": 5.0,
+   "widthM": 4.0,
+   "heightM": 2.7,
+   "surfaceM2": 88.6,
+   "absorption": 0.3,
+   "roomConstantM2": 38.0,
+   "criticalDistanceM": 1.23,
+   "offsets": [
+    {
+     "distanceM": 1.0,
+     "offsetDb": -5.8
+    },
+    {
+     "distanceM": 2.0,
+     "offsetDb": -8.4
+    },
+    {
+     "distanceM": 3.0,
+     "offsetDb": -9.1
+    },
+    {
+     "distanceM": 5.0,
+     "offsetDb": -9.5
+    }
+   ]
+  },
+  "rooms": [
+   {
+    "id": "hard",
+    "name": "Hard office",
+    "basis": "Illustrative: 5 x 4 x 2.7 m, plasterboard, glass and a hard floor, furnished. Mean absorption 0.15 is an estimate.",
+    "lengthM": 5.0,
+    "widthM": 4.0,
+    "heightM": 2.7,
+    "surfaceM2": 88.6,
+    "absorption": 0.15,
+    "roomConstantM2": 15.6,
+    "criticalDistanceM": 0.79,
+    "offsets": [
+     {
+      "distanceM": 1.0,
+      "offsetDb": -3.8
+     },
+     {
+      "distanceM": 2.0,
+      "offsetDb": -5.3
+     },
+     {
+      "distanceM": 3.0,
+      "offsetDb": -5.6
+     },
+     {
+      "distanceM": 5.0,
+      "offsetDb": -5.8
+     }
+    ]
+   },
+   {
+    "id": "treated",
+    "name": "Treated office",
+    "basis": "Illustrative: the same room with carpet and an absorbent ceiling. Mean absorption 0.30 is an estimate.",
+    "lengthM": 5.0,
+    "widthM": 4.0,
+    "heightM": 2.7,
+    "surfaceM2": 88.6,
+    "absorption": 0.3,
+    "roomConstantM2": 38.0,
+    "criticalDistanceM": 1.23,
+    "offsets": [
+     {
+      "distanceM": 1.0,
+      "offsetDb": -5.8
+     },
+     {
+      "distanceM": 2.0,
+      "offsetDb": -8.4
+     },
+     {
+      "distanceM": 3.0,
+      "offsetDb": -9.1
+     },
+     {
+      "distanceM": 5.0,
+      "offsetDb": -9.5
+     }
+    ]
+   },
+   {
+    "id": "free",
+    "name": "No room",
+    "basis": "Only the floor reflects, as outdoors on a hard surface or in the test chamber a sound-power figure is measured in.",
+    "lengthM": null,
+    "widthM": null,
+    "heightM": null,
+    "surfaceM2": null,
+    "absorption": null,
+    "roomConstantM2": null,
+    "criticalDistanceM": null,
+    "offsets": [
+     {
+      "distanceM": 1.0,
+      "offsetDb": -8.0
+     },
+     {
+      "distanceM": 2.0,
+      "offsetDb": -14.0
+     },
+     {
+      "distanceM": 3.0,
+      "offsetDb": -17.5
+     },
+     {
+      "distanceM": 5.0,
+      "offsetDb": -22.0
+     }
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "step": 0,
+    "phase": "off",
+    "soundMode": "silent",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 1,
+    "phase": "standby",
+    "soundMode": "unpublished",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 2,
+    "phase": "poweron",
+    "soundMode": "unpublished",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 3,
+    "phase": "post",
+    "soundMode": "unpublished",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 4,
+    "phase": "idle",
+    "soundMode": "idle",
+    "soundBels": 4.3,
+    "dellBystanderDba": 35,
+    "soundAtListenerDba": 36.9,
+    "directDba": 28.5,
+    "reverberantDba": 36.2,
+    "tableDba": [
+     [
+      42.2,
+      40.7,
+      40.4,
+      40.2
+     ],
+     [
+      40.2,
+      37.6,
+      36.9,
+      36.5
+     ],
+     [
+      38.0,
+      32.0,
+      28.5,
+      24.0
+     ]
+    ]
+   },
+   {
+    "step": 5,
+    "phase": "work",
+    "soundMode": "operating",
+    "soundBels": 4.4,
+    "dellBystanderDba": 36,
+    "soundAtListenerDba": 37.9,
+    "directDba": 29.5,
+    "reverberantDba": 37.2,
+    "tableDba": [
+     [
+      43.2,
+      41.7,
+      41.4,
+      41.2
+     ],
+     [
+      41.2,
+      38.6,
+      37.9,
+      37.5
+     ],
+     [
+      39.0,
+      33.0,
+      29.5,
+      25.0
+     ]
+    ]
+   },
+   {
+    "step": 6,
+    "phase": "warm",
+    "soundMode": "idle",
+    "soundBels": 5.0,
+    "dellBystanderDba": 42,
+    "soundAtListenerDba": 43.9,
+    "directDba": 35.5,
+    "reverberantDba": 43.2,
+    "tableDba": [
+     [
+      49.2,
+      47.7,
+      47.4,
+      47.2
+     ],
+     [
+      47.2,
+      44.6,
+      43.9,
+      43.5
+     ],
+     [
+      45.0,
+      39.0,
+      35.5,
+      31.0
+     ]
+    ]
+   },
+   {
+    "step": 7,
+    "phase": "cordpull",
+    "soundMode": "idle",
+    "soundBels": 5.0,
+    "dellBystanderDba": 42,
+    "soundAtListenerDba": 43.9,
+    "directDba": 35.5,
+    "reverberantDba": 43.2,
+    "tableDba": [
+     [
+      49.2,
+      47.7,
+      47.4,
+      47.2
+     ],
+     [
+      47.2,
+      44.6,
+      43.9,
+      43.5
+     ],
+     [
+      45.0,
+      39.0,
+      35.5,
+      31.0
+     ]
+    ]
+   },
+   {
+    "step": 8,
+    "phase": "settled",
+    "soundMode": "idle",
+    "soundBels": 4.3,
+    "dellBystanderDba": 35,
+    "soundAtListenerDba": 36.9,
+    "directDba": 28.5,
+    "reverberantDba": 36.2,
+    "tableDba": [
+     [
+      42.2,
+      40.7,
+      40.4,
+      40.2
+     ],
+     [
+      40.2,
+      37.6,
+      36.9,
+      36.5
+     ],
+     [
+      38.0,
+      32.0,
+      28.5,
+      24.0
+     ]
+    ]
+   }
+  ],
+  "secondTowerDb": 3.0
+ },
+ "free-2-1": {
+  "listener": {
+   "distanceM": 2.0,
+   "room": "free",
+   "towers": 1
+  },
+  "room": {
+   "id": "free",
+   "name": "No room",
+   "basis": "Only the floor reflects, as outdoors on a hard surface or in the test chamber a sound-power figure is measured in.",
+   "lengthM": null,
+   "widthM": null,
+   "heightM": null,
+   "surfaceM2": null,
+   "absorption": null,
+   "roomConstantM2": null,
+   "criticalDistanceM": null,
+   "offsets": [
+    {
+     "distanceM": 1.0,
+     "offsetDb": -8.0
+    },
+    {
+     "distanceM": 2.0,
+     "offsetDb": -14.0
+    },
+    {
+     "distanceM": 3.0,
+     "offsetDb": -17.5
+    },
+    {
+     "distanceM": 5.0,
+     "offsetDb": -22.0
+    }
+   ]
+  },
+  "rooms": [
+   {
+    "id": "hard",
+    "name": "Hard office",
+    "basis": "Illustrative: 5 x 4 x 2.7 m, plasterboard, glass and a hard floor, furnished. Mean absorption 0.15 is an estimate.",
+    "lengthM": 5.0,
+    "widthM": 4.0,
+    "heightM": 2.7,
+    "surfaceM2": 88.6,
+    "absorption": 0.15,
+    "roomConstantM2": 15.6,
+    "criticalDistanceM": 0.79,
+    "offsets": [
+     {
+      "distanceM": 1.0,
+      "offsetDb": -3.8
+     },
+     {
+      "distanceM": 2.0,
+      "offsetDb": -5.3
+     },
+     {
+      "distanceM": 3.0,
+      "offsetDb": -5.6
+     },
+     {
+      "distanceM": 5.0,
+      "offsetDb": -5.8
+     }
+    ]
+   },
+   {
+    "id": "treated",
+    "name": "Treated office",
+    "basis": "Illustrative: the same room with carpet and an absorbent ceiling. Mean absorption 0.30 is an estimate.",
+    "lengthM": 5.0,
+    "widthM": 4.0,
+    "heightM": 2.7,
+    "surfaceM2": 88.6,
+    "absorption": 0.3,
+    "roomConstantM2": 38.0,
+    "criticalDistanceM": 1.23,
+    "offsets": [
+     {
+      "distanceM": 1.0,
+      "offsetDb": -5.8
+     },
+     {
+      "distanceM": 2.0,
+      "offsetDb": -8.4
+     },
+     {
+      "distanceM": 3.0,
+      "offsetDb": -9.1
+     },
+     {
+      "distanceM": 5.0,
+      "offsetDb": -9.5
+     }
+    ]
+   },
+   {
+    "id": "free",
+    "name": "No room",
+    "basis": "Only the floor reflects, as outdoors on a hard surface or in the test chamber a sound-power figure is measured in.",
+    "lengthM": null,
+    "widthM": null,
+    "heightM": null,
+    "surfaceM2": null,
+    "absorption": null,
+    "roomConstantM2": null,
+    "criticalDistanceM": null,
+    "offsets": [
+     {
+      "distanceM": 1.0,
+      "offsetDb": -8.0
+     },
+     {
+      "distanceM": 2.0,
+      "offsetDb": -14.0
+     },
+     {
+      "distanceM": 3.0,
+      "offsetDb": -17.5
+     },
+     {
+      "distanceM": 5.0,
+      "offsetDb": -22.0
+     }
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "step": 0,
+    "phase": "off",
+    "soundMode": "silent",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 1,
+    "phase": "standby",
+    "soundMode": "unpublished",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 2,
+    "phase": "poweron",
+    "soundMode": "unpublished",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 3,
+    "phase": "post",
+    "soundMode": "unpublished",
+    "soundBels": null,
+    "dellBystanderDba": null,
+    "soundAtListenerDba": null,
+    "directDba": null,
+    "reverberantDba": null,
+    "tableDba": []
+   },
+   {
+    "step": 4,
+    "phase": "idle",
+    "soundMode": "idle",
+    "soundBels": 4.3,
+    "dellBystanderDba": 35,
+    "soundAtListenerDba": 29.0,
+    "directDba": 29.0,
+    "reverberantDba": null,
+    "tableDba": [
+     [
+      39.2,
+      37.7,
+      37.4,
+      37.2
+     ],
+     [
+      37.2,
+      34.6,
+      33.9,
+      33.5
+     ],
+     [
+      35.0,
+      29.0,
+      25.5,
+      21.0
+     ]
+    ]
+   },
+   {
+    "step": 5,
+    "phase": "work",
+    "soundMode": "operating",
+    "soundBels": 4.4,
+    "dellBystanderDba": 36,
+    "soundAtListenerDba": 30.0,
+    "directDba": 30.0,
+    "reverberantDba": null,
+    "tableDba": [
+     [
+      40.2,
+      38.7,
+      38.4,
+      38.2
+     ],
+     [
+      38.2,
+      35.6,
+      34.9,
+      34.5
+     ],
+     [
+      36.0,
+      30.0,
+      26.5,
+      22.0
+     ]
+    ]
+   },
+   {
+    "step": 6,
+    "phase": "warm",
+    "soundMode": "idle",
+    "soundBels": 5.0,
+    "dellBystanderDba": 42,
+    "soundAtListenerDba": 36.0,
+    "directDba": 36.0,
+    "reverberantDba": null,
+    "tableDba": [
+     [
+      46.2,
+      44.7,
+      44.4,
+      44.2
+     ],
+     [
+      44.2,
+      41.6,
+      40.9,
+      40.5
+     ],
+     [
+      42.0,
+      36.0,
+      32.5,
+      28.0
+     ]
+    ]
+   },
+   {
+    "step": 7,
+    "phase": "cordpull",
+    "soundMode": "idle",
+    "soundBels": 5.0,
+    "dellBystanderDba": 42,
+    "soundAtListenerDba": 36.0,
+    "directDba": 36.0,
+    "reverberantDba": null,
+    "tableDba": [
+     [
+      46.2,
+      44.7,
+      44.4,
+      44.2
+     ],
+     [
+      44.2,
+      41.6,
+      40.9,
+      40.5
+     ],
+     [
+      42.0,
+      36.0,
+      32.5,
+      28.0
+     ]
+    ]
+   },
+   {
+    "step": 8,
+    "phase": "settled",
+    "soundMode": "idle",
+    "soundBels": 4.3,
+    "dellBystanderDba": 35,
+    "soundAtListenerDba": 29.0,
+    "directDba": 29.0,
+    "reverberantDba": null,
+    "tableDba": [
+     [
+      39.2,
+      37.7,
+      37.4,
+      37.2
+     ],
+     [
+      37.2,
+      34.6,
+      33.9,
+      33.5
+     ],
+     [
+      35.0,
+      29.0,
+      25.5,
+      21.0
+     ]
+    ]
+   }
+  ],
+  "secondTowerDb": 3.0
+ }
+}

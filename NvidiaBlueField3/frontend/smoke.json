@@ -164,6 +164,27 @@
       ]
     },
     {
+      "hash": "#step=10",
+      "name": "attempts",
+      "svg": true,
+      "text": [
+        "RShim image · refused",
+        "forbidden traffic · dropped",
+        "5 of 16",
+        "51 of 1,005,001 via Arm (one per new flow)"
+      ]
+    },
+    {
+      "hash": "#scenario=left-in-dpu-mode&step=13",
+      "name": "attempts-unrestricted",
+      "svg": true,
+      "text": [
+        "RShim image · allowed",
+        "port owner · allowed",
+        "forbidden traffic · dropped"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

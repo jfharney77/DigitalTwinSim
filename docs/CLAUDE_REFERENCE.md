@@ -249,6 +249,10 @@ twin needs to be running; resampling between time bases is integral-conserving
 Design: [`docs/COMPOSITION_DESIGN.md`](docs/COMPOSITION_DESIGN.md); deviations are
 recorded at the bottom of `compose/README.md`.
 
+## Memory placement — `twinkit/numa.py` (DCI-220)
+
+Shares, mean access cost and the channel-or-link bandwidth bound for the server twins that place memory (R960, R9810, R7725). A new memory twin uses it and passes its own choices as arguments (for example how shared data counts as remote) instead of writing the weighted sum again.
+
 ## CustomerSetup — structure and rules for adding or editing a setup
 
 - **Shared template.** Pages link `shared/setup.css` + `shared/setup.js` (page-specific accent vars stay in a small inline `<style>`). The JS provides three opt-in features driven by markup: liveness chips (`data-twin-port`/`data-twin-start`/`data-twin-trace` on twin links — pinged, with a start-command hint when down and a step-count/phase-span readout fetched from the twin's trace endpoint when up), a stepped walkthrough (`window.WALKTHROUGH` + `data-wt` groups on the SVG), and a two-register reading level honoring the twins' shared `localStorage` key `twin-reading-level` (1–2 novice, 3–5 standard; prose is authored twice under `.lvl-novice`/`.lvl-standard`).
@@ -258,3 +262,13 @@ recorded at the bottom of `compose/README.md`.
 - Customers must be verifiable via web sources cited in both files. No backend, no build step; `./CustomerSetup/scripts/serve.sh` serves the pages at :5170 (reserved in `ports.json`).
 - **Table rows cross-link to the diagram** via `data-wt-ref="group[,group]"` — hover a row to spotlight its blocks, click a block to flash its rows. Give every twin-table row a ref.
 - **Keep `python3 CustomerSetup/tests/test_links.py` green** (also runs under pytest): it pins twin dirs, port↔`vite.config.ts` agreement, relative links, `#phase=` names against each twin's `engine.py`, `data-twin-trace` endpoints against each twin's `main.py`, walkthrough focus names and row refs against `data-wt` groups, the presence of sources/note box/basis tags/both registers on every page, per-folder `sources.json` coverage of every cited URL (title, publisher, access date, supported claims), and the repo-root port registry (below).
+
+## Planning docs (moved from the root CLAUDE.md, word for word)
+
+| Doc | Status |
+|---|---|
+| [`docs/IMPROVEMENT_SPEC_2026-09-22.md`](IMPROVEMENT_SPEC_2026-09-22.md) | record — 25 improvements from six parallel surveys, with measured evidence. Superseded by [`future_enhancements/README.md`](../future_enhancements/README.md) (52 specs, all built at least in part; each status line says what was left), which is in turn superseded as the plan by `duet_claw_improvements/CATALOG.md`. **Start there.** |
+| [`docs/STUDENT_FINDINGS.md`](STUDENT_FINDINGS.md) | record — 39 simulated-student runs, 275 findings, what was fixed and what was declined. Rerunnable. |
+| [`docs/LIFECYCLE.md`](LIFECYCLE.md), [`docs/STATIC_HOSTING.md`](STATIC_HOSTING.md), [`docs/LAB_PATTERN.md`](LAB_PATTERN.md), [`docs/COMPOSITION_DESIGN.md`](COMPOSITION_DESIGN.md), [`docs/COURSE_DESIGN.md`](COURSE_DESIGN.md) | live reference |
+| `IMPROVEMENT_SPEC_2026-09-11.md`, `ACTIVE_TWIN_SPEC.md`, `LOOP_LOG.md` | built — history, not plans |
+| `TWIN_IMPROVEMENTS.md`, `DEFERRED_ACTIONS.md`, `physics_specs/VISUAL_IMPROVEMENTS*.md` | mixed — items shipped without being struck through; check against reality before acting |

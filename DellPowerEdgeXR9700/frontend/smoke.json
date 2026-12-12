@@ -31,6 +31,19 @@
       "text": ["Evening: the sun goes down and the margin comes back"]
     },
     {
+      "hash": "#scenario=weather",
+      "name": "scenario-weather",
+      "svg": true,
+      "visible": [".weather-panel", ".weather-day", ".weather-winds"],
+      "text": [
+        "The hottest rated afternoon: 46 °C in full sun",
+        "Paint, orientation and wind on the hot afternoon",
+        "Processor 87.9 °C",
+        "sunlight absorbed by the shell"
+      ],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

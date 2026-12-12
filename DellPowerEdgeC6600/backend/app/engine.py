@@ -73,11 +73,42 @@ def fan_percent_for(watts: list[int]) -> int:
     return min(100, 20 + round(hottest / 6))
 
 
+def fan_watts_for(fan_percent: int) -> int:
+    """What the four fans draw at a shared speed (cubic, illustrative)."""
+    return round(FAN_MAX_W * (fan_percent / 100) ** 3)
+
+
+def fan_requests_for(watts: list[int]) -> list[int]:
+    """The speed each sled would ask for if it were alone, sled 1 first."""
+    return [fan_percent_for([w]) for w in watts]
+
+
+def fan_winner_of(requests: list[int]) -> int | None:
+    """The sled whose request sets the shared fans (this twin's rule): the
+    highest, the lowest-numbered sled on a tie, ``None`` with nothing on."""
+    top = max(requests)
+    return None if top == 0 else requests.index(top) + 1
+
+
+def fan_watts_without(requests: list[int], winner: int | None) -> int:
+    """Fan watts if the winning sled's request were not there: the fans at
+    the next-highest request."""
+    if winner is None:
+        return 0
+    return fan_watts_for(max(r for i, r in enumerate(requests) if i != winner - 1))
+
+
+def supply_load_percent_for(power_watts: int) -> float:
+    """Wall draw as a percentage of one supply (illustrative rating)."""
+    # Integer half-up: 822 W of 2,400 is 34.25 %, shown as 34.3.
+    return (2000 * power_watts + PSU_WATTS) // (2 * PSU_WATTS) / 10
+
+
 def plant_watts_for(watts: list[int], fan_percent: int) -> int:
     """Fans (cubic in speed), the chassis board, and conversion loss."""
     if fan_percent == 0:
         return 0
-    fans = round(FAN_MAX_W * (fan_percent / 100) ** 3)
+    fans = fan_watts_for(fan_percent)
     return fans + CM_BOARD_W + round(LOSS_FRACTION * sum(watts))
 
 
@@ -562,7 +593,11 @@ def _script() -> list[dict]:
                     "datastore, no cluster vote, no path through its ports. "
                     "A PowerFlex or VxRail cluster would now be rebuilding; "
                     "this box has nothing to rebuild. The shared fans slow "
-                    "down, because the hottest sled left."
+                    "down, because the hottest sled left. In this twin's "
+                    "fan rule that takes them from 75 to 63 percent, so "
+                    "sleds 1, 2 and 4 get less air than a step ago, and "
+                    "the counter still adds nothing: it counts draw, not "
+                    "air."
                 ),
                 technical=(
                     "Sled 3: fatal MCE (uncorrectable memory, illustrative), "
@@ -571,7 +606,9 @@ def _script() -> list[dict]:
                     "watts and lit regions unchanged; neighboursDisturbed "
                     "0, derived. No rebuild, no failover, no quorum change: "
                     "no shared state existed. fanPercent falls to sled 1's "
-                    "request."
+                    "request, 75 to 63: bystander airflow drops with it, "
+                    "uncounted, because neighboursDisturbed is defined on "
+                    "draw (this twin's fan rule)."
                 ),
                 expert=(
                     "Sled 3 down, its iDRAC up. Sleds 1, 2, 4 unchanged in "
@@ -776,6 +813,8 @@ def simulate() -> list[PowerOnState]:
         if prev_phases is not None and prev_watts is not None:
             disturbed += count_disturbed(prev_phases, prev_watts, phases, watts)
         powered = any(p not in ("off", "removed") for p in phases)
+        requests = fan_requests_for(watts)
+        winner = fan_winner_of(requests)
         trace.append(
             PowerOnState(
                 step=step,
@@ -788,6 +827,12 @@ def simulate() -> list[PowerOnState]:
                 plant_watts=plant,
                 power_watts=sum(watts) + plant,
                 fan_percent=fan,
+                fan_requests=requests,
+                fan_watts=fan_watts_for(fan),
+                supply_watts=PSU_WATTS,
+                fan_winner=winner,
+                fan_watts_without_winner=fan_watts_without(requests, winner),
+                supply_load_percent=supply_load_percent_for(sum(watts) + plant),
                 psus_online=2 if powered else 0,
                 bmcs_up=sum(1 for p in phases if p not in ("off", "removed")),
                 sleds_in_os=sum(1 for p in phases if p == "os"),

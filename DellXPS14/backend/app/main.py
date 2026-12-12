@@ -3,14 +3,22 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
-from .anatomy import ANATOMY, DAY_INTRO, DAY_INTRO_TITLE
+from .anatomy import (
+    ANATOMY, DAY_INTRO, DAY_INTRO_TITLE, XPS13_INTRO, XPS13_INTRO_TITLE,
+)
 from .catalog import CATALOG
-from .engine import BATTERY_WH_FULL, LIGHT_PACKAGE_CEILING_W, simulate
+from .claims import claims, machines
+from .engine import LIGHT_PACKAGE_CEILING_W, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, DayResponse, LaptopAnatomy, UseCase
+from .machines import MACHINES
+from .models import (
+    CatalogCategory, ClaimsResponse, DayResponse, LaptopAnatomy, MachineInfo, UseCase,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -27,17 +35,36 @@ def get_anatomy(level: int = Level) -> LaptopAnatomy:
 
 
 @app.get("/api/day", response_model=DayResponse)
-def get_day(level: int = Level) -> DayResponse:
+def get_day(level: int = Level, machine: str = "xps14") -> DayResponse:
+    if machine not in MACHINES:
+        raise HTTPException(status_code=404, detail=f"unknown machine {machine!r}")
+    title, intro = (
+        (DAY_INTRO_TITLE, DAY_INTRO) if machine == "xps14"
+        else (XPS13_INTRO_TITLE, XPS13_INTRO)
+    )
     return leveled(
         DayResponse(
-            viz=VIZ, trace=simulate(),
-            battery_wh_full=BATTERY_WH_FULL,
+            viz=VIZ, trace=simulate(machine),
+            battery_wh_full=MACHINES[machine]["battery_wh"][0],
             light_package_ceiling_watts=LIGHT_PACKAGE_CEILING_W,
-            intro_title=DAY_INTRO_TITLE,
-            intro=DAY_INTRO,
+            intro_title=title,
+            intro=intro,
         ),
         level,
     )
+
+
+@app.get("/api/machines", response_model=list[MachineInfo])
+def get_machines() -> list[MachineInfo]:
+    """The two laptops, every figure with the document it was read from."""
+    return machines()
+
+
+@app.get("/api/claims", response_model=ClaimsResponse)
+def get_claims(level: int = Level) -> ClaimsResponse:
+    """The claim ledger: Dell's two streaming claims as two average draws, and
+    the difference split into rows, the last of them unexplained."""
+    return leveled(claims(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

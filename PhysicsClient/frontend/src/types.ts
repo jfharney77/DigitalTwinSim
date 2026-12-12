@@ -1,8 +1,9 @@
 // Wire types for the client-device physics simulator. These mirror the
 // pydantic models in backend/app/models.py (snake_case → camelCase).
 
-export type Product = "alienware" | "promax";
-export type FormFactor = "laptop" | "desktop";
+export type Product = "alienware" | "promax" | "pro";
+export type FormFactor = "laptop" | "desktop" | "aio";
+export type PsuClass = "bronze" | "platinum";
 export type PerfMode = "quiet" | "balanced" | "performance";
 export type InferenceEngine = "cpu" | "gpu" | "npu";
 
@@ -10,6 +11,10 @@ export const LAPTOP_CPU_PL1 = [45, 55, 65];
 export const DESKTOP_CPU_PL1 = [65, 125, 150];
 export const LAPTOP_GPU_TGP = [0, 50, 80, 115, 140, 175]; // 50: Pro Max 14 (DCI-157)
 export const DESKTOP_GPU_TGP = [0, 200, 300, 450];
+// The Pro 24 All-in-One (DCI-162): one processor tier, two internal supplies,
+// and the burst (turbo) limits its build panel offers.
+export const AIO_PSU_W = [160, 240];
+export const AIO_PL2_W = [65, 80, 95, 105, 121];
 export const BATTERY_WH = [68, 72, 90, 96, 97];
 export const CHARGER_W = [100, 130, 165, 180, 240, 280, 330];
 export const DESKTOP_PSU_W = [750, 1000, 1500];
@@ -37,6 +42,10 @@ export interface DeviceConfig {
   psuCapacityW: number;
   shell?: Shell;                 // omitted = not stated
   skinCapMode?: SkinCapMode;     // omitted = "surface"
+  panelW?: number;               // a built-in panel's draw (all-in-one)
+  psuClass?: PsuClass | null;    // internal supply's 80 PLUS class
+  cpuPl2W?: number | null;       // burst limit; omitted = PL1 x the multiplier
+  fanCount?: number | null;      // omitted = the form factor's
 }
 
 export interface Workload {
@@ -90,7 +99,7 @@ export interface Validation {
 }
 
 export type PlState =
-  | "idle" | "pl2-boost" | "pl1" | "skin-limited" | "budget-limited";
+  | "idle" | "pl2-boost" | "pl1" | "skin-limited" | "budget-limited" | "adapter-limited";
 
 export interface SimState {
   t: number;
@@ -125,6 +134,7 @@ export interface SimState {
   systemTokensPerJoule: number;  // per system watt — what the battery sees
   activeEngine: InferenceEngine | null;
   regionTemps: Record<string, number>;
+  panelPowerW?: number;          // only where a panel is modeled apart
 }
 
 export interface LogEntry {
@@ -155,7 +165,7 @@ export interface SimResponse {
 
 export type RegionKind =
   | "cpu" | "gpu" | "npu" | "memory" | "storage" | "battery"
-  | "cooling" | "power" | "board" | "skin";
+  | "cooling" | "power" | "board" | "skin" | "display";
 
 export interface DeviceRegion {
   id: string;

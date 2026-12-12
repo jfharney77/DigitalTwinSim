@@ -2,6 +2,8 @@ import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
+  CapacityResponse,
+  CapacitySeriesId,
   CatalogCategory,
   PipelineResponse,
   PlatformMap,
@@ -59,5 +61,27 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The capacity forecast (DCI-183). The default lead time and risk are a GET,
+// so the hosted build has them ready; other values go to the engine.
+export const DEFAULT_LEAD_DAYS = 45;
+export const DEFAULT_ALPHA = 0.05;
+
+export async function fetchCapacity(
+  series: CapacitySeriesId,
+  leadDays: number,
+  alpha: number,
+): Promise<CapacityResponse> {
+  const r =
+    leadDays === DEFAULT_LEAD_DAYS && alpha === DEFAULT_ALPHA
+      ? await apiFetch(url("/capacity") + `&series=${series}`)
+      : await apiFetch(url("/capacity/forecast"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ series, leadDays, alpha }),
+        });
+  if (!r.ok) throw new Error(`capacity ${r.status}`);
   return r.json();
 }

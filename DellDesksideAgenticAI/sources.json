@@ -44,6 +44,34 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/nemoclaw/user-guide/openclaw/inference/local-inference/choose-local-inference-server.md",
+  "label": "NVIDIA NemoClaw: choose a local inference server (Ollama is the default)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Ollama is the default local setup path; vLLM and NIM are also supported"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/capacity.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nemoclaw/user-guide/openclaw/inference/local-inference/set-up-vllm.md",
+  "label": "NVIDIA NemoClaw: set up vLLM (concurrent sequences per profile)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "managed vLLM profiles allow one to four concurrent sequences"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/capacity.py"
+  ]
+ },
+ {
   "url": "https://docs.nvidia.com/openshell/latest/",
   "label": "NVIDIA — OpenShell documentation (sandboxed agent runtime, declarative YAML policy, which policy domains change at runtime)",
   "publisher": "docs.nvidia.com",
@@ -55,6 +83,20 @@
   ]
  },
  {
+  "url": "https://docs.vllm.ai/en/latest/",
+  "label": "vLLM documentation: continuous batching of incoming requests",
+  "publisher": "docs.vllm.ai",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "vLLM batches incoming requests continuously"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/capacity.py"
+  ]
+ },
+ {
   "url": "https://itbrief.co.uk/story/dell-launches-deskside-agentic-ai-for-local-workloads",
   "label": "IT Brief UK — Dell launches Deskside Agentic AI for local workloads (parameter ranges, Dell Services, the commissioned cost claims, Signal65 and Futurum, executive quotes)",
   "publisher": "itbrief.co.uk",
@@ -63,6 +105,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ollama/ollama/main/docs/faq.mdx",
+  "label": "Ollama FAQ: OLLAMA_NUM_PARALLEL and request queuing",
+  "publisher": "raw.githubusercontent.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "parallel requests per model default to 1 outside MLX on Metal"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/capacity.py"
   ]
  },
  {

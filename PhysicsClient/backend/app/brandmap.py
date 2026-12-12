@@ -70,7 +70,9 @@ BRANDS: list[Brand] = [
                 "thin-and-light executive laptop, while a Base model "
                 "is the sturdy fleet workhorse. In 2026 Dell swapped "
                 "the Base and Plus words on its business laptops for "
-                "numbers: Dell Pro 3, 5, and 7."
+                "numbers: Dell Pro 3, 5, and 7. This app models one "
+                "Dell Pro machine, an all-in-one (the screen and the "
+                "computer in one box) called the Pro 24."
             ),
             standard=(
                 "The commercial brand, née Latitude (mobile) and "
@@ -81,12 +83,16 @@ BRANDS: list[Brand] = [
                 "Naming runs brand · size · tier: 'Dell Pro 14 Plus'. "
                 "The March 2026 notebooks moved to numbered series — "
                 "Dell Pro 3, 5, and 7 — with Premium reported to "
-                "remain above them."
+                "remain above them. This app models one Dell Pro "
+                "machine, the Pro 24 All-in-One (QC24250); Dell's "
+                "owner's manual lists a 160 W supply for it, and the "
+                "simulator's 240 W variant is a pairing to confirm."
             ),
             expert=(
                 "Commercial. Latitude + OptiPlex. Premium ≈ old "
                 "9000-class. Brand · size · tier naming (2025); "
-                "Pro 3/5/7 numbering from Mar 2026."
+                "Pro 3/5/7 numbering from Mar 2026. Modeled: Pro 24 AIO "
+                "QC24250 (160 W; 240 W pairing to confirm)."
             ),
         ),
     ),
@@ -269,6 +275,8 @@ BRAND_MAP = BrandMap(
          "url": "https://www.notebookcheck.net/Dell-is-back-in-the-laptop-game-2026-Dell-Pro-laptops-hands-on.1271200.0.html"},
         {"label": "StorageReview — Dell's March 2026 workstation lineup: Pro Precision alongside Pro Max 16 and Pro Max with GB300",
          "url": "https://www.storagereview.com/news/dell-expands-professional-workstation-portfolio-with-new-precision-and-pro-max-systems"},
+        {"label": "Dell — Pro 24 All-in-One QC24250 owner's manual, power ratings (the 240 W supply's pairing is to confirm)",
+         "url": "https://www.dell.com/support/manuals/en-ie/dell-pro-qc24250-aio/dell-pro-24-aio-low65-qc24250-owners-manual/power-ratings?guid=guid-6a7c038c-fdc3-45bf-bbe9-bc03a27ec594&lang=en-us"},
         {"label": "DellProMaxPlus narrative twin (this repo) — the on-device inference data path",
          "url": "http://localhost:5186/"},
         {"label": "DellAlienware narrative twin (this repo) — the AC power path",

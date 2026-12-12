@@ -1,0 +1,27 @@
+{
+ "property": "every-tick",
+ "reason": "Mixed facility water warms past the coolant supply, the chillers return, and the chillers stop again with a fresh volume.",
+ "found": "2026-12-09, written with DCI-108",
+ "xfail": false,
+ "scenario": {
+  "environment": {
+   "facilityVolumeL": 250
+  },
+  "durationS": 400,
+  "events": [
+   {
+    "atS": 30,
+    "action": "chiller-trip",
+    "value": 300
+   },
+   {
+    "atS": 250,
+    "action": "chiller-restore"
+   },
+   {
+    "atS": 300,
+    "action": "utility-loss"
+   }
+  ]
+ }
+}

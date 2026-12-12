@@ -50,6 +50,19 @@
       ]
     },
     {
+      "hash": "#step=4",
+      "name": "lens-soldered",
+      "svg": true,
+      "text": [
+        "installed 64 GB",
+        "usable 0 GB"
+      ],
+      "play": {
+        "click": "[data-map-region=\"soc\"]",
+        "watch": ".controls"
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

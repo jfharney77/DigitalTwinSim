@@ -109,6 +109,27 @@
       }
     },
     {
+      "hash": "#chunking",
+      "name": "chunking",
+      "svg": true,
+      "visible": [
+        ".chunking",
+        ".chunk-plans"
+      ],
+      "text": [
+        "Deadline or buffer",
+        "120W, if inference is GPU-bound",
+        "GPU duty",
+        "72.8 W",
+        "longest h, 70W"
+      ],
+      "play": {
+        "click": ".chunk-quick button:text-is('4')",
+        "watch": ".chunking",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

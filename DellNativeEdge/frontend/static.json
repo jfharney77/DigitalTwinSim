@@ -1,0 +1,7 @@
+{
+  "postBodies": {
+    "/api/availability": [
+      {"mtbfHours": 100000, "repairHours": 72, "witnessAvailability": 0.999, "witnessOutageHours": 4, "sites": 400, "level": 3}
+    ]
+  }
+}

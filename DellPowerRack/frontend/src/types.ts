@@ -147,3 +147,39 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+export interface FactoryRow {
+  ratePerWeek: number;
+  testBusyPercent: number;
+  integrationBusyPercent: number;
+  stationWaitHours: number | null;
+  integrationWaitHours: number | null;
+  testWaitHours: number | null;
+  leadTimeHours: number | null;
+  method: string;
+}
+
+export interface Factory {
+  ratePerWeek: number;
+  testBays: number;
+  retestPercent: number;
+  arrivals: string;
+  stages: { id: string; label: string; hours: number }[];
+  meanTestHours: number;
+  integrationBaysNeeded: number;
+  testBaysNeeded: number;
+  maxRacksPerWeek: number;
+  selected: FactoryRow;
+  table: FactoryRow[];
+  lineNote: string;
+  stationNote: string;
+  labelsNote: string;
+}
+
+export interface FactoryRequest {
+  ratePerWeek: number;
+  testBays: number;
+  retestPct: number;
+  arrivals: "random" | "scheduled";
+  level: number;
+}

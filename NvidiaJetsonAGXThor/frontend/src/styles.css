@@ -643,3 +643,44 @@ select:hover {
   display: block;
   margin-top: 4px;
 }
+
+/* --- Deadline or buffer (DCI-203) --- */
+.chunking {
+  margin-top: 20px;
+}
+.chunking h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.chunking p {
+  line-height: 1.6;
+  font-size: 13px;
+}
+.chunking p.mini {
+  font-size: 11px;
+}
+.chunk-quick {
+  margin: 8px 0 14px;
+}
+.chunk-scroll {
+  overflow-x: auto;
+}
+.chunk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.chunk-table th,
+.chunk-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 10px 5px 0;
+}
+.chunk-table th {
+  color: var(--txt-dim);
+  font-weight: 600;
+}
+.chunk-sources a {
+  display: block;
+}

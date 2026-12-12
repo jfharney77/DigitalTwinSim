@@ -165,6 +165,71 @@ class PlacementResponse(CamelModel):
     intro: str = ""
 
 
+# --- sub-NUMA clustering (DCI-219) ----------------------------------------
+
+
+class SncState(CamelModel):
+    """One step of the trace under one sub-NUMA clustering mode."""
+
+    step: int
+    phase: PlacementPhase
+    # NUMA nodes described to the operating system: the domain count once
+    # the firmware has described the machine, 0 before.
+    numa_nodes: int = Field(ge=0)
+    # Each domain's share of the database, GB, domain 1 first; empty until
+    # the workload is placed.
+    domain_used_gb: list[int]
+    memory_accesses_m: int = Field(ge=0)
+    # Still the hero counter, and still zero: there is one socket.
+    cross_socket_accesses_m: int = Field(ge=0)
+    # Accesses whose thread and page sit in different domains of the one
+    # socket; null with SNC off, where there is only one domain.
+    cross_domain_accesses_m: int | None = None
+    cross_domain_percent: float | None = None
+    # Mean access latency as a multiple of a near-domain access, with SNC in
+    # this mode and with SNC off on the same split of the die. Both 0 while
+    # nothing runs; both null with SNC off.
+    mean_latency_multiple: float | None = None
+    snc_off_latency_multiple: float | None = None
+
+
+class SncWhatIf(CamelModel):
+    """The latency at every slider position, so the browser does no sums."""
+
+    far_ratio_percents: list[int]
+    migrated_percents: list[int]
+    # [far ratio][migrated share], SNC on.
+    mean_latency: list[list[float]]
+    # [far ratio], SNC off on the same split.
+    snc_off_latency: list[float]
+    # [migrated share]: the percent of accesses that cross a domain.
+    cross_domain_percent: list[float]
+
+
+class SncMode(CamelModel):
+    id: Literal["off", "snc2", "snc4"]
+    label: str
+    domains: int = Field(ge=1)
+    cores_per_domain: int
+    channels_per_domain: int
+    memory_per_domain_gb: int
+    threads_per_domain: int
+    bandwidth_per_domain_gbs: float
+    total_bandwidth_gbs: float
+    # The migrated share at which SNC on and off tie, (k - 1) / k, percent.
+    break_even_percent: float | None = None
+    capacity_warning: str = ""
+    trace: list[SncState]
+    what_if: SncWhatIf | None = None
+
+
+class SncResponse(CamelModel):
+    modes: list[SncMode]
+    far_ratio_percent: int
+    migrated_percent: int
+    note: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

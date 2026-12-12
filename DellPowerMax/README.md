@@ -50,6 +50,14 @@ Vite at it: `API_TARGET=http://localhost:8015 npm run dev`.
 
 See `initial_spec.md` for architecture, data models, and invariants.
 
+## The vault battery
+
+`#scenario=battery-aging` asks how much write cache the standby power supply
+can still save as it ages and warms, with a replace-by table and the mirrored
+pair's correlated failure chance. Every battery and flush constant is an
+illustrative estimate; the derivation and what one Dell white paper (previous
+generation, mirror copy) does state are in [`spec_sps.md`](spec_sps.md).
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

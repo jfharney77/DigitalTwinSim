@@ -93,7 +93,28 @@ SCENARIO = ScenarioInfo(
     sources=[_STREAMLINE, _REFLEX2, _LAUNCH],
 )
 
-SCENARIOS = [GPU_BOUND_INFO, SCENARIO]
+JITTER_ID = "jitter"
+
+#: Not a failure: the exact-times click with a second study beside it
+#: (``jitter_study.py``, DCI-180). No NVIDIA source describes a margin, so it
+#: cites none.
+JITTER_INFO = ScenarioInfo(
+    id=JITTER_ID,
+    name="Frame times that wobble",
+    summary=(
+        "Real frames do not all take the same time, so the sleep before the "
+        "input sample needs a safety margin. The panel under the map shows "
+        "what each margin costs in latency and in idle GPU."
+    ),
+    hero_metric="GPU time lost",
+    basis=(
+        "Not documented by NVIDIA: the jitter sizes, the latency weight and "
+        "the margin rule are this twin's estimates and model. The trace "
+        "itself is the GPU-bound click with exact frame times."
+    ),
+)
+
+SCENARIOS = [GPU_BOUND_INFO, SCENARIO, JITTER_INFO]
 
 
 def _steps() -> list[dict]:

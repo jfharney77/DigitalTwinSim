@@ -147,3 +147,24 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The heat split against GPU load (backend/app/sweep.py).
+export interface SharePoint {
+  utilisation: number;
+  powerWatts: number;
+  liquidWatts: number;
+  airWatts: number;
+  liquidSharePercent: number;
+  coolantRiseC: number;
+  rackAirKw: number;
+  rackLiquidKw: number;
+}
+
+export interface SweepResponse {
+  straight: SharePoint[];
+  cube: SharePoint[];
+  dellCapturePercent: number;
+  gpusPerRack: number;
+  serversPerRack: number;
+  notes: string[];
+}

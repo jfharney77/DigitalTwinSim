@@ -16,13 +16,17 @@ from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     ClickResponse,
+    JitterClickResponse,
     PipelineAnatomy,
     ScenarioClickResponse,
     ScenarioInfo,
     UseCase,
 )
+from .jitter_study import study
 from .scenarios import (
     DEFAULT_ID,
+    JITTER_ID,
+    JITTER_INFO,
     SCENARIO,
     SCENARIO_ID,
     SCENARIOS,
@@ -79,16 +83,30 @@ def cpu_bound_response() -> ScenarioClickResponse:
     )
 
 
-@app.get("/api/click", response_model=ClickResponse | ScenarioClickResponse)
+def jitter_response() -> JitterClickResponse:
+    """The happy-path click, unchanged, plus the margin study."""
+    base = click_response()
+    return JitterClickResponse(
+        scenario=JITTER_INFO, jitter=study(), **dict(base)
+    )
+
+
+@app.get(
+    "/api/click",
+    response_model=ClickResponse | ScenarioClickResponse | JitterClickResponse,
+)
 def get_click(
     level: int = Level, scenario: str = DEFAULT_ID
-) -> ClickResponse | ScenarioClickResponse:
+) -> ClickResponse | ScenarioClickResponse | JitterClickResponse:
     """The trace. With no ``scenario`` (or ``gpu-bound``) this is the click
-    exactly as before; ``?scenario=cpu-bound`` serves the failure trace."""
+    exactly as before; ``?scenario=cpu-bound`` serves the failure trace, and
+    ``?scenario=jitter`` the click beside the margin study."""
     if scenario == DEFAULT_ID:
         return leveled(click_response(), level)
     if scenario == SCENARIO_ID:
         return leveled(cpu_bound_response(), level)
+    if scenario == JITTER_ID:
+        return leveled(jitter_response(), level)
     raise HTTPException(
         status_code=404,
         detail=f"unknown scenario {scenario!r}; see /api/scenarios",

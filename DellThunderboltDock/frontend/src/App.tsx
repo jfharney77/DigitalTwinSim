@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchDock, fetchTour } from "./api";
-import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
+import { fetchAnatomy, fetchDock, fetchTour, fetchTourStage } from "./api";
+import { AnatomyPage, kindLabel } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { DockView } from "./components/DockView";
@@ -10,9 +10,12 @@ import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
+import { setDockModel, useDockModel } from "./dock";
+import { DockPicker } from "./components/DockPicker";
+import { LaneTable } from "./components/LaneTable";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { DockState, DockAnatomy, HostContract, } from "./types";
+import type { DockState, DockAnatomy, DockResponse, HostContract } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -47,9 +50,9 @@ function tourStepFromHash(): string | null {
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
+  const step = h.match(/^#(?:wd25\/)?step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const phase = h.match(/^#(?:wd25\/)?phase=([a-z0-9_-]+)$/i);
   if (phase) {
     const i = states.findIndex((s) => s.phase === phase[1]);
     return i >= 0 ? i : null;
@@ -89,6 +92,17 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  const model = useDockModel();
+  const [lanes, setLanes] = useState<DockResponse | null>(null);
+  // The guided tour is the Thunderbolt dock's: its map and trace are fetched
+  // separately so the picker cannot put the WD25 under its narration.
+  const [tourStage, setTourStage] = useState<[DockAnatomy, DockResponse] | null>(null);
+  useEffect(() => {
+    if (page !== "tour") return;
+    fetchTourStage()
+      .then(setTourStage)
+      .catch((e) => setTourError(String(e)));
+  }, [level, page]);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -119,6 +133,7 @@ export function App() {
         setIntro({ title: po.introTitle, body: po.intro });
         setRating(po.adapterRatingWatts);
         setContracts(po.contracts);
+        setLanes(po.modes ? po : null);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const s = initialStepFromHash(po.trace);
@@ -126,7 +141,17 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, model]);
+
+  // A different dock starts from its own first step (deep links aside).
+  const shownModel = useRef(model);
+  useEffect(() => {
+    if (shownModel.current === model) return;
+    shownModel.current = model;
+    stop();
+    setCursor(0);
+    setRegionId(null);
+  }, [model, stop]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -139,6 +164,8 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  const [tourCursor, setTourCursor] = useState(0);
+  const tourState = tourStage?.[1].trace[tourCursor] ?? null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -183,6 +210,7 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (window.location.hash.startsWith("#wd25")) setDockModel("wd25");
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -207,7 +235,7 @@ export function App() {
   return (
     <div className="app dell">
       <header>
-        <h1>Dell Thunderbolt 5 Smart Dock</h1>
+        <h1>{model === "wd25" && page !== "tour" && page !== "usecases" ? "Dell Pro Dock WD25" : "Dell Thunderbolt 5 Smart Dock"}</h1>
         <nav className="nav">
           <button
             className={page === "day" ? "active" : ""}
@@ -258,14 +286,14 @@ export function App() {
           {(tourError || error) && (
             <div className="mini an-error">{tourError ?? error}</div>
           )}
-          {tour && anatomy && (
+          {tour && tourStage && (
             <TourPlayer
               tour={tour.tour}
               layers={tour.layers}
               bounds={{ width: tour.mapWidth, height: tour.mapHeight }}
               // DockView draws 105 x 63: the map plus margins and labels.
               stageAspect={105 / 63}
-              regions={anatomy.regions}
+              regions={tourStage[0].regions}
               initialStepId={tourStart.current}
               onStepChange={(id) => {
                 tourStart.current = id;
@@ -274,11 +302,11 @@ export function App() {
               onTraceCursor={(i) => {
                 // The tour drives the same cursor the plug-in page plays.
                 stop();
-                setCursor(i);
+                setTourCursor(i);
               }}
               renderStage={(stage) => (
                 <DockView
-                  anatomy={anatomy}
+                  anatomy={tourStage[0]}
                   active={stage.lit}
                   selected={regionId}
                   onSelect={(id) => {
@@ -291,13 +319,13 @@ export function App() {
               )}
               aside={
                 <>
-                  {state && (
+                  {tourState && (
                     <p className="tour-trace">
-                      Plug-in trace: <strong>{state.label}</strong> · cables to
-                      host {state.cablesToHost} · contract {state.contractWatts} W ·
-                      laptop drawing {state.hostWatts} W · adapter{" "}
-                      {state.adapterWatts} W · link {state.linkDownGbps} /{" "}
-                      {state.linkUpGbps} Gb/s (draws and rates illustrative)
+                      Plug-in trace: <strong>{tourState.label}</strong> · cables to
+                      host {tourState.cablesToHost} · contract {tourState.contractWatts} W ·
+                      laptop drawing {tourState.hostWatts} W · adapter{" "}
+                      {tourState.adapterWatts} W · link {tourState.linkDownGbps} /{" "}
+                      {tourState.linkUpGbps} Gb/s (draws and rates illustrative)
                     </p>
                   )}
                   {selectedRegion && (
@@ -316,14 +344,17 @@ export function App() {
       {page === "day" && (
         <>
           <div className="an-hero">
+            <DockPicker />
             <h2>{intro?.title ?? ""}</h2>
             <p>{intro?.body ?? ""}</p>
-            <button
-              className="primary day-tour-link"
-              onClick={() => setPage("tour")}
-            >
-              Guided tour
-            </button>
+            {model === "sd25tb5" && (
+              <button
+                className="primary day-tour-link"
+                onClick={() => setPage("tour")}
+              >
+                Guided tour
+              </button>
+            )}
           </div>
           <div className="stage">
             <div className="an-card">
@@ -351,16 +382,29 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {model === "wd25" && state?.refused && (
+                <div className="day-desc">
+                  <strong>Refused:</strong> {state.refused}.
+                </div>
+              )}
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step, and
                 a connector is drawn solid once both of its ends are. The one
                 shape between the laptop and the dock is the host cable:
                 watch the power path light from the adapter across the dock
-                to it, and then the data path fan out from the router behind
+                to it, and then the data path fan out from the block behind
                 it. Cables to host reads one from the attach to the end.
                 Click a block to pin what it is.
               </div>
             </div>
+            {model === "wd25" && lanes?.modes && (
+              <LaneTable
+                rows={lanes.modes}
+                budget={lanes.streamBudgetGbps ?? 0}
+                dscRatio={lanes.dscRatio ?? 3}
+                notes={lanes.notes ?? []}
+              />
+            )}
           </div>
 
           <aside className="controls">
@@ -392,7 +436,7 @@ export function App() {
               <section className="an-panel">
                 <Legend
                   regions={anatomy?.regions ?? []}
-                  kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+                  kindLabel={(k) => kindLabel(k, model)}
                 />
               </section>
             )}

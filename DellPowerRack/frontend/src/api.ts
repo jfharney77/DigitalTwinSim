@@ -2,6 +2,8 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   DeliveryResponse,
+  Factory,
+  FactoryRequest,
   RackAnatomy,
   UseCase,
 } from "./types";
@@ -44,5 +46,17 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// Lead time when the factory is busy. A POST, so the hosted build answers any
+// control position with the same code; the default body is prebaked.
+export async function fetchFactory(req: FactoryRequest): Promise<Factory> {
+  const r = await apiFetch(`${BASE}/factory`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!r.ok) throw new Error(`factory ${r.status}`);
   return r.json();
 }

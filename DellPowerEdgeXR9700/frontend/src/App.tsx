@@ -7,6 +7,7 @@ import { BoxView } from "./components/BoxView";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
+import { DEFAULT_WEATHER, WeatherPanel } from "./components/WeatherPanel";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -14,7 +15,12 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { PowerOnState, BoxAnatomy, } from "./types";
+import type {
+  PowerOnState,
+  BoxAnatomy,
+  WeatherChoice,
+  WeatherResponse,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -49,6 +55,11 @@ function tourStepFromHash(): string | null {
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const h = window.location.hash;
+  // #scenario=weather opens on the step the weather panel replays.
+  if (h === "#scenario=weather") {
+    const i = states.findIndex((s) => s.phase === "hotday");
+    return i >= 0 ? i : null;
+  }
   const step = h.match(/^#step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
   const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
@@ -89,6 +100,9 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  const [weatherNote, setWeatherNote] = useState("");
+  const [choice, setChoice] = useState<WeatherChoice>(DEFAULT_WEATHER);
+  const [weather, setWeather] = useState<WeatherResponse | null>(null);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -116,6 +130,7 @@ export function App() {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setWeatherNote(po.weatherNote);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -136,7 +151,18 @@ export function App() {
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
 
-  const state = trace[cursor] ?? null;
+  const traceState = trace[cursor] ?? null;
+  // On the hot step the instruments read the weather panel's replay; every
+  // other step is the trace as computed.
+  const state =
+    traceState?.phase === "hotday" && weather
+      ? {
+          ...weather.state,
+          step: traceState.step,
+          label: traceState.label,
+          description: traceState.description,
+        }
+      : traceState;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -174,6 +200,17 @@ export function App() {
     stop();
     setCursor(0);
   }, [stop]);
+
+  // Moving a lever jumps to the step it changes.
+  const changeWeather = useCallback(
+    (c: WeatherChoice) => {
+      stop();
+      setChoice(c);
+      const hot = traceRef.current.findIndex((s) => s.phase === "hotday");
+      if (hot >= 0) setCursor(hot);
+    },
+    [stop],
+  );
 
   // In-app hash changes (the use-case page's "Go deeper" buttons), the back
   // button, and a #step=/#phase= link typed into an open tab all change the
@@ -373,6 +410,12 @@ export function App() {
                 weather is the only place the heat can go. Click a block to
                 pin what it is; the full map lives under Inside the box.
               </div>
+              <WeatherPanel
+                choice={choice}
+                note={weatherNote}
+                onChange={changeWeather}
+                onResult={setWeather}
+              />
             </div>
           </div>
 

@@ -135,6 +135,37 @@
       ]
     },
     {
+      "hash": "#scenario=poe-plan",
+      "name": "boot-poe-plan",
+      "svg": true,
+      "visible": [".poe-note", ".phase"],
+      "text": ["11 / 13", "PoE lost in cable", "PoE delivered to devices"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#poe",
+      "name": "poe-planner",
+      "svg": true,
+      "visible": [".poe-result", ".poe-faceplate", ".poe-figures .stat"],
+      "text": ["Where the watts go", "Every port has the class it asked for", "cable 860 W"],
+      "play": {"click": "button:text-is('The same run in a 50 C plenum')", "watch": ".poe-result", "times": 1}
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": false,
+      "visible": [".lab-run", ".poe-form"],
+      "text": ["Where do 90 W go?"]
+    },
+    {
+      "hash": "#lab=where-90-watts-go",
+      "name": "lab-graded",
+      "svg": false,
+      "visible": [".lab-run"],
+      "text": ["Where do 90 W go?", "Reset to the lab"],
+      "play": {"click": ".lab-run", "watch": ".stage", "times": 1}
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

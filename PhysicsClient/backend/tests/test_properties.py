@@ -68,7 +68,10 @@ DOMAIN = {
     "DeviceConfig.gpu_tgp_w": st.sampled_from(sorted(set(LAPTOP_GPU_TGP + DESKTOP_GPU_TGP))),
     "DeviceConfig.battery_wh": st.sampled_from(BATTERY_WH),
     "DeviceConfig.charger_w": st.sampled_from(CHARGER_W),
-    "DeviceConfig.psu_capacity_w": st.sampled_from(DESKTOP_PSU_W),
+    "DeviceConfig.psu_capacity_w": st.sampled_from(DESKTOP_PSU_W + [160, 240]),
+    # DCI-162: unset on every earlier machine, so draw unset as often as not.
+    "DeviceConfig.cpu_pl2_w": st.sampled_from([None, None, 121, 95]),
+    "DeviceConfig.panel_w": st.sampled_from([0, 0, 15]),
 }
 
 # What each event sets, and so what range its payload has.
@@ -120,7 +123,8 @@ KNOWN_FINDING = settings(
 
 
 def _parts(s) -> float:
-    return s.cpu_power_w + s.gpu_power_w + s.npu_power_w + s.base_power_w + s.fan_power_w
+    return (s.cpu_power_w + s.gpu_power_w + s.npu_power_w + s.base_power_w
+            + s.fan_power_w + (s.panel_power_w or 0.0))
 
 
 def check_every_tick(scenario: Scenario) -> None:
@@ -129,7 +133,7 @@ def check_every_tick(scenario: Scenario) -> None:
     cfg = scenario.config
     laptop = cfg.form_factor == "laptop"
     tgp = float(cfg.gpu_tgp_w)
-    pl2 = cfg.cpu_pl1_w * C("pl2_multiplier")
+    pl2 = cfg.cpu_pl2_w if cfg.cpu_pl2_w is not None else cfg.cpu_pl1_w * C("pl2_multiplier")
     npu_max = C("npu_max_w") if cfg.npu else 0.0
     capacity_wh = cfg.battery_wh * cfg.battery_health_pct / 100.0
     eta = C("discharge_efficiency")

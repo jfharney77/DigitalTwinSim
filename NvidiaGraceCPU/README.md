@@ -67,6 +67,26 @@ yardstick this twin computes, not a product; its slot count and watts are the
 engine's `cf` figures, which rest on NVIDIA's one-fifth power claim, and
 where the slots sit on the board is illustrative.
 
+## Cap or count (DCI-198)
+
+The trace runs every node at full power. `#capplan` asks the other question:
+in the same 20,000 W, is it better to cap each node's clock and add nodes?
+`GET /api/capplan?overlap=roofline|additive&m=…` answers it from
+`twinkit/capcount.py`; the trace is untouched. The proofs, the model and the
+break-even are in [`spec_cap_or_count.md`](spec_cap_or_count.md), and
+`tools/grace_capcount_tables.py` works the tables a second time.
+
+- From NVIDIA's [Grace tuning guide](https://docs.nvidia.com/grace-perf-tuning-guide/power-thermals.html)
+  (read through a summarising fetch): the two controls, `scaling_max_freq` and
+  the socket power limit `power1_cap`; socket power includes DRAM and
+  regulator loss. The page gives no clock range, no voltage and no
+  power-against-clock data.
+- Estimates: 1.5 to 3.0 GHz, 0.65 to 0.90 V, 48 node slots, $8,000 a
+  node-year, $0.15 a kWh, PUE 1.3.
+- The same page gives a DRAM power formula whose 512 GB row works out near
+  twice this twin's 32 mW per GB/s. The twin keeps NVIDIA's 16 W per 500 GB/s
+  and has not worked out which configuration the guide's rows describe.
+
 ## Run
 
 ```

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchDay, fetchTour } from "./api";
+import { fetchAnatomy, fetchDay, fetchMachines, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { ClaimsPage } from "./components/ClaimsPage";
 import { BoardView } from "./components/BoardView";
 import { DayControls } from "./components/DayControls";
 import { DayCounters } from "./components/DayCounters";
@@ -13,12 +14,18 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { DayState, LaptopAnatomy, } from "./types";
+import type { DayState, LaptopAnatomy, MachineId, MachineInfo } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "day" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "day" | "anatomy" | "components" | "usecases" | "claims" | "tour";
+
+// #machine=xps13 opens the day on the second laptop.
+function machineFromHash(): MachineId | null {
+  const m = window.location.hash.match(/^#machine=(xps13|xps14)$/);
+  return m ? (m[1] as MachineId) : null;
+}
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -26,6 +33,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#claims")) return "claims";
   return "day";
 }
 
@@ -34,6 +42,7 @@ const PAGE_HASH: Record<Page, string> = {
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
+  claims: "claims",
   tour: "tour",
 };
 
@@ -68,12 +77,29 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|claims|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
 
   const [anatomy, setAnatomy] = useState<LaptopAnatomy | null>(null);
+  const [machine, setMachine] = useState<MachineId>(machineFromHash() ?? "xps14");
+  const [machines, setMachines] = useState<MachineInfo[]>([]);
+  // The tour was written about the XPS 14 and always plays on it.
+  const shown: MachineId = page === "tour" ? "xps14" : machine;
+  const info = machines.find((m) => m.id === shown) ?? null;
+  const absent = new Set(info?.absentRegions ?? []);
+  // The XPS 14's drawing, relabelled where the shown machine's parts differ.
+  const board =
+    anatomy && info && Object.keys(info.regionLabels).length
+      ? {
+          ...anatomy,
+          regions: anatomy.regions.map((r) => ({
+            ...r,
+            label: info.regionLabels[r.id] ?? r.label,
+          })),
+        }
+      : anatomy;
   const [trace, setTrace] = useState<DayState[]>([]);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
@@ -111,7 +137,7 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchDay()])
+    Promise.all([fetchAnatomy(), fetchDay(shown)])
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
@@ -125,7 +151,18 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, shown]);
+
+  useEffect(() => {
+    fetchMachines()
+      .then(setMachines)
+      .catch((e) => setError(String(e)));
+  }, []);
+
+  const chooseMachine = (m: MachineId) => {
+    setMachine(m);
+    window.history.replaceState(null, "", m === "xps14" ? "#" : `#machine=${m}`);
+  };
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -182,6 +219,8 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const chosen = machineFromHash();
+      if (chosen) setMachine(chosen);
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -206,7 +245,7 @@ export function App() {
   return (
     <div className="app dell">
       <header>
-        <h1>Dell XPS 14</h1>
+        <h1>{shown === "xps13" ? "Dell XPS 13" : "Dell XPS 14"}</h1>
         <nav className="nav">
           <button
             className={page === "day" ? "active" : ""}
@@ -233,6 +272,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "claims" ? "active" : ""}
+            onClick={() => setPage("claims")}
+          >
+            Claim ledger
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -251,6 +296,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "claims" && <ClaimsPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -327,12 +373,17 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && (
+              {board && (
                 <BoardView
-                  anatomy={anatomy}
+                  anatomy={board}
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  regionLook={
+                    absent.size
+                      ? (id) => ({ opacity: absent.has(id) ? 0.18 : 1, dx: 0, dy: 0 })
+                      : undefined
+                  }
                 />
               )}
               {state && (
@@ -350,13 +401,9 @@ export function App() {
                 }}
               />
               <div className="mini an-hint">
-                Highlighted blocks are the parts doing work at this step.
-                Watch P-cores awake: it reads zero through the idle desktop,
-                the video call, the film and the night, because the
-                low-power island (the green block below the ring) carries
-                that work while the big cores and the ring above it are
-                switched off. They wake for the boot and the compile, and the
-                fans wake with them. Click a block to pin what it is.
+                {shown === "xps13"
+                  ? "The board drawing is the XPS 14's package. The XPS 13's Core 5 320 is a different chip whose layout this twin has not read, so blocks it does not have are faded. Click a block to pin what it is (the descriptions are the XPS 14's)."
+                  : "Highlighted blocks are the parts doing work at this step. Watch P-cores awake: it reads zero through the idle desktop, the video call, the film and the night, because the low-power island (the green block below the ring) carries that work while the big cores and the ring above it are switched off. They wake for the boot and the compile, and the fans wake with them. Click a block to pin what it is."}
               </div>
             </div>
           </div>
@@ -379,6 +426,9 @@ export function App() {
               stepCount={trace.length}
               batteryWhFull={budget.full}
               ceilingWatts={budget.ceiling}
+              machine={machine}
+              info={info}
+              onMachine={chooseMachine}
             />
             {selectedRegion && (
               <section className="an-panel">

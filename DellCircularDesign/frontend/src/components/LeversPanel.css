@@ -1,0 +1,13 @@
+/* The lever ranking (LeversPanel.tsx). Dell clean design: no dividers, no
+   highlighted text; one accent for the bars. */
+.levers-panel { margin-top: 20px; }
+.levers-panel h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--dell-text); }
+.levers-lede { margin: 0 0 12px; color: var(--dell-muted); max-width: 72ch; }
+.levers-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 10px; }
+.levers-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--dell-text); }
+.levers-ranking { font-size: 0.9rem; color: var(--dell-text); }
+.levers-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; color: var(--dell-text); }
+.levers-table th { text-align: left; font-weight: 600; color: var(--dell-muted); padding: 4px 8px 4px 0; }
+.levers-table td { padding: 4px 8px 4px 0; vertical-align: middle; }
+.levers-bar { display: inline-block; height: 8px; margin-right: 6px; background: var(--dell-blue); border-radius: 2px; }
+.levers-note { margin-top: 8px; }

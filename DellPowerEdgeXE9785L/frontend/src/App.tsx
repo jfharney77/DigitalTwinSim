@@ -12,7 +12,8 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { PowerOnState, NodeAnatomy, } from "./types";
+import type { PowerOnState, NodeAnatomy, TrafficPattern } from "./types";
+import { patternCaption } from "./linkUse";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -57,6 +58,12 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
   return null;
 }
 
+// #pattern=<id> opens the power-on page at the mesh step with a pattern drawn.
+function patternFromHash(): string | null {
+  const m = window.location.hash.match(/^#pattern=([a-z-]+)$/i);
+  return m ? m[1] : null;
+}
+
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
@@ -78,6 +85,8 @@ export function App() {
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
+  const [patterns, setPatterns] = useState<TrafficPattern[]>([]);
+  const [patternId, setPatternId] = useState<string | null>(patternFromHash);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -114,10 +123,13 @@ export function App() {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setPatterns(po.patterns ?? []);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
-          const s = initialStepFromHash(po.trace);
+          const s = patternFromHash()
+            ? po.trace.findIndex((t) => t.linksTrained > 0)
+            : initialStepFromHash(po.trace);
           if (s !== null) setCursor(s);
         }
       })
@@ -179,7 +191,11 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
-      const start = initialStepFromHash(traceRef.current);
+      const linked = patternFromHash();
+      if (linked) setPatternId(linked);
+      const start = linked
+        ? traceRef.current.findIndex((t) => t.linksTrained > 0)
+        : initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
         setCursor(start);
@@ -196,6 +212,11 @@ export function App() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
+
+  // A pattern can only be drawn once the links are trained.
+  const meshed = (state?.linksTrained ?? 0) > 0;
+  const pattern = meshed ? (patterns.find((p) => p.id === patternId) ?? null) : null;
+  const linkUse = pattern ? new Map(pattern.uses.map((u) => [u.linkId, u])) : undefined;
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -330,8 +351,21 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
-                  meshLive={(state?.linksTrained ?? 0) > 0}
+                  meshLive={meshed}
+                  linkUse={linkUse}
                 />
+              )}
+              {pattern && anatomy && state && (
+                <div
+                  className="poweron-desc pattern-caption"
+                  title="Each way is half AMD's bidirectional figure; the halving is this twin's arithmetic."
+                >
+                  <strong>
+                    {patternCaption(pattern, anatomy.links.length, state.pairGbps, state.gpuFabricGbps)}
+                  </strong>{" "}
+                  This is what the wiring allows, not what a given collective
+                  library achieves.
+                </div>
               )}
               {state && (
                 <div className="poweron-desc">
@@ -374,6 +408,10 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              patterns={patterns}
+              patternId={patternId}
+              meshed={meshed}
+              onPattern={setPatternId}
             />
             <PowerOnCounters
               state={state}

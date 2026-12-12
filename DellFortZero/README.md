@@ -64,6 +64,20 @@ the network and visibility pillars registering them. Resources reachable:
 zero. Not because the attack was blocked, but because being inside was never
 worth anything.
 
+## How long should a grant live? (the TTL planner)
+
+The `grant` and `breach` steps carry a planner (`backend/app/ttl.py`, `GET` and
+`POST /api/ttl`; the trace is unchanged): exposure of a stolen grant with and
+without push revocation, the decision load it puts on the policy engine
+(M/M/1), and how many renewals a synchronised morning takes to spread out.
+Sessions (2,000), engine rate (50/s), detection delay (20 s) and jitter (10%)
+are estimates; no published figure for Fort Zero's engine was found (web
+search, 12 December 2026, result summaries only). The storm rule
+`k >= S/(rho mu j T)` holds when each session draws its lifetime once; redrawn
+at every renewal the spread grows with the square root of `k` and takes far
+longer. `python -m tests.check_ttl` (not collected) checks the closed forms by
+simulation; its largest error was 0.16%.
+
 ## Run
 
 ```

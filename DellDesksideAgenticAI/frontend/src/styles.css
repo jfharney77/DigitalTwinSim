@@ -600,3 +600,9 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* How many colleagues the box serves (CapacityPanel). */
+.capacity-panel .field { display: block; margin: 8px 0 0; }
+.capacity-panel .field select { display: block; width: 100%; margin-top: 3px; }
+.capacity-panel .capacity-check { display: flex; gap: 6px; align-items: center; margin-top: 8px; min-height: 24px; }
+.capacity-panel .capacity-line { font-weight: 600; margin: 10px 0; }

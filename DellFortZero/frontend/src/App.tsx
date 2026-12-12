@@ -9,6 +9,7 @@ import { PillarView } from "./components/PillarView";
 import { AccessControls } from "./components/AccessControls";
 import { AccessCounters } from "./components/AccessCounters";
 import { LevelControl } from "./components/LevelControl";
+import { TtlPanel } from "./components/TtlPanel";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
@@ -372,6 +373,9 @@ export function App() {
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {(state?.phase === "grant" || state?.phase === "breach") && (
+                <TtlPanel />
               )}
               <TraceViz
                 viz={viz}

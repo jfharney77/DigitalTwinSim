@@ -285,6 +285,8 @@ export function App() {
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
                   sledPhases={state?.sledPhases}
+                  state={state}
+                  previous={trace[cursor - 1]}
                 />
               )}
               aside={
@@ -333,6 +335,8 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   sledPhases={state?.sledPhases}
+                  state={state}
+                  previous={trace[cursor - 1]}
                 />
               )}
               {state && (
@@ -358,7 +362,8 @@ export function App() {
                 faults its lane is outlined in red and the other three lanes
                 do not change; the two counters at the top of the telemetry
                 stay at zero. The fans follow the hottest sled, the one
-                honest coupling. Click a block to pin what it is; the full
+                honest coupling: the bar above the map shows what
+                each sled asks of them. Click a block to pin what it is; the full
                 tour lives under Guided tour.
               </div>
             </div>

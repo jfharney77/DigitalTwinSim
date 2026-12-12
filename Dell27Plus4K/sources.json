@@ -1,0 +1,16 @@
+[
+ {
+  "url": "https://www.manualslib.com/manual/3777945/Dell-S2725qs.html",
+  "label": "Dell S2725QS user's guide, ManualsLib copy (inputs p. 13, modes pp. 14-15, power p. 16)",
+  "publisher": "manualslib.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "inputs, resolution, refresh, colour count, preset pixel clocks, power figures, speakers"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/catalog.py"
+  ]
+ }
+]

@@ -11,6 +11,18 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/kbdoc/en-ca/000323604/powerprotect-data-manager-upgrade-best-practices-and-recommendations",
+  "label": "Dell KB 000323604, PowerProtect Data Manager upgrade best practices (Data Manager, not PowerProtect One)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/window.py"
+  ]
+ },
+ {
   "url": "https://www.ithome.com.tw/news/175955",
   "label": "iThome — Dell PowerProtect One coverage (Data Manager for management, Data Domain for storage, one control plane)",
   "publisher": "ithome.com.tw",

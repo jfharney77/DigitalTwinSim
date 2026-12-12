@@ -9,6 +9,7 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY, CONSOLIDATE_INTRO, CONSOLIDATE_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import arithmetic, simulate
+from .fallback import FallbackResponse, HoldInputs, report
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, ConsolidateResponse, NodeAnatomy, UseCase
 from .tour import TOUR_RESPONSE
@@ -56,3 +57,15 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+@app.get("/api/fallback", response_model=FallbackResponse)
+def get_fallback(level: int = Level) -> FallbackResponse:
+    """How long to keep the old row powered, at the illustrative defaults."""
+    return leveled(report(HoldInputs()), level)
+
+
+@app.post("/api/fallback", response_model=FallbackResponse)
+def post_fallback(inputs: HoldInputs, level: int = Level) -> FallbackResponse:
+    """The same, for the reader's own figures (the panel's sliders)."""
+    return leveled(report(inputs), level)

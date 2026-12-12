@@ -8,13 +8,16 @@ import { UseCasePage } from "./components/UseCasePage";
 import { PipelineView } from "./components/PipelineView";
 import { ClickControls } from "./components/ClickControls";
 import { ClickCounters } from "./components/ClickCounters";
+import { JitterPanel } from "./components/JitterPanel";
+import { ClickClockStrip } from "./components/ClickClockStrip";
+import { lanesFor } from "./clockStrip";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { ScenarioInfo } from "./types";
-import type { ClickState, PipelineAnatomy, ModeRow, RegionKind } from "./types";
+import type { ClickState, JitterStudy, PipelineAnatomy, ModeRow, RegionKind } from "./types";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -105,6 +108,9 @@ export function App() {
     null,
   );
   const [modes, setModes] = useState<ModeRow[]>([]);
+  const [jitter, setJitter] = useState<JitterStudy | null>(null);
+  // The mode-table row on the clock strip; none means the trace's own.
+  const [modeId, setModeId] = useState<string | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -146,6 +152,7 @@ export function App() {
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setModes(po.modes);
+        setJitter(po.jitter ?? null);
         setScenarioInfo(po.scenario ?? null);
         if (appliedFor.current !== liveScenario) {
           const first = appliedFor.current === null;
@@ -258,6 +265,12 @@ export function App() {
     setScenario(id);
   };
   const failing = page === "day" ? scenarioInfo : null;
+
+  // A new scenario drops the chosen row: the strip follows the trace again.
+  useEffect(() => setModeId(null), [scenario]);
+  const lanes = lanesFor(modes, modeId, scenario === "cpu-bound" ? "cpu-bound" : "gpu-bound");
+  // The stages the trace has reached: the phases are named for them.
+  const reached = new Set<string>(trace.slice(0, cursor + 1).map((s) => s.phase));
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -420,6 +433,10 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {lanes && state && (
+                <ClickClockStrip lanes={lanes} rows={modes} reached={reached} />
+              )}
+              {jitter && <JitterPanel study={jitter} />}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -455,6 +472,8 @@ export function App() {
               onReset={reset}
             />
             <ClickCounters
+              chosen={modeId}
+              onChoose={setModeId}
               viz={viz}
               state={state}
               trace={trace}

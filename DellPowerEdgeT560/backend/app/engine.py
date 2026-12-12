@@ -37,6 +37,13 @@ fan duty and time of day.
 
 from __future__ import annotations
 
+from twinkit.acoustic_categories import (
+    BEYOND_CATEGORIES,
+    CATEGORY_LIMITS,
+    category_for,
+    category_for_pair,
+)
+
 from .acoustics import (
     ABSORPTION_URL,
     ROOM_EQUATION_URL,
@@ -72,55 +79,25 @@ OUTLET = "wall-outlet"
 
 # --- Dell's acoustical categories (T360 Technical Guide, Rev. A03) -----------
 
+#: What each category means, in the twin's words. The names and limits are
+#: the shared copy in ``twinkit.acoustic_categories`` (DCI-197).
+_MEANINGS = {
+    1: "On a desk, around a seated person's head height.",
+    2: "On the floor next to a person's feet; must not interfere with thought or a phone call.",
+    3: "Labs, schools, open offices, ventilated closets; near nobody in particular.",
+    4: "A room of equipment where people work and may need raised voices.",
+    5: "People enter only to deploy or service; hearing protection may be expected.",
+}
+
 #: LwA,m limits in bels, idle and operating, at 23 +/- 2 °C ambient.
 CATEGORIES: list[CategoryLimit] = [
-    CategoryLimit(
-        category=1, name="Table-top in Office Environment",
-        idle_max_bels=4.7, operating_max_bels=5.0,
-        meaning="On a desk, around a seated person's head height.",
-    ),
-    CategoryLimit(
-        category=2, name="Floor-standing in Office Environment",
-        idle_max_bels=5.1, operating_max_bels=5.4,
-        meaning="On the floor next to a person's feet; must not interfere with thought or a phone call.",
-    ),
-    CategoryLimit(
-        category=3, name="General Use Space",
-        idle_max_bels=5.5, operating_max_bels=5.8,
-        meaning="Labs, schools, open offices, ventilated closets; near nobody in particular.",
-    ),
-    CategoryLimit(
-        category=4, name="Attended Data Center",
-        idle_max_bels=6.9, operating_max_bels=7.1,
-        meaning="A room of equipment where people work and may need raised voices.",
-    ),
-    CategoryLimit(
-        category=5, name="Unattended Data Center",
-        idle_max_bels=7.5, operating_max_bels=7.7,
-        meaning="People enter only to deploy or service; hearing protection may be expected.",
-    ),
+    CategoryLimit(**limit._asdict(), meaning=_MEANINGS[limit.category])
+    for limit in CATEGORY_LIMITS
 ]
-
-#: Returned when a figure is louder than category 5 allows.
-BEYOND_CATEGORIES = 6
 
 #: Dell's two office categories. Category 4 and above is a data hall.
 OFFICE_CATEGORIES = frozenset({1, 2})
 FIRST_DATA_HALL_CATEGORY = 4
-
-
-def category_for(mode: str, bels: float) -> int:
-    """The quietest category whose limit for this test mode the figure meets."""
-    for limit in CATEGORIES:
-        ceiling = limit.idle_max_bels if mode == "idle" else limit.operating_max_bels
-        if bels <= ceiling:
-            return limit.category
-    return BEYOND_CATEGORIES
-
-
-def category_for_pair(idle_bels: float, operating_bels: float) -> int:
-    """A configuration's category: it has to meet both limits."""
-    return max(category_for("idle", idle_bels), category_for("operating", operating_bels))
 
 
 def power_ratio(bels_a: float, bels_b: float) -> float:

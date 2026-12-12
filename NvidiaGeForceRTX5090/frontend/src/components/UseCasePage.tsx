@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchAnatomy, fetchCatalog, fetchUseCases } from "../api";
 import { useLevel } from "../level";
 import { CardView } from "./CardView";
+import { PinsOverTime } from "./PinsOverTime";
 import type {
   CatalogCategory,
   CardAnatomy,
@@ -123,6 +124,7 @@ export function UseCasePage() {
             </table>
           </div>
         )}
+        {uc && <PinsOverTime />}
       </div>
 
       <aside className="controls">

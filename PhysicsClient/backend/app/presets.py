@@ -62,6 +62,26 @@ PM14_100W = DeviceConfig(
 )
 PM14_130W = PM14_100W.model_copy(update={"charger_w": 130})
 
+# Dell Pro Max 18 Plus (MB18250), DCI-212: the same build on the two adapters
+# Dell lists for it. 96 Wh and the adapters are Dell's; 55 W is the processor's
+# base power; 175 W is the GPU limit StorageReview reports, not Dell; three
+# fans is Dell's spec sheet. Figures and sources in app/pm18.py. Runs on this
+# model's 16-inch chassis budget, skin and two-fan map.
+PM18_165W = DeviceConfig(
+    product="promax", form_factor="laptop", cpu_pl1_w=55, gpu_tgp_w=175,
+    npu=False, ram_gb=64, nvme_count=2, battery_wh=96, charger_w=165, fan_count=3,
+)
+PM18_280W = PM18_165W.model_copy(update={"charger_w": 280})
+
+# Dell Pro 24 All-in-One (QC24250), DCI-162. 160 W Bronze is the supply in
+# Dell's owner's manual; 65 / 121 W are Intel's figures for the Core Ultra 5
+# 235; the panel's 15 W is an estimate. Figures and sources in app/pro24.py.
+PRO24_AIO = DeviceConfig(
+    product="pro", form_factor="aio", cpu_pl1_w=65, cpu_pl2_w=121, gpu_tgp_w=0,
+    ram_gb=16, nvme_count=1, psu_capacity_w=160, psu_class="bronze", panel_w=15,
+)
+PRO24_AIO_240 = PRO24_AIO.model_copy(update={"psu_capacity_w": 240, "psu_class": "platinum"})
+
 # Two hypothetical shells on the Alienware 16 build's silicon (DCI-105). They
 # say nothing about any Dell product: Dell's Alienware laptop page
 # (https://www.dell.com/en-us/gaming/alienware-laptops, read 2026-12-09) names "anodized aluminum and magnesium alloy" for the range
@@ -92,6 +112,14 @@ CONFIG_PRESETS = [
                  blurb="Dell Pro Max 14 (MC14250): 72 Wh, RTX PRO 500, on the smaller of its two USB-C adapters. CPU and GPU limits are estimates."),
     ConfigPreset(id="pm14-130w", compare_preset_id="pm14-100w", name="Pro Max 14 · 130 W adapter", config=PM14_130W,
                  blurb="The same Pro Max 14 on the 130 W adapter: only the adapter differs."),
+    ConfigPreset(id="promax18-165", compare_preset_id="promax18-280", name="Pro Max 18 · 165 W adapter", config=PM18_165W,
+                 blurb="Dell Pro Max 18 Plus with the top GPU on the 165 W adapter. The 175 W GPU limit is StorageReview's reading; Dell's manual asks for 280 W with discrete graphics."),
+    ConfigPreset(id="promax18-280", compare_preset_id="promax18-165", name="Pro Max 18 · 280 W adapter", config=PM18_280W,
+                 blurb="The same Pro Max 18 Plus on the 280 W adapter Dell's owner's manual asks for with discrete graphics."),
+    ConfigPreset(id="pro24-aio", compare_preset_id="pro24-aio-240", name="Pro 24 All-in-One", config=PRO24_AIO,
+                 blurb="Dell Pro 24 All-in-One (QC24250): a 65 W processor that turbos to 121 W, a 23.8-inch panel and a 160 W Bronze supply inside."),
+    ConfigPreset(id="pro24-aio-240", compare_preset_id="pro24-aio", name="Pro 24 · 240 W supply", config=PRO24_AIO_240,
+                 blurb="The same machine on a 240 W Platinum supply. Supply pairing to confirm: Dell's owner's manual for the QC24250 lists only the 160 W one."),
     ConfigPreset(id="shell-aluminium", compare_preset_id="shell-abs", name="Aluminium shell (illustrative)", config=SHELL_ALUMINIUM,
                  blurb="The Alienware 16 build's silicon in a hypothetical aluminium shell, with the skin cap set on what the hand feels. Not a statement about any Dell product."),
     ConfigPreset(id="shell-abs", compare_preset_id="shell-aluminium", name="ABS plastic shell (illustrative)", config=SHELL_ABS,
@@ -123,6 +151,97 @@ WORKLOAD_PRESETS = [
 ]
 
 # --- Guided scenarios ------------------------------------------------------
+
+_DCI_162_212: list[GuidedScenario] = [
+    GuidedScenario(
+        id="label-says-65w",
+        title="The label says 65 W",
+        narration=[
+            L(
+                novice=(
+                    "This is an all-in-one: the computer and the screen in "
+                    "one box, with the power supply inside. The processor "
+                    "is sold as a 65-watt part. Start a heavy test and "
+                    "watch its watt figure: for about half a minute it "
+                    "reads 121, not 65. Add the screen and everything "
+                    "else, and the supply, which can give 160 watts, is "
+                    "handing out about 150. Then the burst ends and the "
+                    "figure drops to 65. The second machine beside it has "
+                    "a 240-watt supply that wastes less. It does the same "
+                    "work and takes less from the wall."
+                ),
+                standard=(
+                    "Stress from t=0 on the Pro 24. The CPU opens at its "
+                    "121 W turbo limit for the boost window (28 s, an "
+                    "estimate), then holds 65 W. With about 15 W of panel "
+                    "and 14 W of platform the burst is about 151 W of DC "
+                    "against a 160 W supply; the plateau is about 95 W. "
+                    "Wall draw is DC divided by the efficiency the supply's "
+                    "80 PLUS class requires at that load: thresholds, not "
+                    "measurements. The 240 W Platinum compare run draws "
+                    "about 8% less from the wall for the same work, and "
+                    "its pairing with this model is not confirmed."
+                ),
+                expert=(
+                    "121 W for τ≈28 s, then 65 W. Burst ≈151/160 W DC; "
+                    "plateau ≈95 W. 80 PLUS thresholds, not measurements; "
+                    "Bronze vs Platinum ≈8% at the wall."
+                ),
+            ),
+        ],
+        question="How many watts of the supply are left at the peak, and what does the Platinum supply save at the wall on the plateau?",
+        scenario=Scenario(config=PRO24_AIO, workload=STRESS, environment=Environment(), duration_s=600),
+        compare_preset_id="pro24-aio-240",
+    ),
+    GuidedScenario(
+        id="adapter-in-the-box",
+        title="The adapter in the box",
+        narration=[
+            L(
+                novice=(
+                    "A big workstation laptop runs a heavy job on the "
+                    "smaller of its two chargers, 165 watts. The job asks "
+                    "for 200 to 240 watts, so the battery makes up the "
+                    "difference although the machine is plugged in. Both "
+                    "this machine and its twin on the 280-watt charger "
+                    "slow down a little after five minutes because the "
+                    "case gets hot. The difference shows much later: "
+                    "after nearly 78 minutes the 165-watt machine's "
+                    "battery is down to its last 2 percent, and the "
+                    "machine has to cut the chips' power to what the "
+                    "charger alone can give. Dell's manual asks for the "
+                    "280-watt charger on this kind of machine. How the "
+                    "real firmware behaves on the smaller one is not "
+                    "published, so this rule is our model's."
+                ),
+                standard=(
+                    "Stress for 90 minutes on the 165 W adapter, with the "
+                    "280 W machine beside it. The pack covers about 67 W on "
+                    "average while plugged in and reaches its 2% reserve at "
+                    "about t=4,670 s. There the model scales "
+                    "CPU and GPU together so the system draws no more than "
+                    "the adapter. That rule is this model's: Dell's "
+                    "owner's manual says discrete graphics needs 280 W "
+                    "and that a smaller adapter charges slowly and warns, "
+                    "and states no power rule. Dell documents a gentler "
+                    "hybrid-power scheme on older Precision models (at "
+                    "most about 5% an hour, off below 20%), not on this "
+                    "one. The 175 W GPU limit is StorageReview's reading. "
+                    "Chassis budget and skin are the model's 16-inch "
+                    "estimates."
+                ),
+                expert=(
+                    "165 W adapter, ≈200–240 W demand: pack to 2% at "
+                    "t≈4,670 s, then CPU and GPU scaled to the adapter. Model rule; "
+                    "Dell publishes none for MB18250."
+                ),
+            ),
+        ],
+        question="How long does the 165 W machine keep drawing what the 280 W one draws, and what does it run at afterwards?",
+        scenario=Scenario(config=PM18_165W, workload=STRESS, environment=Environment(), duration_s=5400),
+        compare_preset_id="promax18-280",
+    ),
+]
 
 GUIDED_SCENARIOS = [
     GuidedScenario(
@@ -659,6 +778,7 @@ GUIDED_SCENARIOS = [
         scenario=Scenario(config=PM14_100W, workload=STRESS, duration_s=180),
     ),
 ]
+GUIDED_SCENARIOS += _DCI_162_212
 
 # --- Page intro and instrument glossary ------------------------------------
 
@@ -1006,3 +1126,32 @@ READOUT_EXPLAINS = [
         ),
     ),
 ]
+
+# DCI-212: a battery test's hours read back as watts. First, so the readout
+# entries the Instruments panel already places keep their order at the end.
+READOUT_EXPLAINS.insert(
+    0,
+    Explain(
+        id="battery-test-reading",
+        title="Reading a battery test as watts",
+        equation="average W = battery Wh ÷ hours lasted",
+        inputs=["capacity", "test duration", "average watts"],
+        explanation=L(
+            novice=(
+                "A battery test reports hours. Divide the battery's size by "
+                "those hours and you get the average power. StorageReview's "
+                "Pro Max 18 Plus lasted 3 hours 39 minutes on a 96 watt-hour "
+                "battery, which is 26.3 watts on average. That is light "
+                "work, far below the more than 200 watts of a heavy job."
+            ),
+            standard=(
+                "96 Wh over StorageReview's 3 h 39 min PCMark battery run is "
+                "26.3 W of stored energy, or about 24 W delivered at this "
+                "model's 0.92 discharge efficiency (an estimate). One "
+                "reviewer's unit and one mixed workload, not this model's "
+                "trace."
+            ),
+            expert="96 Wh / 3.65 h = 26.3 W gross (≈24 W at η 0.92). One unit, PCMark.",
+        ),
+    )
+)

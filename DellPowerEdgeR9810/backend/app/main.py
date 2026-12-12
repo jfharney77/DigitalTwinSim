@@ -8,9 +8,9 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, PLACEMENT_INTRO, PLACEMENT_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import simulate
+from .engine import simulate, snc
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, NodeAnatomy, PlacementResponse, UseCase
+from .models import CatalogCategory, NodeAnatomy, PlacementResponse, SncResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -37,6 +37,13 @@ def get_placement(level: int = Level) -> PlacementResponse:
         ),
         level,
     )
+
+
+@app.get("/api/snc", response_model=SncResponse)
+def get_snc(level: int = Level) -> SncResponse:
+    """Sub-NUMA clustering (DCI-219): the same trace with the socket split
+    into 1, 2 or 4 memory domains, and the latency at every slider position."""
+    return leveled(snc(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

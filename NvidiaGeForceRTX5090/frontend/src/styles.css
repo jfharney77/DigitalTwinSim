@@ -670,3 +670,68 @@ select:hover {
 .region-failed text {
   fill: color-mix(in srgb, var(--dell-error) 45%, #ffffff);
 }
+
+/* --- Pins over time: the use-case page's aging charts --- */
+.app.dell .pins-over-time {
+  margin-top: 16px;
+}
+.pins-over-time h4 {
+  margin: 20px 0 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.pins-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 340px));
+  gap: 16px;
+}
+.pins-chart {
+  margin: 0;
+}
+.pins-chart figcaption {
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.pins-chart svg {
+  width: 100%;
+  height: auto;
+}
+.pins-chart text {
+  font-size: 9px;
+  fill: var(--dell-muted);
+}
+.pins-chart path,
+.pins-chart polyline {
+  fill: none;
+}
+.pins-axis {
+  stroke: var(--dell-border);
+}
+.pins-rating {
+  stroke: var(--dell-error);
+  stroke-dasharray: 3 3;
+}
+.pins-line-first {
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.pins-line-rest {
+  stroke: var(--dell-muted);
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+}
+.pins-key-first,
+.pins-key-rest {
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px solid var(--dell-blue);
+}
+.pins-key-rest {
+  border-top: 2px dashed var(--dell-muted);
+}
+.pins-assumptions {
+  margin: 0;
+  padding-left: 18px;
+}

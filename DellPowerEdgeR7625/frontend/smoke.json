@@ -1,0 +1,66 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "build",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".tw-traceviz", ".tw-ch-line", ".findings", ".tw-controls-bar"],
+      "text": ["Dell's starting build: one EPYC 9124, Riser Config 9", "Buildable"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=second-socket",
+      "name": "phase-second-socket",
+      "svg": true,
+      "visible": [".phase", ".findings"],
+      "text": ["15 riser configurations"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["ASHRAE A3", "A3 does not support 64 GB DIMMs."]
+    },
+    {
+      "hash": "#build=1/9124/12x35/2/no/none/0/64/1/A2",
+      "name": "build-blocked-riser",
+      "svg": true,
+      "visible": [".findings"],
+      "text": ["Blocked", "listed for 2 processors"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Sources", "Riser 2 (low profile)"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Riser configuration", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get", "Play this build"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["Two sockets, one processor"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/the-socket-owns-the-slots",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["The socket owns the slots"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

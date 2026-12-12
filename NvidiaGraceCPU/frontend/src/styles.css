@@ -610,3 +610,78 @@ select:hover {
 .app.dell .an-panel .hero-caption {
   margin: 6px 0 10px;
 }
+
+/* --- Cap or count (DCI-198) --- */
+.capplan-page {
+  grid-column: 1 / -1;
+  grid-row: 2 / -1;
+  overflow: auto;
+  padding: 24px 32px 40px;
+  max-width: 1000px;
+  min-width: 0;
+}
+.app.dell .capplan-page h2 {
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--dell-text);
+  margin: 0 0 16px;
+}
+.app.dell .capplan-page h3 {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--dell-text);
+  margin: 24px 0 8px;
+}
+.app.dell .capplan-page p,
+.app.dell .capplan-page li {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dell-text);
+}
+.capplan-switch {
+  border: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.capplan-switch legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+.app.dell .capplan-switch button {
+  font-weight: 400;
+}
+.app.dell .capplan-switch button.active {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+  font-weight: 700;
+}
+.app.dell .capplan-page p.capplan-verdict {
+  font-size: 17px;
+  font-weight: 500;
+}
+.capplan-scroll {
+  overflow-x: auto;
+}
+.capplan-page table {
+  border-collapse: collapse;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.capplan-page th,
+.capplan-page td {
+  text-align: right;
+  padding: 6px 12px;
+}
+.capplan-page th {
+  font-weight: 500;
+  color: var(--dell-muted);
+}
+.capplan-page tbody tr:nth-child(odd) {
+  background: var(--dell-surface);
+}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { StackView } from "./StackView";
+import { HeatPanel } from "./HeatPanel";
 import type { Photo, StackAnatomy, RegionKind } from "../types";
 import { kindSwatches } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
@@ -61,6 +62,8 @@ export function AnatomyPage() {
   const [regionId, setRegionId] = useState<string | null>(
     () => window.location.hash.split("/")[1] ?? null,
   );
+  // /#anatomy/heat opens at the heat panel; "heat" is not a region.
+  const [toHeat] = useState(() => window.location.hash === "#anatomy/heat");
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(
     null,
   );
@@ -119,6 +122,7 @@ export function AnatomyPage() {
             </div>
           </div>
         )}
+        {anatomy && <HeatPanel scrollTo={toHeat} />}
         {hovered && hover && (
           <div
             className="an-tooltip"

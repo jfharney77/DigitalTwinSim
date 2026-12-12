@@ -304,4 +304,101 @@ USE_CASES: list[UseCase] = [
             Stat(label="Where the time went", value="Agreeing the firewall change (Dell: days to potentially months)"),
         ],
     ),
+    UseCase(
+        id="who-can-approve",
+        title="A customer deciding who is on the approval list",
+        summary=(
+            "The policy says ask a person. The open question is which people, "
+            "and during which hours, because an engineer's request can arrive "
+            "on a Friday evening."
+        ),
+        narrative=[
+            L(
+                standard=(
+                    "The trace puts the request in working hours and the "
+                    "approver answers in 18 minutes. Spread requests evenly "
+                    "over the week and count only the hours when an approver "
+                    "is working, and the picture changes. With approvers on "
+                    "weekday office hours the mean wait is about 14 hours and "
+                    "one request in ten waits more than 45 hours. Adding early "
+                    "mornings, evenings and weekend days brings the mean to "
+                    "about 3 hours, and a 24-hour rota to 18 minutes. A second "
+                    "approver in the same office hours, halving the reply "
+                    "time, takes about 15 minutes off the 14 hours. Every "
+                    "figure here is an estimate built on the twin's "
+                    "illustrative 18 minutes."
+                ),
+                novice=(
+                    "In the story, the request comes during the working day and "
+                    "the person who can say yes answers in eighteen minutes. "
+                    "Now suppose a request can arrive at any time of the week, "
+                    "and can only be answered while that person is at work. If "
+                    "they work ordinary office hours, the average wait is about "
+                    "14 hours, and one request in ten waits more than 45 hours. "
+                    "If somebody also covers early mornings, evenings and part "
+                    "of the weekend, the average is about 3 hours. If somebody "
+                    "is on duty all day and all night, it is 18 minutes. Adding "
+                    "a second person who works the same office hours, so that "
+                    "answers come twice as fast, saves only about 15 minutes "
+                    "out of the 14 hours. These are estimates, worked out from "
+                    "the made-up 18 minutes used in this story."
+                ),
+                expert=(
+                    "Uniform arrivals, exponential reply, clock runs only in "
+                    "coverage (all estimates). Office hours: mean about 14 h, "
+                    "p90 about 45 h. Extended: about 3 h. Rota: 18 min. Halving "
+                    "the reply in office hours saves about 15 min."
+                ),
+            ),
+            L(
+                standard=(
+                    "Waiting has a second price. A Policy Manager policy has a "
+                    "pending timeout, and Dell's guide says an unanswered "
+                    "request is then denied and logged; no default was found. "
+                    "Set it to a day with office-hours approvers and about 23 "
+                    "in 100 requests would be refused. Set it to an hour and "
+                    "about 70 in 100 would be. If Dell's engineers in fact ask "
+                    "mostly during the customer's working day, office hours "
+                    "look far better, a mean of about an hour, so the customer "
+                    "should check when its requests really come. The hours are "
+                    "the customer's own arrangement among its people; nothing "
+                    "found in the guide sets rotas in Policy Manager."
+                ),
+                novice=(
+                    "Waiting can also mean losing the request. Policy Manager "
+                    "lets a rule set a time limit, and Dell's guide says a "
+                    "request nobody answers in time is refused and written "
+                    "down. We found no standard length for the limit. With a "
+                    "limit of one day and only office-hours approvers, about 23 "
+                    "requests in 100 would be refused. With a limit of one hour, "
+                    "about 70 in 100. If requests mostly arrive during the "
+                    "company's own working day, the picture is much better, an "
+                    "average wait of about an hour, so it is worth finding out "
+                    "when they really come. Who works when is something the "
+                    "company arranges itself; it is not a setting we found in "
+                    "the software."
+                ),
+                expert=(
+                    "Pending timeout auto-denies (Dell; no default found). "
+                    "Office hours: about 23% refused at 24 h, 70% at 1 h. With "
+                    "business-hours arrivals the office mean is about 1 h. "
+                    "Rotas are organisational, not a documented setting."
+                ),
+            ),
+        ],
+        config=[
+            UseCaseItem(category_id="edition", option_id="virtual-edition", qty=1,
+                        rationale="Policy Manager governs sessions on the Virtual and Container editions only."),
+            UseCaseItem(category_id="policy", option_id="ask-for-approval", qty=1,
+                        rationale="Keeps the decision with a person, so the hours that person keeps become the wait."),
+            UseCaseItem(category_id="audit", option_id="policy-manager-audit", qty=1,
+                        rationale="Read it to see when requests really arrive and how long each waited."),
+        ],
+        outcomes=[
+            Stat(label="Mean wait, weekday office hours", value="About 14 hours (estimate)"),
+            Stat(label="Mean wait, 24-hour rota", value="18 minutes (estimate)"),
+            Stat(label="Inbound firewall rules for Dell support", value="0"),
+            Stat(label="What it costs", value="People on duty outside office hours, or a long wait"),
+        ],
+    ),
 ]

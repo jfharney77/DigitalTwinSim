@@ -627,3 +627,11 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+/* --- DCI-202: the dock picker and the lane table ----------------------- */
+.app.dell .dock-picker {
+  margin-bottom: 10px;
+}
+.app.dell .lane-table {
+  overflow-x: auto;
+}

@@ -66,6 +66,26 @@ and not modelled.
 
 Deep links: `#phase=<name>`, `#step=N`, `#tour/<stepId>`.
 
+## Small files (opt-in, `#small-files`)
+
+The trace treats the Iceberg table as a fixed set of files. A table fed by a
+stream gains small files in its newest partition between maintenance runs, and
+each query that reads that partition pays to plan and open them.
+`backend/app/compaction.py` (`GET /api/compaction`) models the trade:
+`J(T) = K/T + a*T/2` with `a = q*f*c*r`, lowest at `T* = sqrt(2K/a)`. In the
+worked case (240 files an hour, 120 queries an hour, 80% of them on the new
+partition, 0.02 worker-seconds a file, 600 a rewrite) the best interval is
+1.61 h at 744 worker-seconds an hour, against 5,555 for a nightly job. A limit
+of 2 s extra wait on average forces a rewrite every 50 minutes; that is a
+separate bound, not part of the optimum. Every rate is illustrative; manifest
+and delete-file growth, and the slowdown a rewrite causes on the query workers,
+are not counted. The query trace is unchanged, and the ledger note is worded
+"if it reads the new partition" because the traced query filters a past
+quarter, which streaming writes would not touch. Operation names are from
+<https://iceberg.apache.org/docs/latest/maintenance/> and
+<https://trino.io/docs/current/connector/iceberg.html> (both read through a
+summary).
+
 ## Run
 
 ```

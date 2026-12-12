@@ -1,4 +1,5 @@
-import type { NodeAnatomy, NodeRegion, RegionKind } from "../types";
+import type { LinkUse, NodeAnatomy, NodeRegion, RegionKind } from "../types";
+import { arrows } from "../linkUse";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven node floorplan renderer: draws whatever regions the backend
@@ -26,10 +27,15 @@ export function NodeView({
   camera: tourCamera,
   regionLook,
   meshLive,
+  linkUse,
 }: {
   anatomy: NodeAnatomy;
   // True once the trace has trained the 28 links: the mesh draws bright.
   meshLive?: boolean;
+  // A traffic pattern to draw on the trained mesh, by link id. Without it the
+  // mesh draws as one state; with it, unused links fade and used ones carry an
+  // arrowhead per direction.
+  linkUse?: Map<string, LinkUse>;
   active?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -97,6 +103,7 @@ export function NodeView({
           const b = byId.get(l.b);
           if (!a || !b) return null;
           const look = regionLook?.(l.a);
+          const use = linkUse?.get(l.id);
           return (
             <line
               key={l.id}
@@ -104,14 +111,33 @@ export function NodeView({
               y1={ry(a) + a.h / 2}
               x2={rx(b) + b.w / 2}
               y2={ry(b) + b.h / 2}
+              data-used={linkUse ? !!use : undefined}
               stroke={meshLive ? "var(--accent)" : "#3a4a5e"}
-              strokeOpacity={meshLive ? 0.75 : 0.45}
-              strokeWidth={meshLive ? 0.32 : 0.18}
+              strokeOpacity={linkUse ? (use ? 1 : 0.2) : meshLive ? 0.75 : 0.45}
+              strokeWidth={use ? 0.45 : meshLive ? 0.32 : 0.18}
               strokeDasharray={meshLive ? undefined : "0.8 0.8"}
               style={look ? { opacity: look.opacity } : undefined}
             />
           );
         })}
+        {linkUse &&
+          anatomy.links.flatMap((l) => {
+            const a = byId.get(l.a);
+            const b = byId.get(l.b);
+            const use = linkUse.get(l.id);
+            if (!a || !b || !use) return [];
+            const look = regionLook?.(l.a);
+            return arrows(a, b, use.forward, use.backward).map((head, i) => (
+              <path
+                key={`${l.id}-${i}`}
+                className="arrowhead"
+                d="M 0.75 0 L -0.55 0.65 L -0.2 0 L -0.55 -0.65 Z"
+                transform={`translate(${head.x + MARGIN} ${head.y + MARGIN}) rotate(${head.angle})`}
+                fill="var(--accent)"
+                style={look ? { opacity: look.opacity } : undefined}
+              />
+            ));
+          })}
       </g>
       {anatomy.regions.map((r) => {
         const style = KIND_STYLE[r.kind];

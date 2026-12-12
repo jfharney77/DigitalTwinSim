@@ -22,6 +22,18 @@
   ]
  },
  {
+  "url": "https://iceberg.apache.org/docs/latest/maintenance/",
+  "label": null,
+  "publisher": "iceberg.apache.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/compaction.py"
+  ]
+ },
+ {
   "url": "https://starburst.io/blog/dell-data-lakehouse-ai",
   "label": "Starburst — Dell Data Lakehouse launch post, March 2024 (90% / 53% claims)",
   "publisher": "starburst.io",
@@ -51,7 +63,9 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/compaction.py"
   ]
  },
  {

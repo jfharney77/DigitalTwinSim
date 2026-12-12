@@ -183,7 +183,7 @@ def test_the_hot_afternoon_is_the_honest_cost():
     powered = [s for s in trace if s.pump_percent > 0]
     assert hot.headroom_c == min(s.headroom_c for s in powered)
     assert sum(1 for s in powered if s.headroom_c == hot.headroom_c) == 1
-    assert 0 <= hot.headroom_c < 5
+    assert 0 <= hot.headroom_c < 10
     assert hot.pump_percent == 100
     assert hot.sectors_on_air == MAX_SECTORS
     for s in trace:
@@ -191,11 +191,12 @@ def test_the_hot_afternoon_is_the_honest_cost():
 
 
 def test_the_hot_day_limit_is_real():
-    """The limit is a consequence of the model: the ceiling for full load in
-    sun sits just above Dell's 46 °C rating, one degree past it is over the
-    silicon limit, and shade or a lighter load raises it."""
+    """The limit is a consequence of the model: there is a hottest design day
+    for full load in sun, one degree past it is over the silicon limit, and
+    shade or a lighter load raises it. Where it sits relative to Dell's 46 °C
+    rating now depends on the paint and the wind (test_weather.py)."""
     ceiling = max_ambient_c(FULL, sun=True)
-    assert RATED_MAX_C <= ceiling <= RATED_MAX_C + 4
+    assert RATED_MAX_C < ceiling < RATED_MAX_C + 10
     assert silicon_c(FULL, ceiling + 1.0, sun=True) > SILICON_LIMIT_C
     assert silicon_c(FULL, RATED_MAX_C, sun=True) <= SILICON_LIMIT_C
     assert max_ambient_c(FULL, sun=False) > ceiling

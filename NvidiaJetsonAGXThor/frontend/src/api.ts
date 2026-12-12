@@ -1,6 +1,7 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  ChunkingResponse,
   LoopResponse,
   ScenarioInfo,
   RobotAnatomy,
@@ -44,6 +45,12 @@ export async function fetchLoop(
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchChunking(): Promise<ChunkingResponse> {
+  const r = await apiFetch(url("/chunking"));
+  if (!r.ok) throw new Error(`chunking ${r.status}`);
   return r.json();
 }
 

@@ -583,3 +583,10 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Context that fits beside the weights (ContextPanel). */
+.context-panel .field { display: block; margin: 8px 0 0; }
+.context-panel .field select { display: block; width: 100%; margin-top: 3px; }
+.context-panel .context-toggle { border: 0; padding: 0; margin: 8px 0 0; font-size: 13px; }
+.context-panel .context-toggle label { display: flex; gap: 6px; align-items: center; min-height: 24px; }
+.context-panel .context-refusal { color: var(--dell-error); font-weight: 600; margin: 8px 0; }

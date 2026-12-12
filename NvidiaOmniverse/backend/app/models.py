@@ -59,9 +59,16 @@ ComposePhase = Literal[
     "missing",    # the referenced file is gone from where the reference points
     "reads",      # a tool reads the stage that composed without it
     "restored",   # the owner puts the file back; nobody else wrote anything
+    # The variants-and-payloads scenario's steps (variants.py).
+    "stock",      # an asset with a mode variant set and a geometry payload
+    "select",     # the layout tool selects a variant; stronger layers hide it
+    "unmask",     # sim and review muted; the asset's own local value wins
+    "variant",    # the asset authors the speed only inside its variants
+    "unload",     # the geometry payload is unloaded
+    "deselect",   # the layer holding the selection is muted
 ]
 
-ArcKind = Literal["local", "reference"]
+ArcKind = Literal["local", "variant", "reference", "payload"]
 
 
 class Photo(CamelModel):
@@ -234,6 +241,32 @@ class BrokenReferenceState(ComposeState):
     prims_on_stage: int = Field(ge=0)
 
 
+class VariantSetState(CamelModel):
+    """One variant set on the composed robot, and who chose."""
+
+    name: str
+    options: list[str]
+    # None when no layer on the stage states a selection.
+    selection: str | None = None
+    # Region id of the layer whose selection won.
+    selected_by: str | None = None
+
+
+class VariantsState(ComposeState):
+    """A step of the variants-and-payloads trace. The ledger closes with two
+    more terms: authored == resolved + shadowed + ignored + unselected +
+    unloaded."""
+
+    variant_sets: list[VariantSetState] = Field(default_factory=list)
+    # The payload on /Cell/Robot: loaded or not, and the prims it brings.
+    payload_file: str
+    payload_loaded: bool
+    payload_prims: list[str]
+    prims_on_stage: int = Field(ge=0)
+    opinions_unselected: int = Field(ge=0)
+    opinions_unloaded: int = Field(ge=0)
+
+
 class ScenarioInfo(CamelModel):
     """One trace this twin can play: the composition, or its failure."""
 
@@ -252,6 +285,14 @@ class BrokenReferenceResponse(CamelModel):
 
     scenario: ScenarioInfo
     trace: list[BrokenReferenceState]
+    viz: Viz | None = None
+
+
+class VariantsResponse(CamelModel):
+    """``GET /api/compose?scenario=variants-and-payloads``."""
+
+    scenario: ScenarioInfo
+    trace: list[VariantsState]
     viz: Viz | None = None
 
 

@@ -1,5 +1,15 @@
 import type { LaptopAnatomy, BoardRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
+import { busStroke, type LoadStep } from "../powerGlyphs";
+import {
+  AloneDial,
+  DeliveryStrip,
+  LoadSplitBar,
+  STRIP_HEIGHT,
+  Thermometer,
+  type BayTemp,
+  type LedgerStrip,
+} from "./PowerGlyphs";
 
 // Data-driven power-map renderer: draws whatever regions the backend sends,
 // so the layout is data (anatomy.py), not code. The connectors are derived
@@ -40,6 +50,13 @@ export function PowerMapView({
   regionLook,
   bays,
   packWhFull = 53.5,
+  split,
+  aloneHours,
+  ledger,
+  temps,
+  bootThresholdC,
+  airbay,
+  labels,
 }: {
   anatomy: LaptopAnatomy;
   active?: Set<string>;
@@ -55,6 +72,16 @@ export function PowerMapView({
   // both bays are drawn filled.
   bays?: { left: BayLook; right: BayLook };
   packWhFull?: number;
+  // The watts layers (DCI-206). With none passed the SVG is as it was.
+  split?: LoadStep;
+  aloneHours?: number;
+  ledger?: LedgerStrip;
+  // The cold shift's thermometers (DCI-218).
+  temps?: { left: BayTemp | null; right: BayTemp | null };
+  bootThresholdC?: number;
+  // Another build (DCI-217): a blank cover in the right bay, other labels.
+  airbay?: boolean;
+  labels?: Record<string, string>;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -81,10 +108,12 @@ export function PowerMapView({
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
         camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W} ${H + 4 + (ledger ? STRIP_HEIGHT : 0)}`;
 
   const bus = anatomy.regions.find((r) => r.kind === "bus") ?? null;
   const busLit = bus ? (active?.has(bus.id) ?? false) : false;
+  // The lit links and the bus are as thick as the watts they carry.
+  const litStroke = split ? busStroke(split.systemWatts) : null;
 
   return (
     <MapFrame map={a11yMap}>
@@ -126,7 +155,7 @@ export function PowerMapView({
               x2={cx}
               y2={y2}
               stroke={live ? "var(--accent)" : "#34465e"}
-              strokeWidth={live ? 0.7 : 0.3}
+              strokeWidth={live ? (litStroke ?? 0.7) : 0.3}
               strokeDasharray={open ? "0.8 0.8" : undefined}
               opacity={(open ? 0.35 : 1) * (look?.opacity ?? 1)}
             />
@@ -140,11 +169,14 @@ export function PowerMapView({
         const key = bayKey(r.id);
         const bay = key && bays ? bays[key] : null;
         const open = bay !== null && bay.pack === null;
+        const cover = airbay === true && r.id === "bay-right";
         const label = bay
           ? open
-            ? "Bay open"
+            ? cover
+              ? "Blank cover"
+              : "Bay open"
             : `Pack ${bay.pack} · ${bay.wh.toFixed(1)} Wh`
-          : r.label;
+          : (labels?.[r.id] ?? r.label);
         const len = label.length || 1;
         const hSize = Math.min(1.9, r.h * 0.45, (r.w - 1.6) / (len * 0.62));
         const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.6) / (len * 0.62));
@@ -181,7 +213,7 @@ export function PowerMapView({
               rx={0.8}
               fill={open ? "#0d1420" : isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
               stroke={open ? "#5a6b82" : stroke}
-              strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              strokeWidth={litStroke !== null && r.kind === "bus" && isActive ? litStroke : isSel || isActive ? 0.5 : 0.25}
               strokeDasharray={open ? "1.2 0.8" : undefined}
             />
             {bay && !open && (
@@ -243,6 +275,24 @@ export function PowerMapView({
           </g>
         );
       })}
+      {split && bus && <LoadSplitBar x={bus.x + MARGIN} y={bus.y + MARGIN - 2.9} load={split} />}
+      {(aloneHours !== undefined || temps !== undefined) && anatomy.regions.map((r) => {
+        const key = bayKey(r.id);
+        if (!key || !bays || bays[key].pack === null) return null;
+        const other = bays[key === "left" ? "right" : "left"];
+        const temp = temps?.[key];
+        return (
+          <g key={`glyphs-${r.id}`}>
+            {aloneHours !== undefined && active?.has(r.id) && (
+              <AloneDial x={rx(r) + 5} y={ry(r) + 8} hours={aloneHours} otherOpen={other.pack === null} />
+            )}
+            {temp && bootThresholdC !== undefined && (
+              <Thermometer right={rx(r) + r.w} y={ry(r) + 4} temp={temp} bootC={bootThresholdC} />
+            )}
+          </g>
+        );
+      })}
+      {ledger && <DeliveryStrip x={MARGIN} y={H + 4} width={anatomy.width} strip={ledger} />}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         ABOVE THE BUS — everything that uses power
       </text>

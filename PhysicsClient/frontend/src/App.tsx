@@ -15,7 +15,7 @@ import {
   simulate,
 } from "./api";
 import { BrandMapPage } from "./components/BrandMapPage";
-import { BuildPanel } from "./components/BuildPanel";
+import { BuildPanel, withProduct } from "./components/BuildPanel";
 import { ProductGallery } from "./components/ProductGallery";
 import { DeviceView } from "./components/DeviceView";
 import { Instruments } from "./components/Instruments";
@@ -68,6 +68,7 @@ const PL_SHORT: Record<string, string> = {
   "pl1": "sustained limits",
   "skin-limited": "skin-limited",
   "budget-limited": "budget-limited",
+  "adapter-limited": "adapter-limited",
 };
 
 function sameWorkload(a: Workload, b: Workload): boolean {
@@ -509,13 +510,7 @@ return () => window.removeEventListener("hashchange", onHash);
           <ProductGallery
             media={media}
             selected={config.product}
-            onSelect={(p) =>
-              setConfig({
-                ...config,
-                product: p as DeviceConfig["product"],
-                ...(p === "promax" ? { formFactor: "laptop" as const } : { npu: false }),
-              })
-            }
+            onSelect={(p) => setConfig(withProduct(config, p as DeviceConfig["product"]))}
           />
           <BuildPanel
             config={config}
@@ -760,6 +755,7 @@ return () => window.removeEventListener("hashchange", onHash);
             explains={explains}
             explainOn={explainOn}
             hasBattery={config.formFactor === "laptop"}
+            batteryReading={ran?.config.fanCount != null}
             requestedEngine={requestedEngine}
             roomDba={result?.roomDba ?? 20}
             capMode={ran?.config.skinCapMode ?? "surface"}

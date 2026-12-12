@@ -1,0 +1,23 @@
+{
+  "postBodies": {
+    "/api/plan": [
+      {
+        "fleet": "today",
+        "loads": [],
+        "ceiling": 0.9,
+        "windowMinutes": 120,
+        "maxDown": null
+      }
+    ],
+    "/api/staleness": [
+      {
+        "n": 500,
+        "daysBetweenChanges": 90,
+        "c": 4,
+        "w": 0.05,
+        "hours": 24,
+        "level": 3
+      }
+    ]
+  }
+}

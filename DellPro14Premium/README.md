@@ -46,12 +46,63 @@ cd DellPro14Premium/backend && . .venv/bin/activate && python -m pytest -q
 cd DellPro14Premium/frontend && npm run build
 ```
 
-Trace endpoint: `GET /api/repair` (`RepairResponse`). Pages: the repair
-trace, `#anatomy`, `#components`, `#usecases`, `#tour` and
+Trace endpoint: `GET /api/repair` (`RepairResponse`);
+`?model=pb14250&config=<id>` runs it on a Pro 14 Plus card. Also
+`GET /api/models` and `GET`/`POST /api/fleet`. Pages: the repair
+trace, `#build=<id>`, `#fleet`, `#anatomy`, `#components`, `#usecases`, `#tour` and
 `#tour/<stepId>`; `#phase=<name>` and `#step=N` deep links. Signature tour
 step: `reached-below-the-os`.
 
+## Which builds can be reached (DCI-222)
+
+The Dell Pro 14 Plus (PB14250) is the tier below. `backend/app/models_catalog.py`
+transcribes the 15 configuration cards of Dell's US product page as read on
+2026-12-11; a picker on the repair page runs the same ten steps on any of them.
+
+- 11 cards carry the Intel vPro label and 4 do not. All four 200U cards are
+  labelled; 7 of the 11 200V cards are. The catalogue spec recorded 10 and 5,
+  with the $1,764 235U card unlabelled; the page's markup on the read date
+  puts the label on that card too.
+- Two cards at $2,015.00 list the same processor, memory, storage and display,
+  and only one has the label.
+- The 266V pair ($2,083 without, $2,311 with) also differs in the display, so
+  $228 is not the price of vPro.
+- A card without the label ships: no step below the operating system has a
+  channel. The twin does not model a help desk talking the user through the
+  recovery menu by phone, which sometimes works.
+- **Tier unconfirmed.** The listing and the manual pages read name no vPro
+  tier. The repair needs AMT's hardware KVM; a labelled card is assumed to
+  have it (vPro Enterprise), which is why the pages say so.
+- **Wired AMT is the twin's reading** of three statements: Dell's manual lists
+  an Intel I219-LM for vPro configurations (I219-V otherwise), Intel marks the
+  I219-LM as supported under vPro, and Intel's AMT guide runs AMT over a shared
+  Intel Ethernet adapter with AC required in sleep and off. `reachable()` takes
+  `network="ethernet"` on that basis.
+- Memory: the manuals give 200U two SODIMM slots of DDR5 and 200V memory on
+  package, not upgradeable. The map is still the Premium's.
+
+## The fleet page (DCI-194)
+
+`backend/app/fleet.py` scales the story. The share of boot-looped laptops
+reachable out-of-band is computed by enumerating `reachable()` over
+provisioned, Wi-Fi, powered on and on AC (it equals
+`p_prov * p_wifi * (p_on + (1 - p_on) * p_ac)` if the shares are
+independent). One rescue costs a technician 37 minutes, summed from the trace
+from the first out-of-band step to the hand-back (35 of them are out-of-band;
+the hand-back is in-band). Every fleet share is an illustrative default. With
+2,000 laptops, 90% provisioned, 85% on Wi-Fi and 20 technicians: 60% on AC
+rescues 918 and ships 1,082; "plug it in before you call" (95%, an estimate)
+rescues 1,454 and ships 546. Two working days cap the team at 500 either way.
+The 12-minute scripted repair is an illustration: Intel's Device Management
+Toolkit documentation makes KVM optional for a remote boot into WinRE and
+does not say the repair inside it runs unattended.
+
 ## Invariants (`backend/tests/`)
+
+Fleet (`test_fleet.py`): the share comes from `reachable()`, the worked case is
+pinned, and the module is pure. Builds (`test_models_catalog.py`): the card
+counts and strings, the label deciding `devicesShipped` on every card, the
+default trace untouched, and the full truth table with `vpro` and Ethernet.
 
 Engine (`test_engine.py`):
 
@@ -186,6 +237,20 @@ management engine and screen and lights nothing in the host band.
   above were used through search summaries only.
 
 No product photos ship. The management map is drawn from backend data.
+
+## Read for DCI-222 and DCI-194 (2026-12-11)
+
+- Product page: <https://www.dell.com/en-us/shop/dell-laptops/spd/dellproplus14laptoppb14250>
+- Owner's manual, 200U memory: <https://www.dell.com/support/manuals/en-us/dell-pro-pb14250-2-in-1-laptop/dellpro-14-plus_om_arl/memory>
+- Owner's manual, 200V memory: <https://www.dell.com/support/manuals/en-mz/dell-pro-pb14250-2-in-1-laptop/dell_pro_plus14_pb-14250_om/memory>
+- Owner's manual, Ethernet: <https://www.dell.com/support/manuals/en-us/dell-pro-pb14250-2-in-1-laptop/dellpro-14-plus_om_arl/ethernet>
+- Owner's manual, BIOS setup (lists "Intel AMT Capability"): <https://www.dell.com/support/manuals/en-us/dell-pro-pb14250-2-in-1-laptop/dellpro-14-plus_om_arl/system-setup-options>
+- Intel I219-LM specifications: <https://www.intel.com/content/www/us/en/products/sku/82185/intel-ethernet-connection-i219lm/specifications.html>
+- Intel AMT developer guide, getting started: <https://www.intel.com/content/www/us/en/docs/active-management-technology/developer-guide/2021/getting-started-with-intel-active-management.html>
+- Device Management Toolkit, One-Click Recovery: <https://device-management-toolkit.github.io/docs/2.29/Reference/Console/Features/ocr>
+
+The service manual was not read. vPro tiers were looked for in search results
+only (Intel community answers that Standard Manageability has no KVM).
 
 ## Photos
 

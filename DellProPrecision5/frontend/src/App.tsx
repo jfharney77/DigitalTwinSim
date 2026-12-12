@@ -340,6 +340,8 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   memoryOut={(state?.installedMemoryGb ?? 1) === 0}
+                  lens
+                  upgrade={state ?? undefined}
                 />
               )}
               {state && (
@@ -363,8 +365,12 @@ export function App() {
                 replaced: it reads zero on every step, and the "if
                 soldered" counters beside it show the same job on a board
                 with its memory soldered down. The slot is drawn empty
-                while the module is out. Click a block to pin what it is;
-                the full tour lives under Guided tour.
+                while the module is out. Each part carries how it is held:
+                dots for solder, screw heads for a module, a tab for a
+                separate part. Click a block and everything that would leave
+                with it is hatched. The bars are memory installed, memory
+                usable and data paged to the drive; the full tour lives
+                under Guided tour.
               </div>
             </div>
           </div>

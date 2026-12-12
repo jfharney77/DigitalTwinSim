@@ -4,7 +4,7 @@ engine — no state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -14,6 +14,8 @@ from .catalog import CATALOG
 from .engine import ARITHMETIC, simulate
 from .leveling import leveled, leveled_all
 from .models import (
+    CacheInputs,
+    CachePlan,
     CatalogCategory,
     PathAnatomy,
     ScenarioInfo,
@@ -21,6 +23,7 @@ from .models import (
     TransferResponse,
     UseCase,
 )
+from .regcache import plan
 from .scenarios import (
     DEFAULT_ID,
     SCENARIO,
@@ -83,6 +86,31 @@ def get_transfer(
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The traces this twin can play: the transfer and its failure."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/regcache", response_model=CachePlan)
+def get_regcache(
+    level: int = Level,
+    buffers: int = Query(192, ge=1, le=1024),
+    alpha: float = Query(0.8, ge=0, le=2),
+    cache: int = Query(64, ge=0, le=1024),
+    msg_gb: float = Query(1.0, ge=0.1, le=4),
+    pipelined: bool = False,
+) -> CachePlan:
+    """Pin per message, a registration cache, pipelining or register once:
+    what the link delivers. The buffer mix is illustrative."""
+    inputs = CacheInputs(
+        buffers=buffers, alpha=alpha, cache=cache, message_gb=msg_gb,
+        pipelined=pipelined,
+    )
+    return leveled(plan(inputs), level)
+
+
+@app.post("/api/regcache", response_model=CachePlan)
+def post_regcache(inputs: CacheInputs, level: int = Level) -> CachePlan:
+    """The same plan for a body; the panel's sliders use this, which the
+    hosted site can answer by running the engine in the browser."""
+    return leveled(plan(inputs), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

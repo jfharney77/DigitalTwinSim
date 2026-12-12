@@ -1,6 +1,6 @@
 """The narrated tour of the Dell thin-client stack — pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: ten beats
 that move a camera across the map of the desk, the link and the datacentre,
 peel it from the things you could point at to the services and then to
 where things are stored, pin the session trace at the moments that carry
@@ -12,7 +12,9 @@ The signature beat is ``nothing-on-the-endpoint``: the user saves a file,
 the datacentre's counters move, and the device's does not. Every claim the
 scripts make is one the engine, the anatomy or ``tests/test_engine.py``
 already makes; each beat's ``trace_cursor`` is the step whose description
-says the same thing.
+says the same thing. The exception is ``touch-limit-sets-the-watts``, a
+side look at the box whose claim is :mod:`app.thermal`'s; it stays on the
+boot step.
 
 Layers (region id -> layer) ride with the tour rather than on the anatomy
 model, so ``StackAnatomy`` is unchanged:
@@ -163,6 +165,43 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
             layer_reveal=_SERVICES,
             trace_cursor=1,
             duration_ms=24_000,
+        ),
+        TourStep(
+            id="touch-limit-sets-the-watts",
+            title="No fan, so the case decides",
+            script=L(
+                novice=(
+                    "The box has no fan. The heat from its processor has "
+                    "to leave through the walls of the box itself. We do "
+                    "not know from Dell what the case is made of, so we "
+                    "modelled three possible cases. In all three, the "
+                    "outside gets too warm to touch comfortably well "
+                    "before the chip inside is in any danger. Put the box "
+                    "behind a warm monitor and it can shed even less. "
+                    "These are estimates from a model, not measurements "
+                    "of the product."
+                ),
+                standard=(
+                    "No fan: every watt leaves through the case. Dell's "
+                    "pages that were read name no shell or vents, so the "
+                    "desk page models three guesses at the box. In each "
+                    "one the touch limit is reached at fewer watts than "
+                    "Intel's junction limit. With an aluminium top, flat "
+                    "in a 25 °C room, about 7.7 W; behind a monitor, "
+                    "about 3.6 W. Every figure is an estimate from that "
+                    "model."
+                ),
+                expert=(
+                    "Passive: touch limit binds before T_j in all three "
+                    "modelled shells. Al top 7.7 W flat, 3.6 W behind a "
+                    "monitor at 25 °C (estimates)."
+                ),
+            ),
+            camera=frame("thinos", "soc", "flash", "secure-boot"),
+            region_ids=["soc"],
+            layer_reveal=_SERVICES,
+            trace_cursor=1,
+            duration_ms=26_000,
         ),
         TourStep(
             id="check-in-to-wms",

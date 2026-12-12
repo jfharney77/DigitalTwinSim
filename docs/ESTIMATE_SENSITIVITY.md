@@ -22,7 +22,7 @@ How to read a flip. Most references are the leanest build that passes (the fewes
 | DellPowerEdgeR760Thermal | 69 | 56 | 5 | 2 | 13 | 20 | 29 | yes |
 | PhysicsAIFactory | 20 | 20 | 9 | 0 | 2 | 2 | 7 | yes |
 | PhysicsCDU | 38 | 27 | 16 | 3 | 0 | 15 | 4 | yes |
-| PhysicsClient | 62 | 61 | 19 | 0 | 10 | 23 | 10 | yes |
+| PhysicsClient | 68 | 67 | 19 | 0 | 11 | 30 | 8 | yes |
 | PhysicsCompute | 64 | 53 | 16 | 2 | 6 | 23 | 17 | yes |
 | PhysicsData | 16 | 11 | 5 | 0 | 1 | 7 | 3 | yes |
 | PhysicsDataDomain | 19 | 15 | 7 | 3 | 2 | 4 | 3 | yes |
@@ -36,9 +36,9 @@ How to read a flip. Most references are the leanest build that passes (the fewes
 | PhysicsResilience | 13 | 13 | 5 | 0 | 0 | 4 | 4 | yes |
 | PhysicsStorage | 45 | 32 | 6 | 4 | 3 | 18 | 14 | yes |
 | PhysicsXR | 80 | 56 | 22 | 5 | 4 | 21 | 28 | yes |
-| **All** | **673** | **526** | **161** | **34** | **65** | **243** | **170** | |
+| **All** | **679** | **532** | **161** | **34** | **66** | **250** | **168** | |
 
-Apps with graded labs that were not swept, because their constants are not in a registry the sweep can move: DellAlienware, DellPro7Webcam, NvidiaGSync, NvidiaKyber800VDC, NvidiaMIG, NvidiaRunAI, NvidiaTriton. Their engines hold their numbers inline; covering them means moving those numbers into a `constants.py` first.
+Apps with graded labs that were not swept, because their constants are not in a registry the sweep can move: DellAlienware, DellPowerSwitchE3200, DellPro7Webcam, NvidiaGSync, NvidiaKyber800VDC, NvidiaMIG, NvidiaRunAI, NvidiaTriton. Their engines hold their numbers inline; covering them means moving those numbers into a `constants.py` first.
 
 ## Lessons that hinge on a guess
 
@@ -963,6 +963,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsClient | `npu_max_w` | 40 W | 2× | `three-engines`: counted on system watts the NPU lead shrinks but survives | True → False | |
 | PhysicsClient | `nvme_w_each` | 3 W | 1.25× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -410 |
 | PhysicsClient | `nvme_w_each` | 3 W | 2× | `hour-of-tokens` reference | now fails | `reserve` +0.34 → -0.716; `stays-up` +0 → -1 |
+| PhysicsClient | `nvme_w_each` | 3 W | 2× | `the-label-says-65w` reference | now fails | `supply-headroom` +0.02 → -0.00375 |
 | PhysicsClient | `nvme_w_each` | 3 W | 2× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -712; `work` +0.0299 → -0.00619 |
 | PhysicsClient | `ram_w_per_16gb` | 1.5 W | 1.25× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -410 |
 | PhysicsClient | `ram_w_per_16gb` | 1.5 W | 2× | `hour-of-tokens` reference | now fails | `reserve` +0.34 → -0.261 |
@@ -1192,9 +1193,10 @@ Flip an outcome only at ×0.5 or ×2 (±5 K).
 - DellPowerEdgeR760Thermal `psu_hot_spare_sleep_fraction` (sourced): 0.5× `share-or-spare` reference fails.
 - PhysicsAIFactory `other_it_fraction`: 2× `checkpoint-the-giant` reference fails.
 - PhysicsAIFactory `storage_w_per_gbps`: 0.5× `checkpoint-the-giant` gaming `buy all the storage there is` passes; 2× `checkpoint-the-giant` reference fails.
+- PhysicsClient `base_aio_w`: 2× `the-label-says-65w` reference fails.
 - PhysicsClient `budget_per_gpu_tier_w`: 0.5× `on-lap` "fans ramp before the skin governor steps in" → False; 2× `benchmark-lie` "the shared budget arbitrates between CPU and GPU" → False; 2× `quiet-cost` "quiet mode lowers the noise" → False; 2× `quiet-cost` "and costs GPU watts and FPS" → False.
 - PhysicsClient `budget_quiet_factor`: 2× `quiet-cost` "quiet mode lowers the noise" → False; 2× `quiet-cost` "and costs GPU watts and FPS" → False.
-- PhysicsClient `cpu_idle_fraction`: 0.5× `warm-lap-no-clamp` gaming `big charger, best possible tuning` passes; 2× `hour-of-tokens` reference fails; 2× `warm-lap-no-clamp` reference fails.
+- PhysicsClient `cpu_idle_fraction`: 0.5× `warm-lap-no-clamp` gaming `big charger, best possible tuning` passes; 2× `hour-of-tokens` reference fails; 2× `the-label-says-65w` reference fails; 2× `warm-lap-no-clamp` reference fails.
 - PhysicsClient `cpu_r_th`: 2× `warm-lap-no-clamp` reference fails.
 - PhysicsClient `discharge_efficiency`: 0.5× `hour-of-tokens` reference fails.
 - PhysicsClient `gpu_idle_fraction`: 2× `warm-lap-no-clamp` reference fails.
@@ -1255,6 +1257,7 @@ No flip, but a lab's tightest margin comes within 1 % of its threshold at ×0.8 
 - PhysicsCDU `loop_volume_l` 1.25×: `ride-the-flow-loss` gaming `static derate, controller on`, `work` -0.0114 → -0.0076
 - PhysicsCDU `r_chip_k_per_kw` 0.8×: `ride-the-flow-loss` gaming `static derate, controller on`, `work` -0.0114 → -0.0076
 - PhysicsCDU `rho_pg25` 1.25×: `ride-the-flow-loss` gaming `static derate, controller on`, `work` -0.0114 → -0.0076
+- PhysicsClient `base_aio_w` 1.25×: `the-label-says-65w` reference, `supply-headroom` +0.02 → +0.00125
 - PhysicsClient `cpu_idle_fraction` 0.8×: `warm-lap-no-clamp` gaming `big charger, best possible tuning`, `work` -0.0155 → -0.00619
 - PhysicsCompute `fan_floor_pct` 1.25×: `worst-seat` gaming `ride the throttle line`, `margin` -0.0103 → -0.00192
 - PhysicsCompute `fan_kp` 1.25×: `worst-seat` gaming `ride the throttle line`, `margin` -0.0103 → -0.000678
@@ -1318,6 +1321,7 @@ Every guided scenario's event signature (each boolean trace field ever true or e
 - **PhysicsCDU** `warm-water-day`: `group_kw` 0.8× (cappedSeconds>0, capping).
 - **PhysicsCDU** `warm-water-panic`: `group_kw` 0.8× (trips>0); `group_kw` 1.25× (steadyItKw>0).
 - **PhysicsClient** `benchmark-lie`: `fan_floor_pct` 1.25× (throttleSeconds>0, gpuThrottling); `fan_kp` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_boost_multiplier` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_r_th` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_target_c` -2 K (throttleSeconds>0, gpuThrottling); `gpu_tau` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_throttle_c` +2 K (throttleSeconds>0, gpuThrottling).
+- **PhysicsClient** `label-says-65w`: `cpu_r_th_aio` 1.25× (throttleSeconds>0, cpuThrottling); `cpu_target_c` +2 K (throttleSeconds>0, cpuThrottling); `cpu_tau` 0.8× (throttleSeconds>0, cpuThrottling); `cpu_throttle_c` -2 K (throttleSeconds>0, cpuThrottling); `fan_floor_pct` 0.8× (throttleSeconds>0, cpuThrottling); `fan_kp` 0.8× (throttleSeconds>0, cpuThrottling).
 - **PhysicsClient** `meeting-room`: `gpu_r_th_promax` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_target_c` +2 K (throttleSeconds>0, gpuThrottling); `gpu_throttle_c` -2 K (throttleSeconds>0, gpuThrottling).
 - **PhysicsClient** `on-lap`: `fan_floor_pct` 1.25× (gpuThrottling); `fan_kp` 1.25× (gpuThrottling); `gpu_boost_multiplier` 0.8× (gpuThrottling); `gpu_r_th` 0.8× (gpuThrottling); `gpu_target_c` -2 K (gpuThrottling); `gpu_tau` 1.25× (gpuThrottling); `gpu_throttle_c` +2 K (gpuThrottling).
 - **PhysicsClient** `quiet-cost`: `fan_floor_pct` 1.25× (throttleSeconds>0, gpuThrottling); `fan_kp` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_boost_multiplier` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_r_th` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_target_c` -2 K (throttleSeconds>0, gpuThrottling); `gpu_tau` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_throttle_c` +2 K (throttleSeconds>0, gpuThrottling).
@@ -1349,7 +1353,7 @@ Every guided scenario's event signature (each boolean trace field ever true or e
 - **PhysicsXR** `filter-nobody-changed`: `accel_r_th` 1.25× (accelThrottling); `accel_sw_tdp` 0.8× (fanCeiling); `accel_sw_tdp` 1.25× (accelThrottling); `air_cp` 0.8× (accelThrottling, cpuThrottling); `air_density_sl` 0.8× (accelThrottling, cpuThrottling); `cfm_to_m3s` 0.8× (accelThrottling, cpuThrottling); `cpu_r_th` 1.25× (cpuThrottling); `fan_cfm` 0.8× (accelThrottling, cpuThrottling); `fan_count` 0.8× (accelThrottling, cpuThrottling); `fouling_rate_heavy` 1.25× (accelThrottling, cpuThrottling); `lane_a_share` 1.25× (accelThrottling).
 - **PhysicsXR** `mountain-site`: `accel_sw_tdp` 1.25× (fanCeiling); `air_cp` 0.8× (fanCeiling); `air_density_sl` 0.8× (fanCeiling); `cfm_to_m3s` 0.8× (fanCeiling); `cpu_r_th` 1.25× (fanCeiling); `fan_cfm` 0.8× (fanCeiling); `fan_count` 0.8× (fanCeiling).
 
-Explicit headlines: 320, one to four per guided scenario, each a claim the narration makes (`HEADLINES` in `scripts/sensitivity.py` and `scripts/sensitivity_headlines.py`). Guided scenarios with no headline, covered by the event signature only: DellPowerEdgeR760Thermal `fans-hunt`, DellPowerEdgeR760Thermal `hot-spare`, DellPowerEdgeR760Thermal `starved-aisle`, PhysicsAIFactory `soft-errors-denver`, PhysicsCDU `chillers-stop-flat-cap`, PhysicsCDU `chillers-stop-pumps-dark`, PhysicsCDU `chillers-stop`, PhysicsCDU `half-mated-qd`, PhysicsCDU `humid-morning`, PhysicsCDU `why-reverse-return`, PhysicsClient `pm14-burst`, PhysicsClient `same-heat-different-hand`, PhysicsData `same-alarms-sooner`, PhysicsDisplay `day-at-a-desk`, PhysicsDisplay `hub-140`, PhysicsFabric `drain-or-keep`, PhysicsFleet `widen-on-evidence`, PhysicsME5 `cache-failover`, PhysicsME5 `distributed-rebuild`, PhysicsRackPower `plan-the-moves`, PhysicsRackPower `pulsing-gpus`, PhysicsRackPower `the-neutral-that-should-be-zero`, PhysicsRackPower `will-it-last-until-the-generator`, PhysicsResilience `ordered-recovery`, PhysicsStorage `fewer-bigger-drives`, PhysicsXR `who-sets-the-ceiling`.
+Explicit headlines: 320, one to four per guided scenario, each a claim the narration makes (`HEADLINES` in `scripts/sensitivity.py` and `scripts/sensitivity_headlines.py`). Guided scenarios with no headline, covered by the event signature only: DellPowerEdgeR760Thermal `fans-hunt`, DellPowerEdgeR760Thermal `hot-spare`, DellPowerEdgeR760Thermal `starved-aisle`, PhysicsAIFactory `soft-errors-denver`, PhysicsCDU `chillers-stop-flat-cap`, PhysicsCDU `chillers-stop-pumps-dark`, PhysicsCDU `chillers-stop`, PhysicsCDU `half-mated-qd`, PhysicsCDU `humid-morning`, PhysicsCDU `why-reverse-return`, PhysicsClient `adapter-in-the-box`, PhysicsClient `label-says-65w`, PhysicsClient `pm14-burst`, PhysicsClient `same-heat-different-hand`, PhysicsData `same-alarms-sooner`, PhysicsDisplay `day-at-a-desk`, PhysicsDisplay `hub-140`, PhysicsFabric `drain-or-keep`, PhysicsFleet `widen-on-evidence`, PhysicsME5 `cache-failover`, PhysicsME5 `distributed-rebuild`, PhysicsRackPower `plan-the-moves`, PhysicsRackPower `pulsing-gpus`, PhysicsRackPower `the-neutral-that-should-be-zero`, PhysicsRackPower `will-it-last-until-the-generator`, PhysicsResilience `ordered-recovery`, PhysicsStorage `fewer-bigger-drives`, PhysicsXR `who-sets-the-ceiling`.
 
 ## Narration the trace does not bear out
 
@@ -1454,7 +1458,7 @@ Inert constants move numbers but flip nothing at any step. Unread constants move
 - **DellPowerEdgeR760Thermal**: inert estimates 19; unread 29: `air_dead_lane_flow_fraction`, `air_heatsink_ntu`, `air_lateral_mix_fraction`, `aisle_leak_area_m2`, `aisle_row_servers`, `aisle_scan_step_pct`, `aisle_supply_ratio`, `ashrae_a2_recommended_c`, `cpu_r_th_std`, `cpu_shutdown_c`, `derate_start_m`, `fan_floor_gpu_pct`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `gpu_dw_tdp`, `gpu_idle_fraction`, `gpu_r_th`, `gpu_sw_tdp`, `gpu_target_c`, `gpu_throttle_c`, `hdd_active_w`, `hdd_idle_w`, `psu_overcurrent_trip_fraction`, `psu_sleep_w`, `shutdown_sustain_seconds`, `throttle_warn_margin_c`.
 - **PhysicsAIFactory**: inert estimates 2; unread 7: `fabric_eff_ethernet`, `mem_bound_reference`, `mtbf_reference`, `oversub_penalty`, `pue_air`, `rack_overhead_kw`, `tokens_reference`.
 - **PhysicsCDU**: inert estimates 9; unread 4: `ashrae_w32_c`, `ashrae_w45_c`, `chiller_restart_s`, `tau_loop_s`.
-- **PhysicsClient**: inert estimates 22; unread 10: `budget_perf_factor`, `cpu_target_c`, `cpu_throttle_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `psu_trip_fraction`, `psu_trip_seconds`.
+- **PhysicsClient**: inert estimates 29; unread 8: `budget_perf_factor`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `psu_trip_fraction`, `psu_trip_seconds`.
 - **PhysicsCompute**: inert estimates 20; unread 17: `air_cp`, `clamp_floor`, `coolant_trip_c`, `cpu_target_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`, `psu_trip_fraction`, `rack_fixed_weight_kg`, `rack_weight_limit_kg`, `tray_weight_kg`.
 - **PhysicsData**: inert estimates 5; unread 3: `fleet_arrays`, `fleet_servers`, `fleet_switches`.
 - **PhysicsDataDomain**: inert estimates 3; unread 3: `capacity_warn_pct`, `entropy_alarm_floor_pct`, `ssd_seq_write_mbps`.

@@ -633,3 +633,46 @@ select:hover {
   margin: 4px 0 0;
   padding-left: 18px;
 }
+
+/* DCI-179: the update-window panel. */
+.uw-panel {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.uw-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.uw-lead {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.uw-table {
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+.uw-table th,
+.uw-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 3px 14px 3px 0;
+}
+.uw-table tr.uw-own td,
+.uw-table tr.uw-over td {
+  color: var(--accent);
+  font-weight: 700;
+}
+.uw-overlap {
+  display: block;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+.uw-overlap input {
+  width: 140px;
+  vertical-align: middle;
+}
+.app.dell .uw-panel a {
+  display: block;
+  color: var(--dell-blue);
+}

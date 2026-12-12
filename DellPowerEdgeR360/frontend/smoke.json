@@ -1,0 +1,74 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "closet",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".tw-traceviz", ".tw-ch-line", ".findings", ".tw-controls-bar"],
+      "text": ["A Xeon 6 6377P build for a closet at sea level", "Keeps A2", "BOSS-N1 (M.2) module is not supported."],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=rules",
+      "name": "phase-rules",
+      "svg": true,
+      "visible": [".phase", ".findings"],
+      "text": ["hold this build to A2"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["the build's own A2 ceiling", "closet constants (estimated)"]
+    },
+    {
+      "hash": "#build=6357P/riser/no/none/2/600-platinum/120/0/manual",
+      "name": "build-a4",
+      "svg": true,
+      "visible": [".findings"],
+      "text": ["Keeps A4", "Nothing in the A3/A4 list binds"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 2}
+    },
+    {
+      "hash": "#build=6357P/riser/no/none/2/700-titanium/120/0/manual",
+      "name": "build-refused-outlet",
+      "svg": true,
+      "visible": [".verdict-refused"],
+      "text": ["Refused", "not for 100-120V outlet"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Sources", "BOSS-N1"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Riser or boot module", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get", "Play this build"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["A server for a room that is not a data hall"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/the-room-takes-the-parts",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["The room takes the parts"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

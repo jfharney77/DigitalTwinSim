@@ -212,6 +212,61 @@
       }
     },
     {
+      "hash": "#scenario=label-says-65w",
+      "name": "scenario-label-says-65w",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        "g.supply [data-supply='source'][data-id='psu']",
+        "g.supply [data-supply='sink'][data-id='panel']",
+        ".aio-note",
+        ".compare-panel"
+      ],
+      "text": [
+        "The label says 65 W",
+        "80 PLUS thresholds, not measurements",
+        "its pairing with this model is not confirmed"
+      ]
+    },
+    {
+      "hash": "#scenario=adapter-in-the-box",
+      "name": "scenario-adapter-in-the-box",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        "g.supply [data-supply='source'][data-id='charger']",
+        ".compare-panel"
+      ],
+      "text": [
+        "The adapter in the box",
+        "Pro Max 18 \u00b7 165 W adapter"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".thermal-grid > .thermal-col:nth-child(3)",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#lab=the-label-says-65w",
+      "name": "lab-the-label-says-65w",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "The label says 65 W",
+        "Run and grade"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
       "hash": "#run=1.hVHBat0wEPyXOSvg5zaB6urStNBAaAo-lB7W9tpPRF4JafVCMO_fi9zkNYVCj6PRzszubBiDzG6B3TCQKqfnz0xej_ejwh6axrw-90fYD43BeKS0cOph2_cVxnLvDz3s9bXBHNL6iUYNCRaeooYIgyWW70vsYQ91QGKBnclnNpDTyl0oUq0MYgpTqbYg71ieKDEMYi4dRRqdPvd7osYg0Xo7wL5rDfKRva_pI_n1G-c6LkGvspLyBIMiE6fsJv6bOBvkRycdxbuwc7mkmUauxFQSqQvyAHtoqx_LyaUgK9ekG2gdHIt2sG1rEOQrxctKkdP8ojiQJxn3ENGXZeHpi8BqKmyQQlg_DgQrxXuDrJS02y_7evizAZ9YNMP-2EBjDVRjsl49hfToA1Vh0gfYm8Zg3T1_q53Ilwu4fLbbXtal1-UtcDJzYhn5TzcvdHM-__y3yhuN_yn8Ag&t=70",
       "name": "shared-run",
       "svg": true,

@@ -26,7 +26,7 @@ from typing import Literal
 from pydantic import Field
 
 from twinkit.flow import FlowPath
-from twinkit.models import CamelModel
+from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
 
 RegionKind = Literal[
@@ -180,6 +180,50 @@ class PathModel(CamelModel):
     setup_ms: int
     transfer_ms: int
     socket_transfer_ms: int
+
+
+class CacheInputs(CamelModel):
+    """The registration-cache question (``app/regcache.py``). The buffer mix
+    is illustrative: equal buffers with Zipf popularity."""
+
+    buffers: int = Field(192, ge=1, le=1024)
+    alpha: float = Field(0.8, ge=0, le=2)
+    # Buffers the cache holds; at or above ``buffers`` the pool is pinned once.
+    cache: int = Field(64, ge=0, le=1024)
+    message_gb: float = camel("messageGb", default=1.0, ge=0.1, le=4)
+    pipelined: bool = False
+
+
+class CacheRow(CamelModel):
+    cache_buffers: int = camel("cacheBuffers")
+    hit_rate: float = camel("hitRate")
+    per_message_ms: float = camel("perMessageMs")
+    link_share: float = camel("linkShare")
+    link_gbps: int = camel("linkGbps")
+    pipelined_ms: float = camel("pipelinedMs")
+    pipelined_share: float = camel("pipelinedShare")
+
+
+class CachePlan(CamelModel):
+    inputs: CacheInputs
+    strategy: Literal[
+        "pin-per-message", "cache", "pipelining", "cache-and-pipelining",
+        "register-once",
+    ]
+    strategy_label: str = camel("strategyLabel")
+    hit_rate: float = camel("hitRate")
+    per_message_ms: float = camel("perMessageMs")
+    link_share: float = camel("linkShare")
+    link_gbps: int = camel("linkGbps")
+    pool_gb: float = camel("poolGb")
+    register_ms: int = camel("registerMs")
+    transfer_ms: float = camel("transferMs")
+    hidden_from_gb: float = camel("hiddenFromGb")
+    break_even_gb: float = camel("breakEvenGb")
+    table: list[CacheRow]
+    title: str
+    explanation: str
+    basis: str
 
 
 class TransferResponse(CamelModel):

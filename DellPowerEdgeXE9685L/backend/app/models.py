@@ -173,6 +173,29 @@ class PowerOnResponse(CamelModel):
     intro: str = ""
 
 
+class SharePoint(CamelModel):
+    """The heat split at one GPU load (DCI-209, ``sweep.py``)."""
+
+    # 0 is the trace's GPUs-near-idle step, 1 its full-load step.
+    utilisation: float = Field(ge=0, le=1)
+    power_watts: int
+    liquid_watts: int
+    air_watts: int
+    liquid_share_percent: float
+    coolant_rise_c: float
+    rack_air_kw: float = Field(alias="rackAirKw")
+    rack_liquid_kw: float = Field(alias="rackLiquidKw")
+
+
+class SweepResponse(CamelModel):
+    straight: list[SharePoint]
+    cube: list[SharePoint]
+    dell_capture_percent: int
+    gpus_per_rack: int
+    servers_per_rack: int
+    notes: list[str]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

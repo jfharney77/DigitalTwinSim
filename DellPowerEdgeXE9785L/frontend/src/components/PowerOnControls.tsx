@@ -1,3 +1,5 @@
+import type { TrafficPattern } from "../types";
+
 export function PowerOnControls({
   speed,
   running,
@@ -8,6 +10,10 @@ export function PowerOnControls({
   onPause,
   onStep,
   onReset,
+  patterns,
+  patternId,
+  meshed,
+  onPattern,
 }: {
   speed: number;
   running: boolean;
@@ -18,6 +24,11 @@ export function PowerOnControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  patterns: TrafficPattern[];
+  patternId: string | null;
+  // The 28 links are trained at this step; before that no pattern can run.
+  meshed: boolean;
+  onPattern: (id: string | null) => void;
 }) {
   return (
     <div className="an-panel">
@@ -54,6 +65,28 @@ export function PowerOnControls({
         only plays it back. Step walks one event at a time — longer
         real-world stages (waking the eight GPUs and training their
         HBM) stay on screen longer.
+      </div>
+      <h2 style={{ marginTop: 14 }}>Traffic on the mesh</h2>
+      <div className="btnrow pattern-picker" role="group" aria-label="Traffic pattern">
+        {patterns.map((p) => {
+          const on = meshed && p.id === patternId;
+          return (
+            <button
+              key={p.id}
+              className={on ? "primary" : ""}
+              aria-pressed={on}
+              disabled={!meshed}
+              onClick={() => onPattern(on ? null : p.id)}
+            >
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mini" style={{ marginTop: 6 }}>
+        {meshed
+          ? "Pick a pattern to see which links it uses; pick it again to clear."
+          : "Not available yet: the links train at the mesh step."}
       </div>
     </div>
   );

@@ -69,7 +69,11 @@ export type FramePhase =
   | "falling"
   | "crossing"
   | "held"
-  | "deep";
+  | "deep"
+  // the blur-cliff scenario
+  | "sharp"
+  | "straddle"
+  | "smeared";
 
 export type Band = "in" | "below" | "above";
 
@@ -102,9 +106,14 @@ export interface FrameRecord {
   variableRepeats: number;
   variableIntervalTicks: number;
   strobed: boolean;
+  // Persistence blur, pixels: as shown, and the same frame held.
+  blurPx: number;
+  heldBlurPx: number;
 }
 
 export interface FramesState {
+  blurPx: number;
+  heldBlurPx: number;
   step: number;
   phase: FramePhase;
   label: string;
@@ -256,4 +265,13 @@ export interface Explain {
   title: string;
   equation: string;
   explanation: string;
+}
+
+// GET /api/blur: what the smear strip is drawing.
+export interface BlurModel {
+  speedPxPerS: number;
+  formula: string;
+  title: string;
+  note: string;
+  limits: string;
 }

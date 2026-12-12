@@ -1,0 +1,103 @@
+/* TurboPanel. Chrome colours are --dell-* tokens; the limiter hues are the
+ * shared data palette (charts/vizpalette.css). */
+.tw-turbo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  color: var(--dell-text);
+}
+.tw-turbo h3,
+.tw-turbo p {
+  margin: 0;
+}
+.tw-turbo svg {
+  width: 100%;
+  height: auto;
+}
+.tw-turbo svg text {
+  fill: var(--dell-muted);
+  font-size: 11px;
+}
+.tw-turbo-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tw-turbo-tick {
+  stroke: var(--dell-muted);
+  fill: none;
+}
+.tw-turbo-power {
+  fill: none;
+  stroke-width: 3;
+  stroke: var(--viz-1);
+}
+.tw-turbo-power[data-binding="budget"] {
+  stroke: var(--viz-2);
+}
+.tw-turbo-power[data-binding="thermal"] {
+  stroke: var(--viz-3);
+}
+.tw-turbo-power[data-binding="rail"] {
+  stroke: var(--viz-4);
+}
+.tw-turbo-power[data-binding="demand"] {
+  stroke: var(--dell-muted);
+}
+.tw-turbo-temp {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.tw-turbo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.tw-turbo-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tw-turbo-swatch {
+  width: 14px;
+  height: 4px;
+  background: var(--viz-1);
+}
+.tw-turbo-swatch[data-binding="budget"] {
+  background: var(--viz-2);
+}
+.tw-turbo-swatch[data-binding="thermal"] {
+  background: var(--viz-3);
+}
+.tw-turbo-swatch[data-binding="rail"] {
+  background: var(--viz-4);
+}
+.tw-turbo-swatch[data-binding="demand"] {
+  background: var(--dell-muted);
+}
+.tw-turbo-swatch.temp {
+  height: 2px;
+  background: var(--dell-muted);
+}
+.tw-turbo-note {
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+.tw-turbo table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tw-turbo th,
+.tw-turbo td {
+  text-align: left;
+  vertical-align: top;
+  padding: 2px 12px 2px 0;
+  font-weight: 400;
+}

@@ -38,9 +38,11 @@ This is the deliberate inverse of `DellProMaxPlus/`, where the point is that
 everything stays on the device.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main,
+                drops,drops_panel,thermal}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{StackView,AnatomyPage,
-           CatalogPage,UseCasePage,SessionControls,SessionCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,SessionControls,SessionCounters,LevelControl,DropsPanel,
+           HeatPanel}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -51,7 +53,8 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8062` (override with `API_TARGET`).
   Trace endpoint is `GET /api/session` returning `SessionResponse`; also
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
-  `/api/health`. Pages: `/` (the session), `#anatomy`, `#components`,
+  `/api/health`, `/api/drops` and `/api/thermal?room=&mount=`. Pages: `#drops`,
+  `#anatomy/heat`, `/` (the session), `#anatomy`, `#components`,
   `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
   links.
 
@@ -123,7 +126,7 @@ good enough (the case that shows the price). The organisations are
 representative, not named customers.
 
 Reading levels: the anatomy overview, the session intro and all 12 trace steps
-are authored at all five levels; the tour intro and its 9 scripts at 1, 3 and
+are authored at all five levels; the tour intro and its 10 scripts at 1, 3 and
 5. Tour signature step: `nothing-on-the-endpoint`, pinned to trace step 6 (the
 save).
 
@@ -153,6 +156,39 @@ save).
   WorkSpaces).
 - Every session number (megabytes, Mbit/s, kbit/s, 28 ms, 40 s, 240 KB of
   policy) is illustrative.
+
+## What a link drop costs
+
+"A drop costs time but not work" is true for the 40 s drop the trace plays,
+and it has a condition: **the drop must end before the broker logs the
+disconnected session off**. `drops.py` puts an outage against three timers
+(the hold, the automatic reconnect, the logoff); the logoff counts from the
+end of the hold, so work is lost only past hold + logoff. The drop step
+carries `dropBand` (`hold`).
+
+Under the worked policy (Citrix's 180 s and 120 s defaults, and a one-hour
+logoff that is an estimate, not anyone's default), with lognormal outages of
+median 6 s and log-spread 1.6 (estimates): 98.32 % of drops are held, 0.95 %
+sign back in by themselves, 0.72 % (about 1 in 140) need a sign-in by hand and
+0.003 % lose work. Mean outage 21.6 s, mean pause 21.9 s. Shortening the hold
+to 60 s adds 0.72 s to the mean pause and takes hand sign-ins to 1.67 %.
+
+Citrix as shipped does not log disconnected sessions off at all. Azure Virtual
+Desktop retries for about 30 s and then asks. Omnissa's pages refused the
+read, so its row is a placeholder, hatched on screen.
+
+## The fanless box
+
+`twinkit/thermal/passive.py` (physics) and `thermal.py` (this box) model three
+guesses: an aluminium top, a steel shell, and a vented plastic shell. Dell's
+pages that were read name no shell material, vents, pad or operating range, so
+none of the three is claimed to be the product. In all of them the touch limit
+(48 C, an estimate; IEC 62368-1 was not read) is reached at fewer watts than
+Intel's 105 C junction. With the aluminium top: 7.66 W flat and 6.57 W
+standing in a 25 C room, 4.16 and 3.62 W at 35 C. Behind a monitor is modelled
+as standing in air 10 K warmer. A 2 mm plastic face spreads heat about 6 mm and
+works at 8 % of a face at pad temperature. `python3 tools/passive_tables.py`
+regenerates the spreading and watts tables with a finite-difference fin.
 
 Cross-references: `DellProMaxPlus/` (the inverse: everything stays on the
 device), `DellNativeEdge/` (the same check-in-and-take-policy idea for edge

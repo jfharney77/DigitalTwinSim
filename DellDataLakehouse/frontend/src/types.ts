@@ -160,3 +160,34 @@ export interface Counterfactual {
   anatomy: LakehouseAnatomy;
   litWith: Record<string, string[]>;
 }
+
+// DCI-185: GET /api/compaction.
+export interface CompactionRow {
+  intervalH: number;
+  costPerHourS: number;
+  peakFiles: number;
+  meanExtraS: number;
+  isOptimum: boolean;
+}
+
+export interface CompactionResponse {
+  filesPerH: number;
+  hotShare: number;
+  compactionCostS: number;
+  intervalH: number;
+  costPerHourS: number;
+  peakFiles: number;
+  meanExtraS: number;
+  optimumH: number;
+  optimumCostPerHourS: number;
+  maxExtraS: number;
+  latencyCapH: number;
+  withinCap: boolean;
+  rows: CompactionRow[];
+  curve: { intervalH: number; costPerHourS: number }[];
+  sawtoothStepMin: number;
+  sawtooth: number[];
+  ledgerNote: string;
+  note: string;
+  sources: { label: string; url: string }[];
+}

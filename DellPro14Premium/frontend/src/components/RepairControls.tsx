@@ -3,6 +3,7 @@ export function RepairControls({
   running,
   done,
   phaseLabel,
+  boxed,
   onSpeed,
   onRun,
   onPause,
@@ -13,6 +14,7 @@ export function RepairControls({
   running: boolean;
   done: boolean;
   phaseLabel: string;
+  boxed: boolean;
   onSpeed: (s: number) => void;
   onRun: () => void;
   onPause: () => void;
@@ -51,9 +53,10 @@ export function RepairControls({
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         The repair is a fixed trace computed by the backend; Run only plays
-        it back. Step walks one stretch at a time. The repair itself stays
-        on screen longest, because it is the slowest part: a person working
-        through a remote screen.
+        it back. Step walks one stretch at a time.{" "}
+        {boxed
+          ? "On this build the last stretch stays on screen longest: it is the round trip."
+          : "The repair itself stays on screen longest, because it is the slowest part: a person working through a remote screen."}
       </div>
     </div>
   );

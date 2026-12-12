@@ -33,6 +33,46 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/manuals/en-us/secure-connect-gateway-ve/pm_5.x_ug/policies?guid=guid-a744cd3b-4b75-4346-89b6-84131816ea9d&lang=en-us",
+  "label": "Dell: Policy Manager 5.x User's Guide, Policies (Pending Timeout in minutes; administrators are emailed)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "Pending Timeout in minutes, no default or range found",
+   "policy manager administrators are emailed"
+  ],
+  "citedIn": [
+   "backend/app/coverage.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/secure-connect-gateway-ve/pm_5.x_ug/requests?guid=guid-92f1880d-16b1-4884-8ca2-75266cff2d2e&lang=en-us",
+  "label": "Dell: Policy Manager 5.x User's Guide, Requests (unanswered requests are denied after the timeout and audited)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "unanswered request is denied after the policy timeout and audited"
+  ],
+  "citedIn": [
+   "backend/app/coverage.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/secure-connect-gateway-ve/scg_rest_api_guide/maintenance-mode?guid=guid-489ddd1d-8482-42f5-b470-c870a142e1c4&lang=en-us",
+  "label": "Dell: SCG REST API Guide, maintenance mode (more than nine alerts for a device)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "automatic maintenance mode for a device with more than nine alerts"
+  ],
+  "citedIn": [
+   "backend/app/storm.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/manuals/en-us/secure-connect-gateway/scg_iapg/policy-manager-for-secure-connect-gateway?guid=guid-dbfc55c0-2e5d-443e-98e2-b6bfb42e4890&lang=en-us",
   "label": "Dell — Infrastructure and Alert Policy Guide: Policy Manager for Secure Connect Gateway (HTTPS listener, default port 8443; polling and caching; ask-for-approval email; cached policy enforced when Policy Manager is unavailable; denying file transfers blocks alerts)",
   "publisher": "dell.com",
@@ -63,6 +103,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/secure-connect-gateway/scg_ve_tsg/system-requirements?guid=guid-0a8988da-1bd4-4df7-910a-a98d60ce0bec&lang=en-us",
+  "label": "Dell: Virtual Edition Troubleshooting Guide, system requirements (8,250 devices; 100 devices per multiple-device collection)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "8,250 devices per gateway",
+   "up to 100 devices selectable for one collection"
+  ],
+  "citedIn": [
+   "backend/app/storm.py"
   ]
  },
  {

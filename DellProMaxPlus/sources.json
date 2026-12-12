@@ -24,6 +24,49 @@
   ]
  },
  {
+  "url": "https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/llama4/configuration_llama4.py",
+  "label": "Hugging Face Transformers: Llama 4 text configuration (layer shape and pattern)",
+  "publisher": "raw.githubusercontent.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "48 layers, 8 KV heads, head dimension 128, 8,192-token chunks",
+   "every fourth layer (no rotary embedding) attends to the whole context; the other 36 are chunked"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/context.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/quic/efficient-transformers/main/QEfficient/transformers/models/llama4/modeling_llama4.py",
+  "label": "Qualcomm efficient-transformers: Llama 4 modeling (chunked positions)",
+  "publisher": "raw.githubusercontent.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "rotary layers address the cache by position modulo the chunk size"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/context.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/quic/efficient-transformers/main/QEfficient/transformers/models/modeling_auto.py",
+  "label": "Qualcomm efficient-transformers: export code (one KV cache shape for every layer)",
+  "publisher": "raw.githubusercontent.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "the public export allocates one KV cache shape for every layer; per-layer shapes are a TODO"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/context.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/blog/reimagining-ai-discrete-npu-power-with-dell-pro-max/",
   "label": "Dell — Reimagining AI: discrete NPU power with Dell Pro Max",
   "publisher": "dell.com",

@@ -59,3 +59,17 @@ one die does with a matmul).
 The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
 
 - `hgx-b200-board`: An NVIDIA HGX B200 eight-GPU baseboard on a display table, outside any server: eight tall GPU heatsinks in two rows of four, with the NVLink switch chips under the low heatsinks in front. This is one of the baseboards the XE9680 is built around, not a photo of the Dell chassis. Credit: Pokiiri · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg).
+
+## What the wall costs an all-reduce (DCI-230)
+
+`GET /api/allreduce?bytes=&servers=&nicsPerServer=&board=` and the card at the
+foot of the Use cases page (linked from the fabric stop of the tour). For 1 GB
+on H100 boards: 3.89 ms inside one server, 8.58 ms across 16 servers with one
+400 GbE NIC per GPU, 41.39 ms if the eight GPUs shared one NIC. These are
+bandwidth-only estimates and lower bounds (no latency, protocol overhead or
+congestion), on one textbook schedule that a collective library need not
+choose. With fewer NICs than GPUs the extra NVLink hop to the NIC-owning GPUs
+is not charged. The arithmetic is in `backend/app/collective.py`; the two
+bandwidths are `NVLINK_GBPS_BIDIR` and `NIC_GBITS` in `engine.py`, which the
+copy formats, so the sentences and the numbers cannot drift. The power-on
+trace is unchanged.

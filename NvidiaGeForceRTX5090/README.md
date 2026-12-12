@@ -92,6 +92,32 @@ against the engine (`test_catalog.py`); the tour meets
 (`test_tour.py`); reading levels are authored at all five on the overview
 and every trace step, and at 1/3/5 on the tour (`test_leveling.py`).
 
+## The six pins over time (`app/contact.py`)
+
+`GET /api/connector`, shown as "Pins over time" on the use-case page, beside
+an unchanged trace. It replaces the single divider with six paths (card
+contact, wire, supply contact), lumped temperatures and heat-driven contact
+wear. The derivations, tables and sources are in
+[`spec_contact.md`](spec_contact.md); `tools/rtx5090_contact_tables.py`
+recomputes them. The wire's resistance is from PowerStream's table
+(https://www.powerstream.com/Wire_Size.htm).
+
+What it finds, under estimated constants:
+
+- With the wire in the path, the sharing table's 1 and 11 mΩ contacts give
+  10.7 A on the good pins, not 19.85 A. 22 A needs four contacts that barely
+  touch.
+- One worsening contact's own heat peaks (17.9 mΩ here); all six wearing
+  together reach a point with no steady temperature.
+- "Wear evens the pins out" and "the last wire runs away with five open" hold
+  at the estimates but not across their ranges.
+- At the estimates the model's rise at 9.2 A is 33 K, over the design guide's
+  30 K limit.
+
+The aging rate is not calibrated: model years are not a forecast. The sharing
+table's uneven case is outside the guide's contact limit (under 6 mΩ); the
+"honest half" above has not been reworded.
+
 ## Where research changed the brief
 
 - **Each sense code has two limits, not one.** The specification gives a

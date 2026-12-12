@@ -17,6 +17,26 @@
   }
  },
  "components": {
+  "Dell14S": {
+   "bundleGzipBytes": {
+    "current": 84245,
+    "ceiling": 101094
+   },
+   "traceBytes": {
+    "current": 5169,
+    "ceiling": 7217
+   }
+  },
+  "Dell27Plus4K": {
+   "bundleGzipBytes": {
+    "current": 83848,
+    "ceiling": 100618
+   },
+   "traceBytes": {
+    "current": 9255,
+    "ceiling": 11303
+   }
+  },
   "DellAlienware": {
    "bundleGzipBytes": {
     "current": 91082,
@@ -327,6 +347,16 @@
     "ceiling": 554721
    }
   },
+  "DellPowerEdgeR760xa": {
+   "bundleGzipBytes": {
+    "current": 87622,
+    "ceiling": 105147
+   },
+   "traceBytes": {
+    "current": 9781,
+    "ceiling": 11829
+   }
+  },
   "DellPowerEdgeR760xd2": {
    "bundleGzipBytes": {
     "current": 84849,
@@ -397,6 +427,16 @@
     "ceiling": 14494
    }
   },
+  "DellPowerEdgeR7725xd": {
+   "bundleGzipBytes": {
+    "current": 83972,
+    "ceiling": 100767
+   },
+   "traceBytes": {
+    "current": 8820,
+    "ceiling": 10868
+   }
+  },
   "DellPowerEdgeR960": {
    "bundleGzipBytes": {
     "current": 82670,
@@ -437,6 +477,16 @@
     "ceiling": 38244
    }
   },
+  "DellPowerEdgeT360": {
+   "bundleGzipBytes": {
+    "current": 84044,
+    "ceiling": 100853
+   },
+   "traceBytes": {
+    "current": 14406,
+    "ceiling": 17288
+   }
+  },
   "DellPowerEdgeT560": {
    "bundleGzipBytes": {
     "current": 84121,
@@ -455,6 +505,16 @@
    "traceBytes": {
     "current": 15673,
     "ceiling": 18808
+   }
+  },
+  "DellPowerEdgeXE8640": {
+   "bundleGzipBytes": {
+    "current": 84509,
+    "ceiling": 101411
+   },
+   "traceBytes": {
+    "current": 8111,
+    "ceiling": 10159
    }
   },
   "DellPowerEdgeXE8812": {
@@ -509,12 +569,12 @@
   },
   "DellPowerEdgeXE9785L": {
    "bundleGzipBytes": {
-    "current": 82986,
-    "ceiling": 99584
+    "current": 85714,
+    "ceiling": 102857
    },
    "traceBytes": {
-    "current": 10491,
-    "ceiling": 12590
+    "current": 14271,
+    "ceiling": 17126
    }
   },
   "DellPowerEdgeXR5610": {
@@ -815,6 +875,16 @@
    "traceBytes": {
     "current": 8066,
     "ceiling": 10114
+   }
+  },
+  "DellProMaxSlim": {
+   "bundleGzipBytes": {
+    "current": 87221,
+    "ceiling": 104666
+   },
+   "traceBytes": {
+    "current": 15460,
+    "ceiling": 18552
    }
   },
   "DellProMaxTowerT2": {

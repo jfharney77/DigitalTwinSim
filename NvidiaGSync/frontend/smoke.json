@@ -93,6 +93,29 @@
       }
     },
     {
+      "hash": "#scenario=blur-cliff&phase=straddle",
+      "name": "scenario-blur-cliff",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-note",
+        ".blur-strip svg"
+      ],
+      "text": [
+        "Watch: pixels of smear",
+        "Across the floor: the smear flips every frame",
+        "Smear on a moving picture, frame by frame",
+        "2.6 px",
+        "10.9 px"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

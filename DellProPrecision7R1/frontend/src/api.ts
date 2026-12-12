@@ -1,12 +1,13 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  SeatsResponse,
   SessionResponse,
   StackAnatomy,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
-import type { TourResponse } from "@twinsim/twin-ui";
+import type { TourResponse, TurboData } from "@twinsim/twin-ui";
 
 const BASE = "/api";
 
@@ -44,5 +45,19 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The processor's first minutes (DCI-173) and seats per link (DCI-225). Both
+// are separate from the session trace.
+export async function fetchTurbo(inlet: string): Promise<TurboData> {
+  const r = await apiFetch(`${url("/turbo")}&inlet=${inlet}`);
+  if (!r.ok) throw new Error(`turbo ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSeats(): Promise<SeatsResponse> {
+  const r = await apiFetch(url("/seats"));
+  if (!r.ok) throw new Error(`seats ${r.status}`);
   return r.json();
 }

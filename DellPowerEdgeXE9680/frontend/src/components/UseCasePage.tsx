@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchAnatomy, fetchCatalog, fetchUseCases } from "../api";
 import { useLevel } from "../level";
+import { AllReducePanel } from "./AllReducePanel";
 import { ChassisView } from "./ChassisView";
 import type {
   CatalogCategory,
@@ -125,6 +126,7 @@ export function UseCasePage() {
             </table>
           </div>
         )}
+        <AllReducePanel />
       </div>
 
       <aside className="controls">

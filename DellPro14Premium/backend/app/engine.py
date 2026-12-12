@@ -17,6 +17,11 @@ is a laptop in a box: ``shipments()`` counts those, for this laptop
 (``devicesShipped``, which exists to be zero) and for the same steps on a
 laptop with no out-of-band channel (``shippedWithoutOob``).
 
+``simulate(model=..., config=...)`` runs the same ten steps for a Dell Pro
+14 Plus (PB14250) configuration from ``models_catalog.py``. A card with no
+vPro label has no AMT, so no step that needs control below the operating
+system can be served, and the laptop is shipped (``plus_steps.py``).
+
 ``os_hops()`` counts the hops of a management path that are Windows or the
 SSD it lives on, from the path data in the anatomy.
 """
@@ -25,7 +30,9 @@ from __future__ import annotations
 
 from .anatomy import ANATOMY
 from .leveling import L
-from .models import RepairState
+from .models import LaptopConfig, RepairState
+from .models_catalog import DEFAULT_MODEL, PLUS_MODEL, config_by_id
+from .plus_steps import boxed_steps, plus_poweron_description
 
 #: The alternative, in working days: box, courier, bench, courier. Illustrative.
 SHIP_ROUND_TRIP_DAYS = 5.0
@@ -43,17 +50,38 @@ _PATHS = {p.id: p for p in ANATOMY.paths}
 FLEET = dict(provisioned=True, on_ac=True, network="wifi")
 
 
+#: Networks the management engine can be reached over. Wired was added after
+#: reading, for the Pro 14 Plus (2026-12-11): Dell's owner's manual lists an
+#: Intel I219-LM controller "for vPRO configurations" (I219-V otherwise),
+#: Intel's product page marks the I219-LM as supported under vPro, and Intel's
+#: AMT developer guide describes AMT on a shared Intel Ethernet adapter, with
+#: the same AC rule in sleep and off. None of the three says in one sentence
+#: "AMT works over this laptop's port": that is the twin's reading of them.
+OOB_NETWORKS = ("wifi", "ethernet")
+IN_BAND_NETWORKS = ("wifi", "cellular", "ethernet")
+
+
 def reachable(
-    *, provisioned: bool, host_on: bool, os_running: bool, on_ac: bool, network: str
+    *,
+    provisioned: bool,
+    host_on: bool,
+    os_running: bool,
+    on_ac: bool,
+    network: str,
+    vpro: bool = True,
 ) -> tuple[bool, bool]:
     """(in-band, out-of-band) reachability.
 
     In-band needs Windows running and any network Windows can use, cellular
-    included. Out-of-band needs AMT provisioned, Wi-Fi (the management
-    engine cannot drive the 5G modem), and power to the engine: the host
-    being on, or AC when it is off (Intel's mobile power policy)."""
-    in_band = os_running and network in ("wifi", "cellular")
-    out_of_band = provisioned and network == "wifi" and (host_on or on_ac)
+    included. Out-of-band needs a vPro machine with AMT provisioned, Wi-Fi or
+    Ethernet (the management engine cannot drive the 5G modem), and power to
+    the engine: the host being on, or AC when it is off (Intel's mobile power
+    policy). ``network="ethernet"`` is a property of the deployment; whether a
+    build has an RJ45 port at all is in ``models_catalog.py``."""
+    in_band = os_running and network in IN_BAND_NETWORKS
+    out_of_band = (
+        vpro and provisioned and network in OOB_NETWORKS and (host_on or on_ac)
+    )
     return in_band, out_of_band
 
 
@@ -725,16 +753,52 @@ def _steps() -> list[dict]:
     ]
 
 
-def shipments(*, provisioned: bool, on_ac: bool, network: str) -> list[int]:
+def _config_for(model: str, config: str | None) -> LaptopConfig | None:
+    """The Pro 14 Plus card a trace runs on; ``None`` for the Pro 14 Premium.
+    ``KeyError`` for a model or configuration that does not exist."""
+    if model == DEFAULT_MODEL:
+        if config is not None:
+            raise KeyError(f"{model} has no configuration {config!r}")
+        return None
+    if model != PLUS_MODEL:
+        raise KeyError(f"unknown model {model!r}")
+    card = config_by_id(config)
+    if card is None:
+        raise KeyError(f"unknown configuration {config!r} for {model}")
+    return card
+
+
+def _steps_for(card: LaptopConfig | None) -> list[dict]:
+    """The ten stretches as they run on one machine."""
+    steps = _steps()
+    if card is None:
+        return steps
+    if not card.vpro:
+        return boxed_steps(steps, card, SHIP_ROUND_TRIP_DAYS)
+    for s in steps:
+        if s["phase"] == "poweron":
+            s["description"] = plus_poweron_description(card)
+    return steps
+
+
+def shipments(
+    *,
+    provisioned: bool,
+    on_ac: bool,
+    network: str,
+    vpro: bool = True,
+    steps: list[dict] | None = None,
+) -> list[int]:
     """Cumulative laptops shipped, step by step, for a laptop deployed this
     way. A step whose need no channel can meet puts the laptop in a box;
     it is counted once, since a boxed laptop takes no further steps."""
     shipped = 0
     out: list[int] = []
-    for s in _steps():
+    for s in _steps() if steps is None else steps:
         in_band, oob = reachable(
             provisioned=provisioned, host_on=s["host_on"],
             os_running=s["os_running"], on_ac=on_ac, network=network,
+            vpro=vpro,
         )
         if shipped == 0 and channel_for(s["need"], in_band, oob) is None:
             shipped = 1
@@ -742,15 +806,18 @@ def shipments(*, provisioned: bool, on_ac: bool, network: str) -> list[int]:
     return out
 
 
-def simulate() -> list[RepairState]:
+def simulate(model: str = DEFAULT_MODEL, config: str | None = None) -> list[RepairState]:
     """The repair as pure data, with reachability computed at every step."""
-    shipped = shipments(**FLEET)
-    without = shipments(**{**FLEET, "provisioned": False})
+    card = _config_for(model, config)
+    vpro = True if card is None else card.vpro
+    steps = _steps_for(card)
+    shipped = shipments(**FLEET, vpro=vpro, steps=steps)
+    without = shipments(**{**FLEET, "provisioned": False}, vpro=vpro, steps=steps)
     states: list[RepairState] = []
     elapsed = 0.0
-    for i, s in enumerate(_steps()):
+    for i, s in enumerate(steps):
         in_band, oob = reachable(
-            host_on=s["host_on"], os_running=s["os_running"], **FLEET
+            host_on=s["host_on"], os_running=s["os_running"], vpro=vpro, **FLEET
         )
         channel = channel_for(s["need"], in_band, oob) or "none"
         path = s["path"] if channel != "none" else None

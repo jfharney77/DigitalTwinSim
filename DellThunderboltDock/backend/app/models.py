@@ -57,7 +57,10 @@ DockPhase = Literal[
 PdMode = Literal["none", "default-5v", "spr", "epr", "dell-extended"]
 
 # Which kind of laptop is on the cable (for the contrast table).
-HostClass = Literal["dell-300", "epr-48v", "epr-36v", "epr-28v", "spr-20v"]
+HostClass = Literal[
+    "dell-300", "epr-48v", "epr-36v", "epr-28v", "spr-20v",
+    "wd25-dell", "wd25-other",  # DCI-202, served only for ?model=wd25
+]
 
 
 class Photo(CamelModel):
@@ -226,3 +229,44 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- DCI-202: the WD25, the USB-C sibling. Served only for ?model=wd25, so the
+# Thunderbolt answer carries no new keys. ----------------------------------
+
+DockModel = Literal["sd25tb5", "wd25"]
+
+
+class Wd25State(DockState):
+    """One moment of the WD25's plug-in: the same ledgers, plus what the
+    lanes are doing."""
+
+    # DisplayPort lanes the cable is carrying: 0 before Alt Mode, then 2.
+    dp_lanes: int = camel("dpLanes", ge=0, le=4)
+    # What the lit screens reserve, and what the lanes can give to streams.
+    stream_gbps: float = camel("streamGbps")
+    stream_budget_gbps: float = camel("streamBudgetGbps")
+    # Why the last request was refused; empty where nothing was.
+    refused: str = ""
+
+
+class DisplayFitRow(CamelModel):
+    screens: int
+    mode: str
+    timing: str
+    dsc: bool
+    pixel_clock_mhz: float = camel("pixelClockMhz")
+    need_gbps: float = camel("needGbps")
+    fits_two_lanes: bool = camel("fitsTwoLanes")
+    fits_four_lanes: bool = camel("fitsFourLanes")
+    # What Dell's table says about the row.
+    dell: str
+
+
+class Wd25Response(DockResponse):
+    trace: list[Wd25State]
+    model: DockModel = "wd25"
+    modes: list[DisplayFitRow] = Field(default_factory=list)
+    stream_budget_gbps: float = camel("streamBudgetGbps", default=0.0)
+    dsc_ratio: float = camel("dscRatio", default=3.0)
+    notes: list[str] = Field(default_factory=list)

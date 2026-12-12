@@ -6,6 +6,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { DpuView } from "./components/DpuView";
+import { attemptsSoFar } from "./attemptGlyphs";
 import { TenantControls } from "./components/TenantControls";
 import { TenantCounters } from "./components/TenantCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -94,6 +95,7 @@ export function App() {
     null,
   );
   const [modes, setModes] = useState<ModeRow[]>([]);
+  const [armTotal, setArmTotal] = useState(16);
   // Which trace is playing: the happy path or the failure scenario. The hash
   // is the source of truth (the picker only rewrites it), so a scenario is
   // always a link somebody can share.
@@ -142,6 +144,7 @@ export function App() {
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setModes(po.modes);
+        setArmTotal(po.dpuArmCores);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const s = initialStepFromHash(po.trace);
@@ -411,6 +414,11 @@ export function App() {
                   onSelect={setRegionId}
                   tasks={state?.tasks}
                   hostile={state?.hostHostile}
+                  attempts={attemptsSoFar(trace, cursor)}
+                  armBusy={state?.dpuArmCoresBusy}
+                  armTotal={armTotal}
+                  slowPath={state ?? undefined}
+                  level={level}
                   overlay={
                     <FlowLayer
                       paths={anatomy.flowPaths}
@@ -465,7 +473,11 @@ export function App() {
                 pills: every one of them stays right of the thin PCIe link.
                 Watch the bottom right too: the operator reaches the card
                 through its own port, and that path never lights a block on
-                the left. Click a block to pin what it is.
+                the left. From the compromise on, each red arrow is one thing
+                the host tried: a bar marks where it stopped. The cells in
+                the Arm block are the card's busy cores, and the bar on the
+                pipeline is the share of packets those cores ever saw. Click
+                a block to pin what it is.
               </div>
             </div>
           </div>

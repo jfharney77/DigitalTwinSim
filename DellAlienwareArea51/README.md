@@ -165,3 +165,14 @@ card does with the power).
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.
+
+## The air on the map
+
+The airflow page draws one arrow per fan bank and rear opening, as wide as its
+CFM, a 0 to 16 Pa pressure column with the square law p = (Q / 120)², and ticks
+along the seams that point out while the case is above room pressure. The chips
+above the map redraw it for the other two fan layouts at full speed (a what-if;
+the trace does not change). The geometry is `frontend/src/airGlyphs.ts`, tested
+by `npm test` against figures saved from the backend. Every CFM figure is
+illustrative, so the widths show proportions, and the ticks mark where a sealed
+case can still leak, not measured leaks.

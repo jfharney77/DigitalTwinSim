@@ -213,3 +213,47 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class FactoryStage(CamelModel):
+    """One stage of an order's life, from the trace's own clock (DCI-215)."""
+
+    id: str
+    label: str
+    hours: float
+
+
+class FactoryRow(CamelModel):
+    rate_per_week: float
+    test_busy_percent: float
+    integration_busy_percent: float
+    station_wait_hours: float | None  # the test alone, random arrivals
+    integration_wait_hours: float | None
+    test_wait_hours: float | None
+    lead_time_hours: float | None  # None: the queue grows without limit
+    method: str  # "exact", "approximate", "simulated" or "unstable"
+
+
+class Factory(CamelModel):
+    rate_per_week: float
+    test_bays: int
+    retest_percent: float
+    arrivals: str
+    stages: list[FactoryStage]
+    mean_test_hours: float
+    integration_bays_needed: int
+    test_bays_needed: int
+    max_racks_per_week: float
+    selected: FactoryRow
+    table: list[FactoryRow]
+    line_note: str
+    station_note: str
+    labels_note: str
+
+
+class FactoryRequest(CamelModel):
+    rate_per_week: float = Field(default=2, ge=0.1, le=4)
+    test_bays: int = Field(default=1, ge=1, le=4)
+    retest_pct: float = Field(default=10, ge=0, le=50)
+    arrivals: Literal["random", "scheduled"] = "random"
+    level: int = Field(default=3, ge=1, le=5)

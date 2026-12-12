@@ -25,6 +25,12 @@ def validate(scenario: Scenario) -> list[Validation]:
             message="The Pro Max Plus is a mobile workstation — laptop only.",
             source="Dell Pro Max Plus product line (physics_specs/07)",
         ))
+    elif (cfg.product == "pro") != (cfg.form_factor == "aio"):
+        out.append(Validation(
+            rule_id="form-factor", level="error",
+            message="This model's only Dell Pro machine is the Pro 24 All-in-One, and its only all-in-one.",
+            source="Dell Pro 24 All-in-One QC24250 (app/pro24.py)",
+        ))
     else:
         out.append(Validation(
             rule_id="form-factor", level="ok",
@@ -92,7 +98,7 @@ def validate(scenario: Scenario) -> list[Validation]:
             + C("base_laptop_w")
             + C("ram_w_per_16gb") * cfg.ram_gb / 16
             + C("nvme_w_each") * cfg.nvme_count
-            + C("fan_count_laptop") * C("fan_pmax_laptop_w")
+            + (cfg.fan_count or C("fan_count_laptop")) * C("fan_pmax_laptop_w")
         )
         if full_draw > cfg.charger_w:
             out.append(Validation(
@@ -158,8 +164,34 @@ def validate(scenario: Scenario) -> list[Validation]:
                 source="estimate — spec 07",
             ))
 
+    # Rule 5a — the all-in-one's internal supply (DCI-162).
+    if cfg.form_factor == "aio":
+        pl2 = cfg.cpu_pl2_w if cfg.cpu_pl2_w is not None else cfg.cpu_pl1_w * C("pl2_multiplier")
+        peak = (
+            pl2 + cfg.panel_w + C("base_aio_w")
+            + C("ram_w_per_16gb") * cfg.ram_gb / 16
+            + C("nvme_w_each") * cfg.nvme_count
+            + (cfg.fan_count or C("fan_count_aio")) * C("fan_pmax_aio_w")
+        )
+        out.append(Validation(
+            rule_id="psu", level="warning" if peak > cfg.psu_capacity_w else "ok",
+            message=(
+                f"Worst-case burst ≈ {peak:.0f} W against the {cfg.psu_capacity_w} W internal supply"
+                + (" — the supply will trip if it is sustained." if peak > cfg.psu_capacity_w else ".")
+            ),
+            source="estimate for the panel and platform; Intel's figure for the burst",
+        ))
+        if cfg.psu_capacity_w != 160:
+            out.append(Validation(
+                rule_id="psu-pairing", level="warning",
+                message=(
+                    f"Supply pairing to confirm: the QC24250 owner's manual lists only a 160 W "
+                    f"80 PLUS Bronze supply, so the {cfg.psu_capacity_w} W choice is a what-if."
+                ),
+                source="Dell Pro 24 All-in-One QC24250 owner's manual, power ratings (app/pro24.py)",
+            ))
     # Rule 5 — desktop PSU capacity (warn, then simulate the trip).
-    if not laptop:
+    elif not laptop:
         full_draw = (
             cfg.cpu_pl1_w * C("pl2_multiplier")
             + cfg.gpu_tgp_w * C("gpu_boost_multiplier")

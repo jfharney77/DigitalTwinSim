@@ -33,9 +33,9 @@ air-term-deleted identity; `DellPowerRack/` (a sibling being built in the
 same round) covers the rack family as a product.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,branches,scenarios,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{RackView,AnatomyPage,
-           CatalogPage,UseCasePage,BringUpControls,BringUpCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,BringUpControls,BringUpCounters,BranchPanel,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -105,6 +105,43 @@ Tour (`test_tour.py`): signature step `switch-joins-the-loop`, whose
 out in coolant, none to air"; the longest stage gets its own beat; the beats
 run coolant, then power, then links; the closing beat never states the rack
 as shipping.
+
+## One starved switch (DCI-205)
+
+The bring-up treats the eight switches as identical branches.
+`app/branches.py` lets one of them have `k` times the normal resistance, with
+`dp = R q^2` on a shared manifold, so flow goes as `1/sqrt(k)`.
+
+- `GET /api/branches` and the `#branches` page: pick a switch, a factor (1, 2,
+  3, 4, 9, 25 or 100) and a pump behaviour; eight bars of flow and rise, and
+  beside them what the rack meter sees.
+- `GET /api/bringup?scenario=starved-branch` (`#scenario=starved-branch`,
+  listed by `GET /api/scenarios`): the healthy trace plus one step with `k = 4`
+  on switch 5 under constant flow. Only that step carries `branchFlowLpm` and
+  `branchRiseC`. The healthy trace is unchanged.
+
+| k | holds flow: branch L/min, rise | rack | holds pressure: branch L/min, rise | rack L/min, mixed rise |
+|---|---|---|---|---|
+| 1 | 5.70, 8.7 °C | 45.6, 8.7 °C | 5.70, 8.7 °C | 45.6, 8.7 °C |
+| 2 | 4.18, 11.9 °C | 45.6, 8.7 °C | 4.03, 12.3 °C | 43.9, 9.1 °C |
+| 4 | 3.04, 16.4 °C | 45.6, 8.7 °C | 2.85, 17.5 °C | 42.8, 9.3 °C |
+| 9 | 2.07, 24.0 °C | 45.6, 8.7 °C | 1.90, 26.2 °C | 41.8, 9.5 °C |
+| 100 | 0.64, 77.5 °C | 45.6, 8.7 °C | 0.57, 87.3 °C | 40.5, 9.8 °C |
+
+- With the flow held, the rack's flow meter and mixed return do not move at any
+  factor. The manifold pressure difference does rise (16.5 psi healthy, 18.8
+  psi at `k = 4`), so a pressure gauge would show a change, without saying
+  which branch.
+- A 12 °C rise limit is reached at `k = 2.04` with flow held (1.89 with
+  pressure held); 15 °C at `k = 3.32` (2.95).
+- **NVIDIA's:** 5.7 L/min, 3.3 kW, 16.5 psi, 45 °C maximum supply. **The
+  twin's estimates:** the quadratic law (a bound only where the branch is
+  nearly closed), the two pump behaviours, the 12 and 15 °C limits, an ideal
+  manifold, and the coolant table below.
+- NVIDIA's liquid cooling specifications page was read again on 2026-12-12: it
+  states no maximum return temperature and no temperature rise. A web search
+  the same day found no Dell material saying whether its CDU holds flow or
+  pressure.
 
 ## Sourced, illustrative, unpublished
 

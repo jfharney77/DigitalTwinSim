@@ -67,9 +67,10 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8086` (override with `API_TARGET`).
   Trace endpoint is `GET /api/support` returning `SupportResponse`; also
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
-  `/api/health`. Pages: `/` (the fault's life), `#anatomy`, `#components`,
-  `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
-  links.
+  `/api/health`, `/api/coverage`, `/api/storm`. Pages: `/` (the fault's
+  life), `#anatomy`, `#components`, `#usecases`, `#tour`, `#tour/<stepId>`,
+  `#scenario=alert-storm`, `#approval/<coverage>/<day-HHMM>[/<timeout>]`, and
+  `#phase=<name>` / `#step=N` deep links.
 
 Phase order:
 `watch → alert → forward → case → dispatch → request → policy → tunnel → session → closed`
@@ -213,3 +214,44 @@ No product photos ship. Tour signature step: `opened-from-the-inside`.
 ## Photos
 
 None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## The alert storm (`app/storm.py`, DCI-169)
+
+400 servers raise one alert each, together. The gateway runs `c` collections at
+a time, each taking `D` minutes, and finished collections share the uplink. The
+last case opens at `max(K*D + r*s, N*s + D)`, with `K = ceil(N/c)`,
+`r = N - (K-1)*c` and `s` the minutes one collection needs on the whole link.
+`tests/test_storm.py` checks that formula against the event simulation. At the
+defaults (12 MB illustrative; D = 4 min and c = 5 estimates; 20 Mbit/s) the
+last case opens at 320 min and the collections set the wait.
+
+Two things differ from the DCI-169 text. Its formula put one collection's
+upload, not the last wave's `r`, in the first term, so at c = 20 it printed 20
+and 80 min where the queue gives 21.6 and 81.6. And with arrivals spread out,
+the all-at-once figure is a floor on the last case counted from the first
+alert, not a ceiling.
+
+Dell, read through fetch summaries on 2026-12-11: 8,250 devices per gateway and
+up to 100 devices in one manual multiple-device collection (Virtual Edition
+Troubleshooting Guide); automatic maintenance mode for a device with more than
+nine alerts (REST API Guide). No collection duration, collection size,
+concurrency limit or cross-device grouping was found, so the "one incident"
+figure is a what-if. A search summary of a third-party copy of the User's Guide
+mentions 10 parallel operations; the page returned 403 and nothing relies on it.
+
+## The approval wait by who can answer (`app/coverage.py`, DCI-229)
+
+The request arrives at some time of the week; the 18-minute reply runs only
+while an approver is working. `GET /api/support?coverage=&requestAt=&timeout=`
+shifts the approval's wait and the clock of the later steps; with none of them
+the trace is unchanged. Requests spread evenly over the week (estimate) give a
+mean wait of 857 min on office hours, 186 on extended hours and 18 on a 24-hour
+rota. `tools/scg_approval_tables.py` samples the same table (200,000 requests,
+seed 229). The DCI-229 text printed 19 and 31 min for the two rota rows; with
+nothing uncovered the mean is the mean reply, 18 and 30.
+
+Policy Manager's User's Guide (read through fetch summaries on 2026-12-11) says
+administrators are emailed, each policy has a Pending Timeout in minutes, and an
+unanswered request is denied and logged. No default timeout and no rota or
+schedule feature was found. The coverage presets, arrival patterns and timeout
+values are estimates or the reader's choice.

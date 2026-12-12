@@ -1117,3 +1117,106 @@ class TuneResult(CamelModel):
     reason_cycles: str
     reason_energy: str
     skipped: list[TuneSkip]
+
+
+# -- DCI-208: a mixture-of-experts layer (app/moe.py) -------------------------
+
+
+class MoeParams(CamelModel):
+    """The drawn case's knobs. Four experts, two per die."""
+
+    top_k: int = Field(default=2, ge=1, le=2)
+    # Zipf exponent of the router's bias: 0 is a fair router. A teaching
+    # knob, not a measured router.
+    skew: float = Field(default=0.5, ge=0.0, le=2.0)
+    capacity_factor: float = Field(default=1.0, ge=0.5, le=8.0)
+    mode: Literal["padded", "dropless"] = "padded"
+    placement: Literal["index", "round_robin", "lpt"] = "index"
+    router_seed: int = Field(default=0, ge=0, le=9999)
+
+
+class MoeRequest(CamelModel):
+    """profile and workload as /api/simulate takes them; of the workload only
+    N (2 to 8 tokens, also the hidden width), dtype, tileSize, doubleBuffer
+    and execution are read."""
+
+    profile: GpuProfile
+    workload: Workload
+    moe: MoeParams = Field(default_factory=MoeParams)
+
+
+class MoeOp(CamelModel):
+    op: Literal["gate", "dispatch", "expert", "combine"]
+    die: int | None = None  # None: the link
+    expert: int | None = None
+    rows: int = 0  # token rows computed or moved
+    start: int = 0
+    end: int = 0
+    first_state: int = 0
+    last_state: int = -1
+
+
+class MoeExpert(CamelModel):
+    expert: int
+    die: int
+    routed: int  # tokens the router sent here
+    processed: int  # of those, computed
+    dropped: int  # of those, passed through the residual
+    rows_run: int  # matmul rows actually executed (the capacity when padded)
+    cycles: int
+
+
+class MoeScaleRow(CamelModel):
+    """One router skew of the 64-expert, top-8, 8-GPU table (GPU/spec_moe.md).
+    Drops are the normal closed form; loads are expected loads."""
+
+    skew: float
+    hottest_over_fair: float
+    drop_cf100: float
+    drop_cf125: float
+    drop_cf150: float
+    drop_cf200: float
+    cf_for_one_percent: float
+    busiest_index: float  # busiest GPU's load over the mean
+    busiest_round_robin: float
+    busiest_lpt: float
+    busiest_lpt_equal: float  # LPT held to E/G experts on every GPU
+    max_experts_on_a_gpu_lpt: int
+    padded_over_lpt: float
+    one_per_gpu_hottest: float
+    replicas_hottest: int
+    expert_copies: int
+
+
+class MoeInfo(CamelModel):
+    experts: int
+    tokens: int
+    hidden: int
+    capacity: int | None  # slots per expert when padded, None when dropless
+    routed: int
+    processed: int
+    dropped: int
+    picks: list[list[int]]  # per token, the experts the router chose
+    expert_rows: list[MoeExpert]
+    die_cycles: list[int]  # expert cycles per die
+    gate_cycles: list[int]
+    transfer_cycles: list[int]  # dispatch, combine
+    transfer_bytes: list[int]  # both directions together, dispatch, combine
+    step_cycles: int
+    one_die_cycles: int
+    speedup: float
+    padded_rows: int  # rows computed that hold no token
+    timeline: list[MoeOp]
+    scale: list[MoeScaleRow]
+    scale_all_to_all_bytes: int
+    notes: list[str]
+
+
+class MoeResponse(CamelModel):
+    profile: GpuProfile
+    workload: Workload
+    moe: MoeParams
+    total_cores: int
+    mac_total: int
+    trace: list[SimState]
+    info: MoeInfo

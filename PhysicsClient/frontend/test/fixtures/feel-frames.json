@@ -1,0 +1,150 @@
+{
+ "frames": {
+  "abs": [
+   {
+    "fanRpmPct": 62.1,
+    "noiseDba": 41.7,
+    "onLap": false,
+    "plState": "pl1",
+    "poweredOn": true,
+    "skinContactC": 37.07,
+    "skinContactLongC": 46.65,
+    "skinTempC": 46.65,
+    "t": 238
+   },
+   {
+    "fanRpmPct": 62.1,
+    "noiseDba": 41.7,
+    "onLap": false,
+    "plState": "pl1",
+    "poweredOn": true,
+    "skinContactC": 37.93,
+    "skinContactLongC": 49.54,
+    "skinTempC": 49.54,
+    "t": 1200
+   }
+  ],
+  "abs-on-lap": [
+   {
+    "fanRpmPct": 20.0,
+    "noiseDba": 21.8,
+    "onLap": true,
+    "plState": "skin-limited",
+    "poweredOn": true,
+    "skinContactC": 36.51,
+    "skinContactLongC": 44.76,
+    "skinTempC": 44.76,
+    "t": 900
+   }
+  ],
+  "aluminium": [
+   {
+    "fanRpmPct": 62.1,
+    "noiseDba": 41.7,
+    "onLap": false,
+    "plState": "pl1",
+    "poweredOn": true,
+    "skinContactC": 45.99,
+    "skinContactLongC": 46.63,
+    "skinTempC": 46.63,
+    "t": 237
+   },
+   {
+    "fanRpmPct": 62.1,
+    "noiseDba": 41.7,
+    "onLap": false,
+    "plState": "skin-limited",
+    "poweredOn": true,
+    "skinContactC": 46.01,
+    "skinContactLongC": 46.65,
+    "skinTempC": 46.65,
+    "t": 238
+   },
+   {
+    "fanRpmPct": 43.6,
+    "noiseDba": 34.1,
+    "onLap": false,
+    "plState": "skin-limited",
+    "poweredOn": true,
+    "skinContactC": 45.64,
+    "skinContactLongC": 46.26,
+    "skinTempC": 46.26,
+    "t": 1200
+   }
+  ],
+  "dark": [
+   {
+    "fanRpmPct": 0.0,
+    "noiseDba": 20.0,
+    "onLap": false,
+    "plState": "idle",
+    "poweredOn": false,
+    "skinContactC": null,
+    "skinContactLongC": 22.0,
+    "skinTempC": 22.0,
+    "t": 6000
+   }
+  ],
+  "default": [
+   {
+    "fanRpmPct": 20.0,
+    "noiseDba": 21.8,
+    "onLap": false,
+    "plState": "pl2-boost",
+    "poweredOn": true,
+    "skinContactC": null,
+    "skinContactLongC": 22.2,
+    "skinTempC": 22.2,
+    "t": 0
+   },
+   {
+    "fanRpmPct": 50.1,
+    "noiseDba": 37.1,
+    "onLap": false,
+    "plState": "pl1",
+    "poweredOn": true,
+    "skinContactC": null,
+    "skinContactLongC": 43.29,
+    "skinTempC": 43.29,
+    "t": 600
+   }
+  ],
+  "quiet-cost": [
+   {
+    "fanRpmPct": 20.0,
+    "noiseDba": 21.8,
+    "onLap": false,
+    "plState": "pl2-boost",
+    "poweredOn": true,
+    "skinContactC": null,
+    "skinContactLongC": 22.2,
+    "skinTempC": 22.2,
+    "t": 0
+   },
+   {
+    "fanRpmPct": 50.1,
+    "noiseDba": 37.1,
+    "onLap": false,
+    "plState": "pl1",
+    "poweredOn": true,
+    "skinContactC": null,
+    "skinContactLongC": 41.73,
+    "skinTempC": 41.73,
+    "t": 299
+   },
+   {
+    "fanRpmPct": 40.1,
+    "noiseDba": 32.4,
+    "onLap": false,
+    "plState": "budget-limited",
+    "poweredOn": true,
+    "skinContactC": null,
+    "skinContactLongC": 37.32,
+    "skinTempC": 37.32,
+    "t": 1200
+   }
+  ]
+ },
+ "roomDba": 20.0,
+ "skinCapC": 46.0
+}

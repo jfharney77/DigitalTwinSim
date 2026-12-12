@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellProRugged12Tablet anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="44.4" y="26" width="231.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="58.2" y="137" width="203.5" height="16.2" rx="2" fill="#59626e"/>
+<rect x="49" y="28.3" width="222" height="13.9" rx="2" fill="#59626e"/>
+<rect x="49" y="157.8" width="222" height="13.9" rx="2" fill="#59626e"/>
+<rect x="60.6" y="63" width="92.5" height="27.8" rx="2" fill="#59626e"/>
+<rect x="58.2" y="46.8" width="203.5" height="11.6" rx="2" fill="#59626e"/>
+<rect x="190.1" y="97.7" width="69.4" height="32.4" rx="2" fill="#59626e"/>
+<rect x="60.6" y="97.7" width="60.1" height="32.4" rx="2" fill="#f25751"/>
+<rect x="125.3" y="97.7" width="60.1" height="32.4" rx="2" fill="#f25751"/>
+<rect x="208.6" y="63" width="50.9" height="27.8" rx="2" fill="#a0e2fc"/>
+<rect x="157.7" y="63" width="46.2" height="27.8" rx="2" fill="#70bbfb"/>
+<rect x="46.7" y="46.8" width="9.2" height="106.4" rx="2" fill="#d95cbd"/>
+<rect x="264.1" y="46.8" width="9.2" height="106.4" rx="2" fill="#d95cbd"/>
+</g>
+</svg>

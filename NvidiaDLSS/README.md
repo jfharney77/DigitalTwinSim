@@ -201,6 +201,19 @@ frames, at `starved`) are counted in `pixelsShortOfPanel`, not hidden.
   is held on two steps, and the last two show the loss as a row in the
   ledger.
 
+## What if part of the frame does not shrink: `fixed-share`
+
+The linear-in-pixels render cost is this twin's assumption, and the
+`fixed-share` scenario (DCI-190) makes it a dial: a share f of the 1080p
+frame cost that does not scale with pixels, `t(p) = f*c1 + (1 - f)*c1*p/p1`.
+f is **illustrative**, differs by game and card, and is 0 everywhere else, so
+every default number is unchanged. With c1 = 12.5 ms and NVIDIA's 1.05 ms
+Super Resolution time, the speedup over native 4K is 3.69x (Performance) at
+f = 0 and 2.58x at f = 0.4; Ultra Performance goes from 7.57x to 3.73x.
+Performance mode's own frame (13.55 ms, 73 whole frames a second) does not
+move; native 4K goes from 20 to 28.6 frames a second. `GET /api/fixedshare`
+serves the grouped bars.
+
 ## Where research changed the brief
 
 - **The version followed is DLSS 4.5, and its top multiplier is 6X, not 4X.**

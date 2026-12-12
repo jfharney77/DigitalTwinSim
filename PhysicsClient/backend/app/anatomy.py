@@ -416,14 +416,126 @@ ALIENWARE_DESKTOP = DeviceMap(
 )
 
 
+# The all-in-one, seen with its rear cover off (DCI-162). Positions are a
+# mental model: Dell's service layout was not traced.
+PRO24_AIO = DeviceMap(
+    id="aio",
+    name="Dell Pro 24 All-in-One · power & thermal model",
+    vendor="Dell Technologies",
+    form_factor="All-in-one — rear cover off",
+    generation="Dell Pro 24 All-in-One (QC24250)",
+    year=2025,
+    width=100,
+    height=64,
+    overview=L(
+        novice=(
+            "This is the back of an all-in-one computer with its cover "
+            "off. The computer and the screen are one thin box. The big "
+            "block is the screen seen from behind: it draws power all the "
+            "time the machine is on, from the same power supply as the "
+            "processor, and the supply sits inside the same box. There is "
+            "no battery. So the two questions here are whether the supply "
+            "is big enough for the processor's short burst plus the "
+            "screen, and how much power is lost as heat inside the supply."
+        ),
+        standard=(
+            "The all-in-one, rear cover off: the panel as a load, one "
+            "processor with one blower, memory, one SSD, and an internal "
+            "160 W supply. No battery and no discrete GPU. Panel, platform, "
+            "processor and the supply's own losses all leave through one "
+            "shell. The layout is stylized; the watts for the panel and "
+            "platform are estimates."
+        ),
+        expert=(
+            "Rear view. Panel + CPU + platform on one internal supply; no "
+            "pack; losses stay in the shell. Stylized layout."
+        ),
+    ),
+    regions=[
+        DeviceRegion(
+            id="panel", kind="display", label="Panel 23.8 in",
+            x=2, y=2, w=44, h=40,
+            description=L(
+                standard=(
+                    "The 23.8-inch 1080p panel, 250 nits. About 15 W "
+                    "whenever the system is on (an estimate), from the same "
+                    "supply as the processor; its heat warms the air the "
+                    "processor's heat sink is given."
+                ),
+                novice=(
+                    "The screen, seen from behind. It draws about 15 watts "
+                    "the whole time the machine is on (our estimate), from "
+                    "the same supply as the processor, and its warmth "
+                    "reaches the processor's cooler."
+                ),
+            ),
+        ),
+        DeviceRegion(
+            id="cpu", kind="cpu", label="CPU",
+            x=50, y=4, w=24, h=14,
+            description=(
+                "A desktop-class processor: 65 W base power and 121 W "
+                "maximum turbo (Intel's Core Ultra 5 235). The turbo figure, "
+                "not the 65 W label, is what the supply has to carry."
+            ),
+        ),
+        DeviceRegion(
+            id="fan-0", kind="cooling", label="Blower",
+            x=78, y=4, w=20, h=14,
+            description="The blower that takes the processor's heat out of the shell.",
+        ),
+        DeviceRegion(
+            id="dimm", kind="memory", label="RAM",
+            x=50, y=22, w=22, h=10,
+            description="Memory. A small, steady term.",
+        ),
+        DeviceRegion(
+            id="nvme", kind="storage", label="NVMe",
+            x=76, y=22, w=22, h=10,
+            description="One M.2 SSD. A small, steady term.",
+        ),
+        DeviceRegion(
+            id="board", kind="board", label="Board",
+            x=50, y=34, w=48, h=8,
+            description="The main board, voltage regulation and Wi-Fi: the fixed platform term.",
+        ),
+        DeviceRegion(
+            id="psu", kind="power", label="Internal supply",
+            x=2, y=44, w=44, h=10,
+            description=(
+                "The internal power supply, 160 W 80 PLUS Bronze in Dell's "
+                "owner's manual. What it wastes turning wall power into DC "
+                "stays inside the shell. The efficiency curve used is the "
+                "80 PLUS threshold, not a measurement."
+            ),
+        ),
+        DeviceRegion(
+            id="skin", kind="skin", label="Rear shell",
+            x=2, y=56, w=96, h=6,
+            description=(
+                "The shell everything leaves through. Nobody rests a hand "
+                "on it for long, so no touch cap acts on it here."
+            ),
+        ),
+    ],
+    sources=[
+        {"label": "Dell — Pro 24 All-in-One QC24250 owner's manual, power ratings (160 W 80PLUS Bronze)",
+         "url": "https://www.dell.com/support/manuals/en-ie/dell-pro-qc24250-aio/dell-pro-24-aio-low65-qc24250-owners-manual/power-ratings?guid=guid-6a7c038c-fdc3-45bf-bbe9-bc03a27ec594&lang=en-us"},
+    ],
+)
+
+
 MAPS: dict[str, DeviceMap] = {
     "aw-laptop": ALIENWARE_LAPTOP,
     "aw-desktop": ALIENWARE_DESKTOP,
     "promax": PROMAX,
+    "aio": PRO24_AIO,
 }
 
 
 def map_for(product: str, form_factor: str) -> DeviceMap:
+    if form_factor == "aio" or product == "pro":
+        return PRO24_AIO
     if product == "promax":
         return PROMAX
     return ALIENWARE_DESKTOP if form_factor == "desktop" else ALIENWARE_LAPTOP

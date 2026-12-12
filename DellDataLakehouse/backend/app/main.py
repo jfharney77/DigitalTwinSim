@@ -4,13 +4,15 @@ pure engine — no state."""
 
 from __future__ import annotations
 
+from fastapi import Query
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, QUERY_INTRO, QUERY_INTRO_TITLE
 from .catalog import CATALOG
+from .compaction import DEFAULT_LOAD, CompactionResponse, TableLoad, answer
 from .engine import LEDGER, SQL, simulate
-from .leveling import leveled, leveled_all
+from .leveling import L, leveled, leveled_all
 from .models import CatalogCategory, LakehouseAnatomy, QueryResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -68,3 +70,43 @@ from .counterfactual import COUNTERFACTUAL, CounterfactualResponse  # noqa: E402
 @app.get("/api/counterfactual", response_model=CounterfactualResponse)
 def get_counterfactual(level: int = Level) -> CounterfactualResponse:
     return leveled(COUNTERFACTUAL, level)
+
+
+COMPACTION_NOTE = L(
+    standard=(
+        "A table fed by a stream gains small files in its newest partition, "
+        "the one most queries read, so partition pruning does not avoid them. "
+        "Rewriting them costs a job; leaving them costs every query. The best "
+        "interval balances the two and grows with the square root of the job's "
+        "cost. It minimises worker time, not waiting, so a limit on the extra "
+        "wait is a second, separate bound. Every rate here is illustrative, "
+        "and manifests and delete files, which pile up too, are not counted."
+    ),
+    novice=(
+        "Data that arrives all day is written as many small files. Each query "
+        "has to open every one of them, which wastes time. Tidying up, which "
+        "means merging the small files into a few large ones, also takes work. "
+        "Tidy too often and the tidying is the waste; tidy too rarely and the "
+        "queries are. There is a best spacing between the two. New data is what "
+        "people ask about most, so skipping old months does not help. All the "
+        "rates on this panel are made-up examples."
+    ),
+    expert=(
+        "EOQ: J(T) = K/T + aT/2, a = qfcr, T* = sqrt(2K/a). All rates "
+        "illustrative; manifest growth and delete files not modelled."
+    ),
+)
+
+
+@app.get("/api/compaction", response_model=CompactionResponse)
+def get_compaction(
+    level: int = Level,
+    files_per_h: float = Query(DEFAULT_LOAD.files_per_h, ge=1, le=5000),
+    hot_share: float = Query(DEFAULT_LOAD.hot_share, ge=0.01, le=1),
+    compaction_cost_s: float = Query(DEFAULT_LOAD.compaction_cost_s, ge=1, le=100_000),
+    interval_h: float | None = Query(None, ge=0.05, le=48),
+) -> CompactionResponse:
+    """DCI-185, opt-in: what small files cost between rewrites of the table."""
+    load = TableLoad(files_per_h=files_per_h, hot_share=hot_share,
+                     compaction_cost_s=compaction_cost_s)
+    return leveled(answer(load, interval_h, note=COMPACTION_NOTE), level)

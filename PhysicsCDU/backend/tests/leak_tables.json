@@ -1,0 +1,223 @@
+{
+ "ideal": {
+  "rows": [
+   {
+    "detector": "A",
+    "label": "Pressure only",
+    "sigma_ml": 174.9,
+    "threshold_ml": 526.21,
+    "min_rate_ml_min": 0.6496,
+    "delays_h": {
+     "0.2": {
+      "median": 42.89,
+      "worst": 146.8
+     },
+     "1.4": {
+      "median": 6.12,
+      "worst": 10.53
+     },
+     "5.6": {
+      "median": 2.25,
+      "worst": 3.08
+     },
+     "22.5": {
+      "median": 0.92,
+      "worst": 1.13
+     }
+    }
+   },
+   {
+    "detector": "B",
+    "label": "Coolant mid-point, no gas temperature",
+    "sigma_ml": 26.6,
+    "threshold_ml": 76.01,
+    "min_rate_ml_min": 0.0938,
+    "delays_h": {
+     "0.2": {
+      "median": 6.91,
+      "worst": 11.5
+     },
+     "1.4": {
+      "median": 1.4,
+      "worst": 2.0
+     },
+     "5.6": {
+      "median": 0.63,
+      "worst": 0.85
+     },
+     "22.5": {
+      "median": 0.3,
+      "worst": 0.42
+     }
+    }
+   },
+   {
+    "detector": "C",
+    "label": "Mid-point and gas temperature",
+    "sigma_ml": 18.8,
+    "threshold_ml": 49.69,
+    "min_rate_ml_min": 0.0613,
+    "delays_h": {
+     "0.2": {
+      "median": 4.05,
+      "worst": 6.37
+     },
+     "1.4": {
+      "median": 1.11,
+      "worst": 1.43
+     },
+     "5.6": {
+      "median": 0.55,
+      "worst": 0.68
+     },
+     "22.5": {
+      "median": 0.27,
+      "worst": 0.33
+     }
+    }
+   },
+   {
+    "detector": "D",
+    "label": "Calibrated split and gas temperature",
+    "sigma_ml": 9.3,
+    "threshold_ml": 5.58,
+    "min_rate_ml_min": 0.0069,
+    "delays_h": {
+     "0.2": {
+      "median": 0.93,
+      "worst": 1.1
+     },
+     "1.4": {
+      "median": 0.35,
+      "worst": 0.43
+     },
+     "5.6": {
+      "median": 0.17,
+      "worst": 0.22
+     },
+     "22.5": {
+      "median": 0.08,
+      "worst": 0.1
+     }
+    }
+   }
+  ],
+  "thresholds_l": {
+   "A": 0.526211343225734,
+   "B": 0.076009027530591,
+   "C": 0.049686102017819186,
+   "D": 0.005580313955369536
+  }
+ },
+ "realistic": {
+  "rows": [
+   {
+    "detector": "A",
+    "label": "Pressure only",
+    "sigma_ml": 172.1,
+    "threshold_ml": 517.7,
+    "min_rate_ml_min": 0.6391,
+    "delays_h": {
+     "0.2": {
+      "median": 42.88,
+      "worst": 146.8
+     },
+     "1.4": {
+      "median": 6.1,
+      "worst": 10.58
+     },
+     "5.6": {
+      "median": 2.25,
+      "worst": 3.08
+     },
+     "22.5": {
+      "median": 0.92,
+      "worst": 1.13
+     }
+    }
+   },
+   {
+    "detector": "B",
+    "label": "Coolant mid-point, no gas temperature",
+    "sigma_ml": 26.4,
+    "threshold_ml": 67.51,
+    "min_rate_ml_min": 0.0833,
+    "delays_h": {
+     "0.2": {
+      "median": 5.29,
+      "worst": 10.63
+     },
+     "1.4": {
+      "median": 1.12,
+      "worst": 1.77
+     },
+     "5.6": {
+      "median": 0.56,
+      "worst": 0.77
+     },
+     "22.5": {
+      "median": 0.27,
+      "worst": 0.37
+     }
+    }
+   },
+   {
+    "detector": "C",
+    "label": "Mid-point and gas temperature",
+    "sigma_ml": 18.3,
+    "threshold_ml": 41.58,
+    "min_rate_ml_min": 0.0513,
+    "delays_h": {
+     "0.2": {
+      "median": 3.16,
+      "worst": 5.0
+     },
+     "1.4": {
+      "median": 0.91,
+      "worst": 1.17
+     },
+     "5.6": {
+      "median": 0.45,
+      "worst": 0.57
+     },
+     "22.5": {
+      "median": 0.22,
+      "worst": 0.28
+     }
+    }
+   },
+   {
+    "detector": "D",
+    "label": "Calibrated split and gas temperature",
+    "sigma_ml": 13.2,
+    "threshold_ml": 14.88,
+    "min_rate_ml_min": 0.0184,
+    "delays_h": {
+     "0.2": {
+      "median": 0.93,
+      "worst": 1.88
+     },
+     "1.4": {
+      "median": 0.34,
+      "worst": 0.6
+     },
+     "5.6": {
+      "median": 0.16,
+      "worst": 0.3
+     },
+     "22.5": {
+      "median": 0.07,
+      "worst": 0.13
+     }
+    }
+   }
+  ],
+  "thresholds_l": {
+   "A": 0.5177012749071225,
+   "B": 0.06750955400034021,
+   "C": 0.041575728922689834,
+   "D": 0.014880267108237408
+  }
+ },
+ "f_hat_example": 0.550970378303633
+}

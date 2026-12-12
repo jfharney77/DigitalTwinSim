@@ -43,11 +43,33 @@
       "name": "step-7",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".capacity-bar",
+        ".bond-pip[data-on='off']"
       ],
       "text": [
-        "Leaf B reloads; every bond drops to one member"
+        "Leaf B reloads; every bond drops to one member",
+        "4,800 of 9,600 Gb/s to servers"
       ]
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9-delay-restore",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".restore-clock",
+        ".versions-tag"
+      ],
+      "text": [
+        "90 s left",
+        "2 versions"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",
@@ -55,7 +77,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerSwitch S5448F-ON · a leaf pair",
+        "PowerSwitch S5448F-ON \u00b7 a leaf pair",
         "Sources"
       ]
     },

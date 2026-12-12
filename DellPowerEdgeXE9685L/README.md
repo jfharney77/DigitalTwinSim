@@ -109,6 +109,18 @@ it, `the-air-that-remains`, lights only regions outside the loop.
 - The PCIe figure is 12 Gen5 slots (Dell). The 8 + 4 split between GPU NICs
   and other cards is this twin's reading.
 
+## Liquid share against load (DCI-209)
+
+Dell's 70 % is a full-load figure. `GET /api/sweep` and the panel on the
+power-on page walk from the trace's GPUs-near-idle step to full load: the
+liquid share is 61.7 % at idle and 70.1 % at full load, so a 96-GPU rack puts
+21.6 kW into air at idle and 46.6 kW at full load (air swings 2.2 times,
+liquid 3.1 times). The per-region watts are this twin's estimates; 70 % and
+96 GPUs a rack are Dell's. A second model lets fan watts follow the cube of
+the trace's two fan speeds. No supply efficiency curve was read (Dell's
+technical guide returned HTTP 403 on 2026-12-12), so supply loss is straight
+in both.
+
 ## Sourced, illustrative, unpublished
 
 Sourced (Dell's spec sheet, read directly): 4U liquid-cooled chassis; two

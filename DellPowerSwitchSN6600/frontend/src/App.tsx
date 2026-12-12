@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchBringUp, fetchTour } from "./api";
+import { fetchAnatomy, fetchBringUp, fetchScenarios, fetchTour } from "./api";
+import { BranchBars, BranchPanel } from "./components/BranchPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -14,15 +15,18 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Arithmetic, RackAnatomy, RackState, } from "./types";
+import type { Arithmetic, RackAnatomy, RackState, Scenario } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "bringup" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "bringup" | "branches" | "anatomy" | "components" | "usecases" | "tour";
+
+const HEALTHY = "healthy";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
+  if (h.startsWith("#branches")) return "branches";
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
@@ -32,6 +36,7 @@ function pageFromHash(): Page {
 
 const PAGE_HASH: Record<Page, string> = {
   bringup: "",
+  branches: "branches",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -44,16 +49,24 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #step=N and #phase=<name> start playback at a chosen step, and
+// #scenario=<id> picks the trace; they compose with "&". All of them fall
+// through pageFromHash() and land on the default page.
+function hashPart(key: "scenario" | "step" | "phase"): string | null {
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const [k, v] = part.split("=");
+    if (k === key && /^[a-z0-9_-]+$/i.test(v ?? "")) return v;
+  }
+  return null;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const step = hashPart("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = hashPart("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -69,7 +82,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(branches|anatomy|components|usecases|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -89,6 +102,11 @@ export function App() {
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
+  // Which trace is playing. The hash is the source of truth; the picker only
+  // rewrites it.
+  const [scenario, setScenario] = useState(() => hashPart("scenario") ?? HEALTHY);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
   const level = useLevel();
 
   const timer = useRef<number | null>(null);
@@ -112,8 +130,9 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchBringUp()])
-      .then(([an, po]) => {
+    Promise.all([fetchAnatomy(), fetchBringUp(scenario), fetchScenarios()])
+      .then(([an, po, sc]) => {
+        setScenarios(sc);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -125,8 +144,16 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => {
+        // A scenario id the backend does not know (a mistyped deep link).
+        if (scenario !== HEALTHY && String(e).includes("404")) {
+          setNotice(`There is no scenario called "${scenario}". Showing the healthy bring-up.`);
+          setScenario(HEALTHY);
+          return;
+        }
+        setError(String(e));
+      });
+  }, [level, scenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -183,6 +210,17 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const wanted = hashPart("scenario") ?? HEALTHY;
+      if (wanted !== scenario) {
+        // A new trace: start from the top (or the step the hash names) once
+        // it has been fetched.
+        stop();
+        setNotice(null);
+        setCursor(0);
+        hashApplied.current = false;
+        setScenario(wanted);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -191,7 +229,15 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [stop]);
+  }, [scenario, stop]);
+
+  // The tour is written against the healthy trace.
+  useEffect(() => {
+    if (page === "tour" && scenario !== HEALTHY) {
+      stop();
+      setScenario(HEALTHY);
+    }
+  }, [page, scenario, stop]);
 
   // Retune the interval live when speed changes mid-run.
   useEffect(() => {
@@ -214,6 +260,12 @@ export function App() {
             onClick={() => setPage("bringup")}
           >
             Bring-up
+          </button>
+          <button
+            className={page === "branches" ? "active" : ""}
+            onClick={() => setPage("branches")}
+          >
+            One starved switch
           </button>
           <button
             className={page === "anatomy" ? "active" : ""}
@@ -249,6 +301,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "branches" && <BranchPanel />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
@@ -328,6 +381,26 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
+              {notice && <div className="mini an-error">{notice}</div>}
+              {scenarios.length > 1 && (
+                <div className="scenario-picker">
+                  <div className="btnrow">
+                    {scenarios.map((s) => (
+                      <button
+                        key={s.id}
+                        className={s.id === scenario ? "primary" : ""}
+                        aria-pressed={s.id === scenario}
+                        onClick={() => {
+                          window.location.hash = s.id === HEALTHY ? "" : `scenario=${s.id}`;
+                        }}
+                      >
+                        {s.name}
+                      </button>
+                    ))}
+                  </div>
+                  <p>{scenarios.find((s) => s.id === scenario)?.summary}</p>
+                </div>
+              )}
               {anatomy && (
                 <RackView
                   anatomy={anatomy}
@@ -351,6 +424,14 @@ export function App() {
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {state?.branchFlowLpm && state.branchRiseC && (
+                <BranchBars
+                  flows={state.branchFlowLpm}
+                  rises={state.branchRiseC}
+                  rackFlowLpm={state.flowLpm}
+                  mixedRiseC={state.coolantRiseC}
+                />
               )}
               <TraceHeroCounters
                 specs={viz?.heroCounters}

@@ -1,0 +1,196 @@
+{
+ "real": {
+  "base-cover": {
+   "mainboardsReplaced": 0,
+   "partId": "base-cover",
+   "partsRetired": [
+    "base-cover"
+   ]
+  },
+  "battery": {
+   "mainboardsReplaced": 0,
+   "partId": "battery",
+   "partsRetired": [
+    "battery"
+   ]
+  },
+  "charger": {
+   "mainboardsReplaced": 1,
+   "partId": "charger",
+   "partsRetired": [
+    "dgpu",
+    "vram",
+    "soc",
+    "connector",
+    "charger"
+   ]
+  },
+  "connector": {
+   "mainboardsReplaced": 1,
+   "partId": "connector",
+   "partsRetired": [
+    "dgpu",
+    "vram",
+    "soc",
+    "connector",
+    "charger"
+   ]
+  },
+  "dgpu": {
+   "mainboardsReplaced": 1,
+   "partId": "dgpu",
+   "partsRetired": [
+    "dgpu",
+    "vram",
+    "soc",
+    "connector",
+    "charger"
+   ]
+  },
+  "lpcamm2": {
+   "mainboardsReplaced": 0,
+   "partId": "lpcamm2",
+   "partsRetired": [
+    "lpcamm2"
+   ]
+  },
+  "soc": {
+   "mainboardsReplaced": 1,
+   "partId": "soc",
+   "partsRetired": [
+    "dgpu",
+    "vram",
+    "soc",
+    "connector",
+    "charger"
+   ]
+  },
+  "ssd": {
+   "mainboardsReplaced": 0,
+   "partId": "ssd",
+   "partsRetired": [
+    "ssd"
+   ]
+  },
+  "thermal": {
+   "mainboardsReplaced": 0,
+   "partId": "thermal",
+   "partsRetired": [
+    "thermal"
+   ]
+  },
+  "vram": {
+   "mainboardsReplaced": 1,
+   "partId": "vram",
+   "partsRetired": [
+    "dgpu",
+    "vram",
+    "soc",
+    "connector",
+    "charger"
+   ]
+  }
+ },
+ "soldered": {
+  "base-cover": {
+   "mainboardsReplaced": 0,
+   "partId": "base-cover",
+   "partsRetired": [
+    "base-cover"
+   ]
+  },
+  "battery": {
+   "mainboardsReplaced": 0,
+   "partId": "battery",
+   "partsRetired": [
+    "battery"
+   ]
+  },
+  "charger": {
+   "mainboardsReplaced": 1,
+   "partId": "charger",
+   "partsRetired": [
+    "dgpu",
+    "vram",
+    "soc",
+    "connector",
+    "lpcamm2",
+    "charger"
+   ]
+  },
+  "connector": {
+   "mainboardsReplaced": 1,
+   "partId": "connector",
+   "partsRetired": [
+    "dgpu",
+    "vram",
+    "soc",
+    "connector",
+    "lpcamm2",
+    "charger"
+   ]
+  },
+  "dgpu": {
+   "mainboardsReplaced": 1,
+   "partId": "dgpu",
+   "partsRetired": [
+    "dgpu",
+    "vram",
+    "soc",
+    "connector",
+    "lpcamm2",
+    "charger"
+   ]
+  },
+  "lpcamm2": {
+   "mainboardsReplaced": 1,
+   "partId": "lpcamm2",
+   "partsRetired": [
+    "dgpu",
+    "vram",
+    "soc",
+    "connector",
+    "lpcamm2",
+    "charger"
+   ]
+  },
+  "soc": {
+   "mainboardsReplaced": 1,
+   "partId": "soc",
+   "partsRetired": [
+    "dgpu",
+    "vram",
+    "soc",
+    "connector",
+    "lpcamm2",
+    "charger"
+   ]
+  },
+  "ssd": {
+   "mainboardsReplaced": 0,
+   "partId": "ssd",
+   "partsRetired": [
+    "ssd"
+   ]
+  },
+  "thermal": {
+   "mainboardsReplaced": 0,
+   "partId": "thermal",
+   "partsRetired": [
+    "thermal"
+   ]
+  },
+  "vram": {
+   "mainboardsReplaced": 1,
+   "partId": "vram",
+   "partsRetired": [
+    "dgpu",
+    "vram",
+    "soc",
+    "connector",
+    "lpcamm2",
+    "charger"
+   ]
+  }
+ }
+}

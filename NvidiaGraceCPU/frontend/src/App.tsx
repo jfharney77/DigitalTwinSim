@@ -11,6 +11,7 @@ import {
   fetchCounterfactual,
 } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
+import { CapPlanPage } from "./components/CapPlanPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { NodeView } from "./components/NodeView";
@@ -27,7 +28,7 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour" | "compare";
+type Page = "poweron" | "anatomy" | "components" | "usecases" | "tour" | "compare" | "capplan";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -36,6 +37,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
   if (h.startsWith("#compare")) return "compare";
+  if (h.startsWith("#capplan")) return "capplan";
   return "poweron";
 }
 
@@ -46,6 +48,7 @@ const PAGE_HASH: Record<Page, string> = {
   usecases: "usecases",
   tour: "tour",
   compare: "compare",
+  capplan: "capplan",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -107,7 +110,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = PAGE_HASH[page]
       ? h.startsWith(`#${PAGE_HASH[page]}`)
-      : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|compare|capplan)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -370,6 +373,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "capplan" ? "active" : ""}
+            onClick={() => setPage("capplan")}
+          >
+            Cap or count
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -388,6 +397,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "capplan" && <CapPlanPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -483,6 +493,15 @@ export function App() {
             >
               {page === "compare" ? "Back to the single map" : "Compare side by side"}
             </button>
+            {/* The rack steps: the trace runs every node flat out. */}
+            {(state?.phase === "fill" || state?.phase === "budget") && (
+              <>
+                {" "}
+                <button className="poweron-tour-link" onClick={() => setPage("capplan")}>
+                  Cap the nodes instead?
+                </button>
+              </>
+            )}
           </div>
           <div className="stage">
             <div className="an-card">

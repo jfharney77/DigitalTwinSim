@@ -2,6 +2,17 @@
  "_comment": "Record of spec 52. Checked by twinkit/tests/test_visual_adoption.py.",
  "twins": [
   {
+   "twin": "Dell27Plus4K",
+   "viz": "adopted",
+   "vizReason": "charts only: stream and link payload, refresh rate, bits delivered and wall watts are per-step series; the trace has no ledger that sums",
+   "compare": "na",
+   "compareReason": "DisplayPort and HDMI are one trace on one map; there is no second design to set beside it",
+   "flow": "planned",
+   "flowReason": "the stream travels the DisplayPort or HDMI cable, but each cable is a labelled region, so a marker path would sit on its label",
+   "phoneBar": "adopted",
+   "phoneBarReason": "tw-controls-bar on the Run/Step/Reset row; smoke --mobile passed (44 px, tapped)"
+  },
+  {
    "twin": "DellAlienware",
    "viz": "adopted",
    "vizReason": "power-path ledger (acW + batteryW == systemW + chargeW, both node totals are trace fields) plus six per-step series; built per request because the trace is the reader's scenario. Light, dark and mobile smoke pass; e2e viz check cannot run (trace endpoint is POST) and the keyboard spec fails on this twin for a reason that predates this work (PowerPathView has no accessible-map hook)",
@@ -859,7 +870,7 @@
    "viz": "adopted",
    "vizReason": "memory GB, MT/s, W and the retired-part counters against the soldered counterfactual's; counters, so no ledger",
    "compare": "planned",
-   "compareReason": "the engine computes the soldered ledger, but the anatomy has no ghost part to promote; needs a map change",
+   "compareReason": "the engine computes the soldered ledger, but the anatomy has no ghost part to promote; needs a map change. DCI-176 draws what leaves with each part on the real machine (ledgerGlyphs.retireSet), which this overlay would call on the counterfactual",
    "flow": "na",
    "flowReason": "an upgrade moves a part once; nothing flows at a rate",
    "phoneBar": "adopted",
@@ -1421,6 +1432,48 @@
    "flowReason": "not assessed in spec 52: no agent owned this component",
    "phoneBar": "na",
    "phoneBarReason": "not assessed in spec 52: no agent owned this component"
+  },
+  {
+   "twin": "Dell14S",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeR760xa",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeR7725xd",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeT360",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeXE8640",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "adopted",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellProMaxSlim",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "adopted",
+   "phoneBar": "adopted"
   }
  ]
 }

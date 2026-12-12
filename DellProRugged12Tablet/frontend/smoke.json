@@ -1,0 +1,65 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "shift",
+      "svg": true,
+      "visible": [".phase", ".shift-desc", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-charts"],
+      "text": ["Telemetry", "In the truck: nothing binds", "Thermal policy"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=sun",
+      "name": "phase-sun",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Into the sun: the screen keeps its brightness, the processor gives", "skin temperature"]
+    },
+    {
+      "hash": "#scenario=clock-first",
+      "name": "scenario-clock-first",
+      "svg": true,
+      "visible": [".phase", ".scenario-select"],
+      "text": ["Telemetry", "the backlight dims"]
+    },
+    {
+      "hash": "#step=4",
+      "name": "step-4",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Back in the truck"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell Pro Rugged 12 Tablet · a sealed shell in the sun", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Batteries", "Ports and bays"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["A tablet with no way in for air"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/the-sun-takes-a-share",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["The sun takes a share", "binds: skin"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

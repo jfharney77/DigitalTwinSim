@@ -23,11 +23,13 @@ function fmtElapsed(ms: number): string {
 export function QueryCounters({
   state,
   ledger,
+  lakeNote,
   stepIndex,
   stepCount,
 }: {
   state: QueryState | null;
   ledger: SourceLedger[];
+  lakeNote?: string;
   stepIndex: number;
   stepCount: number;
 }) {
@@ -137,6 +139,11 @@ export function QueryCounters({
             ))}
           </tbody>
         </table>
+      )}
+      {lakeNote && (
+        <div className="mini sf-ledger-note">
+          {ledger[0]?.id}: {lakeNote}.
+        </div>
       )}
       <div className="mini formula">
         The ledger per source: rows left at the source + rows moved to the

@@ -33,6 +33,12 @@ def _day() -> FramesResponse:
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+# The blur strip's copy and the blur-cliff scenario (DCI-224).
+from app.blur import blur_model  # noqa: E402
+from app.scenarios import simulate_blur_cliff  # noqa: E402
+
+blur_model()
+simulate_blur_cliff()
 
 
 def test_levels_are_one_to_five():

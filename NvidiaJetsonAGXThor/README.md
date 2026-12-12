@@ -54,7 +54,7 @@ beat. The developer's 41 ms trace is still selectable as the
 [`trace_decision.json`](trace_decision.json) and `VERIFICATION.md`.
 
 ```
-backend/   app/{models,anatomy,engine,scenarios,developer,catalog,usecases,leveling,tour,viz,main}.py + tests/
+backend/   app/{models,anatomy,engine,chunking,scenarios,developer,catalog,usecases,leveling,tour,viz,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{BoardView,AnatomyPage,
            CatalogPage,UseCasePage,LoopControls,LoopCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
@@ -68,8 +68,8 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
   Trace endpoint is `GET /api/loop` returning `LoopResponse` (the trace plus an
   `arithmetic` block with the sums and the power-cap table); also
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
-  `/api/health`. Pages: `/` (the cycle), `#anatomy`, `#components`,
-  `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N`.
+  `/api/chunking`, `/api/health`. Pages: `/` (the cycle), `#anatomy`, `#components`,
+  `#usecases`, `#chunking`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N`.
 
 Phase order: `tick → sense → ingest → reason → act → check → actuate → slack`.
 
@@ -92,6 +92,22 @@ to NVIDIA's end-to-end 39.9 ms: 17,200 µs is NVIDIA's action-head figure and
 NVIDIA's table attributes to neither half. The twin's own sense, ingest and
 check stages are charged on top, which counts some preprocessing twice and
 errs against the loop, not for it.
+
+## Deadline or buffer (DCI-203)
+
+The trace calls the model every tick. `GET /api/chunking`, shown under the map
+(`#chunking`), is the same loop with the model called every h ticks while the
+last chunk of actions plays. The trace, the counters and the power table are
+unchanged. The proofs, what NVIDIA states about chunk execution, and the
+estimates are in [`spec_chunking.md`](spec_chunking.md);
+`python3 tools/thor_chunk_tables.py` works the tables independently.
+
+- Synchronous misses are a tail probability: 3.07% of ticks at 39.9 ms with an
+  estimated log-normal spread of 0.04; 90.8% for the 120W GPU-bound reading.
+- With 40 actions one tick apart the buffer does not run dry at the median for
+  any h up to 38; with the 16 actions of the timed LIBERO checkpoint, up to 14.
+- Average power is 44.05 W + 57.49 W / h at 39.9 ms: 101.5 W at h = 1, 72.8 at
+  h = 2. 90W and 70W do not run at h = 1 and do at h = 2.
 
 ## Invariants (enforced in `backend/tests/`)
 
@@ -242,8 +258,9 @@ above.)
 
 **The twin's own reading, labelled in the copy:** the deterministic limit
 check on the CPU between the model and the motors; the kilohertz inner loop
-living in the joint drives; that a 40-action chunk, of which NVIDIA's rollout
-default executes 16 per call, keeps the drives supplied past one period; the build-the-ledger workflow in the third use case. All three use
+living in the joint drives; that a 40-action chunk, of which NVIDIA's
+open-loop evaluation default executes 16 per call, keeps the drives supplied
+past one period; the build-the-ledger workflow in the third use case. All three use
 cases are representative except the kit, price and emulation facts in the
 third.
 

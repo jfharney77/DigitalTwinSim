@@ -103,3 +103,7 @@ export type { SharedRun, DecodeResult, DecodeFailure } from "./shareLink";
 export { RunTools, DownloadCsvButton, ShareButton, useSharedRun } from "./components/runtools";
 export type { RunToolsProps, DownloadCsvButtonProps, ShareButtonProps, SharedRunOptions, SharedRunState } from "./components/runtools";
 export { canonical } from "./staticApi";
+// TurboPanel (DCI-173): package watts against seconds, coloured by the binding
+// limiter. The data is twinkit.turbo's TurboResponse.
+export { TurboPanel, bindingSegments, BINDING_LABEL } from "./components/turbo";
+export type { TurboData, TurboProfile, TurboParameter, TurboBinding, TurboSample, TurboSegment } from "./components/turbo";

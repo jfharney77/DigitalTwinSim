@@ -132,6 +132,61 @@ export interface LoopArithmetic {
   powerModes: PowerModeRow[];
 }
 
+// GET /api/chunking: deadline or buffer (DCI-203).
+export interface ChunkPlan {
+  h: number;
+  feasible: boolean;
+  runsDry: boolean;
+  gpuDuty: number;
+  underrunProbability: number;
+  overlapProbability: number;
+  delayTicks: number | null;
+  meanAgeMs: number | null;
+  maxAgeMs: number | null;
+  averageWatts: number | null;
+}
+
+export interface ChunkMode {
+  id: string;
+  label: string;
+  inferenceMs: number;
+  horizon: number;
+  basis: string;
+  syncMisses: { sigma: number; missProbability: number }[];
+  maxReplanInterval: number;
+  plans: ChunkPlan[];
+}
+
+export interface ChunkingResponse {
+  periodMs: number;
+  horizon: number;
+  syncLimitMs: number;
+  sigma: number;
+  sigmaFromNvidiaSpread: number;
+  evalDefaultHorizon: number;
+  realtimeHorizon: number;
+  intro: string;
+  assumptions: string;
+  ageNote: string;
+  modes: ChunkMode[];
+  buffers: {
+    label: string;
+    horizon: number;
+    actionsPerSecond: number;
+    maxHMaxn: number;
+    maxH70w: number;
+    basis: string;
+  }[];
+  correlation: {
+    persistence: number;
+    missProbability: number;
+    twoInARowProbability: number;
+    meanRunTicks: number;
+    pairsPerHour: number;
+  }[];
+  sources: SourceLink[];
+}
+
 export interface LoopResponse {
   trace: LoopState[];
   viz?: Viz | null;

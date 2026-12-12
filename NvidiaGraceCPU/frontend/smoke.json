@@ -192,6 +192,47 @@
         "watch": ".compare-step >> visible=true",
         "times": 2
       }
+    },
+    {
+      "hash": "#capplan",
+      "name": "capplan",
+      "visible": [
+        ".capplan-verdict",
+        ".capplan-page table"
+      ],
+      "text": [
+        "Under the roofline model (compute and memory overlap fully): cap and add nodes",
+        "48 nodes capped at 2.16 GHz do 45.5% more work than 33 at full speed"
+      ],
+      "play": {
+        "click": "button:text-is('Take turns (additive)')",
+        "watch": ".capplan-verdict",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#capplan&overlap=additive&m=2.0",
+      "name": "capplan-additive-compute",
+      "visible": [
+        ".capplan-verdict"
+      ],
+      "text": [
+        "run fewer nodes at full speed",
+        "capping is the cheaper choice only below $629 a node-year"
+      ]
+    },
+    {
+      "hash": "#phase=fill",
+      "name": "capplan-link",
+      "svg": true,
+      "text": [
+        "Cap the nodes instead?"
+      ],
+      "play": {
+        "click": "button:text-is('Cap the nodes instead?')",
+        "watch": "header",
+        "times": 1
+      }
     }
   ]
 }

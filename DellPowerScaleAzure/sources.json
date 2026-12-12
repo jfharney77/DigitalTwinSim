@@ -99,6 +99,18 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-synciq-architecture-configuration-and-considerations",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/schedule.py"
+  ]
+ },
+ {
   "url": "https://www.delltechnologies.com/asset/en-us/products/storage/briefs-summaries/dell-apex-file-storage-for-microsoft-azure-solution-brief.pdf",
   "label": "Dell APEX File Storage for Microsoft Azure — solution brief (Dell)",
   "publisher": "delltechnologies.com",

@@ -735,3 +735,24 @@ years instead of 5.0 at the same throughput.
   fails at the memory-bound knee, which the planner does not need):
   `spec_33_silicon_wear.md`. `scripts/gpu_wear_tables.py` re-computes the
   tables by different numerics.
+
+## Mixture of experts: capacity, router skew and placement (DCI-208)
+
+`POST /api/moe` (`app/moe.py`, panel at `#moe`, proofs in
+[`spec_moe.md`](spec_moe.md)) runs one mixture-of-experts layer on two dies and
+returns a 64-expert, top-8, 8-GPU table beside it. It needs a die with a link.
+
+What the tests pin:
+
+- With a fair router a capacity factor of 1.0 drops 0.58 % and 1.25 drops
+  none. With the hottest expert at 4.38 times its fair share, 1.0 drops 20.8 %
+  and staying under 1 % needs 3.74.
+- Dropless, at that skew, the busiest GPU is 2.40 times the mean in index
+  order, 1.31 round-robin and 1.037 longest-first. The 1.037 lets a GPU hold 9
+  experts instead of 8; held to 8 each the greedy rule gives 1.113.
+- The drawn case: every routed token is computed or counted as dropped.
+
+The router skew is a teaching knob, the hidden width in the all-to-all figure
+is illustrative, and each expert is one matmul. `python3
+tools/gpu_moe_tables.py` recomputes the tables without the app (about two
+minutes).

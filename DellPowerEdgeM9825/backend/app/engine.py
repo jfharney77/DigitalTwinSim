@@ -432,19 +432,19 @@ def simulate() -> list[PowerOnState]:
                     "of it to air and the rear door. This is the step where "
                     "cores supported leaves zero. Slots allow 72 nodes, the "
                     "usable watts allow 88 at 1,500 W each, the coolant "
-                    "allows 84, and the least of the three is the slots: "
+                    "allows 86, and the least of the three is the slots: "
                     "36,864 cores. The rack as built is sized so that "
                     "neither budget is the one that says no."
                 ),
                 technical=(
                     "5 × 33 kW shelves up, N+1: 132 kW usable. Standby "
                     "~2.2 kW (72 × 30 W, illustrative), all to air. "
-                    "coresSupported = min(72 slots, 88 by watts, 84 by "
+                    "coresSupported = min(72 slots, 88 by watts, 86 by "
                     "coolant) × 512 = 36,864. coresOnline = 0."
                 ),
                 expert=(
                     "Shelves up, 132 kW usable (N+1). Supported = "
-                    "min(72, 88, 84) × 512 = 36,864. Online 0."
+                    "min(72, 88, 86) × 512 = 36,864. Online 0."
                 ),
             ),
             active=_POWERED,

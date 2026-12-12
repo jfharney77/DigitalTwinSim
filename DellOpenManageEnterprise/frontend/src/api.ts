@@ -5,6 +5,8 @@ import type {
   BaselineResponse,
   Plan,
   PlanRequest,
+  Staleness,
+  StalenessRequest,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -58,5 +60,17 @@ export async function fetchPlan(req: PlanRequest): Promise<Plan> {
     body: JSON.stringify(req),
   });
   if (!r.ok) throw new Error(`plan ${r.status}`);
+  return r.json();
+}
+
+// Staleness of the compliance view. A POST, so the hosted build answers any
+// control position with the same code; the default body is prebaked.
+export async function fetchStaleness(req: StalenessRequest): Promise<Staleness> {
+  const r = await apiFetch(`${BASE}/staleness`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!r.ok) throw new Error(`staleness ${r.status}`);
   return r.json();
 }

@@ -48,7 +48,21 @@
         ".phase"
       ],
       "text": [
-        "Steady state — still no fans"
+        "Steady state — still no fans",
+        "4 drawn boards stand for 36 NVL4 domains",
+        "Branch width: the board's watts, now 8,330 W"
+      ]
+    },
+    {
+      "hash": "#step=3",
+      "name": "step-3-heat",
+      "svg": true,
+      "visible": [
+        ".heat-overlay",
+        ".heat-legend"
+      ],
+      "text": [
+        "now 80 W"
       ]
     },
     {

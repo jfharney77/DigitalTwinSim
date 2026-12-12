@@ -80,6 +80,12 @@ Geometry (`test_anatomy.py`, stylized 100×60 view from below, cover off):
   soldered parts, which is also what the frontend draws as the board).
 - Cooling is not over the module; the base cover is the outermost strip.
 
+On the trace page the map also shows how each part is held (solder dots, screw
+heads or a latch tab, from `attach`), hatches what leaves with the selected part
+(`frontend/src/ledgerGlyphs.ts`, a port of `repair_ledger()` that `npm test`
+holds to the backend's own table) and draws installed, usable and paged memory
+as three bars. The anatomy page and the tour draw as before.
+
 Tour (`test_tour.py`): signature step `module-out-board-stays`, pinned to the
 trace step "The 16 GB module comes out — the mainboard stays"; it lights the
 module and every soldered part and nothing else.

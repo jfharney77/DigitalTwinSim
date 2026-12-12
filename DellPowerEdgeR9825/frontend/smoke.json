@@ -48,6 +48,45 @@
       ]
     },
     {
+      "hash": "#phase=pilot",
+      "name": "phase-pilot",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "on the R9825 · 8 workloads",
+        "16 / 256"
+      ]
+    },
+    {
+      "hash": "#phase=soak",
+      "name": "phase-soak",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".fallback"
+      ],
+      "text": [
+        "WAY BACK · 13 × 250 W = 3,250 W",
+        "on the R9825 · 104 workloads",
+        "208 / 256"
+      ]
+    },
+    {
+      "hash": "#fallback",
+      "name": "fallback",
+      "svg": true,
+      "visible": [
+        ".fallback table"
+      ],
+      "text": [
+        "How long to keep the way back",
+        "best 278 h",
+        "trace 168 h"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

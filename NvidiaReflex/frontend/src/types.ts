@@ -133,6 +133,43 @@ export interface ModeRow {
   overlapMs: number;
   savedMs: number;
   basis: string;
+  // Every stage's start and end under this setting, for the clock strip.
+  spansMs: StageSpan[];
+}
+
+export interface StageSpan {
+  stage: string;
+  startMs: number;
+  endMs: number;
+  overlapMs: number;
+}
+
+export interface JitterPoint {
+  marginMs: number;
+  meanLatencyMs: number;
+  p99LatencyMs: number;
+  gpuIdlePct: number;
+  closedFormIdlePct: number;
+  idleFramePct: number;
+}
+
+export interface JitterStudy {
+  sigmaCpuMs: number;
+  sigmaGpuMs: number;
+  sigmaMs: number;
+  cpuMs: number;
+  gpuMs: number;
+  frames: number;
+  seed: number;
+  predictor: string;
+  latencyWeight: number;
+  best: JitterPoint;
+  exactLatencyMs: number;
+  offLatencyMs: number;
+  points: JitterPoint[];
+  quantiles: { idleFramePct: number; marginMs: number }[];
+  summary: string;
+  modelNote: string;
 }
 
 // One trace the twin can play (GET /api/scenarios).
@@ -149,6 +186,8 @@ export interface ScenarioInfo {
 export interface ClickResponse {
   // Present only on a failure scenario's response.
   scenario?: ScenarioInfo;
+  // Present only on ?scenario=jitter.
+  jitter?: JitterStudy;
   trace: ClickState[];
   viz?: Viz | null;
   // Click to photons as an interval on one clock, not a sum of stage times.

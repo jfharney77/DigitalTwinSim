@@ -62,9 +62,18 @@ Modelled, correctly:
   `/Cell/Robot/Gripper`), and the target's own layer stack is resolved
   recursively by the same rule.
 - **Layer muting**: a muted layer is skipped when the layer stack is built.
+- **Variant sets (the V)**: the selection is taken from the strongest site
+  that states one and used in every layer stack below; the selected variant
+  sits beneath the authoring stack's local opinions and above references.
+- **Payloads (the P)**: references, weaker than references, that the stage may
+  leave unloaded.
+
+The happy path uses only L and R; V and P are shown by the
+`variants-and-payloads` scenario.
 
 Omitted, and said so in the engine, the catalog and the overview: inherits,
-variant sets, relocates, payloads, specializes; list-editing of reference
+relocates, specializes; arcs or selections authored inside a variant;
+application fallback selections; list-editing of reference
 lists (prepend/append/delete); time samples and value clips; layer offsets;
 instancing; the session layer; metadata resolution. Reference lists are
 explicit lists: a stronger layer's list replaces a weaker layer's, which is
@@ -74,7 +83,7 @@ documented rule (glossary, "Direct Opinion"; AOUSD Core Specification,
 "Strength Ordering"), not a simplification. Values are default values:
 strongest wins, nothing merges.
 
-## Invariants (`backend/tests/`, 85 tests)
+## Invariants (`backend/tests/`)
 
 Shared: `assert_trace_invariants` with a real `TraceProfile` (phase order,
 all nine phases reached, advancing clock, only real regions lit),
@@ -130,6 +139,34 @@ the composition step span every layer; runtime above and storage below.
 Tour (`test_tour.py`): signature step pins `resolve` by label; it is the
 longest beat and pins the longest stage; no beat lights a file that does
 not exist yet; scripts at levels 1/3/5 with no code identifiers.
+
+## Scenario: `variants-and-payloads`
+
+`GET /api/compose?scenario=variants-and-payloads` (`backend/app/variants.py`,
+`#scenario=variants-and-payloads`). The asset gains a `mode` variant set and a
+geometry payload (`robot_geom.usdc`, drawn on the composed stage, not a map
+region).
+
+| Step | Phase | Selection | Speed limit | Mass | Prims |
+|---|---|---|---|---|---|
+| 0 | stock | standard (asset) | 0.5 from review.usda | 250 kg | 7 |
+| 1 | select | collaborative (layout.usda) | 0.5 from review.usda | 250 kg | 7 |
+| 2 | unmask | collaborative | 2.0: the asset's local opinion beats its variant | 250 kg | 6 |
+| 3 | variant | collaborative | 0.25 from the variant | 250 kg | 6 |
+| 4 | unload | collaborative | 0.25 | none (payload only) | 4 |
+| 5 | deselect | standard (asset) | 2.0 from the standard variant | none | 3 |
+
+The ledger closes with two more terms: authored = resolved + shadowed +
+ignored + unselected + unloaded. In this scenario `cell.usda` holds the
+reference, not `layout.usda`, so muting the layer that holds the selection
+leaves the robot on the stage. Its files are written as real `.usda`
+(`engine.to_usda`; the happy path keeps its flat reading form, so its digests
+did not move). `tests/test_usd_parity.py` compares the resolver with OpenUSD's
+on every step and on 400 random stacks. It needs `pip install usd-core`, which
+is not a requirement of this backend, so it is skipped without it; run on
+12 December 2026 against usd-core 26.11, it passed. Rules read the same day
+from the OpenUSD glossary and the AOUSD Core Specification 1.1.0 are quoted
+beside the tests in `tests/test_variants.py`.
 
 ## Run
 

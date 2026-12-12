@@ -185,6 +185,15 @@ class ExtendState(CamelModel):
     dell_hardware_in_azure: int = Field(ge=0, le=0)
 
 
+class ScheduleRow(CamelModel):
+    """One SyncIQ schedule (``app/schedule.py``): job time and worst-case loss."""
+
+    interval_minutes: float
+    label: str
+    job_minutes: float
+    worst_loss_minutes: float
+
+
 class Arithmetic(CamelModel):
     """The numbers the trace is computed from, served beside it so the UI and
     the tests read the same constants. All illustrative unless a ``sources``
@@ -207,6 +216,8 @@ class Arithmetic(CamelModel):
     max_cloud_nodes: int
     max_raw_tib: int
     on_prem_max_nodes: int
+    #: How current the copy is at each schedule, attached by ``main.py``.
+    schedule_rows: list[ScheduleRow] = Field(default_factory=list)
 
 
 class ExtendResponse(CamelModel):

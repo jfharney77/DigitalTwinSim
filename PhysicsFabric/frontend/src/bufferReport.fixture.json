@@ -1,0 +1,84 @@
+{
+ "sharedBufferMb": 64.0,
+ "bufferEstimated": true,
+ "alphaEstimated": true,
+ "defaultAlpha": 1.0,
+ "losslessPorts": 20,
+ "headroomKb": 138.3,
+ "poolMb": 61.23,
+ "hotPorts": 4,
+ "linkGbps": 400.0,
+ "maxSenders": 64,
+ "static": {
+  "policy": "static",
+  "alpha": null,
+  "xoffMb": 3.06,
+  "onePortMb": 3.06,
+  "reserveMb": null,
+  "victimFillMb": 3.06,
+  "firstPause": 9,
+  "crossoverPorts": null
+ },
+ "dynamic": [
+  {
+   "policy": "dynamic",
+   "alpha": 0.25,
+   "xoffMb": 7.65,
+   "onePortMb": 12.25,
+   "reserveMb": 30.62,
+   "victimFillMb": 6.12,
+   "firstPause": 16,
+   "crossoverPorts": 16.0
+  },
+  {
+   "policy": "dynamic",
+   "alpha": 0.5,
+   "xoffMb": 10.21,
+   "onePortMb": 20.41,
+   "reserveMb": 20.41,
+   "victimFillMb": 6.8,
+   "firstPause": 20,
+   "crossoverPorts": 18.0
+  },
+  {
+   "policy": "dynamic",
+   "alpha": 1.0,
+   "xoffMb": 12.25,
+   "onePortMb": 30.62,
+   "reserveMb": 12.25,
+   "victimFillMb": 6.12,
+   "firstPause": 24,
+   "crossoverPorts": 19.0
+  },
+  {
+   "policy": "dynamic",
+   "alpha": 2.0,
+   "xoffMb": 13.61,
+   "onePortMb": 40.82,
+   "reserveMb": 6.8,
+   "victimFillMb": 4.54,
+   "firstPause": 26,
+   "crossoverPorts": 19.5
+  },
+  {
+   "policy": "dynamic",
+   "alpha": 4.0,
+   "xoffMb": 14.41,
+   "onePortMb": 48.99,
+   "reserveMb": 3.6,
+   "victimFillMb": 2.88,
+   "firstPause": 27,
+   "crossoverPorts": 19.75
+  },
+  {
+   "policy": "dynamic",
+   "alpha": 8.0,
+   "xoffMb": 14.84,
+   "onePortMb": 54.43,
+   "reserveMb": 1.86,
+   "victimFillMb": 1.65,
+   "firstPause": 28,
+   "crossoverPorts": 19.875
+  }
+ ]
+}

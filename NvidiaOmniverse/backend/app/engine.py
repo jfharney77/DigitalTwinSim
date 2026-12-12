@@ -27,7 +27,7 @@ OpenUSD orders opinions by a rule known as LIVERPS — Local, Inherits,
 Variant sets, rElocates, References, Payloads, Specializes — strongest
 first, applied recursively. That is the spelling in the OpenUSD glossary and
 in the AOUSD Core Specification (1.0.1 and 1.1.0); older material, written
-before relocates existed, says LIVRPS. This engine implements two of those
+before relocates existed, says LIVRPS. This engine implements four of those
 arcs, correctly:
 
 * **L, local**: the root layer and its sublayers, gathered depth-first in
@@ -38,6 +38,20 @@ arcs, correctly:
   paths translated into the referencing prim's namespace
   (``/Robot/Gripper`` is read as ``/Cell/Robot/Gripper``). The referenced
   layer's own layer stack is resolved by the same rule, recursively.
+* **V, variant sets**: named alternatives authored on a prim. The selection
+  is itself an opinion, taken from the strongest site that states one (the
+  variant sites aside); the selected variant's opinions arrive beneath the
+  local ones of the layer stack that authored the set and above its
+  references. A variant set with no selection contributes nothing.
+* **P, payloads**: a reference that the stage may leave unloaded, weaker
+  than references. Unloading (``UsdStage::Unload``) is state on the open
+  stage, like muting: its prims and opinions leave the stage and no file is
+  written.
+
+The happy-path trace uses only L and R. V and P are exercised by the
+``variants-and-payloads`` scenario (``variants.py``). Between arcs, the arc
+type orders opinions first and depth in namespace second, as the Core
+Specification's "Strength Ordering" section states.
 
 It also models **layer muting**, which is not an arc: a muted layer stays
 on disk and stays listed, and the stage composes as if it were absent. This
@@ -50,10 +64,12 @@ that setting a mute *is* a write to the root layer's file. The trace models
 OpenUSD's own behaviour, which Kit calls the "local" scope, and the ``mute``
 step says so.
 
-It omits inherits, variant sets, relocates, payloads and specializes;
-list-editing of reference lists (prepend, append, delete); time samples
+It omits inherits, relocates and specializes; references, payloads or
+selections authored inside a variant; fallback selections registered by an
+application; the session layer's selections; list-editing of reference lists (prepend, append, delete); time samples
 and value clips; layer offsets; instancing; the session layer; and
-metadata, whose resolution rules differ from attribute values. Reference
+metadata, whose resolution rules differ from attribute values (variant
+selections excepted). Reference
 lists are explicit lists, which is what :func:`serialize` writes: where two
 layers of one stack each give a prim a reference list, the stronger layer's
 list replaces the weaker one's, as OpenUSD's list-editing rules say an
@@ -86,6 +102,7 @@ OpenUSD attribute names.
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, replace
 
 from .leveling import L
@@ -106,6 +123,20 @@ class PrimSpec:
     references: tuple[tuple[str, str], ...] = ()
     # "def" where the prim is defined, "over" where a layer only overrides.
     specifier: str = "over"
+    variant_sets: tuple["VariantSet", ...] = ()
+    # (set name, variant name): this layer's opinion on which variant.
+    variant_selection: tuple[tuple[str, str], ...] = ()
+    # (layer id, prim path in that layer), as references; may be unloaded.
+    payloads: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class VariantSet:
+    """Named alternatives on one prim. Each variant holds prim specs whose
+    paths are the owning prim's path, or paths beneath it."""
+
+    name: str
+    variants: tuple[tuple[str, tuple[PrimSpec, ...]], ...]
 
 
 @dataclass(frozen=True)
@@ -119,6 +150,9 @@ class Layer:
     # Layer ids, strongest first.
     sublayers: tuple[str, ...] = ()
     prims: tuple[PrimSpec, ...] = ()
+    # True: the file's content is written as real, nested .usda (see
+    # :func:`to_usda`) rather than the flat reading form.
+    usda_text: bool = False
 
 
 Disk = dict[str, Layer]
@@ -130,6 +164,18 @@ REVIEW = "layer-review"
 SIM = "layer-sim"
 LAYOUT = "layer-layout"
 ASSET = "layer-asset"
+# The robot's geometry, reached only through a payload. It is not a region of
+# the map: the UI draws it on the composed robot.
+GEOM = "layer-geom"
+
+FILE_NAMES = {
+    ROOT: "cell.usda",
+    REVIEW: "review.usda",
+    SIM: "sim.usda",
+    LAYOUT: "layout.usda",
+    ASSET: "robot.usd",
+    GEOM: "robot_geom.usdc",
+}
 
 CAD_TOOL = "tool-cad"
 LAYOUT_TOOL = "tool-layout"
@@ -144,6 +190,7 @@ OWNER = {
     SIM: SIM_TOOL,
     LAYOUT: LAYOUT_TOOL,
     ASSET: CAD_TOOL,
+    GEOM: CAD_TOOL,
 }
 
 #: The root layer's finished sublayer list, strongest first. The map draws
@@ -257,6 +304,8 @@ def serialize(layer: Layer, disk: Disk | None = None) -> str:
     Close to real ``.usda`` and meant to be read, not parsed: every prim is
     written flat with its full path where real usda nests them.
     """
+    if layer.usda_text:
+        return to_usda(layer)
     names = {lid: lay.file for lid, lay in (disk or {}).items()}
     lines = ["#usda 1.0", f"# file: {layer.file}  format: {layer.fmt}"]
     if layer.sublayers:
@@ -276,6 +325,78 @@ def serialize(layer: Layer, disk: Disk | None = None) -> str:
         lines.append("{")
         lines.extend(f"    {name} = {_fmt_value(v)}" for name, v in spec.attrs)
         lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def _usda_attr(name: str, value: Value) -> str:
+    kind = f"double{len(value)}" if isinstance(value, tuple) else "double"
+    return f"{kind} {name} = {_fmt_value(value)}"
+
+
+def to_usda(layer: Layer) -> str:
+    """The layer as real ``.usda``: nested prims, typed attributes, variant
+    sets and payload arcs. ``tests/test_usd_parity.py`` opens these files
+    with OpenUSD where the package is installed."""
+    lines = ["#usda 1.0"]
+    if layer.sublayers:
+        lines.append("(")
+        lines.append("    subLayers = [")
+        lines.extend(f"        @./{FILE_NAMES[s]}@," for s in layer.sublayers)
+        lines.append("    ]")
+        lines.append(")")
+
+    def arcs(targets: tuple[tuple[str, str], ...]) -> str:
+        items = [f"@./{FILE_NAMES[lid]}@<{path}>" for lid, path in targets]
+        return items[0] if len(items) == 1 else "[" + ", ".join(items) + "]"
+
+    def body(specs: tuple[PrimSpec, ...], parent: str, depth: int) -> None:
+        pad = "    " * depth
+        names: list[str] = []
+        for spec in specs:
+            if spec.path.startswith(parent + "/"):
+                name = spec.path[len(parent) + 1 :].split("/")[0]
+                if name not in names:
+                    names.append(name)
+        for name in names:
+            path = f"{parent}/{name}"
+            spec = next((sp for sp in specs if sp.path == path), PrimSpec(path))
+            meta: list[str] = []
+            if spec.variant_selection:
+                meta.append("variants = {")
+                meta.extend(f'    string {k} = "{v}"' for k, v in spec.variant_selection)
+                meta.append("}")
+            if spec.variant_sets:
+                quoted = ", ".join(f'"{vs.name}"' for vs in spec.variant_sets)
+                meta.append(f"prepend variantSets = [{quoted}]")
+            if spec.references:
+                meta.append(f"references = {arcs(spec.references)}")
+            if spec.payloads:
+                meta.append(f"payload = {arcs(spec.payloads)}")
+            head = f'{pad}{spec.specifier} "{name}"'
+            if meta:
+                lines.append(head + " (")
+                lines.extend(f"{pad}    {m}" for m in meta)
+                lines.append(f"{pad})")
+            else:
+                lines.append(head)
+            lines.append(f"{pad}{{")
+            lines.extend(f"{pad}    {_usda_attr(n, v)}" for n, v in spec.attrs)
+            for vs in spec.variant_sets:
+                lines.append(f'{pad}    variantSet "{vs.name}" = {{')
+                for variant, inner in vs.variants:
+                    lines.append(f'{pad}        "{variant}" {{')
+                    for own in inner:
+                        if own.path == path:
+                            lines.extend(
+                                f"{pad}            {_usda_attr(n, v)}" for n, v in own.attrs
+                            )
+                    body(inner, path, depth + 3)
+                    lines.append(f"{pad}        }}")
+                lines.append(f"{pad}    }}")
+            body(specs, path, depth + 1)
+            lines.append(f"{pad}}}")
+
+    body(layer.prims, "", 0)
     return "\n".join(lines) + "\n"
 
 
@@ -354,9 +475,29 @@ def layer_stack(disk: Disk, root: str, muted: frozenset[str]) -> list[str]:
     return out
 
 
+_VARIANT_PATH = re.compile(r"^(?P<base>[^{]+)\{(?P<set>\w+)=(?P<variant>\w+)\}(?P<rest>.*)$")
+
+
+def _specs_in(layer: Layer, path: str) -> tuple[tuple[PrimSpec, ...], str]:
+    """The prim specs a site path looks among, and the plain path to look for.
+    A site inside a variant is written as USD writes it:
+    ``/Robot{mode=collaborative}``."""
+    found = _VARIANT_PATH.match(path)
+    if not found:
+        return layer.prims, path
+    owner = _spec(layer, found["base"])
+    for vs in owner.variant_sets if owner else ():
+        if vs.name == found["set"]:
+            for name, inner in vs.variants:
+                if name == found["variant"]:
+                    return inner, found["base"] + found["rest"]
+    return (), path
+
+
 def _spec(layer: Layer, path: str) -> PrimSpec | None:
-    for spec in layer.prims:
-        if spec.path == path:
+    specs, plain = _specs_in(layer, path) if "{" in path else (layer.prims, path)
+    for spec in specs:
+        if spec.path == plain:
             return spec
     return None
 
@@ -375,52 +516,134 @@ def _with_ancestors(path: str) -> list[tuple[str, str]]:
 
 Site = tuple[str, str, str]  # (layer id, path inside that layer, arc)
 
+#: (levels above the prim, set name) -> the selected variant.
+Selections = dict[tuple[int, str], str]
 
-def prim_sites(
-    disk: Disk, root: str, path: str, muted: frozenset[str], arc: str = "local"
+
+def _arc_sites(
+    disk: Disk,
+    root: str,
+    path: str,
+    muted: frozenset[str],
+    arc: str,
+    selections: Selections,
+    unloaded: frozenset[int],
 ) -> list[Site]:
-    """Every place an opinion about ``path`` could live, strongest first.
-
-    Local first: each layer of the stack rooted at ``root``. Then
-    references: for the prim and then each ancestor (direct before
-    ancestral, as OpenUSD orders them), the reference list of the strongest
-    stack layer that has one, in listed order — resolved by this same
-    function in the target layer, with the path translated. Lists are
-    explicit, so a stronger layer's list replaces a weaker layer's.
-    """
+    """Strongest first for one layer stack, recursively across its arcs:
+    local, variants, references, payloads. Within one arc type the prim's own
+    arc is ahead of an ancestor's."""
     stack = layer_stack(disk, root, muted)
     sites: list[Site] = [(lid, path, arc) for lid in stack]
-    for ancestor, suffix in _with_ancestors(path):
-        for lid in stack:
-            spec = _spec(disk[lid], ancestor)
-            if spec is None or not spec.references:
+    ancestors = list(enumerate(_with_ancestors(path)))
+    for up, (ancestor, suffix) in ancestors:
+        specs = [(lid, _spec(disk[lid], ancestor)) for lid in stack]
+        names: list[str] = []
+        for _, spec in specs:
+            for vs in spec.variant_sets if spec else ():
+                if vs.name not in names:
+                    names.append(vs.name)
+        for name in names:
+            chosen = selections.get((up, name))
+            for lid, spec in specs:
+                for vs in spec.variant_sets if spec else ():
+                    if vs.name == name and chosen in dict(vs.variants):
+                        sites.append(
+                            (lid, f"{ancestor}{{{name}={chosen}}}{suffix}", "variant")
+                        )
+    for kind in ("references", "payloads"):
+        for up, (ancestor, suffix) in ancestors:
+            if kind == "payloads" and up in unloaded:
                 continue
-            for target_layer, target_path in spec.references:
-                sites.extend(
-                    prim_sites(
-                        disk, target_layer, target_path + suffix, muted, "reference"
+            for lid in stack:
+                spec = _spec(disk[lid], ancestor)
+                targets = getattr(spec, kind) if spec else ()
+                if not targets:
+                    continue
+                for target_layer, target_path in targets:
+                    sites.extend(
+                        _arc_sites(
+                            disk, target_layer, target_path + suffix, muted,
+                            kind[:-1], selections, unloaded,
+                        )
                     )
-                )
-            break
+                break
     return sites
 
 
-def stage_prims(disk: Disk, root: str, muted: frozenset[str]) -> list[str]:
+def _unloaded_levels(path: str, unloaded: frozenset[str]) -> frozenset[int]:
+    return frozenset(
+        up for up, (ancestor, _) in enumerate(_with_ancestors(path)) if ancestor in unloaded
+    )
+
+
+def variant_selections(
+    disk: Disk, root: str, path: str, muted: frozenset[str],
+    unloaded: frozenset[str] = frozenset(),
+) -> dict[tuple[int, str], tuple[str, str]]:
+    """``(levels up, set) -> (variant, layer id that said so)``. The strongest
+    site with an opinion wins. The variant sites themselves are left out: a
+    selection authored inside a variant is not modelled. The choice made here
+    is used in every layer stack below, so the asset's default loses to the
+    cell's selection."""
+    levels = _unloaded_levels(path, unloaded)
+    sites = _arc_sites(disk, root, path, muted, "local", {}, levels)
+    out: dict[tuple[int, str], tuple[str, str]] = {}
+    for up, (_, suffix) in enumerate(_with_ancestors(path)):
+        parts = suffix.count("/")
+        for lid, p, _ in sites:
+            own = p.rsplit("/", parts)[0] if parts else p
+            spec = _spec(disk[lid], own)
+            for name, variant in spec.variant_selection if spec else ():
+                out.setdefault((up, name), (variant, lid))
+    return out
+
+
+def prim_sites(
+    disk: Disk,
+    root: str,
+    path: str,
+    muted: frozenset[str],
+    arc: str = "local",
+    unloaded: frozenset[str] = frozenset(),
+) -> list[Site]:
+    """Every place an opinion about ``path`` could live, strongest first.
+
+    Local first: each layer of the stack rooted at ``root``. Then the
+    selected variants of the sets authored in that stack, then its
+    references, then its payloads unless unloaded — for the prim and then
+    each ancestor (direct before ancestral, as OpenUSD orders them), from
+    the strongest stack layer that lists one, resolved by these same rules
+    in the target layer, with the path translated. Lists are explicit, so a
+    stronger layer's list replaces a weaker layer's.
+    """
+    chosen = {
+        key: variant
+        for key, (variant, _) in variant_selections(disk, root, path, muted, unloaded).items()
+    }
+    return _arc_sites(
+        disk, root, path, muted, arc, chosen, _unloaded_levels(path, unloaded)
+    )
+
+
+def stage_prims(
+    disk: Disk, root: str, muted: frozenset[str], unloaded: frozenset[str] = frozenset()
+) -> list[str]:
     """Every prim path on the composed stage, parents before children."""
     found: list[str] = []
 
     def visit(path: str) -> None:
         if path in found:
             return
-        sites = prim_sites(disk, root, path, muted)
+        sites = prim_sites(disk, root, path, muted, unloaded=unloaded)
         if not any(_spec(disk[lid], p) for lid, p, _ in sites):
             return
         found.append(path)
         children: set[str] = set()
         for lid, p, _ in sites:
-            for spec in disk[lid].prims:
+            specs, plain = _specs_in(disk[lid], p)
+            for spec in specs:
                 parent, _, name = spec.path.rpartition("/")
-                if parent == p:
+                if parent == plain:
                     children.add(name)
         for name in sorted(children):
             visit(f"{path}/{name}")
@@ -433,12 +656,13 @@ def stage_prims(disk: Disk, root: str, muted: frozenset[str]) -> list[str]:
 
 
 def opinions_on(
-    disk: Disk, root: str, path: str, attr: str, muted: frozenset[str]
+    disk: Disk, root: str, path: str, attr: str, muted: frozenset[str],
+    unloaded: frozenset[str] = frozenset(),
 ) -> list[tuple[str, str, str, Value]]:
     """``(layer id, path in layer, arc, value)`` for every opinion on one
     attribute, strongest first. The first is the composed value."""
     out = []
-    for lid, p, arc in prim_sites(disk, root, path, muted):
+    for lid, p, arc in prim_sites(disk, root, path, muted, unloaded=unloaded):
         spec = _spec(disk[lid], p)
         if spec is None:
             continue
@@ -449,11 +673,12 @@ def opinions_on(
 
 
 def resolve(
-    disk: Disk, root: str, path: str, attr: str, muted: frozenset[str] = frozenset()
+    disk: Disk, root: str, path: str, attr: str, muted: frozenset[str] = frozenset(),
+    unloaded: frozenset[str] = frozenset(),
 ) -> Value | None:
     """The composed value: the strongest opinion, or ``None`` if nobody
     has one."""
-    found = opinions_on(disk, root, path, attr, muted)
+    found = opinions_on(disk, root, path, attr, muted, unloaded)
     return found[0][3] if found else None
 
 
@@ -469,25 +694,43 @@ class Composition:
     opinions_authored: int
     opinions_ignored: int
     sites_consulted: int
+    # Authored in a variant that is not the selected one.
+    opinions_unselected: int = 0
+    # Authored beneath a payload the stage has not loaded.
+    opinions_unloaded: int = 0
 
 
-def compose(disk: Disk, root: str, muted: frozenset[str]) -> Composition:
+def _authored(disk: Disk) -> set[tuple[str, str, str]]:
+    """``(layer id, spec path, attribute)`` for every opinion in every file,
+    the ones inside variants included."""
+    out = set()
+    for lid, layer in disk.items():
+        for spec in layer.prims:
+            out.update((lid, spec.path, name) for name, _ in spec.attrs)
+            for vs in spec.variant_sets:
+                for variant, inner in vs.variants:
+                    for own in inner:
+                        rest = own.path[len(spec.path) :]
+                        where = f"{spec.path}{{{vs.name}={variant}}}{rest}"
+                        out.update((lid, where, name) for name, _ in own.attrs)
+    return out
+
+
+def compose(
+    disk: Disk, root: str, muted: frozenset[str], unloaded: frozenset[str] = frozenset()
+) -> Composition:
     """Resolve every attribute of every prim on the stage and count the
     work. With no root layer on disk there is no stage and nothing counts
     but what was authored."""
-    authored = {
-        (lid, spec.path, name)
-        for lid, layer in disk.items()
-        for spec in layer.prims
-        for name, _ in spec.attrs
-    }
+    authored = _authored(disk)
     reached: set[tuple[str, str, str]] = set()
+    unchosen: set[tuple[str, str, str]] = set()
     staged: list[str] = list(layer_stack(disk, root, muted))
     resolved = 0
     consulted = 0
-    prims = stage_prims(disk, root, muted) if root in disk else []
+    prims = stage_prims(disk, root, muted, unloaded) if root in disk else []
     for path in prims:
-        sites = prim_sites(disk, root, path, muted)
+        sites = prim_sites(disk, root, path, muted, unloaded=unloaded)
         for lid, _, _ in sites:
             if lid not in staged:
                 staged.append(lid)
@@ -500,16 +743,41 @@ def compose(disk: Disk, root: str, muted: frozenset[str]) -> Composition:
         for name in names:
             resolved += 1
             consulted += len(sites)
-            for lid, p, _, _ in opinions_on(disk, root, path, name, muted):
+            for lid, p, _, _ in opinions_on(disk, root, path, name, muted, unloaded):
                 reached.add((lid, p, name))
+        # Variants beside the selected one, wherever the set itself is on
+        # the stage.
+        chosen = variant_selections(disk, root, path, muted, unloaded)
+        for lid, p, _ in sites:
+            spec = _spec(disk[lid], p)
+            for vs in spec.variant_sets if spec else ():
+                picked = chosen.get((0, vs.name), (None, None))[0]
+                for variant, inner in vs.variants:
+                    if variant == picked:
+                        continue
+                    for own in inner:
+                        rest = own.path[len(spec.path) :]
+                        where = f"{spec.path}{{{vs.name}={variant}}}{rest}"
+                        unchosen.update((lid, where, name) for name, _ in own.attrs)
+    # What loading everything would have reached and this stage does not.
+    held_back: set[tuple[str, str, str]] = set()
+    if unloaded and root in disk:
+        for path in stage_prims(disk, root, muted):
+            for lid, p, _ in prim_sites(disk, root, path, muted):
+                spec = _spec(disk[lid], p)
+                held_back.update((lid, p, name) for name, _ in (spec.attrs if spec else ()))
+        held_back -= reached
+    unchosen -= reached | held_back
     return Composition(
         prims=tuple(prims),
         staged=tuple(staged),
         values_resolved=resolved,
         opinions_shadowed=len(reached) - resolved,
         opinions_authored=len(authored),
-        opinions_ignored=len(authored - reached),
+        opinions_ignored=len(authored - reached - unchosen - held_back),
         sites_consulted=consulted,
+        opinions_unselected=len(unchosen),
+        opinions_unloaded=len(held_back),
     )
 
 
@@ -597,7 +865,7 @@ class _Step:
 
 def _order(ids: set[str] | tuple[str, ...] | list[str]) -> list[str]:
     """Region ids strongest first: root, the sublayers, then the asset."""
-    rank = (ROOT, *SUBLAYER_ORDER, ASSET)
+    rank = (ROOT, *SUBLAYER_ORDER, ASSET, GEOM)
     return [lid for lid in rank if lid in ids]
 
 

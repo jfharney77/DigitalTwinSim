@@ -7,7 +7,8 @@ from app.anatomy import ANATOMY
 from app.engine import PANEL_HEIGHT_PX, PANEL_WIDTH_PX
 from app.models import RegionKind
 
-EXPECTED_KINDS = set(get_args(RegionKind))
+# "sensor" is drawn only on the U3225QE's map (tests/test_monitors.py).
+EXPECTED_KINDS = set(get_args(RegionKind)) - {"sensor"}
 BY_ID = {r.id: r for r in ANATOMY.regions}
 CABLE_KINDS = {"cable", "videolink", "usblink"}
 

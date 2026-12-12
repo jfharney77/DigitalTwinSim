@@ -1,0 +1,123 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "budget",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fit-table",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".tw-hero-counter",
+        "[data-flow-legend]",
+        ".flowpath-layer",
+        ".tw-turbo svg",
+        ".slim-settings",
+        ".fit-table"
+      ],
+      "text": [
+        "Telemetry",
+        "Plugged in and off",
+        "Every build on offer",
+        "From the burst to the watts that last"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=peak",
+      "name": "phase-peak",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Peak — the rail, not the processor, sets the burst"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The graphics card ramps inside its slot"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro Max Slim · small-form-factor workstation",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Graphics (the slot's choice)",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Three ceilings",
+        "The tower's processors in a 95 mm box"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/three-ceilings",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Peak — the rail, not the processor, sets the burst",
+        "Three ceilings, none of them the label"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

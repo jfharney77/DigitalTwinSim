@@ -78,6 +78,11 @@ export interface BootState {
   dataRateGbps: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Present only in the poe-plan scenario, once PoE is delivered.
+  pdTotalW?: number | null;
+  cableTotalW?: number | null;
+  bundleCoreC?: number | null;
+  cableNote?: string | null;
 }
 
 export interface BootResponse {
@@ -116,4 +121,119 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// --- PoE planner and lab (backend/app/poe.py, twinkit/poe.py, twinkit/labs.py)
+
+export type PoeClass = 4 | 6 | 8;
+
+export interface PortGroup {
+  count: number;
+  requestedClass: PoeClass;
+  cableM: number;
+}
+
+export interface PoeRequest {
+  groups: PortGroup[];
+  bundles: number;
+  ambientC: number;
+  ratingC: number;
+  internalPsus: number;
+  shelfPsus: number;
+  reading: "hot" | "cold";
+}
+
+export interface PortPlan {
+  port: number;
+  requestedClass: number;
+  grantedClass: number;
+  cableM: number;
+  bundle: string;
+  currentA: number;
+  pseW: number;
+  pdW: number;
+  cableLossW: number;
+  limitedBy: "" | "budget" | "bundle" | "current";
+}
+
+export interface BundleState {
+  id: string;
+  cables: number;
+  ambientC: number;
+  coreC: number;
+  coreCLow: number;
+  coreCHigh: number | null;
+  ratingC: number;
+}
+
+export interface Explain {
+  id: string;
+  title: string;
+  equation: string;
+  text: string;
+}
+
+export interface PoeReport {
+  request: PoeRequest;
+  plan: {
+    reading: string;
+    budgetW: number;
+    pseTotalW: number;
+    pdTotalW: number;
+    cableTotalW: number;
+    ports: PortPlan[];
+    bundles: BundleState[];
+  };
+  supplyW: number;
+  switchW: number;
+  budgetClass8Ports: number;
+  budgetClass6Ports: number;
+  largestBundleClass8: number | null;
+  largestBundleClass6: number | null;
+  notes: string[];
+}
+
+export interface PoePage {
+  report: PoeReport;
+  presets: { id: string; title: string; request: PoeRequest }[];
+}
+
+export interface LabCriterion {
+  id: string;
+  label: string;
+  explainId: string;
+  equation: string;
+  why: string;
+}
+
+export interface Lab {
+  id: string;
+  title: string;
+  difficulty: number;
+  goal: { statement: string; constraints: string[]; deliveredWork: string };
+  criteria: LabCriterion[];
+  hints: string[];
+  start: PoeRequest;
+}
+
+export interface LabResult {
+  labId: string;
+  passed: boolean;
+  score: number;
+  verdict: string;
+  criteria: (LabCriterion & {
+    passed: boolean;
+    measured: number;
+    op: string;
+    threshold: number;
+    unit: string;
+  })[];
+  objective: {
+    label: string;
+    measured: number;
+    par: number;
+    unit: string;
+    fraction: number;
+  } | null;
+  metrics: Record<string, number>;
 }

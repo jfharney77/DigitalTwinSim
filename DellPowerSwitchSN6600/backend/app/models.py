@@ -137,6 +137,62 @@ class RackState(CamelModel):
     cycle_cost: int = 1
 
 
+class BranchState(RackState):
+    """A step with one reading per switch (DCI-205). Only the opt-in
+    ``starved-branch`` scenario's added step is one, so the healthy trace's
+    wire format does not change."""
+
+    # Coolant flow and rise in each switch's branch, switch 1 first.
+    branch_flow_lpm: list[float]
+    branch_rise_c: list[float]
+
+
+class Scenario(CamelModel):
+    id: str
+    name: str
+    summary: str
+
+
+class BranchCase(CamelModel):
+    """One branch at ``k`` times the normal resistance, seven normal."""
+
+    k: float
+    starved_flow_lpm: float
+    other_flow_lpm: float
+    starved_rise_c: float
+    other_rise_c: float
+    rack_flow_lpm: float
+    mixed_rise_c: float
+    manifold_psi: float
+    return_at_max_supply_c: float
+
+
+class BranchPump(CamelModel):
+    id: str
+    name: str
+    meter_note: str
+    cases: list[BranchCase]
+
+
+class BranchTolerance(CamelModel):
+    rise_limit_c: float
+    min_flow_lpm: float
+    k_constant_flow: float
+    k_constant_pressure: float
+
+
+class BranchesResponse(CamelModel):
+    switches: int
+    healthy_flow_lpm: float
+    healthy_rise_c: float
+    design_flow_lpm: float
+    switch_watts: int
+    intro: str
+    provenance: str
+    pumps: list[BranchPump]
+    tolerances: list[BranchTolerance]
+
+
 class Arithmetic(CamelModel):
     """The constants the trace is computed from, served so the UI can show
     the sums. ``air_sibling_*`` describe NVIDIA's air-cooled SN6600, the same
@@ -159,7 +215,8 @@ class Arithmetic(CamelModel):
 
 
 class BringUpResponse(CamelModel):
-    trace: list[RackState]
+    # A union, so a BranchState keeps its per-switch fields through leveling.
+    trace: list[BranchState | RackState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared LedgerFlow, TraceCharts and Timeline draw.
     viz: Viz | None = None

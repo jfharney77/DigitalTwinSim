@@ -54,6 +54,20 @@
       ]
     },
     {
+      "hash": "#phase=peak",
+      "name": "layout-flipped",
+      "svg": true,
+      "text": [
+        "At full speed:",
+        "= 288 in",
+        "5.8 Pa"
+      ],
+      "play": {
+        "click": "button:text-is('Top and bottom flipped')",
+        "watch": ".an-card"
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

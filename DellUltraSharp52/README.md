@@ -104,6 +104,38 @@ Key invariants (enforced in `backend/tests/`):
   four equal quarters tiling a rectangle in exactly 6144 : 2560, the largest
   thing drawn, over one full-width backlight; video runs up, USB runs down.
 
+## The second monitor: UltraSharp 32 (U3225QE)
+
+`?monitor=u3225qe` (or `#monitor=u3225qe`) switches the desk and the anatomy to
+the single-desk version of the same idea. `GET /api/desk?monitor=u3225qe` and
+`GET /api/anatomy?monitor=u3225qe` serve it, `GET /api/monitors` compares the
+two, and an unknown id is a 404. The default answers are unchanged. The guided
+tour, the ports catalog and the use cases stay about the 52-inch monitor.
+
+Nine steps: `standby, attach, display, hub, second, split, kvm, chain, steady`.
+Two computers (a Thunderbolt laptop, a desktop on HDMI plus USB-C) and a second
+screen chained off the 15 W Thunderbolt downstream port, so **extra monitors is
+1 on this desk**, not 0.
+
+| | U5226KW | U3225QE |
+|---|---|---|
+| W per megapixel | 4.04 | 3.68 |
+| Maximum / typical | 6.76 | 10.98 |
+| Maximum less Thunderbolt power passed on | 290 W | 180 W |
+
+The bar "What the maximum is made of" cuts each maximum into typical screen,
+Thunderbolt up, Thunderbolt down and the rest (149.5 W for the U3225QE; with the
+30.5 W screen that is the 180 W).
+
+- **Figures** (`backend/app/monitors.py`, one source line each): Dell's user's
+  guide, read through the ManualsLib copy on 2026-12-12 (dl.dell.com returned
+  403), and the dell.com product page as quoted in DCI-187 (not re-read).
+- **Left out:** a wattage limit for each USB-A or USB-C port. The guide's USB
+  table gives only a "common power consumption" of 4.5 W per port.
+- **Illustrative:** the laptop's and ports' watts, the 8% loss, the equal split
+  and the timings. No HDR-peak step: no figure for one was found, so the screen
+  never draws more than 30.5 W.
+
 ## Where research changed the brief
 
 - **"One cable" is true for one computer of four.** The monitor has a single

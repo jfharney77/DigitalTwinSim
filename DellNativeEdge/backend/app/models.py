@@ -236,3 +236,49 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class AvailabilityCase(CamelModel):
+    """Downtime of one configuration, or of one cause (DCI-210)."""
+
+    id: str
+    label: str
+    down_fraction: float
+    hours_per_site: float
+    site_hours: float  # across the fleet, per year
+
+
+class AvailabilityLever(CamelModel):
+    id: str
+    label: str
+    mtbf_hours: float
+    repair_hours: float
+    witness_availability: float
+    site_hours: float
+
+
+class Availability(CamelModel):
+    mtbf_hours: float
+    repair_hours: float
+    witness_availability: float
+    witness_outage_hours: float
+    sites: int
+    cases: list[AvailabilityCase]
+    causes: list[AvailabilityCase]  # of the two-nodes-and-witness case
+    first_order_down: float
+    repair_visits_per_year: float
+    exposed_site_hours: float
+    levers: list[AvailabilityLever]
+    quorum_rule: str
+    visits_note: str
+    use_case_note: str
+    sources: list[SourceLink]
+
+
+class AvailabilityRequest(CamelModel):
+    mtbf_hours: float = Field(default=100_000, ge=1_000, le=1_000_000)
+    repair_hours: float = Field(default=72, ge=1, le=720)
+    witness_availability: float = Field(default=0.999, ge=0.9, le=0.999999)
+    witness_outage_hours: float = Field(default=4, ge=0.1, le=168)
+    sites: int = Field(default=400, ge=1, le=100_000)
+    level: int = Field(default=3, ge=1, le=5)

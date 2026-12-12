@@ -25,10 +25,27 @@
       "name": "breach",
       "svg": true,
       "visible": [
-        ".poweron-desc"
+        ".poweron-desc",
+        ".ttl table"
       ],
       "text": [
-        "while inside"
+        "while inside",
+        "How long should a grant live?",
+        "The detection delay dominates"
+      ]
+    },
+    {
+      "hash": "#phase=grant",
+      "name": "grant-ttl",
+      "svg": true,
+      "visible": [
+        ".ttl table",
+        ".ttl-verdict"
+      ],
+      "text": [
+        "Exposure, no push",
+        "19.3 s",
+        "after 3 renewals"
       ]
     },
     {

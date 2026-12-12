@@ -10,6 +10,7 @@ import { LevelControl } from "./components/LevelControl";
 import { FlowLayer, FlowLegend, ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
+import { TurboSection } from "./components/TurboSection";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { BudgetState, FitRow, TowerAnatomy, } from "./types";
@@ -360,6 +361,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              <TurboSection level={level} />
               <div className="mini an-hint">
                 Highlighted blocks are the parts drawing power at this step.
                 The bar inside the supply is the budget: the lit share is

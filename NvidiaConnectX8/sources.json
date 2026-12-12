@@ -48,7 +48,7 @@
   "label": "NVIDIA — GPUDirect RDMA guide, CUDA documentation (same upstream PCIe root complex; pinning GPU memory takes up to milliseconds; lazy unpinning and registration caches; BAR size limits)",
   "publisher": "docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-12-05",
+  "dateAccessed": "2026-12-12",
   "supports": [
    "Release 13.5, dated November 2, 2026",
    "Re-read 2026-12-05 for the DCI-020 trace decision: the 8 ms registration time is the twin's choice inside this bound",
@@ -57,7 +57,8 @@
    "Verbatim: 'the two devices must share the same upstream PCI Express root complex'",
    "Verbatim: 'Pinning GPU device memory in BAR is an expensive operation, taking up to milliseconds'",
    "Lazy unpinning and registration caches recommended; pinnable amount limited by the GPU's BAR size",
-   "GPU memory is pinned by functions of the NVIDIA kernel driver, host memory by get_user_pages()"
+   "GPU memory is pinned by functions of the NVIDIA kernel driver, host memory by get_user_pages()",
+   "Re-read 2026-12-12 for DCI-199: the guide states no relation between pinning time and region size, so the twin keeps one 8 ms figure for every size"
   ],
   "citedIn": [
    "backend/app/anatomy.py",

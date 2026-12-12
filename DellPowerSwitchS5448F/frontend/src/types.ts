@@ -79,6 +79,8 @@ export interface FabricState {
   primaryLeaf: string;
   pairFormed: boolean;
   versionsInDomain: number;
+  // Image installed on each leaf, by leaf id (1 old, 2 upgraded).
+  leafVersions: Record<string, number>;
   bondMembersUp: number;
   bondsUp: number;
   bondsDown: number;

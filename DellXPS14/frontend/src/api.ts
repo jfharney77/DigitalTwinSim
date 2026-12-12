@@ -2,7 +2,10 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   DayResponse,
+  ClaimsResponse,
   LaptopAnatomy,
+  MachineId,
+  MachineInfo,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -23,9 +26,23 @@ export async function fetchAnatomy(): Promise<LaptopAnatomy> {
   return r.json();
 }
 
-export async function fetchDay(): Promise<DayResponse> {
-  const r = await apiFetch(url("/day"));
+// The XPS 14 is the default and its URL carries no machine parameter.
+export async function fetchDay(machine: MachineId = "xps14"): Promise<DayResponse> {
+  const q = machine === "xps14" ? "" : `&machine=${machine}`;
+  const r = await apiFetch(url("/day") + q);
   if (!r.ok) throw new Error(`day ${r.status}`);
+  return r.json();
+}
+
+export async function fetchMachines(): Promise<MachineInfo[]> {
+  const r = await apiFetch(`${BASE}/machines`);
+  if (!r.ok) throw new Error(`machines ${r.status}`);
+  return r.json();
+}
+
+export async function fetchClaims(): Promise<ClaimsResponse> {
+  const r = await apiFetch(url("/claims"));
+  if (!r.ok) throw new Error(`claims ${r.status}`);
   return r.json();
 }
 

@@ -125,6 +125,32 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-openmanage-enterprise/ome_4_5_online_help_user_guide/create-an-alert-policy",
+  "label": "OpenManage Enterprise 4.5 User's Guide: create an alert policy",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "alert actions: email, SNMP, syslog, ignore, SMS, power control, remote script, mobile notification; none takes an inventory"
+  ],
+  "citedIn": [
+   "backend/app/staleness.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-openmanage-enterprise/ome_p_38_users_guide/openmanage-enterprise-default-jobs-and-schedule",
+  "label": "OpenManage Enterprise 3.8 User's Guide: default jobs and schedule",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Default Inventory Task runs every day at 05:00"
+  ],
+  "citedIn": [
+   "backend/app/staleness.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/manuals/en-us/dell-openmanage-enterprise/ome_p_4_8_user_guide/",
   "label": null,
   "publisher": "dell.com",

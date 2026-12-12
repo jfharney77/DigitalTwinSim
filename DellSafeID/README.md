@@ -208,3 +208,11 @@ and was read by extracting its text locally.
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.
+
+## What crosses the link, on the map
+
+The sign-in page draws each step's `crossings` as arrows on the USB link and a
+running tally under the map (commands in, answers out, credentials out), beside
+the credential bytes held in the chip. The geometry and the sums are
+`frontend/src/linkGlyphs.ts`, tested by `npm test` on the trace saved from the
+engine. All byte counts are illustrative.

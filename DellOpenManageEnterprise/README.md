@@ -190,7 +190,7 @@ formula.
   instructions) and not stated in one sentence.
 
 **Not stated on the pages used, and not invented here:** a default inventory
-schedule; appliance sizing; whether the Update Manager plugin needs a
+schedule in the 4.8 pages (the 3.8 guide gives one, see the staleness section); appliance sizing; whether the Update Manager plugin needs a
 licence; an explicit statement that firmware baselines and updates need no
 licence (they were not described as licensed).
 
@@ -236,3 +236,24 @@ per update).
   server reboot, and `schedule`/`reboot_type`; neither describes a per-group
   concurrency limit, so the planner's rule is this twin's reading, labelled as
   such. Groups are independent here; an order between groups is not modelled.
+
+## Staleness between inventories (DCI-214)
+
+`GET` and `POST /api/staleness` (`backend/app/staleness.py`, pure; panel
+`frontend/src/components/StalenessPanel.tsx` under the planner). With one
+out-of-band change per server every 90 days and 500 servers, the number shown
+compliant while drifted is 0.69 at a 6 h interval, 2.77 at 24 h, 8.24 at 72 h,
+18.95 weekly and 74.8 at 720 h. The best interval is
+`T* = sqrt(2c / (w lambda))`: 170, 76 and 38 h at w = 0.01, 0.05, 0.2 with
+c = 4 minutes. It goes as `lambda^-1/2`, and uses the small-`lambda T` form.
+
+The chance the whole view is right depends on the schedule. Inventoried all at
+once (one fleet task, like the default one), it is
+`(1 - e^(-n lambda T)) / (n lambda T)`: 17.9% daily. Spread over the interval
+it is `(1 - f)^n`: 6.2% daily. A seeded simulation (seed 214) checks both.
+
+Sources, opened 2026-12-12: the 3.8 User's Guide (Default Inventory Task,
+every day at 05:00) and the 4.5 User's Guide (alert policy actions; none takes
+an inventory, so there is no alert-triggered row). Whether a remote script
+action could call the API to start one was not checked. **All rates and costs
+are estimates.**

@@ -22,6 +22,7 @@ function url(path: string, extra = ""): string {
 }
 
 function mapId(product: string, formFactor: string): string {
+  if (formFactor === "aio" || product === "pro") return "aio";
   if (product === "promax") return "promax";
   return formFactor === "desktop" ? "aw-desktop" : "aw-laptop";
 }

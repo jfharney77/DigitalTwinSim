@@ -176,8 +176,10 @@ USE_CASES: list[UseCase] = [
                 standard=(
                     "So the engineer sizes the site for its worst hour. In "
                     "the twin's model a full radio and AI load leaves about "
-                    "2 °C of margin at 46 °C in direct sun and about 26 °C in "
+                    "7 °C of margin at 46 °C in direct sun and about 26 °C in "
                     "the evening, with nothing changed but the weather. "
+                    "Those are for a mid-gray box in a 1 m/s breeze: in still air the "
+                    "same box is over the limit. "
                     "Shade over the exchanger, a lighter afternoon workload "
                     "or fewer sectors per box all buy margin, and the "
                     "engine's ceiling function shows each of them moving the "
@@ -189,8 +191,9 @@ USE_CASES: list[UseCase] = [
                 novice=(
                     "So the engineer plans the site around its hottest hour. In "
                     "this twin's model, a box doing its full load of radio and AI "
-                    "work has only about 2 °C to spare when the air is at 46 °C and "
-                    "the sun is shining on it. The same evening it has about 26 °C "
+                    "work has only about 7 °C to spare when the air is at 46 °C and "
+                    "the sun is shining on it, for a gray box in a light breeze. In still "
+                    "air it would have nothing to spare. The same evening it has about 26 °C "
                     "to spare, and nothing has changed except the weather. There "
                     "are ways to gain room: shade over the heat exchanger, lighter "
                     "work in the afternoon, or fewer sectors for each box. The "
@@ -201,8 +204,8 @@ USE_CASES: list[UseCase] = [
                 ),
                 expert=(
                     "Size for the worst hour. In the model, full RAN and AI load "
-                    "leaves about 2 °C of margin at 46 °C in direct sun and about "
-                    "26 °C that evening. Shade, a lighter afternoon load or fewer "
+                    "leaves about 7 °C of margin at 46 °C in direct sun and about "
+                    "26 °C that evening (mid-gray, 1 m/s; over the limit in still air). Shade, a lighter afternoon load or fewer "
                     "sectors buy margin. Illustrative; behaviour above the rating "
                     "is unpublished."
                 ),
@@ -220,7 +223,7 @@ USE_CASES: list[UseCase] = [
         ],
         outcomes=[
             Stat(label="Rated maximum", value="46 °C (Dell)"),
-            Stat(label="Margin at 46 °C in sun, full load", value="About 2 °C (the twin's model)"),
+            Stat(label="Margin at 46 °C in sun, full load", value="About 7 °C in a light breeze (the twin's model)"),
             Stat(label="Margin the same evening at 30 °C", value="About 26 °C (the twin's model)"),
             Stat(label="Basis", value="Representative; thermal values illustrative"),
         ],

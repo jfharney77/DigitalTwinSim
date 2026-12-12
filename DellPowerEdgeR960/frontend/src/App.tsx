@@ -4,6 +4,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { NodeView } from "./components/NodeView";
+import { AccessTraffic } from "./components/AccessTraffic";
 import { PlacementControls } from "./components/PlacementControls";
 import { PlacementCounters } from "./components/PlacementCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -345,7 +346,11 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  traffic={state && state.accessesPer10k > 0 ? state : null}
                 />
+              )}
+              {state && arithmetic && state.accessesPer10k > 0 && (
+                <AccessTraffic state={state} arithmetic={arithmetic} />
               )}
               {state && (
                 <div className="poweron-desc">
@@ -362,7 +367,9 @@ export function App() {
                 }}
               />
               <div className="mini an-hint">
-                Highlighted blocks are powered and in use at this step. The
+                Highlighted blocks are powered and in use at this step. While queries
+                run, ring: where a socket&apos;s accesses land; link fill:
+                share of 40 GB/s each way, illustrative capacity. The
                 server is opened and seen from above, front at the left. Each
                 processor sits between its own two banks of memory, and a
                 bank lights only while its processor is online and has

@@ -13,6 +13,20 @@
   ]
  },
  {
+  "url": "https://en.wikipedia.org/wiki/80_Plus",
+  "label": null,
+  "publisher": "en.wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "80 PLUS 115 V internal thresholds: Bronze 82/85/82, Platinum 90/92/89 % at 20/50/100 % load"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://en.wikipedia.org/wiki/Aluminium",
   "label": null,
   "publisher": "Wikipedia",
@@ -146,6 +160,78 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000143915/",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "Hybrid Power: up to 5%/hr, disabled below 20%, on listed older models"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/pm18.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-ie/dell-pro-qc24250-aio/dell-pro-24-aio-low65-qc24250-owners-manual/operating-and-storage-environment?guid=guid-66716c57-d0fe-4f69-ab0b-1ed03be929ae&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "QC24250 operating temperature 10 to 35 °C"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/pro24.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-ie/dell-pro-qc24250-aio/dell-pro-24-aio-low65-qc24250-owners-manual/power-ratings?guid=guid-6a7c038c-fdc3-45bf-bbe9-bc03a27ec594&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "QC24250: 160 W internal supply, 80PLUS Bronze"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/brandmap.py",
+   "backend/app/pro24.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-max-mb18250-laptop/dell-pro-max-18-plus-mb18250-owners-manual/power-adapter-requirements-of-dell-pro-max-18-plus-mb18250?guid=guid-0c16b42c-281e-49a3-8778-bc65f3ad058a&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "Discrete graphics needs 280 W; 90 W minimum; smaller adapters charge slowly and warn"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/pm18.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-max-mb18250-laptop/dell-pro-max-18-plus-mb18250-owners-manual/power-adapter?guid=guid-734fb61c-7d03-4130-b047-91788f27d9bd&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "165 W and 280 W adapter outputs; the 280 W one gives 48 V at 5.83 A"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/pm18.py"
+  ]
+ },
+ {
   "url": "https://www.intel.com/content/www/us/en/products/sku/241750/intel-core-ultra-7-processor-265h-24m-cache-up-to-5-30-ghz/specifications.html",
   "label": null,
   "publisher": "Intel",
@@ -215,6 +301,20 @@
   "citedIn": [
    "backend/app/anatomy.py",
    "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-pro-max-18-plus-blackwell-rtx-pro-5000-performance-to-go",
+  "label": null,
+  "publisher": "storagereview.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "175 W GPU limit and 3 h 39 min PCMark battery run on one unit"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/pm18.py"
   ]
  },
  {

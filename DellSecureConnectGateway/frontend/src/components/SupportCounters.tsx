@@ -25,6 +25,7 @@ const SESSION_LABEL: Record<SessionStatus, string> = {
   approved: "approved by the customer",
   open: "open, through the gateway",
   ended: "ended",
+  denied: "denied, nothing opened",
 };
 
 const CASE_LABEL: Record<CaseStatus, string> = {
@@ -48,10 +49,13 @@ export function SupportCounters({
   state,
   stepIndex,
   stepCount,
+  coverageName,
 }: {
   state: SupportState | null;
   stepIndex: number;
   stepCount: number;
+  // Who can approve, when the reader has chosen a request time (estimate).
+  coverageName: string | null;
 }) {
   return (
     <div className="an-panel">
@@ -105,7 +109,10 @@ export function SupportCounters({
         </span>
       </div>
       <div className="stat">
-        <span>waiting for customer approval</span>
+        <span>
+          waiting for customer approval
+          {coverageName ? ` (${coverageName}, estimate)` : ""}
+        </span>
         <span className="hero">
           {state ? `${state.approvalWaitMinutes} min` : "0 min"}
         </span>

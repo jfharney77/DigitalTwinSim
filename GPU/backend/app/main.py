@@ -23,7 +23,7 @@ from .engine import (
     resolve_dims,
     simulate,
 )
-from .leveling import leveled, leveled_all
+from .leveling import leveled, leveled_all, resolve
 from pathlib import Path
 
 from .live import LiveState, ProbeEvent, SessionSummary, replay, summarize
@@ -32,6 +32,7 @@ from .remap import remap_events
 from .tour import LessonTour, build_tour
 from .tune import autotune
 from .pipeline import simulate_pipeline
+from .moe import MAX_TOKENS as MOE_MAX_TOKENS, simulate_moe
 
 TOURS_DIR = Path(__file__).resolve().parent.parent / "tours" / "lessons"
 from .llm import analyze_llm, llm_mac_total, simulate_llm, with_attention
@@ -42,6 +43,8 @@ from .mlp import MATMULS_PER_STEP, analyze_mlp, simulate_mlp
 from .models import (
     CamelModel,
     GpuProfile,
+    MoeRequest,
+    MoeResponse,
     PdnLadder,
     PdnRequest,
     PdnView,
@@ -536,6 +539,44 @@ def post_wear_plan(req: WearPolicy) -> WearPlanResult:
         raise HTTPException(status_code=404, detail=f"no thermal model for {req.profile}")
     return WearPlanResult(**plan(profile, req.states, req.target_years,
                                  req.design_life_years, req.f_max))
+
+
+@app.post("/api/moe", response_model=MoeResponse)
+def post_moe(req: MoeRequest, level: int = Level) -> MoeResponse:
+    """DCI-208: one mixture-of-experts layer on two dies, with the
+    64-expert scale table beside it. Separate from /api/simulate, so no
+    existing request or response changes."""
+    profile, workload = req.profile, req.workload
+    if profile.total_cores() < 1:
+        raise HTTPException(status_code=422, detail="profile has no cores")
+    if profile.link is None:
+        raise HTTPException(
+            status_code=422,
+            detail=(f"{profile.name} has no die-to-die link: the experts are "
+                    "spread over two dies. Pick H100-SXM or B300-Blackwell-Ultra."),
+        )
+    if workload.kind != "matmul" or workload.n > MOE_MAX_TOKENS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"the MoE layer takes a matmul workload of 2 to {MOE_MAX_TOKENS} tokens",
+        )
+    if workload.execution == "tensor":
+        ts = profile.tensor
+        if ts is None or workload.dtype not in ts.multipliers:
+            raise HTTPException(
+                status_code=422,
+                detail=f"{profile.name} has no tensor path for {workload.dtype}",
+            )
+    trace, info = simulate_moe(profile, workload, req.moe)
+    return MoeResponse(
+        profile=profile,
+        workload=workload,
+        moe=req.moe,
+        total_cores=profile.total_cores(),
+        mac_total=trace[-1].mac_total,
+        trace=trace,
+        info=info.model_copy(update={"notes": [resolve(x, level) for x in info.notes]}),
+    )
 
 
 def _simulate(req: SimulateRequest) -> SimulateResponse:

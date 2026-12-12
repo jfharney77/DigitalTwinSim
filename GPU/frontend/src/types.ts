@@ -813,3 +813,84 @@ export interface PipelineInfo {
   stashBytes: number;
   timeline: PipelineOp[];
 }
+
+// --- DCI-208: a mixture-of-experts layer on the two dies (POST /api/moe) ---
+
+export interface MoeParams {
+  topK: number;
+  skew: number;
+  capacityFactor: number;
+  mode: "padded" | "dropless";
+  placement: "index" | "round_robin" | "lpt";
+  routerSeed?: number;
+}
+
+export interface MoeOp {
+  op: "gate" | "dispatch" | "expert" | "combine";
+  die: number | null;
+  expert: number | null;
+  rows: number;
+  start: number;
+  end: number;
+  firstState: number;
+  lastState: number;
+}
+
+export interface MoeExpert {
+  expert: number;
+  die: number;
+  routed: number;
+  processed: number;
+  dropped: number;
+  rowsRun: number;
+  cycles: number;
+}
+
+export interface MoeScaleRow {
+  skew: number;
+  hottestOverFair: number;
+  dropCf100: number;
+  dropCf125: number;
+  dropCf150: number;
+  dropCf200: number;
+  cfForOnePercent: number;
+  busiestIndex: number;
+  busiestRoundRobin: number;
+  busiestLpt: number;
+  busiestLptEqual: number;
+  maxExpertsOnAGpuLpt: number;
+  paddedOverLpt: number;
+  onePerGpuHottest: number;
+  replicasHottest: number;
+  expertCopies: number;
+}
+
+export interface MoeInfo {
+  experts: number;
+  tokens: number;
+  hidden: number;
+  capacity: number | null;
+  routed: number;
+  processed: number;
+  dropped: number;
+  picks: number[][];
+  expertRows: MoeExpert[];
+  dieCycles: number[];
+  gateCycles: number[];
+  transferCycles: number[];
+  transferBytes: number[];
+  stepCycles: number;
+  oneDieCycles: number;
+  speedup: number;
+  paddedRows: number;
+  timeline: MoeOp[];
+  scale: MoeScaleRow[];
+  scaleAllToAllBytes: number;
+  notes: string[];
+}
+
+export interface MoeResponse {
+  macTotal: number;
+  trace: SimState[];
+  info: MoeInfo;
+}

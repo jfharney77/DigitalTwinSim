@@ -1,0 +1,114 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "lanes",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".lane-table",
+        ".lane-demand"
+      ],
+      "text": [
+        "Telemetry",
+        "Twenty-two E3.S drives",
+        "Whose lanes each device rides",
+        "unpublished: the twin's assumption"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=verdict",
+      "name": "phase-verdict",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "It fits: 76 and 60 of 88 lanes",
+        "76 of 88"
+      ]
+    },
+    {
+      "hash": "#step=5",
+      "name": "step-5",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".lane-cross"
+      ],
+      "text": [
+        "Half the bytes cross between the processors",
+        "25 GB/s (50%)",
+        "346.6 GB/s",
+        "third-party"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell PowerEdge R670 · 1U two-socket server",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Riser configuration",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One rack unit, two processors"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/half-the-bytes-cross",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Half the bytes cross between the processors"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

@@ -151,6 +151,20 @@ opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
 - `python3 tools/fluid_audit.py --check` fails if a density or specific heat
   is typed into a backend again.
 
+## Margins (DCI-204)
+
+`GET /api/margins` and the panel on the bring-up page report all three limits
+`cores_supported` takes the least of, and the air path it does not count. At
+the twin's settings slots bind (72 nodes); the shelves would cover 88 (22.2 %
+to spare) and the coolant 86 (20.6 %). Coolant binds first as the processors
+draw more (above 663 W a socket; power at 716 W) or below 99.5 L/min. The air
+row uses Dell's enclosed rear door, up to 80 kW as ITPro reported it, and is
+not counted: Dell has not said an M9825 rack carries that door. The engine
+re-holds a reserve shelf after a failure, so its rule strands 3,072 cores on
+the first lost shelf; spending the reserve keeps all 72 nodes until a second
+is lost. The panel shows both. Shelf rating is Dell's; node watts and coolant
+are this twin's estimates (`backend/app/margins.py`).
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

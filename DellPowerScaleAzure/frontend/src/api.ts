@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   ClusterAnatomy,
   ExtendResponse,
+  ScheduleResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -44,5 +45,16 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSchedule(fixedMinutes: number, businessShare: number): Promise<ScheduleResponse> {
+  // The default assumptions are asked for without parameters, so a static
+  // snapshot of this site answers them without running Python.
+  const extra =
+    (fixedMinutes === 5 ? "" : `&fixed_minutes=${fixedMinutes}`) +
+    (businessShare === 0.8 ? "" : `&business_share=${businessShare}`);
+  const r = await apiFetch(url("/schedule") + extra);
+  if (!r.ok) throw new Error(`schedule ${r.status}`);
   return r.json();
 }

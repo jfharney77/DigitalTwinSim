@@ -1,0 +1,65 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "day",
+      "svg": true,
+      "visible": [".phase", ".day-desc", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-charts"],
+      "text": ["Configuration", "Telemetry", "Unplugged at 70 Wh: boot and sign-in"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=streaming",
+      "name": "phase-streaming",
+      "svg": true,
+      "visible": [".phase", ".claim-line"],
+      "text": ["A film streamed over Wi-Fi", "3.89 W", "70 Wh ÷ 18 h"]
+    },
+    {
+      "hash": "#config=ds16260-322-oled-300",
+      "name": "config-16s",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Dell 16S", "Unplugged at 70 Wh"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#compare",
+      "name": "compare",
+      "visible": [".claim-cards"],
+      "text": ["Six claims, one battery", "2.92 W", "5.00 W", "Where Dell's pages differ"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell 14S and 16S, schematic", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Which size", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["One battery, six claims", "Two sizes, one battery"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/one-pack-six-wattages",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["One pack, six wattages", "3.89"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

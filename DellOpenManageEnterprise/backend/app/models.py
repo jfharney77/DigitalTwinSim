@@ -310,3 +310,40 @@ class Plan(CamelModel):
     windows_needed: int | None
     groups: list[GroupPlan]
     rule_note: str
+
+
+class StalenessRow(CamelModel):
+    """The console's view at one inventory interval (DCI-214)."""
+
+    hours: float
+    misreported: float  # servers shown compliant while drifted, on average
+    right_together: float  # P(whole view right), all servers inventoried at once
+    right_spread: float  # the same with inventories spread over the interval
+    mean_hours_to_see: float
+
+
+class BestInterval(CamelModel):
+    weight: float
+    hours: float
+
+
+class Staleness(CamelModel):
+    servers: int
+    days_between_changes: float
+    inventory_minutes: float
+    weight: float
+    selected: StalenessRow
+    table: list[StalenessRow]
+    best_hours: float
+    best_by_weight: list[BestInterval]
+    assumption_note: str
+    schedule_note: str
+
+
+class StalenessRequest(CamelModel):
+    n: int = Field(default=500, ge=1, le=8000)
+    days_between_changes: float = Field(default=90, ge=1, le=3650)
+    c: float = Field(default=4, ge=0.1, le=120)  # minutes per server
+    w: float = Field(default=0.05, ge=0.001, le=10)
+    hours: float = Field(default=24, ge=1, le=720)
+    level: int = Field(default=3, ge=1, le=5)

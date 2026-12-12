@@ -16,6 +16,7 @@ const PL_LABEL: Record<SimState["plState"], string> = {
   "pl1": "sustained limits — CPU at PL1, GPU at TGP",
   "skin-limited": "SKIN-LIMITED — the case has the last word",
   "budget-limited": "BUDGET-LIMITED — CPU and GPU sharing one cooler",
+  "adapter-limited": "ADAPTER-LIMITED — the pack is at its reserve, chips cut to fit",
 };
 
 function engineW(s: SimState): number {
@@ -26,6 +27,8 @@ function engineW(s: SimState): number {
 
 function substituted(id: string, s: SimState, roomDba: number, capMode: SkinCapMode): string {
   switch (id) {
+    case "battery-test-reading":
+      return "96 Wh ÷ 3.65 h = 26.3 W average";
     case "fan-noise": {
       const fan = fanAloneDba(s.noiseDba, roomDba);
       return fan === null
@@ -67,7 +70,9 @@ export function Instruments({
   requestedEngine = null,
   roomDba = 20,
   capMode = "surface",
+  batteryReading = false,
 }: {
+  batteryReading?: boolean;  // the Pro Max 18 Plus: show its battery test as watts
   roomDba?: number;       // the room's background level the run used
   capMode?: SkinCapMode;  // what the skin cap is compared with
   state: SimState | null;
@@ -126,7 +131,7 @@ export function Instruments({
           {" "}numbers.
         </div>
       )}
-      {s && (s.plState === "skin-limited" || s.plState === "budget-limited") && (
+      {s && (s.plState === "skin-limited" || s.plState === "budget-limited" || s.plState === "adapter-limited") && (
         <div className="mini rule-warning">▼ {PL_LABEL[s.plState]}</div>
       )}
       <div className="stat"><span>limit state</span><span>{s ? PL_LABEL[s.plState] : "—"}</span></div>
@@ -152,6 +157,7 @@ export function Instruments({
         <span>{s && s.batteryDischargeW > 0 ? `${s.runtimeMin.toFixed(0)} min` : "—"}</span>
       </div>
       <Info id="battery-runtime" />
+      {batteryReading && <Info id="battery-test-reading" />}
       <div className="stat"><span>CPU temp</span><span>{s ? `${s.cpuTempC.toFixed(1)} °C` : "—"}</span></div>
       <div className="stat"><span>GPU temp</span><span>{s ? `${s.gpuTempC.toFixed(1)} °C` : "—"}</span></div>
       <div className="stat">

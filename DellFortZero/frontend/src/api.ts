@@ -4,6 +4,8 @@ import { getLevel } from "./level";
 import type {
   AccessResponse,
   CatalogCategory,
+  TtlInputs,
+  TtlResponse,
   UseCase,
   ZeroTrustMap,
 } from "./types";
@@ -44,5 +46,23 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The grant-lifetime planner carries no leveled prose, so no ?level=. With no
+// body it is the default; with one, the reader's own figures (run in the
+// browser by the real ttl.py on the hosted site).
+export async function fetchTtl(inputs?: TtlInputs): Promise<TtlResponse> {
+  const r = await apiFetch(
+    `${BASE}/ttl`,
+    inputs
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(inputs),
+        }
+      : undefined,
+  );
+  if (!r.ok) throw new Error(`ttl ${r.status}`);
   return r.json();
 }

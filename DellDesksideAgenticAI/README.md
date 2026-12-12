@@ -86,6 +86,24 @@ Phase order:
 | 8 | result | local inference, 4,200 in / 900 out; answer returned | — | 3,300 | 0 | 0 | 116.3 |
 | 9 | tally | totals and the cost arithmetic | — | 3,300 | 0 | 0 | 116.3 |
 
+## How many colleagues (`GET /api/capacity`)
+
+The trace is one task that found two ahead. The panel under the telemetry
+asks what a day looks like (`backend/app/capacity.py`, pure). A task alone
+takes 68.3 s. One at a time, with tasks arriving at random, the average wait
+is 21 s at 20 tasks an hour, 45 s at 30, 108 s at 40, and as long as the task
+itself at about 35. With up to four decoding together, each extra one slowing
+the others by 15%, a seeded simulation gives 0.2 s of waiting at 30 an hour
+and 2 s at 60, and a task takes 75 to 84 s from asking to answer. The 15%
+(and the 30% offered beside it) is an estimate, not a measurement. NemoClaw's
+default server, Ollama, serves one request per model by default; vLLM, which
+it also supports, batches. The trace is unchanged.
+
+- [NemoClaw: choose a local inference server](https://docs.nvidia.com/nemoclaw/user-guide/openclaw/inference/local-inference/choose-local-inference-server.md)
+- [NemoClaw: set up vLLM](https://docs.nvidia.com/nemoclaw/user-guide/openclaw/inference/local-inference/set-up-vllm.md)
+- [Ollama FAQ](https://raw.githubusercontent.com/ollama/ollama/main/docs/faq.mdx)
+- [vLLM documentation](https://docs.vllm.ai/en/latest/)
+
 ## Invariants (backend/tests)
 
 Engine (`test_engine.py`):

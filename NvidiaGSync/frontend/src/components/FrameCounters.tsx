@@ -19,6 +19,9 @@ const PHASE_LABEL: Record<FramePhase, string> = {
   crossing: "crossing the minimum refresh",
   held: "held below the minimum, 30 fps",
   deep: "held below the minimum, 15 fps",
+  sharp: "just above 90 fps, strobed",
+  straddle: "either side of 90 fps",
+  smeared: "just under 90 fps, held",
 };
 
 // A lab run's panel is the reader's, so "low" and "ceiling" name the frames,

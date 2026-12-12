@@ -1,0 +1,65 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "render",
+      "svg": true,
+      "visible": [".phase", ".shift-desc", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-charts"],
+      "text": ["Telemetry", "Idle on the 280 W adapter", "Adapter and sharing rule"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=burst",
+      "name": "phase-burst",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["The render starts: the brick holds, the shared air trims the burst", "capped by heat"]
+    },
+    {
+      "hash": "#scenario=render-180",
+      "name": "scenario-render-180",
+      "svg": true,
+      "visible": [".phase", ".scenario-select"],
+      "text": ["Telemetry", "the processor gives it back"]
+    },
+    {
+      "hash": "#step=4",
+      "name": "step-4",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Render done"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell Pro Max Micro · two chips, one brick", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Adapter", "Graphics"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["A workstation in under three litres"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/two-chips-one-brick",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["Two chips, one brick", "over budget 0.0 W"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

@@ -590,3 +590,21 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Five-year growth planner (use-case page). */
+.fy { margin-top: 14px; }
+.fy h3 { margin: 0 0 6px; }
+.app.dell .fy h3, .app.dell .fy h4, .app.dell .fy-slider, .app.dell .fy-verdict { color: var(--dell-text); }
+.app.dell .fy .mini { color: var(--dell-muted); }
+.fy h4 { margin: 14px 0 6px; font-size: 13px; }
+.fy-sliders { display: grid; gap: 8px; margin: 10px 0; }
+.fy-slider { display: grid; gap: 2px; font-size: 13px; }
+.fy-slider input { accent-color: var(--dell-blue, var(--accent)); width: 100%; }
+.fy-verdict { font-weight: 600; }
+.fy-svg { width: 100%; max-width: 760px; height: auto; display: block; }
+.fy-year { fill: var(--dell-text); font-size: 11px; font-weight: 600; }
+.fy-label, .fy-value { fill: var(--dell-text); font-size: 10px; }
+.fy-hci { fill: var(--dell-blue); }
+.fy-pools { fill: var(--dell-muted); }
+.fy-idle { stroke: var(--dell-muted); stroke-width: 0.6; }
+.fy-hatch { stroke: var(--dell-muted); stroke-width: 2.5; }

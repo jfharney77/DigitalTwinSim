@@ -60,6 +60,11 @@ PixelPhase = Literal[
     "heavier",   # the scene gets heavier; 6X holds the panel at 240
     "ceiling",   # heavier again; 6X is the highest multiplier and the panel is 12 short
     "starved",   # heavier again; the panel is 66 frames short
+    # The fixed-share what-if only: the part of a frame that does not shrink.
+    "share-0",
+    "share-20",
+    "share-40",
+    "share-60",
 ]
 
 
@@ -247,6 +252,30 @@ class ScenarioInfo(CamelModel):
     # What is sourced and what is this twin's reading.
     basis: str
     sources: list[SourceLink] = Field(default_factory=list)
+
+
+class SpeedupRow(ModeRow):
+    """A mode row in the fixed-share what-if: the same row, plus how much
+    faster one frame is than native 4K. Only ``/api/fixedshare`` serves it, so
+    the default mode table is byte-identical."""
+
+    speedup_vs_native: float = camel("speedupVsNative")
+
+
+class FixedShareColumn(CamelModel):
+    fixed_share: float = camel("fixedShare")
+    native_ms: float = camel("nativeMs")
+    native_fps: float = camel("nativeFps")
+    rows: list[SpeedupRow]
+
+
+class FixedShareResponse(CamelModel):
+    """``GET /api/fixedshare``: the mode comparison at each fixed share."""
+
+    title: str
+    note: str
+    basis: str
+    columns: list[FixedShareColumn]
 
 
 class PixelsResponse(CamelModel):

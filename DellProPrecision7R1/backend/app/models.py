@@ -218,3 +218,62 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- How many seats a link carries (DCI-225; app/seats.py) ------------------
+
+class SeatMixRow(CamelModel):
+    """One activity of a working day: the trace's rate, an estimated share."""
+
+    activity: str
+    phase: str
+    rate_mbps: int
+    share_percent: int
+
+
+class SeatLink(CamelModel):
+    link_mbps: int
+    name: str
+    usable_mbps: int
+    # Every seat at its peak at once, and every seat at its average.
+    peak_sized: int
+    average_sized: int
+    average_sized_overflow: float
+
+
+class SeatChoice(CamelModel):
+    link_mbps: int
+    link_name: str
+    usable_mbps: int
+    risk: float
+    seats: int
+    overflow_probability: float
+    # Probability per bin of the combined rate, 0 to usable; the last entry
+    # is "above the link".
+    histogram: list[float]
+    uplink_mbps: float
+
+
+class SeatSensitivity(CamelModel):
+    link_mbps: int
+    name: str
+    risk: float
+    seats_low: int
+    seats_high: int
+
+
+class SeatsResponse(CamelModel):
+    title: str
+    intro: str
+    mix: list[SeatMixRow]
+    mean_mbps: float
+    sd_mbps: float
+    peak_mbps: int
+    links: list[SeatLink]
+    risks: list[float]
+    choices: list[SeatChoice]
+    # Only when the request named a link or a risk.
+    chosen: SeatChoice | None = None
+    sweep: list[SeatSensitivity]
+    sweep_note: str
+    notes: list[str]

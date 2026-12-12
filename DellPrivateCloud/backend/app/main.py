@@ -19,6 +19,7 @@ from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, CloudAnatomy, CloudResponse, UseCase
+from .planner import GrowthPlan, PlanResponse, plan
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -57,3 +58,15 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock and drives the cloud trace cursor from it."""
     return leveled(TOUR_RESPONSE, level)
+
+
+@app.get("/api/plan", response_model=PlanResponse)
+def get_plan() -> PlanResponse:
+    """Five years of growth bought both ways, at the default inputs."""
+    return plan(GrowthPlan())
+
+
+@app.post("/api/plan", response_model=PlanResponse)
+def post_plan(inputs: GrowthPlan) -> PlanResponse:
+    """The same planner with the reader's own growth rates and bay headroom."""
+    return plan(inputs)

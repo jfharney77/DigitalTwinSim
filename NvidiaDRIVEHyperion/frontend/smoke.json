@@ -24,11 +24,15 @@
       "name": "phase-fault",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".hold-bracket",
+        ".chapter[data-holder='held']",
+        ".shadow-track"
       ],
       "text": [
         "Channel A faults at speed; the actuators hold",
-        "120 ms"
+        "120 ms",
+        "3.0 m of road in 120 ms"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -52,10 +56,12 @@
       "name": "step-8",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".authority-ledger"
       ],
       "text": [
-        "Stopped and secured on one computer"
+        "Stopped and secured on one computer",
+        "computed on B, not used: 660,120 ms"
       ]
     },
     {
@@ -83,13 +89,15 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".region-failed >> nth=0"
+        ".region-failed >> nth=0",
+        ".chapter[data-holder='vehicle']"
       ],
       "text": [
         "Last resort: the vehicle's own brake controller stops the car in lane",
         "authority: vehicle (last resort)",
         "78.1 m",
-        "expected 0 s"
+        "expected 0 s",
+        "5.0 m of road in 200 ms"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -103,7 +111,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA DRIVE Hyperion · two computers, one vehicle",
+        "NVIDIA DRIVE Hyperion \u00b7 two computers, one vehicle",
         "Sources"
       ]
     },

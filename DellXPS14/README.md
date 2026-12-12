@@ -36,7 +36,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Frontend typecheck/build: `cd frontend && npm run build`
 - Vite proxies `/api` → `http://localhost:8053` (override with `API_TARGET`).
   Trace endpoint is `GET /api/day` returning `DayResponse`; also
-  `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
+  `/api/anatomy`, `/api/claims`, `/api/machines`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
   `/api/health`. Pages: `/` (the day), `#anatomy`, `#components`, `#usecases`,
   `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep links.
 
@@ -92,6 +92,50 @@ handshake, budget, charge ramp — this twin is the other half, on battery),
 `PhysicsClient/` (client-device physics: PL2 → PL1 burst-then-fade and battery
 arithmetic as an interactive simulator), `DellProMaxPlus/` (another client
 twin, whose discrete NPU is the opposite choice to this integrated one).
+
+## What the claims say
+
+The twin also holds a second machine, the **XPS 13 (2026, DX13260)**: 52 Wh,
+13.4-inch 2.5K LCD, Intel Core 5 320 or Core Ultra, 1 kg. A battery claim is a
+wattage (watt-hours divided by hours), and Dell's two streaming claims give:
+
+| Machine | Claim | Tested on | Average draw |
+|---|---|---|---|
+| XPS 13 | 17 h | Core 5 320, 2.5K LCD, 150 nits, 4K Netflix | 52 / 17 = 3.059 W |
+| XPS 14 | 27 h | Core Ultra 7 355, 2K LCD, 250 nits, 4K Netflix | 70 / 27 = 2.593 W |
+
+The smaller laptop draws 1.18 times as much. At the XPS 14's draw its pack
+would last 20.1 h; at the XPS 13's draw the XPS 14's would last 22.9 h.
+
+The claim ledger (`GET /api/claims`, `#claims`) splits the 0.466 W gap. Pack
+size contributes nothing to a draw. The panel was smaller (-0.084 W) and the
+test dimmer (-0.665 W) on the XPS 13, both sized with the twin's own estimate of
+backlit panel power (0.117 W per m2 per nit; no datasheet was read). The
+remainder, 1.215 W, is labelled unexplained: it is larger than the gap itself.
+Without the estimate, the sourced figures account for none of the 0.466 W.
+
+Intel ARK gives the Core 5 320 two P-cores and four LP E-cores, so the lesson
+that the XPS 13 might lack a low-power island does not hold by core count.
+
+`GET /api/day?machine=xps13` (`#machine=xps13`) runs the same eight stretches on
+52 Wh. Its playback total is Dell's claim; its burst steps are drawn at Intel's
+35 W and 15 W limits; the rest is illustrative. The board map is the XPS 14's,
+with the blocks the XPS 13 lacks faded. The tour stays on the XPS 14.
+
+Where the XPS 13's documents differ: the product page shows the Thunderbolt 4
+line "with Intel Core Ultra processors" under a Core 5 320 heading, while the
+setup document and launch blog give the Core 5 320 USB 3.2 Gen 2; the price was
+$699 at launch and $749.99 on 2026-12-11; ARK rates the Core Ultra 7 355 at
+25 W base and Dell's XPS 13 setup document lists 15 W. The setup document read
+is the Polish edition (July 2026, rev A01) from a retailer's site. It gives a
+65 W USB-C adapter, 0 to 35 C operating and two more facts the product page
+lacks. XPS 13 sources:
+
+- https://www.dell.com/en-us/shop/dell-laptops/new-xps-13-laptop/spd/xps13dx13260laptop (read 2026-12-11)
+- https://www.dell.com/en-us/blog/the-new-xps-13-a-commitment-delivered/ (read 2026-12-11)
+- https://www.mediaexpert.pl/products/files/13/13013291/Instrukcja-obslugi-DELL-XPS-13-DX13260.pdf (read 2026-12-11)
+- https://www.dell.com/en-us/blog/this-is-xps-now/ (read 2026-12-11)
+- https://www.intel.com/content/www/us/en/products/sku/246018/intel-core-5-processor-320-6m-cache-up-to-4-60-ghz/specifications.html (read 2026-12-11)
 
 ## Sources
 

@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   NodeAnatomy,
   PlacementResponse,
+  SncResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -26,6 +27,12 @@ export async function fetchAnatomy(): Promise<NodeAnatomy> {
 export async function fetchPlacement(): Promise<PlacementResponse> {
   const r = await apiFetch(url("/placement"));
   if (!r.ok) throw new Error(`placement ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSnc(): Promise<SncResponse> {
+  const r = await apiFetch(url("/snc"));
+  if (!r.ok) throw new Error(`snc ${r.status}`);
   return r.json();
 }
 

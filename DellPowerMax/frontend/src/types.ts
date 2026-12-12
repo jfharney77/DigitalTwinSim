@@ -80,6 +80,10 @@ export interface PowerOnState {
   fanPercent: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Present only on the SPS self-test step under ?scenario=battery-aging.
+  spsRuntimeS?: number;
+  spsStrandedSoc?: number;
+  writePendingLimitGb?: number;
 }
 
 export interface PowerOnResponse {
@@ -118,4 +122,38 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+export interface SweepRow {
+  ageYears: number;
+  cabinetC: number;
+  runtimeS: number;
+  strandedSoc: number;
+  limitGb: number;
+  stopReason: string;
+  naiveRuntimeS: number;
+  naiveLimitGb: number;
+}
+
+export interface SpsStudy {
+  intro: string;
+  caveat: string;
+  limitNote: string;
+  mirrorNote: string;
+  replaceNote: string;
+  assumptions: Stat[];
+  dellStates: string[];
+  sweep: SweepRow[];
+  replaceBy: { limitGb: number; cabinetC: number; years: number | null }[];
+  singleFlushProbability: number;
+  singleFlushProbabilityOtherConvention: number;
+  pairLoss: { rho: number; probability: number }[];
+  dumpAllRuntimeS: number;
+  sources: SourceLink[];
 }

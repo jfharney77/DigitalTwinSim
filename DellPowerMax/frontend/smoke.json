@@ -101,6 +101,49 @@
       }
     },
     {
+      "hash": "#scenario=battery-aging",
+      "name": "battery-aging",
+      "svg": true,
+      "visible": [
+        ".sps-panel",
+        ".sps-plot polyline",
+        ".sps-sweep tbody tr",
+        ".sps-replace tbody tr"
+      ],
+      "text": [
+        "3 / 14",
+        "Standby power supply self-test",
+        "How much can the vault battery still save?",
+        "1,082 GB",
+        "None of these are Dell figures"
+      ],
+      "play": {
+        "click": "button:text-is('5 y')",
+        "watch": ".sps-limit",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=battery-aging&age=5&temp=35",
+      "name": "battery-aging-old-warm",
+      "svg": true,
+      "visible": [
+        ".sps-panel",
+        ".sps-limit"
+      ],
+      "text": [
+        "412 GB",
+        "49%",
+        "5 years old, 35 \u00b0C cabinet air",
+        "3.3 years"
+      ],
+      "play": {
+        "click": ".sps-replace button:text-is('768 GB')",
+        "watch": ".sps-replace tbody",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

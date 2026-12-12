@@ -213,3 +213,83 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- capacity forecast (DCI-183): additive, beside the pipeline trace -------
+
+CapacitySeriesId = Literal["capacity-forecast", "growth-step"]
+
+
+class CapacityRequest(CamelModel):
+    series: CapacitySeriesId = "capacity-forecast"
+    lead_days: int = Field(default=45, ge=7, le=180)
+    alpha: float = Field(default=0.05, ge=0.01, le=0.5)
+
+
+class CapacityDay(CamelModel):
+    day: int
+    used_tb: float
+    # Predictive percentiles of the days still to go; None is past the horizon.
+    p10: float | None
+    p50: float | None
+    p90: float | None
+
+
+class CapacityForecast(CamelModel):
+    """The forecast on one day (``capacity.Forecast`` on the wire)."""
+
+    day: int
+    headroom_tb: float
+    mu_hat: float
+    sigma_hat: float
+    window_days: int
+    days_to_full_median: float | None
+    days_to_full_p10: float | None
+    days_to_full_p90: float | None
+    plain_days_to_full: float | None
+    p_full_within_lead: float
+    order_now: bool
+    regime_change_day: int | None
+
+
+class CapacityRule(CamelModel):
+    id: str
+    label: str
+    order_day: int | None  # on the drawn array
+    run_out: float  # share of simulated arrays that filled first
+    median_spare_days: float
+    median_order_day: float | None
+
+
+class CapacityOneDay(CamelModel):
+    headroom_tb: float
+    plain_days: float
+    known: float
+    n365: float
+    n90: float
+    n30: float
+
+
+class CapacityResponse(CamelModel):
+    series: CapacitySeriesId
+    title: str
+    intro: str
+    lead_days: int
+    alpha: float
+    capacity_tb: float
+    mu: float
+    sigma: float
+    mu_after: float | None
+    step_day: int | None
+    history_days: int
+    fill_day: int
+    alarm_day: int | None
+    order_day: int | None
+    days: list[CapacityDay]
+    forecast: CapacityForecast
+    rules: list[CapacityRule]
+    paths: int
+    one_day: list[CapacityOneDay]
+    alpha_note: str
+    cusum_note: str
+    honesty: str

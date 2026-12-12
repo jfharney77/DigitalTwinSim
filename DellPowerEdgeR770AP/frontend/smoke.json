@@ -1,0 +1,130 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "memory",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-ch-line",
+        ".bw-table",
+        ".bw-ghost"
+      ],
+      "text": [
+        "Telemetry",
+        "An empty board",
+        "Bandwidth a socket and a core",
+        "not on Dell's spec sheet",
+        "614.4 GB/s",
+        "844.8 GB/s",
+        "B_CORE_GBPS"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=train",
+      "name": "phase-train",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pop-per-core"
+      ],
+      "text": [
+        "Trained at 6,400 MT/s: 1.5 times the R770 a socket, the same a core",
+        "4.80 vs 4.76 GB/s",
+        "3,072 GB"
+      ]
+    },
+    {
+      "hash": "#step=21",
+      "name": "step-21",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "128 cores: the same bandwidth as 48",
+        "491.52 GB/s"
+      ]
+    },
+    {
+      "hash": "#phase=mrdimm-ghost",
+      "name": "phase-mrdimm-ghost",
+      "svg": true,
+      "visible": [
+        ".pop-ghost"
+      ],
+      "text": [
+        "Not on Dell's spec sheet: MRDIMM 8800",
+        "844.8 GB/s a socket"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell PowerEdge R770AP · 2U two-socket server",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Memory",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Two processors in two rack units"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/per-socket-not-per-core",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Trained at 6,400 MT/s: 1.5 times the R770 a socket, the same a core",
+        "The AP's bandwidth is per socket, not per core"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

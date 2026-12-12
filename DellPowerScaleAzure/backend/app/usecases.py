@@ -232,8 +232,9 @@ USE_CASES: list[UseCase] = [
             L(
                 standard=(
                     "The limits need saying as plainly as the benefit. The Azure "
-                    "copy trails the source by up to an hour, so up to an hour of "
-                    "work can be lost. Failing over is a decision a person makes, "
+                    "copy trails the source by up to the hour between runs plus "
+                    "one run's own time, so a little over an hour of work can "
+                    "be lost. Failing over is a decision a person makes, "
                     "not something that happens automatically. And this is not a "
                     "backup: ransomware that encrypts the shares at the source "
                     "will have its changes replicated on the next run. The firm "
@@ -242,8 +243,9 @@ USE_CASES: list[UseCase] = [
                 ),
                 novice=(
                     "The limits deserve to be stated as clearly as the "
-                    "benefit. The copy in Azure can be up to an hour behind "
-                    "the original, so up to an hour of work can be lost. "
+                    "benefit. The copy in Azure can be behind the original by "
+                    "the hour between runs plus the few minutes a run takes, "
+                    "so a little over an hour of work can be lost. "
                     "Switching over to Azure is a decision a person takes. It "
                     "does not happen by itself. And this is not a backup. "
                     "Ransomware is malicious software that scrambles files "
@@ -254,7 +256,8 @@ USE_CASES: list[UseCase] = [
                     "Those are the subject of the DellPowerProtect twin."
                 ),
                 expert=(
-                    "Limits: RPO up to an hour; failover is a human decision; "
+                    "Limits: RPO about 68 min on hourly runs (estimate); failover "
+                    "is a human decision; "
                     "and it is not a backup, since ransomware encryption at "
                     "the source replicates on the next run. Separate isolated "
                     "backups cover that case; see the DellPowerProtect twin."
@@ -290,7 +293,7 @@ USE_CASES: list[UseCase] = [
             ),
             UseCaseItem(
                 category_id="replication", option_id="synciq-scheduled", qty=1,
-                rationale="Hourly runs; the interval is the recovery point.",
+                rationale="Hourly runs; the recovery point is the hour plus one job.",
             ),
             UseCaseItem(
                 category_id="replication", option_id="failover-failback", qty=1,
@@ -310,7 +313,7 @@ USE_CASES: list[UseCase] = [
         ],
         outcomes=[
             Stat(label="Second data centres built", value="0"),
-            Stat(label="Recovery point", value="Up to one schedule interval (one hour here)"),
+            Stat(label="Recovery point", value="One schedule interval plus one job (about 68 minutes here, estimated)"),
             Stat(label="Shares and permissions after failover", value="The same"),
             Stat(label="Protection against ransomware", value="None from replication; a separate backup is required"),
         ],

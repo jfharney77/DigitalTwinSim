@@ -177,3 +177,41 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The registration-cache panel (backend/app/regcache.py).
+export interface CacheInputs {
+  buffers: number;
+  alpha: number;
+  cache: number;
+  messageGb: number;
+  pipelined: boolean;
+}
+
+export interface CacheRow {
+  cacheBuffers: number;
+  hitRate: number;
+  perMessageMs: number;
+  linkShare: number;
+  linkGbps: number;
+  pipelinedMs: number;
+  pipelinedShare: number;
+}
+
+export interface CachePlan {
+  inputs: CacheInputs;
+  strategy: string;
+  strategyLabel: string;
+  hitRate: number;
+  perMessageMs: number;
+  linkShare: number;
+  linkGbps: number;
+  poolGb: number;
+  registerMs: number;
+  transferMs: number;
+  hiddenFromGb: number;
+  breakEvenGb: number;
+  table: CacheRow[];
+  title: string;
+  explanation: string;
+  basis: string;
+}

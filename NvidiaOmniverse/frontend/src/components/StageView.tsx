@@ -4,6 +4,7 @@ import type {
   StageAnatomy,
   StageRegion,
 } from "../types";
+import { fmtSpeed } from "../speed";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven composition map: draws whatever regions the backend sends, so
@@ -34,10 +35,6 @@ const KIND_STYLE = kindStyles(KINDS);
 const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const FILE_KINDS: RegionKind[] = ["rootlayer", "sublayer", "asset"];
-
-function fmt(v: number): string {
-  return v.toFixed(1);
-}
 
 export function StageView({
   anatomy,
@@ -100,8 +97,10 @@ export function StageView({
   const onDisk = state ? new Set(state.layersOnDisk) : null;
   const onStage = state ? new Set(state.layersOnStage) : null;
   const muted = state ? new Set(state.layersMuted) : null;
+  // Strongest first, so the first opinion a layer has is the one it shows
+  // (a layer can hold two: its own and a variant's).
   const opinion = new Map(
-    (state?.opinions ?? []).map((o) => [o.layer, o] as const),
+    [...(state?.opinions ?? [])].reverse().map((o) => [o.layer, o] as const),
   );
 
   // The status line under a file's name, from the trace step.
@@ -325,7 +324,7 @@ export function StageView({
                 fontSize={1.6}
                 fontFamily="ui-monospace, Menlo, Consolas, monospace"
               >
-                speed limit = {fmt(op.value)}
+                speed limit = {fmtSpeed(op.value)}
               </text>
             )}
             {line && (
@@ -373,7 +372,7 @@ export function StageView({
           >
             {state.composedMaxSpeed === null
               ? "—"
-              : `${fmt(state.composedMaxSpeed)} m/s`}
+              : `${fmtSpeed(state.composedMaxSpeed)} m/s`}
           </text>
           <text
             x={rx(stage) + stage.w / 2}
@@ -394,6 +393,45 @@ export function StageView({
             fontSize={1.3}
           >
             stored in no file
+          </text>
+        </g>
+      )}
+
+      {/* The robot's variant set and payload, on the composed stage: the
+          selected variant solid, the others hollow; the geometry box empties
+          when the payload is unloaded. */}
+      {state?.variantSets && stage && (
+        <g textAnchor="middle" pointerEvents="none" className="stage-variants">
+          {state.variantSets.map((v) => {
+            const w = (stage.w - 2) / v.options.length;
+            return (
+              <g key={v.name}>
+                <text x={rx(stage) + stage.w / 2} y={cy(stage) + 13.2} fill="#a3b0d6" fontSize={1.3}>
+                  robot variant set: {v.name}
+                </text>
+                {v.options.map((option, i) => {
+                  const on = option === v.selection;
+                  const x = rx(stage) + 1 + i * w;
+                  return (
+                    <g key={option} className={on ? "variant-chip variant-on" : "variant-chip"}>
+                      <rect x={x + 0.2} y={cy(stage) + 14.2} width={w - 0.4} height={3} rx={1.5}
+                        fill={on ? "#e6edf7" : "#0d1420"} stroke="#e6edf7" strokeWidth={0.2} />
+                      <text x={x + w / 2} y={cy(stage) + 16.15} fill={on ? "#0d1420" : "#e6edf7"} fontSize={1.2}>
+                        {option}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+          <rect x={rx(stage) + 1.2} y={cy(stage) + 18.2} width={stage.w - 2.4} height={3.2} rx={0.6}
+            fill={state.payloadLoaded ? "#24405c" : "#0d1420"} stroke="#4fa0c9" strokeWidth={0.2}
+            strokeDasharray={state.payloadLoaded ? undefined : "0.8 0.8"} />
+          <text x={rx(stage) + stage.w / 2} y={cy(stage) + 20.25} fill="#e6edf7" fontSize={1.2}>
+            {state.payloadLoaded
+              ? `geometry payload: ${state.payloadPrims?.length ?? 0} meshes loaded`
+              : "geometry payload: not loaded"}
           </text>
         </g>
       )}

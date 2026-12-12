@@ -46,6 +46,25 @@
       }
     },
     {
+      "hash": "#phase=incremental",
+      "name": "extend-schedule",
+      "svg": true,
+      "visible": [
+        ".sq-panel .sq-table tbody tr"
+      ],
+      "text": [
+        "How current is the Azure copy?",
+        "41 min job",
+        "every 15 min",
+        "Shortest schedule that keeps up: 5.25 min"
+      ],
+      "play": {
+        "click": ".sq-panel button:text-is('hourly')",
+        "watch": ".sq-lead",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=attach",
       "name": "extend-phase-attach",
       "svg": true,

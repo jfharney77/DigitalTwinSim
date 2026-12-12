@@ -12,6 +12,16 @@ const PHASE_LABEL: Record<RepairPhase, string> = {
   handback: "handed back",
 };
 
+// What the same phases amount to on a build with no vPro label.
+const BOXED_PHASE_LABEL: Partial<Record<RepairPhase, string>> = {
+  connect: "nothing to connect to",
+  poweron: "boxed",
+  consent: "in transit",
+  repair: "waiting for a bench",
+  reboot: "restarted at the bench",
+  handback: "back from the round trip",
+};
+
 const HOST_LABEL: Record<HostState, string> = {
   running: "Windows running",
   "boot-failed": "boot loop",
@@ -41,18 +51,24 @@ export function RepairCounters({
   stepIndex,
   stepCount,
   shipRoundTripDays,
+  boxed,
 }: {
   state: RepairState | null;
   stepIndex: number;
   stepCount: number;
   shipRoundTripDays: number;
+  boxed: boolean;
 }) {
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>
+          {state
+            ? (boxed && BOXED_PHASE_LABEL[state.phase]) || PHASE_LABEL[state.phase]
+            : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>step</span>
@@ -60,7 +76,13 @@ export function RepairCounters({
       </div>
       <div className="stat">
         <span>host</span>
-        <span>{state ? HOST_LABEL[state.hostState] : "—"}</span>
+        <span>
+          {state
+            ? boxed && state.hostState === "off"
+              ? "off (no vPro to wake)"
+              : HOST_LABEL[state.hostState]
+            : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>reachable in-band</span>
@@ -100,9 +122,10 @@ export function RepairCounters({
       </div>
       {state && (
         <div className="mini runtime-sum">
-          This stretch: {fmtMinutes(state.durationMinutes)} (illustrative). The
-          alternative is a round trip of about {shipRoundTripDays} working days
-          (illustrative).
+          This stretch: {fmtMinutes(state.durationMinutes)} (illustrative).{" "}
+          {boxed
+            ? `The last stretch carries a round trip of about ${shipRoundTripDays} working days; the earlier minutes match the remote repair's so the two line up.`
+            : `The alternative is a round trip of about ${shipRoundTripDays} working days (illustrative).`}
         </div>
       )}
       <div className="mini" style={{ marginTop: 8 }}>

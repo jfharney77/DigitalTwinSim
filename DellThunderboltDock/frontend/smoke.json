@@ -63,6 +63,21 @@
       ]
     },
     {
+      "hash": "#wd25",
+      "name": "wd25",
+      "svg": true,
+      "visible": [".dock-picker", ".lane-table", ".day-desc", ".tw-ledgerflow"],
+      "text": ["WD25 on mains power, nothing plugged in", "What two lanes can carry", "DisplayPort lanes"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#wd25/step=9",
+      "name": "wd25-refused",
+      "svg": true,
+      "visible": [".phase", ".lane-table"],
+      "text": ["A fourth Full HD screen is refused", "Refused:", "13.38"]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

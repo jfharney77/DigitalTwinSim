@@ -17,7 +17,7 @@ const ZONE_LABEL: Record<string, string> = {
 };
 
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
-const KINDS: readonly RegionKind[] = ["source", "cable", "videolink", "usblink", "thunderbolt", "videoin", "usbup", "scaler", "kvm", "panel", "backlight", "hub", "peripheral", "network", "power"];
+const KINDS: readonly RegionKind[] = ["source", "cable", "videolink", "usblink", "thunderbolt", "videoin", "usbup", "scaler", "kvm", "panel", "backlight", "hub", "peripheral", "network", "sensor", "power"];
 const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.

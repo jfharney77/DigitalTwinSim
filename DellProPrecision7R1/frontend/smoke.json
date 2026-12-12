@@ -10,12 +10,17 @@
         ".tw-traceviz .tw-tl",
         ".tw-traceviz .tw-viz",
         ".tw-hero-counter",
-        "[data-flow-legend]"
+        "[data-flow-legend]",
+        ".seats",
+        ".tw-turbo svg"
       ],
       "text": [
         "Telemetry",
         "Racked and dark — a desk with a screen and no computer",
-        "workstation watts at the desk"
+        "workstation watts at the desk",
+        "How many seats one link carries",
+        "24 seats",
+        "What the processor does before it reaches 125 W"
       ],
       "play": {
         "click": "button:text-is('Step')",

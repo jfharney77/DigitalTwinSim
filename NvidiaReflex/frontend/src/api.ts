@@ -27,7 +27,7 @@ export async function fetchAnatomy(): Promise<PipelineAnatomy> {
 // The trace, or a failure scenario served from the same endpoint. The
 // default scenario sends no parameter, so that request is unchanged.
 export const DEFAULT_SCENARIO = "gpu-bound";
-export const SCENARIO_IDS = [DEFAULT_SCENARIO, "cpu-bound"];
+export const SCENARIO_IDS = [DEFAULT_SCENARIO, "cpu-bound", "jitter"];
 
 export async function fetchClick(
   scenario: string = DEFAULT_SCENARIO,

@@ -2,6 +2,8 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   ConsolidateResponse,
+  FallbackResponse,
+  HoldInputs,
   NodeAnatomy,
   UseCase,
 } from "./types";
@@ -44,5 +46,20 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// No inputs: the illustrative defaults (a snapshot on the hosted site). With
+// inputs: the reader's own figures, computed by the same pure module.
+export async function fetchFallback(inputs?: Partial<HoldInputs>): Promise<FallbackResponse> {
+  const r = await apiFetch(
+    url("/fallback"),
+    inputs && {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(inputs),
+    },
+  );
+  if (!r.ok) throw new Error(`fallback ${r.status}`);
   return r.json();
 }

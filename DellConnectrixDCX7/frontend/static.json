@@ -1,0 +1,5 @@
+{
+ "params": {
+  "scenario": ["slow", "stuck"]
+ }
+}

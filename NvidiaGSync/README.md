@@ -141,6 +141,18 @@ the monitor does with a frame slower than its minimum. That G-SYNC Compatible
 monitors repeat frames below 48 Hz is still the twin's reading of NVIDIA's
 2.4 to 1 rule.
 
+## Motion blur in pixels, and the 90 fps cliff: `blur-cliff`
+
+`backend/app/blur.py` (DCI-224): persistence blur = pan speed x time a frame
+stays lit, at an **illustrative** 960 px/s. Whether a frame is strobed is
+`engine.strobes()` and nothing else. The Pulsar step's frames smear 3.2 to
+9.6 px held (mean 5.55) and 0.8 to 2.4 px with Pulsar (mean 1.39); at the
+90 fps floor Pulsar gives 2.67 px, the same as holding at 360 Hz; just under
+it the frame is held and the same pan smears 10.7 to 10.9 px. Every state and
+frame carries `blurPx` and `heldBlurPx`; `GET /api/blur` serves the strip's
+copy; `?scenario=blur-cliff` alternates 92.3 and 87.8 fps. The formula ignores
+liquid-crystal response time and strobe crosstalk.
+
 ## Where research changed the brief
 
 - **The hero counters are scoped to in-range frames.** The brief asked for

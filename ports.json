@@ -675,6 +675,41 @@
    "frontend": 5312,
    "proxyDefault": 8139,
    "backend": 8139
+  },
+  "DellPowerEdgeR760xa": {
+   "frontend": 5313,
+   "proxyDefault": 8140,
+   "backend": 8140
+  },
+  "DellPowerEdgeT360": {
+   "frontend": 5314,
+   "proxyDefault": 8141,
+   "backend": 8141
+  },
+  "DellPowerEdgeXE8640": {
+   "frontend": 5315,
+   "proxyDefault": 8142,
+   "backend": 8142
+  },
+  "Dell14S": {
+   "frontend": 5316,
+   "proxyDefault": 8143,
+   "backend": 8143
+  },
+  "DellProMaxSlim": {
+   "frontend": 5317,
+   "proxyDefault": 8144,
+   "backend": 8144
+  },
+  "Dell27Plus4K": {
+   "frontend": 5318,
+   "proxyDefault": 8145,
+   "backend": 8145
+  },
+  "DellPowerEdgeR7725xd": {
+   "frontend": 5319,
+   "proxyDefault": 8146,
+   "backend": 8146
   }
  },
  "knownCollisions": {

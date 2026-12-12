@@ -119,3 +119,39 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The five-year growth planner (backend/app/planner.py).
+export interface PlanInputs {
+  coresGrowth: number;
+  tbGrowth: number;
+  hciBayHeadroom: number;
+}
+
+export interface PlanYear {
+  year: number;
+  coresNeeded: number;
+  tbNeeded: number;
+  hciNodes: number;
+  hciCores: number;
+  hciTb: number;
+  hciIdleCores: number;
+  hciIdleTb: number;
+  hciBaysFull: boolean;
+  poolsServers: number;
+  poolsStorageUnits: number;
+  poolsCores: number;
+  poolsTb: number;
+  poolsIdleCores: number;
+  poolsIdleTb: number;
+}
+
+export interface PlanResponse {
+  inputs: PlanInputs;
+  tbPerNode: number;
+  rows: PlanYear[];
+  strandingYear: number | null;
+  stranded: "cores" | "storage" | null;
+  verdict: string;
+  assumptions: { label: string; value: string; basis: "twin" | "estimate" }[];
+  notes: string[];
+}

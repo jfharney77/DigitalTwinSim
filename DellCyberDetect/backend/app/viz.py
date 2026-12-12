@@ -33,3 +33,15 @@ VIZ = Viz(
     charts=CHARTS,
     timeline=TimelineSpec(),
 )
+
+#: The intermittent-encryption scenario (DCI-223) also draws how little one
+#: attacked file's entropy moves. Kept apart so no other answer changes.
+VIZ_INTERMITTENT = VIZ.model_copy(
+    update={
+        "charts": [
+            *CHARTS,
+            ChartSpec(fields=["ruinedFiles"], unit="files", labels=["files ruined in the newest copy"]),
+            ChartSpec(fields=["fileEntropyBits"], unit="bits/byte", labels=["entropy of an attacked file"]),
+        ]
+    }
+)

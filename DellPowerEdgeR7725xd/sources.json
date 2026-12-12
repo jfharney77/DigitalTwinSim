@@ -1,0 +1,93 @@
+[
+ {
+  "url": "https://www.amd.com/content/dam/amd/en/documents/epyc-business-docs/datasheets/amd-epyc-9005-series-processor-datasheet.pdf",
+  "label": "AMD: EPYC 9005 datasheet, 160 lanes in two-socket systems (seen in a search excerpt only)",
+  "publisher": "amd.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "160 PCIe 5.0 lanes in two-socket systems"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-ai-data-platform-introduces-only-4-in-1-storage-for-ai/",
+  "label": "Dell: AI Data Platform 4-in-1 storage blog, up to 800 GbE per node (cited as the Exascale twin cites it; not reopened)",
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [
+   "up to 800 GbE per node"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r7725xd",
+  "label": "Dell: PowerEdge R7725xd product page (read 2026-12-10 through a summariser; refused since)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "24 U.2 and 40 E3.S/L bays",
+   "up to five x16 slots while listing six",
+   "24 DIMM slots to 3 TB",
+   "power supplies, size, weight",
+   "no PERC"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r7725xd-technical-guide.pdf",
+  "label": "Dell: PowerEdge R7725xd Technical Guide Rev. A03 (read 2026-12-10 through a summariser, its last part unread; refused since)",
+  "publisher": "delltechnologies.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "up to 128 lanes",
+   "thermal limits",
+   "six fan modules",
+   "24 x U.2 storage configuration"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/dell-poweredge-r7725xd-first-look-dells-fastest-storage-server-yet",
+  "label": "StorageReview: R7725xd first look (read through a summariser)",
+  "publisher": "storagereview.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "x4 per drive",
+   "160 lanes",
+   "up to four x16 slots"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/300-gb-s-in-2u-the-dell-poweredge-r7725xd-resets-expectations-for-storage-performance",
+  "label": "StorageReview: 300 GB/s in 2U, R7725xd review (x4 direct, 160 lanes, Micron 9550 PRO; read through a summariser)",
+  "publisher": "storagereview.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "x4 per drive with no switch",
+   "160 lanes, 96 to drives",
+   "Micron 9550 PRO 15.36 TB rated 14,000 MB/s read",
+   "about 314 GB/s local and 160 GB/s network reads"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/views.py"
+  ]
+ }
+]

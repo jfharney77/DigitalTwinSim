@@ -63,6 +63,16 @@ control-plane count all hold still. It is also the trace's longest stage,
 and honestly so: the claim is not that switching is quick, it is that
 switching is possible without an outage.
 
+## Five years (the growth planner)
+
+The use-case page buys five years of demand both ways and counts what each
+leaves idle (`backend/app/planner.py`, `GET`/`POST /api/plan`; the trace is
+unchanged). The estate is the trace's own (48 servers, 200 TB). Cores per
+server (64), storage per hyperconverged node (the day-one ratio), the 50 TB
+pool increment and the drive-bay headroom are estimates. Demand is exact for
+every purchase and rounded for display; drives added to spare bays are counted
+to the terabyte, which favours the hyperconverged side. Units, not money.
+
 ## Run
 
 ```

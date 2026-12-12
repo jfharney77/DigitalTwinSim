@@ -81,6 +81,9 @@ export interface ConsolidateState {
   workloadsTotal: number;
   workloadsOnOld: number;
   workloadsOnNew: number;
+  // The same plan server by server (13 entries, old server 1 first).
+  oldPerServer: number[];
+  oldPoweredPerServer: boolean[];
   // Workloads on a powered-off server, or unaccounted for. Exists to be zero.
   workloadsStranded: number;
   plannedRestarts: number;
@@ -152,4 +155,39 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// How long to keep the old row powered (backend/app/fallback.py).
+export interface HoldInputs {
+  idleKw: number;
+  pricePerKwh: number;
+  pue: number;
+  rollbackCost: number;
+  pNeed: number;
+  thetaH: number;
+  coldRollbackCost: number;
+  spacePerH: number;
+}
+
+export interface FallbackResponse {
+  inputs: HoldInputs;
+  hourlyCost: number;
+  bestHoldH: number;
+  bestCost: number;
+  traceHoldH: number;
+  costAtTrace: number;
+  costRetireNow: number;
+  heavyTailHoldH: number;
+  heavyTailCost: number;
+  tailShape: number;
+  tailScaleH: number;
+  coldHotH: number;
+  coldRackedH: number;
+  coldCost: number;
+  curve: { hours: number; cost: number; heavyTailCost: number }[];
+  title: string;
+  intro: string;
+  provenance: string;
+  coldNote: string;
+  tailNote: string;
 }

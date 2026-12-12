@@ -321,6 +321,41 @@ CONSTANTS: dict[str, Constant] = {
         value=3.0, unit="W", source="estimate — mixed idle/active", estimated=True,
         blurb="Per-NVMe average power.",
     ),
+    # --- All-in-one (DCI-162) ---------------------------------------------
+    # The panel's watts are a config field (DeviceConfig.panel_w), not a
+    # constant. Together these give about 15 W for board, memory, SSD, fan and
+    # Wi-Fi, DCI-162's estimate for the platform.
+    "base_aio_w": Constant(
+        value=9, unit="W",
+        source="estimate — board, voltage regulators and Wi-Fi of an all-in-one",
+        estimated=True,
+        blurb="Fixed platform power, all-in-one, without memory, storage, fan or panel.",
+    ),
+    "fan_count_aio": Constant(
+        value=1, unit="fans", source="estimate — one blower behind the panel",
+        estimated=True,
+        blurb="Blowers modeled in the all-in-one.",
+    ),
+    "fan_pmax_aio_w": Constant(
+        value=2, unit="W", source="estimate — small blower", estimated=True,
+        blurb="Fan power at 100% rpm, all-in-one.",
+    ),
+    "cpu_r_th_aio": Constant(
+        value=0.55, unit="K/W",
+        source="estimate — a blower-cooled heat sink behind a panel, between the laptop's and the tower's cooling",
+        estimated=True,
+        blurb="CPU junction-to-air thermal resistance, all-in-one.",
+    ),
+    "aio_panel_preheat_r": Constant(
+        value=0.2, unit="K/W",
+        source="estimate — the share of the panel's heat that reaches the CPU's intake air",
+        estimated=True,
+        blurb="Rise of the air at the CPU's heat sink per watt of panel power, all-in-one.",
+    ),
+    "skin_r_th_aio": Constant(
+        value=0.08, unit="K/W", source="estimate — a 24-inch shell, larger than a laptop's", estimated=True,
+        blurb="Rear-shell rise above ambient per watt of wall draw, all-in-one (the supply is inside). No touch cap acts on it.",
+    ),
     # --- NPU (Pro Max Plus personality, spec 07) --------------------------
     "npu_max_w": Constant(
         value=40, unit="W",
@@ -405,6 +440,20 @@ PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = [
 ]
 
 PSU_CURVE_SOURCE = "estimate — 80 Plus Gold-class approximation"
+
+# The all-in-one's internal supplies (DCI-162): the 80 PLUS thresholds for
+# 115 V internal supplies at 20 / 50 / 100 % load. They are the minimums a
+# supply must meet to carry the badge, not measurements of Dell's supply; the
+# curve is flat below 20 % (an estimate: the programme sets nothing there).
+PSU_CLASS_CURVES: dict[str, list[tuple[float, float]]] = {
+    "bronze": [(0.20, 0.82), (0.50, 0.85), (1.00, 0.82)],
+    "platinum": [(0.20, 0.90), (0.50, 0.92), (1.00, 0.89)],
+}
+PSU_CLASS_SOURCE = (
+    "80 PLUS 115 V internal non-redundant thresholds (Wikipedia, '80 Plus', "
+    "https://en.wikipedia.org/wiki/80_Plus, read 2026-12-11): minimums for the "
+    "badge, not measurements of any Dell supply"
+)
 
 
 # --- Shell materials (DCI-105) ---------------------------------------------

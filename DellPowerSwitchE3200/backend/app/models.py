@@ -118,6 +118,27 @@ class BootState(CamelModel):
     cycle_cost: int = 1
 
 
+class PoeBootState(BootState):
+    """A boot step of the ``poe-plan`` scenario: where the PoE watts go. All
+    None on steps before PoE is delivered."""
+
+    pd_total_w: float | None = None      # reaching the devices
+    cable_total_w: float | None = None   # turned to heat in the cable
+    bundle_core_c: float | None = None   # steady-state core of the stated bundle
+    cable_note: str | None = None
+
+
+class BootScenario(CamelModel):
+    id: str
+    title: str
+    summary: str
+
+
+class PoeBootResponse(CamelModel):
+    trace: list[PoeBootState]
+    viz: Viz | None = None
+
+
 class BootResponse(CamelModel):
     trace: list[BootState]
     # Optional drawing declarations (twinkit.viz): which trace fields the

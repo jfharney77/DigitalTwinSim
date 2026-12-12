@@ -148,6 +148,13 @@ class PlacementState(CamelModel):
     # it going higher. Zero and "none" while no query runs.
     bandwidth_per_socket_gbs: float = Field(ge=0)
     bandwidth_limiter: Limiter
+    # The busiest socket-to-socket path, per thousand of its (illustrative)
+    # capacity, each way; remote traffic is split evenly over the other
+    # sockets, so every live path reads the same. 0 while no query runs.
+    link_util_permille: int = Field(default=0, ge=0, le=1000)
+    # The traffic per socket at which those paths would be full,
+    # ``C * (n - 1) / (1 - p)``, GB/s to 0.1. 0 while no query runs.
+    link_ceiling_gbs: float = Field(default=0, ge=0)
     # UI dwell ticks. Memory training is the longest; Dell publishes no
     # duration for it and the twin states none.
     cycle_cost: int = 1

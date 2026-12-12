@@ -137,3 +137,54 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The second machine and the claim ledger (backend/app/{machines,claims}.py).
+export type MachineId = "xps14" | "xps13";
+
+export interface Sourced {
+  label: string;
+  url: string;
+}
+
+export interface MachineInfo {
+  id: MachineId;
+  name: string;
+  model: string;
+  batteryWh: number;
+  claimHours: number;
+  claimWatts: number;
+  pCores: number;
+  eCores: number;
+  lpCores: number;
+  facts: { label: string; value: string; source: Sourced }[];
+  ports: { processor: string; ports: string; source: Sourced }[];
+  absentRegions: string[];
+  regionLabels: Record<string, string>;
+}
+
+export interface ClaimsResponse {
+  machines: {
+    id: MachineId;
+    name: string;
+    batteryWh: number;
+    claimHours: number;
+    claimNits: number;
+    drawWatts: number;
+    conditions: string;
+    source: Sourced;
+  }[];
+  gapWatts: number;
+  drawRatio: number;
+  xps13HoursAtXps14Draw: number;
+  xps14HoursAtXps13Draw: number;
+  rows: {
+    id: string;
+    label: string;
+    watts: number;
+    basis: "arithmetic" | "estimate" | "unexplained";
+    note: string;
+  }[];
+  panelCoefficientNote: string;
+  conflicts: string[];
+  processors: { name: string; cores: string; power: string; other: string; source: Sourced }[];
+}

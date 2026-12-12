@@ -70,6 +70,42 @@
       ]
     },
     {
+      "hash": "#capacity",
+      "name": "capacity",
+      "svg": true,
+      "visible": [
+        ".cf-chart",
+        ".cf-rules",
+        ".cf-oneday"
+      ],
+      "text": [
+        "Steady growth",
+        "Order when days to full reaches the lead time",
+        "45.7%",
+        "illustrative"
+      ]
+    },
+    {
+      "hash": "#capacity/growth-step",
+      "name": "capacity-growth-step",
+      "svg": true,
+      "visible": [
+        ".cf-chart",
+        ".cf-rules",
+        ".cf-legend"
+      ],
+      "text": [
+        "A new workload",
+        "Change detector alarm on day 214",
+        "36.0%"
+      ],
+      "play": {
+        "click": "button:text-is('90 days')",
+        "watch": ".cf-headline",
+        "times": 1
+      }
+    },
+    {
       "hash": "#architecture",
       "name": "architecture",
       "svg": true,

@@ -45,7 +45,7 @@ from __future__ import annotations
 from typing import NamedTuple
 
 from .leveling import L
-from .models import ClickState, ModeRow
+from .models import ClickState, ModeRow, StageSpan
 
 # --- the illustrative machine --------------------------------------------
 # A GPU-bound shooter: the CPU side spans 4 ms per frame (stages of 2, 2 and
@@ -137,22 +137,31 @@ def cpu_span(sim: float, submit: float, driver: float) -> float:
     return sim + submit + driver - CPU_OVERLAP_MS
 
 
-def frame_timing(
-    mode: str,
-    cpu_ms: float,
-    gpu_ms: float,
-    lead_ms: float = DRIVER_GPU_LEAD_MS,
-    frames: int = 64,
-) -> FrameTiming:
-    """Run the frame loop until it settles and report the last frame.
+class FrameLoop(NamedTuple):
+    """Every frame the loop ran, in ms from the first input sample."""
 
-    ``cpu_ms`` is the CPU side's clock span (``cpu_span``), not the sum of
-    its stages. ``start[i]`` is when the CPU samples input for frame i,
-    ``ready[i]`` when the driver finishes it, ``handoff[i]`` when the frame
-    leaves the CPU side, ``gpu_start[i]`` when the GPU begins it. The frame's
-    first packets exist ``lead_ms`` before ``ready``, and a free GPU starts
-    on them then. Back pressure is the wait before the hand-off; queue is
-    the wait after it.
+    start: list[float]      # the CPU samples input
+    readys: list[float]     # the driver finishes the frame
+    handoff: list[float]    # the frame leaves the CPU side
+    gpu_start: list[float]  # the GPU begins it
+    sleeps: list[float]     # CPU held back before this frame's sample
+
+
+def frame_loop(
+    mode: str,
+    cpu_times: list[float],
+    gpu_times: list[float],
+    lead_ms: float,
+    cpu_plan_ms: float,
+    gpu_plan_ms: float,
+    margin_ms: float = 0.0,
+) -> FrameLoop:
+    """The frame loop, one entry of ``cpu_times`` and ``gpu_times`` per frame.
+
+    ``cpu_plan_ms`` and ``gpu_plan_ms`` are what Reflex's sleep expects each
+    side to take, and ``margin_ms`` is how much earlier than that exact sleep
+    the CPU starts. With constant times that equal the plan and no margin this
+    is the loop behind the trace; ``jitter.py`` runs it with sampled times.
     """
     if mode not in MODES:
         raise ValueError(f"unknown mode {mode!r}")
@@ -161,10 +170,10 @@ def frame_timing(
     handoff: list[float] = []
     gpu_start: list[float] = []
     sleeps = [0.0]
-    for i in range(frames):
+    for i, cpu_ms in enumerate(cpu_times):
         ready = start[i] + cpu_ms
         first = ready - lead_ms
-        gpu_free = gpu_start[i - 1] + gpu_ms if i else 0.0
+        gpu_free = gpu_start[i - 1] + gpu_times[i - 1] if i else 0.0
         if mode == "reflex":
             # The sleep already put the first packets where the GPU comes
             # free; nothing blocks the hand-off.
@@ -192,19 +201,42 @@ def frame_timing(
         sleep = 0.0
         if mode == "reflex":
             # Just in time: late enough that the next frame's first packets
-            # arrive as the GPU comes free, never earlier than the CPU
-            # itself is free.
-            nxt = max(h, g + gpu_ms - (cpu_ms - lead_ms))
+            # arrive as the GPU is expected to come free, never earlier than
+            # the CPU itself is free.
+            nxt = max(h, g + gpu_plan_ms - (cpu_plan_ms - lead_ms) - margin_ms)
             sleep = nxt - h
         start.append(nxt)
         sleeps.append(sleep)
+    return FrameLoop(start, readys, handoff, gpu_start, sleeps)
+
+
+def frame_timing(
+    mode: str,
+    cpu_ms: float,
+    gpu_ms: float,
+    lead_ms: float = DRIVER_GPU_LEAD_MS,
+    frames: int = 64,
+) -> FrameTiming:
+    """Run the frame loop until it settles and report the last frame.
+
+    ``cpu_ms`` is the CPU side's clock span (``cpu_span``), not the sum of
+    its stages. ``start[i]`` is when the CPU samples input for frame i,
+    ``ready[i]`` when the driver finishes it, ``handoff[i]`` when the frame
+    leaves the CPU side, ``gpu_start[i]`` when the GPU begins it. The frame's
+    first packets exist ``lead_ms`` before ``ready``, and a free GPU starts
+    on them then. Back pressure is the wait before the hand-off; queue is
+    the wait after it.
+    """
+    loop = frame_loop(
+        mode, [cpu_ms] * frames, [gpu_ms] * frames, lead_ms, cpu_ms, gpu_ms
+    )
     i = frames - 1
     return FrameTiming(
-        period=gpu_start[i] - gpu_start[i - 1],
-        back_pressure=handoff[i] - readys[i],
-        queue=max(0.0, gpu_start[i] - handoff[i]),
-        sleep=sleeps[i],
-        lead=max(0.0, readys[i] - gpu_start[i]),
+        period=loop.gpu_start[i] - loop.gpu_start[i - 1],
+        back_pressure=loop.handoff[i] - loop.readys[i],
+        queue=max(0.0, loop.gpu_start[i] - loop.handoff[i]),
+        sleep=loop.sleeps[i],
+        lead=max(0.0, loop.readys[i] - loop.gpu_start[i]),
     )
 
 
@@ -346,6 +378,15 @@ def mode_rows() -> list[ModeRow]:
                 overlap_ms=overlap_total(row),
                 saved_ms=baseline[bottleneck] - total,
                 basis=basis,
+                spans_ms=[
+                    StageSpan(
+                        stage=stage,
+                        start_ms=row["_spans"][stage][0],
+                        end_ms=row["_spans"][stage][1],
+                        overlap_ms=overlap_with_previous(row, stage),
+                    )
+                    for stage in STAGES
+                ],
             )
         )
     return rows

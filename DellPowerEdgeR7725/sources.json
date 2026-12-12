@@ -1,5 +1,21 @@
 [
  {
+  "url": "https://americas.kioxia.com/en-ca/business/ssd/enterprise-ssd/cm7-r-e3s.html",
+  "label": "KIOXIA CM7-R E3.S product page (ready and active power, operating range)",
+  "publisher": "americas.kioxia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-11",
+  "supports": [
+   "5 W typical ready power",
+   "21 to 25 W typical active power",
+   "operating range topping out at 73 and 76 °C composite"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/thermal.py"
+  ]
+ },
+ {
   "url": "https://arxiv.org/abs/2206.02878",
   "label": "Maruf et al., TPP: Transparent Page Placement for CXL-Enabled Tiered-Memory (CPU-less NUMA node; ~100 ns DRAM, ~170-250 ns CXL)",
   "publisher": "arxiv.org",

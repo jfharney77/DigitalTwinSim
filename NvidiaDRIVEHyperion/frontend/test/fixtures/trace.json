@@ -1,0 +1,173 @@
+[
+ {
+  "step": 0,
+  "phase": "parked",
+  "elapsedMs": 0,
+  "durationMs": 0,
+  "speedKph": 0,
+  "authorityMsA": 0,
+  "authorityMsB": 0,
+  "authorityMsHeld": 0,
+  "authorityMsNobody": 0,
+  "shadowMs": 0,
+  "handoverGapMs": 0,
+  "handoverGapMetres": 0.0,
+  "secondsWithoutASafeController": 0.0,
+  "channelStates": [
+   "off",
+   "off"
+  ]
+ },
+ {
+  "step": 1,
+  "phase": "selftest",
+  "elapsedMs": 20000,
+  "durationMs": 20000,
+  "speedKph": 0,
+  "authorityMsA": 0,
+  "authorityMsB": 0,
+  "authorityMsHeld": 0,
+  "authorityMsNobody": 20000,
+  "shadowMs": 0,
+  "handoverGapMs": 0,
+  "handoverGapMetres": 0.0,
+  "secondsWithoutASafeController": 0.0,
+  "channelStates": [
+   "selftest",
+   "selftest"
+  ]
+ },
+ {
+  "step": 2,
+  "phase": "ready",
+  "elapsedMs": 25000,
+  "durationMs": 5000,
+  "speedKph": 0,
+  "authorityMsA": 0,
+  "authorityMsB": 0,
+  "authorityMsHeld": 0,
+  "authorityMsNobody": 25000,
+  "shadowMs": 0,
+  "handoverGapMs": 0,
+  "handoverGapMetres": 0.0,
+  "secondsWithoutASafeController": 0.0,
+  "channelStates": [
+   "standby",
+   "standby"
+  ]
+ },
+ {
+  "step": 3,
+  "phase": "engage",
+  "elapsedMs": 85000,
+  "durationMs": 60000,
+  "speedKph": 90,
+  "authorityMsA": 60000,
+  "authorityMsB": 0,
+  "authorityMsHeld": 0,
+  "authorityMsNobody": 25000,
+  "shadowMs": 60000,
+  "handoverGapMs": 0,
+  "handoverGapMetres": 0.0,
+  "secondsWithoutASafeController": 0.0,
+  "channelStates": [
+   "driving",
+   "standby"
+  ]
+ },
+ {
+  "step": 4,
+  "phase": "cruise",
+  "elapsedMs": 685000,
+  "durationMs": 600000,
+  "speedKph": 90,
+  "authorityMsA": 660000,
+  "authorityMsB": 0,
+  "authorityMsHeld": 0,
+  "authorityMsNobody": 25000,
+  "shadowMs": 660000,
+  "handoverGapMs": 0,
+  "handoverGapMetres": 0.0,
+  "secondsWithoutASafeController": 0.0,
+  "channelStates": [
+   "driving",
+   "standby"
+  ]
+ },
+ {
+  "step": 5,
+  "phase": "fault",
+  "elapsedMs": 685120,
+  "durationMs": 120,
+  "speedKph": 90,
+  "authorityMsA": 660000,
+  "authorityMsB": 0,
+  "authorityMsHeld": 120,
+  "authorityMsNobody": 25000,
+  "shadowMs": 660120,
+  "handoverGapMs": 120,
+  "handoverGapMetres": 3.0,
+  "secondsWithoutASafeController": 0.0,
+  "channelStates": [
+   "faulted",
+   "standby"
+  ]
+ },
+ {
+  "step": 6,
+  "phase": "handover",
+  "elapsedMs": 687120,
+  "durationMs": 2000,
+  "speedKph": 90,
+  "authorityMsA": 660000,
+  "authorityMsB": 2000,
+  "authorityMsHeld": 120,
+  "authorityMsNobody": 25000,
+  "shadowMs": 660120,
+  "handoverGapMs": 120,
+  "handoverGapMetres": 3.0,
+  "secondsWithoutASafeController": 0.0,
+  "channelStates": [
+   "faulted",
+   "driving"
+  ]
+ },
+ {
+  "step": 7,
+  "phase": "mrm",
+  "elapsedMs": 732120,
+  "durationMs": 45000,
+  "speedKph": 0,
+  "authorityMsA": 660000,
+  "authorityMsB": 47000,
+  "authorityMsHeld": 120,
+  "authorityMsNobody": 25000,
+  "shadowMs": 660120,
+  "handoverGapMs": 120,
+  "handoverGapMetres": 3.0,
+  "secondsWithoutASafeController": 0.0,
+  "channelStates": [
+   "faulted",
+   "driving"
+  ]
+ },
+ {
+  "step": 8,
+  "phase": "stopped",
+  "elapsedMs": 742120,
+  "durationMs": 10000,
+  "speedKph": 0,
+  "authorityMsA": 660000,
+  "authorityMsB": 57000,
+  "authorityMsHeld": 120,
+  "authorityMsNobody": 25000,
+  "shadowMs": 660120,
+  "handoverGapMs": 120,
+  "handoverGapMetres": 3.0,
+  "secondsWithoutASafeController": 0.0,
+  "channelStates": [
+   "faulted",
+   "driving"
+  ]
+ }
+]

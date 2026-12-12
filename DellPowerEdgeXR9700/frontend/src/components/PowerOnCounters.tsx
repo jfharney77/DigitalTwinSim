@@ -65,6 +65,22 @@ export function PowerOnCounters({
         <span>heater</span>
         <span>{state ? `${state.heaterWatts} W` : "0 W"}</span>
       </div>
+      {state?.sunWatts !== undefined && (
+        <>
+          <div className="stat">
+            <span>sunlight absorbed by the shell</span>
+            <span>{state.sunWatts} W</span>
+          </div>
+          <div className="stat">
+            <span>shell</span>
+            <span>{temp(state.shellC ?? 0)}</span>
+          </div>
+          <div className="stat">
+            <span>sky</span>
+            <span>{temp(state.skyC ?? 0)}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>pump</span>
         <span>{state ? `${state.pumpPercent}%` : "0%"}</span>

@@ -2,6 +2,8 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   ShiftResponse,
+  BuildShiftResponse,
+  ColdShiftResponse,
   LaptopAnatomy,
   UseCase,
 } from "./types";
@@ -26,6 +28,18 @@ export async function fetchAnatomy(): Promise<LaptopAnatomy> {
 export async function fetchShift(): Promise<ShiftResponse> {
   const r = await apiFetch(url("/shift"));
   if (!r.ok) throw new Error(`shift ${r.status}`);
+  return r.json();
+}
+
+export async function fetchBuildShift(model: string, secondBay: string): Promise<BuildShiftResponse> {
+  const r = await apiFetch(`${url("/shift")}&model=${model}&second_bay=${secondBay}`);
+  if (!r.ok) throw new Error(`shift ${r.status}`);
+  return r.json();
+}
+
+export async function fetchColdShift(spare: string, model: string): Promise<ColdShiftResponse> {
+  const r = await apiFetch(`${url("/coldshift")}&spare=${spare}&model=${model}`);
+  if (!r.ok) throw new Error(`coldshift ${r.status}`);
   return r.json();
 }
 

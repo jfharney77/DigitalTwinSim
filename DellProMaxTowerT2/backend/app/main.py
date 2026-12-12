@@ -4,8 +4,11 @@ engine — no state."""
 
 from __future__ import annotations
 
+from typing import Literal
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
+from twinkit.turbo import TurboResponse
 
 from .anatomy import ANATOMY, BUDGET_INTRO, BUDGET_INTRO_TITLE
 from .catalog import CATALOG
@@ -13,6 +16,7 @@ from .engine import fit_matrix, simulate
 from .leveling import leveled, leveled_all
 from .models import BudgetResponse, CatalogCategory, TowerAnatomy, UseCase
 from .tour import TOUR_RESPONSE
+from .turbo import turbo_response
 from .viz import VIZ
 from .usecases import USE_CASES
 
@@ -39,6 +43,13 @@ def get_budget(level: int = Level) -> BudgetResponse:
         ),
         level,
     )
+
+
+@app.get("/api/turbo", response_model=TurboResponse)
+def get_turbo(mode: Literal["fixed", "budget"] = "fixed", level: int = Level) -> TurboResponse:
+    """The processor's first two minutes (DCI-173). Additive: ``fixed`` is the
+    flat 250 W the power trace uses."""
+    return leveled(turbo_response(mode), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

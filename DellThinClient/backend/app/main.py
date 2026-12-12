@@ -3,14 +3,26 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
+from fastapi import Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, SESSION_INTRO, SESSION_INTRO_TITLE
 from .catalog import CATALOG
+from .drops_panel import DROPS
 from .engine import DEVICE_CONFIG_KB, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, SessionResponse, StackAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    DropsResponse,
+    Mount,
+    SessionResponse,
+    StackAnatomy,
+    ThermalResponse,
+    UseCase,
+)
+from .thermal import build as build_thermal
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -57,3 +69,19 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+@app.get("/api/drops", response_model=DropsResponse)
+def get_drops(level: int = Level) -> DropsResponse:
+    """A link drop against the broker's timers (DCI-184), at every slider stop."""
+    return leveled(DROPS, level)
+
+
+@app.get("/api/thermal", response_model=ThermalResponse)
+def get_thermal(
+    room: float = Query(25.0, ge=10, le=45),
+    mount: Mount = Query("flat"),
+    level: int = Level,
+) -> ThermalResponse:
+    """Where the fanless box's heat goes (DCI-213)."""
+    return leveled(build_thermal(float(room), mount), level)

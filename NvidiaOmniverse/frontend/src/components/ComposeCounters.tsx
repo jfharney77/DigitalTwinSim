@@ -1,4 +1,5 @@
 import { TraceHeroCounters } from "@twinsim/twin-ui";
+import { fmtSpeed } from "../speed";
 import type { Viz } from "@twinsim/twin-ui";
 import type { ComposePhase, ComposeState } from "../types";
 
@@ -16,6 +17,12 @@ const PHASE_LABEL: Record<ComposePhase, string> = {
   missing: "referenced file missing",
   reads: "stage read without it",
   restored: "file restored by its owner",
+  stock: "two modes and a payload",
+  select: "collaborative selected",
+  unmask: "review and simulation muted",
+  variant: "speed only inside the variants",
+  unload: "payload unloaded",
+  deselect: "selection muted",
 };
 
 const FILE_NAME: Record<string, string> = {
@@ -24,6 +31,7 @@ const FILE_NAME: Record<string, string> = {
   "layer-sim": "sim.usda",
   "layer-layout": "layout.usda",
   "layer-asset": "robot.usd",
+  "layer-geom": "robot_geom.usdc",
 };
 
 const OWNER_NAME: Record<string, string> = {
@@ -48,7 +56,7 @@ export function ComposeCounters({
 }) {
   const speed =
     state && state.composedMaxSpeed !== null
-      ? `${state.composedMaxSpeed.toFixed(1)} m/s`
+      ? `${fmtSpeed(state.composedMaxSpeed)} m/s`
       : "—";
   const from =
     state && state.winningLayer ? ` from ${FILE_NAME[state.winningLayer]}` : "";
@@ -91,6 +99,27 @@ export function ComposeCounters({
             </div>
           </>
         )}
+        {state?.variantSets?.map((v) => (
+          <div className="stat" key={v.name}>
+            <span>{v.name} selection</span>
+            <span className="variant-selection">
+              {v.selection ?? "none"}
+              {v.selectedBy ? ` from ${FILE_NAME[v.selectedBy]}` : ""}
+            </span>
+          </div>
+        ))}
+        {state?.payloadLoaded !== undefined && (
+          <>
+            <div className="stat">
+              <span>{state.payloadFile}</span>
+              <span>{state.payloadLoaded ? "loaded" : "not loaded"}</span>
+            </div>
+            <div className="stat">
+              <span>prims on the stage</span>
+              <span>{state.primsOnStage}</span>
+            </div>
+          </>
+        )}
         <div className="stat">
           <span>composed mass</span>
           <span>
@@ -112,10 +141,19 @@ export function ComposeCounters({
           <span>{state ? state.opinionsAuthored : 0}</span>
         </div>
         <div className="stat">
-          <span>resolved + shadowed + ignored</span>
+          <span>
+            resolved + shadowed + ignored
+            {state?.opinionsUnselected !== undefined
+              ? " + unselected + unloaded"
+              : ""}
+          </span>
           <span>
             {state
-              ? `${state.valuesResolved} + ${state.opinionsShadowed} + ${state.opinionsIgnored}`
+              ? `${state.valuesResolved} + ${state.opinionsShadowed} + ${state.opinionsIgnored}${
+                  state.opinionsUnselected !== undefined
+                    ? ` + ${state.opinionsUnselected} + ${state.opinionsUnloaded}`
+                    : ""
+                }`
               : "0 + 0 + 0"}
           </span>
         </div>
@@ -133,12 +171,12 @@ export function ComposeCounters({
         <h2>Opinions on the speed limit</h2>
         {state && state.opinions.length > 0 ? (
           state.opinions.map((o) => (
-            <div className="stat" key={o.layer}>
+            <div className="stat" key={`${o.layer}-${o.arc}`}>
               <span>
                 {FILE_NAME[o.layer]} · {o.arc}
               </span>
               <span>
-                {o.value.toFixed(1)} {o.wins ? "· wins" : "· shadowed"}
+                {fmtSpeed(o.value)} {o.wins ? "· wins" : "· shadowed"}
               </span>
             </div>
           ))

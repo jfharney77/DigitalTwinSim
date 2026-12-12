@@ -48,6 +48,12 @@ is less than the sum of its three stage times because they overlap.
 | `reflex` | sleep before the sample, sized so the frame arrives as the GPU frees | 0 | 0 | 23.5 ms | 25 ms |
 | CPU-bound, `off` or `reflex` | GPU waits for the CPU, nothing queues | 0 | 0 | 19 ms both | 20.5 ms |
 
+A third scenario, `#scenario=jitter`, lets the frame times wobble and shows
+what a safety margin on the sleep costs in latency and in idle GPU
+(`backend/app/jitter.py`; every input is an estimate). Under the map, a clock
+strip draws the chosen setting and Reflex off as two lanes on one axis; pick
+the setting in the "Same click, other settings" table.
+
 ## The model: intervals, not a sum
 
 - Each stage has a duration and a span `(start, end)` in milliseconds since

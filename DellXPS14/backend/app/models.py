@@ -193,3 +193,79 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the second machine and the claim ledger (DCI-182) -----------------------
+
+class MachineFact(CamelModel):
+    """One figure about a laptop and the document it was read from."""
+
+    label: str
+    value: str
+    source: SourceLink
+
+
+class MachinePorts(CamelModel):
+    processor: str
+    ports: str
+    source: SourceLink
+
+
+class MachineInfo(CamelModel):
+    id: str
+    name: str
+    model: str
+    battery_wh: float
+    claim_hours: float
+    # battery_wh / claim_hours: the average draw the claim implies.
+    claim_watts: float
+    p_cores: int = camel("pCores")
+    e_cores: int = camel("eCores")
+    lp_cores: int = camel("lpCores")
+    facts: list[MachineFact]
+    ports: list[MachinePorts]
+    # Board-map region ids this machine's chip does not have (or none was
+    # read for); the renderer fades them.
+    absent_regions: list[str] = Field(default_factory=list)
+    # Board-map labels that differ from the XPS 14 drawing, by region id.
+    region_labels: dict[str, str] = Field(default_factory=dict)
+
+
+class ClaimMachine(CamelModel):
+    id: str
+    name: str
+    battery_wh: float
+    claim_hours: float
+    claim_nits: int
+    draw_watts: float
+    conditions: str
+    source: SourceLink
+
+
+class ClaimLedgerRow(CamelModel):
+    id: str
+    label: str
+    watts: float
+    # "arithmetic" (Dell's figures only), "estimate" or "unexplained".
+    basis: Literal["arithmetic", "estimate", "unexplained"]
+    note: str
+
+
+class ProcessorFacts(CamelModel):
+    name: str
+    cores: str
+    power: str
+    other: str
+    source: SourceLink
+
+
+class ClaimsResponse(CamelModel):
+    machines: list[ClaimMachine]
+    gap_watts: float
+    draw_ratio: float
+    xps13_hours_at_xps14_draw: float = camel("xps13HoursAtXps14Draw")
+    xps14_hours_at_xps13_draw: float = camel("xps14HoursAtXps13Draw")
+    rows: list[ClaimLedgerRow]
+    panel_coefficient_note: str
+    conflicts: list[str]
+    processors: list[ProcessorFacts]

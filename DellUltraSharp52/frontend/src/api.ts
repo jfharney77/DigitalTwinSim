@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   DeskResponse,
   DeskAnatomy,
+  MonitorId,
+  MonitorInfo,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -17,14 +19,25 @@ function url(path: string): string {
   return `${BASE}${path}?level=${getLevel()}`;
 }
 
-export async function fetchAnatomy(): Promise<DeskAnatomy> {
-  const r = await apiFetch(url("/anatomy"));
+// The 52-inch monitor is the default and its URL carries no monitor parameter.
+function monitorUrl(path: string, monitor: MonitorId): string {
+  return monitor === "u5226kw" ? url(path) : `${url(path)}&monitor=${monitor}`;
+}
+
+export async function fetchMonitors(): Promise<MonitorInfo[]> {
+  const r = await apiFetch(`${BASE}/monitors`);
+  if (!r.ok) throw new Error(`monitors ${r.status}`);
+  return r.json();
+}
+
+export async function fetchAnatomy(monitor: MonitorId = "u5226kw"): Promise<DeskAnatomy> {
+  const r = await apiFetch(monitorUrl("/anatomy", monitor));
   if (!r.ok) throw new Error(`anatomy ${r.status}`);
   return r.json();
 }
 
-export async function fetchDesk(): Promise<DeskResponse> {
-  const r = await apiFetch(url("/desk"));
+export async function fetchDesk(monitor: MonitorId = "u5226kw"): Promise<DeskResponse> {
+  const r = await apiFetch(monitorUrl("/desk", monitor));
   if (!r.ok) throw new Error(`desk ${r.status}`);
   return r.json();
 }

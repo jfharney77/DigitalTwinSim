@@ -1,0 +1,365 @@
+{
+ "name": "PowerEdge XE9785L \u00b7 8-GPU AMD Instinct node",
+ "width": 100.0,
+ "height": 60.0,
+ "regions": [
+  {
+   "id": "nvme-bay",
+   "kind": "storage",
+   "label": "NVMe bay",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 8.0,
+   "h": 60.0
+  },
+  {
+   "id": "fans-a",
+   "kind": "airflow",
+   "label": "Fans A",
+   "x": 9.0,
+   "y": 0.0,
+   "w": 6.0,
+   "h": 29.0
+  },
+  {
+   "id": "fans-b",
+   "kind": "airflow",
+   "label": "Fans B",
+   "x": 9.0,
+   "y": 31.0,
+   "w": 6.0,
+   "h": 29.0
+  },
+  {
+   "id": "coolant-supply",
+   "kind": "coolant",
+   "label": "Coolant supply",
+   "x": 17.0,
+   "y": 0.0,
+   "w": 50.0,
+   "h": 4.0
+  },
+  {
+   "id": "coolant-return",
+   "kind": "coolant",
+   "label": "Coolant return",
+   "x": 17.0,
+   "y": 56.0,
+   "w": 50.0,
+   "h": 4.0
+  },
+  {
+   "id": "gpu-g1",
+   "kind": "gpu",
+   "label": "MI355X 1",
+   "x": 29.35,
+   "y": 7.02,
+   "w": 10.0,
+   "h": 9.0
+  },
+  {
+   "id": "gpu-g2",
+   "kind": "gpu",
+   "label": "MI355X 2",
+   "x": 44.65,
+   "y": 7.02,
+   "w": 10.0,
+   "h": 9.0
+  },
+  {
+   "id": "gpu-g3",
+   "kind": "gpu",
+   "label": "MI355X 3",
+   "x": 55.48,
+   "y": 17.85,
+   "w": 10.0,
+   "h": 9.0
+  },
+  {
+   "id": "gpu-g4",
+   "kind": "gpu",
+   "label": "MI355X 4",
+   "x": 55.48,
+   "y": 33.15,
+   "w": 10.0,
+   "h": 9.0
+  },
+  {
+   "id": "gpu-g5",
+   "kind": "gpu",
+   "label": "MI355X 5",
+   "x": 44.65,
+   "y": 43.98,
+   "w": 10.0,
+   "h": 9.0
+  },
+  {
+   "id": "gpu-g6",
+   "kind": "gpu",
+   "label": "MI355X 6",
+   "x": 29.35,
+   "y": 43.98,
+   "w": 10.0,
+   "h": 9.0
+  },
+  {
+   "id": "gpu-g7",
+   "kind": "gpu",
+   "label": "MI355X 7",
+   "x": 18.52,
+   "y": 33.15,
+   "w": 10.0,
+   "h": 9.0
+  },
+  {
+   "id": "gpu-g8",
+   "kind": "gpu",
+   "label": "MI355X 8",
+   "x": 18.52,
+   "y": 17.85,
+   "w": 10.0,
+   "h": 9.0
+  },
+  {
+   "id": "host-cpus",
+   "kind": "compute",
+   "label": "2\u00d7 EPYC + 24 DIMM",
+   "x": 69.0,
+   "y": 1.0,
+   "w": 15.0,
+   "h": 30.0
+  },
+  {
+   "id": "idrac",
+   "kind": "management",
+   "label": "iDRAC10",
+   "x": 69.0,
+   "y": 33.0,
+   "w": 15.0,
+   "h": 9.0
+  },
+  {
+   "id": "busbar",
+   "kind": "power",
+   "label": "Busbar clip",
+   "x": 69.0,
+   "y": 44.0,
+   "w": 15.0,
+   "h": 15.0
+  },
+  {
+   "id": "nic-g1",
+   "kind": "network",
+   "label": "NIC \u00b7 GPU 1",
+   "x": 86.0,
+   "y": 1.0,
+   "w": 13.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g2",
+   "kind": "network",
+   "label": "NIC \u00b7 GPU 2",
+   "x": 86.0,
+   "y": 8.4,
+   "w": 13.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g3",
+   "kind": "network",
+   "label": "NIC \u00b7 GPU 3",
+   "x": 86.0,
+   "y": 15.8,
+   "w": 13.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g4",
+   "kind": "network",
+   "label": "NIC \u00b7 GPU 4",
+   "x": 86.0,
+   "y": 23.2,
+   "w": 13.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g5",
+   "kind": "network",
+   "label": "NIC \u00b7 GPU 5",
+   "x": 86.0,
+   "y": 30.6,
+   "w": 13.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g6",
+   "kind": "network",
+   "label": "NIC \u00b7 GPU 6",
+   "x": 86.0,
+   "y": 38.0,
+   "w": 13.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g7",
+   "kind": "network",
+   "label": "NIC \u00b7 GPU 7",
+   "x": 86.0,
+   "y": 45.4,
+   "w": 13.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g8",
+   "kind": "network",
+   "label": "NIC \u00b7 GPU 8",
+   "x": 86.0,
+   "y": 52.8,
+   "w": 13.0,
+   "h": 6.0
+  }
+ ],
+ "links": [
+  {
+   "id": "if-g1-g2",
+   "a": "gpu-g1",
+   "b": "gpu-g2"
+  },
+  {
+   "id": "if-g1-g3",
+   "a": "gpu-g1",
+   "b": "gpu-g3"
+  },
+  {
+   "id": "if-g1-g4",
+   "a": "gpu-g1",
+   "b": "gpu-g4"
+  },
+  {
+   "id": "if-g1-g5",
+   "a": "gpu-g1",
+   "b": "gpu-g5"
+  },
+  {
+   "id": "if-g1-g6",
+   "a": "gpu-g1",
+   "b": "gpu-g6"
+  },
+  {
+   "id": "if-g1-g7",
+   "a": "gpu-g1",
+   "b": "gpu-g7"
+  },
+  {
+   "id": "if-g1-g8",
+   "a": "gpu-g1",
+   "b": "gpu-g8"
+  },
+  {
+   "id": "if-g2-g3",
+   "a": "gpu-g2",
+   "b": "gpu-g3"
+  },
+  {
+   "id": "if-g2-g4",
+   "a": "gpu-g2",
+   "b": "gpu-g4"
+  },
+  {
+   "id": "if-g2-g5",
+   "a": "gpu-g2",
+   "b": "gpu-g5"
+  },
+  {
+   "id": "if-g2-g6",
+   "a": "gpu-g2",
+   "b": "gpu-g6"
+  },
+  {
+   "id": "if-g2-g7",
+   "a": "gpu-g2",
+   "b": "gpu-g7"
+  },
+  {
+   "id": "if-g2-g8",
+   "a": "gpu-g2",
+   "b": "gpu-g8"
+  },
+  {
+   "id": "if-g3-g4",
+   "a": "gpu-g3",
+   "b": "gpu-g4"
+  },
+  {
+   "id": "if-g3-g5",
+   "a": "gpu-g3",
+   "b": "gpu-g5"
+  },
+  {
+   "id": "if-g3-g6",
+   "a": "gpu-g3",
+   "b": "gpu-g6"
+  },
+  {
+   "id": "if-g3-g7",
+   "a": "gpu-g3",
+   "b": "gpu-g7"
+  },
+  {
+   "id": "if-g3-g8",
+   "a": "gpu-g3",
+   "b": "gpu-g8"
+  },
+  {
+   "id": "if-g4-g5",
+   "a": "gpu-g4",
+   "b": "gpu-g5"
+  },
+  {
+   "id": "if-g4-g6",
+   "a": "gpu-g4",
+   "b": "gpu-g6"
+  },
+  {
+   "id": "if-g4-g7",
+   "a": "gpu-g4",
+   "b": "gpu-g7"
+  },
+  {
+   "id": "if-g4-g8",
+   "a": "gpu-g4",
+   "b": "gpu-g8"
+  },
+  {
+   "id": "if-g5-g6",
+   "a": "gpu-g5",
+   "b": "gpu-g6"
+  },
+  {
+   "id": "if-g5-g7",
+   "a": "gpu-g5",
+   "b": "gpu-g7"
+  },
+  {
+   "id": "if-g5-g8",
+   "a": "gpu-g5",
+   "b": "gpu-g8"
+  },
+  {
+   "id": "if-g6-g7",
+   "a": "gpu-g6",
+   "b": "gpu-g7"
+  },
+  {
+   "id": "if-g6-g8",
+   "a": "gpu-g6",
+   "b": "gpu-g8"
+  },
+  {
+   "id": "if-g7-g8",
+   "a": "gpu-g7",
+   "b": "gpu-g8"
+  }
+ ]
+}

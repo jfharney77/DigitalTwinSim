@@ -1,0 +1,107 @@
+[
+ {
+  "step": 0,
+  "phase": "cruise",
+  "elapsedMs": 685000,
+  "durationMs": 600000,
+  "speedKph": 90,
+  "authorityMsA": 660000,
+  "authorityMsB": 0,
+  "authorityMsHeld": 0,
+  "authorityMsNobody": 25000,
+  "authorityMsVehicle": 0,
+  "shadowMs": 660000,
+  "handoverGapMs": 0,
+  "handoverGapMetres": 0.0,
+  "fallbackStopMetres": 0.0,
+  "secondsWithoutASafeController": 0.0,
+  "channelStates": [
+   "driving",
+   "standby"
+  ]
+ },
+ {
+  "step": 1,
+  "phase": "fault",
+  "elapsedMs": 685060,
+  "durationMs": 60,
+  "speedKph": 90,
+  "authorityMsA": 660000,
+  "authorityMsB": 0,
+  "authorityMsHeld": 60,
+  "authorityMsNobody": 25000,
+  "authorityMsVehicle": 0,
+  "shadowMs": 660060,
+  "handoverGapMs": 60,
+  "handoverGapMetres": 1.5,
+  "fallbackStopMetres": 0.0,
+  "secondsWithoutASafeController": 0.0,
+  "channelStates": [
+   "faulted",
+   "standby"
+  ]
+ },
+ {
+  "step": 2,
+  "phase": "second-fault",
+  "elapsedMs": 685200,
+  "durationMs": 140,
+  "speedKph": 90,
+  "authorityMsA": 660000,
+  "authorityMsB": 0,
+  "authorityMsHeld": 200,
+  "authorityMsNobody": 25000,
+  "authorityMsVehicle": 0,
+  "shadowMs": 660060,
+  "handoverGapMs": 200,
+  "handoverGapMetres": 5.0,
+  "fallbackStopMetres": 0.0,
+  "secondsWithoutASafeController": 0.14,
+  "channelStates": [
+   "faulted",
+   "faulted"
+  ]
+ },
+ {
+  "step": 3,
+  "phase": "fallback",
+  "elapsedMs": 691450,
+  "durationMs": 6250,
+  "speedKph": 0,
+  "authorityMsA": 660000,
+  "authorityMsB": 0,
+  "authorityMsHeld": 200,
+  "authorityMsNobody": 25000,
+  "authorityMsVehicle": 6250,
+  "shadowMs": 660060,
+  "handoverGapMs": 200,
+  "handoverGapMetres": 5.0,
+  "fallbackStopMetres": 78.125,
+  "secondsWithoutASafeController": 6.39,
+  "channelStates": [
+   "faulted",
+   "faulted"
+  ]
+ },
+ {
+  "step": 4,
+  "phase": "stopped",
+  "elapsedMs": 701450,
+  "durationMs": 10000,
+  "speedKph": 0,
+  "authorityMsA": 660000,
+  "authorityMsB": 0,
+  "authorityMsHeld": 200,
+  "authorityMsNobody": 25000,
+  "authorityMsVehicle": 16250,
+  "shadowMs": 660060,
+  "handoverGapMs": 200,
+  "handoverGapMetres": 5.0,
+  "fallbackStopMetres": 78.125,
+  "secondsWithoutASafeController": 6.39,
+  "channelStates": [
+   "faulted",
+   "faulted"
+  ]
+ }
+]

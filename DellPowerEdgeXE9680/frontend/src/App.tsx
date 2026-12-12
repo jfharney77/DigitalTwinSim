@@ -323,6 +323,14 @@ export function App() {
                       {state.gpusInDomain} · NICs up {state.nicsUp}
                     </p>
                   )}
+                  {state?.phase === "fabric" && (
+                    <button
+                      className="allreduce-link"
+                      onClick={() => (window.location.hash = "usecases")}
+                    >
+                      What the wall costs an all-reduce
+                    </button>
+                  )}
                   {selectedRegion && (
                     <div>
                       <h2>{selectedRegion.label}</h2>

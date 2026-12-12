@@ -97,6 +97,52 @@ export interface PowerOnState {
   sectorsOnAir: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // The shell balance behind a sunlit step; absent everywhere else.
+  sunWatts?: number;
+  skyC?: number;
+  shellC?: number;
+  windMs?: number;
+  paint?: string;
+  orientation?: string;
+}
+
+export type Paint = "white" | "gray" | "dark";
+export type Orientation = "ew" | "ns";
+export type Wind = "calm" | "breeze" | "windy";
+
+export interface WeatherChoice {
+  paint: Paint;
+  orientation: Orientation;
+  wind: Wind;
+}
+
+export interface WeatherHour {
+  solarHour: number;
+  airC: number;
+  sunW: number;
+  siliconC: number;
+}
+
+export interface WeatherWind {
+  wind: Wind;
+  windMs: number;
+  siliconC: number;
+  shadeSiliconC: number;
+  sunCostK: number;
+  hottestDayC: number;
+}
+
+export interface WeatherResponse extends WeatherChoice {
+  absorptance: number;
+  windMs: number;
+  state: PowerOnState;
+  peakSolarHour: number;
+  ratedMaxC: number;
+  limitC: number;
+  hottestDayC: number;
+  calmCostK: number;
+  winds: WeatherWind[];
+  day: WeatherHour[];
 }
 
 export interface PowerOnResponse {
@@ -105,6 +151,7 @@ export interface PowerOnResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  weatherNote: string;
 }
 
 export interface CatalogOption {

@@ -22,7 +22,11 @@ identities, all three shares and the cluster stay up on every step.
   reads the audit stream after each operation completes and is not in the data
   path, so files are lost before the lock lands (640 in the trace: 8 files a
   second for 80 seconds, illustrative). They come back from snapshots, and the
-  restore is the longest stage.
+  restore is the longest stage. The trace page draws it: a strip above the map
+  fills a cell for every 10 files, a bracket under it measures the 80 seconds
+  from the first encrypted file to the lockout, and from the restore on the
+  strip splits into 480 files from the 6-hour-old scheduled snapshot and 160
+  from the protective one (DCI-226; `frontend/src/lossStrip.ts`).
 
 It is positioned against its neighbours, not on top of them:
 
@@ -30,8 +34,13 @@ It is positioned against its neighbours, not on top of them:
   copy. Nothing here reads a byte; detection is behavioural, and Dell has not
   announced Cyber Detect for PowerScale. This twin says so in the overview,
   the trace, the tour and the catalog. The consequence is stated too: an attack
-  slow enough to stay under the threshold leaves no event, and the vault's
-  "no active threat" gate is a behavioural verdict, not a content one.
+  slow enough to stay under the threshold raises no event, and the vault's
+  "no active threat" gate is a behavioural verdict, not a content one. The
+  `#slow` page puts numbers on it (estimates, counts only): about 39,000 files
+  a night and 6,300 more a working day under one one-hour threshold, about
+  1,260 a day with a night threshold and a daily total. See
+  [`spec_slow_attack.md`](spec_slow_attack.md). The trace's own 40-second
+  signal would lock the same estimated owner out on about 80% of working days.
 - `DellPowerScale/` is the namespace this runs beside (and where SmartLock is
   catalogued). `DellPowerProtect/` draws the same open-briefly air-gap
   discipline for backup copies. `DellFortZero/` is about refusing a stolen
@@ -40,7 +49,7 @@ It is positioned against its neighbours, not on top of them:
   event.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,slow,slow_sim,slow_trace,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{ClusterView,AnatomyPage,
            CatalogPage,UseCasePage,IncidentControls,IncidentCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
@@ -56,6 +65,10 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
   `compromisedUser`). Pages: `/` (trace), `#anatomy`, `#components`,
   `#usecases`, `#tour` and `#tour/<stepId>`, with `#phase=<name>` /
   `#step=N` deep links.
+- `GET /api/incident?attacker=slow&detector=rate|by-period|daily-total`
+  replays the incident paced to stay unseen (`fast`, the default, ignores
+  `detector`); `POST /api/slow` recomputes the thresholds for an edited owner.
+  Page `#slow`. Frontend unit tests: `npm test`.
 
 ## Where the research changed the brief
 

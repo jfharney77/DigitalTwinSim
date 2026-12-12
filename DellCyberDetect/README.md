@@ -145,6 +145,20 @@ the independent re-computation (`scripts/restore_tables.py`) are in
 - The monotone version (damage only grows) gives P(3 dirty) 0.072 and moves
   the R = 1,000 advice to snapshot 2. Which version is honest is open.
 
+## Scenario: one block in each file (DCI-223)
+
+`GET /api/detect?scenario=intermittent` (`#scenario=intermittent`) is the
+baseline incident with an attacker who encrypts one 4 KiB block in each 1 MiB
+file: whole-file entropy moves from 5.00 to 5.04 bits per byte. A scan of 8
+random blocks per file passes two ruined copies (it needs 1,786 ruined files
+for a 99% alarm); a scan of the blocks changed since the last snapshot needs
+11 and names snapshot 3. The panel switches the attack pattern and the scan
+policy, and shows where the changed-block scan stops working: encryption
+striped inside every block, and fewer than about 11 new files per snapshot.
+`GET /api/intermittent` serves the tables. The policies are modelled
+alternatives, not Cyber Detect's method, and every figure is an estimate. See
+[`spec_intermittent.md`](spec_intermittent.md).
+
 ## Run
 
 ```

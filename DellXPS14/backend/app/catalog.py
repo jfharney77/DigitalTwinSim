@@ -11,6 +11,7 @@ from __future__ import annotations
 from twinkit.glossary import term
 from .models import CatalogCategory, CatalogOption
 from .leveling import L
+from .machines import CONFLICTS
 
 _PCORES = [f"pcore-{i}" for i in range(1, 5)]
 
@@ -667,6 +668,74 @@ CATALOG: list[CatalogCategory] = [
                             "A thin chassis bounds time at high power: PL2 holds for tens "
                             "of seconds before PL1 takes over. The fans run in the boot and "
                             "the compile only; island work makes too little heat."
+                        ),
+                    )
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
+        id="machine",
+        name="Which XPS",
+        blurb=(
+            "Two XPS laptops share this twin. The day trace and the tour were "
+            "built on the XPS 14; the XPS 13 runs the same day on a smaller "
+            "pack and a different chip."
+        ),
+        limits="Where the XPS 13's documents differ. " + " ".join(CONFLICTS),
+        region_ids=["battery", "panel"],
+        options=[
+            CatalogOption(
+                id="xps14",
+                name="XPS 14 (DA14260)",
+                summary="14-inch, 70 Wh, Core Ultra Series 3, three Thunderbolt 4 ports.",
+                details=(
+                    L(
+                        standard=(
+                            "The machine the trace is drawn on. Dell claims up "
+                            "to 27 hours of Netflix on the Core Ultra 7 355 "
+                            "with the 2K LCD at 250 nits, which is an average "
+                            "of 2.59 W."
+                        ),
+                        novice=(
+                            "The bigger of the two, and the one this twin's "
+                            "day was built around. Dell says it can stream "
+                            "Netflix for up to 27 hours with the screen at 250 "
+                            "nits. Spread the 70 watt-hour battery over that "
+                            "and it uses about 2.59 watts."
+                        ),
+                        expert="DA14260: 70 Wh / 27 h (355, 2K, 250 nits) = 2.59 W.",
+                    )
+                ),
+            ),
+            CatalogOption(
+                id="xps13",
+                name="XPS 13 (DX13260)",
+                summary="13.4-inch, 52 Wh, Core 5 320 or Core Ultra, 1 kg, from $749.99.",
+                details=(
+                    L(
+                        standard=(
+                            "Dell claims up to 17 hours of Netflix on the Core "
+                            "5 320 with the 2.5K LCD at 150 nits, an average "
+                            "of 3.06 W. A Core 5 320 model has two USB 3.2 Gen "
+                            "2 ports; a Core Ultra model has two Thunderbolt 4 "
+                            "ports. Launch price $699, $749.99 on the product "
+                            "page on 2026-12-11."
+                        ),
+                        novice=(
+                            "The smaller, lighter and cheaper one: 1 kg, with "
+                            "a 13.4-inch screen. Dell says it streams Netflix "
+                            "for up to 17 hours, which works out to about 3.06 "
+                            "watts. Which sockets you get depends on the "
+                            "processor: the Core 5 model has two ordinary fast "
+                            "USB-C ports, and the Core Ultra models have two "
+                            "faster Thunderbolt ports. It cost $699 at launch "
+                            "and $749.99 when last read."
+                        ),
+                        expert=(
+                            "DX13260: 52 Wh / 17 h (320, 2.5K, 150 nits) = 3.06 "
+                            "W. USB 3.2 Gen 2 (320) or TB4 (Ultra). $699 launch, "
+                            "$749.99 now."
                         ),
                     )
                 ),

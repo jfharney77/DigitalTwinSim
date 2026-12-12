@@ -4,8 +4,20 @@
       "hash": "",
       "name": "baseline",
       "svg": true,
-      "visible": [".phase", ".poweron-desc", ".fleet-table", ".tw-traceviz", ".tw-ch-plot", ".plan-totals"],
-      "text": ["Telemetry", "Six servers in service, no console", "How many weekends does this baseline take?", "Groups on their own clocks"],
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fleet-table",
+        ".tw-traceviz",
+        ".tw-ch-plot",
+        ".plan-totals"
+      ],
+      "text": [
+        "Telemetry",
+        "Six servers in service, no console",
+        "How many weekends does this baseline take?",
+        "Groups on their own clocks"
+      ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
@@ -13,11 +25,28 @@
       }
     },
     {
+      "hash": "",
+      "name": "staleness",
+      "svg": true,
+      "visible": [
+        ".stale-table tbody tr[data-hours='720']"
+      ],
+      "text": [
+        "How often must the console take inventory?",
+        "every 76 h",
+        "2.77"
+      ]
+    },
+    {
       "hash": "#phase=stage",
       "name": "phase-stage",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Updates staged in the job queues: no host reboots"],
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Updates staged in the job queues: no host reboots"
+      ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
@@ -28,8 +57,12 @@
       "hash": "#step=9",
       "name": "step-9",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Fresh inventory: the console reads the servers again"]
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Fresh inventory: the console reads the servers again"
+      ]
     },
     {
       "hash": "#anatomy",
@@ -44,19 +77,31 @@
     {
       "hash": "#components",
       "name": "components",
-      "text": ["Categories", "Make Compliant: update jobs", "Where it lives"]
+      "text": [
+        "Categories",
+        "Make Compliant: update jobs",
+        "Where it lives"
+      ]
     },
     {
       "hash": "#usecases",
       "name": "usecases",
-      "text": ["Build sheet", "What you get"]
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
     },
     {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
-      "visible": [".tour-caption"],
-      "text": ["A fleet managed against a baseline", "One console over a fleet"],
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A fleet managed against a baseline",
+        "One console over a fleet"
+      ],
       "play": {
         "click": "button:text-is('Next')",
         "watch": ".tour-caption",
@@ -67,8 +112,14 @@
       "hash": "#tour/drift-closed-at-the-window",
       "name": "tour-signature",
       "svg": true,
-      "visible": [".tour-caption", ".tour-step-current"],
-      "text": ["Drift closed at the window", "A finished job is a claim, not a reading."],
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Drift closed at the window",
+        "A finished job is a claim, not a reading."
+      ],
       "play": {
         "click": "button:text-is('Previous')",
         "watch": ".tour-caption",

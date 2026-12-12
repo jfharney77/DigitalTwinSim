@@ -124,6 +124,45 @@
         "watch": ".tour-stage",
         "times": 1
       }
+    },
+    {
+      "hash": "#drops",
+      "name": "drops",
+      "svg": true,
+      "visible": [
+        ".drops-panel svg",
+        ".drops-table"
+      ],
+      "text": [
+        "How long was the link down?",
+        "the recorded drop, 40 s",
+        "Unsaved keystrokes are lost only past"
+      ]
+    },
+    {
+      "hash": "#anatomy/heat",
+      "name": "heat",
+      "svg": true,
+      "visible": [
+        ".heat-panel svg",
+        ".heat-table"
+      ],
+      "text": [
+        "Where the heat goes",
+        "How far the heat spreads",
+        "7.66 W"
+      ]
+    },
+    {
+      "hash": "#tour/touch-limit-sets-the-watts",
+      "name": "tour-heat",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "No fan, so the case decides"
+      ]
     }
   ]
 }

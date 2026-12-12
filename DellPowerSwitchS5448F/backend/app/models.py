@@ -120,6 +120,10 @@ class FabricState(CamelModel):
     # Distinct network-OS versions running in the domain: 0, 1, or 2 while
     # the upgrade is half done.
     versions_in_domain: int = Field(ge=0, le=2)
+    # The network-OS image installed on each leaf, by leaf id: 1 before the
+    # upgrade, 2 after it. The running leaves' versions are what
+    # ``versions_in_domain`` counts.
+    leaf_versions: dict[str, int]
     # Member links up in each server's bond: 0, 1 or 2. Computed from
     # ``leaves_forwarding``; the same for every server, because every server
     # is cabled the same way.

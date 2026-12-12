@@ -3,7 +3,7 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -16,6 +16,15 @@ from .anatomy import (
     PREMISE_TITLE,
     WATTS_INTRO,
     WATTS_INTRO_TITLE,
+)
+from .capplan import (
+    ENERGY_PRICE,
+    MEMORY_BOUND_M,
+    NODE_COST,
+    SLOTS,
+    CapPlanResponse,
+    Overlap,
+    cap_plan,
 )
 from .catalog import CATALOG
 from .engine import simulate
@@ -111,3 +120,18 @@ from .counterfactual import COUNTERFACTUAL, CounterfactualResponse  # noqa: E402
 @app.get("/api/counterfactual", response_model=CounterfactualResponse)
 def get_counterfactual(level: int = Level) -> CounterfactualResponse:
     return leveled(COUNTERFACTUAL, level)
+
+
+@app.get("/api/capplan", response_model=CapPlanResponse)
+def get_capplan(
+    level: int = Level,
+    overlap: Overlap = "roofline",
+    m: float = Query(MEMORY_BOUND_M, ge=0.05, le=10),
+    nodeCost: float = Query(NODE_COST, ge=0, le=1_000_000),
+    energyPrice: float = Query(ENERGY_PRICE, ge=0, le=5),
+    slots: int = Query(SLOTS, ge=1, le=96),
+) -> CapPlanResponse:
+    """Cap or count (DCI-198): the best clock for each node count under the
+    rack budget, and whether more capped nodes beat fewer fast ones. The
+    trace is not touched."""
+    return leveled(cap_plan(overlap, m, nodeCost, energyPrice, slots), level)

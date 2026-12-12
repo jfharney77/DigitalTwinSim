@@ -157,3 +157,37 @@ export interface Counterfactual {
   anatomy: PlatformAnatomy;
   litWith: Record<string, string[]>;
 }
+
+// DCI-179: GET /api/update-window.
+export interface UpdatePlan {
+  id: string;
+  label: string;
+  windowMin: number;
+  bestStart: string;
+  bestBreached: number;
+  bestInterrupted: number;
+  worstBreached: number;
+  worstInterrupted: number;
+  staggeredBreaches: number;
+}
+
+export interface UpdatePolicy {
+  name: string;
+  count: number;
+  periodMin: number;
+  rpoMin: number;
+  runMin: number;
+  longestInvisibleWindowMin: number;
+  hiddenFromCombined: boolean;
+}
+
+export interface UpdateWindowResponse {
+  schedulerMin: number;
+  storeMin: number;
+  combinedMin: number;
+  policies: UpdatePolicy[];
+  plans: UpdatePlan[];
+  rule: string;
+  note: string;
+  source: { label: string; url: string };
+}

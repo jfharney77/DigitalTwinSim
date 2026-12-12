@@ -3,14 +3,25 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, INTRO, INTRO_TITLE
+from .branches import response as branches_response
 from .catalog import CATALOG
-from .engine import ARITHMETIC, simulate
+from .engine import ARITHMETIC
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, RackAnatomy, BringUpResponse, UseCase
+from .models import (
+    BranchesResponse,
+    BringUpResponse,
+    CatalogCategory,
+    RackAnatomy,
+    Scenario,
+    UseCase,
+)
+from .scenarios import HEALTHY, SCENARIOS, TRACES
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -27,10 +38,21 @@ def get_anatomy(level: int = Level) -> RackAnatomy:
 
 
 @app.get("/api/bringup", response_model=BringUpResponse)
-def get_bringup(level: int = Level) -> BringUpResponse:
+def get_bringup(
+    level: int = Level,
+    scenario: str = Query(HEALTHY, description="A scenario id from /api/scenarios"),
+) -> BringUpResponse:
+    """The bring-up trace. Without ``?scenario=`` it is the healthy one;
+    ``?scenario=starved-branch`` adds one step with a restricted branch."""
+    produce = TRACES.get(scenario)
+    if produce is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
     return leveled(
         BringUpResponse(
-            trace=simulate(),
+            trace=produce(),
             viz=VIZ,
             arithmetic=ARITHMETIC,
             intro_title=INTRO_TITLE,
@@ -38,6 +60,18 @@ def get_bringup(level: int = Level) -> BringUpResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[Scenario])
+def get_scenarios(level: int = Level) -> list[Scenario]:
+    """The selectable traces, healthy first."""
+    return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/branches", response_model=BranchesResponse)
+def get_branches(level: int = Level) -> BranchesResponse:
+    """One restricted branch on the shared manifold, for each pump behaviour."""
+    return leveled(branches_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

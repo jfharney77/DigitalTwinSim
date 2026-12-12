@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
+import app.slow_trace  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.anatomy import ANATOMY
@@ -28,6 +29,10 @@ from app.main import incident_response
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+# The slow variant and its report register their prose when built (DCI-228).
+for _detector in ("rate", "by-period", "daily-total"):
+    app.slow_trace.simulate_slow(_detector)
+app.slow_trace.report()
 
 
 def test_levels_are_one_to_five():

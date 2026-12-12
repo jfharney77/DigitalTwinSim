@@ -39,6 +39,7 @@ RegionKind = Literal[
     "hub",          # downstream USB ports
     "peripheral",   # the one keyboard and mouse
     "network",      # 2.5 Gb Ethernet
+    "sensor",       # the ambient light sensor (U3225QE)
     "power",        # the monitor's internal power supply
 ]
 
@@ -52,6 +53,7 @@ DeskPhase = Literal[
     "split",    # picture-by-picture: the panel becomes two regions
     "kvm",      # the keyboard and mouse move to the second computer
     "four",     # two more computers; the panel becomes four regions
+    "chain",    # U3225QE: a second screen on the Thunderbolt downstream port
     "roam",     # the keyboard moves again; power stays where it was
     "steady",   # a working desk: one monitor, no dock, one keyboard
 ]
@@ -160,9 +162,10 @@ class DeskState(CamelModel):
     active_regions: list[str] = camel("activeRegions")
 
     # The hero counters. A dock between a laptop and this desk, and a monitor
-    # beyond the one: both exist to be 0.
+    # beyond the one. On the 52-inch desk both exist to be 0; the 32-inch desk
+    # daisy-chains a second screen, and says so.
     docks_on_desk: int = camel("docksOnDesk", ge=0, le=0)
-    extra_monitors: int = camel("extraMonitors", ge=0, le=0)
+    extra_monitors: int = camel("extraMonitors", ge=0, le=1)
     keyboards_on_desk: int = camel("keyboardsOnDesk", ge=0, le=1)
 
     # What the same computers would need on a conventional desk: a monitor
@@ -235,6 +238,46 @@ class DeskResponse(CamelModel):
     layouts: list[LayoutRow]
     intro_title: str = ""
     intro: str = ""
+
+
+class PowerPart(CamelModel):
+    id: str
+    label: str
+    watts: float
+
+
+class MonitorFigure(CamelModel):
+    """One published figure and where it came from."""
+
+    field: str
+    says: str
+    source: str
+    url: str | None = None
+
+
+class MonitorInfo(CamelModel):
+    """One of the desks the twin can draw (``GET /api/monitors``)."""
+
+    id: str
+    name: str
+    short: str
+    diagonal_inches: float
+    width_px: int
+    height_px: int
+    refresh_hz: int
+    operating_watts: float
+    max_watts: float
+    standby_watts: float
+    pd_up_watts: float
+    pd_down_watts: float
+    watts_per_megapixel: float
+    max_over_typical: float
+    max_less_passed_on_watts: float
+    #: The maximum in four parts that sum to it exactly.
+    power_split: list[PowerPart]
+    active_gbps_full_panel: float
+    dp14_gbps: float
+    figures: list[MonitorFigure] = Field(default_factory=list)
 
 
 class CatalogOption(CamelModel):

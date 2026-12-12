@@ -1,0 +1,44 @@
+[
+ {
+  "built": true,
+  "exhaustFans": 0,
+  "fanInCfm": 480,
+  "fanOutCfm": 0,
+  "id": "as-built",
+  "intakeFans": 7,
+  "name": "As Dell builds it: seven fans in, none out",
+  "note": "The layout the trace plays.",
+  "passiveOutCfm": 480,
+  "positive": true,
+  "pressurePa": 16.0,
+  "unfilteredInCfm": 0
+ },
+ {
+  "built": false,
+  "exhaustFans": 1,
+  "fanInCfm": 480,
+  "fanOutCfm": 55,
+  "id": "add-rear-fan",
+  "intakeFans": 7,
+  "name": "The same, plus a 120 mm exhaust fan at the rear",
+  "note": "Gizmodo's reviewer tried this and measured no major difference. The arithmetic agrees: the case is still positive, so the fan only does what the pressure was already doing.",
+  "passiveOutCfm": 425,
+  "positive": true,
+  "pressurePa": 12.5,
+  "unfilteredInCfm": 0
+ },
+ {
+  "built": false,
+  "exhaustFans": 5,
+  "fanInCfm": 220,
+  "fanOutCfm": 260,
+  "id": "flipped",
+  "intakeFans": 2,
+  "name": "Top and bottom fans turned round to exhaust",
+  "note": "Not a Dell configuration. More is pulled out than blown in, the pressure goes negative, and the difference comes in through every gap without crossing a filter.",
+  "passiveOutCfm": 0,
+  "positive": false,
+  "pressurePa": -0.1,
+  "unfilteredInCfm": 40
+ }
+]

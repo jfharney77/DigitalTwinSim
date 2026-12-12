@@ -173,3 +173,27 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class AllReduceLayout(CamelModel):
+    id: str
+    label: str
+    reduce_scatter_ms: float | None = Field(None, alias="reduceScatterMs")
+    cross_wall_ms: float | None = Field(None, alias="crossWallMs")
+    all_gather_ms: float | None = Field(None, alias="allGatherMs")
+    total_ms: float = Field(alias="totalMs")
+    times_inside: float = Field(alias="timesInside")
+
+
+class AllReduceResponse(CamelModel):
+    """``GET /api/allreduce``: a bandwidth-only estimate (app/collective.py)."""
+
+    bytes: int
+    servers: int
+    nics_per_server: int = Field(alias="nicsPerServer")
+    board: str
+    nvlink_gbps_each_way: float = Field(alias="nvlinkGBpsEachWay")
+    nic_gbps_each_way: float = Field(alias="nicGBpsEachWay")
+    step_latency_us: float = Field(alias="stepLatencyUs")
+    estimate: str
+    layouts: list[AllReduceLayout]

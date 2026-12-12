@@ -120,6 +120,10 @@ class ConsolidateState(CamelModel):
     workloads_total: int = Field(ge=0)
     workloads_on_old: int = Field(ge=0)
     workloads_on_new: int = Field(ge=0)
+    # The same plan server by server, for the map: the workloads each old
+    # server holds (13 entries, old-s01 first) and whether it has power.
+    old_per_server: list[int] = Field(default_factory=list)
+    old_powered_per_server: list[bool] = Field(default_factory=list)
     # Workloads sitting on a server that is powered off, or missing from the
     # ledger altogether. Exists to be zero; computed from the per-server plan.
     workloads_stranded: int = Field(ge=0)

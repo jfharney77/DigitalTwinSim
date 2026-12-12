@@ -205,3 +205,94 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# -- which builds can be reached (DCI-222) ----------------------------------
+
+class LaptopConfig(CamelModel):
+    """One configuration card from Dell's listing, transcribed. Every string
+    is as the page shows it, on ``read_date``."""
+
+    id: str
+    family: Literal["200U", "200V"]
+    processor: str
+    memory: str
+    storage: str
+    display: str
+    price: str
+    # The vPro label on the card, verbatim; None when the card carries none.
+    vpro_label: str | None = None
+    vpro: bool = camel("vpro")
+    # Whether the optional RJ45 port can be had with this processor family
+    # (laptop chassis only; the card does not name the chassis).
+    rj45: bool = camel("rj45")
+    out_of_stock: bool = False
+
+
+class LaptopConfigRow(LaptopConfig):
+    """A card with what the engine says about it."""
+
+    devices_shipped: int = Field(ge=0)
+    badge: str
+
+
+class LaptopModel(CamelModel):
+    id: str
+    name: str
+    configs: list[LaptopConfigRow] = Field(default_factory=list)
+
+
+class ModelsResponse(CamelModel):
+    models: list[LaptopModel]
+    read_date: str
+    source: str
+    count_line: str
+    # What the label does not settle, the manual's facts, and the caveats.
+    notes: list[str]
+
+
+# -- a whole fleet (DCI-194) ------------------------------------------------
+
+class FleetRequest(CamelModel):
+    """The help desk's inputs. Every share is the reader's own fleet's
+    number; the defaults are illustrative."""
+
+    n: int = Field(2000, ge=1, le=1_000_000)
+    technicians: int = Field(20, ge=1, le=10_000)
+    provisioned: float = Field(0.90, ge=0, le=1)
+    wifi: float = Field(0.85, ge=0, le=1)
+    on: float = Field(0.0, ge=0, le=1)
+    ac: float = Field(0.60, ge=0, le=1)
+    # The share on AC when the help desk says "plug it in before you call".
+    script_ac: float = Field(0.95, ge=0, le=1)
+    # Technician working hours available; None means no deadline.
+    deadline_h: float | None = Field(None, gt=0, le=400)
+    # Technician minutes spent in the repair step; None keeps the trace's.
+    repair_minutes: float | None = Field(None, ge=0, le=240)
+
+
+class FleetRow(CamelModel):
+    id: Literal["today", "script"]
+    label: str
+    ac: float
+    reachable_share: float
+    reachable: int
+    rescued: int
+    shipped: int
+    rounds: int
+    wall_minutes: float
+
+
+class FleetResponse(CamelModel):
+    request: FleetRequest
+    rows: list[FleetRow]
+    # Technician minutes per rescue, summed from the trace's steps.
+    rescue_minutes: float
+    # The part of it that the trace carries out-of-band.
+    out_of_band_minutes: float
+    # Rescues one technician finishes before the deadline; None without one.
+    per_technician: int | None = None
+    intro_title: str
+    intro: str
+    takeaway: str
+    caveats: list[str]

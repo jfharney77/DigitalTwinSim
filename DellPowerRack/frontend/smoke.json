@@ -22,6 +22,20 @@
       }
     },
     {
+      "hash": "",
+      "name": "factory",
+      "svg": true,
+      "visible": [
+        ".factory-bar .factory-wait-test",
+        ".factory-table tbody tr[data-rate='2.2']"
+      ],
+      "text": [
+        "Where do the weeks go when the factory is busy?",
+        "613 h (25.5 days)",
+        "327 h"
+      ]
+    },
+    {
       "hash": "#phase=burnin",
       "name": "phase-burnin",
       "svg": true,
@@ -48,7 +62,7 @@
         ".rack-ledger-zero"
       ],
       "text": [
-        "0 made at factory \u00b7 0 on site",
+        "0 made at factory · 0 on site",
         "in-rack work on site: 0"
       ]
     },
@@ -62,9 +76,9 @@
         ".rack-ledger[data-rack='network']"
       ],
       "text": [
-        "20 made at factory \u00b7 0 on site",
-        "36 made at factory \u00b7 0 on site",
-        "14 made at factory \u00b7 0 on site"
+        "20 made at factory · 0 on site",
+        "36 made at factory · 0 on site",
+        "14 made at factory · 0 on site"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -84,9 +98,9 @@
       ],
       "text": [
         "Tested at factory",
-        "20 made at factory \u00b7 3 on site",
-        "36 made at factory \u00b7 3 on site",
-        "14 made at factory \u00b7 2 on site",
+        "20 made at factory · 3 on site",
+        "36 made at factory · 3 on site",
+        "14 made at factory · 2 on site",
         "in-rack work on site: 0"
       ]
     },
@@ -107,7 +121,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell PowerRack \u00b7 compute, networking and storage",
+        "Dell PowerRack · compute, networking and storage",
         "Sources"
       ]
     },

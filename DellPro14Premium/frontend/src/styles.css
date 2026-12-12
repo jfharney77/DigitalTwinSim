@@ -600,3 +600,69 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- Which build (DCI-222) and the fleet page (DCI-194) --- */
+.build-picker h3 {
+  margin: 12px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.app.dell .build-picker .build-row {
+  font-weight: 400;
+  color: var(--dell-text);
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+.build-picker .build-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin-bottom: 6px;
+  text-align: left;
+  font-size: 12px;
+}
+.app.dell .build-picker .build-row.active {
+  border-color: var(--dell-blue);
+  outline: 1px solid var(--dell-blue);
+}
+.build-ships {
+  font-weight: 700;
+}
+.fleet-card {
+  overflow-x: auto;
+}
+.fleet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.fleet-table th,
+.fleet-table td {
+  text-align: left;
+  padding: 8px 16px 8px 0;
+}
+.fleet-takeaway {
+  margin: 16px 0;
+}
+.app.dell .controls input[type="number"] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  background: var(--dell-surface);
+  color: var(--dell-text);
+  font: inherit;
+}
+.app.dell .controls .field + .field {
+  margin-top: 10px;
+}
+.fleet-check {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-top: 12px;
+  font-size: 13px;
+}

@@ -195,3 +195,80 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The six pins with wire, temperature and wear (backend/app/contact.py,
+// GET /api/connector).
+export interface PinPath {
+  pin: number;
+  cardContactMohm: number;
+  supplyContactMohm: number;
+  wireMohm: number;
+  amps: number;
+  contactWatts: number;
+  wireWattsPerM: number;
+  terminalC: number;
+  wireC: number;
+}
+
+export interface ConnectorState {
+  years: number;
+  paths: PinPath[];
+  maxPinAmps: number;
+  pinsOverRating: number;
+  runaway: boolean;
+}
+
+export interface AgingCase {
+  id: "even" | "one-worn" | "reseated-badly" | "uniform-hot";
+  eaEv: number;
+  ambientC: number;
+  startContactsMohm: number[];
+  stoppedAtYear: number | null;
+  samples: ConnectorState[];
+}
+
+export interface SweepResult {
+  id: string;
+  statement: string;
+  holdsAtEstimates: boolean;
+  pointsHolding: number;
+  points: number;
+  compliantHolding: number;
+  compliantPoints: number;
+  survives: boolean;
+}
+
+export interface ConnectorReport {
+  title: string;
+  intro: string;
+  specNote: string;
+  loadAmps: number;
+  pinRatingAmps: number;
+  llcrLimitMohm: number;
+  wireMohm: number;
+  unevenGoodAmps: number;
+  unevenPoorAmps: number;
+  peakContactMohm: number;
+  peakContactMilliwatts: number;
+  evenContactMilliwatts: number;
+  runAmps: number;
+  contractionBound: number;
+  gainWithoutRedistribution: number;
+  worsePinKelvinPerMohm: number;
+  otherPinKelvinPerMohm: number;
+  criticalContactMohm: number;
+  ceilingContactMohm: number;
+  riseAtRatingK: number;
+  riseLimitK: number;
+  crowding: { pathsOpen: number; ampsPerWire: number; wireRiseK: number | null }[];
+  unevenNeeds: { goodPathMohm: number; badPathMohm: number; badPinAmps: number }[];
+  blowup: {
+    eaEv: number;
+    linearisedYears: number;
+    linearisedRatio: number;
+    exactYearsToCeiling: number;
+  }[];
+  cases: AgingCase[];
+  results: SweepResult[];
+  assumptions: string[];
+}

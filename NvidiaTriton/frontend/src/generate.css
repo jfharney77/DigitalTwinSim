@@ -1,0 +1,51 @@
+/* In-flight batching for a model that generates (#generate, DCI-119). Theme
+   tokens only; request colours are the shared data palette (.tw-viz). */
+.app.dell .generate-card {
+  color: var(--dell-text);
+  min-width: 0;
+}
+.app.dell .generate-strategies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app.dell .generate-strategies button.active {
+  background: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.app.dell .generate-strip-note {
+  margin: 10px 0;
+  max-width: 760px;
+  font-size: 14px;
+}
+.app.dell .slot-strip {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.app.dell .slot-strip .slot-empty {
+  fill: var(--dell-surface);
+  stroke: var(--dell-muted);
+  stroke-width: 0.6;
+  stroke-dasharray: 2 2;
+}
+.app.dell .generate-table-wrap {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+.app.dell .generate-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.app.dell .generate-table caption {
+  text-align: left;
+  color: var(--dell-muted);
+  padding-bottom: 6px;
+}
+.app.dell .generate-table th,
+.app.dell .generate-table td {
+  text-align: left;
+  padding: 3px 10px 3px 0;
+  font-weight: normal;
+}

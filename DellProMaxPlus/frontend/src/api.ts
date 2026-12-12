@@ -3,6 +3,7 @@ import type { TourResponse } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  ContextResponse,
   DeviceAnatomy,
   InferenceResponse,
   UseCase,
@@ -44,5 +45,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchContext(): Promise<ContextResponse> {
+  const r = await apiFetch(url("/context"));
+  if (!r.ok) throw new Error(`context ${r.status}`);
   return r.json();
 }

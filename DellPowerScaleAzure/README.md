@@ -40,6 +40,24 @@ trace is computed from). Phase order:
 Pages: `/` (extending into Azure), `#anatomy`, `#components`, `#usecases`,
 `#tour`; `#phase=<name>` and `#step=N` open the trace at that point.
 
+## How current the copy is (`GET /api/schedule`)
+
+Shown under the map on the `incremental`, `attach` and `steady` steps
+(`backend/app/schedule.py`). A job takes a fixed time, then sends what changed,
+so worst-case loss is the interval plus the job: about 24.7 hours nightly, 68
+minutes hourly, 21 minutes every quarter hour. The fixed time sets the shortest
+schedule (5.25 minutes) while the link is under 5% busy at peak. A 1 TB drop
+makes a 15-minute job run 22.4 minutes and miss one start; the worst loss is
+then 37.4 minutes. The 5-minute fixed time, 80% of the daily change landing in
+10 business hours and the burst are estimates, editable on the panel. Dell's
+SyncIQ architecture guide
+(<https://www.dell.com/en-us/infohub/articles/dell-powerscale-synciq-architecture-configuration-and-considerations>,
+read through a summary) defines RPO as the time since the start of the last
+successful job and lists the snapshot and change computation that precede any
+transfer. It gives no duration for them, and nothing read says what a scheduled
+start does while the previous job is still running, so the model assumes jobs
+of one policy never overlap.
+
 ## The map
 
 Two columns and a gap (`backend/app/anatomy.py`, 100×64). Every on-premises

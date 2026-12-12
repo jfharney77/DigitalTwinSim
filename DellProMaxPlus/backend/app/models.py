@@ -190,3 +190,64 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# DCI-164: how much context fits beside the resident weights (app/context.py).
+CacheMode = Literal["full", "chunked"]
+
+
+class ContextBank(CamelModel):
+    """One NPU's 32 GB at one context length."""
+
+    region_id: str
+    layers: int
+    global_layers: int
+    weights_gb: float
+    kv_gb: float
+    headroom_gb: float
+    fits: bool
+
+
+class ContextCase(CamelModel):
+    context_tokens: int
+    cache_mode: CacheMode
+    kv_bits: int
+    npu1_layers: int = Field(alias="npu1Layers")
+    kv_gb: float
+    headroom_left_gb: float
+    fits: bool
+    # None when the context does not fit: there is no rate to quote.
+    tokens_per_second: float | None
+    banks: list[ContextBank]
+    # The refusal, a caution past the runtime reserve, or empty.
+    message: str
+
+
+class ContextMode(CamelModel):
+    """The limits for one choice of cache mode, precision and layer split."""
+
+    cache_mode: CacheMode
+    kv_bits: int
+    npu1_layers: int = Field(alias="npu1Layers")
+    max_tokens: int
+    max_tokens_with_reserve: int
+    first_bank_to_fill: str | None
+    # The headroom in tokens, shown beside the trace's resident step.
+    note: str
+
+
+class ContextResponse(CamelModel):
+    title: str
+    intro: str
+    notes: str
+    context_lengths: list[int]
+    default_tokens: int
+    default_cache_mode: CacheMode
+    default_kv_bits: int
+    default_npu1_layers: int = Field(alias="defaultNpu1Layers")
+    npu1_layer_choices: list[int] = Field(alias="npu1LayerChoices")
+    headroom_gb: float
+    reserve_gb: float
+    modes: list[ContextMode]
+    cases: list[ContextCase]
+    sources: list[SourceLink]
