@@ -213,6 +213,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-238 | Test NVIDIA's reason for liquid in NvidiaQuantumXPhotonics with a micro-ring lock model: about 0.06 nm/K of drift, a bias point about 1.3 K from the flip, heater watts under about 2 % of the 648 W interface budget, so lock speed against package transients binds (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-12 | [spec](DCI-238-quantum-x-photonics-micro-ring-lock-margin.md) |
 | DCI-239 | Bits per fronthaul link in DellPowerEdgeXR8720t: one 100 MHz stream is about 1.76 Gb/s at 9-bit compression, so a 4-stream radio uses about 28 % of a 25 GbE port (ports bind, not bandwidth) while a 16-layer radio needs two ports or 7-bit compression (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-239-xr8720t-fronthaul-bits-per-link.md) |
 | DCI-240 | Seconds to the limit when DellPowerEdgeXR9700's pump stops: about 8 to 33 s on the hottest afternoon against about 44 s to 5 minutes on a 20 °C day, so in summer only the processor's own throttle is fast enough (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-240-xr9700-seconds-when-the-pump-stops.md) |
+| DCI-241 | Draw the grid-loss test on DellPowerEdgeXE7740's ChassisView: each GPU-zone supply as a bar with its 3,200 W rating and 2,900 W notch, outlined by grid, and two "if this grid is lost" bars against the zone load, so 1,440, 540 and −2,360 W (eight cards) and 5,040, 4,140 and 1,240 W (sixteen) read off the drawing | Visual | P2 | Proposed | M | 2026-12-12 | [spec](DCI-241-xe7740-chassisview-grid-loss-bars.md) |
+| DCI-242 | PowerEdge R6615 twin: twelve slots at one DIMM per channel, so capacity has one knob and every build runs at 4,800 MT/s, 460.8 GB/s from 192 GB to 3 TB (against the R6715's 499.2 and 384.0), with Dell's 1U thermal matrix saying which 400 W processors need liquid | New product | P2 | Proposed | L | 2026-12-12 | [spec](DCI-242-poweredge-r6615-one-knob-for-capacity.md) |
+| DCI-243 | When DellPowerScaleF910's 90 TB SmartPools move can run: the job takes a share of the write-bound new pool and clients queue on the rest, so a 5 ms p99 target allows a pause by day and MEDIUM by night, done in about 6.9 h of one night, while HIGH breaks it even at night (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-12 | [spec](DCI-243-f910-smartpools-move-schedule-and-client-latency.md) |
+| DCI-244 | What DellPowerEdgeXE7740's fans really cost per build: by the cube law sixteen 75 W cards need about 58 W of fan, not 2,160 W, so their grid-loss spare is about 3,340 W, while a cooler room never rescues eight 600 W cards and a cap near 455 W a card does (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-244-xe7740-fan-watts-follow-the-cards.md) |
+| DCI-245 | What one index host risks in DellPowerScaleMetadataIQ: 1,610 M documents are about 0.6 to 1.3 TB, 80 to 160 GB a shard on Dell's example 8 shards, and with no room for a replica a lost disk means the 310-minute first build again unless the index was snapshotted (about 21 to 43 min to restore; estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-245-metadataiq-what-one-index-host-risks.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -270,10 +275,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 240 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 245 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 86 Approved
-and 10 Proposed (DCI-231 to DCI-240). Nothing is Suspended or Declined.
+and 15 Proposed (DCI-231 to DCI-245). Nothing is Suspended or Declined.
 
 ## Next to build
 
@@ -478,6 +483,11 @@ built at once.
 - **DCI-238 (Proposed):** write `NvidiaQuantumXPhotonics/spec_ring_lock.md` (slope maximum, asymmetric penalty, flip, self-heating stability, loop lag with a saturating heater), source every constant, pin the first-pass values with `tools/qxp_ring_tables.py`, then `ring.py`, `package_thermal.py`, `lock.py` and the `thermal` scenario with the happy-path hash unchanged.
 - **DCI-239 (Proposed):** source the 3GPP PRB table and the O-RAN 7.2x header sizes, write `DellPowerEdgeXR8720t/backend/app/fronthaul.py` pinning 1.682 Gb/s a stream at 9 bits, then derive `fronthaul_ports_needed` from it with the default site still at 18 ports and the golden unchanged.
 - **DCI-240 (Proposed):** write `DellPowerEdgeXR9700/backend/app/ridethrough.py` pinning the six times and two shed times, add `pumpStopSeconds` with a golden re-pin, then the `pump-stop` scenario where silicon never passes 95 °C.
+- **DCI-241 (Proposed):** add `gpu_zone_grid_a_watts` and `gpu_zone_grid_b_watts` to XE7740's `Budget` from the counts `budget()` already makes, with the min-equals-guaranteed invariant and a golden re-pin, write `gridBars.ts` with Vitest cases on the six steps, then draw the supply bars and the grid-loss strip in `ChassisView`.
+- **DCI-242 (Proposed):** re-read the R6615 manual's memory population guidelines and thermal restriction matrix from the pages themselves, then scaffold `DellPowerEdgeR6615` from `DellPowerEdgeR6715` with the flat 460.8 GB/s ceiling and the matrix as data.
+- **DCI-243 (Proposed):** write `DellPowerScaleF910/spec_move_schedule.md` (write amplification 1.5, the p99 law, the greedy-optimality argument, the exclusion-set assumption to confirm in Dell's Job Engine paper), then `move_plan.py` with the level table and the 6.94 h night pinned.
+- **DCI-244 (Proposed):** write `DellPowerEdgeXE7740/backend/app/airflow.py` with the six-row table and the 455 W cap pinned, then the three estimate fields beside the nameplate ones and the "What if" panel.
+- **DCI-245 (Proposed):** source Elastic's shard-size guidance, disk watermarks and replica rule, then write `DellPowerScaleMetadataIQ/backend/app/indexhost.py` and the `index-lost` scenario with the default trace unchanged.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -486,6 +496,26 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-12 08:00 ET slot, forty-ninth batch (DCI-241 to DCI-245).**
+  Started from the channel because the scheduled 8:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`) and no
+  new message from John, so every status stays as it was: DCI-231 to
+  DCI-240 stay Proposed, and the missing files from `15ddf9c5` still
+  block the 89 In progress items. New, all Proposed: DCI-241 (Visual,
+  XE7740 grid-loss bars, re-deriving the README's six headroom values),
+  DCI-242 (New product, PowerEdge R6615, confirmed on dell.com and in
+  its Installation and Service Manual; the thermal matrix's columns must
+  be re-read from the page before building), DCI-243 (Intelligence,
+  Deep reasoning, F910 SmartPools move schedule; every rate, impact share
+  and service time is an assumption, Dell publishes none), DCI-244
+  (Intelligence, XE7740 cube-law fan power; the air limit, minimum fan
+  speed and calibration are assumptions) and DCI-245 (Intelligence,
+  MetadataIQ index host sizing and recovery; bytes per document and the
+  restore rate are assumptions, Elastic's defaults to be confirmed).
+  Considered and dropped: a Kyber 800 V item (DCI-041 and DCI-043 cover
+  it) and a MetadataIQ schedule item (set aside twice already). 245
+  items: 53 Implemented, 91 In progress, 86 Approved, 15 Proposed.
 - **2026-12-12 04:00 ET slot, forty-eighth batch (DCI-236 to DCI-240).**
   Started from the channel because the scheduled 4:45 AM run could not
   start. No new commits on either branch since the last slot
