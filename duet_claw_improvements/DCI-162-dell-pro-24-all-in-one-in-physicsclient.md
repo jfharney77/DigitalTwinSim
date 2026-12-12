@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-09
 
@@ -144,3 +144,6 @@ can be trusted.
 - 2026-12-09: Proposed (16:00 ET slot). dell.com US page, Dell's product
   brochure v2 04/2025 and Intel ARK read; panel, platform and
   efficiency-curve watts are estimates.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.

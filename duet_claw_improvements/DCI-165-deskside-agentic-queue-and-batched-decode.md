@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -111,3 +111,6 @@ open fact is the runtime's batching.
 - 2026-12-09: Proposed (16:00 ET slot). `engine.py` read on `8a5be8a`;
   S = 68.3 s from the unchanged trace; every wait and response figure
   from a closed form or a seeded scratch simulation; c is an estimate.
+- 2026-12-10: Approved. John wrote "Approve all" in the channel at 03:25
+  UTC on 2026-12-11, covering every item then marked Proposed; priority
+  unchanged.
