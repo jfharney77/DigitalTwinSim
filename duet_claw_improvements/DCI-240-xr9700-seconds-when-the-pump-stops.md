@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -131,3 +131,6 @@ engine already has.
   from `engine.py` on `add-ai-factory-twins` `5f368ec`; the times are
   this item's own estimates from a two-node model with two assumed
   heat capacities.
+- 2026-12-12: Approved. John wrote "approve all" in the channel at
+  17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
+  covering every item then marked Proposed; priority unchanged.

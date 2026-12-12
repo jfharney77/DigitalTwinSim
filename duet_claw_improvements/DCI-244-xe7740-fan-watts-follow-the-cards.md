@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -139,3 +139,6 @@ keeping the two ledgers (nameplate and estimate) visibly separate.
   the README on `add-ai-factory-twins` `5f368ec`; T_lim, k_min and the
   cube-law calibration are this item's own assumptions, and every
   table value is this item's own arithmetic.
+- 2026-12-12: Approved. John wrote "approve all" in the channel at
+  17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
+  covering every item then marked Proposed; priority unchanged.

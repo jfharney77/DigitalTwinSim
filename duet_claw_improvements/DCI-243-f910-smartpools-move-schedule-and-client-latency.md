@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence (**Deep reasoning**)
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-12
 
@@ -218,3 +218,6 @@ passes on the spec before code.
   `5f368ec`; every rate, share, service time and client profile is this
   item's own assumption, and the table values are this item's own
   arithmetic.
+- 2026-12-12: Approved. John wrote "approve all" in the channel at
+  17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
+  covering every item then marked Proposed; priority unchanged.

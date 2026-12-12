@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -139,3 +139,6 @@ copy; most care goes into sourcing Elastic's defaults.
   document, overhead and restore rate are this item's own assumptions,
   and the Elasticsearch defaults are to be confirmed in Elastic's
   documentation.
+- 2026-12-12: Approved. John wrote "approve all" in the channel at
+  17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
+  covering every item then marked Proposed; priority unchanged.

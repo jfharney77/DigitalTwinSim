@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-12
 
@@ -193,3 +193,6 @@ code is moderate; the reasoning and verification passes are the cost.
   `catalog.py` and the README read on `add-ai-factory-twins` `5f368ec`.
   All numbers in this spec are this item's first-pass estimates from
   textbook ring formulas and assumed constants.
+- 2026-12-12: Approved. John wrote "approve all" in the channel at
+  17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
+  covering every item then marked Proposed; priority unchanged.

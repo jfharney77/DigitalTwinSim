@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -139,3 +139,6 @@ in a view that already has an overlay slot.
   on `add-ai-factory-twins` `5f368ec`; the table is worked from those
   constants. The engine could not be run from a clone because
   `twinkit` is not committed on that branch (see DCI-234).
+- 2026-12-12: Approved. John wrote "approve all" in the channel at
+  17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
+  covering every item then marked Proposed; priority unchanged.

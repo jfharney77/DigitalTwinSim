@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -129,3 +129,6 @@ anything.
   (`git show --diff-filter=A` is empty; two deletions, one rename) and a
   scratch resolver run on `15ddf9c5~1` and `5f368ec`; counts are from
   that run.
+- 2026-12-12: Approved. John wrote "approve all" in the channel at
+  17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
+  covering every item then marked Proposed; priority unchanged.

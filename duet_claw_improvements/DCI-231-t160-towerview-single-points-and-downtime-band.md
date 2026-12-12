@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -144,3 +144,6 @@ a map that already reserves the space for the band.
   (`exposed_points`, `run`, `BUILDS`, `REPAIR`) and `anatomy.py` region
   ids read on `add-ai-factory-twins` `5f368ec`; the downtime figures are
   the engine's own output for its six builds.
+- 2026-12-12: Approved. John wrote "approve all" in the channel at
+  17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
+  covering every item then marked Proposed; priority unchanged.

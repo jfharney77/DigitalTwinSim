@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -147,3 +147,6 @@ style.
 - 2026-12-12: Proposed (08:00 ET slot). Figures from the XE7740 README
   and `engine.py` constants on `add-ai-factory-twins` `5f368ec`; the
   table re-derives the README's six headroom values by hand.
+- 2026-12-12: Approved. John wrote "approve all" in the channel at
+  17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
+  covering every item then marked Proposed; priority unchanged.

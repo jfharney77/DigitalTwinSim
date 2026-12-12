@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -135,3 +135,6 @@ tests, one endpoint, one chart panel and a use case.
   `COLD_DAYS`, `_TIMELINE`, the pool ceilings) and `README.md` read on
   `add-ai-factory-twins` `5f368ec`; the table is computed from those
   figures with the two fitted curves, which are illustrations.
+- 2026-12-12: Approved. John wrote "approve all" in the channel at
+  17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
+  covering every item then marked Proposed; priority unchanged.

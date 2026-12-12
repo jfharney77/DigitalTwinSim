@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-12
 
@@ -153,3 +153,6 @@ two Dell documents.
   spec sheet on delltechnologies.com read; the fabric table and incast
   times are computed from those figures and the twin's own leaf design,
   and the buffer-share factor is an estimate.
+- 2026-12-12: Approved. John wrote "approve all" in the channel at
+  17:03 UTC on 2026-12-12, in reply to the 08:00 ET slot report,
+  covering every item then marked Proposed; priority unchanged.
