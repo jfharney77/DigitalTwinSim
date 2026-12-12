@@ -218,6 +218,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-243 | When DellPowerScaleF910's 90 TB SmartPools move can run: the job takes a share of the write-bound new pool and clients queue on the rest, so a 5 ms p99 target allows a pause by day and MEDIUM by night, done in about 6.9 h of one night, while HIGH breaks it even at night (estimates) | Intelligence | P2 | Approved | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-12 | [spec](DCI-243-f910-smartpools-move-schedule-and-client-latency.md) |
 | DCI-244 | What DellPowerEdgeXE7740's fans really cost per build: by the cube law sixteen 75 W cards need about 58 W of fan, not 2,160 W, so their grid-loss spare is about 3,340 W, while a cooler room never rescues eight 600 W cards and a cap near 455 W a card does (estimates) | Intelligence | P2 | Approved | M | 2026-12-12 | [spec](DCI-244-xe7740-fan-watts-follow-the-cards.md) |
 | DCI-245 | What one index host risks in DellPowerScaleMetadataIQ: 1,610 M documents are about 0.6 to 1.3 TB, 80 to 160 GB a shard on Dell's example 8 shards, and with no room for a replica a lost disk means the 310-minute first build again unless the index was snapshotted (about 21 to 43 min to restore; estimates) | Intelligence | P2 | Approved | M | 2026-12-12 | [spec](DCI-245-metadataiq-what-one-index-host-risks.md) |
+| DCI-246 | Draw the heat ledger on DellIR7000's RackView: a cold-plate ribbon and a rear-door ribbon that add to the IT load on every step (55 + 5, 137 + 13, 240 + 24 kW), flow arrows that run three steps before the first watt, and a rise gauge computed from the flow (10.05, 10.05, 10.08 K) | Visual | P2 | Proposed | M | 2026-12-12 | [spec](DCI-246-ir7000-rackview-heat-ledger-and-rise.md) |
+| DCI-247 | PowerProtect Data Manager Appliance DM5500 twin: software and storage in one 2U box with three capacities that differ (18 drives fitted, 216 TB raw, 96 TB licensable), licences in 12 TB steps, a second metadata cache SSD before the 25th terabyte, and a last step to 256 TB of 16 TB | New product | P2 | Proposed | L | 2026-12-12 | [spec](DCI-247-powerprotect-dm5500-three-capacities.md) |
+| DCI-248 | When a job steps DellIR7000 from 60 to 264 kW in a second: held flow heads for a 44 K rise, a return-temperature PI alone overshoots to about 18 K (18 s above 15 K), full-load gains ring at light load, and feedforward from rack power holds about 12 K (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-12 | [spec](DCI-248-ir7000-flow-follows-the-load-step.md) |
+| DCI-249 | The cable sets DellPro5Micro's USB-C budget: 100 W needs a 5 A cable, an ordinary 3 A cable caps it at 60 W so the loaded step is about 26 W over, and the allowed cable drop and voltage tolerance leave 6 to 11 W of headroom, not 15 (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-249-pro5micro-the-cable-sets-the-usb-c-budget.md) |
+| DCI-250 | Where DellQuantumX800's "half the buffer at full load" could come from: credits in flight are rate times the credit loop's round trip (about 21 KB at 2 m, 48 KB at 30 m, 115 KB at 100 m at 800 Gb/s), so held share grows with cable length and long links run out of credit first (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-250-quantum-x800-credits-from-cable-length.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -275,10 +280,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 245 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 250 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
-`15ddf9c5` partly built; see the status note of 2026-12-12) and 101
-Approved. Nothing is Proposed, Suspended or Declined.
+`15ddf9c5` partly built; see the status note of 2026-12-12), 101
+Approved and 5 Proposed (DCI-246 to DCI-250). Nothing is Suspended or
+Declined.
 
 ## Next to build
 
@@ -488,6 +494,11 @@ built at once.
 - **DCI-243 (Approved):** write `DellPowerScaleF910/spec_move_schedule.md` (write amplification 1.5, the p99 law, the greedy-optimality argument, the exclusion-set assumption to confirm in Dell's Job Engine paper), then `move_plan.py` with the level table and the 6.94 h night pinned.
 - **DCI-244 (Approved):** write `DellPowerEdgeXE7740/backend/app/airflow.py` with the six-row table and the 455 W cap pinned, then the three estimate fields beside the nameplate ones and the "What if" panel.
 - **DCI-245 (Approved):** source Elastic's shard-size guidance, disk watermarks and replica rule, then write `DellPowerScaleMetadataIQ/backend/app/indexhost.py` and the `index-lost` scenario with the default trace unchanged.
+- **DCI-246 (Proposed):** commit `twinkit/fluids.py`, add `rise_k` to IR7000's `ThermalState` computed from the table with a golden re-pin, write `heatRibbons.ts` with Vitest cases (widths close the bar; shares 0.917, 0.913, 0.909; arrows without ribbons before load), then draw the overlay through `RackView`'s `overlay` prop.
+- **DCI-247 (Proposed):** re-read the DM5500 5.15.0.0 Installation Guide's storage-capacity page and Release Notes, look for the enclosure drive count and cache rule, then `scripts/new_twin.py DellPowerProtectDM5500 --template DellPowerProtectOne` with the slot map as anatomy and `capacity.py` pinning Dell's licence steps.
+- **DCI-248 (Proposed):** write `DellIR7000/spec_transient.md` (balance, linearisation, SIMC with flow-dependent dead time, the two bounds), regenerate both tables with `tools/ir7000_step_tables.py`, then `transient.py`, `/api/transient` and the "Load step" panel with `/api/thermal` unchanged.
+- **DCI-249 (Proposed):** confirm the cable IR-drop limit, the 5 A cable rule and the 20 V tolerance in the USB specifications and Dell's USB-C input figure, then write `DellPro5Micro/backend/app/usbc.py` with the four-row table pinned and the supply picker, barrel default unchanged.
+- **DCI-250 (Proposed):** look for NVIDIA figures on Q3400 buffering and reach, write `DellQuantumX800/backend/app/creditloop.py` with the seven-row table pinned, then add `length_m` to the links and derive the credit fill from it with a golden re-pin.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -496,6 +507,31 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-12 12:00 ET slot, fiftieth batch (DCI-246 to DCI-250).**
+  Started from the channel because the scheduled 12:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), and
+  John's only message since then is his approval of DCI-231 to DCI-245,
+  already applied in `79fa037`; no other status changes. The missing
+  files from `15ddf9c5` still block the 89 In progress items, and one
+  of them, `twinkit/fluids.py` (already listed under DCI-125), is also
+  needed by DCI-246 and DCI-248. New, all Proposed: DCI-246
+  (Visual, IR7000 heat ribbons and rise gauge, from the engine's own
+  loads and flows), DCI-247 (New product, PowerProtect Data Manager
+  Appliance DM5500, confirmed in Dell's 5.15.0.0 Installation Guide and
+  Release Notes on dell.com/support; RAID layout and the raw-to-usable
+  reason are not published there), DCI-248 (Intelligence, Deep reasoning,
+  IR7000 load-step transient; loop volume, pipe volume, pump lag,
+  telemetry delay and the 15 K limit are estimates, tables from a
+  deterministic scratch simulation), DCI-249 (Intelligence, Pro 5 Micro
+  USB-C cable and contract; the IR-drop allowance and voltage tolerance
+  are working figures to confirm in the USB specifications) and DCI-250
+  (Intelligence, Quantum-X800 credit loop from cable length; processing
+  time, buffer and link lengths are estimates). Considered and dropped:
+  PowerEdge C6615 (already modeled inside `DellPowerEdgeC6600`), a
+  PowerEdge XR8000 item (the XR8720t twin models a sled of it), and an
+  RTX 5090 connector visual (DCI-168 covers the connector). 250 items:
+  53 Implemented, 91 In progress, 101 Approved, 5 Proposed.
 - **2026-12-12, John's approval of DCI-231 to DCI-245.** John wrote
   "approve all" in the channel at 17:03 UTC (12:03 ET) on 2026-12-12, in
   reply to the 08:00 ET slot report, covering every item then marked
