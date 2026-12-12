@@ -208,6 +208,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-232 | PowerSwitch S5232F-ON as the spine for S5248F-ON leaf pairs: 32 ports of 100 GbE hold 16 leaves on two spines or 32 on four at the same 3:1, one lost spine leaves 6:1 or 4:1, and Dell's pages give 4.8 and 2.4 Bpps | New product | P2 | Proposed | L | 2026-12-12 | [spec](DCI-232-powerswitch-s5232f-spine-for-leaf-pairs.md) |
 | DCI-233 | When DellProPlusEarbuds' audio drops: a 2.4 GHz link budget with Rayleigh fades, where a dropout is a fade longer than the buffer, so a call needs about 18 dB walking and 26 dB turning at the desk (estimates) against 8 and 13 dB for music | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-12 | [spec](DCI-233-earbuds-when-the-audio-drops-fades-and-buffers.md) |
 | DCI-235 | Where DellPowerScaleH710's 30- and 180-day rules could come from: two read curves through the trace's 400 and 12 reads a day disagree about thirteen-fold on the waiting a move adds (3 h against 41 h), and the long tail is never 180 days unread | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-235-h710-policy-days-from-the-read-curve.md) |
+| DCI-236 | Draw the temperature staircase beside DellPowerEdgeXR9700's BoxView: ambient, sun, loop, plate and silicon as stacked steps against 95 °C, so the cold morning's 85 K loop step (pump slowed on purpose) and the hot afternoon's 2.3 K of headroom show at a glance | Visual | P2 | Proposed | M | 2026-12-12 | [spec](DCI-236-xr9700-boxview-temperature-staircase.md) |
+| DCI-237 | Dell UltraSharp 34 Curved Thunderbolt Hub Monitor (U3425WE) as the second monitor on one cable: two 3440 × 1440 panels at 120 Hz and 10-bit need about 38.6 Gb/s of a 40 Gb/s Thunderbolt link (estimate), and Dell's user guide decides whether the chain uses two tunnels or one 25.92 Gb/s MST link | New product | P2 | Proposed | L | 2026-12-12 | [spec](DCI-237-ultrasharp-34-u3425we-daisy-chain-budget.md) |
+| DCI-238 | Test NVIDIA's reason for liquid in NvidiaQuantumXPhotonics with a micro-ring lock model: about 0.06 nm/K of drift, a bias point about 1.3 K from the flip, heater watts under about 2 % of the 648 W interface budget, so lock speed against package transients binds (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-12 | [spec](DCI-238-quantum-x-photonics-micro-ring-lock-margin.md) |
+| DCI-239 | Bits per fronthaul link in DellPowerEdgeXR8720t: one 100 MHz stream is about 1.76 Gb/s at 9-bit compression, so a 4-stream radio uses about 28 % of a 25 GbE port (ports bind, not bandwidth) while a 16-layer radio needs two ports or 7-bit compression (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-239-xr8720t-fronthaul-bits-per-link.md) |
+| DCI-240 | Seconds to the limit when DellPowerEdgeXR9700's pump stops: about 8 to 33 s on the hottest afternoon against about 44 s to 5 minutes on a 20 °C day, so in summer only the processor's own throttle is fast enough (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-240-xr9700-seconds-when-the-pump-stops.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -265,10 +270,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 235 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 240 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 86 Approved
-and 5 Proposed (DCI-231 to DCI-235). Nothing is Suspended or Declined.
+and 10 Proposed (DCI-231 to DCI-240). Nothing is Suspended or Declined.
 
 ## Next to build
 
@@ -468,6 +473,11 @@ built at once.
 - **DCI-232 (Proposed):** re-read the S5200-ON spec sheet and the S5232F-ON installation guide, then scaffold `DellPowerSwitchS5232F` from `DellPowerSwitchS5448F` with `fabric.py` and the two-row spine table pinned.
 - **DCI-233 (Proposed):** write `DellProPlusEarbuds/spec_radio.md` with the level-crossing derivation, regenerate the dropout table with `tools/earbud_fade_tables.py` (seed 7, longer runs), then `radio.py` and `/api/radio` with `/api/day` unchanged.
 - **DCI-235 (Proposed):** write `DellPowerScaleH710/backend/app/curve.py` with both fits and the day-30 table pinned, then `/api/policy` and the "Policy as a bet" panel beside `CeilingSweep`.
+- **DCI-236 (Proposed):** add `sinkC` and `limitC` to DellPowerEdgeXR9700's `PowerOnState` with the two sum invariants and a golden re-pin, write `staircase.ts` with Vitest cases on the five pump-on steps, then draw the strip in `BoxView`.
+- **DCI-237 (Proposed):** read the U3425WE user's guide for its daisy-chain table, DSC and USB-A count, then scaffold `DellUltraSharp34` from `DellUltraSharp52` with `chain.py` pinning the stream table and choosing the link model that reproduces Dell's table.
+- **DCI-238 (Proposed):** write `NvidiaQuantumXPhotonics/spec_ring_lock.md` (slope maximum, asymmetric penalty, flip, self-heating stability, loop lag with a saturating heater), source every constant, pin the first-pass values with `tools/qxp_ring_tables.py`, then `ring.py`, `package_thermal.py`, `lock.py` and the `thermal` scenario with the happy-path hash unchanged.
+- **DCI-239 (Proposed):** source the 3GPP PRB table and the O-RAN 7.2x header sizes, write `DellPowerEdgeXR8720t/backend/app/fronthaul.py` pinning 1.682 Gb/s a stream at 9 bits, then derive `fronthaul_ports_needed` from it with the default site still at 18 ports and the golden unchanged.
+- **DCI-240 (Proposed):** write `DellPowerEdgeXR9700/backend/app/ridethrough.py` pinning the six times and two shed times, add `pumpStopSeconds` with a golden re-pin, then the `pump-stop` scenario where silicon never passes 95 °C.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -476,6 +486,25 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-12 04:00 ET slot, forty-eighth batch (DCI-236 to DCI-240).**
+  Started from the channel because the scheduled 4:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`) and no
+  new message from John, so every status stays as it was: DCI-231 to
+  DCI-235 stay Proposed, and the missing files from `15ddf9c5` still
+  block the 89 In progress items. New, all Proposed: DCI-236 (Visual,
+  XR9700 temperature staircase, worked from the engine's constants),
+  DCI-237 (New product, U3425WE daisy chain, confirmed on dell.com; the
+  stream rates are CVT-RB2 estimates and the user guide decides the link
+  model), DCI-238 (Intelligence, Deep reasoning, micro-ring lock model
+  for Quantum-X Photonics; every number is a first-pass estimate from
+  textbook formulas and assumed constants), DCI-239 (Intelligence,
+  XR8720t fronthaul bandwidth per link, an O-RAN 7.2x estimate) and
+  DCI-240 (Intelligence, XR9700 pump-stop ride-through, a two-node
+  estimate with two assumed heat capacities). The XR9700 engine could
+  not be run from a clone because `twinkit` is not committed on that
+  branch. 240 items: 53 Implemented, 91 In progress, 86 Approved,
+  10 Proposed.
 - **2026-12-12 00:00 ET slot, forty-seventh batch (DCI-231 to DCI-235).**
   Started from the channel because the scheduled 12:45 AM run could not
   start. No new message from John since his approval of DCI-201 to DCI-230.
