@@ -8,7 +8,41 @@ const PHASE_LABEL: Record<CellSitePhase, string> = {
   fronthaul: "radio links up",
   layer1: "layer 1 running",
   onair: "on air",
+  "ptp-lost": "PTP lost, SyncE kept",
+  "synce-lost": "holdover on the oscillator",
+  muted: "carriers muted",
+  restored: "relocked",
 };
+
+// The time-error budget the gauge is drawn against (backend/app/holdover.py).
+const BUDGET_NS = 1500;
+
+function duration(s: number): string {
+  if (s >= 2 * 86400) return `${(s / 86400).toFixed(1)} days`;
+  if (s >= 3600) return `${(s / 3600).toFixed(1)} h`;
+  return `${(s / 60).toFixed(1)} min`;
+}
+
+// A small gauge: the time error as a share of the 1.5 us budget.
+function TimeErrorGauge({ ns }: { ns: number }) {
+  const pct = Math.min(100, Math.max(0, (ns / BUDGET_NS) * 100));
+  const over = ns >= BUDGET_NS;
+  return (
+    <div
+      className="te-gauge"
+      role="meter"
+      aria-label="time error against the 1.5 microsecond budget"
+      aria-valuemin={0}
+      aria-valuemax={BUDGET_NS}
+      aria-valuenow={ns}
+    >
+      <div
+        className={over ? "te-gauge-fill te-gauge-over" : "te-gauge-fill"}
+        style={{ width: `${pct}%` }}
+      />
+    </div>
+  );
+}
 
 export function CellSiteCounters({
   state,
@@ -57,6 +91,33 @@ export function CellSiteCounters({
             : "—"}
         </span>
       </div>
+      {state && state.timeErrorNs != null && (
+        <>
+          <div className="stat">
+            <span>time error / budget</span>
+            <span>
+              {state.timeErrorNs.toFixed(1)} / {BUDGET_NS} ns
+            </span>
+          </div>
+          <TimeErrorGauge ns={state.timeErrorNs} />
+          <div className="stat">
+            <span>{state.inHoldover ? "holdover left" : "holdover if lost now"}</span>
+            <span>
+              {state.holdoverLeftS != null ? duration(state.holdoverLeftS) : "—"}
+            </span>
+          </div>
+          <div className="stat">
+            <span>oscillator (estimated)</span>
+            <span>
+              {state.oscillator === "ocxo"
+                ? "oven-controlled (module)"
+                : state.oscillator === "tcxo"
+                  ? "plain crystal"
+                  : "—"}
+            </span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>cores online</span>
         <span>{state ? `${state.coresOnline} / ${a?.sledCores ?? 72}` : "—"}</span>
@@ -120,8 +181,9 @@ export function CellSiteCounters({
       <div className="mini" style={{ marginTop: 8 }}>
         Servers per site is computed from the site and the sled, not typed
         in. Accelerator cards is counted from the cards fitted. Unsynced
-        sectors is the number transmitting while the clock is unlocked; it
-        reads zero throughout. Every wattage and timing is illustrative.
+        sectors is the number transmitting while the clock is unlocked and,
+        in holdover, outside the 1.5 us budget; it reads zero throughout.
+        Oscillator figures in the timing-loss scenarios are estimates. Every wattage and timing is illustrative.
         Dell documents the parts; the bring-up order is this twin&apos;s
         reading.
       </div>

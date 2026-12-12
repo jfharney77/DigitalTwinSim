@@ -73,6 +73,19 @@ PredictPhase = Literal[
     "renewed",     # both parts replaced; the days they would have failed pass
 ]
 
+# The memory-ce-history scenario (``memhistory.simulate_memory_ce_history``):
+# twelve weeks of correctable errors on a working host, read into fault modes.
+# Additive: no other trace carries any of these.
+MemPhase = Literal[
+    "quiet",         # week 0: no correctable errors logged
+    "first-errors",  # the first CEs arrive; one event says little
+    "patterns",      # the addresses settle each device's fault mode
+    "widening",      # one device's fault spreads into a second bank
+    "verdict",       # one action per DIMM
+]
+
+MemAction = Literal["keep", "repair-row", "replace"]
+
 PartStatus = Literal["healthy", "alert", "scheduled", "replaced", "failed", "off"]
 
 
@@ -195,12 +208,85 @@ class SubsystemMap(CamelModel):
     photo: Photo | None = None
 
 
+class MemDevice(CamelModel):
+    """One DRAM device's correctable errors and the fault mode they point to."""
+
+    rank: int
+    device: int
+    events: int
+    # Distinct banks, rows and columns among the events.
+    distinct: list[int]
+    # Posterior over bit, row, column, bank, multibank (sums to 1).
+    posterior: dict[str, float]
+    dominant: str
+
+
+class MemRisk(CamelModel):
+    """A DIMM's P(UE) and action at one growth setting and horizon."""
+
+    growth: str
+    horizon_years: int
+    p_ue: float
+    action: MemAction
+    reason: str
+
+
+class MemDimm(CamelModel):
+    dimm: str
+    events: int
+    devices: list[MemDevice]
+    # Every growth setting x every horizon, so the page's slider and toggle
+    # read from the trace instead of doing arithmetic.
+    risks: list[MemRisk]
+    # keep only: years until P(UE) crosses the threshold, per growth setting.
+    years_to_theta: dict[str, float | None] = Field(default_factory=dict)
+
+
+class MemSnapshot(CamelModel):
+    week: int
+    dimms: list[MemDimm]
+    # The DIMM with the most correctable errors so far (what a count ranks first).
+    most_errors: str | None = None
+
+
+class MemNumber(CamelModel):
+    name: str
+    value: float
+    unit: str
+    source: str
+    estimated: bool
+
+
+class MemModeRow(CamelModel):
+    """One fault mode's line of the model table: S(f), its ratio to a bit
+    fault, and P(UE) by the default horizon at each growth setting."""
+
+    mode: str
+    spread: float
+    vs_bit: float
+    p_ue: dict[str, float]
+
+
+class MemFaultModel(CamelModel):
+    """The memory-ce-history scenario's fixed facts, beside the trace."""
+
+    theta: float
+    horizons: list[int]
+    growths: list[str]
+    default_growth: str
+    default_horizon: int
+    ppr: bool
+    modes: list[MemModeRow]
+    numbers: list[MemNumber]
+    basis: str
+
+
 class BringUpState(CamelModel):
     """One step of the iDRAC bring-up sequence; pure data the renderer
     consumes. The clock lives in the frontend, never here."""
 
     step: int
-    phase: BringUpPhase | UpdatePhase | PredictPhase
+    phase: BringUpPhase | UpdatePhase | PredictPhase | MemPhase
     label: str
     description: str
     # Block ids in the subsystem map lit up at this step.
@@ -250,11 +336,18 @@ class BringUpState(CamelModel):
     health: HealthSnapshot | None = None
     counterfactual: HealthSnapshot | None = None
 
+    # --- Memory-fault fields (additive, None everywhere else) ---------------
+    # The week of the twelve this step belongs to, and every DIMM's reading.
+    week: int | None = None
+    memory: MemSnapshot | None = None
+
 
 class BringUpResponse(CamelModel):
     trace: list[BringUpState]
     # Only the predictive-failure scenario sets this.
     prognosis: Prognosis | None = None
+    # Only the memory-ce-history scenario sets this.
+    memfault: MemFaultModel | None = None
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Names fields; carries no numbers.
     viz: Viz | None = None

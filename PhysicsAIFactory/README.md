@@ -72,6 +72,59 @@ frontier-LLM job).
    problem; the engine sheds clocks so facility sits exactly on the
    ceiling.
 
+## The power cap acts through the clock
+
+When facility power would pass the budget, the engine lowers the GPU clock
+until it fits, and keeps the work the factory offered (DCI-084). Per GPU:
+
+```
+W       = idle + (peak − idle) × utilization × clock^2.5
+speed   = 1 ÷ ((1 − m) ÷ clock + m)          m = memory-bound share of a step, 0.3
+tokens/s = GPUs × rate × utilization × speed
+```
+
+Power falls much faster than speed. On the `warm-day` scenario the capped
+hours run at 97.4% clock: that sheds 6.3% of the GPUs' dynamic power and
+costs 1.8% of tokens per second (110,444.7 to 108,445.2 at hour 260). The
+warm spell costs 0.71 billion tokens of the run's 142.84 billion. Under the
+older linear cap, where utilization is cut and tokens fall one for one with
+the watts, the same hours lose 6.3% and the spell costs 2.48 billion. The
+build panel's "Power cap acts on" control (`facility.capMode`, `"clock"` by
+default, `"utilization"` for the linear cap) switches between them, and
+`"utilization"` reproduces the engine as it was before the clock, pinned by
+digest in `backend/tests/test_clock_cap.py`.
+
+The clock does not go below half (`clock_floor_fraction`); past that the cap
+sheds utilization as well. `SimState.clockFraction` carries the clock (1.0
+when the cap is not acting through it), and the facility tile and the power
+gauge show it when capped.
+
+All three numbers are estimates: the exponent 2.5 and the memory-bound
+default 0.3 are PhysicsCompute's (`backend/app/dvfs.py` is a copy of its two
+helpers, and a test fails if either copy or either value drifts), and the
+half-clock floor is this app's own. Two simplifications: the whole dynamic
+range is scaled by the clock, though HBM and fabric power do not follow the
+core clock, so the saving is slightly overstated; and a data-starved GPU is
+slowed like a fed one, though it would lose nothing until the clock fell to
+the data rate. Real capping is done by firmware and is not one clock.
+
+## Soft errors: altitude and silent corruption (DCI-073)
+
+Off by default. `config.softErrors.enabled` turns on a soft-error model
+(`backend/app/ser.py`, derivations and sources in
+[`spec_soft_errors.md`](spec_soft_errors.md)): neutron flux scaled by site
+altitude (13 n/cm²/h at sea level, read in
+https://arxiv.org/abs/2212.07770; the 131.3 g/cm² attenuation length is an
+estimate because JESD89A could not be opened), raw upsets per GPU structure,
+ECC classes splitting them into corrected, crash (DUE) and silent (SDC).
+DUE folds into the failure cadence and barely moves the checkpoint
+interval (28.70 to 28.44 min from sea level to Denver); SDC quadruples, and
+a separate knob, verify every k checkpoints and keep R verified, bounds it:
+the best window halves from 12.37 h to 6.17 h. A replica-hash check cannot
+see corruption that lands before the all-reduce; the panel says so when
+`q = 0`. Every per-structure number is illustrative. Guided scenario:
+`soft-errors-denver`. Not done: the graded lab "Move the factory to Denver".
+
 ## What we don't model
 
 Parallelism strategy, network topology below one efficiency number,
@@ -134,5 +187,7 @@ trace, never a locked control.
 | Lab | Difficulty | The lesson |
 |---|---|---|
 | `feed-the-worst-day` — Feed the cluster on its worst day | 1 | Supply is what the platform delivers today, not what was bought: size storage for the day it runs at 50% (2 × demand), and no further. |
-| `spend-the-megawatt` — Spend the megawatt | 2 | Under a fixed power ceiling capped GPUs still draw idle watts, so work is an inverted U in rack count while $/Mtok only climbs: 9 racks beat 16. |
+| `spend-the-megawatt` — Spend the megawatt | 2 | Under a fixed power ceiling a clock cap lets more racks do more work until the clock is on its half-speed floor (about 24 racks at 1 MW); past it idle watts take over and work falls. $/Mtok climbs with every rack either way: 9 racks beat the 40 the lab starts with. |
 | `checkpoint-the-giant` — Checkpoint the giant | 3 | The interval alone cannot pass: storage sets t_ckpt, so it is the second checkpoint lever, and its 10 W per GB/s runs into the same megawatt wall as the GPUs. |
+
+Under the playback controls, **Download CSV** saves the run on screen (one row per tick, units in the headers) and **Copy link to this moment** copies a `#run=` link that reopens this exact run at this tick.

@@ -37,6 +37,28 @@ Eighth and final app of the physics suite
   Derivation, checks and limits: [`MODEL.md`](MODEL.md). Guided scenario
   `#scenario=keep-or-replace`.
 
+- **The ledger, drawn** (DCI-091, circular design only) — the `Carbon
+  ledger (closes)` block is a bar in kgCO2e: one block per device, a
+  sliver per replacement part (P, B, R), and a hatched use block that
+  grows each day. Its right end is the total, and the line under it reads
+  the state's own `total ÷ useful years = kg per useful-year`. At day
+  2,920 the serviceable preset is one 246.4 kg device, parts of 6, 12 and
+  8 kg and 168.1 kg of use (440.5 kg, 55.1 per useful-year); the sealed
+  one is three 280 kg devices and 84.1 kg of use (924.1 kg, 231.0). One
+  run is drawn on a fixed 1,000 kg axis; with a compare run loaded
+  (`Compare (A/B)`, or the `sealed-vs-serviceable` scenario, which loads
+  its preset's foil) both bars share one axis and the sealed bar is 2.1
+  times as long. `The laptop` carries a strip of the run's crises: a
+  green ring where a part was fitted, a red dot where a whole device was
+  bought, and the hand-off day filled for a second life or crossed for
+  recycled. `Grid` reads in kgCO2e/kWh and `Materials & e-waste` in kg;
+  neither they nor the ledger are shown as a percent. The entries are
+  derived in the frontend (`frontend/src/ledgerBlocks.ts`) from the
+  embodied total's rises and the log line of the same day; the engine,
+  the trace and the golden digests are unchanged, and the telecom map
+  paints exactly as before. Every figure on the bar is an estimate, like
+  the constants under it.
+
 ## Run
 
 ```
@@ -46,6 +68,9 @@ Eighth and final app of the physics suite
 
 Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
 Frontend build: `cd frontend && npm run build`
+Frontend unit tests: `cd frontend && npm test` (node's test runner, on
+traces saved from the engine; `backend/tests/test_frontend_fixture.py`
+fails when the saved file is stale and says how to regenerate it)
 
 ## Companions
 
@@ -55,3 +80,5 @@ Frontend build: `cd frontend && npm run build`
 sustainability half descends from (LOOP_LOG's strongest unbuilt
 candidate — this app is its physics-first sibling, not its
 replacement).
+
+Under the playback controls, **Download CSV** saves the run on screen (one row per tick, units in the headers) and **Copy link to this moment** copies a `#run=` link that reopens this exact run at this tick.

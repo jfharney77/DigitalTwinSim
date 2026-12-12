@@ -19,9 +19,11 @@ import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { ScenarioVariants } from "./components/ScenarioVariants";
 import { StripCharts } from "./components/StripCharts";
+import { RolloutPanel } from "./components/RolloutPanel";
 import { Timeline, bandsWhere } from "./components/Timeline";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   ConfigPreset,
@@ -55,8 +57,15 @@ const SPEEDS = [1, 5, 15];
 // catalog-vs-artisanal, spiky-demand, roll-out-500, disconnected,
 // failed-in-test). Returns null when the hash names no scenario.
 function scenarioIdFromHash(): string | null {
-  const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
+  const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)(?:&day=\d+)?$/i);
   return m ? m[1] : null;
+}
+
+// #scenario=<id>&day=<N> opens the scenario paused on day N (DCI-066: the
+// 3-node trap's exposure day is day 20). Null when the hash names no day.
+function dayFromHash(): number | null {
+  const m = window.location.hash.match(/#scenario=[a-z0-9_-]+&day=(\d+)$/i);
+  return m ? Number(m[1]) : null;
 }
 
 // Keep the address bar pointing at what is loaded without firing hashchange.
@@ -176,15 +185,16 @@ return () => {
     setEvents((evs) => [...evs, { atD: state?.tD ?? 0, ...e }]);
   };
 
-  const applyGuided = useCallback((g: GuidedScenario) => {
+  const applyGuided = useCallback((g: GuidedScenario, day: number | null = null) => {
     setActiveScenarioId(g.id);
-    writeHash(`#scenario=${g.id}`);
+    writeHash(day === null ? `#scenario=${g.id}` : `#scenario=${g.id}&day=${day}`);
     setConfig(g.scenario.config);
     setWorkload(g.scenario.workload);
     setEvents(g.scenario.events);
     setDurationD(g.scenario.durationD);
-    setCursor(0);
-    setRunning(true);
+    // A day in the link opens the scenario paused there; without one it plays.
+    setCursor(day === null ? 0 : Math.min(day, g.scenario.durationD));
+    setRunning(day === null);
   }, []);
 
   // Apply a #scenario= deep link once the scenario list first arrives, and
@@ -194,12 +204,12 @@ return () => {
     if (hashApplied.current || scenarios.length === 0) return;
     hashApplied.current = true;
     const g = scenarios.find((x) => x.id === scenarioIdFromHash());
-    if (g) applyGuided(g);
+    if (g) applyGuided(g, dayFromHash());
   }, [scenarios, applyGuided]);
   useEffect(() => {
     const onHash = () => {
       const g = scenarios.find((x) => x.id === scenarioIdFromHash());
-      if (g) applyGuided(g);
+      if (g) applyGuided(g, dayFromHash());
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -217,6 +227,24 @@ return () => {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -420,6 +448,16 @@ return () => {
                 bands={bands}
               />
             </div>
+            <RunTools
+              twin="PhysicsFleet"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -517,6 +555,9 @@ return () => {
             glossaryOpen={level <= 3}
           />
           <StripCharts trace={trace} cursor={cursor} product={config.product} />
+          {result?.rollout && (
+            <RolloutPanel report={result.rollout} nodes={trace[0]?.nodesTotal ?? 0} />
+          )}
         </div>
       </div>
     </div>

@@ -47,11 +47,16 @@ SPEC = TwinUnits(
     field_units={
         "region_load": "%",
         "years_to_rated_wear": "year",
+        # Hours of rebuild still to go (first reached by a guided scenario
+        # whose drive fails inside the shortened run, DCI-087).
+        "rebuild_hours_left": "h",
     },
     unitless_fields={
         "min_delivered_ratio", "live_fraction", "write_amplification",
         "write_cost_factor", "ceiling_factor", "peak_write_amplification",
         "min_ceiling_factor",
+        # The latency factors (DCI-086): pure multipliers and the clamp.
+        "queue_factor", "rebuild_factor", "rho_clamp",
     },
 )
 

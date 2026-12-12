@@ -35,7 +35,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -117,7 +117,37 @@ class DetectAnatomy(CamelModel):
     photo: Photo | None = None
 
 
-class DetectState(CamelModel):
+#: Wire keys that exist only in the slow-start scenario (DCI-153). Dropped
+#: when unset, so every earlier answer serializes byte-for-byte as before.
+_RESTORE_ONLY = {
+    "flagged_files", "flaggedFiles",
+    "p_dirty", "pDirty",
+    "restore_advice", "restoreAdvice",
+    "restore",
+}
+
+
+class _DropUnsetRestoreFields:
+    @model_serializer(mode="wrap")
+    def _drop_unset(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if isinstance(data, dict):
+            for key in [k for k in data if k in _RESTORE_ONLY and data[k] is None]:
+                del data[key]
+        return data
+
+
+class RestoreAdvice(CamelModel):
+    """The cheapest copy to restore at one cost of restoring the attack."""
+
+    snapshot: int
+    expected_cost_hours: float
+    naive_snapshot: int | None = None
+    break_even_r: float | None = None
+    r_cost: float
+
+
+class DetectState(_DropUnsetRestoreFields, CamelModel):
     """One step in the life of an attack; pure data the renderer consumes.
 
     ``metadata_alerts`` exists to be zero. Everything the industry
@@ -178,15 +208,58 @@ class DetectState(CamelModel):
     # Regions that cannot do their job at this step (drawn in the error
     # colour). Ids from anatomy.py.
     failed_regions: list[str] = Field(default_factory=list)
+    # --- slow-start scenario only (DCI-153, app/restore.py); absent elsewhere.
+    # Flagged files per snapshot, oldest first.
+    flagged_files: list[int] | None = None
+    # P(snapshot r is dirty | counts), oldest first.
+    p_dirty: list[float] | None = None
+    restore_advice: RestoreAdvice | None = None
 
 
-class DetectResponse(CamelModel):
+class AdviceRow(CamelModel):
+    early_prior: float
+    r_cost: float
+    snapshot: int
+    expected_cost_hours: float
+
+
+class DirtyByPrior(CamelModel):
+    early_prior: float
+    p_dirty: list[float]
+
+
+class RestorePanel(CamelModel):
+    """Everything the restore-point panel draws (DCI-153): per-snapshot
+    counts and P(dirty), and the advised copy for a grid of R and of the
+    early-onset prior, so the sliders need no computation in the page."""
+
+    snapshots: list[int]
+    ages_at_restore_hours: list[int]
+    flagged_files: list[int]
+    clean_mean: float
+    threshold: int
+    log10_bayes_factors: list[float]
+    p_dirty: list[float]
+    p_dirty_monotone: list[float]
+    p_dirty_by_prior: list[DirtyByPrior]
+    advice: list[AdviceRow]
+    naive_snapshot: int
+    r_floor_hours: float
+    break_even_r: float | None = None
+    default_r: float
+    default_early_prior: float
+    note: str
+
+
+class DetectResponse(_DropUnsetRestoreFields, CamelModel):
     trace: list[DetectState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Names fields; carries no numbers.
     viz: Viz | None = None
     # Which scenario this trace is; "baseline" is the original incident.
     scenario: str = "baseline"
+    # The restore-point panel, slow-start scenario only (DCI-153).
+    restore: RestorePanel | None = None
 
 
 class ScenarioInfo(CamelModel):

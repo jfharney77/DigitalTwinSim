@@ -74,6 +74,10 @@ ACTIONS = {
     "set-inlet": {"value": like(Environment, "inlet_c")},
     "set-recirculation": {"value": like(Environment, "recirculation_pct").map(float)},
     "set-blocked-intake": {"value": like(Environment, "blocked_intake_pct").map(float)},
+    # DCI-078, aisle mode. Ignored by a fixed-mode run, as the dial is by an
+    # aisle-mode one.
+    "set-supply-ratio": {"value": like(Environment, "supply_ratio")},
+    "set-leak-area": {"value": like(Environment, "leak_area_m2")},
 }
 
 SCENARIOS = scenarios(
@@ -97,11 +101,27 @@ def check_every_tick(scenario: Scenario) -> None:
 
     assert_tick_clock(trace, clock="t", duration=scenario.duration_s)
     # Nothing here is a signed quantity: inlet air is 15 °C at the coldest and
-    # no part can be colder than the air that reaches it.
-    assert_no_negatives(trace, clock="t")
+    # no part can be colder than the air that reaches it. The one exception is
+    # aisle mode's pressure (DCI-078), negative whenever the aisle is starved.
+    aisle = scenario.environment.recirculation_mode == "aisle"
+    assert_no_negatives(trace, clock="t",
+                        signed=("aisle_pressure_pa",) if aisle else ())
+    if aisle:
+        for s in trace:
+            # Mass balance of the aisle, to the rounding of four figures.
+            assert_close(
+                s.aisle_server_m3s + s.bypass_m3s - s.recirc_m3s,
+                s.aisle_supply_m3s, 2.1e-4, "aisle mass balance", at=s.t,
+            )
+            # Exhaust comes in only through a starved aisle, and then the
+            # server breathes air no colder than the supply.
+            assert (s.recirc_m3s > 0) <= (s.aisle_pressure_pa <= 0), f"t={s.t}"
+            assert not (s.recirc_m3s > 0 and s.bypass_m3s > 0), f"t={s.t}"
+            assert 0 <= s.recirc_pct < 100, f"t={s.t}: recirculation {s.recirc_pct}%"
 
     was_on = True
     psus = cfg.psu_count
+    prev_status: tuple | list = ()
     for s in trace:
         # THE identity: the component powers sum to the DC total.
         parts = (
@@ -118,9 +138,19 @@ def check_every_tick(scenario: Scenario) -> None:
         elif s.dc_power_w > 0:
             # Wall power is DC over efficiency, and conversion always loses.
             assert 0 < s.psu_efficiency < 1, f"t={s.t}: efficiency {s.psu_efficiency}"
+            # Under hot spare a sleeping supply adds its own draw at the
+            # wall (DCI-065); in every other tick the term is zero.
+            # On the tick the server goes dark, the statuses already read
+            # "off" while the watts are the ones it drew before the trip, so
+            # the supply that slept on the last tick is the one that counts
+            # (found by DCI-078's new draws; the engine is unchanged).
+            status = getattr(s, "psu_status", ())
+            if not s.powered_on:
+                status = prev_status
+            sleep_w = cfg.psu_sleep_w if "asleep" in status else 0.0
             assert_close(
-                s.ac_power_w, s.dc_power_w / s.psu_efficiency, 1.0,
-                "wall power vs DC / efficiency", at=s.t,
+                s.ac_power_w, s.dc_power_w / s.psu_efficiency + sleep_w, 1.0,
+                "wall power vs DC / efficiency + sleep draw", at=s.t,
             )
             assert s.ac_power_w > s.dc_power_w, f"t={s.t}: no conversion loss"
 
@@ -147,6 +177,7 @@ def check_every_tick(scenario: Scenario) -> None:
         assert 0 <= s.alive_psus <= psus, f"t={s.t}: PSUs rose to {s.alive_psus}"
         psus = s.alive_psus
         was_on = s.powered_on
+        prev_status = getattr(s, "psu_status", ())
 
     # The summary is the trace, summarised.
     assert_close(summary.peak_dc_w, max(s.dc_power_w for s in trace), 0.11, "peak DC")

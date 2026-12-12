@@ -18,17 +18,19 @@ from app.anatomy import ANATOMY
 from app.engine import (
     CPO_PATH,
     ELS_MODULES,
+    ORIGINAL_STEPS,
     LASERS_PER_ELS,
     PLUGGABLE_PATH,
     PORTS,
     lasers,
+    FAILED_ELS,
     ports_lost,
+    ports_of,
     simulate,
 )
 from app.main import app
 from app.scenarios import (
     FACEPLATE_SIDE,
-    FAILED_ELS,
     HEALTHY,
     HEALTHY_PHASES,
     LASER_SOURCE_FAILS,
@@ -67,6 +69,17 @@ SCENARIO_FIELDS = {
 }
 # What the package and the liquid loop are called on the map. The scenario
 # must never light them: that would be a repair inside the chassis.
+# DCI-126: the drawing fields. They are empty except on the two fault steps,
+# where they name the marks the map draws.
+DRAWING_FIELDS = {
+    "failedOsa": None,
+    "darkPorts": [],
+    "crossedPorts": [],
+}
+# DCI-130: the resiliency model's result, None except on its own step.
+RESILIENCY_FIELDS = {
+    "resiliency": None,
+}
 INSIDE_THE_CHASSIS = {
     r.id for r in ANATOMY.regions
     if r.kind in ("asic", "engine", "package", "cooling", "ghost")
@@ -103,8 +116,14 @@ def test_the_scenario_module_is_as_pure_as_the_engine():
 
 def test_the_happy_path_is_byte_identical_to_before():
     """The scenario extended LightState additively. Over the fields that
-    existed before, the happy path must hash to what it hashed to then."""
-    dumped = [s.model_dump(by_alias=True) for s in simulate()]
+    existed before, the happy path must hash to what it hashed to then.
+
+    DCI-130 appended one step, ``resiliency``, after the eleven that existed
+    then. The hash is unchanged and is taken over those eleven; the appended
+    step is the only other one and is pinned in test_availability.py."""
+    trace = simulate()
+    assert [s.phase for s in trace[ORIGINAL_STEPS:]] == ["resiliency"]
+    dumped = [s.model_dump(by_alias=True) for s in trace[:ORIGINAL_STEPS]]
     original = [{k: d[k] for k in ORIGINAL_FIELDS} for d in dumped]
     blob = json.dumps(original, sort_keys=True, ensure_ascii=False)
     assert hashlib.sha256(blob.encode()).hexdigest() == HEALTHY_SHA256
@@ -115,9 +134,30 @@ def test_the_happy_path_never_touches_the_scenario_fields():
     step, and nothing was added beyond the declared set."""
     for s in simulate():
         d = s.model_dump(by_alias=True)
-        assert set(d) == set(ORIGINAL_FIELDS) | set(SCENARIO_FIELDS)
+        assert set(d) == (
+            set(ORIGINAL_FIELDS) | set(SCENARIO_FIELDS) | set(DRAWING_FIELDS)
+            | set(RESILIENCY_FIELDS)
+        )
+        # DCI-130: the model's result rides on its own step and no other.
+        for field, default in RESILIENCY_FIELDS.items():
+            assert (d[field] == default) == (s.phase != "resiliency"), s.step
         for field, default in SCENARIO_FIELDS.items():
             assert d[field] == default, f"step {s.step}: {field} = {d[field]!r}"
+        # The drawing fields are empty wherever no port is down.
+        if s.ports_down == 0:
+            for field, default in DRAWING_FIELDS.items():
+                assert d[field] == default, f"step {s.step}: {field}"
+
+
+def test_the_scenario_darkens_the_failed_modules_own_ports(trace):
+    """DCI-126: while the module is dark the map's dark ticks are that
+    module's block, nothing is crossed (the repair is at the faceplate) and
+    no sub-assembly is marked."""
+    for s in trace:
+        assert len(s.dark_ports) == s.ports_down, s.step
+        assert s.crossed_ports == [] and s.failed_osa is None, s.step
+        if s.failed_els is not None:
+            assert s.dark_ports == ports_of("els", s.failed_els - 1), s.step
 
 
 def test_the_default_request_is_the_happy_path():

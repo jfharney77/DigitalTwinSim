@@ -20,13 +20,22 @@ over measured numbers (project scope guardrail).
 
 from __future__ import annotations
 
+from twinkit import fluids
+
 from .anatomy import BOARDS, BOARDS_PER_RACK, GPUS_PER_BOARD, board_regions
 from .leveling import L
 from .models import PowerOnState
 
-# Illustrative coolant: a propylene-glycol/water mix of the PG25 class.
-COOLANT_CP_J_PER_KG_K = 3800.0
-COOLANT_DENSITY_KG_PER_L = 1.02
+#: The coolant is of the PG25 class. Its properties are read from the shared
+#: table: Dow's typical properties for DOWFROST at 30 % propylene glycol by
+#: volume (``twinkit.fluids.DOWFROST_30V``), the nearest table to PG25 that
+#: was opened. Neither Dell nor the table says what PG25 itself measures.
+COOLANT_FLUID = fluids.DOWFROST_30V
+#: Temperature the properties are read at. Illustrative: a mid-loop coolant
+#: temperature, and a printed row of the table (so nothing is interpolated).
+COOLANT_DESIGN_TEMP_C = 40.0
+COOLANT_CP_J_PER_KG_K = fluids.cp(COOLANT_FLUID, COOLANT_DESIGN_TEMP_C) * 1000.0
+COOLANT_DENSITY_KG_PER_L = fluids.rho(COOLANT_FLUID, COOLANT_DESIGN_TEMP_C) / 1000.0
 DESIGN_FLOW_LPM = 450
 
 #: The plant that runs before anything is powered, and never stops.

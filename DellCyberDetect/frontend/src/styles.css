@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -631,4 +618,57 @@ select:hover {
 }
 .app.dell .tour-page {
   grid-row: 2 / -1;
+}
+
+/* DCI-153: the restore-point panel (slow-start scenario). */
+.restore-panel {
+  margin-top: 12px;
+}
+.restore-panel h3 {
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+.restore-panel .rp-row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 2fr 1fr;
+  gap: 8px;
+  padding: 3px 4px;
+  font-size: 13px;
+  align-items: center;
+}
+.restore-panel .rp-head {
+  font-weight: 600;
+  font-size: 12px;
+}
+.restore-panel .rp-advised {
+  outline: 2px solid var(--accent);
+  border-radius: 3px;
+}
+.restore-panel .rp-naive {
+  outline: 2px dashed var(--txt-dim);
+  border-radius: 3px;
+}
+.restore-panel .rp-bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.restore-panel .rp-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--dell-track);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.restore-panel .rp-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.restore-panel .rp-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+  font-size: 13px;
 }

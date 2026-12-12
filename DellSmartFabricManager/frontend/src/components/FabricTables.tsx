@@ -1,4 +1,4 @@
-import type { IntentState, LinkState } from "../types";
+import type { IntentState, LinkState, RecablingPlan } from "../types";
 
 // The fabric as two tables: one row per leaf-to-spine link and one per
 // switch. The counters in the telemetry panel are all derived from these
@@ -34,6 +34,70 @@ function LinkRow({ l }: { l: LinkState }) {
   );
 }
 
+const ACTION: Record<string, string> = {
+  unplug: "unplug and hold",
+  plug: "plug in",
+  remove: "take out",
+};
+
+const leaves = (ids: string[]) => (ids.length ? ids.map(short).join(", ") : "none");
+
+// DCI-159: the mismatch table turned into an order of work. Every misplaced
+// end moves once; the start of each cycle is chosen so no leaf loses its last
+// uplink while a cable end is in a technician's hand.
+function RecablePlanTable({ plan }: { plan: RecablingPlan }) {
+  return (
+    <table className="fabric-table recable-plan" style={{ marginTop: 18 }}>
+      <caption>
+        Recabling plan, from the manager's last reading: {plan.misplacedEnds} misplaced
+        end{plan.misplacedEnds === 1 ? "" : "s"} in {plan.cycles.length} cycle
+        {plan.cycles.length === 1 ? "" : "s"}
+        {plan.chains.length ? ` and ${plan.chains.length} chain${plan.chains.length === 1 ? "" : "s"}` : ""},{" "}
+        {plan.cableMoves} cable move{plan.cableMoves === 1 ? "" : "s"}, {plan.swaps} swap
+        {plan.swaps === 1 ? "" : "s"}.{" "}
+        {plan.starts.map((s) => (
+          <span key={s.start}>
+            Start at {s.start}:{" "}
+            {s.avoidsDarkLeaf
+              ? s.startsThatDarkenALeaf.length
+                ? `starting at ${s.startsThatDarkenALeaf.join(" or ")} would leave a leaf with no uplink.`
+                : "every start keeps each leaf on at least one uplink; the tie goes to blueprint order."
+              : "every start leaves a leaf with no uplink for a moment; this one does least harm."}{" "}
+          </span>
+        ))}
+        {plan.procedure}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">action</th>
+          <th scope="col">leaf port</th>
+          <th scope="col">cable to</th>
+          <th scope="col">ends in hand</th>
+          <th scope="col">leaves with no uplink</th>
+          <th scope="col">leaves on one spine</th>
+        </tr>
+      </thead>
+      <tbody>
+        {plan.moves.map((m, i) => (
+          <tr key={i}>
+            <td>
+              {ACTION[m.action]}
+              {m.note && <div className="fabric-note">{m.note}</div>}
+            </td>
+            <th scope="row">{m.port}</th>
+            <td>{m.cable}</td>
+            <td>{m.endsOut}</td>
+            <td className={m.leavesWithNoUplink.length ? "fabric-drift" : ""}>
+              {leaves(m.leavesWithNoUplink)}
+            </td>
+            <td>{leaves(m.leavesOneSpineFromIsolation)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function FabricTables({ state }: { state: IntentState }) {
   return (
     <div className="fabric-wrap">
@@ -57,6 +121,7 @@ export function FabricTables({ state }: { state: IntentState }) {
           ))}
         </tbody>
       </table>
+      {state.recablingPlan && <RecablePlanTable plan={state.recablingPlan} />}
       <table className="fabric-table" style={{ marginTop: 18 }}>
         <caption>
           The six switches at this step. Lines typed by hand are lines on a

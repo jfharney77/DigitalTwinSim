@@ -4,7 +4,7 @@
 export type Product =
   | "powerstore" | "powermax" | "powerscale" | "objectscale"
   | "powerflex" | "exascale";
-export type DriveClass = "nvme" | "ssd" | "hdd";
+export type DriveClass = "nvme" | "ssd" | "hdd" | "qlc";
 export type Protection = "raid5" | "raid6" | "mirror" | "ec8+2" | "ec16+4";
 export type Srdf = "off" | "sync" | "async";
 
@@ -66,6 +66,10 @@ export interface Scenario {
   durationH: number;
   events: SimEvent[];
   flash: FlashSettings | null;
+  /** How p99 is computed (DCI-070): "fixed" is 3 × the mean, "pk" reads it off the queue. */
+  queueTail: "fixed" | "pk";
+  /** Service-time variability c² for "pk", 0 to 1; null is the product's constant. */
+  serviceScv: number | null;
 }
 
 export type RuleLevel = "ok" | "warning" | "error";
@@ -118,6 +122,11 @@ export interface SimState {
   wearPctPerYear: number;
   yearsToRatedWear: number | null;
   wearPct: number;
+  serviceMs: number;
+  queueFactor: number;
+  rebuildFactor: number;
+  addedMs: number;
+  rhoClamp: number;
 }
 
 export interface LogEntry {

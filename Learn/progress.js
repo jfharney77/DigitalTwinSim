@@ -28,8 +28,17 @@
   "use strict";
 
   var FORMAT = "learn-progress";
-  var FORMAT_VERSION = 1;
+  // 2 (DCI-059): a record may carry `tourAnswers`, each reader's first answer
+  // to the twins' tour questions. A format-1 file reads exactly as before.
+  var FORMAT_VERSION = 2;
   var STORAGE_KEY = "learn-progress-v1"; // the key learn.js reads and writes
+  // The twins' TourPlayer keeps first answers here (packages/twin-ui/src/
+  // components/tour/tourAnswers.ts). On the hosted site the twins and the
+  // course share one origin, so the export reads them directly; in
+  // development a twin's "Save my answers" file is imported instead.
+  var TOUR_ANSWERS_KEY = "twinsim-tour-answers-v1";
+  var TOUR_FORMAT = "twinsim-tour-answers";
+  var MAX_TOUR_ANSWERS = 2000;
   var MAX_BYTES = 2 * 1024 * 1024;       // a real record is a few kilobytes
 
   var has = Object.prototype.hasOwnProperty;
@@ -208,6 +217,68 @@
     return { progress: out, dropped: dropped };
   }
 
+  // ---- tour answers (DCI-059) -------------------------------------------------
+  // One entry per question a reader answered in a twin's tour: which twin,
+  // tour, step and question (qhash: a hash of the prompt and choices), the
+  // choice, whether it was right, the day, and the question's own text so the
+  // teacher page can name it. No name and nothing the reader typed.
+  var TWIN = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$/;
+  var QHASH = /^[0-9a-f]{8}$/;
+  function isIndex(v, lo) { return typeof v === "number" && Math.floor(v) === v && v >= lo && v < 100; }
+  function shortText(v, n) { return typeof v === "string" && v.length <= n; }
+
+  function tourAnswerKey(e) { return e.twin + "/" + e.tourId + "/" + e.stepId + "@" + e.qhash; }
+
+  // A clean copy of one entry, or null when any field is missing or not the
+  // type the tour player writes. Extra fields are left out.
+  function cleanTourAnswer(e) {
+    if (!isObject(e)) return null;
+    if (!(typeof e.twin === "string" && TWIN.test(e.twin) && !UNSAFE[e.twin])) return null;
+    if (!(typeof e.tourId === "string" && safeId(e.tourId) && typeof e.stepId === "string" && safeId(e.stepId))) return null;
+    if (!(typeof e.qhash === "string" && QHASH.test(e.qhash))) return null;
+    if (!isIndex(e.choice, 0) || typeof e.correct !== "boolean" || !isIndex(e.key, -1)) return null;
+    if (!(typeof e.at === "string" && DATE.test(e.at))) return null;
+    if (!shortText(e.prompt, 1000) || !Array.isArray(e.choices) || e.choices.length < 1 || e.choices.length > 12) return null;
+    for (var i = 0; i < e.choices.length; i++) if (!shortText(e.choices[i], 500)) return null;
+    if (e.choice >= e.choices.length || e.key >= e.choices.length) return null;
+    if (e.correct !== (e.choice === e.key)) return null;
+    return {
+      twin: e.twin, tourId: e.tourId, stepId: e.stepId, qhash: e.qhash, choice: e.choice, correct: e.correct,
+      at: e.at, prompt: e.prompt, choices: e.choices.slice(), key: e.key
+    };
+  }
+
+  // Accepts the array a file carries or the map the twins store (key -> entry).
+  // Returns { list, dropped }: clean entries sorted by key, one per key, the
+  // earliest day kept (the first answer is the one measured; on a tie the
+  // one met first stays), and how many entries were left out as malformed.
+  function normaliseTourAnswers(raw) {
+    var items = Array.isArray(raw) ? raw : isObject(raw) ? keysOf(raw).map(function (k) { return raw[k]; }) : [];
+    var byKey = {}, dropped = 0;
+    items.slice(0, MAX_TOUR_ANSWERS).forEach(function (item) {
+      var e = cleanTourAnswer(item);
+      if (!e) { dropped++; return; }
+      var k = tourAnswerKey(e);
+      if (!has.call(byKey, k) || e.at < byKey[k].at) byKey[k] = e;
+    });
+    dropped += Math.max(0, items.length - MAX_TOUR_ANSWERS);
+    return { list: keysOf(byKey).map(function (k) { return byKey[k]; }), dropped: dropped };
+  }
+
+  // What the twins store: the same entries as a map by key.
+  function tourAnswerMap(list) {
+    var out = {};
+    normaliseTourAnswers(list).list.forEach(function (e) { out[tourAnswerKey(e)] = e; });
+    return out;
+  }
+
+  // Both sides' entries, one per key, the earlier day kept; on the same day
+  // the local one stays.
+  function mergeTourAnswers(local, incoming) {
+    var a = normaliseTourAnswers(local).list, b = normaliseTourAnswers(incoming).list;
+    return normaliseTourAnswers(a.concat(b)).list;
+  }
+
   function courseIndex(course) {
     var byId = {};
     ((course && course.modules) || []).forEach(function (m) { byId[m.id] = m; });
@@ -250,6 +321,10 @@
       titles: titles,
       progress: clean
     };
+    // Optional: a reader who never answered a tour question exports the same
+    // fields a format-1 record had.
+    var answers = normaliseTourAnswers(opts.tourAnswers).list;
+    if (answers.length) record.tourAnswers = answers;
     record.contentHash = hashOf(record);
     return record;
   }
@@ -271,15 +346,20 @@
   //   unknown       modules it holds that this course does not have: kept,
   //                 never dropped, and listed for the reader
   //   dropped       fields the course does not write, left out of `progress`
+  //   tourAnswers   the tour answers it carries (format 2), cleaned
+  //   kind          "progress", or "tour-answers" for a twin's "Save my
+  //                 answers" file, which carries answers and no progress
   function readRecord(text, course) {
     var report = {
       ok: false, errors: [], intact: false, sameCourse: false, record: null, progress: {},
-      learner: "", exportedAt: "", course: null, titles: {}, unknown: [], known: [], dropped: []
+      learner: "", exportedAt: "", course: null, titles: {}, unknown: [], known: [], dropped: [],
+      kind: "progress", tourAnswers: [], tourAnswersDropped: 0
     };
     if (typeof text !== "string" || !text.trim()) { report.errors.push("The file is empty."); return report; }
     if (text.length > MAX_BYTES) { report.errors.push("The file is too large to be a progress record."); return report; }
     var data;
     try { data = JSON.parse(text); } catch (e) { report.errors.push("The file is not valid JSON."); return report; }
+    if (isObject(data) && data.format === TOUR_FORMAT) return readTourAnswersFile(data, report);
     if (!isObject(data) || data.format !== FORMAT) {
       report.errors.push("This is not a Learn progress file.");
       return report;
@@ -323,6 +403,29 @@
       if (byId[id]) report.known.push(id);
       else report.unknown.push({ id: id, title: report.titles[id] || "" });
     });
+    if (has.call(data, "tourAnswers")) {
+      var t = normaliseTourAnswers(data.tourAnswers);
+      report.tourAnswers = t.list;
+      report.tourAnswersDropped = t.dropped;
+    }
+    report.ok = true;
+    return report;
+  }
+
+  // A twin's "Save my answers" file (development only, where each twin is its
+  // own origin). It has no fingerprint and no progress: only answers.
+  function readTourAnswersFile(data, report) {
+    report.kind = "tour-answers";
+    if (typeof data.formatVersion !== "number" || data.formatVersion !== 1) {
+      report.errors.push("This tour answers file is a format these pages do not read.");
+      return report;
+    }
+    if (!Array.isArray(data.tourAnswers)) { report.errors.push("The file holds no tour answers."); return report; }
+    var t = normaliseTourAnswers(data.tourAnswers);
+    report.tourAnswers = t.list;
+    report.tourAnswersDropped = t.dropped;
+    report.record = data;
+    report.exportedAt = typeof data.savedAt === "string" ? data.savedAt.slice(0, 40) : "";
     report.ok = true;
     return report;
   }
@@ -397,7 +500,9 @@
   // record's name when this browser has none, and the titles of modules the
   // course no longer has (kept beside the progress so they can be listed and
   // exported again). `report` is what readRecord returned.
-  function applyImport(local, localTitles, report) {
+  // `localTourAnswers` is what the twins stored in this browser (a map or a
+  // list); the result's `tourAnswers` is the merged map to store back.
+  function applyImport(local, localTitles, report, localTourAnswers) {
     var incoming = normalise(report.progress).progress;
     if (report.learner) incoming.learner = report.learner;
     var titles = {};
@@ -407,7 +512,10 @@
       });
     }
     (report.unknown || []).forEach(function (u) { if (u.title && !titles[u.id]) titles[u.id] = u.title; });
-    return { progress: merge(local, incoming), titles: titles };
+    return {
+      progress: merge(local, incoming), titles: titles,
+      tourAnswers: tourAnswerMap(mergeTourAnswers(localTourAnswers, report.tourAnswers))
+    };
   }
 
   function sameState(a, b) {
@@ -487,6 +595,9 @@
   return {
     FORMAT: FORMAT, FORMAT_VERSION: FORMAT_VERSION, STORAGE_KEY: STORAGE_KEY,
     sha256Hex: sha256Hex, canonical: canonical, hashOf: hashOf, courseHash: courseHash, shortHash: shortHash,
+    TOUR_ANSWERS_KEY: TOUR_ANSWERS_KEY, TOUR_FORMAT: TOUR_FORMAT,
+    tourAnswerKey: tourAnswerKey, normaliseTourAnswers: normaliseTourAnswers, tourAnswerMap: tourAnswerMap,
+    mergeTourAnswers: mergeTourAnswers,
     normalise: normalise, exportRecord: exportRecord, serialise: serialise, fileName: fileName,
     readRecord: readRecord, merge: merge, applyImport: applyImport, sameState: sameState, summarise: summarise
   };

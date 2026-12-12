@@ -3,15 +3,410 @@
     "/api/simulate": [
       {
         "config": {
-          "platform": "xr8000", "cpuTdpW": 205, "thermalConfig": "standard",
-          "dimms": 8, "driveType": "ssd", "drives": 2, "accelsSingleWide": 2,
-          "ioCardW": 100, "psuCount": 1, "psuCapacityW": 800, "redundancy": "1+0"
+          "platform": "xr8000",
+          "cpuTdpW": 205,
+          "thermalConfig": "standard",
+          "dimms": 8,
+          "driveType": "ssd",
+          "drives": 2,
+          "accelsSingleWide": 2,
+          "ioCardW": 100,
+          "psuCount": 1,
+          "psuCapacityW": 800,
+          "redundancy": "1+0"
         },
-        "workload": { "cpuPct": 85, "memPct": 50, "storagePct": 10, "accelPct": 60 },
-        "environment": { "inletC": 25, "altitudeM": 0, "dust": "moderate", "filterMonths": 0, "vibration": "none" },
+        "workload": {
+          "cpuPct": 85,
+          "memPct": 50,
+          "storagePct": 10,
+          "accelPct": 60
+        },
+        "environment": {
+          "inletC": 25,
+          "altitudeM": 0,
+          "dust": "moderate",
+          "filterMonths": 0,
+          "vibration": "none"
+        },
         "durationS": 900,
         "events": []
       }
+    ],
+    "/api/spares": [
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr8000",
+            "cpuTdpW": 205,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "ssd",
+            "drives": 2,
+            "accelsSingleWide": 2,
+            "ioCardW": 100,
+            "psuCount": 1,
+            "psuCapacityW": 800,
+            "redundancy": "1+0",
+            "access": "front",
+            "accelsDoubleWide": 0,
+            "gpuModel": "a30",
+            "optics": "sfp",
+            "storageMedia": "e3s"
+          },
+          "workload": {
+            "cpuPct": 85,
+            "memPct": 50,
+            "storagePct": 10,
+            "accelPct": 60
+          },
+          "environment": {
+            "inletC": 25,
+            "altitudeM": 0,
+            "dust": "moderate",
+            "filterMonths": 0,
+            "vibration": "none"
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
+      },
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr8000",
+            "cpuTdpW": 205,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "ssd",
+            "drives": 2,
+            "accelsSingleWide": 2,
+            "ioCardW": 100,
+            "psuCount": 1,
+            "psuCapacityW": 800,
+            "redundancy": "1+0",
+            "access": "front",
+            "accelsDoubleWide": 0,
+            "gpuModel": "a30",
+            "optics": "sfp",
+            "storageMedia": "e3s"
+          },
+          "workload": {
+            "cpuPct": 85,
+            "memPct": 50,
+            "storagePct": 10,
+            "accelPct": 60
+          },
+          "environment": {
+            "inletC": 38.0,
+            "altitudeM": 0,
+            "dust": "moderate",
+            "filterMonths": 0.0,
+            "vibration": "none"
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
+      },
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr8000",
+            "cpuTdpW": 205,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "ssd",
+            "drives": 2,
+            "accelsSingleWide": 2,
+            "ioCardW": 100,
+            "psuCount": 1,
+            "psuCapacityW": 800,
+            "redundancy": "1+0",
+            "access": "front",
+            "accelsDoubleWide": 0,
+            "gpuModel": "a30",
+            "optics": "sfp",
+            "storageMedia": "e3s"
+          },
+          "workload": {
+            "cpuPct": 85,
+            "memPct": 50,
+            "storagePct": 10,
+            "accelPct": 60
+          },
+          "environment": {
+            "inletC": -15.0,
+            "altitudeM": 0,
+            "dust": "clean",
+            "filterMonths": 0.0,
+            "vibration": "none"
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
+      },
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr8000",
+            "cpuTdpW": 205,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "ssd",
+            "drives": 2,
+            "accelsSingleWide": 2,
+            "ioCardW": 100,
+            "psuCount": 1,
+            "psuCapacityW": 800,
+            "redundancy": "1+0",
+            "access": "front",
+            "accelsDoubleWide": 0,
+            "gpuModel": "a30",
+            "optics": "sfp",
+            "storageMedia": "e3s"
+          },
+          "workload": {
+            "cpuPct": 100,
+            "memPct": 80,
+            "storagePct": 50,
+            "accelPct": 100
+          },
+          "environment": {
+            "inletC": 30.0,
+            "altitudeM": 0,
+            "dust": "heavy",
+            "filterMonths": 6.0,
+            "vibration": "none"
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
+      },
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr8000",
+            "cpuTdpW": 205,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "ssd",
+            "drives": 2,
+            "accelsSingleWide": 2,
+            "ioCardW": 100,
+            "psuCount": 1,
+            "psuCapacityW": 800,
+            "redundancy": "1+0",
+            "access": "front",
+            "accelsDoubleWide": 0,
+            "gpuModel": "a30",
+            "optics": "sfp",
+            "storageMedia": "e3s"
+          },
+          "workload": {
+            "cpuPct": 100,
+            "memPct": 80,
+            "storagePct": 50,
+            "accelPct": 100
+          },
+          "environment": {
+            "inletC": 30.0,
+            "altitudeM": 0,
+            "dust": "moderate",
+            "filterMonths": 0.0,
+            "vibration": "none"
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
+      },
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr8000",
+            "cpuTdpW": 185,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "hdd",
+            "drives": 4,
+            "accelsSingleWide": 0,
+            "ioCardW": 25,
+            "psuCount": 2,
+            "psuCapacityW": 1100,
+            "redundancy": "1+1",
+            "access": "front",
+            "accelsDoubleWide": 0,
+            "gpuModel": "a30",
+            "optics": "sfp",
+            "storageMedia": "e3s"
+          },
+          "workload": {
+            "cpuPct": 60,
+            "memPct": 75,
+            "storagePct": 70,
+            "accelPct": 0
+          },
+          "environment": {
+            "inletC": 30.0,
+            "altitudeM": 0,
+            "dust": "moderate",
+            "filterMonths": 0.0,
+            "vibration": "vehicle"
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
+      },
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr8000",
+            "cpuTdpW": 205,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "ssd",
+            "drives": 2,
+            "accelsSingleWide": 2,
+            "ioCardW": 100,
+            "psuCount": 1,
+            "psuCapacityW": 800,
+            "redundancy": "1+0",
+            "access": "front",
+            "accelsDoubleWide": 0,
+            "gpuModel": "a30",
+            "optics": "sfp",
+            "storageMedia": "e3s"
+          },
+          "workload": {
+            "cpuPct": 85,
+            "memPct": 50,
+            "storagePct": 10,
+            "accelPct": 60
+          },
+          "environment": {
+            "inletC": 35.0,
+            "altitudeM": 2500,
+            "dust": "moderate",
+            "filterMonths": 0.0,
+            "vibration": "none"
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
+      },
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr7620",
+            "cpuTdpW": 165,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "ssd",
+            "drives": 4,
+            "accelsSingleWide": 0,
+            "ioCardW": 50,
+            "psuCount": 2,
+            "psuCapacityW": 1400,
+            "redundancy": "1+0",
+            "access": "front",
+            "accelsDoubleWide": 2,
+            "gpuModel": "a30",
+            "optics": "qsfp85",
+            "storageMedia": "e3s"
+          },
+          "workload": {
+            "cpuPct": 50,
+            "memPct": 60,
+            "storagePct": 40,
+            "accelPct": 100
+          },
+          "environment": {
+            "inletC": 35.0,
+            "altitudeM": 0,
+            "dust": "clean",
+            "filterMonths": 0.0,
+            "vibration": "none"
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
+      },
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr8000",
+            "cpuTdpW": 205,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "ssd",
+            "drives": 2,
+            "accelsSingleWide": 2,
+            "ioCardW": 100,
+            "psuCount": 1,
+            "psuCapacityW": 800,
+            "redundancy": "1+0",
+            "access": "front",
+            "accelsDoubleWide": 0,
+            "gpuModel": "a30",
+            "optics": "sfp",
+            "storageMedia": "e3s"
+          },
+          "workload": {
+            "cpuPct": 100,
+            "memPct": 80,
+            "storagePct": 50,
+            "accelPct": 100
+          },
+          "environment": {
+            "inletC": 38.0,
+            "altitudeM": 0,
+            "dust": "heavy",
+            "filterMonths": 6.0,
+            "vibration": "none"
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
+      }
+    ]
+  },
+  "params": {
+    "platform": [
+      "xr7620"
     ]
   }
 }

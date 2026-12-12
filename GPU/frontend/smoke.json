@@ -178,7 +178,7 @@
       ],
       "text": [
         "B200 (GB200",
-        "NVLink 5 × 18",
+        "NVLink 5 \u00d7 18",
         "18 fifth-generation NVLink ports"
       ]
     },
@@ -293,6 +293,51 @@
         "click": "button:text-is('Step')",
         "watch": ".phase",
         "times": 2
+      }
+    },
+    {
+      "hash": "#droop",
+      "name": "sim-droop",
+      "svg": true,
+      "visible": [
+        ".droop-panel",
+        "svg.droop-strip",
+        ".droop-strip .th-die",
+        ".droop-table",
+        ".droop-trace-worst"
+      ],
+      "text": [
+        "Voltage droop",
+        "shortest ramp inside the budget",
+        "sag past the load line",
+        "this trace's worst edge",
+        "illustrative"
+      ],
+      "play": {
+        "click": "button.droop-beat:text-is('The step')",
+        "watch": ".droop-beyond",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#wear",
+      "name": "sim-wear",
+      "svg": true,
+      "visible": [
+        ".thermal-panel",
+        ".wear-toggle",
+        ".wear-ledger",
+        ".thermal-strip .th-wear"
+      ],
+      "text": [
+        "life at this run's rate",
+        "(estimate)",
+        "Not a prediction for any real part"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
       }
     }
   ]

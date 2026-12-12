@@ -107,7 +107,17 @@ export interface JobState {
   evictions: number;
   waitedMinutes: number;
   entitled: boolean;
+  // GET /api/checkpointing only (CheckpointJobState): why the workload
+  // checkpoints when it does, and what its writes have cost.
+  quotaState?: QuotaState | null;
+  interruptMeanMinutes?: number | null;
+  periodicWrites?: boolean;
+  wasteRate?: number | null;
+  checkpointWrites?: number;
+  checkpointingGpuMinutes?: number;
 }
+
+export type QuotaState = "borrowing" | "inquota";
 
 export interface ProjectState {
   id: ProjectId;
@@ -134,6 +144,8 @@ export interface PolicyCounters {
   lostGpuMinutes: number;
   usefulGpuMinutes: number;
   idleGpuMinutes: number;
+  // GET /api/checkpointing only.
+  checkpointingGpuMinutes?: number;
 }
 
 export interface ScheduleState {
@@ -167,6 +179,51 @@ export interface ScheduleState {
   // A lab run only: the policy this trace follows. Absent on the fixed
   // traces, which follow Run:ai's.
   policy?: PolicyId;
+  // GET /api/checkpointing only: GPU-minutes spent writing checkpoints, the
+  // fourth term of the ledger. Absent where a write is free.
+  checkpointingGpuMinutes?: number;
+}
+
+// The interval model served beside the checkpointing trace
+// (backend/app/models.py, CheckpointModel). Every input is an estimate and
+// carries its own basis.
+export interface CheckpointEstimate {
+  id: string;
+  symbol: string;
+  name: string;
+  value: number;
+  unit: string;
+  basis: string;
+}
+
+export interface IntervalRow {
+  quotaState: QuotaState;
+  gpus: number;
+  interruptMeanMinutes: number;
+  approximation: "young" | "daly";
+  optimalIntervalMinutes: number;
+  wasteAtHabits: number[];
+  wasteAtOptimum: number;
+}
+
+export interface CheckpointModel {
+  policy: "young";
+  writeMinutes: number;
+  borrowMeanMinutes: number;
+  gpuMtbfHours: number;
+  reclaimsObserved: number;
+  borrowedMinutesBeforeReclaim: number;
+  estimates: CheckpointEstimate[];
+  habitMinutes: number[];
+  rows: IntervalRow[];
+  borrowerIntervalMinutes: number;
+  expectedLossMinutes: number;
+  fixedIntervalMinutes: number;
+  fixedExpectedLossMinutes: number;
+  lostGpuMinutes: number;
+  checkpointingGpuMinutes: number;
+  fixedLostGpuMinutes: number;
+  caveats: string[];
 }
 
 export interface PolicyInfo {
@@ -203,6 +260,10 @@ export interface ScheduleResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+}
+
+export interface CheckpointResponse extends ScheduleResponse {
+  checkpointing: CheckpointModel;
 }
 
 export interface CatalogOption {
@@ -291,4 +352,140 @@ export interface Explain {
   title: string;
   equation: string;
   explanation: string;
+}
+
+// Node topology (DCI-103): GET /api/topology. The states extend the trace's
+// own; every field below is computed by the backend from its tables.
+export type Placement = "flat" | "node";
+
+export interface ConsolidationDecision {
+  gang: string;
+  node: number;
+  movers: string[];
+  costGpuMinutes: number;
+  benefitGpuMinutes: number;
+  moved: boolean;
+}
+
+export interface TopologyJobState extends JobState {
+  nodes: number[];
+  straddles: boolean;
+  commFraction: number | null;
+  stepSlowdown: number | null;
+  moves: number;
+  consolidationLostGpuMinutes: number;
+}
+
+export interface TopologyState extends ScheduleState {
+  placement: Placement;
+  gangsStraddling: number;
+  gpusStrandedForGangs: number;
+  consolidationLostGpuMinutes: number;
+  straddleCostGpuMinutes: number;
+  consolidations: ConsolidationDecision[];
+  placementNote: string;
+}
+
+export interface GangCrossover {
+  jobId: string;
+  gpus: number;
+  workMinutes: number;
+  commFraction: number;
+  sigmaHierarchical: number;
+  sigmaFlatRing: number;
+  waitWorthHierarchicalMinutes: number;
+  waitWorthFlatRingMinutes: number;
+}
+
+export interface FragmentationRow {
+  load: number;
+  placement: string;
+  waitGangMinutes: number;
+  waitSmallerMinutes: number;
+  strandedShare: number;
+  straddlingShare: number;
+}
+
+export interface TopologyModel {
+  scenario: string;
+  placement: Placement;
+  consolidate: boolean;
+  nvlinkGbPerS: number;
+  scaleOutGbPerS: number;
+  linkRatio: number;
+  ratioFlatRingTwoServers: number;
+  ratioHierarchicalTwoServers: number;
+  restartMinutes: number;
+  gangs: GangCrossover[];
+  estimates: CheckpointEstimate[];
+  fragmentation: FragmentationRow[];
+  consolidation: {
+    label: string;
+    waitGangMinutes: number;
+    waitSmallerMinutes: number;
+    lostShareOfBusy: number;
+    movesPerDay: number;
+  }[];
+  simulatedHours: number;
+  ctmcExact: number;
+  ctmcSimulated: number;
+  caveats: string[];
+}
+
+export interface TopologyResponse extends ScheduleResponse {
+  trace: TopologyState[];
+  topology: TopologyModel;
+}
+
+// A power budget for the pool (DCI-128): GET /api/power.
+export interface PowerWorkload {
+  id: string;
+  gpus: number;
+  quotaStatus: "in" | "over";
+  pinned: boolean;
+  memBound: number;
+  duty: number;
+  phi: number;
+  capWPerGpu: number;
+  rate: number;
+  marginalPerKw: number;
+}
+
+export interface PowerPolicyResult {
+  policy: string;
+  name: string;
+  throughputFraction: number;
+  powerW: number;
+  feasible: boolean;
+  capW: number | null;
+}
+
+export interface PowerStep {
+  step: number;
+  clock: string;
+  gpusIdle: number;
+  fullW: number;
+  budgetW: number;
+  poolW: number;
+  feasible: boolean;
+  lambdaPerKw: number | null;
+  throughputFraction: number;
+  workloads: PowerWorkload[];
+  wattsWastedAtBarriers: number;
+  policies: PowerPolicyResult[];
+  evictId: string | null;
+  evictIdleFraction: number | null;
+  evictPoweredDownFraction: number | null;
+}
+
+export interface PowerModel {
+  budgetPct: number;
+  policy: string;
+  estimates: CheckpointEstimate[];
+  caveats: string[];
+}
+
+export interface PowerResponse {
+  steps: PowerStep[];
+  power: PowerModel;
 }

@@ -3,6 +3,10 @@ import type { Viz } from "@twinsim/twin-ui";
 // models in backend/app/models.py (snake_case → camelCase).
 
 export type IrcPolicy = "coordinated" | "uncoordinated";
+/** What the coordinated controller does once the chillers have stopped. */
+export type OutagePolicy = "hold-target" | "flat-cap";
+export type TankKind = "mixed" | "stratified";
+export type UpsLoad = "cdu_pumps" | "facility_pumps";
 
 export const MAX_TRAY_GROUPS = 6;
 export const PUMP_COUNTS = [2, 3];
@@ -13,6 +17,7 @@ export interface CduConfig {
   flowSetpointLpm: number;
   minSupplyC: number;
   policy: IrcPolicy;
+  outagePolicy: OutagePolicy;
 }
 
 export interface Workload {
@@ -26,6 +31,11 @@ export interface Environment {
   facilityFlowPct: number;
   /** Fouling added to the exchanger's clean resistance, % (0–400). */
   hxFoulingPct: number;
+  /** Facility water that keeps circulating after the chillers stop, litres. */
+  facilityVolumeL: number;
+  tank: TankKind;
+  /** Which pumps the UPS carries through a utility loss. */
+  ups: UpsLoad[];
 }
 
 export type EventAction =
@@ -38,7 +48,11 @@ export type EventAction =
   | "fail-pump"
   | "restore-pump"
   | "add-tray-group"
-  | "remove-tray-group";
+  | "remove-tray-group"
+  | "chiller-trip"
+  | "utility-loss"
+  | "chiller-restore"
+  | "set-branch-fouling";
 
 export interface SimEvent {
   atS: number;
@@ -47,12 +61,68 @@ export interface SimEvent {
   value?: number | null;
 }
 
+/** The rack manifold as a hydraulic network (DCI-068). Absent = one stream. */
+export interface Manifold {
+  enabled: boolean;
+  layout: "direct" | "reverse";
+  headerDMm: number;
+  tapPitchM: number;
+  kTee: number;
+  branchDpKpa: number;
+  branchFactor: number[];
+  balance: boolean;
+  closure: "flow" | "curve";
+  headerScale: number;
+}
+
+export const DEFAULT_MANIFOLD: Manifold = {
+  enabled: true, layout: "reverse", headerDMm: 47, tapPitchM: 0.3, kTee: 0.3,
+  branchDpKpa: 50, branchFactor: [1, 1, 1, 1, 1, 1], balance: false,
+  closure: "flow", headerScale: 1,
+};
+
+export type StationId = "synthetic" | "phoenix" | "london" | "singapore" | "stockholm";
+
+/** Ask for the year view (DCI-079). */
+export interface EconomizerRequest {
+  station: StationId;
+  mode: "setpoint" | "derived";
+  heatKw?: number | null;
+  approachK?: number | null;
+  riseK?: number | null;
+  etaC?: number | null;
+}
+
+export interface EconomizerYear {
+  station: string;
+  stationName: string;
+  source: string;
+  period: string;
+  hours: number;
+  mode: "setpoint" | "derived";
+  tReqC: number;
+  heatKw: number;
+  approachK: number;
+  riseK: number;
+  etaC: number;
+  chillerOffH: number;
+  trimH: number;
+  fullChillerH: number;
+  chillerMwh: number;
+  dewRiskH: number;
+  dewPointC: number;
+  warmestBinC: number;
+  curve: { tReqC: number; chillerOffH: number; chillerMwh: number }[];
+}
+
 export interface Scenario {
   config: CduConfig;
   workload: Workload;
   environment: Environment;
   durationS: number;
   events: SimEvent[];
+  manifold?: Manifold | null;
+  economizer?: EconomizerRequest | null;
 }
 
 export type RuleLevel = "ok" | "warning" | "error";
@@ -107,7 +177,30 @@ export interface SimState {
   deliveredKwh: number;
   dewMarginC: number;
   floorActive: boolean;
+  /** Ride-through: false while the chillers are stopped. */
+  facilityCooling: boolean;
+  facilityPumpsOn: boolean;
+  /** Circulating facility water during an outage; null otherwise. */
+  facilityWaterC: number | null;
+  facilityStoredKj: number | null;
+  /** Closed-form seconds left to the silicon target at this tick's heat. */
+  rideThroughS: number | null;
+  /** Seconds left until the facility water passes the CDU's rated inlet. */
+  ratedLeftS: number | null;
+  heatBudgetKj: number | null;
+  /** Work since the chillers stopped, in seconds of uncapped running. */
+  workFullS: number | null;
   regionTemps: Record<string, number>;
+  /** The manifold (DCI-068); present only when the run carries one. */
+  bankFlowLpm?: number[];
+  bankOutletC?: number[];
+  bankChipC?: number[];
+  manifoldDpKpa?: number;
+  manifoldHydraulicW?: number;
+  manifoldEpsilon?: number;
+  worstBank?: number | null;
+  hottestBank?: number | null;
+  flowSpreadPct?: number;
 }
 
 export interface LogEntry {
@@ -124,6 +217,14 @@ export interface Summary {
   cappedSeconds: number;
   trips: number;
   deliveredKwh: number;
+  rideThroughMin: number | null;
+  ratedMin: number | null;
+  siliconTargetAtS: number | null;
+  facilityLimitAtS: number | null;
+  siliconTripAtS: number | null;
+  workFullS: number | null;
+  tripped: boolean;
+  economizer?: EconomizerYear | null;
 }
 
 export interface SimResponse {
@@ -203,4 +304,48 @@ export interface ConstantInfo {
 
 export interface ConstantsResponse {
   constants: Record<string, ConstantInfo>;
+}
+
+// --- The leak bench (DCI-123) ---------------------------------------------
+
+export interface LeakRequest {
+  leakMlMin: number;
+  leakStartH: number;
+  days: number;
+  seed: number;
+  realistic: boolean;
+}
+
+export interface LeakRun {
+  request: LeakRequest;
+  detectors: {
+    id: string;
+    label: string;
+    thresholdMl: number;
+    minRateMlMin: number;
+    alarmH: number | null;
+    falseAlarmH: number | null;
+  }[];
+  fHat: number;
+  series: {
+    tH: number;
+    utilPct: number;
+    pressureBarg: number;
+    tankLiquidL: number;
+    leakedL: number;
+    statMl: (number | null)[];
+    marginNowL: number;
+    marginColdL: number;
+    marginFullL: number;
+  }[];
+  alarmLiquidL: number;
+  coldZeroH: number | null;
+  fullZeroH: number | null;
+  states: {
+    state: string;
+    meanCoolantC: number;
+    pressureBarg: number;
+    tankLiquidL: number;
+    dvDpLPerBar: number;
+  }[];
 }

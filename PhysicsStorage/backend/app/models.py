@@ -35,7 +35,9 @@ Product = Literal[
     "powerstore", "powermax", "powerscale", "objectscale", "powerflex",
     "exascale",
 ]
-DriveClass = Literal["nvme", "ssd", "hdd"]
+# "qlc" (DCI-087): NVMe flash at four bits per cell. Treated as NVMe
+# everywhere (latency, ceilings) except the wear model's rated cycles.
+DriveClass = Literal["nvme", "ssd", "hdd", "qlc"]
 Protection = Literal["raid5", "raid6", "mirror", "ec8+2", "ec16+4"]
 Srdf = Literal["off", "sync", "async"]
 
@@ -43,7 +45,9 @@ Srdf = Literal["off", "sync", "async"]
 class StorageConfig(CamelModel):
     product: Product = "powerstore"
     units: int = Field(2, ge=1, le=100)       # appliances / node pairs / nodes
-    drives_per_unit: int = Field(12, ge=2, le=24)
+    # Up to 93 only for a PowerStore 3200Q (product "powerstore", drive
+    # class "qlc"); validation refuses more than 24 anywhere else.
+    drives_per_unit: int = Field(12, ge=2, le=93)
     drive_tb: float = Field(15.36, ge=1, le=61.44)
     drive_class: DriveClass = "nvme"
     protection: Protection = "ec8+2"
@@ -111,6 +115,11 @@ class Scenario(CamelModel):
     # None: fill does not move the ceiling and no wear is reported, which is
     # how every scenario behaved before the model existed.
     flash: FlashSettings | None = None
+    # How p99 is computed (DCI-070). "fixed": 3 x the mean, as before.
+    # "pk": from the queue (tail.py), with the service-time variability c²
+    # below, or the product's constant when it is None.
+    queue_tail: Literal["fixed", "pk"] = "fixed"
+    service_scv: float | None = Field(None, ge=0, le=1)
 
 
 RuleLevel = Literal["ok", "warning", "error"]
@@ -174,6 +183,14 @@ class SimState(CamelModel):
     wear_pct_per_year: float = 0.0     # share of rated P/E cycles per year
     years_to_rated_wear: float | None = None   # None: nothing is being written
     wear_pct: float = 0.0              # rated cycles used so far in this run
+    # The factors of latency_ms (DCI-086), so a drawing can put the curve
+    # under the dot: latency_ms == service_ms * queue_factor * rebuild_factor
+    # + added_ms on every online tick, to rounding. All zero while offline.
+    service_ms: float = 0.0            # service time before queueing, ms
+    queue_factor: float = 0.0          # 1 / (1 - min(rho, rho_clamp)); P-K under "pk" with c² < 1
+    rebuild_factor: float = 0.0        # 1.6 during a rebuild or rebalance, else 1
+    added_ms: float = 0.0              # SRDF round trip + failover blip, ms
+    rho_clamp: float = 0.0             # where the engine stops the queue factor
 
 
 class LogEntry(CamelModel):

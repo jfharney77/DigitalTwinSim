@@ -439,8 +439,326 @@ class UseCase(CamelModel):
     outcomes: list[Stat] = Field(default_factory=list)
 
 
+# --- checkpoint intervals from the interruption rate (DCI-104) ---------------
+#
+# ``GET /api/checkpointing`` serves the same day with each training
+# workload's checkpoint interval worked out from how often it is interrupted
+# (``app/checkpoint_day.py``). Its states extend the ones above, so the
+# default trace's models, and its bytes, are untouched.
+
+QuotaState = Literal["borrowing", "inquota"]
+
+
+class CheckpointJobState(JobState):
+    """A workload's row with what its checkpoints cost and why it writes them
+    when it does. The four reasons are ``None`` unless the workload is a
+    training workload holding GPUs."""
+
+    # "borrowing" while any of its GPUs is over quota, else "inquota".
+    quota_state: QuotaState | None = None
+    # Mean minutes between interruptions in that state (an estimate).
+    interrupt_mean_minutes: float | None = None
+    # False when the interval reaches the end of the work: nothing is written
+    # before the workload finishes.
+    periodic_writes: bool = False
+    # First-order waste at the interval in use: share written + share lost.
+    waste_rate: float | None = None
+    # Completed checkpoint writes, and what they cost.
+    checkpoint_writes: int = Field(0, ge=0)
+    checkpointing_gpu_minutes: int = Field(0, ge=0)
+
+
+class CheckpointPolicyCounters(PolicyCounters):
+    checkpointing_gpu_minutes: int = Field(0, ge=0)
+
+
+class CheckpointScheduleState(ScheduleState):
+    """A step of the day under ``checkpoint_policy = "young"``. The
+    GPU-minute ledger gains a term:
+    ``allocated == useful + lost + terminating + checkpointing``."""
+
+    jobs: list[CheckpointJobState]  # type: ignore[assignment]
+    counterfactuals: list[CheckpointPolicyCounters]  # type: ignore[assignment]
+    checkpointing_gpu_minutes: int = Field(0, ge=0)
+
+
+class CheckpointEstimate(CamelModel):
+    """One input of the interval, with its unit and where it comes from."""
+
+    id: str
+    symbol: str
+    name: str
+    value: float
+    unit: str
+    basis: str
+
+
+class IntervalRow(CamelModel):
+    """One workload state: its interruption interval, the interval that
+    follows from it, and the waste at each fixed habit beside the optimum."""
+
+    quota_state: QuotaState
+    gpus: int
+    interrupt_mean_minutes: float
+    approximation: Literal["young", "daly"]
+    optimal_interval_minutes: float
+    # Parallel to ``CheckpointModel.habit_minutes``.
+    waste_at_habits: list[float]
+    waste_at_optimum: float
+
+
+class CheckpointModel(CamelModel):
+    """Everything the interval rests on, served beside the trace so the page
+    states its estimates in the engine's own words."""
+
+    policy: Literal["young"] = "young"
+    write_minutes: int
+    borrow_mean_minutes: int
+    gpu_mtbf_hours: int
+    # What the default borrow mean was read from: the day's own reclaims.
+    reclaims_observed: int
+    borrowed_minutes_before_reclaim: int
+    estimates: list[CheckpointEstimate]
+    # The fixed intervals the default day uses, for comparison.
+    habit_minutes: list[int]
+    rows: list[IntervalRow]
+    # The borrower's interval in whole minutes, and the expected minutes of
+    # work one reclaim costs at it (half an interval) beside the fixed habit.
+    borrower_interval_minutes: int
+    expected_loss_minutes: float
+    fixed_interval_minutes: int
+    fixed_expected_loss_minutes: float
+    # The day's own single draw, under each checkpoint policy.
+    lost_gpu_minutes: int
+    checkpointing_gpu_minutes: int
+    fixed_lost_gpu_minutes: int
+    caveats: list[str]
+
+
+class CheckpointResponse(ScheduleResponse):
+    """``GET /api/checkpointing``: the day with intervals from the
+    interruption rate, in the default trace's shape plus the model."""
+
+    trace: list[CheckpointScheduleState]  # type: ignore[assignment]
+    checkpointing: CheckpointModel
+
+
 class FailureScheduleResponse(ScheduleResponse):
     """The failure scenario's response: the same shape, with states that may
     carry a non-zero ``gpusIdleWhileJobsWait``."""
 
     trace: list[FailureScheduleState]  # type: ignore[assignment]
+
+
+# --- node topology (DCI-103) -------------------------------------------------
+# ``GET /api/topology`` serves the day (or the split-gang day) placed either
+# flat, as the day has always been placed, or by server. Its states extend the
+# default ones, so ``GET /api/schedule`` is untouched.
+
+Placement = Literal["flat", "node"]
+
+
+class TopologyGpuSlot(GpuSlot):
+    # The server, 1 to 4, as the map numbers them.
+    node: int
+
+
+class TopologyJobState(JobState):
+    # Servers the workload's GPUs are in; empty when it holds none.
+    nodes: list[int] = Field(default_factory=list)
+    straddles: bool = False
+    # Share of a training step that is non-overlapped gradient exchange on a
+    # whole server (illustrative, per workload); None for services.
+    comm_fraction: float | None = None
+    # sigma: how much longer a step takes where it is placed now (1.0 on one
+    # server; hierarchical all-reduce). None when it holds no GPUs or has no
+    # gradient exchange.
+    step_slowdown: float | None = None
+    moves: int = Field(0, ge=0)
+    consolidation_lost_gpu_minutes: int = Field(0, ge=0)
+
+
+class TopologyPolicyCounters(PolicyCounters):
+    gangs_straddling: int = Field(0, ge=0)
+    gpus_stranded_for_gangs: int = Field(0, ge=0)
+    consolidation_lost_gpu_minutes: int = Field(0, ge=0)
+
+
+class ConsolidationDecision(CamelModel):
+    """One consolidation the scheduler priced at this step."""
+
+    gang: str
+    node: int
+    movers: list[str]
+    # GPU-minutes: sum(gpus x (minutes since checkpoint + restart)).
+    cost_gpu_minutes: int
+    # GPU-minutes: gang GPUs x the longest remaining work on that server.
+    benefit_gpu_minutes: int
+    moved: bool
+
+
+class TopologyScheduleState(ScheduleState):
+    """A step of the day under a placement. ``gpusIdleWhileJobsWait`` is
+    topology-aware under ``node`` (a waiting gang counts only if a placement
+    exists) and keeps its bound. ``guaranteesViolated`` is topology-aware too,
+    and may leave 0: by-server placement without consolidation can leave an
+    owner waiting inside its quota with the GPUs idle."""
+
+    gpus: list[TopologyGpuSlot]  # type: ignore[assignment]
+    jobs: list[TopologyJobState]  # type: ignore[assignment]
+    counterfactuals: list[TopologyPolicyCounters]  # type: ignore[assignment]
+    guarantees_violated: int = Field(ge=0)
+    placement: Placement
+    gangs_straddling: int = Field(0, ge=0)
+    # Idle GPUs while a whole-server gang waits, the count covers it and no
+    # server is empty.
+    gpus_stranded_for_gangs: int = Field(0, ge=0)
+    consolidation_lost_gpu_minutes: int = Field(0, ge=0)
+    # Estimate: GPU-minutes a straddling training workload would spend
+    # waiting on the network if the slowdown applied (cumulative). The trace
+    # itself credits full progress.
+    straddle_cost_gpu_minutes: int = Field(0, ge=0)
+    consolidations: list[ConsolidationDecision] = Field(default_factory=list)
+    placement_note: str = ""
+
+
+class GangCrossover(CamelModel):
+    """Section 2: when waiting for a whole server beats starting split."""
+
+    job_id: str
+    gpus: int
+    work_minutes: int
+    comm_fraction: float
+    sigma_hierarchical: float
+    sigma_flat_ring: float
+    # Waiting is worth it while the extra wait is below T x (sigma - 1).
+    wait_worth_hierarchical_minutes: float
+    wait_worth_flat_ring_minutes: float
+
+
+class FragmentationRow(CamelModel):
+    load: float
+    placement: str
+    wait_gang_minutes: float
+    wait_smaller_minutes: float
+    stranded_share: float
+    straddling_share: float
+
+
+class ConsolidationRow(CamelModel):
+    label: str
+    wait_gang_minutes: float
+    wait_smaller_minutes: float
+    lost_share_of_busy: float
+    moves_per_day: float
+
+
+class TopologyModel(CamelModel):
+    scenario: str
+    placement: Placement
+    consolidate: bool
+    nvlink_gb_per_s: float
+    scale_out_gb_per_s: float
+    # B_n / B_x
+    link_ratio: float
+    ratio_flat_ring_two_servers: float
+    ratio_hierarchical_two_servers: float
+    restart_minutes: int
+    gangs: list[GangCrossover]
+    estimates: list[CheckpointEstimate]
+    fragmentation: list[FragmentationRow]
+    consolidation: list[ConsolidationRow]
+    simulated_hours: float
+    ctmc_exact: float
+    ctmc_simulated: float
+    caveats: list[str]
+
+
+class TopologyResponse(ScheduleResponse):
+    trace: list[TopologyScheduleState]  # type: ignore[assignment]
+    topology: TopologyModel
+
+
+# --- a power budget for the pool (DCI-128) -----------------------------------
+# ``GET /api/power`` divides a watt budget among the workloads holding GPUs at
+# each step of the day. The day itself is untouched.
+
+PowerPolicy = Literal["marginal", "equal", "cap", "borrowers", "weighted"]
+
+
+class PowerWorkload(CamelModel):
+    id: str
+    gpus: int
+    quota_status: Literal["in", "over"]
+    pinned: bool
+    # Estimates: memory-bound share and duty.
+    mem_bound: float
+    duty: float
+    # One clock for the whole gang (Lemma 1), as a fraction of full.
+    phi: float
+    # The per-GPU power limit that clock needs, in whole watts.
+    cap_w_per_gpu: int
+    # Step rate relative to full clock.
+    rate: float
+    # Throughput per extra kW per GPU at this clock (weighted under
+    # ``weighted``); equal to lambda for every gang strictly inside its bounds
+    # under the marginal policies.
+    marginal_per_kw: float
+
+
+class PowerPolicyResult(CamelModel):
+    policy: str
+    name: str
+    throughput_fraction: float
+    power_w: float
+    feasible: bool
+    cap_w: float | None = None
+
+
+class PowerStep(CamelModel):
+    step: int
+    clock: str
+    gpus_idle: int
+    full_w: float
+    budget_w: float
+    pool_w: float
+    feasible: bool
+    # Throughput per extra kW per GPU at the optimum; None when the budget
+    # does not bind or cannot be met.
+    lambda_per_kw: float | None = None
+    throughput_fraction: float
+    workloads: list[PowerWorkload]
+    # Exists to be 0 (Lemma 1): watts drawn above what each gang's slowest
+    # GPU lets it use.
+    watts_wasted_at_barriers: float = Field(ge=0, le=0)
+    policies: list[PowerPolicyResult]
+    # Evicting the borrower holding the most over-quota GPUs instead of
+    # slowing; None when nothing is borrowed.
+    evict_id: str | None = None
+    evict_idle_fraction: float | None = None
+    evict_powered_down_fraction: float | None = None
+
+
+class PowerTableRow(CamelModel):
+    budget_pct: int
+    budget_w: float
+    fractions: list[PowerPolicyResult]
+
+
+class PowerModel(CamelModel):
+    budget_pct: int
+    policy: str
+    pmax_w: float
+    idle_fraction: float
+    dvfs_alpha: float
+    phi_min: float
+    estimates: list[CheckpointEstimate]
+    # The 11:00 allocation (step 4) at 90, 80, 70 and 60 % of full power.
+    table_step: int
+    table: list[PowerTableRow]
+    caveats: list[str]
+
+
+class PowerResponse(CamelModel):
+    steps: list[PowerStep]
+    power: PowerModel

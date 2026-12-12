@@ -58,3 +58,13 @@ def test_every_component_with_tests_is_a_pytest_shard():
 def test_no_job_points_at_a_path_that_does_not_exist():
     assert "cd frontend" not in CI
     assert "validate-frontend" not in CI
+
+
+def test_the_reduced_motion_check_runs_on_every_frontend_shard():
+    """DCI-115: the browser check is a CI job over the same shards as the build."""
+    block = CI[CI.index(gen_ci.MOTION_BEGIN) : CI.index(gen_ci.MOTION_END)]
+    total = gen_ci.shard_count(len(gen_ci.frontends()))
+    assert "e2e-reduced-motion:" in block
+    assert f"parallel: {total}" in block
+    assert "e2e/run_check.sh reduced_motion" in block
+    assert (ROOT / "e2e" / "reduced_motion.check.mjs").is_file()

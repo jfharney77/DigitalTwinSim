@@ -120,3 +120,57 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- Protection explorer (DCI-008) -------------------------------------------
+
+export interface ProtectionQuery {
+  nodes: number;
+  drivesPerNode: number;
+  driveTb: number;
+  fillPct: number;
+  nodeAfrPct: number;
+  reprotectMbpsPerDrive: number;
+}
+
+export interface ProtectionConstant {
+  id: string;
+  value: number;
+  unit: string;
+  source: string;
+  estimated: boolean;
+}
+
+export interface ProtectionRow {
+  id: string;
+  label: string;
+  tolerates: string;
+  default: boolean;
+  supported: boolean;
+  whyNot: string | null;
+  unitsPerNode: number | null;
+  parityUnits: number;
+  dataUnits: number;
+  efficiencyPct: number;
+  mttdlYears: number | null;
+  mttdlYearsNoUre: number | null;
+  mttdlYearsCorrelated: number | null;
+  pLossOneYear: number | null;
+  pLossFiveYears: number | null;
+  pLossFiveYearsNoUre: number | null;
+  dominant: "ure" | "node" | "drive" | "failure" | null;
+  dominantText: string | null;
+}
+
+export interface ProtectionResponse {
+  scenario: ProtectionQuery;
+  intro: string;
+  rawTb: number;
+  dataTb: number;
+  driveRepairHours: number;
+  nodeRepairHours: number;
+  raidRepairHours: number;
+  rows: ProtectionRow[];
+  comparison: ProtectionRow;
+  constants: ProtectionConstant[];
+  caveat: string;
+}

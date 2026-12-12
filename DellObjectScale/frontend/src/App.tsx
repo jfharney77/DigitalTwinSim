@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchCounterfactual, fetchObject, fetchTour } from "./api";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { fetchAnatomy, fetchCounterfactual, fetchObject, fetchReadTail, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -19,8 +19,14 @@ import type {
   KeyRow,
   ObjectAnatomy,
   ObjectState,
+  RebalancePlan,
+  ReadTailResponse,
   } from "./types";
 import { Legend } from "@twinsim/twin-ui";
+import { ChunkLegend, ChunkOverlay } from "./components/ChunkOverlay";
+import { nodeNotes, pipLayout } from "./chunkPips";
+import { RebalancePanel } from "./components/RebalancePanel";
+import { ReadTailPanel } from "./components/ReadTailPanel";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -95,6 +101,8 @@ export function App() {
   const [keys, setKeys] = useState<KeyRow[]>([]);
   const [traceKey, setTraceKey] = useState("");
   const [question, setQuestion] = useState("");
+  const [rebalance, setRebalance] = useState<RebalancePlan | null>(null);
+  const [readTail, setReadTail] = useState<ReadTailResponse | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -138,6 +146,7 @@ export function App() {
         setKeys(po.keys);
         setTraceKey(po.key);
         setQuestion(po.question);
+        setRebalance(po.rebalance ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -171,6 +180,15 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  // The read-tail grid (DCI-138) is fetched the first time the get-wide
+  // step is shown; it carries no leveled prose.
+  const readTailWanted = state?.phase === "get-wide" || readTail !== null;
+  useEffect(() => {
+    if (!readTailWanted || readTail !== null) return;
+    fetchReadTail()
+      .then(setReadTail)
+      .catch((e) => setError(String(e)));
+  }, [readTailWanted, readTail]);
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -234,6 +252,17 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
+
+  // The chunk drawn on the node columns: which columns are hollow on this
+  // step, and what each one holds, for its accessible name.
+  const chunkHollow = useMemo(
+    () => new Set(anatomy && state ? pipLayout(state, anatomy.regions).hollow : []),
+    [anatomy, state],
+  );
+  const chunkNotes = useMemo(
+    () => (anatomy && state ? nodeNotes(state, anatomy.regions) : {}),
+    [anatomy, state],
+  );
 
   return (
     <div className="app dell">
@@ -381,12 +410,17 @@ export function App() {
                         active={new Set(state?.activeRegions ?? [])}
                         selected={regionId}
                         onSelect={setRegionId}
+                        hollow={chunkHollow}
+                        regionNote={(id) => chunkNotes[id]}
                         overlay={
-                          <DiffOutline
-                            regions={anatomy.regions}
-                            ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
-                            offset={2.5}
-                          />
+                          <>
+                            <DiffOutline
+                              regions={anatomy.regions}
+                              ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
+                              offset={2.5}
+                            />
+                            <ChunkOverlay regions={anatomy.regions} state={state} />
+                          </>
                         }
                       />
                     ),
@@ -419,6 +453,9 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  hollow={chunkHollow}
+                  regionNote={(id) => chunkNotes[id]}
+                  overlay={<ChunkOverlay regions={anatomy.regions} state={state} />}
                 />
               )}
               {state && (
@@ -426,6 +463,10 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {rebalance && state && state.rebalanceHours > 0 && state.phase !== "get-wide" && (
+                <RebalancePanel plan={rebalance} />
+              )}
+              {readTail && state?.phase === "get-wide" && <ReadTailPanel data={readTail} />}
               {question && (
                 <details className="sql-block">
                   <summary>The question asked of the bucket</summary>
@@ -447,9 +488,13 @@ export function App() {
                 resolved or the bucket is listed, and it stays dark for the
                 search. The dashed column on the right is the directory
                 tree a file system would have; no step lights it. Sixteen
-                node columns are drawn and eight join late in the trace.
-                Which nodes hold which pieces is illustrative, and so is
-                the query syntax. Click a block to pin what it is; the
+                node columns are drawn and eight join late in the trace;
+                until then they are drawn hollow. The bars and pips on the
+                nodes are one chunk: three whole copies while it is open,
+                then sixteen fragments, and half of them move when the
+                cluster doubles. The copies written for the later object
+                belong to another chunk and are not drawn. Which nodes hold
+                which pieces is illustrative, and so is the query syntax. Click a block to pin what it is; the
                 full map lives under The object path.
               </div>
             </div>
@@ -470,6 +515,7 @@ export function App() {
             <ObjectCounters
               state={state}
               keys={keys}
+              rebalance={rebalance}
               traceKey={traceKey}
               stepIndex={cursor}
               stepCount={trace.length}
@@ -486,6 +532,7 @@ export function App() {
                   regions={anatomy?.regions ?? []}
                   kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
                 />
+                <ChunkLegend />
               </section>
             )}
           </aside>

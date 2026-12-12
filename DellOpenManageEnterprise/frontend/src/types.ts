@@ -177,3 +177,47 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- maintenance-window planner (POST /api/plan; backend app/windows.py) ---
+
+export type PlanFleet = "today" | "seeded48";
+
+export interface PlanRequest {
+  fleet: PlanFleet;
+  loads: { group: string; utilization: number }[];
+  ceiling: number;
+  windowMinutes: number;
+  maxDown: number | null;
+}
+
+export interface PlanServer {
+  id: string;
+  group: string;
+  updates: number;
+  minutes: number;
+}
+
+export interface GroupPlan {
+  group: string;
+  servers: number;
+  utilization: number | null;
+  downAllowed: number;
+  lanes: PlanServer[][];
+  makespan: number;
+  lowerBound: number;
+  windows: PlanServer[][][];
+  blocked: string | null;
+}
+
+export interface Plan {
+  fleet: PlanFleet;
+  windowMinutes: number;
+  ceiling: number;
+  lockstepMinutes: number;
+  lockstepWaves: number[];
+  independentMinutes: number;
+  independentLowerBound: number;
+  windowsNeeded: number | null;
+  groups: GroupPlan[];
+  ruleNote: string;
+}

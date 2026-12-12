@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LabPanel } from "./components/LabPanel";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import {
   fetchMedia,
   type ProductMediaWire,
@@ -25,6 +26,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
 import { useLevel } from "./level";
+import { powerGlyphs, traceDomain } from "./powerGlyphs";
 import type {
   ConfigPreset,
   DeviceConfig,
@@ -126,6 +128,9 @@ return () => window.removeEventListener("hashchange", onHash);
   const [durationS, setDurationS] = useState(1200);
 
   const [result, setResult] = useState<SimResponse | null>(null);
+  // The scenario the result on screen was computed from (the form can be
+  // a debounce ahead of it), so the supply bar reads the right charger.
+  const [ran, setRan] = useState<Scenario | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(true);
   const [speed, setSpeed] = useState(10);
@@ -189,6 +194,7 @@ return () => window.removeEventListener("hashchange", onHash);
       simulate(scenario)
         .then((r) => {
           setResult(r);
+          setRan(scenario);
           setCursor((c) => Math.min(c, r.trace.length - 1));
           setError(null);
         })
@@ -214,6 +220,15 @@ return () => window.removeEventListener("hashchange", onHash);
 
   const trace = result?.trace ?? [];
   const state = trace[cursor] ?? null;
+
+  // Where the watts come from and go, for the map (DCI-101).
+  const supplyDomainW = useMemo(
+    () => (ran && result ? traceDomain(ran.config, ran.events, result.trace) : 0),
+    [ran, result],
+  );
+  const power = ran && result && state
+    ? powerGlyphs(ran.config, ran.events, trace, cursor, result.boostWindowS ?? 0, level, supplyDomainW)
+    : null;
 
   useEffect(() => {
     if (!running || trace.length === 0) return;
@@ -264,6 +279,8 @@ return () => window.removeEventListener("hashchange", onHash);
     setEnvironment(g.scenario.environment);
     setEvents(g.scenario.events);
     setDurationS(g.scenario.durationS);
+    // A scenario that is an A/B lesson brings its foil with it.
+    if (g.comparePresetId) setComparePresetId(g.comparePresetId);
     setCursor(0);
     setRunning(true);
   }, []);
@@ -301,6 +318,24 @@ return () => window.removeEventListener("hashchange", onHash);
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -539,6 +574,8 @@ return () => window.removeEventListener("hashchange", onHash);
                 onSelect={setRegionId}
                 underlay={underlay}
                 xray={underlay ? xray : "schematic"}
+                power={power}
+                capMode={ran?.config.skinCapMode ?? "surface"}
               />
               {underlay && (
                 <div className="btnrow xray-row">
@@ -584,6 +621,16 @@ return () => window.removeEventListener("hashchange", onHash);
                 bands={bands}
               />
             </div>
+            <RunTools
+              twin="PhysicsClient"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -680,6 +727,17 @@ return () => window.removeEventListener("hashchange", onHash);
                 <option value="performance">Performance</option>
               </select>
             </label>
+            <label className="field">
+              Room
+              <select
+                aria-label="Room background level"
+                value={environment.roomDba ?? 20}
+                onChange={(e) => setEnvironment({ ...environment, roomDba: +e.target.value })}
+              >
+                <option value={20}>Quiet office at night, 20 dB(A)</option>
+                <option value={35}>Open office in use, 35 dB(A)</option>
+              </select>
+            </label>
             {config.formFactor === "laptop" && (
               <div className="btnrow">
                 <button onClick={() => nowEvent({ action: "set-on-lap", value: 1 })}>
@@ -703,6 +761,8 @@ return () => window.removeEventListener("hashchange", onHash);
             explainOn={explainOn}
             hasBattery={config.formFactor === "laptop"}
             requestedEngine={requestedEngine}
+            roomDba={result?.roomDba ?? 20}
+            capMode={ran?.config.skinCapMode ?? "surface"}
           />
           <LegTable scenario={scenario} trace={trace} cursorT={state?.t ?? 0} />
           {ghost && result && (
@@ -717,6 +777,18 @@ return () => window.removeEventListener("hashchange", onHash);
                 { label: "peak system W", a: result.summary.peakSystemW, b: ghost.summary.peakSystemW, unit: "W" },
                 { label: "FPS at min 15", a: result.summary.fpsMinute15, b: ghost.summary.fpsMinute15, unit: "" },
                 { label: "throttle seconds", a: result.summary.throttleSeconds, b: ghost.summary.throttleSeconds, unit: "s" },
+                {
+                  label: "skin-limited seconds",
+                  a: trace.filter((s) => s.plState === "skin-limited").length,
+                  b: ghost.trace.filter((s) => s.plState === "skin-limited").length,
+                  unit: "s",
+                },
+                {
+                  label: "peak surface",
+                  a: Math.max(...trace.map((s) => s.skinTempC)),
+                  b: Math.max(...ghost.trace.map((s) => s.skinTempC)),
+                  unit: "°C",
+                },
               ]}
             />
           )}

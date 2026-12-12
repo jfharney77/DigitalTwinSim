@@ -24,8 +24,15 @@ from app.models import Scenario
 from app.presets import GUIDED_SCENARIOS, OLTP
 
 # Fields added after the pins were taken. They are not part of the old trace.
-NEW_STATE_FIELDS = {"rebuild_target", "rebuild_replaces", "rebuild_reads"}
-NEW_SUMMARY_FIELDS = {"durability"}
+NEW_STATE_FIELDS = {
+    "rebuild_target", "rebuild_replaces", "rebuild_reads",
+    # DCI-089 (ADAPT) and DCI-094 (read cache): additions, zero or None on
+    # every build that uses neither.
+    "rebuild_distributed", "spare_space_drives",
+    "cache_hit_ratio", "cache_warm_pct", "cache_promote_mbps",
+    "cache_read_kiops", "read_latency_ms",
+}
+NEW_SUMMARY_FIELDS = {"durability", "adapt", "read_cache"}
 
 
 def _cases() -> dict[str, Scenario]:
@@ -96,6 +103,22 @@ PINS: dict[str, str] = {
     "lab-start:close-the-window": "347b41bd88512517",
     "lab-start:pay-the-write-tax": "9f6e4333ee2a7d58",
     "lab-start:size-for-the-worst-day": "2220197f99580276",
+    # New with DCI-089 (ADAPT) and DCI-094 (read cache), pinned when added.
+    "guided:cache-failover": "4368327467ebf775",
+    "guided:distributed-rebuild": "4c55492309d1c614",
+    "lab-gaming:close-the-window:allocate almost nothing": "b9170c842167fcab",
+    "lab-gaming:smallest-read-cache:a cache over Dell's 4 TB": "4f75e2c6a7c8b8af",
+    "lab-gaming:smallest-read-cache:a hotter workload": "e2a2510eea7f3bff",
+    "lab-gaming:smallest-read-cache:a second read-cache group": "2cf981387b2f44c9",
+    "lab-gaming:smallest-read-cache:a smaller hot volume": "074138f8ee1f46a3",
+    "lab-gaming:smallest-read-cache:all flash": "2c4133fe3f1ce661",
+    "lab-gaming:smallest-read-cache:mirror for cheap writes": "33f87c1d3ac83c04",
+    "lab-gaming:smallest-read-cache:mostly writes": "2778a17f110a5c74",
+    "lab-gaming:smallest-read-cache:raid 5": "539252016a50a5b0",
+    "lab-gaming:smallest-read-cache:turn the load down": "f61aa39a4c3da0ae",
+    "lab-gaming:smallest-read-cache:zero load": "5022589db677462f",
+    "lab-reference:smallest-read-cache": "93c74a8eae0130dc",
+    "lab-start:smallest-read-cache": "49129d748ac122b5",
 }
 
 

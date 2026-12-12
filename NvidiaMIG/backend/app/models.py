@@ -448,3 +448,105 @@ class PlanOptions(CamelModel):
     profiles: list[PlanProfile]
     examples: list[PlanExample]
     sources: list[SourceLink]
+
+
+# --- Repartition or wait (``app/repartition.py``, ``GET /api/repartition``) --
+
+RepartitionVerdict = Literal["wait", "repartition"]
+DrainScope = Literal[
+    "affected",  # only the tenants whose own instance changes stop
+    "gpu",       # every tenant on the GPU stops
+]
+
+
+class RepartitionPlacement(CamelModel):
+    """One tenant's instance in a layout, and what it delivers there."""
+
+    tenant: int
+    profile: str
+    start: int  # memory-slice position
+    memory_slices: int
+    sm_slices: int
+    demand_units: int
+    delivered_units: int
+    # True when the tenant holds this same instance in the layout drawn now.
+    kept: bool
+
+
+class RepartitionOption(CamelModel):
+    """One change of layout and its ledger. Work is in the engine's units
+    per unit time; the break-evens are in drain times."""
+
+    id: str  # "A", "B", ... in the order the options pay for themselves
+    placements: list[RepartitionPlacement]
+    layout_text: str
+    evicted: list[int]  # tenants left without an instance; never hidden
+    drained: list[int]  # tenants that deliver nothing for one drain time
+    shrunk: list[int]   # tenants given a smaller instance than they hold
+    delivered_units: int
+    gain_units: int
+    drain_loss_units: int   # x one drain time, on the way there
+    return_loss_units: int  # x one drain time, on the way back
+    break_even_drains: float   # one way, rounded to 2 places
+    round_trip_drains: float   # there and back, rounded to 2 places
+
+
+class RepartitionAdvice(CamelModel):
+    """The answer at one drain time, against the trace's own backlog."""
+
+    drain_minutes: int
+    # What is left of the backlog for the new layout once the drain is done.
+    served_minutes: int
+    # The best option's break-evens at this drain time; None when no layout
+    # gains anything.
+    needed_minutes: float | None = None
+    one_way_minutes: float | None = None
+    verdict: RepartitionVerdict
+    option_id: str | None = None
+    text: str
+
+
+class RepartitionVariant(CamelModel):
+    """The option table under one pair of assumptions."""
+
+    id: str
+    scope: DrainScope
+    shrink: bool
+    options: list[RepartitionOption]
+    # Options that gain something and are not listed: the same instances
+    # handed to the tenants in a way that costs more.
+    other_options: int
+    advice: list[RepartitionAdvice]
+
+
+class RepartitionResponse(CamelModel):
+    """``GET /api/repartition``: the layouts that would shorten instance 2's
+    queue on the ``saturate`` step, what each costs, and the answer at every
+    drain time the panel's slider offers."""
+
+    title: str
+    intro: str
+    # One sentence shown under the ``saturate`` step's own description.
+    saturate_note: str
+    model_note: str
+    drain_note: str
+    scope_note: str
+    shrink_note: str
+    placements_note: str
+    scope_label: str
+    shrink_label: str
+    explain: Explain
+    memory_slices: int
+    tenants: list[int]
+    demand_units: list[int]
+    demand_after_units: list[int]
+    current: list[RepartitionPlacement]
+    delivered_units: int
+    queued_units: int
+    # The length of the trace's ``saturate`` stage, in minutes.
+    backlog_minutes: int
+    drain_minutes_default: int
+    drain_minutes_min: int
+    drain_minutes_max: int
+    variants: list[RepartitionVariant]
+    sources: list[SourceLink]

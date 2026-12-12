@@ -49,7 +49,16 @@ from .engine import (
     simulate,
 )
 from .leveling import L
-from .models import DetectState, ScenarioInfo, SourceLink
+from . import restore as _restore
+from .models import (
+    AdviceRow,
+    DetectState,
+    DirtyByPrior,
+    RestoreAdvice,
+    RestorePanel,
+    ScenarioInfo,
+    SourceLink,
+)
 
 BASELINE = "baseline"
 DWELL_EXCEEDS_RETENTION = "dwell-exceeds-retention"
@@ -771,8 +780,356 @@ def simulate_scenario(scenario: str) -> list[DetectState]:
         return simulate()
     if scenario == DWELL_EXCEEDS_RETENTION:
         return simulate_dwell_exceeds_retention()
+    if scenario == SLOW_START:
+        return simulate_slow_start()
     raise KeyError(scenario)
 
 
 # Exposed so tests can compare the two recovery points.
 BASELINE_RPO_HOURS = BASELINE_RECOVERY_POINT_AGE_HOURS
+
+
+# --- slow-start (DCI-153) -------------------------------------------------------
+#
+# The same incident as the baseline, except that the first night ruins only
+# 20 files of a million, and the verdict comes from the restore-point model in
+# ``restore.py`` (the "posterior" verdict model) instead of being fixed. The
+# first four steps are the baseline's; from content inspection on, the steps
+# carry flag counts, P(dirty) per snapshot and the advised restore point, and
+# their prose says a probability where the baseline says "provably". Every
+# model parameter is an estimate; Dell and Index Engines publish no per-file
+# statistic, so this illustrates the base-rate problem, not the product.
+
+
+SLOW_START = "slow-start"
+VERDICT_MODELS = ("fixed", "posterior")
+SLOW_START_R = 1_000.0
+R_OPTIONS = (200.0, 300.0, 500.0, 1_000.0, 2_000.0, 5_000.0, 10_000.0, 20_000.0)
+EARLY_PRIOR_OPTIONS = (0.0, 0.005, 0.02, 0.05)
+
+
+def restore_panel() -> RestorePanel:
+    counts = _restore.SLOW_START_COUNTS
+    pd = _restore.p_dirty(_restore.onset_posterior(counts))
+    advice = _restore.restore_advice(pd, SLOW_START_R, counts)
+    rows, by_prior = [], []
+    for early in EARLY_PRIOR_OPTIONS:
+        p = _restore.p_dirty(_restore.onset_posterior(counts, _restore.prior(early=early)))
+        by_prior.append(DirtyByPrior(early_prior=early, p_dirty=p))
+        for r in R_OPTIONS:
+            a = _restore.restore_advice(p, r, counts)
+            rows.append(
+                AdviceRow(
+                    early_prior=early,
+                    r_cost=r,
+                    snapshot=a["snapshot"],
+                    expected_cost_hours=a["expected_cost_hours"],
+                )
+            )
+    return RestorePanel(
+        snapshots=list(range(1, _restore.K + 1)),
+        ages_at_restore_hours=list(_restore.AGES_AT_RESTORE_H),
+        flagged_files=counts,
+        clean_mean=_restore.CLEAN_MEAN,
+        threshold=_restore.count_threshold(),
+        log10_bayes_factors=[_restore.log10_bayes_factor(x) for x in counts],
+        p_dirty=pd,
+        p_dirty_monotone=_restore.p_dirty(_restore.onset_posterior(counts, version="monotone")),
+        p_dirty_by_prior=by_prior,
+        advice=rows,
+        naive_snapshot=_restore.naive_choice(counts),
+        r_floor_hours=_restore.r_floor(),
+        break_even_r=advice["break_even_r"],
+        default_r=SLOW_START_R,
+        default_early_prior=_restore.EARLY_PRIOR,
+        note=(
+            "Estimates: a million files a snapshot, a per-file false-flag "
+            "rate of 1 in 10,000 (reading Dell's 99.99% as per-file), 99% "
+            "per-file detection, 20 files ruined on the first night and ten "
+            "times more each copy after, and the prior on when the attack "
+            "began. Dell and Index Engines do not publish how CyberSense "
+            "scores a copy, so this is the base-rate arithmetic any per-file "
+            "accuracy figure runs into, not the product's method. R is the "
+            "cost of restoring the attack, in hours of work; below "
+            f"{_restore.r_floor():.0f} h the rule is refused."
+        ),
+    )
+
+
+def _pct(p: float) -> str:
+    if p < 0.01:
+        return "under 1%"
+    return f"{p * 100:.0f}%"
+
+
+def simulate_slow_start() -> list[DetectState]:
+    """The baseline with a 20-file first night and the posterior verdict."""
+    base = simulate()
+    counts = _restore.SLOW_START_COUNTS
+    pd = _restore.p_dirty(_restore.onset_posterior(counts))
+    adv = _restore.restore_advice(pd, SLOW_START_R, counts)
+    advice = RestoreAdvice(r_cost=SLOW_START_R, **adv)
+    thr = _restore.count_threshold()
+    best = adv["snapshot"]
+    p_best, p4 = pd[best - 1], pd[3]
+    confidence = int((1 - p_best) * 100)
+    by_phase = {s.phase: s for s in base}
+    head = [s for s in base if s.phase in {"clean", "intrusion", "encrypt", "blind"}]
+
+    def step(phase: str, label: str, description: str, **update) -> DetectState:
+        return by_phase[phase].model_copy(
+            update={"step": len(head) + len(tail), "label": label, "description": description, **update}
+        )
+
+    tail: list[DetectState] = []
+    tail.append(step(
+        "inspect", "Content inspection reads a million files in every copy",
+        L(
+            novice=(
+                "The scanner opens all seven saved copies and reads the "
+                "files inside them, about a million in each (an example "
+                "figure). It judges every file on its own: does this still "
+                "look like a real document, or like scrambled bytes? It is "
+                "very good at this, right 9,999 times in 10,000 by Dell's "
+                "own figure. That sounds perfect. It is not, and the next "
+                "step shows why."
+            ),
+            standard=(
+                "Content inspection opens every snapshot and reads its "
+                "files, a million per copy in this model (an estimate). "
+                "Each file gets its own judgement. Reading Dell's 99.99% as "
+                "a per-file rate, a clean file is wrongly flagged one time "
+                "in 10,000 and a ruined file is caught 99 times in 100 "
+                "(both estimates). Dell and Index Engines do not publish "
+                "how CyberSense scores a copy, so what follows is the "
+                "arithmetic any per-file accuracy figure runs into, not the "
+                "product's method."
+            ),
+            expert=(
+                "Read 10^6 files/copy (est.); per-file alpha 1e-4 (99.99% "
+                "read as specificity), beta 0.99. Scoring method "
+                "unpublished; this is a model."
+            ),
+        ),
+    ))
+    tail.append(step(
+        "classify", "Every clean copy has a hundred flagged files",
+        L(
+            novice=(
+                f"Now the counts. Every copy, even the clean ones, has about "
+                f"100 files flagged, because one in 10,000 of a million is "
+                f"100. So 'any flagged file means the copy is bad' would "
+                f"condemn every copy. The scanner has to ask a different "
+                f"question: does this copy have more flags than a clean one "
+                f"would? The counts are {', '.join(str(c) for c in counts)}. "
+                f"Copy 4 has {counts[3]}, only a little above 100, because "
+                f"on the first night the attacker ruined just 20 files. That "
+                f"is under the line of {thr} a clean copy almost never "
+                f"reaches, so a simple threshold calls copy 4 clean. It is "
+                f"not."
+            ),
+            standard=(
+                f"Flag counts per snapshot: "
+                f"{', '.join(str(c) for c in counts)}. A clean copy averages "
+                f"100 flags (a million files at 1 in 10,000), so the chance "
+                f"a clean copy shows none is e^-100: 'any flag means dirty' "
+                f"condemns every copy, and the test must count against the "
+                f"clean baseline. Holding the false-alarm rate to 1 in 1,000 "
+                f"across seven copies puts the threshold at {thr} flags. "
+                f"Snapshot 4, whose first night ruined 20 files, averages "
+                f"about 120 and is seen by that threshold only 4.6% of the "
+                f"time; the count test needs about 55 ruined files for 90% "
+                f"power. Snapshot 4 passes the threshold and is dirty."
+            ),
+            expert=(
+                f"Counts {counts}; clean mean 100, threshold {thr} "
+                f"(family FA 1e-3 over 7). Power at 20 files 4.6%; 90% at "
+                f"~55 files. Snapshot 4 passes and is dirty."
+            ),
+        ),
+        content_confidence_percent=confidence,
+        flagged_files=counts,
+    ))
+    tail.append(step(
+        "verdict", "The answer is a probability per copy, and a choice",
+        L(
+            novice=(
+                f"Instead of a yes or no for each copy, the twin works out "
+                f"how likely each one is to hold the attack. Copy 4: about "
+                f"{_pct(p4)}. Copy 3: {_pct(p_best)}. Copies 5 to 7: "
+                f"certainly. Which to restore is then a choice between two "
+                f"costs: the work lost by going further back, and the cost "
+                f"of restoring the attack itself. Copy 3 loses 30 more hours "
+                f"of work than copy 4, and is worth it whenever bringing the "
+                f"attack back would cost more than about 65 hours of work. "
+                f"Here it is set at 1,000 hours, so the twin names copy "
+                f"{best}. A simple threshold would have named copy 4. "
+                f"Copy {best} is not proven clean: the chance it is dirty is "
+                f"{_pct(p_best)}, and that is the honest way to say it."
+            ),
+            standard=(
+                f"The verdict is a posterior over when the attack began, "
+                f"read as P(dirty) per copy: snapshot 4 {_pct(p4)}, "
+                f"snapshot 3 {_pct(p_best)}, snapshots 5 to 7 certain. The "
+                f"restore point is a decision: restoring copy r costs the "
+                f"work lost since it was taken plus R times P(r dirty), R "
+                f"the cost of restoring the attack. Snapshot 3 costs 30 "
+                f"more hours of lost work than snapshot 4 and wins whenever "
+                f"R exceeds about 65 hours; at R = 1,000 the twin names "
+                f"snapshot {best}. The naive rule, the newest copy under "
+                f"the threshold, names snapshot "
+                f"{adv['naive_snapshot']}, which is dirty. And snapshot "
+                f"{best} is not 'provably' intact: it is dirty with "
+                f"probability {_pct(p_best)}, a floor set by the prior on "
+                f"an early onset, which the panel lets you move."
+            ),
+            expert=(
+                f"P(dirty): s4 {p4:.2f}, s3 {p_best:.4f}. Cost w*age + "
+                f"R*P; break-even 3 vs 4 at R ~65 h. R = 1,000: snapshot "
+                f"{best}; naive picks {adv['naive_snapshot']} (dirty). "
+                f"Not proven: P(dirty) {_pct(p_best)}."
+            ),
+        ),
+        content_confidence_percent=confidence,
+        flagged_files=counts,
+        p_dirty=pd,
+        restore_advice=advice,
+        last_clean_snapshot=best,
+    ))
+    tail.append(step(
+        "recover", "Restore from the advised copy",
+        L(
+            novice=(
+                f"The restore uses copy {best}, the one the arithmetic "
+                f"chose, not copy 4 that only looked clean. The data that "
+                f"comes back is 134 hours old (an example figure)."
+            ),
+            standard=(
+                f"Recovery reads from snapshot {best}, the advised copy, "
+                f"not the newest copy under the threshold. The recovery "
+                f"point is 134 hours old (illustrative), as in the "
+                f"baseline; what changed is the reason: a cost and a "
+                f"probability instead of a certificate."
+            ),
+            expert=f"Restore snapshot {best}; RPO 134 h (illustrative). Chosen by cost, not by threshold.",
+        ),
+        content_confidence_percent=confidence,
+        flagged_files=counts,
+        p_dirty=pd,
+        restore_advice=advice,
+        last_clean_snapshot=best,
+    ))
+    tail.append(step(
+        "restored", "Restored, with a stated chance of being wrong",
+        L(
+            novice=(
+                f"The system is back. The record of the incident says copy "
+                f"{best} was restored and that the chance it held the "
+                f"attack was {_pct(p_best)}. That sentence is more useful "
+                f"than 'proven clean', because it tells the next person how "
+                f"sure anyone could be."
+            ),
+            standard=(
+                f"Restored from snapshot {best}. The incident record carries "
+                f"its P(dirty), {_pct(p_best)}, rather than the word "
+                f"'provably'. In a seeded run of 4,000 such incidents the "
+                f"threshold rule restored a dirty copy about 96% of the "
+                f"time and the posterior rule never did, at the price of "
+                f"older restores (see GET /api/restore)."
+            ),
+            expert=f"Restored snapshot {best}; recorded P(dirty) {_pct(p_best)}. Seeded: naive ~96% dirty, posterior 0%.",
+        ),
+        content_confidence_percent=confidence,
+        flagged_files=counts,
+        p_dirty=pd,
+        restore_advice=advice,
+        last_clean_snapshot=best,
+    ))
+    return [*head, *tail]
+
+
+SCENARIOS.append(
+    ScenarioInfo(
+        id=SLOW_START,
+        name="A slow first night",
+        summary=(
+            "The first night ruins 20 files of a million. A per-file "
+            "99.99% gives every clean copy about 100 false flags, so the "
+            "count threshold passes snapshot 4, which is dirty about half "
+            "the time. The verdict is a probability per copy and the "
+            "restore point a cost decision. Model figures are estimates."
+        ),
+        hero_label="clean copies on the array",
+        hero_value="3",
+        retention_hours=BASELINE_RETENTION_HOURS,
+        heading="Which copy, as a probability",
+        intro=L(
+            novice=(
+                "The same attack, with one change: on the first night the "
+                "attacker ruins only 20 files out of a million. The scanner "
+                "is right 9,999 times in 10,000 for each file, and that is "
+                "exactly the problem. Watch the counts and the bars under "
+                "the snapshots, then move the cost slider to see which copy "
+                "is worth restoring. All model figures are estimates."
+            ),
+            standard=(
+                "The baseline incident with a slow first night: 20 ruined "
+                "files of a million in snapshot 4. A per-file accuracy of "
+                "99.99% gives every clean copy about 100 false flags, so "
+                "the snapshot test has to count, and a 20-file night hides "
+                "under the count threshold. The verdict here is a "
+                "probability per copy, and the restore point the copy with "
+                "the lowest expected cost. All model figures are estimates; "
+                "Dell does not publish how CyberSense scores a copy."
+            ),
+            expert=(
+                "Slow start (20 files/10^6): count test, change-point "
+                "posterior, cost-based restore. Estimates throughout."
+            ),
+        ),
+        sources=[
+            SourceLink(
+                label="Index Engines: what CyberSense is (byte-level content "
+                "inspection, 200-plus statistics, the last known clean copy, "
+                "a '99.99% accuracy SLA' left undefined; no per-file or "
+                "per-snapshot scoring method published)",
+                url="https://indexengines.com/resources/what-is-cybersense-how-ai-powered-data-integrity-helps-organizations-recover-from-ransomware/",
+            ),
+        ],
+        map_note=L(
+            novice=(
+                "Once the counts are in, the restore-point panel shows a bar "
+                "for each saved copy: how likely it is to hold the attack. "
+                "Move the cost slider and watch which copy the arithmetic "
+                "picks, beside the copy a simple threshold would pick. The "
+                "same story with a narrator is under Guided tour."
+            ),
+            standard=(
+                "Once the counts are in, the restore-point panel shows "
+                "P(dirty) per copy, the advised restore point at the chosen "
+                "R and the naive threshold choice beside it. The narrated "
+                "version of the baseline is under Guided tour."
+            ),
+            expert=(
+                "Panel: P(dirty) per copy, advised copy vs naive threshold "
+                "copy, R and early-prior sliders. Baseline tour under "
+                "Guided tour."
+            ),
+        ),
+        counters_note=L(
+            novice=(
+                "Confidence here is one minus the chance that the chosen "
+                "copy holds the attack. The flagged-file counts, those "
+                "chances and the advice are all worked out by the model, "
+                "and every figure in the model is an estimate."
+            ),
+            standard=(
+                "Confidence is 1 minus P(dirty) of the advised copy. Flag "
+                "counts, P(dirty) and the advice come from restore.py; every "
+                "model figure is an estimate."
+            ),
+            expert="Confidence = 1 - P(dirty) of the advised copy. All model figures estimated.",
+        ),
+    )
+)
+SCENARIO_IDS = [s.id for s in SCENARIOS]

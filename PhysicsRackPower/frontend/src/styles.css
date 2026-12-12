@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -588,10 +575,6 @@ select:hover {
 .scenario-narration { margin-top: 8px; line-height: 1.5; }
 .scenario-narration p { margin: 0 0 6px; }
 .scenario-question { font-weight: 600; color: var(--dell-blue); }
-.flow-slow line { stroke-dashoffset: 0; animation: flowdash 3s linear infinite; }
-.flow-mid line { animation: flowdash 1.5s linear infinite; }
-.flow-fast line { animation: flowdash 0.6s linear infinite; }
-@keyframes flowdash { to { stroke-dashoffset: -9; } }
 
 /* --- PhysicsRackPower additions ------------------------------------- */
 
@@ -698,6 +681,86 @@ select:hover {
   bottom: 0;
   width: 0;
   border-left: 2px dashed var(--alarm);
+}
+
+/* DCI-095: the pack glyph and the countdown chart in the UPS panel. */
+.app.dell .ups-pack,
+.app.dell .ups-countdown {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.ups-pack-wrap {
+  margin: 6px 0;
+}
+.ups-pack-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 4px;
+}
+.ups-countdown-caption {
+  margin: 4px 0 6px;
+}
+
+/* DCI-069: the phase-balance planner's ladder. */
+.plan-summary {
+  font-size: 12px;
+  margin: 0 0 6px;
+}
+.plan-ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.plan-rung-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 12px;
+}
+.plan-rung-title {
+  font-weight: 600;
+}
+.plan-rung-figures {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+.plan-bar {
+  height: 6px;
+  margin: 3px 0;
+  background: var(--die);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.plan-bar-fill {
+  height: 100%;
+  background: var(--alarm);
+}
+.plan-rung-moves {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.plan-rung-moves .plan-apply {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.plan-now {
+  margin-top: 12px;
+}
+.plan-basis {
+  margin-bottom: 6px;
+}
+.plan-notes {
+  margin-top: 8px;
 }
 
 .runtime-pair {

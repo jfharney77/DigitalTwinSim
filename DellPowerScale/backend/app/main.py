@@ -11,7 +11,15 @@ from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, ClusterAnatomy, NamespaceResponse, UseCase
+from .models import (
+    CatalogCategory,
+    ClusterAnatomy,
+    NamespaceResponse,
+    ProtectionQuery,
+    ProtectionResponse,
+    UseCase,
+)
+from .protection import explore
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -45,3 +53,17 @@ def get_usecases(level: int = Level) -> list[UseCase]:
 @app.get("/api/tour", response_model=TourResponse)
 def get_tour(level: int = Level) -> TourResponse:
     return leveled(TOUR_RESPONSE, level)
+
+
+# The protection explorer (DCI-008). GET answers the default pool (the
+# trace's final state) and carries it as ``scenario``, so the static build
+# prebakes it; POST prices any pool, and on the hosted site runs this same
+# pure module under Pyodide.
+@app.get("/api/protection", response_model=ProtectionResponse)
+def get_protection(level: int = Level) -> ProtectionResponse:
+    return leveled(explore(ProtectionQuery()), level)
+
+
+@app.post("/api/protection", response_model=ProtectionResponse)
+def post_protection(query: ProtectionQuery, level: int = Level) -> ProtectionResponse:
+    return leveled(explore(query), level)

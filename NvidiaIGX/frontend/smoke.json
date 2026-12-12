@@ -19,6 +19,21 @@
       }
     },
     {
+      "hash": "#phase=detect",
+      "name": "heartbeat-window",
+      "visible": [
+        ".window-panel",
+        ".window-readout[data-model='independent']"
+      ],
+      "text": [
+        "Heartbeat window",
+        "false stops a year",
+        "84 mm",
+        "3.15",
+        "2 ms \u00d7 4 = 8 ms"
+      ]
+    },
+    {
       "hash": "#phase=stop",
       "name": "phase-stop",
       "svg": true,
@@ -90,7 +105,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA IGX Thor · industrial and medical edge computer with a separate safety path",
+        "NVIDIA IGX Thor \u00b7 industrial and medical edge computer with a separate safety path",
         "Sources"
       ]
     },

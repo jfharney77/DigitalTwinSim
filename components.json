@@ -105,11 +105,28 @@
       "traceEndpoint": "/api/fabric",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellConnectrixDCX7/spec_slowdrain.md",
       "thumbnail": {
         "kind": "photo",
         "src": "DellConnectrixDCX7/frontend/public/photos/fc-sfp-transceiver-640.webp",
         "credit": "Antonio Kless \u00b7 CC BY-SA 4.0 \u00b7 Wikimedia Commons"
+      }
+    },
+    {
+      "name": "DellConnectrixDS7710B",
+      "directory": "DellConnectrixDS7710B",
+      "family": "network",
+      "status": "built",
+      "description": "An 8-to-24-port 64G Fibre Channel switch in 1U with one power-and-fan unit: the switch is not redundant, the SAN is, so two switches on fabrics that never meet leave every host a path when one stops, and a ninth device's port stays dark until a Ports on Demand kit is applied.",
+      "backendPort": 8130,
+      "frontendPort": 5303,
+      "traceEndpoint": "/api/fabric",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellConnectrixDS7710B/frontend/public/thumb.svg"
       }
     },
     {
@@ -123,7 +140,7 @@
       "traceEndpoint": "/api/detect",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellCyberDetect/spec_restore_point.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellCyberDetect/frontend/public/thumb.svg"
@@ -208,7 +225,7 @@
       "traceEndpoint": "/api/bringup",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellIDRAC/spec_memfault.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellIDRAC/frontend/public/thumb.svg"
@@ -339,6 +356,23 @@
       }
     },
     {
+      "name": "DellPowerEdgeHS5610",
+      "directory": "DellPowerEdgeHS5610",
+      "family": "server",
+      "status": "built",
+      "description": "A 1U cloud-scale server serviced two ways: on blind-mate power rails a DIMM swap never sends the technician into the hot aisle, and the one hot-aisle trip left is the first power-on that Dell's own procedure still asks for.",
+      "backendPort": 8124,
+      "frontendPort": 5297,
+      "traceEndpoint": "/api/service",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeHS5610/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerEdgeM9825",
       "directory": "DellPowerEdgeM9825",
       "family": "rack",
@@ -374,6 +408,40 @@
       }
     },
     {
+      "name": "DellPowerEdgeR360",
+      "directory": "DellPowerEdgeR360",
+      "family": "server",
+      "status": "built",
+      "description": "A 1U one-socket server for a room that is not a data hall: a 95 W processor, a BOSS-N1 boot card or an A2 GPU each hold it to the A2 room, the 700 W supply refuses a 120 V outlet, and when the closet's cooling stops the class it bought decides how long it has.",
+      "backendPort": 8127,
+      "frontendPort": 5300,
+      "traceEndpoint": "/api/closet",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR360/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR470",
+      "directory": "DellPowerEdgeR470",
+      "family": "server",
+      "status": "built",
+      "description": "A 1U one-socket Xeon 6 server whose front decides its back: Dell's thermal table runs a 250 W processor on standard fans behind eight E3.S drives but asks for the silver fans behind ten 2.5-inch drives, and 350 W needs the remote heatsink and the silver fans together.",
+      "backendPort": 8135,
+      "frontendPort": 5308,
+      "traceEndpoint": "/api/rules",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR470/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerEdgeR570",
       "directory": "DellPowerEdgeR570",
       "family": "server",
@@ -388,6 +456,40 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeR570/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR660xs",
+      "directory": "DellPowerEdgeR660xs",
+      "family": "server",
+      "status": "built",
+      "description": "A 1U Xeon server whose A3 and A4 ratings are worth nothing at the top of its altitude range: Dell's three class slopes meet near 3,000 m, so the five degrees a 150 W processor buys at sea level shrink to 3.3 in Denver and to none at 3,000 m.",
+      "backendPort": 8137,
+      "frontendPort": 5310,
+      "traceEndpoint": "/api/climb",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR660xs/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR670",
+      "directory": "DellPowerEdgeR670",
+      "family": "server",
+      "status": "built",
+      "description": "A 1U two-socket Xeon 6 server with up to twenty-two E3.S drives: every drive, slot and network card is wired to one processor's PCIe lanes, the drives can read about seven times what one network card sends, and a second card on the other socket stops the bytes crossing between them.",
+      "backendPort": 8131,
+      "frontendPort": 5304,
+      "traceEndpoint": "/api/lanes",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR670/frontend/public/thumb.svg"
       }
     },
     {
@@ -452,10 +554,78 @@
       "traceEndpoint": "/api/simulate",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerEdgeR760Thermal/spec_aisle.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeR760Thermal/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR760xd2",
+      "directory": "DellPowerEdgeR760xd2",
+      "family": "server",
+      "status": "built",
+      "description": "A 2U storage server with 24 hard drives standing in front of its processors: the air crosses two rows of disks first, Dell stops the processors at 185 W and bars 185 W at 45 \u00b0C, and a disk, not a processor, can be what sets the fans.",
+      "backendPort": 8125,
+      "frontendPort": 5298,
+      "traceEndpoint": "/api/airflow",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR760xd2/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR760xs",
+      "directory": "DellPowerEdgeR760xs",
+      "family": "server",
+      "status": "built",
+      "description": "The cheaper 2U Xeon server whose room-temperature limit is the lowest number in its row of Dell's table: the 12 x 3.5-inch cage, a boot card or a 75 W GPU can set it, not the processor.",
+      "backendPort": 8139,
+      "frontendPort": 5312,
+      "traceEndpoint": "/api/room",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR760xs/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR7615",
+      "directory": "DellPowerEdgeR7615",
+      "family": "server",
+      "status": "built",
+      "description": "A one-socket 2U AMD server whose 5600 and 6400 MT/s DIMMs all run at 4800, because the 4th-generation EPYC sets the memory speed, and whose GPU rules refuse the 12 x 3.5-inch chassis and rear drives and want HPR Gold fans and L-type heat sinks.",
+      "backendPort": 8138,
+      "frontendPort": 5311,
+      "traceEndpoint": "/api/assemble",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR7615/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR7625",
+      "directory": "DellPowerEdgeR7625",
+      "family": "server",
+      "status": "built",
+      "description": "A 2U two-socket AMD server sold with one socket filled: Riser Config 9's three slots, twelve of the 24 DIMM slots and no GPU are what the empty socket costs, and a warm room then takes the 64 GB DIMMs, the GPUs and every processor over 200 W.",
+      "backendPort": 8136,
+      "frontendPort": 5309,
+      "traceEndpoint": "/api/build",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR7625/frontend/public/thumb.svg"
       }
     },
     {
@@ -473,6 +643,23 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeR770/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR770AP",
+      "directory": "DellPowerEdgeR770AP",
+      "family": "server",
+      "status": "built",
+      "description": "A two-socket 2U Xeon 6 server with twelve memory channels a socket and one DIMM on each: it buys 1.5 times the bandwidth per socket, and because the cores grow with the channels, bandwidth per core stays where the R770 left it.",
+      "backendPort": 8126,
+      "frontendPort": 5299,
+      "traceEndpoint": "/api/memory",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR770AP/frontend/public/thumb.svg"
       }
     },
     {
@@ -697,6 +884,23 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeXE9785L/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeXR5610",
+      "directory": "DellPowerEdgeXR5610",
+      "family": "edge",
+      "status": "built",
+      "description": "A 1U short-depth edge server ordered front- or rear-accessed for good: the same L4 is supported to 50 \u00b0C cabled from the front and 40 \u00b0C from the back, so which way it faces is a thermal choice made on the order form.",
+      "backendPort": 8128,
+      "frontendPort": 5301,
+      "traceEndpoint": "/api/order",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeXR5610/frontend/public/thumb.svg"
       }
     },
     {
@@ -977,6 +1181,23 @@
       }
     },
     {
+      "name": "DellPowerSwitchS5212F",
+      "directory": "DellPowerSwitchS5212F",
+      "family": "network",
+      "status": "built",
+      "description": "A half-width 25GbE top-of-rack switch whose twelve server ports and three uplinks both add to 300 Gb/s, so one switch is non-blocking: two share one rack unit as a VLT pair, the pair link spends a third of each switch's uplink, and a fan fault that replaces a whole switch takes no server down.",
+      "backendPort": 8129,
+      "frontendPort": 5302,
+      "traceEndpoint": "/api/pair",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerSwitchS5212F/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerSwitchS5448F",
       "directory": "DellPowerSwitchS5448F",
       "family": "network",
@@ -1038,7 +1259,7 @@
       "traceEndpoint": "/api/fabric",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerSwitchZ9964F/spec_thermal.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerSwitchZ9964F/frontend/public/thumb.svg"
@@ -1097,6 +1318,23 @@
       }
     },
     {
+      "name": "DellPro7Webcam",
+      "directory": "DellPro7Webcam",
+      "family": "client",
+      "status": "built",
+      "description": "A 4K webcam through one evening call: each frame keeps only the light that lands on a pixel during its exposure, 60 fps caps that at 16.7 ms, and as the room darkens 4K at 60 fps shows more noise than 1080p at 30.",
+      "backendPort": 8134,
+      "frontendPort": 5307,
+      "traceEndpoint": "/api/call",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPro7Webcam/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellProMaxGB10",
       "directory": "DellProMaxGB10",
       "family": "client",
@@ -1128,6 +1366,23 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellProMaxGB300/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellProMaxMicro",
+      "directory": "DellProMaxMicro",
+      "family": "client",
+      "status": "built",
+      "description": "A three-litre workstation with a 70 W card and a desktop processor on one external adapter: on the 280 W adapter both chips get what they ask, and on the 180 W option the twin's sharing rule takes back the processor's burst to keep the card fed.",
+      "backendPort": 8133,
+      "frontendPort": 5306,
+      "traceEndpoint": "/api/render",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProMaxMicro/frontend/public/thumb.svg"
       }
     },
     {
@@ -1231,6 +1486,23 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellProPrecision7R1/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellProRugged12Tablet",
+      "directory": "DellProRugged12Tablet",
+      "family": "client",
+      "status": "built",
+      "description": "A sealed rugged tablet in the sun: with no open air path every watt leaves through the shell, so the processor, the 1,200-nit backlight and the sunlight on its face share one heat budget, and in direct summer sun either the brightness or the clock gives way.",
+      "backendPort": 8132,
+      "frontendPort": 5305,
+      "traceEndpoint": "/api/shift",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProRugged12Tablet/frontend/public/thumb.svg"
       }
     },
     {
@@ -1773,7 +2045,7 @@
       "traceEndpoint": "/api/schedule",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "NvidiaRunAI/spec_power.md",
       "thumbnail": {
         "kind": "photo",
         "src": "NvidiaRunAI/frontend/public/photos/dgx-b200-gpu-board-640.webp",
@@ -1829,7 +2101,7 @@
       "traceEndpoint": "/api/simulate",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "PhysicsAIFactory/spec_soft_errors.md",
       "thumbnail": {
         "kind": "map",
         "src": "PhysicsAIFactory/frontend/public/thumb.svg"
@@ -1846,7 +2118,7 @@
       "traceEndpoint": "/api/simulate",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "PhysicsCDU/spec_leak.md",
       "thumbnail": {
         "kind": "map",
         "src": "PhysicsCDU/frontend/public/thumb.svg"
@@ -1965,7 +2237,7 @@
       "traceEndpoint": "/api/simulate",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "PhysicsFleet/spec_rollout.md",
       "thumbnail": {
         "kind": "map",
         "src": "PhysicsFleet/frontend/public/thumb.svg"
@@ -2033,7 +2305,7 @@
       "traceEndpoint": "/api/simulate",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "PhysicsRackPower/spec_battery.md",
       "thumbnail": {
         "kind": "map",
         "src": "PhysicsRackPower/frontend/public/thumb.svg"

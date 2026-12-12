@@ -23,7 +23,9 @@
       "name": "phase-test",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".blind-mate-verified >> nth=9",
+        ".tray-ghost[data-cables='10'][data-hoses='10']"
       ],
       "text": [
         "Every mate verified"
@@ -92,7 +94,12 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".tray-ghost[data-cables='10'][data-hoses='10'][data-loose='0']",
+        ".ghost-cable >> nth=9",
+        ".ghost-hose >> nth=9",
+        ".blind-mate-unverified >> nth=9",
+        ".ghost-legend"
       ],
       "text": [
         "Front bays filled: every module on the midplane",
@@ -100,7 +107,8 @@
         "10 / 10",
         "MGX 1.2 specification",
         "does not name Vera Rubin",
-        "are illustrative and are not fitted to NVIDIA's figures"
+        "are illustrative and are not fitted to NVIDIA's figures",
+        "dashed: what a cabled tray would need here (not built)"
       ]
     },
     {
@@ -108,11 +116,46 @@
       "name": "bay-swap",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".mate-ring >> nth=1",
+        ".ghost-disturbed >> nth=3",
+        ".ghost-label",
+        ".blind-mate-verified >> nth=7",
+        ".tray-ghost[data-cables='10'][data-hoses='10'][data-loose='0']"
       ],
       "text": [
         "Replaced and back in service",
         "2 mates vs 2 cables, 2 hoses"
+      ]
+    },
+    {
+      "hash": "#phase=service",
+      "name": "bay-pulled-ghost",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".tray-ghost[data-cables='8'][data-hoses='8'][data-loose='4']",
+        ".ghost-label",
+        ".blind-mate-verified >> nth=7"
+      ],
+      "text": [
+        "Failed module pulled",
+        "dashed: what a cabled tray would need here (not built)"
+      ]
+    },
+    {
+      "hash": "#scenario=module-not-seated&phase=reseat",
+      "name": "scenario-reseat-remade-mates",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-note",
+        ".mate-ring >> nth=1",
+        ".tray-ghost[data-cables='10'][data-hoses='10']",
+        ".ghost-label"
+      ],
+      "text": [
+        "dashed: what a cabled tray would need here (not built)"
       ]
     },
     {
@@ -121,7 +164,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA Vera Rubin NVL72 · compute tray",
+        "NVIDIA Vera Rubin NVL72 \u00b7 compute tray",
         "Tray layout drawn",
         "Not counted",
         "Sources"

@@ -134,6 +134,25 @@ export function SessionCounters({
         <span>{state ? `${Math.round(state.uncompensatedSpread)} nit-h` : "—"}</span>
       </div>
       <div className="stat">
+        <span>years to the lead zone's compensation limit</span>
+        <span className="years-to-limit">
+          {state && state.yearsToLimit !== null && state.leadZone
+            ? `${state.yearsToLimit} y at 4 h/day`
+            : "—"}
+        </span>
+      </div>
+      {state && state.yearsToLimit !== null && state.leadZone && state.zoneNits[state.leadZone] > 0 && (
+        <div className="mini">
+          Linear ledger says{" "}
+          {(
+            (wearBudget - leadWear) /
+            (state.zoneNits[state.leadZone] * 4 * 365)
+          ).toFixed(2)}{" "}
+          y. The aging model (estimates) wears by brightness to the 1.7
+          power, so dim zones outlast the ledger and bright ones do not.
+        </div>
+      )}
+      <div className="stat">
         <span>panel care</span>
         <span>
           {state

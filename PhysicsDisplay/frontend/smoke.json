@@ -10,7 +10,11 @@
         ".instr-row",
         ".scenario-list button",
         ".carbon-bar",
-        ".btnrow button.active"
+        ".btnrow button.active",
+        ".monitor-view .zone-cell.zone-driven",
+        ".monitor-view .zone-cell.zone-floor",
+        ".monitor-view .zone-picture",
+        ".scene-caption"
       ],
       "text": [
         "UltraSharp Display Physics",
@@ -18,7 +22,8 @@
         "Instruments",
         "Lifetime carbon",
         "Mini-LED 32\" 4K",
-        "BACKLIGHT — 2,000 ZONES"
+        "BACKLIGHT — 2,000 ZONES",
+        "a window on a dark desktop: 50% of zones lit"
       ],
       "play": {
         "click": "button:text-is('Dock a laptop (90 W)')",
@@ -52,11 +57,14 @@
         ".scenario-list button.active",
         ".scenario-narration",
         ".scenario-question",
-        ".monitor-view"
+        ".monitor-view",
+        ".monitor-view .zone-cell.zone-driven",
+        ".scene-caption"
       ],
       "text": [
         "Dark mode actually saves power (on the right panel)",
-        "Wall power"
+        "Wall power",
+        "a spreadsheet: 90% of zones lit"
       ],
       "play": {
         "click": ".playback-row button.primary",
@@ -145,6 +153,54 @@
       }
     },
     {
+      "hash": "#scenario=hub-140",
+      "name": "scenario-hub-140",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".monitor-view",
+        ".monitor-view .bezel-curved",
+        ".inputs-strip",
+        ".inputs-dsc",
+        ".inputs-silent"
+      ],
+      "text": [
+        "140 W through the monitor: where does it end up?",
+        "Downstream ports",
+        "DSC (Dell's page)",
+        "Dell does not state",
+        "Thunderbolt 4 to laptop"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=day-at-a-desk",
+      "name": "scenario-day-at-a-desk",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".monitor-view",
+        ".monitor-view .als-glyph",
+        ".badge-estimate"
+      ],
+      "text": [
+        "The room sets the backlight",
+        "Room light",
+        "Auto Brightness"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
       "hash": "#labs",
       "name": "labs",
       "svg": true,
@@ -173,6 +229,45 @@
       "play": {
         "click": ".lab-run",
         "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#lab=hub-140",
+      "name": "lab-hub-140",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "140 W through the monitor: where does it end up?",
+        "Run and grade"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#run=1.TY-7asQwFET_Zeq7QbHz4tbbbQrDFiGEFFrpri0iS4seDsb434MggdRnhjOzwcRwdSN4wyW5cSpBch5MAT8_UoNFQgH_QhCmennVtxJvb2BF8NFof3Tz7MIILqkKYY5WPBizC86LPfQddoKtSRcXwxncK0WQRULJ4I8N2jQARpZy-HMSdDmD7zv1f4fV6QuERfsq4FC93z8J3l3FrMZL-2H1mgdJ76ITuOsVYUzOnkYTu0HS6XsCq7sHwhRrasGjXsEvhCxpcUZaL4Of9v0H&t=42",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "t+42s · on · 59.2 W wall"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
         "times": 1
       }
     }

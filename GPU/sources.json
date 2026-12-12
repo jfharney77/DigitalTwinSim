@@ -1,5 +1,21 @@
 [
  {
+  "url": "https://arxiv.org/html/2503.21165v1",
+  "label": "Babu et al., Extending Silicon Lifetime: A Review of Design Techniques for Reliable Integrated Circuits (arXiv:2503.21165, 2025)",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Black's equation for copper: current-density exponent n 1-2, activation energy 0.8-1.2 eV (section III-E; DCI-133 EM n = 2, Ea = 0.85 eV)",
+   "TDDB time-to-failure models include the power-law voltage (V^N) model (section III-D)",
+   "BTI time exponent n = 0.17 (section III-B; DCI-133 takes m = 1/6)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/wearout.py"
+  ]
+ },
+ {
   "url": "https://chipsandcheese.com/p/amds-cdna-3-compute-architecture",
   "label": "Chips and Cheese: MI300 — chiplets to the max",
   "publisher": "chipsandcheese.com",
@@ -41,6 +57,21 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://developer.arm.com/community/arm-research/b/articles/posts/power-delivery-networks-101",
+  "label": "Das, Power Delivery Networks 101 (2/3), Arm Research, 2018",
+  "publisher": "developer.arm.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "The highest impedance peak is the resonance between the die capacitance and the package inductance, typically 50-150 MHz; second-order resonance 1-10 MHz, third around 10 kHz (DCI-118's three droops)",
+   "The first-order resonance stresses system guardbands the most"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
   ]
  },
  {
@@ -135,6 +166,36 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Electromigration",
+  "label": "Wikipedia: Electromigration",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Black's equation MTTF = A J^-n exp(Ea/kT), n usually set to 2 (DCI-133)",
+   "Blech length: short interconnects are electromigration-immortal (ignored by DCI-133, conservatively)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/wearout.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Negative-bias_temperature_instability",
+  "label": "Wikipedia: Negative-bias temperature instability",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Threshold shift approximated by a power law in time, dVth = A t^n (DCI-133)",
+   "Recovery after stress is partial (ignored by DCI-133, conservatively)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/wearout.py"
   ]
  },
  {
@@ -237,6 +298,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.synopsys.com/apps/docs/pdfs/sps/programmable_wakeup_soc07.pdf",
+  "label": "Shi and Li, A Wakeup Rush Current and Charge-up Time Analysis Method for Programmable Power-Gating Designs (Synopsys, SOCC 2007)",
+  "publisher": "www.synopsys.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Power-gating switch cells in a daisy chain turn on gradually to control wake-up rush current; too short a buffer delay gives a large rush current, too long a slow wake-up (DCI-118's wake ramp)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
   ]
  },
  {

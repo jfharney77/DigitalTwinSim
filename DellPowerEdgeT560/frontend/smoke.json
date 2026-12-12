@@ -53,6 +53,31 @@
       ]
     },
     {
+      "hash": "#step=4",
+      "name": "listener",
+      "svg": true,
+      "visible": [
+        ".room-plan",
+        ".room-chair",
+        ".room-critical",
+        ".heard-total",
+        ".heard-check"
+      ],
+      "text": [
+        "What it sounds like where you sit",
+        "about 39 dB(A)",
+        "takes off 1.8 dB",
+        "The room is illustrative",
+        "(Dell +2)",
+        "Hilltop"
+      ],
+      "play": {
+        "click": "button:text-is('3 m')",
+        "watch": ".heard-total",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

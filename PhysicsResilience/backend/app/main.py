@@ -11,7 +11,7 @@ from twinkit.labs import Lab, LabResult
 
 from .anatomy import MAPS
 from .constants import CONSTANTS
-from .engine import simulate
+from .engine import simulate_with_plan
 from .labs import LABS, LABS_BY_ID, grade_scenario
 from .media import MEDIA
 from .leveling import leveled, leveled_all
@@ -76,12 +76,13 @@ def get_explain(level: int = Level) -> list[Explain]:
 
 
 def _run(scenario: Scenario) -> SimResponse:
-    trace, log, summary = simulate(scenario)
+    trace, log, summary, plan = simulate_with_plan(scenario)
     return SimResponse(
         validations=validate(scenario),
         trace=trace,
         log=log,
         summary=summary,
+        restore_plan=plan,
     )
 
 

@@ -40,14 +40,20 @@ const FALLBACK_SELECTOR = ".an-error";
 
 // DCI-035: SVG labels against the shapes under them (axe files these under
 // `incomplete` and the scan above never sees them). SMOKE_SVG_CONTRAST is
-// off | report | enforce. Unset, a component listed under "enforce" in
-// e2e/svg_contrast.json is enforced and every other component is reported.
+// off | report | enforce. Unset, every component is enforced, except one
+// listed under "report" in e2e/svg_contrast.json, which must give a reason.
 // SMOKE_SVG_CONTRAST_OUT=<dir> also writes each route's findings as JSON there.
-const svgConfig: { enforce: string[]; allow: Allow[] } = JSON.parse(
+const svgConfig: { enforce: string[]; report?: { component: string; reason: string }[]; allow: Allow[] } = JSON.parse(
   readFileSync(join(__dirname, "svg_contrast.json"), "utf8"),
 );
+for (const r of svgConfig.report ?? []) {
+  if (!r.reason || r.reason.trim().length < 10) {
+    throw new Error(`e2e/svg_contrast.json: report entry for ${r.component} needs a reason`);
+  }
+}
 const svgMode =
-  process.env.SMOKE_SVG_CONTRAST ?? (svgConfig.enforce.includes(component) ? "enforce" : "report");
+  process.env.SMOKE_SVG_CONTRAST ??
+  ((svgConfig.report ?? []).some((r) => r.component === component) ? "report" : "enforce");
 
 function routeName(r: Route): string {
   if (r.name) return r.name;

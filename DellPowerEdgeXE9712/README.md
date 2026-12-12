@@ -81,6 +81,40 @@ temperatures are illustrative. Read it with `DellIR7000/` (the same loop from
 the plumbing side, whose verify phase is the check that fails here) and
 `PhysicsCDU/` (what the CDU does when a branch closes or load falls away).
 
+## The gate, drawn on the rack map (DCI-146)
+
+The power-on map draws three layers from numbers every trace step already
+carries (`branchesVerified`, `gpusPowered`, `gpusInDomain`, `failedRegions`).
+No engine or wire change; `RackView` draws them only when it is handed a
+trace step (`state`), so the anatomy, catalog and use-case maps are unchanged.
+
+- **Branch ladder.** 18 rungs on the manifold, one per tray coolant branch.
+  The four beside the drawn trays are full-size; the other 14 are a compact
+  ladder at the foot of the manifold, labelled "14 trays not drawn" with the
+  count verified. Hollow is not yet verified, filled is verified, red with a
+  cross is faulted. Below 420 px wide the 14 collapse to one bar. The branch
+  order (drawn trays first) is this drawing's, not Dell's or NVIDIA's numbering.
+- **GPU pips.** Four per drawn tray, lit only when the tray is powered, with
+  a stub from the tray to its rung.
+- **Domain seal.** One bracket over both NVLink switch blocks: closed and
+  reading "72 GPUs, one domain" at 72, open and reading "0 in the domain"
+  otherwise. On the leak steps 12 of the 16 drawn pips stay lit under an
+  open seal, which is "68 powered, 0 in the domain" drawn as space.
+
+Layout is the pure helper `frontend/src/rackGlyphs.ts` (`branchRungs`,
+`gpuPips`, `domainSeal`). It throws on a domain count other than 0 or 72 and
+on a lit pip with no verified rung, so a future partial-domain trace fails
+loudly instead of drawing half a seal. Tests: `cd frontend && npm test`
+(`node --test`, `frontend/test/rackGlyphs.test.ts`), against
+`frontend/test/fixtures/gate.json`, which
+`backend/tests/test_frontend_fixture.py` keeps equal to the engine's output.
+
+Coolant-fault scenario, steps 3, 6 and 12:
+
+![Step 3: tray 3's branch fails verification, 17 rungs filled, no GPU lit](docs/gate-coolant-fault-step3.png)
+![Step 6: all 18 branches verified, no GPU lit yet](docs/gate-coolant-fault-step6.png)
+![Step 12: leak under load, 12 drawn GPUs lit, tray 3 dark, seal open at 0](docs/gate-coolant-fault-step12.png)
+
 ## Run
 
 ```

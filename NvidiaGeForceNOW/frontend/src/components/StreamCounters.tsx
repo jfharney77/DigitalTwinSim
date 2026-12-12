@@ -1,6 +1,12 @@
 import { TraceHeroCounters } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import type { Arithmetic, SessionStatus, StreamPhase, StreamState } from "../types";
+import type {
+  Arithmetic,
+  JitterResponse,
+  SessionStatus,
+  StreamPhase,
+  StreamState,
+} from "../types";
 
 const PHASE_LABEL: Record<StreamPhase, string> = {
   idle: "idle in the launcher",
@@ -48,6 +54,7 @@ export function StreamCounters({
   trace,
   stepCount,
   arithmetic,
+  jitter = null,
 }: {
   state: StreamState | null;
   stepIndex: number;
@@ -55,7 +62,9 @@ export function StreamCounters({
   trace?: readonly object[];
   stepCount: number;
   arithmetic: Arithmetic | null;
+  jitter?: JitterResponse | null;
 }) {
+  const chosen = jitter?.paths.find((p) => p.id === jitter.path) ?? null;
   const share =
     state && state.roundTripUs > 0
       ? Math.round((100 * state.networkUs) / state.roundTripUs)
@@ -139,6 +148,16 @@ export function StreamCounters({
         <span>frames counted</span>
         <span>{state ? state.framesSent : 0}</span>
       </div>
+      {jitter && chosen && (
+        <div className="stat jitter-late">
+          <span>late from jitter, expected</span>
+          <span data-expected={state?.expectedLateFrames ?? 0}>
+            {state
+              ? `+${(state.expectedLateFrames ?? 0).toFixed(2)} beside ${state.framesPastDeadline} from the queue`
+              : "—"}
+          </span>
+        </div>
+      )}
       <div className="stat">
         <span>frames dropped at the sender</span>
         <span className={state && state.framesDropped > 0 ? "stat-bad" : undefined}>
@@ -157,6 +176,47 @@ export function StreamCounters({
         <span>frame held on the device</span>
         <span>{state ? `${state.deviceFrameMb.toFixed(1)} MB` : "0.0 MB"}</span>
       </div>
+      {jitter && chosen && (
+        <div className="mini jitter-panel">
+          <strong>Jitter buffer: {ms(chosen.slackUs)}</strong>, {chosen.slackFrames}{" "}
+          frames at {jitter.fps} fps, for {ms(chosen.meanJitterUs)} of mean
+          jitter (an estimate) and one late frame in{" "}
+          {Math.round(1 / jitter.target).toLocaleString("en-US")}. It adds{" "}
+          {ms(chosen.extraDisplayUs)} to the display stage over today’s{" "}
+          {ms(jitter.todaySlackUs)}.
+          <table className="jitter-table">
+            <thead>
+              <tr>
+                <th>mean jitter</th>
+                <th>late at {ms(jitter.todaySlackUs)}</th>
+                <th>buffer at {jitter.fps} fps</th>
+                <th>at 360 fps</th>
+              </tr>
+            </thead>
+            <tbody>
+              {jitter.table.map((r) => (
+                <tr key={r.meanJitterUs}>
+                  <td>{ms(r.meanJitterUs)}</td>
+                  <td>
+                    {r.latePerSecondAtToday >= 1
+                      ? `${r.latePerSecondAtToday.toFixed(1)} a second`
+                      : r.secondsBetweenLateAtToday >= 3600
+                        ? `one every ${(r.secondsBetweenLateAtToday / 3600).toFixed(0)} h`
+                        : `one every ${r.secondsBetweenLateAtToday.toFixed(1)} s`}
+                  </td>
+                  <td>
+                    {r.frames120} · {ms(r.slack120Us)}
+                  </td>
+                  <td>
+                    {r.frames360} · {ms(r.slack360Us)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {jitter.note}
+        </div>
+      )}
       {arithmetic && (
         <div className="mini runtime-sum">
           Same ledger, other inputs: a local gaming PC{" "}

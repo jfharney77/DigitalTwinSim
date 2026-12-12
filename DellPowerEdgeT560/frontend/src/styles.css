@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -612,4 +599,57 @@ select:hover {
 }
 .app.dell .tour-page {
   grid-row: 2 / -1;
+}
+
+/* --- DCI-120: what it sounds like where you sit --- */
+.heard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 12px;
+}
+.heard-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.heard-choice-label {
+  font-size: 12px;
+  color: var(--txt-dim);
+  margin-right: 2px;
+}
+.heard-choice button {
+  padding: 6px 10px;
+}
+.heard-body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 14px;
+}
+@media (max-width: 1100px) {
+  .heard-body {
+    grid-template-columns: 1fr;
+  }
+}
+.heard-readout .stat {
+  font-size: 13px;
+}
+.heard-total {
+  font-weight: 600;
+}
+.heard-verdict {
+  margin: 10px 0 8px;
+  color: var(--txt);
+}
+.heard-card table.heard-table {
+  margin-bottom: 6px;
+}
+.app.dell .heard-choice-label {
+  color: var(--dell-muted);
+}
+.app.dell .heard-verdict {
+  color: var(--dell-text);
 }

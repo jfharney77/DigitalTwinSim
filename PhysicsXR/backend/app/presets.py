@@ -55,6 +55,18 @@ EXTENDED = ServerConfig(
     io_card_w=25, psu_count=2, psu_capacity_w=1100, redundancy="1+1",
 )
 
+# PowerEdge XR7620 (DCI-107): two sockets, two supplies combined on the
+# model's 120 V feed (each 1400 W unit delivers 1050 W there).
+XR7620_VIDEO = ServerConfig(
+    platform="xr7620", cpu_tdp_w=165, thermal_config="standard",
+    dimms=8, drive_type="ssd", drives=4, accels_single_wide=0,
+    io_card_w=50, psu_count=2, psu_capacity_w=1400, redundancy="1+0",
+    access="front", accels_double_wide=2, gpu_model="a30",
+    optics="qsfp85", storage_media="e3s",
+)
+XR7620_L40S = XR7620_VIDEO.model_copy(update={"gpu_model": "l40s"})
+XR7620_NO_GPU = XR7620_VIDEO.model_copy(update={"accels_double_wide": 0})
+
 CONFIG_PRESETS = [
     ConfigPreset(id="cell-site", name="Cell site", config=CELL_SITE,
                  blurb="205 W single socket (the XR8000's largest CPU), RAN acceleration cards, "
@@ -75,6 +87,17 @@ CONFIG_PRESETS = [
                        "below, dual PSUs, flash only; on the real product, "
                        "the 2U XR8620t sled with Heater Manager. That is "
                        "what 'select' means."),
+    ConfigPreset(id="xr7620-video", name="XR7620 video", config=XR7620_VIDEO,
+                 blurb="PowerEdge XR7620, two 165 W processors and two "
+                       "full-length A30 cards. Dell's table rates the "
+                       "build to 45 °C, and the cards set that."),
+    ConfigPreset(id="xr7620-l40s", name="XR7620 L40S", config=XR7620_L40S,
+                 blurb="The same server with two 350 W L40S cards. The "
+                       "table's ceiling falls to 40 °C."),
+    ConfigPreset(id="xr7620-no-gpu", name="XR7620 no GPU", config=XR7620_NO_GPU,
+                 blurb="The same server with no card. The E3.S drives now "
+                       "set the ceiling, at 45 °C; swap them and the optics "
+                       "and it reaches 55 °C."),
 ]
 
 # --- Workload presets ------------------------------------------------------
@@ -410,6 +433,84 @@ GUIDED_SCENARIOS = [
             warm_start=True,
         ),
     ),
+    GuidedScenario(
+        id="who-sets-the-ceiling",
+        title="Who sets the ceiling?",
+        narration=[
+            L(
+                novice=(
+                    "This is a different server, the PowerEdge XR7620, "
+                    "with two large graphics cards at the back. Dell "
+                    "publishes a table that says how warm the air around "
+                    "each build may be. The run starts at 35 degrees and "
+                    "the air gets five degrees warmer every two minutes, "
+                    "up to 55. Each time, the event log says what the "
+                    "table allows for this build and which part sets that "
+                    "limit. Here it is the graphics cards, at 45 degrees, "
+                    "so the last two steps are outside what Dell supports "
+                    "even if the machine keeps running. One more line, at "
+                    "45 degrees, compares the air the model blows onto the "
+                    "cards with the air temperature NVIDIA rates the card "
+                    "for."
+                ),
+                standard=(
+                    "An XR7620 with two full-length A30 cards, inlet "
+                    "stepped 35, 40, 45, 50 and 55 °C. At each step the "
+                    "log quotes the ceiling Dell's restriction tables give "
+                    "this build and names the binding part: the cards, at "
+                    "45 °C (Table 6). The model's own temperatures are "
+                    "drawn beside it and were not used to derive it. At "
+                    "45 °C a further line sets the air the model delivers "
+                    "to the cards against NVIDIA's 55 °C ambient rating for "
+                    "the A30. The cells are read from Dell's service manual "
+                    "as flattened web text, and the cards' 45 °C cell "
+                    "could also be read as 40 °C."
+                ),
+                expert=(
+                    "XR7620, 2 × A30, inlet 35→55 °C in 5 °C steps. Log "
+                    "names the binding part per step: GPU, 45 °C, Table 6 "
+                    "(manual web text, column inferred); margin vs A30 "
+                    "55 °C ambient at the 45 °C step."
+                ),
+            ),
+            L(
+                novice=(
+                    "Now try the other two XR7620 builds from the Build "
+                    "panel. With the bigger L40S cards the limit falls to "
+                    "40 degrees. With no card at all the drives become the "
+                    "limiting part. Then move the altitude slider to 1,500 "
+                    "metres: thin air cools less, so every limit drops, "
+                    "and by a different amount for each."
+                ),
+                standard=(
+                    "Switch the build to XR7620 L40S (40 °C, the cards) "
+                    "and XR7620 no GPU (45 °C, the E3.S drives), then set "
+                    "the altitude to 1,500 m. Each class has its own "
+                    "slope above 900 m, so the three ceilings fall to "
+                    "40.2, 36.6 and 40.2 °C. Applying a class's slope to "
+                    "a part's ceiling is the twin's assumption."
+                ),
+                expert=(
+                    "L40S: 40 °C. No GPU: E3.S, 45 °C. At 1,500 m: 40.2, "
+                    "36.6, 40.2 °C (class slopes on part ceilings: "
+                    "assumed)."
+                ),
+            ),
+        ],
+        question="Which part sets the ceiling when you swap the E3.S drives for the Micron 7400 480 GB on the no-GPU build?",
+        scenario=Scenario(
+            config=XR7620_VIDEO, workload=VIDEO,
+            environment=Environment(inlet_c=35, altitude_m=0, dust="clean"),
+            duration_s=600,
+            events=[
+                SimEvent(at_s=120, action="set-inlet", value=40),
+                SimEvent(at_s=240, action="set-inlet", value=45),
+                SimEvent(at_s=360, action="set-inlet", value=50),
+                SimEvent(at_s=480, action="set-inlet", value=55),
+            ],
+            warm_start=True,
+        ),
+    ),
 ]
 
 # --- Explain-mode entries ---------------------------------------------------
@@ -514,6 +615,92 @@ EXPLAINS = [
                 "P ∝ rpm³; CFM × (1 − fouling). Fouling converts to "
                 "rpm demand at cube pricing, and to lost ceiling when "
                 "rpm pins."
+            ),
+        ),
+    ),
+    Explain(
+        id="dust-cost",
+        title="What the dust costs",
+        equation="rpm₀ = rpm × (1 − p₀ − f) / (1 − p₀) · dust W = P_fan − N_alive × P_max × (rpm₀%)³",
+        inputs=["filter fouling", "fan rpm", "fan power", "clean-filter fan power"],
+        explanation=L(
+            novice=(
+                "The bar on each fan is its electricity. The warm part "
+                "of the bar is what the dust adds: the fans spin faster "
+                "to pull the same air through a clogged filter, and "
+                "faster fans cost far more power. The filter's label "
+                "shows how many watts a new filter would save. When the "
+                "fans are already flat out there is no speed left to "
+                "buy, so the dust stops costing watts and starts "
+                "costing temperature, and the label says that instead. "
+                "These watts come from this model's simple airflow "
+                "rule, not from a measurement on a real server."
+            ),
+            standard=(
+                "The controller holds the airflow the heat needs. "
+                "Airflow goes as rpm × (1 − drive penalty − fouling), "
+                "so through a clean filter the same air needs rpm₀, and "
+                "the difference in rpm³ is what the dust adds: four "
+                "SSDs, 30% fouling and 60% rpm give 15.6 W against "
+                "5.2 W clean, two thirds of the fan bill. At the rpm "
+                "cap the airflow is short, not held, so the split "
+                "understates the cost and the map says heat instead. "
+                "The model is linear in rpm with a resistance penalty, "
+                "not a fan curve meeting a system curve: the watts are "
+                "the twin's, not measured."
+            ),
+            expert=(
+                "rpm₀ = rpm(1 − p₀ − f)/(1 − p₀), floored; dust W = "
+                "ΔP at rpm³. At the cap the cost is temperature. "
+                "Linear-in-rpm model, not a fan/system curve."
+            ),
+        ),
+    ),
+    Explain(
+        id="spares",
+        title="Spares kit",
+        equation="μ = n × c × AFR × T · AFR_fan = AFR_ref × (rpm / rpm_ref) × 2^((T_air − T_ref) / 15 K) · P(run out) = P(Poisson(μ) > S)",
+        inputs=["site dust", "filter fouling", "fan rpm", "fan wear", "failures per visit", "chance of running out"],
+        explanation=L(
+            novice=(
+                "Somebody visits this site every few months. If a fan "
+                "dies in between and there is no spare in the cabinet, "
+                "it means a special trip, or a server limping until the "
+                "next visit. So how many spares should stay behind? "
+                "Count the parts, guess how often one fails in a year, "
+                "and the table gives the chance that more fail than "
+                "you left. A dusty filter makes the fans spin faster "
+                "and hot air ages them sooner, so a dusty, hot site "
+                "needs a bigger kit than a clean, cool one. The "
+                "failure rates for fans and power supplies are our "
+                "guesses, the prices are made up for the example, and "
+                "real fans at one dusty site tend to wear out together, "
+                "which makes running out more likely than shown."
+            ),
+            standard=(
+                "Failures between two visits are treated as Poisson with "
+                "mean μ = servers × parts per server × annual failure "
+                "rate × interval. A kit of S runs out only when more "
+                "than S fail. The twin supplies the wear: fan rate "
+                "scales with mean rpm over the interval (the filter "
+                "keeps fouling until the visit) and doubles per 15 K of "
+                "intake air; supplies and drives take the temperature "
+                "term only. Six servers, 90 days, 1.5% a year per fan: "
+                "μ is 0.089 at 40% rpm and 25 °C, and one spare runs "
+                "out 0.37% of the time; pinned at 100% in 40 °C air μ "
+                "is 0.444 and the same spare runs out 7.37% of the "
+                "time, one visit in fourteen. The kit size shown is the "
+                "cheapest of 0 to 5 at the prices given. Fan and supply "
+                "rates are estimates, the prices illustrative, and "
+                "failures are assumed independent, which understates "
+                "the tail at a site that wears all its fans together."
+            ),
+            expert=(
+                "D ~ Poisson(n·c·AFR·T); stock-out = P(D > S); S by "
+                "enumeration 0–5 on hold + roll or degraded-day cost. "
+                "Fan AFR ∝ rpm × 2^(ΔT/15 K); others temperature only. "
+                "Fan and PSU AFR estimated; independence understates "
+                "the tail."
             ),
         ),
     ),

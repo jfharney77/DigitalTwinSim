@@ -33,6 +33,20 @@
   ]
  },
  {
+  "url": "https://www.backblaze.com/blog/backblaze-drive-stats-for-2024/",
+  "label": null,
+  "publisher": "backblaze.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "2024 AFR for all drives listed was 1.57%, 298,954 drives across 27 models"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/protection.py"
+  ]
+ },
+ {
   "url": "https://www.blocksandfiles.com/ai-ml/2026/03/16/dells-ai-story-electrified-by-lightning/5209387",
   "label": "Dell's AI story electrified by Lightning (Blocks & Files, March 2026)",
   "publisher": "blocksandfiles.com",
@@ -52,6 +66,25 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/high-availability-and-data-protection-with-dell-powerscale-scale-out-nas",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "OneFS protection table: what +1n to +4n each tolerate",
+   "+2d:1n uses a double stripe width; +3d:1n and +3d:1n1d a triple",
+   "seven or more nodes are needed for +3n",
+   "node pools and disk pools are protected by default at +2d:1n",
+   "reprotect is parallel across nodes",
+   "OneFS aims for an MTTDL of at least 5,000 years depending on protection level"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/protection.py"
   ]
  },
  {

@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   PairResponse,
   PairAnatomy,
+  SplitChoiceResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -44,5 +45,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSplit(): Promise<SplitChoiceResponse> {
+  const r = await apiFetch(url("/split"));
+  if (!r.ok) throw new Error(`split ${r.status}`);
   return r.json();
 }

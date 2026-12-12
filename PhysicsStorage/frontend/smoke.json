@@ -4,8 +4,8 @@
       "hash": "",
       "name": "simulator",
       "svg": true,
-      "visible": [".gauge-row", ".gallery-cards .gallery-card", ".timeline svg", ".strip-chart", ".scenario-list button", ".flash-panel .flash-toggle", ".flash-curve svg"],
-      "text": ["One knee, six architectures", "Instruments", "Event log", "IOPS delivered / demand", "Find the knee", "Fill moves the write ceiling"],
+      "visible": [".gauge-row", ".gallery-cards .gallery-card", ".timeline svg", ".strip-chart", ".scenario-list button", ".flash-panel .flash-toggle", ".flash-curve svg", ".knee-band .knee-curve", ".knee-band .knee-dot", ".knee-band .knee-ceiling-label", ".knee-caption", ".tail-panel .tail-toggle", ".tail-curve svg", ".tail-curve .tail-now", ".tail-curve .tail-fixed", ".knee-band .knee-p99", ".knee-band .knee-p99-dot"],
+      "text": ["One knee, six architectures", "Instruments", "Event log", "IOPS delivered / demand", "Find the knee", "Fill moves the write ceiling", "latency (log scale) against offered load", "Tail latency", "Compute p99 from the queue", "p99 over mean, against utilization", "An approximation that errs high", "dotted: p99"],
       "play": { "click": "button:text-is('×24h')", "watch": "header .sub", "times": 1 }
     },
     {
@@ -22,6 +22,34 @@
       "svg": true,
       "visible": [".scenario-list button.active", ".scenario-narration"],
       "text": ["Controller failover under load"]
+    },
+    {
+      "hash": "#scenario=controller-failover&h=30",
+      "name": "knee-controller-failover-hour-30",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".knee-band .knee-curve", ".knee-band .knee-ghost", ".knee-band .knee-ceiling-label", ".knee-band .knee-ceiling-was", ".knee-band .knee-wall", ".knee-band .knee-dot"],
+      "text": ["0.065 ms × 1/(1 − 0.98) = 3.25 ms at 400k of 400k (clamped)", "ceiling 400k", "was 800k", "clamped: the model stops here", "solid: now · faint: healthy"]
+    },
+    {
+      "hash": "#scenario=controller-failover&h=23",
+      "name": "knee-controller-failover-hour-23",
+      "svg": true,
+      "visible": [".knee-band .knee-curve", ".knee-band .knee-dot"],
+      "text": ["0.065 ms × 1/(1 − 0.50) = 0.13 ms at 400k of 800k", "ceiling 800k"]
+    },
+    {
+      "hash": "#scenario=find-the-knee&h=50",
+      "name": "knee-find-the-knee-hour-50",
+      "svg": true,
+      "visible": [".knee-band .knee-curve", ".knee-band .knee-dot", ".knee-band .knee-trail"],
+      "text": ["0.06 ms × 1/(1 − 0.975) = 2.4 ms at 780k of 800k"]
+    },
+    {
+      "hash": "#scenario=scale-out-rebuild&h=6",
+      "name": "knee-scale-out-rebuild",
+      "svg": true,
+      "visible": [".knee-band .knee-curve", ".knee-band .knee-rebuild"],
+      "text": ["× 1.6 while rebuilding"]
     },
     {
       "hash": "#scenario=sync-distance",
@@ -53,6 +81,14 @@
       "play": { "click": "button:text-is('Explain mode')", "watch": ".an-panel:has(h2:text-is('Instruments'))", "times": 1 }
     },
     {
+      "hash": "#scenario=fewer-bigger-drives",
+      "name": "scenario-fewer-bigger-drives",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".scenario-narration", ".scenario-question"],
+      "text": ["Fewer, bigger drives", "How long does each preset's rebuild take"],
+      "play": { "click": "button:text-is('×24h')", "watch": "header .sub", "times": 1 }
+    },
+    {
       "hash": "#labs",
       "name": "labs",
       "svg": true,
@@ -82,6 +118,36 @@
       "visible": [".lab-goal", ".lab-run", ".flash-panel .flash-gauges .gauge"],
       "text": ["Run and grade", "Same load, fuller array"],
       "play": { "click": ".lab-run", "watch": ".lab-results", "times": 1 }
+    },
+    {
+      "hash": "#scenario=find-the-knee&h=47&tail=pk&c2=0",
+      "name": "tail-find-the-knee-constant-service",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".tail-panel .tail-scv", ".tail-curve .tail-constant", ".tail-curve .tail-now", ".knee-band .knee-p99", ".knee-band .knee-p99-dot", ".knee-band .knee-curve"],
+      "text": ["0.06 + ln(100 × 0.75) × 0.06 / (2 × 0.25) = 0.578 ms (3.85 × the mean)", "0.06 ms × (1 + 0.75 × 1 / (2 × 0.25)) = 0.15 ms at 600k of 800k", "Service-time variability c² 0.00", "estimate", "An approximation that errs high", "which overstates the tail"]
+    },
+    {
+      "hash": "#scenario=controller-failover&h=30&tail=pk",
+      "name": "tail-controller-failover-exponential",
+      "svg": true,
+      "visible": [".tail-panel .tail-scv", ".tail-curve .tail-exponential", ".knee-band .knee-p99", ".knee-band .knee-wall"],
+      "text": ["ln 100 × 3.25 ms = 14.967 ms (4.61 × the mean)", "0.065 ms × 1/(1 − 0.98) = 3.25 ms at 400k of 400k (clamped)", "Service-time variability c² 1.00"]
+    },
+    {
+      "hash": "#scenario=find-the-knee&h=47",
+      "name": "tail-toggle",
+      "svg": true,
+      "visible": [".tail-panel .tail-toggle", ".tail-caption"],
+      "text": ["3 × 0.24 ms = 0.72 ms"],
+      "play": { "click": ".tail-toggle input", "watch": ".tail-caption", "times": 1 }
+    },
+    {
+      "hash": "#run=1.tZHNbtswEITfZc5sIcvxD3ht0AbwoUHjnooeKGolb0ORCpdUWhh-94JyHB97SHNc7nB2vt0jbPAd99BHNC7Yx--ek0BXCi1LMt7SbjiXkSf65IwINPw0EF7e9g30YvVxuX6p5Z5icYFe1AodO7p68jDkZBpH0J1xQgqO-0Py7PuryLP90owCXa8UQvOLbLo2xxjabBM0xvBMUVKIJckYQyKbOHhoRMPtGgoyGOe-zgbyOlBi20EjdB0U8tm3Pim0OZry_w56UyvQRL60fhxhLr5C6cNziI8umBYKJt1B1zcKk3GZoH12TuFVcNnoroHeKrDvSdK-uTV_oBcKHEa5pcH4dge9riqFSKa9L2ibuSiYHPy3kgp6qSD0lMknNm5WrRTEm1EOIZWVz77VeT77_oHSZ06zcFudTuofGDfb_4Gx2b4zxk-Fzhk5XFI-Zcq0N-yg0fFvKjxCcWJLD3Z6E8vyvU_yFw&t=30",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"],
+      "text": ["Download CSV", "Copy link to this moment", "h+30 · 0.24 ms · 0% full"],
+      "play": { "click": ".run-share", "watch": ".run-tools", "times": 1 }
     }
   ]
 }

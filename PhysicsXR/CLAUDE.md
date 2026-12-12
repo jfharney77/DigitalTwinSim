@@ -75,6 +75,40 @@ Key points beyond the R760Thermal pattern:
   DellPowerEdgeR760, DellNativeEdge (managing the estate), and
   DellTelecomBlocks' spec (the narrative twin this gives physics to).
 
+- **PowerEdge XR7620 (DCI-107)** is a third `platform`. Its restriction
+  tables are data in `backend/app/xr7620_rules.py` on
+  `twinkit.restrictions` (`ceiling_c(cfg, altitude_m)`); `lesson.py` adds the
+  ceiling to the summary and the log after the engine has run, called from
+  `main.py`. The engine never reads the tables. The cells come from the
+  **Installation and Service Manual's web topics** (read 2026-12-10 as
+  flattened text; table numbers are the manual's), not the technical guide,
+  which Dell still refuses. Two readings are the twin's and must stay
+  labelled: Table 6's 45 °C cell for the A100/A30/A800/Intel cards (could
+  be 40 °C; `caveat()` says so on every line) and "no row = unrestricted".
+  Matrices: `FRONT`, `FRONT_FULL` (full-length cards), `REAR` (no
+  full-length card; rear with a card is not listed). The README lists the
+  open points. `GET /api/anatomy?platform=xr7620` serves its own
+  map on the same canvas. Adding a row is adding a `Cell` with its table
+  number: `assert_matrix_sourced` fails on a cell without one.
+- **What the dust costs (DCI-071)**: `fan_power_clean_w` and `fan_ceiling`
+  on every `SimState`, from `clean_filter_fan_power` in the engine; drawn
+  by `ThermalChassisView` with the pure helpers in
+  `frontend/src/filterGrain.ts` (`npm test`). They are a what-if beside the
+  power balance, never a term in it.
+- The default trace was at 96% of its `budgets.json` ceiling after these two
+  items; the ceiling was raised with DCI-074 and it now sits near 83%.
+
+- **Spares kit (DCI-074)**: `backend/app/spares.py` (pure) behind
+  `POST`/`GET /api/spares`, drawn by `SparesPanel.tsx`. It is a separate
+  route so `/api/simulate` stays byte-identical; do not move it into
+  `Summary`. Its constants are `SPARES_CONSTANTS` in that module, not in
+  `constants.py`, for the same reason (`/api/constants` is pinned). Only the
+  two Backblaze drive rates are published figures; the fan and supply rates,
+  the wear rules and every price are estimates and must keep that label.
+  The bodies the page posts are prebaked in `frontend/static.json`;
+  `REGEN_FIXTURES=1 pytest tests/test_spares.py -k prebaked` rewrites them
+  after a guided scenario or lab start changes. `MODEL.md` has the model.
+
 ### ports.json entry (merge by hand)
 
 ```json

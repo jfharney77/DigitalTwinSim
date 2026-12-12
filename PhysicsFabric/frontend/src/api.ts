@@ -1,6 +1,8 @@
 import { apiFetch } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
+  BufferQuery,
+  BufferReport,
   ConfigPreset,
   Explain,
   GuidedScenario,
@@ -56,6 +58,17 @@ export async function fetchExplain(): Promise<Explain[]> {
 export async function fetchLinkHealth(): Promise<LinkHealthReport> {
   const r = await apiFetch(`${BASE}/linkhealth`);
   if (!r.ok) throw new Error(`linkhealth ${r.status}`);
+  return r.json();
+}
+
+/** Static slices against the dynamic threshold for one build (DCI-139). */
+export async function fetchBuffer(query: BufferQuery): Promise<BufferReport> {
+  const r = await apiFetch(`${BASE}/buffer`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(query),
+  });
+  if (!r.ok) throw new Error(`buffer ${r.status}`);
   return r.json();
 }
 

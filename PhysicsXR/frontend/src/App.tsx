@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchAnatomy,
+  fetchConstants,
   fetchConfigPresets,
   fetchExplain,
   fetchScenarios,
+  fetchSpares,
   fetchWorkloadPresets,
   simulate,
 } from "./api";
@@ -11,11 +13,13 @@ import { BuildPanel } from "./components/BuildPanel";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
+import { SparesPanel } from "./components/SparesPanel";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { ThermalChassisView } from "./components/ThermalChassisView";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   ChassisMap,
@@ -27,6 +31,8 @@ import type {
   ServerConfig,
   SimEvent,
   SimResponse,
+  SparesPlan,
+  SparesSite,
   Workload,
   WorkloadPreset,
 } from "./types";
@@ -41,17 +47,23 @@ const DEFAULT_CONFIG: ServerConfig = {
   platform: "xr8000", cpuTdpW: 205, thermalConfig: "standard",
   dimms: 8, driveType: "ssd", drives: 2, accelsSingleWide: 2,
   ioCardW: 100, psuCount: 1, psuCapacityW: 800, redundancy: "1+0",
+  access: "front", accelsDoubleWide: 0, gpuModel: "a30", optics: "sfp",
+  storageMedia: "e3s",
 };
 const DEFAULT_WORKLOAD: Workload = { cpuPct: 85, memPct: 50, storagePct: 10, accelPct: 60 };
 const DEFAULT_ENV: Environment = {
   inletC: 25, altitudeM: 0, dust: "moderate", filterMonths: 0, vibration: "none",
 };
 
+// The spares planner's site (DCI-074); the backend's defaults.
+const DEFAULT_SITE: SparesSite = { servers: 6, visitDays: 90, rollCost: 600, policy: "roll" };
+
 const SPEEDS = [1, 10, 60];
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: phoenix-rooftop, fargo-february,
-// filter-nobody-changed, brownout, hdd-mistake, mountain-site). Returns
+// filter-nobody-changed, brownout, hdd-mistake, mountain-site,
+// who-sets-the-ceiling). Returns
 // null when the hash names no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
@@ -110,14 +122,30 @@ export function App() {
 
   // Prose-bearing content refetches on level change.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchScenarios(), fetchExplain()])
-      .then(([an, sc, ex]) => {
-        setAnatomy(an);
+    Promise.all([fetchScenarios(), fetchExplain()])
+      .then(([sc, ex]) => {
         setScenarios(sc);
         setExplains(ex);
       })
       .catch((e) => setError(String(e)));
   }, [level]);
+
+  // The chassis map follows the platform: the XR7620 has its own. Both maps
+  // share one 100×46 canvas, so the view does not shift on the swap.
+  const mapPlatform = config.platform === "xr7620" ? "xr7620" : "sled";
+  useEffect(() => {
+    fetchAnatomy(mapPlatform)
+      .then(setAnatomy)
+      .catch((e) => setError(String(e)));
+  }, [level, mapPlatform]);
+
+  // Two constants the chassis view scales against (served, not copied).
+  const [fanLimits, setFanLimits] = useState({ foulingCapPct: 50 });
+  useEffect(() => {
+    fetchConstants()
+      .then((c) => setFanLimits({ foulingCapPct: 100 * c.constants.fouling_cap.value }))
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     fetchLabs().then(setLabs).catch((e) => setError(String(e)));
@@ -154,6 +182,27 @@ export function App() {
       if (debounce.current !== null) clearTimeout(debounce.current);
     };
   }, [scenario]);
+
+  // The spares kit follows the build, the load and the site, not the run:
+  // the planner reads the opening conditions and ignores events.
+  const [site, setSite] = useState<SparesSite>(DEFAULT_SITE);
+  const [sparesPlan, setSparesPlan] = useState<SparesPlan | null>(null);
+  const [sparesError, setSparesError] = useState<string | null>(null);
+  const sparesDebounce = useRef<number | null>(null);
+  useEffect(() => {
+    if (sparesDebounce.current !== null) clearTimeout(sparesDebounce.current);
+    sparesDebounce.current = window.setTimeout(() => {
+      fetchSpares({ config, workload, environment }, site)
+        .then((p) => {
+          setSparesPlan(p);
+          setSparesError(null);
+        })
+        .catch((e) => setSparesError(String(e)));
+    }, 300);
+    return () => {
+      if (sparesDebounce.current !== null) clearTimeout(sparesDebounce.current);
+    };
+  }, [config, workload, environment, site]);
 
   const trace = result?.trace ?? [];
   const state = trace[cursor] ?? null;
@@ -255,6 +304,24 @@ export function App() {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -431,8 +498,13 @@ export function App() {
                 onSelect={setRegionId}
                 onToggleFan={toggleFan}
                 onCleanFilter={cleanFilterNow}
+                foulingCapPct={fanLimits.foulingCapPct}
               />
             )}
+            <div className="mini map-legend">
+              bar = fan watts; warm part = what the dust adds. The split is
+              this model's estimate, not a measurement.
+            </div>
             <div className="btnrow playback-row">
               <button className="primary" onClick={() => setRunning(!running)}>
                 {running ? "Pause" : "Run"}
@@ -476,6 +548,16 @@ export function App() {
                 style={{ flex: 1 }}
               />
             </div>
+            <RunTools
+              twin="PhysicsXR"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -525,7 +607,7 @@ export function App() {
                 ["CPU", "cpuPct"],
                 ["Memory", "memPct"],
                 ["Storage", "storagePct"],
-                ["Accelerator", "accelPct"],
+                [config.platform === "xr7620" ? "Accelerator / GPU" : "Accelerator", "accelPct"],
               ] as const
             ).map(([label, key]) => (
               <label key={key} className="field">
@@ -629,7 +711,21 @@ export function App() {
               </button>
             </div>
           </div>
-          <Instruments state={state} explains={explains} explainOn={explainOn} />
+          <Instruments
+            state={state}
+            summary={result?.summary ?? null}
+            fanCount={anatomy ? anatomy.regions.filter((r) => r.kind === "cooling").length : 4}
+            explains={explains}
+            explainOn={explainOn}
+          />
+          <SparesPanel
+            plan={sparesPlan}
+            site={site}
+            onSite={setSite}
+            explain={explains.find((e) => e.id === "spares")}
+            explainOn={explainOn}
+            error={sparesError}
+          />
           <StripCharts trace={trace} cursor={cursor} />
         </div>
       </div>

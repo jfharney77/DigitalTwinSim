@@ -94,7 +94,7 @@ exchanger (a 31 K approach) with a counterflow ε-NTU model at about 3 K
 Dell states for the C7000, and starves the facility branch to 18% of its design
 flow at 300 s. The CDU still never caps or trips in the preset chain; the rack's
 throttle costs the tokens (5.84 M against 7.32 M open loop, 402 ticks
-throttled), and the loop settles in 16 passes. C8's `warm_water` parameter takes
+throttled), and the loop settles in 17 passes. C8's `warm_water` parameter takes
 an optional `facilityFlowPct` (and `flowAtS`) for the same reason, and
 `factory-fed-bad-day` uses it. `PhysicsFabric`'s gray link is now derived from
 the link's SNR margin (DCI-033): at the default margin it costs the flows

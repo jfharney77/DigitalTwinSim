@@ -186,7 +186,52 @@ CONSTANTS: dict[str, Constant] = {
     ),
     "fan_kp": Constant(
         value=3.0, unit="%rpm per K per tick", source="estimate", estimated=True,
-        blurb="Proportional gain of the fan controller.",
+        blurb=(
+            "Gain of the default fan law, rpm += kp × error each tick. It "
+            "adds to the last speed, so it is an integral controller, not "
+            "the proportional one it was first called (DCI-098)."
+        ),
+    ),
+    # --- Fan loop PI option (DCI-098) -------------------------------------
+    # Used only when ServerConfig.fan_controller is "pi" or "pi-fixed". The
+    # integral time is the part's own thermal time constant (cpu_tau or
+    # gpu_tau), which cancels the thermal pole. None of these is Dell's
+    # firmware: iDRAC's fan tables and PID settings are not published.
+    "fan_pi_lambda": Constant(
+        value=2.0, unit="×",
+        source=(
+            "estimate: design choice, loop gain Kc·g giving a closed-loop "
+            "time constant of tau/2 = 10 s (docs/spec_fan_loop.md)"
+        ),
+        estimated=True,
+        blurb="Target loop gain of the scheduled PI fan controller.",
+    ),
+    "fan_pi_kc_fixed": Constant(
+        value=1.5, unit="%rpm per K",
+        source="estimate: design choice for the fixed-gain PI (DCI-098)",
+        estimated=True,
+        blurb="Proportional gain of the fixed-gain PI fan controller.",
+    ),
+    "fan_pi_kc_min": Constant(
+        value=0.2, unit="%rpm per K",
+        source="estimate: lower clamp of the scheduled gain (DCI-098)",
+        estimated=True,
+        blurb="Smallest gain the scheduled PI may use (low fan speed, steep plant).",
+    ),
+    "fan_pi_kc_max": Constant(
+        value=40.0, unit="%rpm per K",
+        source="estimate: upper clamp of the scheduled gain (DCI-098)",
+        estimated=True,
+        blurb="Largest gain the scheduled PI may use (fans near full speed, flat plant).",
+    ),
+    "fan_ghat_delta_pct": Constant(
+        value=0.5, unit="% rpm",
+        source=(
+            "estimate: a numerical setting, the half-step of the central "
+            "difference that measures the plant gain"
+        ),
+        estimated=True,
+        blurb="Step used to differentiate steady die temperature by fan speed.",
     ),
     "lane_a_share": Constant(
         value=0.6, unit="fraction", source="estimate — spec §5.1 lane split", estimated=True,
@@ -293,9 +338,119 @@ CONSTANTS: dict[str, Constant] = {
         value=30, unit="s", source="estimate — spec §3.5", estimated=True,
         blurb="How long overcurrent must persist before the trip.",
     ),
+    # --- PSU hot spare (DCI-065) ----------------------------------------
+    "psu_hot_spare_wake_fraction": Constant(
+        value=0.50, unit="× capacity",
+        source=(
+            "Dell PowerEdge R760 Installation and Service Manual, Hot spare "
+            "feature: by default the redundant PSU becomes active if the "
+            "load on the active PSU is more than 50 percent of PSU rated "
+            "power wattage (read 2026-12-09) — "
+            "https://www.dell.com/support/manuals/en-us/poweredge-r760/per760_ism_pub/hot-spare-feature?guid=guid-2eb2af3f-236e-4eee-a8d6-488afba1c293&lang=en-us"
+        ),
+        estimated=False,
+        blurb="Load on the active PSU above which the sleeping PSU wakes.",
+    ),
+    "psu_hot_spare_sleep_fraction": Constant(
+        value=0.20, unit="× capacity",
+        source=(
+            "Dell PowerEdge R760 Installation and Service Manual, Hot spare "
+            "feature: by default the redundant PSU returns to sleep if the "
+            "load on the active PSU falls below 20 percent of PSU rated "
+            "power wattage (read 2026-12-09). With both awake each carries "
+            "half, so this is 40 percent of one rating in total DC load; "
+            "that reading of the sentence is this model's — "
+            "https://www.dell.com/support/manuals/en-us/poweredge-r760/per760_ism_pub/hot-spare-feature?guid=guid-2eb2af3f-236e-4eee-a8d6-488afba1c293&lang=en-us"
+        ),
+        estimated=False,
+        blurb="Load on each active PSU below which one goes back to sleep.",
+    ),
+    "psu_sleep_w": Constant(
+        value=0.0, unit="W",
+        source=(
+            "estimate — neither Dell's R760 hot spare page nor KB 000202926 "
+            "gives the wall draw of a PSU in the sleep state; 0 is a "
+            "placeholder, not a measurement, and the build panel lets the "
+            "reader raise it to see how few watts cancel the saving"
+        ),
+        estimated=True,
+        blurb="Wall draw of a PSU asleep under hot spare (default for the build).",
+    ),
     "shutdown_sustain_seconds": Constant(
         value=5, unit="s", source="estimate", estimated=True,
         blurb="How long critical CPU overtemp must persist before power-off.",
+    ),
+    # --- Contained cold aisle (DCI-078, recirculation_mode="aisle") -------
+    "aisle_fan_shutoff_pa": Constant(
+        value=150, unit="Pa",
+        source=(
+            "estimate: the pressure at which one server's fan wall at 100% "
+            "rpm moves no air. No R760 figure is published. Siddarth, "
+            "Eiland, Fernandes and Agonafer (ITHERM 2018, 'Impact of Static "
+            "Pressure Differential Between Supply Air and Return Exhaust on "
+            "Server Level Performance', read 2026-12-10) measured flow "
+            "reversal in a 60 mm server fan once the pressure across it "
+            "passed 0.61 inH2O (152 Pa); this model takes 150 Pa as the "
+            "R760 fan wall's shut-off, scaling with rpm squared (fan law) — "
+            "https://par.nsf.gov/servlets/purl/10065917. Dell's 2009 white "
+            "paper 'IT Equipment Response to External Pressure' gives the "
+            "curve's shape (no flow at shut-off, the curve shifting up and "
+            "right with speed) and no figure — "
+            "https://i.dell.com/sites/csdocuments/Business_solutions_whitepapers_Documents/en/us/equipment-response-pressure.pdf"
+        ),
+        estimated=True,
+        blurb="Pressure a server's fans can hold at full speed with no flow (aisle mode).",
+    ),
+    "aisle_discharge_coeff": Constant(
+        value=0.61, unit="—",
+        source=(
+            "estimate: the sharp-edged orifice coefficient (about 0.6 to 0.63 "
+            "per the Wikipedia 'Orifice plate' article, read 2026-12-10) "
+            "applied to every gap in the containment, which are not "
+            "sharp-edged orifices — https://en.wikipedia.org/wiki/Orifice_plate"
+        ),
+        estimated=True,
+        blurb="Discharge coefficient of the containment's equivalent leak orifice.",
+    ),
+    "aisle_leak_area_m2": Constant(
+        value=0.03, unit="m²",
+        source=(
+            "estimate, sized from one published reading: Tatchell-Evans et al. "
+            "(Applied Energy 186, 2017, read 2026-12-10) report Arghode's "
+            "measurement that about 10% of the air supplied to a contained "
+            "cold aisle bypassed the racks at 6.2 Pa, and up to 20% bypass "
+            "through the racks themselves at typical aisle pressures of 2 to "
+            "20 Pa. For a row of 20 R760s pulling about 0.6 m³/s, 10% at "
+            "6.2 Pa through a 0.61 orifice is 0.03 m² — "
+            "https://eprints.whiterose.ac.uk/101005/11/1-s2.0-S0306261916303968-main.pdf"
+        ),
+        estimated=True,
+        blurb="Default equivalent leak area of the containment for the row (aisle mode).",
+    ),
+    "aisle_row_servers": Constant(
+        value=20, unit="servers",
+        source="estimate: a 42U rack holds about twenty 2U servers",
+        estimated=True,
+        blurb="Default number of identical servers the contained aisle feeds (aisle mode).",
+    ),
+    "aisle_supply_ratio": Constant(
+        value=1.0, unit="fraction",
+        source=(
+            "model definition: cooling-unit supply as a fraction of what the "
+            "row's fans move at full speed in free air; at 1 or more the "
+            "aisle can never be starved"
+        ),
+        estimated=False,
+        blurb="Default cooling-unit supply relative to the row's free-air fan flow (aisle mode).",
+    ),
+    "aisle_scan_step_pct": Constant(
+        value=0.25, unit="% rpm",
+        source=(
+            "estimate: a numerical setting, the grid on which the steady fan "
+            "speeds are searched for more than one stable operating point"
+        ),
+        estimated=True,
+        blurb="Grid step of the search for stable fan speeds (aisle mode).",
     ),
 }
 

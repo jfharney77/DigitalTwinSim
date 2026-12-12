@@ -1,6 +1,7 @@
-"""DCI-033: the chain from SNR margin to goodput, checked against the spec's
-worked table, limiting cases, an independent hand calculation, and a seeded
-Monte Carlo draw of codewords (the randomness lives here, never in the app)."""
+"""DCI-033: ``twinkit.linkphy``, the chain from SNR margin to goodput,
+checked against the spec's worked table, limiting cases, an independent hand calculation, and a seeded
+Monte Carlo draw of codewords (the randomness lives here, never in the app).
+Moved from PhysicsFabric/backend/tests with the module in December 2026."""
 
 from __future__ import annotations
 
@@ -9,8 +10,8 @@ import random
 
 import pytest
 
-import app.linkphy as linkphy
-from app.linkphy import (
+import twinkit.linkphy as linkphy
+from twinkit.linkphy import (
     KP4,
     burst_check,
     codeword_failure_probability,

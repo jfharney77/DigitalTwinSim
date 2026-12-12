@@ -63,12 +63,32 @@
   "url": "https://www.dell.com/support/manuals/en-us/scaleio/flex-software-to-5x/powerflex-erasure-coding?guid=guid-ef733bab-fe61-4c70-a063-41886438868a&lang=en-us",
   "label": "Dell PowerFlex 5.0.x technical overview — erasure coding (2+2, 8+2)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "2+2: five-node minimum, 50 percent usable; 8+2: 11-node minimum, 80 percent usable",
+   "two disk or two node failures tolerated",
+   "64 KiB strips",
+   "spare capacity to rebuild a full node"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/scaleio/flex-software-to-5x/rebuild?guid=guid-8b5446ad-cb83-454a-b6db-d385e707fe2d&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "the rebuild recovers data from parity strips and writes it to spare capacity",
+   "a stripe with two failed strips is rebuilt before one with one",
+   "no rebuild read volume, placement or rate is stated"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

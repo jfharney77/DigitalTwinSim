@@ -66,6 +66,28 @@ does not link them.
    Table 37 sometimes asks for HPR Platinum. Neither says how they combine;
    the twin reports the stronger fan.
 
+## Re-read for DCI-110, 2026-12-09
+
+The mirror PDF was downloaded again and its title page read ("November 2025,
+Rev. A06"). Tables 27, 28 and 29 on page 39 were extracted in layout mode
+and read line by line. Each of the three prints the same altitude line:
+"Maximum temperature is reduced by 1°C/300 m (1.8°F/984 ft) above 900 m
+(2953 ft)." So the single 300 m slope the twin used for A2, A3 and A4 is
+what this manual says for each class, and no verdict or trace changed.
+dell.com's own copy was still not opened, so this is a check against the
+mirror, as before.
+
+In the same pass the air tables' titles were read from pages 43 to 46 and
+each chassis now names its table: 38 no backplane, 39 4 x 3.5-inch, 40
+8 x 2.5-inch (both configuration pairs), 41 8 x E3.S, 42 10 x 2.5-inch, 43
+16 x E3.S, 44 20 x E3.S + 2 rear.
+
+`backend/app/matrix.py` now also holds the tables as a
+`twinkit.restrictions.Matrix` (`RESTRICTIONS`), with the slope as a field of
+each class and a table number on every cell, and `verdict()` reads its answer
+from that. `test_every_one_of_the_480_verdicts_is_what_it_was_before_the_shared_type`
+compares all 480 answers with the earlier rule, written out in the test.
+
 ## Open questions
 
 - Whether a DLC build may run at A3 or A4 (the air tables are about air).

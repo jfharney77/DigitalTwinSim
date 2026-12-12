@@ -46,6 +46,18 @@ EXASCALE_32 = StorageConfig(
     lightning_units=16, file_units=6, object_units=6, block_units=4,
 )
 
+# DCI-087: the PowerStore 3200Q, QLC NVMe. The same 768 TB raw two ways: the
+# base enclosure's 25 slots full of 30.72 TB drives, or 50 drives of
+# 15.36 TB (base enclosure plus expansion shelves). RAID 6 as POWERSTORE_2.
+POWERSTORE_3200Q_25X30 = StorageConfig(
+    product="powerstore", units=1, drives_per_unit=25, drive_tb=30.72,
+    drive_class="qlc", protection="raid6",
+)
+POWERSTORE_3200Q_50X15 = StorageConfig(
+    product="powerstore", units=1, drives_per_unit=50, drive_tb=15.36,
+    drive_class="qlc", protection="raid6",
+)
+
 CONFIG_PRESETS = [
     ConfigPreset(id="powerstore", compare_preset_id="powerflex", name="PowerStore ×2", config=POWERSTORE_2,
                  blurb="Dual-controller mid-range — the knee's natural habitat."),
@@ -59,6 +71,12 @@ CONFIG_PRESETS = [
                  blurb="SDS block — the network is the array."),
     ConfigPreset(id="exascale", name="Exascale rack ×32", config=EXASCALE_32,
                  blurb="The meta-sim: partition the pool, feed the GPUs."),
+    ConfigPreset(id="powerstore-3200q-25x30", compare_preset_id="powerstore-3200q-50x15",
+                 name="PowerStore 3200Q, 25 × 30.72 TB QLC", config=POWERSTORE_3200Q_25X30,
+                 blurb="QLC flash: the base enclosure full of 30.72 TB drives."),
+    ConfigPreset(id="powerstore-3200q-50x15", compare_preset_id="powerstore-3200q-25x30",
+                 name="PowerStore 3200Q, 50 × 15.36 TB QLC", config=POWERSTORE_3200Q_50X15,
+                 blurb="The same raw terabytes on twice as many half-size drives."),
 ]
 
 # --- Workload presets (spec 02's generator) --------------------------------
@@ -554,6 +572,65 @@ GUIDED_SCENARIOS = [
             flash=FlashSettings(),
         ),
     ),
+    GuidedScenario(
+        id="fewer-bigger-drives",
+        title="Fewer, bigger drives",
+        narration=[
+            L(
+                novice=(
+                    "This is a PowerStore 3200Q, an all-flash array built on "
+                    "QLC drives, which store four bits in every flash cell. "
+                    "Its front holds 25 drives of 30.72 TB each. At hour 24 "
+                    "one drive fails, and the array rebuilds the missing "
+                    "data onto spare space: watch the rebuild take about "
+                    "7.1 hours, with latency raised the whole time. Now "
+                    "press Compare: the other preset holds exactly the same "
+                    "raw capacity on 50 drives of half the size, and its "
+                    "rebuild takes about 3.6 hours. Half the drives means "
+                    "each one carries twice the data, so losing one costs "
+                    "twice the time. The wear readout tells the other half "
+                    "of the story. QLC flash survives fewer rewrites than "
+                    "older flash, and Dell's 5:1 data reduction means the "
+                    "flash only writes a fifth of what the computers send. "
+                    "Set the reduction to 1 and watch the years of rated "
+                    "life fall to a fifth."
+                ),
+                standard=(
+                    "A PowerStore 3200Q with 25 × 30.72 TB QLC NVMe drives "
+                    "(768 TB raw) runs a 250k IOPS, 60/40 mix at Dell's 5:1 "
+                    "reduction. A drive fails at hour 24 and rebuilds "
+                    "drive_tb × 1000 GB at the controller's estimated "
+                    "1.2 GB/s: 7.1 h here, 3.6 h on the compare preset's "
+                    "50 × 15.36 TB, the same raw capacity. The ratio is "
+                    "exactly the drive-size ratio; the hours are estimates. "
+                    "Steady latency is the same on both, which is Dell's "
+                    "'same NVMe performance' claim, and this twin's "
+                    "per-appliance ceiling hides any per-drive limit. Wear: "
+                    "flash writes are host × protection × WA ÷ reduction, "
+                    "so 5:1 leaves a fifth of the 1:1 wear against QLC's "
+                    "smaller cycle budget. That budget is an estimate from "
+                    "another maker's drive; Dell publishes none."
+                ),
+                expert=(
+                    "3200Q, 25 × 30.72 TB QLC, RAID 6, 250k @ 60/40, DRR 5. "
+                    "fail-drive @24 h: T = 30,720 GB / 1.2 GB/s ≈ 7.1 h vs "
+                    "3.6 h at 50 × 15.36 TB (ratio 2, rate est.). Flash "
+                    "TB/day = host·m·WA/r; r 5→1 multiplies wear by 5. "
+                    "QLC P/E 1,710 is a proxy."
+                ),
+            ),
+        ],
+        question="How long does each preset's rebuild take, and what happens to the years-to-rated-wear readout at 1:1 reduction?",
+        scenario=Scenario(
+            config=POWERSTORE_3200Q_25X30,
+            workload=Workload(iops_demand_k=250, block_kb=16, read_pct=60,
+                              sequential_pct=10, working_set_fit_pct=70,
+                              ingest_tb_day=4, reduction_ratio=5),
+            duration_h=72,
+            events=[SimEvent(at_h=24, action="fail-drive")],
+            flash=FlashSettings(),
+        ),
+    ),
 ]
 
 # --- Explain-mode entries --------------------------------------------------
@@ -571,7 +648,9 @@ EXPLAINS = [
                 "nearly empty until the system approaches full, then "
                 "growing without bound. Halve the load on a struggling "
                 "system and it usually becomes instant; that is the "
-                "knee working in reverse."
+                "knee working in reverse. The band under the map draws "
+                "that line: the dot is this hour, and the curve is "
+                "every other load the same machine could be asked for."
             ),
             standard=(
                 "The M/M/1-shaped multiplier 1/(1−ρ) on the "
@@ -579,12 +658,14 @@ EXPLAINS = [
                 "ρ=0.9, clamped at 0.98 to keep the sim finite. The "
                 "same curve prices the fabric app's links — spec 03 "
                 "points at this equation deliberately. Every product "
-                "here changes only the denominator."
+                "here changes only the denominator. The band under the "
+                "map draws this curve for the current ceiling, with "
+                "this hour's demand and latency as the dot on it."
             ),
             expert=(
                 "service/(1−min(ρ,0.98)); p99 ≈ ×3. Products move "
                 "capacity; the curve is universal (see PhysicsFabric's "
-                "links)."
+                "links). Drawn under the map; the dot is (demand, mean)."
             ),
         ),
     ),
@@ -758,6 +839,102 @@ EXPLAINS = [
                 "harmonic mix. Wear = host × m × WA / r over physical "
                 "flash. One layer, no hot/cold split; OP and P/E are "
                 "estimates."
+            ),
+        ),
+    ),
+    Explain(
+        id="tail",
+        title="The tail: p99 from the queue",
+        equation=(
+            "p99 = s + ln(100ρ) / θ  (constant service);  "
+            "p99 = ln 100 × s/(1 − ρ)  (exponential);  θ = 2(1 − ρ) / (s(1 + c²))"
+        ),
+        inputs=["utilization ρ", "service time s", "variability c²", "mean", "p99"],
+        explanation=L(
+            novice=(
+                "The average response time hides the slow requests. p99 "
+                "is the time that 99 requests in 100 beat: the slowest "
+                "one in a hundred is slower than this. Those are the "
+                "requests that arrived when a line had already formed. "
+                "As the array gets busier, a line forms more often and "
+                "is longer when it does, so the slow requests get slower "
+                "more quickly than the average does. How much more "
+                "quickly depends on how even the work is: if every "
+                "request takes the same time to serve, the gap between "
+                "the slowest and the average widens a lot on the way to "
+                "full; if service times already vary widely, the gap is "
+                "large from the start and stays put. The evenness "
+                "setting (c²) is an estimate, and the result is an "
+                "approximation that reads a little high over most of "
+                "the range."
+            ),
+            standard=(
+                "The same single-server queue that gives the mean gives "
+                "a tail. The mean wait is Pollaczek–Khinchine, "
+                "s·ρ(1 + c²)/(2(1 − ρ)), where c² is the service time's "
+                "variance over its mean squared; at c² = 1 the mean is "
+                "s/(1 − ρ), the knee above. A request waits at all with "
+                "probability ρ, and the wait is taken as exponential "
+                "with the rate θ that makes that mean right. For "
+                "exponential service (c² = 1) this is exact and p99 is "
+                "ln 100 ≈ 4.6 times the mean at every load. For constant "
+                "service (c² = 0) p99 over the mean climbs with load: "
+                "about 3.3 at half busy, 4.3 at 90%. An SRDF round trip "
+                "is waited for by writes only, so it enters as a mixture "
+                "and not as a shift. c² is an estimate, 1 for every "
+                "product until it is sourced. The exponential wait is an "
+                "approximation: checked against the exact queue with "
+                "constant service it reads high by 3% at 90% busy and "
+                "13% at half busy, and reads low below about 5% busy. "
+                "Real arrays have many servers in parallel, which this "
+                "single-queue model overstates."
+            ),
+            expert=(
+                "M/G/1: P–K mean wait, P(W > t) ≈ ρ·e^(−θt) with θ = "
+                "ρ/E[W], S ~ Gamma(1/c², s·c²); p99 by bisection on the "
+                "closed-form convolution. Exact at c² = 1 (ln 100 × "
+                "mean). At c² = 0 high by ≤ 19%, low under ρ ≈ 0.05. "
+                "SRDF hold is a write-only mixture. c² estimated."
+            ),
+        ),
+    ),
+    Explain(
+        id="qlc",
+        title="QLC flash and data reduction",
+        equation="flash TB/day = host TB/day × m × WA / r; years = PE / (365 × cycles/day)",
+        inputs=["host writes", "protection multiplier m", "write amplification WA",
+                "data reduction r", "rated P/E cycles"],
+        explanation=L(
+            novice=(
+                "QLC flash stores four bits in each memory cell instead of "
+                "three. That packs more terabytes into each drive and costs "
+                "less per terabyte, but each cell can be rewritten fewer "
+                "times before it wears out. Two things help. First, data "
+                "reduction: if the array shrinks data 5 to 1 before "
+                "writing it, the flash writes only a fifth as much, so the "
+                "same wear budget lasts five times longer. Second, bigger "
+                "drives mean fewer drives, which has its own cost: when "
+                "one fails, its rebuild has twice as much to copy. Dell "
+                "publishes no wear rating for these drives, so the "
+                "simulator borrows one from another maker's QLC drive."
+            ),
+            standard=(
+                "Four bits per cell make QLC denser and cheaper per TB, "
+                "with a smaller program/erase budget than TLC. The flash "
+                "programs host writes × protection × write amplification "
+                "÷ reduction, so Dell's 5:1 reduction leaves exactly a "
+                "fifth of the 1:1 flash writes and five times the years "
+                "to rated wear. The QLC budget here, 1,710 cycles, is an "
+                "estimate: the Solidigm D5-P5430 30.72 TB rating (0.57 "
+                "DWPD over 5 years) put through the same relation as the "
+                "TLC figure, not a Dell number. Drive size sets the "
+                "rebuild window, drive_tb × 1000 GB over the rebuild "
+                "rate, so a 30.72 TB drive takes twice a 15.36 TB one."
+            ),
+            expert=(
+                "QLC: 4 b/cell, lower PE (1,710 est., from P5430 0.57 "
+                "DWPD×5 y at WA 1.81). Flash = host·m·WA/r ⇒ r=5 is 0.2× "
+                "wear. Rebuild ∝ drive_tb."
             ),
         ),
     ),

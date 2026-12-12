@@ -14,11 +14,35 @@ readouts derived from estimates are badged in the UI.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, ClassVar, Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
+
+
+class _Optional(CamelModel):
+    """A model whose opt-in fields leave the wire when they hold their default.
+
+    DCI-088, DCI-093 and DCI-113 add physics behind switches that default to
+    today's behaviour. Their fields are listed in ``_OPTIONAL`` and are dropped
+    from the serialised form while they equal the default, so every existing
+    answer (golden digests, fixtures, the course's quotes) stays byte for byte
+    what it was until a scenario turns one on."""
+
+    _OPTIONAL: ClassVar[dict[str, Any]] = {}
+
+    @model_serializer(mode="wrap")
+    def _drop_defaults(self, handler: Any) -> Any:
+        data = handler(self)
+        if isinstance(data, dict):
+            for name, default in self._OPTIONAL.items():
+                if getattr(self, name) == default:
+                    data.pop(name, None)
+                    alias = type(self).model_fields[name].alias
+                    if alias:
+                        data.pop(alias, None)
+        return data
 
 
 # --- Constants (served to the UI so there is no second copy) -------------
@@ -50,9 +74,35 @@ class RackLoad(CamelModel):
     phase: Phase = "A"
 
 
-class RackConfig(CamelModel):
+Harmonics = Literal["off", "pf-consistent", "class-d-limit"]
+BatteryModel = Literal["linear", "kibam"]
+BreakerModel = Literal["i2t", "thermal"]
+
+
+class GeneratorConfig(CamelModel):
+    """The standby generator the UPS bridges to (DCI-093). Off unless a
+    scenario sets one. A failed attempt cranks ``crank_s`` then rests
+    ``rest_s``; a first attempt that succeeds is ready after ``start_s``, a
+    later one at the end of its crank. After ``attempts`` failures the
+    controller locks out."""
+
+    start_s: float = Field(10, ge=1, le=60)
+    crank_s: float = Field(15, ge=1, le=60)
+    rest_s: float = Field(15, ge=0, le=60)
+    attempts: int = Field(3, ge=1, le=6)
+    fails_first_attempts: int = Field(0, ge=0, le=6)
+    ats_transfer_s: float = Field(2, ge=0, le=30)
+    walk_in_s: float = Field(5, ge=0, le=60)
+
+
+class RackConfig(_Optional):
     """The PDU + UPS hardware: three phase feeds behind per-phase
     breakers, all fed by one rack UPS."""
+
+    _OPTIONAL: ClassVar[dict[str, Any]] = {
+        "harmonics": "off", "battery_model": "linear", "generator": None,
+        "breaker_model": "i2t", "breaker_preload_pct": None,
+    }
 
     loads: list[RackLoad] = Field(
         default_factory=lambda: [RackLoad() for _ in range(LOAD_SLOTS)],
@@ -63,6 +113,19 @@ class RackConfig(CamelModel):
     ups_nameplate_wh: int = 1000    # one of UPS_WH_TIERS
     ups_age_years: float = Field(0, ge=0, le=10)
     start_charge_pct: float = Field(100, ge=0, le=100)
+    # DCI-088: the phases' harmonic spectrum. "off" is today's fundamental-only
+    # twin; the other two are the standard's limit and the spread implied by
+    # the twin's own power factor.
+    harmonics: Harmonics = "off"
+    # DCI-093: "linear" is today's Wh x efficiency / W; "kibam" is the two-well
+    # battery with series resistance, solved at constant power.
+    battery_model: BatteryModel = "linear"
+    generator: GeneratorConfig | None = None
+    # DCI-113: "i2t" is today's accumulator; "thermal" the two-body breaker.
+    breaker_model: BreakerModel = "i2t"
+    # Thermal breaker only: the steady load, % of rating, each breaker carried
+    # before t = 0. None: steady at the t = 0 current.
+    breaker_preload_pct: float | None = Field(None, ge=0, le=140)
 
 
 class Environment(CamelModel):
@@ -110,8 +173,18 @@ class Validation(CamelModel):
 
 # --- Simulation output ------------------------------------------------------
 
-class SimState(CamelModel):
+class SimState(_Optional):
     """One sim tick; pure data the renderer consumes."""
+
+    _OPTIONAL: ClassVar[dict[str, Any]] = {
+        name: None for name in (
+            "neutral_rms_amps", "neutral_fundamental_amps", "neutral_triplen_amps",
+            "thd_pct", "displacement_pf", "true_pf", "k_factor", "neutral_vs_phase",
+            "cell_voltage", "battery_current_a", "available_charge_pct",
+            "bound_charge_pct", "max_power_w", "end_reason", "generator_state",
+            "breaker_theta", "trip_eta_s", "mean_amps_60s", "rms_amps_60s",
+        )
+    }
 
     t: int
     utility_on: bool
@@ -149,6 +222,28 @@ class SimState(CamelModel):
     # Region id → live watts, for the rack elevation coloring. Keys must
     # exist in the anatomy (asserted in tests).
     region_watts: dict[str, float]
+    # --- DCI-088, harmonics on only ------------------------------------------
+    neutral_rms_amps: float | None = None        # every order, true RMS
+    neutral_fundamental_amps: float | None = None  # from I_1, not phase RMS
+    neutral_triplen_amps: float | None = None    # orders 3, 9, 15, ... together
+    thd_pct: float | None = None                 # current THD of the supplies
+    displacement_pf: float | None = None         # cos phi_1
+    true_pf: float | None = None                 # cos phi_1 / sqrt(1 + THD^2)
+    k_factor: float | None = None
+    neutral_vs_phase: float | None = None        # neutral RMS / largest phase RMS
+    # --- DCI-093, battery_model "kibam" only ---------------------------------
+    cell_voltage: float | None = None            # terminal V per cell
+    battery_current_a: float | None = None
+    available_charge_pct: float | None = None    # y1 as % of the faded charge
+    bound_charge_pct: float | None = None        # y2 as % of the faded charge
+    max_power_w: float | None = None             # E^2/(4R) x cells x eta, now
+    end_reason: str | None = None                # "empty", "cutoff", "collapse"
+    generator_state: str | None = None
+    # --- DCI-113, breaker_model "thermal" only -------------------------------
+    breaker_theta: dict[str, float] | None = None   # theta / k^2, 1 = trip
+    trip_eta_s: dict[str, float | None] | None = None  # None: never at this current
+    mean_amps_60s: dict[str, float] | None = None
+    rms_amps_60s: dict[str, float] | None = None
 
 
 class LogEntry(CamelModel):
@@ -157,7 +252,15 @@ class LogEntry(CamelModel):
     message: str
 
 
-class Summary(CamelModel):
+class Summary(_Optional):
+    _OPTIONAL: ClassVar[dict[str, Any]] = {
+        name: None for name in (
+            "runtime_linear_min", "runtime_kibam_min", "ride_through_margin_s",
+            "worst_breaker_theta", "first_trip_s", "mean_over_continuous",
+            "rms_over_continuous",
+        )
+    }
+
     peak_input_w: float
     worst_imbalance_pct: float
     battery_capacity_fraction: float   # the fade the sim applied
@@ -166,6 +269,17 @@ class Summary(CamelModel):
     tripped_phases: list[Phase]
     rack_went_dark: bool
     dark_reason: str = ""
+    # DCI-093 (kibam): both models' runtime at the first transfer, and the
+    # battery's runtime minus the generator's demand (None without one).
+    runtime_linear_min: float | None = None
+    runtime_kibam_min: float | None = None
+    ride_through_margin_s: float | None = None
+    # DCI-113 (thermal): hottest breaker (theta / k^2), first thermal trip, and
+    # the phases over the continuous-load line by 60 s mean and by 60 s RMS.
+    worst_breaker_theta: float | None = None
+    first_trip_s: int | None = None
+    mean_over_continuous: list[Phase] | None = None
+    rms_over_continuous: list[Phase] | None = None
 
 
 class SimResponse(CamelModel):

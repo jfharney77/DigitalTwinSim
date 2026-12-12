@@ -124,10 +124,18 @@ export interface StreamState {
   cloudWatts: number;
   deviceFrameMb: number;
   cycleCost: number;
+  // Present only on GET /api/jitter's trace (DCI-140).
+  jitterMeanUs?: number;
+  jitterBufferUs?: number;
+  // Expected late frames from jitter alone, beyond framesPastDeadline.
+  expectedLateFrames?: number;
 }
 
 export interface Arithmetic {
   localRoundTripUs: number;
+  // The local round trip stage by stage, keyed by the engine's stage names
+  // (input, uplink, render, encode, downlink, decode, display).
+  localLedgerUs: Record<string, number>;
   roundTripAtLimitUs: number;
   networkLimitUs: number;
   lateFramesWithoutAdapting: number;
@@ -199,4 +207,55 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// GET /api/jitter?path= (DCI-140): the jitter buffer sized from the path.
+export type PathId = "none" | "wired" | "wifi-busy";
+
+export interface JitterPath {
+  id: PathId;
+  name: string;
+  meanJitterUs: number;
+  slackUs: number;
+  slackFrames: number;
+  extraDisplayUs: number;
+  latePerFrameAtToday: number;
+  basis: string;
+}
+
+export interface JitterRow {
+  meanJitterUs: number;
+  latePerFrameAtToday: number;
+  latePerSecondAtToday: number;
+  secondsBetweenLateAtToday: number;
+  slackExactUs: number;
+  frames120: number;
+  slack120Us: number;
+  frames360: number;
+  slack360Us: number;
+  slackLognormalUs: number;
+}
+
+export interface DegradeTerm {
+  meanJitterUs: number;
+  queueWaitsUs: number[];
+  queueLate: number;
+  expectedFromJitter: number;
+}
+
+export interface JitterResponse {
+  path: PathId;
+  target: number;
+  fps: number;
+  todaySlackUs: number;
+  paths: JitterPath[];
+  table: JitterRow[];
+  lognormalSigma: number;
+  degradeWindow: DegradeTerm[];
+  adaptive: { frame: number; trueMeanUs: number; estimateUs: number; slackFrames: number; slackUs: number }[];
+  adaptiveAlpha: number;
+  adaptiveHoldFrames: number;
+  note: string;
+  trace: StreamState[];
+  arithmetic: Arithmetic;
 }

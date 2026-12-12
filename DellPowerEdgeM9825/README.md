@@ -57,7 +57,7 @@ Key invariants (enforced in `backend/tests/`):
 - **The bound is real** — as built (five 33 kW shelves, N+1, 120 L/min) the
   slots are the least of the three limits and no core is stranded. With four
   shelves the watts cover 66 nodes (33,792 cores); at 90 L/min the coolant
-  covers 63. Both are tests.
+  covers 65. Both are tests.
 - **The heat ledger closes exactly** — `liquidWatts + airWatts == itWatts`
   on every step, no tolerance. Heat is routed by where a part sits
   (`heat_ledger`): processors are on a cold-plate branch, so their watts go
@@ -127,6 +127,29 @@ is not), `DellPowerEdgeXE9712/` (a GPU rack at about three times the power),
 `DellPowerEdgeR760/` (memory training, one server at a time),
 `PhysicsRackPower/` (shelves, phases and breakers), `DellIDRAC/`, and the
 fabric twins the network cards plug into.
+
+## Coolant properties
+
+The coolant's density and specific heat are not typed in this twin. They are
+read from the shared table in `twinkit/fluids.py` (`DOWFROST_30V`): Dow's
+typical properties for DOWFROST heat transfer fluid at 30 % propylene glycol
+by volume (Technical Data Sheet, Form No. 180-01314-1019, page 3, five rows
+from 10 to 120 °C; [a distributor's copy of the sheet](https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf),
+opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
+
+- Read at 40 °C, a printed row: 1,019.56 kg/m³ and 3.903 kJ/(kg·K), which is
+  3.979 kJ per litre per kelvin, or about 66 W per L/min per kelvin. The
+  40 °C is illustrative, a mid-loop temperature.
+- The coolant is of the PG25 class and this is Dow's 30 % table, the nearest
+  one that was opened. No 25 % table was read, so the figures are Dow's
+  typical PG30 values standing in for PG25, not a measurement of it.
+- Until December 2026 the engine typed 1.02 kg/L and 3,800 J/(kg·K), 2.6 % less
+  heat per litre. With the table the full-load rise reads 10.0 °C where it read
+  10.2, the loop's capacity at 120 L/min and a 12 °C rise is 95.5 kW (86 nodes)
+  where it was 93.0 kW (84), and at 90 L/min the coolant covers 65 nodes where
+  it covered 63.
+- `python3 tools/fluid_audit.py --check` fails if a density or specific heat
+  is typed into a backend again.
 
 ## Photos
 

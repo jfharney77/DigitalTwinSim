@@ -184,6 +184,50 @@ def build_tour(anatomy: SledAnatomy) -> Tour:
             duration_ms=26_000,
         ),
         TourStep(
+            id="frequency-first",
+            title="Frequency first, then time",
+            script=L(
+                novice=(
+                    "At the front, the clock sets itself in two stages, and "
+                    "the order matters. First it matches its speed to a "
+                    "steady beat carried on the network cables, called "
+                    "SyncE. Only then does it set the time itself. Keeping "
+                    "the speed right is most of the job. If the time "
+                    "messages are lost later but the beat still arrives, "
+                    "this twin's estimate is that the clock stays usable "
+                    "for about two weeks. Lose both, and the crystal inside "
+                    "decides: with the optional timing module, about "
+                    "fourteen hours; with an ordinary crystal, about twenty "
+                    "minutes. Those are illustrative estimates, played out "
+                    "in the timing-loss scenarios."
+                ),
+                standard=(
+                    "The lock starts with frequency. SyncE on the transport "
+                    "ports gives the sled the network's frequency before PTP "
+                    "gives it the time. The order is also the holdover "
+                    "lesson: if PTP fails later and SyncE survives, the "
+                    "sled keeps the network's frequency, its oscillator's "
+                    "aging stops mattering, and the twin's closed form "
+                    "gives about two weeks to the 1.5 us budget. If both "
+                    "are lost the oscillator decides: about 13.7 hours on "
+                    "the optional module's oven-controlled crystal, about "
+                    "20 minutes on a plain one. Oscillator figures are "
+                    "illustrative estimates; the timing-loss scenarios play "
+                    "both."
+                ),
+                expert=(
+                    "SyncE before PTP. Holdover to 1.5 us (estimates): "
+                    "SyncE kept ~2 weeks; both lost, OCXO ~13.7 h, TCXO "
+                    "~20 min (illustrative)."
+                ),
+            ),
+            camera=frame("timing", *_PORTS, pad=3.0),
+            region_ids=["timing", "ports-embedded"],
+            layer_reveal=_LID_OFF,
+            trace_cursor=4,
+            duration_ms=26_000,
+        ),
+        TourStep(
             id="clock-before-carrier",
             title="The clock locks before anything transmits",
             script=L(

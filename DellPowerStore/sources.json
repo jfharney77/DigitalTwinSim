@@ -12,13 +12,17 @@
  },
  {
   "url": "https://dl.dell.com/topicspdf/pwrstr-hwg_en-us.pdf",
-  "label": null,
+  "label": "Dell PowerStore Hardware Information Guide (NVRAM drives: slots, count and purpose; no capacity or rate is given)",
   "publisher": "dl.dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "NVMe NVRAM drives are used for system caching, sit in slots 21 through 24, come two or four to a model and are battery backed (Rev. A13, October 2026)",
+   "The guide gives no NVRAM capacity and no write, destage or reduction rate, so every constant in app/writeburst.py is an estimate"
+  ],
   "citedIn": [
-   "backend/app/line_art.py"
+   "backend/app/line_art.py",
+   "backend/app/writeburst.py"
   ]
  },
  {

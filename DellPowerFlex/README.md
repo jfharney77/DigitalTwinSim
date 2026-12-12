@@ -107,6 +107,57 @@ the other twins.
   and the node band except the fabric
   (`test_anatomy.py::test_there_is_no_tier_between_clients_and_nodes`).
 
+## PowerFlex 5.0's erasure coding against mirroring (DCI-114)
+
+`backend/app/protection.py` (pure) and `GET /api/protection?nodes=N` (3 to
+128; the static build snapshots 6, 11 and 24). The trace's failure, rebuild
+and rebalanced steps show a compare strip: the same node failure under mesh
+mirroring, 2+2 and 8+2, at 6, 11 or 24 nodes.
+
+| at 11 nodes | usable | rebuild | read | data lost on | odds of loss during it |
+|---|---|---|---|---|---|
+| Mirroring | 50 % | 20 min | 30 TB | 1 more failure | 1 in 130,000 |
+| 2+2 | 50 % | 40 min | 60 TB | 2 more failures | 1 in 4.7 billion |
+| 8+2 | 80 % | 160 min | 240 TB | 2 more failures | 1 in 290 million |
+
+- **The law.** Rebuilding a lost strip of an N+2 stripe reads N strips, so
+  one failed node's `C` bytes cost `N·C` reads, and every survivor serves
+  and rebuilds at the per-node budget `b`: `T = N·C / ((n − 1)·b)`. At the
+  same node count 8+2 reads and takes eight times what mirroring does, and
+  rebuild time still falls as `1/(n − 1)`.
+- **Still the safer rebuild.** The odds come from DCI-008's Markov chain
+  (`twinkit.durability.absorb`): nodes fail independently at a 2 % annual
+  rate, one rebuild runs at a time, and loss is one failure past what the
+  scheme tolerates before the pool is back to full protection. 8+2's
+  rebuild is 8 times longer and about 2,300 times less likely to lose data.
+  Mirroring's odds do not depend on the node count (the window shrinks as
+  `1/(n − 1)` while the nodes that can fail grow as `n − 1`); 8+2's barely
+  move from 11 to 24 nodes.
+- **Refusals.** Below its minimum a scheme's row is refused with Dell's own
+  sentence: 8+2 "requires a minimum of 11 nodes", 2+2 "a minimum of five
+  nodes". The spare reserve (one node's worth, Dell's default) is drawn as
+  its own part of the usable bar.
+- **Dell's figures:** the minimums, 50 and 80 percent usable, two disk or
+  node failures tolerated, 64 KiB strips, spare capacity to rebuild a full
+  node (optionally two), and that a stripe with two failed strips is
+  rebuilt first. **Illustrative:** 30 TB per node, 2.5 GB/s rebuild budget
+  per node, 2 % node AFR, and that every strip held data. Dell's rebuild
+  page does not say how much a rebuild reads, where reconstruction runs or
+  how fast it is.
+- **Where it departs from the spec.** No 11-node erasure-coded trace was
+  added: the anatomy draws six nodes, and a second nine-step trace needs
+  prose for eleven. The comparison lives in the strip and the endpoint, and
+  the six-node mirrored trace is byte-identical. The loss odds use `n − 1`
+  survivors (any survivor shares chunks with the failed node), where the
+  spec's table used `n − 2`, and DCI-008's chain, whose exponential rebuild
+  time doubles the dual-parity figure against a fixed window. So the
+  8+2-against-mirroring ratio at 11 nodes is about 2,300, not 5,000. The
+  trace's own illustrative rebuild (about three minutes from failure to
+  rebalanced) predates this model and was left alone.
+- Tests: `tests/test_protection.py` (the fractions, minimums and refusals,
+  `N·C` and `N/(n − 1)` for every scheme and node count, the spec's
+  rebuild-time table, the chain against the first-order window, purity).
+
 ## Honesty notes
 
 - Six nodes are drawn; a real pool runs from three to past two thousand,
@@ -125,6 +176,7 @@ the other twins.
 - [Dell PowerFlex 4.5.x technical overview — rebuild](https://www.dell.com/support/manuals/en-us/scaleio/flex-software-to-45x/rebuild)
 - [Introducing Dell PowerFlex 5.0 Ultra (WWT)](https://www.wwt.com/blog/introducing-dell-powerflex-5-dot-0-ultra-a-new-era-in-software-defined-storage)
 - [Dell PowerFlex 5.0 specification sheet](https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/powerflex-5-0-specification-sheet.pdf)
+- [Dell PowerFlex 5.0.x technical overview — rebuild](https://www.dell.com/support/manuals/en-us/scaleio/flex-software-to-5x/rebuild?guid=guid-8b5446ad-cb83-454a-b6db-d385e707fe2d&lang=en-us)
 - [Dell PowerFlex 5.0.x technical overview — erasure coding](https://www.dell.com/support/manuals/en-us/scaleio/flex-software-to-5x/powerflex-erasure-coding?guid=guid-ef733bab-fe61-4c70-a063-41886438868a&lang=en-us)
 - [End storage tradeoffs at scale with PowerFlex (Dell blog, September 2025)](https://www.dell.com/en-us/blog/end-storage-tradeoffs-at-scale-with-powerflex/)
 - [Dell refreshes storage lines (Blocks & Files, September 2025)](https://blocksandfiles.com/2025/09/24/dell-refreshes-power-storage/)

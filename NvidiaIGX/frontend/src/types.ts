@@ -188,3 +188,50 @@ export interface ScenarioInfo {
   basis: string;
   sources: SourceLink[];
 }
+
+// GET /api/heartbeat (backend/app/heartbeat.py, DCI-149).
+export interface HeartbeatEval {
+  label: string;
+  model: string;
+  periodMs: number;
+  beats: number;
+  windowMs: number;
+  detectBestMs: number;
+  detectWorstMs: number;
+  stopLatencyMs: number;
+  distanceMm: number;
+  falseStopsPerYear: number;
+  beatsPerSecond: number;
+}
+
+export interface HeartbeatResponse {
+  windowMode: string;
+  model: string;
+  targetPerYear: number;
+  q: number;
+  pauseRatePerS: number;
+  pauseMeanMs: number;
+  histogram: number[][];
+  histogramHours: number;
+  kMmPerS: number;
+  chosen: HeartbeatEval;
+  today: HeartbeatEval;
+  plan: HeartbeatEval[];
+  stopLedger: LedgerLine[];
+  stopMsByStep: number[];
+  table: { label: string; periodsMs: number[]; pick: HeartbeatEval }[];
+  note: string;
+}
+
+export interface HeartbeatInputs {
+  windowMode: string;
+  model: string;
+  periodMs: number;
+  beats: number;
+  q: number;
+  pauseRatePerS: number;
+  pauseMeanMs: number;
+  targetPerYear: number;
+  histogram: string;
+  histogramHours: number;
+}

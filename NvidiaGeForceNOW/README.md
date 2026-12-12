@@ -218,6 +218,81 @@ become dashed. Both panes follow the one cursor. The local PC's round trip
 streaming stages removed. The "game data on the device" hero counter carries
 the local PC's figure beside its own zero, read from `gameDataInCloudGb`.
 
+## The click's lap: the ledger drawn round the map
+
+`LoopView` draws the millisecond ledger as a ring round the map (DCI-136).
+One lap is the closed round trip at the `photon` step (42,500 µs,
+`ringScale(trace)`), fixed for the whole trace. Each stage is an arc whose
+length in laps is its microseconds over that scale, on the side of the map
+where the stage happens, so the ring fills as the click travels and closes at
+`photon`. A longer round trip runs on to an outer lap: `degrade` (128,583 µs)
+is 3.03 laps and `adapt` (43,250 µs) overruns the first lap by 750 µs. Past
+four laps the rest is printed as a number (the `path-collapses` scenario's
+507,751 µs).
+
+- The wait in the queue (`queueDelayUs`) is hatched at the end of the
+  downlink's arc. A tick marks `arithmetic.slackUs` (16 ms) from the start of
+  the wait; the part of the wait past the tick is drawn in the warning colour.
+- The dot is where the click is. It is the only part that moves between
+  steps, and it does not under `prefers-reduced-motion`.
+- The late frames are counted inside the display: one bar per frame in
+  `framesPastDeadline` up to 40, and "9 late of 133 sent".
+- In `#compare` the local PC's ring is drawn on the stream's scale from
+  `arithmetic.localLedgerUs` (the engine's `local_ledger()`, an additive
+  field): 13,000 / 42,500 = 31% of a lap.
+
+The ring adds no number. Every length is a trace field over a trace field, and
+the caption keeps the "stage split illustrative" wording, because NVIDIA
+publishes no stage breakdown. The arithmetic and geometry are in
+`frontend/src/ringArcs.ts` (pure), tested by `npm test`
+(`frontend/test/ringArcs.test.ts`, `node --test`) on
+`frontend/test/fixtures/trace.json`, which
+`backend/tests/test_frontend_fixture.py` keeps equal to the engine's output.
+The trace is unchanged; the `/api/stream` golden digests moved only in their
+`arithmetic` key.
+
+## The jitter buffer sized from the path (DCI-140)
+
+`backend/app/jitter.py` (pure) adds arrival jitter, which the trace leaves at
+zero. A frame with queue wait q is late when q plus an exponential jitter of
+mean m passes the slack s: P = exp(−(s − q)/m). The slack for one late frame
+in a thousand is m · ln 1000, rounded up to whole frames.
+
+| Mean jitter | Late at today's 16 ms | Slack for 1 in 1,000 | 120 fps | 360 fps |
+|---|---|---|---|---|
+| 1 ms | one every 20.6 h | 6.9 ms | 1 (8.3 ms) | 3 (8.3 ms) |
+| 2 ms | one every 24.8 s | 13.8 ms | 2 (16.7 ms) | 5 (13.9 ms) |
+| 4 ms | 2.2 a second | 27.6 ms | 4 (33.3 ms) | 10 (27.8 ms) |
+| 6 ms | 8.3 a second | 41.4 ms | 5 (41.7 ms) | 15 (41.7 ms) |
+
+- `GET /api/jitter?path=none|wired|wifi-busy` serves the table, each path's
+  buffer, the degrade window's jitter terms, the adaptive estimator on a
+  seeded series, and the happy path run with that path's buffer
+  (`#path=wifi-busy` in the UI, a picker under Playback). `/api/stream` is
+  unchanged, and `path=none` is the same trace with three zero fields added
+  (`jitterMeanUs`, `jitterBufferUs`, `expectedLateFrames`).
+- With a path, the buffer replaces the 16 ms slack in the queue model, and its
+  excess over 16 ms is added to the display stage, because the buffer sits
+  before the display. Busy Wi-Fi closes the round trip at 42,500 + 25,667 =
+  68,167 µs; wired at 43,167 µs.
+- In the degrade window at today's 16 ms, jitter adds 0.182 expected late
+  frames at 2 ms and 0.824 at 6 ms to the queue's 9. In the path trace the
+  bigger buffer also absorbs queueing: busy Wi-Fi has 5 queue-late frames in
+  `degrade` (not 9) and 21 in all (not 38), plus 4.36 expected from jitter.
+- The adaptive buffer is an exponentially weighted mean of the arrival excess
+  (gain 1/64) that grows the buffer at once and shrinks it one frame at a time
+  after a one-second hold. On the seeded series (2 ms, then 6 ms) it reaches
+  five frames about half a second after the step, peaks at seven, and comes
+  back to six. A larger gain overshoots further (1/16 reaches nine).
+- **Estimates, all of them:** the mean jitter per path (2 ms wired, 6 ms busy
+  Wi-Fi), the late-frame target, the exponential tail, the lognormal σ = 1
+  comparison (which needs about twice the exponential's slack: the
+  exponential is the optimistic case), the estimator's gain and hold. NVIDIA
+  publishes no jitter figure and no buffer size; no source was read for this
+  section.
+- The tour gained a beat at the `steady` step, `ping-is-the-mean`: "Ping is
+  the mean, the buffer pays for the tail".
+
 ## Cross-references
 
 - `DellProPrecision7R1/` and `DellThinClient/` — the same bargain (only

@@ -10,6 +10,8 @@ from .models import (
     GuidedScenario,
     GlossaryTerm,
     Intro,
+    RolloutPolicy,
+    RolloutStage,
     Scenario,
     ScenarioVariant,
     SimEvent,
@@ -40,6 +42,16 @@ EDGE_500 = FleetConfig(product="nativeedge", sites=500, nodes_per_site=1,
 EDGE_HA = FleetConfig(product="nativeedge", sites=50, nodes_per_site=2,
                       ops_mode="automated", two_node_ha=True,
                       site_class="factory")
+# DCI-083: the same 500 stores, one bad release, five ways to send it out.
+EDGE_500_CONSTANT = EDGE_500.model_copy(update={"rollout": RolloutPolicy(mode="constant-rate")})
+EDGE_500_CANARY = EDGE_500.model_copy(update={"rollout": RolloutPolicy(
+    mode="stages", stages=[RolloutStage(nodes=10, soak_d=3.0)])})
+EDGE_500_OPTIMAL_12 = EDGE_500.model_copy(update={"rollout": RolloutPolicy(
+    mode="optimal", duration_d=12.5)})
+EDGE_500_OPTIMAL_INSTANT = EDGE_500.model_copy(update={"rollout": RolloutPolicy(
+    mode="optimal", respect_patch_budget=False)})
+EDGE_500_NO_STOP = EDGE_500.model_copy(update={"rollout": RolloutPolicy(
+    mode="constant-rate", stop_on_symptom=False)})
 STUDIO = FleetConfig(product="automationstudio", sites=1, nodes_per_site=12,
                      ops_mode="automated", test_gate=True)
 
@@ -455,6 +467,78 @@ GUIDED_SCENARIOS = [
                 SimEvent(at_d=40, action="bad-change"),
             ],
         ),
+    ),
+    GuidedScenario(
+        id="widen-on-evidence",
+        title="Widen on evidence: a staged rollout's blast radius",
+        narration=[
+            L(
+                novice=(
+                    "500 shop servers, and a software update that, "
+                    "unknown to anyone, is bad: each server running it "
+                    "shows a problem after about 20 days on average "
+                    "(an illustrative figure). The team stops the update "
+                    "at the first problem anywhere. The question is how "
+                    "many shops are running the bad update by then. "
+                    "Updating at the team's full speed, 80 shops a day "
+                    "for 6.25 days, that is about 50 shops on average; "
+                    "this run's problem turns up at 47. Trying 10 shops "
+                    "for 3 days first cuts it to about 19. Starting with "
+                    "a handful and widening as the quiet days pile up "
+                    "gets about 10, if the team allows 12.5 days instead "
+                    "of 6.25. With no stop rule every one of the 500 "
+                    "shops gets it. The odd one out: the 'best' plan "
+                    "squeezed into 6.25 days only reaches 12.9 if the "
+                    "team could patch hundreds of shops in an instant, "
+                    "which it cannot. Run the rows in the table to "
+                    "compare."
+                ),
+                standard=(
+                    "A bad release on the 500-store NativeEdge fleet, "
+                    "hazard λ = 0.05 symptoms per node-day (illustrative), "
+                    "stop on the first symptom. The evidence is exposure, "
+                    "node-days on the release, so the blast radius is set "
+                    "by how fast the plan widens as exposure builds. At "
+                    "the patch budget's full speed (80 nodes/day, 6.25 "
+                    "days) the expected blast radius is 50.1 nodes; this "
+                    "trace, with the symptom at the median exposure "
+                    "(ln 2/λ = 13.9 node-days), stops at 47.1. A 10-node "
+                    "canary for 3 days: 19.0. The optimiser's five-stage "
+                    "plan inside the same budget over 12.5 days: 10.2. "
+                    "No stop rule: 500. Within the 6.25-day window "
+                    "nothing beats the constant rate, because the budget "
+                    "already forces it; the spec's 12.6 (12.9 in five "
+                    "stages) needs patching faster than 80 nodes a day."
+                ),
+                expert=(
+                    "N 500, λ 0.05/node-day, stop on first symptom. "
+                    "Constant rate (budget-bound, 6.25 d): B 50.1. Canary "
+                    "10×3 d: 19.0. Budgeted optimum, 12.5 d: 10.2. No "
+                    "stop: 500. Instant-patch optimum, 6.25 d: 12.6 "
+                    "continuous, 12.9 in 5 stages."
+                ),
+            ),
+        ],
+        question=(
+            "How many stores ran the bad release under each plan, and "
+            "which plan needs more time than the patch window?"
+        ),
+        scenario=Scenario(
+            config=EDGE_500_CONSTANT, workload=EDGE_WL, duration_d=30,
+            events=[SimEvent(at_d=5, action="bad-change")],
+        ),
+        variants=[
+            ScenarioVariant(label="Constant rate, stop on symptom (as loaded)",
+                            config=EDGE_500_CONSTANT),
+            ScenarioVariant(label="Canary: 10 stores for 3 days, then the rest",
+                            config=EDGE_500_CANARY),
+            ScenarioVariant(label="Optimal 5 stages within the patch budget, 12.5 days",
+                            config=EDGE_500_OPTIMAL_12),
+            ScenarioVariant(label="Optimal 5 stages in 6.25 days, instant patching (not feasible)",
+                            config=EDGE_500_OPTIMAL_INSTANT),
+            ScenarioVariant(label="Constant rate, no stop rule",
+                            config=EDGE_500_NO_STOP),
+        ],
     ),
 ]
 

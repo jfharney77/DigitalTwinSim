@@ -209,19 +209,6 @@ select:hover {
   margin: 10px 0 0;
   color: var(--dell-muted);
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -603,4 +590,160 @@ select:hover {
 .legend .failed-swatch {
   background: var(--region-failed-fill);
   border: 1px dashed var(--dell-error);
+}
+
+/* ---- Write-burst lab (use-case page) ----------------------------------
+   Sits on the Dell skin's surface, so every colour is a --dell-* token and
+   follows the light and dark themes. */
+.wb-lab {
+  margin-top: 20px;
+}
+.wb-lab h3 {
+  margin: 0 0 12px;
+  color: var(--dell-text);
+  font-size: 20px;
+  font-weight: 500;
+}
+.wb-lab h4 {
+  margin: 24px 0 8px;
+  color: var(--dell-text);
+  font-size: 15px;
+  font-weight: 500;
+}
+.wb-dials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px 24px;
+  margin: 20px 0 16px;
+}
+.wb-dial-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--dell-muted);
+  font-size: 13px;
+}
+.wb-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app.dell .wb-options button.active {
+  background: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.wb-verdict {
+  margin: 0 0 12px;
+  color: var(--dell-text);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 3.2em;
+}
+.wb-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 32px;
+  margin-bottom: 12px;
+}
+.wb-chart {
+  max-width: 760px;
+}
+.wb-plot {
+  fill: var(--dell-page);
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+.wb-burst {
+  fill: var(--dell-wash);
+}
+.wb-title {
+  fill: var(--dell-text);
+  font-size: 12px;
+  font-family: inherit;
+}
+.wb-tick,
+.wb-note {
+  fill: var(--dell-muted);
+  font-size: 11px;
+  font-family: inherit;
+}
+.wb-ref {
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.wb-level,
+.wb-rate {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.wb-table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.wb-table caption {
+  text-align: left;
+  color: var(--dell-muted);
+  font-size: 13px;
+  padding-bottom: 6px;
+}
+.wb-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--dell-muted);
+  padding: 6px 10px 6px 0;
+}
+.wb-table td {
+  padding: 8px 10px 8px 0;
+  border-top: 1px solid var(--dell-border);
+  color: var(--dell-text);
+}
+.wb-table tr.wb-current td {
+  font-weight: 600;
+}
+.wb-constants {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px 32px;
+}
+.wb-k-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  color: var(--dell-text);
+  font-size: 14px;
+}
+.wb-k-why {
+  display: block;
+  margin-top: 2px;
+  color: var(--dell-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.wb-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--dell-border);
+  border-radius: 3px;
+  color: var(--dell-muted);
+  font-size: 11px;
+}
+.wb-caveat {
+  margin: 16px 0 12px;
+  color: var(--dell-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+@media (max-width: 880px) {
+  .wb-table {
+    display: block;
+    overflow-x: auto;
+  }
 }

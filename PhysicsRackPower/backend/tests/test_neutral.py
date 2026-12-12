@@ -193,6 +193,14 @@ def test_a_tripped_phase_counts_as_zero_amps():
 # serialized trace with that one key removed, the log and the summary.
 
 PINNED_SHA256 = {
+    # DCI-088 / 093 / 113 added these three guided scenarios; their traces
+    # carry the opt-in fields too, which the digest pins with the rest.
+    "guided:pulsing-gpus":
+        "90cfa6f79d0457375f6996c557250db4a50d36bdc3f3f5d04d8a24d92f0d061b",
+    "guided:the-neutral-that-should-be-zero":
+        "c31cc1cd0c807ed52e56e192ab95343b248b735f609a3ed6e50aaf42c73c6a29",
+    "guided:will-it-last-until-the-generator":
+        "328e8e60daea3ba25821fa8d2f59a0c0640961110a3b1673a8bf400af3ed86ff",
     "default":
         "eed27d01aad101268446087f1582fed888c1b3fc54e88076ecbe85c4408f9d90",
     "guided:balance-the-phases":
@@ -203,6 +211,10 @@ PINNED_SHA256 = {
         "2704aae839cedbdf75e1ac8f6b1f33d6d022af24d5c05e3eeabcfb907d34d35c",
     "guided:old-batteries":
         "a38c3178931d2b90d19f7aa81a2821fd77295cfe1fdc6aee3dff2297ed0ed003",
+    # DCI-069's guided scenario: the lopsided preset with no events, so the
+    # same trace and the same digest as preset:lopsided below.
+    "guided:plan-the-moves":
+        "051c0b91a066731b46067ddfeccb68f9638b08c1ca60b823712570b4129f26dc",
     "guided:self-test-truth":
         "f4da50609efc5aa1aef437f5484a9e6d9d73297abdd1420ef514d84bd00d78f3",
     "labref:honest-front-panel":

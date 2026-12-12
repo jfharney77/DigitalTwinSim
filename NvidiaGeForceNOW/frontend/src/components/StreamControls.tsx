@@ -1,9 +1,19 @@
 import type { Scenario } from "../types";
 
+// The network paths the jitter buffer can be sized for (backend/app/jitter.py,
+// DCI-140). Mean jitter per path is an estimate.
+const PATHS: { id: string; name: string }[] = [
+  { id: "none", name: "No jitter (the trace as it always was)" },
+  { id: "wired", name: "Wired, clean (2 ms mean jitter, estimate)" },
+  { id: "wifi-busy", name: "Wi-Fi, busy (6 ms mean jitter, estimate)" },
+];
+
 export function StreamControls({
   scenarios,
   scenario,
   onScenario,
+  path,
+  onPath,
   speed,
   running,
   done,
@@ -17,6 +27,9 @@ export function StreamControls({
   scenarios: Scenario[];
   scenario: string;
   onScenario: (id: string) => void;
+  // null hides the picker (failure scenario, side-by-side view).
+  path: string | null;
+  onPath: (id: string) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -41,6 +54,22 @@ export function StreamControls({
             {scenarios.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {path !== null && (
+        <label className="field" style={{ marginBottom: 10 }}>
+          Network path
+          <select
+            className="path-picker"
+            value={path}
+            onChange={(e) => onPath(e.target.value)}
+          >
+            {PATHS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
               </option>
             ))}
           </select>

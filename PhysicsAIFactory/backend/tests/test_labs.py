@@ -20,6 +20,7 @@ from app.leveling import leveled, registry
 from app.models import (
     ComputeBlock,
     DataBlock,
+    FacilityBlock,
     ResilienceBlock,
     Scenario,
     SimEvent,
@@ -124,26 +125,56 @@ def test_lab1_sizing_for_the_good_day_fails_only_on_starvation_and_work():
                           REFERENCE_SOLUTIONS["feed-the-worst-day"]).metrics["peakIdleDataPct"] == 0
 
 
-def test_lab2_more_racks_under_the_cap_means_fewer_tokens():
-    """Lab 2's lesson: capped GPUs still draw idle power, so under a fixed
-    megawatt work is an inverted U in rack count while $/Mtok only climbs."""
+def _megawatt_at(racks: int, cap_mode: str = "clock") -> dict[str, float]:
     ref = REFERENCE_SOLUTIONS["spend-the-megawatt"]
+    return _metrics(ref.model_copy(update={"config": ref.config.model_copy(update={
+        "compute": ComputeBlock(racks=racks),
+        "data": DataBlock(storage_gbps=racks * 72 * 1.5),
+        "facility": FacilityBlock(mw_budget=1.0, cap_mode=cap_mode),
+    })}))
 
-    def at(racks: int) -> dict[str, float]:
-        return _metrics(ref.model_copy(update={"config": ref.config.model_copy(update={
-            "compute": ComputeBlock(racks=racks),
-            "data": DataBlock(storage_gbps=racks * 72 * 1.5),
-        })}))
 
-    m8, m9, m12, m16 = at(8), at(9), at(12), at(16)
-    assert m8["effectiveGpus"] < m9["effectiveGpus"]        # rising side
-    assert m16["effectiveGpus"] < m12["effectiveGpus"] < m9["effectiveGpus"]  # falling side
-    assert m9["usdPerMtok"] < m12["usdPerMtok"] < m16["usdPerMtok"]
+def test_lab2_work_is_an_inverted_u_and_cost_only_climbs():
+    """Lab 2's lesson since the cap acts through the clock (DCI-084): under a
+    fixed megawatt more racks at lower clocks do more work until the clock
+    is on its floor, then idle watts take over and work falls; $/Mtok climbs
+    with every rack past the smallest factory that clears the floor."""
+    m8, m9, m12, m16, m24, m32, m40 = (
+        _megawatt_at(n) for n in (8, 9, 12, 16, 24, 32, 40))
+    work = [m["effectiveGpus"] for m in (m8, m9, m12, m16, m24)]
+    assert work == sorted(work)                                   # rising side
+    assert m40["effectiveGpus"] < m32["effectiveGpus"] < m24["effectiveGpus"]  # falling side
+    cost = [m["usdPerMtok"] for m in (m9, m12, m16, m24, m32, m40)]
+    assert cost == sorted(cost) and len(set(cost)) == len(cost)
     assert m8["powerCappedHours"] == 0 < m9["powerCappedHours"] < m16["powerCappedHours"]
+    # The floor of 485 sits between 8 racks and 9, and the overfilled start
+    # is under it again.
+    assert m8["effectiveGpus"] < 485 <= m9["effectiveGpus"]
+    assert m40["effectiveGpus"] < 485
     # The comfortable build misses only the work floor.
     comfy = grade_scenario(
         "spend-the-megawatt", GAMING_ATTEMPTS["spend-the-megawatt"]["the comfortable 8 racks"])
     assert [c.id for c in comfy.criteria if not c.passed] == ["work"]
+    # The reference is the cheapest build that passes; a bigger one passes
+    # and scores lower.
+    ref = grade_scenario("spend-the-megawatt", REFERENCE_SOLUTIONS["spend-the-megawatt"])
+    ref12 = REFERENCE_SOLUTIONS["spend-the-megawatt"]
+    twelve = grade_scenario("spend-the-megawatt", ref12.model_copy(update={
+        "config": ref12.config.model_copy(update={
+            "compute": ComputeBlock(racks=12), "data": DataBlock(storage_gbps=1296)})}))
+    assert ref.passed and ref.metrics["usdPerMtok"] == LABS_BY_ID["spend-the-megawatt"].objective.par
+    assert twelve.score < ref.score
+
+
+def test_lab2_under_the_linear_cap_more_racks_meant_fewer_tokens():
+    """The lesson the lab taught before DCI-084, still true of the linear
+    cap: capped GPUs still draw idle power, so work is an inverted U that
+    peaks just past the cap while $/Mtok only climbs."""
+    m8, m9, m12, m16 = (_megawatt_at(n, "utilization") for n in (8, 9, 12, 16))
+    assert m8["effectiveGpus"] < m9["effectiveGpus"]        # rising side
+    assert m16["effectiveGpus"] < m12["effectiveGpus"] < m9["effectiveGpus"]  # falling side
+    assert m9["usdPerMtok"] < m12["usdPerMtok"] < m16["usdPerMtok"]
+    assert m8["powerCappedHours"] == 0 < m9["powerCappedHours"] < m16["powerCappedHours"]
 
 
 def test_lab3_needs_both_levers_and_storage_hits_the_power_wall():

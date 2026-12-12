@@ -58,6 +58,11 @@ DOMAIN = {
     "RackConfig.ups_nameplate_wh": st.sampled_from(UPS_WH_TIERS),
     # A free-text name; it only appears in log lines.
     "RackLoad.label": st.sampled_from(["Server", "Storage node", "Switch"]),
+    # The Wh ledger and the wall/battery identities below are the linear
+    # battery's; the kinetic battery and the generator have their own property
+    # tests in test_battery.py. Harmonics and the thermal breaker are drawn.
+    "RackConfig.battery_model": st.just("linear"),
+    "RackConfig.generator": st.none(),
 }
 
 SLOT = st.integers(0, LOAD_SLOTS - 1)

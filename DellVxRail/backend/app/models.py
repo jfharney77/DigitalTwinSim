@@ -67,6 +67,21 @@ NodeAddPhase = Literal[
 ]
 
 
+# Day-2 maintenance phases (the ``maintenance``, ``too-full`` and
+# ``maintenance-six-hosts`` scenarios, app/maintenance.py).
+MaintenancePhase = Literal[
+    "request",     # a host asks to enter maintenance mode with full data migration
+    "check",       # the pre-check compares the datastore's fill with the drain line
+    "refuse",      # too full: the data does not fit on the hosts that stay
+    "evacuate",    # vSAN moves every component off the leaving host
+    "service",     # the host is out; the datastore is one host smaller
+    "relayout",    # six hosts only: past 24 hours RAID-5 is re-laid from 4+1 to 2+1
+    "return",      # the host exits maintenance mode and rejoins, empty
+    "rebalance",   # the data spreads back over every host
+    "restored",    # the cluster is as it was before the request
+]
+
+
 class Photo(CamelModel):
     """An image of the part; ``credit`` must always be rendered by the UI."""
 
@@ -119,7 +134,7 @@ class FirstRunState(CamelModel):
     """One step of the cluster first-run sequence; pure data the renderer consumes."""
 
     step: int
-    phase: BringUpPhase | NodeAddPhase
+    phase: BringUpPhase | NodeAddPhase | MaintenancePhase
     label: str
     description: str
     # Region ids in the cluster anatomy lit up at this step.
@@ -151,6 +166,28 @@ class FirstRunState(CamelModel):
     # VxRail software versions (illustrative numbers, see nodeadd.SOURCES).
     cluster_version: str | None = None
     node_version: str | None = None
+    # --- Maintenance-scenario fields (app/maintenance.py, DCI-129). None on
+    # the first-run and node-add traces, so both stay byte-identical.
+    # The RAID-5 layout the data has at this step, "2+1" or "4+1".
+    raid_layout: str | None = None
+    # Datastore fill at the request, every host in: raw used / raw total, %.
+    fill_pct: float | None = None
+    # The drain line for an absence inside the 24-hour window, % (sourced
+    # arithmetic: (N-1)/N for an unchanged layout).
+    drain_line_pct: float | None = None
+    # The line that applies at this step: the same, or the lower long-absence
+    # line once the away clock has passed 24 hours on a six-host cluster.
+    applied_line_pct: float | None = None
+    # max(0, fill - applied line), percentage points. Exists to be zero.
+    fill_above_drain_line_pct: float | None = None
+    # Each host's own fill at this step, %, in node order (illustrative).
+    node_fill_pct: list[float] | None = None
+    # Raw TB consumed at this step (grows when 4+1 is re-laid as 2+1).
+    used_tb: float | None = None
+    # Raw TB moved off the leaving host so far. Zero on a refused request.
+    evacuated_tb: float | None = None
+    # Hours the host has been out of vSAN.
+    away_hours: float | None = None
 
 
 class FirstRunResponse(CamelModel):

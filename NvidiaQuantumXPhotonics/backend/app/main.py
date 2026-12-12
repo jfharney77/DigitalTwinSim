@@ -16,10 +16,12 @@ from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     LightpathResponse,
+    ResiliencyResponse,
     Scenario,
     SwitchAnatomy,
     UseCase,
 )
+from .resiliency import RESILIENCY
 from .scenarios import HEALTHY, SCENARIO_TITLES, SCENARIOS, TRACES
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -79,6 +81,14 @@ def get_catalog(level: int = Level) -> list[CatalogCategory]:
 @app.get("/api/usecases", response_model=list[UseCase])
 def get_usecases(level: int = Level) -> list[UseCase]:
     return leveled_all(USE_CASES, level)
+
+
+@app.get("/api/resiliency", response_model=ResiliencyResponse)
+def get_resiliency(level: int = Level) -> ResiliencyResponse:
+    """NVIDIA's ten-times resiliency claim held against a stated model
+    (``app/availability.py``): the estimated rates, the part counts, the
+    result at the defaults and the break-even table."""
+    return leveled(RESILIENCY, level)
 
 
 @app.get("/api/tour", response_model=TourResponse)

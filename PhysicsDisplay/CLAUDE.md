@@ -15,7 +15,7 @@ content is nearly free on mini-LED and saves nothing on the strip
 
 ```
 PhysicsDisplay/backend/   app/{models,constants,engine,validation,anatomy,presets,leveling,main}.py + tests/
-PhysicsDisplay/frontend/  src/{api,types,level}.ts, App.tsx, components/{MonitorView,Instruments,StripChart,LevelControl}.tsx
+PhysicsDisplay/frontend/  src/{api,types,level,scenes}.ts, App.tsx, components/{MonitorView,Instruments,StripChart,LevelControl}.tsx
 PhysicsDisplay/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -30,6 +30,7 @@ Key points beyond the R760Thermal pattern it copies:
 - **The embodied-vs-use contrast is a test**: at desk duty the monitor's use-phase share must exceed a business laptop's ~12% (Latitude PCF whitepapers) — a monitor's carbon lever is partly the brightness slider, a laptop's is service life. Cross-references `DellCircularDesign/initial_spec.md` for the portfolio ledger.
 - **Fanless is pinned**: `test_there_is_no_cooling_region` — acoustics is one honest sentence (0 dBA by construction), the M12 module's degenerate case, never a gauge. The panel map's screen region must dominate the geometry (`test_the_panel_dominates_the_map`).
 - **HDR is a burst regime**: lit zones overdrive at the UP3221Q's 1000-nit-peak/400-nit-SDR luminance ratio (the 400 is an assumption; Dell lists 1000 cd/m² typical); the HDR peak must exceed the SDR bright-field peak on both classes (`test_hdr_burst_exceeds_sdr_peak`).
-- **Determinism reaches the pixels**: the UI's 200-cell zone grid (10× scale for the 2,000 real zones, labeled) uses a deterministic hash pattern — no randomness on either side of the wire.
+- **Determinism reaches the pixels**: the UI's 200-cell zone grid (10× scale for the 2,000 real zones, labeled) is lit from a scene per content profile (`frontend/src/scenes.ts`, pure; DCI-061). The scene only orders zones; the count is `round(200 × litFraction)` from the trace, the undriven level comes from `zone_floor_fraction` via `GET /api/constants`, and the halo is a labelled illustration the engine does not model. A hash breaks ties only — no randomness on either side of the wire. `cd frontend && npm test` (node --test) pins the counts and monotone selection; `backend/tests/test_frontend_scenes.py` pins the lit fractions that test quotes against `constants.py`.
 - Reading levels via the shared `leveling.py` byte-for-byte (1/3/5 authored on overview, region descriptions, scenario narration, Explain entries). Alias gotcha honored: carbon fields are `embodied_kg`/`use_kg`/`lifetime_kg` because `_kgco2e` camelizes to the unusable `Kgco2E`.
+- **Four classes since DCI-062 / DCI-132**: `ipsblack-40` (U4025QW, 140 W hub, three 15 W downstream ports, `GET /api/link` link budget) and `ipsblack-27als` (U2725QE, ambient light sensor, `app/als.py`, `GET /api/als`). Both edge-lit per Dell's pages. Per-class constants go through `engine.CLASS_KEYS` / `class_value()`. New `DisplayConfig` and `SimState` fields use `exclude_if=None` so earlier scenarios and traces serialize byte for byte; keep it that way when adding fields. Tests: `tests/test_new_classes.py`; the fourth lab is `hub-140`.
 - Copy spells out display vocabulary (backlight, local dimming/FALD, edge-lit, nits, HDR, USB-C PD, embodied carbon, PCF) on first use; wattages/timings illustrative, PCF figures class proxies.

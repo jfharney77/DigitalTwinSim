@@ -79,9 +79,21 @@ export type NodeAddPhase =
   | "rebalance"
   | "expanded";
 
+// Day-2 phases of the maintenance scenarios (backend/app/maintenance.py).
+export type MaintenancePhase =
+  | "request"
+  | "check"
+  | "refuse"
+  | "evacuate"
+  | "service"
+  | "relayout"
+  | "return"
+  | "rebalance"
+  | "restored";
+
 export interface FirstRunState {
   step: number;
-  phase: BringUpPhase | NodeAddPhase;
+  phase: BringUpPhase | NodeAddPhase | MaintenancePhase;
   label: string;
   description: string;
   activeRegions: string[];
@@ -98,6 +110,30 @@ export interface FirstRunState {
   vmsRunning?: number;
   clusterVersion?: string;
   nodeVersion?: string;
+  // Maintenance-scenario fields (DCI-129): absent everywhere else.
+  raidLayout?: string;
+  fillPct?: number;
+  drainLinePct?: number;
+  appliedLinePct?: number;
+  fillAboveDrainLinePct?: number;
+  nodeFillPct?: number[];
+  usedTb?: number;
+  evacuatedTb?: number;
+  awayHours?: number;
+}
+
+// GET /api/drainline: the drain line by host count, computed by the backend.
+export interface DrainRow {
+  hosts: number;
+  layout: string | null;
+  shortPct: number | null;
+  longPct: number | null;
+}
+
+export interface DrainTable {
+  policy: string;
+  relayoutHours: number;
+  rows: DrainRow[];
 }
 
 export interface ScenarioInfo {

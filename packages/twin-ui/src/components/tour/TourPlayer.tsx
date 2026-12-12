@@ -4,6 +4,15 @@ import { makeRegionLook, useCameraTween, useReducedMotion } from "./motion";
 import { silence, speak, speechSupported } from "./narration";
 import { holdsForQuestion, questionOf, spokenAnswer, spokenQuestion } from "./question";
 import { TourQuestionPanel } from "./TourQuestionPanel";
+import { isStatic } from "../../staticApi";
+import {
+  answersFile,
+  makeAnswer,
+  recordFirstAnswer,
+  storageAnswerStore,
+  twinFromLocation,
+} from "./tourAnswers";
+import type { TourAnswerStore } from "./tourAnswers";
 import type { CameraBox, Tour, TourRegion, TourStage } from "./types";
 import "./tour.css";
 
@@ -44,6 +53,22 @@ export interface TourPlayerProps {
    * pass the renderer's ratio when it draws a margin around the map.
    */
   stageAspect?: number;
+  /**
+   * Which twin this is, for the recorded answers (DCI-059). Defaults to the
+   * hosted directory, or `localhost:<port>` in development.
+   */
+  twin?: string;
+  /**
+   * Where each question's first answer is kept. Defaults to localStorage
+   * under `twinsim-tour-answers-v1`; null keeps nothing.
+   */
+  answerStore?: TourAnswerStore | null;
+  /**
+   * Offer "Save my answers" (a file Learn's progress page imports). Defaults
+   * to development only: on the hosted site the twins and the course share
+   * one storage and the progress file already carries the answers.
+   */
+  offerSaveAnswers?: boolean;
 }
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2] as const;
@@ -72,6 +97,9 @@ export function TourPlayer({
   onStepChange,
   aside,
   stageAspect,
+  twin,
+  answerStore,
+  offerSaveAnswers = !isStatic,
 }: TourPlayerProps) {
   const steps = tour.steps;
   const reduced = useReducedMotion();
@@ -95,6 +123,13 @@ export function TourPlayer({
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(() => new Set());
   const [waiting, setWaiting] = useState(false);
+  // DCI-059: the first answer to each question outlives the page. The store
+  // is resolved once; `kept` counts what it holds, for "Save my answers".
+  const store = useMemo(
+    () => (answerStore === undefined ? storageAnswerStore() : answerStore),
+    [answerStore],
+  );
+  const [kept, setKept] = useState(() => countKept(store));
 
   // The rAF loop reads these without re-subscribing every frame.
   const pos = useRef({ index, elapsed });
@@ -267,6 +302,25 @@ export function TourPlayer({
     answersRef.current = next;
     justAnswered.current = step.id;
     setAnswers(next);
+    if (store) {
+      const who = twin ?? twinFromLocation(window.location.href, isStatic);
+      const day = new Date().toISOString().slice(0, 10);
+      if (recordFirstAnswer(store, makeAnswer(who, tour.id, step.id, question, choice, day))) {
+        setKept(countKept(store));
+      }
+    }
+  };
+  const saveAnswers = () => {
+    if (!store) return;
+    const day = new Date().toISOString().slice(0, 10);
+    const url = URL.createObjectURL(new Blob([answersFile(store.read(), day)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `tour-answers-${day}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const playRef = useRef<HTMLButtonElement>(null);
   const leaveQuestion = (skip: boolean) => {
@@ -473,6 +527,14 @@ export function TourPlayer({
           ))}
         </ul>
         {aside}
+        {offerSaveAnswers && store && kept > 0 && (
+          <div className="tour-answers-save">
+            <button onClick={saveAnswers}>Save my answers</button>
+            <p className="tour-keys">
+              Your first answer to each question, {kept} so far, as a file to load on the course's progress page.
+            </p>
+          </div>
+        )}
         {tour.sources.length > 0 && (
           <div className="tour-sources">
             <h2>Sources</h2>
@@ -487,4 +549,13 @@ export function TourPlayer({
       </aside>
     </div>
   );
+}
+
+function countKept(store: TourAnswerStore | null): number {
+  if (!store) return 0;
+  try {
+    return Object.keys(store.read()).length;
+  } catch {
+    return 0;
+  }
 }

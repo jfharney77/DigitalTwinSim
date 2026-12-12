@@ -309,6 +309,79 @@ SCENARIOS: list[ScenarioInfo] = [
             ),
         ],
     ),
+    ScenarioInfo(
+        id="memory-ce-history",
+        name="Which DIMM to replace",
+        summary=L(
+            novice=(
+                "Three memory sticks log errors that were fixed in time. The one with the most "
+                "errors is the safest of the three. The twin reads where the errors land in each "
+                "chip and works out which stick to replace, which to repair and which to keep."
+            ),
+            standard=(
+                "Twelve weeks of correctable memory errors on three DIMMs. The addresses, not the "
+                "count, tell a bad cell from a bad row, bank or device, and the fault mode gives the "
+                "odds of an uncorrectable error. The noisiest DIMM is not the one replaced."
+            ),
+            expert=(
+                "CE addresses to a fault-mode posterior, then P(UE) by horizon from a CTMC; "
+                "keep, PPR or replace per DIMM."
+            ),
+        ),
+        intro=L(
+            novice=(
+                "Memory chips develop faults. Most are tiny, a single cell; some are a whole row, a "
+                "column, a bank, or the entire chip. The server's error correction fixes the errors "
+                "these faults cause, and iDRAC logs each fix with the address where it happened. "
+                "This scenario plays twelve weeks of that log for three memory sticks (DIMMs). Watch "
+                "the bars: they show what kind of fault the twin thinks each chip has, and how likely "
+                "it is to cause an error nobody can fix. The answer is not the stick with the most "
+                "errors."
+            ),
+            standard=(
+                "iDRAC logs every correctable memory error (CE) with its DIMM and, where the platform "
+                "decodes it, the device, bank, row and column. This scenario reads twelve weeks of "
+                "that log into a posterior over fault modes per device, then into the probability of "
+                "an uncorrectable error (UE) over a horizon, and one action per DIMM. Move the "
+                "horizon and the growth setting to see when the fault mode matters."
+            ),
+            expert=(
+                "Twelve weeks of CEs on three DIMMs: per-device mode posterior from distinct "
+                "bank/row/column counts, P(UE) from a uniformised CTMC with escalation, action by "
+                "threshold."
+            ),
+        ),
+        phases=["quiet", "first-errors", "patterns", "widening", "verdict"],
+        hero_label="correctable errors",
+        basis=(
+            "Sourced: the DDR5 16 Gb x4 device's 32 banks, rows R0 to R15 and columns C0 to C10 "
+            "(Micron's addendum, Table 1); a fault rate of 25 FIT per device and the mode mix of "
+            "Hopper's DDR3 memory (Sridharan et al., ASPLOS 2015, section 7.2 and Table 2); that "
+            "counting errors instead of faults misleads (the same paper, section 7); that certain "
+            "correctable errors schedule post-package repair, which runs at the next reboot and "
+            "maps in a spare row (Dell KB 000053203, DDR4 Intel generation). Not found in any "
+            "document read: which ECC each PowerEdge, processor and DIMM width provide (Dell's "
+            "memory RAS paper refused the fetch), whether 16G PowerEdge BIOS exposes PPR, and any "
+            "published rate at which faults widen. Illustrative: ten devices per codeword, "
+            "device-correcting ECC, the growth settings, the 0.1% threshold, the three faults, "
+            "their addresses and their error times, and the log wording. The recommendation is "
+            "the twin's model, not Dell's policy. The derivation is in spec_memfault.md."
+        ),
+        sources=[
+            SourceLink(
+                label="Sridharan et al., Memory Errors in Modern Systems: The Good, The Bad, and The Ugly (ASPLOS 2015): Table 2 DRAM fault modes in Hopper; 25 FIT per device; counting errors versus faults",
+                url="https://pages.cs.wisc.edu/~remzi/Classes/739/Web/Papers/memoryerrors-asplos15.pdf",
+            ),
+            SourceLink(
+                label="Micron 16Gb DDR5 SDRAM addendum (MT60B4G4, die revision D), Table 1: 16Gb addressing; on-die ECC; sPPR and hPPR",
+                url="https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7969/16gb-ddr5-sdram-dierevd.pdf",
+            ),
+            SourceLink(
+                label="Dell KB 000053203: DDR4 self-healing with Intel Xeon Scalable processors (post-package repair scheduled by correctable errors, run at the next reboot)",
+                url="https://www.dell.com/support/kbdoc/en-aw/000053203/what-is-ddr4-self-healing-on-dell-poweredge-servers-with-intel-xeon-scalable-processors?lang=en",
+            ),
+        ],
+    ),
 ]
 
 SCENARIO_BY_ID = {s.id: s for s in SCENARIOS}

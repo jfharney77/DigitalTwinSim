@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchVerify, fetchTour } from "./api";
+import {
+  BASELINE,
+  fetchAnatomy,
+  fetchScenarios,
+  fetchTour,
+  fetchVerify,
+} from "./api";
+import { BlindWindowPanel } from "./components/BlindWindowPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -12,7 +19,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { VerifyState, TrustMap, } from "./types";
+import type { ScenarioInfo, VerifyState, TrustMap } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -47,16 +54,29 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+// The verification page's hash is key=value pairs: #step=N, #phase=<name>,
+// #scenario=<id>, or combinations (#scenario=offline-laptop&phase=offline).
+function hashParams(): URLSearchParams {
+  const h = window.location.hash.replace(/^#/, "");
+  return /^(step|phase|scenario)=/.test(h)
+    ? new URLSearchParams(h)
+    : new URLSearchParams();
+}
+
+function scenarioFromHash(): string {
+  return hashParams().get("scenario") ?? BASELINE;
+}
+
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const p = hashParams();
+  const step = p.get("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = p.get("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -91,6 +111,10 @@ export function App() {
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  // The tour narrates the default trace, so it always plays that one.
+  const activeScenario = page === "tour" ? BASELINE : scenario;
   const level = useLevel();
 
   const timer = useRef<number | null>(null);
@@ -114,9 +138,10 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchVerify()])
-      .then(([an, po]) => {
+    Promise.all([fetchAnatomy(), fetchVerify(activeScenario), fetchScenarios()])
+      .then(([an, po, sc]) => {
         setAnatomy(an);
+        setScenarios(sc);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
@@ -127,7 +152,20 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, activeScenario]);
+
+  const chooseScenario = useCallback((id: string) => {
+    if (timer.current !== null) {
+      clearInterval(timer.current);
+      timer.current = null;
+    }
+    setRunning(false);
+    setScenario(id);
+    // Both stories share their first seven steps; open on the blind stage.
+    hashApplied.current = true;
+    setCursor(id === BASELINE ? 0 : 6);
+    window.history.replaceState(null, "", id === BASELINE ? "#" : `#scenario=${id}`);
+  }, []);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -184,6 +222,7 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "verify") setScenario(scenarioFromHash());
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -368,6 +407,26 @@ export function App() {
           </div>
 
           <aside className="controls">
+            {scenarios.length > 1 && (
+              <section className="an-panel scenario-picker">
+                <h2>Scenario</h2>
+                <div className="btnrow">
+                  {scenarios.map((sc) => (
+                    <button
+                      key={sc.id}
+                      className={sc.id === scenario ? "active primary" : ""}
+                      aria-pressed={sc.id === scenario}
+                      onClick={() => chooseScenario(sc.id)}
+                    >
+                      {sc.name}
+                    </button>
+                  ))}
+                </div>
+                <p className="mini">
+                  {scenarios.find((sc) => sc.id === scenario)?.summary ?? ""}
+                </p>
+              </section>
+            )}
             <VerifyControls
               speed={speed}
               running={running}
@@ -383,6 +442,13 @@ export function App() {
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+            />
+            <BlindWindowPanel
+              traceUndetectedH={
+                trace.length
+                  ? trace[trace.length - 1].undetectedTamperMinutes / 60
+                  : null
+              }
             />
             {selectedRegion && (
               <section className="an-panel">

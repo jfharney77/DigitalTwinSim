@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchAnatomy, fetchWrite, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { ControllerView } from "./components/ControllerView";
+import { maxAcknowledged } from "./controllerGlyphs";
 import { WriteControls } from "./components/WriteControls";
 import { WriteCounters } from "./components/WriteCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -146,6 +147,8 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  // The ledger bar's fixed scale: the most this trace ever acknowledges.
+  const maxAcked = useMemo(() => maxAcknowledged(trace), [trace]);
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -296,6 +299,9 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  state={state}
+                  energy={energy}
+                  maxAcked={maxAcked}
                 />
               )}
               aside={
@@ -345,6 +351,9 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  state={state}
+                  energy={energy}
+                  maxAcked={maxAcked}
                 />
               )}
               {state && (

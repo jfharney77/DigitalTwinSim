@@ -14,7 +14,29 @@ behavior without touching engine code.
 
 from __future__ import annotations
 
+from twinkit import fluids
+
 from .models import Constant
+
+#: The rack coolant (DCI-125). Its density and specific heat are not typed
+#: here: they are read from Dow's table for 30 % propylene glycol by volume in
+#: ``twinkit/fluids.py``, the nearest published table to the PG25 the twin
+#: names (no 25 % table has been opened). The engine reads the table every
+#: tick at the coolant inventory's temperature; the two constants below are
+#: the same table at the design temperature, for the hand checks, the time
+#: constant and the ride-through closed forms.
+COOLANT = fluids.DOWFROST_30V
+#: Where the design-point figures are read: the default supply setpoint.
+COOLANT_DESIGN_C = 32.0
+_COOLANT_SOURCE = (
+    f"{COOLANT.source} ({COOLANT.url}; {COOLANT.read}), via twinkit/fluids.py, "
+    f"read at {COOLANT_DESIGN_C:g} °C, interpolated through the table's rows "
+    "(10, 40, 65, 90, 120 °C). Typical properties for 30 % propylene glycol "
+    "by volume, standing in for PG25, for which no table was opened. The "
+    "engine reads the same table every tick at the coolant's temperature; "
+    "this is the design-point value. Until December 2026 the twin typed "
+    "1.04 kg/L and 3.8 kJ/(kg·K) with no source"
+)
 
 CONSTANTS: dict[str, Constant] = {
     # --- Heat exchanger ----------------------------------------------------
@@ -28,10 +50,11 @@ CONSTANTS: dict[str, Constant] = {
         blurb="Nameplate heat-moving capacity class of the CDU.",
     ),
     "hx_ua0_kw_per_k": Constant(
-        value=47.3, unit="kW/K",
+        value=47.4, unit="kW/K",
         source="estimate, calibrated: the clean conductance that gives a "
                "3.0 K approach at the design point (220 kW, 340 L/min of "
-               "PG25, facility branch wide open at a 6 K rise) in the "
+               "coolant at a 20 °C supply, facility branch wide open at a "
+               "6 K rise) in the "
                "counterflow effectiveness-NTU model; cross-checked by "
                "Q ÷ LMTD in tests/test_hx.py. Dell publishes no approach "
                "for the C7000. Liquid-to-liquid CDUs of other makes are "
@@ -43,7 +66,9 @@ CONSTANTS: dict[str, Constant] = {
                "table's three rows from its first with this model's flow "
                "law to within 0.25 K. 3 K is a tighter exchanger than "
                "Delta's, inside the 2–5 K usually quoted; 2 K would need "
-               "61.5 kW/K and 5 K 32.7. "
+               "61.6 kW/K and 5 K 32.7. Recalibrated from 47.3 (47.28) to "
+               "47.4 (47.38) in December 2026 when the coolant moved to "
+               "Dow's table (DCI-125). "
                "Was a 7 kW/K lump (a 31 K approach) until December 2026.",
         estimated=True,
         blurb="Overall heat-exchanger conductance (UA) when clean, at the "
@@ -103,16 +128,31 @@ CONSTANTS: dict[str, Constant] = {
         value=3.0, unit="kW", source="estimate", estimated=True,
         blurb="Electrical power of one pump at 100% speed.",
     ),
+    "coolant_design_c": Constant(
+        value=COOLANT_DESIGN_C, unit="°C",
+        source="the twin's default supply setpoint (min_supply_c = 32 °C), "
+               "where the coolant table is read for the design-point "
+               "figures cp_pg25 and rho_pg25",
+        estimated=False,
+        blurb="Coolant temperature the design-point properties are read "
+              "at. The engine reads the table at the actual coolant "
+              "temperature every tick.",
+    ),
     "cp_pg25": Constant(
-        value=3.8, unit="kJ/(kg·K)",
-        source="typical PG25 (25% propylene glycol) property — estimate",
-        estimated=True,
-        blurb="Specific heat of the treated rack coolant.",
+        value=fluids.cp(COOLANT, COOLANT_DESIGN_C),
+        unit="kJ/(kg·K)",
+        source=_COOLANT_SOURCE,
+        estimated=False,
+        blurb="Specific heat of the rack coolant at 32 °C (it rises "
+              "about 0.1% per kelvin).",
     ),
     "rho_pg25": Constant(
-        value=1.04, unit="kg/L",
-        source="typical PG25 property — estimate", estimated=True,
-        blurb="Density of the treated rack coolant.",
+        value=fluids.rho(COOLANT, COOLANT_DESIGN_C) / 1000.0,
+        unit="kg/L",
+        source=_COOLANT_SOURCE,
+        estimated=False,
+        blurb="Density of the rack coolant at 32 °C (it falls about "
+              "0.05% per kelvin).",
     ),
     "loop_volume_l": Constant(
         value=200, unit="L",
@@ -138,7 +178,8 @@ CONSTANTS: dict[str, Constant] = {
     "tau_loop_s": Constant(
         value=47, unit="s",
         source="estimate, derived and not read by the engine: loop heat capacity "
-               "(200 L × 1.04 kg/L × 3.8 + 40 kg × 0.5 = 810 kJ/K) ÷ the "
+               "(200 L × 3.962 kJ/(L·K), Dow's 30 % table at the 20 °C "
+               "design-point supply, + 40 kg × 0.5 = 812 kJ/K) ÷ the "
                "exchanger's transfer rate ε·C_min at the design point "
                "(17.2 kW/K). The engine integrates the stored heat "
                "directly, so the lag is longer when the facility branch "
@@ -310,6 +351,22 @@ CONSTANTS: dict[str, Constant] = {
         blurb="Warmest facility water Dell states the C7000 supports "
               "(the top of ASHRAE's W40 class).",
     ),
+    # --- Ride-through when the chillers stop (DCI-108) ---------------------
+    "chiller_restart_s": Constant(
+        value=600, unit="s",
+        source="estimate, bracketed by one vendor sheet: Trane's RTAC Rapid "
+               "Restart sales sheet (RTAC-SLB001-EN, 07/04/2020) charts the "
+               "fourth compressor started 362 s after power returns, and "
+               "says other chillers 'can take up to 15 minutes to restart "
+               "– four to six minutes at best'. Ten minutes sits between "
+               "the two and adds nothing for the wait before power "
+               "returns. Sales literature, not a datasheet; a chiller-trip "
+               "or utility-loss event can carry its own figure — "
+               "https://elibrary.tranetechnologies.com/public/trane-history-b/Literature/Sales/RTAC-SLB001-EN_07042020.pdf",
+        estimated=True,
+        blurb="Default time from the chillers stopping to cold facility "
+              "water again, used to size a flat cap.",
+    ),
     "ashrae_w45_c": Constant(
         value=45, unit="°C",
         source="ASHRAE TC 9.9 facility-water classes — W45 upper bound",
@@ -322,3 +379,214 @@ CONSTANTS: dict[str, Constant] = {
 def value(name: str) -> float:
     """Shorthand the engine uses; keeps call sites terse."""
     return CONSTANTS[name].value
+
+
+# --- The rack manifold (DCI-068) ----------------------------------------------
+# Kept out of CONSTANTS so that /api/constants answers exactly as before the
+# manifold existed; served by /api/manifold. The engine reads these only when
+# a scenario carries a manifold. Dell publishes no C7000 or PowerRack
+# manifold, branch or pump data: every figure is an estimate, each bracketed
+# by what was read.
+
+_STAUBLI_UQD = "https://www.staubli.com/content/dam/fcs/brochures/products/uqd/uqd-thermal-management-standard-staubli-en.pdf"  # noqa: E501
+_OCP_OAI = "https://www.opencompute.org/documents/oai-system-liquid-cooling-guidelines-in-ocp-template-mar-3-2023-update-pdf"  # noqa: E501
+_OCP_MANIFOLD = "https://www.opencompute.org/documents/ocp-blind-mate-manifold-design-reference-2d-dwg-2024-03-25-pdf/"  # noqa: E501
+
+MANIFOLD_CONSTANTS: dict[str, Constant] = {
+    "manifold_bank_design_lpm": Constant(
+        value=60, unit="L/min",
+        source="derived: one 40 kW bank at a 10 K coolant rise, about 4.0 "
+               "kJ/(L·K) for the coolant (Dow's 30 % table): 40 ÷ 40 = 1.0 "
+               "L/s. The flow at which branch_dp_kpa is stated",
+        estimated=True,
+        blurb="Design flow of one tray bank's branch.",
+    ),
+    "manifold_branch_dp_kpa": Constant(
+        value=50, unit="kPa",
+        source="estimate. OCP's OAI System Liquid Cooling Guidelines (Mar 2023) "
+               f"({_OCP_OAI}, opened) report 7 to 10 psi (48 to 69 kPa) for "
+               "whole 8-module cold-plate loops at 10 L/min of 25 % PG, and "
+               "17 psi (117 kPa) QD-to-QD at 8 L/min, about half of it in the "
+               "cold plates and half in hoses, manifold and quick-disconnects. "
+               f"Stäubli's UQD brochure ({_STAUBLI_UQD}, opened) gives a UQD08 "
+               "coupling Cv = 3.65: at about 20 L/min per tray (a bank as "
+               "three trays) that is about 14 kPa per coupling, 29 kPa for "
+               "the supply and return pair. 50 kPa at the bank's design flow "
+               "sits inside both",
+        estimated=True,
+        blurb="Pressure drop of one bank's branch (quick-disconnects, hoses, "
+              "cold plates) at its design flow.",
+    ),
+    "manifold_header_d_mm": Constant(
+        value=47, unit="mm",
+        source="estimate. OCP's ORv3 blind-mate manifold reference drawing "
+               f"(2024-03-25, {_OCP_MANIFOLD}, opened) gives a 50.8 mm (2 in) "
+               "tube width; its wall is in the 3-D model, not the drawing. 47 "
+               "mm assumes a wall of about 1.9 mm",
+        estimated=True,
+        blurb="Inner diameter of the supply and return headers.",
+    ),
+    "manifold_tap_pitch_m": Constant(
+        value=0.30, unit="m",
+        source="estimate: six banks over the height of a rack's compute "
+               "trays, the pitch the DCI-068 spec's worked table uses",
+        estimated=True,
+        blurb="Vertical distance between adjacent bank taps.",
+    ),
+    "manifold_k_tee": Constant(
+        value=0.3, unit="—",
+        source="estimate: a run-through tee's loss coefficient, the value "
+               "the DCI-068 spec's worked tables use; momentum recovery in "
+               "the supply header is not modelled",
+        estimated=True,
+        blurb="Loss coefficient of each tee the header flow runs through.",
+    ),
+    "manifold_feed_dp_kpa": Constant(
+        value=60, unit="kPa",
+        source="estimate: the CDU's own coolant path (exchanger coolant side, "
+               "strainer, internal piping) at 340 L/min. No C7000 figure is "
+               "published. Used only by the pump-curve closure",
+        estimated=True,
+        blurb="Pressure drop inside the CDU, in series with the manifold.",
+    ),
+    "manifold_pump_ratio": Constant(
+        value=3.80, unit="—",
+        source="derived: the ratio r = a/b of a pump's droop to the system "
+               "curve at which identical pumps on a closed loop give "
+               "Q(2)/Q(1) = 2^0.65, the twin's fitted parallel-pump law "
+               "(manifold.ratio_matching_power_law). With it Q(3)/Q(1) is "
+               "1.837 where the power law says 2.042",
+        estimated=True,
+        blurb="Pump droop over system resistance, chosen to reproduce the "
+              "k^0.65 law at two pumps.",
+    ),
+}
+
+
+# --- Free-cooling hours (DCI-079) -----------------------------------------------
+# Served by /api/economizer/stations, kept out of CONSTANTS for the same
+# reason as the manifold's. Read only when a scenario asks for the year view.
+
+_VERTIV_DRYCOOLER = "https://www.vertiv.com/globalassets/shared/liebert-air-cooled-direct-drive-drycoolers-technical-design-manual_00.pdf"  # noqa: E501
+_ROSSITER = "https://chemicalprocessing.com/articles/2020/speak-the-language-of-refrigeration"  # noqa: E501
+
+ECONOMIZER_CONSTANTS: dict[str, Constant] = {
+    "dry_cooler_approach_k": Constant(
+        value=6.0, unit="K",
+        source="estimate, at design load. Vertiv's Liebert drycooler design "
+               f"manual ({_VERTIV_DRYCOOLER}, opened) rates capacity at a "
+               "25 °F (13.9 K) initial temperature difference, entering "
+               "fluid to outdoor air; the leaving-water approach is that "
+               "less the fluid's range across the coil, so a 6 to 8 K range "
+               "leaves 6 to 8 K. No published leaving-water approach for a "
+               "data-centre dry cooler was found. 6 K is the DCI-079 spec's "
+               "figure. Scaled by load fraction^0.8 as a stand-in for its "
+               "ε-NTU behaviour",
+        estimated=True,
+        blurb="Outdoor air to leaving facility water, across the dry cooler, "
+              "at design load.",
+    ),
+    "chiller_carnot_fraction": Constant(
+        value=0.5, unit="—",
+        source="estimate. Rossiter, 'Speak the language of refrigeration', "
+               f"Chemical Processing, 2020 ({_ROSSITER}, opened): real "
+               "refrigeration COPs are 'typically 50% or less of the ideal "
+               "value'. 0.5 is the top of that, the DCI-079 spec's figure",
+        estimated=True,
+        blurb="Chiller COP as a fraction of the Carnot COP across its lift.",
+    ),
+    "chiller_lift_floor_k": Constant(
+        value=3.0, unit="K",
+        source="estimate: the smallest lift (condenser minus evaporator) the "
+               "COP formula is allowed, so that it stays finite on mild "
+               "hours. The synthetic table's chiller energy moves by under "
+               "0.2 % for any floor from 0 to 3 K",
+        estimated=True,
+        blurb="Floor on the chiller's lift in the COP formula.",
+    ),
+}
+
+
+# --- Coolant inventory and slow leaks (DCI-123) ---------------------------------
+# Served by /api/leak/constants. Dell publishes no C7000 or IRC expansion-tank,
+# pressure or sensor data: every figure here is an estimate, chosen as the
+# DCI-123 spec chose it, and the lesson (the order in which the corrections
+# pay off; a leak trips first on a cold restart) is what is claimed, not the
+# minutes.
+
+INVENTORY_CONSTANTS: dict[str, Constant] = {
+    "tank_volume_l": Constant(
+        value=12.0, unit="L", estimated=True,
+        source="estimate: a diaphragm expansion tank sized for a 200 L loop; "
+               "no C7000 figure is published",
+        blurb="Total volume of the expansion tank (gas and liquid sides)."),
+    "tank_precharge_barg": Constant(
+        value=1.0, unit="bar", estimated=True,
+        source="estimate: gas-side precharge, gauge, before filling",
+        blurb="Gas precharge of the empty tank, gauge."),
+    "tank_fill_barg": Constant(
+        value=1.5, unit="bar", estimated=True,
+        source="estimate: loop pressure at fill, gauge",
+        blurb="Loop pressure when filled, gauge."),
+    "fill_coolant_c": Constant(
+        value=20.0, unit="°C", estimated=True,
+        source="estimate: coolant temperature at fill",
+        blurb="Coolant temperature at fill."),
+    "fill_room_c": Constant(
+        value=24.0, unit="°C", estimated=True,
+        source="estimate: room (and tank gas) temperature at fill",
+        blurb="Room temperature at fill; the tank's gas sits at room "
+              "temperature."),
+    "low_pressure_alarm_barg": Constant(
+        value=1.2, unit="bar", estimated=True,
+        source="estimate: the loop's low-pressure alarm, gauge",
+        blurb="Low-pressure alarm, gauge."),
+    "return_volume_fraction": Constant(
+        value=0.55, unit="—", estimated=True,
+        source="estimate: the share of the loop's volume that sits at the "
+               "return temperature, so the mean coolant temperature is "
+               "supply + 0.55 × rise. The detector does not know it; it "
+               "assumes 0.5 or learns it",
+        blurb="Where the loop's mean temperature sits between supply and "
+              "return."),
+    "sensor_sigma_bar": Constant(
+        value=0.003, unit="bar", estimated=True,
+        source="estimate: pressure transmitter noise, one-minute average",
+        blurb="Pressure sensor noise (1 σ)."),
+    "sensor_sigma_k": Constant(
+        value=0.05, unit="K", estimated=True,
+        source="estimate: coolant RTD noise",
+        blurb="Coolant temperature sensor noise (1 σ)."),
+    "tank_sigma_k": Constant(
+        value=0.1, unit="K", estimated=True,
+        source="estimate: tank (gas) temperature sensor noise",
+        blurb="Tank temperature sensor noise (1 σ)."),
+    "orifice_cd": Constant(
+        value=0.6, unit="—", estimated=True,
+        source="estimate: discharge coefficient of a sharp pinhole",
+        blurb="Discharge coefficient of the leak's pinhole."),
+    "hose_compliance_l_per_bar": Constant(
+        value=0.05, unit="L/bar", estimated=True,
+        source="estimate (DCI-123 spec): volume the hoses take up per bar "
+               "of loop pressure",
+        blurb="Hose compliance."),
+    "transit_lag_s": Constant(
+        value=35.0, unit="s", estimated=True,
+        source="estimate (DCI-123 spec): the loop's mean temperature lags a "
+               "load step by about one transit of 200 L at 340 L/min",
+        blurb="Lag of the loop's mean temperature behind a load step."),
+    "sensor_drift_per_year": Constant(
+        value=0.001, unit="—", estimated=True,
+        source="estimate (DCI-123 spec): pressure transmitter drift, "
+               "fraction of reading per year",
+        blurb="Pressure sensor drift."),
+    "degas_l": Constant(
+        value=0.15, unit="L", estimated=True,
+        source="estimate: free air left in the loop at fill, vented over "
+               "the first days; it leaves the inventory like a leak",
+        blurb="Air trapped at fill, vented after commissioning."),
+    "degas_tau_h": Constant(
+        value=48.0, unit="h", estimated=True,
+        source="estimate: time constant of that venting",
+        blurb="Time constant of post-fill degassing."),
+}

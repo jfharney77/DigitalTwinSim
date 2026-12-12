@@ -20,6 +20,9 @@ Text under 18.66 px equivalent needs 4.5:1; ``"large": true`` on a ramp entry
 lowers that to 3:1. ``ink`` in a ramp entry names two colours of which the view
 draws whichever contrasts more with the fill (the ``inkFor`` helper in those
 views); the check takes the better of the two at every sample, as the view does.
+``outlines`` in the registry are non-text marks held to WCAG 1.4.11 (3:1): the
+still outline a lit region wears under reduced motion (DCI-115), against the
+canvas and every family's lit fill, and unlike every family's resting outline.
 An ``allow`` entry silences one pair and must say why.
 
 The rendered pass in ``e2e/svg_contrast.ts`` (part of the smoke spec) catches
@@ -200,11 +203,48 @@ def ramp_pairs(entry: dict) -> list[Pair]:
     return out
 
 
+def read_token(path: pathlib.Path, prop: str) -> str:
+    """A custom property's first ``:root`` value in a stylesheet (``--accent: #ffd23f;``)."""
+    m = re.search(rf"{re.escape(prop)}\s*:\s*(#[0-9a-fA-F]{{3,6}})\b", path.read_text())
+    if not m:
+        raise ValueError(f"{path}: no hex value for {prop}")
+    return m.group(1).lower()
+
+
+def outline_pairs(entry: dict, palette: dict) -> list[Pair]:
+    """A non-text outline (WCAG 1.4.11, 3:1) against the canvas and each family's
+    fills, and a check that it is not the same colour as the unlit outline."""
+    colour = read_token(ROOT / entry["tokens"], entry["colour"])
+    required = entry.get("required", 3.0)
+    out = []
+    for key in entry.get("against", []):
+        if key == "background":
+            bg = palette["background"]
+            out.append(Pair(f"outline {entry['colour']} on canvas ({entry['name']})", colour, bg, bg,
+                            contrast(colour, bg), required))
+            continue
+        for fam, c in palette["families"].items():
+            out.append(Pair(f"outline {entry['colour']} on {fam}.{key} ({entry['name']})", colour, c[key], c[key],
+                            contrast(colour, c[key]), required))
+    unlike = entry.get("unlike")
+    if unlike:
+        for fam, c in palette["families"].items():
+            same = c[unlike].lower() == colour
+            # Distinct from the unlit outline: a different colour (ratio > 1).
+            out.append(Pair(f"outline {entry['colour']} unlike {fam}.{unlike} ({entry['name']})", colour,
+                            c[unlike], c[unlike], 1.0 if same else max(contrast(colour, c[unlike]), 1.0 + 1e-6),
+                            1.0 + 1e-6))
+    return out
+
+
 def run(registry: dict | None = None) -> list[Pair]:
     registry = registry if registry is not None else json.loads(REGISTRY.read_text())
-    pairs = palette_pairs(json.loads(PALETTE.read_text()))
+    palette = json.loads(PALETTE.read_text())
+    pairs = palette_pairs(palette)
     for entry in registry.get("ramps", []):
         pairs += ramp_pairs(entry)
+    for entry in registry.get("outlines", []):
+        pairs += outline_pairs(entry, palette)
     allow = registry.get("allow", [])
     for a in allow:
         if len(a.get("reason", "").strip()) < 10:

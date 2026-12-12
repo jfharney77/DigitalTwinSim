@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -59,6 +59,7 @@ VerifyPhase = Literal[
     "verdict",     # a pass comes back and is written down
     "tamper",      # the firmware is altered
     "selfreport",  # the machine reports itself healthy; the last verdict is stale
+    "offline",     # offline-laptop scenario only: the scheduled check ends in code 13
     "remeasure",   # the next scheduled check measures and sends again
     "mismatch",    # the comparison fails, off the device
     "capture",     # the altered image is saved for forensics
@@ -161,6 +162,17 @@ class VerifyState(CamelModel):
 
 class VerifyResponse(CamelModel):
     trace: list[VerifyState]
+    # The scenario id (DCI-155); omitted for the default trace so its answer
+    # is byte-for-byte what it was before scenarios existed.
+    scenario: str | None = None
+
+    @model_serializer(mode="wrap")
+    def _drop_unset_scenario(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if isinstance(data, dict) and data.get("scenario", "") is None:
+            del data["scenario"]
+        return data
+
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Names fields; carries no numbers.
     viz: Viz | None = None
@@ -203,3 +215,50 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class ScenarioInfo(CamelModel):
+    """One selectable trace for ``GET /api/verify?scenario=``."""
+
+    id: str
+    name: str
+    summary: str
+
+
+class WindowRequest(CamelModel):
+    """The blind-window panel's three levers (DCI-155, ``app/window.py``)."""
+
+    interval_h: float = Field(24.0, ge=1, le=168)
+    boots_per_day: float = Field(0.0, ge=0, le=24)
+    offline_share: float = Field(0.0, ge=0, le=0.9)
+
+
+class WindowSummary(CamelModel):
+    interval_h: float
+    boots_per_day: float
+    offline_share: float
+    mean_h: float
+    p95_h: float
+    p99_h: float
+    checks_per_device_per_day: float
+
+
+class WindowAnswer(CamelModel):
+    """The blind window for one setting, beside the trace's own worst case."""
+
+    summary: WindowSummary
+    trace_worst_case_h: float
+    # Mean for each whole-hour interval 1..24 at these boots and offline
+    # share, so the panel can draw the curve without asking 24 times.
+    mean_by_interval_h: list[float]
+    documented: dict[str, str]
+    note: str
+
+
+class WindowTable(CamelModel):
+    """The worked table and what is documented, for GET /api/window."""
+
+    rows: list[WindowSummary]
+    trace_worst_case_h: float
+    documented: dict[str, str]
+    note: str

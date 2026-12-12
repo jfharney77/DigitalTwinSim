@@ -43,6 +43,26 @@
       }
     },
     {
+      "hash": "#step=6",
+      "name": "pool-protection-compare",
+      "svg": true,
+      "visible": [
+        ".pf-panel[data-nodes='11']",
+        ".pf-table tr[data-scheme='ec82']"
+      ],
+      "text": [
+        "The same failure under PowerFlex 5.0's erasure coding",
+        "2.7 h (160 min), 240 TB read",
+        "2 more node failures",
+        "20 min, 30 TB read"
+      ],
+      "play": {
+        "click": "button:text-is('6 nodes')",
+        "watch": ".pf-lead",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=8",
       "name": "pool-step-last",
       "svg": true,
@@ -161,7 +181,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "Nodes join — a metadata manager is elected",
+        "Nodes join \u2014 a metadata manager is elected",
         "Manager, not controller"
       ],
       "play": {

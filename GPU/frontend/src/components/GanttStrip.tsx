@@ -71,7 +71,7 @@ export function GanttStrip({
             <text
               x={M}
               y={M + 14 + i * LANE_H + 9}
-              fill="#46566e"
+              fill="#738db4"
               fontSize={8}
             >
               SM {smId}
@@ -107,7 +107,7 @@ export function GanttStrip({
             </rect>
           );
         })}
-        <text x={M + LABEL_W} y={H - 6} fill="#3a4a60" fontSize={9}>
+        <text x={M + LABEL_W} y={H - 6} fill="#6581a7" fontSize={9}>
           0% ── kernel span ── 100% · red bar = the straggler block that set
           the kernel's finish time
         </text>

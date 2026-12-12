@@ -98,7 +98,10 @@
         "205 ms",
         "leaf 2 to spine 1",
         "UP · ERRING",
-        "dropped packets"
+        "dropped packets",
+        "uncorrectable FEC codewords",
+        "124,436 /s",
+        "-1.25 dB — drain"
       ],
       "play": {
         "click": "button:text-is('Step')",

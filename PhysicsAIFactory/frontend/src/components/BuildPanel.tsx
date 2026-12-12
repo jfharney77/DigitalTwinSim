@@ -5,10 +5,67 @@ import type {
   TrainingJob,
   Validation,
 } from "../types";
-import { GPU_WATT_TIERS } from "../types";
+import { DEFAULT_SOFT_ERRORS, GPU_WATT_TIERS } from "../types";
 
 // The build panel: size the factory's six blocks, with the validation
 // findings inline — the sizing review as a live document.
+
+// DCI-073: site altitude and the silent-corruption check. Off by default.
+function SoftErrorRows({
+  config, set,
+}: {
+  config: FactoryConfig;
+  set: (patch: Partial<FactoryConfig>) => void;
+}) {
+  const se = config.softErrors ?? DEFAULT_SOFT_ERRORS;
+  const put = (patch: Partial<typeof se>) => set({ softErrors: { ...se, ...patch } });
+  return (
+    <>
+      <Row label="Soft errors">
+        <select value={se.enabled ? "on" : "off"} onChange={(e) => put({ enabled: e.target.value === "on" })}>
+          <option value="off">Off (every fault is a crash)</option>
+          <option value="on">On (site altitude, ECC, silent corruption)</option>
+        </select>
+      </Row>
+      {se.enabled && (
+        <>
+          <Row label={`Site altitude · ${se.site.altitudeM.toLocaleString("en-US")} m`}>
+            <input
+              type="range" min={0} max={4500} step={1}
+              value={se.site.altitudeM}
+              onChange={(e) => put({ site: { ...se.site, altitudeM: +e.target.value } })}
+            />
+          </Row>
+          <Row label="Corruption check">
+            <select
+              value={se.verify.detector}
+              onChange={(e) => put({ verify: { ...se.verify, detector: e.target.value as typeof se.verify.detector } })}
+            >
+              <option value="replica-hash">Replica hash compare</option>
+              <option value="loss-spike">Loss-spike detector</option>
+              <option value="both">Both</option>
+              <option value="replay">Replay a period</option>
+            </select>
+          </Row>
+          <Row label={`Verify every · ${se.verify.everyKCheckpoints} checkpoints`}>
+            <input
+              type="range" min={1} max={64} step={1}
+              value={se.verify.everyKCheckpoints}
+              onChange={(e) => put({ verify: { ...se.verify, everyKCheckpoints: +e.target.value } })}
+            />
+          </Row>
+          <Row label={`Keep verified · ${se.verify.keepVerified}`}>
+            <input
+              type="range" min={1} max={16} step={1}
+              value={se.verify.keepVerified}
+              onChange={(e) => put({ verify: { ...se.verify, keepVerified: +e.target.value } })}
+            />
+          </Row>
+        </>
+      )}
+    </>
+  );
+}
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -123,6 +180,18 @@ export function BuildPanel({
           <option value="air">Air (PUE ≈ 1.45)</option>
         </select>
       </Row>
+      <Row label="Power cap acts on">
+        <select
+          className="cap-mode"
+          value={config.facility.capMode ?? "clock"}
+          onChange={(e) =>
+            set({ facility: { ...config.facility, capMode: e.target.value as "clock" | "utilization" } })
+          }
+        >
+          <option value="clock">GPU clock</option>
+          <option value="utilization">Utilization</option>
+        </select>
+      </Row>
       <Row label={`Checkpoint interval · ${config.resilience.checkpointIntervalMin} min`}>
         <input
           type="range" min={5} max={720} step={5}
@@ -148,6 +217,7 @@ export function BuildPanel({
           }
         />
       </Row>
+      <SoftErrorRows config={config} set={set} />
       <Row label={`Energy · $${config.costs.usdPerKwh.toFixed(2)}/kWh`}>
         <input
           type="range" min={0.03} max={0.3} step={0.01}

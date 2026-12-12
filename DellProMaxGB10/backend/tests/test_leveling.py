@@ -10,6 +10,7 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
+import app.split  # noqa: F401  (DCI-145 split-choice copy)
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (

@@ -31,6 +31,12 @@ function dewFloorBinding(s: SimState): boolean {
   return s.dewMarginC <= 2.05;
 }
 
+/** Seconds as m:ss, for the two countdowns. */
+export function clock(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
 function MarginBar({ value, limit, label }: { value: number; limit: number; label: string }) {
   const pct = Math.max(0, Math.min(100, (value / limit) * 100));
   const hot = value > limit - 3;
@@ -91,6 +97,35 @@ export function Instruments({
       {s && s.trips > 0 && (
         <div className="mini rule-error">
           ■ {s.trips} tray bank{s.trips > 1 ? "s" : ""} tripped{plain ? " (shut themselves off)" : ""}
+        </div>
+      )}
+      {s && !s.facilityCooling && (
+        <div className="outage-readouts">
+          <div className="mini rule-error">
+            ■ {plain ? "Chillers stopped: nothing is making cold water" : "Chillers stopped"}
+            {s.pumpsAlive === 0 ? " · coolant pumps dark" : ""}
+            {!s.facilityPumpsOn ? " · facility pumps dark" : ""}
+          </div>
+          <div className="stat">
+            <span>{plain ? "building water still circulating (the unit is rated to 40 °C)" : "circulating facility water (rated inlet 40 °C)"}</span>
+            <span>{s.facilityWaterC == null ? "none" : `${s.facilityWaterC.toFixed(1)} °C`}</span>
+          </div>
+          <div className="stat">
+            <span>{plain ? "time left before that water is too warm for the unit" : "rated range left (water to 40 °C)"}</span>
+            <span className="rated-left">{s.ratedLeftS == null ? "—" : s.ratedLeftS <= 0 ? "passed" : clock(s.ratedLeftS)}</span>
+          </div>
+          <div className="stat">
+            <span>{plain ? "time left before the chips reach 85 °C at this power" : "silicon budget left (to 85 °C at this heat)"}</span>
+            <span className="ride-left">{s.rideThroughS == null ? "—" : s.rideThroughS <= 0 ? "spent" : clock(s.rideThroughS)}</span>
+          </div>
+          <div className="stat">
+            <span>{plain ? "heat the water and coolant can still take" : "heat budget left"}</span>
+            <span>{s.heatBudgetKj == null ? "—" : `${(s.heatBudgetKj / 1000).toFixed(1)} MJ`}</span>
+          </div>
+          <div className="stat">
+            <span>{plain ? "work done since the stop (seconds at full speed)" : "work since the stop (full-load s; estimated clock law)"}</span>
+            <span>{s.workFullS == null ? "—" : s.workFullS.toFixed(0)}</span>
+          </div>
         </div>
       )}
       <div className="stat"><span>heat moved</span><span>{s ? `${s.heatRemovedKw.toFixed(0)} kW` : "—"}</span></div>

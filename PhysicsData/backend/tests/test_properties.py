@@ -20,6 +20,7 @@ from fastapi.testclient import TestClient
 from hypothesis import given
 from hypothesis import strategies as st
 
+from app import detect
 from app.constants import value as C
 from app.engine import simulate
 from app.main import app
@@ -100,8 +101,10 @@ def check_every_tick(scenario: Scenario) -> None:
     fp_every = int(48 * cfg.anomaly_k)
 
     assert_tick_clock(trace, clock="t_h", duration=scenario.duration_h)
-    # Rates, backlogs, shares, scores and counts: nothing here is signed.
-    assert_no_negatives(trace, clock="t_h")
+    # Rates, backlogs, shares, scores and counts: nothing here is signed,
+    # except a gaussian-mode metric, which is noise around zero (DCI-099).
+    assert_no_negatives(trace, clock="t_h",
+                        signed=["metric_value"] if cfg.noise_mode == "gaussian" else [])
     # The detector's ledger only grows, and a planted issue stays planted.
     assert_monotone(
         trace,
@@ -109,6 +112,7 @@ def check_every_tick(scenario: Scenario) -> None:
         clock="t_h",
     )
 
+    prev_flags = 0
     arrived = 0.0
     passed = 0.0
     backlog_before = 0.0
@@ -191,8 +195,25 @@ def check_every_tick(scenario: Scenario) -> None:
 
         # The detector's ledger closes: every flag is a true or a false positive.
         assert s.anomalies_flagged_cum == s.true_positives_cum + s.false_positives_cum, f"t={t}"
-        # False positives are a fixed cadence of the k knob, nothing else.
-        assert s.false_positives_cum == t // fp_every, f"t={t}: {s.false_positives_cum} false positives"
+        if cfg.noise_mode == "timetable":
+            # False positives are a fixed cadence of the k knob, nothing else.
+            assert s.false_positives_cum == t // fp_every, f"t={t}: {s.false_positives_cum} false positives"
+            assert s.metric_value is None and s.detector_stat is None and s.detector_limit is None
+        else:
+            # DCI-099: one metric and one statistic per watched channel, the
+            # limit the knob calibrates, and no flag without the statistic past it.
+            assert set(s.metric_value) == set(s.detector_stat) == {"capacity", "gray", "fan"}
+            assert_close(s.detector_limit, detect.limit_for(cfg.detector, cfg.anomaly_k),
+                         1e-4, "detector limit vs calibration", at=f"t={t}")
+            assert all(v >= 0 for v in s.detector_stat.values()), f"t={t}"
+            if cfg.detector == "threshold":
+                for ch in s.metric_value:
+                    assert abs(abs(s.metric_value[ch]) - s.detector_stat[ch]) <= 1e-3, f"t={t}"
+            if s.anomalies_flagged_cum > prev_flags:
+                assert any(v > s.detector_limit - 1e-3 for v in s.detector_stat.values()), (
+                    f"t={t}: a flag with every statistic inside the limit"
+                )
+        prev_flags = s.anomalies_flagged_cum
         assert s.issues_detected <= s.issues_active <= 3, f"t={t}"
         assert_close(
             s.precision_pct,

@@ -39,7 +39,8 @@ function queryName(query: Record<string, string>): string {
   return keys.map((k) => `${safe(k)}-${safe(query[k])}`).join("__");
 }
 
-function canonical(value: unknown): unknown {
+/** Key-sorted copy of a JSON value, `undefined` fields dropped: one body, one text. */
+export function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
   if (value && typeof value === "object") {
     const src = value as Record<string, unknown>;

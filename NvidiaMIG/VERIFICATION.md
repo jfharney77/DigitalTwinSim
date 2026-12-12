@@ -111,3 +111,34 @@ What follows from it:
 
 Checks run on December 5, 2026: see the README's test list; `pytest
 NvidiaMIG` 176 passed; `npm run build` succeeded.
+
+## December 10, 2026: repartition or wait (DCI-134)
+
+One page was re-read for this item, as page text:
+https://docs.nvidia.com/datacenter/tesla/mig-user-guide/getting-started-with-mig.html
+
+| Question | What the page says |
+|---|---|
+| Placements NVIDIA allows on an H100 | Not on the page. The `nvidia-smi mig -lgipp` listing is printed once, under profiles for "the MIG feature in A100": 1g at `{0..6}:1`, 1g double-memory at `{0,2,4,6}:2`, 2g at `{0,2,4}:2`, 3g at `{0,4}:4`, 4g at `{0}:4`, 7g at `{0}:8`. No H100 listing is shown. |
+| Must an instance be idle to be destroyed | Not stated in words on this page. It shows compute instances and then GPU instances destroyed by ID, and says "Once the GPU is in MIG mode, GIs and CIs can be configured dynamically." |
+| How long creating or destroying takes | Not on the page. |
+
+What follows for the twin:
+
+- **Placements are unchanged and still not verified by NVIDIA for an H100.**
+  Both layouts the option table shows use only starts in `anatomy.PLACEMENTS`
+  (4g.40gb at 0; 3g.40gb at 4; 2g.20gb at 0, 2, 4; 1g.20gb at 6), which is
+  NVIDIA's A100 listing. The only H100 evidence is still Scaleway's H100
+  PCIe output (third party, read on November 27, 2026 from an archive copy;
+  not re-read today). Their SM-slice shapes, 4 + 2 + 1 and 2 + 2 + 3, are
+  configs 3 and 8 of NVIDIA's H100 diagram.
+- **"Only the instances being changed must be idle" is the twin's reading.**
+  The concepts page's "When Idle" and the GPU Operator page's "no user
+  workloads running on the GPUs being configured" were read on earlier
+  dates and not re-read today. The Operator's sentence supports the
+  whole-GPU switch; nothing read states the narrower rule in words. The
+  panel says so.
+- **The 10-minute drain is an estimate** with no source. It is a slider.
+- **No trace number changed.** The new figures (568, 562, +78, +72, 322,
+  368, 4.13, 5.11, 6.05, 9.14) are computed from the trace's demands by
+  `repartition.py` and pinned in `tests/test_repartition.py`.

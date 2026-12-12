@@ -378,6 +378,7 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  state={state}
                 />
               )}
               aside={
@@ -442,6 +443,7 @@ export function App() {
                         active={new Set(state?.activeRegions ?? [])}
                         selected={regionId}
                         onSelect={setRegionId}
+                        state={state}
                         overlay={
                           <DiffOutline
                             regions={anatomy.regions}
@@ -480,6 +482,7 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  state={state}
                 />
               )}
               {state && (
@@ -571,6 +574,14 @@ export function App() {
                   regions={anatomy?.regions ?? []}
                   kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
                 />
+                {arithmetic && (
+                  <p className="mini blast-legend">
+                    Ports one failure takes: {arithmetic.portsPerEls} dark (laser) ·{" "}
+                    {arithmetic.portsPerSubAssembly} crossed (engine) ·{" "}
+                    {arithmetic.portsPerModule} (pluggable). The 144 ticks are the ports, grouped
+                    by laser module; which ports sit behind which part is this twin's reading.
+                  </p>
+                )}
               </section>
             )}
           </aside>

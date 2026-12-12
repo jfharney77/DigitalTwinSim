@@ -201,11 +201,13 @@ select:hover {
 }
 /* Regions carrying power/activity in the current trace step. The pulse is on
    the outline only: fading the whole rect let the lit spokes behind the
-   policy engine show through and strike out its label. */
+   policy engine show through and strike out its label.
+   The timing and the reduced-motion rule are the shared ones (twin-ui's
+   motion.css); only the keyframes are this twin's, under their own name. */
 .region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
+  animation-name: region-outline-pulse;
 }
-@keyframes region-pulse {
+@keyframes region-outline-pulse {
   0%,
   100% {
     stroke-opacity: 1;

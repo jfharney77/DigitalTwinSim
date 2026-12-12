@@ -8,6 +8,7 @@ const PHASE_LABEL: Record<VerifyPhase, string> = {
   verdict: "pass recorded",
   tamper: "firmware altered",
   selfreport: "blind — waiting for the next check",
+  offline: "check offline — code 13, no verdict",
   remeasure: "scheduled re-check",
   mismatch: "comparison failed, off-host",
   capture: "capturing the image",

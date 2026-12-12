@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -47,6 +47,7 @@ ObjectPhase = Literal[
     "search",     # the same question is put to the metadata index
     "rebalance",  # nodes are added; fragments move, keys do not
     "get",        # years later, the object is read back by the same key
+    "get-wide",   # a 128 MB shard read across all 12 data fragments (DCI-138)
 ]
 
 LinkKind = Literal[
@@ -117,6 +118,83 @@ class ObjectAnatomy(CamelModel):
     photo: Photo | None = None
 
 
+class SampleChunk(CamelModel):
+    """Where one chunk lives on this step, so the map can draw it. The chunk
+    is the trace's first (chunk 0), which stands for every sealed chunk: a
+    batch of eight consecutive chunks loads every node alike. Which nodes
+    hold which pieces is this twin's round-robin illustration; Dell does not
+    publish ObjectScale's placement rule. Node numbers are 1-based."""
+
+    # Nodes holding a whole copy while the chunk is open; [] once sealed.
+    mirror_nodes: list[int] = Field(default_factory=list)
+    # Node of each of the sixteen fragments, data fragments first; [] until
+    # the chunk is sealed.
+    fragment_nodes: list[int] = Field(default_factory=list)
+    # On the rebalance step only: the fragments that changed node (numbered
+    # from 1, in order) and the node each one left.
+    moved_fragments: list[int] = Field(default_factory=list)
+    moved_from: list[int] = Field(default_factory=list)
+
+
+class ReadOption(CamelModel):
+    """One way to read (DCI-138): the plain read, an eager hedge of ``extra``
+    parity reads, or a delayed one. Times in units of one fragment's mean
+    service time; ``p99`` is None when the option's load is 1 or more."""
+
+    id: str
+    kind: Literal["plain", "eager", "delayed"]
+    # Reads beyond the data fragments the request touches, and all issued.
+    extra: int
+    issued: int
+    # Node utilisation once the option's extra reads are counted.
+    load: float
+    stable: bool
+    p99: float | None = None
+
+
+class ReadPlan(CamelModel):
+    """Every option for one read and the one with the lowest p99."""
+
+    width: int
+    load: float
+    slow: str
+    choice: str
+    p99: float
+    plain_p99: float
+    options: list[ReadOption]
+
+
+class ReadStat(CamelModel):
+    """The read on a GET step (DCI-138): how many data fragments it touches,
+    how many it needs and issues, its p99 with and without the chosen hedge
+    (units of one fragment's service time), the node load, and the slow
+    node (0 for none)."""
+
+    fragments_touched: int
+    fragments_needed: int
+    fragments_issued: int
+    read_p99_ts: float
+    read_p99_plain_ts: float
+    node_load: float
+    hedge_choice: str
+    slow_node: int = 0
+
+
+class ReadTailResponse(CamelModel):
+    """``GET /api/readtail``: the panel's grid of plans for a 12-wide read."""
+
+    t_s_ms: dict[str, float]
+    t_s_estimated: bool
+    quantile: float
+    slow_factor: float
+    slow_share: float
+    trace_load: float
+    slow_node: int
+    plans: list[ReadPlan]
+    frame: ReadPlan
+    note: str
+
+
 class ObjectState(CamelModel):
     """One step of the trace; pure data the renderer consumes."""
 
@@ -169,10 +247,34 @@ class ObjectState(CamelModel):
     # entry changed because of it. The second exists to be 0.
     fragments_moved: int = Field(ge=0)
     keys_changed: int = Field(ge=0, le=0)
+    # The rebalance as a job with a duration and an order (DCI-124); all
+    # zero or empty until the rebalance step. ``moved_tb`` is the data the
+    # moved fragments hold, decimal terabytes. ``rebalance_hours`` is the
+    # time to copy it at an illustrative per-node rate (Dell publishes
+    # none). ``rebalance_order`` is the order this twin moves it in, and
+    # ``exposure_hours`` the mean time a chunk then stays at the lower node
+    # tolerance. Computed in ``rebalance.py``; hours to one decimal.
+    moved_tb: int = Field(default=0, ge=0)
+    rebalance_hours: float = Field(default=0.0, ge=0)
+    rebalance_order: str = ""
+    exposure_hours: float = Field(default=0.0, ge=0)
+    # Where the trace's first chunk sits on this step (DCI-121): derived from
+    # mirror_nodes() and placement(), for the map's copy bars and pips.
+    sample_chunk: SampleChunk = Field(default_factory=SampleChunk)
     # Illustrative seconds since the start.
     elapsed_seconds: int
     # UI dwell ticks; the long stage (the listing) gets the most.
     cycle_cost: int = 1
+    # The read on the two GET steps (DCI-138); omitted on every other step,
+    # so those steps serve the bytes they served before it existed.
+    read: ReadStat | None = None
+
+    @model_serializer(mode="wrap")
+    def _drop_unset_read(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if isinstance(data, dict) and "read" in data and data["read"] is None:
+            del data["read"]
+        return data
 
 
 class KeyRow(CamelModel):
@@ -187,11 +289,51 @@ class KeyRow(CamelModel):
     tree_lookups: int
 
 
+class RebalanceOrderRow(CamelModel):
+    """One order the rebalance could move fragments in, and what it costs."""
+
+    id: str
+    label: str
+    # Mean share of the move a chunk spends at the lower tolerance, and the
+    # same in hours at the plan's rate.
+    exposure_fraction: float
+    exposure_hours: float
+    # Hours into the move before any chunk can be fully moved.
+    first_protected_hours: float
+    # Share of chunks at the higher tolerance when i/16 of the move is done.
+    protected: list[float]
+
+
+class RebalancePlan(CamelModel):
+    """The rebalance step's duration and the three modelled orders (DCI-124).
+    The rate is illustrative and the orders are this twin's model, not a
+    description of Dell's Smart Rebalance."""
+
+    moved_tb: int
+    per_node_tb: int
+    old_nodes: int
+    new_nodes: int
+    mb_s_per_node: int
+    rate_estimated: bool = True
+    rate_note: str
+    hours: float
+    # Node losses every chunk survives until its fragments land, and after.
+    tolerance_during: int
+    tolerance_after: int
+    # The order the trace's own step reports.
+    order: str
+    orders: list[RebalanceOrderRow]
+    note: str
+
+
 class ObjectResponse(CamelModel):
     trace: list[ObjectState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Additive; the trace is unchanged.
     viz: Viz | None = None
+    # The rebalance step's duration and orders, drawn beside the trace on
+    # that step. Additive (DCI-124).
+    rebalance: RebalancePlan | None = None
     keys: list[KeyRow]
     # The key the trace follows, and the question asked of the bucket.
     key: str

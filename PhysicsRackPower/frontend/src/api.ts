@@ -5,6 +5,7 @@ import type {
   ConstantsResponse,
   Explain,
   GuidedScenario,
+  PlanResponse,
   RackMap,
   Scenario,
   SimResponse,
@@ -55,5 +56,16 @@ export async function simulate(scenario: Scenario): Promise<SimResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`simulate ${r.status}`);
+  return r.json();
+}
+
+// DCI-069: the phase-balance planner. Same body as /simulate.
+export async function fetchPlan(scenario: Scenario): Promise<PlanResponse> {
+  const r = await apiFetch(`${BASE}/plan`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(scenario),
+  });
+  if (!r.ok) throw new Error(`plan ${r.status}`);
   return r.json();
 }

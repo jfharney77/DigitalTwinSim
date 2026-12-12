@@ -107,3 +107,50 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+# --- The heartbeat window sized from both sides (DCI-149) ----------------------
+# app/heartbeat.py prices a heartbeat setting in false stops and distance and
+# plans the window. ``GET /api/frame`` and its trace are unchanged: under
+# ``window_mode=planned`` only the ledger this route returns changes.
+from fastapi import Query  # noqa: E402
+
+from .heartbeat import (  # noqa: E402
+    DEFAULT_PAUSE_MEAN_MS,
+    DEFAULT_PAUSE_RATE,
+    DEFAULT_Q,
+    EXAMPLE_HOURS,
+    INDEPENDENT,
+    TARGET_PER_YEAR,
+    heartbeat_response,
+    parse_histogram,
+)
+from .engine import HEARTBEAT_PERIOD_MS, HEARTBEATS_IN_WINDOW  # noqa: E402
+from .models import HeartbeatResponse  # noqa: E402
+
+
+@app.get("/api/heartbeat", response_model=HeartbeatResponse)
+def get_heartbeat(
+    level: int = Level,
+    window_mode: str = Query("fixed", description="fixed or planned"),
+    model: str = Query(INDEPENDENT, description="independent, pauses or empirical"),
+    period_ms: int = Query(HEARTBEAT_PERIOD_MS, ge=1, le=100),
+    beats: int = Query(HEARTBEATS_IN_WINDOW, ge=1, le=64),
+    q: float = Query(DEFAULT_Q, gt=0, lt=1),
+    pause_rate_per_s: float = Query(DEFAULT_PAUSE_RATE, gt=0, le=1000),
+    pause_mean_ms: float = Query(DEFAULT_PAUSE_MEAN_MS, gt=0, le=1000),
+    target_per_year: float = Query(TARGET_PER_YEAR, gt=0),
+    histogram: str = Query("", description="ms:count,ms:count (empirical model)"),
+    histogram_hours: float = Query(EXAMPLE_HOURS, gt=0),
+) -> HeartbeatResponse:
+    """False stops a year and distance for a heartbeat setting, the
+    planner's picks, and the comparison table."""
+    try:
+        hist = parse_histogram(histogram) if histogram else None
+        body = heartbeat_response(
+            window_mode, model, period_ms, beats, q, pause_rate_per_s,
+            pause_mean_ms, target_per_year, hist, histogram_hours,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    return leveled(body, level)

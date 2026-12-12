@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 from twinkit.models import CamelModel
 
@@ -37,6 +37,41 @@ Product = Literal["vxrail", "privatecloud", "apex", "nativeedge", "automationstu
 OpsMode = Literal["manual", "automated"]
 DemandCurve = Literal["steady", "seasonal", "spiky"]
 SiteClass = Literal["factory", "store", "clinic"]
+
+
+RolloutMode = Literal["all-at-once", "constant-rate", "stages", "optimal"]
+
+
+class RolloutStage(CamelModel):
+    nodes: int = Field(ge=1, le=16000)          # cumulative nodes on the release
+    soak_d: float = Field(ge=0, le=60)         # days to watch before widening
+
+
+class RolloutPolicy(CamelModel):
+    """How a release reaches the fleet (DCI-083). The default is today's
+    single wave: every existing trace is unchanged."""
+    mode: RolloutMode = "all-at-once"
+    stages: list[RolloutStage] = Field(default_factory=list)
+    stop_on_symptom: bool = True
+    detection_delay_d: float = Field(0.0, ge=0, le=7)
+    # "optimal" and "constant-rate": the rollout's length; None = the time
+    # the team needs to patch the whole fleet at its daily hour budget.
+    duration_d: float | None = Field(None, gt=0, le=60)
+    stage_count: int = Field(5, ge=1, le=12)    # "optimal": stages before "all"
+    # Patching speed is bounded by admin hours (patch h/node, h/day). Off
+    # only to show the instant-patching optimum the formulas assume.
+    respect_patch_budget: bool = True
+
+
+class ReleaseRisk(CamelModel):
+    """A bad release's symptom law. Every number here is illustrative."""
+    p_bad: float = Field(0.05, ge=0, le=1)
+    hazard_per_node_day: float = Field(0.05, gt=0, le=10)
+    hazard_shape: float | None = Field(None, ge=0.2, le=1000)  # None = known; else Gamma shape
+
+
+_ROLLOUT_DEFAULT = RolloutPolicy().model_dump(by_alias=True)
+_RISK_DEFAULT = ReleaseRisk().model_dump(by_alias=True)
 
 
 class FleetConfig(CamelModel):
@@ -59,6 +94,16 @@ class FleetConfig(CamelModel):
     wan_reliable: bool = True
     # Automation Studio.
     test_gate: bool = True
+    # DCI-083: staged rollout of a release (a bad-change event's release).
+    rollout: RolloutPolicy = RolloutPolicy()
+
+    @model_serializer(mode="wrap")
+    def _omit_default_rollout(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        for k in ("rollout",):
+            if k in data and data[k] in (_ROLLOUT_DEFAULT, RolloutPolicy().model_dump()):
+                del data[k]
+        return data
 
 
 class Workload(CamelModel):
@@ -88,6 +133,14 @@ class Scenario(CamelModel):
     workload: Workload = Workload()
     duration_d: int = Field(180, ge=10, le=730)
     events: list[SimEvent] = Field(default_factory=list)
+    release: ReleaseRisk = ReleaseRisk()
+
+    @model_serializer(mode="wrap")
+    def _omit_default_release(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if data.get("release") in (_RISK_DEFAULT, ReleaseRisk().model_dump()):
+            del data["release"]
+        return data
 
 
 RuleLevel = Literal["ok", "warning", "error"]
@@ -136,6 +189,14 @@ class SimState(CamelModel):
     cost_per_vm_hour_asvc: float
     cost_per_vm_hour_capex: float
     region_load: dict[str, float]
+    # DCI-083, staged rollouts of a bad release only (absent otherwise).
+    rollout_nodes_on_release: float | None = None
+    rollout_exposure_node_days: float | None = None
+    rollout_posterior_bad_pct: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_rollout_series(self, handler: SerializerFunctionWrapHandler):
+        return _omit_none(handler(self), _ROLLOUT_FIELDS)
 
 
 class LogEntry(CamelModel):
@@ -157,6 +218,44 @@ class Summary(CamelModel):
     total_bill: float
     mean_cost_per_vm_hour_asvc: float
     mean_cost_per_vm_hour_capex: float
+    # DCI-083: nodes on the bad release when the rollout stopped, in this
+    # trace (symptom at the median exposure) and in expectation.
+    blast_radius_nodes: float | None = None
+    blast_radius_expected: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_blast(self, handler: SerializerFunctionWrapHandler):
+        return _omit_none(handler(self), _ROLLOUT_FIELDS)
+
+
+_ROLLOUT_FIELDS = (
+    "rolloutNodesOnRelease", "rolloutExposureNodeDays", "rolloutPosteriorBadPct",
+    "blastRadiusNodes", "blastRadiusExpected",
+    "rollout_nodes_on_release", "rollout_exposure_node_days", "rollout_posterior_bad_pct",
+    "blast_radius_nodes", "blast_radius_expected",
+)
+
+
+def _omit_none(data: dict, keys: tuple[str, ...]) -> dict:
+    for k in keys:
+        if k in data and data[k] is None:
+            del data[k]
+    return data
+
+
+class RolloutReport(CamelModel):
+    """The bad release's plan beside the optimum for the same days (DCI-083).
+    Paths are [[day, nodes on the release], ...] from the rollout's start."""
+    plan_path: list[list[float]]
+    optimum_path: list[list[float]]
+    duration_d: float
+    patch_window_d: float
+    stop_d: float | None
+    plan_blast_expected: float
+    optimum_blast: float
+    constant_rate_blast: float
+    median_exposure_node_days: float
+    budget_bound: bool
 
 
 class SimResponse(CamelModel):
@@ -164,6 +263,11 @@ class SimResponse(CamelModel):
     trace: list[SimState]
     log: list[LogEntry]
     summary: Summary
+    rollout: RolloutReport | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_rollout(self, handler: SerializerFunctionWrapHandler):
+        return _omit_none(handler(self), ("rollout",))
 
 
 # --- Fleet maps ------------------------------------------------------------

@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -683,3 +670,16 @@ select:hover {
 .app.dell .fleet-this th {
   font-weight: 500;
 }
+
+/* DCI-103 / DCI-128 panels */
+.topology-panel .btnrow,
+.power-panel .btnrow { flex-wrap: wrap; }
+.topology-note,
+.topology-move { margin: 6px 0 0; }
+.topology-model table,
+.power-panel table { margin-top: 6px; width: 100%; }
+.power-clocks { margin-top: 8px; display: grid; gap: 4px; }
+.power-clock { display: grid; grid-template-columns: 1fr; font-size: 12px; }
+.power-clock-bar { display: block; height: 6px; background: var(--sm-edge); border-radius: 3px; overflow: hidden; }
+.power-clock-bar i { display: block; height: 100%; background: var(--accent); }
+.power-clock-value { opacity: 1; }

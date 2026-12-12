@@ -242,6 +242,40 @@
         "watch": ".frontier-pick",
         "times": 1
       }
+    },
+    {
+      "hash": "#generate",
+      "name": "generate",
+      "svg": true,
+      "visible": [
+        ".slot-strip[data-strategy='V1']",
+        ".generate-table",
+        ".generate-kv"
+      ],
+      "text": [
+        "For a model that writes, the batch should not wait for its longest reply",
+        "2,893 empty slot-steps",
+        "guaranteed_no_evict",
+        "max_utilization",
+        "prefill is not modelled"
+      ],
+      "play": {
+        "click": "button:text-is('inflight_fused_batching')",
+        "watch": ".generate-strip-note",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/writes-without-waiting",
+      "name": "tour-generate",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "For a model that writes, the batch should not wait for its longest reply"
+      ]
     }
   ]
 }

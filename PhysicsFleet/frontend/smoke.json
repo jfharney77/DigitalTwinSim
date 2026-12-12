@@ -4,80 +4,315 @@
       "hash": "",
       "name": "simulator",
       "svg": true,
-      "visible": [".thermal-grid", ".scenario-list button", ".cfg-presets button", "label.cfg-row select", ".gauge-row", ".gallery-card", ".playback-row"],
-      "text": ["Guided scenarios", "Instruments", "Strip charts", "Configuration rules", "admin-hours / month", "version currency", "Fault a node", "healthy"],
-      "play": { "click": ".playback-row button.primary", "watch": ".playback-row button.primary", "times": 1 }
+      "visible": [
+        ".thermal-grid",
+        ".scenario-list button",
+        ".cfg-presets button",
+        "label.cfg-row select",
+        ".gauge-row",
+        ".gallery-card",
+        ".playback-row"
+      ],
+      "text": [
+        "Guided scenarios",
+        "Instruments",
+        "Strip charts",
+        "Configuration rules",
+        "admin-hours / month",
+        "version currency",
+        "Fault a node",
+        "healthy"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=rolling-upgrade",
       "name": "scenario-rolling-upgrade",
       "svg": true,
-      "visible": [".scenario-list button.active", ".scenario-narration", ".scenario-question"],
-      "text": ["Rolling upgrade under load", "version gauge"],
-      "play": { "click": "button:text-is('Explain mode')", "watch": ".an-panel:has(> h2:text-is('Instruments'))", "times": 1 }
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".scenario-question"
+      ],
+      "text": [
+        "Rolling upgrade under load",
+        "version gauge"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".an-panel:has(> h2:text-is('Instruments'))",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=three-node-trap",
       "name": "scenario-three-node-trap",
       "svg": true,
-      "visible": [".scenario-list button.active", ".scenario-narration", ".rule-warning"],
-      "text": ["The 3-node trap", "3-node cluster at FTT=1", "exposure days", "4 nodes", "What the labels mean"],
-      "play": { "click": "button:text-is('Reset')", "watch": ".thermal-center", "times": 1 }
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".rule-warning"
+      ],
+      "text": [
+        "The 3-node trap",
+        "3-node cluster at FTT=1",
+        "exposure days",
+        "4 nodes",
+        "What the labels mean"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".thermal-center",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=catalog-vs-artisanal",
       "name": "scenario-catalog-vs-artisanal",
       "svg": true,
-      "visible": [".scenario-list button.active", ".scenario-narration", ".scenario-variants tr.active"],
-      "text": ["Catalog vs artisanal", "Stacks", "Catalog", "One stack · catalog", "workloads deployed · hours"],
-      "play": { "click": "button:text-is('×15d')", "watch": "header .sub", "times": 1 }
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".scenario-variants tr.active"
+      ],
+      "text": [
+        "Catalog vs artisanal",
+        "Stacks",
+        "Catalog",
+        "One stack · catalog",
+        "workloads deployed · hours"
+      ],
+      "play": {
+        "click": "button:text-is('×15d')",
+        "watch": "header .sub",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=spiky-demand",
       "name": "scenario-spiky-demand",
       "svg": true,
-      "visible": [".scenario-list button.active", ".scenario-narration"],
-      "text": ["Spiky demand", "monthly bill", "Demand spike ×2", "as-a-service (solid)"],
-      "play": { "click": "button:text-is('Explain mode')", "watch": ".an-panel:has(> h2:text-is('Instruments'))", "times": 1 }
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "Spiky demand",
+        "monthly bill",
+        "Demand spike ×2",
+        "as-a-service (solid)"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".an-panel:has(> h2:text-is('Instruments'))",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=roll-out-500",
       "name": "scenario-roll-out-500",
       "svg": true,
-      "visible": [".scenario-list button.active", ".scenario-narration"],
-      "text": ["Roll out to 500 stores", "Deploy 50 sites", "Site HA"],
-      "play": { "click": "button:text-is('×15d')", "watch": "header .sub", "times": 1 }
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "Roll out to 500 stores",
+        "Deploy 50 sites",
+        "Site HA"
+      ],
+      "play": {
+        "click": "button:text-is('×15d')",
+        "watch": "header .sub",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=disconnected",
       "name": "scenario-disconnected",
       "svg": true,
-      "visible": [".scenario-list button.active", ".scenario-narration"],
-      "text": ["The disconnected factory", "WAN down 7 days"],
-      "play": { "click": "button:text-is('×15d')", "watch": "header .sub", "times": 1 }
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "The disconnected factory",
+        "WAN down 7 days"
+      ],
+      "play": {
+        "click": "button:text-is('×15d')",
+        "watch": "header .sub",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=failed-in-test",
       "name": "scenario-failed-in-test",
       "svg": true,
-      "visible": [".scenario-list button.active", ".scenario-narration"],
-      "text": ["Failed in test, saved in prod", "Push a bad change", "Test gate"],
-      "play": { "click": "button:text-is('Reset')", "watch": ".thermal-center", "times": 1 }
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "Failed in test, saved in prod",
+        "Push a bad change",
+        "Test gate"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".thermal-center",
+        "times": 1
+      }
     },
     {
       "hash": "#labs",
       "name": "labs",
       "svg": true,
-      "visible": [".lab-panel", ".lab-list button"],
-      "text": ["Headroom for the last day", "How big a fleet can two people run?", "Commit to the trough"]
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Headroom for the last day",
+        "How big a fleet can two people run?",
+        "Commit to the trough"
+      ]
     },
     {
       "hash": "#lab=headroom-for-the-last-day",
       "name": "lab-headroom-for-the-last-day",
       "svg": true,
-      "visible": [".lab-goal", ".lab-run", ".lab-list button.active"],
-      "text": ["Run and grade", "No grade yet"],
-      "play": { "click": ".lab-run", "watch": ".lab-results", "times": 1 }
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=three-node-trap&day=20",
+      "name": "node-tiles-exposure-day",
+      "svg": true,
+      "visible": [
+        ".node-tiles[data-tiles='3'][data-failed='1'][data-striped='3']",
+        ".node-tile.failed",
+        ".node-exposure",
+        ".node-caption",
+        ".node-legend"
+      ],
+      "text": [
+        "one more failure loses service",
+        "1 exposure day so far",
+        "2 of 3 up",
+        "tiles ordered for reading; the twin counts nodes, it does not track each one",
+        "1 tile = 1 node"
+      ]
+    },
+    {
+      "hash": "#scenario=three-node-trap&day=10",
+      "name": "node-tiles-no-exposure",
+      "svg": true,
+      "visible": [
+        "svg:not(:has(.node-exposure)) .node-tiles[data-tiles='3'][data-failed='0']",
+        ".node-caption"
+      ],
+      "text": [
+        "3 of 3 up",
+        "tiles ordered for reading"
+      ]
+    },
+    {
+      "hash": "#scenario=disconnected&day=30",
+      "name": "node-tiles-every-mark",
+      "svg": true,
+      "visible": [
+        ".node-tiles[data-tiles='34'][data-failed='1'][data-striped='27'][data-dotted='5'][data-per-tile='3']",
+        ".node-wave",
+        ".node-updating",
+        ".node-drift",
+        ".node-exposure"
+      ],
+      "text": [
+        "99 of 100 up",
+        "1 tile = 3 nodes",
+        "one more failure loses service"
+      ]
+    },
+    {
+      "hash": "#scenario=disconnected&day=37",
+      "name": "node-tiles-drift-overflow",
+      "svg": true,
+      "visible": [
+        "svg:not(:has(.node-exposure)) .node-tiles[data-dotted='34']",
+        ".node-drift-more"
+      ],
+      "text": [
+        "+6"
+      ]
+    },
+    {
+      "hash": "#scenario=roll-out-500&day=90",
+      "name": "node-tiles-release-wave",
+      "svg": true,
+      "visible": [
+        ".node-tiles[data-tiles='43'][data-striped='11'][data-per-tile='7']",
+        ".node-wave",
+        ".node-updating"
+      ],
+      "text": [
+        "300 of 300 up",
+        "1 tile = 7 nodes",
+        "on the new release",
+        "being updated"
+      ]
+    },
+    {
+      "hash": "#run=1.RZDBasMwEET_Zc462Oml6OpCe0kxCfRSethIa0fE1hppbTcN-feiJKW35THM7MwFTmIXetgLDnPXcWqdwm4qA0dKg_SwmmY2cDKOQZX9x5hh66oy8DxS9M2cFoZFViZ_hkGnClsbRPGcW077oAz7bCBT3oovWppVRlL2MJiS-LmEYvlOFAYY5KDcDJTzzVYSP1i--WYld7qfyllfqdjfn9RV3sXzG_2BleKOh0CH4aG5Gvg5kQaJL7B1KcoLR82wn18Gq6TTIOTLHn2SVY-t061EPcI-GSzjPvxwQxO5oOcyQ2H_JTfV9foL&t=27",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "day 27 · 0 h/mo · 100.00%"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=widen-on-evidence",
+      "name": "scenario-widen-on-evidence",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-variants table",
+        ".rollout-panel svg"
+      ],
+      "text": [
+        "a staged rollout's blast radius",
+        "nodes on it over the rollout",
+        "nodes hit · expected",
+        "Illustrative"
+      ]
     }
   ]
 }

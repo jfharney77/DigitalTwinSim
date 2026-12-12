@@ -59,6 +59,8 @@ export function LoopView({
   state,
   deadPumps,
   installedPumps,
+  facilityVolumeL = 0,
+  tank = "mixed",
   selected,
   onSelect,
   onTogglePump,
@@ -67,6 +69,9 @@ export function LoopView({
   state: SimState | null;
   deadPumps: Set<number>;
   installedPumps: number;
+  /** Facility water that keeps circulating in an outage, and how it mixes. */
+  facilityVolumeL?: number;
+  tank?: "mixed" | "stratified";
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   onTogglePump?: (index: number) => void;
@@ -217,6 +222,38 @@ export function LoopView({
           </g>
         );
       })}
+      {/* The manifold (DCI-068): each branch drawn as wide as its flow,
+          when the run solves the manifold as a network. */}
+      {state?.bankFlowLpm && (
+        <g className="branch-flow" fill="none">
+          {state.bankFlowLpm.map((f, i) => {
+            if (state.bankStatus[i] === "absent") return null;
+            const present = state.bankFlowLpm!.filter((_, j) => state.bankStatus[j] !== "absent");
+            const mean = present.reduce((a, b) => a + b, 0) / Math.max(present.length, 1);
+            const w = mean > 0 ? Math.min(2.4, Math.max(0.15, 0.8 * (f / mean))) : 0.15;
+            const y = MARGIN + 2 + i * 9 + 4;
+            const worst = state.worstBank === i && (state.flowSpreadPct ?? 0) >= 1;
+            const color = worst ? "#e0b04a" : supplyColor;
+            return (
+              <g key={i}>
+                <line x1={MARGIN + 72} y1={y} x2={MARGIN + 74} y2={y} stroke={color} strokeWidth={w} />
+                <line x1={MARGIN + 93} y1={y} x2={MARGIN + 95} y2={y}
+                      stroke={tempColor(state.bankOutletC?.[i] ?? T_MIN)} strokeWidth={w} />
+                <text x={MARGIN + 74.6} y={y + 3.4} fontSize={1.4}
+                      fill={inkFor(tempColor(state.regionTemps[`tray-${i}`] ?? T_MIN))}>
+                  {f.toFixed(0)} L/min
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      )}
+      {state && (!state.facilityCooling || facilityVolumeL > 0) && (
+        <RideGauge
+          x={MARGIN + 1} y={MARGIN + 41} w={26} h={17}
+          state={state} volumeL={facilityVolumeL} tank={tank}
+        />
+      )}
       {/* Fixed color legend, 10–90 °C. */}
       <g>
         {Array.from({ length: 30 }, (_, i) => (
@@ -322,6 +359,101 @@ function HxChannels({
       <text x={midX} y={bot + 2.5} {...gapText}>
         hot end {streams.hotGap.toFixed(1)} K
       </text>
+    </g>
+  );
+}
+
+/** m:ss for the countdowns on the gauge. */
+function mmss(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+// The gauge's own scale: facility water from the 8 °C the model starts at
+// to the 70 °C a long ride-through ends near.
+const GAUGE_MIN = 10;
+const GAUGE_MAX = 70;
+// c7000_max_facility_c in backend/app/constants.py: the warmest facility
+// inlet Dell states for the C7000.
+const RATED_C = 40;
+
+/**
+ * The stored facility water as a gauge (DCI-108): its temperature on a bar
+ * with the CDU's rated 40 °C inlet marked, and the two countdowns that
+ * decide a ride-through, rated range and silicon. Drawn under the facility
+ * plant, in space the loop does not use. Decoration: the same numbers are
+ * text in the instruments column.
+ */
+function RideGauge({
+  x, y, w, h, state, volumeL, tank,
+}: {
+  x: number; y: number; w: number; h: number;
+  state: SimState;
+  volumeL: number;
+  tank: "mixed" | "stratified";
+}) {
+  const out = !state.facilityCooling;
+  const water = state.facilityWaterC;
+  const shown = water ?? (out ? null : state.facSupplyC);
+  const barX = x + 1.2;
+  const barW = w - 2.4;
+  const barY = y + 5.6;
+  const barH = 2.6;
+  const at = (t: number) =>
+    barX + barW * Math.max(0, Math.min(1, (t - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN)));
+  const label = { fontSize: 1.35, fill: "#dbe4ef" };
+  const small = { fontSize: 1.2, fill: "#8494aa" };
+  const title = volumeL > 0
+    ? `Stored water ${(volumeL / 1000).toFixed(2)} m³ · ${tank}`
+    : "No stored water";
+  const rated = state.ratedLeftS;
+  const ride = state.rideThroughS;
+  return (
+    <g pointerEvents="none" aria-hidden="true" className="ride-gauge">
+      <rect x={x} y={y} width={w} height={h} rx={0.8} fill="#111a28" stroke="#1f2935" strokeWidth={0.3} />
+      <text x={x + 1.2} y={y + 2.2} fontSize={1.45} fontWeight={600} fill="#dbe4ef">{title}</text>
+      <text x={x + 1.2} y={y + 4.3} {...small}>
+        {!out ? "chillers running" : shown == null ? "chillers stopped · none circulating" : "chillers stopped"}
+      </text>
+      {/* The bar: water temperature against the rated inlet. */}
+      <rect x={barX} y={barY} width={barW} height={barH} rx={0.4} fill="#0d1420" stroke="#34425a" strokeWidth={0.2} />
+      {shown != null && (
+        <rect
+          className="ride-gauge-fill"
+          x={barX} y={barY} width={Math.max(0.3, at(shown) - barX)} height={barH} rx={0.4}
+          fill={tempColor(shown)}
+        />
+      )}
+      <line x1={at(RATED_C)} y1={barY - 0.8} x2={at(RATED_C)} y2={barY + barH + 0.8}
+            stroke="#f4f7fb" strokeWidth={0.3} />
+      <text x={at(RATED_C)} y={barY + barH + 2.3} textAnchor="middle" {...small}>
+        40 °C rated
+      </text>
+      <text x={barX} y={barY + barH + 2.3} {...small}>{GAUGE_MIN}</text>
+      <text x={barX + barW} y={barY + barH + 2.3} textAnchor="end" {...small}>{GAUGE_MAX} °C</text>
+      {shown != null && (
+        <text x={x + w - 1.2} y={y + 4.3} textAnchor="end" fontSize={1.6} fontWeight={700}
+              fill={shown >= RATED_C ? "#ff9d8f" : "#f4f7fb"}>
+          {shown.toFixed(1)} °C
+        </text>
+      )}
+      {/* The countdown pair. */}
+      {out && (
+        <>
+          <text x={x + 1.2} y={y + 13.4} {...label}>rated range left</text>
+          <text className="ride-gauge-rated" x={x + w - 1.2} y={y + 13.4} textAnchor="end"
+                fontSize={1.6} fontWeight={700}
+                fill={rated != null && rated <= 0 ? "#ff9d8f" : "#f4f7fb"}>
+            {rated == null ? "n/a" : rated <= 0 ? "passed" : mmss(rated)}
+          </text>
+          <text x={x + 1.2} y={y + 15.8} {...label}>silicon budget left</text>
+          <text className="ride-gauge-silicon" x={x + w - 1.2} y={y + 15.8} textAnchor="end"
+                fontSize={1.6} fontWeight={700}
+                fill={ride != null && ride <= 0 ? "#ff9d8f" : "#f4f7fb"}>
+            {ride == null ? "n/a" : ride <= 0 ? "spent" : mmss(ride)}
+          </text>
+        </>
+      )}
     </g>
   );
 }

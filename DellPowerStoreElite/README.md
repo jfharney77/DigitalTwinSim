@@ -113,3 +113,30 @@ Acceleration to every PowerStore. (5) The 1500 opens 24 of 40 bays at launch.
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## Where the data lives and which door the hosts use (DCI-160)
+
+On the Cluster join page the map draws three more things from each trace step:
+a gauge in each drive bay for the share of the estate's volumes held there, a
+line from a hosts tab to the front-end ports production I/O is using (with a
+dashed standby line to the Elite's ports during the rebalance), and a bar under
+the cluster network for served IOPS against the starting baseline, with a tick
+at the 85 % floor and the downtime figure. The Inside the cluster page and the
+guided tour draw the map as before.
+
+Two trace fields carry it. Both are illustrative, like every timing in the
+trace:
+
+- `dataOnElitePct` (0 to 100) assumes the copy runs at a constant rate from the
+  mesh step's clock (720 s) to the last rebalance step's (21,600 s), so the
+  step between them reads (14,400 − 720) / (21,600 − 720) = 65.5 %, shown as
+  66 %. It is the trace's clock, not a measured migration.
+- `servingFrontEnd` (`prior` or `elite`) changes once, at cutover. The
+  repurpose step lights the prior array's ports again for its second job while
+  production stays on the Elite, so the field, not the lit ports, says which
+  door the hosts use.
+
+`SERVICE_FLOOR_PCT = 85` in `engine.py` is the trace's own design rule, not a
+Dell figure. The layout is `frontend/src/chassisGlyphs.ts`, tested with
+`npm test` against `frontend/test/fixtures/join.json`, which
+`backend/tests/test_frontend_fixture.py` keeps equal to the engine.

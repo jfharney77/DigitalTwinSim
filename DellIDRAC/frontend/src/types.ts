@@ -88,7 +88,73 @@ export type PredictPhase =
 export type ScenarioId =
   | "bring-up"
   | "firmware-update-rollback"
-  | "predictive-failure";
+  | "predictive-failure"
+  | "memory-ce-history";
+
+// The memory-ce-history scenario (DCI-058): weeks of correctable errors
+// read into fault modes. Absent from every other trace.
+export type MemPhase = "quiet" | "first-errors" | "patterns" | "widening" | "verdict";
+export type MemAction = "keep" | "repair-row" | "replace";
+export type FaultMode = "bit" | "row" | "column" | "bank" | "multibank";
+
+export interface MemDevice {
+  rank: number;
+  device: number;
+  events: number;
+  /** Distinct banks, rows and columns among the events. */
+  distinct: number[];
+  posterior: Record<FaultMode, number>;
+  dominant: FaultMode;
+}
+
+export interface MemRisk {
+  growth: string;
+  horizonYears: number;
+  pUe: number;
+  action: MemAction;
+  reason: string;
+}
+
+export interface MemDimm {
+  dimm: string;
+  events: number;
+  devices: MemDevice[];
+  risks: MemRisk[];
+  yearsToTheta: Record<string, number | null>;
+}
+
+export interface MemSnapshot {
+  week: number;
+  dimms: MemDimm[];
+  mostErrors?: string;
+}
+
+export interface MemNumber {
+  name: string;
+  value: number;
+  unit: string;
+  source: string;
+  estimated: boolean;
+}
+
+export interface MemModeRow {
+  mode: FaultMode;
+  spread: number;
+  vsBit: number;
+  pUe: Record<string, number>;
+}
+
+export interface MemFaultModel {
+  theta: number;
+  horizons: number[];
+  growths: string[];
+  defaultGrowth: string;
+  defaultHorizon: number;
+  ppr: boolean;
+  modes: MemModeRow[];
+  numbers: MemNumber[];
+  basis: string;
+}
 
 export type PartStatus =
   | "healthy"
@@ -166,7 +232,7 @@ export interface ScenarioInfo {
 
 export interface BringUpState {
   step: number;
-  phase: BringUpPhase | UpdatePhase | PredictPhase;
+  phase: BringUpPhase | UpdatePhase | PredictPhase | MemPhase;
   label: string;
   description: string;
   activeRegions: string[];
@@ -189,11 +255,15 @@ export interface BringUpState {
   day?: number;
   health?: HealthSnapshot;
   counterfactual?: HealthSnapshot;
+  // Memory-fault fields: absent from the other three traces.
+  week?: number;
+  memory?: MemSnapshot;
 }
 
 export interface BringUpResponse {
   trace: BringUpState[];
   prognosis?: Prognosis;
+  memfault?: MemFaultModel;
   viz?: Viz | null;
 }
 

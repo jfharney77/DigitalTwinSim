@@ -6,6 +6,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { DeskView } from "./components/DeskView";
 import { InferenceControls } from "./components/InferenceControls";
 import { InferenceCounters } from "./components/InferenceCounters";
+import { PlacementFills, PlacementPanel } from "./components/PlacementPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -14,7 +15,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { InferenceState, DeskAnatomy, } from "./types";
+import type { InferenceState, DeskAnatomy, PlacementCase } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -84,6 +85,11 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
+  const [placement, setPlacement] = useState<{ c: PlacementCase; lpddrGb: number } | null>(null);
+  const showPlacement = useCallback(
+    (c: PlacementCase | null, lpddrGb: number) => setPlacement(c ? { c, lpddrGb } : null),
+    [],
+  );
   const [error, setError] = useState<string | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
@@ -333,12 +339,22 @@ export function App() {
                   onSelect={setRegionId}
                   loads={(state?.c2cGbps ?? 0) > 0}
                   overlay={
-                    <FlowLayer
-                      paths={anatomy.flowPaths}
-                      state={state}
-                      trace={trace}
-                      offset={2.5}
-                    />
+                    <>
+                      <FlowLayer
+                        paths={anatomy.flowPaths}
+                        state={state}
+                        trace={trace}
+                        offset={2.5}
+                      />
+                      {placement && (
+                        <PlacementFills
+                          anatomy={anatomy}
+                          c={placement.c}
+                          lpddrGb={placement.lpddrGb}
+                          margin={2.5}
+                        />
+                      )}
+                    </>
                   }
                 />
               )}
@@ -389,6 +405,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            <PlacementPanel onShow={showPlacement} />
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

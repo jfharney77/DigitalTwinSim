@@ -8,7 +8,10 @@
         ".thermal-grid",
         ".scenario-list button",
         ".cfg-presets button",
-        "label.cfg-row select"
+        "label.cfg-row select",
+        ".psu-state[data-psu='psu-a'][data-status='active'] rect.psu-load",
+        ".psu-state[data-psu='psu-b'][data-status='active'] rect.psu-load",
+        "select.psu-mode"
       ],
       "text": [
         "Guided scenarios",
@@ -65,6 +68,31 @@
       }
     },
     {
+      "hash": "#scenario=fans-hunt",
+      "name": "scenario-fans-hunt",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".fan-loop-panel .fan-loop-chart path.fan-loop-integral",
+        ".fan-loop-panel .fan-loop-chart path.fan-loop-pi",
+        ".fan-loop-runs tr[data-controller='pi'] .fan-loop-reversals",
+        ".fan-loop-margins tr[data-stable='false']",
+        "select.fan-controller",
+        "input.sensor-lag"
+      ],
+      "text": [
+        "Why the fans hunt",
+        "Fan controllers compared",
+        "13.77 kJ",
+        "12.86 kJ"
+      ],
+      "play": {
+        "click": "button:text-is('\u00d760')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=350w-problem",
       "name": "scenario-350w-problem",
       "svg": true,
@@ -111,6 +139,111 @@
       "play": {
         "click": ".lab-run",
         "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=hot-spare",
+      "name": "scenario-hot-spare",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".psu-state[data-psu='psu-a'][data-status='active'] rect.psu-load",
+        ".psu-state[data-psu='psu-b'][data-status='asleep'] rect.psu-load",
+        ".hot-spare-stat[data-asleep='true']",
+        ".hot-spare-saved",
+        "select.psu-primary",
+        "input.psu-sleep-draw",
+        ".hot-spare-note"
+      ],
+      "text": [
+        "PSU hot spare",
+        "PSU 2 asleep \u00b7 wakes above 700 W",
+        "saved against sharing",
+        "sleeps again below 560 W"
+      ],
+      "play": {
+        "click": "button:text-is('\u00d760')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#lab=share-or-spare",
+      "name": "lab-share-or-spare",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "Idle server, two supplies: share or spare?",
+        "Run and grade"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=starved-aisle",
+      "name": "scenario-starved-aisle",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        "select.recirc-mode",
+        "input.supply-ratio",
+        "input.leak-area",
+        ".aisle-readout",
+        ".aisle-recirc"
+      ],
+      "text": [
+        "Starved aisle",
+        "aisle pressure",
+        "recirculation",
+        "not CFD"
+      ],
+      "play": {
+        "click": "button:text-is('\u00d760')",
+        "watch": ".aisle-recirc",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#lab=seal-or-supply",
+      "name": "lab-seal-or-supply",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".aisle-readout"
+      ],
+      "text": [
+        "A starved aisle: seal it or feed it?",
+        "Run and grade"
+      ]
+    },
+    {
+      "hash": "#run=1.bZBPSwMxEMW_y7uayu7Sisy1XkQEoUIP4mFMptvQbLLkT1XKfnfJWkWkt8zkvd8b3gk6-J3tQSew1uLSxvreydYaATUKes8p2QRCt_zorldQ0GN5NuMW1K0aBWOHIYHaGwUT7VES6FZhx_7BZhBSZm84Gij0Y0l3obz9oe-Fc7L-AMLe9vvFKHEX4sBeCxRsWHM0c5DCmMqaR9Y2f25B7bJpvneh-AzqFKKY4g17_QlCe9VCIQV9kJxA3aRgSuRsg9-AbqpZ_NHG4Aep_hPYZZuLkcf5sDdXrebeZz7Ik87z0noneQ3q5jRtoy5uRn4LJgU5iq95L7XN-lMbkLx4D_HgAtcWOG9AbTfjjHyAfHFO4ciuyM_wK6dTbXvGt_Xm_jw0CoMM8_O2UUg5RO7lrJum18uIy4B__maavgA&t=62",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "t+62s \u00b7 paused \u00b7 226 W wall"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
         "times": 1
       }
     }

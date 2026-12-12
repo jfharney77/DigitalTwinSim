@@ -1,12 +1,16 @@
 import { Gauge } from "./Gauge";
-import type { Explain, SimState } from "../types";
+import { RestoreStrip } from "./RestoreStrip";
+import { againstOneBlock } from "../restore";
+import type { Explain, RestorePlan, SimState } from "../types";
 
 function fmtH(h: number): string {
   return h >= 48 ? `${(h / 24).toFixed(1)} d` : `${h.toFixed(1)} h`;
 }
 
-function substituted(id: string, s: SimState): string {
+function substituted(id: string, s: SimState, plan: RestorePlan | null): string {
   switch (id) {
+    case "restore-order":
+      return plan ? `this order: ${againstOneBlock(plan)}` : "";
     case "rpo":
       return `newest clean copy ${fmtH(s.lastCleanPointAgeH)} old now${s.rpoRealisedH >= 0 ? ` · ${fmtH(s.rpoRealisedH)} old when the restore was ordered` : ""}`;
     case "rto":
@@ -28,11 +32,13 @@ export function Instruments({
   explains,
   explainOn,
   product,
+  plan = null,
 }: {
   state: SimState | null;
   explains: Explain[];
   explainOn: boolean;
   product: string;
+  plan?: RestorePlan | null;
 }) {
   const s = state;
   const ex = (id: string) => explains.find((e) => e.id === id);
@@ -43,7 +49,7 @@ export function Instruments({
     return (
       <div className="mini explain-card">
         <div className="explain-eq">{e.equation}</div>
-        <div className="explain-live">{substituted(id, s)}</div>
+        <div className="explain-live">{substituted(id, s, plan)}</div>
         <div>{e.explanation}</div>
         <div className="explain-chain">{e.inputs.join(" → ")}</div>
       </div>
@@ -120,6 +126,8 @@ export function Instruments({
           )}
           <div className="stat"><span>down since onset</span><span>{s && s.outageHours > 0 ? fmtH(s.outageHours) : "—"}</span></div>
           <Info id="rto" />
+          {s && plan && <RestoreStrip plan={plan} state={s} />}
+          {plan && <Info id="restore-order" />}
           <div className="stat"><span>copies intact · repo / vault</span><span>{s ? `${s.repoCopiesIntact} / ${s.vaultCopiesIntact}` : "—"}</span></div>
           <div className="stat"><span>backup storage</span><span>{s ? `${s.backupStorageTb.toFixed(1)} TB` : "—"}</span></div>
           <div className="stat"><span>corruption score</span><span>{s ? s.corruptionScore.toFixed(0) : "—"}</span></div>
@@ -146,9 +154,10 @@ export function Instruments({
         The incident is an abstract corruption rate and a timestamp —
         defensive architecture only. Constants carry sources; estimates
         say so. Not modelled: restoring only the damaged volumes (every
-        restore here moves the whole estate, the slowest case), and the
+        restore here moves the whole estate, the slowest case), the
         cost of rehydrating deduplicated backups (the pipe runs at its
-        full rate).
+        full rate), and restoring from several targets at once (there
+        is one pipe).
       </div>
     </div>
   );

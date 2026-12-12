@@ -10,14 +10,29 @@ from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 
+from .aging import age_profile, info as aging_info
 from .anatomy import MAPS, map_for
 from .brandmap import BRAND_MAP
-from .constants import CONSTANTS, PSU_CURVE_SOURCE, PSU_EFFICIENCY_CURVE
+from .constants import (
+    CONSTANTS,
+    CONTACT_FORMULA_SOURCE,
+    PSU_CURVE_SOURCE,
+    PSU_EFFICIENCY_CURVE,
+    SHELL_MATERIALS,
+    SKIN,
+    SKIN_EFFUSIVITY_RANGE,
+    TOUCH_LIMITS_SOURCE,
+    TOUCH_LIMITS_TS1,
+    effusivity,
+)
 from .engine import simulate
 from .labs import LABS, LABS_BY_ID, grade_scenario
 from .media import MEDIA
 from .leveling import leveled, leveled_all
 from .models import (
+    AgingInfo,
+    AgingProfile,
+    AgingResult,
     BrandMap,
     ConfigPreset,
     DeviceMap,
@@ -28,7 +43,7 @@ from .models import (
     SimResponse,
     WorkloadPreset,
 )
-from .presets import AAA, AW_LAPTOP, PAGE_INTRO, CONFIG_PRESETS, EXPLAINS, GUIDED_SCENARIOS, WORKLOAD_PRESETS
+from .presets import AAA, AW_LAPTOP, PAGE_INTRO, CONFIG_PRESETS, EXPLAINS, GUIDED_SCENARIOS, READOUT_EXPLAINS, WORKLOAD_PRESETS
 from .validation import validate
 from twinkit.labs import Lab, LabResult
 
@@ -76,6 +91,19 @@ def get_media(level: int = Level) -> dict[str, object]:
     return {k: leveled(v, level).model_dump(by_alias=True) for k, v in MEDIA.items()}
 
 
+def _material(m) -> dict[str, object]:
+    return {
+        "label": m.label,
+        "kWPerMK": m.k_w_mk,
+        "rhoKgPerM3": m.rho_kg_m3,
+        "cJPerKgK": m.c_j_kgk,
+        "effusivity": round(effusivity(m.k_w_mk, m.rho_kg_m3, m.c_j_kgk)),
+        "effusivityUnit": "W·s^½/(m²·K)",
+        "source": m.source,
+        "estimated": m.estimated,
+    }
+
+
 @app.get("/api/constants")
 def get_constants() -> dict[str, object]:
     return {
@@ -84,6 +112,19 @@ def get_constants() -> dict[str, object]:
         },
         "psuEfficiencyCurve": PSU_EFFICIENCY_CURVE,
         "psuCurveSource": PSU_CURVE_SOURCE,
+        # DCI-105: what each shell material is, with where each row came from.
+        "shellMaterials": {
+            key: _material(m) for key, m in {**SHELL_MATERIALS, "skin": SKIN}.items()
+        },
+        "skinEffusivityRange": list(SKIN_EFFUSIVITY_RANGE),
+        "contactFormulaSource": CONTACT_FORMULA_SOURCE,
+        # Reference only: surface limits from a secondary source. The engine
+        # applies none of them.
+        "touchLimitsTs1": [
+            {"contact": c, "metalC": m, "plasticC": pl} for c, m, pl in TOUCH_LIMITS_TS1
+        ],
+        "touchLimitsSource": TOUCH_LIMITS_SOURCE,
+        "touchLimitsEnforced": False,
     }
 
 
@@ -111,7 +152,7 @@ def get_intro(level: int = Level) -> PageIntro:
 
 @app.get("/api/explain", response_model=list[Explain])
 def get_explain(level: int = Level) -> list[Explain]:
-    return leveled_all(EXPLAINS, level)
+    return leveled_all(EXPLAINS + READOUT_EXPLAINS, level)
 
 
 def _run(scenario: Scenario) -> SimResponse:
@@ -121,6 +162,12 @@ def _run(scenario: Scenario) -> SimResponse:
         trace=trace,
         log=log,
         summary=summary,
+        boost_window_s=CONSTANTS["pl2_tau_s"].value,
+        room_dba=(
+            scenario.environment.room_dba
+            if scenario.environment.room_dba is not None
+            else CONSTANTS["room_dba"].value
+        ),
     )
 
 
@@ -150,3 +197,59 @@ def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabRe
     if lab_id not in LABS_BY_ID:
         raise HTTPException(404, f"unknown lab {lab_id}")
     return leveled(grade_scenario(lab_id, scenario), level)
+
+
+# --- Battery aging (DCI-063) --------------------------------------------------
+# Where the build panel's "battery health" comes from. Neither route touches
+# the simulator: the panel uses an AgingResult only to set the slider.
+
+@app.get("/api/aging", response_model=AgingInfo)
+def get_aging(level: int = Level) -> AgingInfo:
+    """The worked profiles with their results, the charge modes and the
+    model's caveats."""
+    return leveled(aging_info(), level)
+
+
+@app.post("/api/age", response_model=AgingResult)
+def post_age(profile: AgingProfile) -> AgingResult:
+    try:
+        return age_profile(profile)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+
+
+# --- Dell Pro Max 14 (DCI-157) -------------------------------------------------
+
+@app.get("/api/pm14")
+def get_pm14() -> dict[str, object]:
+    """The Pro Max 14's sourced and estimated figures, the burst arithmetic
+    on both adapters, and the pm14-burst scenario's counters (adapter W,
+    battery assist W, minutes to the shutdown floor) at the burst and at the
+    sustained point, read from the engine's own trace."""
+    from .pm14 import FACTS, arithmetic, counters
+    from .presets import PM14_100W, PM14_130W, STRESS
+
+    def camel(d: dict) -> dict:
+        def key(k: str) -> str:
+            head, *rest = k.split("_")
+            return head + "".join(w.title() for w in rest)
+        return {key(k): v for k, v in d.items()}
+
+    def run(cfg) -> dict[str, object]:
+        trace, _, _ = simulate(Scenario(config=cfg, workload=STRESS, duration_s=180))
+        pick = {"burst": trace[10], "sustained": trace[-1]}
+        return {k: camel(counters(s, cfg)._asdict()) | {"systemW": s.system_power_w} for k, s in pick.items()}
+
+    return {
+        "facts": {camel({k: 0}).popitem()[0]: f._asdict() for k, f in FACTS.items()},
+        "arithmetic": {
+            str(int(cfg.charger_w)): camel(arithmetic(cfg.charger_w)._asdict()) for cfg in (PM14_100W, PM14_130W)
+        },
+        "simulated": {str(int(cfg.charger_w)): run(cfg) for cfg in (PM14_100W, PM14_130W)},
+        "note": (
+            "Arithmetic uses Intel's 115 W turbo and NVIDIA's 35-75 W GPU range; the simulator's "
+            "burst is its generic 1.6 x sustained limit and its chassis budget a 16-inch one, so "
+            "the simulated watts are smaller. The adapters, the sustained CPU and the configured "
+            "GPU power are estimates."
+        ),
+    }

@@ -101,7 +101,13 @@ export interface FabricState {
   sickLinkStatus: LinkStatus | null;
   sickLinkLocated: boolean;
   trafficSteered: boolean;
+  // DCI-033: computed from the sick link's SNR margin (twinkit.linkphy).
   symbolErrorsPerSec: number;
+  linkMarginDb: number | null;
+  uncorrectableCodewordsPerSec: number;
+  // Codewords per second by corrected symbols, bins 0..15, then 16 = failed.
+  fecHistogramPerSec: number[];
+  linkState: "healthy" | "watch" | "drain" | null;
   retransmitsPerSec: number;
   collectiveMs: number;
 }

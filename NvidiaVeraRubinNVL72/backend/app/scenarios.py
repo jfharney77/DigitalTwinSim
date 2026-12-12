@@ -42,7 +42,9 @@ from .engine import (
     IN_TRAY,
     assembly_seconds,
     disturbed,
+    ghosts,
     hoses_disturbed,
+    module_ghosts,
     service_seconds,
     simulate,
 )
@@ -187,6 +189,13 @@ def _state(
         mates_disturbed=disturbed(UNSEATED, "midplane") if reseated else 0,
         cf_cables_disturbed=disturbed(UNSEATED, "cabled") if reseated else 0,
         cf_hoses_disturbed=hoses_disturbed(UNSEATED, "cabled") if reseated else 0,
+        cf_ghosts=ghosts(_cf_mated),
+        cf_ghosts_disturbed=module_ghosts(UNSEATED) if reseated else [],
+        # A mate is verified only by a check that found its module.
+        unverified_mates=[
+            c.id for c in INTERNAL
+            if c.source in home and (verified_home is None or c.source not in verified_home)
+        ],
         tray_tested=passed,
         tray_in_rack=False,
         tray_serving=False,

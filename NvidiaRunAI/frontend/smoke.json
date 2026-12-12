@@ -47,6 +47,141 @@
       ]
     },
     {
+      "hash": "",
+      "name": "checkpoint-switch",
+      "svg": true,
+      "visible": [
+        ".checkpoint-panel"
+      ],
+      "text": [
+        "Checkpoint intervals",
+        "Fixed, free writes"
+      ],
+      "play": {
+        "click": "button:text-is('From the interruption rate')",
+        "watch": ".checkpoint-panel",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#checkpoint=young&step=6",
+      "name": "checkpoint-young-reclaim",
+      "svg": true,
+      "visible": [
+        ".checkpoint-panel",
+        ".checkpoint-mean",
+        ".interval-table",
+        ".checkpoint-ledger",
+        ".checkpoint-estimates"
+      ],
+      "text": [
+        "7 / 9",
+        "12 x 8 = 96",
+        "Mean time a borrower runs before a reclaim: 250 min",
+        "Three inputs set these intervals and all three are estimates.",
+        "The day contains 1 reclaim",
+        "Young's interval",
+        "every 32 min"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#checkpoint=young&mb=960&step=8",
+      "name": "checkpoint-young-slider",
+      "svg": true,
+      "visible": [
+        ".checkpoint-mean",
+        ".interval-table"
+      ],
+      "text": [
+        "9 / 9",
+        "Mean time a borrower runs before a reclaim: 960 min",
+        "every 62 min"
+      ],
+      "play": {
+        "click": "button:text-is('Fixed, free writes')",
+        "watch": ".checkpoint-panel",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#topology=node&step=6",
+      "name": "topology-node",
+      "svg": true,
+      "visible": [
+        ".topology-panel",
+        ".topology-gangs",
+        ".topology-frag"
+      ],
+      "text": [
+        "Placement by server",
+        "Placed by server, best fit: no workload spans two servers.",
+        "Reclaimed: the borrowed GPUs go back to their owner"
+      ],
+      "play": {
+        "click": "button:text-is('First free GPU')",
+        "watch": ".topology-note",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#topology=node&day=the-split-gang&consolidate=off&step=6",
+      "name": "topology-split-gang-stranded",
+      "svg": true,
+      "visible": [
+        ".topology-panel",
+        ".gpu-stranded",
+        ".topology-consolidate input"
+      ],
+      "text": [
+        "gpusStrandedForGangs is 10",
+        "14:10: NLP's 8-GPU gang arrives"
+      ],
+      "play": {
+        "click": ".topology-consolidate input",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#topology=flat&day=the-split-gang&step=6",
+      "name": "topology-split-gang-flat",
+      "svg": true,
+      "visible": [
+        ".gang-split",
+        ".gang-split-label"
+      ],
+      "text": [
+        "servers 1, 2 and 4"
+      ]
+    },
+    {
+      "hash": "#power=70&step=4",
+      "name": "power-cap",
+      "svg": true,
+      "visible": [
+        ".power-panel",
+        ".power-clocks",
+        ".power-policy-table",
+        ".gpu-clock"
+      ],
+      "text": [
+        "Cap: 70% of the pool's full draw at 11:00",
+        "0.650",
+        "Borrowers first",
+        "Evict v-sweep instead"
+      ],
+      "play": {
+        "click": "button:text-is('Equal clocks')",
+        "watch": ".power-step",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=non-preemptible-over-quota",
       "name": "scenario-non-preemptible",
       "svg": true,

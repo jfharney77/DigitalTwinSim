@@ -58,6 +58,8 @@ export function PoolView({
   gpus,
   projects,
   jobs,
+  stranded = false,
+  clocks,
 }: {
   anatomy: PoolAnatomy;
   active?: Set<string>;
@@ -74,6 +76,12 @@ export function PoolView({
   gpus?: GpuSlot[];
   projects?: ProjectState[];
   jobs?: JobState[];
+  // DCI-103: idle GPUs are hatched while a whole-server gang waits for a
+  // placement that does not exist (gpusStrandedForGangs > 0).
+  stranded?: boolean;
+  // DCI-128: each workload's clock under a power cap; a bar along the
+  // bottom of each of its GPUs, as long as the clock is a share of full.
+  clocks?: Record<string, number>;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -132,9 +140,55 @@ export function PoolView({
     const top = ry(node) + 4.2;
     const cellW = (node.w - 2 * padX) / cols;
     const cellH = (node.h - 5.4) / 2;
-    return mine.map((g, i) => {
-      const cx = rx(node) + padX + (i % cols) * cellW;
-      const cy = top + Math.floor(i / cols) * cellH;
+    const box = (i: number) => ({
+      x: rx(node) + padX + (i % cols) * cellW,
+      y: top + Math.floor(i / cols) * cellH,
+    });
+    // DCI-103: each multi-GPU workload's cells in this server are outlined
+    // as one shape. A workload whose GPUs are also in another server gets a
+    // broken outline: its gradient exchange crosses the network.
+    const owners = [...new Set(mine.filter((g) => g.jobId).map((g) => g.jobId as string))];
+    const gangs = owners.flatMap((id) => {
+      const idx = mine.map((g, i) => (g.jobId === id ? i : -1)).filter((i) => i >= 0);
+      const all = (gpus ?? []).filter((g) => g.jobId === id);
+      if (all.length < 2) return [];
+      const servers = new Set(all.map((g) => g.nodeRegion)).size;
+      const xs = idx.map((i) => box(i).x);
+      const ys = idx.map((i) => box(i).y);
+      const job = jobs?.find((j) => j.id === id) as (JobState & { stepSlowdown?: number | null }) | undefined;
+      const sigma = job?.stepSlowdown;
+      const x0 = Math.min(...xs) + 0.12;
+      const y0 = Math.min(...ys) + 0.12;
+      return [
+        <rect
+          key={`gang-${id}`}
+          className={servers > 1 ? "gang-outline gang-split" : "gang-outline"}
+          x={x0}
+          y={y0}
+          width={Math.max(...xs) + cellW - 0.12 - x0}
+          height={Math.max(...ys) + cellH - 0.12 - y0}
+          rx={0.6}
+          fill="none"
+          stroke={servers > 1 ? "#e8eef7" : "#8494aa"}
+          strokeWidth={servers > 1 ? 0.3 : 0.18}
+          strokeDasharray={servers > 1 ? "0.9 0.7" : undefined}
+          pointerEvents="none"
+        >
+          <title>
+            {servers > 1
+              ? `${jobName(id)}: split across ${servers} servers${
+                  sigma ? `, each step about x${sigma.toFixed(2)} (estimate)` : ""
+                }`
+              : `${jobName(id)}: on one server`}
+          </title>
+        </rect>,
+      ];
+    });
+    const anySplit = owners.some(
+      (id) => new Set((gpus ?? []).filter((g) => g.jobId === id).map((g) => g.nodeRegion)).size > 1,
+    );
+    const cells = mine.map((g, i) => {
+      const { x: cx, y: cy } = box(i);
       const colour = g.project ? PROJECT_COLOUR[g.project] : "#3a4352";
       const stopping = g.status === "terminating";
       return (
@@ -164,6 +218,58 @@ export function PoolView({
         </rect>
       );
     });
+    const hatch = stranded
+      ? mine.map((g, i) =>
+          g.status === "idle" ? (
+            <rect
+              key={`hatch-${g.index}`}
+              className="gpu-stranded"
+              x={box(i).x + 0.35}
+              y={box(i).y + 0.35}
+              width={cellW - 0.7}
+              height={cellH - 0.7}
+              fill="url(#stranded-hatch)"
+              pointerEvents="none"
+            />
+          ) : null,
+        )
+      : [];
+    const bars = clocks
+      ? mine.map((g, i) =>
+          g.jobId && clocks[g.jobId] !== undefined ? (
+            <rect
+              key={`clock-${g.index}`}
+              className="gpu-clock"
+              x={box(i).x + 0.6}
+              y={box(i).y + cellH - 1.0}
+              width={(cellW - 1.2) * clocks[g.jobId]}
+              height={0.35}
+              fill="#e8eef7"
+              pointerEvents="none"
+            />
+          ) : null,
+        )
+      : [];
+    return (
+      <>
+        {cells}
+        {hatch}
+        {bars}
+        {gangs}
+        {anySplit && (
+          <text
+            className="gang-split-label"
+            x={rx(node) + node.w / 2}
+            y={ry(node) + node.h - 0.4}
+            textAnchor="middle"
+            fill="#e8eef7"
+            fontSize={1.05}
+          >
+            a gang here spans servers
+          </text>
+        )}
+      </>
+    );
   };
 
   const renderRegion = (r: PoolRegion) => {
@@ -300,6 +406,11 @@ export function PoolView({
       aria-label={`${anatomy.name}: three project queues over one pool of four GPU nodes`}
       onClick={() => onSelect?.(null)}
     >
+      <defs>
+        <pattern id="stranded-hatch" width={0.9} height={0.9} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1={0} y1={0} x2={0} y2={0.9} stroke="#d9a441" strokeWidth={0.3} />
+        </pattern>
+      </defs>
       <rect
         x={0.5}
         y={0.5}

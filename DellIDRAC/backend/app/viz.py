@@ -36,3 +36,7 @@ VIZ = Viz(
 #: health readings, so it declares only the timeline. Bring-up progress and
 #: BMC draw are flat there and would say nothing.
 VIZ_PREDICTIVE = Viz(timeline=TimelineSpec())
+
+#: The memory-ce-history trace draws its own DIMM panel from the trace's
+#: memory readings; like predictive-failure it declares only the timeline.
+VIZ_MEMORY = Viz(timeline=TimelineSpec())

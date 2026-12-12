@@ -6,6 +6,8 @@ are top-down (front at x=0); the rack is a front elevation.
 
 from __future__ import annotations
 
+from twinkit.testing import Claim
+
 from .leveling import L
 from .models import SystemMap, SystemRegion
 
@@ -491,3 +493,96 @@ MAPS: dict[str, SystemMap] = {
 
 def map_for(product: str) -> SystemMap:
     return MAPS[product]
+
+
+# --- Claims (DCI-100) --------------------------------------------------------
+# Where the words above say how a run will order things, a Claim names the
+# guided scenario and the window that show it, and tests/test_claims.py checks
+# it on the trace. Claims are backend-only: no model carries them and no
+# response includes them. `quote` is the words as they stand above (any
+# reading level); reword the sentence and the claim must be re-read with it.
+
+_GPUS = tuple(f"gpu-{i}" for i in range(8))
+_TRAYS = tuple(f"tray-{i}" for i in range(4))
+
+CLAIMS: tuple[Claim, ...] = (
+    # XE7745, `positional`: 8 x 600 W at 30 C inlet. Position 8 crosses the
+    # throttle line at t = 19 s and position 7 at t = 27 s; nothing else does.
+    Claim(
+        kind="first_to_throttle", subject="gpu-7", among=_GPUS,
+        scenario="positional", window=(0, 900), text_ref="xe7745/overview",
+        quote="the worst position throttles first",
+    ),
+    Claim(
+        kind="first_to_throttle", subject="gpu-7", among=_GPUS,
+        scenario="positional", window=(0, 900), text_ref="xe7745/overview",
+        quote="the card in the worst seat breathes the hottest air and slows down first",
+    ),
+    # Before its clamp bites, the last position is also the hottest die.
+    Claim(
+        kind="hottest", subject="gpu-7", among=_GPUS,
+        scenario="positional", window=(1, 18), text_ref="xe7745/overview",
+        quote="breathes the hottest air",
+    ),
+    Claim(
+        kind="coolest", subject="gpu-0", among=_GPUS,
+        scenario="positional", window=(300, 900), text_ref="xe7745/gpu-0",
+        quote="coolest air",
+    ),
+    Claim(
+        kind="last_to_throttle", subject="gpu-0", among=_GPUS,
+        scenario="positional", window=(0, 900), text_ref="xe7745/gpu-0",
+        quote="last to throttle",
+    ),
+    # XE9712, `warm-water` and `pump-down`: the loop warms from supply to
+    # return, so the four drawn tray blocks are ordered on every tick.
+    Claim(
+        kind="coolest", subject="tray-0", among=_TRAYS,
+        scenario="warm-water", window=(60, 900), text_ref="xe9712/tray-0",
+        quote="These run coolest",
+    ),
+    Claim(
+        kind="hottest", subject="tray-3", among=_TRAYS,
+        scenario="warm-water", window=(60, 900), text_ref="xe9712/overview",
+        quote="return-side trays hottest",
+    ),
+    Claim(
+        kind="warmer_than", subject="tray-3", among=("tray-0",),
+        scenario="warm-water", window=(60, 900), text_ref="xe9712/overview",
+        quote="Trays nearer the return run warmer than supply-side trays",
+    ),
+    Claim(
+        kind="hottest", subject="tray-3", among=_TRAYS,
+        scenario="pump-down", window=(60, 1200), text_ref="xe9712/tray-3",
+        quote="the hottest coolant reaches them last",
+    ),
+)
+
+#: Claims the trace contradicts today, each with what the trace shows. They
+#: are not softened and not dropped: tests/test_claims.py holds each as a
+#: strict expected failure, so the day the sentence or the model is corrected
+#: the test says so and the claim moves up into CLAIMS. Which of the two to
+#: change is the owner's decision.
+KNOWN_FALSE_CLAIMS: tuple[tuple[Claim, str], ...] = (
+    (
+        Claim(
+            kind="coolest", subject="gpu-4", among=_GPUS,
+            scenario="positional", window=(300, 900), text_ref="xe7745/gpu-4",
+            quote="coolest air, last to throttle",
+        ),
+        "GPU 5 is drawn first in the lower row and described as an early "
+        "seat, but the engine preheats position p by p x 1.1 C over all "
+        "eight positions, so it is fifth in the air path: 88.4 C against "
+        "GPU 1's 84.0 C at t = 300 s.",
+    ),
+    (
+        Claim(
+            kind="first_to_throttle", subject="tray-3", among=_TRAYS,
+            scenario="pump-down", window=(300, 1200), text_ref="xe9712/tray-3",
+            quote="they throttle first when the loop is stressed",
+        ),
+        "When the return crosses 65 C the engine's loop-level protection "
+        "steps every tray down on the same tick (t = 387 s); no guided "
+        "scenario throttles the return side before the supply side.",
+    ),
+)

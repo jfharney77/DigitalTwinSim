@@ -362,7 +362,10 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
                     "still counts two wrong links. It has not looked "
                     "again, so it does not know, and it still refuses to "
                     "send settings. A repair it has not seen for itself "
-                    "does not count."
+                    "does not count. The recabling plan below the table "
+                    "starts at leaf 3's second port. Either cable could go "
+                    "first: both ways, every leaf keeps at least one cable "
+                    "to a spine the whole time."
                 ),
                 standard=(
                     "A technician moves two cable ends, at leaves 3 and "
@@ -373,9 +376,15 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
                     "from its last reading. The report is stale and the "
                     "gate stays shut. The OpenManage Enterprise twin "
                     "makes the same point about firmware: a finished job "
-                    "is a claim until it is read back."
+                    "is a claim until it is read back. The recabling plan "
+                    "starts at l3-s2: the two ends are one cycle, and "
+                    "either start keeps every leaf on at least one uplink, "
+                    "so the tie goes to blueprint order."
                 ),
-                expert="2 cable ends moved by hand. Cabling correct, reading stale, gate shut.",
+                expert=(
+                    "2 cable ends moved by hand. Cabling correct, reading stale, gate shut. "
+                    "Plan: one 2-cycle from l3-s2, 1 swap, no leaf dark."
+                ),
             ),
             camera=frame("leaf-3", "leaf-4", *_SPINES, pad=3.0),
             region_ids=["leaf-3", "leaf-4"],

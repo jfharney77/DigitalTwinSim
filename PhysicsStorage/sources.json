@@ -35,6 +35,21 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/blog/powerstore-s-latest-release-smarter-denser-and-more-secure/",
+  "label": "PowerStore's Latest Release: Smarter, Denser and More Secure (Dell blog, 2026-01-13)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "'30TB QLC drives' for the 3200Q (read live)",
+   "'the same ultra-fast NVMe performance, sub-millisecond latency ... as TLC models' with up to 15% lower TCO (read live) \u2014 why qlc uses the NVMe latency",
+   "'up to 2PBe of data in just 2U' and 'power efficiency by up to 23%' (read live); the footnotes (5:1 DRR assumed; 30 TB vs 15 TB QLC in a full 3200Q; vs equivalent-capacity 3200T) came back only as a summary"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2025~09~dell-technologies-data-center-breakthroughs-power-smarter-faster-and-more-secure-private-clouds.htm",
   "label": null,
   "publisher": "dell.com",
@@ -57,12 +72,40 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/shop/ipovw/powerstore-3200q",
+  "label": "PowerStore 3200Q All-Flash Storage (Dell US product page)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Max drives: 93 per appliance, 372 per cluster (read live) \u2014 the validation limit",
+   "Up to 5.90 PBe per appliance; 23.60 PBe per cluster; 4 Intel Xeon CPUs, 64 cores, 2.1 GHz; 768 GB (read live)",
+   "15.36 TB and 30.72 TB NVMe QLC drives, 25-slot base enclosure, ENS24 expansion up to three, 5:1 DRR guarantee: from the part of the page the fetch summarised, not read verbatim"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.m2optics.com/blog/bid/70587/",
   "label": null,
   "publisher": "m2optics.com",
   "howRead": "unrecorded",
   "dateAccessed": null,
   "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.solidigm.com/products/data-center/d5/p5430.html",
+  "label": "Solidigm D5-P5430 (QLC NVMe) product page",
+  "publisher": "solidigm.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "'Up to 0.57 DWPD (8K RW)', 'Up to 31.93 PBW', 30.72 TB capacity, fourth-generation QLC NAND, 5-year warranty (read live) \u2014 the basis of the flash_pe_cycles_qlc estimate (another maker's drive, a proxy)"
+  ],
   "citedIn": [
    "backend/app/constants.py"
   ]

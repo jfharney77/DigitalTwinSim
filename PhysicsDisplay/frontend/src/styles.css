@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -591,10 +578,6 @@ select:hover {
 .scenario-narration { margin-top: 8px; line-height: 1.5; }
 .scenario-narration p { margin: 0 0 6px; }
 .scenario-question { font-weight: 600; color: var(--dell-blue); }
-.flow-slow line { stroke-dashoffset: 0; animation: flowdash 3s linear infinite; }
-.flow-mid line { animation: flowdash 1.5s linear infinite; }
-.flow-fast line { animation: flowdash 0.6s linear infinite; }
-@keyframes flowdash { to { stroke-dashoffset: -9; } }
 
 /* --- PhysicsDisplay additions (monitor view, instruments, carbon bar) --- */
 
@@ -603,6 +586,24 @@ select:hover {
   background: var(--bg);
   border-radius: 8px;
   display: block;
+}
+
+/* DCI-061: the line under the monitor naming the scene, and the halo note. */
+.scene-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.85rem;
+  color: var(--dell-text, inherit);
+}
+.scene-chip {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--dell-border);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--dell-muted);
 }
 
 .instr-row {
@@ -690,3 +691,12 @@ select:hover {
   --carbon-use: #e0a63a;
   --carbon-use-txt: #2a2a1a;
 }
+
+/* DCI-062: the inputs strip (link budget per input). */
+.inputs-strip { margin: 0.5rem 0; display: grid; gap: 0.2rem; }
+.inputs-row { display: grid; grid-template-columns: 11rem 1fr auto; gap: 0.5rem; }
+.inputs-name { font-weight: 600; }
+.inputs-dsc { font-weight: 600; }
+.inputs-silent { font-style: italic; }
+/* DCI-132: estimates badged where the sensor's numbers appear. */
+.badge-estimate { font-style: italic; }

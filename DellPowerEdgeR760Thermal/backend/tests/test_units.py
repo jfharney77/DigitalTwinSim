@@ -17,19 +17,24 @@ from app.models import Scenario
 from app.presets import GUIDED_SCENARIOS
 from twinkit.units import Q, TwinUnits, check_engine, shortened
 
-MODULES = ("engine", "airfield")
+MODULES = ("engine", "airfield", "twinkit.fancontrol")
 
 _EVENT_VALUE = {
     "set-inlet": "°C",
     "set-recirculation": "%",
     "set-blocked-intake": "%",
+    "set-supply-ratio": "1",
+    "set-leak-area": "m^2",
 }
 
 SPEC = TwinUnits(
     scenario_units={
         "SimEvent.value": lambda ev: _EVENT_VALUE.get(ev.action),
+        "Environment.leak_area_m2": "m^2",
     },
     module_units={"engine": {"DT": "s"}},
+    # DCI-078: unit strings twinkit/unit_vocab.py does not list.
+    constant_units={"aisle_fan_shutoff_pa": "Pa", "aisle_leak_area_m2": "m^2"},
     literal_units={"engine": [
         # Illustrative drive-bay temperature: fixed rises above inlet air.
         *[("t_drive_ss = inlet_eff + 8.0 + 10.0 *", v, "K") for v in (8.0, 10.0)],

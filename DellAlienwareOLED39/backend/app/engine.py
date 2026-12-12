@@ -24,6 +24,7 @@ monitor spends dark looking after its own pixels.
 
 from __future__ import annotations
 
+from . import aging
 from .leveling import L
 from .models import SessionState
 
@@ -88,6 +89,16 @@ LIMITER_WINDOWS: list[tuple[float, float, str]] = [
 #: Light a zone may emit before the twin calls it worn, in nit-hours.
 #: Illustrative: 10,000 hours at 300 nits. Not a Dell or LG Display figure.
 WEAR_BUDGET_NIT_HOURS = 3_000_000.0
+
+#: Panel temperature per phase, for the aging model's Arrhenius factor
+#: (DCI-143). Estimates: the twin has no thermal field. A dark phase books
+#: no stress whatever its temperature.
+PHASE_PANEL_C: dict[str, float] = {
+    "off": 25.0, "dark": 35.0, "bright": 45.0, "fast": 40.0, "hud": 40.0,
+    "standby": 30.0, "compensate": 30.0,
+}
+#: Daily hours assumed when a step's luminance is turned into years.
+AGING_HOURS_PER_DAY = 4.0
 
 # --- the map ------------------------------------------------------------------
 
@@ -714,6 +725,24 @@ def _steps() -> list[dict]:
     ]
 
 
+def _zone_panel_c(zone: str, phase: str) -> float:
+    extra = aging.DEFAULT.bottom_row_extra_c if zone.startswith(f"px-r{ROWS}") else 0.0
+    return PHASE_PANEL_C[phase] + extra
+
+
+def _years_to_limit(
+    ages: dict, lead: str | None, zone_nits: dict[str, float], phase: str
+) -> float | None:
+    """Years until the lead zone's compensation headroom runs out, if it is
+    held at this step's luminance AGING_HOURS_PER_DAY a day."""
+    if lead is None or zone_nits[lead] <= 0:
+        return None
+    hours = aging.remaining_life_hours(
+        ages[lead].damage, zone_nits[lead], _zone_panel_c(lead, phase)
+    )
+    return round(hours / (AGING_HOURS_PER_DAY * 365), 2)
+
+
 def simulate() -> list[SessionState]:
     """The session as pure data, with the wear and energy ledgers run."""
     states: list[SessionState] = []
@@ -724,12 +753,18 @@ def simulate() -> list[SessionState]:
     emission_wh = 0.0
     wall_wh = 0.0
     elapsed = 0
+    tau = aging.tau_ref()
+    ages = {z: aging.zone_age(0.0) for z in ZONES}
     for i, s in enumerate(_steps()):
         d = drive(s["content"], s["mode"])
         hours = s["duration"] / 3600.0
         for z in ZONES:
             # A zone wears by the light it emitted; a dark zone adds zero.
             wear[z] += d["zone_nits"][z] * hours
+        for z in ZONES:
+            ages[z] = aging.step(
+                ages[z], d["zone_nits"][z], hours, _zone_panel_c(z, s["phase"]), tau=tau
+            )
         if s["compensating"]:
             compensated = dict(wear)
             cycles += 1
@@ -771,6 +806,19 @@ def simulate() -> list[SessionState]:
                 pixel_shift_active=s["shift"],
                 compensation_running=s["compensating"],
                 compensation_cycles=cycles,
+                # Sparse: only zones that have emitted (3 significant figures).
+                zone_damage={
+                    z: float(f"{ages[z].damage:.3g}") for z in ZONES if ages[z].damage > 0
+                },
+                zone_headroom_left={z: round(ages[z].headroom_left, 3) for z in ZONES},
+                # Sparse: only zones whose compensation has run out.
+                zone_deficit={
+                    z: round(ages[z].deficit, 6) for z in ZONES if ages[z].deficit > 0
+                },
+                visible_burn_in=any(
+                    ages[z].deficit >= aging.DEFAULT.visible_deficit for z in ZONES
+                ),
+                years_to_limit=_years_to_limit(ages, lead, d["zone_nits"], s["phase"]),
                 emission_wh=round(emission_wh, 4),
                 wall_wh=round(wall_wh, 4),
                 elapsed_seconds=elapsed,

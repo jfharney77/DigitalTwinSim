@@ -148,11 +148,19 @@
       "svg": true,
       "visible": [
         ".cg-gauge.cg-power .cg-cap.cg-alarm",
-        ".factory-readout"
+        ".factory-readout",
+        "select.cap-mode"
       ],
       "text": [
-        "at the wall"
-      ]
+        "at the wall",
+        "clock 97%",
+        "Power cap acts on"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".headline-grid",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=stand-up&hour=300",
@@ -186,6 +194,57 @@
         "watch": ".balance-panel",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=warm-day&hour=300",
+      "name": "clock-cap-explained",
+      "svg": true,
+      "visible": [
+        ".headline-tile.warn",
+        ".cg-gauge.cg-power .cg-cap.cg-alarm"
+      ],
+      "text": [
+        "CAPPED · clock 97%",
+        "at the wall, clock 97%"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".headline-tile.warn",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#run=1.PZBBT-swEIT_y5xN5ZYWkI8caBGqVMEBPaF3cJxtMElsY6_LA5T__rQp4uaVd2Z2vm-4GI6-g_mGi2OqTPLsUj2Q7Z9hliutlczlQPnRuh7meqWQresLzM2k4GLhIiI7xsz-y7KP4Q_ZXGDWCs4m-revpf3VXyqcx4ePVxi90OLSWrZiUjhm29G2SeUcPikcbZO9k994olxqU1z2SWJglgr8mQgG79UGruOFbzBrnB88f87FbNrHVnbcEF0PuTkOPnQwGPx79S0Uxo_b2nbEMMvFalLIVPzgKbgZiHsl16foA98Hpnyyw94HmKszmz03xx3MRmuBlamwzTwvLDeTlKt5prKDWd9oBTpREGYvfxXeYiMB0l9KHyhvU5UjNgojjbexhvYuW3euqxeXAn9MO5jVWqGwZdo2vyqtwLGn8OPzBCMIp_8&t=60",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "hour 60"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=soft-errors-denver",
+      "name": "scenario-soft-errors-denver",
+      "svg": true,
+      "visible": [
+        ".soft-error-panel table"
+      ],
+      "text": [
+        "Site and soft errors",
+        "Verified checkpoints to keep",
+        "Illustrative"
+      ]
     }
   ]
 }

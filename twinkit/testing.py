@@ -38,6 +38,12 @@ __all__ = [
     "TOUR_MIN_MS",
     "TOUR_MAX_MS",
     "assert_lab_invariants",
+    "assert_matrix_sourced",
+    "assert_presets_judged",
+    "assert_derate",
+    "Claim",
+    "CLAIM_KINDS",
+    "assert_claims",
 ]
 
 #: Imports an engine must never carry. The engine is a pure function from a
@@ -813,3 +819,363 @@ def assert_lab_invariants(
 
     if module is not None:
         assert_engine_is_pure(module)
+
+
+# --- thermal-restriction matrices ----------------------------------------------
+
+#: How far a pinned derate figure may sit from the computed one, in °C. The
+#: pins are written to one decimal place.
+DERATE_TOLERANCE_C = 0.05
+
+
+def assert_matrix_sourced(matrix: Any) -> None:
+    """Assert that a ``twinkit.restrictions.Matrix`` is a transcription with a
+    source on every line.
+
+    * the matrix names its document, and declares its classes once each;
+    * every class names its table and carries an altitude slope of its own;
+    * every cell sits under a declared class, carries a verdict the shared
+      functions understand, and names its table;
+    * every ceiling is a ``max:<°C>`` cell and names its table.
+    """
+    from .restrictions import cell_max_c, is_verdict
+
+    assert matrix.source.strip(), f"{matrix.product}: the matrix names no source document"
+    ids = [cls.id for cls in matrix.classes]
+    assert ids, f"{matrix.product}: the matrix declares no classes"
+    assert len(ids) == len(set(ids)), f"{matrix.product}: duplicate class ids: {ids}"
+    for cls in matrix.classes:
+        assert cls.table.strip(), f"class {cls.id}: no source table"
+        assert cls.derate_m_per_c > 0, f"class {cls.id}: no altitude slope"
+    for part, row in matrix.parts.items():
+        for cls_id, cell in row.items():
+            assert cls_id in ids, (
+                f"part {part!r}: cell under {cls_id!r}, outside the declared classes {ids}"
+            )
+            assert is_verdict(cell.verdict), (
+                f"part {part!r} at {cls_id}: {cell.verdict!r} is not a verdict"
+            )
+            assert cell.table.strip(), f"part {part!r} at {cls_id}: no source table"
+    for part, cell in matrix.ceilings.items():
+        assert cell_max_c(cell.verdict) is not None, (
+            f"ceiling of {part!r}: {cell.verdict!r} is not a max:<°C> cell"
+        )
+        assert cell.table.strip(), f"ceiling of {part!r}: no source table"
+
+
+def assert_presets_judged(
+    matrix: Any,
+    presets: dict[str, Iterable[str]],
+    allow: dict[str, str] | None = None,
+) -> None:
+    """Assert that the matrix has an answer for every preset build.
+
+    ``presets`` maps a preset's name to its part ids. A build with a part the
+    matrix does not list fails, unless ``allow`` names the preset with a
+    reason. An allow-list entry that the matrix now answers, or that names no
+    preset, fails too, so the list cannot go stale.
+    """
+    from .restrictions import NOT_LISTED, build_ceiling
+
+    allow = dict(allow or {})
+    assert presets, "no preset builds to judge"
+    unknown = sorted(set(allow) - set(presets))
+    assert not unknown, f"the allow-list names presets that do not exist: {unknown}"
+    for name, parts in presets.items():
+        answer = build_ceiling(matrix, list(parts))
+        if name in allow:
+            assert allow[name].strip(), f"preset {name!r}: allow-listed without a reason"
+            assert answer.verdict == NOT_LISTED, (
+                f"preset {name!r}: allow-listed, but the matrix lists every part"
+            )
+        else:
+            assert answer.verdict != NOT_LISTED, (
+                f"preset {name!r}: part {answer.part!r} is not listed in the matrix"
+            )
+
+
+def assert_derate(matrix: Any, cases: Iterable[tuple[str, float, float]]) -> None:
+    """Assert pinned altitude figures: ``(class id, altitude in m, expected
+    maximum in °C)``. Every declared class needs a case above its derate
+    altitude, because that is the only kind that reads the class's slope."""
+    from .restrictions import class_max_c
+
+    cases = list(cases)
+    assert cases, "no derate cases"
+    by_id = {cls.id: cls for cls in matrix.classes}
+    for cls_id, altitude_m, expected_c in cases:
+        got = class_max_c(by_id[cls_id], altitude_m)
+        assert abs(got - expected_c) <= DERATE_TOLERANCE_C, (
+            f"derate: class {cls_id} at {altitude_m} m is {got:.2f} °C, pinned {expected_c}"
+        )
+    unpinned = sorted(
+        cls.id for cls in matrix.classes
+        if not any(c == cls.id and alt > cls.derate_above_m for c, alt, _ in cases)
+    )
+    assert not unpinned, f"no derate case above the derate altitude for class(es) {unpinned}"
+
+
+# --- claims: the map's words, checked on the trace -----------------------------
+
+#: What a sentence on the map may assert about a run. ``coolest`` and
+#: ``hottest`` are strict: the subject is alone at that end on every tick of
+#: the window. ``warmer_than`` is the same comparison against named regions
+#: instead of a whole set. ``first_to_throttle`` is strict as well (a tie is
+#: not "first"); ``last_to_throttle`` holds when something else throttles and
+#: nothing throttles after the subject, which includes the subject never
+#: throttling. ``sets_fans`` holds when the fan controller follows the subject
+#: on every tick and no region of the set is hotter than it.
+CLAIM_KINDS = (
+    "coolest",
+    "hottest",
+    "first_to_throttle",
+    "last_to_throttle",
+    "sets_fans",
+    "warmer_than",
+)
+
+_THROTTLE_KINDS = frozenset({"first_to_throttle", "last_to_throttle"})
+
+
+@dataclass(frozen=True)
+class Claim:
+    """One sentence's claim about a run, written beside the sentence.
+
+    ``text_ref`` names the text the claim backs: a region id (``gpu-4``), a
+    map-qualified one (``xe7745/gpu-4``), ``overview`` or ``<map>/overview``,
+    or ``scenario/<id>`` for a guided scenario's narration. ``quote`` is the
+    words themselves, so a reworded sentence cannot keep a claim it no longer
+    makes, and so ``tools/claim_lint.py`` can tell which sentences are backed.
+    The claim is backend-only: it rides on no model and reaches no response.
+    """
+
+    kind: str                      # one of CLAIM_KINDS
+    subject: str                   # region id, e.g. "gpu-4"
+    among: tuple[str, ...]         # comparison set; may include the subject
+    scenario: str                  # guided scenario id that shows it
+    window: tuple[float, float]    # trace clock, inclusive at both ends
+    text_ref: str                  # whose words it backs
+    quote: str = ""                # the words, as they stand in that text
+
+
+def _claim_maps(anatomy: Any) -> list[Any]:
+    if isinstance(anatomy, dict):
+        return list(anatomy.values())
+    if hasattr(anatomy, "regions"):
+        return [anatomy]
+    return list(anatomy)
+
+
+def _claim_texts(maps: list[Any], presets: Iterable[Any]) -> dict[str, list[str]]:
+    """Every text a claim may point at, by ``text_ref``. A bare region id or a
+    bare ``overview`` means the first map that has one."""
+    texts: dict[str, list[str]] = {}
+    for m in maps:
+        map_id = getattr(m, "id", "")
+        overview = [getattr(m, "overview", "") or ""]
+        texts[f"{map_id}/overview"] = overview
+        texts.setdefault("overview", overview)
+        for region in m.regions:
+            description = [getattr(region, "description", "") or ""]
+            texts[f"{map_id}/{region.id}"] = description
+            texts.setdefault(region.id, description)
+    for preset in presets:
+        blocks = [str(b) for b in getattr(preset, "narration", ()) or ()]
+        question = getattr(preset, "question", "")
+        texts[f"scenario/{preset.id}"] = blocks + ([question] if question else [])
+    return texts
+
+
+def _claim_clock(state: Any) -> float:
+    for name in _ELAPSED_FIELDS:
+        if hasattr(state, name):
+            return float(getattr(state, name))
+    raise AssertionError("claims need a clock on the state; pass clock=")
+
+
+def _first_throttle(ticks: list[Any], clock: Any, throttled: Any, region: str) -> float | None:
+    for state in ticks:
+        if region in throttled(state):
+            return clock(state)
+    return None
+
+
+def _claim_problem(
+    claim: Claim, others: list[str], ticks: list[Any],
+    clock: Any, temps: Any, throttled: Any, fan_setter: Any, name: Any,
+) -> str | None:
+    """What the trace shows instead of the claim, or ``None`` when it holds.
+    The first offending tick is the one reported."""
+    subject = claim.subject
+
+    def reading(region: str, value: float) -> str:
+        return f"{name(region)} {value:.1f} °C"
+
+    if claim.kind in ("coolest", "hottest", "warmer_than"):
+        low = claim.kind == "coolest"
+        for state in ticks:
+            t = temps(state)
+            rival = (min if low else max)(others, key=lambda r: t[r])
+            holds = t[subject] < t[rival] if low else t[subject] > t[rival]
+            if not holds:
+                return (
+                    f"at t={clock(state):g} {reading(subject, t[subject])} "
+                    f"against {reading(rival, t[rival])}"
+                )
+        return None
+
+    if claim.kind == "sets_fans":
+        for state in ticks:
+            t = temps(state)
+            setter = fan_setter(state)
+            if setter != subject:
+                return (
+                    f"at t={clock(state):g} the fan controller follows "
+                    f"{name(setter) if setter else 'nothing'}, not {name(subject)}"
+                )
+            rival = max(others, key=lambda r: t[r])
+            if t[rival] > t[subject]:
+                return (
+                    f"at t={clock(state):g} the fans follow {reading(subject, t[subject])} "
+                    f"while {reading(rival, t[rival])} is hotter"
+                )
+        return None
+
+    mine = _first_throttle(ticks, clock, throttled, subject)
+    theirs = {r: _first_throttle(ticks, clock, throttled, r) for r in others}
+    if claim.kind == "first_to_throttle":
+        if mine is None:
+            return f"{name(subject)} never throttles in the window"
+        for region, at in theirs.items():
+            if at is not None and at <= mine:
+                return (
+                    f"{name(region)} throttles at t={at:g}, "
+                    f"{name(subject)} at t={mine:g}: not first"
+                )
+        return None
+
+    # last_to_throttle
+    if all(at is None for at in theirs.values()):
+        return f"nothing else throttles in the window, so the trace shows no order for {name(subject)}"
+    if mine is None:
+        return None
+    for region, at in theirs.items():
+        if at is None:
+            return (
+                f"{name(subject)} throttles at t={mine:g} "
+                f"and {name(region)} never does: not last"
+            )
+        if at >= mine:
+            return (
+                f"{name(region)} throttles at t={at:g}, "
+                f"{name(subject)} at t={mine:g}: not last"
+            )
+    return None
+
+
+def assert_claims(
+    anatomy: Any,
+    presets: Iterable[Any],
+    simulate: Any,
+    *,
+    claims: Iterable[Claim] | None = None,
+    registry: dict[str, dict[int, str]] | None = None,
+    temps: Any = None,
+    throttled: Any = None,
+    fan_setter: Any = None,
+    clock: Any = None,
+) -> None:
+    """Run every claim's scenario and check the claim on the trace.
+
+    ``anatomy`` is a map, a list of maps or a dict of them; ``presets`` the
+    guided scenarios (``.id`` and ``.scenario``); ``simulate`` the engine,
+    whose answer is a trace or a tuple that starts with one. Each scenario is
+    run once. ``claims`` defaults to the ``claims`` attribute of the maps and
+    their regions, for an app whose models carry them.
+
+    How to read a state is the app's to say, because no two engines name
+    their throttle or fan fields alike: ``temps(state)`` gives region id to
+    temperature (default ``state.region_temps``), ``throttled(state)`` the
+    region ids held back on that tick, ``fan_setter(state)`` the region the
+    fan controller follows on that tick or ``None``, and ``clock(state)`` the
+    tick's time (default: the state's own elapsed field). ``registry`` is the
+    app's leveling registry; with it a claim may quote any reading level of
+    the text it backs.
+
+    A failure names the words, the scenario, the window and the readings that
+    contradict them. When that happens, decide whether the sentence or the
+    model is wrong; do not soften the claim to pass.
+    """
+    maps = _claim_maps(anatomy)
+    presets = list(presets)
+    if claims is None:
+        claims = [
+            c for m in maps
+            for holder in (m, *m.regions)
+            for c in (getattr(holder, "claims", None) or ())
+        ]
+    claims = list(claims)
+    assert claims, "no claims to check"
+
+    texts = _claim_texts(maps, presets)
+    labels: dict[str, str] = {}
+    for m in maps:
+        for region in m.regions:
+            labels.setdefault(region.id, getattr(region, "label", region.id))
+    scenarios = {p.id: p.scenario for p in presets}
+    temps = temps or (lambda state: state.region_temps)
+    clock = clock or _claim_clock
+    registry = registry or {}
+    traces: dict[str, list[Any]] = {}
+
+    def name(region: str) -> str:
+        label = labels.get(region, region)
+        return region if label == region else f"{label} ({region})"
+
+    for claim in claims:
+        where = f"claim on {claim.text_ref!r} ({claim.kind}, {claim.subject})"
+        assert claim.kind in CLAIM_KINDS, f"{where}: {claim.kind!r} is not a claim kind"
+        assert claim.text_ref in texts, (
+            f"{where}: text_ref names no region, overview or scenario text"
+        )
+        assert claim.quote.strip(), f"{where}: the claim quotes no words"
+        readings = [
+            variant
+            for block in texts[claim.text_ref]
+            for variant in (block, *registry.get(block, {}).values())
+        ]
+        assert any(claim.quote in text for text in readings), (
+            f"{where}: the words {claim.quote!r} are not in that text any more"
+        )
+        assert claim.scenario in scenarios, (
+            f"{where}: {claim.scenario!r} is not a guided scenario"
+        )
+        others = [r for r in claim.among if r != claim.subject]
+        assert others, f"{where}: nothing to compare {claim.subject} with"
+
+        if claim.scenario not in traces:
+            result = simulate(scenarios[claim.scenario])
+            traces[claim.scenario] = list(result[0] if isinstance(result, tuple) else result)
+        lo, hi = claim.window
+        ticks = [s for s in traces[claim.scenario] if lo <= clock(s) <= hi]
+        assert ticks, (
+            f"{where}: the window {lo:g} to {hi:g} holds no tick of {claim.scenario!r}"
+        )
+
+        if claim.kind in _THROTTLE_KINDS:
+            assert throttled is not None, f"{where}: a throttle claim needs throttled="
+        else:
+            painted = temps(ticks[0])
+            missing = [r for r in (claim.subject, *others) if r not in painted]
+            assert not missing, f"{where}: {missing} carry no temperature in the trace"
+        if claim.kind == "sets_fans":
+            assert fan_setter is not None, f"{where}: a sets_fans claim needs fan_setter="
+
+        problem = _claim_problem(
+            claim, others, ticks, clock, temps, throttled, fan_setter, name,
+        )
+        assert problem is None, (
+            f"claim fails: \"{claim.quote}\" ({claim.text_ref}) is not what "
+            f"scenario {claim.scenario!r} shows over {lo:g} to {hi:g} "
+            f"({claim.kind}): {problem}"
+        )

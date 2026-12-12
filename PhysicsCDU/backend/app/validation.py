@@ -10,7 +10,8 @@ tests exercise them directly.
 from __future__ import annotations
 
 from .constants import value as C
-from .engine import bank_heat_kw, pump_flow_lpm
+from . import manifold as mf
+from .engine import bank_heat_kw, manifold_rig, pump_flow_lpm
 from .leveling import L
 from .models import Scenario, Validation
 
@@ -246,4 +247,50 @@ def validate(scenario: Scenario) -> list[Validation]:
                    "inverted",
         ))
 
+    # Rule 7 — a flat cap needs the controller that sets caps.
+    if cfg.outage_policy == "flat-cap" and cfg.policy == "uncoordinated":
+        out.append(Validation(
+            rule_id="outage-policy", level="warning",
+            message=(
+                "The flat-cap outage policy has no effect in uncoordinated "
+                "mode: with no rack-level policy nothing sets a cap, so a "
+                "chiller outage runs at full power until banks trip."
+            ),
+            source="model rule — the flat cap is set by the Integrated "
+                   "Rack Controller (PhysicsCDU/spec_ride_through.md)",
+        ))
+
+    # Rule — the manifold (DCI-068): the network must solve at the design
+    # point, and the page says how uneven the split will be.
+    man = scenario.manifold
+    if man is not None and man.enabled:
+        n = cfg.tray_groups
+        try:
+            net = mf.network(manifold_rig(man), n, cfg.min_supply_c,
+                             man.branch_factor)
+            sp = mf.split(net, cfg.flow_setpoint_lpm, None,
+                          manifold_rig(man).k_design)
+        except (mf.ManifoldError, ValueError, ZeroDivisionError) as exc:
+            out.append(Validation(
+                rule_id="manifold", level="error",
+                message=f"The manifold network did not solve: {exc}.",
+                source="PhysicsCDU/spec_manifold.md",
+            ))
+        else:
+            spread = 100.0 * (max(sp.fractions) - min(sp.fractions)) * n
+            level = "warning" if spread > 20.0 else "ok"
+            out.append(Validation(
+                rule_id="manifold", level=level,
+                message=(
+                    f"Manifold: header-to-branch ratio ε = {sp.epsilon:.3f}, "
+                    f"{spread:.0f}% flow spread across {n} banks at "
+                    f"{cfg.flow_setpoint_lpm} L/min, {sp.dp_kpa:.1f} kPa "
+                    "across the manifold."
+                    + (" The headers cost more than the branches: expect "
+                       "the starved bank to run visibly hotter."
+                       if level == "warning" else "")
+                ),
+                source="PhysicsCDU/spec_manifold.md (estimated pressure "
+                       "drops; /api/manifold)",
+            ))
     return out

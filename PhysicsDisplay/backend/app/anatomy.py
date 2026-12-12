@@ -94,6 +94,14 @@ ANATOMY = PanelMap(
             "label": "Dell Product Carbon Footprint datasheets (monitors)",
             "url": "https://www.dell.com/en-us/lp/dt/product-carbon-footprints",
         },
+        {
+            "label": "Dell U4025QW monitor page (40-inch curved 5K2K, 140 W Thunderbolt 4 hub; read 2026-12-10)",
+            "url": "https://www.dell.com/en-us/shop/dell-ultrasharp-40-curved-thunderbolt-hub-monitor-u4025qw/apd/210-bmdp/monitors-monitor-accessories",
+        },
+        {
+            "label": "Dell U2725QE monitor page (27-inch 4K, ambient light sensor, 140 W hub; read 2026-12-10)",
+            "url": "https://www.dell.com/en-us/shop/dell-ultrasharp-27-4k-thunderbolt-hub-monitor-u2725qe/apd/210-bqtl/monitors-monitor-accessories",
+        },
     ],
     regions=[
         PanelRegion(

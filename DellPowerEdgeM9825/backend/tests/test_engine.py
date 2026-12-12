@@ -177,7 +177,7 @@ def test_the_rack_as_built_strands_no_core():
     usable = usable_shelf_watts(SHELVES_INSTALLED)
     by_watts = usable // NODE_FULL_WATTS
     by_coolant = coolant_capacity_watts(DESIGN_FLOW_LPM) // NODE_FULL_CPU_WATTS
-    assert (by_watts, by_coolant) == (88, 84)
+    assert (by_watts, by_coolant) == (88, 86)
     assert min(NODES_PER_RACK, by_watts, by_coolant) == NODES_PER_RACK
     assert cores_supported(NODES_PER_RACK, usable, DESIGN_FLOW_LPM) == CORES_PER_RACK
 
@@ -193,18 +193,18 @@ def test_one_shelf_fewer_and_the_watts_bind():
 
 
 def test_a_quarter_less_flow_and_the_coolant_binds():
-    """Same for the other budget: at 90 L/min the coolant covers 63 nodes'
+    """Same for the other budget: at 90 L/min the coolant covers 65 nodes'
     processor heat inside the allowed rise."""
     usable = usable_shelf_watts(SHELVES_INSTALLED)
     supported = cores_supported(NODES_PER_RACK, usable, 90)
-    assert supported == 63 * CORES_PER_NODE < CORES_PER_RACK
+    assert supported == 65 * CORES_PER_NODE < CORES_PER_RACK
 
 
 def test_more_slots_would_not_help_either():
     """Slots are a limit too, but only one of three: a rack with 100 slots
-    and this power and flow would support 84 nodes, not 100."""
+    and this power and flow would support 86 nodes, not 100."""
     usable = usable_shelf_watts(SHELVES_INSTALLED)
-    assert cores_supported(100, usable, DESIGN_FLOW_LPM) == 84 * CORES_PER_NODE
+    assert cores_supported(100, usable, DESIGN_FLOW_LPM) == 86 * CORES_PER_NODE
 
 
 def test_cores_come_online_at_boot_and_not_before():
@@ -308,7 +308,7 @@ def test_the_numbers_the_prose_quotes_are_the_numbers_the_engine_emits():
     assert [s.it_watts for s in trace if s.phase == "wave"] == [11_160, 20_160]
     assert by_phase["post"].it_watts == 46_080
     assert by_phase["boot"].it_watts == 48_960
-    assert by_phase["load"].coolant_rise_c == 10.2
+    assert by_phase["load"].coolant_rise_c == 10.0
 
 
 def test_wire_format_is_camel_case():

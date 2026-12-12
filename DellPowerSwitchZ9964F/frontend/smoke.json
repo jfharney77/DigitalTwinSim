@@ -21,6 +21,27 @@
       }
     },
     {
+      "hash": "#step=1",
+      "name": "thermal-panel",
+      "svg": true,
+      "visible": [
+        ".th-panel[data-inlet='27']",
+        ".th-col[data-orientation='exhaust']"
+      ],
+      "text": [
+        "Which way the switch faces decides what its fans pay",
+        "105 W of fans",
+        "325 W of fans",
+        "Fans only",
+        "1,480.1 MWh"
+      ],
+      "play": {
+        "click": "text=The model's inputs, and which are estimates",
+        "watch": ".th-inputs",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=breakout",
       "name": "phase-breakout",
       "svg": true,
@@ -53,7 +74,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerSwitch Z9964F-ON · two-tier AI fabric",
+        "PowerSwitch Z9964F-ON \u00b7 two-tier AI fabric",
         "Sources"
       ]
     },

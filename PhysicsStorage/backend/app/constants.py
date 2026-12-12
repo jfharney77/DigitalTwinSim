@@ -76,7 +76,65 @@ CONSTANTS: dict[str, Constant] = {
     ),
     "p99_multiplier": Constant(
         value=3.0, unit="× mean", source="estimate — heavy-tail proxy",
-        estimated=True, blurb="p99 latency as a multiple of the queue-adjusted mean.",
+        estimated=True,
+        blurb=(
+            "p99 latency as a multiple of the queue-adjusted mean, used "
+            "while the tail model is 'fixed' (the default)."
+        ),
+    ),
+    "service_scv_powerstore": Constant(
+        value=1.0, unit="—",
+        source=(
+            "estimate — not sourced; 1 is exponential service, the value at "
+            "which the Pollaczek-Khinchine mean is the engine's 1/(1−ρ)"
+        ),
+        estimated=True,
+        blurb="Service-time variability c² (variance ÷ mean², no unit) for the 'pk' tail model, PowerStore.",
+    ),
+    "service_scv_powermax": Constant(
+        value=1.0, unit="—",
+        source=(
+            "estimate — not sourced; 1 is exponential service, the value at "
+            "which the Pollaczek-Khinchine mean is the engine's 1/(1−ρ)"
+        ),
+        estimated=True,
+        blurb="Service-time variability c² (variance ÷ mean², no unit) for the 'pk' tail model, PowerMax.",
+    ),
+    "service_scv_powerscale": Constant(
+        value=1.0, unit="—",
+        source=(
+            "estimate — not sourced; 1 is exponential service, the value at "
+            "which the Pollaczek-Khinchine mean is the engine's 1/(1−ρ)"
+        ),
+        estimated=True,
+        blurb="Service-time variability c² (variance ÷ mean², no unit) for the 'pk' tail model, PowerScale.",
+    ),
+    "service_scv_objectscale": Constant(
+        value=1.0, unit="—",
+        source=(
+            "estimate — not sourced; 1 is exponential service, the value at "
+            "which the Pollaczek-Khinchine mean is the engine's 1/(1−ρ)"
+        ),
+        estimated=True,
+        blurb="Service-time variability c² (variance ÷ mean², no unit) for the 'pk' tail model, ObjectScale.",
+    ),
+    "service_scv_powerflex": Constant(
+        value=1.0, unit="—",
+        source=(
+            "estimate — not sourced; 1 is exponential service, the value at "
+            "which the Pollaczek-Khinchine mean is the engine's 1/(1−ρ)"
+        ),
+        estimated=True,
+        blurb="Service-time variability c² (variance ÷ mean², no unit) for the 'pk' tail model, PowerFlex.",
+    ),
+    "service_scv_exascale": Constant(
+        value=1.0, unit="—",
+        source=(
+            "estimate — not sourced; 1 is exponential service, the value at "
+            "which the Pollaczek-Khinchine mean is the engine's 1/(1−ρ)"
+        ),
+        estimated=True,
+        blurb="Service-time variability c² (variance ÷ mean², no unit) for the 'pk' tail model, Exascale.",
     ),
     # --- Protection overheads ----------------------------------------------
     "ovh_raid5": Constant(
@@ -191,6 +249,38 @@ CONSTANTS: dict[str, Constant] = {
         ),
         estimated=True,
         blurb="Rated program/erase cycles of the flash. Varies widely by drive.",
+    ),
+    # --- PowerStore 3200Q (DCI-087) --------------------------------------
+    # Dell's US product page, read 2026-12-10:
+    # https://www.dell.com/en-us/shop/ipovw/powerstore-3200q
+    # "Max drives: 93 per appliance, 372 per cluster"; "Up to 5.90 PBe per
+    # appliance; up to 23.60 PBe per cluster"; 4 Xeon CPUs, 64 cores, 768 GB.
+    # The drive sizes (15.36 and 30.72 TB QLC), the 25-slot base enclosure,
+    # the ENS24 shelves and the 5:1 DRR guarantee were in the part of the
+    # page the fetch returned only as a summary: they match the spec but are
+    # not read verbatim. Dell's blog of 2026-01-13, read the same day:
+    # https://www.dell.com/en-us/blog/powerstore-s-latest-release-smarter-denser-and-more-secure/
+    # "30TB QLC drives"; "the same ultra-fast NVMe performance,
+    # sub-millisecond latency ... as TLC models"; "up to 2PBe of data in
+    # just 2U". No endurance, raw-to-usable, IOPS or rebuild figure is
+    # published; the twin's are its own estimates.
+    "flash_pe_cycles_qlc": Constant(
+        value=1710, unit="program/erase cycles",
+        source=(
+            "estimate (DCI-087): Dell publishes no endurance for the "
+            "PowerStore 3200Q's QLC drives. Another maker's enterprise QLC "
+            "drive of the same capacity, the Solidigm D5-P5430 30.72 TB, is "
+            "rated 'Up to 0.57 DWPD (8K RW)' with a 5-year warranty "
+            "("
+            "https://www.solidigm.com/products/data-center/d5/p5430.html"
+            ", read 2026-12-10). Put through the same rating relation the TLC "
+            "figure assumes (10% over-provisioning, write amplification "
+            "1.81 at the rating): 3000 x 0.57 = 1710 cycles. A different "
+            "vendor's drive, so a proxy, not the 3200Q's figure"
+        ),
+        estimated=True,
+        blurb="Rated program/erase cycles of a QLC drive (four bits per "
+              "cell): fewer than TLC.",
     ),
     "wa_reference_used_pct": Constant(
         value=50, unit="% used",

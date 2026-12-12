@@ -212,7 +212,16 @@ def analyze_thermal(profile: GpuProfile, workload: Workload, summary: Summary) -
     samples, b = run(profile.power, thermal, lanes, bpc, books, workload.thermal_seconds)
     quarter = samples[-max(1, len(samples) // 4):]
     u_c, u_m = duty(*books[:3], books[3], 1.0)
+    wear = None
+    if workload.wear:
+        # DCI-133: the silicon wear ledger over this run's own samples. A
+        # local import: wearout builds on this module's heat model.
+        from .wearout import ledger
+
+        wear = ledger(profile, books, samples, SAMPLE_SECONDS, thermal.t_ambient,
+                      workload.design_life_years)
     return ThermalInfo(
+        wear=wear,
         cooling=thermal.cooling,
         seconds=workload.thermal_seconds,
         sample_seconds=SAMPLE_SECONDS,

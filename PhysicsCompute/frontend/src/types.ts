@@ -112,6 +112,10 @@ export interface SimState {
   paceByPosition: number[];
   barrierWaitW: number;
   joulesPerToken: number;
+  // Per position (DCI-096): the air or coolant that cools it, and the degrees
+  // left below the GPU throttle line (negative above it).
+  seatInletC: number[];
+  seatHeadroomC: number[];
   fatigueClosedRef: number;
   fatigueOpenRef: number;
 }

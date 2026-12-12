@@ -65,6 +65,38 @@ instance, 100 for the 1g, 700 for the GPU.
 | saturate | 122 / 500 / 140 / 28 | 122 / 200 / 140 / 28 | 96 / 480 / 96 / 28 | 0 / 2 | 30% |
 | fault | 122 / – / 140 / 28 | 122 / 0 / 140 / 28 | 0 / 0 / 0 / 0 | 0 / 3 | 0% |
 
+## The wall on the map
+
+On the trace page the map draws the work, not only which blocks are lit
+(DCI-131). Each instance's SM block holds one cell per SM slice, on one scale
+for every lane: a slice is 100 units of work and is as wide as one slice of
+the block (8 map units). The numbers are the trace's own `demandUnits`,
+`deliveredUnits` and `cfDeliveredUnits`; nothing is computed in the backend
+for this and no endpoint changed.
+
+- **Cells** fill left to right to what the instance delivers, so the filled
+  width over the block's width is delivered / size (61%, 70% and 28% for
+  instances 1, 3 and 4).
+- **Hatching** marks an instance's idle units while some other instance has
+  work waiting, and only then. On `saturate` that is 78 + 60 + 72 = 210 units,
+  the engine's 30% of 700. Where the waiting work is smaller than the idle
+  capacity (possible in a lab), the hatching still shows all the idle units,
+  and the stranded counter shows the smaller figure.
+- **The queue** is a red bar under the saturated instance's cells. It runs to
+  the right edge of that instance's own SM slices and stops at a wall mark,
+  with "+300 queued" beside it.
+- **The dashed outline** is what the same demand would get under time-slicing
+  (96, 480, 96 and 28 on `saturate`). It is the only mark that passes the
+  wall, and it stays in its own lane's band.
+- **A faulted or reset instance** has empty, crossed cells, and on those steps
+  every time-slicing outline collapses to a tick at the left edge.
+
+The geometry is the pure helper `frontend/src/sliceCells.ts`, tested with
+`npm test` (`node --test`, `frontend/test/sliceCells.test.ts`) on states saved
+from the engine; `backend/tests/test_frontend_fixture.py` fails when that file
+goes stale. The anatomy page, the tour, the catalogue and the use-case page do
+not pass the work figures, so their maps are unchanged.
+
 ## Invariants (`backend/tests/`)
 
 Engine (`test_engine.py`), on top of `assert_trace_invariants` with a full
@@ -221,6 +253,83 @@ the drawn layout; `fits` against an independent brute-force check of every
 layout of up to four profiles; `plan` against brute force in every order;
 the supported list against the diagram; `stranded`; the endpoint's 422s;
 the static dispatcher's answer equal to FastAPI's).
+
+## Repartition or wait
+
+On the `saturate` step instance 2 asks for 500 units and delivers 200 while
+210 sit idle next door. `backend/app/repartition.py` (pure, AST-checked;
+DCI-134) answers the administrator's next question: change the layout, or
+wait? `GET /api/repartition` serves the answer, the `saturate` step shows
+one sentence of it under its own description, and the panel is on the first
+page under "Try a layout" (`#repartition`). The trace and its digests are
+untouched: `engine.py` does not import the module and the sentence travels
+in the panel's payload, not in the step.
+
+- `affected(old, new)`: the tenants whose own `(profile, start)` changes,
+  evicted ones included. Only these stop.
+- `delivered(layout, demand)`: the engine's rule, `min(demand, size)`,
+  summed.
+- `options(layout, demand, max_evict=1, demand_after, scope, shrink)`: every
+  layout `planner.fits` accepts that gives each tenant one instance or none
+  and delivers more, the quickest to pay for itself first. `shortlist` keeps
+  the best option of each set of profiles.
+- `advice(layout, demand, t_drain_min, horizon_min)`: "repartition" when the
+  horizon is longer than the best option's round-trip break-even, else
+  "wait".
+
+All inputs are read from the trace: demand 122 / 500 / 140 / 28 (the
+`saturate` step), the demand to return to 122 / 150 / 140 / 28 (the step
+before it), and a 30-minute backlog (that step's 1,800 s of the clock).
+
+| Option | New layout (profile at memory slice) | Tenants drained | Delivered after | Gain | Drain loss | Break-even, one way | With the return trip |
+|---|---|---|---|---|---|---|---|
+| A | 4g.40gb@0 (tenant 2), 2g.20gb@4 (tenant 3), 1g.20gb@6 (tenant 4); tenant 1 evicted | 1, 2 | 568 | +78 | 322 x T_d | 4.13 T_d | 6.05 T_d |
+| B | 2g.20gb@0 (tenant 1), 2g.20gb@2 (tenant 3), 3g.40gb@4 (tenant 2); tenant 4 evicted | 2, 3, 4 | 562 | +72 | 368 x T_d | 5.11 T_d | 9.14 T_d |
+| Wait | unchanged | none | 490 | 0 | 0 | none | none |
+
+**The model.** Demand is a rate held for as long as the backlog lasts. A
+drained tenant delivers nothing for one drain time `T_d`. Break-even is
+loss divided by gain; the return trip drains the same tenants again at what
+they deliver in the new layout once demand has fallen (150 for tenant 2 in
+option A, so 472 / 78 = 6.05). The break-even is the time the new layout
+must be in service; it does not include the drain. The panel therefore
+charges the drain against the trace's 30 minutes: a 10-minute drain leaves
+20, option A needs 60.5, and the answer is to wait. It turns to
+"repartition to A" at a drain of 4 minutes or less.
+
+**Estimate.** `DRAIN_MINUTES = 10` is this twin's estimate (stop at a safe
+point, destroy and create, restart to full rate). NVIDIA publishes no
+figure. It decides the answer, so it is a slider (1 to 30 minutes).
+
+**Two switches, both of which change the table.**
+
+- *Stop every tenant on the GPU.* The GPU Operator's MIG Manager stops
+  every GPU workload on a node before it applies a configuration
+  (documented). Option A then loses 490 x T_d and needs 6.28 T_d one way,
+  10.36 T_d with the return. That only the changed instances must be idle
+  is the twin's reading of "reconfigure when idle" and of nvidia-smi
+  destroying instances by ID; the pages read do not say it in those words.
+- *Allow a smaller instance.* By default no tenant that keeps an instance
+  is given fewer SM or memory slices: the twin knows what a tenant asks
+  for, not what it could give up. Under that rule every layout that helps
+  tenant 2 evicts one tenant. With the rule lifted a better layout than A
+  exists: tenant 1, which asks for 122 of its 200 units, moves to 1g.20gb
+  at 6, tenant 3 stays, tenant 4 is evicted; 640 delivered, +150, 350 x
+  T_d, 2.33 T_d one way and 4.00 T_d with the return (tenant 1 is then
+  delivered 100 of 122). At a 10-minute drain that still needs 40 minutes
+  of a backlog with 20 left.
+
+**What it does not capture.** Migration to another GPU (the twin has one,
+so a displaced tenant is evicted and named). Work a stopped tenant loses
+since its last checkpoint. A backlog of fixed size, which would end sooner
+on a larger instance. The driver's own placement choice. The start
+positions are NVIDIA's A100 listing, as for the planner above.
+
+Tests: `backend/tests/test_repartition.py` (the table pinned from the
+engine's own demands; `affected` on both layouts; "wait" at 10 and 30
+minutes and "repartition" past 6.05 T_d; the enumeration against brute
+force; every option passes `fits` and names whom it evicts; the route at
+every level; the static dispatcher's answer equal to FastAPI's).
 
 ## Where research changed the brief
 

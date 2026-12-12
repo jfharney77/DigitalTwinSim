@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 
@@ -58,6 +58,10 @@ class SledConfig(CamelModel):
     owner_slot: int | None = None   # storage sleds: owning compute slot (1–8)
 
 
+# DCI-098: which fan law the engine runs (twinkit/fancontrol.py).
+FanController = Literal["integral", "pi", "pi-fixed"]
+
+
 class ChassisConfig(CamelModel):
     # The chassis has eight bays. A ninth sled is a validation error (a 422
     # at the HTTP edge), not something the engine is asked to place.
@@ -68,6 +72,20 @@ class ChassisConfig(CamelModel):
     psu_count: int = Field(6, ge=2, le=PSU_MAX)
     redundancy: Redundancy = "grid"
     power_cap_w: int = Field(0, ge=0)   # 0 = uncapped chassis power budget
+    # Fan loop (DCI-098). "integral" is the law every earlier trace used
+    # (rpm += kp × error, an integral controller); "pi" is a PI whose gain
+    # is scheduled on the engine's own plant; "pi-fixed" one fixed gain.
+    # Left out of serialization while default, so earlier bodies and
+    # digests are byte-identical.
+    fan_controller: FanController = "integral"
+
+    @model_serializer(mode="wrap")
+    def _omit_default_fan_controller(self, handler):
+        data = handler(self)
+        if self.fan_controller == "integral":
+            data.pop("fan_controller", None)
+            data.pop("fanController", None)
+        return data
 
 
 class SledLoad(CamelModel):

@@ -1,5 +1,7 @@
 import type { ConstantInfo, Explain, ServerConfig, SimState } from "../types";
 import { marginText, type Margin } from "../margin";
+import type { HotSpareReadout } from "../hotSpare";
+import type { AisleReadout } from "../aisle";
 
 type Constants = Record<string, ConstantInfo> | null;
 
@@ -30,6 +32,12 @@ function substitutedPlain(id: string, s: SimState): string {
       return `${fmtW(s.acPowerW)} drawn from the wall to deliver ${fmtW(s.dcPowerW)} to the parts — the difference is what the power supplies lose converting it`;
     case "recirculation":
       return `the server is breathing ${s.inletEffectiveC.toFixed(1)} °C air while its own exhaust is ${s.exhaustC.toFixed(1)} °C`;
+    case "fan-loop":
+      return `the processor is at ${s.cpuTempC.toFixed(1)} °C and the fans at ${s.fanRpmPct.toFixed(0)}% of full speed`;
+    case "aisle-balance":
+      return s.aisleSupplyM3S == null
+        ? ""
+        : `the cooling units send ${s.aisleSupplyM3S.toFixed(2)} cubic metres a second and the row's servers pull ${(s.aisleServerM3S ?? 0).toFixed(2)}, so ${(s.recircPct ?? 0).toFixed(0)}% of what they breathe is their own exhaust`;
     default:
       return "";
   }
@@ -66,9 +74,25 @@ function substituted(id: string, s: SimState, cfg: ServerConfig, k: Constants): 
       return `${s.fanPowerW.toFixed(1)} W = ${s.aliveFans} × ${pmax != null ? `${pmax} W` : "P_max"} × (${s.fanRpmPct.toFixed(1)}%)³`;
     }
     case "wall-power":
-      return `${fmtW(s.acPowerW)} = ${fmtW(s.dcPowerW)} / ${s.psuEfficiency.toFixed(3)}`;
+      // Under hot spare a sleeping supply adds its own draw at the wall.
+      return `${fmtW(s.acPowerW)} = ${fmtW(s.dcPowerW)} / ${s.psuEfficiency.toFixed(3)}${
+        s.psuStatus?.includes("asleep") && (cfg.psuSleepW ?? 0) > 0
+          ? ` + ${cfg.psuSleepW} W for the sleeping supply`
+          : ""
+      }`;
     case "recirculation":
       return `inlet_eff = ${s.inletEffectiveC.toFixed(1)} °C (exhaust ${s.exhaustC.toFixed(1)} °C)`;
+    case "fan-loop": {
+      const target = c("cpu_target_c");
+      const mode = cfg.fanController ?? "integral";
+      return target == null
+        ? `${s.fanRpmPct.toFixed(1)}% rpm · ${mode}`
+        : `e = ${s.cpuTempC.toFixed(1)} − ${target} = ${(s.cpuTempC - target).toFixed(1)} K · u = ${s.fanRpmPct.toFixed(1)}% · ${mode}`;
+    }
+    case "aisle-balance":
+      return s.aisleSupplyM3S == null
+        ? ""
+        : `${s.aisleSupplyM3S.toFixed(3)} m³/s = ${(s.aisleServerM3S ?? 0).toFixed(3)} + ${((s.bypassM3S ?? 0) - (s.recircM3S ?? 0)).toFixed(3)} m³/s at p = ${(s.aislePressurePa ?? 0).toFixed(1)} Pa; T_in = ${s.inletEffectiveC.toFixed(1)} °C`;
     default:
       return "";
   }
@@ -105,6 +129,8 @@ export function Instruments({
   config,
   constants,
   margins,
+  hotSpare = null,
+  aisle = null,
 }: {
   level: number;
   state: SimState | null;
@@ -113,6 +139,8 @@ export function Instruments({
   config: ServerConfig;
   constants: Constants;
   margins: Margin[];
+  hotSpare?: HotSpareReadout | null;
+  aisle?: AisleReadout | null;
 }) {
   const s = state;
   const fanCount = constants?.fan_count?.value;
@@ -163,6 +191,25 @@ export function Instruments({
         <span>PSU efficiency · load</span>
         <span>{s ? `${(s.psuEfficiency * 100).toFixed(1)}% · ${s.psuLoadPct.toFixed(0)}%` : "—"}</span>
       </div>
+      {hotSpare && s && (
+        <>
+          <div className="stat hot-spare-stat" data-asleep={hotSpare.asleep ? "true" : "false"}>
+            <span>hot spare</span>
+            <span>{hotSpare.state}</span>
+          </div>
+          <div className="stat">
+            <span>saved against sharing</span>
+            <span className="hot-spare-saved">
+              {hotSpare.asleep ? `${hotSpare.savedNowW >= 0 ? "" : "−"}${Math.abs(hotSpare.savedNowW).toFixed(1)} W` : "0 W · both awake"}
+            </span>
+          </div>
+          <div className="mini">
+            {plain
+              ? "The saving is this moment's wall power with the two supplies sharing, minus the wall power with one asleep. It comes from the model's efficiency curve and includes the sleeping supply's own draw."
+              : "Saving = wall power with the pair sharing − wall power with one asleep, at this DC load, net of the sleeping supply's draw. Model curve, not a measurement."}
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>fan power (overhead)</span>
         <span className="fan-overhead">{s ? `${s.fanPowerW.toFixed(1)} W` : "—"}</span>
@@ -204,11 +251,39 @@ export function Instruments({
         <span>fans</span>
         <span>{s ? `${s.fanRpmPct.toFixed(0)}% · ${s.aliveFans}${fanCount != null ? ` of ${fanCount}` : ""} alive` : "—"}</span>
       </div>
+      <Info id="fan-loop" />
       <div className="stat">
         <span>inlet (effective)</span>
         <span>{s ? `${s.inletEffectiveC.toFixed(1)} °C` : "—"}</span>
       </div>
-      <Info id="recirculation" />
+      {aisle ? (
+        <>
+          <div className="stat aisle-readout" data-aisle={aisle.state}>
+            <span>{plain ? "cold-aisle pressure" : "aisle pressure"}</span>
+            <span>{`${aisle.pressurePa.toFixed(1)} Pa · ${aisle.state}`}</span>
+          </div>
+          <div className="stat">
+            <span>{plain ? "own exhaust breathed" : "recirculation"}</span>
+            <span className="aisle-recirc">{`${aisle.recircPct.toFixed(1)}%`}</span>
+          </div>
+          <div className="mini">{aisle.leakText}</div>
+          {aisle.bistable && (
+            <div className="mini">
+              {plain
+                ? "With these settings the fans could settle at more than one speed; which one depends on how the row got here."
+                : "Bistable: more than one stable fan speed for these settings; the row sits on the one its history reached."}
+            </div>
+          )}
+          <Info id="aisle-balance" />
+          <div className="mini">
+            {plain
+              ? "One air pressure for the whole aisle and one row of identical servers: a simple balance, not a detailed airflow simulation."
+              : "Lumped single-pressure aisle, one row of identical servers: a mental model, not CFD."}
+          </div>
+        </>
+      ) : (
+        <Info id="recirculation" />
+      )}
       <div className="stat"><span>exhaust</span><span>{s ? `${s.exhaustC.toFixed(1)} °C` : "—"}</span></div>
       <div className="stat"><span>ΔT front→back</span><span>{s ? `${s.deltaTC.toFixed(1)} °C` : "—"}</span></div>
       <Info id="zone-outlet" />

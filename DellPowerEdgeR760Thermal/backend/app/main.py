@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from twinkit.api import Level, make_app
 
-from . import airfield
+from . import airfield, fanloop
 from .anatomy import ANATOMY
 from .constants import CONSTANTS, PSU_CURVE_SOURCE, PSU_EFFICIENCY_CURVE, value as C
 from .engine import simulate, simulate_air
@@ -21,6 +21,7 @@ from .models import (
     ChassisMap,
     ConfigPreset,
     Explain,
+    FanLoopResponse,
     GuidedScenario,
     Scenario,
     SimResponse,
@@ -194,6 +195,17 @@ def post_airfield(scenario: Scenario, level: int = Level) -> AirFieldResponse:
         row_fan=airfield.row_fans(AIR_GEOMETRY),
         kernels=kernels,
         frames=frames,
+    ), level)
+
+
+@app.post("/api/fanloop", response_model=FanLoopResponse)
+def post_fanloop(scenario: Scenario, level: int = Level) -> FanLoopResponse:
+    """Why the fans hunt (DCI-098): the scenario under the integral, the
+    scheduled-PI and the fixed-PI fan law, and the integral loop's predicted
+    ring and margins. Kept off /api/simulate so that response is unchanged."""
+    runs, prediction = fanloop.compare(scenario)
+    return leveled(FanLoopResponse(
+        scenario=scenario, runs=runs, prediction=prediction, note=fanloop.NOTE,
     ), level)
 
 

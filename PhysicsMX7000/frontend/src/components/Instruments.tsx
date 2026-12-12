@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Explain, SimState, Summary } from "../types";
 
 // The instruments column: live readouts with explain-mode ⓘ cards that
@@ -42,7 +41,13 @@ export function Instruments({
   selectedSlot,
   onSelectSlot,
   summary,
+  billMode,
+  onBillMode,
 }: {
+  /** Which split of the fan watts the bill shows. App owns it, because the
+      chassis map's ribbons draw the same split (DCI-076). */
+  billMode: "need" | "power";
+  onBillMode: (mode: "need" | "power") => void;
   state: SimState | null;
   summary: Summary | null;
   explains: Explain[];
@@ -52,8 +57,8 @@ export function Instruments({
   onSelectSlot: (slot: number) => void;
 }) {
   const s = state;
-  // Which split of the fan watts the bill shows. Both come from the trace.
-  const [billMode, setBillMode] = useState<"need" | "power">("need");
+  // Both splits come from the trace.
+  const setBillMode = onBillMode;
   const bill = s ? (billMode === "need" ? s.sledFanBillW : s.sledFanBillByPowerW) : [];
   const billWh = summary
     ? billMode === "need" ? summary.fanBillWh : summary.fanBillByPowerWh

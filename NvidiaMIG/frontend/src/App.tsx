@@ -5,6 +5,7 @@ import {
   DEFAULT_SCENARIO,
   SCENARIO_IDS,
   fetchAnatomy,
+  fetchRepartition,
   fetchSlice,
   fetchScenarios,
   fetchTour,
@@ -17,9 +18,10 @@ import type { Lab } from "./labs";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
-import { GpuView } from "./components/GpuView";
+import { GpuView, WallLegend } from "./components/GpuView";
 import { SliceControls } from "./components/SliceControls";
 import { PlanPanel } from "./components/PlanPanel";
+import { RepartitionPanel } from "./components/RepartitionPanel";
 import { SliceCounters } from "./components/SliceCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -29,6 +31,7 @@ import type { TourResponse } from "@twinsim/twin-ui";
 import type {
   Explain,
   GpuAnatomy,
+  RepartitionResponse,
   RunResponse,
   RunSummary,
   Scenario,
@@ -137,6 +140,19 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+
+  // Repartition or wait (DCI-134): its own data, not the trace's. The
+  // saturate step shows one sentence of it; the panel below shows the rest.
+  const [repartition, setRepartition] = useState<RepartitionResponse | null>(null);
+  useEffect(() => {
+    let stale = false;
+    fetchRepartition()
+      .then((r) => !stale && setRepartition(r))
+      .catch(() => !stale && setRepartition(null));
+    return () => {
+      stale = true;
+    };
+  }, [level]);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -546,11 +562,20 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   instancePhases={state?.instancePhases}
+                  demandUnits={state?.demandUnits}
+                  deliveredUnits={state?.deliveredUnits}
+                  cfDeliveredUnits={state?.cfDeliveredUnits}
                 />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
+                </div>
+              )}
+              {state?.phase === "saturate" && !labRun && scenario === DEFAULT_SCENARIO && repartition && (
+                <div className="poweron-desc repart-note">
+                  {repartition.saturateNote}{" "}
+                  <a href="#repartition">{repartition.title}</a>
                 </div>
               )}
               <TraceViz
@@ -571,13 +596,19 @@ export function App() {
                 {labRun
                   ? "An instance asked for more than its size is tagged full, and when the busiest tenant faults its lane is outlined in red; the other lanes do not change either time."
                   : "When instance 2 saturates, its lane is tagged full and the others do not change; when it faults, its lane is outlined in red and the others still do not change."}{" "}
-                The telemetry shows the same
-                demand under time-slicing beside each number. Click a block to
+In each SM block, one cell per SM slice fills to the work
+                the instance delivers. Idle cells are hatched while another
+                instance has work waiting, a red bar that stops at a wall is
+                work queued behind the instance's own slices, and the dashed
+                outline is what the same demand would get under time-slicing.
+                The telemetry shows the time-slicing figure beside each number. Click a block to
                 pin what it is; the full tour lives under Guided tour.
               </div>
             </div>
             {/* The placement planner: its own data, not the trace's. */}
             {!labsOpen && <PlanPanel />}
+            {/* Repartition or wait: what to do about the saturate step's queue. */}
+            {!labsOpen && <RepartitionPanel data={repartition} />}
           </div>
 
           <aside className="controls">
@@ -616,6 +647,7 @@ export function App() {
                   regions={anatomy?.regions ?? []}
                   kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
                 />
+                <WallLegend />
               </section>
             )}
           </aside>

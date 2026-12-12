@@ -9,17 +9,39 @@
         ".day-desc",
         ".tw-traceviz",
         ".tw-lf-flow",
-        ".tw-ch-line"
+        ".tw-ch-line",
+        ".aging-panel .aging-grid"
       ],
       "text": [
         "Telemetry",
         "backlight power",
-        "Soft-off — nothing behind the glass is lit"
+        "Soft-off \u2014 nothing behind the glass is lit",
+        "Years of a static HUD"
       ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
         "times": 3
+      }
+    },
+    {
+      "hash": "#step=4",
+      "name": "aging",
+      "svg": true,
+      "visible": [
+        ".aging-panel",
+        ".years-to-limit",
+        ".headroom-pip"
+      ],
+      "text": [
+        "Years of a static HUD",
+        "9.34 y at 4 h/day",
+        "A new panel: every zone has all its headroom"
+      ],
+      "play": {
+        "click": "input[aria-label='Years of play']",
+        "watch": ".aging-step",
+        "times": 1
       }
     },
     {
@@ -30,8 +52,8 @@
         ".phase"
       ],
       "text": [
-        "A dark scene — black costs nothing",
-        "off · 0 W"
+        "A dark scene \u2014 black costs nothing",
+        "off \u00b7 0 W"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -57,7 +79,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Alienware 39 5K OLED Gaming Monitor · AW3926QW",
+        "Alienware 39 5K OLED Gaming Monitor \u00b7 AW3926QW",
         "Sources"
       ]
     },
@@ -104,7 +126,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "A dark scene — black costs nothing",
+        "A dark scene \u2014 black costs nothing",
         "backlight watts reads zero"
       ],
       "play": {

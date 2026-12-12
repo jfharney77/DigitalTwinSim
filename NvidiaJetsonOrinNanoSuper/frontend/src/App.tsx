@@ -13,7 +13,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ModeState, KitAnatomy, Scenario } from "./types";
+import type { ModeState, KitAnatomy, PowerMode, Scenario } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -90,6 +90,8 @@ export function App() {
   const [anatomy, setAnatomy] = useState<KitAnatomy | null>(null);
   const [trace, setTrace] = useState<ModeState[]>([]);
   const [viz, setViz] = useState<Viz | null>(null);
+  // The mode table the response carries: the map draws each row's caps.
+  const [modes, setModes] = useState<PowerMode[]>([]);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -141,6 +143,7 @@ export function App() {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setModes(po.modes);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -411,6 +414,8 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  state={state}
+                  modes={modes}
                 />
               )}
               {state && (
@@ -433,6 +438,11 @@ export function App() {
                   left, the lit row of the power-mode table changes between
                   the two attempts. On the right, the memory block is the
                   same 8 GB both times. Click a block to pin what it is.
+                  The bars in each row are its clock caps from NVIDIA's
+                  table, and the bar beside the module stacks its watts
+                  against the row's budget. The split between CPU, GPU,
+                  memory and the rest of the SoC is illustrative: NVIDIA
+                  publishes the budgets, not the split.
                 </div>
               ) : (
                 <div className="mini an-hint">
@@ -443,6 +453,16 @@ export function App() {
                   25 W. Hardware changed and over-budget watts stay at zero;
                   settings changed, the rate, the temperature and tokens per
                   joule are what move. Click a block to pin what it is.
+                  The three bars in each row are its clock caps from
+                  NVIDIA's table, each drawn against the largest cap in its
+                  column: the 25 W row's CPU bar is shorter than the 15 W
+                  row's, and its GPU and memory bars are longer. MAXN SUPER
+                  has no budget; its bars are the table's figures, and the
+                  file nvpmodel reads leaves that row uncapped. The bar
+                  beside the module stacks its watts up to the row's budget,
+                  with the unused part hatched. The split between CPU, GPU,
+                  memory and the rest of the SoC is illustrative: NVIDIA
+                  publishes the budgets, not the split.
                 </div>
               )}
               {failing && activeScenario && activeScenario.sources.length > 0 && (

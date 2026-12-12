@@ -3,14 +3,17 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
+from typing import Literal
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, FABRIC_INTRO, FABRIC_INTRO_TITLE
 from .catalog import CATALOG
+from .credits_trace import model_info
 from .engine import ZONE_LIST, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, FabricAnatomy, FabricResponse, UseCase
+from .models import CatalogCategory, FabricAnatomy, FabricResponse, SlowDrainResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import viz_for
@@ -58,3 +61,20 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+@app.get("/api/slowdrain", response_model=SlowDrainResponse)
+def get_slowdrain(
+    scenario: Literal["slow", "stuck"] = "slow", level: int = Level
+) -> SlowDrainResponse:
+    """The trace under the credit-flow model (DCI-148): the victim's rate from
+    buffer-to-buffer credits, the remedy table, per-port transmit-credit-zero
+    and, with ``scenario=stuck``, hold-time discards. ``/api/fabric`` keeps
+    the constant model, unchanged."""
+    return leveled(
+        SlowDrainResponse(
+            trace=simulate(slowdrain_model="credits", scenario=scenario),
+            model=model_info(scenario),
+        ),
+        level,
+    )

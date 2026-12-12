@@ -143,6 +143,15 @@ CONSTANTS: dict[str, Constant] = {
         estimated=True,
         blurb="Shared buffer the lossless ports' XOFF thresholds and headroom come out of.",
     ),
+    "pfc_dt_alpha": Constant(
+        value=1, unit="×",
+        source=("estimate: the dynamic-threshold alpha (Choudhury and Hahne, IEEE/ACM ToN "
+                "1998; not re-read for this build). Switches set it per pool as a power of "
+                "two. Dell's SN6000 pages read for this twin give neither the buffer size "
+                "nor the alpha in use. Illustrative"),
+        estimated=True,
+        blurb="Under the dynamic buffer policy a lossless port may fill this many times the free shared buffer (alpha).",
+    ),
     "pfc_cable_m": Constant(
         value=30, unit="m", source="estimate: a leaf-to-spine run inside one hall; illustrative",
         estimated=True,
@@ -346,6 +355,21 @@ CONSTANTS: dict[str, Constant] = {
         blurb="Reference flow size for the flow-completion-time proxy.",
     ),
 }
+
+
+# --- Where the gray link runs (DCI-106) -------------------------------------
+# A deliberate teaching choice, not a measurement: the sick link is put on a
+# fixed uplink that is not the most loaded one (the load pattern puts that on
+# l0-s0), so the map shows load and health as independent. Source: deliberate
+# choice, see DCI-106. If the margin is ever attached to a named port, use
+# that port's key instead.
+GRAY_LINK_LEAF = 0
+GRAY_LINK_SPINE = 2
+GRAY_LINK_KEY = f"l{GRAY_LINK_LEAF}-s{GRAY_LINK_SPINE}"
+# Reserved for the campus tree. The engine does not apply the gray-link model
+# there (1, 10 and 25 Gb/s NRZ links are outside PAM4 and RS(544,514)), so no
+# trace carries this key today.
+GRAY_LINK_KEY_CAMPUS = "a1-u0"
 
 
 def value(name: str) -> float:

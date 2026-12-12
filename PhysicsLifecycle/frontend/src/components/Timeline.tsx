@@ -36,7 +36,7 @@ export function bandsWhere<T>(
   return bands;
 }
 
-const PIN_COLOR: Record<TimelinePin["severity"], string> = {
+export const PIN_COLOR: Record<TimelinePin["severity"], string> = {
   info: "#2596be",
   warning: "#e8c33d",
   critical: "#c8281e",

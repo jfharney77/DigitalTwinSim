@@ -159,7 +159,8 @@ def test_course_hash_names_the_version_not_the_formatting():
 def test_record_states_the_course_it_was_earned_on():
     record = export(sample_state())
     c = course()
-    assert record["format"] == "learn-progress" and record["formatVersion"] == 1
+    assert record["format"] == "learn-progress" and record["formatVersion"] == 2
+    assert "tourAnswers" not in record, "a reader with no tour answers exports no tourAnswers field"
     assert record["course"]["hash"] == call("courseHash", COURSE)
     assert record["course"]["version"] == c["version"]
     assert record["course"]["moduleCount"] == len(c["modules"])
@@ -368,6 +369,106 @@ def test_file_name_carries_the_name_and_the_date():
     record = export(sample_state())
     assert call("fileName", record) == "learn-progress-ada-example-2026-12-05.json"
     assert call("fileName", export({})) == "learn-progress-2026-12-05.json"
+
+
+# ---- tour answers (DCI-059) ---------------------------------------------------------
+
+def tour_answer(twin="DellPowerStore", step="mirrored-ack", choice=1, at="2026-12-08", qhash="1a2b3c4d"):
+    return {"twin": twin, "tourId": "powerstore-tour", "stepId": step, "qhash": qhash, "choice": choice,
+            "correct": choice == 1, "at": at, "prompt": "Which node must hold the write?",
+            "choices": ["Only the one that received it", "Both nodes", "Neither"], "key": 1}
+
+
+def key_of(e):
+    return f"{e['twin']}/{e['tourId']}/{e['stepId']}@{e['qhash']}"
+
+
+def test_tour_answers_travel_in_the_progress_file():
+    """Export, clear, import: the same answers come back, as the map the twins store."""
+    answers = [tour_answer(), tour_answer(step="front-bezel", choice=0), tour_answer(twin="localhost:5175")]
+    held = {key_of(e): e for e in answers}
+    record = export(sample_state(), tourAnswers=held)
+    assert record["formatVersion"] == 2
+    assert record["tourAnswers"] == sorted(answers, key=key_of)
+    report = call("readRecord", text_of(record), COURSE)
+    assert report["ok"] and report["intact"] and report["kind"] == "progress"
+    assert report["tourAnswers"] == record["tourAnswers"] and report["tourAnswersDropped"] == 0
+    restored = call("applyImport", {}, {}, report, {})
+    assert restored["tourAnswers"] == held, "the answers did not come back as they were"
+    assert restored["progress"] == sample_state()
+    # An array and a map export the same record.
+    assert export(sample_state(), tourAnswers=answers) == record
+    # Any change to the answers is a change to the file.
+    tampered = copy.deepcopy(record)
+    tampered["tourAnswers"][0]["choice"] = 2  # front-bezel's first answer was 0
+    assert call("readRecord", json.dumps(tampered), COURSE)["intact"] is False
+
+
+def test_an_older_progress_file_imports_unchanged():
+    """A format-1 file, as exported before tour answers existed, reads and
+    applies exactly as it did, and leaves the answers held here alone."""
+    record = export(sample_state())
+    record["formatVersion"] = 1
+    body = {k: v for k, v in record.items() if k != "contentHash"}
+    record["contentHash"] = call("hashOf", body)
+    report = call("readRecord", json.dumps(record), COURSE)
+    assert report["ok"] and report["intact"] and report["tourAnswers"] == []
+    here = {key_of(tour_answer()): tour_answer()}
+    restored = call("applyImport", {}, {}, report, here)
+    assert restored["progress"] == sample_state()
+    assert restored["tourAnswers"] == here
+    assert call("applyImport", {}, {}, report)["tourAnswers"] == {}
+
+
+def test_the_first_answer_survives_a_merge():
+    """For one question the earlier day is kept, whichever side holds it; on
+    the same day the answer already here stays."""
+    early, late = tour_answer(choice=0, at="2026-12-01"), tour_answer(choice=1, at="2026-12-05")
+    same_day = tour_answer(choice=2, at="2026-12-01")
+    assert call("mergeTourAnswers", [late], [early]) == [early]
+    assert call("mergeTourAnswers", [early], [late]) == [early]
+    assert call("mergeTourAnswers", [early], [same_day]) == [early]
+    # A changed question (another qhash) is another entry.
+    other = tour_answer(qhash="ffff0000")
+    assert len(call("mergeTourAnswers", [early], [other])) == 2
+
+
+def test_malformed_tour_answers_are_left_out_and_counted():
+    good = tour_answer()
+    bad = [
+        dict(good, twin="../etc"), dict(good, twin="__proto__"), dict(good, qhash="xyz"), dict(good, choice=7),
+        dict(good, correct=False), dict(good, at="yesterday"), dict(good, choices="Both"),
+        dict(good, prompt=None), dict(good, stepId="bad id!"), "not an entry",
+    ]
+    out = call("normaliseTourAnswers", [good] + bad)
+    assert out == {"list": [good], "dropped": len(bad)}
+    extra = dict(good, learner="Ada", time="10:42")
+    assert call("normaliseTourAnswers", [extra])["list"] == [good], "fields the player does not write are left out"
+
+
+def test_a_saved_answers_file_from_a_twin_imports():
+    """In development each twin is its own origin; its "Save my answers"
+    file is read by the same import, as answers with no progress."""
+    answers = [tour_answer(twin="localhost:5175"), tour_answer(twin="localhost:5175", step="front-bezel")]
+    text = json.dumps({"format": "twinsim-tour-answers", "formatVersion": 1, "savedAt": "2026-12-10",
+                       "tourAnswers": answers})
+    report = call("readRecord", text, COURSE)
+    assert report["ok"] and report["kind"] == "tour-answers" and report["progress"] == {}
+    assert report["intact"] is False, "a saved answers file carries no fingerprint and must not claim one"
+    restored = call("applyImport", sample_state(), {}, report, {})
+    assert restored["progress"] == sample_state(), "an answers file changes no module progress"
+    assert restored["tourAnswers"] == {key_of(e): e for e in answers}
+    for broken in ({"format": "twinsim-tour-answers", "formatVersion": 9, "tourAnswers": []},
+                   {"format": "twinsim-tour-answers", "formatVersion": 1}):
+        assert call("readRecord", json.dumps(broken), COURSE)["ok"] is False
+
+
+def test_the_tour_answers_key_matches_the_tour_player():
+    ts = (ROOT / "packages/twin-ui/src/components/tour/tourAnswers.ts").read_text()
+    pure = (LEARN / "progress.js").read_text()
+    for name in ("TOUR_ANSWERS_KEY", "TOUR_ANSWERS_FORMAT"):
+        ts_value = re.search(name + r' = "([^"]+)"', ts).group(1)
+        assert f'"{ts_value}"' in pure, f"{name} differs between the tour player and progress.js"
 
 
 # ---- the pages ----------------------------------------------------------------------

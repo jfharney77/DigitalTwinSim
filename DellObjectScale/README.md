@@ -58,14 +58,30 @@ Which path reads every key is decided by following the map's links: a
   listing, search, Object Lock, replication, growing the cluster, the AI data
   platform, management.
 - **Use cases** (`/#usecases`) — a training-data lake, seven-year retention
-  with immutability, and replacing a file-server estate. All three are
+  with immutability, replacing a file-server estate, and growing a 480 TB
+  training lake (the rebalance's duration and order, DCI-124). All four are
   representative, not named customers.
 - **Guided tour** (`/#tour`, `/#tour/<stepId>`) — ten beats, about 4.5
   minutes; the signature step is `gave-up-the-tree`.
 
 Phases: `idle → put → shard → index → encode → grow → list → search →
-rebalance → get` (11 steps; `grow` has two). Deep links: `#phase=<name>` and
-`#step=N`.
+rebalance → get → get-wide` (12 steps; `grow` has two). Deep links:
+`#phase=<name>` and `#step=N`.
+
+- **The slowest fragment sets a wide read (DCI-138)** — step 11 and
+  `GET /api/readtail`. The 4 MB frame of step 10 touches one data fragment
+  and is read plainly. A 128 MB shard touches all 12, so its GET ends at the
+  slowest of 12 node reads: with node 7 ten times slow at an illustrative
+  load of 0.5, p99 is 92.1 fragment times. Any 12 of 16 fragments rebuild
+  the chunk, so issuing parity reads too and finishing on the twelfth reply
+  cuts it to 14.06 with one and 8.27 with four (load 0.67). The panel on
+  that step sets the load (10 % to 90 %) and the slowness (none, 2 % of
+  reads, node 7) and shows every option's p99 and load. Hedging is a design
+  option the code allows, **not documented ObjectScale behaviour**: Dell's
+  HA paper says parity is read only to re-create a missing data fragment.
+  The model (M/M/1 per node, order statistics, the width bound, the load of
+  an eager and a delayed hedge), the three tables and where the build
+  departs from the spec are in [`spec_readtail.md`](spec_readtail.md).
 
 ## Run
 
@@ -102,6 +118,55 @@ rebalance → get` (11 steps; `grow` has two). Deep links: `#phase=<name>` and
 - **A key never changes.** The rebalance rewrites every chunk-table entry and
   no object-table entry; a location-addressed scheme would change every name;
   half the fragments move when the cluster doubles.
+- **The chunk on the map is the engine's placement (DCI-121).** Every step
+  carries `sampleChunk` for the trace's first chunk: `mirrorNodes` is
+  `mirror_nodes(0, nodes)` while the chunk is open, `fragmentNodes` is
+  `placement(0, nodes)` once it is sealed, and `movedFragments` /
+  `movedFrom` list the eight fragments that leave n1 to n8 on the rebalance
+  step and on no other. The map draws three copy bars, then sixteen pips
+  (two per node on eight nodes, ringed and marked ×2; one per node on
+  sixteen) with an arc for each fragment that moved, and nodes 9 to 16 are
+  hollow until they join. `frontend/src/chunkPips.ts` turns node numbers
+  into rectangles and decides nothing; `npm test` in `frontend/` checks it
+  on the saved trace, which `tests/test_frontend_fixture.py` keeps current.
+  The copies written for object 120,000,001 belong to another chunk and are
+  not drawn. Which node holds which piece is this twin's round-robin
+  illustration: Dell does not publish ObjectScale's placement rule.
+- **The rebalance has a duration and an order (DCI-124).**
+  `backend/app/rebalance.py` (pure) computes it from the engine's placement:
+  30,000,000 moved fragments of 128/12 MB are 320 TB, 40 TB out of each old
+  node and into each new one, and 22.2 hours at 500 MB/s into each new node.
+  A chunk reaches tolerance 4 only when all eight of its moved fragments
+  have landed, so the mean time a chunk stays at tolerance 2 depends on the
+  order: 15/16 of the job by fragment index (20.8 h), 8/9 at random
+  (19.8 h), 1/2 by chunk, eight chunks at a time (11.1 h). The trace's
+  rebalance step and the step after it carry `movedTb`, `rebalanceHours`,
+  `rebalanceOrder` (`chunk`) and `exposureHours`; they are 0 or empty
+  before. `GET /api/object` also carries `rebalance`, the plan with all
+  three orders and their curves, which the trace page draws from step 9 on.
+  `tests/test_rebalance.py` checks the closed forms against the area under
+  each curve and against a seeded event simulation of 2,000 chunks (index
+  and chunk order exact, random within 0.01), that a batch of eight
+  consecutive chunks loads every node alike, and that the listing is still
+  the unique longest stage. Three limits, stated in the copy: the rate is
+  illustrative (Dell publishes no Smart Rebalance rate, and a fixed rate
+  ignores foreground traffic); the orders are this twin's model on its own
+  placement, not a description of Smart Rebalance's scheduler; and hours at
+  tolerance 2 are not a risk figure. Turning them into a loss probability
+  needs a node failure rate and a repair model, which is
+  [DCI-008](../duet_claw_improvements/DCI-008-durability-mttdl-model.md).
+
+- **A wide read waits for its slowest fragment (DCI-138).**
+  `backend/app/readtail.py` (pure) and `tests/test_readtail.py`: the k-of-n
+  CDF is a CDF; the 12-wide mean is 2·H12 at half load; no hedge is the
+  plain read and eager load is ρ(12 + r)/w exactly; no unstable option is
+  chosen; the three tables agree with `scripts/hedge_tables.py` (incomplete
+  beta to 1e-6, a seeded simulation for the delayed hedge); the frame is
+  never hedged from 5 % load up; the wide read is hedged at 0.5 and not
+  from 0.9 (at 0.85 a delayed hedge still wins, against the spec's
+  expectation); the lessons hold when ρ, s or m moves by ×0.8 or ×1.25 and
+  under a shifted exponential. Steps 0 to 9 are byte-identical to before;
+  step 10 changed on purpose (a 4 MB frame reads one fragment, not twelve).
 
 `test_anatomy.py` pins the geometry: `test_the_namespace_is_flat` (at least
 ten times wider than tall, and the flattest region drawn),
@@ -176,7 +241,11 @@ each labelled as Dell's.
 **Illustrative:** 4 MB objects, 120 million of them, 42,000 matches; 8 nodes
 growing to 16; 128 partitions and the FNV-1a hash; which nodes hold which
 copies and fragments, and the round-robin placement; 40 ms per page; every
-elapsed time; metadata field names and query syntax.
+elapsed time; metadata field names and query syntax; the rebalance rate of
+500 MB/s per new node (`REBALANCE_MB_S_PER_NODE`, an estimate), the hours
+that follow from it, and the three rebalance orders; one fragment's read
+time (60 ms disk, 4 ms flash, estimates), the node loads, the slow share
+(2 %) and slow factor (10×) of the read-tail model (DCI-138).
 
 **The twin's own reading, labelled in the copy:** that the partition is
 chosen by hashing the whole key (Dell says tables are looked up through a
@@ -186,7 +255,11 @@ ObjectScale as S3-compatible, not checked in a Dell document); that a
 metadata search does not enumerate the object table; that a rebalance leaves
 object-table entries alone (it follows from Dell's two-table description).
 
-**Unpublished or not found:** the partition count and rule; any listing or
+**Unpublished or not found:** whether ObjectScale ever issues parity
+reads speculatively, a read timeout for a slow (not failed) fragment, any
+per-node read figure, whether data fragments are contiguous slices of a
+chunk (the twin's reading); a Smart Rebalance rate or the order it moves
+fragments in; the partition count and rule; any listing or
 search latency; per-node capacities; how ObjectScale serves a listing
 internally; an NVIDIA-Certified Storage listing; S3 Vector availability; a
 media-tiering lifecycle policy. Minimum nodes for 12+4 is four in Dell's

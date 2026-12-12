@@ -222,3 +222,84 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- write-burst lab (app/writeburst.py, DCI-135) ----------------------------
+
+
+class BurstConstant(CamelModel):
+    """One number the lab runs on, with its unit and where it comes from.
+    The UI badges ``basis`` beside the value."""
+
+    id: str
+    label: str
+    value: float
+    unit: str
+    basis: Literal["estimate", "sourced"]
+    reasoning: str
+
+
+class BurstDataType(CamelModel):
+    id: str
+    name: str
+    # Data reduction ratio, logical bytes per physical byte.
+    drr: float
+    note: str
+
+
+class BurstSeries(CamelModel):
+    """The curve's corner points: seconds, cache level in GB, and the rate the
+    host is acknowledged at in GB/s. Straight between points, except that the
+    throttle's exponential is sampled."""
+
+    times_s: list[float]
+    cache_gb: list[float]
+    host_rate: list[float]
+
+
+class BurstCase(CamelModel):
+    """One burst on one kind of data, with two nodes serving or one. Rates
+    are logical GB/s; ``None`` in a time field means "never"."""
+
+    data_id: str
+    nodes: int = Field(ge=1, le=2)
+    drr: float
+    destage_rate: float
+    limited_by: Literal["drives", "reduction"]
+    # The burst is faster than destage, so the cache rises.
+    fills: bool
+    time_to_high_water_s: float | None
+    tau_s: float | None
+    # C / (burst - destage); None reads "unlimited".
+    free_burst_s: float | None
+    host_rate_after: float
+    drain_from_full_s: float | None
+    peak_cache_gb: float
+    drain_s: float
+    offered_gb: float
+    acknowledged_gb: float
+    # The same burst with no throttle: full rate until full, then destage.
+    acknowledged_hard_wall_gb: float
+    average_rate: float
+    shortfall_percent: float
+    verdict: str
+    series: BurstSeries
+
+
+class WriteBurstResponse(CamelModel):
+    title: str
+    explain: list[str]
+    caveat: str
+    constants: list[BurstConstant]
+    data_types: list[BurstDataType]
+    # The dials' positions: burst rates in GB/s and lengths in seconds.
+    rates: list[int]
+    lengths: list[int]
+    rate: float
+    length_s: float
+    cache_gb: float
+    high_water_gb: float
+    # Right-hand end of the time axis, the same for every case.
+    horizon_s: float
+    cases: list[BurstCase]
+    sources: list[SourceLink] = Field(default_factory=list)

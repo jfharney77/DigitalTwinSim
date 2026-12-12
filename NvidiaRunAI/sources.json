@@ -128,6 +128,20 @@
   ]
  },
  {
+  "url": "https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md",
+  "label": null,
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "A ring all-reduce over n ranks performs 2(n-1) transfers per element; t = (S/B) * 2(n-1)/n at best",
+   "Bus bandwidth factors: AllReduce 2(n-1)/n, ReduceScatter and AllGather (n-1)/n"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://github.com/dsx-ai-factory/run-ai",
   "label": "GitHub — dsx-ai-factory/run-ai (the open source Run:ai platform: Apache 2.0 LICENSE, release branch 3.0)",
   "publisher": "github.com",
@@ -156,6 +170,21 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://github.com/kai-scheduler/KAI-Scheduler/blob/main/docs/topology/README.md",
+  "label": null,
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Topology-aware scheduling over node-label levels, required and preferred placement",
+   "Domain selection by bin-packing: domains with less available resources relative to the request first",
+   "KAI README: bin-packing and spread scheduling; workload consolidation"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

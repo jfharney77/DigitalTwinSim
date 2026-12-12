@@ -12,7 +12,7 @@ import type { ScenarioInfo } from "./types";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
-import { TrayView } from "./components/TrayView";
+import { GhostLegend, TrayView } from "./components/TrayView";
 import { IsoMap } from "./components/IsoMap";
 import { IsoSwitch, hasDepth, useIsoMode } from "@twinsim/twin-ui";
 import { AssembleControls } from "./components/AssembleControls";
@@ -391,6 +391,10 @@ export function App() {
                     }}
                     camera={stage.viewBox}
                     regionLook={stage.regionLook}
+                    ghosts={state?.cfGhosts}
+                    disturbedGhosts={state?.cfGhostsDisturbed}
+                    unverified={state?.unverifiedMates ? new Set(state.unverifiedMates) : undefined}
+                    remade={(state?.matesDisturbed ?? 0) > 0}
                   />
                 )
               }
@@ -404,6 +408,7 @@ export function App() {
                       onExploded={iso.setExploded}
                     />
                   )}
+                  {state?.cfGhosts && iso.mode !== "iso" && <GhostLegend />}
                   {state && (
                     <p className="tour-trace">
                       Assembly trace: <strong>{state.label}</strong> · blind mates
@@ -447,8 +452,13 @@ export function App() {
                   mated={new Set(state?.matedConnections ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  ghosts={state?.cfGhosts}
+                  disturbedGhosts={state?.cfGhostsDisturbed}
+                  unverified={state?.unverifiedMates ? new Set(state.unverifiedMates) : undefined}
+                  remade={(state?.matesDisturbed ?? 0) > 0}
                 />
               )}
+              {anatomy && state?.cfGhosts && <GhostLegend />}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}

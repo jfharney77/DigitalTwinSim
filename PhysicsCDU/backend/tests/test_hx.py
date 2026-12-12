@@ -18,14 +18,17 @@ from app import hx
 from app.constants import CONSTANTS
 from app.constants import value as C
 
-PG25_CP, PG25_RHO = 3.8, 1.04        # kJ/(kg·K), kg/L
+# The rack coolant at the design point's 20 °C supply: Dow's 30 % propylene
+# glycol table (Form No. 180-01314-1019) through its rows gives 1.02950 kg/L
+# and 3.84818 kJ/(kg·K). Written here, not read from twinkit.fluids.
+COOLANT_KJ_PER_L_K = 1.0295045 * 3.8481818   # 3.9617
 WATER_CP, WATER_RHO = 4.186, 0.998   # kJ/(kg·K), kg/L
 SPLIT = (0.55, 0.40, 0.05)
 N = 0.65
 
 
 def c_pg(lpm: float) -> float:
-    return lpm / 60.0 * PG25_RHO * PG25_CP
+    return lpm / 60.0 * COOLANT_KJ_PER_L_K
 
 
 def c_water(lpm: float) -> float:
@@ -129,7 +132,7 @@ def test_the_valve_solve_finds_the_flow_that_moves_the_heat():
 # --- Calibration: the design point and the published check --------------
 
 def test_rated_point_is_a_three_kelvin_approach():
-    """220 kW, 340 L/min of PG25, the facility branch wide open at its 6 K
+    """220 kW, 340 L/min of coolant, the facility branch wide open at its 6 K
     design rise. The spec's acceptance: 3.0 ± 0.1 K, and UA within 1% of
     Q ÷ LMTD of the four temperatures."""
     c_s, c_p, ua0 = c_pg(340), 220.0 / 6.0, C("hx_ua0_kw_per_k")
@@ -144,7 +147,7 @@ def test_rated_point_is_a_three_kelvin_approach():
 
 def test_design_conductance_for_the_range_of_real_approaches():
     c_s, c_p = c_pg(340), 220.0 / 6.0
-    assert hx.design_ua0(220, c_s, c_p, 2.0) == pytest.approx(61.5, abs=0.1)
+    assert hx.design_ua0(220, c_s, c_p, 2.0) == pytest.approx(61.6, abs=0.1)
     assert hx.design_ua0(220, c_s, c_p, 3.0) == pytest.approx(C("hx_ua0_kw_per_k"), abs=0.1)
     assert hx.design_ua0(220, c_s, c_p, 5.0) == pytest.approx(32.7, abs=0.1)
 

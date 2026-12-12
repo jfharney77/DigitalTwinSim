@@ -417,9 +417,9 @@ LEAN_PUMPS = Lab(
         L(standard="Raising the flow setpoint to 400 L/min clears the cap, and costs 7.3 kW of pumping against 4.5 kW at 340. Pump power goes with speed cubed, so the last few L/min are the expensive ones. Notice what flow does not fix: the approach gets slightly worse with more coolant flow, because a bigger stream is harder to cool on a fouled exchanger.",
           novice="Push the Flow setpoint all the way up to 400 and the slow-downs stop. But look at the pump power: about 7.3 kW instead of 4.5 kW. Pumps get expensive fast, since doubling their speed costs eight times the electricity, so you have paid for more flow than you needed.",
           expert="400 L/min passes at 7.3 kW; P ∝ speed³ makes the margin expensive. a_open rises slightly with ṁ_s."),
-        L(standard="Walk the setpoint back down until the silicon sits just under 85 °C. About 370 L/min does it at roughly 5.8 kW; 365 leaves the chips at 85.1 °C. Keep all three pumps: two pumps top out near 330 L/min and cost more per litre.",
-          novice="Now lower the Flow setpoint a little at a time and grade again. Around 370 L/min the chips stay just under 85 °C and the pumps use only about 5.8 kW. At 365 the chips reach 85.1 °C, which is just too warm. Keep all three pumps installed: two pumps cannot push this much coolant, and they use more electricity for the same flow.",
-          expert="≈370 L/min on 3 pumps: 85.0 °C at 5.8 kW. k = 2 saturates at 329 L/min."),
+        L(standard="Walk the setpoint back down until the silicon sits just under 85 °C. The leanest setting that passes is about 366 L/min, at roughly 5.6 kW; 365 leaves the chips at 85.02 °C, just over. 370 buys a little margin for 5.8 kW. Keep all three pumps: two pumps top out near 330 L/min and cost more per litre.",
+          novice="Now lower the Flow setpoint a little at a time and grade again. At 366 L/min the chips stay at 85 °C and the pumps use about 5.6 kW. At 365 the chips reach 85.02 °C, which is just too warm. 370 leaves a little room to spare and costs about 5.8 kW. Keep all three pumps installed: two pumps cannot push this much coolant, and they use more electricity for the same flow.",
+          expert="366 L/min on 3 pumps: 85.00 °C at 5.6 kW (365: 85.02 °C); 370: 84.91 °C at 5.8 kW. k = 2 saturates at 329 L/min."),
     ],
     start=_LEAN_START.model_dump(by_alias=True),
 )
@@ -528,12 +528,12 @@ FLOW_LOSS = Lab(
         L(standard="Watch the banks-online line in the start run. Each bank is protecting itself, and the hot coolant inventory keeps the survivors hot after the first one drops. Look at the IRC policy control in the build panel.",
           novice="Play the starting run and watch the 'banks online' number fall. Each bank is looking after only itself, and because the hot liquid takes minutes to cool down, banks keep switching off even after enough heat has gone. Look in the build panel on the left for the controller's policy setting.",
           expert="Uncoordinated trips cascade past the required shed (stored heat). Check the policy."),
-        L(standard="Turning the load down yourself avoids the trips, but a fixed derate is paid for all 900 s, including the 500 s when the water was fine, and the largest one that stays inside the silicon ceiling (96%) delivers about 230. The coordinated IRC caps only while the silicon is at its target, and only by what the water requires: about 236 at the default settings, still short of the floor.",
+        L(standard="Turning the load down yourself avoids the trips, but a fixed derate is paid for all 900 s, including the 500 s when the water was fine, and the largest one that stays inside the silicon ceiling (97%) delivers about 233. The coordinated IRC caps only while the silicon is at its target, and only by what the water requires: about 236 at the default settings, still short of the floor.",
           novice="You could avoid the trouble by lowering the Utilization dial, but then the rack runs slowly for the whole run, even the 500 seconds when there was plenty of water. The 'coordinated' controller is smarter: it slows the rack down only when the chips reach their limit, only as much as needed, and speeds back up afterwards. That gets you to about 236 units of work, which is still just short.",
-          expert="Static derate costs 900 s (≤ 96% → 230.4); coordinated at defaults ≈ 236.0."),
-        L(standard="The shortage lasts 400 s and the loop holds 810 kJ for every kelvin it warms, so the coolant itself is a buffer: IT heat = exchanger heat + M·dT/dt. A loop that starts colder takes longer to reach the silicon target, and the IRC caps for less of the shortage. Lower the minimum-supply setpoint from 32 °C toward the dew-point floor: at 20 °C or below the caps engage for about 98 s instead of 162, and six banks, coordinated, deliver about 238. The validation panel will warn that the setpoint is close to the dew point; a warning is allowed, an error is not.",
+          expert="Static derate costs 900 s (≤ 97% → 232.8); coordinated at defaults ≈ 236.1."),
+        L(standard="The shortage lasts 400 s and the loop holds about 815 kJ for every kelvin it warms, so the coolant itself is a buffer: IT heat = exchanger heat + M·dT/dt. A loop that starts colder takes longer to reach the silicon target, and the IRC caps for less of the shortage. Lower the minimum-supply setpoint from 32 °C toward the dew-point floor: at 20 °C or below the caps engage for about 96 s instead of 160, and six banks, coordinated, deliver about 238. The validation panel will warn that the setpoint is close to the dew point; a warning is allowed, an error is not.",
           novice="Here is the last trick. The rack's liquid takes time to warm up, like a big pot of water on a stove. If the liquid starts colder, it takes longer to get hot, and the shortage may be nearly over before the chips reach their limit. Lower the 'Min supply' slider from 32 °C to 20 °C or less. Now the controller only has to slow the rack for about a minute and a half, and the work comes to about 238. The build panel will show a yellow warning that the liquid is getting close to the temperature where pipes sweat. Yellow is allowed. Red is not.",
-          expert="Pre-cool: setpoint ≤ 20 °C stores ≈ 12 K × 810 kJ/K ≈ 9.7 MJ of ride-through; capped 98 s vs 162 s, ≈238.2 kW-compute, peak 85.8 °C."),
+          expert="Pre-cool: setpoint ≤ 20 °C stores ≈ 12 K × 815 kJ/K ≈ 9.8 MJ of ride-through; capped 96 s vs 160 s, ≈238.3 kW-compute, peak 85.8 °C."),
     ],
     start=_LOSS_START.model_dump(by_alias=True),
 )
@@ -743,15 +743,16 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
             config=_cfg(6, 3, 340, min_supply=20), workload=FULL_TILT, duration_s=900,
             events=[SimEvent(at_s=120, action="set-facility-flow-cap", value=10),
                     SimEvent(at_s=121, action="set-facility-flow-cap", value=100)]),
-        # The largest fixed derate that stays inside the silicon ceiling.
+        # The largest fixed derate that stays inside the silicon ceiling
+        # (97% since the coolant moved to Dow's table; 96% before).
         "static derate, controller off": Scenario(
             config=_cfg(6, 3, 340, "uncoordinated", min_supply=20),
-            workload=Workload(util_pct=96),
+            workload=Workload(util_pct=97),
             duration_s=900, events=_FLOW_LOSS),
         # One notch more load breaks the ceiling.
         "static derate, controller off, run hot": Scenario(
             config=_cfg(6, 3, 340, "uncoordinated", min_supply=20),
-            workload=Workload(util_pct=97),
+            workload=Workload(util_pct=98),
             duration_s=900, events=_FLOW_LOSS),
         "static derate, controller on": Scenario(
             config=_cfg(6, 3, 340, min_supply=20), workload=Workload(util_pct=98),

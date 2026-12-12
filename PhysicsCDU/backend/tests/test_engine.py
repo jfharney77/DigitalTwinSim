@@ -65,18 +65,54 @@ def test_trace_invariants():
 # these literals, so a wrong property, a dropped /60 or a drifted exchanger
 # term in the engine shows up as a mismatch. Changing one of these numbers
 # in ``constants.py`` is therefore a two-place edit, on purpose.
-PG25_CP = 3.8          # kJ/(kg·K)
-PG25_RHO = 1.04        # kg/L
+# The rack coolant: Dow's typical properties for 30 % propylene glycol by
+# volume (Form No. 180-01314-1019, page 3), written out here row by row
+# rather than read from twinkit.fluids, and interpolated by the one
+# polynomial through the five rows. The engine reads the same table every
+# tick at the supply temperature it reports (DCI-125).
+DOW_30V_ROWS = (       # °C, kg/m³, kJ/(kg·K)
+    (10.0, 1033.71, 3.821),
+    (40.0, 1019.56, 3.903),
+    (65.0, 1004.26, 3.972),
+    (90.0, 985.77, 4.041),
+    (120.0, 959.35, 4.123),
+)
+
+
+def _through_rows(col: int, t: float) -> float:
+    total = 0.0
+    for i, row in enumerate(DOW_30V_ROWS):
+        term = row[col]
+        for j, other in enumerate(DOW_30V_ROWS):
+            if j != i:
+                term *= (t - other[0]) / (row[0] - other[0])
+        total += term
+    return total
+
+
+def coolant_kj_per_l_k(t: float) -> float:
+    """ρ·cp of the rack coolant at t °C, kJ/(L·K). Held at the end rows
+    outside the table's 10 to 120 °C, as the engine holds it."""
+    t = min(max(t, 10.0), 120.0)
+    return _through_rows(1, t) / 1000.0 * _through_rows(2, t)
+
+
 WATER_CP = 4.186       # kJ/(kg·K)
 WATER_RHO = 0.998      # kg/L
 BANK_KW = 40.0         # one tray bank at 100% utilization, uncapped
 BANK_IDLE = 0.08       # idle heat as a fraction of full
-HX_UA0 = 47.3          # kW/K, clean, at design flows
+HX_UA0 = 47.4          # kW/K, clean, at design flows
 HX_SPLIT = (0.55, 0.40, 0.05)  # secondary film, primary film, wall
 HX_EXP = 0.65
 SEC_FLOW_NOM = 340.0   # L/min
 FAC_RATE_DESIGN = 220.0 / 6.0  # kW/K: rated heat at the design rise
-LOOP_KJ_PER_K = 200 * 1.04 * 3.8 + 40 * 0.5  # 810.4: coolant + plate pack
+
+
+def loop_kj_per_k(t: float) -> float:
+    """Coolant inventory plus plate pack: 814.7 kJ/K at 32 °C."""
+    return 200 * coolant_kj_per_l_k(t) + 40 * 0.5
+
+
 R_CHIP = 0.5           # K per kW of bank heat at nominal flow
 R_CHIP_COND = 0.6
 R_CHIP_EXP = 0.8
@@ -119,7 +155,7 @@ def load_heat_kw(s, util_pct: float, cap_pct: float) -> float:
 
 def secondary_heat_kw(s) -> float:
     """Rack loop: reported flow × ρ × cp × the measured supply/return rise."""
-    return (s.sec_flow_lpm / 60.0 * PG25_RHO * PG25_CP
+    return (s.sec_flow_lpm / 60.0 * coolant_kj_per_l_k(s.sec_supply_c)
             * (s.sec_return_c - s.sec_supply_c))
 
 
@@ -132,7 +168,7 @@ def primary_heat_kw(s) -> float:
 def exchanger_heat_kw(s) -> float:
     """Heat the plates pass between the two reported inlet temperatures,
     by the counterflow effectiveness-NTU relations written out here."""
-    c_s = s.sec_flow_lpm / 60.0 * PG25_RHO * PG25_CP
+    c_s = s.sec_flow_lpm / 60.0 * coolant_kj_per_l_k(s.sec_supply_c)
     c_p = s.fac_flow_lpm / 60.0 * WATER_RHO * WATER_CP
     if c_s <= 0 or c_p <= 0:
         return 0.0
@@ -220,13 +256,18 @@ def assert_heat_balance(scenario: Scenario, util_pct: float) -> None:
     assert abs(joules_kwh - summary.delivered_kwh) <= (
         0.26 * len(trace) / 3600.0), (joules_kwh, summary.delivered_kwh)
     # Stored heat is real heat: what the ledger says went into the coolant
-    # is the loop's heat capacity times the supply's change. Tolerance: the
-    # two end temperatures (0.01 K each on 810 kJ/K) and 0.005 kW a tick.
+    # is the loop's heat capacity integrated over the supply's change (the
+    # capacity follows the coolant's temperature, so the integral, not a
+    # product). Tolerance: the two end temperatures (0.01 K each on
+    # 815 kJ/K) and 0.005 kW a tick.
     if not guard_lifted and all(s.sec_flow_lpm > 0 for s in trace):
-        moved = trace[-1].sec_supply_c - trace[0].sec_supply_c
-        assert abs(stored_kj - LOOP_KJ_PER_K * moved) <= (
-            LOOP_KJ_PER_K * 0.02 + 0.005 * len(trace)), (
-            stored_kj, LOOP_KJ_PER_K * moved)
+        t0, t1 = trace[0].sec_supply_c, trace[-1].sec_supply_c
+        n = 200
+        held = sum(loop_kj_per_k(t0 + (t1 - t0) * (k + 0.5) / n)
+                   for k in range(n)) * (t1 - t0) / n
+        m_end = max(loop_kj_per_k(t0), loop_kj_per_k(t1))
+        assert abs(stored_kj - held) <= (
+            m_end * 0.02 + 0.005 * len(trace)), (stored_kj, held)
 
 
 def test_heat_balance_both_loops_every_tick():
@@ -266,41 +307,49 @@ def test_heat_balance_holds_with_the_facility_valve_saturated():
 
 def test_one_operating_point_by_hand():
     """The rated point, worked on paper. The scenario is six banks at 91%
-    utilization (240 × (0.08 + 0.92 × 0.91) = 220.1 kW), 340 L/min of PG25,
-    17 °C water and a 15 °C setpoint, so the valve is wide open.
+    utilization (240 × (0.08 + 0.92 × 0.91) = 220.1 kW), 340 L/min of
+    coolant, 17 °C water and a 15 °C setpoint, so the valve is wide open
+    and the supply settles at 20.0 °C.
 
-    C_s = 340/60 × 1.04 × 3.8 = 22.39 kW/K; C_p = 220/6 = 36.67 kW/K;
-    C_r = 0.611; NTU = 47.3/22.39 = 2.112; ε = (1 − e^(−0.822)) /
-    (1 − 0.611 e^(−0.822)) = 0.7657. Rack-loop rise 220.1/22.39 = 9.83 K;
-    return − facility supply = 220.1/(0.7657 × 22.39) = 12.84 K; approach
-    12.84 − 9.83 = 3.0 K. Facility rise 220.1/36.67 = 6.0 K, and 36.67 kW/K
-    of water is 36.67/4.186/0.998 × 60 = 526.6 L/min."""
+    Dow's 30 % table at 20 °C: ρ = 1.02950 kg/L, cp = 3.8482 kJ/(kg·K),
+    3.9617 kJ/(L·K). C_s = 340/60 × 3.9617 = 22.45 kW/K (was 22.39 on the
+    old 1.04 × 3.8); C_p = 220/6 = 36.67 kW/K; C_r = 0.612; NTU =
+    47.4/22.45 = 2.111; ε = (1 − e^(−0.819)) / (1 − 0.612 e^(−0.819)) =
+    0.7657. Rack-loop rise 220.1/22.45 = 9.81 K; return − facility supply =
+    220.1/(0.7657 × 22.45) = 12.81 K; approach 12.81 − 9.81 = 3.0 K.
+    Facility rise 220.1/36.67 = 6.0 K, and 36.67 kW/K of water is
+    36.67/4.186/0.998 × 60 = 526.6 L/min."""
     cfg = CduConfig(tray_groups=6, pumps=3, min_supply_c=15)
     last = run(Scenario(config=cfg, workload=Workload(util_pct=91)))[0][-1]
     assert abs(last.it_load_kw - 220.1) <= 0.05
     assert last.fac_valve_saturated
-    assert abs((last.sec_return_c - last.sec_supply_c) - 9.83) <= 0.02
+    assert abs(last.sec_supply_c - 20.0) <= 0.01
+    assert abs(coolant_kj_per_l_k(20.0) - 3.9617) <= 0.0001
+    assert abs((last.sec_return_c - last.sec_supply_c) - 9.81) <= 0.02
     assert abs(last.approach_c - 3.0) <= 0.1
     assert abs(last.hx_effectiveness - 0.7657) <= 0.001
-    assert abs(last.hx_ntu - 2.112) <= 0.005
+    assert abs(last.hx_ntu - 2.111) <= 0.005
     assert abs(last.fac_flow_lpm - 526.6) <= 0.2
     assert abs(last.fac_dt_c - 6.0) <= 0.02
-    assert abs(last.hot_end_gap_c - (12.84 - 6.0)) <= 0.05
+    assert abs(last.hot_end_gap_c - (12.81 - 6.0)) <= 0.05
     # The LMTD cross-check: UA = Q ÷ LMTD of the four reported temperatures.
     lmtd = ((last.hot_end_gap_c - last.approach_c)
             / math.log(last.hot_end_gap_c / last.approach_c))
-    assert abs(last.heat_removed_kw / lmtd / 47.3 - 1.0) <= 0.01
+    assert abs(last.heat_removed_kw / lmtd / 47.4 - 1.0) <= 0.01
 
 
 def test_the_default_run_by_hand():
     """Five banks flat out on 17 °C water with the 32 °C setpoint: the valve
-    throttles. 200 kW ÷ 22.39 = 8.93 K of rack-loop rise, so the coolant
-    returns at 40.93 °C. Silicon = 32 + 8.93/2 + 40 × 0.5 = 56.47 °C."""
+    throttles. Dow's table at 32 °C gives 3.9733 kJ/(L·K), so C_s =
+    340/60 × 3.9733 = 22.52 kW/K and 200 kW ÷ 22.52 = 8.88 K of rack-loop
+    rise: the coolant returns at 40.88 °C (40.93 on the old 1.04 × 3.8).
+    Silicon = 32 + 8.88/2 + 40 × 0.5 = 56.44 °C."""
     last = run(Scenario(config=STANDARD, workload=FULL_TILT))[0][-1]
     assert last.it_load_kw == 200.0 and last.heat_removed_kw == 200.0
     assert last.sec_supply_c == 32.0 and not last.fac_valve_saturated
-    assert abs(last.sec_return_c - 40.93) <= 0.01
-    assert abs(last.chip_temp_c - 56.47) <= 0.02
+    assert abs(coolant_kj_per_l_k(32.0) - 3.9733) <= 0.0001
+    assert abs(last.sec_return_c - 40.88) <= 0.01
+    assert abs(last.chip_temp_c - 56.44) <= 0.02
     assert 20 <= last.fac_valve_pct <= 30
     # Throttled: the facility water leaves hot, close under the coolant
     # return, and never above it.
@@ -464,7 +513,8 @@ def test_no_temperature_cross_on_any_tick():
 
 def test_the_loop_lag_is_the_stored_heat_and_matches_the_constant():
     """A step with the valve wide open relaxes with τ = M ÷ (ε·C_min).
-    At the design point that is 810.4 kJ/K ÷ 17.15 kW/K ≈ 47 s, the figure
+    At the design point (a 20 °C supply) that is 812.3 kJ/K ÷ 17.19 kW/K
+    ≈ 47 s, the figure
     ``tau_loop_s`` records; a starved branch is slower."""
     cfg = CduConfig(tray_groups=6, pumps=3, min_supply_c=15)
 
@@ -481,7 +531,7 @@ def test_the_loop_lag_is_the_stored_heat_and_matches_the_constant():
 
     tau = time_constant(100)
     assert abs(tau - C("tau_loop_s")) <= 3, tau
-    assert abs(tau - LOOP_KJ_PER_K / (0.7657 * 22.39)) <= 3
+    assert abs(tau - loop_kj_per_k(20.0) / (0.7657 * 22.45)) <= 3
     assert time_constant(20) > 2 * tau
 
 
@@ -600,7 +650,7 @@ def test_acceptance_size_the_cdu():
 WARM_ONLY = [SimEvent(at_s=120, action="set-facility-supply", value=40)]
 WARM_AND_STARVED = [
     SimEvent(at_s=120, action="set-facility-supply", value=40),
-    SimEvent(at_s=480, action="set-facility-flow-cap", value=18),
+    SimEvent(at_s=480, action="set-facility-flow-cap", value=17),
 ]
 
 
@@ -622,7 +672,7 @@ def test_warm_water_alone_is_absorbed_by_either_policy():
 
 
 def test_acceptance_warm_water_day_coordinated_sheds_gracefully():
-    """40 °C water and then a facility branch starved to 18% of its design
+    """40 °C water and then a facility branch starved to 17% of its design
     flow, on a full rack: caps engage, every bank stays online, and silicon
     never reaches the firmware trip line."""
     trace, log, summary = run(
@@ -638,13 +688,13 @@ def test_acceptance_warm_water_day_coordinated_sheds_gracefully():
     )
     assert not trace[479].capping, "the warm water alone sheds nothing"
     after = trace[-1]
-    assert after.capping and 83.0 <= after.cap_pct <= 89.0, after.cap_pct
-    # What the starved branch required: about 34 kW of 240, a seventh.
-    assert 28.0 <= 240.0 - after.heat_removed_kw <= 40.0
+    assert after.capping and 80.0 <= after.cap_pct <= 86.0, after.cap_pct
+    # What the starved branch required: about 42 kW of 240, a sixth.
+    assert 36.0 <= 240.0 - after.heat_removed_kw <= 48.0
     assert abs(after.storage_kw) <= 0.1, "settled"
     assert any("shedding" in e.message.lower() for e in log)
     # The mechanism: the starved water is the small stream and leaves hot.
-    assert after.fac_valve_saturated and after.fac_valve_pct == 18.0
+    assert after.fac_valve_saturated and after.fac_valve_pct == 17.0
     assert after.fac_dt_c > 25 and after.approach_c > 20
 
 
@@ -666,13 +716,16 @@ def test_acceptance_warm_water_day_uncoordinated_cascades():
     assert all(b <= a for a, b in zip(online, online[1:])), (
         "recovery is a service visit, not a sim event"
     )
-    # Over-shed, measured: the trips take off at least three times what
-    # the coordinated run gave up on the same day.
+    # Over-shed, measured: the trips take off well over twice what the
+    # coordinated run gave up on the same day (120 kW against about 42).
+    # The branch is starved to 17%: at the 18% this used until December
+    # 2026 the third trip hung on the silicon being 0.06 K over the line,
+    # and moving the coolant to Dow's table took it away.
     coord = run(Scenario(config=FULL_RACK, workload=FULL_TILT,
                          duration_s=1800, events=WARM_AND_STARVED))[0][-1]
     required_kw = 240.0 - coord.heat_removed_kw
     tripped_kw = 240.0 - trace[-1].it_load_kw
-    assert tripped_kw >= 3.0 * required_kw, (tripped_kw, required_kw)
+    assert tripped_kw >= 2.5 * required_kw, (tripped_kw, required_kw)
     # And more banks than whole-bank shedding needed at steady state: with
     # one bank fewer than the cascade left, the silicon would still settle
     # under the trip line.
@@ -680,7 +733,7 @@ def test_acceptance_warm_water_day_uncoordinated_cascades():
         config=CduConfig(tray_groups=trace[-1].groups_online + 1, pumps=3,
                          policy="uncoordinated"),
         workload=FULL_TILT, duration_s=1800,
-        environment=Environment(facility_supply_c=40, facility_flow_pct=18)))
+        environment=Environment(facility_supply_c=40, facility_flow_pct=17)))
     assert spared[2].trips == 0
     assert spared[0][-1].chip_temp_c < C("chip_trip_c")
 

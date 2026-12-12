@@ -117,6 +117,34 @@ counts are illustrative. Most ransomware dwell times are days, not weeks
 (Mandiant M-Trends 2025); this is the patient tail. The guided tour stays
 on the baseline incident.
 
+## Scenario: a slow first night, and the restore point as a probability (DCI-153)
+
+`GET /api/detect?scenario=slow-start` (`#scenario=slow-start`) is the
+baseline incident with a 20-file first night and the "posterior" verdict
+model from `backend/app/restore.py`; every other scenario keeps the fixed
+verdict and its answer is unchanged (the new `flaggedFiles`, `pDirty`,
+`restoreAdvice` and `restore` keys are omitted when unset). `GET /api/restore`
+serves the tables and the seeded rule comparison. The design, the tables and
+the independent re-computation (`scripts/restore_tables.py`) are in
+[`spec_restore_point.md`](spec_restore_point.md).
+
+- At a million files and a 1-in-10,000 per-file false-flag rate, every clean
+  copy carries about 100 flags, so the snapshot test has to count. The
+  threshold for a 1-in-1,000 family false alarm is 139 flags, and a 20-file
+  first night (mean 120) passes it 95 times in 100.
+- The verdict is a posterior over the onset: snapshot 4 is dirty with
+  probability 0.47, snapshot 3 with 0.0084. At R = 1,000 hours of work the
+  advised copy is snapshot 3; the threshold rule picks snapshot 4. The
+  restore-point panel moves R and the early-onset prior over a served grid.
+- The scenario's prose says the probability, never "provably".
+- Every model figure is an estimate. Dell and Index Engines do not publish
+  how CyberSense scores a copy (Index Engines' "What is CyberSense" page,
+  read 2026-12-10, calls 99.99 % an accuracy SLA without defining it; Dell's
+  CyberSense white paper returned 403), so this illustrates the base-rate
+  problem, not the product's method.
+- The monotone version (damage only grows) gives P(3 dirty) 0.072 and moves
+  the R = 1,000 advice to snapshot 2. Which version is honest is open.
+
 ## Run
 
 ```

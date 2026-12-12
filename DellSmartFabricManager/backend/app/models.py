@@ -210,6 +210,9 @@ class IntentState(CamelModel):
     elapsed_minutes: int
     # UI dwell ticks; the first cabling validation gets the most.
     cycle_cost: int = 1
+    # DCI-159: the recabling plan, computed from the last reading. Only on the
+    # recable step; None everywhere else.
+    recabling_plan: RecablingPlan | None = None
 
 
 class IntentInfo(CamelModel):
@@ -270,3 +273,48 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- recabling plan (DCI-159; app/recable.py) ----------------------------------
+
+RecableAction = Literal["unplug", "plug", "remove"]
+
+
+class RecableMove(CamelModel):
+    """One action a technician takes at a leaf port, and what the fabric
+    looks like straight after it."""
+
+    action: RecableAction
+    port: str               # leaf port id, as the blueprint names it (l3-s2)
+    leaf: str
+    cable: str              # the cable, named by the spine port it runs to
+    note: str | None = None  # "needs a cable" where a leaf-end move cannot fix it
+    ends_out: int = Field(ge=0, le=2)
+    leaves_with_no_uplink: list[str]
+    leaves_one_spine_from_isolation: list[str]
+
+
+class RecableStart(CamelModel):
+    """Why a cycle starts where it does."""
+
+    cycle: list[str]
+    start: str
+    worst_dark_leaves: int
+    one_spine_actions: int
+    avoids_dark_leaf: bool
+    starts_that_darken_a_leaf: list[str]
+
+
+class RecablingPlan(CamelModel):
+    """Every misplaced leaf end moved once, in cycles and chains."""
+
+    misplaced_ends: int
+    cycles: list[list[str]]
+    chains: list[list[str]]
+    cable_moves: int
+    swaps: int
+    starts: list[RecableStart]
+    moves: list[RecableMove]
+    procedure: str
+
+IntentState.model_rebuild()

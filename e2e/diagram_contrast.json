@@ -1,5 +1,5 @@
 {
-  "about": "DCI-035 static registry: local activity ramps that diagrams paint labels on. Read by e2e/check_diagram_contrast.py. ramps[]: component, file, stops (constant holding the ramp), text (constants or #hex drawn straight on it), ink (two colours the view's inkFor() picks between per fill; the test checks the view has inkFor), plate {rgb, alpha} (a translucent plate under the labels), fills (other constants the labels sit on), large (true: 3:1). allow[]: source (regex on the pair's source), reason.",
+  "about": "DCI-035 static registry: local activity ramps that diagrams paint labels on. Read by e2e/check_diagram_contrast.py. ramps[]: component, file, stops (constant holding the ramp), text (constants or #hex drawn straight on it), ink (two colours the view's inkFor() picks between per fill; the test checks the view has inkFor), plate {rgb, alpha} (a translucent plate under the labels), fills (other constants the labels sit on), large (true: 3:1). allow[]: source (regex on the pair's source), reason. outlines[]: a non-text mark that must stand out without colour motion (WCAG 1.4.11, 3:1): name, colour (a CSS custom property read from tokens), tokens (file), against (palette keys: background, or a per-family key such as activeFill), unlike (a per-family palette key the outline must differ from).",
   "ramps": [
     {
       "component": "PhysicsAIFactory",
@@ -82,7 +82,7 @@
     },
     {
       "component": "PhysicsLifecycle",
-      "file": "PhysicsLifecycle/frontend/src/components/LifecycleView.tsx",
+      "file": "PhysicsLifecycle/frontend/src/regionPaint.ts",
       "stops": "STOPS",
       "ink": [
         "#000000",
@@ -124,6 +124,18 @@
         "#000000",
         "#ffffff"
       ]
+    }
+  ],
+  "outlines": [
+    {
+      "name": "reduced-motion lit region (DCI-115): the still 0.75 outline that replaces the pulse",
+      "colour": "--accent",
+      "tokens": "packages/twin-ui/src/tokens.css",
+      "against": [
+        "background",
+        "activeFill"
+      ],
+      "unlike": "stroke"
     }
   ],
   "allow": []

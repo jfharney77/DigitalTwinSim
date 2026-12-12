@@ -12,6 +12,11 @@ export interface DataConfig {
   gpuAnalytics: boolean;
   kvOffload: boolean;
   anomalyK: number;
+  // DCI-099: absent on the wire while they hold their defaults
+  // ("timetable", "threshold", 1).
+  noiseMode?: "timetable" | "gaussian";
+  detector?: "threshold" | "cusum" | "ewma";
+  noiseSeed?: number;
   weightCapacity: number;
   weightPerformance: number;
   weightConfig: number;
@@ -59,6 +64,8 @@ export interface Validation {
   source: string;
 }
 
+export type ForecastStatus = "steady" | "rate-changed" | "rebaselined";
+
 export interface SimState {
   tH: number;
   stageRatesTbh: Record<string, number>;
@@ -84,9 +91,21 @@ export interface SimState {
   mttdH: number;
   arrayFillPct: number;
   daysToFullForecast: number;
+  // DCI-085: the 24 h check fit, the reported range and the console's own
+  // opinion of the forecast. low == high unless the status is rate-changed.
+  daysToFullCheck: number;
+  daysToFullLow: number;
+  daysToFullHigh: number;
+  forecastStatus: ForecastStatus;
+  // Mean hours from a planted rate change to the first rate-changed tick; 0 = none yet.
+  rateChangeDetectH: number;
   forecastErrorDays: number;
   deviceStatusAllGreen: boolean;
   regionLoad: Record<string, number>;
+  // DCI-099, gaussian noise mode only.
+  metricValue?: Record<string, number>;
+  detectorStat?: Record<string, number>;
+  detectorLimit?: number;
 }
 
 export interface LogEntry {
@@ -103,6 +122,7 @@ export interface Summary {
   precisionPct: number;
   recallPct: number;
   mttdH: number;
+  rateChangeDetectH: number;
   capacityOutage: boolean;
 }
 

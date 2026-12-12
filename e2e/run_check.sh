@@ -3,6 +3,14 @@
 #
 #   e2e/run_check.sh <check> <Component> [<Component> ...]
 #   e2e/run_check.sh flowpath DellIR7000 NvidiaKyber800VDC
+#   e2e/run_check.sh reduced_motion GPU DellPowerStore NvidiaIGX PhysicsCDU
+#
+# reduced_motion (DCI-115) applies to every component: nothing may repeat for
+# ever under prefers-reduced-motion, and the lit-region pulse must still run
+# without it. Run it after touching motion.css or a twin's own animations.
+#
+# With one component, SMOKE_BACKEND_PORT / SMOKE_FRONTEND_PORT move the run
+# off a port something else holds (the same variables as scripts/smoke.sh).
 #
 # For each component it starts the backend and the vite dev server on the
 # ports in components.json (the same recipe as scripts/smoke.sh), runs
@@ -40,11 +48,20 @@ fail=0
 for name in "$@"; do
   dir="$REPO/$(field "$name" directory)" || { fail=1; continue; }
   bport="$(field "$name" backendPort)"; fport="$(field "$name" frontendPort)"
+  if [ "$#" -eq 1 ]; then
+    bport="${SMOKE_BACKEND_PORT:-$bport}"; fport="${SMOKE_FRONTEND_PORT:-$fport}"
+  fi
   out="$REPO/e2e/artifacts/$name"; mkdir -p "$out"
   if port_busy "$bport" || port_busy "$fport"; then
     echo "[$name] port $bport or $fport is in use; retry when it is free"; fail=1; continue
   fi
-  ( cd "$dir/backend" && "$REPO/scripts/link_twinkit.sh" "$dir/backend/.venv" >/dev/null
+  ( cd "$dir/backend"
+    # Build the venv on first use, as scripts/smoke.sh does (CI starts bare).
+    if ! .venv/bin/python -c "import uvicorn, fastapi" 2>/dev/null; then
+      [ -x .venv/bin/python ] || python3 -m venv .venv || exit 1
+      .venv/bin/python -m pip install -q -r requirements.txt || exit 1
+    fi
+    "$REPO/scripts/link_twinkit.sh" "$dir/backend/.venv" >/dev/null
     export PYTHONPATH="$REPO${PYTHONPATH:+:$PYTHONPATH}"
     exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$bport"
   ) >"$out/check-backend.log" 2>&1 &

@@ -34,6 +34,8 @@ property values, and every timing.
 
 from __future__ import annotations
 
+from twinkit import fluids
+
 from .anatomy import SWITCHES_PER_RACK, on_cold_plate
 from .leveling import L
 from .models import Arithmetic, RackState
@@ -58,10 +60,16 @@ AIR_SIBLING_TYPICAL_WATTS = 3_940
 AIR_SIBLING_FAN_UNITS = 5
 AIR_SIBLING_RACK_UNITS = 3
 
-#: Assumed PG25 properties near 35 C (illustrative; NVIDIA names the coolant,
-#: not its properties).
-COOLANT_DENSITY_KG_PER_L = 1.02
-COOLANT_CP_J_PER_KG_K = 3_900
+#: NVIDIA names the coolant (PG25), not its properties. They are read from
+#: the shared table: Dow's typical properties for DOWFROST at 30 % propylene
+#: glycol by volume (``twinkit.fluids.DOWFROST_30V``), the nearest table to
+#: PG25 that was opened.
+COOLANT_FLUID = fluids.DOWFROST_30V
+#: Temperature the properties are read at. Illustrative: a mid-loop coolant
+#: temperature, and a printed row of the table (so nothing is interpolated).
+COOLANT_DESIGN_TEMP_C = 40.0
+COOLANT_DENSITY_KG_PER_L = fluids.rho(COOLANT_FLUID, COOLANT_DESIGN_TEMP_C) / 1000.0
+COOLANT_CP_J_PER_KG_K = fluids.cp(COOLANT_FLUID, COOLANT_DESIGN_TEMP_C) * 1000.0
 #: Illustrative reduced pump rate while the loop is being flooded.
 FILL_FLOW_LPM = 16.0
 
@@ -440,7 +448,8 @@ def simulate() -> list[RackState]:
                     "48 VDC busbar on (40-60 V range). BMC + x86 up, ASIC "
                     "in reset. 8 x 120 W = 960 W (illustrative). Ledger: "
                     "liquidWatts = 960, airWatts = 0 (all sources on "
-                    "plate). dT = 960 / (0.775 kg/s x 3,900) = 0.3 C."
+                    f"plate). dT = 960 / (0.775 kg/s x {COOLANT_CP_J_PER_KG_K:,.0f}) "
+                    "= 0.3 C."
                 ),
                 expert="48 V on. BMC/CPU up, ASIC in reset. 960 W, all to liquid. dT 0.3 C.",
             ),
@@ -619,8 +628,9 @@ def simulate() -> list[RackState]:
                     "8 x 3,300 W (NVIDIA typical, FRO) = 26,400 W; 8 x "
                     "102.4 = 819.2 Tb/s. Ledger: liquidWatts = itWatts = "
                     "26,400, airWatts = 0, fansInRack = 0. dT = 26,400 / "
-                    "(45.6/60 x 1.02 x 3,900) = 8.7 C (assumed PG25 "
-                    "properties). Air sibling x8: 24U, 40 fans, 31,520 W "
+                    f"(45.6/60 x {COOLANT_DENSITY_KG_PER_L:.2f} x "
+                    f"{COOLANT_CP_J_PER_KG_K:,.0f}) = 8.7 C (Dow's 30% glycol "
+                    "table for PG25). Air sibling x8: 24U, 40 fans, 31,520 W "
                     "to air. Chassis-skin loss unmodelled."
                 ),
                 expert="819.2 Tb/s. 26.4 kW in = 26.4 kW liquid, 0 air, 0 fans. dT 8.7 C at 45.6 lpm.",

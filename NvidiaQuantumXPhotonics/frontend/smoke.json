@@ -6,7 +6,10 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".port-tick-idle",
+        ".els-slot",
+        ".blast-legend"
       ],
       "text": [
         "Telemetry",
@@ -39,10 +42,49 @@
       "name": "step-9",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".port-tick-crossed",
+        ".osa-failed",
+        ".blast-bracket-label"
       ],
       "text": [
         "An optical sub-assembly fails: 6 ports dark, no faceplate swap"
+      ]
+    },
+    {
+      "hash": "#phase=laserswap",
+      "name": "phase-laserswap-blast-radius",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".port-tick-dark",
+        ".port-tick-lit",
+        ".els-slot-failed",
+        ".els-slot-ring",
+        ".blast-bracket-label"
+      ],
+      "text": [
+        "A laser module fails: 8 ports dark, swapped at the faceplate",
+        "8 dark (laser)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=serdes",
+      "name": "phase-serdes-loss-bars",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".loss-bar-real",
+        ".loss-bar-cf",
+        ".loss-label"
+      ],
+      "text": [
+        "One bit crosses the package: about 4 dB, not 22"
       ]
     },
     {
@@ -72,7 +114,10 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".stat-bad"
+        ".stat-bad",
+        ".port-tick-dark",
+        ".els-slot-failed",
+        ".els-slot-ring"
       ],
       "text": [
         "4 / 9",
@@ -92,7 +137,8 @@
       "name": "scenario-laser-source-fails-restored",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".port-tick-lit"
       ],
       "text": [
         "9 / 9",
@@ -108,7 +154,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA Quantum-X Photonics Q3450-LD · co-packaged optics",
+        "NVIDIA Quantum-X Photonics Q3450-LD \u00b7 co-packaged optics",
         "Sources"
       ]
     },
@@ -128,6 +174,48 @@
         "Build sheet",
         "What you get"
       ]
+    },
+    {
+      "hash": "#phase=resiliency",
+      "name": "phase-resiliency",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".resiliency-step-hours"
+      ],
+      "text": [
+        "12 / 12",
+        "Ten times, tested: at most 3.96x on these estimates",
+        "0.79 against 3.12 pluggable",
+        "5.1 FIT per engine",
+        "no engine rate"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases-resiliency",
+      "svg": true,
+      "visible": [
+        ".resiliency-panel",
+        ".resiliency-chart",
+        ".resiliency-curve",
+        ".resiliency-parity-line",
+        ".resiliency-ten-line",
+        ".resiliency-parity-mark",
+        ".resiliency-breakeven"
+      ],
+      "text": [
+        "Does ten times hold?",
+        "Every failure rate and repair time below is an estimate",
+        "5.1 FIT per engine",
+        "not reached",
+        "no engine rate reaches ten times"
+      ],
+      "play": {
+        "click": "button:text-is('Pluggable electronics at 1,000 FIT')",
+        "watch": ".resiliency-ratio",
+        "times": 1
+      }
     },
     {
       "hash": "#tour",
@@ -183,7 +271,8 @@
       "name": "compare",
       "svg": true,
       "visible": [
-        ".compare-pane svg >> visible=true"
+        ".compare-pane svg >> visible=true",
+        ".compare-pane .port-tick"
       ],
       "text": [
         "Both maps show the same step"

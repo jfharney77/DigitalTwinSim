@@ -69,7 +69,9 @@ The costs are in the trace:
   busy endpoint with a latency budget (representative).
 - **Delay frontier** (`/#frontier`): what the delay buys across load, a
   sweep of the same scheduler. See "What the delay buys" below.
-- **Guided tour** (`/#tour`) — eight narrated beats; signature step
+- **Generate** (`/#generate`): in-flight batching for a model that writes
+  tokens. See "A model that writes" below.
+- **Guided tour** (`/#tour`) — nine narrated beats; signature step
   `waits-to-ride-together`.
 
 Deep links: `#phase=<name>`, `#step=N`, `#tour/<stepId>`, `#scenario=queue-overflows` (and `#scenario=queue-overflows&phase=<name>`).
@@ -243,6 +245,68 @@ and rounded to whole microseconds. It is deliberately not held to
 checks the syntax tree for the other banned imports and for any use of
 `random` except a seeded `Random(...)`. `engine.py` is still checked with
 `random` banned.
+
+## A model that writes: `#generate` (DCI-119)
+
+The trace's requests are each one execution. A language model answers one
+token per execution, for as many executions as the reply is long.
+`backend/app/generate.py` (pure; its only randomness is `random.Random(seed)`,
+as in `frontier.py`) runs two schedulers over the same seeded requests, and
+`GET /api/generate` serves every run in one answer for the `#generate` page.
+`/api/batch` and its digests are unchanged.
+
+- **Run to completion**, this twin's reading of TensorRT-LLM's
+  `batching_strategy: V1` ("to disable in-flight batching, set to V1"; the
+  page does not say how a V1 batch is formed or released): up to
+  `triton_max_batch_size` requests run until the longest finishes.
+- **`inflight_fused_batching`**: finished sequences leave and queued requests
+  join after every decode step.
+- Step time is memory-bound decode, `(W + κ·Σcontext) / BW`: 5.02 ms for 8
+  sequences at mid-reply, 5.75 ms for 32.
+
+Seeded results (4,000 requests saturated; 6,000 Poisson arrivals at a share of
+run to completion's capacity; replies uniform on 16 to 512 tokens):
+
+| B | Load | Strategy | Slots used | Tokens/s | Mean | p99 | Replies ≤ 64 tokens |
+|---|---|---|---|---|---|---|---|
+| 8 | saturated | run to completion | 57.8% | 944 | | | |
+| 8 | saturated | in flight | 99.9% | 1,601 (1.70x) | | | |
+| 32 | saturated | run to completion | 53.1% | 3,249 | | | |
+| 32 | saturated | in flight | 99.1% | 5,641 (1.74x) | | | |
+| 8 | 0.50 | run to completion | | | 2.27 s | 4.37 s | 1.17 s |
+| 8 | 0.50 | in flight | | | 1.29 s | 2.48 s | 0.19 s |
+| 8 | 0.85 | run to completion | | | 2.87 s | 5.85 s | 1.83 s |
+| 8 | 0.85 | in flight | | | 1.31 s | 2.51 s | 0.20 s |
+| 32 | 0.85 | run to completion | | | 2.70 s | 4.92 s | 1.52 s |
+| 32 | 0.85 | in flight | | | 1.37 s | 2.64 s | 0.21 s |
+
+The closed form for run to completion's slot use, E[L] / E[max of B], is
+0.578 at 8 and 0.531 at 32; the simulation agrees within 2%. These are this
+module's seeds, not the spec's script, which was not committed: the spec's
+p99 of 6.44 s at B = 8 and 85% load is 5.85 s here, and the short reply waits
+about nine times longer, not eight.
+
+**The KV cache as the limit.** 32 slots in flight at 85% load with
+`max_tokens_in_paged_kv_cache` = 16,384 (room for 16 requests at prompt plus
+`max_tokens`). `guaranteed_no_evict` reserves each request's largest context,
+peaks at 12,786 tokens, never pauses, and queues more: mean 1.57 s, p99
+3.27 s. `max_utilization` admits on current context, fills the cache (peak
+16,362), pauses 21 sequences that must rebuild 10,996 tokens of context, and
+matches the unbounded run (1.37 s, 2.64 s), because a resume costs nothing
+here. That flatters it.
+
+**NVIDIA's:** the parameter names and what they mean (TensorRT-LLM backend
+model configuration page), and the H100 SXM's 3.35 TB/s (H100 product page).
+**Illustrative:** the 16 GB of weights (an 8B model at 16 bits), the KV shape
+(2 × 32 layers × 8 KV heads × 128 × 2 bytes = 131,072 bytes a token, a
+Llama-3-8B-like shape; the model card is gated and was not read), the
+512-token prompt, the reply lengths, `max_tokens` = 512, the cache size and
+the loads. **Not modelled:** prefill (the prompt's own pass), which flatters
+in-flight batching's time to first token and makes a resume free.
+
+Sources: https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tensorrtllm_backend/docs/model_config.html
+and https://www.nvidia.com/en-us/data-center/h100/ (both read 2026-12-10).
+The tour gained a beat, `writes-without-waiting`, after the burst (nine in all).
 
 ## Where research changed the brief
 

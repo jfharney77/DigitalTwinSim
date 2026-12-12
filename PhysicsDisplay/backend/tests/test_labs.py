@@ -36,8 +36,10 @@ def test_lab_invariants():
     )
 
 
-def test_there_are_three_labs_of_rising_difficulty():
-    assert [lab.difficulty for lab in LABS] == [1, 2, 3]
+def test_the_labs_and_their_difficulty():
+    """Rising difficulty; DCI-062's 140 W hub lab sits at level 2."""
+    assert [lab.difficulty for lab in LABS] == [1, 2, 2, 3]
+    assert LABS[2].id == "hub-140"
 
 
 def test_equations_are_the_explain_entries_verbatim():

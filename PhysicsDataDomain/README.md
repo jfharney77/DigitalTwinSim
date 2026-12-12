@@ -166,3 +166,5 @@ in the browser on the static build.
 | `branch-box-memory` | 1 | On the DD3410 the nightly ingest time passes 4 hours long before the disks reach 85%: more retention leaves more unique chunks behind the same Summary Vector, so its false positives set the longest retention. |
 | `encrypted-tenant` | 2 | Under host-side encryption every chunk is novel and only the Summary Vector's false positives reach disk. On hard drives they set the window; on the all-flash box they do not, and capacity is the limit left. |
 | `late-alarm` | 3 | Heavy honest churn dilutes slow ransomware, the entropy alarm fires about 52 days late, and retention has to outlast that dwell time. |
+
+Under the playback controls, **Download CSV** saves the run on screen (one row per tick, units in the headers) and **Copy link to this moment** copies a `#run=` link that reopens this exact run at this tick.

@@ -1,4 +1,24 @@
-import type { BringUpPhase, FirstRunState, NodeAddPhase } from "../types";
+import type {
+  BringUpPhase,
+  FirstRunState,
+  MaintenancePhase,
+  NodeAddPhase,
+} from "../types";
+
+const MAINTENANCE_LABEL: Record<MaintenancePhase, string> = {
+  request: "host asks to leave",
+  check: "capacity pre-check",
+  refuse: "request refused",
+  evacuate: "evacuating the host",
+  service: "host out for service",
+  relayout: "re-laid as 2+1",
+  return: "host returns",
+  rebalance: "rebalancing",
+  restored: "restored",
+};
+
+const num = (v: number | undefined) =>
+  v === undefined ? "—" : String(Number(v.toFixed(1)));
 
 const PHASE_LABEL: Record<BringUpPhase | NodeAddPhase, string> = {
   off: "off — AC only",
@@ -41,6 +61,73 @@ export function FirstRunCounters({
   stepIndex: number;
   stepCount: number;
 }) {
+  // The maintenance scenarios carry the drain line; its presence switches the
+  // panel to capacity.
+  if (state && state.drainLinePct !== undefined) {
+    const above = state.fillAboveDrainLinePct ?? 0;
+    const twoLines = state.appliedLinePct !== state.drainLinePct;
+    return (
+      <div className="an-panel">
+        <h2>Telemetry</h2>
+        <div className={state.phase === "refuse" ? "stat stat-failed" : "stat"}>
+          <span>phase</span>
+          <span>{MAINTENANCE_LABEL[state.phase as MaintenancePhase]}</span>
+        </div>
+        <div className="stat">
+          <span>step</span>
+          <span>{`${stepIndex + 1} / ${stepCount}`}</span>
+        </div>
+        <div className={above > 0 ? "stat stat-hero stat-failed" : "stat stat-hero"}>
+          <span>fill above the drain line</span>
+          <span>{num(above)} pts</span>
+        </div>
+        <div className="stat stat-hero">
+          <span>fill at the request</span>
+          <span>{num(state.fillPct)}%</span>
+        </div>
+        <div className="stat">
+          <span>{twoLines ? "drain line, past 24 h" : "drain line"}</span>
+          <span>{num(state.appliedLinePct)}%</span>
+        </div>
+        <div className="stat">
+          <span>RAID-5 layout</span>
+          <span>{state.raidLayout}</span>
+        </div>
+        <div className="stat">
+          <span>hosts in vSAN</span>
+          <span>{state.vsanNodes}</span>
+        </div>
+        <div className="stat">
+          <span>raw used / in vSAN</span>
+          <span>{`${num(state.usedTb)} / ${state.datastoreTb} TB`}</span>
+        </div>
+        <div className="stat">
+          <span>moved off the host</span>
+          <span>{num(state.evacuatedTb)} TB</span>
+        </div>
+        <div className="stat">
+          <span>host away</span>
+          <span>{num(state.awayHours)} h</span>
+        </div>
+        <div className="stat">
+          <span>VMs running</span>
+          <span>{state.vmsRunning}</span>
+        </div>
+        <div className="stat">
+          <span>stage starts (illustrative)</span>
+          <span>{clockLabel(state.elapsedSeconds)}</span>
+        </div>
+        <div className="mini" style={{ marginTop: 8 }}>
+          Fill above the drain line exists to be zero. The line is arithmetic
+          on sourced layout rules: the share of capacity on the hosts that
+          stay, times the change in RAID-5 overhead. It is a ceiling for the
+          data fitting, before vSAN's own reserves. The fill, terabytes, VM
+          count and timings are illustrative.
+        </div>
+      </div>
+    );
+  }
+
   // The node-add scenario carries its own numbers; their presence is what
   // switches the panel, so a new scenario needs no code here.
   const dayTwo = state?.vsanNodes !== undefined;
@@ -52,7 +139,7 @@ export function FirstRunCounters({
         <h2>Telemetry</h2>
         <div className={refused ? "stat stat-failed" : "stat"}>
           <span>phase</span>
-          <span>{PHASE_LABEL[state.phase]}</span>
+          <span>{PHASE_LABEL[state.phase as BringUpPhase | NodeAddPhase]}</span>
         </div>
         <div className="stat">
           <span>step</span>
@@ -111,7 +198,7 @@ export function FirstRunCounters({
       <h2>Telemetry</h2>
       <div className="stat">
         <span>phase</span>
-        <span>{state ? PHASE_LABEL[state.phase] : "—"}</span>
+        <span>{state ? PHASE_LABEL[state.phase as BringUpPhase | NodeAddPhase] : "—"}</span>
       </div>
       <div className="stat">
         <span>step</span>

@@ -46,6 +46,19 @@
   ]
  },
  {
+  "url": "https://huggingface.co/Qwen/Qwen3-235B-A22B/raw/main/config.json",
+  "label": null,
+  "publisher": "huggingface.co",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "A public 235-billion-parameter mixture-of-experts has 94 layers; used as the stand-in LAYERS estimate for DCI-145"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://itbrief.co.uk/story/dell-unveils-pro-max-with-gb10-for-on-site-large-scale-ai-work",
   "label": "IT Brief — Dell unveils Pro Max with GB10 (October 14, 2025; launch coverage)",
   "publisher": "itbrief.co.uk",

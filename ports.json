@@ -595,6 +595,86 @@
    "frontend": 5296,
    "proxyDefault": 8123,
    "backend": 8123
+  },
+  "DellPowerEdgeHS5610": {
+   "frontend": 5297,
+   "proxyDefault": 8124,
+   "backend": 8124
+  },
+  "DellPowerEdgeR760xd2": {
+   "frontend": 5298,
+   "proxyDefault": 8125,
+   "backend": 8125
+  },
+  "DellPowerEdgeR770AP": {
+   "frontend": 5299,
+   "proxyDefault": 8126,
+   "backend": 8126
+  },
+  "DellPowerEdgeR360": {
+   "frontend": 5300,
+   "proxyDefault": 8127,
+   "backend": 8127
+  },
+  "DellPowerEdgeXR5610": {
+   "frontend": 5301,
+   "proxyDefault": 8128,
+   "backend": 8128
+  },
+  "DellPowerSwitchS5212F": {
+   "frontend": 5302,
+   "proxyDefault": 8129,
+   "backend": 8129
+  },
+  "DellConnectrixDS7710B": {
+   "frontend": 5303,
+   "proxyDefault": 8130,
+   "backend": 8130
+  },
+  "DellPowerEdgeR670": {
+   "frontend": 5304,
+   "proxyDefault": 8131,
+   "backend": 8131
+  },
+  "DellProRugged12Tablet": {
+   "frontend": 5305,
+   "proxyDefault": 8132,
+   "backend": 8132
+  },
+  "DellProMaxMicro": {
+   "frontend": 5306,
+   "proxyDefault": 8133,
+   "backend": 8133
+  },
+  "DellPro7Webcam": {
+   "frontend": 5307,
+   "proxyDefault": 8134,
+   "backend": 8134
+  },
+  "DellPowerEdgeR470": {
+   "frontend": 5308,
+   "proxyDefault": 8135,
+   "backend": 8135
+  },
+  "DellPowerEdgeR7625": {
+   "frontend": 5309,
+   "proxyDefault": 8136,
+   "backend": 8136
+  },
+  "DellPowerEdgeR660xs": {
+   "frontend": 5310,
+   "proxyDefault": 8137,
+   "backend": 8137
+  },
+  "DellPowerEdgeR7615": {
+   "frontend": 5311,
+   "proxyDefault": 8138,
+   "backend": 8138
+  },
+  "DellPowerEdgeR760xs": {
+   "frontend": 5312,
+   "proxyDefault": 8139,
+   "backend": 8139
   }
  },
  "knownCollisions": {

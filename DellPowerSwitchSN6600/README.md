@@ -142,8 +142,9 @@ SN6600; 91.2 l/min and 52.8 kW for sixteen.
 - The split of 3.3 kW between optics (64 × 26 W), ASIC (1,450 W) and
   management board (186 W), and the partial budgets during bring-up
   (120 W, 760 W, 2,924 W per switch).
-- PG25 density (1.02 kg/l) and heat capacity (3,900 J/kg·K), hence the
-  8.7 °C rise. NVIDIA names the coolant, not its properties.
+- The use of Dow's 30 % glycol table for PG25, read at 40 °C (1.02 kg/l and
+  3,903 J/kg·K), hence the 8.7 °C rise. NVIDIA names the coolant, not its
+  properties. See Coolant properties.
 - The 16 l/min fill flow and every timing.
 - The plate layout inside the switch (one strip under all three heat
   sources) and the placement of the CDU under the switches.
@@ -191,6 +192,27 @@ SN6600; 91.2 l/min and 52.8 kW for sixteen.
 - Dell's own product page for the SN6600-LD and Dell.com/PowerRack were not
   reached; Dell-specific facts come from the Dell blog, Techzine and the
   reseller listing.
+
+## Coolant properties
+
+The coolant's density and specific heat are not typed in this twin. They are
+read from the shared table in `twinkit/fluids.py` (`DOWFROST_30V`): Dow's
+typical properties for DOWFROST heat transfer fluid at 30 % propylene glycol
+by volume (Technical Data Sheet, Form No. 180-01314-1019, page 3, five rows
+from 10 to 120 °C; [a distributor's copy of the sheet](https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf),
+opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
+
+- Read at 40 °C, a printed row: 1,019.56 kg/m³ and 3.903 kJ/(kg·K), which is
+  3.979 kJ per litre per kelvin, or about 66 W per L/min per kelvin. The
+  40 °C is illustrative, a mid-loop temperature.
+- The coolant is of the PG25 class and this is Dow's 30 % table, the nearest
+  one that was opened. No 25 % table was read, so the figures are Dow's
+  typical PG30 values standing in for PG25, not a measurement of it.
+- Until December 2026 the engine typed 1.02 kg/L and 3,900 J/(kg·K), which is
+  0.03 % from the table. No number in the trace moved; the worked sums in the
+  level-4 text now quote 3,903.
+- `python3 tools/fluid_audit.py --check` fails if a density or specific heat
+  is typed into a backend again.
 
 ## Photos
 

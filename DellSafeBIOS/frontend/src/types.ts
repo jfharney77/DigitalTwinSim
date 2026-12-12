@@ -67,6 +67,7 @@ export type VerifyPhase =
   | "verdict"
   | "tamper"
   | "selfreport"
+  | "offline"
   | "remeasure"
   | "mismatch"
   | "capture"
@@ -101,6 +102,8 @@ export interface VerifyState {
 
 export interface VerifyResponse {
   trace: VerifyState[];
+  // Present only for ?scenario=offline-laptop (DCI-155).
+  scenario?: string;
   viz?: Viz | null;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
@@ -137,4 +140,30 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// GET /api/scenarios (backend/app/scenarios.py).
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+// The blind window (DCI-155, backend/app/window.py).
+export interface WindowSummary {
+  intervalH: number;
+  bootsPerDay: number;
+  offlineShare: number;
+  meanH: number;
+  p95H: number;
+  p99H: number;
+  checksPerDevicePerDay: number;
+}
+
+export interface WindowAnswer {
+  summary: WindowSummary;
+  traceWorstCaseH: number;
+  meanByIntervalH: number[];
+  documented: Record<string, string>;
+  note: string;
 }

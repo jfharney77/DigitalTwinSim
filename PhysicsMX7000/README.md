@@ -53,6 +53,19 @@ and `fanBillByPowerWh`. The bill is this simulator's allocation, not a
 measurement and not a Dell billing method. Derivation, checks and limits:
 [`MODEL.md`](MODEL.md).
 
+The chassis map draws the same numbers. A ribbon runs from each powered
+sled to the fan wall, as wide at the wall as that sled's share of the fan
+watts under the split the toggle selects, and the ribbons cover the live
+fans exactly once. A tick on each bay marks its standalone need and a tick
+on each live fan marks the speed the wall runs at. Each supplying PSU
+carries a load bar and its efficiency, and the efficiency curve sits under
+the pool with a dot at the tick's load. The engine shares the load evenly,
+so every live bar is the same length by construction; that says nothing
+about how real supplies share current. `#scenario=fan-bill&t=900` opens the
+worked case paused at 900 s, when two sleds are busy and each pays 157 W.
+The layout is `frontend/src/ribbons.ts`, tested with `npm test` in
+`frontend/`.
+
 ## Run it
 
 ```
@@ -102,3 +115,19 @@ The R760Thermal twin is the same causal chain inside one server; the
 IR7000 twin is the same heat balance one level up, at rack scale. The
 narrative chassis twins (`DellPowerEdgeR760/`, `DellVxRail/`) tell the
 power-on story this simulator deliberately skips.
+
+Under the playback controls, **Download CSV** saves the run on screen (one row per tick, units in the headers) and **Copy link to this moment** copies a `#run=` link that reopens this exact run at this tick.
+
+## Fan loop (DCI-098)
+
+The fan law here, `rpm += fan_kp × error` each tick, is an integral
+controller, not the proportional one it was first called: its ringing
+decays by √(1 − DT/τ) per tick whatever `fan_kp` is
+([`docs/spec_fan_loop.md`](../docs/spec_fan_loop.md)). `ChassisConfig.fan_controller` selects
+`"pi"` (a PI from `twinkit/fancontrol.py`, gain λ/ĝ with ĝ read from
+`steady_sled_c`, the tick's slot-air temperature plus the hottest sled's rise, with rpm free, at the speed where the loop will settle) or `"pi-fixed"` (one fixed
+gain). The default stays `"integral"` and is left out of serialization, so
+every existing trace and golden digest is unchanged. `noisy-neighbor` rings 13 times under the default law and once under the scheduled PI (25.03 → 23.21 kJ), `power-cap` 16 → 1, `fan-bill` 7 → 1, all at the same resting speed. The PI
+constants are estimates and nothing here describes vendor firmware. The
+option is reachable through the API only; this app's build panel has no
+selector yet. Tests: `backend/tests/test_fan_loop.py`.

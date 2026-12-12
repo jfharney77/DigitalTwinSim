@@ -19,11 +19,26 @@ from __future__ import annotations
 
 from .constants import value as C
 from .models import (
+    CopyMark,
     LogEntry,
+    PolicyOutcome,
     ResilienceConfig,
+    RestorePlan,
     Scenario,
     SimState,
     Summary,
+    SystemTiming,
+)
+from .restore import (
+    POLICIES,
+    Job,
+    Slot,
+    brute_force_best,
+    one_block_downtime,
+    pipe_hours,
+    schedule,
+    weighted_downtime,
+    with_remainder,
 )
 
 DT_H = 1.0
@@ -36,7 +51,83 @@ def business_hours(t_h: int) -> bool:
     return day < 5 and 8 <= hour < 18
 
 
+WEIGHTS_NOTE = (
+    "Cost per hour is your input: a relative weight for an hour of each "
+    "system being down. It is not data about any company."
+)
+
+
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
+    trace, log, summary, _ = simulate_with_plan(scenario)
+    return trace, log, summary
+
+
+def _jobs(cfg: ResilienceConfig) -> list[Job]:
+    """The config's systems plus the zero-cost remainder (DCI-090)."""
+    return with_remainder(
+        [Job(s.id, s.tb, s.cost_per_h, tuple(s.needs)) for s in cfg.systems or []],
+        cfg.estate_tb,
+    )
+
+
+def _plan(
+    cfg: ResilienceConfig, jobs: list[Job], *, ordered_at_h: int,
+    offset_h: float, failed_first: bool,
+) -> RestorePlan:
+    """Every policy on the same pipe from the same first byte, the chosen
+    one in detail, and the brute-force check on the planned order."""
+    names = {s.id: s.name for s in cfg.systems or []}
+    gbps = cfg.restore_gbps
+    by_policy: dict[str, list[Slot]] = {p: schedule(jobs, gbps, p) for p in POLICIES}
+    total_h = sum(pipe_hours(j.tb, gbps) for j in jobs)
+    outcomes = [PolicyOutcome(
+        policy="one-block",
+        weighted_downtime=round(one_block_downtime(jobs, gbps, offset_h), 1),
+        back_at_h={j.id: round(offset_h + total_h, 2) for j in jobs},
+    )]
+    for p in ("largest-first", "shared", "as-planned"):
+        outcomes.append(PolicyOutcome(
+            policy=p,
+            weighted_downtime=round(weighted_downtime(jobs, by_policy[p], offset_h), 1),
+            back_at_h={s.id: round(offset_h + s.back_at_h, 2) for s in by_policy[p]},
+        ))
+    chosen = {s.id: s for s in by_policy[cfg.restore_order]}
+    timings = sorted((
+        SystemTiming(
+            id=j.id, name=names.get(j.id, "Everything else"), tb=round(j.tb, 2),
+            cost_per_h=j.cost_per_h, needs=list(j.needs),
+            pipe_hours=round(pipe_hours(j.tb, gbps), 2),
+            start_h=round(offset_h + chosen[j.id].start_h, 2),
+            back_at_h=round(offset_h + chosen[j.id].back_at_h, 2),
+        ) for j in jobs
+    ), key=lambda s: s.back_at_h)
+    greedy = weighted_downtime(jobs, by_policy["as-planned"], offset_h)
+    best = brute_force_best(jobs, gbps, offset_h)
+    return RestorePlan(
+        policy=cfg.restore_order,
+        ordered_at_h=ordered_at_h,
+        move_starts_after_h=round(offset_h, 2),
+        failed_first_attempt=failed_first,
+        total_cost_per_h=sum(j.cost_per_h for j in jobs),
+        weighted_downtime=round(
+            weighted_downtime(jobs, by_policy[cfg.restore_order], offset_h), 1
+        ),
+        last_back_at_h=round(offset_h + total_h, 2),
+        systems=timings,
+        policies=outcomes,
+        brute_force_checked=best is not None,
+        best_weighted_downtime=None if best is None else round(best[0], 1),
+        best_order=[] if best is None else best[1],
+        greedy_is_optimal=None if best is None else greedy <= best[0] * (1 + 1e-9) + 1e-9,
+        weights_note=WEIGHTS_NOTE,
+    )
+
+
+def simulate_with_plan(
+    scenario: Scenario,
+) -> tuple[list[SimState], list[LogEntry], Summary, RestorePlan | None]:
+    """``simulate`` plus the restore order's outcome, which is None unless
+    the config splits the estate into systems."""
     cfg = scenario.config
     events = sorted(scenario.events, key=lambda e: e.at_h)
     p = cfg.product
@@ -71,6 +162,13 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     move_start_h = -1.0
     restore_failed = False
     rpo_realised = -1.0
+    # Restore order (DCI-090): with systems set, the same pipe hours are
+    # spent system by system. back_abs is the hour each one lands.
+    jobs = _jobs(cfg) if cfg.systems is not None else []
+    names = {s.id: s.name for s in cfg.systems or []}
+    total_w = sum(j.cost_per_h for j in jobs)
+    back_abs: dict[str, float] = {}
+    announced: set[str] = set()
     outage_h = 0.0
     peak_blast_gb = 0.0
     repo_loss_logged = False
@@ -152,6 +250,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         hours = decide_h + move_h
                         restore_done_h = t + hours
                         move_start_h = t + decide_h
+                        if jobs:
+                            back_abs = {
+                                s.id: move_start_h + s.back_at_h
+                                for s in schedule(jobs, cfg.restore_gbps, cfg.restore_order)
+                            }
                         held = "the vault" if vault_ok else "the repository"
                         clean_ts = [ts for ts, ok in repo_copies if ok] + \
                             [ts for ts, ok in vault_copies if ok]
@@ -296,6 +399,27 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             else:
                 restore_stage = "moving"
                 progress = min(100.0, 100.0 * (t - move_start_h) / span) if span else 100.0
+            # A system that lands from a clean copy is back in service; one
+            # that lands from a corrupt copy is not, and nobody knows yet.
+            if restore_from_clean:
+                for j in jobs:
+                    if j.id not in announced and (
+                        back_abs[j.id] <= t or t >= restore_done_h
+                    ):
+                        announced.add(j.id)
+                        share = (
+                            100.0 * sum(k.cost_per_h for k in jobs if k.id in announced)
+                            / total_w if total_w else 0.0
+                        )
+                        log.append(LogEntry(
+                            t_h=t, severity="info",
+                            message=(
+                                f"Back in service: {names.get(j.id, 'Everything else')} "
+                                f"({j.tb:g} TB), {back_abs[j.id] - restore_started:.1f} h "
+                                f"after the restore order — {share:.0f}% of the "
+                                "hourly cost you entered is running again"
+                            ),
+                        ))
             if t >= restore_done_h:
                 if restore_from_clean:
                     recovered = True
@@ -326,6 +450,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         move_start_h = t + C("failed_restore_penalty_h")
                         restore_done_h = move_start_h \
                             + cfg.estate_tb * 1000.0 / (cfg.restore_gbps * 3600.0)
+                        if jobs:
+                            # The order is run again from the penalty time.
+                            back_abs = {
+                                s.id: move_start_h + s.back_at_h
+                                for s in schedule(jobs, cfg.restore_gbps, cfg.restore_order)
+                            }
                         clean_ts = [ts for ts, ok in repo_copies if ok] + \
                             [ts for ts, ok in vault_copies if ok]
                         rpo_realised = float(t - max(clean_ts))
@@ -379,8 +509,30 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             outage_h = float(t - incident_start)
         peak_blast_gb = max(peak_blast_gb, corrupted_tb * 1000.0)
 
+        recovered_weight: float | None = None
+        if cfg.systems is not None:
+            if recovered:
+                recovered_weight = 100.0
+            elif total_w:
+                recovered_weight = round(
+                    100.0 * sum(j.cost_per_h for j in jobs if j.id in announced)
+                    / total_w, 1
+                )
+            else:
+                recovered_weight = 0.0
+
         vault_intact = sum(1 for _, ok in vault_copies if ok)
         repo_intact = sum(1 for _, ok in repo_copies if ok)
+        # The same lists, copy by copy, for the map's shelves (DCI-056).
+        repo_shelf = [CopyMark(age_h=t - ts, intact=ok) for ts, ok in repo_copies]
+        vault_shelf = [CopyMark(age_h=t - ts, intact=ok) for ts, ok in vault_copies]
+        # Hours until the gap next opens: 0 in the sync hour itself, which
+        # is the hour the "gap" load below reads 100.
+        next_sync_in_h = (
+            (cfg.vault_sync_every_h - t % cfg.vault_sync_every_h)
+            % cfg.vault_sync_every_h
+            if cfg.vault else -1
+        )
         backup_storage = (
             len(repo_copies) * cfg.change_gb_day / 1000.0
             * cfg.backup_every_h / 24.0 / cfg.dedupe_ratio
@@ -414,6 +566,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             repo_copies_intact=repo_intact,
             vault_copies_intact=vault_intact,
             last_clean_point_age_h=round(last_clean_age, 1),
+            repo_shelf=repo_shelf,
+            vault_shelf=vault_shelf,
+            next_sync_in_h=next_sync_in_h,
+            retention_copies=cfg.retention_copies,
             corruption_score=round(score, 1),
             detected=detected,
             detection_latency_h=round(max(detect_time, 0.0), 1),
@@ -438,6 +594,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             policy_checks_per_session=checks,
             stale_grants=int(stale_grants),
             region_load=region_load,
+            recovered_weight_pct=recovered_weight,
         ))
 
     last = trace[-1]
@@ -459,4 +616,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         failed_restores=failed_restores,
         peak_reachable_assets=peak_reachable,
     )
-    return trace, log, summary
+    plan: RestorePlan | None = None
+    if cfg.systems is not None:
+        ordered = restore_started >= 0 and move_start_h >= 0
+        plan = _plan(
+            cfg, jobs,
+            ordered_at_h=int(restore_started) if ordered else -1,
+            offset_h=(move_start_h - restore_started) if ordered
+            else C("decision_hours"),
+            failed_first=failed_restores > 0,
+        )
+    return trace, log, summary, plan

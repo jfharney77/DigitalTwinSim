@@ -897,6 +897,10 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
         "gray failure at the end": Scenario(
             config=_SHARP_6X6, workload=_TRAIN_28, duration_s=600,
             events=[SimEvent(at_s=599, action="gray-failure")]),
+        # DCI-109: a drained link taxes nothing, so its seconds do not count.
+        "drain the gray link at once": Scenario(
+            config=_SHARP_6X6, workload=_TRAIN_28, duration_s=600,
+            events=_GRAY + [SimEvent(at_s=61, action="drain-gray")]),
         "offer exactly the target": Scenario(
             config=X800_FABRIC, workload=_TRAIN_20, events=_GRAY, duration_s=600),
         "all collective, no other traffic": Scenario(

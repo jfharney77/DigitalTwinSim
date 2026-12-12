@@ -15,12 +15,26 @@ disagree with each other. No cell here is inferred from physics: where the
 manual has no row (two store-listed processors) the verdict is ``not-listed``
 and the twin says nothing more.
 
+The tables are held twice, on purpose. ``MATRIX``, ``CHASSIS`` and ``ASHRAE``
+are the transcription in the manual's own shape, which the tests compare with
+the printed cells. ``RESTRICTIONS`` is the same data as a
+``twinkit.restrictions.Matrix`` (one cell per processor, chassis and class,
+each naming its table), and ``verdict()`` reads its answer from that through
+the shared ``build_verdict``. Nothing about the answers changed when the
+second form was added (DCI-110): ``tests/test_matrix.py`` holds every one of
+the 480 verdicts to the rule it had before.
+
 Pure: no I/O, no clock, no randomness (AST-checked in ``tests/test_matrix.py``).
 """
 
 from __future__ import annotations
 
 from typing import NamedTuple
+
+from twinkit.restrictions import LIQUID
+from twinkit.restrictions import NOT_LISTED as _NOT_LISTED
+from twinkit.restrictions import NOT_SUPPORTED as _NOT_SUPPORTED
+from twinkit.restrictions import Cell, EnvClass, Matrix, build_verdict
 
 #: Dell's online copy of the manual. The twin cites the manual's front page
 #: rather than per-section links: dell.com refused automated reads of the
@@ -85,20 +99,23 @@ class Chassis(NamedTuple):
     # A3 and A4 columns: "CPU > N W is not supported"; None is "Not supported".
     a3_limit: int | None
     a4_limit: int | None
+    #: Which of Tables 38 to 44 is this chassis's air table (the manual's
+    #: table titles, Rev. A06 pages 43 to 46).
+    air_table: str = ""
 
 
 #: Table 37's eight columns, left to right. The 8 x 2.5-inch chassis has two
 #: columns because the manual splits it by configuration reference number; it
 #: does not say which build each number names, so the twin does not either.
 CHASSIS: tuple[Chassis, ...] = (
-    Chassis("8x25-a", "8 x 2.5-inch, configurations C02-02 and C02-03", "C02-02, C02-03", 8, 400, None, 240, 195),
-    Chassis("8x25-b", "8 x 2.5-inch, configurations C02-04 and C02-05", "C02-04, C02-05", 8, 300, 400, 240, 195),
-    Chassis("8xe3s", "8 x EDSFF E3.S NVMe", "C03-02", 8, 400, None, 240, None),
-    Chassis("no-bp", "No backplane", "", 0, 400, None, 240, 195),
-    Chassis("16xe3s", "16 x EDSFF E3.S NVMe", "C05-02, C05-03", 16, 400, None, 240, None),
-    Chassis("4x35", "4 x 3.5-inch SAS/SATA", "C01", 4, 300, 400, 195, None),
-    Chassis("10x25", "10 x 2.5-inch SAS/SATA", "C04-01, C04-02, C04-04, C04-05", 10, 300, 400, 195, None),
-    Chassis("20xe3s", "20 x EDSFF E3.S NVMe + 2 rear", "C06", 22, 300, 400, 240, None),
+    Chassis("8x25-a", "8 x 2.5-inch, configurations C02-02 and C02-03", "C02-02, C02-03", 8, 400, None, 240, 195, "Table 40"),
+    Chassis("8x25-b", "8 x 2.5-inch, configurations C02-04 and C02-05", "C02-04, C02-05", 8, 300, 400, 240, 195, "Table 40"),
+    Chassis("8xe3s", "8 x EDSFF E3.S NVMe", "C03-02", 8, 400, None, 240, None, "Table 41"),
+    Chassis("no-bp", "No backplane", "", 0, 400, None, 240, 195, "Table 38"),
+    Chassis("16xe3s", "16 x EDSFF E3.S NVMe", "C05-02, C05-03", 16, 400, None, 240, None, "Table 43"),
+    Chassis("4x35", "4 x 3.5-inch SAS/SATA", "C01", 4, 300, 400, 195, None, "Table 39"),
+    Chassis("10x25", "10 x 2.5-inch SAS/SATA", "C04-01, C04-02, C04-04, C04-05", 10, 300, 400, 195, None, "Table 42"),
+    Chassis("20xe3s", "20 x EDSFF E3.S NVMe + 2 rear", "C06", 22, 300, 400, 240, None, "Table 44"),
 )
 CHASSIS_BY_ID = {c.id: c for c in CHASSIS}
 CHASSIS_IDS = tuple(c.id for c in CHASSIS)
@@ -144,9 +161,16 @@ class Ashrae(NamedTuple):
 ASHRAE: tuple[Ashrae, ...] = (Ashrae("A2", 10, 35), Ashrae("A3", 5, 40), Ashrae("A4", 5, 45))
 ASHRAE_BY_ID = {a.id: a for a in ASHRAE}
 ASHRAE_IDS = tuple(a.id for a in ASHRAE)
-#: Tables 27 to 29: above 900 m the maximum falls 1 C per 300 m.
+#: Tables 27 to 29: above 900 m the maximum falls 1 C per 300 m. All three
+#: tables print the same line, "Maximum temperature is reduced by 1°C/300 m
+#: (1.8°F/984 ft) above 900 m (2953 ft)", re-read for DCI-110 on 2026-12-09
+#: from page 39 of the Rev. A06 mirror PDF. ``RESTRICTIONS`` below carries the
+#: slope once per class, so a manual that differs by class has somewhere to
+#: say so.
 DERATE_ABOVE_M = 900
 DERATE_M_PER_C = 300
+#: The table each class's range and slope were read from.
+ASHRAE_TABLES = {"A2": "Table 27", "A3": "Table 28", "A4": "Table 29"}
 #: The "**" mark in Table 37.
 RESTRICTED_INLET_C = 30
 
@@ -205,6 +229,75 @@ def stricter_fan(a: str, b: str) -> str:
     return a if FAN_TIERS.index(a) >= FAN_TIERS.index(b) else b
 
 
+MANUAL_TITLE = "Dell PowerEdge R6725 Installation and Service Manual, Rev. A06, November 2025"
+
+
+def _order_part(cpu: str, chassis: str) -> str:
+    """The part id of one processor in one chassis in ``RESTRICTIONS``."""
+    return f"{cpu}@{chassis}"
+
+
+def _air_part(chassis: str) -> str:
+    """The part id of a chassis's air table: what the class itself asks for."""
+    return f"air@{chassis}"
+
+
+def _restrictions() -> Matrix:
+    """Tables 27 to 29 and 37 to 44 as one shared-type matrix.
+
+    Per processor and chassis: at A2 the Table 37 cell (a fan type, or
+    liquid); at A3 and A4 the air table's processor limit, so a part over the
+    limit is not supported and a part under it keeps Table 37's fan. The air
+    table's own "HPR Silver fan is needed" is a second part, ``air@<chassis>``,
+    so the shared verdict reports the stronger of the two fans. The "**" mark
+    is a 30 C ceiling on the part.
+    """
+    parts: dict[str, dict[str, Cell]] = {}
+    ceilings: dict[str, Cell] = {}
+    for box in CHASSIS:
+        parts[_air_part(box.id)] = {
+            "A2": Cell("std", "", box.air_table),
+            "A3": Cell(f"fan:{SILVER}", A3_CONDITIONS[0], box.air_table),
+            "A4": Cell(f"fan:{SILVER}", A3_CONDITIONS[0], box.air_table),
+        }
+    for model, row in MATRIX.items():
+        watts = CPU_BY_MODEL[model].tdp_watts
+        for box, code in zip(CHASSIS, row):
+            fan = Cell("liquid", "Require DLC", "Table 37") if code == "D" else Cell(f"fan:{_FAN[code[0]]}", "", "Table 37")
+            cells = {"A2": fan}
+            for class_id, limit in (("A3", box.a3_limit), ("A4", box.a4_limit)):
+                if limit is None:
+                    cells[class_id] = Cell("not-supported", "Not supported", box.air_table)
+                elif watts > limit:
+                    cells[class_id] = Cell("not-supported", f"CPU > {limit} W is not supported", box.air_table)
+                elif code == "D":
+                    cells[class_id] = Cell("not-supported", "Require DLC at A2; the air tables do not answer with liquid", "Table 37")
+                else:
+                    cells[class_id] = fan
+            parts[_order_part(model, box.id)] = cells
+            if code.endswith("*"):
+                ceilings[_order_part(model, box.id)] = Cell(
+                    f"max:{RESTRICTED_INLET_C}", "Components that support max 30 C", "Table 37"
+                )
+    return Matrix(
+        product="PowerEdge R6725",
+        source=MANUAL_TITLE,
+        classes=tuple(
+            EnvClass(a.id, a.min_c, a.max_c, DERATE_ABOVE_M, DERATE_M_PER_C, ASHRAE_TABLES[a.id])
+            for a in ASHRAE
+        ),
+        parts=parts,
+        ceilings=ceilings,
+        fan_tiers=FAN_TIERS,
+    )
+
+
+#: Dell's tables as a ``twinkit.restrictions.Matrix``. Processors the store
+#: lists and Table 37 does not have no entry, which the shared verdict reads
+#: as not listed.
+RESTRICTIONS: Matrix = _restrictions()
+
+
 def verdict(cpu: str, chassis: str, ashrae: str) -> Verdict:
     """What Dell's tables say about one order. Raises ``KeyError`` for a
     processor, chassis or class the tables do not name.
@@ -213,22 +306,21 @@ def verdict(cpu: str, chassis: str, ashrae: str) -> Verdict:
     limits; the fan named there is the HPR Silver fan, and where Table 37
     already asks for a stronger one the twin reports the stronger (its
     reading: neither table says how the two combine).
+
+    A thin adapter: the answer is ``twinkit.restrictions.build_verdict`` over
+    ``RESTRICTIONS``, put back into this twin's ``Verdict``.
     """
-    part, box, klass = CPU_BY_MODEL[cpu], CHASSIS_BY_ID[chassis], ASHRAE_BY_ID[ashrae]
+    CPU_BY_MODEL[cpu], CHASSIS_BY_ID[chassis], ASHRAE_BY_ID[ashrae]
     code = cell(cpu, chassis)
-    if not code:
+    answer = build_verdict(RESTRICTIONS, (_order_part(cpu, chassis), _air_part(chassis)), ashrae)
+    if answer.verdict == _NOT_LISTED:
         return Verdict(cpu, chassis, ashrae, NOT_LISTED, "", None, "")
-    if klass.id == "A2":
-        if code == "D":
-            return Verdict(cpu, chassis, ashrae, DLC_REQUIRED, "", None, code)
-        fan = _FAN[code[0]]
-        if code.endswith("*"):
-            return Verdict(cpu, chassis, ashrae, AIR_RESTRICTED, fan, RESTRICTED_INLET_C, code)
-        return Verdict(cpu, chassis, ashrae, AIR, fan, klass.max_c, code)
-    limit = box.a3_limit if klass.id == "A3" else box.a4_limit
-    if limit is None or part.tdp_watts > limit or code == "D":
+    if answer.verdict == LIQUID:
+        return Verdict(cpu, chassis, ashrae, DLC_REQUIRED, "", None, code)
+    if answer.verdict == _NOT_SUPPORTED:
         return Verdict(cpu, chassis, ashrae, NOT_SUPPORTED, "", None, code)
-    return Verdict(cpu, chassis, ashrae, AIR, stricter_fan(_FAN[code[0]], SILVER), klass.max_c, code)
+    kind = AIR_RESTRICTED if answer.limit_part else AIR
+    return Verdict(cpu, chassis, ashrae, kind, answer.verdict[len("fan:"):], int(answer.limit_c), code)
 
 
 def class_limit(chassis: str, ashrae: str) -> int | None:

@@ -8,6 +8,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { MonitorView } from "./components/MonitorView";
 import { SessionControls } from "./components/SessionControls";
 import { SessionCounters } from "./components/SessionCounters";
+import { AgingPanel } from "./components/AgingPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -353,6 +354,7 @@ export function App() {
                   zoneNits={state?.zoneNits}
                   zoneWear={state?.zoneWear}
                   leadZone={state?.leadZone}
+                  zoneHeadroom={state?.zoneHeadroomLeft}
                   selected={regionId}
                   onSelect={setRegionId}
                 />
@@ -376,7 +378,9 @@ export function App() {
                 delivering at this step, and a zone that reads off is black
                 because its pixels are switched off: no light, no power, no
                 wear. The amber bar along the bottom of a zone is its share of
-                the wear ledger, which only grows while the zone is lit. No
+                the wear ledger, which only grows while the zone is lit. The
+                small gauge in each zone's corner is the compensation
+                headroom it has left on the aging model (estimates). No
                 backlight is drawn because there is none. Click a block to pin
                 what it is.
               </div>
@@ -403,6 +407,7 @@ export function App() {
               wearBudget={model.wearBudget}
               limiter={model.limiter}
             />
+            <AgingPanel />
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

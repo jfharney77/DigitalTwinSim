@@ -40,7 +40,22 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://docs.broadcom.com/doc/AV02-3650EN",
+  "label": null,
+  "publisher": "docs.broadcom.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Telcordia SR-332 parts-count prediction: 127.4 FIT at 40 °C, laser 3.2 FIT, 649.5 FIT at 85 °C",
+   "context only: not a rate for any part in the resiliency model"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
   ]
  },
  {
@@ -134,6 +149,20 @@
   ]
  },
  {
+  "url": "https://www.broadcom.com/company/news/product-releases/63616",
+  "label": null,
+  "publisher": "broadcom.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "one million cumulative 400G-equivalent port device-hours without a link flap in Meta's high-temperature lab",
+   "context only: no failure rate, FIT or MTBF is given"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.glennklockwood.com/garden/spectrum-x-photonics",
   "label": "Glenn K. Lockwood — Spectrum-X Photonics notes (Q3450-LD in production at Lambda, June 2026)",
   "publisher": "glennklockwood.com",
@@ -142,6 +171,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/networking/products/silicon-photonics/",
+  "label": null,
+  "publisher": "nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "the page says 15x higher resiliency over pluggable transceivers and 10x higher mean time between incidents",
+   "no baseline, rate or method is given"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
   ]
  },
  {

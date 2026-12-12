@@ -11,12 +11,27 @@ ground truth of its injected issues, so the anomaly detector's k-knob
 is scored — precision, recall, time-to-detect — and the capacity
 forecast can be measurably wrong while it relearns a changed slope.
 Metric noise is a fixed sinusoid mix; nothing here is random.
+
+Under ``noise_mode = "gaussian"`` (DCI-099) the detector stops working
+from a timetable. Each planted-issue channel is one hourly metric of
+seeded unit Gaussian noise (``detect.gauss``, a counter-based hash, so the
+trace is still a pure function of the scenario) plus the issue's drift
+once it starts, and the chosen detector (threshold, CUSUM or EWMA, the
+latter two held to the threshold's false-alarm rate) runs on it.
+
+The forecast also checks itself (DCI-085). A second fit over a short
+window runs beside the week-long one; when the two disagree by more than
+a ratio the console reports a range and the status "rate-changed", and
+the hours it took to say so are scored against the planted change. A
+capacity event is a level shift, not a slope: it restarts both fit
+windows, so an expansion never reads as negative growth.
 """
 
 from __future__ import annotations
 
 import math
 
+from . import detect
 from .constants import value as C
 from .models import (
     DataConfig,
@@ -29,6 +44,16 @@ from .models import (
 )
 
 DT_H = 1.0
+
+# Events that change the array's size, not its consumption. Each restarts
+# the forecast's fit windows. A future "delete data" event belongs here.
+LEVEL_SHIFT_ACTIONS = ("expand-capacity",)
+# Events that change the fill rate: the ground truth rateChangeDetectH is
+# scored against.
+RATE_CHANGE_ACTIONS = ("inject-capacity", "demand-change")
+# The metrics the gaussian-mode detector watches: one per planted issue.
+CHANNELS = ("capacity", "gray", "fan")
+
 
 
 def stage_rates(cfg: DataConfig) -> dict[str, float]:
@@ -65,8 +90,19 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     true_pos = 0
     false_pos = 0
     fill_history: list[tuple[int, float]] = []
+    # Forecast self-check (DCI-085).
+    rebase_i = 0                      # fill_history index the fits start from
+    rebase_t = None                   # hour of the last capacity event
+    last_slope_day = None             # the long fit's slope on the last tick
+    carried_slope_day = None          # that slope, carried across a capacity event
+    rate_changes: list[dict] = []     # ground truth: {start, detected}
+    was_rate_changed = False
     expanded = False
     capacity_outage = False
+
+    gaussian = cfg.noise_mode == "gaussian"
+    det_limit = detect.limit_for(cfg.detector, cfg.anomaly_k) if gaussian else 0.0
+    det_state = {ch: detect.initial_state(cfg.detector) for ch in CHANNELS}
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -108,6 +144,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             elif ev.action == "inject-capacity":
                 fill_rate_day = C("issue_fill_pct_day")
                 issues["capacity"] = {"start": t, "detected": -1}
+                rate_changes.append({"start": t, "detected": -1})
                 log.append(LogEntry(
                     t_h=t, severity="info",
                     message="(ground truth: an array began filling fast)",
@@ -126,6 +163,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 ))
             elif ev.action == "demand-change":
                 fill_rate_day *= 2.0
+                rate_changes.append({"start": t, "detected": -1})
                 log.append(LogEntry(
                     t_h=t, severity="info",
                     message="Demand doubled — watch the forecast take time to catch up",
@@ -136,6 +174,16 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 log.append(LogEntry(
                     t_h=t, severity="info",
                     message="Capacity expanded — the forecast bought the time to do this",
+                ))
+            if ev.action in LEVEL_SHIFT_ACTIONS:
+                # A level shift is not a slope: both fits restart here and
+                # the last slope is carried until two new points exist.
+                rebase_i = len(fill_history)
+                rebase_t = t
+                carried_slope_day = last_slope_day
+                log.append(LogEntry(
+                    t_h=t, severity="info",
+                    message="Forecast: capacity changed, fit restarted",
                 ))
 
         # --- Pipeline half --------------------------------------------------
@@ -185,45 +233,141 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         if array_fill >= 100.0 and not expanded:
             capacity_outage = True
         fill_history.append((t, array_fill))
-        window = [p for p in fill_history if p[0] > t - C("forecast_window_h")]
+        headroom = 100.0 - array_fill
+        history = fill_history[rebase_i:]
+        window = [p for p in history if p[0] > t - C("forecast_window_h")]
+        # Both fits keep the first-and-last slope rule; 999 days means no rise.
         if len(window) >= 2:
             (t0, f0), (t1, f1) = window[0], window[-1]
             slope_day = (f1 - f0) / max(t1 - t0, 1) * 24.0
-            days_to_full = (100.0 - array_fill) / slope_day if slope_day > 0.01 else 999.0
+            days_to_full = headroom / slope_day if slope_day > 0.01 else 999.0
+        elif rebase_t is not None and carried_slope_day is not None:
+            # One point since the capacity event: the last slope before it,
+            # applied to the new headroom.
+            slope_day = carried_slope_day
+            days_to_full = headroom / slope_day if slope_day > 0.01 else 999.0
         else:
+            slope_day = None
             days_to_full = 999.0
+        long_rises = slope_day is not None and slope_day > 0.01
+        check_window = [p for p in history if p[0] > t - C("forecast_check_window_h")]
+        if len(check_window) >= 2:
+            (t0, f0), (t1, f1) = check_window[0], check_window[-1]
+            check_slope_day = (f1 - f0) / max(t1 - t0, 1) * 24.0
+            days_check = headroom / check_slope_day if check_slope_day > 0.01 else 999.0
+            check_rises = check_slope_day > 0.01
+        else:
+            days_check = days_to_full
+            check_rises = long_rises
+        last_slope_day = slope_day
+
+        # The console's opinion of its own forecast. While less than one
+        # check window has passed since a capacity event the two fits read
+        # the same points and cannot disagree: that is "rebaselined".
+        d_long = min(days_to_full, 999.0)
+        d_short = min(days_check, 999.0)
+        days_low = days_high = d_long
+        if rebase_t is not None and rebase_t > t - C("forecast_check_window_h"):
+            forecast_status = "rebaselined"
+        elif (
+            long_rises and check_rises and headroom > 0.0
+            and max(d_long, d_short) / min(d_long, d_short)
+            > C("forecast_disagree_ratio")
+        ):
+            forecast_status = "rate-changed"
+            days_low, days_high = min(d_long, d_short), max(d_long, d_short)
+        else:
+            forecast_status = "steady"
+        if forecast_status == "rate-changed":
+            for rec in rate_changes:
+                if rec["detected"] < 0:
+                    rec["detected"] = t
+            if not was_rate_changed:
+                log.append(LogEntry(
+                    t_h=t, severity="info",
+                    message=(
+                        "Forecast: the fill rate changed — the 24 h fit and "
+                        "the 168 h fit disagree, reporting a range"
+                    ),
+                ))
+        was_rate_changed = forecast_status == "rate-changed"
+        rate_delays = [
+            r["detected"] - r["start"] for r in rate_changes if r["detected"] >= 0
+        ]
+        rate_change_detect = sum(rate_delays) / len(rate_delays) if rate_delays else 0.0
         true_days = (100.0 - array_fill) / fill_rate_day if fill_rate_day > 0.01 else 999.0
         forecast_error = abs(min(days_to_full, 999.0) - min(true_days, 999.0))
 
-        # Anomaly detection, scored against ground truth. Each active
-        # issue's metric departs from baseline at a known rate; the
-        # detector fires when |signal| > k·σ. Deterministic noise crosses
-        # low thresholds on a fixed schedule (the false-positive price).
-        for name, rec in issues.items():
-            if rec["detected"] < 0:
-                days_active = (t - rec["start"]) / 24.0
-                signal = days_active * C("issue_signal_sigma")
-                if signal > cfg.anomaly_k:
+        metric_value: dict[str, float] | None = None
+        detector_stat: dict[str, float] | None = None
+        if gaussian:
+            metric_value, detector_stat = {}, {}
+            for ch, name in enumerate(CHANNELS):
+                rec = issues.get(name)
+                drift = (
+                    (t - rec["start"]) / 24.0 * C("issue_signal_sigma")
+                    if rec is not None else 0.0
+                )
+                # The hash is keyed by the tick index (an integer, = t at DT_H 1 h).
+                x = detect.gauss(step, ch, cfg.noise_seed) * C("noise_sigma") + drift
+                det_state[name], stat, fired = detect.step(
+                    cfg.detector, det_state[name], x, det_limit,
+                )
+                metric_value[name] = round(x, 3)
+                detector_stat[name] = round(stat, 3)
+                if not fired or (rec is not None and rec["detected"] >= 0):
+                    # A flagged issue is being worked; its channel's
+                    # further alarms are not scored.
+                    continue
+                anomalies += 1
+                if rec is not None:
                     rec["detected"] = t
-                    anomalies += 1
                     true_pos += 1
                     log.append(LogEntry(
                         t_h=t, severity="warning",
                         message=(
                             f"Anomaly flagged: '{name}' — "
-                            f"{t - rec['start']} h after onset (trend, not status)"
+                            f"{t - rec['start']} h after onset ({cfg.detector} on noise)"
                         ),
                     ))
-        # False positives: deterministic noise excursions beat low k on a
-        # fixed cadence — the lower the k, the more often.
-        fp_every_h = int(48 * cfg.anomaly_k)
-        if t > 0 and t % fp_every_h == 0:
-            anomalies += 1
-            false_pos += 1
-            log.append(LogEntry(
-                t_h=t, severity="info",
-                message="Anomaly flagged: (noise excursion — investigated, benign)",
-            ))
+                else:
+                    false_pos += 1
+                    log.append(LogEntry(
+                        t_h=t, severity="info",
+                        message=(
+                            f"Anomaly flagged: '{name}' (noise — investigated, benign)"
+                        ),
+                    ))
+        else:
+            # Anomaly detection, scored against ground truth. Each active
+            # issue's metric departs from baseline at a known rate; the
+            # detector fires when |signal| > k·σ. Deterministic noise crosses
+            # low thresholds on a fixed schedule (the false-positive price).
+            for name, rec in issues.items():
+                if rec["detected"] < 0:
+                    days_active = (t - rec["start"]) / 24.0
+                    signal = days_active * C("issue_signal_sigma")
+                    if signal > cfg.anomaly_k:
+                        rec["detected"] = t
+                        anomalies += 1
+                        true_pos += 1
+                        log.append(LogEntry(
+                            t_h=t, severity="warning",
+                            message=(
+                                f"Anomaly flagged: '{name}' — "
+                                f"{t - rec['start']} h after onset (trend, not status)"
+                            ),
+                        ))
+            # False positives: deterministic noise excursions beat low k on a
+            # fixed cadence — the lower the k, the more often.
+            fp_every_h = int(48 * cfg.anomaly_k)
+            if t > 0 and t % fp_every_h == 0:
+                anomalies += 1
+                false_pos += 1
+                log.append(LogEntry(
+                    t_h=t, severity="info",
+                    message="Anomaly flagged: (noise excursion — investigated, benign)",
+                ))
 
         detected_n = sum(1 for r in issues.values() if r["detected"] >= 0)
         active_issues = len(issues)
@@ -289,9 +433,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             mttd_h=round(mttd, 1),
             array_fill_pct=round(array_fill, 2),
             days_to_full_forecast=round(min(days_to_full, 999.0), 1),
+            days_to_full_check=round(d_short, 1),
+            days_to_full_low=round(days_low, 1),
+            days_to_full_high=round(days_high, 1),
+            forecast_status=forecast_status,
+            rate_change_detect_h=round(rate_change_detect, 1),
             forecast_error_days=round(min(forecast_error, 999.0), 1),
             device_status_all_green=status_green,
             region_load=region_load,
+            metric_value=metric_value,
+            detector_stat=detector_stat,
+            detector_limit=round(det_limit, 4) if gaussian else None,
         ))
 
         throughput_acc += throughput
@@ -308,6 +460,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         precision_pct=last.precision_pct,
         recall_pct=last.recall_pct,
         mttd_h=last.mttd_h,
+        rate_change_detect_h=last.rate_change_detect_h,
         capacity_outage=capacity_outage,
     )
     return trace, log, summary

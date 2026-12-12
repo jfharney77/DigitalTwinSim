@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   ConsoleAnatomy,
   BaselineResponse,
+  Plan,
+  PlanRequest,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -44,5 +46,17 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The maintenance-window planner. A POST, so the hosted build answers it with
+// the same engine under Pyodide; the default body is prebaked (static.json).
+export async function fetchPlan(req: PlanRequest): Promise<Plan> {
+  const r = await apiFetch(`${BASE}/plan`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!r.ok) throw new Error(`plan ${r.status}`);
   return r.json();
 }

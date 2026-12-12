@@ -9,8 +9,20 @@ other block. Every claim here is one ``tests/test_engine.py`` makes.
 
 from __future__ import annotations
 
+from twinkit import fluids
+
 from .leveling import L
 from .models import PageCopy
+
+#: Heat the rack coolant carries per L/min of flow for each kelvin of rise,
+#: in watts. Not typed: it is the shared table's heat capacity per volume
+#: (Dow's typical properties for 30 % propylene glycol by volume, the
+#: nearest table to PG25 that was opened) at an illustrative 40 °C mid-loop
+#: temperature, a printed row. kJ/(m³·K) ÷ 60 is W per L/min per K.
+COOLANT_DESIGN_TEMP_C = 40.0
+COOLANT_W_PER_LPM_K = round(
+    fluids.rho_cp(fluids.DOWFROST_30V, COOLANT_DESIGN_TEMP_C) / 60.0
+)
 
 PAGE_COPY = PageCopy(
     intro=L(
@@ -92,14 +104,16 @@ PAGE_COPY = PageCopy(
             "rack loop, so coolant flow follows the whole load, and the loop "
             "temperature rise shown is that load divided by flow times the "
             "coolant's heat capacity — PG25, a 25% propylene-glycol and water "
-            "mix, carries about 66 W per L/min for each kelvin of rise, and a "
+            f"mix, carries about {COOLANT_W_PER_LPM_K} W per L/min for each "
+            "kelvin of rise, and a "
             "rise of 1 K is a rise of 1 °C. "
             "Values are illustrative, meant to show shape and order of "
             "magnitude."
         ),
         expert=(
             "Cold plate + door == IT load, exact, every step. Both reject into "
-            "the rack loop; rise = Q / (flow x ~66 W per L/min per K, PG25). "
+            f"the rack loop; rise = Q / (flow x ~{COOLANT_W_PER_LPM_K} W per "
+            "L/min per K, PG25). "
             "Values illustrative."
         ),
     ),

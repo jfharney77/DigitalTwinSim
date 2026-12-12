@@ -174,3 +174,68 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- write-burst lab (backend/app/writeburst.py) ---
+
+export interface BurstConstant {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  basis: "estimate" | "sourced";
+  reasoning: string;
+}
+
+export interface BurstDataType {
+  id: string;
+  name: string;
+  drr: number;
+  note: string;
+}
+
+export interface BurstSeries {
+  timesS: number[];
+  cacheGb: number[];
+  hostRate: number[];
+}
+
+// Rates are logical GB/s; a null time means "never".
+export interface BurstCase {
+  dataId: string;
+  nodes: number;
+  drr: number;
+  destageRate: number;
+  limitedBy: "drives" | "reduction";
+  fills: boolean;
+  timeToHighWaterS: number | null;
+  tauS: number | null;
+  freeBurstS: number | null;
+  hostRateAfter: number;
+  drainFromFullS: number | null;
+  peakCacheGb: number;
+  drainS: number;
+  offeredGb: number;
+  acknowledgedGb: number;
+  acknowledgedHardWallGb: number;
+  averageRate: number;
+  shortfallPercent: number;
+  verdict: string;
+  series: BurstSeries;
+}
+
+export interface WriteBurstResponse {
+  title: string;
+  explain: string[];
+  caveat: string;
+  constants: BurstConstant[];
+  dataTypes: BurstDataType[];
+  rates: number[];
+  lengths: number[];
+  rate: number;
+  lengthS: number;
+  cacheGb: number;
+  highWaterGb: number;
+  horizonS: number;
+  cases: BurstCase[];
+  sources: SourceLink[];
+}

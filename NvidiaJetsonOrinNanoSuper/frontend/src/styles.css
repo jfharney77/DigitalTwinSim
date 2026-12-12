@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -624,4 +611,13 @@ select:hover {
 }
 .app.dell .scenario-sources a {
   color: var(--dell-blue);
+}
+
+/* --- Map glyphs (KitView with a step): clock bars and the watt bucket --- */
+/* The mode rows are small. At phone width only the row in force keeps its
+   bars; the other rows go back to plain boxes. */
+@media (max-width: 760px) {
+  .clock-bars-unlit {
+    display: none;
+  }
 }

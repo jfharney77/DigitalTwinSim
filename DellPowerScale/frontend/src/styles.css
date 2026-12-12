@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -657,4 +644,71 @@ select:hover {
   .ns-gauge-mean {
     transition: none;
   }
+}
+
+/* --- Protection explorer (DCI-008) ------------------------------------------ */
+.protection-page .pr-card {
+  padding: 20px;
+}
+.pr-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 24px;
+  align-items: end;
+}
+.pr-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.pr-slider input {
+  width: 100%;
+}
+.pr-reset {
+  justify-self: start;
+}
+.pr-pool {
+  margin-top: 16px;
+}
+.pr-table {
+  table-layout: auto;
+}
+.pr-num {
+  white-space: nowrap;
+}
+.pr-policy {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pr-why {
+  color: var(--txt-dim);
+  min-width: 16em;
+}
+.pr-default .pr-policy {
+  color: var(--accent);
+}
+.pr-compare td {
+  border-top-width: 2px;
+}
+.pr-caveat {
+  margin-top: 12px;
+  line-height: 1.5;
+}
+.pr-constants {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.pr-constants li {
+  margin-bottom: 6px;
+}
+.app.dell .pr-default .pr-policy {
+  color: var(--dell-blue);
+}
+.app.dell .pr-why {
+  color: var(--dell-muted);
+}
+.pr-table-wrap {
+  overflow-x: auto;
 }

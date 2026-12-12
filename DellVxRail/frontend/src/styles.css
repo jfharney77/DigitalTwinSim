@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -634,4 +621,24 @@ select:hover {
 }
 .app.dell .scenario-note p {
   margin: 0 0 8px;
+}
+
+/* The drain-line table under the maintenance scenarios' map (DCI-129). */
+.app.dell .drain-table {
+  margin-top: 10px;
+}
+.app.dell .drain-table p {
+  margin: 0 0 8px;
+}
+.app.dell .drain-table table {
+  border-collapse: collapse;
+}
+.app.dell .drain-table th,
+.app.dell .drain-table td {
+  padding: 2px 16px 2px 0;
+  text-align: left;
+  font-weight: 400;
+}
+.app.dell .drain-table th {
+  font-weight: 500;
 }

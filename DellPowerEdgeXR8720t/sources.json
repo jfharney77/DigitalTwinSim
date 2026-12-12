@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://calnexsolutions.atlassian.net/wiki/spaces/GDW/pages/9437354",
+  "label": "Calnex: ITU-T G.8271 one-page summary (accuracy level 4, 1.5 us, for LTE-TDD and NR TDD); the Recommendation itself was not read",
+  "publisher": "calnexsolutions.atlassian.net",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "ITU-T G.8271 accuracy level 4 is 1.5 us, for LTE-TDD and NR TDD (DCI-144 budget B); a summary, the Recommendation was not read"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://catalog.redhat.com/hardware/system/detail/292227",
   "label": null,
   "publisher": "catalog.redhat.com",
@@ -110,6 +124,20 @@
   ]
  },
  {
+  "url": "https://www.ericsson.com/en/reports-and-papers/ericsson-technology-review/articles/5g-synchronization-requirements-and-solutions",
+  "label": "Ericsson Technology Review, 5G synchronization requirements and solutions (3GPP's 3 us cell phase synchronization, +/-1.5 us on the radio interface, holdover of a few hours for a TDD base station); TS 38.133 itself was not read",
+  "publisher": "ericsson.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "3GPP NR cell phase synchronization is 3 us; +/-1.5 us on the radio interface; holdover of a few hours for a TDD base station (DCI-144); TS 38.133 was not read"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2025-02/vran-xeon6-soc-p-cores-solution-brief-final.pdf",
   "label": null,
   "publisher": "intel.com",
@@ -137,9 +165,12 @@
   "publisher": "servnetuk.com",
   "howRead": "unrecorded",
   "dateAccessed": null,
-  "supports": [],
+  "supports": [
+   "optional Microchip PLL module with a 4- or 8-hour OCXO, not at initial launch (re-read 2026-12-10 for DCI-144)"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/holdover.py"
   ]
  },
  {

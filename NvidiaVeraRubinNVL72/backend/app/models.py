@@ -155,6 +155,18 @@ class TrayAnatomy(CamelModel):
     photo: Photo | None = None
 
 
+class Ghost(CamelModel):
+    """One internal join as the cabled counterfactual would make it: the
+    cables or hoses a technician would fit where this tray has a blind mate.
+    It is drawn as a faint dashed line and is never a part of this tray."""
+
+    # Id of the internal connection in the anatomy's ledger.
+    connection: str
+    kind: Literal["cable", "hose"]
+    # Cables (one per electrical medium) or hoses (supply and return).
+    count: int = Field(ge=1)
+
+
 class AssembleState(CamelModel):
     """One step of the tray's assembly and service; pure data."""
 
@@ -199,6 +211,18 @@ class AssembleState(CamelModel):
     cf_cables_disturbed: int = Field(ge=0)
     # Hoses the same service action undoes in the cabled counterfactual.
     cf_hoses_disturbed: int = Field(default=0, ge=0)
+    # The counterfactual as drawable data (DCI-111): one entry per internal
+    # connection mated right now that needs cables or hoses under the cabled
+    # design. The counts sum to ``cf_internal_cables`` and
+    # ``cf_internal_hoses`` on every step, by construction.
+    cf_ghosts: list[Ghost] = Field(default_factory=list)
+    # The serviced module's entries while a service action is counted. They
+    # sum to ``cf_cables_disturbed`` and ``cf_hoses_disturbed``.
+    cf_ghosts_disturbed: list[Ghost] = Field(default_factory=list)
+    # Internal connection ids mated since the last whole-tray test: every
+    # mated one before the test, none after it, and the replacement's two
+    # after the swap, because this trace has no re-test step.
+    unverified_mates: list[str] = Field(default_factory=list)
     tray_tested: bool
     tray_in_rack: bool
     tray_serving: bool

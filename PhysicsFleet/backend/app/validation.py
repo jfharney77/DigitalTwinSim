@@ -124,4 +124,45 @@ def validate(scenario: Scenario) -> list[Validation]:
                 source="spec 04",
             ))
 
+    # Rule (DCI-083) — a staged rollout's two limits, said out loud.
+    pol = cfg.rollout
+    if pol.mode != "all-at-once":
+        nodes = cfg.sites * cfg.nodes_per_site
+        per_node = C("patch_node_auto_h") if cfg.ops_mode == "automated" else C("patch_node_manual_h")
+        window = nodes * per_node / C("admin_capacity_h_day")
+        risk = scenario.release
+        out.append(Validation(
+            rule_id="rollout-hazard", level="warning",
+            message=(
+                f"The bad release's hazard ({risk.hazard_per_node_day:g} symptoms "
+                "per node-day"
+                + (f", Gamma prior shape {risk.hazard_shape:g}" if risk.hazard_shape else "")
+                + ") is illustrative, not measured: the blast radius is the "
+                "model's, under independent nodes."
+            ),
+            source="DCI-083 — illustrative",
+        ))
+        if (pol.mode == "optimal" and pol.respect_patch_budget
+                and (pol.duration_d is None or pol.duration_d <= window)):
+            out.append(Validation(
+                rule_id="rollout-budget", level="warning",
+                message=(
+                    f"Patching {nodes} nodes takes {window:.2f} days at the "
+                    "team's hour budget. A rollout no longer than that has to "
+                    "patch at full speed all the way, so the best shape is the "
+                    "constant rate. Give it more days to let it widen on evidence."
+                ),
+                source="DCI-083 — the patch budget is a floor on time",
+            ))
+        if not pol.respect_patch_budget:
+            out.append(Validation(
+                rule_id="rollout-budget", level="warning",
+                message=(
+                    "Instant patching: each stage's nodes are updated at once, "
+                    "faster than the team's hour budget allows. This is the "
+                    "formula's optimum, not a plan the team can run."
+                ),
+                source="DCI-083",
+            ))
+
     return out

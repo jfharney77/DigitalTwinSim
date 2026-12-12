@@ -129,3 +129,42 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// DCI-154: GET /api/placement, fill the HBM by bytes read per token
+// (opt-in; the trace is unchanged).
+export interface PlacementCase {
+  id: string;
+  label: string;
+  contextTokens: number;
+  kvCacheGb: number;
+  kvInHbm: boolean;
+  reserveGb: number;
+  zipfS: number;
+  hbmDenseGb: number;
+  expertsInHbmGb: number;
+  hbmKvGb: number;
+  hbmFreeGb: number;
+  lpddrExpertsGb: number;
+  lpddrKvGb: number;
+  hbmReadGbPerToken: number;
+  lpddrReadGbPerToken: number;
+  tokensPerSecond: number;
+}
+
+export interface PlacementResponse {
+  id: string;
+  title: string;
+  zipfS: number;
+  hbmGb: number;
+  lpddrGb: number;
+  denseGb: number;
+  experts: number;
+  expertsGb: number;
+  kvMbPerToken: number;
+  marginalExpertDensity: number;
+  longContextTokens: number;
+  cases: PlacementCase[];
+  variants: PlacementCase[];
+  estimates: string[];
+  summary: string;
+}

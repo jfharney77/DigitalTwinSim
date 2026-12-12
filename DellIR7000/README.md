@@ -55,6 +55,28 @@ what it waits for. Wattages, flows, and timings are illustrative, anchored
 to Dell's OCP-2024 announcement and PowerCool material (see anatomy
 `sources`).
 
+## Coolant properties
+
+The coolant's density and specific heat are not typed in this twin. They are
+read from the shared table in `twinkit/fluids.py` (`DOWFROST_30V`): Dow's
+typical properties for DOWFROST heat transfer fluid at 30 % propylene glycol
+by volume (Technical Data Sheet, Form No. 180-01314-1019, page 3, five rows
+from 10 to 120 °C; [a distributor's copy of the sheet](https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf),
+opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
+
+- Read at 40 °C, a printed row: 1,019.56 kg/m³ and 3.903 kJ/(kg·K), which is
+  3.979 kJ per litre per kelvin, or about 66 W per L/min per kelvin. The
+  40 °C is illustrative, a mid-loop temperature.
+- The coolant is of the PG25 class and this is Dow's 30 % table, the nearest
+  one that was opened. No 25 % table was read, so the figures are Dow's
+  typical PG30 values standing in for PG25, not a measurement of it.
+- This twin's steps carry typed flows and rises, so the table feeds one figure:
+  the "about 66 W per L/min for each kelvin" in the page copy
+  (`backend/app/pagecopy.py`) is computed from the table and no longer typed. It
+  still reads 66.
+- `python3 tools/fluid_audit.py --check` fails if a density or specific heat
+  is typed into a backend again.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

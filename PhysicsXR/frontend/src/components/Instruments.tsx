@@ -1,4 +1,4 @@
-import type { Explain, SimState } from "../types";
+import type { Explain, SimState, Summary } from "../types";
 
 // The instruments column: live readouts with throttle margin bars, plus
 // explain-mode affordances that show the governing equation with live
@@ -19,6 +19,8 @@ function substituted(id: string, s: SimState): string {
       return `${s.exhaustC.toFixed(1)} °C = ${s.inletEffectiveC.toFixed(1)} °C + ${s.dcPowerW.toFixed(0)} W / (ṁ·cp)`;
     case "fan-power":
       return `${s.fanPowerW.toFixed(1)} W = ${s.aliveFans} × P_max × (${s.fanRpmPct.toFixed(0)}%)³ · fouling ${s.foulingPct.toFixed(0)}%`;
+    case "dust-cost":
+      return `${(s.fanPowerW - s.fanPowerCleanW).toFixed(1)} W = ${s.fanPowerW.toFixed(1)} W − ${s.fanPowerCleanW.toFixed(1)} W through a clean filter${s.fanCeiling ? " · fans at max" : ""}`;
     case "wall-power":
       return `${fmtW(s.acPowerW)} = ${fmtW(s.dcPowerW)} / ${s.psuEfficiency.toFixed(3)}`;
     case "brownout":
@@ -48,10 +50,14 @@ function MarginBar({ value, limit, label }: { value: number; limit: number; labe
 
 export function Instruments({
   state,
+  summary,
+  fanCount,
   explains,
   explainOn,
 }: {
   state: SimState | null;
+  summary: Summary | null;
+  fanCount: number;
   explains: Explain[];
   explainOn: boolean;
 }) {
@@ -87,6 +93,11 @@ export function Instruments({
           ▼ ACCELERATOR THROTTLING — {s.accelPerfLostPct.toFixed(0)}% of its work lost
         </div>
       )}
+      {s?.gpuThrottling && (
+        <div className="mini rule-error">
+          ▼ GPU THROTTLING — {s.gpuPerfLostPct.toFixed(0)}% of its work lost
+        </div>
+      )}
       {s && s.inputVPct < 100 && s.poweredOn && (
         <div className="mini rule-warning">
           ⚡ FEED SAGGING — {s.inputVPct.toFixed(0)}% of nominal, drawing{" "}
@@ -114,6 +125,13 @@ export function Instruments({
         <span>filter fouling</span>
         <span>{s ? `${s.foulingPct.toFixed(0)}% airflow lost` : "—"}</span>
       </div>
+      <div className="stat">
+        <span>fan power the dust adds</span>
+        <span className="dust-watts">
+          {s ? (s.fanCeiling && s.foulingPct > 0 ? "fans at max" : `${(s.fanPowerW - s.fanPowerCleanW).toFixed(1)} W`) : "—"}
+        </span>
+      </div>
+      <Info id="dust-cost" />
       <div className="stat"><span>CPU power</span><span>{s ? fmtW(s.cpuPowerW) : "—"}</span></div>
       <Info id="cpu-power" />
       <div className="stat">
@@ -126,6 +144,23 @@ export function Instruments({
         <span>{s ? `${s.accelTempC.toFixed(1)} °C` : "—"}</span>
       </div>
       {s && <MarginBar value={s.accelTempC} limit={92} label="accelerator throttle margin" />}
+      {s && s.gpuPowerW > 0 && (
+        <>
+          <div className="stat">
+            <span>GPU power · temp (model)</span>
+            <span className="gpu-readout">{`${fmtW(s.gpuPowerW)} · ${s.gpuTempC.toFixed(1)} °C`}</span>
+          </div>
+          <MarginBar value={s.gpuTempC} limit={90} label="GPU throttle margin (model estimate)" />
+        </>
+      )}
+      {summary && summary.ceilingPart && (
+        <div className="stat">
+          <span>Dell's ceiling for this build</span>
+          <span className="ceiling-readout">
+            {summary.ceilingC === null ? "none" : `${summary.ceilingC.toFixed(1)} °C`} · {summary.ceilingPart}
+          </span>
+        </div>
+      )}
       <div className="stat">
         <span>accelerator work lost (throttle)</span>
         <span>{s ? `${s.accelPerfLostPct.toFixed(0)}%` : "—"}</span>
@@ -138,7 +173,7 @@ export function Instruments({
       <div className="stat"><span>airflow</span><span>{s ? `${s.airflowCfm.toFixed(0)} CFM` : "—"}</span></div>
       <div className="stat">
         <span>fans</span>
-        <span>{s ? `${s.fanRpmPct.toFixed(0)}% · ${s.aliveFans}/4 alive` : "—"}</span>
+        <span>{s ? `${s.fanRpmPct.toFixed(0)}% · ${s.aliveFans}/${fanCount} alive` : "—"}</span>
       </div>
       <div className="stat">
         <span>ambient at the intake</span>

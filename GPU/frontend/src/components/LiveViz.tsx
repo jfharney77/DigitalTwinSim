@@ -131,7 +131,7 @@ export function LiveDieView({
       <text
         x={M + 8}
         y={30}
-        fill={state?.placement === "modeled" ? "#c77700" : "#6b7d96"}
+        fill={state?.placement === "modeled" ? "#c77700" : "#7288a5"}
         letterSpacing="4"
         fontSize={11}
       >
@@ -149,7 +149,7 @@ export function LiveDieView({
                 : "REAL BLOCK PLACEMENT (%smid)"}
       </text>
       {tiles}
-      <text x={M + 8} y={H - 12} fill="#6b7d96" fontSize={10}>
+      <text x={M + 8} y={H - 12} fill="#7288a5" fontSize={10}>
         {count} SM · fill = share of this kernel's blocks · ring = blocks
         resident{acts.some((a) => a.estimated) ? " · ~ = estimated from a declared sample" : ""}
       </text>

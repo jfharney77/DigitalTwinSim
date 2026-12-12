@@ -70,6 +70,7 @@ export type LightPhase =
   | "laserswap"
   | "enginefault"
   | "steady"
+  | "resiliency"
   // The laser-source-fails scenario's own phases (backend/app/scenarios.py).
   | "laserfault"
   | "located"
@@ -105,6 +106,14 @@ export interface LightState {
   failedEls: number | null;
   slotEmptyMinutes: number;
   portMinutesLost: number;
+  // Drawing fields (DCI-126): the failed sub-assembly's region id, and the
+  // port indices (0 to 143) the map draws dark or crossed. Which ports sit
+  // behind which unit is the twin's reading.
+  failedOsa: string | null;
+  darkPorts: number[];
+  crossedPorts: number[];
+  // DCI-130: the resiliency model's result; null off its own step.
+  resiliency: Resiliency | null;
 }
 
 export interface Arithmetic {
@@ -194,4 +203,90 @@ export interface Counterfactual {
   captions: string[];
   anatomy: SwitchAnatomy;
   litWith: Record<string, string[]>;
+}
+
+// --- the resiliency model (backend/app/availability.py, DCI-130) ---------------
+
+// Carried by the trace's `resiliency` step. Port-hours lost per switch per
+// year on estimated rates.
+export interface Resiliency {
+  portHoursPerYear: number;
+  cfPortHoursPerYear: number;
+  resiliencyRatio: number;
+  portHoursPerEngineFit: number;
+  engineFitForParity: number | null;
+  engineFitForTenX: number | null;
+}
+
+export interface ResiliencyRate {
+  id: string;
+  label: string;
+  unit: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  slider: boolean;
+  basis: string;
+  blurb: string;
+}
+
+export interface ResiliencyCounts {
+  ports: number;
+  modules: number;
+  lasersPerModule: number;
+  portsPerModule: number;
+  lasers: number;
+  elsModules: number;
+  portsPerLaser: number;
+  portsPerEls: number;
+  engines: number;
+  portsPerOsa: number;
+}
+
+export interface ResiliencyResult {
+  pluggableLasers: number;
+  pluggableElectronics: number;
+  cpoLasers: number;
+  cpoEls: number;
+  cpoEngines: number;
+  pluggable: number;
+  cpoFaceplate: number;
+  cpo: number;
+  ratio: number;
+  ceilingRatio: number;
+  portHoursPerEngineFit: number;
+  engineFitForParity: number | null;
+  engineFitForTenX: number | null;
+  incidentRatio: number;
+}
+
+export interface BreakEvenRow {
+  moduleFit: number;
+  osaDarkHours: number;
+  ceilingRatio: number;
+  engineFitForParity: number | null;
+  engineFitForTenX: number | null;
+}
+
+export interface SourceRead {
+  label: string;
+  url: string;
+  says: string;
+  isNot: string;
+}
+
+export interface ResiliencyResponse {
+  title: string;
+  summary: string;
+  verdict: string;
+  assumptions: string[];
+  rates: ResiliencyRate[];
+  counts: ResiliencyCounts;
+  result: ResiliencyResult;
+  table: BreakEvenRow[];
+  engineHoursToShowParity: number | null;
+  hoursPerYear: number;
+  fitHours: number;
+  sources: SourceRead[];
 }

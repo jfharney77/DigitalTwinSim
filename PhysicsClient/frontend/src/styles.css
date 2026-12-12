@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -588,10 +575,6 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .scenario-narration { margin-top: 8px; line-height: 1.5; }
 .scenario-narration p { margin: 0 0 6px; }
 .scenario-question { font-weight: 600; color: var(--dell-blue); }
-.flow-slow line { stroke-dashoffset: 0; animation: flowdash 3s linear infinite; }
-.flow-mid line { animation: flowdash 1.5s linear infinite; }
-.flow-fast line { animation: flowdash 0.6s linear infinite; }
-@keyframes flowdash { to { stroke-dashoffset: -9; } }
 
 /* V1/V9 product gallery */
 .product-gallery { padding-bottom: 10px; }
@@ -652,3 +635,34 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .app.dell .leg-table th:first-child, .app.dell .leg-table td:first-child { text-align: left; }
 .app.dell .leg-table tr.leg-live td { color: var(--dell-blue); }
 .app.dell .workload-presets button.active { outline: 2px solid var(--dell-blue); }
+
+/* DCI-101: the supply bar's ribbons are a hair wide; below a phone's width
+   they are noise over the zones, so only the bar itself is drawn. */
+@media (max-width: 560px) { .supply-ribbons { display: none; } }
+
+/* --- Age this pack (DCI-063) ------------------------------------------------ */
+.age-panel {
+  margin: 4px 0 10px;
+}
+.age-panel > summary {
+  cursor: pointer;
+  color: var(--dell-blue);
+  font-size: 13px;
+}
+.age-panel .age-summary,
+.age-panel .age-model {
+  color: var(--dell-muted);
+}
+.age-panel .age-result {
+  margin-top: 8px;
+}
+.age-panel .age-health {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.age-panel .age-apply {
+  margin: 8px 0 4px;
+}
+.age-panel .age-error {
+  color: var(--dell-error);
+}

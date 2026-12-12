@@ -7,6 +7,7 @@ import { PairView } from "./components/PairView";
 import type { CableTraffic } from "./components/PairView";
 import { PairControls } from "./components/PairControls";
 import { PairCounters } from "./components/PairCounters";
+import { SplitChoice } from "./components/SplitChoice";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -393,6 +394,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            <SplitChoice />
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

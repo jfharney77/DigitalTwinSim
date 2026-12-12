@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 
@@ -48,6 +48,10 @@ PCIE_GPU_TDP = [300, 450, 600]           # XE7745: double-wide cards up to 600 W
 SXM_GPU_TDP = [700, 1000]                # XE9680: H100-class / B200-class
 PSU_7745_W = [2900, 3200]                # one 3200 W Titanium PSU: 2900 W on 200–220 V input
 SHELF_KW = [66, 132, 198]                # 2, 4 or 6 of Dell's 33 kW power shelves
+
+
+# DCI-098: which fan law the engine runs (twinkit/fancontrol.py).
+FanController = Literal["integral", "pi", "pi-fixed"]
 
 
 class SystemConfig(CamelModel):
@@ -72,6 +76,20 @@ class SystemConfig(CamelModel):
     manifold_capacity_lpm: int = Field(200, ge=0)  # coolant the manifolds can carry
     coolant_supply_c: float = Field(25, ge=17, le=45)
     coolant_flow_lpm: int = Field(120, ge=30, le=240)
+    # Fan loop (DCI-098). "integral" is the law every earlier trace used
+    # (rpm += kp × error, an integral controller); "pi" is a PI whose gain
+    # is scheduled on the engine's own plant; "pi-fixed" one fixed gain.
+    # Left out of serialization while default, so earlier bodies and
+    # digests are byte-identical.
+    fan_controller: FanController = "integral"
+
+    @model_serializer(mode="wrap")
+    def _omit_default_fan_controller(self, handler):
+        data = handler(self)
+        if self.fan_controller == "integral":
+            data.pop("fan_controller", None)
+            data.pop("fanController", None)
+        return data
 
 
 Parallelism = Literal["independent", "sync_training"]
@@ -191,6 +209,12 @@ class SimState(CamelModel):
     pace_by_position: list[float] = Field(default_factory=list)  # each position alone
     barrier_wait_w: float = 0.0      # GPU watts spent waiting at the barrier
     joules_per_token: float = 0.0    # DC watts over tokens/s; 0 when no tokens
+    # Per position (DCI-096). seat_inlet_c is what cools the position this
+    # tick: room inlet plus the model's preheat on the air servers, the local
+    # coolant temperature on the rack. seat_headroom_c is gpu_throttle_c minus
+    # the position's die temperature; it goes negative above the line.
+    seat_inlet_c: list[float] = Field(default_factory=list)
+    seat_headroom_c: list[float] = Field(default_factory=list)
     # Solder-wear ledger (MODEL.md section 2) for the hottest GPU, counted on
     # the trace up to this tick, in reference cycles. Closed cycles never
     # come back; the open residue can merge into a full cycle later.

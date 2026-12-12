@@ -10,3 +10,17 @@ export type { TourQuestionPanelProps } from "./TourQuestionPanel";
 export { correctIndex, holdsForQuestion, questionOf, spokenAnswer, spokenQuestion, verdict } from "./question";
 export { speak, silence, speechSupported } from "./narration";
 export type * from "./types";
+export {
+  TOUR_ANSWERS_FORMAT,
+  TOUR_ANSWERS_KEY,
+  answerKey,
+  answerList,
+  answersFile,
+  fnv1a,
+  makeAnswer,
+  qhash,
+  recordFirstAnswer,
+  storageAnswerStore,
+  twinFromLocation,
+} from "./tourAnswers";
+export type { TourAnswer, TourAnswerMap, TourAnswerStore } from "./tourAnswers";

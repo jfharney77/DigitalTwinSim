@@ -12,6 +12,19 @@
   ]
  },
  {
+  "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3/raw/main/config.json",
+  "label": null,
+  "publisher": "huggingface.co",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Order of magnitude for DCI-154's estimates: 256 routed experts, about 0.07 MB of KV cache per token at 16-bit"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://investors.delltechnologies.com/news-releases/news-release-details/dell-technologies-accelerates-enterprise-ai-innovation-pc-data",
   "label": "Dell newsroom — announcement at GTC (March 18, 2025; quoted 784 GB, up to 288 GB HBM3e)",
   "publisher": "investors.delltechnologies.com",

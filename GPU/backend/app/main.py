@@ -42,13 +42,21 @@ from .mlp import MATMULS_PER_STEP, analyze_mlp, simulate_mlp
 from .models import (
     CamelModel,
     GpuProfile,
+    PdnLadder,
+    PdnRequest,
+    PdnView,
     SimulateRequest,
     SimulateResponse,
     Summary,
     TuneResult,
+    WearPlanResult,
+    WearPolicy,
     Workload,
 )
-from .profiles import DEFAULT_PROFILE, DEVICE_MATCHES, PROFILES
+from .wearout import plan
+from .profiles import DEFAULT_PROFILE, DEVICE_MATCHES, PDN, PDN_SOURCES, PROFILES
+from .pdn import analyze_pdn, pdn_view, stage_infos
+
 
 app = make_app(
     title="GPU Matmul Visualizer",
@@ -483,6 +491,54 @@ def post_tune(req: SimulateRequest) -> TuneResult:
 
 @app.post("/api/simulate", response_model=SimulateResponse)
 def post_simulate(req: SimulateRequest) -> SimulateResponse:
+    """Every workload, then DCI-118's droop read-out on top when asked: the
+    trace is built exactly as before and only Summary.pdn is added."""
+    workload = req.workload
+    if workload.pdn and req.profile.name not in PDN:
+        raise HTTPException(
+            status_code=422,
+            detail=(f"{req.profile.name} has no power-delivery ladder: pick "
+                    + ", ".join(sorted(PDN))),
+        )
+    resp = _simulate(req)
+    if not workload.pdn:
+        return resp
+    pdn = analyze_pdn(PDN[req.profile.name], resp.trace,
+                      workload.pdn_ramp_ns, workload.pdn_stretch)
+    return resp.model_copy(update={"summary": resp.summary.model_copy(update={"pdn": pdn})})
+
+
+@app.get("/api/pdn/ladders", response_model=list[PdnLadder])
+def get_pdn_ladders() -> list[PdnLadder]:
+    """DCI-118: which profiles carry a power-delivery ladder (all illustrative)."""
+    return [
+        PdnLadder(profile=name, vdd_v=p.vdd_v, tolerance=p.tolerance,
+                  stages=stage_infos(p.stages), source=PDN_SOURCES[name])
+        for name, p in PDN.items()
+    ]
+
+
+@app.post("/api/pdn", response_model=PdnView)
+def post_pdn(req: PdnRequest) -> PdnView:
+    """DCI-118: what if every lane woke at once, on one profile's ladder."""
+    if req.profile not in PDN:
+        raise HTTPException(status_code=404, detail=f"no power-delivery ladder for {req.profile}")
+    return pdn_view(req.profile, PROFILES[req.profile], PDN[req.profile],
+                    req.ramp_ns, PDN_SOURCES[req.profile])
+
+
+@app.post("/api/wear/plan", response_model=WearPlanResult)
+def post_wear_plan(req: WearPolicy) -> WearPlanResult:
+    """DCI-133: clocks per operating state under a lifetime budget, by equal
+    marginal wear per unit of throughput, against one flat clock."""
+    profile = PROFILES.get(req.profile)
+    if profile is None or profile.thermal is None:
+        raise HTTPException(status_code=404, detail=f"no thermal model for {req.profile}")
+    return WearPlanResult(**plan(profile, req.states, req.target_years,
+                                 req.design_life_years, req.f_max))
+
+
+def _simulate(req: SimulateRequest) -> SimulateResponse:
     profile, workload = req.profile, req.workload
     total_cores = profile.total_cores()
     if total_cores < 1:

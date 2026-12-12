@@ -6,13 +6,16 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".session-desc"
+        ".session-desc",
+        ".ring-track",
+        ".ring-notch-label"
       ],
       "text": [
         "Telemetry",
-        "Idle — a launcher on a device with no gaming GPU",
+        "Idle \u2014 a launcher on a device with no gaming GPU",
         "round trip, click to photon",
-        "frames past deadline"
+        "frames past deadline",
+        "One lap of the ring is 42.5 ms, the closed round trip"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -25,11 +28,20 @@
       "name": "phase-degrade",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".ring-queue",
+        ".ring-queue-late",
+        ".ring-slack[data-passed='true']",
+        ".ring-dot",
+        ".ring-tally[data-late='9'][data-sent='133']",
+        ".ring[data-round-trip-us='128583']"
       ],
       "text": [
-        "Degrade — the path narrows and frames miss the deadline",
-        "waiting in the queue"
+        "Degrade \u2014 the path narrows and frames miss the deadline",
+        "waiting in the queue",
+        "3.03 laps of 42.5 ms",
+        "9 late of 133 sent",
+        "tick: the 16 ms slack, passed by 59 ms"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -42,11 +54,64 @@
       "name": "step-8",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".ring[data-laps='1.000']",
+        ".ring-arc[data-stage='downlinkUs'][data-us='13500']",
+        ".ring-dot"
       ],
       "text": [
-        "Photon — the round trip closes at 42.5 ms"
+        "Photon \u2014 the round trip closes at 42.5 ms",
+        "42.5 ms round trip, network 23.5 ms",
+        "one full lap of 42.5 ms",
+        "stage split illustrative"
       ]
+    },
+    {
+      "hash": "#phase=adapt",
+      "name": "phase-adapt",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".ring-tally[data-late='38'][data-sent='241']",
+        ".ring[data-round-trip-us='43250']"
+      ],
+      "text": [
+        "38 late of 241 sent",
+        "1.02 laps of 42.5 ms"
+      ]
+    },
+    {
+      "hash": "#path=wifi-busy&step=8",
+      "name": "path-wifi-busy",
+      "svg": true,
+      "visible": [
+        ".path-picker",
+        ".jitter-panel",
+        ".jitter-table",
+        ".ring[data-round-trip-us='68167']"
+      ],
+      "text": [
+        "Jitter buffer: 41.67 ms",
+        "5 frames at 120 fps",
+        "round trip 68.17 ms"
+      ]
+    },
+    {
+      "hash": "#path=wifi-busy&phase=degrade",
+      "name": "path-wifi-busy-degrade",
+      "svg": true,
+      "visible": [
+        ".jitter-late",
+        ".ring-tally[data-late='5']"
+      ],
+      "text": [
+        "+0.89 beside 5 from the queue"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=path-collapses",
@@ -77,10 +142,11 @@
         ".scenario-sources"
       ],
       "text": [
-        "Collapse — the path falls to 8 megabits per second",
+        "Collapse \u2014 the path falls to 8 megabits per second",
         "11 / 14",
         "507.75 ms",
-        "425 ms"
+        "425 ms",
+        "+337.75 ms past 4 laps, not drawn"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -97,10 +163,10 @@
         ".stat-bad"
       ],
       "text": [
-        "Starve — one frame in three is dropped, every second",
+        "Starve \u2014 one frame in three is dropped, every second",
         "13 / 14",
         "1280 x 720 at 60 fps",
-        "12 · 8 Mbit/s",
+        "12 \u00b7 8 Mbit/s",
         "Documented: NVIDIA asks for at least 15 megabits per second"
       ]
     },
@@ -110,7 +176,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA GeForce NOW · one click, one round trip",
+        "NVIDIA GeForce NOW \u00b7 one click, one round trip",
         "Sources"
       ]
     },
@@ -157,7 +223,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "Photon — the round trip closes at 42.5 ms",
+        "Photon \u2014 the round trip closes at 42.5 ms",
         "The round trip is the budget"
       ],
       "play": {
@@ -165,6 +231,18 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#tour/ping-is-the-mean",
+      "name": "tour-jitter",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Ping is the mean, the buffer pays for the tail"
+      ]
     },
     {
       "hash": "#tour/the-click-leaves",
@@ -195,6 +273,24 @@
         "click": "button:text-is('Step')",
         "watch": ".compare-step >> visible=true",
         "times": 2
+      }
+    },
+    {
+      "hash": "#compare&step=8",
+      "name": "compare-ring",
+      "svg": true,
+      "visible": [
+        ".compare-pane svg >> visible=true",
+        ".ring[data-round-trip-us='42500'][data-laps='1.000'] >> visible=true",
+        ".compare-view:has(.ring[data-round-trip-us='13000'][data-laps='0.306'])"
+      ],
+      "text": [
+        "42.5 ms round trip, network 23.5 ms"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".compare-step >> visible=true",
+        "times": 1
       }
     }
   ]

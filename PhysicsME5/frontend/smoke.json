@@ -143,6 +143,52 @@
       }
     },
     {
+      "hash": "#scenario=distributed-rebuild",
+      "name": "scenario-distributed-rebuild",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active",
+        ".adapt-readout"
+      ],
+      "text": [
+        "ADAPT 8+2 on 24 × 2 TB 10k drives",
+        "Write penalty at this level: ×6",
+        "ADAPT rebuild vs a hot spare",
+        "2.56× faster",
+        "spare space (on every drive)",
+        "k asked"
+      ],
+      "play": {
+        "click": ".playback-row button:text-is('×60')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=cache-failover",
+      "name": "scenario-cache-failover",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active",
+        ".cache-readout",
+        ".cache-curve"
+      ],
+      "text": [
+        "22 × 2 TB 10k drives in RAID 6 with a 1.6 TB read",
+        "read cache hit ratio",
+        "78% when warm",
+        "Dell's cap",
+        "k asked"
+      ],
+      "play": {
+        "click": ".playback-row button:text-is('×60')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
       "hash": "#labs",
       "name": "labs",
       "svg": true,
@@ -153,7 +199,8 @@
       "text": [
         "Pay the write tax",
         "Close the rebuild window",
-        "Size for the worst day"
+        "Size for the worst day",
+        "The smallest read cache"
       ]
     },
     {
@@ -172,6 +219,46 @@
       "play": {
         "click": ".lab-run",
         "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#lab=smallest-read-cache",
+      "name": "lab-smallest-read-cache",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "smallest SSD read"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#run=1.RY7BasMwEET_Zc5bkE0aiq6hhZIacsit9CBL60ZY0ZqV7FJC_r2oFHqbmTcwc4OXPMVP2FtTVSUl1gLbE4LGjQ-y5grb7_78efxn5--FYXEJ4aEzMwgXKfU1V9bJ-UZeDiBcJXCCxfD8aPodCOpieOPtN-wMCGVxygXW3AlhVVej5CHmtmoIvHGuBfb9g1Cjn4eY19rqHeFLdE7iQrs_JvHzcYR9Isg0sXI4RlkK7J6g7MLJ17Zx_wE&t=62",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "t+1.0 h · online · 2.0k IOPS"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
         "times": 1
       }
     }

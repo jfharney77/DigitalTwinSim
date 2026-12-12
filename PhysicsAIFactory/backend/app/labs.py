@@ -89,6 +89,9 @@ def _unfair_inputs(scenario: Scenario) -> int:
         cfg.costs.usd_per_kwh < _STOCK_COST.usd_per_kwh,
         cfg.costs.capex_musd_per_rack < _STOCK_COST.capex_musd_per_rack,
         cfg.costs.amortization_years > _STOCK_COST.amortization_years,
+        # The power cap's physics is part of the world, not the build: a
+        # job that is more memory-bound loses less to a slowed clock.
+        job.mem_bound_fraction > _STOCK_JOB.mem_bound_fraction,
     ]
     return sum(1 for e in easier if e)
 
@@ -225,7 +228,7 @@ def _fair_inputs() -> Criterion:
                 "state per GPU below 10 GB, ramp below 24 h, GPUs below "
                 "1200 W, GPU MTBF above 50000 h, restart below 15 min, energy "
                 "below $0.08/kWh, racks below $3.0M, amortization above 4 "
-                "years."
+                "years, memory-bound share of a step above 0.3."
             ),
             novice=(
                 "You may change how the factory is built — how many racks, "
@@ -236,13 +239,14 @@ def _fair_inputs() -> Criterion:
                 "per GPU below 10 GB, ramp below 24 h, GPUs below 1200 W, GPU "
                 "MTBF (how long one GPU lasts between failures) above 50000 h, "
                 "restart below 15 min, energy below $0.08/kWh, racks below "
-                "$3.0M, amortization above 4 years. The count must be zero. "
+                "$3.0M, amortization above 4 years, memory-bound share of a "
+                "step above 0.3. The count must be zero. "
                 "'Reset to the lab's start' puts everything back."
             ),
             expert=(
                 "Zero world-inputs eased: rate ≤ 200, data ≥ 1.5 GB/s, state ≥ "
                 "10 GB, ramp ≥ 24 h, GPU ≥ 1200 W, MTBF ≤ 50000 h, restart ≥ "
-                "15 min, ≥ $0.08/kWh, ≥ $3.0M/rack, amortization ≤ 4 y."
+                "15 min, ≥ $0.08/kWh, ≥ $3.0M/rack, amortization ≤ 4 y, m ≤ 0.3."
             ),
         ),
     )
@@ -440,10 +444,15 @@ _WARM_EVENTS = [
     SimEvent(at_h=450, action="end-warm-day"),
 ]
 
+# 40 racks, storage sized to feed them (40 × 72 × 1.5 = 4320 GB/s). Since the
+# cap acts through the clock (DCI-084) a hall has to be this overfilled
+# before it fails the work floor: at 16 racks the clock cap still delivers
+# more than 700 effective GPUs. At 40 the clock is on its floor and the cap
+# is shedding work.
 _MEGAWATT_START = Scenario(
     config=FactoryConfig(
-        compute=ComputeBlock(racks=16),
-        data=DataBlock(storage_gbps=1728),
+        compute=ComputeBlock(racks=40),
+        data=DataBlock(storage_gbps=4320),
         facility=FacilityBlock(mw_budget=1.0),
     ),
     job=TrainingJob(),
@@ -460,7 +469,7 @@ MEGAWATT = Lab(
             standard=(
                 "The building gives you 1 MW, and a 200-hour warm spell adds "
                 "0.2 to PUE in the middle of the run. Someone filled the hall "
-                "with 16 racks. Deliver at least 485 effective GPUs of "
+                "with 40 racks. Deliver at least 485 effective GPUs of "
                 "training under that ceiling, then drive the cost per million "
                 "tokens as low as it will go."
             ),
@@ -469,8 +478,8 @@ MEGAWATT = Lab(
                 "the run there is a 200-hour warm spell that makes the "
                 "cooling work harder (PUE, the building's overhead "
                 "multiplier, goes up by 0.2). Someone has filled the hall "
-                "with 16 racks of GPUs, far more than 1 MW can run at full "
-                "speed. Your job: under that same 1 MW, produce at least as "
+                "with 40 racks of GPUs, far more than 1 MW can run even at "
+                "half speed. Your job: under that same 1 MW, produce at least as "
                 "much training as 485 GPUs running flat out for the whole "
                 "run, and then make each million tokens as cheap as you can."
             ),
@@ -528,19 +537,19 @@ MEGAWATT = Lab(
     ],
     objective=Objective(
         label="Cost per million tokens", metric="usdPerMtok", direction="minimize",
-        par=2.36, worst=2.90, unit="$/Mtok",
+        par=2.29, worst=2.90, unit="$/Mtok",
         explain_id="usd-per-mtok", equation=EQ_USD,
     ),
     hints=[
-        L(standard="Step the rack count down from 16 and note delivered work and $/Mtok at each size. Work does not fall as you remove racks — it rises, peaks, and only then falls.",
-          novice="Start at 16 racks and take racks away a few at a time, pressing 'Run and grade' at each size and writing down the 'Delivered work' and 'Cost per million tokens' numbers. Something odd happens: with fewer racks the factory does more work, not less. Keep going until the work number starts to fall again.",
-          expert="Sweep N downward: work(N) is an inverted U under a fixed B."),
-        L(standard="A capped GPU still draws its idle power — 12% of peak here — before it computes anything. Under a fixed ceiling, every extra rack's idle watts come out of every other GPU's clock, so past the cap more silicon means fewer tokens and more amortization to divide them into.",
-          novice="Here is why. A GPU draws some power just for being switched on — 12% of its full power in this model — even when it is doing nothing. When the building's power is the limit, every extra rack uses up part of the 1 MW just for being on, and that power is taken away from all the other GPUs, which have to slow down. So past a certain size, more racks means fewer tokens. And each rack still costs $3.0M, so the cost of every token goes up twice over.",
-          expert="online × u = (P − online × P_idle)/(P_peak − P_idle): decreasing in online once capped."),
-        L(standard="Find the smallest factory that clears 485: 8 racks fits the megawatt all month but falls short; one more rack is capped only during the warm spell. Then trim what is not a GPU — storage draws 10 W per GB/s and only needs to cover racks × 72 × 1.5 GB/s.",
-          novice="Look for the smallest factory that reaches 485. Eight racks fits under 1 MW all month but does not quite make 485. One more rack does — it only gets slowed down during the warm spell. Then stop paying for power that is not GPUs: storage draws 10 W for every GB/s, and it only has to cover the GPUs' appetite, which is racks × 72 × 1.5 GB/s.",
-          expert="N = 9, S ≈ 9 × 72 × 1.5 = 972 GB/s; capped only while warm."),
+        L(standard="Step the rack count down from 40 and note delivered work and $/Mtok at each size. Work does not fall as you remove racks — it rises, peaks near 24 racks, and only then falls. Cost per million tokens falls the whole way down.",
+          novice="Start at 40 racks and take racks away a few at a time, pressing 'Run and grade' at each size and writing down the 'Delivered work' and 'Cost per million tokens' numbers. Something odd happens: with fewer racks the factory does more work, not less, until about 24 racks. After that the work number falls again, but the cost of each million tokens keeps getting better.",
+          expert="Sweep N downward: work(N) is an inverted U peaking where the clock leaves its floor; $/Mtok is monotone in N."),
+        L(standard="The cap lowers GPU clocks first, and power falls faster than speed: power goes as clock to the 2.5, and 30% of each step waits on memory and does not slow at all. Down to half clock, more racks at lower clocks do more work per watt. Below half clock this model stops slowing and sheds work instead, and every GPU still draws its idle power — 12% of peak — so past about 24 racks each extra rack's idle watts come out of the others' work. On either side every rack costs $3.0M, and under a fixed megawatt the tokens it adds do not pay for it.",
+          novice="Here is why. When the building's power is the limit, the GPUs are slowed down, and a slowed GPU saves a lot of power for a small loss of speed. So up to a point, more GPUs running slower do more work on the same 1 MW. But this model will not slow a GPU below half speed, and a GPU draws some power just for being switched on — 12% of its full power — even when it is doing nothing. Past about 24 racks, every extra rack uses up part of the 1 MW just for being on, and the others have to stop working to make room. And each rack costs $3.0M whichever side you are on, so every rack you add past the first few makes each token dearer.",
+          expert="Capped: P = N(P_idle + ΔP·u·φ^2.5), work ∝ N·u/((1 − m)/φ + m). At φ = 0.5 the cap sheds u and work falls in N."),
+        L(standard="Find the smallest factory that clears 485: 8 racks fits the megawatt all month but falls short; one more rack is capped only during the warm spell, at about 95% clock. Then trim what is not a GPU — storage draws 10 W per GB/s and only needs to cover racks × 72 × 1.5 GB/s.",
+          novice="Look for the smallest factory that reaches 485. Eight racks fits under 1 MW all month but does not quite make 485. One more rack does — it only gets slowed down during the warm spell, and only by about 5%. Then stop paying for power that is not GPUs: storage draws 10 W for every GB/s, and it only has to cover the GPUs' appetite, which is racks × 72 × 1.5 GB/s.",
+          expert="N = 9, S ≈ 9 × 72 × 1.5 = 972 GB/s; capped only while warm, φ ≈ 0.95."),
     ],
     start=_MEGAWATT_START.model_dump(by_alias=True),
 )
@@ -748,9 +757,13 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
         "the comfortable 8 racks": _with(
             _MEGAWATT_START, compute=ComputeBlock(racks=8),
             data=DataBlock(storage_gbps=900)),
-        "overshoot to 12 racks": _with(
-            _MEGAWATT_START, compute=ComputeBlock(racks=12),
-            data=DataBlock(storage_gbps=1296)),
+        "overfill to 44 racks": _with(
+            _MEGAWATT_START, compute=ComputeBlock(racks=44),
+            data=DataBlock(storage_gbps=4752)),
+        "a job that barely feels the clock": _with(
+            _MEGAWATT_START, compute=ComputeBlock(racks=9),
+            data=DataBlock(storage_gbps=972),
+            job=TrainingJob(mem_bound_fraction=0.9)),
         "buy a bigger feed": _with(
             _MEGAWATT_START, facility=FacilityBlock(mw_budget=2.5)),
         "skip the weather": _with(

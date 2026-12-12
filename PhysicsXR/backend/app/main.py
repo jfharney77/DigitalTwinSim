@@ -12,10 +12,11 @@ from fastapi import HTTPException
 from twinkit.api import Level, make_app
 from twinkit.labs import Lab, LabResult
 
-from .anatomy import ANATOMY
+from .anatomy import ANATOMY, anatomy_for
 from .constants import CONSTANTS, PSU_CURVE_SOURCE, PSU_EFFICIENCY_CURVE
 from .engine import simulate
 from .labs import LABS, LABS_BY_ID, grade_scenario
+from .lesson import annotate
 from .leveling import leveled, leveled_all
 from .models import (
     ChassisMap,
@@ -27,6 +28,7 @@ from .models import (
     WorkloadPreset,
 )
 from .presets import CONFIG_PRESETS, EXPLAINS, GUIDED_SCENARIOS, WORKLOAD_PRESETS
+from .spares import SparesPlan, SparesRequest, plan as spares_plan
 from .validation import validate
 
 app = make_app(
@@ -36,8 +38,10 @@ app = make_app(
 
 
 @app.get("/api/anatomy", response_model=ChassisMap)
-def get_anatomy(level: int = Level) -> ChassisMap:
-    return leveled(ANATOMY, level)
+def get_anatomy(level: int = Level, platform: str = "") -> ChassisMap:
+    """The chassis map. ``platform=xr7620`` selects that server's map; any
+    other value, or none, is the sled the other two platforms share."""
+    return leveled(anatomy_for(platform), level)
 
 
 @app.get("/api/constants")
@@ -75,6 +79,7 @@ def get_explain(level: int = Level) -> list[Explain]:
 
 def _run(scenario: Scenario) -> SimResponse:
     trace, log, summary = simulate(scenario)
+    log, summary = annotate(scenario, log, summary, trace)
     return SimResponse(
         validations=validate(scenario),
         trace=trace,
@@ -95,6 +100,24 @@ def get_simulate() -> SimResponse:
     from .presets import CELL_SITE, RAN
 
     return _run(Scenario(config=CELL_SITE, workload=RAN))
+
+
+# --- Spares kit (DCI-074) -----------------------------------------------------
+# A separate route, not a Summary field: the planner reads the engine's
+# answers and never alters them, so /api/simulate stays byte-identical.
+
+@app.post("/api/spares", response_model=SparesPlan)
+def post_spares(request: SparesRequest) -> SparesPlan:
+    return spares_plan(request.scenario, request.site, request.costs)
+
+
+@app.get("/api/spares", response_model=SparesPlan)
+def get_spares() -> SparesPlan:
+    """The default build at the default site: six servers, a visit every
+    90 days."""
+    from .presets import CELL_SITE, RAN
+
+    return spares_plan(Scenario(config=CELL_SITE, workload=RAN))
 
 
 # --- Graded labs (docs/LAB_PATTERN.md) --------------------------------------

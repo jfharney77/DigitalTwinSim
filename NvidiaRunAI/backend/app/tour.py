@@ -1,6 +1,6 @@
 """Guided tour of the NVIDIA Run:ai twin, as data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats that
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: ten beats that
 start on the whole map, go down from the projects and their quotas to the
 pool they share, follow ten GPUs out on loan and eight of them back, and
 come out again on the day's ledger. The frontend player owns the clock;
@@ -36,8 +36,16 @@ from twinkit.tour import (
     whole_map,
 )
 
+from .checkpoint_day import checkpoint_model
 from .leveling import L
 from .models import PoolAnatomy
+
+#: The checkpoint-interval figures one beat quotes (DCI-104), read from the
+#: model the trace page serves so the narration cannot drift from it.
+_CK = checkpoint_model()
+_IN_QUOTA_HOURS = next(
+    r.optimal_interval_minutes for r in _CK.rows if r.quota_state == "inquota"
+) / 60
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "borrowed-then-returned"
@@ -374,6 +382,72 @@ def build_tour(anatomy: PoolAnatomy) -> Tour:
             layer_reveal=_SUPPLY,
             trace_cursor=6,
             duration_ms=24_000,
+        ),
+        TourStep(
+            id="how-often-to-save",
+            title="How often to save depends on who can stop you",
+            script=L(
+                novice=(
+                    f"Could the sweep have lost less? Saving is not free. "
+                    f"Say each save stops the work for {_CK.write_minutes} "
+                    f"minutes. Save too often and the time goes on saving. "
+                    f"Save too seldom and a stop throws a lot away. The "
+                    f"best gap depends on how often you expect to be "
+                    f"stopped. A job on borrowed GPUs can be stopped at any "
+                    f"moment. If that happens about every "
+                    f"{_CK.borrow_mean_minutes} minutes, the best gap is "
+                    f"about {_CK.borrower_interval_minutes} minutes, and a "
+                    f"stop then costs {_CK.expected_loss_minutes:g} minutes "
+                    f"of work on average, where a save every "
+                    f"{_CK.fixed_interval_minutes} costs "
+                    f"{_CK.fixed_expected_loss_minutes:g}. A job inside its "
+                    f"own team's share is stopped only by a broken GPU, "
+                    f"which is rare, and for it the same sum says to save "
+                    f"less than once a day. These figures are guesses, and "
+                    f"this day has only one stop in it."
+                ),
+                standard=(
+                    f"The sweep's loss was set by its interval. If a write "
+                    f"takes {_CK.write_minutes} minutes and a borrower is "
+                    f"reclaimed on average every {_CK.borrow_mean_minutes}, "
+                    f"the waste is the share of time spent writing plus the "
+                    f"expected loss, and it is least at Young's interval, "
+                    f"the square root of 2 x {_CK.write_minutes} x "
+                    f"{_CK.borrow_mean_minutes}: about "
+                    f"{_CK.borrower_interval_minutes} minutes. A reclaim "
+                    f"then costs half an interval on average, "
+                    f"{_CK.expected_loss_minutes:g} minutes of work against "
+                    f"{_CK.fixed_expected_loss_minutes:g} at the sweep's "
+                    f"{_CK.fixed_interval_minutes}. Run this day at "
+                    f"{_CK.borrower_interval_minutes} minutes and the sweep "
+                    f"loses {_CK.lost_gpu_minutes} GPU-minutes where it "
+                    f"lost {_CK.fixed_lost_gpu_minutes}, but that is one "
+                    f"draw: the reclaim happened to land soon after a "
+                    f"write. Inside quota only hardware interrupts a "
+                    f"workload, and the same formula gives "
+                    f"{_IN_QUOTA_HOURS:.1f} hours for 8 GPUs. The write "
+                    f"time, the reclaim interval and the GPU failure "
+                    f"interval are estimates. The trace page plays this "
+                    f"day under its checkpoint switch."
+                ),
+                expert=(
+                    f"Young: sqrt(2 x {_CK.write_minutes} x "
+                    f"{_CK.borrow_mean_minutes}) = "
+                    f"{_CK.borrower_interval_minutes} min while borrowing, "
+                    f"{_IN_QUOTA_HOURS:.1f} h in quota. Expected loss "
+                    f"{_CK.expected_loss_minutes:g} vs "
+                    f"{_CK.fixed_expected_loss_minutes:g} min. Inputs are "
+                    f"estimates; one reclaim."
+                ),
+            ),
+            camera=frame("kai-scheduler", *_PROJECTS, *_QUEUES, "node-pool", *_NODES, "checkpoint-store"),
+            region_ids=[
+                "kai-scheduler", "node-pool", "project-nlp", "node-3", "node-4",
+                "project-vision", "queue-vision", "checkpoint-store",
+            ],
+            layer_reveal=_SUPPLY,
+            trace_cursor=6,
+            duration_ms=28_000,
         ),
         TourStep(
             id="resumed-inside-quota",

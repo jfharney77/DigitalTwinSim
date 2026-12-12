@@ -3,6 +3,7 @@ import { fetchAnatomy, fetchNamespace, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { ProtectionPage } from "./components/ProtectionPage";
 import { ClusterView } from "./components/ClusterView";
 import { NamespaceControls } from "./components/NamespaceControls";
 import { NamespaceCounters } from "./components/NamespaceCounters";
@@ -18,13 +19,14 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "namespace" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "namespace" | "anatomy" | "components" | "usecases" | "protection" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
+  if (h.startsWith("#protection")) return "protection";
   if (h.startsWith("#tour")) return "tour";
   return "namespace";
 }
@@ -49,6 +51,7 @@ const PAGE_HASH: Record<Page, string> = {
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
+  protection: "protection",
   tour: "tour",
 };
 
@@ -69,7 +72,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|protection|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -228,6 +231,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "protection" ? "active" : ""}
+            onClick={() => setPage("protection")}
+          >
+            Protection odds
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -246,6 +255,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "protection" && <ProtectionPage />}
 
       {page === "tour" && (
         <div className="tour-page">

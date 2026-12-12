@@ -5,6 +5,10 @@ export type Heatsink = "standard" | "high-performance";
 export type FanKit = "standard" | "gold";
 export type Chassis = "12x3.5" | "24x2.5" | "16xE3.S";
 export type Redundancy = "1+0" | "1+1";
+export type PsuMode = "shared" | "hot-spare";
+export type PsuId = "psu-a" | "psu-b";
+export type PsuStatus = "active" | "asleep" | "failed" | "off";
+export type FanController = "integral" | "pi" | "pi-fixed";
 
 export const CPU_TDP_TIERS = [125, 150, 185, 205, 250, 270, 300, 330, 350];
 export const PSU_CAPACITIES = [800, 1100, 1400, 2400];
@@ -24,6 +28,16 @@ export interface ServerConfig {
   psuCount: number;
   psuCapacityW: number;
   redundancy: Redundancy;
+  // Hot spare (DCI-065). All three are absent on a build that leaves them
+  // at their defaults (shared, psu-a, 0 W); see hotSpare.ts normalizeConfig.
+  psuMode?: PsuMode;
+  primaryPsu?: PsuId;
+  psuSleepW?: number;
+  // Fan loop (DCI-098). All three are absent on a build that leaves them at
+  // their defaults (integral, 0 s, 0 s); see fanLoop.ts normalizeFanLoop.
+  fanController?: FanController;
+  sensorLagS?: number;
+  fanLagS?: number;
 }
 
 export interface Workload {
@@ -33,11 +47,20 @@ export interface Workload {
   gpuPct: number;
 }
 
+export type RecirculationMode = "fixed" | "aisle";
+
 export interface Environment {
   inletC: number;
   altitudeM: number;
   recirculationPct: number;
   blockedIntakePct: number;
+  // Contained aisle (DCI-078). All four are absent on an environment that
+  // leaves them at their defaults (fixed, 20, 1.0, 0.03 m²); see aisle.ts
+  // normalizeEnvironment.
+  recirculationMode?: RecirculationMode;
+  rowServers?: number;
+  supplyRatio?: number;
+  leakAreaM2?: number;
 }
 
 export type EventAction =
@@ -47,7 +70,9 @@ export type EventAction =
   | "kill-psu"
   | "set-inlet"
   | "set-recirculation"
-  | "set-blocked-intake";
+  | "set-blocked-intake"
+  | "set-supply-ratio"
+  | "set-leak-area";
 
 export interface SimEvent {
   atS: number;
@@ -108,6 +133,19 @@ export interface SimState {
   gpuThrottling: boolean;
   perfLostPct: number;
   regionTemps: Record<string, number>;
+  // Present only on a hot-spare build's trace: [PSU 1, PSU 2].
+  spareAwake?: boolean;
+  psuLoadsPct?: number[];
+  psuStatus?: PsuStatus[];
+  // Present only in aisle mode (DCI-078). The camel-case alias of the
+  // backend's "_m3s" is "M3S".
+  aislePressurePa?: number;
+  recircPct?: number;
+  recircM3S?: number;
+  bypassM3S?: number;
+  aisleSupplyM3S?: number;
+  aisleServerM3S?: number;
+  aisleBistable?: boolean;
 }
 
 export interface LogEntry {
@@ -232,4 +270,50 @@ export interface AirFieldResponse {
   rowFan: number[];
   kernels: AirKernel[];
   frames: AirFrame[];
+}
+
+// --- Why the fans hunt (DCI-098), POST /api/fanloop -----------------------
+
+export interface FanLoopRun {
+  controller: FanController;
+  fanRpmPct: number[];
+  cpuTempC: number[];
+  reversals: number;
+  fanEnergyKj: number;
+  peakCpuC: number;
+  throttleS: number;
+  shutdown: boolean;
+  settledAtS: number;
+}
+
+export interface LoopMargin {
+  controller: FanController;
+  lags: string;
+  gain: number;
+  crossoverRadS: number;
+  phaseMarginDeg: number;
+  gainMarginDb: number | null;
+  stable: boolean;
+}
+
+export interface FanLoopPrediction {
+  atS: number;
+  fanRpmPct: number;
+  plantGainKPerPct: number;
+  kp: number;
+  tauS: number;
+  poleModulus: number;
+  periodS: number | null;
+  dampingRatio: number;
+  envelopeSettleS: number;
+  realPoleGainBound: number;
+  measuredPeriodS: number | null;
+  margins: LoopMargin[];
+}
+
+export interface FanLoopResponse {
+  scenario: Scenario;
+  runs: FanLoopRun[];
+  prediction: FanLoopPrediction;
+  note: string;
 }

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 
@@ -35,7 +35,14 @@ class Constant(CamelModel):
 
 # --- Configuration ---------------------------------------------------------
 
-Platform = Literal["xr8000", "xr4000"]
+Platform = Literal["xr8000", "xr4000", "xr7620"]
+# PowerEdge XR7620 only (DCI-107). Which side the chassis is cabled from
+# picks the restriction tables; the double-width card and the optics are
+# rows in them. See ``xr7620_rules.py`` for what was and was not verified.
+Access = Literal["front", "rear"]
+GpuModel = Literal["a30", "a100", "a800", "intel-300", "l40s"]
+Optics = Literal["none", "qsfp70", "qsfp85", "sfp"]
+StorageMedia = Literal["e3s", "u2-nvme", "micron-7400-480", "micron-7400-960"]
 DriveType = Literal["ssd", "hdd"]
 ThermalConfig = Literal["standard", "extended"]
 Redundancy = Literal["1+0", "1+1"]
@@ -49,6 +56,11 @@ Redundancy = Literal["1+0", "1+1"]
 PLATFORM_TDP_TIERS: dict[str, list[int]] = {
     "xr8000": [125, 150, 185, 205],
     "xr4000": [65, 80, 100, 122],
+    # The XR7620 takes two Xeon Scalable processors. These are the wattages
+    # DCI-107 quotes from its technical guide (Silver 4509Y 125 W, a 165 W
+    # part, Gold 6526Y 195 W, Gold 6448Y 225 W); the guide's Table 3 was not
+    # re-read, so this is not claimed to be its full list.
+    "xr7620": [125, 165, 195, 225],
 }
 # Modeled PSU classes. On the real XR8000r the AC options are 1400 W
 # (Platinum, 100–240 V; derated to 1050 W at 100–120 V) and 1800 W
@@ -58,6 +70,10 @@ PSU_CAPACITIES = [800, 1100, 1400]
 # XR8000 sleds have 8 DDR5 slots; XR4000 sleds have 4 DDR4 slots
 # (Dell PowerEdge XR-Series spec sheet, Jan 2026).
 DIMM_COUNTS = [2, 4, 8]
+
+
+# DCI-098: which fan law the engine runs (twinkit/fancontrol.py).
+FanController = Literal["integral", "pi", "pi-fixed"]
 
 
 class ServerConfig(CamelModel):
@@ -72,6 +88,28 @@ class ServerConfig(CamelModel):
     psu_count: int = Field(2, ge=1, le=2)
     psu_capacity_w: int = 1400    # one of PSU_CAPACITIES
     redundancy: Redundancy = "1+1"
+    # --- PowerEdge XR7620 only; the other platforms ignore these ----------
+    access: Access = "front"
+    # Double-width, full-length cards. The guide allows two; the field
+    # admits more so that the rule can say why a third is refused.
+    accels_double_wide: int = Field(0, ge=0, le=4)
+    gpu_model: GpuModel = "a30"
+    optics: Optics = "sfp"
+    storage_media: StorageMedia = "e3s"
+    # Fan loop (DCI-098). "integral" is the law every earlier trace used
+    # (rpm += kp × error, an integral controller); "pi" is a PI whose gain
+    # is scheduled on the engine's own plant; "pi-fixed" one fixed gain.
+    # Left out of serialization while default, so earlier bodies and
+    # digests are byte-identical.
+    fan_controller: FanController = "integral"
+
+    @model_serializer(mode="wrap")
+    def _omit_default_fan_controller(self, handler):
+        data = handler(self)
+        if self.fan_controller == "integral":
+            data.pop("fan_controller", None)
+            data.pop("fanController", None)
+        return data
 
 
 class Workload(CamelModel):
@@ -162,6 +200,8 @@ class SimState(CamelModel):
     io_power_w: float
     platform_power_w: float
     fan_power_w: float
+    # Double-width cards (XR7620); 0 on the other platforms. Inside the sum.
+    gpu_power_w: float = 0.0
     dc_power_w: float
     # Wall side — including the feed the R760 never has to think about.
     ac_power_w: float
@@ -175,9 +215,17 @@ class SimState(CamelModel):
     alive_fans: int
     airflow_cfm: float
     fouling_pct: float        # filter fouling, as % airflow resistance added
+    # What the fans would draw for this tick's airflow through a clean
+    # filter (W), so fan_power_w - fan_power_clean_w is what the dust adds.
+    # Not a term of the power balance: it is a what-if, and nothing sums it.
+    fan_power_clean_w: float = 0.0
+    # True when the fans are at their cap. The airflow is then short, not
+    # held, and the dust costs temperature instead of watts.
+    fan_ceiling: bool = False
     inlet_effective_c: float
     cpu_temp_c: float
     accel_temp_c: float
+    gpu_temp_c: float = 0.0   # a double-width card; with none fitted, the air behind the processors
     drive_temp_c: float
     exhaust_c: float
     delta_t_c: float
@@ -186,6 +234,8 @@ class SimState(CamelModel):
     accel_throttling: bool
     perf_lost_pct: float           # CPU clock clipped by its throttle clamp
     accel_perf_lost_pct: float     # accelerator clipped by its throttle clamp
+    gpu_throttling: bool = False
+    gpu_perf_lost_pct: float = 0.0  # double-width cards clipped by their clamp
     storage_perf_lost_pct: float   # vibration tax on spinning drives
     # Region id → temperature, for the chassis coloring. Keys must exist
     # in the anatomy (asserted in tests).
@@ -206,6 +256,13 @@ class Summary(CamelModel):
     throttle_seconds: int
     shutdown: bool
     shutdown_reason: str = ""
+    # XR7620 only: the inlet ceiling Dell's restriction tables give this
+    # build at the scenario's altitude, the part that sets it and the table.
+    # None on the other platforms, and when a part is refused or not listed.
+    ceiling_c: float | None = None
+    ceiling_part: str = ""
+    ceiling_table: str = ""
+    ceiling_note: str = ""
 
 
 class SimResponse(CamelModel):

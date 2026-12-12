@@ -139,6 +139,53 @@ verifier) and frames both sides of the edge; the longest stage has a beat; the
 measuring beat says at every level that the measurement is taken on the
 device.
 
+## The blind window (DCI-155)
+
+The trace treats the 24-hour schedule as its worst case. `backend/app/window.py`
+gives the whole distribution of the **blind window**, the time from the
+alteration to the first verdict that sees it, and `POST /api/window`
+(`intervalH`, `bootsPerDay`, `offlineShare`) serves it to the Blind window
+panel beside the counters; `GET /api/window` serves the worked table.
+
+Model: the alteration lands at a uniform point of the interval T; boots are
+random (Poisson) and each is followed 15 minutes later by a check; every
+check independently fails offline with probability q and is not retried
+early. The survival function has a closed form, so the mean and percentiles
+are exact; `simulate_window` (seeded, its own splitmix64 generator so the
+module stays pure) is the cross-check.
+
+| Interval | Boots | Offline q | Mean h | p95 h |
+|---|---|---|---|---|
+| 24 | none | 0 | 12.0 | 22.8 |
+| 24 | daily | 0 | 8.92 | 21.1 |
+| 24 | weekly | 0 | 11.5 | 22.6 |
+| 24 | none | 0.3 | 22.3 | 63.2 |
+| 24 | daily | 0.3 | 14.1 | 40.0 |
+| 12 | none | 0.3 | 11.1 | 31.6 |
+| 8 | none | 0.3 | 7.43 | 21.1 |
+| 4 | none | 0.3 | 3.71 | 10.5 |
+
+`interval_for(8, q=0.3)` gives 8 h at three checks a device a day.
+
+What the pages read on 2026-12-10 say, and what the panel labels:
+
+- **Interval:** 24 hours by default (Trusted Device guide, BIOS verification
+  page). Allowed values were not found; other intervals are what-ifs.
+- **Boot check:** "A security assessment will run fifteen minutes after
+  Windows startup" (KB 000225839). That it includes BIOS verification is the
+  twin's reading of the same article's no-network log ("BIOS Verification :
+  13"). Labelled an inference.
+- **Offline:** code 13, Network Connectivity Error (KB 000225839, KB 000130811).
+- **Retry after code 13:** not documented. `mean_with_retry` (T/2 + q·d) is a
+  design option, named as such.
+
+`GET /api/verify?scenario=offline-laptop` (`#scenario=offline-laptop` in the
+UI; `GET /api/scenarios` lists the ids) plays one missed check: the scheduled
+check finds the laptop offline (new phase `offline`, code 13, no verdict, the
+stale pass stands), and the next check a day later fails the image. The
+alteration goes unseen 41.6 hours instead of 17.6. The default trace's answer
+is unchanged: the response's `scenario` key is omitted when unset.
+
 ## Sourced, illustrative, unpublished
 
 **Sourced from Dell** (URLs in `anatomy.py` `sources`):

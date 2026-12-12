@@ -28,9 +28,11 @@ def test_closed_loop_converges_and_is_deterministic():
     # sawtooth and the residual rings on the way down. Re-pinned December
     # 2026 (PhysicsCDU's counterflow exchanger, DCI-018): 40 °C water alone
     # is absorbed, so the preset day also starves the facility branch to 18%
-    # at 300 s, and the loop takes 16 passes.
+    # at 300 s, and the loop takes 16 passes. Re-pinned 2026-12-10
+    # (DCI-125): PhysicsCDU now reads Dow's 30% propylene-glycol table every
+    # tick, and the same preset day takes 17 passes.
     assert first.converged and 1 < first.iterations <= K.value("fixed_point_max_iter")
-    assert first.iterations == 16
+    assert first.iterations == 17
     assert first.residual_history[-1] < 0.005
     # It rings, but inside a shrinking envelope: each third of the history
     # peaks lower than the one before.

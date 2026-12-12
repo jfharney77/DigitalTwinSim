@@ -7,6 +7,12 @@ from __future__ import annotations
 
 from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
+from .rebalance import plan as _rebalance_plan
+
+# The rebalance step's duration and orders (DCI-124), computed, so the last
+# card cannot drift from the engine.
+_JOB = _rebalance_plan()
+_BY = {o.id: o for o in _JOB.orders}
 
 USE_CASES: list[UseCase] = [
     UseCase(
@@ -391,6 +397,168 @@ USE_CASES: list[UseCase] = [
             Stat(label="Largest directory", value="None: the namespace has no directories"),
             Stat(label="Rename", value="Copy and delete, per object, not atomic"),
             Stat(label="What stays on file storage", value="Workloads that need rename, locks or a shared tree"),
+        ],
+    ),
+    UseCase(
+        id="growing-a-training-lake",
+        title="Growing a 480 TB training lake",
+        summary=(
+            "A perception team's bucket has filled eight nodes and eight "
+            "more are added while training runs keep reading. The sizes "
+            "are the trace's own and the copy rate is illustrative. "
+            "Representative, not a named customer."
+        ),
+        narrative=[
+            L(
+                standard=(
+                    "The lake holds 480 TB of frames in 640 TB of raw space "
+                    "on eight nodes, two fragments of every chunk on each. "
+                    "Doubling the cluster moves half of each chunk's "
+                    f"fragments: {_JOB.moved_tb} TB in all, "
+                    f"{_JOB.per_node_tb} TB out of each old node and "
+                    f"{_JOB.per_node_tb} TB into each new one. No key "
+                    "changes, which is the trace's rebalance step. What the "
+                    "step does not show is that the copy takes time. At an "
+                    f"illustrative {_JOB.mb_s_per_node} MB/s into each new "
+                    f"node it takes {_JOB.hours:.1f} hours. Dell publishes "
+                    "no Smart Rebalance rate, and a real rebalance shares "
+                    "the network with the training reads."
+                ),
+                novice=(
+                    "The team's storage holds 480 terabytes of pictures on "
+                    "eight servers, and it is nearly full. Eight more "
+                    "servers are added. To use them, half of the stored "
+                    f"pieces have to be copied across: {_JOB.moved_tb} "
+                    f"terabytes, {_JOB.per_node_tb} from each old server "
+                    "to each new one. No picture's name changes, and the "
+                    "training programs keep reading the whole time. What "
+                    "takes planning is the time. If each new server takes "
+                    f"in {_JOB.mb_s_per_node} megabytes a second, the copy "
+                    f"runs for about {_JOB.hours:.1f} hours. That speed is "
+                    "an example. Dell does not publish one, and the copy "
+                    "has to share the network with the training programs."
+                ),
+                expert=(
+                    f"480 TB in 640 TB raw on 8 nodes. Doubling moves "
+                    f"{_JOB.moved_tb} TB, {_JOB.per_node_tb} TB per node, "
+                    f"0 keys. {_JOB.hours:.1f} h at an illustrative "
+                    f"{_JOB.mb_s_per_node} MB/s per new node; Dell publishes "
+                    "no rate, and foreground reads compete."
+                ),
+            ),
+            L(
+                standard=(
+                    "During those hours the old protection holds. A chunk "
+                    f"survives {_JOB.tolerance_after} node losses only when "
+                    "all eight of its moved fragments have landed, and "
+                    f"{_JOB.tolerance_during} until then. The order of the "
+                    "moves decides how long a chunk waits. Fragment by "
+                    "fragment across all chunks, no chunk is finished "
+                    "before seven eighths of the job is done, and the mean "
+                    f"wait is {_BY['index'].exposure_hours:.1f} hours. "
+                    "Independent workers picking moves at random do little "
+                    f"better, {_BY['random'].exposure_hours:.1f} hours. "
+                    "Moving eight chunks at a time, all their fragments "
+                    "together, finishes chunks from the first hour and the "
+                    f"mean wait is {_BY['chunk'].exposure_hours:.1f} hours, "
+                    "half the job. Eight consecutive chunks take the same "
+                    "from every old node and give the same to every new "
+                    "one, so the batch keeps all sixteen nodes equally "
+                    "busy."
+                ),
+                novice=(
+                    "While the copy runs, a block of data is exactly as "
+                    f"safe as it was before: it can lose "
+                    f"{_JOB.tolerance_during} servers. It becomes safer, "
+                    f"able to lose {_JOB.tolerance_after}, only when all "
+                    "eight of its moving pieces have arrived. So the order "
+                    "of the copying decides how long each block waits. "
+                    "Copy one piece of every block, then a second piece of "
+                    "every block, and nothing is finished until the job is "
+                    "nearly over: the average wait is "
+                    f"{_BY['index'].exposure_hours:.1f} hours. Copy pieces "
+                    "in no particular order and it is "
+                    f"{_BY['random'].exposure_hours:.1f} hours. Copy all "
+                    "the pieces of eight blocks, then the next eight, and "
+                    "blocks are finished steadily from the first hour: "
+                    f"{_BY['chunk'].exposure_hours:.1f} hours on average, "
+                    "half the job."
+                ),
+                expert=(
+                    f"Tolerance stays {_JOB.tolerance_during} until a "
+                    "chunk's eighth fragment lands. Mean wait: index order "
+                    f"{_BY['index'].exposure_hours:.1f} h (15/16), random "
+                    f"{_BY['random'].exposure_hours:.1f} h (8/9), eight "
+                    f"chunks at a time {_BY['chunk'].exposure_hours:.1f} h "
+                    "(1/2). A batch of eight loads all sixteen nodes "
+                    "alike."
+                ),
+            ),
+            L(
+                standard=(
+                    "Read the result for what it is. The three orders are "
+                    "this twin's model on its own round-robin placement; "
+                    "Dell does not publish ObjectScale's placement rule or "
+                    "how Smart Rebalance schedules its moves, so this is "
+                    "not a description of the product. The ratio between "
+                    "the orders does not depend on the rate. And hours at "
+                    "the lower tolerance are not a chance of losing data: "
+                    "that needs a node failure rate and a repair model, "
+                    "which this twin does not have."
+                ),
+                novice=(
+                    "Be careful what this shows. The three orders are ones "
+                    "this twin made up, on its own simple way of spreading "
+                    "pieces over servers. Dell does not say how its "
+                    "product spreads pieces or what order it copies them "
+                    "in, so this is not a claim about the product. The "
+                    "comparison between the orders holds at any copying "
+                    "speed. And the hours are not a chance of losing "
+                    "data. Working that out needs to know how often "
+                    "servers fail and how fast they are repaired, and this "
+                    "twin does not model either."
+                ),
+                expert=(
+                    "The orders are the twin's model on round-robin "
+                    "placement, not Smart Rebalance's scheduler. The ratio "
+                    "is rate-free. Hours at lower tolerance are not a loss "
+                    "probability; no failure or repair model here."
+                ),
+            ),
+        ],
+        config=[
+            UseCaseItem(
+                category_id="scale", option_id="add-nodes-rebalance", qty=8,
+                rationale="Eight nodes join; the chunk table is rewritten and no key changes.",
+            ),
+            UseCaseItem(
+                category_id="scale", option_id="rebalance-order", qty=1,
+                rationale="Chunks are moved eight at a time, so each one waits half the job on average.",
+            ),
+            UseCaseItem(
+                category_id="protection", option_id="ec-12-4", qty=1,
+                rationale="Sixteen fragments on sixteen nodes is one per node once the move is done.",
+            ),
+            UseCaseItem(
+                category_id="namespace", option_id="flat-keys", qty=1,
+                rationale="Training runs keep reading by the same keys throughout.",
+            ),
+        ],
+        outcomes=[
+            Stat(label="Data moved", value=f"{_JOB.moved_tb} TB, {_JOB.per_node_tb} TB per node"),
+            Stat(
+                label="Time to move it",
+                value=f"{_JOB.hours:.1f} hours at {_JOB.mb_s_per_node} MB/s per new node (illustrative rate)",
+            ),
+            Stat(
+                label="Mean wait for the wider protection",
+                value=(
+                    f"{_BY['chunk'].exposure_hours:.1f} hours by chunk, "
+                    f"{_BY['random'].exposure_hours:.1f} at random, "
+                    f"{_BY['index'].exposure_hours:.1f} by fragment index"
+                ),
+            ),
+            Stat(label="Keys changed", value="0"),
         ],
     ),
 ]

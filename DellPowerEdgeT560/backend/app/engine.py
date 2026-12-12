@@ -37,8 +37,31 @@ fan duty and time of day.
 
 from __future__ import annotations
 
+from .acoustics import (
+    ABSORPTION_URL,
+    ROOM_EQUATION_URL,
+    box_surface,
+    critical_distance,
+    energy_sum,
+    lp_free,
+    lp_reverberant,
+    lp_room,
+    room_constant,
+)
 from .leveling import L
-from .models import AcousticRow, CategoryLimit, DayState, SupplyRow
+from .models import (
+    AcousticRow,
+    BystanderCheck,
+    CategoryLimit,
+    DayState,
+    Listener,
+    ListenerResponse,
+    ListenerStep,
+    RoomModel,
+    RoomOffset,
+    SourceLink,
+    SupplyRow,
+)
 
 FANS = [f"fan-{i}" for i in range(1, 9)]
 CPUS = ["cpu-1", "cpu-2"]
@@ -952,3 +975,238 @@ def simulate() -> list[DayState]:
             elapsed_minutes=720,
         ),
     ]
+
+
+# --- DCI-120: what a person hears at their chair ------------------------------
+#
+# Everything above judges sound power, which belongs to the machine. This
+# section turns it into sound pressure at a chair, which belongs to the room
+# and the distance as well. It is served by its own route and adds nothing to
+# ``simulate()``: the office-day trace is the same bytes it was.
+
+#: Dell's bystander sound pressure (LpA,m, dB) for the two warm rows of Table
+#: 19, by column: (idle at 28 °C, maximum loading at 35 °C). The 25 °C pair is
+#: in ``_ACOUSTICS``. Re-read on 2026-12-10 in a reseller-hosted copy of the
+#: guide's Rev. A02 (February 2024); Dell's own Rev. A04 returned HTTP 403.
+_BYSTANDER_WARM = {
+    "Minimum": (42, 59),
+    "Basic": (42, 61),
+    "Mainstream": (43, 71),
+    "Feature Rich": (45, 58),
+    "Hilltop": (47, 72),
+}
+
+#: Where Table 19 was re-read for this section.
+T560_GUIDE_A02_MIRROR_URL = "https://26327232.fs1.hubspotusercontent-eu1.net/hubfs/26327232/Bytestock/Product%20Literature/DELL%2016th%20Generation/poweredge-t560-technical-guide.pdf"  # noqa: E501
+T560_GUIDE_URL = "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-t560-technical-guide.pdf"  # noqa: E501
+
+#: The bystander position is taken as 1 m from the machine. ISO 7779 (which
+#: Dell's footnote names) was not opened; 1 m is the distance at which the
+#: formula reproduces most of Dell's table, and that fit is the evidence.
+BYSTANDER_M = 1.0
+
+#: How far Dell's figure may sit from the formula's and still count as fitting.
+CHECK_TOLERANCE_DB = 0.5
+
+#: The cells of Table 19 that do not fit the free-field formula at 1 m, with
+#: Dell's figure minus the formula's, to the decibel. These are Dell's printed
+#: figures, confirmed on the re-read, not transcription slips. The guide gives
+#: no reason for any of them, and the twin does not supply one.
+BYSTANDER_EXCEPTIONS: dict[tuple[str, str], int] = {
+    ("Basic", "Operating"): 2,
+    ("Hilltop", "Idle"): -6,
+    ("Hilltop", "Operating"): -6,
+    ("Hilltop", "Idle at 28 °C"): -6,
+    ("Hilltop", "Maximum loading at 35 °C"): -6,
+    ("Minimum", "Maximum loading at 35 °C"): 5,
+    ("Basic", "Maximum loading at 35 °C"): 5,
+    ("Mainstream", "Maximum loading at 35 °C"): 5,
+    ("Feature Rich", "Maximum loading at 35 °C"): 5,
+}
+
+
+def bystander_check() -> list[BystanderCheck]:
+    """Every cell of Dell's table: sound power through the free-field formula
+    at 1 m, beside the bystander sound pressure Dell printed for it."""
+    rows = []
+    for column, (idle, op, idle_dba, op_dba, warm, hot) in _ACOUSTICS.items():
+        warm_dba, hot_dba = _BYSTANDER_WARM[column]
+        for state, bels, dba in (
+            ("Idle", idle, idle_dba),
+            ("Operating", op, op_dba),
+            ("Idle at 28 °C", warm, warm_dba),
+            ("Maximum loading at 35 °C", hot, hot_dba),
+        ):
+            formula = lp_free(bels * 10, BYSTANDER_M)
+            rows.append(
+                BystanderCheck(
+                    column=column, state=state, sound_bels=bels,
+                    free_field_dba=round(formula, 1), dell_dba=dba,
+                    difference_db=round(dba - formula, 1) + 0.0,  # no -0.0
+                    fits=abs(dba - formula) <= CHECK_TOLERANCE_DB,
+                )
+            )
+    return rows
+
+
+#: The illustrative office: 5 x 4 m, 2.7 m high. Nobody measured it.
+ROOM_LENGTH_M = 5.0
+ROOM_WIDTH_M = 4.0
+ROOM_HEIGHT_M = 2.7
+
+#: Mean absorption coefficients, both illustrative. Bare plasterboard, a wood
+#: floor and glass average about 0.06 by the coefficients on the page cited in
+#: ``acoustics.ABSORPTION_URL``; 0.15 stands for the same room with desks,
+#: chairs, shelves and people in it, which is an estimate. Heavy carpet (0.3
+#: to 0.6) and acoustic ceiling tiles (0.4 to 0.8) on those two surfaces bring
+#: the average to about 0.3.
+ALPHA_HARD = 0.15
+ALPHA_TREATED = 0.30
+
+#: Distances the comparison table is printed at, in metres.
+TABLE_DISTANCES_M = (1.0, 2.0, 3.0, 5.0)
+
+_ROOMS: dict[str, tuple[str, float | None, str]] = {
+    "hard": (
+        "Hard office", ALPHA_HARD,
+        "Illustrative: 5 x 4 x 2.7 m, plasterboard, glass and a hard floor, "
+        "furnished. Mean absorption 0.15 is an estimate.",
+    ),
+    "treated": (
+        "Treated office", ALPHA_TREATED,
+        "Illustrative: the same room with carpet and an absorbent ceiling. "
+        "Mean absorption 0.30 is an estimate.",
+    ),
+    "free": (
+        "No room", None,
+        "Only the floor reflects, as outdoors on a hard surface or in the "
+        "test chamber a sound-power figure is measured in.",
+    ),
+}
+
+
+def _pressure(lw_db: float, distance_m: float, alpha: float | None) -> float:
+    if alpha is None:
+        return lp_free(lw_db, distance_m)
+    surface = box_surface(ROOM_LENGTH_M, ROOM_WIDTH_M, ROOM_HEIGHT_M)
+    return lp_room(lw_db, distance_m, surface, alpha)
+
+
+def room_model(room_id: str) -> RoomModel:
+    name, alpha, basis = _ROOMS[room_id]
+    offsets = [
+        RoomOffset(distance_m=d, offset_db=round(_pressure(0.0, d, alpha), 1))
+        for d in TABLE_DISTANCES_M
+    ]
+    if alpha is None:
+        return RoomModel(id=room_id, name=name, basis=basis, offsets=offsets)
+    surface = box_surface(ROOM_LENGTH_M, ROOM_WIDTH_M, ROOM_HEIGHT_M)
+    return RoomModel(
+        id=room_id, name=name, basis=basis,
+        length_m=ROOM_LENGTH_M, width_m=ROOM_WIDTH_M, height_m=ROOM_HEIGHT_M,
+        surface_m2=round(surface, 1), absorption=alpha,
+        room_constant_m2=round(room_constant(surface, alpha), 1),
+        critical_distance_m=round(critical_distance(surface, alpha), 2),
+        offsets=offsets,
+    )
+
+
+LISTENER_NOTES = [
+    "Dell's figures here are the sound power on each step, the bystander "
+    "sound pressure printed beside it, and the five categories. The level at "
+    "the chair, the two parts it is made of and the critical distance are "
+    "this twin's arithmetic.",
+    "The room is illustrative: an office 5 by 4 m and 2.7 m high, with a mean "
+    "absorption of 0.15 as furnished and 0.30 with carpet and an absorbent "
+    "ceiling. Neither absorption figure was measured.",
+    "The model takes the reflected sound to be the same everywhere in the "
+    "room. A small, cluttered office is not like that, so every level at the "
+    "chair is given as about, to the decibel.",
+    "Dell's categories are limits on sound power. The level at the chair is a "
+    "sound pressure, a different quantity, and is not compared with them.",
+]
+
+LISTENER_SOURCES = [
+    SourceLink(
+        label=(
+            "Dell: PowerEdge T560 Technical Guide, Rev. A02, February 2024, "
+            "reseller-hosted copy, opened 2026-12-10 (Table 19 and its "
+            "footnotes: sound power, bystander sound pressure, ISO 7779 and "
+            "ISO 9296)"
+        ),
+        url=T560_GUIDE_A02_MIRROR_URL,
+    ),
+    SourceLink(
+        label=(
+            "Dell: PowerEdge T560 Technical Guide, Rev. A04, December 2024 "
+            "(not opened for this panel: HTTP 403 on 2026-12-10)"
+        ),
+        url=T560_GUIDE_URL,
+    ),
+    SourceLink(
+        label=(
+            "The Engineering ToolBox: Propagation of Sound Indoors, the Room "
+            "Constant, opened 2026-12-10 (the direct-plus-reverberant "
+            "equation and the room constant)"
+        ),
+        url=ROOM_EQUATION_URL,
+    ),
+    SourceLink(
+        label=(
+            "The Engineering ToolBox: Sound, Room Absorption Coefficients, "
+            "opened 2026-12-10 (coefficients of plasterboard, glass, wood "
+            "floor, carpet and acoustic tiles)"
+        ),
+        url=ABSORPTION_URL,
+    ),
+]
+
+
+def listen(listener: Listener | None = None) -> ListenerResponse:
+    """The office day as heard from a chair: the trace's sound power on each
+    step, carried through distance and the room. Pure; reads ``simulate()``
+    and changes nothing in it."""
+    listener = listener or Listener()
+    _, alpha, _ = _ROOMS[listener.room]
+    surface = box_surface(ROOM_LENGTH_M, ROOM_WIDTH_M, ROOM_HEIGHT_M)
+    steps = []
+    for s in simulate():
+        if s.sound_bels is None:
+            steps.append(ListenerStep(step=s.step, phase=s.phase, sound_mode=s.sound_mode))
+            continue
+        # Identical towers side by side: their energies add.
+        lw_db = energy_sum([s.sound_bels * 10] * listener.towers)
+        direct = lp_free(lw_db, listener.distance_m)
+        steps.append(
+            ListenerStep(
+                step=s.step, phase=s.phase, sound_mode=s.sound_mode,
+                sound_bels=s.sound_bels, dell_bystander_dba=s.sound_dba,
+                sound_at_listener_dba=round(_pressure(lw_db, listener.distance_m, alpha), 1),
+                direct_dba=round(direct, 1),
+                reverberant_dba=(
+                    None if alpha is None
+                    else round(lp_reverberant(lw_db, surface, alpha), 1)
+                ),
+                table_dba=[
+                    [round(_pressure(lw_db, d, a), 1) for d in TABLE_DISTANCES_M]
+                    for _, a, _ in _ROOMS.values()
+                ],
+            )
+        )
+    return ListenerResponse(
+        listener=listener,
+        room=room_model(listener.room),
+        rooms=[room_model(r) for r in _ROOMS],
+        steps=steps,
+        step_back_gain_db=round(_pressure(0.0, 1.0, alpha) - _pressure(0.0, 3.0, alpha), 1),
+        treatment_gain_db=round(
+            _pressure(0.0, listener.distance_m, ALPHA_HARD)
+            - _pressure(0.0, listener.distance_m, ALPHA_TREATED),
+            1,
+        ),
+        second_tower_db=round(energy_sum([0.0, 0.0]), 1),
+        check=bystander_check(),
+        check_tolerance_db=CHECK_TOLERANCE_DB,
+        notes=LISTENER_NOTES,
+        sources=LISTENER_SOURCES,
+    )

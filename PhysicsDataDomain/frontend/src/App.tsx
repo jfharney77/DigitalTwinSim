@@ -17,6 +17,7 @@ import { PipelineView } from "./components/PipelineView";
 import { StripCharts } from "./components/StripCharts";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   Appliance,
@@ -219,6 +220,24 @@ export function App() {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -450,6 +469,16 @@ export function App() {
                 style={{ flex: 1 }}
               />
             </div>
+            <RunTools
+              twin="PhysicsDataDomain"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             <div className="btnrow">
               <button
                 onClick={() =>

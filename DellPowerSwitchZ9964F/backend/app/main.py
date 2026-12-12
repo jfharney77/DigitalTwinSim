@@ -10,7 +10,8 @@ from .anatomy import ANATOMY, FABRIC_INTRO, FABRIC_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import ARITHMETIC, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, FabricAnatomy, FabricResponse, UseCase
+from .models import CatalogCategory, FabricAnatomy, FabricResponse, ThermalResponse, UseCase
+from .thermal import thermal
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -37,6 +38,17 @@ def get_fabric(level: int = Level) -> FabricResponse:
         ),
         level,
     )
+
+
+_THERMAL = thermal()
+
+
+@app.get("/api/thermal", response_model=ThermalResponse)
+def get_thermal() -> ThermalResponse:
+    """How hot the 64 optics run and what the fan wall pays, by inlet
+    temperature and airflow direction (DCI-158). Served apart from
+    /api/fabric so the trace response keeps its size."""
+    return _THERMAL
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

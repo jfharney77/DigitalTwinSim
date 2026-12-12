@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -652,5 +639,99 @@ select:hover {
   width: 100%;
 }
 .app.dell .scenario-sources a {
+  color: var(--dell-blue);
+}
+
+/* --- Blast-radius marks on the map (DCI-126) --------------------------------- */
+/* The marks keep still while their region pulses: a count should not flicker. */
+.region-active .port-marks rect {
+  animation: none;
+}
+.app.dell .blast-legend {
+  margin-top: 10px;
+}
+
+/* --- The ten-times claim against a model (DCI-130) --------------------------- */
+.app.dell .resiliency-panel {
+  margin-top: 16px;
+}
+.app.dell .resiliency-panel h3 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+  color: var(--dell-text);
+}
+.app.dell .resiliency-panel h3:first-child {
+  margin-top: 0;
+}
+.app.dell .resiliency-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  column-gap: 24px;
+  margin: 10px 0;
+}
+.app.dell .resiliency-readout .stat {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.app.dell .resiliency-ratio {
+  font-weight: 700;
+}
+.app.dell .resiliency-line {
+  margin: 8px 0 12px;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.app.dell .resiliency-chart {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+}
+.app.dell .resiliency-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px 24px;
+  margin: 16px 0 12px;
+}
+.app.dell .resiliency-slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--dell-text);
+}
+.app.dell .resiliency-slider-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.app.dell .resiliency-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.app.dell .resiliency-table th,
+.app.dell .resiliency-table td {
+  text-align: left;
+  padding: 4px 8px 4px 0;
+  vertical-align: top;
+}
+.app.dell .resiliency-table th {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.app.dell .resiliency-num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.app.dell .resiliency-list {
+  margin: 6px 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--dell-text);
+}
+.app.dell .resiliency-sources a {
   color: var(--dell-blue);
 }

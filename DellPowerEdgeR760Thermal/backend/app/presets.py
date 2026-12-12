@@ -255,6 +255,75 @@ GUIDED_SCENARIOS = [
         ),
     ),
     GuidedScenario(
+        id="fans-hunt",
+        title="Why the fans hunt",
+        narration=[
+            L(
+                novice=(
+                    "The same fan failure as \"Kill a fan\", watched for "
+                    "how the fans behave rather than what they cost. When "
+                    "fan 3 dies at three minutes, the other five speed up, "
+                    "go too far, slow down too far, and swing back and "
+                    "forth about every 20 seconds for more than a minute. "
+                    "The reason is the rule behind the fan speed: every "
+                    "second it adds the temperature error to the speed. It "
+                    "keeps adding while the processor is already cooling, "
+                    "so it always overshoots. The swings shrink by the "
+                    "same small fraction each second however hard that rule "
+                    "pushes, so turning it up or down cannot make them die "
+                    "out sooner. The comparison below runs the same failure "
+                    "with two other rules that also watch how fast the "
+                    "error is changing. They move the fans once and stop: "
+                    "two changes of direction in the whole run instead of "
+                    "44, and about 7% less fan energy. Switch the fan "
+                    "controller in the build panel to try either one on "
+                    "any scenario. None of these rules is Dell's own fan "
+                    "firmware, which is not published."
+                ),
+                standard=(
+                    "Balanced build under HPC, fan 3 dies at t=180 s, as "
+                    "in \"Kill a fan\". The default fan law adds kp × error "
+                    "to the speed every second (kp = 3), which makes it an "
+                    "integral controller. Around the CPU's 20 s thermal "
+                    "mass that is a second-order loop whose poles have "
+                    "modulus √(1 − 1/20) = 0.975 per second for every kp: "
+                    "the gain sets the period, never the decay. With the "
+                    "engine's own plant gain at 67.1% and five fans (0.67 K "
+                    "per point of rpm) the model predicts a 19.5 s period "
+                    "and an envelope that takes 152 s to fall to 2%; the "
+                    "trace rings at 19.5 s. The comparison below runs the "
+                    "same scenario under a PI controller with its gain "
+                    "scheduled on the plant (2 reversals against 44, fan "
+                    "energy 12.86 kJ against 13.77) and under a fixed-gain "
+                    "PI. Its margins table adds an illustrative 2 s sensor "
+                    "lag and 3 s fan lag: the integral loop goes unstable "
+                    "and both PIs keep more than 60° of phase margin. The "
+                    "controllers are for this model's plant, not a "
+                    "description of iDRAC's firmware."
+                ),
+                expert=(
+                    "u += kp·e is integral control. A = [[1−a, −ag], "
+                    "[K(1−a), 1−aKg]], det A = 1 − a: |λ| = 0.975/s for any "
+                    "kp. ĝ = 0.67 K/% at 67.1% (5 fans) → T = 19.5 s, "
+                    "2% envelope 152 s; measured 19.5 s. Scheduled PI "
+                    "(Kc = λ/ĝ(u*), Ti = τ): 2 reversals vs 44, 12.86 vs "
+                    "13.77 kJ. With 2 s + 3 s lags: integral PM −55°, PI "
+                    "+63°. Not iDRAC's algorithm."
+                ),
+            ),
+        ],
+        question=(
+            "The pole modulus and the margins table below say it before you "
+            "try: if you doubled the default controller's gain, would the "
+            "fans settle sooner after the failure?"
+        ),
+        scenario=Scenario(
+            config=BALANCED, workload=HPC, environment=Environment(),
+            duration_s=600,
+            events=[SimEvent(at_s=180, action="kill-fan", index=2)],
+        ),
+    ),
+    GuidedScenario(
         id="350w-problem",
         title="The 350 W problem",
         narration=[
@@ -344,6 +413,77 @@ GUIDED_SCENARIOS = [
         ),
     ),
     GuidedScenario(
+        id="starved-aisle",
+        title="Starved aisle",
+        narration=[
+            L(
+                novice=(
+                    "Here the server is one of twenty in a row, all "
+                    "breathing from one closed-in cold aisle that cooling "
+                    "units fill with cold air. The aisle starts with a "
+                    "little more air than the servers want, so the spare "
+                    "air leaks out through the gaps in the walls: cold air "
+                    "paid for and never used. At t=300 the cooling units "
+                    "send less air than the servers pull. The missing air "
+                    "has to come from somewhere, and it comes in through "
+                    "the same gaps, from the hot side: the servers start "
+                    "breathing their own exhaust. Their processors warm, "
+                    "so the fans speed up, which pulls even more air the "
+                    "cooling units are not sending, so even more of it is "
+                    "exhaust. At t=600 the gaps are sealed almost shut: the "
+                    "hot air can no longer get in, but now the fans fight "
+                    "a vacuum and run flat out. At t=900 the supply goes "
+                    "back up and the fans fall to their slowest speed. This "
+                    "is a simple sketch of a whole aisle with one pressure, "
+                    "not a detailed airflow simulation."
+                ),
+                standard=(
+                    "This server stands for a row of 20 identical ones fed "
+                    "by one contained cold aisle (aisle mode). The cooling "
+                    "units start at 60% of what the row's fans move flat "
+                    "out in free air, with a leaky containment (0.1 m² of "
+                    "gaps): the aisle sits about 1 Pa above the hot side "
+                    "and the surplus leaves as bypass. At t=300 the supply "
+                    "drops to 42%. The aisle goes negative and exhaust "
+                    "comes back in through the gaps: about 20% of what the "
+                    "servers breathe at the old fan speed. The CPUs warm, "
+                    "the controller raises the fans from about 55% to 73%, "
+                    "and recirculation rises to about 35%, the inlet to "
+                    "29.5 °C and fan power from 15 W to 34 W per server. "
+                    "At t=600 the gaps close to 0.01 m²: recirculation "
+                    "falls to about 14%, but the aisle drops to −111 Pa "
+                    "and the fans pin at 100% (90 W). At t=900 the supply "
+                    "returns to 60% and the fans fall to the floor. One "
+                    "lumped aisle pressure, not CFD."
+                ),
+                expert=(
+                    "Row of 20, A = 0.1 m². Q_c/Q_free,max 0.60 → 0.42 at "
+                    "t=300: p < 0, r ≈ 20% at the old ω, 35% after the fan "
+                    "loop (ω 0.55 → 0.73, P_fan ×2.3). t=600: A → 0.01 "
+                    "m², r ≈ 14%, p ≈ −111 Pa, ω = 1. t=900: Q_c back to "
+                    "0.60, ω → floor. Lumped single-pressure aisle."
+                ),
+            ),
+        ],
+        question=(
+            "After t=300 the fans speed up to cool the processors. Why does "
+            "that make the air they breathe hotter, and what does sealing "
+            "the gaps at t=600 cost instead?"
+        ),
+        scenario=Scenario(
+            config=BALANCED, workload=HPC,
+            environment=Environment(
+                recirculation_mode="aisle", supply_ratio=0.6, leak_area_m2=0.1,
+            ),
+            duration_s=1200,
+            events=[
+                SimEvent(at_s=300, action="set-supply-ratio", value=0.42),
+                SimEvent(at_s=600, action="set-leak-area", value=0.01),
+                SimEvent(at_s=900, action="set-supply-ratio", value=0.6),
+            ],
+        ),
+    ),
+    GuidedScenario(
         id="psu-sweet-spot",
         title="PSU efficiency sweet spot",
         narration=[
@@ -379,6 +519,68 @@ GUIDED_SCENARIOS = [
             config=BALANCED, workload=DATABASE, environment=Environment(),
             duration_s=600,
             events=[SimEvent(at_s=300, action="kill-psu")],
+        ),
+    ),
+    GuidedScenario(
+        id="hot-spare",
+        title="PSU hot spare",
+        narration=[
+            L(
+                novice=(
+                    "This server has two power supplies so that one can "
+                    "fail safely. Normally they split the work in half. "
+                    "But a power supply wastes more when it is barely "
+                    "loaded, so at light work it is cheaper to let one "
+                    "supply do everything and put the other to sleep. "
+                    "Dell calls this hot spare. In this run the second "
+                    "supply sleeps while the server is quiet. The work "
+                    "then rises in two steps and falls in two steps. "
+                    "Watch the map: the sleeping supply is drawn dim, and "
+                    "it wakes only when the load passes half of what one "
+                    "supply can give. On the way down it stays awake "
+                    "longer than you might expect and goes back to sleep "
+                    "only when the load is well below where it woke. At "
+                    "the same middle load the second supply is asleep on "
+                    "the way up and awake on the way down."
+                ),
+                standard=(
+                    "The Balanced build with hot spare on: PSU 1 carries "
+                    "the whole load and PSU 2 sleeps. The load steps 20% "
+                    "→ 90% → 100% → 90% → 20%. With 1400 W supplies the "
+                    "spare wakes above 700 W DC (50% of one rating) and "
+                    "sleeps again below 560 W (each supply under 20%). "
+                    "The 90% step draws about 618 W, inside that band: "
+                    "on the way up the spare stays asleep, on the way "
+                    "down it stays awake. Same load, different state — "
+                    "and a different wall reading, because one supply at "
+                    "44% is a better point on the curve than two at 22%."
+                ),
+                expert=(
+                    "Hot spare, 2×1400 W. Wake > 0.5 P_psu (700 W), sleep "
+                    "< 0.4 P_psu (560 W). 618 W sits in the band: asleep "
+                    "rising, awake falling; ΔP_wall ≈ 10 W at equal DC."
+                ),
+            ),
+        ],
+        question=(
+            "At the 90% step the server draws the same DC power twice. "
+            "Why is the wall power about 10 W higher the second time?"
+        ),
+        scenario=Scenario(
+            config=BALANCED.model_copy(update={"psu_mode": "hot-spare"}),
+            workload=Workload(cpu_pct=20, mem_pct=75, storage_pct=70),
+            environment=Environment(),
+            duration_s=780,
+            events=[
+                SimEvent(at_s=120, action="set-workload",
+                         workload=Workload(cpu_pct=90, mem_pct=75, storage_pct=70)),
+                SimEvent(at_s=300, action="set-workload",
+                         workload=Workload(cpu_pct=100, mem_pct=75, storage_pct=70)),
+                SimEvent(at_s=540, action="set-workload",
+                         workload=Workload(cpu_pct=90, mem_pct=75, storage_pct=70)),
+                SimEvent(at_s=660, action="set-workload",
+                         workload=Workload(cpu_pct=20, mem_pct=75, storage_pct=70)),
+            ],
         ),
     ),
     GuidedScenario(
@@ -590,6 +792,59 @@ EXPLAINS = [
         ),
     ),
     Explain(
+        id="fan-loop",
+        title="Fan controller",
+        equation=L(
+            novice=(
+                "default: new fan speed = last speed + a fixed amount × "
+                "how far the processor is above its target. PI: also add "
+                "how much that gap changed since the last second"
+            ),
+            standard=(
+                "integral: u ← u + kp·e   ·   PI: u ← u + Kc·(e − e_prev) "
+                "+ Kc·(DT/τ)·e,  Kc = λ / ĝ"
+            ),
+            expert=(
+                "u_k = u_{k−1} + kp·e_k (det A = 1 − DT/τ ∀kp); PI velocity "
+                "form, Ti = τ, Kc = clamp(λ/ĝ(u*)), λ = 2"
+            ),
+        ),
+        inputs=["CPU temp", "target", "error", "fan rpm", "CPU temp"],
+        explanation=L(
+            novice=(
+                "The fans react to the processor's temperature, and the "
+                "processor reacts to the fans about 20 seconds later. The "
+                "default rule keeps adding to the fan speed for as long as "
+                "the processor is too hot, even when it is already "
+                "cooling, so it overshoots and the speed swings back and "
+                "forth. A PI rule also looks at how quickly the gap is "
+                "closing, so it eases off in time. The guided scenario "
+                "\"Why the fans hunt\" shows both."
+            ),
+            standard=(
+                "The default law adds to the last speed every tick, so it "
+                "integrates the error. With the die's first-order lag "
+                "(τ = 20 s) the loop's poles have modulus √(1 − DT/τ) "
+                "whatever kp is, so the ringing always takes about 150 s "
+                "to die out; only kp·ĝ below 0.0128 would stop it ringing, "
+                "and that loop would barely move. The PI's change-in-error "
+                "term cancels the thermal lag: with Kc·ĝ = 2 the loop "
+                "settles like a 10 s first-order system. ĝ, the kelvin a "
+                "point of fan speed buys, falls about fifty-fold from the "
+                "floor to full speed, so the scheduled PI reads it from "
+                "the engine's own model where the loop will settle. "
+                "Choose the controller in the build panel."
+            ),
+            expert=(
+                "τ x'' + x' + Kg x = 0 → ζω_n = 1/2τ, independent of K. "
+                "PI with Ti = τ: L = Kc g/(τ s), first order, τ_cl = "
+                "τ/(Kc g). Scheduling at u* (T_ss(u*) = T*) keeps Kc g = λ "
+                "at every equilibrium; ≥ 59° PM with 2 s + 3 s lags on "
+                "every preset."
+            ),
+        ),
+    ),
+    Explain(
         id="recirculation",
         title="Effective inlet with recirculation",
         equation=L(
@@ -628,6 +883,56 @@ EXPLAINS = [
             expert=(
                 "Inlet_eff = T + r(exh−T); loop gain r·dExh/dInlet ≥ 1 "
                 "→ divergence → thermal trip. Containment in one knob."
+            ),
+        ),
+    ),
+    Explain(
+        id="aisle-balance",
+        title="Where recirculation comes from (aisle mode)",
+        equation=L(
+            novice=(
+                "cold air the cooling units send = air the servers pull + "
+                "air leaking through the gaps; when the servers pull more "
+                "than is sent, the difference comes in from the hot side "
+                "and the servers breathe it"
+            ),
+            plain=(
+                "supply = server air + leak; when the leak runs inward, "
+                "inlet = supply temperature + heat ÷ (air's heat capacity) "
+                "× (1 ÷ supply − 1 ÷ server air)"
+            ),
+            standard="Q_c = Q_s + Q_l;  p < 0: T_in = T_s + P/(ρc_p) · (1/Q_c − 1/Q_s)",
+        ),
+        inputs=["supply air", "fan speed", "aisle pressure", "leak", "inlet temp", "CPU temp", "fan speed"],
+        explanation=L(
+            novice=(
+                "In a closed-in cold aisle, every bit of air the servers "
+                "breathe has to come from somewhere. If the cooling units "
+                "send more than the servers pull, the aisle is slightly "
+                "pressurised and the extra leaks out unused. If they send "
+                "less, the aisle is slightly sucked in, and hot exhaust "
+                "comes back through the gaps. The servers' own fans then "
+                "make it worse: when they speed up to cool hotter parts, "
+                "everything extra they pull is hot exhaust, because the "
+                "cooling units are not sending any more. This is one "
+                "simple balance for the whole aisle, not a detailed "
+                "airflow simulation."
+            ),
+            standard=(
+                "Supply air must equal server air plus leakage. The aisle "
+                "pressure is whatever makes that true: the servers' fan "
+                "curve (shut-off a·ω², free flow ω·Q_nom) gives Q_s(p), and "
+                "the containment's gaps are one orifice, Q_l = C_d·A·√(2|p|/ρ) "
+                "with the sign of p. When p < 0 the leak runs inward and the "
+                "servers breathe Q_c of supply plus −Q_l of exhaust, so "
+                "T_in rises with Q_s while the exhaust stays at "
+                "T_s + P/(ρc_pQ_c): faster fans buy nothing at the cooling "
+                "unit. A lumped single-pressure aisle, not CFD."
+            ),
+            expert=(
+                "Unique p from Q_s(p,ω) + Q_l(p) = Q_c (both increasing). "
+                "p < 0: ΔT_in = P/(ρc_p)(1/Q_c − 1/Q_s), ∂ΔT_in/∂Q_s > 0; "
+                "T_out = T_s + P/(ρc_pQ_c) independent of ω. Lumped, not CFD."
             ),
         ),
     ),

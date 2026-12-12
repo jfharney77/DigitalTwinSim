@@ -1,4 +1,6 @@
 import type { Explain, SimState, Summary } from "../types";
+import { countdown, fastPct } from "../upsGlyph";
+import { CountdownChart, PackGlyph } from "./UpsDrawings";
 
 // The UPS panel — home of the hero instrument: predicted runtime (what
 // the front panel believes) beside actual runtime (what the faded
@@ -16,6 +18,9 @@ function fmtMin(m: number, s: SimState): string {
 export function UpsPanel({
   state,
   summary,
+  trace,
+  cursor,
+  nameplateWh,
   explains,
   explainOn,
   onUtilityFail,
@@ -24,6 +29,9 @@ export function UpsPanel({
 }: {
   state: SimState | null;
   summary: Summary | null;
+  trace: SimState[];
+  cursor: number;
+  nameplateWh: number; // from the scenario's config: the pack's outline
   explains: Explain[];
   explainOn: boolean;
   onUtilityFail: () => void;
@@ -36,6 +44,11 @@ export function UpsPanel({
       ? (1 - s.actualRuntimeMin / s.predictedRuntimeMin) * 100
       : 0;
   const ex = (id: string) => explains.find((e) => e.id === id);
+  // DCI-095: the two drawings. The chart hides when there is no runtime to
+  // draw (a pack with no load) and no outage in progress.
+  const cd = trace.length > 0 ? countdown(trace, cursor) : null;
+  const chartOn = !!cd && (cd.started || cd.ticks !== null);
+  const fast = cd ? fastPct(cd.ratio) : null;
 
   const Info = ({ id, live }: { id: string; live: string }) => {
     const e = ex(id);
@@ -65,6 +78,15 @@ export function UpsPanel({
         <span>charge</span>
         <span>{s ? `${s.chargePct.toFixed(0)}% · ${s.batteryWhRemaining.toFixed(0)} Wh` : "—"}</span>
       </div>
+      {s && summary && (
+        <PackGlyph
+          nameplateWh={nameplateWh}
+          capacityFraction={summary.batteryCapacityFraction}
+          chargePct={s.chargePct}
+          whRemaining={s.batteryWhRemaining}
+          selfTested={s.selfTested}
+        />
+      )}
       <div className="runtime-pair">
         <div className="runtime-box">
           <div className="mini">predicted (front panel)</div>
@@ -87,10 +109,25 @@ export function UpsPanel({
           </div>
         </div>
       </div>
+      {chartOn && cd && (
+        <>
+          <CountdownChart c={cd} />
+          <div className="mini ups-countdown-caption">
+            {!cd.started
+              ? "No outage yet. The two marks are the runtimes an outage would start from."
+              : fast !== null && cd.ratio !== null
+                ? `The panel's clock runs ${cd.ratio.toFixed(2)}× fast: it loses ${cd.ratio.toFixed(2)} minutes for each minute that passes, and both clocks reach zero together.`
+                : s?.selfTested
+                  ? "The two clocks agree: the self-test measured the pack."
+                  : "The two clocks agree."}
+          </div>
+        </>
+      )}
       {gapPct > 2 && (
         <div className="mini rule-warning">
-          ▲ The panel overpromises by {gapPct.toFixed(0)}% — it has never
-          measured this battery.
+          {chartOn && fast !== null
+            ? `▲ The panel's clock runs ${fast}% fast. It has never measured this battery.`
+            : `▲ The panel overpromises by ${gapPct.toFixed(0)}%. It has never measured this battery.`}
         </div>
       )}
       <Info
@@ -109,6 +146,26 @@ export function UpsPanel({
             : ""
         }
       />
+      {s?.cellVoltage !== undefined && (
+        <div className="stat">
+          <span>cell</span>
+          <span>{`${s.cellVoltage.toFixed(2)} V · ${s.batteryCurrentA?.toFixed(1)} A · available ${s.availableChargePct?.toFixed(0)}% · bound ${s.boundChargePct?.toFixed(0)}% · max ${s.maxPowerW?.toFixed(0)} W`}</span>
+        </div>
+      )}
+      {s?.generatorState && (
+        <div className="stat">
+          <span>generator</span>
+          <span>{s.generatorState}{summary?.rideThroughMarginS !== undefined ? ` · margin ${summary.rideThroughMarginS.toFixed(0)} s` : ""}</span>
+        </div>
+      )}
+      {s?.cellVoltage !== undefined && (
+        <Info
+          id="battery-kibam"
+          live={summary?.runtimeKibamMin !== undefined
+            ? `at the outage: linear ${summary.runtimeLinearMin?.toFixed(1)} min, this model ${summary.runtimeKibamMin.toFixed(1)} min`
+            : `max power now ${s.maxPowerW?.toFixed(0)} W`}
+        />
+      )}
       <div className="stat">
         <span>wall (AC) input</span>
         <span>{s ? `${s.acInputW.toFixed(0)} W` : "—"}</span>

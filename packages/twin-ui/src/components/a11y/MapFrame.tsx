@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { ensureFlowArrowDefs } from "../../styles/flowArrow";
 import { PanZoomControls } from "../panzoom/PanZoomControls";
 import type { AccessibleMap } from "./useAccessibleMap";
 import "./a11y.css";
@@ -8,8 +9,12 @@ import "./a11y.css";
  * description the diagram points at, the polite live region that says what
  * the current step lights, and the reader's camera controls. In a tour the
  * camera belongs to the tour, so the frame adds only the two text elements.
+ * It also makes sure the page holds the one arrowhead marker that flow lines
+ * point at under reduced motion (../../styles/flowArrow.ts).
  */
 export function MapFrame({ map, children }: { map: AccessibleMap; children: ReactNode }) {
+  // The still arrowhead motion.css puts on flow lines under reduced motion.
+  useEffect(() => ensureFlowArrowDefs(), []);
   const text = (
     <>
       <div id={map.descriptionId} className="tw-sr-only" data-map-description="">

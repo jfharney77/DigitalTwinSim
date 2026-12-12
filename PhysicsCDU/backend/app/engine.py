@@ -40,8 +40,12 @@ ledger. Correct relationships and orders of magnitude, not CFD.
 
 from __future__ import annotations
 
+from twinkit import fluids
+
 from . import hx
-from .constants import value as C
+from . import manifold as mf
+from . import ridethrough as rt
+from .constants import COOLANT, MANIFOLD_CONSTANTS, value as C
 from .models import (
     LogEntry,
     Scenario,
@@ -54,6 +58,47 @@ DT = 1.0  # sim timestep, seconds — fixed; playback pacing is the frontend's
 AMBIENT_C = 24.0
 MAX_BANKS = 6
 SUPPLY_RUNAWAY_C = 95.0
+ZERO_C = 0.0  # the datum for heat held in the facility water
+#: One kelvin: turns a temperature into the plain number of degrees the
+#: coolant table is indexed by.
+KELVIN = 1.0
+#: The coolant table's own range (Dow's rows, 10 to 120 °C). The engine never
+#: reads outside it: the supply sits between 15 °C (the lowest setpoint) and
+#: the 95 °C runaway limit, and the clamp below is a guard, not a model.
+COOLANT_LO_C, COOLANT_HI_C = fluids.t_range(COOLANT)
+#: Unit carriers for the manifold's boundary (DCI-068): ``manifold.py``
+#: works in plain SI numbers, so a flow crosses as ``flow / LPM`` and a
+#: pressure comes back as ``dp * KPA`` (declared in tests/test_units.py).
+LPM = 1.0
+KPA = 1.0
+MM = 1.0
+METRE = 1.0
+
+
+def _mc(name: str) -> float:
+    return MANIFOLD_CONSTANTS[name].value
+
+
+def manifold_rig(man) -> mf.Rig:  # type: ignore[no-untyped-def]
+    """The fixed part of a scenario's manifold, as plain numbers."""
+    return mf.rig(man.layout, man.header_d_mm / MM, man.tap_pitch_m / METRE,
+                  man.k_tee, man.header_scale, man.branch_dp_kpa / KPA,
+                  _mc("manifold_bank_design_lpm"),
+                  _mc("manifold_feed_dp_kpa"),
+                  C("flow_nominal_lpm") / LPM,
+                  _mc("manifold_pump_ratio"))
+
+
+def twin_pump_curve(k: int) -> mf.PumpSet:
+    """The CDU's pump curve, calibrated on the default manifold with a full
+    rack of six clean banks at the design coolant temperature: one pump
+    alone gives ``pump_single_flow_lpm`` and ``manifold_pump_ratio``
+    reproduces the k^0.65 law at two pumps (``spec_manifold.md``)."""
+    from .models import Manifold
+    r = manifold_rig(Manifold())
+    design = mf.network(r, MAX_BANKS, (C("coolant_design_c") - ZERO_C) / KELVIN,
+                        [1.0] * MAX_BANKS)
+    return mf.pump_set(r, design, C("pump_single_flow_lpm") / LPM, k)
 
 
 def pump_flow_lpm(pumps_alive: int, setpoint_lpm: float) -> tuple[float, float]:
@@ -86,10 +131,27 @@ def chip_resistance(flow_lpm: float) -> float:
     return r0 * (f + (1.0 - f) * ratio ** C("r_chip_flow_exponent"))
 
 
-def loop_heat_capacity() -> float:
+def coolant_properties(t_c: float) -> tuple[float, float]:
+    """(density kg/L, specific heat kJ/(kg·K)) of the rack coolant at
+    ``t_c`` °C, read from the shared table (``twinkit.fluids``, DCI-125).
+
+    Written as the design-point constant times the table's ratio to it, so
+    that each figure keeps its unit: ``rho_pg25`` and ``cp_pg25`` are the
+    table read at ``coolant_design_c``, and at that temperature the ratio is
+    exactly one."""
+    t = min(max(t_c, COOLANT_LO_C), COOLANT_HI_C)
+    x = (t - ZERO_C) / KELVIN
+    x0 = (C("coolant_design_c") - ZERO_C) / KELVIN
+    rho = C("rho_pg25") * (fluids.rho(COOLANT, x) / fluids.rho(COOLANT, x0))
+    cp = C("cp_pg25") * (fluids.cp(COOLANT, x) / fluids.cp(COOLANT, x0))
+    return rho, cp
+
+
+def loop_heat_capacity(t_c: float) -> float:
     """kJ/K of everything that must warm for the supply to warm: the coolant
-    inventory and the exchanger's plate pack."""
-    return (C("loop_volume_l") * C("rho_pg25") * C("cp_pg25")
+    inventory at ``t_c`` °C and the exchanger's plate pack."""
+    rho, cp = coolant_properties(t_c)
+    return (C("loop_volume_l") * rho * cp
             + C("hx_metal_kg") * C("c_steel"))
 
 
@@ -114,6 +176,19 @@ def exchanger_ua(flow_lpm: float, c_p: float, fouling_pct: float) -> float:
     )
 
 
+def facility_heat_capacity(volume_l: float) -> float:
+    """kJ/K of the facility water that keeps circulating after the chillers
+    stop."""
+    return volume_l * C("rho_water") * C("cp_water")
+
+
+def bank_plate_capacity() -> float:
+    """kJ/K of one bank's cold plates and silicon, the only thing a bank has
+    left when the coolant stops: the chip time constant over the plate
+    resistance."""
+    return C("tau_chip_s") / C("r_chip_k_per_kw")
+
+
 def bank_heat_kw(util_frac: float, cap: float) -> float:
     """One tray bank's liquid heat at the given utilization and IRC cap."""
     idle = C("group_idle_fraction")
@@ -127,12 +202,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     min_supply = float(cfg.min_supply_c)
     events = sorted(scenario.events, key=lambda e: e.at_s)
 
-    cp_pg = C("cp_pg25")
-    rho_pg = C("rho_pg25")
     cp_w = C("cp_water")
     rho_w = C("rho_water")
     c_p_design = facility_design_rate()
-    m_loop = loop_heat_capacity()
     flow_cap_pct = float(env.facility_flow_pct)
     fouling_pct = float(env.hx_fouling_pct)
     dew_margin = C("dew_margin_c")
@@ -153,6 +225,53 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     was_capping = False
     floor_was_active = False
     valve_was_saturated = False
+
+    # Ride-through state (DCI-108). Nothing here is touched, and nothing the
+    # trace reports changes, until a chiller-trip or utility-loss event.
+    outage = False            # the chillers are stopped right now
+    outage_seen = False       # an outage has happened in this run
+    outage_at = 0
+    restart_at = 0.0          # when the plant is expected back
+    cdu_pumps_dark = False
+    fac_pumps_dark = False
+    c_fac = facility_heat_capacity(env.facility_volume_l)
+    rho_c_w = rho_w * cp_w    # kJ/(L·K)
+    fac_c = float(env.facility_supply_c)   # mixed volume's temperature
+    layers: list[list[float]] = []         # stratified: [litres, °C], outlet first
+    fresh_l = 0.0             # litres not yet through the exchanger once
+    flat_cap: float | None = None
+    solve_flat = False
+    rated_c = C("c7000_max_facility_c")
+    work_s = 0.0
+    first_ride: float | None = None
+    first_rated: float | None = None
+    target_at: int | None = None
+    limit_at: int | None = None
+    trip_at: int | None = None
+    announce = False
+
+    # The manifold (DCI-068). None: one stream, every line below that reads
+    # it is skipped, and the trace is the trace from before it existed.
+    man = (scenario.manifold if scenario.manifold is not None
+           and scenario.manifold.enabled else None)
+    branch_factor = [1.0] * MAX_BANKS
+    chips = [chip] * MAX_BANKS
+    man_rig: mf.Rig | None = None
+    man_start: tuple[float, ...] | None = None
+    orifices: list[float] | None = None
+    pump_curve: mf.PumpSet | None = None
+    if man is not None:
+        branch_factor = [float(x) for x in man.branch_factor]
+        man_rig = manifold_rig(man)
+        if man.closure == "curve":
+            pump_curve = twin_pump_curve(cfg.pumps)
+        if man.balance:
+            n0 = cfg.tray_groups
+            clean = mf.network(man_rig, n0, (supply - ZERO_C) / KELVIN,
+                               [1.0] * n0)
+            q_bank = cfg.flow_setpoint_lpm / LPM * mf.LPM / n0
+            orifices, _ = mf.orifices_for_equal_split(clean, q_bank)
+            orifices = orifices + [0.0] * (MAX_BANKS - n0)
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -247,39 +366,203 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         log.append(LogEntry(t=t, severity="info",
                                             message=f"Tray bank {i + 1} removed"))
                         break
+            elif ev.action in ("chiller-trip", "utility-loss"):
+                estimate = (ev.value if ev.value is not None and ev.value > 0
+                            else C("chiller_restart_s"))
+                restart_at = t + estimate
+                if not outage:
+                    outage = True
+                    outage_seen = True
+                    outage_at = t
+                    fac_c = float(env.facility_supply_c)
+                    layers = [[float(env.facility_volume_l), fac_c]]
+                    fresh_l = float(env.facility_volume_l)
+                    work_s = 0.0
+                    announce = True
+                    what = ("Utility feed lost: the UPS carries the trays, "
+                            "the chillers stop" if ev.action == "utility-loss"
+                            else "Chillers stopped")
+                    log.append(LogEntry(
+                        t=t, severity="critical",
+                        message=f"{what}. Restart expected in {estimate:g} s",
+                    ))
+                else:
+                    log.append(LogEntry(
+                        t=t, severity="info",
+                        message=f"Chiller restart now expected in {estimate:g} s",
+                    ))
+                if ev.action == "utility-loss":
+                    if "cdu_pumps" not in env.ups and not cdu_pumps_dark:
+                        cdu_pumps_dark = True
+                        log.append(LogEntry(
+                            t=t, severity="critical",
+                            message="CDU pumps are not on the UPS: the "
+                                    "coolant has stopped moving",
+                        ))
+                    if "facility_pumps" not in env.ups and not fac_pumps_dark:
+                        fac_pumps_dark = True
+                        log.append(LogEntry(
+                            t=t, severity="warning",
+                            message="Facility pumps are not on the UPS: no "
+                                    "facility water reaches the exchanger",
+                        ))
+            elif ev.action == "chiller-restore":
+                if outage:
+                    outage = False
+                    cdu_pumps_dark = False
+                    fac_pumps_dark = False
+                    flat_cap = None
+                    log.append(LogEntry(
+                        t=t, severity="info",
+                        message="Chillers back after "
+                                f"{t - outage_at} s: facility supply water "
+                                f"at {env.facility_supply_c:g} °C again",
+                    ))
+            elif ev.action == "set-branch-fouling" and ev.index is not None:
+                if man is not None and 0 <= ev.index < MAX_BANKS:
+                    new = max(1.0, min(100.0, ev.value or 1.0))
+                    log.append(LogEntry(
+                        t=t, severity="warning" if new > branch_factor[ev.index]
+                        else "info",
+                        message=f"Bank {ev.index + 1}'s branch now has "
+                                f"{new:g}× its clean resistance",
+                    ))
+                    branch_factor[ev.index] = new
+            if outage:
+                # Any change during the outage re-sizes a flat cap.
+                solve_flat = True
 
         # --- Hydraulics ---------------------------------------------------
-        pumps_alive = cfg.pumps - len(dead_pumps)
-        flow, speed = pump_flow_lpm(pumps_alive, cfg.flow_setpoint_lpm)
+        pumps_alive = 0 if cdu_pumps_dark else cfg.pumps - len(dead_pumps)
+        man_net: mf.Network | None = None
+        if man_rig is not None:
+            man_net = mf.network(man_rig, sum(present),
+                                 (min(max(supply, COOLANT_LO_C), COOLANT_HI_C)
+                                  - ZERO_C) / KELVIN,
+                                 branch_factor, orifices)
+        if (pump_curve is not None and man_net is not None and pumps_alive > 0
+                and man_net.k_branch):
+            q_lpm, speed = mf.curve_flow(
+                man_net, pump_curve._replace(k=pumps_alive),
+                cfg.flow_setpoint_lpm / LPM, man_start)
+            flow = q_lpm * LPM
+        elif pump_curve is not None and pumps_alive <= 0:
+            flow, speed = 0.0 * LPM, 0.0
+        else:
+            flow, speed = pump_flow_lpm(pumps_alive, cfg.flow_setpoint_lpm)
         pump_kw = pumps_alive * C("pump_max_kw") * speed ** 3
-        m_dot_sec = flow / 60.0 * rho_pg  # kg/s
 
         # --- Heat in ---------------------------------------------------------
         online = [i for i in range(MAX_BANKS) if present[i] and not tripped[i]]
         n_present = sum(present)
+        dew_floor = env.dew_point_c + dew_margin
+        # The coolant's properties this tick, at the inventory's lumped
+        # temperature. The model holds the inventory as one well-mixed
+        # volume at the supply temperature (module docstring), so the table
+        # is read at the supply this tick reports: the one the condensation
+        # guard below leaves (MODEL.md section 10).
+        t_inventory = min(max(supply, dew_floor), SUPPLY_RUNAWAY_C)
+        rho_pg, cp_pg = coolant_properties(t_inventory)
+        m_loop = loop_heat_capacity(t_inventory)
+        m_dot_sec = flow / 60.0 * rho_pg             # kg/s
+        c_s = m_dot_sec * cp_pg                      # kW/K, rack loop
+        target_c = max(min_supply, dew_floor)
+        r_chip = chip_resistance(flow)
+
+        # --- What the exchanger sees on the facility side ---------------------
+        # Normally the plant's supply water, an input. With the chillers
+        # stopped it is whatever water is still circulating, and that water
+        # warms with every kilowatt it takes.
+        circulating = outage and c_fac > 0.0 and not fac_pumps_dark
+        if not outage:
+            fac_in = env.facility_supply_c
+        elif env.tank == "stratified" and circulating:
+            fac_in = layers[0][1]
+        else:
+            fac_in = fac_c
+        c_p_avail = c_p_design * flow_cap_pct / 100.0  # kW/K, valve wide open
+        if outage and not circulating:
+            c_p_avail = 0.0
+        g_open = (hx.transfer_rate(c_s, c_p_avail,
+                                   exchanger_ua(flow, c_p_avail, fouling_pct))
+                  if flow > 0 and c_p_avail > 0 else 0.0)
+        # The mixed-volume temperature the closed forms use (a stratified
+        # tank's mean).
+        fac_mean = fac_c
+        if outage and env.tank == "stratified" and circulating:
+            fac_mean = ZERO_C + (sum(v * (c - ZERO_C) for v, c in layers)
+                                 / env.facility_volume_l)
+
+        # --- Flat cap: sized once at the outage, from the heat budget ---------
+        if (outage and solve_flat and cfg.policy == "coordinated"
+                and cfg.outage_policy == "flat-cap" and online and flow > 0):
+            base = C("group_kw") * (C("group_idle_fraction")
+                                    + (1.0 - C("group_idle_fraction")) * util)
+            n_on = len(online)
+            horizon = max(restart_at - t, 0.0)
+
+            def time_at(p: float, _n: int = n_on, _c_s: float = c_s,
+                        _r: float = r_chip, _g: float = g_open,
+                        _tf: float = fac_mean, _ts: float = supply,
+                        _set: float = target_c) -> float:
+                return rt.time_to_supply(
+                    rt.supply_limit(p, _c_s, _r, _n, target), p, m_loop,
+                    c_fac if _g > 0 else 0.0, _ts, _tf, _set, _c_s, _g)
+
+            if base > 0:
+                p_flat, feasible = rt.flat_cap_heat(
+                    horizon, n_on * base * C("cap_floor"), n_on * base, time_at)
+                flat_cap = p_flat / (n_on * base)
+                if feasible:
+                    log.append(LogEntry(
+                        t=t, severity="warning",
+                        message=f"IRC flat cap set to {100.0 * flat_cap:.1f}% "
+                                f"({p_flat:.1f} kW): the heat the loop can "
+                                f"still store, spread over the {horizon:g} s "
+                                "until the chillers are expected back",
+                    ))
+                else:
+                    log.append(LogEntry(
+                        t=t, severity="critical",
+                        message="IRC flat cap is at its floor "
+                                f"({100.0 * flat_cap:.0f}%, {p_flat:.1f} kW) "
+                                f"and the heat budget still ends after "
+                                f"{time_at(p_flat):.0f} s, before the "
+                                f"{horizon:g} s to the expected restart",
+                    ))
+                cap = flat_cap
+        solve_flat = False
+
         q_it = sum(bank_heat_kw(util, cap) for _ in online)
+        if not online:
+            q_it = 0.0 * C("group_kw")    # zero kilowatts, not a bare zero
 
         # --- Condensation guard (instant, and before anything is read) ----
-        dew_floor = env.dew_point_c + dew_margin
-        target_c = max(min_supply, dew_floor)
         supply = min(max(supply, dew_floor), SUPPLY_RUNAWAY_C)
 
         # --- Heat exchanger and the facility valve -------------------------
-        c_s = m_dot_sec * cp_pg                      # kW/K, rack loop
-        c_p_avail = c_p_design * flow_cap_pct / 100.0  # kW/K, valve wide open
 
         def rate_at(c_p: float, _flow: float = flow, _c_s: float = c_s,
                     _foul: float = fouling_pct) -> float:
             return hx.transfer_rate(_c_s, c_p, exchanger_ua(_flow, c_p, _foul))
 
-        if flow > 0:
+        if flow > 0 and c_p_avail <= 0.0:
+            # Chillers stopped and no facility water circulating: nothing
+            # crosses the exchanger, and the coolant keeps every kilowatt.
             sec_ret = supply + q_it / c_s
-            drive = sec_ret - env.facility_supply_c   # K between the inlets
+            c_p, saturated, q_hx = 0.0, False, 0.0
+            hx_out = sec_ret
+            storage = q_it
+            supply_ss = SUPPLY_RUNAWAY_C if q_it > 0 else supply
+            next_supply = supply + storage * DT / m_loop
+        elif flow > 0:
+            sec_ret = supply + q_it / c_s
+            drive = sec_ret - fac_in                  # K between the inlets
             g_open = rate_at(c_p_avail)
             # Where the supply settles with the valve wide open, and so the
             # coldest supply this exchanger can hold at this heat.
             approach_open = q_it * (1.0 / g_open - 1.0 / c_s)
-            supply_ss = min(max(env.facility_supply_c + approach_open,
+            supply_ss = min(max(fac_in + approach_open,
                                 target_c), SUPPLY_RUNAWAY_C)
             # Heat the valve wants across the plates: the IT heat, plus
             # whatever puts the inventory on target by the next tick.
@@ -300,9 +583,15 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             hx_out = supply
             c_p, saturated, q_hx = 0.0, False, 0.0
             storage = q_it
-            supply_ss = SUPPLY_RUNAWAY_C if q_it > 0 else supply
-            tau0 = m_loop / (C("flow_nominal_lpm") / 60.0 * rho_pg * cp_pg)
-            next_supply = supply + (supply_ss - supply) * DT / tau0
+            if cdu_pumps_dark:
+                # Stopped by the outage: the heat stays in each bank's own
+                # plates, and the inventory out in the loop does not warm.
+                supply_ss = supply
+                next_supply = supply
+            else:
+                supply_ss = SUPPLY_RUNAWAY_C if q_it > 0 else supply
+                tau0 = m_loop / (C("flow_nominal_lpm") / 60.0 * rho_pg * cp_pg)
+                next_supply = supply + (supply_ss - supply) * DT / tau0
 
         ua_now = exchanger_ua(flow, c_p, fouling_pct) if c_p > 0 else 0.0
         c_min = min(c_s, c_p)
@@ -310,9 +599,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         eps = (hx.effectiveness(ntu, c_min / max(c_s, c_p))
                if c_min > 0 else 0.0)
         fac_dt = q_hx / c_p if c_p > 0 else 0.0
-        fac_ret = env.facility_supply_c + fac_dt
+        fac_ret = fac_in + fac_dt
         fac_flow_lpm = c_p / cp_w / rho_w * 60.0
-        valve_pct = 100.0 * c_p / c_p_design
 
         # The valve is "holding" when it is throttled to keep the supply up
         # at the target; the log says which of the two floors it is holding.
@@ -329,8 +617,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         if saturated and not valve_was_saturated:
             falls_short = supply_ss > target_c + 0.01
             log.append(LogEntry(
-                t=t, severity="warning" if falls_short else "info",
+                t=t, severity="warning" if falls_short or outage else "info",
                 message=(
+                    "Facility valve wide open. The circulating water, at "
+                    f"{fac_in:.1f} °C, is now too warm to hold {target_c:g} °C "
+                    "at this heat: from here the coolant supply warms with it"
+                    if outage else
                     "Facility valve wide open. The exchanger cannot hold "
                     f"{target_c:g} °C at this heat: supply is heading for "
                     f"{supply_ss:.1f} °C"
@@ -342,7 +634,6 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         valve_was_saturated = saturated
 
         # --- Silicon ---------------------------------------------------------
-        r_chip = chip_resistance(flow)
         if online and m_dot_sec > 0:
             q_bank = q_it / len(online)
             chip_ss = supply + q_it / (2.0 * c_s) + q_bank * r_chip
@@ -350,10 +641,200 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             chip_ss = SUPPLY_RUNAWAY_C
         else:
             chip_ss = supply if n_present else AMBIENT_C
-        chip += (chip_ss - chip) * DT / C("tau_chip_s")
+        chip_now = chip      # the reading the closed forms start from
+        man_split: mf.Split | None = None
+        bank_ss: list = []
+        if man_net is not None and online and m_dot_sec > 0:
+            man_split = mf.split(man_net, flow / LPM, man_start,
+                                 man_rig.k_design if man_rig else None)
+            man_start = man_split.q
+            q_bank = q_it / len(online)
+            for i in range(MAX_BANKS):
+                if i < len(man_split.fractions) and i in online:
+                    share = man_split.fractions[i]
+                    r_i = chip_resistance(flow * share * n_present)
+                    bank_ss.append(supply + q_bank / (2.0 * c_s * share)
+                                   + q_bank * r_i)
+                else:
+                    bank_ss.append(supply)
+            chip_ss = max(bank_ss[i] for i in online)
+            for i in range(MAX_BANKS):
+                chips[i] += (bank_ss[i] - chips[i]) * DT / C("tau_chip_s")
+            chip = max(chips[i] for i in online)
+            for i in range(MAX_BANKS):
+                if not present[i]:
+                    # A bank installed later starts where the one-stream
+                    # model would put it, so the two agree when ε = 0.
+                    chips[i] = chip
+        elif online and cdu_pumps_dark:
+            # No coolant moving: a bank's heat warms its own plates and
+            # silicon and nothing else. The model stops following silicon
+            # at the runaway limit.
+            chip = min(chip + (q_it / len(online)) * DT / bank_plate_capacity(),
+                       SUPPLY_RUNAWAY_C)
+        else:
+            chip += (chip_ss - chip) * DT / C("tau_chip_s")
+        if man is not None and man_split is None:
+            chips = [chip] * MAX_BANKS
+
+        # --- Ride-through read-outs (closed forms, not the integration) ------
+        ride_s: float | None = None
+        rated_s: float | None = None
+        fac_stored: float | None = None
+        if outage:
+            if circulating:
+                fac_stored = (
+                    sum(v * (c - ZERO_C) for v, c in layers) * rho_c_w
+                    if env.tank == "stratified" else c_fac * (fac_c - ZERO_C))
+            if online and q_it > 0:
+                if flow <= 0:
+                    ride = max(target - chip_now, 0.0) * bank_plate_capacity() \
+                        / (q_it / len(online))
+                    rated = rt.NEVER
+                else:
+                    ts_max = rt.supply_limit(q_it, c_s, r_chip, len(online),
+                                             target)
+                    c_f_eff = c_fac if circulating else 0.0
+                    lead = 0.0
+                    tf_from = fac_mean
+                    plug_hot = False
+                    if (circulating and env.tank == "stratified"
+                            and fresh_l > 0 and c_p > 0 and not saturated):
+                        # Approximation for a layered tank: the setpoint
+                        # holds until the unused cold water is gone, then
+                        # the tank is treated as mixed at its mean.
+                        lead = fresh_l * rho_c_w / c_p
+                        tf_from = fac_mean + q_hx * lead / c_fac
+                        plug_hot = fac_ret >= rated_c
+                    ride = lead + rt.time_to_supply(
+                        ts_max, q_it, m_loop, c_f_eff, supply, tf_from,
+                        target_c, c_s, g_open)
+                    if not circulating:
+                        rated = rt.NEVER
+                    elif fac_in >= rated_c:
+                        rated = 0.0
+                    else:
+                        rated = lead + rt.time_to_facility(
+                            rated_c, q_it, m_loop, c_f_eff, supply, tf_from,
+                            target_c, c_s, g_open)
+                        if env.tank == "stratified":
+                            # A layered tank cannot hand out water warmer
+                            # than its limit before every cooler layer ahead
+                            # of it has left: unused water at the valve's
+                            # present flow, the rest at full flow.
+                            ahead = 0.0
+                            for v, c in layers:
+                                if c >= rated_c:
+                                    break
+                                ahead += v
+                            if plug_hot:
+                                ahead = min(ahead, fresh_l)
+                            slow = min(ahead, fresh_l) if lead > 0 else 0.0
+                            wait = (slow * rho_c_w / c_p if slow > 0 else 0.0) \
+                                + (ahead - slow) * rho_c_w / c_p_avail
+                            if lead > 0 and not plug_hot and ahead >= fresh_l:
+                                # What comes back during that first pass is
+                                # still under the limit, and has to go round
+                                # once more.
+                                wait += fresh_l * rho_c_w / c_p_avail
+                            rated = max(rated, wait)
+                ride_s = None if ride == rt.NEVER else ride
+                rated_s = None if rated == rt.NEVER else rated
+            if announce:
+                announce = False
+                first_ride, first_rated = ride_s, rated_s
+                if flow <= 0 and ride_s is not None:
+                    log.append(LogEntry(
+                        t=t, severity="critical",
+                        message="Ride-through: with the coolant stopped each "
+                                "bank has only its own cold plates. Silicon "
+                                f"reaches its {target:g} °C target in "
+                                f"{ride_s:.0f} s. No stored water helps: the "
+                                "silicon limit ends this ride-through",
+                    ))
+                elif ride_s is not None and rated_s is None:
+                    why = ("the facility pumps are stopped" if fac_pumps_dark
+                           else "no facility water is circulating")
+                    log.append(LogEntry(
+                        t=t, severity="warning",
+                        message=f"Ride-through: {why}, so the coolant loop "
+                                "is on its own. Silicon reaches its "
+                                f"{target:g} °C target in {ride_s:.0f} s "
+                                f"({ride_s / 60.0:.1f} min) at this heat. "
+                                "The silicon limit ends this ride-through",
+                    ))
+                elif ride_s is not None and rated_s is not None:
+                    first = ("The rated limit ends the ride-through first"
+                             if rated_s <= ride_s else
+                             "The silicon limit ends the ride-through first")
+                    log.append(LogEntry(
+                        t=t, severity="warning",
+                        message="Ride-through on "
+                                f"{env.facility_volume_l / 1000.0:g} m³ of "
+                                f"{env.tank} facility water: it passes the "
+                                f"CDU's rated {rated_c:g} °C inlet in "
+                                f"{rated_s / 60.0:.1f} min; silicon reaches "
+                                f"its {target:g} °C target in "
+                                f"{ride_s / 60.0:.1f} min at this heat. "
+                                f"{first}",
+                    ))
+            since = t - outage_at
+            if limit_at is None and circulating and fac_in >= rated_c:
+                limit_at = since
+                log.append(LogEntry(
+                    t=t, severity="warning",
+                    message=f"Facility water at {fac_in:.1f} °C, past the "
+                            f"{rated_c:g} °C the CDU is rated for, "
+                            f"{since} s after the chillers stopped. Running "
+                            "on from here is outside its stated range",
+                ))
+            reading = chip_now if flow <= 0 else chip_ss
+            if target_at is None and online and reading >= target:
+                target_at = since
+                log.append(LogEntry(
+                    t=t, severity="warning",
+                    message=f"Silicon is at its {target:g} °C target "
+                            f"{since} s after the chillers stopped: the "
+                            "stored-heat budget at this power is spent",
+                ))
+            if trip_at is None and online and chip_now > trip_c:
+                trip_at = since
+
+        # --- The facility water warms with what it takes (outage only) -------
+        fac_next = fac_c
+        if circulating and c_p > 0:
+            if env.tank == "stratified":
+                drawn = c_p / rho_c_w * DT            # litres through this tick
+                if drawn >= env.facility_volume_l:
+                    # The whole tank turns over within a tick: it is mixed.
+                    layers = [[float(env.facility_volume_l),
+                               fac_mean + q_hx * DT / c_fac]]
+                else:
+                    # Take `drawn` litres off the outlet end and return them
+                    # warmed to the far end. The returned layer carries
+                    # exactly the heat taken out plus the heat added, so the
+                    # tank's stored heat rises by q_hx·DT whatever layers
+                    # the draw spanned.
+                    need = drawn
+                    heat_out = 0.0
+                    while need > 1e-12:
+                        take = min(need, layers[0][0])
+                        heat_out += take * (layers[0][1] - ZERO_C)
+                        layers[0][0] -= take
+                        need -= take
+                        if layers[0][0] <= 1e-12:
+                            layers.pop(0)
+                    layers.append(
+                        [drawn, ZERO_C + heat_out / drawn + q_hx / c_p])
+                fresh_l = max(fresh_l - drawn, 0.0)
+            else:
+                fac_next = fac_c + q_hx * DT / c_fac
+        valve_pct = 100.0 * c_p / c_p_design
 
         # --- IRC policy --------------------------------------------------------
-        if cfg.policy == "coordinated":
+        if cfg.policy == "coordinated" and outage and flat_cap is not None:
+            cap = flat_cap
+        elif cfg.policy == "coordinated":
             err = chip - target
             if err > 0.25:
                 cap = max(C("cap_floor"), cap - C("cap_kp") * err * DT)
@@ -361,12 +842,26 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 cap = min(1.0, cap + C("cap_recover_per_s") * DT)
         else:
             cap = 1.0
+        # A bank's own trip is hardware. The coordinated runs of this twin
+        # never reached it before ride-through existed, and to keep those
+        # traces as they were it is armed under the coordinated policy only
+        # once an outage has happened.
+        if cfg.policy != "coordinated" or outage_seen:
             for i in online:
-                if chip > trip_c:
+                if (chips[i] if man is not None else chip) > trip_c:
                     sustain[i] += DT
                     if sustain[i] >= (C("trip_sustain_base_s")
                                       + C("trip_sustain_step_s") * i):
-                        if not any(tripped):
+                        if not any(tripped) and man is not None:
+                            log.append(LogEntry(
+                                t=t, severity="info",
+                                message="Each bank's silicon follows its "
+                                        "own branch flow in this run; the "
+                                        "trip timers are still staggered "
+                                        f"{C('trip_sustain_step_s'):g} s "
+                                        "apart for part-to-part spread",
+                            ))
+                        elif not any(tripped):
                             # Every bank shows the same hottest-silicon
                             # reading, so the order of trips needs saying.
                             log.append(LogEntry(
@@ -407,13 +902,23 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         if capping:
             capped_seconds += 1
         delivered_kwh += q_it * DT / 3600.0
+        work_now: float | None = None
+        if outage:
+            work_now = work_s
+            if online and n_present:
+                full = C("group_kw") * (
+                    C("group_idle_fraction")
+                    + (1.0 - C("group_idle_fraction")) * util)
+                work_s += DT * (len(online) / n_present) * rt.clock_fraction(
+                    q_it / len(online),
+                    C("group_kw") * C("group_idle_fraction"), full)
         trips = sum(tripped)
 
         region_temps = {
-            "facility-plant": round(env.facility_supply_c, 1),
-            "pipe-fac-supply": round(env.facility_supply_c, 1),
+            "facility-plant": round(fac_in, 1),
+            "pipe-fac-supply": round(fac_in, 1),
             "pipe-fac-return": round(fac_ret, 1),
-            "hx": round((env.facility_supply_c + fac_ret + sec_ret + hx_out) / 4.0, 1),
+            "hx": round((fac_in + fac_ret + sec_ret + hx_out) / 4.0, 1),
             "irc": 28.0,
             **{f"pump-{i}": round(AMBIENT_C if (i in dead_pumps or i >= cfg.pumps)
                                   else sec_ret + 1.0, 1)
@@ -423,12 +928,53 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             "manifold-supply": round(supply, 1),
             "manifold-return": round(sec_ret, 1),
             **{f"tray-{i}": round(
-                chip if (present[i] and not tripped[i])
+                (chips[i] if man is not None else chip)
+                if (present[i] and not tripped[i])
                 else (28.0 if tripped[i] else AMBIENT_C), 1)
                for i in range(MAX_BANKS)},
         }
 
+        man_fields: dict = {}
+        if man is not None:
+            if man_split is not None:
+                fr = list(man_split.fractions) + [0.0] * (MAX_BANKS
+                                                         - len(man_split.fractions))
+                q_bank = q_it / len(online) if online else 0.0 * q_it
+                flows = [flow * fr[i] for i in range(MAX_BANKS)]
+                outs = [supply + (q_bank / (c_s * fr[i]) if i in online
+                                  else 0.0 * (sec_ret - supply))
+                        if fr[i] > 0 else supply for i in range(MAX_BANKS)]
+                dp_kpa = man_split.dp_kpa * KPA
+                eps_m = man_split.epsilon
+            else:
+                share = 1.0 / n_present if n_present else 0.0
+                flows = [flow * (share if present[i] else 0.0)
+                         for i in range(MAX_BANKS)]
+                outs = [sec_ret if present[i] else supply
+                        for i in range(MAX_BANKS)]
+                bank_ss = [chip_ss] * MAX_BANKS
+                dp_kpa = 0.0 * KPA
+                eps_m = 0.0
+            pres = [i for i in range(MAX_BANKS) if present[i]]
+            mean_f = (sum(flows[i] for i in pres) / len(pres)) if pres else flow
+            spread = (100.0 * (max(flows[i] for i in pres)
+                               - min(flows[i] for i in pres)) / mean_f
+                      if pres and mean_f > 0 else 0.0)
+            man_fields = dict(
+                bank_flow_lpm=[round(x, 2) for x in flows],
+                bank_outlet_c=[round(x, 2) for x in outs],
+                bank_chip_c=[round(chips[i], 2) for i in range(MAX_BANKS)],
+                manifold_dp_kpa=round(dp_kpa, 2),
+                manifold_hydraulic_w=round(dp_kpa * flow / 60.0, 1),
+                manifold_epsilon=round(eps_m, 4),
+                worst_bank=(min(pres, key=lambda i: (flows[i], i))
+                            if pres else None),
+                hottest_bank=(max(online, key=lambda i: (chips[i], -i))
+                              if online else None),
+                flow_spread_pct=round(spread, 2),
+            )
         trace.append(SimState(
+            **man_fields,
             t=t,
             it_load_kw=round(q_it, 2),
             heat_removed_kw=round(q_hx, 2),
@@ -437,14 +983,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             storage_in_kw=round(max(storage, 0.0), 2),
             storage_out_kw=round(max(-storage, 0.0), 2),
             hx_load_pct=round(100.0 * q_it / C("hx_rated_kw"), 1),
-            fac_supply_c=round(env.facility_supply_c, 2),
+            fac_supply_c=round(fac_in, 2),
             fac_return_c=round(fac_ret, 2),
             fac_flow_lpm=round(fac_flow_lpm, 1),
             sec_supply_c=round(supply, 2),
             sec_return_c=round(sec_ret, 2),
             sec_flow_lpm=round(flow, 1),
             hx_out_c=round(hx_out, 2),
-            approach_c=round(hx_out - env.facility_supply_c, 2),
+            approach_c=round(hx_out - fac_in, 2),
             hot_end_gap_c=round(sec_ret - fac_ret, 2),
             fac_dt_c=round(fac_dt, 2),
             fac_valve_pct=round(valve_pct, 1),
@@ -473,9 +1019,20 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             delivered_kwh=round(delivered_kwh, 3),
             dew_margin_c=round(supply - env.dew_point_c, 2),
             floor_active=floor_active,
+            facility_cooling=not outage,
+            facility_pumps_on=not fac_pumps_dark,
+            facility_water_c=round(fac_in, 2) if circulating else None,
+            facility_stored_kj=(None if fac_stored is None
+                                else round(fac_stored, 2)),
+            ride_through_s=None if ride_s is None else round(ride_s, 1),
+            rated_left_s=None if rated_s is None else round(rated_s, 1),
+            heat_budget_kj=(None if ride_s is None
+                            else round(q_it * ride_s, 1)),
+            work_full_s=None if work_now is None else round(work_now, 2),
             region_temps=region_temps,
         ))
         supply = next_supply
+        fac_c = fac_next
 
     last = trace[-1]
     summary = Summary(
@@ -486,5 +1043,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         capped_seconds=capped_seconds,
         trips=last.trips,
         delivered_kwh=round(delivered_kwh, 3),
+        ride_through_min=(None if first_ride is None
+                          else round(first_ride / 60.0, 2)),
+        rated_min=(None if first_rated is None
+                   else round(first_rated / 60.0, 2)),
+        silicon_target_at_s=target_at,
+        facility_limit_at_s=limit_at,
+        silicon_trip_at_s=trip_at,
+        work_full_s=round(work_s, 1) if outage_seen else None,
+        tripped=outage_seen and last.trips > 0,
     )
     return trace, log, summary

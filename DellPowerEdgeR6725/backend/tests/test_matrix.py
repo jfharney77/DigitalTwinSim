@@ -265,3 +265,95 @@ def test_the_census_of_all_480_cells():
     assert kinds[NOT_LISTED] == 2 * 8 * 3
     assert kinds[DLC_REQUIRED] == 10 + 2 * 4, "group E in 4 x 3.5-inch, group G in four columns"
     assert all(CHASSIS_BY_ID[c] for c in CHASSIS_IDS)
+
+
+# --- the shared matrix type (DCI-110) -------------------------------------------
+
+
+def _verdict_before_the_shared_type(cpu: str, chassis: str, ashrae: str):
+    """verdict() as it was written before DCI-110 moved the tables onto
+    twinkit.restrictions, kept here word for word as the reference."""
+    part, box, klass = CPU_BY_MODEL[cpu], CHASSIS_BY_ID[chassis], ASHRAE_BY_ID[ashrae]
+    fans = {"S": "STD", "V": "HPR Silver", "P": "HPR Platinum"}
+    code = cell(cpu, chassis)
+    if not code:
+        return (cpu, chassis, ashrae, NOT_LISTED, "", None, "")
+    if klass.id == "A2":
+        if code == "D":
+            return (cpu, chassis, ashrae, DLC_REQUIRED, "", None, code)
+        if code.endswith("*"):
+            return (cpu, chassis, ashrae, AIR_RESTRICTED, fans[code[0]], 30, code)
+        return (cpu, chassis, ashrae, AIR, fans[code[0]], klass.max_c, code)
+    limit = box.a3_limit if klass.id == "A3" else box.a4_limit
+    if limit is None or part.tdp_watts > limit or code == "D":
+        return (cpu, chassis, ashrae, NOT_SUPPORTED, "", None, code)
+    return (cpu, chassis, ashrae, AIR, matrix.stricter_fan(fans[code[0]], "HPR Silver"), klass.max_c, code)
+
+
+def test_every_one_of_the_480_verdicts_is_what_it_was_before_the_shared_type():
+    checked = 0
+    for part in CPUS:
+        for column in CHASSIS_IDS:
+            for ashrae in ASHRAE_IDS:
+                got = verdict(part.model, column, ashrae)
+                assert tuple(got) == _verdict_before_the_shared_type(part.model, column, ashrae)
+                assert got.max_inlet_c is None or type(got.max_inlet_c) is int
+                checked += 1
+    assert checked == 480
+
+
+def test_the_shared_matrix_names_a_table_on_every_cell():
+    from twinkit.testing import assert_matrix_sourced
+
+    shared = matrix.RESTRICTIONS
+    assert_matrix_sourced(shared)
+    assert shared.source.startswith("Dell PowerEdge R6725 Installation and Service Manual, Rev. A06")
+    assert len(shared.parts) == 18 * 8 + 8, "18 processors in 8 chassis, and 8 air tables"
+    tables = {c.table for row in shared.parts.values() for c in row.values()}
+    assert tables == {"Table 37"} | {f"Table {n}" for n in range(38, 45)}
+    assert {c.table for c in shared.ceilings.values()} == {"Table 37"}
+    starred = sum(1 for row in PRINTED.values() for code in row.split() if code.endswith("*"))
+    assert len(shared.ceilings) == starred
+
+
+def test_each_chassis_names_its_air_table():
+    assert {c.id: c.air_table for c in CHASSIS} == {
+        "no-bp": "Table 38", "4x35": "Table 39", "8x25-a": "Table 40", "8x25-b": "Table 40",
+        "8xe3s": "Table 41", "10x25": "Table 42", "16xe3s": "Table 43", "20xe3s": "Table 44",
+    }
+
+
+def test_the_altitude_slope_is_300_m_for_each_class_as_tables_27_to_29_print():
+    """Re-read for DCI-110 on 2026-12-09 from page 39 of the Rev. A06 mirror
+    PDF: Tables 27, 28 and 29 each print "Maximum temperature is reduced by
+    1°C/300 m (1.8°F/984 ft) above 900 m (2953 ft)"."""
+    from twinkit.testing import assert_derate
+
+    assert [(c.id, c.derate_above_m, c.derate_m_per_c, c.table) for c in matrix.RESTRICTIONS.classes] == [
+        ("A2", 900, 300, "Table 27"), ("A3", 900, 300, "Table 28"), ("A4", 900, 300, "Table 29"),
+    ]
+    assert_derate(matrix.RESTRICTIONS, [
+        ("A2", 900, 35.0), ("A2", 1500, 33.0), ("A3", 1500, 38.0), ("A4", 1500, 43.0),
+        ("A2", 3000, 28.0),
+    ])
+
+
+def test_the_30_degree_mark_never_meets_a_hot_class():
+    """A part ceiling applies at every class in the shared type. No marked
+    cell is supported at A3 or A4, so the mark and the hot classes' own
+    maximum never have to be reconciled."""
+    for part_id in matrix.RESTRICTIONS.ceilings:
+        cpu, chassis = part_id.split("@")
+        assert verdict(cpu, chassis, "A3").refused and verdict(cpu, chassis, "A4").refused
+
+
+def test_every_preset_order_gets_an_answer_from_the_shared_matrix():
+    from twinkit.testing import assert_presets_judged
+
+    listed = {f"{c.model}@{box}": [f"{c.model}@{box}", f"air@{box}"]
+              for c in CPUS if c.model in MATRIX for box in CHASSIS_IDS}
+    unlisted = {f"{m}@{box}": [f"{m}@{box}", f"air@{box}"] for m in ("9455", "9535") for box in CHASSIS_IDS}
+    assert_presets_judged(
+        matrix.RESTRICTIONS, {**listed, **unlisted},
+        allow={name: "on Dell's UK store, no row in Table 37 (VERIFICATION.md, item 4)" for name in unlisted},
+    )

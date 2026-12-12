@@ -164,3 +164,84 @@ def test_the_prior_generation_is_never_evicted():
         "with extra steps"
     )
     assert last.generations_in_cluster == 2
+
+
+# --- DCI-160: where the data lives and which door the hosts use -------------
+
+
+def test_data_moves_only_during_the_rebalance_and_never_back():
+    """Nothing is on the Elite until the copy starts, the share only grows,
+    and it is all there before cutover — the copy and the cutover are two
+    separate events."""
+    trace = simulate()
+    pcts = [s.data_on_elite_pct for s in trace]
+    assert all(0 <= p <= 100 for p in pcts)
+    assert all(a <= b for a, b in zip(pcts, pcts[1:])), "data moved back"
+    first_rebalance = next(
+        i for i, s in enumerate(trace) if s.phase == "rebalance"
+    )
+    assert all(p == 0 for p in pcts[:first_rebalance]), (
+        "volumes moved before the rebalance began"
+    )
+    cut = next(i for i, s in enumerate(trace) if s.phase == "cutover")
+    assert pcts[cut - 1] == 100, "cutover began before the data had moved"
+    assert all(p == 100 for p in pcts[cut:])
+    moving = [s for s in trace if 0 < s.data_on_elite_pct < 100]
+    assert moving, "the trace never shows the copy part-way"
+    assert all(s.phase == "rebalance" for s in moving)
+
+
+def test_the_share_moved_is_the_trace_clock_at_a_constant_rate():
+    """The drawing's stated assumption, re-derived here from the trace's own
+    clock: the copy runs from the mesh step to the last rebalance step, so the
+    step between them reads (14,400 - 720) / (21,600 - 720) = 65.5 %, drawn
+    as 66 %."""
+    trace = simulate()
+    start = next(s for s in trace if s.phase == "mesh").elapsed_seconds
+    end = [s for s in trace if s.phase == "rebalance"][-1].elapsed_seconds
+    assert (start, end) == (720, 21600)
+    for s in trace:
+        frac = min(max(s.elapsed_seconds - start, 0), end - start) / (end - start)
+        assert abs(s.data_on_elite_pct - 100 * frac) <= 0.5, s.step
+    assert [s.data_on_elite_pct for s in trace] == [
+        0, 0, 0, 0, 0, 0, 66, 100, 100, 100, 100,
+    ]
+
+
+def test_hosts_change_front_ends_once_at_cutover():
+    """The hosts use the prior array's ports until cutover and the Elite's
+    from then on. The prior ports are lit on every step before cutover and the
+    Elite's on none of them; a lit Elite port always means the Elite is
+    serving. The converse does not hold on the repurpose step, which lights
+    the prior array's ports for its second job while production stays on the
+    Elite — so the field, not the lit ports, says which door is in use."""
+    trace = simulate()
+    sides = [s.serving_front_end for s in trace]
+    cut = next(i for i, s in enumerate(trace) if s.phase == "cutover")
+    assert sides == ["prior"] * cut + ["elite"] * (len(trace) - cut)
+    for s in trace:
+        active = set(s.active_regions)
+        elite_ports = {r for r in active if r.startswith("elite-io-")}
+        prior_ports = {r for r in active if r.startswith("prior-io-")}
+        if s.serving_front_end == "prior":
+            assert prior_ports == {"prior-io-a", "prior-io-b"}, s.step
+            assert not elite_ports, s.step
+        if elite_ports:
+            assert s.serving_front_end == "elite", s.step
+    assert trace[cut].data_on_elite_pct == 100
+    repurpose = next(s for s in trace if s.phase == "repurpose")
+    assert repurpose.serving_front_end == "elite"
+    assert repurpose.data_on_elite_pct == 100, "the data did not go back"
+
+
+def test_the_floor_the_map_draws_is_the_floor_the_trace_keeps():
+    """SERVICE_FLOOR_PCT is what the floor strip's tick is drawn at; every
+    step's served IOPS is at or above it, and the sag is 92 % then 98 %."""
+    from app.engine import SERVICE_FLOOR_PCT
+
+    trace = simulate()
+    base = trace[0].iops_thousands
+    assert SERVICE_FLOOR_PCT == 85
+    assert all(100 * s.iops_thousands >= SERVICE_FLOOR_PCT * base for s in trace)
+    sag = [round(100 * s.iops_thousands / base) for s in trace if s.phase == "rebalance"]
+    assert sag == [92, 98]

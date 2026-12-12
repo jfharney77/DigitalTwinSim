@@ -1,5 +1,6 @@
 import { Gauge } from "./Gauge";
-import type { Explain, SimState } from "../types";
+import type { Explain, SimState, SkinCapMode } from "../types";
+import { SKIN_CAP_C, fanAloneDba, feelsPhrase, governedC, loudnessPhrase } from "../feel";
 
 // The instruments column: live readouts with explain-mode equations
 // substituted with live values. The client-device additions over the
@@ -23,14 +24,26 @@ function engineW(s: SimState): number {
   return s.cpuPowerW;
 }
 
-function substituted(id: string, s: SimState): string {
+function substituted(id: string, s: SimState, roomDba: number, capMode: SkinCapMode): string {
   switch (id) {
+    case "fan-noise": {
+      const fan = fanAloneDba(s.noiseDba, roomDba);
+      return fan === null
+        ? `${s.noiseDba.toFixed(1)} dB(A): the room's ${roomDba.toFixed(0)} with no fan to hear`
+        : `fan ${fan.toFixed(1)} + room ${roomDba.toFixed(0)}, added as energy = ${s.noiseDba.toFixed(1)} dB(A) at ${s.fanRpmPct.toFixed(0)}% speed`;
+    }
+    case "contact-temperature":
+      return s.skinContactC == null
+        ? `surface ${s.skinTempC.toFixed(1)} °C; no shell material stated, so no contact temperature`
+        : `surface ${s.skinTempC.toFixed(1)} °C, skin 33 °C → ${s.skinContactC.toFixed(1)} °C at first touch; ${s.skinContactLongC.toFixed(1)} °C after a long contact`;
     case "power-limits":
       return `${s.cpuPowerW.toFixed(0)} W under ${PL_LABEL[s.plState]}`;
     case "thermal-budget":
       return `${s.cpuPowerW.toFixed(0)} + ${s.gpuPowerW.toFixed(0)} + ${s.npuPowerW.toFixed(0)} W allocated`;
     case "skin-cap":
-      return `skin ${s.skinTempC.toFixed(1)} °C of 46 °C cap`;
+      return capMode === "contact" && governedC(s, capMode) !== s.skinTempC
+        ? `palm rest feels ${governedC(s, capMode).toFixed(1)} °C of the ${SKIN_CAP_C} °C cap (surface ${s.skinTempC.toFixed(1)} °C)`
+        : `skin ${s.skinTempC.toFixed(1)} °C of ${SKIN_CAP_C} °C cap`;
     case "battery-runtime":
       return s.batteryDischargeW > 0
         ? `${s.runtimeMin.toFixed(0)} min at ${s.systemPowerW.toFixed(0)} W`
@@ -52,7 +65,11 @@ export function Instruments({
   explainOn,
   hasBattery = true,
   requestedEngine = null,
+  roomDba = 20,
+  capMode = "surface",
 }: {
+  roomDba?: number;       // the room's background level the run used
+  capMode?: SkinCapMode;  // what the skin cap is compared with
   state: SimState | null;
   explains: Explain[];
   explainOn: boolean;
@@ -73,7 +90,7 @@ export function Instruments({
     return (
       <div className="mini explain-card">
         <div className="explain-eq">{e.equation}</div>
-        <div className="explain-live">{substituted(id, s)}</div>
+        <div className="explain-live">{substituted(id, s, roomDba, capMode)}</div>
         <div>{e.explanation}</div>
         <div className="explain-chain">{e.inputs.join(" → ")}</div>
       </div>
@@ -143,8 +160,20 @@ export function Instruments({
           {s ? `${s.skinTempC.toFixed(1)} °C / 46` : "—"}
         </span>
       </div>
+      <div className="stat feels-row">
+        <span>feels like{capMode === "contact" ? " (the cap acts on this)" : ""}</span>
+        <span className={s && capMode === "contact" && governedC(s, capMode) > SKIN_CAP_C - 2 ? "fan-overhead" : undefined}>
+          {s ? feelsPhrase(s) : "—"}
+        </span>
+      </div>
       <Info id="skin-cap" />
+      <Info id="contact-temperature" />
       <div className="stat"><span>fans · noise</span><span>{s ? `${s.fanRpmPct.toFixed(0)}% · ${s.noiseDba.toFixed(0)} dB(A)` : "—"}</span></div>
+      <div className="stat loudness-row">
+        <span>loudness in a {roomDba.toFixed(0)} dB(A) room</span>
+        <span>{s ? loudnessPhrase(s.noiseDba, roomDba) : "—"}</span>
+      </div>
+      <Info id="fan-noise" />
       <div className="stat"><span>FPS proxy</span><span>{s && !s.activeEngine ? s.fpsProxy.toFixed(0) : "—"}</span></div>
       <div className="stat">
         <span>

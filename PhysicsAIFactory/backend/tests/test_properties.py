@@ -21,6 +21,7 @@ from hypothesis import Phase, given, settings
 from hypothesis import strategies as st
 
 from app.constants import value as C
+from app.dvfs import speed
 from app.engine import simulate
 from app.main import app
 from app.models import GPU_WATT_TIERS, Scenario, SimEvent
@@ -150,13 +151,23 @@ def check_every_tick(scenario: Scenario) -> None:
             assert PHASES[s.phase] >= PHASES[prev.phase], f"t_h={at}: phase went backwards"
             assert s.gpus_installed >= prev.gpus_installed, f"t_h={at}: installed GPUs fell"
 
-        # Throughput coupling: tokens/s = online GPUs × per-GPU rate × utilization.
+        # The clock (DCI-084): full unless the cap is acting through it,
+        # never under the floor, and untouched by the linear cap.
+        assert C("clock_floor_fraction") <= s.clock_fraction <= 1.0, (
+            f"t_h={at}: clock {s.clock_fraction}")
+        if s.clock_fraction < 1.0:
+            assert s.power_capped and cfg.facility.cap_mode == "clock", (
+                f"t_h={at}: clock {s.clock_fraction} with no clock cap")
+
+        # Throughput coupling: tokens/s = online GPUs × per-GPU rate ×
+        # utilization × clock speed (1 at full clock).
         if s.phase == "train":
             assert_close(
                 s.tokens_per_s,
-                s.gpus_online * job.tokens_per_gpu_s * s.gpu_util_pct / 100.0,
+                s.gpus_online * job.tokens_per_gpu_s * s.gpu_util_pct / 100.0
+                * speed(s.clock_fraction, job.mem_bound_fraction),
                 0.051 + s.gpus_online * job.tokens_per_gpu_s * 0.00051,
-                "tokens/s vs GPUs × rate × utilization", at=at,
+                "tokens/s vs GPUs × rate × utilization × clock speed", at=at,
             )
             assert_close(
                 s.storage_demand_gbps, s.gpus_online * job.data_gbps_per_gpu,

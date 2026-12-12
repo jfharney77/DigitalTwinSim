@@ -24,7 +24,7 @@ from hypothesis import strategies as st
 from app.constants import value as C
 from app.engine import simulate
 from app.main import app
-from app.models import Scenario, SimEvent
+from app.models import ReleaseRisk, RolloutPolicy, Scenario, SimEvent
 from twinkit.proptest import (
     assert_close,
     assert_http_rejects,
@@ -85,6 +85,10 @@ EDGE_SINGLE_NODE = scenarios(
         "FleetConfig.product": st.just("nativeedge"),
         "FleetConfig.two_node_ha": st.just(False),
         "FleetConfig.sites": st.integers(1, 4),
+        # These two findings are about faults, not rollouts (DCI-083):
+        # keep the search where they live.
+        "FleetConfig.rollout": st.just(RolloutPolicy()),
+        "Scenario.release": st.just(ReleaseRisk()),
     },
 )
 

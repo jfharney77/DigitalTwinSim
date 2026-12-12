@@ -67,6 +67,9 @@ SCENARIOS: dict[str, Scenario] = {
     # Lossless Ethernet past 100%.
     "lossless-incast": GUIDED["lossless-vs-drop"],
     "hash-collision": GUIDED["hash-collision"],
+    # The same incast under the dynamic buffer threshold (DCI-139). New with
+    # that spec, which moved no existing trace: static slices are the default.
+    "dt-incast": GUIDED["dt-incast"],
     # The other two personalities under stress.
     "lossy-incast": Scenario(config=LOSSY, workload=INCAST.model_copy(update=BIG), duration_s=120),
     "lossy-elephants": Scenario(config=LOSSY, workload=ELEPHANTS.model_copy(update=BIG), duration_s=120),
@@ -82,6 +85,7 @@ BASELINE: dict[str, str] = {
     "campus-psu": "a5163095dfe5ea64",
     "campus-uplink": "db38cd21e5c85f73",
     "default-get": "730d710b204bbf61",
+    "dt-incast": "1d1c4118191c15d6",
     "gray": "40e28d8a3ba85186",
     "hash-collision": "734cf0fd0c242edd",
     "ib-allreduce": "ab6e5c441aeb46a3",

@@ -3,14 +3,35 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, VERIFY_INTRO, VERIFY_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import simulate
+from .engine import CHECK_INTERVAL_MINUTES
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, TrustMap, UseCase, VerifyResponse
+from .models import (
+    CatalogCategory,
+    ScenarioInfo,
+    TrustMap,
+    UseCase,
+    VerifyResponse,
+    WindowAnswer,
+    WindowRequest,
+    WindowSummary,
+    WindowTable,
+)
+from .scenarios import BASELINE, SCENARIOS, simulate_scenario
+from .window import (
+    BOOT_CHECK_DELAY_H,
+    DOCUMENTED,
+    HOURS_PER_DAY,
+    WORKED_CASES,
+    summary,
+    window_mean,
+)
 from .tour import TOUR_RESPONSE
 from .viz import VIZ
 from .usecases import USE_CASES
@@ -27,15 +48,63 @@ def get_anatomy(level: int = Level) -> TrustMap:
 
 
 @app.get("/api/verify", response_model=VerifyResponse)
-def get_verify(level: int = Level) -> VerifyResponse:
+def get_verify(level: int = Level, scenario: str = Query(BASELINE)) -> VerifyResponse:
+    # ?scenario= selects the offline-laptop trace (DCI-155); without it, or
+    # with "baseline", the answer is unchanged.
+    try:
+        trace = simulate_scenario(scenario)
+    except KeyError:
+        raise HTTPException(404, f"unknown scenario {scenario!r}") from None
     return leveled(
         VerifyResponse(
-            trace=simulate(),
+            trace=trace,
+            scenario=None if scenario == BASELINE else scenario,
             viz=VIZ,
             intro_title=VERIFY_INTRO_TITLE,
             intro=VERIFY_INTRO,
         ),
         level,
+    )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    return leveled_all(SCENARIOS, level)
+
+
+_WINDOW_NOTE = (
+    "Model: checks every T hours, a check 15 minutes after each boot (boots "
+    "random, at the stated rate), each check offline with the stated "
+    "probability and not retried early. Offline checks are taken as "
+    "independent, which understates the tail for a laptop away for days."
+)
+_TRACE_WORST_CASE_H = CHECK_INTERVAL_MINUTES / 60
+
+
+@app.get("/api/window", response_model=WindowTable)
+def get_window() -> WindowTable:
+    """The blind window's worked table (DCI-155)."""
+    return WindowTable(
+        rows=[WindowSummary(**summary(T, b, q)) for T, b, q in WORKED_CASES],
+        trace_worst_case_h=_TRACE_WORST_CASE_H,
+        documented=DOCUMENTED,
+        note=_WINDOW_NOTE,
+    )
+
+
+@app.post("/api/window", response_model=WindowAnswer)
+def post_window(req: WindowRequest) -> WindowAnswer:
+    """The blind window for one interval, boot rate and offline share."""
+    rho = req.boots_per_day / HOURS_PER_DAY
+    return WindowAnswer(
+        summary=WindowSummary(**summary(req.interval_h, req.boots_per_day, req.offline_share)),
+        trace_worst_case_h=_TRACE_WORST_CASE_H,
+        mean_by_interval_h=[
+            window_mean(float(T), rho, req.offline_share, BOOT_CHECK_DELAY_H)
+            for T in range(1, 25)
+        ],
+        documented=DOCUMENTED,
+        note=_WINDOW_NOTE,
     )
 
 

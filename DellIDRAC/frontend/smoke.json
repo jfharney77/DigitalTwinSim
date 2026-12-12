@@ -137,6 +137,45 @@
       ]
     },
     {
+      "hash": "#scenario=memory-ce-history",
+      "name": "scenario-memory",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-panel select"
+      ],
+      "text": [
+        "The DIMM with the most errors is not the one to replace",
+        "no errors logged"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=memory-ce-history&phase=verdict",
+      "name": "scenario-memory-verdict",
+      "svg": true,
+      "visible": [
+        ".poweron-desc",
+        ".mf-panel",
+        ".mf-table",
+        ".mf-post",
+        ".mf-action-replace"
+      ],
+      "text": [
+        "Which DIMM to replace",
+        "one action per DIMM",
+        "repair the row",
+        "keep and watch",
+        "Most errors: A1",
+        "The count measures how often the bad cell is read"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

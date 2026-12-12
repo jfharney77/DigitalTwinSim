@@ -3,6 +3,7 @@ import type {
   Counterfactual,
   Scenario,
   CatalogCategory,
+  JitterResponse,
   StreamResponse,
   StackAnatomy,
   UseCase,
@@ -61,5 +62,13 @@ export async function fetchScenarios(): Promise<Scenario[]> {
 export async function fetchCounterfactual(): Promise<Counterfactual> {
   const r = await apiFetch(url("/counterfactual"));
   if (!r.ok) throw new Error(`counterfactual ${r.status}`);
+  return r.json();
+}
+
+// The jitter buffer sized from the path (DCI-140). /api/stream is unchanged;
+// path=none here is the same trace with three zeroed fields added.
+export async function fetchJitter(path: string): Promise<JitterResponse> {
+  const r = await apiFetch(url("/jitter") + `&path=${encodeURIComponent(path)}`);
+  if (!r.ok) throw new Error(`jitter ${r.status}`);
   return r.json();
 }

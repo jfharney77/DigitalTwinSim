@@ -21,6 +21,7 @@ import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   ConfigPreset,
@@ -61,7 +62,7 @@ const EVENT_LABEL: Record<SimEvent["action"], string> = {
 };
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
-// GET /api/scenarios: backups-arent-enough, rto-surprise, slow-burn,
+// GET /api/scenarios: backups-arent-enough, rto-surprise, ordered-recovery, slow-burn,
 // two-am, alert-fatigue, stolen-laptop). Returns null when the hash
 // names no scenario.
 function scenarioIdFromHash(): string | null {
@@ -224,6 +225,24 @@ return () => {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -417,6 +436,7 @@ return () => {
                 state={state}
                 selected={regionId}
                 onSelect={setRegionId}
+                syncEveryH={config.vaultSyncEveryH}
               />
             )}
             <div className="btnrow playback-row">
@@ -444,6 +464,16 @@ return () => {
                 bands={bands}
               />
             </div>
+            <RunTools
+              twin="PhysicsResilience"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -474,7 +504,7 @@ return () => {
         <div className="thermal-col">
           <div className="an-panel">
             <h2>Incident script</h2>
-            <div className="mini">
+            <div className="mini event-cursor-note">
               Events land at the playback cursor (h+{state?.tH ?? 0}).
             </div>
             <div className="btnrow">
@@ -542,6 +572,7 @@ return () => {
             explains={explains}
             explainOn={explainOn}
             product={config.product}
+            plan={config.product !== "fortzero" ? result?.restorePlan ?? null : null}
           />
           <StripCharts trace={trace} cursor={cursor} product={config.product} />
         </div>

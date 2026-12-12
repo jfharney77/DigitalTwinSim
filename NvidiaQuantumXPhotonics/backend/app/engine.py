@@ -46,6 +46,15 @@ What is NVIDIA's and what is the twin's:
   for an optical sub-assembly (its replaceable units on this switch are
   the laser modules and the fans); the trace models that fault as a
   chassis repair and says so.
+* Which ports sit behind which laser module or sub-assembly
+  (``ports_of``, and the ``dark_ports`` / ``crossed_ports`` the map draws)
+  is the twin's reading: contiguous blocks, because NVIDIA publishes no
+  slot-to-connector table. Only the block sizes follow from the counts.
+
+* The last step's resiliency figures (DCI-130) are the twin's model on
+  these counts and on failure rates that are all estimates
+  (``availability.py``, ``constants.py``). NVIDIA publishes no baseline for
+  its ten-times claim and no source gives the rates.
 
 Timings are illustrative.
 """
@@ -53,7 +62,7 @@ Timings are illustrative.
 from __future__ import annotations
 
 from .leveling import L
-from .models import Arithmetic, LightState
+from .models import Arithmetic, LightState, Resiliency
 
 # --- the published counts (NVIDIA) -------------------------------------------
 
@@ -96,6 +105,10 @@ GHOST_CAGES = "ghost-cages"
 GHOSTS = (GHOST_TRACE, GHOST_CAGES)
 #: The sub-assembly the fault step fails.
 FAILED_OSA = "osa-2"
+#: Which of the 18 laser modules fails, 1 to 18. Arbitrary: the manual gives
+#: no reason one module would fail before another. The failure scenario
+#: (app/scenarios.py) plays out the same module.
+FAILED_ELS = 7
 REAL_REGIONS = [
     "cooling", "busbar", "asic", *OSAS, "data-fiber", "laser-fiber", "mpo",
     "els-bank", "far-end", "other-packages",
@@ -191,6 +204,44 @@ def ports_lost(path: tuple[str, ...], unit: str) -> int:
     return {"els": ports_per_els(), "osa": ports_per_osa()}[unit]
 
 
+def ports_of(unit: str, index: int) -> list[int]:
+    """The port indices (0 to 143) behind one unit, for the drawing.
+
+    ``unit`` is ``"els"`` (``index`` 0 to 17) or ``"osa"`` (``index`` 0 to
+    23, the six of the drawn package first). Each unit is given a contiguous
+    block: laser module k ports 8k to 8k + 7, sub-assembly j ports 6j to
+    6j + 5. That is the twin's reading. NVIDIA's manual maps each laser
+    one-to-one to an MPO connector but publishes no slot-to-connector table,
+    and nothing published says which ports a sub-assembly carries. Only the
+    block sizes (``ports_per_els``, ``ports_per_osa``) come from the counts."""
+    size, units = {
+        "els": (ports_per_els(), ELS_MODULES),
+        "osa": (ports_per_osa(), optical_sub_assemblies()),
+    }[unit]
+    if not 0 <= index < units:
+        raise ValueError(f"{unit} index {index} is outside 0..{units - 1}")
+    return list(range(size * index, size * (index + 1)))
+
+
+def failure_marks(unit: str | None) -> dict:
+    """The drawing fields for one failed ``unit`` (or none): the ports a
+    faceplate repair brings back are dark, the ones it does not are
+    crossed, and a failed sub-assembly is named so the map can hatch it."""
+    if unit == "els":
+        return dict(
+            failed_osa=None,
+            dark_ports=ports_of("els", FAILED_ELS - 1),
+            crossed_ports=[],
+        )
+    if unit == "osa":
+        return dict(
+            failed_osa=FAILED_OSA,
+            dark_ports=[],
+            crossed_ports=ports_of("osa", OSAS.index(FAILED_OSA)),
+        )
+    return dict(failed_osa=None, dark_ports=[], crossed_ports=[])
+
+
 def repairable_at_faceplate(path: tuple[str, ...], unit: str) -> bool:
     """A module or an ELS is replaced at the front (the ELS by a documented
     service procedure, with the system powered). An optical sub-assembly is
@@ -246,13 +297,153 @@ def _build(*, lit: bool, driven: bool, up: int, fault: str | None = None) -> dic
         repair_at_faceplate=(
             repairable_at_faceplate(CPO_PATH, fault) if fault else True
         ),
+        **failure_marks(fault),
+    )
+
+
+def _resiliency_step(step: int) -> LightState:
+    """A year on: the model the ten-times claim can be held against.
+
+    ``availability`` builds on this module's count functions, so it is
+    imported here and not at the top. Every figure in the copy is computed
+    from it, and every rate it names is an estimate (``constants.py``)."""
+    from . import availability as av
+    from .constants import ESTIMATES as E
+
+    r = av.DEFAULT_RATES
+    c = av.counts()
+    ours = av.faceplate_port_hours(r)
+    cf = av.expected_port_hours(PLUGGABLE_PATH, r)
+    ceiling = av.ceiling_ratio(r)
+    per_fit = av.port_hours_per_engine_fit(r)
+    parity = av.engine_fit_for(1, r)
+    ten_x = av.engine_fit_for(10, r)
+    need = round(av.module_fit_for(10, r), -2)
+    laser, els, module = (
+        int(E[k].value) for k in ("laser_fit", "els_fit", "module_fit")
+    )
+    wait, dark, out = (
+        int(E[k].value) for k in ("wait_hours", "osa_dark_hours", "switch_out_hours")
+    )
+    swap_min = int(E["swap_hours"].value * 60)
+    sub = ports_per_osa()
+    return LightState(
+        step=step,
+        phase="resiliency",
+        label=f"Ten times, tested: at most {ceiling:.2f}x on these estimates",
+        description=L(
+            novice=(
+                "A year later. NVIDIA says this design is ten times more "
+                "resilient and does not say compared with what. This twin "
+                "cannot check that, because nobody publishes how often "
+                "these parts fail. It can say what the claim would need. "
+                "Count one port out of action for one hour as a "
+                "port-hour. Now guess the failure rates, and they are "
+                f"guesses: {laser} FIT for a laser, {els} for the rest of "
+                f"a laser module, {module} for the rest of a plug-in "
+                "transceiver (one FIT is one failure in a billion hours), "
+                f"a {wait}-hour wait for a technician and a "
+                f"{swap_min}-minute swap. On those guesses the ordinary "
+                f"switch loses {cf:.2f} port-hours a year and this one "
+                f"{ours:.2f}, about {ceiling:.0f} times less, and only if "
+                "the light-making parts beside the chips never fail. If "
+                f"one of those fails, the twin assumes {sub} ports are "
+                f"dark for {dark} hours and then the whole switch is out "
+                f"for {out}, which is another guess. With that, a rate "
+                f"above {parity:.1f} FIT for each of those parts makes "
+                "this switch the worse of the two. Ten times better is "
+                "not reached at any rate."
+            ),
+            plain=(
+                "A year on. NVIDIA claims ten times the resiliency and "
+                "gives no baseline, so the twin states a model on its own "
+                "counts: expected port-hours lost per switch per year. "
+                f"Every rate is an estimate: {laser} FIT per laser, {els} "
+                f"per laser module, {module} for the rest of a pluggable "
+                f"module, a {wait}-hour wait and a {swap_min}-minute swap. "
+                f"On them the pluggable build loses {cf:.2f} port-hours a "
+                f"year and this one {ours:.2f}, a ratio of {ceiling:.2f}, "
+                "if the optical engines never fail. Each FIT of engine "
+                f"failure rate adds {per_fit:.2f}, on the estimate that a "
+                f"failed engine leaves {sub} ports dark for {dark} hours "
+                f"and then takes the switch out for {out}. Above "
+                f"{parity:.1f} FIT per engine this build loses more than "
+                "the pluggable one. No engine rate reaches ten times."
+            ),
+            standard=(
+                "A year on, what NVIDIA's ten-times claim needs. NVIDIA "
+                "gives no baseline, so the twin states a model on its own "
+                "counts: expected port-hours lost per switch per year. "
+                "Every rate in it is an estimate, not a measurement: "
+                f"{laser} FIT per laser, {els} for a laser module's "
+                f"electronics, {module} for the rest of a pluggable "
+                f"module, a {wait}-hour wait for a technician and a "
+                f"{swap_min}-minute swap (one FIT is one failure in a "
+                "billion hours). On those estimates the pluggable build "
+                f"loses {cf:.2f} port-hours a year and this one {ours:.2f} "
+                f"to its laser modules: a ratio of {ceiling:.2f}, with "
+                "engines that never fail. Each FIT of engine failure rate "
+                f"adds {per_fit:.2f} port-hours, on the twin's assumption, "
+                f"also an estimate, that a failed engine leaves {sub} "
+                f"ports dark for {dark} hours and then takes the switch "
+                f"out for {out}. Above {parity:.1f} FIT per engine this "
+                "build loses more than the pluggable one. Ten times is "
+                "reached at no engine rate; it needs the pluggable's "
+                f"electronics near {need:,.0f} FIT and engines that almost "
+                "never fail. No source publishes any of these rates."
+            ),
+            technical=(
+                "Expected port-hours lost per switch-year, all rates "
+                f"estimated. l_laser {laser} FIT, l_els {els}, l_module "
+                f"{module} (non-laser), T_wait {wait} h, T_swap "
+                f"{swap_min} min, T_dark {dark} h, T_out {out} h. E_pl = "
+                f"{c['modules']} x ({c['lasers_per_module']} l_laser + "
+                f"l_module) x {c['ports_per_module']} x (T_wait + T_swap) "
+                f"= {cf:.2f}. E_els = {c['lasers']} l_laser (T_wait + "
+                f"{c['ports_per_els']} T_swap) + {c['els_modules']} l_els "
+                f"x {c['ports_per_els']} (T_wait + T_swap) = {ours:.2f}. "
+                f"Ratio {ceiling:.2f} at l_engine = 0. E_osa = "
+                f"{c['engines']} l_engine x ({sub} T_dark + {c['ports']} "
+                f"T_out) = {per_fit:.3f} per FIT. "
+                f"Parity at {parity:.1f} FIT per engine; 10x unreachable "
+                f"unless l_module is about {need:,.0f} FIT. Chassis "
+                "service for an engine is the twin's reading."
+            ),
+            expert=(
+                f"Estimated rates: E_pl {cf:.2f}, E_els {ours:.2f} "
+                f"port-h/yr, {ceiling:.2f}x at best. Parity at "
+                f"{parity:.1f} FIT per engine. No 10x."
+            ),
+        ),
+        active_regions=list(REAL_REGIONS),
+        elapsed_seconds=31_536_000,
+        cycle_cost=3,
+        resiliency=Resiliency(
+            port_hours_per_year=round(ours, 4),
+            cf_port_hours_per_year=round(cf, 4),
+            resiliency_ratio=round(ceiling, 4),
+            port_hours_per_engine_fit=round(per_fit, 4),
+            engine_fit_for_parity=None if parity is None else round(parity, 4),
+            engine_fit_for_ten_x=None if ten_x is None else round(ten_x, 4),
+        ),
+        **_build(lit=True, driven=True, up=PORTS),
     )
 
 
 def simulate() -> list[LightState]:
-    """One bit out through a port, the ledger, and two failures."""
+    """One bit out through a port, the ledger, two failures, and what the
+    resiliency claim needs."""
     n_cf = transceivers_in(PLUGGABLE_PATH, PORTS)
     w, cf_w = optics_watts(CPO_PATH, PORTS), optics_watts(PLUGGABLE_PATH, PORTS)
+    return [*_original_steps(n_cf, w, cf_w), _resiliency_step(ORIGINAL_STEPS)]
+
+
+#: Steps the trace had before the resiliency step was added (DCI-130). They
+#: are pinned byte-identical in ``tests/test_scenarios.py``.
+ORIGINAL_STEPS = 11
+
+
+def _original_steps(n_cf: int, w: int, cf_w: int) -> list[LightState]:
     return [
         LightState(
             step=0,

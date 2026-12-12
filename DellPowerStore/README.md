@@ -40,6 +40,46 @@ all three can run at once.
 - **Use cases** (`#usecases`) — VMware storage consolidation, database
   consolidation, edge block + file, each with a resolvable build sheet.
 
+## Write-burst lab (use-case page)
+
+The power-on trace says a write is acknowledged from the mirrored NVRAM drives
+and destaged "off the latency path". `backend/app/writeburst.py` is a pure
+fluid model of the cache that shows where that stops being true (DCI-135):
+level `x`, capacity `C`, burst rate `λ`, destage rate
+`μ = min(drive write rate × reduction ratio, reduction throughput × nodes)`,
+and `dx/dt = a(x) − μ` with the admitted rate `a` throttled from `λ` to `μ`
+between a high-water mark and full. `GET /api/writeburst?rate=&length=&level=`
+answers one burst for three kinds of data, with both nodes serving and with
+one; the lab sits under the build sheet on `#usecases`.
+
+| Data | Reduction | μ (GB/s) | Reaches high-water | Free burst C/(λ − μ) | Host rate after | Drain from full |
+|---|---|---|---|---|---|---|
+| Encrypted or pre-compressed | 1:1 | 3 | 4.0 s | 5.3 s | 3 GB/s | 5.3 s |
+| Mixed files | 2:1 | 6 | never | unlimited | 6 GB/s | never full |
+| Database at the guarantee | 5:1 | 8 (reduction cap) | never | unlimited | 6 GB/s | never full |
+
+That is a 6 GB/s burst. Over 60 s the 1:1 case acknowledges 196 GB of the
+360 GB offered. With one node out the reduction cap halves to 4 GB/s and the
+5:1 burst fills in 8 s; the acknowledgement path does not change, which is
+what the failure scenario below shows.
+
+Every constant is an estimate and the page badges each one: 16 GB usable
+cache, high-water at 12 GB, 3 GB/s physical to the capacity drives, 4 GB/s
+logical of reduction per node. Dell's Hardware Information Guide was opened on
+2026-12-10 (Rev. A13) and says what the NVRAM drives are for, where they sit
+and how many there are, with no capacity and no rate. White papers H18149 and
+H18157 and the Gen 2 spec sheet returned HTTP 403 on that date and were not
+read for this lab. The watermark throttle is the twin's illustration;
+PowerStoreOS flow control is not public. "Never fills at 5:1" holds for these
+rates only.
+
+`tests/test_writeburst.py` checks the closed forms against a fixed-step
+integrator to 10⁻⁶, that the level never passes `C`, that the host rate is
+continuous at the high-water mark, that the excess admitted after it is
+`C − H`, the table above, and that the power-on and failover answers are
+unchanged. The dial positions are listed in `frontend/static.json` so the
+hosted build has every answer.
+
 ## Failure scenario: node A fails
 
 The sim page has a scenario picker. `#scenario=node-loss-failover` plays a

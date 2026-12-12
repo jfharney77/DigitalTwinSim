@@ -141,13 +141,13 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
                     "processors, down the return manifold, and every branch "
                     "is checked for leaks and flow at design rate. At 120 "
                     "litres a minute the loop can carry the processor heat "
-                    "of 84 nodes inside its allowed rise, more than the 72 "
+                    "of 86 nodes inside its allowed rise, more than the 72 "
                     "the rack holds. Cores supported still reads zero: it "
                     "is the least of three limits, and the shelves are off."
                 ),
                 expert=(
                     "Fill, verify per branch at 120 L/min: coolant covers "
-                    "84 nodes. Shelves off, supported = 0."
+                    "86 nodes. Shelves off, supported = 0."
                 ),
             ),
             camera=whole_map(anatomy),
@@ -440,12 +440,12 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
                     "air and sent to the rear door equals the load. About "
                     "73 percent of this rack's heat is CPU heat. With four "
                     "shelves the watts cover 66 nodes, and at 90 litres a "
-                    "minute the coolant covers 63."
+                    "minute the coolant covers 65."
                 ),
                 expert=(
                     "~108 kW: headroom 24 kW (N+1), dT ~10 of 12 C. "
                     "79.2 kW plates + 28.8 kW air = IT exactly. 4 shelves: "
-                    "66 nodes; 90 L/min: 63."
+                    "66 nodes; 90 L/min: 65."
                 ),
             ),
             camera=whole_map(anatomy),

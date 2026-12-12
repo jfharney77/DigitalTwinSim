@@ -30,6 +30,7 @@ const STATE_FILL: Record<string, string> = {
   empty: "#141b26",
   offline: "#20242a",
   "write-through": "#e07b28",
+  "read-cache": "#7a5fc4",
 };
 
 const STATE_BADGE: Record<string, string> = {
@@ -48,7 +49,17 @@ export function rebuildCaption(
   state: SimState,
   raidLevel: string,
   driveTb: number,
+  adaptWidth = 8,
+  allocatedPct = 100,
 ): string | null {
+  if (state.rebuilding && state.rebuildDistributed && state.rebuildReads.length > 0) {
+    // ADAPT (DCI-089): no target drive. Every survivor reads, and every
+    // survivor takes a share of the rebuilt data into its spare space.
+    const n = state.rebuildReads.length;
+    const lost = state.rebuildReplaces ? slotNo(state.rebuildReplaces) : 0;
+    const tb = +(driveTb * allocatedPct / 100).toFixed(2);
+    return `ADAPT ${adaptWidth}+2 rebuild of slot ${lost}'s ${tb} TB reads all ${n} surviving drives and writes into the spare space on the same ${n}: each lost chunk costs ${adaptWidth} reads and 1 write, shared by every survivor. No hot spare, no target drive.`;
+  }
   if (!state.rebuilding || !state.rebuildTarget || state.rebuildReads.length === 0) return null;
   const n = state.rebuildReads.length;
   const target = slotNo(state.rebuildTarget);
@@ -76,6 +87,8 @@ export function ArrayView({
   showRebuildFlows,
   raidLevel,
   driveTb,
+  adaptWidth,
+  allocatedPct,
 }: {
   anatomy: ArrayMap;
   state: SimState | null;
@@ -88,6 +101,8 @@ export function ArrayView({
   showRebuildFlows?: boolean;
   raidLevel?: string;
   driveTb?: number;
+  adaptWidth?: number;
+  allocatedPct?: number;
 }) {
   // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
   const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
@@ -99,8 +114,12 @@ export function ArrayView({
   const byId = new Map(anatomy.regions.map((r) => [r.id, r]));
   const caption =
     showRebuildFlows && state && raidLevel && driveTb
-      ? rebuildCaption(state, raidLevel, driveTb)
+      ? rebuildCaption(state, raidLevel, driveTb, adaptWidth, allocatedPct)
       : null;
+  // ADAPT: the drives the rebuild reads and writes, each with its spare space.
+  const spread = caption && state?.rebuildDistributed
+    ? state.rebuildReads.map((id) => byId.get(id)).filter((r): r is ArrayRegion => !!r)
+    : [];
   const target = caption && state?.rebuildTarget ? byId.get(state.rebuildTarget) : undefined;
   const lost = caption && state?.rebuildReplaces ? byId.get(state.rebuildReplaces) : undefined;
   const reads = target && state
@@ -142,7 +161,7 @@ export function ArrayView({
             className="an-region"
             onClick={(e) => {
               e.stopPropagation();
-              if (isDrive && onDriveClick && st !== "empty") {
+              if (isDrive && onDriveClick && st !== "empty" && st !== "read-cache") {
                 onDriveClick(Number(r.id.split("-")[1]));
               } else if (r.kind === "controller" && onControllerClick) {
                 onControllerClick(r.id);
@@ -210,6 +229,23 @@ export function ArrayView({
           </g>
         );
       })}
+      {spread.length > 0 && (
+        <g className="rebuild-flows rebuild-spread" aria-hidden="true" pointerEvents="none" fill="none">
+          {/* A dashed ring on every survivor: its share of the spare space,
+              which the rebuilt data is written into. */}
+          {spread.map((r) => (
+            <rect
+              key={r.id}
+              className="spare-space-ring"
+              x={rx(r) - 0.35} y={ry(r) - 0.35} width={r.w + 0.7} height={r.h + 0.7} rx={0.8}
+              stroke={STATE_FILL.rebuilding}
+              strokeWidth={0.3}
+              strokeDasharray="0.8 0.6"
+              strokeDashoffset={dashOffset}
+            />
+          ))}
+        </g>
+      )}
       {target && (
         <g className="rebuild-flows" aria-hidden="true" pointerEvents="none" fill="none">
           {/* No <title>: the caption is the paragraph under the map, and a
@@ -260,14 +296,15 @@ export function ArrayView({
             ["rebuilding", "rebuilding"],
             ["failed", "failed"],
             ["write-through", "write-through"],
+            ["read-cache", "read cache"],
           ] as const
         ).map(([k, label], i) => (
           <g key={k}>
             <rect
-              x={MARGIN + i * 19} y={H + 1.4} width={2.4} height={2.4}
+              x={MARGIN + i * 17} y={H + 1.4} width={2.4} height={2.4}
               fill={STATE_FILL[k]}
             />
-            <text x={MARGIN + i * 19 + 3.2} y={H + 3.4}>{label}</text>
+            <text x={MARGIN + i * 17 + 3.2} y={H + 3.4}>{label}</text>
           </g>
         ))}
         <text x={MARGIN} y={H + 7.6}>

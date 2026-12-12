@@ -151,7 +151,7 @@ CONSTANTS: dict[str, Constant] = {
         blurb="Exposure-index points per hour of remaining rebuild window, "
               "scaled by the RAID level's exposure factor.",
     ),
-    # --- Durability model (durability.py, MODEL.md) ---------------------------
+    # --- Durability model (twinkit/durability.py, MODEL.md) ---------------------------
     "hdd_afr_pct": Constant(
         value=1.57, unit="% of drives per year",
         source="Backblaze Drive Stats for 2024, all drive models, 298,954 "
@@ -211,12 +211,48 @@ CONSTANTS: dict[str, Constant] = {
         blurb="How much likelier a drive is to fail while the group is "
               "already rebuilding, for the model's correlated figure.",
     ),
+    # --- SSD read cache (DCI-094) ------------------------------------------------
+    "cache_page_mib": Constant(
+        value=4, unit="MiB",
+        source="estimate of the caching unit, from Dell KB 000202221, 'PowerVault ME5, ME52: Degradation of "
+               "Sequential Write Performance Warning Message When Creating a "
+               "Disk Group': 'The controllers allocate virtual volume storage "
+               "in 4-MiB pages' "
+               "(https://www.dell.com/support/kbdoc/en-gq/000202221/powervault-me5-degradation-of-sequential-write-performance-warning-message-when-creating-a-disk-group). "
+               "That the read cache promotes whole virtual pages is this "
+               "model's reading; Dell's read-cache pages say only 'hot pages'.",
+        estimated=True,
+        blurb="The unit the read cache copies: one virtual page. Dell states "
+              "the page size; it does not state that the cache works in it.",
+    ),
+    "read_cache_max_tb": Constant(
+        value=4, unit="TB",
+        source="Dell PowerVault ME5 Series Administrator's Guide, 'SSD read "
+               "cache' (read 2026-12-10): each read-cache disk group has 'a "
+               "maximum usable capacity of 4TB'",
+        estimated=False,
+        blurb="The largest read cache one pool may have.",
+    ),
+    "cache_promote_mbps": Constant(
+        value=200, unit="MB/s",
+        source="illustrative estimate: Dell publishes no promotion rule or rate for "
+               "the ME5 read cache. A cache that promoted every miss as a "
+               "4 MiB page would write GB/s into two SSDs, so a real one must "
+               "admit selectively or rate-limit; this budget stands for that.",
+        estimated=True,
+        blurb="How fast the cache can copy hot pages onto its SSDs. It sets "
+              "how long the cache takes to warm up again after a failover.",
+    ),
 }
 
 # Second-failure exposure factor by RAID level while one drive is out.
 # RAID 6 still has parity in hand; the others are one failure from loss.
 # Illustrative weighting, not a probability model.
-RISK_FACTOR: dict[str, float] = {"5": 1.0, "1": 0.5, "10": 0.5, "6": 0.15}
+RISK_FACTOR: dict[str, float] = {
+    "5": 1.0, "1": 0.5, "10": 0.5, "6": 0.15,
+    # ADAPT is dual parity: priced like RAID 6 (DCI-089).
+    "adapt": 0.15,
+}
 RISK_FACTOR_SOURCE = "estimate — illustrative exposure weights"
 
 

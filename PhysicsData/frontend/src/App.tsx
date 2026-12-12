@@ -11,6 +11,7 @@ import {
 import { BuildPanel } from "./components/BuildPanel";
 import { ProductGallery } from "./components/ProductGallery";
 import { DataView } from "./components/DataView";
+import { arrivalAt, pipeScale } from "./pipeLayout";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
@@ -19,6 +20,7 @@ import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   ConfigPreset,
@@ -47,10 +49,16 @@ const SPEEDS = [1, 12, 48];
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: find-the-bottleneck, kv-trick, stale-data,
 // tune-the-detector, days-to-full, green-but-sick). Returns null when the
-// hash names no scenario.
+// hash names no scenario. An optional &h=<hour> opens it paused at that
+// sim-hour (DCI-085: #scenario=days-to-full&h=72 is the hour the two
+// forecast fits disagree).
 function scenarioIdFromHash(): string | null {
-  const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
+  const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)(?:&h=\d+)?$/i);
   return m ? m[1] : null;
+}
+function hourFromHash(): number | null {
+  const m = window.location.hash.match(/#scenario=[a-z0-9_-]+&h=(\d+)$/i);
+  return m ? Number(m[1]) : null;
 }
 
 // Keep the address bar pointing at what is loaded without firing hashchange.
@@ -126,13 +134,17 @@ export function App() {
   );
 
   const debounce = useRef<number | null>(null);
+  const pendingHour = useRef<number | null>(null);
   useEffect(() => {
     if (debounce.current !== null) clearTimeout(debounce.current);
     debounce.current = window.setTimeout(() => {
       simulate(scenario)
         .then((r) => {
           setResult(r);
-          setCursor((c) => Math.min(c, r.trace.length - 1));
+          // A deep-linked hour waits for a trace long enough to hold it.
+          const want = pendingHour.current;
+          if (want !== null && want <= r.trace.length - 1) pendingHour.current = null;
+          setCursor((c) => Math.min(want ?? c, r.trace.length - 1));
           setError(null);
         })
         .catch((e) => setError(String(e)));
@@ -144,6 +156,19 @@ export function App() {
 
   const trace = result?.trace ?? [];
   const state = trace[cursor] ?? null;
+
+  // The pipeline row's scale comes from the whole trace, so a pipe's width
+  // stands still while the cursor moves and changes only with a rate (DCI-081).
+  const pipeScaleForTrace = useMemo(
+    () =>
+      pipeScale(trace, [
+        workload.rawArrivalTbh,
+        ...events.flatMap((e) =>
+          e.action === "set-workload" && e.workload ? [e.workload.rawArrivalTbh] : [],
+        ),
+      ]),
+    [trace, workload, events],
+  );
 
   useEffect(() => {
     if (!running || trace.length === 0) return;
@@ -157,15 +182,17 @@ export function App() {
     setEvents((evs) => [...evs, { atH: state?.tH ?? 0, ...e }]);
   };
 
-  const applyGuided = useCallback((g: GuidedScenario) => {
+  const applyGuided = useCallback((g: GuidedScenario, atHour: number | null = null) => {
+    const hour = atHour !== null && atHour <= g.scenario.durationH ? atHour : null;
     setActiveScenarioId(g.id);
-    writeHash(`#scenario=${g.id}`);
+    writeHash(hour !== null ? `#scenario=${g.id}&h=${hour}` : `#scenario=${g.id}`);
     setConfig(g.scenario.config);
     setWorkload(g.scenario.workload);
     setEvents(g.scenario.events);
     setDurationH(g.scenario.durationH);
-    setCursor(0);
-    setRunning(true);
+    pendingHour.current = hour;
+    setCursor(hour ?? 0);
+    setRunning(hour === null);
   }, []);
 
   // Apply a #scenario= deep link once the scenario list first arrives, and
@@ -176,13 +203,13 @@ export function App() {
     hashApplied.current = true;
     const id = scenarioIdFromHash();
     const g = scenarios.find((x) => x.id === id);
-    if (g) applyGuided(g);
+    if (g) applyGuided(g, hourFromHash());
   }, [scenarios, applyGuided]);
   useEffect(() => {
     const onHash = () => {
       const id = scenarioIdFromHash();
       const g = scenarios.find((x) => x.id === id);
-      if (g) applyGuided(g);
+      if (g) applyGuided(g, hourFromHash());
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -200,6 +227,24 @@ export function App() {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -365,6 +410,14 @@ export function App() {
               <DataView
                 anatomy={anatomy}
                 state={state}
+                pipe={
+                  config.product === "aidataplatform" && state
+                    ? {
+                        scale: pipeScaleForTrace,
+                        arrivalTbh: arrivalAt(workload, events, state.tH),
+                      }
+                    : null
+                }
                 selected={regionId}
                 onSelect={setRegionId}
               />
@@ -394,6 +447,16 @@ export function App() {
                 bands={bands}
               />
             </div>
+            <RunTools
+              twin="PhysicsData"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}

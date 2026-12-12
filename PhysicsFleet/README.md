@@ -34,6 +34,36 @@ Five personalities, each pinned by tests:
 The automation gap lives in the constants table itself
 (`test_the_automation_gap_is_an_order_of_magnitude_in_the_table`).
 
+## Staged rollouts (DCI-083)
+
+`config.rollout` decides how a bad change's release reaches the fleet. The
+default, `all-at-once`, is the original model: the bad change costs a fixed
+240-minute outage, and every existing trace and digest is unchanged. The
+other modes (`constant-rate`, `stages`, `optimal`) send the release out
+along a path n(t), count the evidence as exposure in node-days, stop on the
+first symptom (or not, with `stopOnSymptom: false`), and scale the outage by
+the nodes reached. The math is `backend/app/rollout.py`; the derivations
+and both of the spec's tables are in [`spec_rollout.md`](spec_rollout.md).
+The release's hazard (`scenario.release`, 0.05 symptoms per node-day,
+optionally under a Gamma prior) is illustrative, and the page says so.
+
+The trace places the symptom at the median exposure (ln 2 / λ = 13.9
+node-days) so it stays deterministic, and the summary reports the expected
+blast radius beside it. The guided scenario `widen-on-evidence` runs the
+500-store fleet five ways: constant rate 50.1 expected (47.1 in the trace),
+a 10-store canary for 3 days 19.0, the optimiser's five stages over 12.5
+days 10.2, no stop rule 500.
+
+One correction to the spec: the patch budget (80 stores a day, 16 h ÷
+0.2 h) is a floor on time. A rollout inside the 6.25-day patch window must
+patch at full speed throughout, so there the constant rate is the only
+feasible plan. The spec's 12.6 for "the optimal shape over the same 6.25
+days" assumes instant patching; it is shown as the bound it is
+(`respectPatchBudget: false`, 12.9 in five stages, flagged as not
+feasible). The monthly patch wave is not staged: its hours and version
+currency are as before, including the small fleets that show 100 % current
+every tick (the open DCI-066 question).
+
 ## Run
 
 ```
@@ -43,9 +73,34 @@ The automation gap lives in the constants table itself
 
 Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
 Frontend build: `cd frontend && npm run build`
+Frontend unit tests: `cd frontend && npm test` (node --test)
+
+## The Nodes band
+
+The map's Nodes band is one tile per node, bucketed above 48 nodes (the
+legend states the bucket, for example "1 tile = 11 nodes"). A tile is green
+when healthy and red with a slash when it holds a failed node. A blue stripe
+across the top marks the tiles the monthly release has reached
+(`versionCurrentPct`), a dashed blue outline marks the next tile while an
+update is in progress, and an amber dot marks drift (`driftCount`, with "+k"
+on the last dot when there are more drift items than tiles). While
+`exposure` is true a red bracket above the band reads "one more failure
+loses service" with the exposure days so far.
+
+The engine counts nodes and does not track each one, so the tiles are ordered
+for reading: failed first, then the updated ones, then the rest, with drift
+dots filled from the right. A tile's position means nothing from one day to
+the next, and the caption under the band says so. All of it comes from
+`frontend/src/nodeTiles.ts`, tested in `frontend/test/nodeTiles.test.ts`
+against traces saved by `backend/tests/test_frontend_fixture.py`.
+
+`#scenario=<id>&day=<N>` opens a guided scenario paused on day N, for example
+`#scenario=three-node-trap&day=20`, the day the trap's exposure opens.
 
 ## Companions
 
 Narrated twins: `DellVxRail/` (:5179), `DellPrivateCloud/` (:5198),
 `DellNativeEdge/` (:5187) — their invariants (controlPlanes==1,
 operatorActions≤1) reappear here as line items on the hours ledger.
+
+Under the playback controls, **Download CSV** saves the run on screen (one row per tick, units in the headers) and **Copy link to this moment** copies a `#run=` link that reopens this exact run at this tick.

@@ -2,12 +2,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import {
+  BORROW_MEAN_CHOICES,
+  DEFAULT_BORROW_MEAN,
   DEFAULT_SCENARIO,
   SCENARIO_IDS,
   fetchAnatomy,
+  fetchCheckpointing,
   fetchSchedule,
   fetchScenarios,
+  fetchTopology,
+  fetchPower,
+  BUDGET_CHOICES,
+  POWER_POLICIES,
   fetchTour,
+  TOPOLOGY_DAYS,
   runSchedule,
 } from "./api";
 import { LabPanel } from "./components/LabPanel";
@@ -19,6 +27,10 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { PoolView, PROJECT_COLOUR } from "./components/PoolView";
 import { LedgerTable } from "./components/LedgerTable";
+import { CheckpointPanel } from "./components/CheckpointPanel";
+import { TopologyPanel } from "./components/TopologyPanel";
+import { PowerPanel } from "./components/PowerPanel";
+import type { TopologyChoice } from "./components/TopologyPanel";
 import { ScheduleControls } from "./components/ScheduleControls";
 import { ScheduleCounters } from "./components/ScheduleCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -27,6 +39,8 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type {
+  CheckpointModel,
+  CheckpointResponse,
   Explain,
   RunResponse,
   RunSummary,
@@ -36,6 +50,10 @@ import type {
   PoolInfo,
   RegionKind,
   ScheduleState,
+  PowerResponse,
+  TopologyModel,
+  TopologyResponse,
+  TopologyState,
 } from "./types";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -67,11 +85,13 @@ function tourStepFromHash(): string | null {
 
 // The trace page's hash is a small key=value list:
 //   #step=N · #phase=<name> · #scenario=<id> · #scenario=<id>&phase=<name>
+//   #checkpoint=young · #checkpoint=young&mb=<minutes> · either with &step=N
+//   #topology=node|flat · &day=the-split-gang · &consolidate=off (DCI-103)
 // All of them fall through pageFromHash() and land on the default page.
 function hashParams(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const part of window.location.hash.replace(/^#/, "").split("&")) {
-    const m = part.match(/^(step|phase|scenario)=([a-z0-9_-]+)$/i);
+    const m = part.match(/^(step|phase|scenario|checkpoint|mb|topology|day|consolidate|power|pp)=([a-z0-9_-]+)$/i);
     if (m) out[m[1]] = m[2];
   }
   return out;
@@ -80,6 +100,55 @@ function hashParams(): Record<string, string> {
 function scenarioFromHash(): string {
   const s = hashParams().scenario;
   return s && SCENARIO_IDS.includes(s) ? s : DEFAULT_SCENARIO;
+}
+
+// The checkpoint switch (DCI-104): #checkpoint=young plays the day with
+// intervals set from the interruption rate, and &mb= names the slider's
+// position, the mean minutes a borrower runs before a reclaim.
+function checkpointFromHash(): { on: boolean; borrowMean: number } {
+  const p = hashParams();
+  const mb = Number(p.mb);
+  return {
+    on: p.checkpoint === "young",
+    borrowMean: BORROW_MEAN_CHOICES.includes(mb) ? mb : DEFAULT_BORROW_MEAN,
+  };
+}
+
+function checkpointHash(borrowMean: number): string {
+  return borrowMean === DEFAULT_BORROW_MEAN
+    ? "checkpoint=young"
+    : `checkpoint=young&mb=${borrowMean}`;
+}
+
+// Placement by server (DCI-103): #topology=node plays the day placed by best
+// fit over servers, #topology=flat the day as served with its servers shown.
+function topologyFromHash(): TopologyChoice {
+  const p = hashParams();
+  return {
+    on: p.topology === "node" || p.topology === "flat",
+    placement: p.topology === "flat" ? "flat" : "node",
+    day: p.day && TOPOLOGY_DAYS.includes(p.day) ? p.day : "day",
+    consolidate: p.consolidate !== "off",
+  };
+}
+
+function topologyHash(t: TopologyChoice): string {
+  let h = `topology=${t.placement}`;
+  if (t.day !== "day") h += `&day=${t.day}`;
+  if (t.placement === "node" && !t.consolidate) h += "&consolidate=off";
+  return h;
+}
+
+// A power budget (DCI-128): #power=<percent>&pp=<policy> opens the panel. It
+// does not replace the trace, so it combines with every other switch.
+function powerFromHash(): { on: boolean; budgetPct: number; policy: string } {
+  const p = hashParams();
+  const pct = Number(p.power);
+  return {
+    on: BUDGET_CHOICES.includes(pct),
+    budgetPct: BUDGET_CHOICES.includes(pct) ? pct : 70,
+    policy: p.pp && POWER_POLICIES.includes(p.pp) ? p.pp : "marginal",
+  };
 }
 
 // The starting cursor a #step=/#phase= link names, or null when it names none.
@@ -106,6 +175,31 @@ export function App() {
   scenarioRef.current = scenario;
   const pageRef = useRef(page);
   pageRef.current = page;
+  // The checkpoint switch and its slider, for the happy path only.
+  const [checkpoint, setCheckpoint] = useState(checkpointFromHash);
+  const checkpointRef = useRef(checkpoint);
+  checkpointRef.current = checkpoint;
+  const [checkpointModel, setCheckpointModel] = useState<CheckpointModel | null>(null);
+  // Placement by server, for the happy path only; exclusive with the
+  // checkpoint switch (each replaces the trace).
+  const [topology, setTopology] = useState<TopologyChoice>(topologyFromHash);
+  const topologyRef = useRef(topology);
+  topologyRef.current = topology;
+  const [topologyModel, setTopologyModel] = useState<TopologyModel | null>(null);
+  const [power, setPower] = useState(powerFromHash);
+  const [powerData, setPowerData] = useState<PowerResponse | null>(null);
+  useEffect(() => {
+    if (!power.on) return;
+    let stale = false;
+    fetchPower(power.budgetPct, power.policy)
+      .then((d) => {
+        if (!stale) setPowerData(d);
+      })
+      .catch((e) => setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [power.on, power.budgetPct, power.policy]);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
@@ -114,6 +208,10 @@ export function App() {
     const want =
       page === "schedule" && scenarioRef.current !== DEFAULT_SCENARIO
         ? `scenario=${scenarioRef.current}`
+        : page === "schedule" && topologyRef.current.on
+        ? topologyHash(topologyRef.current)
+        : page === "schedule" && checkpointRef.current.on
+        ? checkpointHash(checkpointRef.current.borrowMean)
         : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = PAGE_HASH[page]
@@ -220,14 +318,47 @@ export function App() {
       window.history.replaceState(
         null,
         "",
-        id === DEFAULT_SCENARIO
-          ? window.location.pathname + window.location.search
-          : `#scenario=${id}`,
+        id !== DEFAULT_SCENARIO
+          ? `#scenario=${id}`
+          : topologyRef.current.on
+          ? `#${topologyHash(topologyRef.current)}`
+          : checkpointRef.current.on
+          ? `#${checkpointHash(checkpointRef.current.borrowMean)}`
+          : window.location.pathname + window.location.search,
       );
       setScenario(id);
     },
     [stop],
   );
+
+  // The checkpoint trace is the happy path's day, so it plays only there,
+  // and never under the tour (which narrates the default day) or a lab.
+  const liveTopology =
+    topology.on && page !== "tour" && scenario === DEFAULT_SCENARIO && !labRun
+      ? topologyHash(topology)
+      : null;
+  const liveCheckpoint =
+    checkpoint.on && !liveTopology && page !== "tour" && scenario === DEFAULT_SCENARIO && !labRun
+      ? checkpoint.borrowMean
+      : null;
+  const chooseCheckpoint = useCallback((on: boolean, borrowMean: number) => {
+    window.history.replaceState(
+      null,
+      "",
+      on ? `#${checkpointHash(borrowMean)}` : window.location.pathname + window.location.search,
+    );
+    setCheckpoint({ on, borrowMean });
+    if (on) setTopology((t) => ({ ...t, on: false }));
+  }, []);
+  const chooseTopology = useCallback((next: TopologyChoice) => {
+    window.history.replaceState(
+      null,
+      "",
+      next.on ? `#${topologyHash(next)}` : window.location.pathname + window.location.search,
+    );
+    setTopology(next);
+    if (next.on) setCheckpoint((c) => ({ ...c, on: false }));
+  }, []);
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
@@ -235,7 +366,13 @@ export function App() {
     let stale = false;
     Promise.all([
       fetchAnatomy(),
-      labRun ? runSchedule(labRun) : fetchSchedule(liveScenario),
+      labRun
+        ? runSchedule(labRun)
+        : liveTopology !== null
+        ? fetchTopology(topology.day, topology.placement, topology.consolidate)
+        : liveCheckpoint !== null
+        ? fetchCheckpointing(liveCheckpoint)
+        : fetchSchedule(liveScenario),
     ])
       .then(([an, po]) => {
         if (stale) return;
@@ -245,6 +382,12 @@ export function App() {
         setPool(po.pool);
         setIntro({ title: po.introTitle, body: po.intro });
         setRunSummary("summary" in po ? (po as RunResponse).summary : null);
+        // The same nine steps either way, so the cursor stays where it is
+        // when the switch or the slider moves.
+        setCheckpointModel(
+          "checkpointing" in po ? (po as CheckpointResponse).checkpointing : null,
+        );
+        setTopologyModel("topology" in po ? (po as TopologyResponse).topology : null);
         setAllJobs((known) => (po.pool.jobs.length > known.length ? po.pool.jobs : known));
         if (labKey) {
           // A new lab scenario is a new trace: show its closing ledger. A
@@ -281,7 +424,7 @@ export function App() {
       stale = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [level, liveScenario, labKey]);
+  }, [level, liveScenario, labKey, liveCheckpoint, liveTopology]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -351,6 +494,17 @@ export function App() {
         return;
       }
       if (nextPage === "schedule") {
+        const tp = topologyFromHash();
+        if (topologyHash(tp) !== topologyHash(topologyRef.current) || tp.on !== topologyRef.current.on) {
+          setTopology(tp);
+        }
+        const ck = checkpointFromHash();
+        if (
+          ck.on !== checkpointRef.current.on ||
+          (ck.on && ck.borrowMean !== checkpointRef.current.borrowMean)
+        ) {
+          setCheckpoint(ck);
+        }
         const next = scenarioFromHash();
         if (next !== scenarioRef.current) {
           // A new scenario is a new trace; the fetch places the cursor.
@@ -558,6 +712,18 @@ export function App() {
                   gpus={state?.gpus}
                   projects={state?.projects}
                   jobs={state?.jobs}
+                  clocks={
+                    power.on && powerData && !labRun && scenario === DEFAULT_SCENARIO &&
+                    !(liveTopology && topology.day !== "day")
+                      ? Object.fromEntries(
+                          (powerData.steps[cursor]?.workloads ?? []).map((w) => [w.id, w.phi]),
+                        )
+                      : undefined
+                  }
+                  stranded={
+                    !!state && "gpusStrandedForGangs" in state &&
+                    (state as TopologyState).gpusStrandedForGangs > 0
+                  }
                 />
               )}
               {state && (
@@ -565,7 +731,9 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
-              {state && pool && <LedgerTable state={state} pool={pool} />}
+              {state && pool && (
+                <LedgerTable state={state} pool={pool} checkpointing={checkpointModel} />
+              )}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -605,6 +773,40 @@ export function App() {
               onStep={step}
               onReset={reset}
             />
+            {!labRun && scenario === DEFAULT_SCENARIO && (
+              <TopologyPanel
+                choice={topology}
+                model={topologyModel}
+                state={
+                  state && "placement" in state ? (state as TopologyState) : null
+                }
+                onChoose={chooseTopology}
+              />
+            )}
+            {!labRun && scenario === DEFAULT_SCENARIO && !(liveTopology && topology.day !== "day") && (
+              <PowerPanel
+                on={power.on}
+                budgetPct={power.budgetPct}
+                policy={power.policy}
+                budgets={BUDGET_CHOICES}
+                policies={POWER_POLICIES}
+                data={powerData}
+                stepIndex={cursor}
+                onToggle={(on) => setPower((p) => ({ ...p, on }))}
+                onBudget={(budgetPct) => setPower((p) => ({ ...p, budgetPct }))}
+                onPolicy={(policy) => setPower((p) => ({ ...p, policy }))}
+              />
+            )}
+            {!labRun && scenario === DEFAULT_SCENARIO && (
+              <CheckpointPanel
+                on={checkpoint.on && !liveTopology}
+                model={checkpointModel}
+                choices={BORROW_MEAN_CHOICES}
+                borrowMean={checkpoint.borrowMean}
+                onToggle={(on) => chooseCheckpoint(on, checkpoint.borrowMean)}
+                onBorrowMean={(mb) => chooseCheckpoint(true, mb)}
+              />
+            )}
             <ScheduleCounters
               viz={viz}
               trace={trace}

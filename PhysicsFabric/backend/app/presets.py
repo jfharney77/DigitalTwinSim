@@ -244,6 +244,67 @@ GUIDED_SCENARIOS = [
         ),
     ),
     GuidedScenario(
+        id="dt-incast",
+        title="Sharing the buffer",
+        narration=[
+            L(
+                novice=(
+                    "This is the same crowd as before: sixteen machines "
+                    "answer one asker at once. The only change is how "
+                    "the switch hands out its memory. Before, each of "
+                    "its twenty ports owned a fixed slice, about 3 MB, "
+                    "whether the port was busy or idle, and the four "
+                    "busy ports ran out and sent 'pause'. Now a port "
+                    "may keep filling as long as it holds less than "
+                    "what is still free in the whole switch. Sixteen "
+                    "idle ports need nothing, so the four busy ones "
+                    "each get about 12 MB and the burst fits with no "
+                    "pause at all. The same switch now takes 23 senders "
+                    "before the first pause, where it took 8. The cost "
+                    "is in what is left over. The busy ports can take "
+                    "so much that a port which was quiet finds less "
+                    "free memory when its own burst arrives. Turn the "
+                    "alpha dial up and that gets worse quickly, while "
+                    "the number of senders barely moves."
+                ),
+                standard=(
+                    "The 16-way incast of the previous scenario with "
+                    "one setting changed: the buffer policy is the "
+                    "dynamic threshold, alpha = 1. A lossless port may "
+                    "queue while it holds less than alpha times the "
+                    "shared buffer that is free right now. With four "
+                    "uplinks hot and sixteen ports idle each hot port "
+                    "settles at alpha·B_s/(1 + 4·alpha) = 12.25 MB "
+                    "in place of its 3.06 MB slice, the burst's 7.7 MB "
+                    "a port stays under it, and PFC never fires. The "
+                    "first pause moves from 9 senders to 24. The price "
+                    "is the reserve: 12.25 MB stays free at alpha = 1 "
+                    "and 1.86 MB at alpha = 8, which buys only four "
+                    "more senders. Static slices give a port more only "
+                    "when more than P − 1/alpha = 19 of the 20 ports "
+                    "are hot at once. Set the senders to 24 to see the "
+                    "pause, or the policy back to static to see four "
+                    "ports pause at 16. The 64 MB buffer and alpha are "
+                    "estimates."
+                ),
+                expert=(
+                    "DT, alpha = 1, S = 4 hot of P = 20: Q* = "
+                    "alpha·B_s/(1 + alpha·S) = 12.25 MB vs static "
+                    "B_s/P = 3.06 MB. N = 16 gives 7.7 MB a port, no "
+                    "PFC; first pause N = 24 (static 9). Reserve "
+                    "B_s/(1 + alpha·S): 12.25 MB, 1.86 MB at alpha = 8 "
+                    "for N = 28. Static wins iff S > P − 1/alpha."
+                ),
+            ),
+        ],
+        question="How many senders does the same switch take before it pauses once ports share the free buffer, and what is left for a port that was quiet?",
+        scenario=Scenario(
+            config=SN6000_ADAPTIVE.model_copy(update={"buffer_policy": "dynamic"}),
+            workload=INCAST.model_copy(update={"demand_gbps": 40000, "senders": 16}),
+            duration_s=600,
+        ),
+    ),
+    GuidedScenario(
         id="ib-vs-ethernet",
         title="Ethernet vs InfiniBand, same topology",
         narration=[
@@ -395,6 +456,89 @@ GUIDED_SCENARIOS = [
             events=[
                 SimEvent(at_s=180, action="gray-failure"),
                 SimEvent(at_s=400, action="gray-failure", value=-1.25),
+            ],
+        ),
+    ),
+    GuidedScenario(
+        id="drain-or-keep",
+        title="Drain now or later?",
+        narration=[
+            L(
+                novice=(
+                    "A link that quietly loses frames can be taken out of "
+                    "service: this is called draining it. Its traffic then "
+                    "moves to the other links on the same leaf switch. Here "
+                    "each leaf has four uplinks, so after a drain three "
+                    "links carry what four did, and each one is a third "
+                    "busier. Whether that is a good trade depends on how "
+                    "busy the fabric is. At one minute (t=60 s) the link "
+                    "l0-s2 goes gray at -1.11 dB under light traffic. The "
+                    "Link health panel says drain: keeping the link costs "
+                    "the average flow a factor of 1.124, draining costs "
+                    "1.114. At t=150 s it is drained. The busiest link "
+                    "rises from 42.8% to 57.1%, nothing queues, and the "
+                    "transfer time (FCT) returns from 0.80 ms to 0.71 ms. "
+                    "At t=240 s the link is put back and a training job "
+                    "starts. Training waits for its slowest flow, so the "
+                    "panel now judges by the sick link's own flows, and it "
+                    "says drain later: the busiest link is already at "
+                    "68.6%, and a third more would be 91.4%, past the 90% "
+                    "point where queues build. At t=330 s the link is "
+                    "drained anyway. Latency goes from 2.27 to 23.33 "
+                    "microseconds and FCT from 0.83 ms to 7.47 ms: the cure "
+                    "is worse than the fault. At t=420 s the link is put "
+                    "back. At t=480 s adaptive routing is turned on, which "
+                    "evens the load to 62.5%. Now the panel says drain, and "
+                    "the drain at t=540 s lifts the links to 83.4% with no "
+                    "queue. The status readout stays green throughout."
+                ),
+                standard=(
+                    "Draining a gray link moves its leaf's traffic onto the "
+                    "other uplinks: with four spines, three carry what four "
+                    "did, and each survivor's load rises by 4/3. At t=60 s "
+                    "link l0-s2 falls to -1.11 dB under the steady "
+                    "workload. The Link health panel compares keeping it "
+                    "(mean flow 1.124) with draining it (1.114) and says "
+                    "drain. The drain at t=150 s takes the worst link from "
+                    "42.8% to 57.1%; FCT returns from 0.80 ms to 0.71 ms. "
+                    "At t=240 s the link goes back in service and the "
+                    "all-reduce starts. A synchronous step waits for its "
+                    "slowest flow, so the keep cost is now the sick link's "
+                    "own, 1.303, and the advice is drain later: the worst "
+                    "link is at 68.6%, and 4/3 of that is 91.4%, past the "
+                    "0.9 queue onset, where the drain costs 11.66. The "
+                    "drain at t=330 s shows it: latency 2.27 to 23.33 µs, "
+                    "FCT 0.83 to 7.47 ms. The link returns at t=420 s. At "
+                    "t=480 s adaptive routing flattens the worst link to "
+                    "62.5%, the survivors would sit at 83.4%, and the "
+                    "advice becomes drain (1.167 against 1.288); the drain "
+                    "at t=540 s holds latency at 2.33 µs. The spread over "
+                    "the survivors is even, which is an approximation of "
+                    "what hashing does after a drain, and the costs are "
+                    "completion-time factors from this engine's queue "
+                    "rule, illustrative."
+                ),
+                expert=(
+                    "S = 4, -1.11 dB, G = 0.886. Steady: keep (mean) 1.124 "
+                    "vs drain 1.114, worst 42.8 to 57.1%. All-reduce: keep "
+                    "(slowest) 1.303 vs drain 11.66, 68.6 to 91.4% past "
+                    "the 0.9 onset, latency 2.27 to 23.33 µs: drain later. "
+                    "Adaptive on: 62.5 to 83.4%, drain 1.167 vs keep 1.288."
+                ),
+            ),
+        ],
+        question="At t=300 s the advice is drain later and at t=500 s it is drain, on the same link at the same margin. Which two numbers in the Link health panel changed?",
+        scenario=Scenario(
+            config=SN6000_STATIC, workload=STEADY, duration_s=600,
+            events=[
+                SimEvent(at_s=60, action="gray-failure"),
+                SimEvent(at_s=150, action="drain-gray"),
+                SimEvent(at_s=240, action="undrain-gray"),
+                SimEvent(at_s=240, action="set-workload", workload=ALLREDUCE),
+                SimEvent(at_s=330, action="drain-gray"),
+                SimEvent(at_s=420, action="undrain-gray"),
+                SimEvent(at_s=480, action="toggle-adaptive"),
+                SimEvent(at_s=540, action="drain-gray"),
             ],
         ),
     ),
@@ -581,6 +725,54 @@ EXPLAINS = [
                 "Synchronized N-way incast, per-CNP halving with α = 1. "
                 "Peak linear in τ·C·N. PFC iff peak/ingress > XOFF. "
                 "No hyper increase; worst-case alignment."
+            ),
+        ),
+    ),
+    Explain(
+        id="buffer-sharing",
+        title="Who gets the buffer",
+        equation=(
+            "static: XOFF = B_s ÷ P;  dynamic: XOFF = α·(B_s − Q_total) "
+            "→ α·B_s ÷ (1 + α·S),  B_s = B − P·H"
+        ),
+        inputs=["shared buffer B", "lossless ports P", "headroom H", "α", "hot ports S", "XOFF", "reserve"],
+        explanation=L(
+            novice=(
+                "A switch keeps packets it cannot send yet in one "
+                "block of memory that all its ports share. There are "
+                "two ways to share it. With fixed slices every port "
+                "owns the same small piece, busy or not, so a busy "
+                "port runs out while its idle neighbours' pieces sit "
+                "empty. With the dynamic rule a port may keep filling "
+                "as long as it holds less than a set multiple, called "
+                "alpha, of the memory that is free at that moment. A "
+                "few busy ports can then use most of the memory, and "
+                "the rule tightens by itself as it fills. The catch is "
+                "the port that was quiet. The larger alpha is, the less "
+                "memory is left free, and the less that port can take "
+                "when its own burst arrives. Fixed slices are better "
+                "only when nearly every port is busy at the same time."
+            ),
+            standard=(
+                "Dynamic thresholds (Choudhury and Hahne, 1998): a "
+                "queue may grow while it is below α times the free "
+                "shared pool. With S ports hot together each settles "
+                "at α·B_s/(1 + α·S) and B_s/(1 + α·S) stays free, so "
+                "one hot port may take α/(1 + α) of the pool. A quiet "
+                "port whose burst starts then can queue α/(1 + α) of "
+                "that reserve before the hot ports give anything back. "
+                "Raising α moves the first pause by a few senders and "
+                "shrinks the reserve in proportion. Static slices give "
+                "a port more only when S > P − 1/α. Any α stays "
+                "lossless, because P ports at their limit plus P "
+                "headrooms is less than B. Left out: a guaranteed "
+                "minimum per queue, and α set per pool and per "
+                "priority. B and α are estimates."
+            ),
+            expert=(
+                "T(t) = α(B_s − ΣQ). Fixed point Q* = αB_s/(1 + αS), "
+                "reserve B_s/(1 + αS), stable for any α > 0. Static "
+                "wins iff S > P − 1/α. One pool, no per-queue minimum."
             ),
         ),
     ),
@@ -853,6 +1045,52 @@ EXPLAINS += [
             ),
             expert=(
                 "Nine decades of FLR in 1.19 dB; go-back-N multiplies by W."
+            ),
+        ),
+    ),
+    Explain(
+        id="drain-or-keep",
+        title="Drain or keep the gray link",
+        equation="keep (mean) = (S − 1)/S × Q(ρ) + 1/S × Q(ρ ÷ G) ÷ G;  keep (slowest) = Q(ρ ÷ G) ÷ G;  drain = Q(S × ρ ÷ (S − 1))",
+        inputs=["margin (dB)", "goodput factor G", "leaf uplink load ρ", "live uplinks S", "queue factor Q", "keep cost against drain cost"],
+        explanation=L(
+            novice=(
+                "There are two ways to live with a sick link. Keep it, and "
+                "the flows that cross it are slowed by its re-sent frames. "
+                "Drain it, and every flow on that leaf switch shares one "
+                "link fewer, so each remaining link is busier. The panel "
+                "works out both as a slowdown factor, where 1 means no "
+                "slowdown, and recommends the smaller one. For ordinary "
+                "traffic it uses the average flow. For training traffic it "
+                "uses the slowest flow, because a training step cannot "
+                "finish until its last flow does. When the remaining links "
+                "would go past 90% busy, queues build quickly and the drain "
+                "is expensive: the advice is then to drain later, when "
+                "traffic is lighter, or to turn on adaptive routing first."
+            ),
+            standard=(
+                "S live uplinks on the leaf at load ρ, one of them gray "
+                "with goodput factor G. Retransmitted frames ride the same "
+                "wire, so the gray link's effective load is ρ ÷ G. Keeping "
+                "it costs the mean flow (S − 1)/S × Q(ρ) + 1/S × Q(ρ ÷ G) ÷ G "
+                "and the slowest flow Q(ρ ÷ G) ÷ G; all-to-all and "
+                "collective traffic are judged by the slowest. Draining it "
+                "costs every flow Q(S × ρ ÷ (S − 1)). Q is this engine's "
+                "queue rule, 1 + 0.2ρ up to the 0.9 onset and 1/(1 − ρ) "
+                "past it, and ρ is the leaf's worst uplink. The advice is "
+                "drain when the drain cost is lower, drain later when the "
+                "drain would pay at a quiet load but the survivors are past "
+                "the onset now, and keep otherwise. The drain line is the "
+                "margin at which the two costs meet, found by bisection. "
+                "The survivors share the load evenly, an approximation, "
+                "and the costs are completion-time factors, not a business "
+                "cost. A margin that is still falling argues for draining "
+                "earlier than the line."
+            ),
+            expert=(
+                "Keep: Q(ρ/G)/G slowest, (S−1)/S·Q(ρ) + Q(ρ/G)/(S·G) mean. "
+                "Drain: Q(Sρ/(S−1)). Engine queue rule, onset 0.9; even "
+                "spread over S − 1; drain line by bisection."
             ),
         ),
     ),

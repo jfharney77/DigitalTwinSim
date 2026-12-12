@@ -7,8 +7,10 @@ from __future__ import annotations
 from twinkit.api import Level, make_app
 
 from .anatomy import ANATOMY
+from .als import MID_CURVE, als_brightness
 from .constants import CONSTANTS
-from .engine import simulate
+from .engine import ALS_CLASSES, simulate
+from .link import InputsResponse, inputs_for
 from .leveling import leveled, leveled_all
 from .models import (
     Explain,
@@ -54,6 +56,38 @@ def get_scenarios(level: int = Level) -> list[GuidedScenario]:
 @app.get("/api/explain", response_model=list[Explain])
 def get_explain(level: int = Level) -> list[Explain]:
     return leveled_all(EXPLAINS, level)
+
+
+@app.get("/api/link", response_model=dict[str, InputsResponse])
+def get_link() -> dict[str, InputsResponse]:
+    """DCI-062: per panel class with inputs recorded, each input's raw pixel
+    rate against its link payload and Dell's own words for that input."""
+    out: dict[str, InputsResponse] = {}
+    for model in ("ipsblack-40", "ipsblack-27als"):
+        resp = inputs_for(model)
+        if resp is not None:
+            out[model] = resp
+    return out
+
+
+@app.get("/api/als")
+def get_als() -> dict[str, object]:
+    """DCI-132: the auto-brightness law the engine uses. Every point is an
+    estimate: Dell publishes no curve."""
+    shift = CONSTANTS["als_range_shift_pct"].value
+    return {
+        "estimated": True,
+        "source": ("estimate — Dell names Auto Brightness and its Low/Mid/High "
+                   "range levels but publishes no curve"),
+        "midCurve": [{"lux": x, "pct": y} for x, y in MID_CURVE],
+        "rangeShiftPct": shift,
+        "tauS": CONSTANTS["als_tau_s"].value,
+        "classes": list(ALS_CLASSES),
+        "table": [
+            {"lux": lux, **{r: als_brightness(lux, r, shift) for r in ("low", "mid", "high")}}
+            for lux in (0, 50, 100, 300, 500, 1000, 2000)
+        ],
+    }
 
 
 def _run(scenario: Scenario) -> SimResponse:

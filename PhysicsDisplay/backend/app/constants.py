@@ -108,6 +108,156 @@ CONSTANTS: dict[str, Constant] = {
         estimated=False,
         blurb="Independently dimmable backlight zones.",
     ),
+    # --- ipsblack-40 (U4025QW, DCI-062) ---------------------------------------
+    # Read 2026-12-10 from Dell's US product page "Dell UltraSharp 40 Curved
+    # Thunderbolt Hub Monitor - U4025QW", Tech Specs section, page text:
+    # https://www.dell.com/en-us/shop/dell-ultrasharp-40-curved-thunderbolt-hub-monitor-u4025qw/apd/210-bmdp/monitors-monitor-accessories
+    # "Backlight Technology LED Edgelight System" — so this class runs the
+    # edge-lit logic (lit fraction pinned at 1.0), not the zone logic.
+    "u40_operating_w": Constant(
+        value=39.5, unit="W",
+        source="Dell U4025QW product page (US, read 2026-12-10) — Operating "
+        "Power Consumption 39.50 W",
+        estimated=False,
+        blurb="Dell's operating (on-mode) figure; the class's electronics and "
+              "backlight are sized so the default scenario reproduces it at "
+              "the wall.",
+    ),
+    "u40_electronics_w": Constant(
+        value=12.0, unit="W",
+        source="estimate — scaler for a 5120 × 2160 panel, Thunderbolt 4 hub "
+        "and 2.5 GbE idle, KVM logic; Dell publishes no split of the 39.5 W",
+        estimated=True,
+        blurb="Panel-independent electronics power, 40-inch 5K2K class.",
+    ),
+    "u40_backlight_max_w": Constant(
+        value=30.4, unit="W",
+        source="estimate — sized so electronics + backlight at the default "
+        "75% brightness, divided by the PSU efficiency, reproduce Dell's "
+        "39.5 W operating figure: (12.0 + 30.4 × 0.75) ÷ 0.88 = 39.55 W",
+        estimated=True,
+        blurb="Edge-lit LED strip power at 100% brightness, 40-inch class.",
+    ),
+    "u40_max_ac_w": Constant(
+        value=380, unit="W",
+        source="Dell U4025QW product page (US, read 2026-12-10) — Maximum "
+        "Power Consumption 380 W",
+        estimated=False,
+        blurb="Nameplate maximum wall draw with every port loaded.",
+    ),
+    "u40_standby_w": Constant(
+        value=0.4, unit="W",
+        source="Dell U4025QW product page (US, read 2026-12-10) — Standby "
+        "Power Consumption 400 mW (off mode 300 mW)",
+        estimated=False,
+        blurb="Standby draw with the panel asleep, 40-inch class.",
+    ),
+    "u40_hub_max_w": Constant(
+        value=140, unit="W",
+        source="Dell U4025QW product page (US, read 2026-12-10) — "
+        "Thunderbolt 4 upstream, USB Power Delivery up to 140W EPR",
+        estimated=False,
+        blurb="Maximum power delivery to a docked laptop over Thunderbolt 4.",
+    ),
+    "u40_downstream_tb_w": Constant(
+        value=15, unit="W",
+        source="Dell U4025QW product page (US, read 2026-12-10) — 1 x "
+        "Thunderbolt 4 downstream port (15 W) for daisy chaining",
+        estimated=False,
+        blurb="Power budget of the Thunderbolt 4 downstream port.",
+    ),
+    "u40_downstream_usbc_w": Constant(
+        value=15, unit="W",
+        source="Dell U4025QW product page (US, read 2026-12-10) — 2 x USB "
+        "Type-C downstream port (10 Gbps) with power charging (15W)",
+        estimated=False,
+        blurb="Power budget of each USB-C downstream port.",
+    ),
+    # --- ipsblack-27als (U2725QE, DCI-132) -------------------------------------
+    # Read 2026-12-10 from Dell's US product page (part 210-BQTL), Tech Specs
+    # section, page text, and the UK page the same day (same figures):
+    # https://www.dell.com/en-us/shop/dell-ultrasharp-27-4k-thunderbolt-hub-monitor-u2725qe/apd/210-bqtl/monitors-monitor-accessories
+    # "Backlight Technology: LED Edgelight System"; "Ambient Light Sensor".
+    "als_operating_w": Constant(
+        value=25.4, unit="W",
+        source="Dell U2725QE product page (US and UK, read 2026-12-10) — "
+        "Operating Power Consumption 25.40 W",
+        estimated=False,
+        blurb="Dell's operating figure, measured at a test luminance, not at "
+              "full brightness.",
+    ),
+    "als_electronics_w": Constant(
+        value=9.0, unit="W",
+        source="estimate — scaler, Thunderbolt 4 hub idle, logic; the "
+        "U2723QE class's figure carried to its successor",
+        estimated=True,
+        blurb="Panel-independent electronics power, 27-inch sensor class.",
+    ),
+    "als_backlight_max_w": Constant(
+        value=30.0, unit="W",
+        source="estimate — sized so full brightness reaches about 39 W of "
+        "electronics + backlight; Dell's 25.4 W operating figure is at the "
+        "test luminance, not full brightness",
+        estimated=True,
+        blurb="Edge-lit LED strip power at 100% brightness, 27-inch sensor "
+              "class.",
+    ),
+    "als_max_ac_w": Constant(
+        value=325, unit="W",
+        source="Dell U2725QE product page (US, read 2026-12-10) — Maximum "
+        "Power Consumption 325 W",
+        estimated=False,
+        blurb="Nameplate maximum wall draw with every port loaded.",
+    ),
+    "als_standby_w": Constant(
+        value=0.5, unit="W",
+        source="Dell U2725QE product page (US, read 2026-12-10) — Standby "
+        "Power Consumption 500 mW (off mode 300 mW)",
+        estimated=False,
+        blurb="Standby draw with the panel asleep, 27-inch sensor class.",
+    ),
+    "als_hub_max_w": Constant(
+        value=140, unit="W",
+        source="Dell U2725QE product page (US, read 2026-12-10) — USB "
+        "Type-C (Power Delivery) Extended Power Range (EPR): 140 W",
+        estimated=False,
+        blurb="Maximum power delivery to a docked laptop over Thunderbolt 4.",
+    ),
+    "als_downstream_tb_w": Constant(
+        value=15, unit="W",
+        source="Dell U2725QE product page (US, read 2026-12-10) — 1 "
+        "Thunderbolt 4 downstream port (Downstream, Daisy Chain, 15 W)",
+        estimated=False,
+        blurb="Power budget of the Thunderbolt 4 downstream port. The page "
+              "gives no wattage for the two USB-C downstream ports, so the "
+              "twin does not load them.",
+    ),
+    "ipsblack_hdr_boost": Constant(
+        value=1.333, unit="× SDR backlight max",
+        source="estimate — 600 nit peak over 450 nit typical (both on the "
+        "U4025QW and U2725QE product pages, read 2026-12-10), taken as a "
+        "luminance-proportional LED power ratio; the proportionality is the "
+        "model's assumption",
+        estimated=True,
+        blurb="DisplayHDR 600 headroom on the edge-lit IPS Black classes: the "
+              "whole strip brightens.",
+    ),
+    # --- Ambient light sensor (DCI-132) ----------------------------------------
+    "als_tau_s": Constant(
+        value=2.0, unit="s",
+        source="estimate — Dell publishes no sensor response time; 2 s keeps "
+        "a passing cloud from stepping the backlight",
+        estimated=True,
+        blurb="Time constant of the auto-brightness response (first-order lag).",
+    ),
+    "als_range_shift_pct": Constant(
+        value=15.0, unit="%",
+        source="estimate — Dell names three Auto Brightness range levels but "
+        "publishes no curve; Low and High sit this many points below and "
+        "above Mid",
+        estimated=True,
+        blurb="How far the Low and High range levels shift the Mid curve.",
+    ),
     # --- Content lit fractions (what share of the field is actually bright) --
     "lit_dark": Constant(
         value=0.12, unit="fraction", source="estimate — dark-UI/terminal mix",

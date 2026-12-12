@@ -28,6 +28,7 @@ from hypothesis import strategies as st
 from app.engine import simulate
 from app.main import app
 from app.models import CduConfig, Environment, Scenario, SimEvent, Workload
+from tests.test_engine import coolant_kj_per_l_k
 from twinkit.proptest import (
     assert_close,
     assert_http_rejects,
@@ -66,6 +67,12 @@ ACTIONS = {
     "restore-pump": {"index": PUMP},
     "add-tray-group": {},
     "remove-tray-group": {},
+    # Ride-through (DCI-108): the value is the restart estimate in seconds.
+    "chiller-trip": {"value": st.floats(30, 1800)},
+    "utility-loss": {"value": st.floats(30, 1800)},
+    "chiller-restore": {},
+    # The manifold (DCI-068): a branch's resistance multiplier.
+    "set-branch-fouling": {"index": st.integers(0, 5), "value": st.floats(1, 25)},
 }
 
 SCENARIOS = scenarios(
@@ -81,8 +88,9 @@ INVALID = invalid_payloads(Scenario, SCENARIOS)
 # Physical constants, as literals (see the module docstring).
 BANK_KW = 40.0
 BANK_IDLE = 0.08
-RHO_PG25 = 1.04      # kg/L
-CP_PG25 = 3.8        # kJ/(kg·K)
+# The rack coolant's ρ·cp is Dow's 30 % propylene glycol table read at each
+# tick's supply temperature, as the engine reads it; the rows are written out
+# in tests/test_engine.py (DCI-125).
 RHO_WATER = 0.998
 CP_WATER = 4.186
 HX_RATED_KW = 220.0
@@ -116,17 +124,58 @@ def check_every_tick(scenario: Scenario) -> None:
     ei = 0
     util = scenario.workload.util_pct / 100.0
     facility_raised = False
+    outage_seen = False
+    outage = False
+    prev = None
     cap_in_force = 100.0  # the cap a tick's heat was computed with is the previous tick's
     prev_kwh = 0.0
     joules_kwh = 0.0
     for s in trace:
+        fired = False
         while ei < len(events) and events[ei].at_s <= s.t:
             ev = events[ei]
             ei += 1
+            fired = True
             if ev.action == "set-util" and ev.value is not None:
                 util = max(0.0, min(1.0, ev.value / 100.0))
             elif ev.action == "set-facility-supply":
                 facility_raised = True
+            elif ev.action in ("chiller-trip", "utility-loss"):
+                # With the chillers stopped the facility water warms, so it
+                # can lead the coolant the way a raised supply does.
+                facility_raised = outage_seen = outage = True
+            elif ev.action == "chiller-restore":
+                outage = False
+
+        # A flat cap is sized at the start of a tick, like any event, and
+        # that tick's heat is already made under it: at the outage, and
+        # again on any event during it. It needs banks online and coolant
+        # moving. The state reports the cap it then holds.
+        if (outage and fired and cfg.policy == "coordinated"
+                and cfg.outage_policy == "flat-cap"
+                and s.groups_online and s.sec_flow_lpm > 0):
+            cap_in_force = s.cap_pct
+
+        # --- Ride-through: inert without an outage, a closed ledger in one ---
+        assert s.facility_cooling == (not outage), f"t={s.t}: facility_cooling"
+        if not outage:
+            assert (s.facility_water_c is None and s.ride_through_s is None
+                    and s.rated_left_s is None and s.heat_budget_kj is None
+                    and s.work_full_s is None and s.facility_stored_kj is None), (
+                f"t={s.t}: a ride-through read-out with the chillers running")
+        else:
+            if s.facility_water_c is None:
+                assert s.heat_removed_kw == 0, (
+                    f"t={s.t}: heat left with no chiller and no water circulating")
+            if s.ride_through_s is not None:
+                assert s.ride_through_s >= 0
+            if (prev is not None and prev.facility_stored_kj is not None
+                    and s.facility_stored_kj is not None):
+                # No chiller: what crossed the plates is in the facility water.
+                assert_close(s.facility_stored_kj - prev.facility_stored_kj,
+                             prev.heat_removed_kw, 0.016,
+                             "facility water's stored heat vs exchanger heat", at=s.t)
+        prev = s
 
         # --- THE identity: load == rack-loop heat == facility-loop heat -----
         q_load = s.groups_online * BANK_KW * (BANK_IDLE + (1 - BANK_IDLE) * util) * cap_in_force / 100.0
@@ -138,11 +187,12 @@ def check_every_tick(scenario: Scenario) -> None:
         assert_close(s.it_load_kw, s.heat_removed_kw + s.storage_kw, 0.016,
                      "IT load vs exchanger heat + storage", at=s.t)
 
-        mcp_sec = s.sec_flow_lpm / 60.0 * RHO_PG25 * CP_PG25  # kW/K
+        rho_cp = coolant_kj_per_l_k(s.sec_supply_c)          # kJ/(L·K)
+        mcp_sec = s.sec_flow_lpm / 60.0 * rho_cp  # kW/K
         rise = s.sec_return_c - s.sec_supply_c
         if s.sec_flow_lpm > 0:
             # Two temperatures rounded to 0.01 K, flow to 0.1 L/min.
-            sec_tol = 0.006 + mcp_sec * 0.0101 + abs(rise) * 0.05 / 60.0 * RHO_PG25 * CP_PG25
+            sec_tol = 0.006 + mcp_sec * 0.0101 + abs(rise) * 0.05 / 60.0 * rho_cp
             assert_close(mcp_sec * rise, s.it_load_kw, sec_tol, "rack-loop m·cp·ΔT vs IT load", at=s.t)
         else:
             assert rise == 0, f"t={s.t}: a return rise with no flow"
@@ -186,7 +236,19 @@ def check_every_tick(scenario: Scenario) -> None:
         # --- Hydraulics --------------------------------------------------------
         assert 0 <= s.pumps_alive <= cfg.pumps, f"t={s.t}: {s.pumps_alive} pumps"
         q_max = PUMP_SINGLE_LPM * s.pumps_alive ** PUMP_PARALLEL_EXP if s.pumps_alive else 0.0
-        assert_close(s.sec_flow_lpm, min(cfg.flow_setpoint_lpm, q_max), 0.051, "delivered flow", at=s.t)
+        man = scenario.manifold
+        if man is not None and man.enabled and man.closure == "curve" and s.groups_present:
+            # Pumps on their curves (DCI-068): the setpoint, or less.
+            assert s.sec_flow_lpm <= cfg.flow_setpoint_lpm + 0.051, f"t={s.t}: flow past the setpoint"
+            assert (s.sec_flow_lpm > 0) == (s.pumps_alive > 0), f"t={s.t}: flow with no pumps"
+        else:
+            assert_close(s.sec_flow_lpm, min(cfg.flow_setpoint_lpm, q_max), 0.051, "delivered flow", at=s.t)
+        if s.bank_flow_lpm is not None and s.sec_flow_lpm > 0 and s.groups_present:
+            # The manifold conserves flow, and the mixed return conserves heat.
+            flows = s.bank_flow_lpm
+            assert_close(sum(flows), s.sec_flow_lpm, 0.051, "bank flows sum to the loop flow", at=s.t)
+            mix = sum(f * t for f, t in zip(flows, s.bank_outlet_c)) / sum(flows)
+            assert_close(mix, s.sec_return_c, 0.03, "mixed bank outlets vs return", at=s.t)
         assert 0 <= s.pump_speed_pct <= 100, f"t={s.t}: pump speed {s.pump_speed_pct}%"
         speed = s.pump_speed_pct / 100.0
         assert_close(
@@ -226,7 +288,9 @@ def check_every_tick(scenario: Scenario) -> None:
         assert CAP_FLOOR_PCT <= s.cap_pct <= 100, f"t={s.t}: cap {s.cap_pct}%"
         if cfg.policy == "uncoordinated":
             assert s.cap_pct == 100 and not s.capping, f"t={s.t}: a cap with no IRC coordination"
-        else:
+        elif not outage_seen:
+            # A bank's own trip is armed under the coordinated policy only
+            # once an outage has happened (engine.py says why).
             assert s.trips == 0, f"t={s.t}: a firmware trip under the coordinated policy"
         assert (s.cap_pct <= 99.9) if s.capping else (s.cap_pct >= 99.9), f"t={s.t}: capping flag vs cap"
         cap_in_force = s.cap_pct

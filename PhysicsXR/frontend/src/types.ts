@@ -1,7 +1,12 @@
 // Wire types for the XR rugged-edge simulator. These mirror the pydantic
 // models in backend/app/models.py (snake_case → camelCase).
 
-export type Platform = "xr8000" | "xr4000";
+export type Platform = "xr8000" | "xr4000" | "xr7620";
+// PowerEdge XR7620 only (DCI-107).
+export type Access = "front" | "rear";
+export type GpuModel = "a30" | "a100" | "a800" | "intel-300" | "l40s";
+export type Optics = "none" | "qsfp70" | "qsfp85" | "sfp";
+export type StorageMedia = "e3s" | "u2-nvme" | "micron-7400-480" | "micron-7400-960";
 export type DriveType = "ssd" | "hdd";
 export type ThermalConfig = "standard" | "extended";
 export type Redundancy = "1+0" | "1+1";
@@ -11,8 +16,12 @@ export type Vibration = "none" | "roadside" | "vehicle";
 export const PLATFORM_TDP_TIERS: Record<Platform, number[]> = {
   xr8000: [125, 150, 185, 205],
   xr4000: [65, 80, 100, 122],
+  xr7620: [125, 165, 195, 225],
 };
 export const PSU_CAPACITIES = [800, 1100, 1400];
+// The XR7620's own units; its 1800 W supply needs 200 to 240 V and this
+// model's feed is 120 V.
+export const XR7620_PSU_CAPACITIES = [1100, 1400];
 export const DIMM_COUNTS = [2, 4, 8];
 
 export interface ServerConfig {
@@ -27,6 +36,12 @@ export interface ServerConfig {
   psuCount: number;
   psuCapacityW: number;
   redundancy: Redundancy;
+  // XR7620 only; the other platforms ignore these.
+  access: Access;
+  accelsDoubleWide: number;
+  gpuModel: GpuModel;
+  optics: Optics;
+  storageMedia: StorageMedia;
 }
 
 export interface Workload {
@@ -93,6 +108,7 @@ export interface SimState {
   ioPowerW: number;
   platformPowerW: number;
   fanPowerW: number;
+  gpuPowerW: number;
   dcPowerW: number;
   acPowerW: number;
   psuEfficiency: number;
@@ -104,9 +120,14 @@ export interface SimState {
   aliveFans: number;
   airflowCfm: number;
   foulingPct: number;
+  // The same airflow through a clean filter; the difference is what the dust adds.
+  fanPowerCleanW: number;
+  // Fans at their cap: the dust now costs temperature, not watts.
+  fanCeiling: boolean;
   inletEffectiveC: number;
   cpuTempC: number;
   accelTempC: number;
+  gpuTempC: number;
   driveTempC: number;
   exhaustC: number;
   deltaTC: number;
@@ -114,6 +135,8 @@ export interface SimState {
   accelThrottling: boolean;
   perfLostPct: number;
   accelPerfLostPct: number;
+  gpuThrottling: boolean;
+  gpuPerfLostPct: number;
   storagePerfLostPct: number;
   regionTemps: Record<string, number>;
 }
@@ -132,6 +155,11 @@ export interface Summary {
   throttleSeconds: number;
   shutdown: boolean;
   shutdownReason: string;
+  // XR7620 only: the ceiling Dell's restriction tables give the build.
+  ceilingC: number | null;
+  ceilingPart: string;
+  ceilingTable: string;
+  ceilingNote: string;
 }
 
 export interface SimResponse {
@@ -211,4 +239,76 @@ export interface ConstantsResponse {
   constants: Record<string, ConstantInfo>;
   psuEfficiencyCurve: [number, number][];
   psuCurveSource: string;
+}
+
+// --- Spares kit (DCI-074): mirrors backend/app/spares.py -------------------
+
+export type SparesPolicy = "roll" | "wait";
+
+export interface SparesSite {
+  servers: number;
+  visitDays: number;
+  rollCost: number;
+  policy: SparesPolicy;
+}
+
+export interface SparesKitRow {
+  spares: number;
+  stockoutPct: number;
+  expectedShort: number;
+  degradedPartDays: number;
+  cost: number;
+}
+
+export interface SparesDegraded {
+  modelled: boolean;
+  shutdown: boolean;
+  extraWallW: number;
+  workLostPct: number;
+  dayCost: number;
+  text: string;
+}
+
+export interface SparesPart {
+  part: "fan" | "psu" | "drive";
+  label: string;
+  perServer: number;
+  installed: number;
+  afrRefPct: number;
+  afrRefEstimated: boolean;
+  afrRefSource: string;
+  wear: { multiplier: number; rpmFactor: number; tempFactor: number; vibFactor: number };
+  afrPct: number;
+  mu: number;
+  recommended: number;
+  atLimit: boolean;
+  stockoutPct: number;
+  stockoutPctOneFewer: number | null;
+  holdCost: number;
+  expectedCost: number;
+  table: SparesKitRow[];
+  reason: string;
+  degraded: SparesDegraded;
+  cleanFilterMu: number | null;
+  cleanFilterStockoutPct: number | null;
+}
+
+export interface SparesPlan {
+  site: SparesSite;
+  conditions: {
+    conditions: { rpmMeanPct: number; inletC: number; driveTempC: number };
+    dust: Dust;
+    filterMonthsStart: number;
+    filterMonthsEnd: number;
+    foulingStartPct: number;
+    foulingEndPct: number;
+    rpmStartPct: number;
+    rpmEndPct: number;
+    fansAtCap: boolean;
+    survives: boolean;
+    note: string;
+  };
+  parts: SparesPart[];
+  kitCost: number;
+  caveats: string[];
 }

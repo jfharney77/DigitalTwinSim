@@ -11,6 +11,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
+import { readout } from "./chassisGlyphs";
 import type { ChassisAnatomy, JoinState, RegionKind } from "./types";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -351,7 +352,16 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  state={state}
+                  baselineIops={trace[0]?.iopsThousands}
                 />
+              )}
+              {state && trace.length > 0 && (
+                <p className="mini chassis-readout">
+                  {readout(state, trace[0].iopsThousands)} The share moved is
+                  drawn from the trace's clock at a constant copy rate, not
+                  from a measured migration.
+                </p>
               )}
               {state && (
                 <div className="poweron-desc">
@@ -369,6 +379,12 @@ export function App() {
               />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
+                The gauge in each drive bay is the share of the estate's
+                volumes held there, the line from the hosts tab ends at the
+                ports production I/O is using, and the bar under the cluster
+                network is served IOPS against the starting baseline, which
+                the trace keeps above 85 % (the bar's extension after cutover
+                is not to scale).
                 The top band is the prior-generation array, the bottom band
                 is the Elite, and the thin strip between them is the
                 cluster network. Click a block to pin what it is; every

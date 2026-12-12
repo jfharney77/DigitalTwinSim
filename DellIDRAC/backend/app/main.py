@@ -13,6 +13,7 @@ from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate_scenario
 from .leveling import leveled, leveled_all
+from .memhistory import model as memfault_model
 from .predictive import prognosis
 from .models import (
     BringUpResponse,
@@ -23,7 +24,7 @@ from .models import (
 )
 from .scenarios import DEFAULT_SCENARIO, SCENARIOS
 from .tour import TOUR_RESPONSE
-from .viz import VIZ, VIZ_PREDICTIVE
+from .viz import VIZ, VIZ_MEMORY, VIZ_PREDICTIVE
 from .usecases import USE_CASES
 
 app = make_app(
@@ -48,7 +49,8 @@ def get_bringup(
     scenario: str = Query(DEFAULT_SCENARIO),
 ) -> dict:
     """The trace. ``?scenario=firmware-update-rollback`` serves the failure
-    scenario and ``?scenario=predictive-failure`` the sixty days of wear;
+    scenario, ``?scenario=predictive-failure`` the sixty days of wear and
+    ``?scenario=memory-ce-history`` twelve weeks of correctable memory errors;
     without it this is the bring-up, as it always was."""
     try:
         trace = simulate_scenario(scenario)
@@ -61,6 +63,10 @@ def get_bringup(
         # The chart's fixed facts (limits, alert and swap days, the days the
         # parts fail in the other branch) ride beside the trace.
         response = BringUpResponse(trace=trace, viz=VIZ_PREDICTIVE, prognosis=prognosis())
+    elif scenario == "memory-ce-history":
+        # The model's fixed facts (mode table, parameters and their sources)
+        # ride beside the trace, as the prognosis does for predictive-failure.
+        response = BringUpResponse(trace=trace, viz=VIZ_MEMORY, memfault=memfault_model())
     else:
         response = BringUpResponse(trace=trace, viz=VIZ)
     return leveled(response, level).model_dump(

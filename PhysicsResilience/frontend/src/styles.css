@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -220,7 +207,7 @@ select:hover {
 .an-region {
   cursor: pointer;
 }
-.an-region:hover rect {
+.an-region:hover > rect:first-of-type {
   stroke: var(--accent);
 }
 .an-kind {
@@ -588,10 +575,6 @@ select:hover {
 .scenario-narration { margin-top: 8px; line-height: 1.5; }
 .scenario-narration p { margin: 0 0 6px; }
 .scenario-question { font-weight: 600; color: var(--dell-blue); }
-.flow-slow line { stroke-dashoffset: 0; animation: flowdash 3s linear infinite; }
-.flow-mid line { animation: flowdash 1.5s linear infinite; }
-.flow-fast line { animation: flowdash 0.6s linear infinite; }
-@keyframes flowdash { to { stroke-dashoffset: -9; } }
 
 /* iDRAC mock-Redfish explorer */
 .redfish-json {
@@ -655,3 +638,27 @@ label.field.cfg-row { flex-direction: row; }
    300px build column; let the text drop below it instead. */
 .gallery-hero { flex-wrap: wrap; }
 .gallery-hero-text { min-width: 160px; }
+
+/* --- Copy shelves and the gap gate on the map (DCI-056) --- */
+.rv-leaf {
+  transition: transform 320ms ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-leaf {
+    transition: none;
+  }
+}
+
+/* --- Restore order: the recovery curve and its inputs (DCI-090) --- */
+.ro-strip { margin: 6px 0 10px; }
+.ro-curve { width: 100%; height: 64px; display: block; }
+.ro-axis { display: flex; justify-content: space-between; }
+.ro-sum-title { margin-top: 8px; }
+.ro-against, .ro-verdict, .ro-note { margin-top: 4px; }
+.ro-systems { margin: 2px 0 8px; }
+.ro-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 6px 0; }
+.ro-edit-name { flex: 1 1 100%; color: var(--dell-muted); }
+.ro-edit label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ro-edit label:last-child { flex: 1 1 auto; min-width: 0; }
+.ro-edit input { width: 56px; }
+.ro-edit select { flex: 1 1 auto; min-width: 0; }

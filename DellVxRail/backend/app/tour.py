@@ -470,7 +470,14 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
                     "future updates. To grow the cluster you add a node, "
                     "and its processor, memory and drives all join at once. That "
                     "fixed bundle is the trade the Private Cloud twin argues "
-                    "against. The numbers on this timeline are illustrative."
+                    "against. The numbers on this timeline are illustrative. "
+                    "One rule for later: a server can only be taken out with "
+                    "its data moved off first if the shared storage is not "
+                    "too full. For these four the ceiling is 75%. A cluster "
+                    "of six has a ceiling of 83.3% for a short absence, "
+                    "and it drops to 69.4% once a server has been away more "
+                    "than a day. The maintenance scenarios on the First run "
+                    "page play it."
                 ),
                 standard=(
                     "Reassembled and online. vCenter shows one cluster of "
@@ -480,12 +487,19 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
                     "at a time, and each node brings CPU, memory and NVMe "
                     "together. That coupling is what the Private Cloud twin "
                     "argues against. Timings and wattages on this trace are "
-                    "illustrative."
+                    "illustrative. Day 2 has a capacity rule this trace never "
+                    "meets: a host can leave with its data only while the "
+                    "datastore is under the drain line, 75% full on four "
+                    "hosts. There is a cliff at six hosts: the line is 83.3% "
+                    "for a short absence and 69.4% once the host has been "
+                    "away past 24 hours, lower than a five-host cluster's "
+                    "80%. The maintenance scenarios play it."
                 ),
                 expert=(
                     "Online: four hosts, one vSAN datastore, vMotion, "
                     "lifecycle via VxRail Manager. Scale by node. Figures "
-                    "illustrative."
+                    "illustrative. Day-2 drain line: 75% at four hosts; at "
+                    "six, 83.3% inside 24 h and 69.4% past it."
                 ),
             ),
             camera=whole_map(anatomy),
@@ -498,7 +512,9 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
             ),
             layer_reveal=_RACK,
             trace_cursor=8,
-            duration_ms=26_000,
+            # Longer than the other closing beats: it also carries the day-2
+            # capacity rule (DCI-129).
+            duration_ms=38_000,
         ),
     ]
 

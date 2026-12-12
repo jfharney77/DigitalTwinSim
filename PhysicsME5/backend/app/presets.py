@@ -43,6 +43,23 @@ ALL_FLASH = ArrayConfig(
     raid_level="6", spares=1, controllers=2, host_interface="FC",
 )
 
+# ADAPT 8+2 on the same 24 small drives the RAID 10 preset uses (DCI-089).
+# No designated spare: two drives' worth of spare space sits on every drive.
+ADAPT_24 = ArrayConfig(
+    model="ME5024", drive_type="hdd-10k", drive_count=24, drive_tb=2,
+    raid_level="adapt", adapt_width=8, spares=0, controllers=2,
+    host_interface="FC",
+)
+
+# RAID 6 on 10k spindles with a 1.6 TB read cache on two SSDs (DCI-094).
+# The SSDs take two of the 24 slots, so the pool has 22 drives.
+CACHED_R6 = ArrayConfig(
+    model="ME5024", drive_type="hdd-10k", drive_count=22, drive_tb=2,
+    raid_level="6", spares=1, controllers=2, host_interface="FC",
+    read_cache_tb=1.6, read_cache_ssds=2, read_skew_alpha=1.0,
+    hot_volume_tb=20.0,
+)
+
 CONFIG_PRESETS = [
     ConfigPreset(id="entry", name="Entry", config=ENTRY,
                  blurb="6× 10k HDD, RAID 5 + spare — the small-office baseline."),
@@ -52,6 +69,10 @@ CONFIG_PRESETS = [
                  blurb="12× 20 TB NL-SAS, dual parity — big, slow, rebuilds in days."),
     ConfigPreset(id="all-flash", name="All-flash", config=ALL_FLASH,
                  blurb="24 SSDs — the drives stop being the bottleneck; the controllers start."),
+    ConfigPreset(id="adapt", name="ADAPT 8+2", config=ADAPT_24,
+                 blurb="24× 10k HDD in a distributed RAID: no hot spare, spare space on every drive."),
+    ConfigPreset(id="read-cache", name="RAID 6 + read cache", config=CACHED_R6,
+                 blurb="22× 10k HDD in RAID 6 with a 1.6 TB SSD read cache in two slots."),
 ]
 
 # --- Workload presets ------------------------------------------------------
@@ -410,6 +431,119 @@ GUIDED_SCENARIOS = [
     ),
 ]
 
+GUIDED_SCENARIOS += [
+    GuidedScenario(
+        id="distributed-rebuild",
+        title="A rebuild every drive works on",
+        narration=[
+            L(
+                novice=(
+                    "This array uses ADAPT, Dell's distributed RAID. There is "
+                    "no hot spare drive waiting on the side. Instead, every "
+                    "one of the 24 drives keeps a little empty space, and "
+                    "together that space adds up to two drives. A drive "
+                    "fails at minute 60. Look at the picture: every "
+                    "surviving drive has a line, because every one of them "
+                    "reads, and every one of them takes a share of the "
+                    "rebuilt data into its empty space. So the rebuild "
+                    "finishes in about four and a half hours. Now compare: "
+                    "set the RAID level to RAID 6 and hot spares to 1, and "
+                    "run it again. One spare drive has to take every "
+                    "rebuilt byte by itself, and the same rebuild takes "
+                    "about twelve hours. Last, go back to ADAPT and pick the "
+                    "wider 16+2 stripe. You get more usable space, but each "
+                    "lost piece now needs sixteen pieces read to rebuild "
+                    "it, so the rebuild slows to about nine hours. The "
+                    "hours come from the twin's own rebuild-speed estimate, "
+                    "so trust the comparison more than the exact numbers."
+                ),
+                standard=(
+                    "ADAPT 8+2 on 24 × 2 TB 10k drives, no hot spare: two "
+                    "drives' worth of spare space is spread over all 24. "
+                    "One drive fails at t+60 min. Every survivor reads and "
+                    "every survivor takes writes, so the group rebuilds at "
+                    "23 × 50 MB/s ÷ 9 ≈ 128 MB/s and the window is about "
+                    "4.5 hours. A/B it: switch to RAID 6 with one hot spare "
+                    "and the spare, writing every rebuilt byte, holds the "
+                    "rate at 50 MB/s, about 11.7 hours. Then try 16+2: 3.9 TB "
+                    "more usable, but each chunk costs 17 I/Os instead of "
+                    "9, so the window grows to about 8.7 hours. The 50 MB/s "
+                    "per drive is an estimate; the ratio, (n − 1) ÷ (k + 1), "
+                    "is the robust part."
+                ),
+                expert=(
+                    "ADAPT 8+2, n = 24 × 2 TB, b = 50 MB/s/drive (est.). "
+                    "R = (n−1)b/(k+1) ≈ 128 MB/s → ≈ 4.5 h vs RAID 6 + spare "
+                    "≈ 11.7 h. 16+2: R ≈ 68 MB/s → ≈ 8.7 h, +3.9 TB. "
+                    "Speed-up (n−1)/((k+1)u)."
+                ),
+            ),
+        ],
+        question="How many hours does the ADAPT rebuild take against RAID 6 with a hot spare, and what does 16+2 do to that number?",
+        scenario=Scenario(
+            config=ADAPT_24,
+            workload=Workload(offered_kiops=0.1, read_pct=60, block_kb=64),
+            duration_min=1440, tick_minutes=5,
+            events=[SimEvent(at_min=60, action="fail-drive", index=3)],
+        ),
+    ),
+    GuidedScenario(
+        id="cache-failover",
+        title="Read cache, then failover",
+        narration=[
+            L(
+                novice=(
+                    "Spinning drives take about 6 ms to answer a read. "
+                    "This array has a read cache: two SSDs that keep copies "
+                    "of the most-read parts of the data, and answer those "
+                    "reads in a fraction of a millisecond. Most reads go to "
+                    "a small share of the data, so a 1.6 TB cache answers "
+                    "about 78 of every 100 reads here. Watch the read "
+                    "latency: under 3 ms. At minute 60 a controller fails. "
+                    "The array keeps running on the other one, but the "
+                    "read cache is wiped, because Dell's cache does not "
+                    "survive a failover. Every read goes to the spinning "
+                    "drives again, and latency jumps past 35 ms. The cache "
+                    "then refills, one hot piece at a time, and it takes "
+                    "over two hours to be fully back. The failover itself "
+                    "was instant; its after-effect is not. The refill speed "
+                    "is the twin's own guess, because Dell does not publish "
+                    "it."
+                ),
+                standard=(
+                    "22 × 2 TB 10k drives in RAID 6 with a 1.6 TB read "
+                    "cache on two SSDs; reads follow a typical Zipf skew "
+                    "(α = 1.0) over a 20 TB hot volume. Che's approximation "
+                    "gives a 78% hit ratio, so read latency sits near "
+                    "2.7 ms where the spindles alone give over 6. A "
+                    "controller fails at t+60: Dell's guide says the cache "
+                    "is emptied on a failover, the hit ratio falls to "
+                    "zero, and the drives take every read, near 84% busy. "
+                    "Refilling 1.6 TB at the illustrative 200 MB/s "
+                    "promotion budget takes at least 2.2 hours, and the hit "
+                    "ratio climbs back along the best-case bound: the "
+                    "slow part of a failover is the cache, not the "
+                    "failover. Try the 4 TB cache: higher when full, no "
+                    "better for the first hour."
+                ),
+                expert=(
+                    "Che/LRU, Zipf α=1, N = 4.77 M × 4 MiB pages, C = 1.6 TB: "
+                    "h ≈ 0.78. Failover at t+60 flushes; warm-up bound "
+                    "C(t) = min(C, Bt/s), B = 200 MB/s (illustrative) → "
+                    "≥ 2.2 h to full. Read latency mixes h·SSD + (1−h)·disk(ρ)."
+                ),
+            ),
+        ],
+        question="How long after the failover does read latency get back under 3.5 ms, and does a 4 TB cache shorten that?",
+        scenario=Scenario(
+            config=CACHED_R6,
+            workload=Workload(offered_kiops=2.0, read_pct=90, block_kb=8),
+            duration_min=360, tick_minutes=5,
+            events=[SimEvent(at_min=60, action="fail-controller")],
+        ),
+    ),
+]
+
 # --- Explain-mode entries ---------------------------------------------------
 
 EXPLAINS = [
@@ -654,6 +788,89 @@ EXPLAINS = [
             expert=(
                 "M/M/1 shape: R = S/(1−ρ), capped at ρ=0.95. Add "
                 "degraded + failover terms. Plan for the knee."
+            ),
+        ),
+    ),
+    Explain(
+        id="adapt-rebuild",
+        title="ADAPT rebuild window",
+        equation="R = (n − 1) × b ÷ (k + 1) · hours = u × TB × 1000 ÷ (R × (1 − 0.5 × load) × 3.6) · speed-up = (n − 1) ÷ ((k + 1) × u)",
+        inputs=["drives in the group", "stripe width k+2", "allocated share", "rebuild rate per drive", "hours remaining"],
+        explanation=L(
+            novice=(
+                "In ordinary RAID, a rebuild pours everything onto one "
+                "spare drive, so it can go no faster than that one drive "
+                "can write. ADAPT has no spare drive. Every drive keeps a "
+                "bit of empty space, and the rebuild spreads its work "
+                "across all the drives that are left. To rebuild one lost "
+                "piece, the array reads the other pieces of its stripe "
+                "(eight of them for 8+2, sixteen for 16+2) and writes one, "
+                "and that work is shared by every surviving drive. So more "
+                "drives make the rebuild faster, and a wider stripe makes "
+                "it slower. Dell's quick rebuild also skips space that "
+                "holds no data yet, so a half-full array rebuilds in "
+                "about half the time. The speed per drive is the twin's "
+                "estimate, which is why the comparison matters more than "
+                "the hours."
+            ),
+            standard=(
+                "Read the rebuild constant b as what one drive gives a "
+                "rebuild. A traditional rebuild is bound by the spare "
+                "taking every write: rate b. ADAPT rebuilds each lost "
+                "chunk with k reads and one write, k + 1 chunk I/Os, "
+                "spread over the n − 1 survivors, so R = (n − 1)b ÷ "
+                "(k + 1). Quick rebuild reconstructs only allocated "
+                "stripes, a share u. On 24 × 2 TB at 50 MB/s: 11.1 h "
+                "traditional, 4.35 h at 8+2, 8.2 h at 16+2, unloaded. "
+                "b is an estimate; the ratio is the robust part. Spare "
+                "space is two drives' worth (Dell's default), so a third "
+                "failure before a replacement has nowhere to rebuild."
+            ),
+            expert=(
+                "R = (n−1)b/(k+1); T = uC/R; T_trad/T = (n−1)/((k+1)u). "
+                "b = 50 MB/s/drive (est.). Spare = 2C. Host-load derate "
+                "as for RAID. Durability: RAID 6 chain over n with this μ."
+            ),
+        ),
+    ),
+    Explain(
+        id="read-cache",
+        title="SSD read cache hit ratio",
+        equation="Σ (1 − e^(−p_i T)) = C · h = Σ p_i (1 − e^(−p_i T)) · read latency = overhead + h × SSD + (1 − h) × disk(ρ)",
+        inputs=["cache size", "read skew α", "hot volume", "hit ratio", "read latency"],
+        explanation=L(
+            novice=(
+                "A read cache is a couple of SSDs that keep copies of the "
+                "data read most often. A read the cache can answer takes "
+                "a fraction of a millisecond. One it cannot answer goes "
+                "to a spinning drive and takes several milliseconds. How "
+                "often the cache can answer, the hit ratio, depends less "
+                "on the cache than on the workload: if most reads go to a "
+                "small part of the data, a small cache catches most of "
+                "them. If reads are spread out, even a big cache catches "
+                "fewer. The twin works this out with a standard formula "
+                "for this kind of cache. When a controller fails over, "
+                "Dell's cache is emptied and has to fill up again, which "
+                "takes hours."
+            ),
+            standard=(
+                "Page i of the hot volume is read with probability "
+                "p_i ∝ i^(−α). Che's approximation for an LRU cache of C "
+                "pages finds the characteristic time T at which the "
+                "expected occupancy equals C; the hit ratio follows. "
+                "Hits are answered at SSD latency and never reach a "
+                "drive, so the disk ledger reads (reads − hits) × "
+                "read_cost + writes × penalty. A failover empties the "
+                "cache (Dell), and it refills no faster than the "
+                "promotion budget, an illustrative 200 MB/s, so the hit "
+                "ratio after a failover is at most h(min(C, B t ÷ s)). "
+                "The 4 MiB page is Dell's virtual page; LRU and the "
+                "budget are this model's choices."
+            ),
+            expert=(
+                "Che: Σ(1−e^{−p_i T}) = C, h = Σp_i(1−e^{−p_i T}); "
+                "log-bucketed Zipf, Newton on log T. Warm-up bound "
+                "h(min(C, Bt/s)), B = 200 MB/s illustrative, s = 4 MiB."
             ),
         ),
     ),

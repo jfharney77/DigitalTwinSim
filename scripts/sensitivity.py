@@ -210,6 +210,12 @@ HEADLINES = {
             ("and nothing is dropped",
              lambda r: all(s["droppedPps"] == 0 for s in r["trace"])),
         ],
+        "dt-incast": [
+            ("with the buffer shared, the same 16 senders cause no pause",
+             lambda r: all(s["pauseEventsS"] == 0 for s in r["trace"])),
+            ("and nothing is dropped",
+             lambda r: all(s["droppedPps"] == 0 for s in r["trace"])),
+        ],
         "ib-vs-ethernet": [
             ("credit flow control drops nothing",
              lambda r: all(s["droppedPps"] == 0 for s in r["trace"])),

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAnatomy, fetchFabric, fetchTour, fetchCounterfactual } from "./api";
+import { ThermalPanel } from "./components/ThermalPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -410,6 +411,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <ThermalPanel />
               <TraceViz
                 viz={viz}
                 trace={trace}

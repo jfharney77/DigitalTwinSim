@@ -5,7 +5,7 @@
       "name": "simulator",
       "svg": true,
       "visible": [".thermal-grid", ".scenario-list button", ".cfg-presets button", "label.cfg-row select", ".strip-chart svg"],
-      "text": ["Guided scenarios", "Instruments", "total DC power", "fan power (shared tax)", "fan bill", "click a fan to kill it"],
+      "text": ["Guided scenarios", "Instruments", "total DC power", "fan power (shared tax)", "fan bill", "click a fan to kill it", "ribbon = share of fan watts", "bar = PSU load", "PSU efficiency by load"],
       "play": { "click": ".playback-row button.primary", "watch": ".playback-row button.primary", "times": 1 }
     },
     {
@@ -57,6 +57,14 @@
       "play": { "click": ".fan-bill-toggle button:text-is('By sled power')", "watch": ".fan-bill-note", "times": 1 }
     },
     {
+      "hash": "#scenario=fan-bill&t=900",
+      "name": "scenario-fan-bill-ribbons",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".fan-ribbons polygon.fan-ribbon[data-slot='1']", ".fan-ribbons polygon.fan-ribbon[data-slot='2']", ".fan-ribbons line.fan-ribbon[data-slot='8']", ".fan-ribbons[data-bill-mode='need']", ".need-tick[data-need='92']", ".need-tick[data-need='20']", ".rpm-tick[data-rpm='92']", ".psu-load-bar[data-load='18.1']", ".psu-spark-dot[data-load='18.1']"],
+      "text": ["The noisy neighbour's bill", "157 W", "18 % · η 89.6", "now 18 % · η 89.6 %"],
+      "play": { "click": ".fan-bill-toggle button:text-is('By sled power')", "watch": ".fan-bill-note", "times": 1 }
+    },
+    {
       "hash": "#labs",
       "name": "labs",
       "svg": true,
@@ -70,6 +78,7 @@
       "visible": [".lab-goal", ".lab-run", ".lab-list button.active"],
       "text": ["Run and grade", "No grade yet"],
       "play": { "click": ".lab-run", "watch": ".lab-results", "times": 1 }
-    }
+    },
+    {"hash": "#run=1.7ZJNagMxDEbv8q1VcAY6FG1zgUIKXZQszFgNJh558M-kZZi7F0-bUHqFZmWE9T0J8RYMUd_9CbxgihdJezu9gg1hynUfqxZwT0jiqjqrwycYp-QdCDmIy-C3BcNUX1yLdeaR4Pw4ZvCuJ7jkZ8ngjnD26sAY4jjVIiDEi0o6hFjAWkNY6c75l5zjSnA12eKjHsC9MQTR2aeoozT9FngNUvbgrlsJMouWb-_s0EJgZCkPTceHEG1T05YDeNcZglcnH5vP2xdvSz8PBbxrg0YZt-LJEHKJyZ5kq3uzEmYbqly3JFxiOl8h7b25vyV-wf6wzM-p7m23tuO6fgE&t=62", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "t+62s · running · 1546 W wall"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
   ]
 }

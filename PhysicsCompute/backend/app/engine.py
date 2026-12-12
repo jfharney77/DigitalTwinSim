@@ -19,6 +19,9 @@ Purity rule as everywhere: no FastAPI, no IO, no timers, no randomness.
 
 from __future__ import annotations
 
+from twinkit.fancontrol import FanLoop, settling_speed
+from twinkit.fancontrol import central_difference, step as fan_step
+
 from . import fatigue, pace
 from .constants import PSU_EFFICIENCY_CURVE, value as C
 from .models import (
@@ -37,6 +40,26 @@ DT = 1.0
 
 PSU_COUNT = {"xe7745": 4, "xe9680": 6}
 
+
+
+def fan_loop(cfg: SystemConfig) -> FanLoop:
+    """The PI fan controller an air-cooled build opts into (DCI-098)."""
+    return FanLoop(
+        mode=cfg.fan_controller,
+        kp=C("fan_kp"),
+        lam=C("fan_pi_lambda"),
+        kc_fixed=C("fan_pi_kc_fixed"),
+        kc_min=C("fan_pi_kc_min"),
+        kc_max=C("fan_pi_kc_max"),
+        ti_s=C("gpu_tau"),
+        dt_s=DT,
+    )
+
+
+def steady_air_c(inlet_c: float, rise_at_full_cooling: float, rpm: float) -> float:
+    """An air-cooled part's steady temperature at a held fan speed: the
+    tick's ``seat_in + P·R / cool`` with ``cool = 0.35 + 0.65·rpm``."""
+    return inlet_c + rise_at_full_cooling / (0.35 + 0.65 * (rpm / 100.0))
 
 def psu_efficiency(load_fraction: float) -> float:
     pts = PSU_EFFICIENCY_CURVE
@@ -278,6 +301,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     powered_on = True
     alive_psus = PSU_COUNT.get(product, 0)
     rpm = C("fan_floor_pct")
+    # Fan loop (DCI-098): None runs the default integral law inline.
+    loop = None if cfg.fan_controller == "integral" else fan_loop(cfg)
+    e_prev: float | None = None
     clamps = [1.0] * max(n_pos, 1)
     t_gpu = [env.inlet_c] * max(n_pos, 1)
     t_cpu = env.inlet_c
@@ -448,6 +474,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 overcurrent_s = 0.0
 
             # --- Thermals -------------------------------------------------
+            # seat_in[p] is the air (or coolant) position p is cooled by this
+            # tick: a local of the loops below, kept so it can be reported.
+            seat_in = [env.inlet_c] * max(n_pos, 1)
             if liquid:
                 liquid_w = dc * (1.0 - C("residual_air_fraction"))
                 air_w = dc - liquid_w
@@ -461,6 +490,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     local = coolant_supply + (coolant_return - coolant_supply) * (p + 1) / n_pos
                     if p in restricted:
                         local += 32.0  # starved cold plate runs hot
+                    seat_in[p] = local
                     per_gpu = per_gpu_at[p]
                     t_ss = local + per_gpu * C("gpu_r_th_liquid")
                     t_gpu[p] += (t_ss - t_gpu[p]) * DT / C("gpu_tau")
@@ -480,7 +510,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         p * C("positional_preheat_c") if product == "xe7745" else C("hgx_preheat_c")
                     )
                     per_gpu = per_gpu_at[p]
-                    t_ss = env.inlet_c + preheat + per_gpu * r_gpu_air / cool
+                    seat_in[p] = env.inlet_c + preheat
+                    t_ss = seat_in[p] + per_gpu * r_gpu_air / cool
                     t_gpu[p] += (t_ss - t_gpu[p]) * DT / C("gpu_tau")
                 t_cpu_ss = env.inlet_c + (cpu_w / 2) * C("cpu_r_th") / cool
                 t_cpu += (t_cpu_ss - t_cpu) * DT / C("cpu_tau")
@@ -488,7 +519,34 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # --- Fan controller (air) ------------------------------------
             if not liquid and n_pos:
                 err = max(max(t_gpu) - C("gpu_target_c"), t_cpu - C("cpu_target_c"))
-                rpm = max(C("fan_floor_pct"), min(100.0, rpm + C("fan_kp") * err))
+                if loop is None:
+                    # The default law: an integral controller (DCI-098).
+                    rpm = max(C("fan_floor_pct"), min(100.0, rpm + C("fan_kp") * err))
+                else:
+                    # The part that owns the error, and its steady
+                    # temperature as a function of fan speed (the same
+                    # expressions as above, with rpm free).
+                    hot = max(range(n_pos), key=lambda p: (t_gpu[p], -p))
+                    gpu_owns = t_gpu[hot] - C("gpu_target_c") >= t_cpu - C("cpu_target_c")
+                    if gpu_owns:
+                        rise = per_gpu_at[hot] * r_gpu_air
+                        base_c, target, tau = seat_in[hot], C("gpu_target_c"), C("gpu_tau")
+                    else:
+                        rise = (cpu_w / 2) * C("cpu_r_th")
+                        base_c, target, tau = env.inlet_c, C("cpu_target_c"), C("cpu_tau")
+
+                    def ss(u: float, _b: float = base_c, _r: float = rise) -> float:
+                        return steady_air_c(_b, _r, u)
+
+                    g_hat = 0.0
+                    if loop.mode == "pi":
+                        u_star = settling_speed(ss, target, C("fan_floor_pct"), 100.0)
+                        g_hat = central_difference(ss, u_star, C("fan_ghat_delta_pct"))
+                    if e_prev is None:
+                        e_prev = err
+                    rpm = fan_step(loop, rpm, err, e_prev, g_hat,
+                                   C("fan_floor_pct"), 100.0, ti_s=tau)
+                    e_prev = err
 
             # --- Throttle -------------------------------------------------
             was = sum(1 for c in clamps if c < 1.0)
@@ -534,6 +592,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             delta_t = 0.0
             coolant_return = coolant_supply
             rpm = 0.0
+            # Dark: no preheat and no loop rise, only the room or the supply.
+            seat_in = [coolant_supply if liquid else env.inlet_c] * max(n_pos, 1)
             for p in range(n_pos):
                 t_gpu[p] += (env.inlet_c - t_gpu[p]) * DT / C("gpu_tau")
             t_cpu += (env.inlet_c - t_cpu) * DT / C("cpu_tau")
@@ -654,6 +714,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             pace_by_position=[round(1.0 / x, 6) for x in times],
             barrier_wait_w=round(barrier_w, 1),
             joules_per_token=round(dc / tokens, 4) if tokens > 0 else 0.0,
+            seat_inlet_c=[round(seat_in[p], 2) for p in range(n_pos)],
+            seat_headroom_c=[
+                round(C("gpu_throttle_c") - t_gpu[p], 2) for p in range(n_pos)
+            ],
         ))
 
     # --- Solder-wear ledger (post-processing; MODEL.md section 2) ----------

@@ -1101,8 +1101,8 @@ window.COURSE = {
        "title": "Warm water day (coordinated)",
        "label": "Warm water day (coordinated)",
        "how": {
-        "standard": "The run starts at ×1 and nothing binds for the first thirteen minutes of model time, so pick a faster speed, but pause before t+780 if you want the before reading: at ×60 that moment passes between frames and there is no scrubber. Two things happen. At t+420 s the facility supply steps 17 → 40 °C, the warmest water Dell states the C7000 accepts. The valve opens wide, the coolant supply floats to about 43.3 °C and the silicon stops at about 68.6 °C, well under the controller's 85 °C target, so the cap stays at 100% and heat moved stays at 240 kW. That step is in the run to show the margin, not the event. At t+780 s the facility branch is starved to 18% of its design flow, and this is the one that binds. One thing looks like an event and is not: the facility row reads supply → return, and the valve throttles the water to hold the coolant supply at 32 °C, so the rise floats. A trickle of 17 °C water coming back at 39.6 °C before t+420 is the quiet state. When the run settles, read banks online and heat moved, then run the other scenario and compare.",
-        "novice": "The run starts slowly and nothing goes wrong for the first thirteen minutes of model time, so pick a faster speed, but pause before the thirteen-minute mark if you want to read the before figure: at the fastest speed that moment slips past and you cannot go back. Two things happen. Seven minutes in, the building's water jumps from 17 °C to 40 °C. The valve opens all the way and the chips warm to about 69 °C, and that is all, because the controller only steps in at 85 °C. Thirteen minutes in, the building can deliver only about a fifth of the water it promised, and this time something has to give. One thing looks like the event and is not: the building-water row shows the water going in and the same water coming back. At the start the valve lets only a little water through, so it comes back much warmer (17.0 → 39.6 °C), and that is the quiet state. When it settles, read two rows: banks online and heat moved. Then run the other link and compare."
+        "standard": "The run starts at ×1 and nothing binds for the first thirteen minutes of model time, so pick a faster speed, but pause before t+780 if you want the before reading: at ×60 that moment passes between frames and there is no scrubber. Two things happen. At t+420 s the facility supply steps 17 → 40 °C, the warmest water Dell states the C7000 accepts. The valve opens wide, the coolant supply floats to about 43.3 °C and the silicon stops at about 68.6 °C, well under the controller's 85 °C target, so the cap stays at 100% and heat moved stays at 240 kW. That step is in the run to show the margin, not the event. At t+780 s the facility branch is starved to 17% of its design flow, and this is the one that binds. One thing looks like an event and is not: the facility row reads supply → return, and the valve throttles the water to hold the coolant supply at 32 °C, so the rise floats. A trickle of 17 °C water coming back at 39.5 °C before t+420 is the quiet state. When the run settles, read banks online and heat moved, then run the other scenario and compare.",
+        "novice": "The run starts slowly and nothing goes wrong for the first thirteen minutes of model time, so pick a faster speed, but pause before the thirteen-minute mark if you want to read the before figure: at the fastest speed that moment slips past and you cannot go back. Two things happen. Seven minutes in, the building's water jumps from 17 °C to 40 °C. The valve opens all the way and the chips warm to about 69 °C, and that is all, because the controller only steps in at 85 °C. Thirteen minutes in, the building can deliver only about a sixth of the water it promised, and this time something has to give. One thing looks like the event and is not: the building-water row shows the water going in and the same water coming back. At the start the valve lets only a little water through, so it comes back much warmer (17.0 → 39.5 °C), and that is the quiet state. When it settles, read two rows: banks online and heat moved. Then run the other link and compare."
        }
       },
       {
@@ -1123,18 +1123,18 @@ window.COURSE = {
    ],
    "predict": {
     "q": {
-     "standard": "Building water climbs from 17 °C to 40 °C and is absorbed. Then the facility branch is starved to 18% of its design flow, and the loop needs about a seventh of the rack's load (about 34 of 240 kW) shed to carry what is left. In the run with no coordination, where each bank of trays protects only itself, how much does the rack actually shed?",
-     "novice": "The building's water warms from 17 °C to 40 °C, and the rack copes. Then the building can send only about a fifth of the water it promised. To cope with that, the rack has to give up about a seventh of its work. In the version where each group of computers looks after only itself, how much work does the rack actually lose?"
+     "standard": "Building water climbs from 17 °C to 40 °C and is absorbed. Then the facility branch is starved to 17% of its design flow, and the loop needs about a sixth of the rack's load (about 42 of 240 kW) shed to carry what is left. In the run with no coordination, where each bank of trays protects only itself, how much does the rack actually shed?",
+     "novice": "The building's water warms from 17 °C to 40 °C, and the rack copes. Then the building can send only about a sixth of the water it promised. To cope with that, the rack has to give up about a sixth of its work. In the version where each group of computers looks after only itself, how much work does the rack actually lose?"
     },
     "options": [
-     "About a seventh, what the starved water required",
+     "About a sixth, what the starved water required",
      "About half, far more than the starved water required",
      "Nothing, they ride it out"
     ],
     "answer": 1,
     "reveal": {
-     "standard": "About half. Both runs first take the step to 40 °C water and ride it out: the valve opens wide, the silicon stops at about 68.6 °C, well under the controller's 85 °C target, and nothing is shed. Warm water alone does not bind in this model. The starved branch does. The coordinated run caps every bank to about 86%, keeps all six online and settles near 206 kW, about 34 kW shed. The uncoordinated run trips three of six banks, five seconds apart (t=989, 994 and 999), and settles at 120 kW: half the work, where about a seventh was all the starved water demanded. The loop's 200 litres stay hot after the first trip and the starved exchanger drains them slowly, so the survivors stay over the trip line and the trips cascade. By the end the coordinated run has delivered about 130 kWh against about 103. Read the size of that gap as the model's worst case rather than a measurement: in this simulator a bank is either at full speed or tripped off, and the app's own footnote says real trays slow their clocks before a hard trip. Its event log adds that all six banks share one silicon reading here, with trip timers staggered five seconds apart, so bank 1 always goes first. Figures are the app's estimates. An earlier version of this model had a heat exchanger with a 31 K approach, about ten times what real units run, and tripped on warm water alone; with a realistic exchanger the lesson needs a starved water supply to appear.",
-     "novice": "About half. The jump to 40 °C water costs nothing in either version: the chips warm to about 69 °C but stay well under the controller's limit. The shortage of water is what matters. With a controller, everyone slows a little (to about 86%), nothing shuts down, and all six groups stay on. Without one, three of the six shut off one after the other and half the work is lost, when slowing down by about a seventh would have been enough. Two cautions the app itself gives: in this model a group is either at full speed or off, while real computers slow themselves down first, and the order the groups fail in is set by the model rather than worked out, so treat the gap as the worst case and the lesson as the shape."
+     "standard": "About half. Both runs first take the step to 40 °C water and ride it out: the valve opens wide, the silicon stops at about 68.6 °C, well under the controller's 85 °C target, and nothing is shed. Warm water alone does not bind in this model. The starved branch does. The coordinated run caps every bank to about 83%, keeps all six online and settles near 198 kW, about 42 kW shed. The uncoordinated run trips three of six banks, five seconds apart (t=970, 975 and 980), and settles at 120 kW: half the work, where about a sixth was all the starved water demanded. The loop's 200 litres stay hot after the first trip and the starved exchanger drains them slowly, so the survivors stay over the trip line and the trips cascade. By the end the coordinated run has delivered about 127 kWh against about 103. Read the size of that gap as the model's worst case rather than a measurement: in this simulator a bank is either at full speed or tripped off, and the app's own footnote says real trays slow their clocks before a hard trip. Its event log adds that all six banks share one silicon reading here, with trip timers staggered five seconds apart, so bank 1 always goes first. Figures are the app's estimates. An earlier version of this model had a heat exchanger with a 31 K approach, about ten times what real units run, and tripped on warm water alone; with a realistic exchanger the lesson needs a starved water supply to appear.",
+     "novice": "About half. The jump to 40 °C water costs nothing in either version: the chips warm to about 69 °C but stay well under the controller's limit. The shortage of water is what matters. With a controller, everyone slows a little (to about 83%), nothing shuts down, and all six groups stay on. Without one, three of the six shut off one after the other and half the work is lost, when slowing down by about a sixth would have been enough. Two cautions the app itself gives: in this model a group is either at full speed or off, while real computers slow themselves down first, and the order the groups fail in is set by the model rather than worked out, so treat the gap as the worst case and the lesson as the shape."
     },
     "cite": [
      "PhysicsCDU/backend/tests/test_engine.py::test_acceptance_warm_water_day_coordinated_sheds_gracefully",
@@ -1278,7 +1278,7 @@ window.COURSE = {
      "scenario": "warm-water-day",
      "step": -1,
      "field": "heatRemovedKw",
-     "value": 206
+     "value": 198
     },
     {
      "twin": "PhysicsCDU",
@@ -3847,8 +3847,8 @@ window.COURSE = {
        "title": "Warm day at 90% of budget",
        "label": "Warm day at 90% of budget",
        "how": {
-        "standard": "Watch the facility tile flip to CAPPED at hour 250 and back at hour 350; the log marks both. Then make the counterfactual the page does not show: note tokens produced (140.4 B), raise the facility budget slider to 1.05 MW, and read it again (142.8 B, nothing capped).",
-        "novice": "Watch the building-power tile say CAPPED from hour 250 to hour 350; the log marks both moments. The page never shows you what would have happened otherwise, so make it yourself: note tokens produced (140.4 billion), then raise the facility budget slider to 1.05 MW and read it again (142.8 billion, nothing capped)."
+        "standard": "Watch the facility tile flip to CAPPED at hour 250 and back at hour 350; the log marks both. Then make the counterfactual the page does not show: note tokens produced (142.1 B), raise the facility budget slider to 1.05 MW, and read it again (142.8 B, nothing capped).",
+        "novice": "Watch the building-power tile say CAPPED from hour 250 to hour 350; the log marks both moments. The page never shows you what would have happened otherwise, so make it yourself: note tokens produced (142.1 billion), then raise the facility budget slider to 1.05 MW and read it again (142.8 billion, nothing capped)."
        }
       }
      ]
@@ -3933,8 +3933,8 @@ window.COURSE = {
       "novice": "On the warm day, can the building use more power than it is allowed, and what did the warm spell cost?"
      },
      "a": {
-      "standard": "No. The engine sheds GPU clocks so facility power sits exactly on the 0.95 MW ceiling — 99 capped hours, the tile reading CAPPED, and the log marking hour 250 and hour 350. The page shows no counterfactual, so build one: the run finishes at 140.4 B tokens, and the same run with the facility budget raised to 1.05 MW finishes at 142.8 B with nothing capped. The warm spell cost about 2.5 B tokens, and 1.05 MW is the headroom that would have made it free.",
-      "novice": "No. The model slows the GPUs down until the building sits exactly on its 0.95 MW limit — 99 hours of it, with the tile reading CAPPED and the log marking hour 250 and hour 350. The page never shows what would have happened otherwise, so try it: the run ends at 140.4 billion, and the same run with the budget raised to 1.05 MW ends at 142.8 billion with nothing held back. The warm spell cost about 2.5 billion, and 1.05 MW would have made it free."
+      "standard": "No. The engine sheds GPU clocks so facility power sits exactly on the 0.95 MW ceiling — 99 capped hours, the tile reading CAPPED, and the log marking hour 250 and hour 350. The page shows no counterfactual, so build one: the run finishes at 142.1 B tokens, and the same run with the facility budget raised to 1.05 MW finishes at 142.8 B with nothing capped. The warm spell cost about 0.7 B tokens, and 1.05 MW is the headroom that would have made it free.",
+      "novice": "No. The model slows the GPUs down until the building sits exactly on its 0.95 MW limit — 99 hours of it, with the tile reading CAPPED and the log marking hour 250 and hour 350. The page never shows what would have happened otherwise, so try it: the run ends at 142.1 billion, and the same run with the budget raised to 1.05 MW ends at 142.8 billion with nothing held back. The warm spell cost about 0.7 billion, and 1.05 MW would have made it free."
      },
      "cite": [
       "PhysicsAIFactory/backend/tests/test_engine.py::test_facility_never_exceeds_budget",
@@ -4096,7 +4096,7 @@ window.COURSE = {
      "scenario": "warm-day",
      "step": -1,
      "field": "tokensTotalB",
-     "value": 140.36,
+     "value": 142.13,
      "tol": 0.05
     },
     {

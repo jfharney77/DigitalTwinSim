@@ -19,6 +19,14 @@ EDGE = DisplayConfig(model="edge-27", brightness_pct=75, content="mixed",
                      local_dimming=False, hub_laptop_w=0)
 MINILED = DisplayConfig(model="miniled-32", brightness_pct=75, content="mixed",
                         local_dimming=True, hub_laptop_w=0)
+# DCI-062: the U4025QW class. Edge-lit per Dell's page, so dimming is off.
+U40 = DisplayConfig(model="ipsblack-40", brightness_pct=75, content="mixed",
+                    local_dimming=False, hub_laptop_w=0)
+# DCI-132: the U2725QE class, with its ambient light sensor on at Mid in an
+# office. The sensor fields are set, so its traces carry the room.
+U27ALS = DisplayConfig(model="ipsblack-27als", brightness_pct=75,
+                       content="mixed", local_dimming=False, hub_laptop_w=0,
+                       ambient_lux=300, auto_brightness=True, als_range="mid")
 
 MODEL_PRESETS = [
     ModelPreset(
@@ -32,6 +40,18 @@ MODEL_PRESETS = [
         blurb="UP3221Q-class: 2,000 local-dimming zones — the picture "
               "decides the power.",
         config=MINILED,
+    ),
+    ModelPreset(
+        id="ipsblack-40", name="Curved 40\" 5K2K",
+        blurb="U4025QW-class: edge-lit, 5120 × 2160 at 120 Hz, and a "
+              "Thunderbolt 4 hub that hands a laptop up to 140 W.",
+        config=U40,
+    ),
+    ModelPreset(
+        id="ipsblack-27als", name="27\" 4K with light sensor",
+        blurb="U2725QE-class: edge-lit, 140 W hub, and an ambient light "
+              "sensor that sets the backlight from the room.",
+        config=U27ALS,
     ),
 ]
 
@@ -248,6 +268,103 @@ GUIDED_SCENARIOS = [
             events=[],
         ),
     ),
+    GuidedScenario(
+        id="hub-140",
+        title="140 W through the monitor: where does it end up?",
+        narration=[
+            L(
+                novice=(
+                    "This is the 40-inch curved monitor. A phone, a pair of "
+                    "earbuds and a second small device already charge from "
+                    "its three downstream ports, 15 W each. At one minute a "
+                    "laptop docks over the single Thunderbolt cable and asks "
+                    "for 140 W, more than three times what the screen itself "
+                    "uses. The wall meter leaps by about 177 W. Now look at "
+                    "the heat readout: it rises by only about 16 W. Nearly "
+                    "every watt the monitor takes from the wall for the "
+                    "laptop leaves down the cable and warms the laptop, not "
+                    "the room around the monitor. Only the conversion loss "
+                    "stays behind."
+                ),
+                standard=(
+                    "The U4025QW class at 75% on mixed content, with 45 W "
+                    "already leaving through its three 15 W downstream "
+                    "ports. At t=60 s a laptop docks and negotiates 140 W "
+                    "over Thunderbolt 4 (USB PD's Extended Power Range). "
+                    "Wall power jumps by 140 ÷ η_hub ÷ η_psu ≈ 177 W; the "
+                    "heat readout moves by the conversion loss alone, about "
+                    "16 W. The hub is now four times the panel in the "
+                    "ledger, and almost none of it is the room's heat."
+                ),
+                expert=(
+                    "U40, b=0.75, 3×15 W downstream. PD 140 W @60 s: "
+                    "ΔP_ac ≈ 140/(0.9·0.88) ≈ 177 W; ΔQ = 140(1/η_hub−1) ≈ 16 W."
+                ),
+            ),
+        ],
+        question="When the 140 W laptop docks, by how much do the wall power and the heat each rise?",
+        scenario=Scenario(
+            config=U40.model_copy(update={
+                "downstream_w": {"tb4": 15.0, "usbc1": 15.0, "usbc2": 15.0}}),
+            duration_s=300,
+            events=[
+                SimEvent(at_s=60, action="hub-plug", value=140),
+                SimEvent(at_s=240, action="hub-unplug"),
+            ],
+        ),
+    ),
+    GuidedScenario(
+        id="day-at-a-desk",
+        title="The room sets the backlight",
+        narration=[
+            L(
+                novice=(
+                    "This 27-inch monitor has a small light sensor on its "
+                    "front, and Auto Brightness is on. Nobody touches the "
+                    "brightness setting in this run; the room does. It "
+                    "starts in the dark, at night, and the screen dims "
+                    "itself to 20%. Then a lamp comes on, then office "
+                    "lighting, then the desk sits by a sunny window and the "
+                    "screen climbs to full brightness. Near the end a cloud "
+                    "crosses the sun for two seconds, and the screen dims "
+                    "only part of the way before the sun returns, because "
+                    "the sensor is deliberately slow. The "
+                    "lesson: a sensor saves electricity in a dim room and "
+                    "spends more than the usual setting in a bright one. "
+                    "Dell does not publish the curve the sensor follows, so "
+                    "the numbers in this run are the simulator's guess."
+                ),
+                standard=(
+                    "Auto Brightness on, Mid range, and the room steps 0 → "
+                    "100 → 300 → 1,000 lux. Electronics plus backlight "
+                    "settle at 15.0, 19.5, 25.5 and 39.0 W, against 31.5 W "
+                    "at the fixed 75% default: the sensor saves power in a "
+                    "dim room and spends it by a window. A two-second cloud "
+                    "at t=240 s moves the backlight only part way, because "
+                    "the sensor responds with a 2 s lag. Dell publishes no "
+                    "Auto Brightness curve; the law and the lag are this "
+                    "twin's estimates."
+                ),
+                expert=(
+                    "ALS Mid; lux 0/100/300/1000 → b 20/35/55/100% → "
+                    "P_elec+P_bl 15.0/19.5/25.5/39.0 W vs 31.5 W fixed at "
+                    "75%. τ = 2 s (est). Curve is an estimate."
+                ),
+            ),
+        ],
+        question="At which room light does the sensor make the monitor draw more than the fixed 75% setting would?",
+        scenario=Scenario(
+            config=U27ALS.model_copy(update={"ambient_lux": 0}),
+            duration_s=300,
+            events=[
+                SimEvent(at_s=60, action="set-ambient", value=100),
+                SimEvent(at_s=120, action="set-ambient", value=300),
+                SimEvent(at_s=180, action="set-ambient", value=1000),
+                SimEvent(at_s=240, action="set-ambient", value=300),
+                SimEvent(at_s=242, action="set-ambient", value=1000),
+            ],
+        ),
+    ),
 ]
 
 EXPLAINS = [
@@ -337,6 +454,69 @@ EXPLAINS = [
                 "Circular Design rule applied to one product."
             ),
             expert="∫P·duty·years×grid + embodied(PCF); closure asserted.",
+        ),
+    ),
+    Explain(
+        id="link-budget",
+        title="The link budget",
+        equation="R_raw = W × H × Hz × bpc × 3; ratio = R_raw / R_payload",
+        inputs=["resolution", "refresh rate", "bits per colour", "link payload Gb/s"],
+        explanation=L(
+            novice=(
+                "A picture is a stream of numbers: every pixel, three "
+                "colours, many times a second. On the 40-inch panel that is "
+                "about 40 billion bits a second at full colour depth. A "
+                "DisplayPort 1.4 cable carries about 26 billion. So that "
+                "picture cannot travel on it as it is; it has to be "
+                "squeezed (Display Stream Compression) or sent fewer times "
+                "a second. Dell's page says its DisplayPort input uses that "
+                "compression at this mode. For the other inputs Dell does "
+                "not say, and the simulator does not guess."
+            ),
+            standard=(
+                "Active pixels × refresh × bits per colour × 3 is the raw "
+                "rate: 5120 × 2160 × 120 Hz is 39.81 Gb/s at 10 bits and "
+                "31.85 Gb/s at 8, before blanking. DisplayPort 1.4 carries "
+                "25.92 Gb/s after 8b/10b coding, so the mode needs "
+                "compression there, and Dell lists DSC on that input. "
+                "HDMI 2.1 FRL carries 42.67 Gb/s after 16b/18b, above the "
+                "raw rate before blanking; Dell does not say whether it "
+                "compresses."
+            ),
+            expert=(
+                "5120·2160·120·30 = 39.81 Gb/s; ·24 = 31.85. DP1.4 HBR3 "
+                "25.92 (DSC per Dell); HDMI FRL 42.67 (Dell silent). "
+                "Active only, no blanking."
+            ),
+        ),
+    ),
+    Explain(
+        id="auto-brightness",
+        title="Auto Brightness",
+        equation="b = f_range(lux); b_t = b_t−1 + (f − b_t−1) · Δt / (τ + Δt)",
+        inputs=["room light (lux)", "range level", "sensor time constant"],
+        explanation=L(
+            novice=(
+                "With Auto Brightness on, the light sensor, not you, picks "
+                "the brightness: dim in a dark room, full by a sunny "
+                "window. It follows the room slowly on purpose, so a "
+                "passing cloud does not make the screen flicker. Dell does "
+                "not publish the curve, so the one here is the simulator's "
+                "own guess."
+            ),
+            standard=(
+                "The sensor maps room lux to a brightness target per range "
+                "level (Mid: 0 lux → 20%, 100 → 35%, 300 → 55%, 500 → 70%, "
+                "1,000 → 100%; Low and High 15 points down and up) and "
+                "follows it with a 2 s first-order lag. Every point and the "
+                "lag are estimates: Dell names the feature and its range "
+                "levels but publishes no curve. Auto Color Temp changes "
+                "the white point, not the watts, and is left out."
+            ),
+            expert=(
+                "Piecewise-linear f(lux), Low/High = Mid ∓ 15 pt, clamp "
+                "0–100; backward-Euler lag τ = 2 s. All estimates."
+            ),
         ),
     ),
 ]

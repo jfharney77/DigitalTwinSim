@@ -101,6 +101,50 @@ the trace step labelled "Sectors on air" (three sectors up, 0 cards, 1
 server recomputed in the test, 0 unsynced). The longest stage has its own
 beat, `clock-before-carrier`.
 
+## Timing loss and holdover (DCI-144)
+
+`GET /api/cellsite?scenario=timing-loss` and `?scenario=timing-loss-tcxo`
+append an outage to the bring-up (`GET /api/scenarios` lists the ids; an
+unknown id is a 404; `#scenario=<id>` in the UI, composable with `&step=N` or
+`&phase=<name>`). The bring-up answer is unchanged: the four new state fields
+(`timeErrorNs`, `holdoverLeftS`, `inHoldover`, `oscillator`) and the response's
+`scenario` key are omitted when unset. `GET /api/holdover` serves the closed
+form's five-case table and the backwards-read ratings (`backend/app/holdover.py`).
+
+An hour after the sectors go on air PTP is lost and SyncE keeps arriving
+(`ptp-lost`), then two hours later SyncE goes too (`synce-lost`) and the
+source returns ten hours after that (`restored`). The time error grows as
+x0 + y t + a t^2 / 2; holdover is the first t with x = 1.5 us.
+
+| Case | Holdover |
+|---|---|
+| OCXO, PTP and SyncE both lost | 13.7 h |
+| OCXO, cabinet warming 5 °C | 12.1 h |
+| OCXO, PTP lost, SyncE kept | 333 h |
+| TCXO, both lost | 19.9 min |
+| TCXO, 20 °C swing | 10.0 min |
+
+With the module (OCXO) the sectors never leave the air. On the plain-crystal
+counterfactual they mute at 19.7 min after SyncE goes (x0 is then 307 ns, not
+300) and return at the relock. `unsyncedSectors` now counts sectors on air
+while the clock is neither locked nor inside the budget, and is 0 on every
+step of all three traces.
+
+- **Budget, 1.5 us:** ITU-T G.8271 accuracy level 4 (LTE-TDD, NR TDD), read in
+  Calnex's one-page summary (https://calnexsolutions.atlassian.net/wiki/spaces/GDW/pages/9437354);
+  3GPP's 3 us between neighbouring cells (TS 38.133), read in Ericsson
+  Technology Review (https://www.ericsson.com/en/reports-and-papers/ericsson-technology-review/articles/5g-synchronization-requirements-and-solutions).
+  Neither standard was opened; both readings are secondary.
+- **Ratings, 4 h and 8 h:** ServNet UK's copy of Dell's technical guide
+  ("a 4- or 8-hour OCXO", not at initial launch).
+- **Estimates:** every oscillator figure (y0, aging, temperature
+  coefficient, each with a range in `holdover.py`), x0 = 0.3 us, the SyncE
+  residual of 1e-12, and the outage timeline. Reading the ratings backwards
+  (residual offset under 7.9e-11 for 4 h, 3.3e-11 for 8 h) is an inference
+  from the model, not a Microchip or Dell figure.
+- The counterfactual is a second scenario on the same step grid, not the
+  `twinkit/compare.py` map swap: the hardware drawn is the same sled.
+
 ## What is sourced and what is not
 
 Sourced, with URLs in the anatomy `sources` (all eight were opened):

@@ -46,6 +46,17 @@ HAPPY_SHA256 = {
     5: "ba9c0be1b9515d3842c3230176c9bfd3cea1b65eb36151f2336d575f5bc10ad5",
 }
 HAPPY_KEYS = ["arithmetic", "intro", "introTitle", "trace", "viz"]
+# DCI-111 (9 December 2026) added three keys to every step for the map to
+# draw. The digests above are taken with those keys removed, so they still
+# show that nothing that was served before has changed.
+ADDED_BY_DCI_111 = ("cfGhosts", "cfGhostsDisturbed", "unverifiedMates")
+
+
+def _without_dci_111(trace):
+    for step in trace:
+        for key in ADDED_BY_DCI_111:
+            assert key in step, f"step {step['step']} lacks {key}"
+    return [{k: v for k, v in step.items() if k not in ADDED_BY_DCI_111} for step in trace]
 
 
 def _digest(trace) -> str:
@@ -79,7 +90,7 @@ def test_the_happy_path_is_byte_identical_to_before():
     for level, want in HAPPY_SHA256.items():
         body = client.get(f"/api/assemble?level={level}").json()
         assert sorted(body) == HAPPY_KEYS, "the happy response gained or lost a key"
-        assert _digest(body["trace"]) == want, f"level {level}"
+        assert _digest(_without_dci_111(body["trace"])) == want, f"level {level}"
         assert "mateCheck" not in body["trace"][0]
     assert client.get("/api/assemble").json() == client.get("/api/assemble?scenario=assemble").json()
 
@@ -205,3 +216,26 @@ def test_the_endpoint_serves_the_scenario_lists_it_and_404s_an_unknown_id():
     assert client.get("/api/assemble?scenario=no-such").status_code == 404
     for level in (1, 3, 5):
         assert client.get(f"/api/assemble?scenario={SCENARIO_ID}&level={level}").status_code == 200
+
+
+# --- DCI-111: what the map draws on the failure trace ---------------------------
+
+
+def test_ghosts_and_unverified_mates_follow_the_seat_check():
+    """The short-seated bay has no ghost until it is home, the strands equal
+    the counterfactual counters on every step, a failed check verifies the
+    mates it found, and the reseated bay's two stay unverified until the
+    check that passes."""
+    its = sorted(c.id for c in INTERNAL if c.source == UNSEATED)
+    for s in simulate_module_not_seated():
+        assert sum(g.count for g in s.cf_ghosts if g.kind == "cable") == s.cf_internal_cables, s.phase
+        assert sum(g.count for g in s.cf_ghosts if g.kind == "hose") == s.cf_internal_hoses, s.phase
+        assert sum(g.count for g in s.cf_ghosts_disturbed if g.kind == "cable") == s.cf_cables_disturbed
+        assert sum(g.count for g in s.cf_ghosts_disturbed if g.kind == "hose") == s.cf_hoses_disturbed
+        assert set(s.unverified_mates) <= set(s.mated_connections)
+    assert all(g.connection not in its for g in _phase("check-fails").cf_ghosts)
+    assert _phase("check-fails").unverified_mates == []
+    assert _phase("held").unverified_mates == []
+    assert sorted(_phase("reseat").unverified_mates) == its
+    assert sorted(g.connection for g in _phase("reseat").cf_ghosts_disturbed) == its
+    assert _phase("retest").unverified_mates == []

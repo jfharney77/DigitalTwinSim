@@ -59,6 +59,38 @@ One community runbook measured the same shape on real hardware (a 120B-class
 model a few percent slower on two units than on one; a 142 GB model that runs
 out of memory on one unit and runs at about 13.7 tokens/s on two).
 
+## Split by tensor or by layer (DCI-145, `GET /api/split`)
+
+The trace splits by layer. `backend/app/split.py` adds the other choice with
+the same constants, opt-in beside the trace (which is unchanged), and the
+trace page draws it in a "Split by tensor or by layer" panel:
+
+| Way to run the 141 GB model | Crossings per token | Tokens/s |
+|---|---|---|
+| Layer split, one stream (the trace) | 2 | 13.5 |
+| Tensor split, 500 µs a crossing | 188 | 7.6 |
+| Tensor split, 10 µs a crossing (estimate) | 188 | 25.8 |
+| Layer split, two streams | 2 | 26.9 in total, 13.5 each |
+
+A tensor split reads both halves at once (6 GB at 163.8 GB/s, 36.6 ms) but
+ends every layer with two all-reduces across the cable. The break-even is
+about **199 µs per crossing**: below it the tensor split is faster for one
+stream, above it the layer split is. The answer turns on the cable's latency,
+not its bandwidth. Two streams through the layer split keep both units busy
+and reach the tensor split's best aggregate with two loose crossings a token.
+
+- **Estimates:** `LAYERS = 94` is the layer count in the published config of
+  Qwen3-235B-A22B, one 235-billion-parameter mixture-of-experts, used as a
+  stand-in for the twin's illustrative model; the 10 µs tensor-split crossing
+  is an RDMA-class guess (the chart sweeps 5 to 500 µs). **No Dell or NVIDIA
+  source gives a tensor-split rate for this pair.** The community measurement
+  below stays the anchor for the layer split.
+- **Bounds and simplifications:** no overlap of communication with compute
+  (real runtimes overlap, which moves the break-even up); even 6 + 6 GB reads
+  per unit (mixture-of-experts routing makes a tensor split's reads uneven);
+  each stream in the two-stream case reads its own experts. A tensor-split
+  crossing moves its 16 kB at the community-measured 14 GB/s per port.
+
 ## Invariants (enforced in `backend/tests/`)
 
 - **Zero switches** — `switchesBetweenUnits` is 0 on every step (the model
@@ -146,6 +178,7 @@ node" is formed in software.
 - NVIDIA, Connect Two Sparks playbook overview — https://build.nvidia.com/spark/connect-two-sparks/overview.md
 - StorageReview, Dell Pro Max with GB10 review — https://www.storagereview.com/review/dell-pro-max-with-gb10-review
 - llama_cpp_ex, DGX Spark runbook (community measurements) — https://llama-cpp-ex.hexdocs.pm/dgx-spark.md
+- Qwen, Qwen3-235B-A22B config.json (num_hidden_layers 94; read 2026-12-10 for DCI-145's layer count) — https://huggingface.co/Qwen/Qwen3-235B-A22B/raw/main/config.json
 - IT Brief, Dell unveils Pro Max with GB10 (October 14, 2025) — https://itbrief.co.uk/story/dell-unveils-pro-max-with-gb10-for-on-site-large-scale-ai-work
 
 ## Leads not opened (unverified, not cited in the app)

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchAnatomy, fetchCatalog, fetchUseCases } from "../api";
 import { useLevel } from "../level";
 import { ChassisView } from "./ChassisView";
+import { WriteBurstLab } from "./WriteBurstLab";
 import type {
   CatalogCategory,
   ChassisAnatomy,
@@ -122,6 +123,7 @@ export function UseCasePage() {
             </table>
           </div>
         )}
+        {uc && <WriteBurstLab />}
       </div>
 
       <aside className="controls">

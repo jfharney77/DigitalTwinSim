@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -588,10 +575,6 @@ select:hover {
 .scenario-narration { margin-top: 8px; line-height: 1.5; }
 .scenario-narration p { margin: 0 0 6px; }
 .scenario-question { font-weight: 600; color: var(--dell-blue); }
-.flow-slow line { stroke-dashoffset: 0; animation: flowdash 3s linear infinite; }
-.flow-mid line { animation: flowdash 1.5s linear infinite; }
-.flow-fast line { animation: flowdash 0.6s linear infinite; }
-@keyframes flowdash { to { stroke-dashoffset: -9; } }
 
 /* iDRAC mock-Redfish explorer */
 .redfish-json {
@@ -656,4 +639,53 @@ label.field.cfg-row { flex-direction: row; }
 }
 .link-health .link-forecast {
   margin-top: 6px;
+}
+
+/* DCI-139: buffer sharing. The chart is a diagram and stays dark. */
+.buffer-sharing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 6px 0 2px;
+}
+.buffer-sharing .buffer-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.buffer-sharing .buffer-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.buffer-sharing .buffer-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+}
+.buffer-sharing .mini + .mini {
+  margin-top: 4px;
+}
+.buffer-sharing .buffer-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 2px;
+  font-size: 13px;
+}
+.buffer-sharing .buffer-table th {
+  font-weight: 400;
+  color: var(--dell-muted);
+  text-align: left;
+  padding: 3px 0;
+}
+.buffer-sharing .buffer-table thead th,
+.buffer-sharing .buffer-table td {
+  text-align: right;
+  padding: 3px 0 3px 8px;
+  white-space: nowrap;
+}
+.buffer-sharing .buffer-table tbody td {
+  color: var(--dell-text);
+  font-weight: 600;
 }

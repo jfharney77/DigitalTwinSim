@@ -1,4 +1,4 @@
-import type { ThermalInfo } from "../types";
+import type { ThermalInfo, WearLife } from "../types";
 
 // DCI-001: the die's temperature over a long run of this kernel. A dark
 // diagram like the die view: die and sink temperature against seconds, the
@@ -10,7 +10,21 @@ const H = 150;
 const PAD = { l: 34, r: 8, t: 10, b: 50 };
 const CLOCK_H = 26;
 
-export function ThermalStrip({ t }: { t: ThermalInfo }) {
+function years(l: WearLife): string {
+  if (l.lifeYears == null) return "runaway";
+  const y = l.lifeYears;
+  return y >= 100 ? `${Math.round(y).toLocaleString()} y` : `${y.toFixed(y < 1 ? 2 : 1)} y`;
+}
+
+export function ThermalStrip({
+  t,
+  wear,
+  onWear,
+}: {
+  t: ThermalInfo;
+  wear?: boolean;
+  onWear?: (on: boolean) => void;
+}) {
   const s = t.samples;
   const top = Math.max(t.tThrottle + t.hysteresis, ...s.map((x) => x.tDie)) + 3;
   const bottom = Math.min(t.tAmbient, ...s.map((x) => x.tSink)) - 3;
@@ -47,6 +61,14 @@ export function ThermalStrip({ t }: { t: ThermalInfo }) {
         <path className="th-sink" d={line((i) => y(s[i].tSink))} />
         <path className="th-die" d={line((i) => y(s[i].tDie))} />
         <path className="th-clock" d={line((i) => cy(s[i].clock))} />
+        {t.wear && (() => {
+          // DCI-133: the damage rate on a log axis across the plot, faint.
+          const logs = t.wear.sampleRates.map((r) => Math.log10(Math.max(r, 1e-12)));
+          const lo = Math.min(...logs);
+          const hi = Math.max(...logs, lo + 1);
+          const wy = (v: number) => PAD.t + plotH * (1 - (v - lo) / (hi - lo));
+          return <path className="th-wear" d={line((i) => wy(logs[i]))} />;
+        })()}
         <text className="th-label" x={PAD.l - 4} y={cy(1) + 4} textAnchor="end">clk</text>
         {ticks.map((sec) => (
           <text key={sec} className="th-label" x={x(sec)} y={H - 3} textAnchor="middle">
@@ -76,6 +98,53 @@ export function ThermalStrip({ t }: { t: ThermalInfo }) {
         <span>heat that was leakage</span>
         <span>{(leakShare * 100).toFixed(1)}%</span>
       </div>
+      {onWear && (
+        <label className="wear-toggle">
+          <input type="checkbox" checked={!!wear} onChange={(e) => onWear(e.target.checked)} />{" "}
+          Price this run in years of silicon life
+        </label>
+      )}
+      {t.wear && (
+        <div className="wear-ledger" data-life={t.wear.lifeYearsAtRunRate}>
+          <div className="stat wear-life">
+            <span>life at this run's rate</span>
+            <span>
+              {t.wear.lifeYearsAtRunRate.toFixed(1)} years,{" "}
+              {t.wear.mechanisms
+                .map((m) => `${m.key} ${Math.round((t.wear!.damageByMechanism[m.key] ?? 0) * 100)}%`)
+                .join(", ")}
+            </span>
+          </div>
+          <div className="stat">
+            <span>steady at clock {t.wear.lifeIfClock.map((l) => l.clock.toFixed(1)).join(" · ")}</span>
+            <span>{t.wear.lifeIfClock.map(years).join(" · ")}</span>
+          </div>
+          <div className="stat">
+            <span>steady at inlet {t.wear.lifeIfCoolant.map((l) => `${l.inletC.toFixed(0)}`).join(" · ")} °C</span>
+            <span>{t.wear.lifeIfCoolant.map(years).join(" · ")}</span>
+          </div>
+          <ul className="mini wear-mechs">
+            {t.wear.mechanisms.map((m) => (
+              <li key={m.key}>
+                {m.name} ({m.key}): Ea {m.eaEv} eV
+                {m.voltExp ? `, voltage exponent ${m.voltExp}` : ""}
+                {m.freqExp ? `, clock exponent ${m.freqExp}` : ""}
+                {m.timeExp !== 1 ? `, time exponent ${m.timeExp.toFixed(3)}` : ""}, weight {m.weight}
+                {m.estimated ? " (estimate)" : ""}
+              </li>
+            ))}
+          </ul>
+          <p className="mini">
+            Relative lives under estimated constants, against {t.wear.designLifeYears} years at a
+            compute-bound kernel's full clock ({t.wear.referenceTDie.toFixed(1)} °C at a{" "}
+            {t.wear.referenceInletC} °C inlet). Not a prediction for any real part: the governor
+            keeps the die out of the hottest states, real parts ship with guardbands sized for
+            their boost tables, and NBTI recovery and short-wire immunity to electromigration
+            are ignored, both on the cautious side. The faint line is the wear rate on a log
+            axis.
+          </p>
+        </div>
+      )}
       <p className="mini">
         Each point is one second of this kernel running back to back on the
         whole die, lanes busy {Math.round(t.dutyCompute * 100)}% of the time and

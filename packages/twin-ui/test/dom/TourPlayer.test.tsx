@@ -6,6 +6,8 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { TourPlayer } from "../../src/components/tour/TourPlayer";
 import type { TourPlayerProps } from "../../src/components/tour/TourPlayer";
 import type { Tour, TourQuestion, TourStage, TourStep } from "../../src/components/tour/types";
+import { TOUR_ANSWERS_KEY } from "../../src/components/tour/tourAnswers";
+import type { TourAnswerMap, TourAnswerStore } from "../../src/components/tour/tourAnswers";
 import { advance, useFakeClock } from "./clock";
 
 const BOUNDS = { width: 100, height: 60 };
@@ -694,6 +696,76 @@ describe("a step that asks a question", () => {
     click(transport()); // Replay
     advance(5200);
     expect(currentStep()).toBe("The mirrored write");
+  });
+
+  // DCI-059: the first answer outlives the page; a skip is not an answer.
+  const memoryStore = () => {
+    const box = { all: {} as TourAnswerMap };
+    const store: TourAnswerStore = { read: () => box.all, write: (all) => void (box.all = all) };
+    return { box, store };
+  };
+
+  it("keeps the first answer to a question, and only the first", () => {
+    const { box, store } = memoryStore();
+    const first = mount({ tour: ASKING, answerStore: store, twin: "Toy" });
+    click(transport());
+    advance(5200);
+    click(button("Only the node that received it"));
+    first.unmount();
+    mount({ tour: ASKING, answerStore: store, twin: "Toy" });
+    click(transport());
+    advance(5200);
+    click(button("Both nodes"));
+    const entries = Object.values(box.all);
+    expect(entries.length).toBe(1);
+    expect(entries[0]).toMatchObject({ twin: "Toy", tourId: "toy", stepId: "nodes", choice: 0, correct: false, key: 1 });
+    expect(entries[0].at).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("records nothing for a skip", () => {
+    const { box, store } = memoryStore();
+    mount({ tour: ASKING, answerStore: store });
+    click(transport());
+    advance(5200);
+    click(button("Skip the question"));
+    expect(box.all).toEqual({});
+  });
+
+  it("by default keeps answers in localStorage under the hosted directory's name", () => {
+    window.localStorage.removeItem(TOUR_ANSWERS_KEY);
+    mount({ tour: ASKING });
+    click(transport());
+    advance(5200);
+    click(button("Both nodes"));
+    const held = JSON.parse(window.localStorage.getItem(TOUR_ANSWERS_KEY) ?? "{}");
+    expect(Object.keys(held)).toEqual([expect.stringMatching(/^DellPowerStore\/toy\/nodes@[0-9a-f]{8}$/)]);
+    window.localStorage.removeItem(TOUR_ANSWERS_KEY);
+  });
+
+  it("a store that throws changes nothing the reader sees", () => {
+    const broken: TourAnswerStore = {
+      read: () => { throw new Error("blocked"); },
+      write: () => { throw new Error("blocked"); },
+    };
+    mount({ tour: ASKING, answerStore: broken, offerSaveAnswers: true });
+    click(transport());
+    advance(5200);
+    click(button("Only the node that received it"));
+    expect(screen.getByRole("status").textContent).toBe(`Not quite. ${QUESTION.explanation}`);
+    expect(screen.queryByRole("button", { name: "Save my answers" })).toBeNull();
+  });
+
+  it("offers Save my answers once something is kept, and not on the hosted site by default", () => {
+    const { store } = memoryStore();
+    mount({ tour: ASKING, answerStore: store, offerSaveAnswers: true });
+    expect(screen.queryByRole("button", { name: "Save my answers" })).toBeNull();
+    click(transport());
+    advance(5200);
+    click(button("Both nodes"));
+    expect(screen.getByRole("button", { name: "Save my answers" })).toBeTruthy();
+    cleanup();
+    mount({ tour: ASKING, answerStore: store }); // this run is a static build
+    expect(screen.queryByRole("button", { name: "Save my answers" })).toBeNull();
   });
 
   it("Play while the question waits skips it", () => {

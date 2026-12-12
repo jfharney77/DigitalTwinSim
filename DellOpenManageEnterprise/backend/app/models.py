@@ -255,3 +255,58 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- maintenance-window planner (DCI-150; app/windows.py) -----------------------
+
+PlanFleet = Literal["today", "seeded48"]
+
+
+class GroupLoadIn(CamelModel):
+    """How busy one group is: the share of the group's capacity in use, 0..1."""
+
+    group: str
+    utilization: float = Field(ge=0.0, le=1.0)
+
+
+class PlanRequest(CamelModel):
+    """Inputs to ``POST /api/plan``. With no loads and no ``max_down`` every
+    group rolls one server at a time, which is the trace's own rule."""
+
+    fleet: PlanFleet = "today"
+    loads: list[GroupLoadIn] = Field(default_factory=list)
+    ceiling: float = Field(default=0.9, gt=0.0, le=1.0)
+    window_minutes: int = Field(default=120, ge=1, le=24 * 60)
+    max_down: int | None = Field(default=None, ge=1, le=64)
+
+
+class PlanServer(CamelModel):
+    id: str
+    group: str
+    updates: int
+    minutes: int
+
+
+class GroupPlan(CamelModel):
+    group: str
+    servers: int
+    utilization: float | None
+    down_allowed: int
+    lanes: list[list[PlanServer]]
+    makespan: int
+    lower_bound: int
+    windows: list[list[list[PlanServer]]]
+    blocked: str | None
+
+
+class Plan(CamelModel):
+    fleet: PlanFleet
+    window_minutes: int
+    ceiling: float
+    lockstep_minutes: int
+    lockstep_waves: list[int]
+    independent_minutes: int
+    independent_lower_bound: int
+    windows_needed: int | None
+    groups: list[GroupPlan]
+    rule_note: str

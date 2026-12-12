@@ -796,6 +796,12 @@
      "thermalSeconds": 300
     }
    }
+  ],
+  "/api/pdn": [
+   {
+    "profile": "H100-SXM",
+    "rampNs": 184
+   }
   ]
  }
 }

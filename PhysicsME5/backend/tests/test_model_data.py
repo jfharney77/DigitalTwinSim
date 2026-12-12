@@ -46,7 +46,7 @@ def test_every_constant_has_units_source_and_blurb():
 
 
 def test_write_penalties_are_the_classic_arithmetic():
-    assert WRITE_PENALTY == {"1": 2, "10": 2, "5": 4, "6": 6}
+    assert WRITE_PENALTY == {"1": 2, "10": 2, "5": 4, "6": 6, "adapt": 6}
 
 
 def test_risk_factors_order_r5_worst_r6_best():

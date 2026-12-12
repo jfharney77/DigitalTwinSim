@@ -4,6 +4,19 @@ export type Product = "powerprotect" | "cyberdetect" | "mdr" | "fortzero";
 export type ResponseModel = "inhouse" | "mdr";
 export type Architecture = "perimeter" | "zerotrust";
 
+// One named part of the estate for the restore order (DCI-090). costPerH is
+// the reader's input: a relative weight, not money claimed for any business.
+export interface System {
+  id: string;
+  name: string;
+  tb: number;
+  costPerH: number;
+  needs: string[];
+}
+
+export type RestoreOrder = "as-planned" | "largest-first" | "shared";
+export type PlanPolicy = "one-block" | RestoreOrder;
+
 export interface ResilienceConfig {
   product: Product;
   estateTb: number;
@@ -24,6 +37,10 @@ export interface ResilienceConfig {
   grantsPerUser: number;
   microsegSegments: number;
   reviewCadenceDays: number;
+  // Absent = the estate restores as one block. Both keys are left off the
+  // wire in that case, so a one-block body is the body it always was.
+  systems?: System[];
+  restoreOrder?: RestoreOrder;
 }
 
 export type EventAction =
@@ -55,6 +72,12 @@ export interface Validation {
   source: string;
 }
 
+// One retained copy as the map draws it (DCI-056).
+export interface CopyMark {
+  ageH: number; // hours since the copy was taken, >= 0
+  intact: boolean;
+}
+
 export interface SimState {
   tH: number;
   cleanTb: number;
@@ -65,6 +88,10 @@ export interface SimState {
   repoCopiesIntact: number;
   vaultCopiesIntact: number;
   lastCleanPointAgeH: number;
+  repoShelf: CopyMark[]; // oldest first, never longer than retentionCopies
+  vaultShelf: CopyMark[];
+  nextSyncInH: number; // 0 in the sync hour; -1 when there is no vault
+  retentionCopies: number; // slots per shelf
   corruptionScore: number;
   detected: boolean;
   detectionLatencyH: number;
@@ -89,6 +116,7 @@ export interface SimState {
   policyChecksPerSession: number;
   staleGrants: number;
   regionLoad: Record<string, number>;
+  recoveredWeightPct?: number; // only when the config splits the estate
 }
 
 export interface LogEntry {
@@ -110,11 +138,42 @@ export interface Summary {
   peakReachableAssets: number;
 }
 
+// Hours are counted from the restore order, decision hours included.
+export interface SystemTiming extends System {
+  pipeHours: number;
+  startH: number;
+  backAtH: number;
+}
+
+export interface PolicyOutcome {
+  policy: PlanPolicy;
+  weightedDowntime: number; // sum(costPerH x backAtH), unit-hours
+  backAtH: Record<string, number>;
+}
+
+export interface RestorePlan {
+  policy: RestoreOrder;
+  orderedAtH: number; // -1 = no restore was ordered
+  moveStartsAfterH: number;
+  failedFirstAttempt: boolean;
+  totalCostPerH: number;
+  weightedDowntime: number;
+  lastBackAtH: number;
+  systems: SystemTiming[]; // in the order they come back
+  policies: PolicyOutcome[];
+  bruteForceChecked: boolean;
+  bestWeightedDowntime: number | null;
+  bestOrder: string[];
+  greedyIsOptimal: boolean | null;
+  weightsNote: string;
+}
+
 export interface SimResponse {
   validations: Validation[];
   trace: SimState[];
   log: LogEntry[];
   summary: Summary;
+  restorePlan?: RestorePlan; // only when the config splits the estate
 }
 
 export type RegionKind =

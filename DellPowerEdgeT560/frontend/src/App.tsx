@@ -7,6 +7,7 @@ import { TowerView } from "./components/TowerView";
 import { DayControls } from "./components/DayControls";
 import { DayCounters } from "./components/DayCounters";
 import { LevelControl } from "./components/LevelControl";
+import { ListenerCard } from "./components/ListenerCard";
 import { FlowLayer, FlowLegend, ThemeToggle, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -398,6 +399,7 @@ export function App() {
                 full tour lives under Guided tour.
               </div>
             </div>
+            {trace.length > 0 && <ListenerCard stepIndex={cursor} />}
             {tables && (
               <div className="an-card uc-build office-tables">
                 <h3>The same server, by Dell&apos;s acoustics table</h3>

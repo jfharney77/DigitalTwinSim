@@ -94,17 +94,55 @@
       "visible": [
         ".scenario-list button.active",
         ".scenario-narration",
-        ".dcqcn-episode"
+        ".dcqcn-episode",
+        ".buffer-sharing[data-policy='static'] .buffer-curve",
+        ".buffer-first-pause[data-static='9'][data-dynamic='24']",
+        ".senders-both-policies"
       ],
       "text": [
         "Lossless under incast",
         "senders until pause",
         "PFC paused",
-        "Senders per receiver"
+        "Senders per receiver",
+        "Buffer sharing",
+        "first pause, senders"
       ],
       "play": {
         "click": "button:text-is('Explain mode')",
         "watch": ".an-panel:has(> h2:text-is('Instruments'))",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=dt-incast&t=300",
+      "name": "scenario-dt-incast",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".buffer-sharing[data-policy='dynamic'] .buffer-curve",
+        ".buffer-curve .buffer-alpha-mark",
+        ".buffer-legend",
+        ".buffer-first-pause[data-static='9'][data-dynamic='24']",
+        ".buffer-live",
+        ".senders-both-policies",
+        ".dcqcn-episode"
+      ],
+      "text": [
+        "Sharing the buffer",
+        "Buffer policy",
+        "Dynamic threshold \u03b1 = 1",
+        "first pause, senders",
+        "XOFF per port, 4 hot",
+        "12.25 MB stays free",
+        "PFC did not fire",
+        "all 20 lossless ports",
+        "are estimates",
+        "what this twin showed"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".buffer-sharing",
         "times": 1
       }
     },
@@ -129,6 +167,87 @@
         "watch": "header .sub",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=gray-failure&t=300",
+      "name": "gray-link-on-the-map",
+      "svg": true,
+      "visible": [
+        ".gray-link .gray-link-hatch",
+        ".gray-link-label",
+        ".queue-bead",
+        ".status-light",
+        ".glyph-legend"
+      ],
+      "text": [
+        "FEC \u00b7 0.89",
+        "status: all green",
+        "bead = queue delay from load",
+        "drain line at this load"
+      ]
+    },
+    {
+      "hash": "#scenario=gray-failure&t=500",
+      "name": "gray-link-further-down-the-cliff",
+      "svg": true,
+      "visible": [
+        ".gray-link .gray-link-hatch",
+        ".gray-link-label"
+      ],
+      "text": [
+        "FEC \u00b7 0.59",
+        "status: all green"
+      ]
+    },
+    {
+      "hash": "#scenario=hash-collision&t=100",
+      "name": "flow-ticks-on-the-worst-link",
+      "svg": true,
+      "visible": [
+        ".flow-ticks .flow-tick",
+        ".flow-ticks .fair-bracket",
+        ".queue-bead"
+      ],
+      "text": [
+        "ticks = flows on the worst link"
+      ]
+    },
+    {
+      "hash": "#scenario=drain-or-keep&t=300",
+      "name": "scenario-drain-or-keep-later",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".drain-advice[data-advice='drain-later']",
+        ".gray-link-label"
+      ],
+      "text": [
+        "Drain now or later?",
+        "drain it later",
+        "Drain the gray link",
+        "every flow on the leaf"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".drain-advice",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=drain-or-keep&t=400",
+      "name": "scenario-drain-or-keep-drained",
+      "svg": true,
+      "visible": [
+        ".drain-advice",
+        ".gray-link-label",
+        ".gray-link-drained"
+      ],
+      "text": [
+        "FEC \u00b7 0.89",
+        "Return the gray link",
+        "The link is drained now"
+      ]
     },
     {
       "hash": "#labs",
@@ -161,6 +280,7 @@
         "watch": ".lab-results",
         "times": 1
       }
-    }
+    },
+    {"hash": "#run=1.TZBBayMxDIX_yzt7wWnTNvi2W0opFBpSyh7KHrS2JjVxZGPZk0PIf19m0mZ705PEp_d0hM8yxC3cERSotDjyJvcWZQs3UFI28FKepHEdKb0p3I018CW_lBa9XpZCPkiKsnv8WxRuYcASSo7SdM31mWmAW64MEtPICrc0SFk1seome75gSuafM-B2rn_1sOX2G-5uaefGPe250rRw1uuPLBPvemFQag7dNzjw9ZW1MCjaNxy6BJIG12pnA-XEfo7JrZLoPrbLdf2gWv6rEmf2wqCXb9nsySD0Si1meYW7tdaAR5amcO9HkJ8GcNjFlH4U7TCg9gq3WFmDkVJnOOkpGRxy3aVM4axPf753jvA5fVpdT6msQeA9STjbuFoaDCkfpv8-fP76i1uoNa6Thy5xyHWPKbcErgq3Op3-AQ&t=70", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "t+70s · worst link 30% · 24 Gb/s"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
   ]
 }

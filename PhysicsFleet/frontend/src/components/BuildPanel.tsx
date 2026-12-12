@@ -1,3 +1,4 @@
+import { DEFAULT_ROLLOUT } from "../types";
 import type { ConfigPreset, FleetConfig, Validation } from "../types";
 
 const PRODUCT_LABEL: Record<FleetConfig["product"], string> = {
@@ -7,6 +8,77 @@ const PRODUCT_LABEL: Record<FleetConfig["product"], string> = {
   nativeedge: "NativeEdge · edge fleet",
   automationstudio: "Automation Studio · pipelines",
 };
+
+// DCI-083: how a release reaches the fleet. It matters when a bad change
+// goes out; the default sends it everywhere at once, as before.
+function RolloutRows({
+  config, set,
+}: {
+  config: FleetConfig;
+  set: (patch: Partial<FleetConfig>) => void;
+}) {
+  const r = config.rollout ?? DEFAULT_ROLLOUT;
+  const put = (patch: Partial<typeof r>) => set({ rollout: { ...r, ...patch } });
+  return (
+    <>
+      <Row label="Release rollout">
+        <select value={r.mode} onChange={(e) => put({ mode: e.target.value as typeof r.mode })}>
+          <option value="all-at-once">All at once</option>
+          <option value="constant-rate">Constant rate, full patch speed</option>
+          <option value="stages">Canary stages</option>
+          <option value="optimal">Optimal stages (widen on evidence)</option>
+        </select>
+      </Row>
+      {r.mode !== "all-at-once" && (
+        <>
+          {r.mode === "stages" && (
+            <Row label={`Canary nodes (${r.stages[0]?.nodes ?? 10})`}>
+              <input
+                type="range" min={1} max={100} value={r.stages[0]?.nodes ?? 10}
+                onChange={(e) => put({ stages: [{ nodes: +e.target.value, soakD: r.stages[0]?.soakD ?? 3 }] })}
+              />
+            </Row>
+          )}
+          {r.mode === "stages" && (
+            <Row label={`Canary soak (${r.stages[0]?.soakD ?? 3} d)`}>
+              <input
+                type="range" min={0} max={14} step={0.5} value={r.stages[0]?.soakD ?? 3}
+                onChange={(e) => put({ stages: [{ nodes: r.stages[0]?.nodes ?? 10, soakD: +e.target.value }] })}
+              />
+            </Row>
+          )}
+          {r.mode === "optimal" && (
+            <Row label={`Rollout days (${r.durationD ?? "patch window"})`}>
+              <input
+                type="range" min={1} max={30} step={0.5} value={r.durationD ?? 6.25}
+                onChange={(e) => put({ durationD: +e.target.value })}
+              />
+            </Row>
+          )}
+          <Row label="Stop on first symptom">
+            <select
+              value={r.stopOnSymptom ? "on" : "off"}
+              onChange={(e) => put({ stopOnSymptom: e.target.value === "on" })}
+            >
+              <option value="on">Yes</option>
+              <option value="off">No stop rule</option>
+            </select>
+          </Row>
+          <Row label={`Detection delay (${r.detectionDelayD} d)`}>
+            <input
+              type="range" min={0} max={3} step={0.25} value={r.detectionDelayD}
+              onChange={(e) => put({ detectionDelayD: +e.target.value })}
+            />
+          </Row>
+          <div className="mini">
+            A staged rollout applies to a bad change's release. The hazard
+            behind it (0.05 symptoms per node-day by default) is illustrative.
+          </div>
+        </>
+      )}
+    </>
+  );
+}
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -164,6 +236,8 @@ export function BuildPanel({
           </select>
         </Row>
       )}
+
+      <RolloutRows config={config} set={set} />
 
       <h2 style={{ marginTop: 12 }}>Configuration rules</h2>
       {problems.length === 0 && (

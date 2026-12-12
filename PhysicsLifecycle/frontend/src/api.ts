@@ -39,6 +39,21 @@ export async function fetchExplain(): Promise<Explain[]> {
   return r.json();
 }
 
+// Constants with units and sources. The map reads the grid intensities here,
+// so the Grid block shows kgCO2e/kWh from the engine's own table.
+export interface ConstantWire {
+  value: number;
+  unit: string;
+  source: string;
+  estimated: boolean;
+}
+
+export async function fetchConstants(): Promise<Record<string, ConstantWire>> {
+  const r = await apiFetch(`${BASE}/constants`);
+  if (!r.ok) throw new Error(`constants ${r.status}`);
+  return (await r.json()).constants;
+}
+
 export async function simulate(scenario: Scenario): Promise<SimResponse> {
   const r = await apiFetch(`${BASE}/simulate`, {
     method: "POST",

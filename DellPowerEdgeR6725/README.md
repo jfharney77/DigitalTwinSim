@@ -37,6 +37,12 @@ answer). The question sits on `two-processors-picked`, the beat before it.
 
 ## Invariants (pinned in `backend/tests/`)
 
+- The tables are also held as a `twinkit.restrictions.Matrix`
+  (`matrix.RESTRICTIONS`, DCI-110): one cell per processor, chassis and
+  class, each naming its table, with the altitude slope a field of each
+  class. `verdict()` reads its answer from that through the shared
+  `build_verdict`; all 480 answers are held to the earlier rule in
+  `tests/test_matrix.py`. A new row is a new `Cell` with a table number.
 - Every verdict is a lookup in `matrix.py`, a transcription of Dell's
   Table 37 and Tables 38 to 44; no verdict is computed from physics.
 - `heat_to_liquid + heat_to_air == system_watts` on every step of every

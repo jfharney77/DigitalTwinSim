@@ -6,6 +6,7 @@ import {
   fetchConfigPresets,
   fetchExplain,
   fetchIntro,
+  fetchBuffer,
   fetchLinkHealth,
   fetchScenarios,
   fetchWorkloadPresets,
@@ -18,11 +19,13 @@ import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
 import { LinkHealthPanel } from "./components/LinkHealthPanel";
+import { BufferPanel } from "./components/BufferPanel";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   ConfigPreset,
@@ -30,6 +33,7 @@ import type {
   FabricConfig,
   FabricMap,
   GuidedScenario,
+  BufferReport,
   LinkHealthReport,
   Pattern,
   Scenario,
@@ -61,11 +65,17 @@ const PRODUCT_PRESET: Record<FabricConfig["product"], string> = {
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: wire-a-floor, uplink-down, hash-collision,
-// lossless-vs-drop, ib-vs-ethernet, sharp, gray-failure). Returns null
-// when the hash names no scenario.
+// lossless-vs-drop, ib-vs-ethernet, sharp, gray-failure, drain-or-keep).
+// Returns null when the hash names no scenario. An optional &t=<seconds>
+// opens the scenario paused at that tick: /#scenario=drain-or-keep&t=300.
+const SCENARIO_HASH = /#scenario=([a-z0-9_-]+)(?:&t=(\d+))?$/i;
 function scenarioIdFromHash(): string | null {
-  const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
+  const m = window.location.hash.match(SCENARIO_HASH);
   return m ? m[1] : null;
+}
+function scenarioTickFromHash(): number | null {
+  const m = window.location.hash.match(SCENARIO_HASH);
+  return m && m[2] !== undefined ? parseInt(m[2], 10) : null;
 }
 
 // Keep the address bar pointing at what is loaded without firing hashchange.
@@ -179,19 +189,50 @@ return () => {
     fetchLinkHealth().then(setLinkReport).catch(() => setLinkReport(null));
   }, []);
 
+  // DCI-139: static slices against the dynamic threshold for this build.
+  // Asked only for lossless Ethernet, and only for the five settings the
+  // answer depends on, so that a preset build hits the prebaked answer.
+  const [bufferReport, setBufferReport] = useState<BufferReport | null>(null);
+  const bufferOn = config.product === "sn6000" && config.losslessRoce;
+  const cnpIntervalUs = config.cnpIntervalUs ?? 50;
+  useEffect(() => {
+    if (!bufferOn) {
+      setBufferReport(null);
+      return;
+    }
+    let stale = false;
+    fetchBuffer({
+      spines: config.spines,
+      endpointsPerLeaf: config.endpointsPerLeaf,
+      downlinkGbps: config.downlinkGbps,
+      uplinkGbps: config.uplinkGbps,
+      cnpIntervalUs,
+    })
+      .then((r) => {
+        if (!stale) setBufferReport(r);
+      })
+      .catch(() => {
+        if (!stale) setBufferReport(null);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [bufferOn, config.spines, config.endpointsPerLeaf, config.downlinkGbps, config.uplinkGbps, cnpIntervalUs]);
+
   const nowEvent = (e: Omit<SimEvent, "atS">) => {
     setEvents((evs) => [...evs, { atS: state?.t ?? 0, ...e }]);
   };
 
-  const applyGuided = useCallback((g: GuidedScenario) => {
+  const applyGuided = useCallback((g: GuidedScenario, atTick: number | null = null) => {
     setActiveScenarioId(g.id);
-    writeHash(`#scenario=${g.id}`);
+    writeHash(`#scenario=${g.id}${atTick === null ? "" : `&t=${atTick}`}`);
     setConfig(g.scenario.config);
     setWorkload(g.scenario.workload);
     setEvents(g.scenario.events);
     setDurationS(g.scenario.durationS);
-    setCursor(0);
-    setRunning(true);
+    // A deep link to a tick opens paused there; the trace arriving clamps it.
+    setCursor(atTick === null ? 0 : Math.min(atTick, g.scenario.durationS));
+    setRunning(atTick === null);
   }, []);
 
   // Apply a #scenario= deep link once the scenario list first arrives, and
@@ -202,13 +243,13 @@ return () => {
     hashApplied.current = true;
     const id = scenarioIdFromHash();
     const g = scenarios.find((x) => x.id === id);
-    if (g) applyGuided(g);
+    if (g) applyGuided(g, scenarioTickFromHash());
   }, [scenarios, applyGuided]);
   useEffect(() => {
     const onHash = () => {
       const id = scenarioIdFromHash();
       const g = scenarios.find((x) => x.id === id);
-      if (g) applyGuided(g);
+      if (g) applyGuided(g, scenarioTickFromHash());
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -234,6 +275,24 @@ return () => {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -310,6 +369,7 @@ return () => {
   const bands = [
     ...bandsWhere(trace, (s) => s.worstLinkPct > 90, "#e07b28", "worst link past the knee"),
     ...bandsWhere(trace, (s) => s.goodputPenaltyPct > 0, "#8b6cc9", "gray failure active"),
+    ...bandsWhere(trace, (s) => s.drainAdvice?.drained === true, "#e8c33d", "gray link drained"),
   ];
 
   return (
@@ -447,6 +507,16 @@ return () => {
                 bands={bands}
               />
             </div>
+            <RunTools
+              twin="PhysicsFabric"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -563,6 +633,15 @@ return () => {
                   <button onClick={() => nowEvent({ action: "gray-failure", value: grayMargin })}>
                     Start a gray failure
                   </button>
+                  {state?.grayLink && (
+                    <button
+                      onClick={() =>
+                        nowEvent({ action: state.drainAdvice?.drained ? "undrain-gray" : "drain-gray" })
+                      }
+                    >
+                      {state.drainAdvice?.drained ? "Return the gray link" : "Drain the gray link"}
+                    </button>
+                  )}
                 </>
               )}
               {config.product === "sn6000" && (
@@ -593,11 +672,25 @@ return () => {
             explainOn={explainOn}
             product={config.product}
             baselineFctMs={baselineFctMs}
+            buffer={bufferOn ? bufferReport : null}
+            bufferAlpha={config.bufferAlpha ?? null}
           />
+          {bufferOn && (
+            <BufferPanel
+              report={bufferReport}
+              config={config}
+              pfc={state?.pfc ?? null}
+              onChange={setConfig}
+              explains={explains}
+              explainOn={explainOn}
+            />
+          )}
           {dc && (
             <LinkHealthPanel
               report={linkReport}
               health={state?.linkHealth ?? null}
+              advice={state?.drainAdvice ?? null}
+              grayLink={state?.grayLink ?? null}
               margin={grayMargin ?? linkReport?.defaultMarginDb ?? 0}
               onMargin={setGrayMargin}
               explains={explains}

@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.anatomy import ANATOMY
@@ -20,6 +21,13 @@ from app.engine import simulate
 from app.main import app
 from app.scenarios import (
     BLIND_PHASES,
+    FRAME_BYTES,
+    GRAY_TBPS,
+    MARGIN_DEGRADE_DB,
+    MARGIN_GRAY_DB,
+    MARGIN_HEALTHY_DB,
+    PORT_LANES,
+    WINDOW_FRAMES,
     GRAY_LINK,
     GRAY_LINK_PHASES,
     HEALTHY_STEADY_TBPS,
@@ -29,6 +37,7 @@ from app.scenarios import (
     SICK_SPINE,
     simulate_gray_link,
 )
+from twinkit import linkphy
 from twinkit.testing import (
     TraceProfile,
     assert_deterministic,
@@ -55,6 +64,10 @@ SCENARIO_FIELDS = {
     "sickLinkLocated": False,
     "trafficSteered": False,
     "symbolErrorsPerSec": 0,
+    "linkMarginDb": None,
+    "uncorrectableCodewordsPerSec": 0,
+    "fecHistogramPerSec": [],
+    "linkState": None,
     "retransmitsPerSec": 0,
     "collectiveMs": 0,
 }
@@ -226,6 +239,8 @@ def test_errors_need_a_live_link_and_retransmits_need_traffic_on_it():
     for s in trace:
         if s.sick_link_status != "up":
             assert s.symbol_errors_per_sec == 0, f"step {s.step}"
+            assert s.uncorrectable_codewords_per_sec == 0, f"step {s.step}"
+            assert s.link_margin_db is None and not s.fec_histogram_per_sec
         if s.traffic_steered or s.sick_link_status != "up":
             assert s.retransmits_per_sec == 0, f"step {s.step}"
     steer = _phase(trace, "steer")[0]
@@ -257,7 +272,12 @@ def test_seven_uplinks_are_not_eight():
     assert final.phase == "restored"
     assert final.fabric_tbps == HEALTHY_STEADY_TBPS
     assert final.collective_ms == trace[0].collective_ms
-    assert final.symbol_errors_per_sec == 0
+    # A repaired link is a healthy one, and a healthy 800 Gb/s port still
+    # corrects millions of symbols a second: it is back where step 0 was.
+    assert final.link_margin_db == trace[0].link_margin_db
+    assert final.symbol_errors_per_sec == trace[0].symbol_errors_per_sec > 0
+    assert final.uncorrectable_codewords_per_sec == 0
+    assert final.link_state == "healthy"
     assert final.sick_link_status == "up"
     assert not final.traffic_steered
 
@@ -350,3 +370,66 @@ def test_the_scenario_endpoint_and_listing():
     listing = client.get("/api/scenarios").json()
     assert [s["id"] for s in listing] == ["healthy", "gray-link"]
     assert listing[1]["sources"]
+
+
+# --- DCI-033: the counts come from margins -----------------------------------
+
+
+def _health(margin_db):
+    return linkphy.link_health(
+        margin_db, frame_bytes=FRAME_BYTES, window_frames=WINDOW_FRAMES
+    )
+
+
+def test_every_count_on_a_live_link_comes_from_its_margin():
+    """No hand-set symbol-error count remains: every live step carries a
+    margin, and its counters are twinkit.linkphy's at that margin."""
+    for s in simulate_gray_link():
+        if s.sick_link_status != "up":
+            continue
+        assert s.link_margin_db is not None, f"step {s.step}"
+        h = _health(s.link_margin_db)
+        assert s.symbol_errors_per_sec == round(PORT_LANES * h.corrected_symbols_per_s)
+        assert s.uncorrectable_codewords_per_sec == round(PORT_LANES * h.hist_per_s[-1])
+        assert len(s.fec_histogram_per_sec) == 17
+        assert sum(s.fec_histogram_per_sec) == pytest.approx(
+            PORT_LANES * h.codewords_per_s, rel=1e-2)
+        assert s.link_state == linkphy.lane_state(s.link_margin_db)
+        carried = 0 if s.traffic_steered else s.peak_link_percent
+        frames = 800e9 * carried / 100 / (FRAME_BYTES * 8)
+        assert s.retransmits_per_sec == round(h.flr * frames)
+
+
+def test_the_margins_tell_the_story_in_order():
+    """Healthy, then on watch with everything corrected, then inside the
+    cliff. The degrade step is the spec's 'FEC corrects everything' point:
+    millions of symbols corrected, not one codeword lost."""
+    trace = simulate_gray_link()
+    assert trace[0].link_margin_db == MARGIN_HEALTHY_DB
+    assert trace[0].link_state == "healthy"
+    degrade = _phase(trace, "degrade")[0]
+    assert degrade.link_margin_db == MARGIN_DEGRADE_DB
+    assert degrade.link_state == "watch"
+    assert degrade.uncorrectable_codewords_per_sec == 0
+    assert degrade.symbol_errors_per_sec > 5 * trace[0].symbol_errors_per_sec
+    assert trace[0].symbol_errors_per_sec > 1_000_000, "healthy is never zero"
+    for s in _phase(trace, "blind") + _phase(trace, "telemetry"):
+        assert s.link_margin_db == MARGIN_GRAY_DB
+        assert s.link_state == "drain"
+        assert s.uncorrectable_codewords_per_sec > 0
+    # The cliff: from no uncorrectable codeword to ~1e5/s in under 2 dB.
+    assert MARGIN_DEGRADE_DB - MARGIN_GRAY_DB < 2.0
+
+
+def test_the_hero_number_follows_from_the_margin():
+    """The all-reduce time the narration quotes (120 -> 205 ms, 29 -> 17
+    Tb/s) is the go-back-N goodput at the gray margin, not a typed rate."""
+    g = _health(MARGIN_GRAY_DB).goodput_gbn
+    assert GRAY_TBPS == round(HEALTHY_STEADY_TBPS * g) == 17
+    blind = _phase(simulate_gray_link(), "blind")[0]
+    assert blind.fabric_tbps == GRAY_TBPS
+    assert blind.collective_ms == 205
+    assert "205 ms" in blind.description
+    # The selective-repeat goodput would barely notice: the slowdown is the
+    # retransmission mode, and the narration says go-back-N.
+    assert _health(MARGIN_GRAY_DB).goodput_sr > 0.99

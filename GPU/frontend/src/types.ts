@@ -105,6 +105,39 @@ export interface ThermalInfo {
   balanceError: number;
   sustainedVsBurst: number;
   samples: ThermalSample[];
+  wear?: WearInfo | null; // DCI-133
+}
+
+// DCI-133: the silicon wear ledger (every constant an estimate until cited).
+export interface WearMechanism {
+  key: string;
+  name: string;
+  eaEv: number;
+  voltExp: number;
+  freqExp: number;
+  timeExp: number;
+  weight: number;
+  source: string;
+  estimated: boolean;
+}
+
+export interface WearLife {
+  clock: number;
+  inletC: number;
+  tDie: number | null;
+  lifeYears: number | null;
+}
+
+export interface WearInfo {
+  designLifeYears: number;
+  referenceTDie: number;
+  referenceInletC: number;
+  lifeYearsAtRunRate: number;
+  damageByMechanism: Record<string, number>;
+  sampleRates: number[];
+  lifeIfClock: WearLife[];
+  lifeIfCoolant: WearLife[];
+  mechanisms: WearMechanism[];
 }
 
 export type WorkloadKind = "matmul" | "mlp_step" | "llm_decode";
@@ -159,6 +192,13 @@ export interface Workload {
   thermal?: boolean;
   thermalSeconds?: number;
   ambientC?: number | null;
+  // DCI-118: price the trace's power edges on the die's ladder.
+  pdn?: boolean;
+  pdnRampNs?: number;
+  pdnStretch?: "off" | "naive" | "hysteresis";
+  // DCI-133: the silicon wear-out ledger over the thermal run.
+  wear?: boolean;
+  designLifeYears?: number;
 }
 
 export interface SimState {
@@ -358,6 +398,101 @@ export interface Summary {
   attention?: AttentionInfo | null; // DCI-044
   speculative?: SpecInfo | null; // DCI-045
   thermal?: ThermalInfo | null; // DCI-001
+  pdn?: PdnInfo | null; // DCI-118
+}
+
+// DCI-118: the power-delivery ladder (every constant illustrative).
+export interface PdnStageInfo {
+  name: string;
+  lH: number;
+  rOhm: number;
+  cF: number;
+  esrOhm: number;
+  zOhm: number;
+  fHz: number;
+  zeta: number;
+}
+
+export interface PdnEdge {
+  state: number;
+  deltaW: number;
+  edgeAmps: number;
+  droopMv: number;
+  droopBeyondLoadlineMv: number;
+  guardbandNeededMv: number;
+}
+
+export interface PdnRampRow {
+  rampNs: number;
+  peakSagMv: number;
+  beyondLoadlineMv: number;
+  boundMv: number;
+  guardbandMv: number;
+  guardbandPowerCost: number;
+  rampWorkCost: number;
+}
+
+export interface StretchInfo {
+  mode: "naive" | "hysteresis";
+  releaseNs: number;
+  worstBeyondLoadlineMv: number;
+  trips: number;
+  settledNs: number | null;
+  spanNs: number;
+  lostNs: number;
+  stretchedFraction: number;
+  meanClockLastUs: number;
+}
+
+export interface PdnInfo {
+  vddV: number;
+  tolerance: number;
+  rTotalOhm: number;
+  rampNs: number;
+  edgesPerSecond: number;
+  stages: PdnStageInfo[];
+  edges: PdnEdge[];
+  worstState: number | null;
+  worstEdgeAmps: number;
+  worstDroopMv: number;
+  worstBeyondLoadlineMv: number;
+  budgetMv: number;
+  minSafeRampNs: number | null;
+  guardbandNeededMv: number;
+  guardbandPowerCost: number;
+  rampWorkCost: number;
+  stretch?: StretchInfo | null;
+}
+
+export interface PdnLadder {
+  profile: string;
+  vddV: number;
+  tolerance: number;
+  stages: PdnStageInfo[];
+  source: string;
+}
+
+export interface PdnView {
+  profile: string;
+  vddV: number;
+  tolerance: number;
+  vMin: number;
+  rTotalOhm: number;
+  targetImpedanceOhm: number;
+  fullDieWatts: number;
+  edgeAmps: number;
+  loadlineMv: number;
+  budgetMv: number;
+  stages: PdnStageInfo[];
+  stageBoundsNs: number[];
+  minSafeRampNs: number | null;
+  rampNs: number;
+  wave: { tNs: number; v: number }[];
+  stepWave: { tNs: number; v: number }[];
+  table: PdnRampRow[];
+  edgesPerSecond: number;
+  stretch: StretchInfo[];
+  source: string;
 }
 
 export interface SimulateResponse {

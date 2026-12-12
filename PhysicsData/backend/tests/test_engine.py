@@ -271,3 +271,198 @@ def test_engine_is_pure():
     import app.engine as engine_module
 
     assert_engine_is_pure(engine_module)
+
+
+# --- DCI-085: a forecast that knows when it is wrong -------------------------
+
+DAYS_TO_FULL = Scenario(
+    config=CONSOLE, duration_h=720,
+    events=[
+        SimEvent(at_h=48, action="inject-capacity"),
+        SimEvent(at_h=240, action="expand-capacity"),
+    ],
+)
+DOUBLING = Scenario(
+    config=CONSOLE, duration_h=600,
+    events=[
+        SimEvent(at_h=48, action="inject-capacity"),
+        SimEvent(at_h=240, action="demand-change"),
+    ],
+)
+
+
+def _old_forecast(scenario: Scenario) -> list[float]:
+    """The days-to-full column as the engine computed it before DCI-085,
+    rebuilt here from the fill arithmetic alone: a first-and-last slope over
+    the last 168 h, 999 when there is no rise. Valid for scenarios whose only
+    fill events are rate changes."""
+    rate = {e.at_h: e.action for e in scenario.events}
+    fill, per_day, hist, out = 55.0, 0.3, [], []
+    for t in range(scenario.duration_h + 1):
+        if rate.get(t) == "inject-capacity":
+            per_day = 2.5
+        elif rate.get(t) == "demand-change":
+            per_day *= 2.0
+        fill = min(100.0, fill + per_day / 24.0)
+        hist.append((t, fill))
+        win = [p for p in hist if p[0] > t - 168]
+        days = 999.0
+        if len(win) >= 2:
+            slope = (win[-1][1] - win[0][1]) / max(win[-1][0] - win[0][0], 1) * 24.0
+            if slope > 0.01:
+                days = (100.0 - fill) / slope
+        out.append(round(min(days, 999.0), 1))
+    return out
+
+
+def test_the_long_forecast_is_unchanged_where_capacity_never_changes():
+    """Acceptance: every scenario without a capacity event reports the same
+    daysToFullForecast as before, at every tick."""
+    from app.presets import GUIDED_SCENARIOS
+
+    plain = [
+        Scenario(config=CONSOLE, duration_h=720),
+        Scenario(config=CONSOLE, duration_h=720,
+                 events=[SimEvent(at_h=200, action="demand-change")]),
+        Scenario(config=CONSOLE, duration_h=720,
+                 events=[SimEvent(at_h=48, action="inject-capacity")]),
+        DOUBLING,
+    ] + [
+        g.scenario for g in GUIDED_SCENARIOS
+        if not any(e.action == "expand-capacity" for e in g.scenario.events)
+    ]
+    assert len(plain) >= 9
+    for scenario in plain:
+        trace, _, _ = run(scenario)
+        assert [s.days_to_full_forecast for s in trace] == _old_forecast(scenario)
+
+
+def test_the_spec_tables_long_column_is_unchanged_before_the_expansion():
+    trace, _, _ = run(DAYS_TO_FULL)
+    assert {t: trace[t].days_to_full_forecast for t in (36, 72, 120, 168, 216)} == {
+        36: 148.5, 72: 39.3, 120: 22.5, 168: 16.8, 216: 10.7,
+    }
+
+
+def test_the_two_fits_disagree_a_day_after_the_rate_change():
+    """Acceptance: at t = 72 h the console reports rate-changed, a range and
+    the unchanged 39.3 headline. The low end is 16.7, not the spec's 16.8:
+    the spec fitted its 24 h column from the rounded trace."""
+    trace, log, _ = run(DAYS_TO_FULL)
+    s = trace[72]
+    assert s.forecast_status == "rate-changed"
+    assert s.days_to_full_forecast == 39.3
+    assert (s.days_to_full_low, s.days_to_full_high) == (16.7, 39.3)
+    assert s.days_to_full_check == 16.7
+    true_days = (100.0 - s.array_fill_pct) / 2.5
+    assert abs(s.days_to_full_check - true_days) < 0.1, "the short fit is the right one"
+    assert sum("the fill rate changed" in e.message for e in log) == 1, (
+        "one log line per episode, not one per tick"
+    )
+
+
+def test_an_expansion_never_reads_as_never_full():
+    """Acceptance: no tick after the expansion reports 999 days and the
+    forecast error stays under 2 days. Before DCI-085 the 168 h fit straddled
+    the drop and read 999 for 156 hours."""
+    trace, _, _ = run(DAYS_TO_FULL)
+    for s in trace[240:]:
+        assert s.days_to_full_forecast < 999.0, s.t_h
+        true_days = (100.0 - s.array_fill_pct) / 2.5
+        assert abs(s.days_to_full_forecast - true_days) < 2.0, s.t_h
+        assert s.forecast_error_days < 2.0, s.t_h
+    # The hour of the event has one point after the drop: the slope before it
+    # (2.5 %/day) applied to the new headroom.
+    at = trace[240]
+    assert at.array_fill_pct == 40.7
+    assert at.days_to_full_forecast == round((100.0 - 40.7) / 2.5, 1) == 23.7
+    assert trace[252].days_to_full_forecast == 23.2
+
+
+def test_rebaselined_lasts_one_check_window_and_reports_no_range():
+    trace, log, _ = run(DAYS_TO_FULL)
+    rebased = [s.t_h for s in trace if s.forecast_status == "rebaselined"]
+    assert rebased == list(range(240, 264)), "24 h: until the check fit has its own day"
+    assert all(trace[t].days_to_full_low == trace[t].days_to_full_high for t in rebased)
+    assert any("fit restarted" in e.message and e.t_h == 240 for e in log)
+
+
+def test_the_rate_change_is_noticed_within_a_day_and_scored():
+    """rateChangeDetectH is graded against the planted change, like MTTD."""
+    trace, _, summary = run(DAYS_TO_FULL)
+    first = next(s.t_h for s in trace if s.forecast_status == "rate-changed")
+    assert first == 52 and summary.rate_change_detect_h == 4.0
+    assert all(s.rate_change_detect_h == 0.0 for s in trace[:52]), "no score before the flag"
+    assert trace[109].t_h == 109 and trace[108].issues_detected == 0, (
+        "the forecast's own check speaks 57 h before the anomaly detector does"
+    )
+    # A doubling is a smaller step and takes longer: 4 h and 14 h, mean 9.
+    trace2, _, summary2 = run(DOUBLING)
+    flags = [s.t_h for s in trace2 if s.forecast_status == "rate-changed"]
+    assert next(t for t in flags if t >= 240) == 254
+    assert summary2.rate_change_detect_h <= 24
+    assert summary2.rate_change_detect_h == 9.0
+
+
+def test_the_console_never_reports_a_rate_change_that_was_not_planted():
+    """Ground truth cuts both ways: with no rate change, and with a capacity
+    event alone, the status is never rate-changed and the score stays 0."""
+    for events in (
+        [],
+        [SimEvent(at_h=100, action="expand-capacity")],
+        [SimEvent(at_h=100, action="expand-capacity"),
+         SimEvent(at_h=101, action="expand-capacity")],
+        [SimEvent(at_h=72, action="inject-gray"),
+         SimEvent(at_h=90, action="inject-fan-drift")],
+    ):
+        trace, _, summary = run(Scenario(config=CONSOLE, duration_h=480, events=events))
+        assert {s.forecast_status for s in trace} <= {"steady", "rebaselined"}
+        assert summary.rate_change_detect_h == 0.0
+
+
+def test_the_demand_bend_survives():
+    """The lag after a demand change is the lesson and is kept: the headline
+    is still confidently wrong, and now says so with a range."""
+    trace, _, _ = run(DOUBLING)
+    s = trace[264]
+    assert s.forecast_status == "rate-changed"
+    assert s.forecast_error_days > 1.0
+    assert s.days_to_full_high == s.days_to_full_forecast > s.days_to_full_low
+
+
+def test_the_range_is_consistent_on_every_shipped_scenario():
+    from app.constants import value as C
+    from app.labs import GAMING_ATTEMPTS, REFERENCE_SOLUTIONS
+    from app.presets import GUIDED_SCENARIOS
+
+    scenarios = [g.scenario for g in GUIDED_SCENARIOS] + list(REFERENCE_SOLUTIONS.values())
+    for attempts in GAMING_ATTEMPTS.values():
+        scenarios += list(attempts.values())
+    seen = set()
+    for scenario in scenarios:
+        trace, _, summary = run(scenario)
+        assert summary.rate_change_detect_h == trace[-1].rate_change_detect_h
+        for s in trace:
+            seen.add(s.forecast_status)
+            assert s.days_to_full_low <= s.days_to_full_forecast <= s.days_to_full_high
+            if s.forecast_status == "rate-changed":
+                assert {s.days_to_full_low, s.days_to_full_high} == {
+                    s.days_to_full_forecast, s.days_to_full_check}
+                # Rounded to 0.1 day, so allow the rounding either side.
+                assert (s.days_to_full_high + 0.05) / max(s.days_to_full_low - 0.05, 1e-9) \
+                    > C("forecast_disagree_ratio")
+            else:
+                assert s.days_to_full_low == s.days_to_full_high == s.days_to_full_forecast
+    assert seen == {"steady", "rate-changed", "rebaselined"}
+
+
+def test_the_new_forecast_constants_are_labelled_estimates():
+    from app.constants import CONSTANTS
+
+    for name, value, unit in (
+        ("forecast_check_window_h", 24, "h"),
+        ("forecast_disagree_ratio", 1.5, "×"),
+    ):
+        c = CONSTANTS[name]
+        assert (c.value, c.unit, c.estimated) == (value, unit, True)
+        assert c.source.startswith("estimate")

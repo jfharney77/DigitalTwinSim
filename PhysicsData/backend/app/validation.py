@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from . import detect
 from .constants import value as C
 from .engine import stage_rates
 from .models import STAGES, Scenario, Validation
@@ -112,5 +113,33 @@ def validate(scenario: Scenario) -> list[Validation]:
             ),
             source="spec 06",
         ))
+
+    # Rule 6 (DCI-099) — what the noise costs, from the Gaussian tail.
+    if cfg.noise_mode == "timetable" and cfg.detector != "threshold":
+        out.append(Validation(
+            rule_id="detector-noise", level="warning",
+            message=(
+                f"The {cfg.detector} detector runs only on Gaussian noise; "
+                "with the timetable noise the console uses the threshold "
+                "rule. Switch the noise to Gaussian to compare detectors."
+            ),
+            source="DCI-099",
+        ))
+    if cfg.noise_mode == "gaussian":
+        per_metric_h = detect.arl0_for_k(cfg.anomaly_k)
+        console_h = per_metric_h / 3.0
+        drift_h = cfg.anomaly_k / C("issue_signal_sigma") * 24.0
+        if console_h < drift_h:
+            out.append(Validation(
+                rule_id="detector-noise", level="warning",
+                message=(
+                    f"k = {cfg.anomaly_k:g} on Gaussian noise: one metric "
+                    f"false-alarms every {per_metric_h:,.0f} h (1/p, "
+                    f"p = 2(1 − Φ(k))), three metrics every {console_h:,.0f} h, "
+                    f"sooner than a drift takes to reach k ({drift_h:,.0f} h). "
+                    "Detections at this setting are mostly luck."
+                ),
+                source="DCI-099 — the Gaussian tail, exact",
+            ))
 
     return out

@@ -22,8 +22,9 @@ def _common_laptop_regions(npu: bool) -> list[DeviceRegion]:
             x=2, y=2, w=16, h=14,
             description=(
                 "Left blower of the pair. Laptop fans are small and "
-                "high-pitched: noise rises roughly with the square of "
-                "speed, and quiet mode works by capping this fan's "
+                "high-pitched: by the fan laws their sound power rises with "
+                "about the fifth power of speed, some 15 dB for each "
+                "doubling, and quiet mode works by capping this fan's "
                 "ceiling — a cap you pay for in silicon temperature and, "
                 "under load, in frames."
             ),

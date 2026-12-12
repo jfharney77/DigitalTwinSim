@@ -64,6 +64,30 @@
       "play": { "click": ".playback-row button.primary", "watch": ".playback-row button.primary", "times": 1 }
     },
     {
+      "hash": "#scenario=old-batteries",
+      "name": "ups-truth-gap",
+      "svg": true,
+      "visible": [".ups-pack", ".ups-pack .pack-outline", ".ups-pack .pack-band-hatched", ".ups-pack .pack-fill", ".ups-countdown", ".ups-countdown .countdown-tick"],
+      "text": ["true 380 Wh", "believed, not there: 120 Wh", "The two marks are the runtimes"],
+      "play": { "click": "button:text-is('×60')", "watch": ".ups-countdown-caption", "times": 1 }
+    },
+    {
+      "hash": "#scenario=self-test-truth",
+      "name": "ups-self-test-measured",
+      "svg": true,
+      "visible": [".ups-pack", ".ups-countdown"],
+      "text": ["true 380 Wh"],
+      "play": { "click": "button:text-is('×60')", "watch": ".ups-pack-band-label", "times": 1 }
+    },
+    {
+      "hash": "#scenario=plan-the-moves",
+      "name": "plan-the-moves",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".plan-panel", ".plan-rung[data-moves='0']", ".plan-rung[data-moves='4'] .plan-apply", ".plan-bar-fill"],
+      "text": ["Plan the moves", "4 moves cut the neutral from 8.87 A to 0.44 A", "move DB 1 from A to B", "A move is a power cycle"],
+      "play": { "click": ".plan-rung[data-moves='2'] .plan-apply", "watch": ".plan-summary", "times": 1 }
+    },
+    {
       "hash": "#labs",
       "name": "labs",
       "svg": true,
@@ -77,6 +101,36 @@
       "visible": [".lab-goal", ".lab-run", ".lab-list button.active"],
       "text": ["Run and grade", "No grade yet"],
       "play": { "click": ".lab-run", "watch": ".lab-results", "times": 1 }
+    },
+    {
+      "hash": "#run=1.nZFNS8NAFEX_SrnrEZLY1jK7NLoVoUIR6eK1fSbB-WIyiZbS_y5TkbZqIHQ3M5w53PfuHhtr3uoSco-1Z3pnn2vXQKZTAWVp20C-7qFozQoSS16PUgi4ihqGRB7P9oP9EvI2SQ7iEs2GoffzXun4D9nn_EXmzg1NGtGBSR-0C7vR3RlcnMH_oLNedCXQBPKhqMiX_LQJkGmSCLSuyUt-YfKxheO9qFjXTfA7SHReEY6vj6TZKQq8rCCzJAbFtvUUamsWkNMoY9PV3hrNJsSGvbX6mbUrILPJQYA7NuG7YdrEf5DQtuOb2DwEKCwg0ywRqM2WP495fqaZQ6Aj1TKkaZWKow9zZJcbGe6YnBzja3PMTo5Jf47V4Qs&t=62",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"],
+      "text": ["Download CSV", "Copy link to this moment", "t+62s · on utility · 2000 W"],
+      "play": { "click": ".run-share", "watch": ".run-tools", "times": 1 }
+    },
+    {
+      "hash": "#scenario=the-neutral-that-should-be-zero",
+      "name": "scenario-harmonics",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".scenario-narration", ".phasor-rose"],
+      "text": ["The neutral that should be zero", "neutral with harmonics"]
+    },
+    {
+      "hash": "#scenario=will-it-last-until-the-generator",
+      "name": "scenario-generator",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".runtime-pair"],
+      "text": ["Will it last until the generator?", "generator", "cell"],
+      "play": { "click": "button:text-is('×60')", "watch": "header .sub", "times": 1 }
+    },
+    {
+      "hash": "#scenario=pulsing-gpus",
+      "name": "scenario-pulsing-gpus",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".phase-meter"],
+      "text": ["Pulsing GPUs", "breaker A", "of trip"]
     }
   ]
 }

@@ -40,6 +40,7 @@ export function MonitorView({
   zoneNits,
   zoneWear,
   leadZone,
+  zoneHeadroom,
 }: {
   anatomy: MonitorAnatomy;
   active?: Set<string>;
@@ -55,6 +56,8 @@ export function MonitorView({
   zoneNits?: Record<string, number>;
   zoneWear?: Record<string, number>;
   leadZone?: string | null;
+  // DCI-143: share of each zone's compensation headroom left (1 = none spent).
+  zoneHeadroom?: Record<string, number>;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -183,6 +186,9 @@ export function MonitorView({
                 {nits > 0 ? fmtNits(nits) : "off · 0 W"}
               </text>
             )}
+            {isPixels && zoneHeadroom?.[r.id] !== undefined && (
+              <HeadroomPip x={rx(r) + r.w - 2.2} y={ry(r) + 1} h={r.h - 3.4} left={zoneHeadroom[r.id]} />
+            )}
             {wear !== undefined && (
               <>
                 <rect
@@ -223,5 +229,18 @@ export function MonitorView({
       </text>
     </svg>
     </MapFrame>
+  );
+}
+
+// DCI-143: a small vertical gauge, filled to the share of the zone's
+// compensation headroom still unspent. Empty means the zone can no longer
+// be driven harder to match its neighbours.
+export function HeadroomPip({ x, y, h, left }: { x: number; y: number; h: number; left: number }) {
+  const f = Math.max(0, Math.min(1, left));
+  return (
+    <g className="headroom-pip" pointerEvents="none">
+      <rect x={x} y={y} width={1.2} height={h} fill="none" stroke="#8494aa" strokeWidth={0.15} />
+      <rect x={x} y={y + h * (1 - f)} width={1.2} height={h * f} fill={f > 0.25 ? "#4fbf8f" : f > 0 ? "#e0a030" : "#c8281e"} />
+    </g>
   );
 }

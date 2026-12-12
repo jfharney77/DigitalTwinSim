@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from .leveling import L
 from .models import BringUpState
+from .memhistory import simulate_memory_ce_history
 from .predictive import simulate_predictive_failure
 
 
@@ -729,7 +730,7 @@ NEW_VERSION = "7.10.50.00"
 #: must stay under it (``tests/test_firmware_rollback.py``).
 MAX_MANAGEMENT_OUTAGE_S = 300
 
-SCENARIO_IDS = ("bring-up", "firmware-update-rollback", "predictive-failure")
+SCENARIO_IDS = ("bring-up", "firmware-update-rollback", "predictive-failure", "memory-ce-history")
 
 
 def _update_state(
@@ -1322,4 +1323,8 @@ def simulate_scenario(scenario: str = "bring-up") -> list[BringUpState]:
         # The trace, its wear models and its detector live in predictive.py
         # and prognostics.py, both as pure as this module.
         return simulate_predictive_failure()
+    if scenario == "memory-ce-history":
+        # Twelve weeks of correctable memory errors read into fault modes
+        # (DCI-058). The model is memfault.py; the trace is memhistory.py.
+        return simulate_memory_ce_history()
     raise KeyError(scenario)

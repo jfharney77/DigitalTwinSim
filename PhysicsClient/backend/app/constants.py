@@ -7,6 +7,9 @@ behavior without touching engine code.
 
 from __future__ import annotations
 
+import math
+from typing import NamedTuple
+
 from .models import Constant
 
 CONSTANTS: dict[str, Constant] = {
@@ -128,7 +131,13 @@ CONSTANTS: dict[str, Constant] = {
         value=46, unit="°C",
         source="estimate — spec 07 names 45–48 °C as the human-contact cap",
         estimated=True,
-        blurb="Skin-temperature hard cap; overrides fan logic and cuts power limits.",
+        blurb=(
+            "Skin-temperature hard cap; overrides fan logic and cuts power "
+            "limits. Compared with the surface temperature, or with what "
+            "the hand feels on the palm rest when the build sets the cap on "
+            "contact temperature. One number for every material: no "
+            "touch-temperature standard's table is applied."
+        ),
     ),
     "skin_tau": Constant(
         value=120, unit="s", source="estimate — chassis metal is slow",
@@ -143,6 +152,12 @@ CONSTANTS: dict[str, Constant] = {
         value=0.02, unit="K/W", source="estimate — big case, side panel",
         estimated=True,
         blurb="Panel rise per watt, desktop — never binding, drawn for contrast.",
+    ),
+    "skin_ref_c": Constant(
+        value=33, unit="°C",
+        source="estimate — resting surface temperature of a hand or forearm indoors",
+        estimated=True,
+        blurb="Temperature of the skin that touches the shell, for the contact-temperature formula (DCI-105).",
     ),
     # --- Battery (spec 07 shared client extension) ------------------------
     "discharge_efficiency": Constant(
@@ -200,17 +215,88 @@ CONSTANTS: dict[str, Constant] = {
     ),
     "fan_kp": Constant(
         value=1.2, unit="%rpm per K per tick", source="estimate", estimated=True,
-        blurb="Proportional gain of the fan controller.",
+        blurb=(
+            "Gain of the default fan law, rpm += kp × error each tick: an "
+            "integral controller, not the proportional one it was first "
+            "called (DCI-098)."
+        ),
     ),
-    "noise_floor_dba": Constant(
-        value=24, unit="dB(A)", source="estimate — idle blower at 1 m",
+    # --- Fan loop PI option (DCI-098) -------------------------------------
+    # Used only when the config's fan_controller is "pi" or "pi-fixed"; the
+    # default law above is untouched. The integral time is the cooled
+    # part's own thermal time constant. Design choices, not vendor firmware.
+    "fan_pi_lambda": Constant(
+        value=2.0, unit="×",
+        source=(
+            "estimate: design choice, loop gain Kc·g giving a closed-loop "
+            "time constant of tau/2 (docs/spec_fan_loop.md)"
+        ),
         estimated=True,
-        blurb="Noise at the fan floor.",
+        blurb="Target loop gain of the scheduled PI fan controller.",
     ),
-    "noise_span_dba": Constant(
-        value=28, unit="dB(A)", source="estimate — ~52 dB(A) at full blower",
+    "fan_pi_kc_fixed": Constant(
+        value=1.5, unit="%rpm per K",
+        source="estimate: design choice for the fixed-gain PI (DCI-098)",
         estimated=True,
-        blurb="Noise added between fan floor and 100% rpm (quadratic in rpm).",
+        blurb="Proportional gain of the fixed-gain PI fan controller.",
+    ),
+    "fan_pi_kc_min": Constant(
+        value=0.2, unit="%rpm per K",
+        source="estimate: lower clamp of the scheduled gain (DCI-098)",
+        estimated=True,
+        blurb="Smallest gain the scheduled PI may use.",
+    ),
+    "fan_pi_kc_max": Constant(
+        value=40.0, unit="%rpm per K",
+        source="estimate: upper clamp of the scheduled gain (DCI-098)",
+        estimated=True,
+        blurb="Largest gain the scheduled PI may use.",
+    ),
+    "fan_ghat_delta_pct": Constant(
+        value=0.5, unit="% rpm",
+        source=(
+            "estimate: a numerical setting, the half-step of the central "
+            "difference that measures the plant gain"
+        ),
+        estimated=True,
+        blurb="Step used to differentiate steady temperature by fan speed.",
+    ),
+    # Acoustics (DCI-064). A first-order model: one source for the fan set,
+    # level against speed from the fan law for sound power, added to the room
+    # as energy. It ignores the shift in A-weighting as blade-pass frequency
+    # moves with speed, and tones.
+    "fan_noise_max_dba": Constant(
+        value=52, unit="dB(A)",
+        source="estimate — ~52 dB(A) at full blower, the figure this model has always used",
+        estimated=True,
+        blurb="Fan noise alone at 100% rpm (L_max), all fans as one source.",
+    ),
+    "fan_noise_k_db": Constant(
+        value=50, unit="dB",
+        source=(
+            "estimate — the fan law for sound power at fixed size, "
+            "L2 = L1 + 50·log10(n2/n1), which is sound power scaling with "
+            "speed to the fifth power. Seen only as excerpts of fan-law "
+            "reference sheets in search results; no primary reference "
+            "(ASHRAE Handbook, AMCA 301) was opened for this model"
+        ),
+        estimated=True,
+        blurb=(
+            "Slope of fan noise per decade of speed (per unit of log10 speed): halving the speed "
+            "cuts 15.05 dB. A central value; real blowers are roughly 40 "
+            "to 60 dB per decade (that range is an estimate too)."
+        ),
+    ),
+    "room_dba": Constant(
+        value=20, unit="dB(A)",
+        source="estimate — a quiet office at night; about 35 dB(A) for an open office in use",
+        estimated=True,
+        blurb=(
+            "Background level of the room. Fan and room add as energy, "
+            "10·log10(10^(L_fan/10) + 10^(L_room/10)), so the meter never "
+            "reads below the room. A scenario may set its own "
+            "(environment.roomDba)."
+        ),
     ),
     "quiet_fan_cap_pct": Constant(
         value=55, unit="% rpm", source="estimate", estimated=True,
@@ -319,6 +405,104 @@ PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = [
 ]
 
 PSU_CURVE_SOURCE = "estimate — 80 Plus Gold-class approximation"
+
+
+# --- Shell materials (DCI-105) ---------------------------------------------
+# Thermal effusivity e = sqrt(k·ρ·c) decides what a hand feels in the first
+# seconds of a touch. Aluminium's row was read (Wikipedia "Aluminium", read
+# 2026-12-09: 237 W/(m·K), 2.699 g/cm³, 24.20 J/(mol·K) over 26.982 g/mol =
+# 897 J/(kg·K)); it is the pure metal, and a wrought alloy such as 6061
+# conducts roughly a third less. The other rows are textbook-order values
+# that were not re-read for this model and are marked as estimates. Skin
+# varies with blood flow and site, roughly 1,000 to 1,800 W·s^½/(m²·K);
+# SKIN_EFFUSIVITY_RANGE carries that span so the sensitivity can be shown.
+
+class ShellMaterialProps(NamedTuple):
+    label: str
+    k_w_mk: float          # thermal conductivity, W/(m·K)
+    rho_kg_m3: float       # density, kg/m³
+    c_j_kgk: float         # specific heat, J/(kg·K)
+    source: str
+    estimated: bool
+
+
+SHELL_MATERIALS: dict[str, ShellMaterialProps] = {
+    "aluminium": ShellMaterialProps(
+        "Aluminium", 237.0, 2699.0, 897.0,
+        "Wikipedia, 'Aluminium' infobox (pure metal, 20 °C), read 2026-12-09: "
+        "https://en.wikipedia.org/wiki/Aluminium",
+        False,
+    ),
+    "magnesium-alloy": ShellMaterialProps(
+        "Magnesium alloy", 96.0, 1800.0, 1000.0,
+        "estimate — textbook-order values for a wrought magnesium alloy, not re-read",
+        True,
+    ),
+    "glass": ShellMaterialProps(
+        "Glass", 1.0, 2500.0, 840.0,
+        "estimate — textbook-order values for soda-lime glass, not re-read",
+        True,
+    ),
+    "abs": ShellMaterialProps(
+        "ABS plastic", 0.17, 1050.0, 1400.0,
+        "estimate — textbook-order values for ABS, not re-read",
+        True,
+    ),
+}
+
+SKIN = ShellMaterialProps(
+    "Skin", 0.37, 1100.0, 3400.0,
+    "estimate — textbook-order values for skin near 33 °C, not re-read; "
+    "Wikipedia's 'Thermal effusivity' table (read 2026-12-09) lists skin at "
+    "1.0 and aluminium at 23.7 kJ/(m²·K·s^½), the same order as the 1,180 "
+    "and 23,950 computed here",
+    True,
+)
+
+# Skin effusivity's plausible span, W·s^½/(m²·K) — an estimate.
+SKIN_EFFUSIVITY_RANGE: tuple[float, float] = (1000.0, 1800.0)
+
+CONTACT_FORMULA_SOURCE = (
+    "Interface temperature of two semi-infinite bodies, "
+    "T = (e1·T1 + e2·T2)/(e1 + e2) with e = sqrt(k·ρ·c): Wikipedia, "
+    "'Thermal effusivity', read 2026-12-09: "
+    "https://en.wikipedia.org/wiki/Thermal_effusivity"
+)
+
+# Touch-temperature limits, for reference only: the engine does not use them.
+# These are SURFACE temperatures for thermal energy class TS1, by material and
+# by how long the part is touched, as abridged in UL's technical brief on
+# IEC 62368-1 ("derived from Table 42"; Flore Chiang, 22 October 2010). The
+# brief was read on 2026-12-09; the standard itself and ISO 13732-1, which
+# the brief says the limits are based on, were not opened. Table numbering
+# and values may differ in later editions.
+TOUCH_LIMITS_SOURCE = (
+    "UL technical brief 'IEC 62368-1: Touch Temperature Limits' (Flore "
+    "Chiang, 22 October 2010), abridged from the standard's Table 42, read "
+    "2026-12-09: https://japan.ul.com/wp-content/uploads/sites/27/2014/06/1_techbrief_touchtemp.pdf "
+    "— the standard itself was not opened"
+)
+# (contact duration, metal °C, plastic and rubber °C)
+TOUCH_LIMITS_TS1: list[tuple[str, float, float]] = [
+    ("longer than 1 min", 48.0, 48.0),
+    ("10 s to 1 min", 51.0, 60.0),
+    ("1 s to 10 s", 60.0, 77.0),
+    ("less than 1 s", 70.0, 94.0),
+]
+
+
+def effusivity(k_w_mk: float, rho_kg_m3: float, c_j_kgk: float) -> float:
+    """Thermal effusivity, W·s^½/(m²·K)."""
+    return math.sqrt(k_w_mk * rho_kg_m3 * c_j_kgk)
+
+
+def shell_effusivity(material: str) -> float | None:
+    """Effusivity of a shell material, or None when the material is not stated."""
+    m = SHELL_MATERIALS.get(material)
+    return effusivity(m.k_w_mk, m.rho_kg_m3, m.c_j_kgk) if m else None
+
+
+SKIN_EFFUSIVITY = effusivity(SKIN.k_w_mk, SKIN.rho_kg_m3, SKIN.c_j_kgk)
 
 
 def value(name: str) -> float:

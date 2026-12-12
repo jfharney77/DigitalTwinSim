@@ -4,6 +4,7 @@ import type {
   CatalogCategory,
   SwitchAnatomy,
   LightpathResponse,
+  ResiliencyResponse,
   Scenario,
   UseCase,
 } from "./types";
@@ -61,5 +62,11 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchCounterfactual(): Promise<Counterfactual> {
   const r = await apiFetch(url("/counterfactual"));
   if (!r.ok) throw new Error(`counterfactual ${r.status}`);
+  return r.json();
+}
+
+export async function fetchResiliency(): Promise<ResiliencyResponse> {
+  const r = await apiFetch(url("/resiliency"));
+  if (!r.ok) throw new Error(`resiliency ${r.status}`);
   return r.json();
 }

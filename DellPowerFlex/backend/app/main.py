@@ -3,6 +3,8 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from fastapi import Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -10,7 +12,8 @@ from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, ClusterAnatomy, ClusterResponse, UseCase
+from .models import CatalogCategory, ClusterAnatomy, ClusterResponse, ProtectionResponse, UseCase
+from .protection import COMPARE_NODES, response as protection_response
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -29,6 +32,15 @@ def get_anatomy(level: int = Level) -> ClusterAnatomy:
 @app.get("/api/cluster", response_model=ClusterResponse)
 def get_cluster(level: int = Level) -> ClusterResponse:
     return leveled(ClusterResponse(viz=VIZ, trace=simulate()), level)
+
+
+@app.get("/api/protection", response_model=ProtectionResponse)
+def get_protection(nodes: int = Query(COMPARE_NODES, ge=3, le=128)) -> ProtectionResponse:
+    """One node failure under mirroring, 2+2 and 8+2 at ``nodes`` (DCI-114):
+    usable share, bytes read, rebuild time, failures to loss and the odds of
+    loss during the rebuild. A scheme below its minimum is refused in its
+    row, quoting Dell."""
+    return protection_response(nodes)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

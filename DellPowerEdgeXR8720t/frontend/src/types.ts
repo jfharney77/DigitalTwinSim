@@ -65,7 +65,12 @@ export type CellSitePhase =
   | "timing"
   | "fronthaul"
   | "layer1"
-  | "onair";
+  | "onair"
+  // Timing-loss scenarios only (DCI-144).
+  | "ptp-lost"
+  | "synce-lost"
+  | "muted"
+  | "restored";
 
 export interface CellSiteState {
   step: number;
@@ -90,6 +95,11 @@ export interface CellSiteState {
   serversPerSite: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Timing-loss scenarios only (DCI-144); absent from the bring-up.
+  timeErrorNs?: number;
+  holdoverLeftS?: number;
+  inHoldover?: boolean;
+  oscillator?: string;
 }
 
 // The sum behind serversPerSite (backend/app/engine.py: site_arithmetic).
@@ -112,6 +122,8 @@ export interface SiteArithmetic {
 
 export interface CellSiteResponse {
   trace: CellSiteState[];
+  // Present only when ?scenario= named a timing-loss trace.
+  scenario?: string;
   viz?: Viz | null;
   arithmetic: SiteArithmetic | null;
   // Leveled landing prose for the bring-up page (backend/app/anatomy.py).
@@ -149,4 +161,13 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// GET /api/scenarios (backend/app/scenarios.py).
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  oscillator?: string | null;
+  sources: SourceLink[];
 }

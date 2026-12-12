@@ -1,5 +1,62 @@
 [
  {
+  "url": "https://doi.org/10.1016/j.jpowsour.2014.02.012",
+  "label": null,
+  "publisher": "Elsevier (Journal of Power Sources)",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [
+   "functional form of the calendar and cycle aging law (constants carried as estimates, not checked)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Aluminium",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-09",
+  "supports": [
+   "Aluminium (pure, 20 °C): thermal conductivity 237 W/(m·K), density 2.699 g/cm³, molar heat capacity 24.20 J/(mol·K), atomic weight 26.982 — the aluminium row of SHELL_MATERIALS"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Thermal_effusivity",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-09",
+  "supports": [
+   "Effusivity e = sqrt(k·ρ·c_p)",
+   "Interface temperature of two semi-infinite bodies, T_m = (e1·T1 + e2·T2)/(e1 + e2)",
+   "Table values: skin 1.0, aluminium 23.7 kJ/(m²·K·s^½) — a cross-check, not the values the engine uses"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://japan.ul.com/wp-content/uploads/sites/27/2014/06/1_techbrief_touchtemp.pdf",
+  "label": null,
+  "publisher": "Underwriters Laboratories",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-09",
+  "supports": [
+   "UL technical brief, 'IEC 62368-1: Touch Temperature Limits', Flore Chiang, 22 October 2010: 'Examples (abridged) of temperature limits for TS1 (Table 42)' — metal / plastic and rubber: greater than 1 min 48 / 48 °C; 10 s to 1 min 51 / 60 °C; 1 s to 10 s 60 / 77 °C; less than 1 s 70 / 94 °C",
+   "'IEC 62368-1 has adopted ISO 13732-1:2006 ... as the basis for its limits'",
+   "'TS2 limits are higher than TS1 by 10 K'",
+   "A secondary source: IEC 62368-1 and ISO 13732-1 themselves were not opened, and the engine applies none of these limits"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.channelpronetwork.com/2026/01/08/dell-revives-xps-brand-new-displays/",
   "label": null,
   "publisher": "channelpronetwork.com",
@@ -44,6 +101,64 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/gaming/alienware-laptops",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-09",
+  "supports": [
+   "The range is 'designed with materials like anodized aluminum and magnesium alloy'; no palm-rest or underside material is stated for the 16 or 18 Area-51, so every product preset keeps shell 'not-stated'",
+   "'Anodized aluminum lid and bottom cover' is listed for the 16X Aurora only, a model this app has no preset for"
+  ],
+  "citedIn": [
+   "backend/app/presets.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/cty/pdp/spd/dell-pro-max-mc14250-laptop",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Pro Max 14 MC14250: 4 cell 72 Whr battery, 1.79 kg minimum, 313.00 x 227.30 mm, 14.79/18.90 mm front/rear",
+   "'45W' printed on the 265H vPro line; no adapter wattage listed; page marked Unavailable"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000123069/how-to-troubleshoot-dell-laptop-battery-issues",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Standard charges to 100%",
+   "Primarily AC Use limits charge to 50-80%",
+   "Adaptive learns usage patterns",
+   "ExpressCharge charges to 80% in about an hour",
+   "Custom thresholds stop at a set limit"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/241750/intel-core-ultra-7-processor-265h-24m-cache-up-to-5-30-ghz/specifications.html",
+  "label": null,
+  "publisher": "Intel",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Core Ultra 7 265H: Processor Base Power 28 W, Maximum Turbo Power 115 W, Minimum Assured Power 20 W"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.laptopmag.com/laptops/dells-new-laptop-ditches-gpu-for-npu",
   "label": null,
   "publisher": "laptopmag.com",
@@ -64,6 +179,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/brandmap.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-gb/products/workstations/professional-laptops/compare/",
+  "label": null,
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "RTX PRO 500 Blackwell laptop GPU: 1,792 CUDA cores, 6 GB, 96-bit, 35-75 W graphics power including Dynamic Boost"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

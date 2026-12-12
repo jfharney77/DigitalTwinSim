@@ -4,6 +4,8 @@ import type {
   Validation,
 } from "../types";
 import { CPU_TDP_TIERS, DIMM_COUNTS, PSU_CAPACITIES } from "../types";
+import { normalizeConfig, type HotSpareReadout } from "../hotSpare";
+import { CONTROLLERS, controllerName, normalizeFanLoop } from "../fanLoop";
 
 // The build panel (spec §7 left column): configuration controls with the
 // validation results inline — the mini thermal-restriction document.
@@ -40,6 +42,7 @@ export function BuildPanel({
   config,
   presets,
   validations,
+  hotSpare = null,
   onChange,
   onPreset,
 }: {
@@ -47,6 +50,9 @@ export function BuildPanel({
   config: ServerConfig;
   presets: ConfigPreset[];
   validations: Validation[];
+  // Wake, sleep and break-even loads for this build, or null when hot
+  // spare is off (hotSpare.ts).
+  hotSpare?: HotSpareReadout | null;
   onChange: (c: ServerConfig) => void;
   onPreset: (p: ConfigPreset) => void;
 }) {
@@ -54,9 +60,12 @@ export function BuildPanel({
     const next = { ...config, ...patch };
     // Keep drive count legal for the chassis.
     next.drives = Math.min(next.drives, MAX_DRIVES[next.chassis]);
-    onChange(next);
+    onChange(normalizeFanLoop(normalizeConfig(next)));
   };
   const problems = validations.filter((v) => v.level !== "ok");
+  const pair = config.psuCount === 2 && config.redundancy === "1+1";
+  const mode = config.psuMode ?? "shared";
+  const sleepW = config.psuSleepW ?? 0;
 
   return (
     <div className="an-panel">
@@ -158,6 +167,87 @@ export function BuildPanel({
           {PSU_CAPACITIES.map((c) => <option key={c} value={c}>{c} W</option>)}
         </select>
       </Row>
+      {pair && (
+        <Row label={pick(level, { std: "PSU mode", novice: "Power supply mode" })}>
+          <select
+            className="psu-mode"
+            value={mode}
+            onChange={(e) => set({ psuMode: e.target.value as ServerConfig["psuMode"] })}
+          >
+            <option value="shared">{level <= 2 ? "Share: each supply does half the work" : "Shared load"}</option>
+            <option value="hot-spare">{level <= 2 ? "Hot spare: one works, the other sleeps" : "Hot spare"}</option>
+          </select>
+        </Row>
+      )}
+      {pair && mode === "hot-spare" && (
+        <>
+          <Row label={pick(level, { std: "Primary PSU", novice: "Which supply stays awake" })}>
+            <select
+              className="psu-primary"
+              value={config.primaryPsu ?? "psu-a"}
+              onChange={(e) => set({ primaryPsu: e.target.value as ServerConfig["primaryPsu"] })}
+            >
+              <option value="psu-a">PSU 1</option>
+              <option value="psu-b">PSU 2</option>
+            </select>
+          </Row>
+          <Row label={`${pick(level, { std: "Sleeping PSU draw", novice: "Power the sleeping supply uses" })} (${sleepW} W)`}>
+            <input
+              className="psu-sleep-draw"
+              type="range" min={0} max={20} step={1}
+              value={sleepW}
+              onChange={(e) => set({ psuSleepW: +e.target.value })}
+            />
+          </Row>
+          {hotSpare && (
+            <div className="mini hot-spare-note">
+              {level <= 2
+                ? `The sleeping supply wakes when the server draws more than ${hotSpare.wakeW.toFixed(0)} W, and one goes back to sleep below ${hotSpare.sleepW.toFixed(0)} W. `
+                : `Wakes above ${hotSpare.wakeW.toFixed(0)} W DC, sleeps again below ${hotSpare.sleepW.toFixed(0)} W (Dell's defaults: 50% and 20% of one rating). `}
+              {sleepW === 0
+                ? "Dell publishes no figure for the sleeping supply's own draw; 0 W is a placeholder. Raise it to see how few watts cancel the saving."
+                : hotSpare.neverPays
+                  ? `At ${sleepW} W the sleeping supply uses more than hot spare saves at any load below the wake point.`
+                  : `At ${sleepW} W (an assumption, not a Dell figure) hot spare costs more than sharing below ${hotSpare.breakEvenW.toFixed(0)} W DC and saves above it.`}
+            </div>
+          )}
+        </>
+      )}
+
+      <Row label={pick(level, { std: "Fan controller", novice: "How the fan speed is decided" })}>
+        <select
+          className="fan-controller"
+          value={config.fanController ?? "integral"}
+          onChange={(e) => set({ fanController: e.target.value as ServerConfig["fanController"] })}
+        >
+          {CONTROLLERS.map((c) => (
+            <option key={c} value={c}>{controllerName(c, level <= 2)}</option>
+          ))}
+        </select>
+      </Row>
+      <Row label={`${pick(level, { std: "Sensor lag", novice: "Delay before the temperature reading updates" })} (${config.sensorLagS ?? 0} s)`}>
+        <input
+          className="sensor-lag"
+          type="range" min={0} max={10} step={1}
+          value={config.sensorLagS ?? 0}
+          onChange={(e) => set({ sensorLagS: +e.target.value })}
+        />
+      </Row>
+      <Row label={`${pick(level, { std: "Fan lag", novice: "Delay before the fans reach a new speed" })} (${config.fanLagS ?? 0} s)`}>
+        <input
+          className="fan-lag"
+          type="range" min={0} max={10} step={1}
+          value={config.fanLagS ?? 0}
+          onChange={(e) => set({ fanLagS: +e.target.value })}
+        />
+      </Row>
+      {((config.sensorLagS ?? 0) > 0 || (config.fanLagS ?? 0) > 0) && (
+        <div className="mini fan-lag-note">
+          {level <= 2
+            ? "These delays are made up for teaching: Dell does not publish how fast its fan readings update or how quickly its fans change speed. Try the default rule with 2 s and 3 s, then a PI rule."
+            : "Illustrative lags, not published iDRAC figures. With 2 s + 3 s the integral law loses its phase margin and swings between the speed limits; both PIs settle."}
+        </div>
+      )}
 
       <h2 style={{ marginTop: 12 }}>Configuration rules</h2>
       {problems.length === 0 && (

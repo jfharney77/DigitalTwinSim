@@ -24,7 +24,9 @@ from app.models import Scenario
 from app.presets import GUIDED_SCENARIOS
 from twinkit.units import MATH_SHIM, Q, TwinUnits, check_engine, shortened
 
-MODULES = ("engine", "linkphy", "rocecc", "ecmp")
+# ``twinkit.linkphy`` is named whole: it moved out of the app (DCI-033), and
+# ``check_engine`` imports a dotted name as written.
+MODULES = ("engine", "twinkit.linkphy", "rocecc", "ecmp")
 
 SPEC = TwinUnits(
     scenario_units={
@@ -32,7 +34,7 @@ SPEC = TwinUnits(
         "SimEvent.value": lambda ev: "dB" if ev.action == "gray-failure" else None,
     },
     # The FEC's bits are Bernoulli trials here, not amounts of information:
-    # linkphy.py:127 and :131 raise a per-bit survival probability to the
+    # twinkit/linkphy.py:135 and :139 raise a per-bit survival probability to the
     # power of bits_per_symbol, which needs a pure count. HARNESS: with
     # "bits per symbol" left as information bits (the vocabulary's ``bit``)
     # that exponent cannot be expressed, so the symbol width is a count and
@@ -62,7 +64,12 @@ SPEC = TwinUnits(
         # subtracting it from demand, which is right.
         "CongestionEpisode.paused_capacity_gbps": "Gb",
     },
-    unitless_fields={"oversub_ratio", "min_delivered_ratio"},
+    unitless_fields={
+        "oversub_ratio", "min_delivered_ratio",
+        # DCI-106 and DCI-109: queue and completion-time factors, x an idle link.
+        "link_queue_mult", "keep_cost_mean", "keep_cost_max", "keep_cost",
+        "drain_cost",
+    },
 )
 
 
@@ -70,7 +77,7 @@ class _FsumMath:
     """``math`` for one module, with a unit-aware ``fsum``.
 
     HARNESS: twinkit's math shim has no ``fsum``, so ``math.fsum`` of
-    quantities (rocecc.py:98, ecmp.py:135, linkphy.py:163 and others) falls
+    quantities (rocecc.py:98, ecmp.py:135, twinkit/linkphy.py:171 and others) falls
     through to the real ``fsum``, which calls ``float()`` on each term and
     raises. Here the terms are added as quantities (so unlike terms still
     fail) and the number is the real ``fsum``'s, so the float run is
@@ -96,7 +103,7 @@ class _FsumMath:
 
 @contextmanager
 def _fsum_aware() -> Iterator[None]:
-    mods = [importlib.import_module(f"app.{m}") for m in MODULES]
+    mods = [importlib.import_module(m if "." in m else f"app.{m}") for m in MODULES]
     saved = [(m, m.math) for m in mods if getattr(m, "math", None) is math]
     for m, _ in saved:
         m.math = _FsumMath(m)

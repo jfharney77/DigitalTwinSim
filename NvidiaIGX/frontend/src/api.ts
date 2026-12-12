@@ -3,6 +3,8 @@ import type {
   ScenarioInfo,
   CatalogCategory,
   FrameResponse,
+  HeartbeatInputs,
+  HeartbeatResponse,
   BoardAnatomy,
   UseCase,
 } from "./types";
@@ -62,5 +64,46 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+// The heartbeat window priced both ways (DCI-149). Defaults send no extra
+// parameter, so the default request is the snapshotted one.
+const HEARTBEAT_DEFAULTS: HeartbeatInputs = {
+  windowMode: "fixed",
+  model: "independent",
+  periodMs: 10,
+  beats: 3,
+  q: 0.001,
+  pauseRatePerS: 1,
+  pauseMeanMs: 2,
+  targetPerYear: 1,
+  histogram: "",
+  histogramHours: 1,
+};
+const HEARTBEAT_PARAM: Record<keyof HeartbeatInputs, string> = {
+  windowMode: "window_mode",
+  model: "model",
+  periodMs: "period_ms",
+  beats: "beats",
+  q: "q",
+  pauseRatePerS: "pause_rate_per_s",
+  pauseMeanMs: "pause_mean_ms",
+  targetPerYear: "target_per_year",
+  histogram: "histogram",
+  histogramHours: "histogram_hours",
+};
+
+export { HEARTBEAT_DEFAULTS };
+
+export async function fetchHeartbeat(inputs: HeartbeatInputs): Promise<HeartbeatResponse> {
+  let extra = "";
+  for (const k of Object.keys(HEARTBEAT_PARAM) as (keyof HeartbeatInputs)[]) {
+    if (inputs[k] !== HEARTBEAT_DEFAULTS[k]) {
+      extra += `&${HEARTBEAT_PARAM[k]}=${encodeURIComponent(String(inputs[k]))}`;
+    }
+  }
+  const r = await apiFetch(url("/heartbeat") + extra);
+  if (!r.ok) throw new Error(`heartbeat ${r.status}`);
   return r.json();
 }

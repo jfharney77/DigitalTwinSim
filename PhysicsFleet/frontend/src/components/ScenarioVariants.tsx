@@ -14,6 +14,8 @@ interface Row {
   exposureDays: number;
   deploys: number;
   deployHours: number;
+  blast?: number;
+  blastExpected?: number;
 }
 
 export function ScenarioVariants({
@@ -40,6 +42,8 @@ export function ScenarioVariants({
           exposureDays: r.summary.exposureDays,
           deploys: r.summary.workloadsDeployed,
           deployHours: r.summary.deployHours,
+          blast: r.summary.blastRadiusNodes,
+          blastExpected: r.summary.blastRadiusExpected,
         })),
       ),
     )
@@ -56,6 +60,7 @@ export function ScenarioVariants({
   if (guided.variants.length === 0) return null;
   const showExposure = rows.some((r) => r.exposureDays > 0);
   const showDeploys = rows.some((r) => r.deploys > 0);
+  const showBlast = rows.some((r) => r.blast !== undefined);
   const same = (a: FleetConfig, b: FleetConfig) =>
     JSON.stringify(a) === JSON.stringify(b);
   const days = guided.scenario.durationD;
@@ -70,6 +75,7 @@ export function ScenarioVariants({
             <th>admin-hours total</th>
             {showDeploys && <th>deploys · hours</th>}
             {showExposure && <th>exposure days</th>}
+            {showBlast && <th>nodes hit · expected (illustrative)</th>}
           </tr>
         </thead>
         <tbody>
@@ -85,6 +91,9 @@ export function ScenarioVariants({
               <td>{r.hoursTotal.toFixed(1)}</td>
               {showDeploys && <td>{r.deploys} · {r.deployHours.toFixed(1)} h</td>}
               {showExposure && <td>{r.exposureDays}</td>}
+              {showBlast && (
+                <td>{r.blast === undefined ? "—" : `${r.blast} · ${r.blastExpected}`}</td>
+              )}
             </tr>
           ))}
         </tbody>

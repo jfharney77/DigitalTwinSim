@@ -149,6 +149,43 @@ class FabricState(CamelModel):
     cycle_cost: int = 1
 
 
+class CreditFabricState(FabricState):
+    """A step of the credit-flow model (DCI-148; ``app/slowdrain.py``). Served
+    only by ``GET /api/slowdrain``, so ``GET /api/fabric`` is unchanged."""
+
+    # Share of time each switch port toward a device held no transmit credit,
+    # in percent. The slow device's port sits near 98 %; the victim's near 0.
+    tx_credit_zero_pct: dict[str, float] = Field(default_factory=dict)
+    # The same signal as Fabric OS would count it: ticks per second at zero
+    # credit (tick resolution an estimate).
+    tx_credit_zero_ticks_per_sec: dict[str, int] = Field(default_factory=dict)
+    # Flows below their demand: what a throughput-drop alarm would flag.
+    flows_below_demand: list[str] = Field(default_factory=list)
+    # What relieves the victim where it meets the slow device, and why.
+    remedy: str = ""
+    # Cumulative frames discarded at the hold time (stuck regime only).
+    frames_discarded_hold_time: int = Field(default=0, ge=0)
+
+
+class SlowDrainModel(CamelModel):
+    """The figures the credit model used, with their status."""
+
+    model: str
+    scenario: str
+    line_gbps: float
+    credits: int
+    hold_time_ms: float
+    zero_credit_tick_us: float
+    drain_gbps: float
+    interleave: str
+    notes: list[str]
+
+
+class SlowDrainResponse(CamelModel):
+    trace: list[CreditFabricState]
+    model: SlowDrainModel
+
+
 class Zone(CamelModel):
     """One zone of the active zone set, served so the UI shows the rule the
     counters are computed from."""

@@ -13,6 +13,7 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { BoardView } from "./components/BoardView";
 import { FrameControls } from "./components/FrameControls";
+import { WindowPanel } from "./components/WindowPanel";
 import { FrameCounters } from "./components/FrameCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -504,6 +505,7 @@ export function App() {
               frameLedger={ledgers.frame}
               stopLedger={ledgers.stop}
             />
+            {scenario === DEFAULT_SCENARIO && <WindowPanel />}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

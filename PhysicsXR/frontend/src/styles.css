@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -588,10 +575,6 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .scenario-narration { margin-top: 8px; line-height: 1.5; }
 .scenario-narration p { margin: 0 0 6px; }
 .scenario-question { font-weight: 600; color: var(--dell-blue); }
-.flow-slow line { stroke-dashoffset: 0; animation: flowdash 3s linear infinite; }
-.flow-mid line { animation: flowdash 1.5s linear infinite; }
-.flow-fast line { animation: flowdash 0.6s linear infinite; }
-@keyframes flowdash { to { stroke-dashoffset: -9; } }
 
 /* Phone width: let the header wrap instead of pushing the reading-level
    control past the right edge (it caused horizontal page scroll at 390px). */
@@ -604,3 +587,26 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 /* Playback row: the warmed-up toggle sits beside Restart run. */
 .app.dell .warm-toggle { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
 .app.dell .filter-changed { color: var(--dell-blue); }
+
+/* --- Spares kit (DCI-074) --- */
+.spares-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.spares-inputs input[type="number"] {
+  background: var(--die);
+  color: var(--txt);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.spares-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+.spares-table th { text-align: left; font-weight: 600; font-size: 10px; color: var(--txt-dim); padding: 4px 6px 4px 0; vertical-align: bottom; }
+.spares-table td { padding: 5px 6px 5px 0; vertical-align: top; }
+.spares-table th:not(:first-child), .spares-table td:not(:first-child) { text-align: right; padding-right: 0; padding-left: 6px; }
+.spares-count { color: var(--txt-dim); font-size: 10px; }
+.spares-keep { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.spares-why, .spares-lever { margin-top: 8px; }
+.spares-caveats { margin-top: 10px; }
+.spares-caveats p { margin: 0 0 4px; }

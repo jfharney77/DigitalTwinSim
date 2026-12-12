@@ -22,7 +22,7 @@ from fastapi.testclient import TestClient
 from hypothesis import given
 from hypothesis import strategies as st
 
-from app import linkphy
+from twinkit import linkphy
 from app.constants import value as C
 from app.engine import oversub_ratio, simulate
 from app.main import app
@@ -58,6 +58,8 @@ ACTIONS = {
     # The value is the sick link's margin in dB; the engine clamps it to +-3.
     "gray-failure": {"value": st.one_of(st.none(), st.floats(-4.0, 4.0))},
     "clear-gray": {},
+    "drain-gray": {},
+    "undrain-gray": {},
     "toggle-adaptive": {},
     "toggle-sharp": {},
     "kill-psu": {},

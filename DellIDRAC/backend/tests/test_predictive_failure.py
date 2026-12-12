@@ -392,7 +392,7 @@ def test_every_step_is_leveled_and_free_of_em_dashes(trace):
 
 
 def test_the_scenario_cites_dell_and_says_what_is_illustrative():
-    assert SCENARIO_IDS[-1] == SCENARIO
+    assert SCENARIO in SCENARIO_IDS
     info = next(s for s in SCENARIOS if s.id == SCENARIO)
     assert info.phases == PHASES
     assert len(info.sources) >= 5

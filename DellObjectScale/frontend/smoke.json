@@ -22,6 +22,29 @@
       }
     },
     {
+      "hash": "#step=1",
+      "name": "step-1-three-copies",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".chunk-overlay[data-step='1']",
+        ".chunk-copy[data-node='1']",
+        ".chunk-copy[data-node='3']",
+        ".region-hollow[data-map-region='dn-9']",
+        ".region-hollow[data-map-region='dn-16']"
+      ],
+      "text": [
+        "one open chunk, 3 whole copies \u00b7 any 2 nodes may fail",
+        "n9 to n16 join at rebalance",
+        "coding fragment"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
       "hash": "#phase=shard",
       "name": "phase-shard",
       "svg": true,
@@ -31,6 +54,31 @@
       "text": [
         "The whole key is hashed once: partition 76 of 128, and no directory is opened",
         "lookups a directory tree would need"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=4",
+      "name": "step-4-sixteen-pips",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".chunk-overlay[data-step='4']",
+        ".chunk-pip-data[data-fragment='1'][data-node='1']",
+        ".chunk-pip-data[data-fragment='9'][data-node='1']",
+        ".chunk-pip-coding[data-fragment='16'][data-node='8']",
+        ".chunk-ring[data-node='1']",
+        ".chunk-ring[data-node='8']",
+        ".region-hollow[data-map-region='dn-9']"
+      ],
+      "text": [
+        "the first sealed chunk, 16 fragments \u00b7 any 2 nodes may fail",
+        "\u00d72",
+        "n9 to n16 join at rebalance"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -62,14 +110,87 @@
       ]
     },
     {
+      "hash": "#step=9",
+      "name": "step-9-half-move",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".chunk-overlay[data-step='9']",
+        ".chunk-pip[data-fragment='9'][data-node='9'][data-moved='true']",
+        ".chunk-pip-coding[data-fragment='16'][data-node='16']",
+        ".chunk-arc[data-from='1'][data-to='9'] rect",
+        ".chunk-arc[data-from='8'][data-to='16'] rect",
+        ".rb-panel[data-order='chunk']",
+        ".rb-table tr.rb-own[data-order='chunk']",
+        ".rb-table tr[data-order='index']",
+        ".rb-chart polyline[data-order='random']",
+        ".rb-stat"
+      ],
+      "text": [
+        "one chunk of 3,750,000, 16 fragments \u00b7 any 4 nodes may fail",
+        "half the fragments move, no key changes: 30,000,000 moved, 0 keys changed",
+        "320 TB to move: 40 TB out of each of the 8 old nodes",
+        "that takes 22.2 hours",
+        "illustrative; Dell publishes no Smart Rebalance rate",
+        "20.8 h",
+        "19.8 h",
+        "11.1 h",
+        "time to move it (illustrative rate)",
+        "11.1 h by chunk"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=10",
       "name": "step-10",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".chunk-overlay[data-step='10']",
+        ".chunk-pip[data-fragment='16'][data-node='16']",
+        ".rb-panel"
       ],
       "text": [
-        "Three years on, GET by the same key: one lookup, 12 data fragments"
+        "Three years on, GET by the same key: one lookup, one fragment",
+        "one chunk of 3,750,000, 16 fragments \u00b7 any 4 nodes may fail"
+      ]
+    },
+    {
+      "hash": "#step=11",
+      "name": "step-11-wide-read",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".rt-panel[data-slow='node']",
+        ".rt-table tr.rt-own[data-option='eager-4']",
+        ".rt-stat"
+      ],
+      "text": [
+        "A 128 MB read waits for its slowest fragment",
+        "The slowest fragment sets the read",
+        "92.1 T",
+        "not documented ObjectScale behaviour",
+        "The 4 MB frame touches 1 fragment"
+      ],
+      "play": {
+        "click": "input[name='rt-slow'][value='none']",
+        "watch": ".rt-lead",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/slowest-fragment-sets-the-read",
+      "name": "tour-wide-read",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The slowest fragment sets the read"
       ]
     },
     {
@@ -78,8 +199,9 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell ObjectScale · object path",
-        "Sources"
+        "Dell ObjectScale \u00b7 object path",
+        "Sources",
+        "whole copy, while the chunk is open"
       ]
     },
     {
@@ -88,7 +210,8 @@
       "text": [
         "Categories",
         "The flat namespace",
-        "Where it lives"
+        "Where it lives",
+        "Rebalance order (illustrative)"
       ]
     },
     {
@@ -97,6 +220,16 @@
       "text": [
         "Build sheet",
         "What you get"
+      ]
+    },
+    {
+      "hash": "#usecases/growing-a-training-lake",
+      "name": "usecase-rebalance",
+      "text": [
+        "Growing a 480 TB training lake",
+        "320 TB, 40 TB per node",
+        "22.2 hours at 500 MB/s per new node (illustrative rate)",
+        "Build sheet"
       ]
     },
     {
@@ -139,7 +272,9 @@
       "name": "compare",
       "svg": true,
       "visible": [
-        ".compare-pane svg >> visible=true"
+        ".compare-pane svg >> visible=true",
+        ".compare-pane .chunk-overlay >> visible=true",
+        ".compare-pane .chunk-caption-joins >> visible=true"
       ],
       "text": [
         "Both maps show the same step",

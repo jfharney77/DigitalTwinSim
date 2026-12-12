@@ -315,3 +315,73 @@ export interface FrontierResponse {
   defaultP99TargetMs: number;
   models: FrontierArrivalModel[];
 }
+
+// GET /api/generate (backend/app/generate.py, DCI-119).
+export interface GenerateRun {
+  batchingStrategy: string;
+  tritonMaxBatchSize: number;
+  load: number;
+  requests: number;
+  tokens: number;
+  tokensServed: number;
+  requestsDropped: number;
+  occupancy: number;
+  tokensPerS: number;
+  meanS: number;
+  p99S: number;
+  meanShortS: number;
+  meanLongS: number;
+  meanTtftS: number;
+}
+
+export interface KvRun {
+  batchSchedulerPolicy: string;
+  maxTokensInPagedKvCache: number;
+  run: GenerateRun;
+  meanCacheTokens: number;
+  peakCacheTokens: number;
+  meanLiveSequences: number;
+  pauses: number;
+  recomputedTokens: number;
+}
+
+export interface SlotSegment {
+  start: number;
+  steps: number;
+  request: number;
+}
+
+export interface SlotStrip {
+  batchingStrategy: string;
+  tritonMaxBatchSize: number;
+  steps: number;
+  rows: SlotSegment[][];
+  emptyCells: number;
+}
+
+export interface GenerateResponse {
+  note: string;
+  config: {
+    weightBytes: number;
+    kvBytesPerToken: number;
+    hbmBytesPerS: number;
+    promptTokens: number;
+    replyMin: number;
+    replyMax: number;
+    maxTokens: number;
+    shortReply: number;
+    stepMs8: number;
+    stepMs32: number;
+    expectedOccupancy8: number;
+    expectedOccupancy32: number;
+    saturatedRequests: number;
+    openLoopRequests: number;
+    kvTokens: number;
+    kvBatch: number;
+    kvLoad: number;
+  };
+  saturated: GenerateRun[];
+  openLoop: GenerateRun[];
+  kv: KvRun[];
+  strips: SlotStrip[];
+}

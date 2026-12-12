@@ -264,7 +264,7 @@ export function DieView({
                 }
               />
             )}
-            <text x={x + 10} y={y + 56} fill="#46566e" fontSize={9}>
+            <text x={x + 10} y={y + 56} fill="#738db4" fontSize={9}>
               {active}/{coresPerSMCount} lanes
             </text>
             {smHasMma(idx) && (
@@ -334,7 +334,7 @@ export function DieView({
               fill="#16203040"
               stroke="#243042"
             />
-            <text x={x + 12} y={y + 37} fill="#46566e" fontSize={8}>
+            <text x={x + 12} y={y + 37} fill="#738db4" fontSize={8}>
               shared mem
             </text>
             {/* warp scheduler tick */}
@@ -424,7 +424,7 @@ export function DieView({
         fill={memFill}
         stroke="#2b3a4f"
       />
-      <text x={mx + 6} y={memY - 6} fill="#4f7cff" fontSize={11} letterSpacing="2">
+      <text x={mx + 6} y={memY - 6} fill="#6b93ff" fontSize={11} letterSpacing="2">
         {profile.memory.label}
       </text>
     </g>
@@ -448,7 +448,7 @@ export function DieView({
         stroke="#1f2935"
         strokeWidth={2}
       />
-      <text x={gx} y={34} fill="#3a4a60" letterSpacing="4" fontSize={11}>
+      <text x={gx} y={34} fill="#6581a7" letterSpacing="4" fontSize={11}>
         {label}
       </text>
       {profile.hasL2Bus && (
@@ -462,7 +462,7 @@ export function DieView({
             fill="#141d2c"
             stroke="#243042"
           />
-          <text x={gx + 10} y={82} fill="#5a6b82" fontSize={11}>
+          <text x={gx + 10} y={82} fill="#7288a5" fontSize={11}>
             L2 CACHE · INTERCONNECT
           </text>
         </>
@@ -470,7 +470,7 @@ export function DieView({
       {mem}
       {sms}
       {detail}
-      <text x={gx} y={H - 12} fill="#3a4a60" fontSize={10}>
+      <text x={gx} y={H - 12} fill="#6581a7" fontSize={10}>
         {sm.rows * sm.cols} SM · {coresPerSMCount} cores each = {totalCores} lanes
         {dense ? " · aggregate view (per-SM tiles)" : ""}
       </text>

@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://docs.ansible.com/ansible/latest/collections/dellemc/openmanage/ome_firmware_module.html",
+  "label": null,
+  "publisher": "docs.ansible.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "schedule: RebootNow or StageForNextReboot; reboot_type: GracefulReboot, GracefulRebootForce, PowerCycle; no concurrency limit described"
+  ],
+  "citedIn": [
+   "backend/app/windows.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/lp/dt/open-manage-enterprise",
   "label": "Dell — OpenManage Enterprise product page (Dell's performance claims)",
   "publisher": "dell.com",
@@ -85,6 +98,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000144728/how-to-create-a-firmware-baseline-and-update-firmware-in-dell-emc-openmanage-enterprise-ome",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Update Now, Schedule Later and Stage for next server reboot are the update job's options; no concurrency or rolling-by-group setting is described"
+  ],
+  "citedIn": [
+   "backend/app/windows.py"
   ]
  },
  {

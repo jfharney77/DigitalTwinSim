@@ -26,14 +26,137 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/kbdoc/en-gq/000202221/powervault-me5-degradation-of-sequential-write-performance-warning-message-when-creating-a-disk-group",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "'The controllers allocate virtual volume storage in 4-MiB pages' (cache_page_mib, DCI-094)"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000426601/powervault-me5-me52-pool-and-disk-group-selection-guidance",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "ADAPT recommended for 'fastest rebuild times'; read-cache disk groups listed under virtual pools; last modified 10 Sep 2026 (DCI-089)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/adapt-reconstruction?guid=guid-a1a419e5-4e5b-4a2e-886a-3bc80e496227&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "ADAPT reconstruction starts at once into spare capacity; critical stripes are repaired first in a faster phase; REFT when no spare space is left (DCI-089, MODEL.md)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/adapt?guid=guid-8e800f7c-0e67-41fa-aaec-cd2cc976b983&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "ADAPT spare capacity defaults to the sum of the largest two disks; spare disks not used; one drive type, capacities within a factor of two; a disk replaced in the same slot joins the group (DCI-089)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/validation.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/quick-rebuild?guid=guid-44252900-74a2-456c-8517-e1a8d07b4a51&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "quick rebuild reconstructs stripes holding user data first; applies to all RAID levels of virtual disk groups including ADAPT (DCI-089, allocated_pct)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/raid-levels?guid=guid-9b165030-450e-494c-ab4e-42639880d166&lang=en-us",
   "label": null,
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "ADAPT 'Requires minimum of 12 disks', '12–128 total', 8+2 or 16+2 stripe width, built-in spare capacity (DCI-089)"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/validation.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/read-cache-disk-groups?guid=guid-7661132f-8f28-4b15-bc8e-386695f22784&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "'Only a single read-cache disk group may exist within a pool'; 'Read cache does not add to the overall capacity of the pool'; resize by remove and re-add (DCI-094)"
+  ],
+  "citedIn": [
+   "backend/app/validation.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/spares?guid=guid-e84c3178-af97-46c7-9623-877735b0b24d&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "'ADAPT disk groups do not use global spares or dynamic spares' (DCI-089)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/validation.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/ssd-read-cache?guid=guid-87bfe075-0eeb-4d0c-a30e-0e98249b5ffb&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "one or two SSDs (NRAID or RAID 0), 'maximum usable capacity of 4TB', contents cleared on controller restart or failover, not allowed with a flash tier, hot pages only (DCI-094)"
+  ],
+  "citedIn": [
+   "backend/app/validation.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-ie/products/storage/technical-support/h19551-dell-powervault-me5-series-storage-system-best-practices-wp.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [
+   "'16+2 can only be selected with a minimum of 20 drives', as quoted by DCI-089; the PDF answered HTTP 403 on 2026-12-10 and was not re-read"
+  ],
+  "citedIn": [
+   "backend/app/validation.py"
   ]
  },
  {

@@ -96,6 +96,9 @@ def test_api_surface_snapshot() -> None:
         "/api/live/sessions/{session_id}/trace",
         "/api/live/stream",
         "/api/measurements",
+        # DCI-118: the droop what-if and the ladder list, 26 -> 28.
+        "/api/pdn",
+        "/api/pdn/ladders",
         "/api/profiles",
         "/api/profiles/default",
         "/api/simulate",
@@ -106,4 +109,6 @@ def test_api_surface_snapshot() -> None:
         "/api/tour/recordings/{lesson_id}",
         # DCI-005: the autotuner, the deliberate 25 -> 26 addition.
         "/api/tune",
+        # DCI-133: the wear planner, 28 -> 29.
+        "/api/wear/plan",
     ]

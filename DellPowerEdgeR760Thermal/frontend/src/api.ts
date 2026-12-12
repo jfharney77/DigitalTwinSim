@@ -6,6 +6,7 @@ import type {
   ConfigPreset,
   ConstantsResponse,
   Explain,
+  FanLoopResponse,
   GuidedScenario,
   Scenario,
   SimResponse,
@@ -77,5 +78,17 @@ export async function fetchAirField(scenario: Scenario): Promise<AirFieldRespons
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`airfield ${r.status}`);
+  return r.json();
+}
+
+// Why the fans hunt (DCI-098): the scenario under each fan controller. A
+// separate request so /api/simulate stays exactly what it was.
+export async function fetchFanLoop(scenario: Scenario): Promise<FanLoopResponse> {
+  const r = await apiFetch(url("/fanloop"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(scenario),
+  });
+  if (!r.ok) throw new Error(`fanloop ${r.status}`);
   return r.json();
 }

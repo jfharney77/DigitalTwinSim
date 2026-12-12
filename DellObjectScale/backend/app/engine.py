@@ -46,7 +46,7 @@ from __future__ import annotations
 
 from .anatomy import INITIAL_NODES, LINKS, NODE_COUNT
 from .leveling import L
-from .models import KeyRow, ObjectState
+from .models import KeyRow, ObjectState, SampleChunk
 
 # --- the object, the bucket, the question ------------------------------------
 
@@ -248,6 +248,29 @@ def fragments_moved(chunk: int, before: int, after: int) -> int:
     return sum(a != b for a, b in zip(placement(chunk, before), placement(chunk, after)))
 
 
+#: The chunk the map draws: the trace's first.
+SAMPLE_CHUNK = 0
+
+
+def sample_chunk(nodes: int, chunks_sealed: int, mirror_copies: int,
+                 grown_from: int | None = None) -> SampleChunk:
+    """Where the trace's first chunk sits: three whole copies while it is
+    open, sixteen fragments once it is sealed, and, on the step that grows
+    the cluster from ``grown_from`` nodes, which fragments left which node.
+    Everything comes from ``mirror_nodes()`` and ``placement()``."""
+    sealed = chunks_sealed > 0
+    now = placement(SAMPLE_CHUNK, nodes) if sealed else []
+    was = placement(SAMPLE_CHUNK, grown_from) if sealed and grown_from else now
+    moved = [i for i, (a, b) in enumerate(zip(was, now)) if a != b]
+    return SampleChunk(
+        mirror_nodes=(mirror_nodes(SAMPLE_CHUNK, nodes)
+                      if mirror_copies > 0 and not sealed else []),
+        fragment_nodes=now,
+        moved_fragments=[i + 1 for i in moved],
+        moved_from=[was[i] for i in moved],
+    )
+
+
 def object_table(keys: tuple[str, ...]) -> dict[str, int]:
     """Key to chunk id. Nothing about a node is in it."""
     return {key: i for i, key in enumerate(keys)}
@@ -380,7 +403,26 @@ def simulate() -> list[ObjectState]:
     moved = grown_chunks * moved_per_chunk
     renamed = keys_changed_by_rebalance(n0, n1)
     t_list = T_GROWN + 1 + asked_seconds
-    read_nodes = _dn(placement(0, n1)[:DATA_FRAGMENTS])
+    # The rebalance as a job (DCI-124). Imported here because rebalance.py
+    # is built on this module's placement and chunk arithmetic.
+    from .rebalance import plan as rebalance_plan
+
+    job = rebalance_plan(grown_chunks, n0, n1)
+    job_exposure = next(o.exposure_hours for o in job.orders if o.id == job.order)
+    # The two reads (DCI-138). Imported here: readtail.py is built on this
+    # module's chunk arithmetic.
+    from .readtail import (
+        SLOW_FACTOR, T_S_MS, TRACE_LOAD, frame_read, fragments_touched, read_stat, wide_read,
+    )
+
+    frame_plan = frame_read()
+    frame_nodes = _dn(placement(0, n1)[:fragments_touched(0, OBJECT_MB)])
+    wide = wide_read()
+    wide_stat = read_stat(wide)
+    wide_opt = next(o for o in wide.options if o.id == wide.choice)
+    one_more = next(o for o in wide.options if o.id == "eager-1")
+    wide_nodes = _dn(placement(0, n1)[:wide_opt.issued])
+    disk_ms = T_S_MS["disk"]
 
     def state(step: int, phase: str, t: int, *, objects: int, nodes: int,
               chunks: int, mirrors: int, frag_tol: int, node_tol: int,
@@ -413,6 +455,14 @@ def simulate() -> list[ObjectState]:
             search_ms=found_ms if found else 0,
             fragments_moved=moved if rebalanced else 0,
             keys_changed=renamed,
+            moved_tb=job.moved_tb if rebalanced else 0,
+            rebalance_hours=job.hours if rebalanced else 0.0,
+            rebalance_order=job.order if rebalanced else "",
+            exposure_hours=job_exposure if rebalanced else 0.0,
+            sample_chunk=sample_chunk(
+                nodes, chunks, mirrors,
+                grown_from=n0 if phase == "rebalance" else None,
+            ),
             **kw,
         )
 
@@ -1097,7 +1147,7 @@ def simulate() -> list[ObjectState]:
             mirrors=MIRROR_COPIES, frag_tol=coded, node_tol=tol1,
             key=(key_lookups, key_tree, part), asked=True, found=True,
             rebalanced=True,
-            label=f"Three years on, GET by the same key: one lookup, {DATA_FRAGMENTS} data fragments",
+            label="Three years on, GET by the same key: one lookup, one fragment",
             description=L(
                 novice=(
                     "Three years after it was stored, an application asks "
@@ -1110,8 +1160,8 @@ def simulate() -> list[ObjectState]:
                     "the same way: hash the whole name, section 76, one "
                     "lookup, which says which chunk. The second list says "
                     "where that chunk's pieces are, the system reads the "
-                    "12 data pieces from 12 nodes, and the picture comes "
-                    "back. The depth counter still reads 1. The sizes, "
+                    "one data piece the picture sits in, on node 1, and "
+                    "the picture comes back. The depth counter still reads 1. The sizes, "
                     "counts and times in this example are made-up round "
                     "numbers; the way it works is Dell's."
                 ),
@@ -1120,8 +1170,8 @@ def simulate() -> list[ObjectState]:
                     "the same key. The key hashes to partition 76 as it "
                     "did then; one lookup in the object table gives the "
                     "chunk id; the chunk table gives the fragments' "
-                    "current nodes; the 12 data fragments are read and "
-                    "the object returned. The data has been re-protected "
+                    "current nodes; the one data fragment holding the "
+                    "object's 4 MB is read and the object returned. The data has been re-protected "
                     "and moved since it was written and the key never "
                     "changed. Namespace depth is 1 and directories 0, as "
                     "at the start. All figures are illustrative."
@@ -1131,9 +1181,10 @@ def simulate() -> list[ObjectState]:
                     "it was written with. Hash, partition 76, one lookup: "
                     "the object table returns chunk 0 with an offset and "
                     "a length, the chunk table returns where that chunk's "
-                    "fragments are now, and the 12 data fragments are "
-                    "read from nodes 1 to 12. The 4 coding fragments are "
-                    "needed only if one of those is missing. Between PUT "
+                    "fragments are now, and the frame's 4 MB is read "
+                    "from the one data fragment it sits in, on node 1. "
+                    "The 4 coding fragments are needed only if that "
+                    "fragment is missing. Between PUT "
                     "and GET the bytes were mirrored, erasure coded and "
                     "moved, the bucket grew by eight orders of magnitude "
                     "and the cluster doubled, and none of it reached the "
@@ -1148,16 +1199,85 @@ def simulate() -> list[ObjectState]:
                     "GET same key at t + 3 years. partition 76 (owner "
                     "moved with the cluster; the partition did not). "
                     "lookupsPerKey = 1 -> chunk 0; chunk_table(16 nodes) "
-                    "-> data fragments on nodes 1-12; coding fragments on "
-                    "13-16 unread. namespaceDepth = 1, directories = 0, "
+                    "-> 4 MB at offset 0 lies in data fragment 1 (node "
+                    "1); fragmentsTouched = 1, plain read, coding "
+                    "fragments unread. namespaceDepth = 1, directories = 0, "
                     "keysChanged = 0 on every step. Illustrative figures."
                 ),
                 expert=(
-                    "GET, same key, 3 years on: one lookup, 12 data "
-                    "fragments. Depth 1. Illustrative."
+                    "GET, same key, 3 years on: one lookup, one "
+                    "fragment. Depth 1. Illustrative."
                 ),
             ),
-            active_regions=["client", "api", "router", NAMESPACE, "chunks", *read_nodes],
+            active_regions=["client", "api", "router", NAMESPACE, "chunks", *frame_nodes],
             cycle_cost=1,
+            read=read_stat(frame_plan),
+        ),
+        state(
+            11, "get-wide", T_GET + 1, objects=after, nodes=n1, chunks=grown_chunks,
+            mirrors=MIRROR_COPIES, frag_tol=coded, node_tol=tol1,
+            key=(key_lookups, key_tree, part), asked=True, found=True,
+            rebalanced=True,
+            label="A 128 MB read waits for its slowest fragment",
+            description=L(
+                novice=(
+                    f"Now a much bigger read: a 128 MB file used to train "
+                    f"an AI model, spread over all 12 data pieces on 12 "
+                    f"different nodes. The read is finished only when the "
+                    f"last piece arrives, so the slowest node decides how "
+                    f"long it takes. Here node {wide_stat.slow_node} is "
+                    f"{SLOW_FACTOR:g} times slower than the rest, perhaps "
+                    f"because a disk is retrying. One read in a hundred "
+                    f"then takes {wide.plain_p99:g} units of time or "
+                    f"more, where a unit is how long one piece takes to "
+                    f"read. Any 12 of the 16 pieces can rebuild the "
+                    f"data, so the system could also ask for spare "
+                    f"pieces and finish with the first 12 that arrive. "
+                    f"One spare brings the slow reads down to "
+                    f"{one_more.p99:g} units; {wide_opt.extra} spares "
+                    f"to {wide_opt.p99:g}. The spares are extra work for "
+                    f"every node, and for the small picture in the last "
+                    f"step they would mean reading 13 pieces to get one, "
+                    f"so it is read plainly. Dell does not say "
+                    f"ObjectScale does this; it is an option the coding "
+                    f"allows, and the numbers are made up."
+                ),
+                standard=(
+                    f"A 128 MB shard touches all 12 data fragments, so "
+                    f"the GET waits for the slowest node. Node "
+                    f"{wide_stat.slow_node} is {SLOW_FACTOR:g} times slow "
+                    f"at load {TRACE_LOAD:g}: p99 is {wide.plain_p99:g} "
+                    f"fragment times. Any 12 of 16 rebuild the chunk, so "
+                    f"one parity read cuts it to {one_more.p99:g} and "
+                    f"{wide_opt.extra} to {wide_opt.p99:g}, at load "
+                    f"{wide_opt.load:.2f}. The 4 MB frame touches one "
+                    f"fragment and is read plainly. Hedging is a design "
+                    f"option, not documented ObjectScale behaviour; "
+                    f"figures are illustrative."
+                ),
+                technical=(
+                    f"w = 12, rho = {TRACE_LOAD:g}, node "
+                    f"{wide_stat.slow_node} reads x{SLOW_FACTOR:g}. Plain "
+                    f"p99 = {wide.plain_p99:g} T_s (max of 12; M/M/1 per "
+                    f"node). Eager 12 + r, finish on the 12th: r = 1 "
+                    f"{one_more.p99:g}, r = {wide_opt.extra} "
+                    f"{wide_opt.p99:g} T_s at rho' = rho (12 + r) / 12 = "
+                    f"{wide_opt.load:.3f}. About "
+                    f"{wide.plain_p99 * disk_ms / 1000:.1f} s against "
+                    f"{wide_opt.p99 * disk_ms / 1000:.1f} s at an "
+                    f"estimated {disk_ms:g} ms T_s on disk. Frame: w = 1, "
+                    f"hedge load factor 13, plain. Not documented "
+                    f"ObjectScale behaviour."
+                ),
+                expert=(
+                    f"12-wide GET, one node x{SLOW_FACTOR:g}: p99 "
+                    f"{wide.plain_p99:g} T_s plain, {wide_opt.p99:g} "
+                    f"with {wide_opt.extra} parity reads. Design option; "
+                    f"illustrative."
+                ),
+            ),
+            active_regions=["client", "api", "router", NAMESPACE, "chunks", *wide_nodes],
+            cycle_cost=2,
+            read=wide_stat,
         ),
     ]

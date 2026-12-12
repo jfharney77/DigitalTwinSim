@@ -130,8 +130,24 @@ test("a capped hour: the power gauge is full and its cap is at the wall", () => 
   const c = byId(s).power;
   assert.ok(c.f > 0.9999, `f = ${c.f}`);
   assert.equal(c.atWall, true);
+  // The cap acts through the clock (DCI-084), and the gauge says how far.
+  assert.ok(s.clockFraction > 0.5 && s.clockFraction < 1, `clock ${s.clockFraction}`);
+  const pct = `${(s.clockFraction * 100).toFixed(0)}%`;
+  assert.equal(pct, "97%");
+  assert.equal(c.label, `at the wall, clock ${pct}`);
+  assert.equal(byId(s, 2).power.label, `at the power limit, clock ${pct}`);
+  assert.ok(c.aria.includes(`capped at ${pct} of full`), c.aria);
+});
+
+test("a linear cap leaves the clock out of the power gauge", () => {
+  const s = { ...FX.cappedHour, clockFraction: 1 };
+  const c = byId(s).power;
   assert.equal(c.label, "at the wall");
   assert.equal(byId(s, 2).power.label, "at the power limit");
+  assert.ok(c.aria.includes("utilization is cut"), c.aria);
+  // An uncapped hour never mentions the clock.
+  assert.equal(FX.fedHour.clockFraction, 1);
+  assert.ok(!byId(FX.fedHour).power.label.includes("clock"));
 });
 
 test("the cooling gauge says what it is at every level", () => {

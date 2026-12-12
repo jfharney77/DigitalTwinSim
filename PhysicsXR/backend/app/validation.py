@@ -12,12 +12,50 @@ tests exercise them directly.
 from __future__ import annotations
 
 from .constants import value as C
-from .engine import _accel_power, _cpu_power, _drive_power
+from .engine import (
+    _accel_power,
+    _cpu_power,
+    _drive_power,
+    _gpu_power,
+    double_wide_cards,
+    effective_psu_w,
+    fan_wall,
+    is_xr7620,
+)
 from .models import PLATFORM_TDP_TIERS, Scenario, ServerConfig, Validation
+from .xr7620_rules import (
+    FULL_LENGTH_CPU_MAX_W,
+    GPU_CABLE_MAX_W,
+    GPU_LABELS,
+    GPU_WATTS,
+    MAX_DOUBLE_WIDE,
+    READ_AS,
+    REAR_CPU_MAX_W,
+    caveat,
+    ceiling_c,
+    describe,
+)
+
+XR7620_SOURCE = (
+    "PowerEdge XR7620 Installation and Service Manual, {table} — "
+    + READ_AS + " on 2026-12-10"
+)
 
 
 def _max_theoretical_dc(cfg: ServerConfig) -> float:
     """Worst-case DC draw: everything at 100%, boost active, fans at max."""
+    if is_xr7620(cfg):
+        fans, fan_pmax_w, _ = fan_wall(cfg)
+        return (
+            2 * _cpu_power(cfg, 1.0, True, 1.0)
+            + _accel_power(cfg, 1.0, 1.0)
+            + _gpu_power(cfg, 1.0, 1.0)
+            + cfg.dimms * C("dimm_active_w")
+            + _drive_power(cfg, 1.0)
+            + cfg.io_card_w
+            + C("xr7620_platform_base_w")
+            + fans * fan_pmax_w
+        )
     return (
         _cpu_power(cfg, 1.0, True, 1.0)
         + _accel_power(cfg, 1.0, 1.0)
@@ -29,6 +67,111 @@ def _max_theoretical_dc(cfg: ServerConfig) -> float:
     )
 
 
+def _xr7620_rules(scenario: Scenario) -> list[Validation]:
+    """The XR7620's own rules: what Dell's tables say about the build."""
+    cfg, env = scenario.config, scenario.environment
+    out: list[Validation] = []
+
+    # The ceiling, the part that sets it, and the table.
+    c = ceiling_c(cfg, env.altitude_m)
+    text = describe(cfg, env.altitude_m)
+    if c.limit_c is None:
+        level, message = "error", text
+    elif env.inlet_c > c.limit_c:
+        level = "warning"
+        message = (
+            f"{text} {env.inlet_c:g} °C ambient is {env.inlet_c - c.limit_c:.1f} °C "
+            "over it. The simulator will run it; Dell does not support it."
+        )
+    else:
+        level, message = "ok", f"{text} {env.inlet_c:g} °C ambient is inside it."
+    out.append(Validation(
+        rule_id="xr7620-ceiling", level=level, message=message,
+        source=XR7620_SOURCE.format(table=c.table or "thermal restriction matrix")
+        + (f" ({caveat(c)})" if caveat(c) != READ_AS else ""),
+    ))
+
+    # GPU specifications: how many double-width cards, and what one cable carries.
+    cards = cfg.accels_double_wide
+    watts = GPU_WATTS[cfg.gpu_model]
+    name = GPU_LABELS[cfg.gpu_model]
+    if cards > MAX_DOUBLE_WIDE:
+        out.append(Validation(
+            rule_id="xr7620-cards", level="error",
+            message=(
+                f"{cards} double-width cards: the XR7620 takes "
+                f"{MAX_DOUBLE_WIDE} at most."
+            ),
+            source=XR7620_SOURCE.format(table="GPU specifications"),
+        ))
+    elif cards and watts > GPU_CABLE_MAX_W:
+        out.append(Validation(
+            rule_id="xr7620-cards", level="error",
+            message=(
+                f"The {name} draws {watts} W and a GPU power cable carries "
+                f"{GPU_CABLE_MAX_W} W at most."
+            ),
+            source=XR7620_SOURCE.format(table="GPU specifications"),
+        ))
+    else:
+        out.append(Validation(
+            rule_id="xr7620-cards", level="ok",
+            message=(
+                f"{cards} × {name} ({watts} W each) fits: two double-width "
+                f"cards at most, {GPU_CABLE_MAX_W} W per GPU power cable."
+                if cards else "No double-width card fitted."
+            ),
+            source=XR7620_SOURCE.format(table="GPU specifications"),
+        ))
+
+    # The A2 and L4 rows' processor conditions: Table 6 beside full-length
+    # cards (front), Table 9 on the rear-accessed side. A processor over the
+    # limit is a build the row does not support. A processor over 185 W with
+    # full-length cards but no small card is the ceiling's business
+    # (Table 4), not this rule's.
+    if cfg.accels_single_wide:
+        if cards and cfg.access == "front":
+            limit, table = FULL_LENGTH_CPU_MAX_W, "Table 6"
+            where = "beside full-length cards"
+        elif cfg.access == "rear" and not cards:
+            limit, table = REAR_CPU_MAX_W, "Table 9"
+            where = "on the rear-accessed side"
+        else:
+            limit = 0
+        if limit and cfg.cpu_tdp_w > limit:
+            out.append(Validation(
+                rule_id="xr7620-card-cpu", level="error",
+                message=(
+                    f"A2 or L4 cards {where} with {cfg.cpu_tdp_w} W processors: "
+                    f"{table} supports them only up to 35 °C with processors of "
+                    f"{limit} W or less."
+                ),
+                source=XR7620_SOURCE.format(table=table),
+            ))
+
+    # Power supplies on the model's 120 V feed.
+    if cfg.psu_capacity_w < C("xr7620_low_line_from_w"):
+        out.append(Validation(
+            rule_id="xr7620-psu", level="error",
+            message=(
+                f"{cfg.psu_capacity_w} W is not an XR7620 supply: Dell lists "
+                "1100 W, 1400 W and 1800 W units for it."
+            ),
+            source=XR7620_SOURCE.format(table="PSU specifications"),
+        ))
+    else:
+        out.append(Validation(
+            rule_id="xr7620-psu", level="ok",
+            message=(
+                f"On this model's 120 V feed a {cfg.psu_capacity_w} W supply "
+                f"delivers {effective_psu_w(cfg):.0f} W. The 1800 W unit needs "
+                "200 to 240 V and is not offered here."
+            ),
+            source=XR7620_SOURCE.format(table="PSU specifications"),
+        ))
+    return out
+
+
 def validate(scenario: Scenario) -> list[Validation]:
     cfg = scenario.config
     env = scenario.environment
@@ -36,7 +179,20 @@ def validate(scenario: Scenario) -> list[Validation]:
 
     # Rule 1 — the CPU tier must exist on the platform.
     tiers = PLATFORM_TDP_TIERS[cfg.platform]
-    if cfg.cpu_tdp_w not in tiers:
+    if is_xr7620(cfg):
+        legal = cfg.cpu_tdp_w in tiers
+        out.append(Validation(
+            rule_id="cpu-tier", level="ok" if legal else "error",
+            message=(
+                "CPU tier is one the twin carries for the XR7620 (two sockets)."
+                if legal else
+                f"{cfg.cpu_tdp_w} W is not a processor tier the twin carries "
+                f"for the XR7620: {', '.join(str(t) for t in tiers)} W, two "
+                "sockets."
+            ),
+            source=XR7620_SOURCE.format(table="processor wattages quoted in DCI-107"),
+        ))
+    elif cfg.cpu_tdp_w not in tiers:
         out.append(Validation(
             rule_id="cpu-tier",
             level="error",
@@ -157,9 +313,12 @@ def validate(scenario: Scenario) -> list[Validation]:
 
     # Rule 6 — PSU capacity vs worst-case draw (warn, don't block).
     max_dc = _max_theoretical_dc(cfg)
+    psu_w = effective_psu_w(cfg)
+    if is_xr7620(cfg):
+        psu_w = int(psu_w)
     budget = (
-        cfg.psu_capacity_w if cfg.redundancy == "1+1"
-        else cfg.psu_count * cfg.psu_capacity_w
+        psu_w if cfg.redundancy == "1+1"
+        else cfg.psu_count * psu_w
     )
     if max_dc > budget:
         out.append(Validation(
@@ -180,7 +339,20 @@ def validate(scenario: Scenario) -> list[Validation]:
         ))
 
     # Rule 7 — altitude derating advisory.
-    if env.altitude_m >= C("derate_start_m"):
+    if is_xr7620(cfg):
+        # The XR7620's altitude rule is per class and lives in its ceiling.
+        out.extend(_xr7620_rules(scenario))
+    elif double_wide_cards(cfg) != cfg.accels_double_wide:
+        out.append(Validation(
+            rule_id="double-wide", level="warning",
+            message=(
+                "Double-width cards are an XR7620 option. This platform has "
+                "no bay for them and the simulator ignores them."
+            ),
+            source="PowerEdge XR-Series spec sheet (Jan 2026) — XR8000 and "
+                   "XR4000 sleds take single-width cards",
+        ))
+    if not is_xr7620(cfg) and env.altitude_m >= C("derate_start_m"):
         above = env.altitude_m - C("derate_start_m")
         per_c = (
             C("derate_m_per_c_extended") if cfg.thermal_config == "extended"

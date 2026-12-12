@@ -11,7 +11,8 @@ from .anatomy import ANATOMY, INFERENCE_INTRO, INFERENCE_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, DeskAnatomy, InferenceResponse, UseCase
+from .models import CatalogCategory, DeskAnatomy, InferenceResponse, PlacementResponse, UseCase
+from .placement import placement_response
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -37,6 +38,13 @@ def get_inference(level: int = Level) -> InferenceResponse:
         ),
         level,
     )
+
+
+@app.get("/api/placement", response_model=PlacementResponse)
+def get_placement(level: int = Level) -> PlacementResponse:
+    """Fill the HBM by bytes read per token (DCI-154): the long-context
+    placements beside the trace. Opt-in; ``/api/inference`` is unchanged."""
+    return leveled(placement_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

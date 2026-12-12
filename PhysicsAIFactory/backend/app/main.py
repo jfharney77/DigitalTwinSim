@@ -11,7 +11,7 @@ from twinkit.api import Level, make_app
 
 from .anatomy import ANATOMY
 from .constants import CONSTANTS
-from .engine import simulate
+from .engine import simulate, soft_error_report
 from .leveling import leveled, leveled_all
 from .models import (
     Explain,
@@ -74,6 +74,7 @@ def _run(scenario: Scenario) -> SimResponse:
         trace=trace,
         log=log,
         summary=summary,
+        soft_errors=soft_error_report(scenario),
     )
 
 

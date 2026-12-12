@@ -171,6 +171,40 @@ Illustrative: the wear curves, every threshold value, the efficiency sensor
 and its noise, the detector, the log wording, the load and every day number.
 The guided tour narrates the bring-up only.
 
+## Scenario: which DIMM to replace (DCI-058)
+
+The fourth trace reads iDRAC's log of correctable memory errors (CEs). Twelve
+weeks on three DIMMs: A1 has one bad cell read often (40 CEs), B2 a bad row
+(6), A3 a bad bank that later spreads to other banks (7). The addresses, not
+the count, settle each device's fault mode in two or three events; the mode
+and a small Markov chain give the probability of an uncorrectable error (UE)
+over a horizon; and one action per DIMM follows: A3 is replaced, B2's row is
+repaired by post-package repair, A1 is kept. The derivation is in
+[`spec_memfault.md`](spec_memfault.md).
+
+- Deep link: `/#scenario=memory-ce-history` (`&phase=widening`, `&step=N`).
+  Phases: `quiet → first-errors → patterns → widening → verdict`, read from
+  the data, not the calendar.
+- API: `GET /api/bringup?scenario=memory-ce-history` adds `week` and `memory`
+  (per DIMM: CE count, per-device posterior, P(UE) and action for every growth
+  setting and horizon 1 to 5 years) to each step, and a `memfault` object (the
+  mode table, every parameter with its source) to the response. The panel's
+  horizon slider and growth toggle only pick precomputed entries.
+- Code: `app/memfault.py` (overlap, the chain by uniformisation, the
+  posterior, the recommendation) and `app/memhistory.py` (scripted faults,
+  trace, prose), pure. Frontend: `components/MemFaultPanel.tsx`.
+- Tests: `tests/test_memfault.py` reproduces the spec's three tables with its
+  illustrative fixture, checks overlap against a seeded Monte Carlo and
+  uniformisation against scaling and squaring, and pins the scenario's claim
+  that the DIMM with the most CEs is not the one replaced.
+
+Sourced: the DDR5 16 Gb x4 geometry (Micron's addendum), 25 FIT per device
+and the fault-mode mix (Sridharan et al., ASPLOS 2015, Hopper, DDR3), and
+post-package repair at the next reboot (Dell KB 000053203, DDR4 generation).
+Estimated: ten devices per codeword, device-correcting ECC, the growth rates,
+and the 0.1% threshold (a choice). The recommendation is the twin's model, not
+Dell's policy.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

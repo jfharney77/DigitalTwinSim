@@ -100,6 +100,29 @@ zero and leaves the wear ledger untouched.
   labelled "A dark scene — black costs nothing" and lights exactly the zones
   the trace says are emitting.
 
+
+## How fast a static HUD ages (DCI-143, `GET /api/aging`)
+
+The nit-hour ledger stays as the record of light delivered; the judgement of
+wear moved to `backend/app/aging.py` (derivation in [`AGING.md`](AGING.md)).
+Aging grows with brightness to the power n (1.7, an estimate), the emitter
+decays as a stretched exponential, and compensation keeps a zone on target by
+driving it harder until a 15% drive headroom (an estimate) runs out. The
+session's states carry `zoneDamage`, `zoneHeadroomLeft`, `zoneDeficit`,
+`visibleBurnIn` (false on every step) and `yearsToLimit`; the map draws a
+headroom gauge per zone, and a "Years of a static HUD" panel walks the
+`years-of-hud` scenario. On this model, with every constant an estimate:
+
+- the 250-nit HUD ages **11.3 times** faster than the 60-nit scene, where the
+  ledger says 4.2;
+- at four hours a day its compensation runs out in about 9.3 years and the
+  outline becomes visible about 11.5 years in; the scene takes about 106;
+- a 1,300-nit highlight held in place lasts 827 hours, where the ledger says
+  2,308.
+
+The dates scale with the twin's own 10,000-hour calibration at 300 nits; the
+ratios do not. No Dell or LG Display figure is used.
+
 ## Sourced, illustrative, unpublished
 
 **Sourced (reported by outlets opened for this twin; URLs in the anatomy

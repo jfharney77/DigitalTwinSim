@@ -37,7 +37,9 @@ class Constant(CamelModel):
 
 ArrayModel = Literal["ME5012", "ME5024"]
 DriveType = Literal["hdd-7.2k", "hdd-10k", "ssd"]
-RaidLevel = Literal["1", "5", "6", "10"]
+RaidLevel = Literal["1", "5", "6", "10", "adapt"]
+# ADAPT stripe width: k data chunks + 2 parity chunks (Dell: 8+2 or 16+2).
+AdaptWidth = Literal[8, 16]
 HostInterface = Literal["iSCSI", "SAS", "FC"]
 
 # Populated-slot ceilings per enclosure model (base enclosure only — the
@@ -50,12 +52,19 @@ DRIVE_TB_OPTIONS = [2, 4, 8, 12, 16, 20]
 # This is arithmetic, not an estimate: mirrors write twice; RAID 5 must
 # read old data + old parity, then write new data + new parity (4); RAID 6
 # does the same against two parities (6).
-WRITE_PENALTY: dict[str, int] = {"1": 2, "10": 2, "5": 4, "6": 6}
+WRITE_PENALTY: dict[str, int] = {"1": 2, "10": 2, "5": 4, "6": 6, "adapt": 6}
+# ADAPT (DCI-089) is dual-parity erasure coding, so a small random write
+# updates one data chunk and two parity chunks: the RAID 6 arithmetic, ×6.
 
 # Concurrent drive failures a healthy group survives. RAID 10's true answer
 # is "1 guaranteed, more if you're lucky about which mirror" — the engine
 # deliberately models the unlucky case and says so in the log.
-FAILURE_TOLERANCE: dict[str, int] = {"1": 1, "10": 1, "5": 1, "6": 2}
+FAILURE_TOLERANCE: dict[str, int] = {"1": 1, "10": 1, "5": 1, "6": 2, "adapt": 2}
+
+# ADAPT's spare capacity: Dell's default target is "the sum of the largest
+# two disks" in the group (ME5 Administrator's Guide, "ADAPT"). The twin's
+# drives are all one size, so it is two drives' worth.
+ADAPT_SPARE_DRIVES = 2
 
 
 class ArrayConfig(CamelModel):
@@ -68,6 +77,25 @@ class ArrayConfig(CamelModel):
     spares: int = Field(1, ge=0, le=4)           # global hot spares
     controllers: int = Field(2, ge=1, le=2)
     host_interface: HostInterface = "iSCSI"
+    # ADAPT (DCI-089): stripe width k of k+2, ignored by the other levels.
+    adapt_width: AdaptWidth = 8
+    # Quick rebuild (DCI-089): the share of the group's capacity that holds
+    # user data. A rebuild reconstructs only the allocated stripes first, so
+    # the window scales with it. Dell's guide says quick rebuild applies to
+    # every RAID level of a virtual disk group; the twin treats its one group
+    # as virtual. 100 is a full pool, and every trace from before reads 100.
+    allocated_pct: int = Field(100, ge=1, le=100)
+    # SSD read cache (DCI-094). 0 means none. One or two SSDs in their own
+    # read-cache disk group, which takes enclosure slots but adds no capacity.
+    read_cache_tb: float = Field(0.0, ge=0, le=16)
+    read_cache_ssds: int = Field(1, ge=1, le=2)
+    # How many read-cache disk groups this pool asks for. Dell allows one; the
+    # field exists so the rule can be stated and checked.
+    read_cache_groups: int = Field(1, ge=1, le=4)
+    # Zipf skew of read popularity over the hot volume's 4 MiB pages
+    # (0.8 broad, 1.0 typical, 1.2 hot set), and the size of that volume.
+    read_skew_alpha: float = Field(1.0, ge=0.0, le=2.0)
+    hot_volume_tb: float = Field(20.0, gt=0, le=2000)
 
 
 class Workload(CamelModel):
@@ -169,6 +197,19 @@ class SimState(CamelModel):
     rebuild_target: str | None = None
     rebuild_replaces: str | None = None
     rebuild_reads: list[str] = Field(default_factory=list)
+    # ADAPT (DCI-089): the rebuild writes into spare space on every survivor
+    # instead of onto one drive, so ``rebuild_target`` is None and this is
+    # True. ``spare_space_drives`` is the spare capacity left, in drives.
+    rebuild_distributed: bool = False
+    spare_space_drives: float | None = None
+    # SSD read cache (DCI-094). All zero with no cache. ``cache_read_kiops``
+    # is the reads the SSDs answered, so the IOPS balance reads
+    # backend = (reads − cache reads) × read_cost + writes × penalty.
+    cache_hit_ratio: float = 0.0
+    cache_warm_pct: float = 0.0
+    cache_promote_mbps: float = 0.0
+    cache_read_kiops: float = 0.0
+    read_latency_ms: float | None = None
 
 
 class LogEntry(CamelModel):
@@ -188,7 +229,7 @@ class DurabilityOption(CamelModel):
 
 
 class Durability(CamelModel):
-    """What the Markov model in ``durability.py`` says about this build
+    """What the Markov model in ``twinkit/durability.py`` says about this build
     (DCI-008). A property of the configuration, not of the run: it does not
     change from tick to tick. Every figure is the model's illustration, not
     a Dell durability figure; ``MODEL.md`` lists what it leaves out.
@@ -231,6 +272,52 @@ class Summary(CamelModel):
     # None only for a group the durability model cannot describe (too few
     # members for its RAID level, or an odd mirror count).
     durability: Durability | None = None
+    # DCI-089: the rebuild window at this build and at the traditional
+    # rebuild onto one spare, both unloaded; None unless the level is ADAPT.
+    adapt: "AdaptSummary | None" = None
+    # DCI-094: hit ratio against cache size for this skew; None with no cache.
+    read_cache: "ReadCacheSummary | None" = None
+
+
+class AdaptSummary(CamelModel):
+    """ADAPT's rebuild arithmetic for this build, unloaded (DCI-089).
+
+    ``rate_mbps`` is (survivors × per-drive rate) ÷ (k + 1): each lost chunk
+    costs k reads and one write, spread over every surviving drive. The
+    per-drive rate is the twin's rebuild constant, an estimate; the ratio
+    ``speedup`` is the robust part."""
+
+    width: int
+    survivors: int
+    per_drive_mbps: float
+    rate_mbps: float
+    allocated_pct: int
+    window_hours: float
+    traditional_hours: float
+    speedup: float
+
+
+class ReadCachePoint(CamelModel):
+    cache_tb: float
+    hit_ratio: float
+
+
+class ReadCacheSummary(CamelModel):
+    """The read cache at full warmth and the curve it sits on (DCI-094)."""
+
+    cache_tb: float
+    alpha: float
+    hot_volume_tb: float
+    pages: int
+    hot_pages: int
+    hit_ratio: float
+    fill_hours: float
+    page_mib: float
+    promote_mbps: float
+    curve: list[ReadCachePoint]
+
+
+Summary.model_rebuild()
 
 
 class SimResponse(CamelModel):

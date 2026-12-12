@@ -1,5 +1,5 @@
 {
-  "about": "DCI-035. Components whose SVG labels all pass against the shapes under them, light and dark, opening and after play: the smoke spec enforces the check for these when SMOKE_SVG_CONTRAST is unset, and reports for every other component. allow: {component, text (a regex on the label), route (optional), reason}; an entry with no reason fails the run.",
+  "about": "DCI-035. The smoke spec enforces this check for every component when SMOKE_SVG_CONTRAST is unset: every SVG label must pass against the shapes under it, light and dark, at the opening state and after play. enforce: the components whose every label has been seen to pass (all of them since 2026-12-10, GPU last); a component that is not listed is enforced too. report: components that only print their findings, each {component, reason}; an entry with no reason fails the run. allow: {component, text (a regex on the label), route (optional), reason}; an entry with no reason fails the run.",
   "enforce": [
     "DellAlienware",
     "DellAlienwareArea51",
@@ -82,6 +82,7 @@
     "DellUltraSharp52",
     "DellVxRail",
     "DellXPS14",
+    "GPU",
     "NvidiaBlueField3",
     "NvidiaConnectX8",
     "NvidiaDLSS",
@@ -120,5 +121,6 @@
     "PhysicsXR",
     "compose"
   ],
+  "report": [],
   "allow": []
 }

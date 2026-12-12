@@ -1,5 +1,9 @@
 import type { ChassisMap, SimState, ThermalRegion } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
+import {
+  BAR_CLEAN_COLOR, BAR_DUST_COLOR, BAR_TRACK_COLOR, FILTER_CLEAN_FILL, FILTER_FOULED_FILL,
+  GRAIN_COLOR, GRAIN_RADIUS, dustReadout, fanSplit, grainCount, grainDots,
+} from "../filterGrain";
 
 // Label ink: black or white, whichever contrasts more with the fill under it.
 // One of the two always reaches 4.58:1 on any opaque colour, so a label stays
@@ -19,6 +23,12 @@ function inkFor(fill: string): string {
 // with airflow arrows whose speed class follows fan rpm. Clicking a fan
 // toggles a kill switch; clicking the filter changes it (fouling → 0);
 // clicking anything else pins its detail card.
+//
+// The dust is drawn where it is (DCI-071): the filter fills with a fixed
+// grain whose density is the fouling and says what a change would save, and
+// each live fan carries a bar split into the watts the air needs and the
+// watts the dust adds. At the fan cap the dust part is hatched and the
+// filter says heat, because then the dust costs temperature, not watts.
 
 const MARGIN = 2.5;
 const T_MIN = 20;
@@ -63,6 +73,7 @@ export function ThermalChassisView({
   onSelect,
   onToggleFan,
   onCleanFilter,
+  foulingCapPct = 50,
 }: {
   anatomy: ChassisMap;
   state: SimState | null;
@@ -71,6 +82,7 @@ export function ThermalChassisView({
   onSelect?: (id: string | null) => void;
   onToggleFan?: (index: number) => void;
   onCleanFilter?: () => void;
+  foulingCapPct?: number;
 }) {
   // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
   const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
@@ -82,6 +94,8 @@ export function ThermalChassisView({
   const fouling = state?.foulingPct ?? 0;
   // Airflow arrow dash animation speed classes by rpm.
   const flowClass = rpm > 66 ? "flow-fast" : rpm > 33 ? "flow-mid" : "flow-slow";
+  const dust = state ? dustReadout(state) : null;
+  const split = state ? fanSplit(state) : null;
 
   return (
     <MapFrame map={a11yMap}>
@@ -91,6 +105,16 @@ export function ThermalChassisView({
       aria-label={`${anatomy.name} thermal map`}
       onClick={() => onSelect?.(null)}
     >
+      <defs>
+        {/* The dust part of a fan bar when the fans are at their cap. */}
+        <pattern
+          id="xr-dust-hatch" width={0.8} height={0.8}
+          patternUnits="userSpaceOnUse" patternTransform="rotate(45)"
+        >
+          <rect width={0.8} height={0.8} fill={BAR_TRACK_COLOR} />
+          <rect width={0.4} height={0.8} fill={BAR_DUST_COLOR} />
+        </pattern>
+      </defs>
       <rect
         x={0.5} y={0.5} width={W - 1} height={H - 1} rx={1.5}
         fill="#0d1420" stroke="#1f2935" strokeWidth={0.6}
@@ -120,14 +144,19 @@ export function ThermalChassisView({
         const fill = dead
           ? "#20242a"
           : isFilter
-            ? lerpColor("#3a4a5e", "#181c22", Math.min(1, fouling / 50))
+            ? lerpColor(FILTER_CLEAN_FILL, FILTER_FOULED_FILL, Math.min(1, fouling / 50))
             : tempColor(temp);
         const ink = inkFor(fill);
         const len = r.label.length || 1;
         const hSize = Math.min(1.9, r.h * 0.42, (r.w - 1.4) / (len * 0.62));
         const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.4) / (len * 0.62));
         const showLabel = !!r.label && r.h > 3.2 && hSize >= 1.0;
-        const showVLabel = !showLabel && !!r.label && r.w >= 3 && vSize >= 1.0;
+        // The filter writes its own label and readout (below).
+        const showVLabel = !isFilter && !showLabel && !!r.label && r.w >= 3 && vSize >= 1.0;
+        const bar = isFan && !dead ? split : null;
+        const barX = rx(r) + 0.5;
+        const barW = r.w - 1.0;
+        const barY = ry(r) + r.h - 1.5;
         return (
           <g
             key={r.id}
@@ -173,19 +202,77 @@ export function ThermalChassisView({
                 {r.label}
               </text>
             )}
-            {/* Fouling readout on the filter strip. */}
-            {isFilter && state && fouling > 0 && (
-              <text
-                x={rx(r) + r.w / 2}
-                y={ry(r) + r.h - 1.6}
-                textAnchor="middle"
-                fill="#e07b6a"
-                fontSize={1.5}
-                fontWeight={700}
-                transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + r.h - 1.6})`}
-              >
-                {fouling.toFixed(0)}%
-              </text>
+            {/* The filter: grain whose density is the fouling, under a
+                label that says what changing it would save. The dots are a
+                fixed sequence, so they never move between ticks. */}
+            {isFilter && (
+              <g className="filter-dust" pointerEvents="none">
+                <g className="filter-grain">
+                  {grainDots(r.id, rx(r), ry(r), r.w, r.h, state ? grainCount(fouling, foulingCapPct) : 0).map((d, i) => (
+                    <circle key={i} cx={d.x} cy={d.y} r={GRAIN_RADIUS} fill={GRAIN_COLOR} />
+                  ))}
+                </g>
+                <text
+                  x={rx(r) + r.w / 2} y={ry(r) + 5}
+                  textAnchor="middle" fill="#c3d0e2" fontSize={1.5} fontWeight={600}
+                  stroke={fill} strokeWidth={0.5} paintOrder="stroke"
+                  transform={`rotate(-90 ${rx(r) + r.w / 2} ${ry(r) + 5})`}
+                >
+                  {r.label}
+                </text>
+                {dust && (
+                  <text
+                    className="filter-dust-pct"
+                    x={rx(r) + (dust.line2 ? 1.25 : r.w / 2)} y={ry(r) + r.h / 2 + 4}
+                    textAnchor="middle" fill="#ffffff" fontSize={1.35} fontWeight={700}
+                    stroke={fill} strokeWidth={0.5} paintOrder="stroke"
+                    transform={`rotate(-90 ${rx(r) + (dust.line2 ? 1.25 : r.w / 2)} ${ry(r) + r.h / 2 + 4})`}
+                  >
+                    {dust.line1}
+                  </text>
+                )}
+                {dust?.line2 && (
+                  <text
+                    className={dust.atCeiling ? "filter-dust-save at-ceiling" : "filter-dust-save"}
+                    x={rx(r) + 3.0} y={ry(r) + r.h / 2 + 4}
+                    textAnchor="middle" fill={dust.atCeiling ? "#ffb4a2" : "#ffd08a"}
+                    fontSize={dust.atCeiling ? 1.15 : 1.35} fontWeight={700}
+                    stroke={fill} strokeWidth={0.5} paintOrder="stroke"
+                    transform={`rotate(-90 ${rx(r) + 3.0} ${ry(r) + r.h / 2 + 4})`}
+                  >
+                    {dust.line2}
+                  </text>
+                )}
+              </g>
+            )}
+            {/* A live fan's bar: its share of the fan watts, split into what
+                the air needs and what the dust adds. A dead fan has none. */}
+            {bar && (
+              <g className="fan-split" pointerEvents="none">
+                <text
+                  x={rx(r) + r.w / 2} y={barY - 0.6}
+                  textAnchor="middle" fill={ink} fontSize={1.2} fontWeight={600}
+                >
+                  {bar.perFanW.toFixed(1)} W
+                </text>
+                <rect
+                  x={barX - 0.15} y={barY - 0.15} width={barW + 0.3} height={1.2} rx={0.2}
+                  fill={BAR_TRACK_COLOR}
+                />
+                <rect
+                  className="fan-split-clean"
+                  x={barX} y={barY} width={barW * bar.cleanFrac} height={0.9}
+                  fill={BAR_CLEAN_COLOR}
+                />
+                {bar.dustFrac > 0 && (
+                  <rect
+                    className={state?.fanCeiling ? "fan-split-dust hatched" : "fan-split-dust"}
+                    x={barX + barW * bar.cleanFrac} y={barY}
+                    width={barW * bar.dustFrac} height={0.9}
+                    fill={state?.fanCeiling ? "url(#xr-dust-hatch)" : BAR_DUST_COLOR}
+                  />
+                )}
+              </g>
             )}
             {/* Temperature readout on the larger blocks. */}
             {r.w >= 10 && r.h >= 8 && state && !dead && !isFilter && (

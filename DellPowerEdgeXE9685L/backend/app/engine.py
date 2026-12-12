@@ -27,6 +27,8 @@ fans). Here the air term exists to be above zero on every powered step.
 
 from __future__ import annotations
 
+from twinkit import fluids
+
 from .anatomy import ANATOMY
 from .leveling import L
 from .models import PowerOnState, RackArithmetic, ServerAnatomy
@@ -48,12 +50,20 @@ SERVER_RACK_UNITS = 4
 #: The air-cooled XE9680 (the XE9680 twin) is 6U for the same eight GPUs.
 AIR_COOLED_SERVER_RACK_UNITS = 6
 
-#: Illustrative coolant flow through the server's cold plates, and
-#: PG25-class fluid properties for the temperature-rise arithmetic. Dell
-#: does not publish the flow or name the coolant in the sources opened.
+#: Illustrative coolant flow through the server's cold plates. Dell does
+#: not publish the flow or name the coolant in the sources opened.
 FLOW_LPM = 20.0
-COOLANT_DENSITY_KG_PER_L = 1.02
-COOLANT_CP_J_PER_KG_K = 3900.0
+#: Fluid properties for the temperature-rise arithmetic, for a coolant of
+#: the PG25 class. They are read from the shared table: Dow's typical
+#: properties for DOWFROST at 30 % propylene glycol by volume
+#: (``twinkit.fluids.DOWFROST_30V``), the nearest table to PG25 that was
+#: opened.
+COOLANT_FLUID = fluids.DOWFROST_30V
+#: Temperature the properties are read at. Illustrative: a mid-loop coolant
+#: temperature, and a printed row of the table (so nothing is interpolated).
+COOLANT_DESIGN_TEMP_C = 40.0
+COOLANT_DENSITY_KG_PER_L = fluids.rho(COOLANT_FLUID, COOLANT_DESIGN_TEMP_C) / 1000.0
+COOLANT_CP_J_PER_KG_K = fluids.cp(COOLANT_FLUID, COOLANT_DESIGN_TEMP_C) * 1000.0
 
 
 def _gpus() -> list[str]:

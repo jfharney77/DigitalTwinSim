@@ -41,11 +41,36 @@
       "name": "step-5",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".watt-bucket[data-budget='25'] .bucket-rim",
+        ".watt-bucket .bucket-rim-label:text-is('25 W')",
+        ".watt-bucket .bucket-segment-gpu[data-watts='14.0']",
+        ".watt-bucket .bucket-headroom[data-watts='1.0']",
+        ".clock-bars-lit[data-mode='mode-25w'] .clock-bar-cpu[data-mhz='1344']"
       ],
       "text": [
-        "25 W mode — the same model on the same parts, 1.4 times the rate"
+        "25 W mode — the same model on the same parts, 1.4 times the rate",
+        "module 24.0 of 25 W · headroom 1.0 W"
       ]
+    },
+    {
+      "hash": "#phase=low",
+      "name": "phase-low-bucket",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".watt-bucket .bucket-rim-label:text-is('15 W')",
+        ".clock-bars-lit[data-mode='mode-15w']"
+      ],
+      "text": [
+        "module 14.5 of 15 W · headroom 0.5 W",
+        "split illustrative"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
     },
     {
       "hash": "#scenario=model-does-not-fit",

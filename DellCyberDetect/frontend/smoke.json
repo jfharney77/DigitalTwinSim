@@ -84,6 +84,23 @@
       }
     },
     {
+      "hash": "#scenario=slow-start&phase=verdict",
+      "name": "scenario-slow-start",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".restore-panel",
+        ".rp-advised",
+        ".rp-naive"
+      ],
+      "text": [
+        "The answer is a probability per copy, and a choice",
+        "Which copy to restore",
+        "threshold pick",
+        "advised"
+      ]
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

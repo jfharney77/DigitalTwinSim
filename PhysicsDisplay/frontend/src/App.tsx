@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  fetchAls,
   fetchAnatomy,
+  fetchConstants,
+  fetchLink,
   fetchExplain,
   fetchModelPresets,
   fetchScenarios,
@@ -14,10 +17,15 @@ import { MonitorView } from "./components/MonitorView";
 import { StripChart } from "./components/StripChart";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
+  AlsRange,
+  AlsResponse,
   ContentProfile,
   DisplayConfig,
+  DownstreamPort,
+  InputsResponse,
   Explain,
   GuidedScenario,
   Lifecycle,
@@ -40,6 +48,49 @@ const DEFAULT_LIFECYCLE: Lifecycle = {
 };
 
 const CONTENTS: ContentProfile[] = ["dark", "mixed", "bright", "hdr"];
+
+// Per-class port ratings, read from GET /api/constants so the UI keeps no
+// copy of the numbers (DCI-062, DCI-132).
+const HUB_KEY: Record<string, string> = {
+  "edge-27": "hub_max_w", "miniled-32": "hub_max_w",
+  "ipsblack-40": "u40_hub_max_w", "ipsblack-27als": "als_hub_max_w",
+};
+const PORTS: Record<string, [DownstreamPort, string, string][]> = {
+  "ipsblack-40": [
+    ["tb4", "Thunderbolt 4 downstream", "u40_downstream_tb_w"],
+    ["usbc1", "USB-C downstream 1", "u40_downstream_usbc_w"],
+    ["usbc2", "USB-C downstream 2", "u40_downstream_usbc_w"],
+  ],
+  "ipsblack-27als": [["tb4", "Thunderbolt 4 downstream", "als_downstream_tb_w"]],
+};
+const RANGES: AlsRange[] = ["low", "mid", "high"];
+
+// DCI-062: each input's raw pixel rate against its link's payload. "DSC" is
+// printed only where Dell's page names it for that input.
+function InputsStrip({ data }: { data: InputsResponse }) {
+  return (
+    <div className="inputs-strip">
+      <div className="mini">
+        <strong>Inputs at {data.mode}</strong> — raw active pixels ÷ link
+        payload (above 1 cannot travel uncompressed)
+      </div>
+      {data.inputs.map((r) => (
+        <div key={r.input} className="inputs-row mini">
+          <span className="inputs-name">{r.input}</span>
+          <span>
+            10-bit {r.budget10Bit.rawGbps.toFixed(2)} / {r.budget10Bit.payloadGbps.toFixed(2)} Gb/s
+            = {r.budget10Bit.ratio.toFixed(2)}
+            {" · "}8-bit {r.budget8Bit.ratio.toFixed(2)}
+          </span>
+          <span className={r.dscStated ? "inputs-dsc" : "inputs-silent"}>
+            {r.dscStated ? "DSC (Dell's page)" : "Dell does not state"}
+          </span>
+        </div>
+      ))}
+      <div className="mini">{data.note} Read {data.readOn}.</div>
+    </div>
+  );
+}
 const SPEEDS = [1, 5, 20];
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
@@ -111,6 +162,26 @@ export function App() {
 
   useEffect(() => {
     fetchModelPresets().then(setPresets).catch((e) => setError(String(e)));
+  }, []);
+
+  // The dimming floor the zone drawing sits undriven zones at. It is the
+  // engine's constant, read once; the drawing keeps no copy of the number.
+  const [zoneFloor, setZoneFloor] = useState<number | null>(null);
+  const [consts, setConsts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    fetchConstants()
+      .then((c) => {
+        setZoneFloor(c.constants.zone_floor_fraction?.value ?? null);
+        setConsts(Object.fromEntries(
+          Object.entries(c.constants).map(([k, v]) => [k, v.value])));
+      })
+      .catch((e) => setError(String(e)));
+  }, []);
+  const [links, setLinks] = useState<Record<string, InputsResponse>>({});
+  const [als, setAls] = useState<AlsResponse | null>(null);
+  useEffect(() => {
+    fetchLink().then(setLinks).catch((e) => setError(String(e)));
+    fetchAls().then(setAls).catch((e) => setError(String(e)));
   }, []);
 
   const scenario: Scenario = useMemo(
@@ -201,6 +272,24 @@ export function App() {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -245,6 +334,11 @@ export function App() {
   const selectedRegion = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const visibleLog = (result?.log ?? []).filter((e) => e.t <= (state?.t ?? 0));
   const isMiniled = config.model === "miniled-32";
+  const hubCap = consts[HUB_KEY[config.model]] ?? 90;
+  const ports = PORTS[config.model] ?? [];
+  const hasSensor = als?.classes.includes(config.model) ?? false;
+  const setPort = (port: DownstreamPort, w: number) =>
+    setConfig({ ...config, downstreamW: { ...(config.downstreamW ?? {}), [port]: w } });
 
   return (
     <div className="app dell thermal-app">
@@ -363,14 +457,69 @@ export function App() {
               </label>
             )}
             <label className="field">
-              USB-C to laptop {config.hubLaptopW} W
+              {hubCap > 90 ? "Thunderbolt 4" : "USB-C"} to laptop {config.hubLaptopW} W
               <input
-                type="range" min={0} max={90} step={5} value={config.hubLaptopW}
+                type="range" min={0} max={hubCap} step={5} value={Math.min(config.hubLaptopW, hubCap)}
                 onChange={(e) =>
                   setConfig({ ...config, hubLaptopW: +e.target.value })
                 }
               />
+              {hubCap > 90 && (
+                <span className="mini">up to {hubCap} W with USB PD's Extended Power Range (Dell page)</span>
+              )}
             </label>
+            {ports.map(([port, label, key]) => (
+              <label key={port} className="field">
+                {label} {config.downstreamW?.[port] ?? 0} W
+                <input
+                  type="range" min={0} max={consts[key] ?? 15} step={1}
+                  value={config.downstreamW?.[port] ?? 0}
+                  onChange={(e) => setPort(port, +e.target.value)}
+                />
+              </label>
+            ))}
+            {hasSensor && (
+              <>
+                <label className="field">
+                  <span>
+                    Auto Brightness{" "}
+                    <input
+                      type="checkbox"
+                      checked={!!config.autoBrightness}
+                      onChange={(e) =>
+                        setConfig({ ...config, autoBrightness: e.target.checked,
+                                    alsRange: config.alsRange ?? "mid",
+                                    ambientLux: config.ambientLux ?? 300 })
+                      }
+                    />
+                  </span>
+                  <span className="mini badge-estimate">
+                    estimate: Dell publishes no Auto Brightness curve
+                  </span>
+                </label>
+                {config.autoBrightness && (
+                  <div className="btnrow als-range">
+                    {RANGES.map((r) => (
+                      <button key={r}
+                              className={(config.alsRange ?? "mid") === r ? "active" : ""}
+                              onClick={() => setConfig({ ...config, alsRange: r })}>
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <label className="field">
+                  Room light {config.ambientLux ?? 300} lux
+                  <input
+                    type="range" min={0} max={2000} step={10}
+                    value={config.ambientLux ?? 300}
+                    onChange={(e) =>
+                      setConfig({ ...config, ambientLux: +e.target.value })
+                    }
+                  />
+                </label>
+              </>
+            )}
             {(result?.validations ?? [])
               .filter((v) => v.level !== "ok")
               .map((v) => (
@@ -448,12 +597,15 @@ export function App() {
               <MonitorView
                 anatomy={anatomy}
                 state={state}
+                model={config.model}
                 isMiniled={isMiniled}
                 dimming={dimmingNow}
+                zoneFloor={zoneFloor}
                 selected={regionId}
                 onSelect={setRegionId}
               />
             )}
+            {links[config.model] && <InputsStrip data={links[config.model]} />}
             <div className="btnrow playback-row">
               <button className="primary" onClick={() => setRunning(!running)}>
                 {running ? "Pause" : "Run"}
@@ -481,6 +633,16 @@ export function App() {
                 style={{ flex: 1 }}
               />
             </div>
+            <RunTools
+              twin="PhysicsDisplay"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             <div className="btnrow">
               <button onClick={() => addEventNow({ action: "standby" })}>
                 Sleep now
@@ -491,6 +653,11 @@ export function App() {
               <button onClick={() => addEventNow({ action: "hub-plug", value: 90 })}>
                 Dock a laptop (90 W)
               </button>
+              {hubCap > 90 && (
+                <button onClick={() => addEventNow({ action: "hub-plug", value: hubCap })}>
+                  Dock a laptop ({hubCap} W)
+                </button>
+              )}
               <button onClick={() => addEventNow({ action: "hub-unplug" })}>
                 Undock
               </button>
@@ -519,13 +686,17 @@ export function App() {
 
           <div className="mini footnote">
             What we don't model: panel aging and LED lumen depreciation,
-            ambient-light sensors, per-zone halo/blooming optics, pixel-level
-            content (profiles stand in for real frames), and disposal
-            logistics beyond the PCF end-of-life figure. Backlight maxima are
-            estimates sized against Dell's published on-mode figures (25.9 W
-            for the U2723QE, 68.3 W for the UP3221Q); embodied carbon comes
-            from Dell PCF datasheets for the nearest class, not the exact
-            model. Both classes are modeled as fanless. The
+            per-zone halo/blooming optics, pixel-level content (profiles
+            stand in for real frames), Auto Color Temp (it moves the white
+            point, not the watts), the refresh rate's cost in the scaler, and
+            disposal logistics beyond the PCF end-of-life figure. The ambient
+            light sensor's lux-to-brightness law and its 2 s lag are
+            estimates: Dell publishes no curve. Backlight maxima are
+            estimates sized against Dell's published operating figures
+            (25.9 W for the U2723QE, 68.3 W for the UP3221Q, 39.5 W for the
+            U4025QW, 25.4 W for the U2725QE); embodied carbon comes from Dell
+            PCF datasheets for the nearest class, not the exact model. Every
+            class is modeled as fanless. The
             portfolio-wide version of the carbon ledger is the Circular
             Design spec (DellCircularDesign/initial_spec.md).
           </div>

@@ -8,7 +8,9 @@
 // storage and files, and draws.
 //
 // No request leaves the page: files are read with FileReader and written with
-// a Blob download.
+// a Blob download. The teacher page also reads ../components.json, a file of
+// this same site, to turn a development twin's "localhost:<port>" into its
+// directory name; without it the port is shown as it is.
 
 (function () {
   "use strict";
@@ -20,6 +22,7 @@
 
   var COURSE = window.COURSE;
   var P = window.LearnProgress;
+  var S = window.LearnItemStats; // teacher page only
   var mount = document.getElementById("learn");
   if (!COURSE || !P || !mount) return;
 
@@ -181,7 +184,8 @@
         el("dt", { text: "Modules finished" }), el("dd", { "class": "fact-finished", text: sum.counts.finished + " (the course has " + sum.counts.modules + ")" }),
         el("dt", { text: "Modules in progress" }), el("dd", { text: String(sum.counts.started) }),
         el("dt", { text: "Labs marked passed" }), el("dd", { "class": "fact-labs", text: sum.counts.labsPassed + " (the course has " + sum.counts.labs + ")" }),
-        el("dt", { text: "Failure stops revealed" }), el("dd", { text: sum.counts.failuresRevealed + " (the course has " + sum.counts.failures + ")" })
+        el("dt", { text: "Failure stops revealed" }), el("dd", { text: sum.counts.failuresRevealed + " (the course has " + sum.counts.failures + ")" }),
+        el("dt", { text: "Tour questions answered" }), el("dd", { "class": "fact-tour-answers", text: String(P.normaliseTourAnswers(readJson(P.TOUR_ANSWERS_KEY)).list.length) })
       ]));
       summary.appendChild(el("p", { "class": "how print-only", text: "A record of what one browser remembered, not a credential. Lab passes and scores are as the reader entered them." }));
       summary.appendChild(summaryTable(sum));
@@ -218,7 +222,9 @@
 
     download.addEventListener("click", function () {
       saveName();
-      var record = P.exportRecord(COURSE, readJson(P.STORAGE_KEY), { now: new Date().toISOString(), titles: titles });
+      var record = P.exportRecord(COURSE, readJson(P.STORAGE_KEY), {
+        now: new Date().toISOString(), titles: titles, tourAnswers: readJson(P.TOUR_ANSWERS_KEY)
+      });
       var blob = new Blob([P.serialise(record)], { type: "application/json" });
       var url = URL.createObjectURL(blob);
       var a = el("a", { href: url, download: P.fileName(record) });
@@ -238,6 +244,10 @@
       standard: "Loading adds the file's progress to what this browser holds. Nothing you did here is undone: an answer committed here stays, and a module, check or lab counts as done if either side says so. On a browser with no progress, the result is exactly what the file held.",
       novice: "Loading a file adds what is in the file to what this browser already remembers. It never removes anything you did here. On a browser that remembers nothing yet, you get exactly what was in the file."
     }, "how"));
+    load.appendChild(reg("p", {
+      standard: "The file also carries your first answer to each question the twins' tours asked. When you run the twins on your own computer, each one keeps its answers apart; its tour's \"Save my answers\" button writes them to a file you can load here, so the next progress file carries them.",
+      novice: "The file also keeps the first answer you gave to each question in the twins' guided tours. If the twins run on your own computer, each twin keeps its answers by itself. Use \"Save my answers\" in a twin's tour, then load that file here, and your next progress file will include them."
+    }, "how"));
     var fileId = "progress-file";
     var file = el("input", { type: "file", id: fileId, accept: ".json,application/json" });
     load.appendChild(el("p", { "class": "field" }, [el("label", { "for": fileId, text: "Progress file" }), file]));
@@ -245,8 +255,18 @@
     load.appendChild(result);
 
     function apply(report) {
-      var next = P.applyImport(readJson(P.STORAGE_KEY), titles, report);
-      var ok = writeJson(P.STORAGE_KEY, next.progress);
+      var next = P.applyImport(readJson(P.STORAGE_KEY), titles, report, readJson(P.TOUR_ANSWERS_KEY));
+      var ok = writeJson(P.TOUR_ANSWERS_KEY, next.tourAnswers);
+      if (report.kind === "tour-answers") {
+        drawSummary();
+        result.appendChild(el("p", {
+          "class": "import-done",
+          text: ok ? "Loaded. This browser now holds " + Object.keys(next.tourAnswers).length + " tour answers, and the next progress file carries them." :
+            "The browser would not store the answers."
+        }));
+        return;
+      }
+      ok = writeJson(P.STORAGE_KEY, next.progress) && ok;
       writeJson(TITLES_KEY, next.titles);
       progress = next.progress;
       titles = next.titles;
@@ -264,6 +284,13 @@
       result.appendChild(el("h3", { text: fileName }));
       if (!report.ok) {
         report.errors.forEach(function (e) { result.appendChild(el("p", { "class": "import-error", text: e + " Nothing was loaded." })); });
+        return;
+      }
+      if (report.kind === "tour-answers") {
+        result.appendChild(el("p", { text: "A twin's saved tour answers, from " + (day(report.exportedAt) || "an unknown date") +
+          ": " + report.tourAnswers.length + " answers" + (report.tourAnswersDropped ? ", and " + report.tourAnswersDropped + " entries that could not be read were left out" : "") +
+          ". Where this browser already holds an answer to the same question, the earlier one is kept." }));
+        apply(report);
         return;
       }
       var who = report.learner ? report.learner + ", exported " : "Exported ";
@@ -284,6 +311,10 @@
       }
       if (report.dropped.length) {
         result.appendChild(el("p", { text: "Fields the course does not use were left out: " + report.dropped.length + "." }));
+      }
+      if (report.tourAnswers.length || report.tourAnswersDropped) {
+        result.appendChild(el("p", { text: "It carries " + report.tourAnswers.length + " tour answers" +
+          (report.tourAnswersDropped ? " (" + report.tourAnswersDropped + " more could not be read and were left out)" : "") + "." }));
       }
       if (report.intact) { apply(report); return; }
       result.appendChild(el("p", {
@@ -338,6 +369,91 @@
     var out = el("section", { "class": "class-out" });
     mount.appendChild(out);
 
+    // ---- Questions: item analysis of the tours' questions (DCI-059) ----------
+    var portMap = {}, portOf = {};
+    if (S && window.fetch) {
+      try {
+        window.fetch("../components.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+          if (!data) return;
+          portMap = S.portMapFrom(data);
+          Object.keys(portMap).forEach(function (k) { portOf[portMap[k]] = k.split(":")[1]; });
+          draw();
+        }, function () { /* opened from a file, or not served: ports stay as they are */ });
+      } catch (e) { /* no fetch here: ports stay as they are */ }
+    }
+
+    function stepHref(q) {
+      var hash = "#tour/" + encodeURIComponent(q.stepId);
+      var hosted = window.TWIN_HOSTED;
+      var m = /^localhost:(\d+)$/.exec(q.twin);
+      if (hosted && hosted.byDir && hosted.byDir[q.twin]) return hosted.root + q.twin + "/" + hash;
+      if (m) return "http://localhost:" + m[1] + "/" + hash;
+      if (portOf[q.twin]) return "http://localhost:" + portOf[q.twin] + "/" + hash;
+      return null;
+    }
+
+    function percent(x) { return x === null ? "" : x.toFixed(2); }
+
+    function questionsView() {
+      var box = el("section", { "class": "questions-view" });
+      box.appendChild(el("h2", { text: "Questions" }));
+      box.appendChild(reg("p", {
+        standard: "Each twin's guided tour asks one question, and a progress file can carry the reader's first answer to each. This view shows questions, not readers: for each question, how many answered, the share who were right with its standard error, how well it separates readers who do well on the other questions from those who do not (r, the point-biserial correlation with the share right on the reader's other questions), and how many picked each choice. It is worked out in this browser from the files loaded above.",
+        novice: "Each guided tour in the twins asks the reader one question. A progress file can keep the first answer the reader gave. This view shows questions, not readers. For each question it shows how many people answered, how many got it right, whether the people who did well on other questions also got this one, and how many picked each answer. Nothing leaves this browser."
+      }, "how"));
+      if (!S) return box;
+      var readers = loaded.map(function (item) { return item.report.tourAnswers || []; });
+      var result = S.analyse(readers, { portMap: portMap });
+      if (!result.questions.length) {
+        box.appendChild(el("p", { "class": "how empty", text: "None of the loaded files carries tour answers yet." }));
+        return box;
+      }
+      var flagged = result.questions.filter(function (q) { return q.flags.length; }).length;
+      box.appendChild(el("p", { "class": "how", text: result.questions.length + " questions answered across " + result.readers +
+        " files; " + flagged + " flagged. A question shows a flag only once " + result.minAnswers +
+        " readers have answered it, and a reader enters r only with " + result.minRest + " other answers. Readers chose which tours to take, so a question few took may look easier than it is." }));
+      var table = el("table", { "class": "record-table questions-table" });
+      table.appendChild(el("caption", { text: "Tour questions, flagged first" }));
+      table.appendChild(el("thead", null, [row(["Question", "Answers", "Right (share, error)", "Separation r", "Choices", "What to check"], true)]));
+      var body = el("tbody");
+      result.questions.forEach(function (q) {
+        var href = stepHref(q);
+        var where = q.twin + ", " + q.stepId;
+        var head = el("th", { scope: "row" }, [
+          href ? el("a", { href: href, text: where }) : el("span", { text: where }),
+          el("br"), el("span", { text: q.prompt })
+        ]);
+        var choices = el("ul", { "class": "question-choices" }, q.choices.map(function (c, i) {
+          return el("li", { text: c + ": " + q.counts[i] + (i === q.correctChoice ? " (correct)" : "") });
+        }));
+        var rText = q.r === null ? "not computed" : q.r.toFixed(2);
+        rText += " (" + q.restN + " readers" + (q.restLeftOut ? ", " + q.restLeftOut + " left out" : "") + ")";
+        var check = q.tooFew ? "Too few answers yet." : q.flags.length ? q.flags.map(function (f) { return S.FLAG_TEXT[f]; }).join(" ") : "";
+        body.appendChild(el("tr", { "data-question": q.key, "data-flags": q.flags.join(" ") }, [
+          head,
+          el("td", { text: String(q.n) }),
+          el("td", { text: percent(q.p) + " \u00b1 " + percent(q.se) }),
+          el("td", { text: rText }),
+          el("td", null, [choices]),
+          el("td", { "class": q.flags.length ? "flagged" : null, text: check })
+        ]));
+      });
+      table.appendChild(body);
+      box.appendChild(el("div", { "class": "table-scroll", tabindex: "0", role: "region", "aria-label": "Tour questions, flagged first" }, [table]));
+      var csv = el("button", { type: "button", "class": "no-print", text: "Download the questions as CSV" });
+      csv.addEventListener("click", function () {
+        var blob = new Blob([S.toCsv(result)], { type: "text/csv" });
+        var url = URL.createObjectURL(blob);
+        var a = el("a", { href: url, download: "tour-questions-" + new Date().toISOString().slice(0, 10) + ".csv" });
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+      box.appendChild(el("div", { "class": "buttons no-print" }, [csv]));
+      return box;
+    }
+
     function draw() {
       clear(out);
       out.appendChild(el("h2", { text: "The class" }));
@@ -391,6 +507,7 @@
         grid.appendChild(gbody);
         out.appendChild(el("div", { "class": "table-scroll", tabindex: "0", role: "region", "aria-label": "Module by module" }, [grid]));
       }
+      out.appendChild(questionsView());
       if (rejected.length) {
         out.appendChild(el("h3", { text: "Files that could not be read" }));
         out.appendChild(el("ul", { "class": "rejected" }, rejected.map(function (x) {
@@ -403,6 +520,9 @@
       var added = 0, again = 0, bad = 0;
       readFiles(file, function (fileName, text) {
         var report = P.readRecord(text, COURSE);
+        if (report.ok && report.kind === "tour-answers") {
+          report = { ok: false, errors: ["This is one twin's saved tour answers, not a progress file. Load it on the progress record page, then download the progress file and send that."] };
+        }
         if (!report.ok) { rejected.push({ fileName: fileName, reason: report.errors.join(" ") }); bad++; return; }
         var key = P.hashOf(report.record);
         if (loaded.some(function (x) { return x.key === key; })) { again++; return; }

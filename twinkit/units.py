@@ -1656,13 +1656,18 @@ def check_engine(*, app: Any, scenario: Any, spec: TwinUnits,
     the unit its name (or the twin's declaration) promises.
 
     ``app`` is the twin's imported ``app`` package; ``modules`` names the
-    sub-modules to patch (the engine and any model module it calls).
+    sub-modules to patch (the engine and any model module it calls). A
+    dotted name is imported as written, for a shared module the engine
+    calls (``twinkit.linkphy``).
     ``overrides`` replaces constants by ``name -> (value, unit)`` in *both*
     runs, which is how the negative tests plant a bug.
     """
     import importlib
 
-    mods = [importlib.import_module(f"{app.__name__}.{m}") for m in modules]
+    # A dotted name is a shared module imported as written (twinkit.linkphy);
+    # a bare one is the twin's own.
+    mods = [importlib.import_module(m if "." in m else f"{app.__name__}.{m}")
+            for m in modules]
     engine = mods[0]
     constants = importlib.import_module(f"{app.__name__}.constants")
     models = importlib.import_module(f"{app.__name__}.models")

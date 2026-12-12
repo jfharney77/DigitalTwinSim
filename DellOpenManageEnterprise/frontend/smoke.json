@@ -4,8 +4,8 @@
       "hash": "",
       "name": "baseline",
       "svg": true,
-      "visible": [".phase", ".poweron-desc", ".fleet-table", ".tw-traceviz", ".tw-ch-plot"],
-      "text": ["Telemetry", "Six servers in service, no console"],
+      "visible": [".phase", ".poweron-desc", ".fleet-table", ".tw-traceviz", ".tw-ch-plot", ".plan-totals"],
+      "text": ["Telemetry", "Six servers in service, no console", "How many weekends does this baseline take?", "Groups on their own clocks"],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",

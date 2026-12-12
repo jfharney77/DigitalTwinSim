@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -641,4 +628,39 @@ select:hover {
 }
 .app.dell .formula {
   margin-top: 6px;
+}
+
+/* DCI-158: the optics thermal panel. */
+.th-panel {
+  margin: 0.75rem 0;
+}
+.th-panel h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+.th-panel h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+}
+.th-lead {
+  margin: 0.4rem 0;
+}
+.th-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+.th-col p {
+  margin: 0.15rem 0;
+}
+.th-inputs table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.th-inputs td {
+  padding: 0.15rem 0.6rem 0.15rem 0;
+  vertical-align: top;
+}
+.th-note {
+  margin-top: 0.4rem;
 }

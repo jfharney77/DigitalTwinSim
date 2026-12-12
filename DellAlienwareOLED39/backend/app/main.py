@@ -21,6 +21,7 @@ from .engine import (
 )
 from .leveling import leveled, leveled_all
 from .models import (
+    AgingResponse,
     CatalogCategory,
     LimiterPoint,
     MonitorAnatomy,
@@ -29,6 +30,7 @@ from .models import (
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .years import aging_response
 from .viz import VIZ
 
 app = make_app(
@@ -64,6 +66,13 @@ def get_anatomy(level: int = Level) -> MonitorAnatomy:
 @app.get("/api/session", response_model=SessionResponse)
 def get_session(level: int = Level) -> SessionResponse:
     return leveled(session_response(), level)
+
+
+@app.get("/api/aging", response_model=AgingResponse)
+def get_aging(level: int = Level) -> AgingResponse:
+    """The ``years-of-hud`` scenario and the aging model's tables (DCI-143).
+    Opt-in beside the session; every constant is an estimate."""
+    return leveled(aging_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -1,12 +1,25 @@
 [
  {
+  "url": "https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf",
+  "label": null,
+  "publisher": "Dow (copy hosted on a distributor's cdn.shopify.com store)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "The comparison beside rho_pg25 and cp_pg25, through twinkit/fluids.py DOWFROST_30V: page 3, 'Saturation Properties of DOWFROST Heat Transfer Fluid at 30% Propylene Glycol Concentration by Volume', rows at 10, 40, 65, 90 and 120 \u00b0C (range 10 to 120 \u00b0C); 40 \u00b0C: 1019.56 kg/m\u00b3, 3.903 kJ/(kg\u00b7K). Typical properties, not specifications; 30 % by volume, not PG25. The twin's own two figures are NOT from this table: they are a labelled estimate (PG25_ESTIMATE_PHYSICS_CDU)."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://datacenterdynamics.com/en/news/accelsius-tests-ability-to-cool-4500-watt-chips",
   "label": null,
   "publisher": "datacenterdynamics.com",
   "howRead": "search-excerpt",
   "dateAccessed": "2026-11-27",
   "supports": [
-   "chip_trip_c: 'Nvidia's thermal throttle limit (~87 °C)', as reported from an Accelsius test; the page returned 403 and was not opened"
+   "chip_trip_c: 'Nvidia's thermal throttle limit (~87 \u00b0C)', as reported from an Accelsius test; the page returned 403 and was not opened"
   ],
   "citedIn": [
    "backend/app/constants.py"
@@ -19,8 +32,21 @@
   "howRead": "summarised",
   "dateAccessed": "2026-12-05",
   "supports": [
-   "hx_ua0_kw_per_k: SuperCDU-1200 rating rows, 1200 kW at a 5 °C approach (1200 L/min secondary, 1200 L/min primary), 1050 kW at 4.5 °C (1260 L/min), 900 kW at 4 °C (1350 L/min); 25% PG secondary, water primary at 17 °C",
+   "hx_ua0_kw_per_k: SuperCDU-1200 rating rows, 1200 kW at a 5 \u00b0C approach (1200 L/min secondary, 1200 L/min primary), 1050 kW at 4.5 \u00b0C (1260 L/min), 900 kW at 4 \u00b0C (1350 L/min); 25% PG secondary, water primary at 17 \u00b0C",
    "tests/test_hx.py: the three rows are the independent check of the model's flow law"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://elibrary.tranetechnologies.com/public/trane-history-b/Literature/Sales/RTAC-SLB001-EN_07042020.pdf",
+  "label": null,
+  "publisher": "tranetechnologies.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-09",
+  "supports": [
+   "chiller_restart_s: the sheet's restart chart marks first compressor started at 56 s, second at 158 s, third at 265 s and fourth at 362 s after a complete power loss ends; its text says other manufacturers' chillers 'can take up to 15 minutes to restart \u2013 four to six minutes at best'. The twin's 600 s default is an estimate between those figures, not a number from the sheet"
   ],
   "citedIn": [
    "backend/app/constants.py"
@@ -89,9 +115,152 @@
   "howRead": "summarised",
   "dateAccessed": "2026-11-27",
   "supports": [
-   "r_chip_k_per_kw: MSI bench curves for a GB300 GPU cold plate, 0.031 / 0.017 / 0.012 °C/W at 0.3 / 1.5 / 3 L/min",
-   "r_chip_k_per_kw: ~995 W die at 60 °C on coolant entering at 37 °C and leaving at 47 °C",
+   "r_chip_k_per_kw: MSI bench curves for a GB300 GPU cold plate, 0.031 / 0.017 / 0.012 \u00b0C/W at 0.3 / 1.5 / 3 L/min",
+   "r_chip_k_per_kw: ~995 W die at 60 \u00b0C on coolant entering at 37 \u00b0C and leaving at 47 \u00b0C",
    "chip_trip_c: clocks hold until the die is 'well into the 80s' (unsourced general statement in the review)"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.staubli.com/content/dam/fcs/brochures/products/uqd/uqd-thermal-management-standard-staubli-en.pdf",
+  "label": null,
+  "publisher": "St\u00e4ubli",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "MANIFOLD_CONSTANTS branch_dp_kpa: UQD08 Cv 3.65, so a coupling pair at 60 L/min costs a few kPa; the 50 kPa branch is an estimate dominated by plates and hoses"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/documents/oai-system-liquid-cooling-guidelines-in-ocp-template-mar-3-2023-update-pdf",
+  "label": null,
+  "publisher": "Open Compute Project",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "MANIFOLD_CONSTANTS branch_dp_kpa: OAI loop drops of 7-10 psi at 10 L/min and 17 psi at 8 L/min bracket the estimate"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/documents/ocp-blind-mate-manifold-design-reference-2d-dwg-2024-03-25-pdf/",
+  "label": null,
+  "publisher": "Open Compute Project",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "MANIFOLD_CONSTANTS header_d_mm: ORv3 blind-mate manifold tube 50.8 mm wide; the 47 mm bore assumes the wall"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://chemicalprocessing.com/articles/2020/speak-the-language-of-refrigeration",
+  "label": null,
+  "publisher": "Chemical Processing (Rossiter)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "ECONOMIZER_CONSTANTS chiller_carnot_fraction: real chillers reach 50% or less of Carnot"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://open-meteo.com/en/docs/historical-weather-api",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins: ERA5 reanalysis via the Historical Weather API, hourly temperature_2m and dew_point_2m"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
+  "url": "https://open-meteo.com/en/licence",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins: data licensed CC BY 4.0, attribution 'Weather data by Open-Meteo.com'"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=1.35&longitude=103.82&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins Singapore: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=33.45&longitude=-112.07&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins Phoenix: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=51.51&longitude=-0.13&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins London: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
+  "url": "https://archive-api.open-meteo.com/v1/archive?latitude=59.33&longitude=18.07&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,dew_point_2m&models=era5&timezone=GMT",
+  "label": null,
+  "publisher": "Open-Meteo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "climate_bins Stockholm: 8760 hourly dry-bulb and dew-point values for 2023, binned at 1 K"
+  ],
+  "citedIn": [
+   "backend/app/climate_bins.py"
+  ]
+ },
+ {
+  "url": "https://www.vertiv.com/globalassets/shared/liebert-air-cooled-direct-drive-drycoolers-technical-design-manual_00.pdf",
+  "label": null,
+  "publisher": "Vertiv",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "ECONOMIZER_CONSTANTS dry_cooler_approach_k: drycoolers selected around a 25 \u00b0F (about 14 K) initial temperature difference; the 6 K leaving-water approach is an estimate"
   ],
   "citedIn": [
    "backend/app/constants.py"

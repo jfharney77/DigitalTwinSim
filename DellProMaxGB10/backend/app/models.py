@@ -195,3 +195,45 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class SplitRow(CamelModel):
+    """One way to run the split model (DCI-145, ``app/split.py``)."""
+
+    id: str
+    label: str
+    # "layer" (units take turns) or "tensor" (both units read every layer).
+    split_mode: Literal["layer", "tensor"]
+    # Independent streams decoding at once.
+    streams: int
+    # Cost of one crossing, microseconds (the latency part, not the bytes).
+    crossing_us: float
+    crossings_per_token: int
+    # One token's time split into memory reads and crossings, ms.
+    memory_ms: float
+    crossing_ms: float
+    ms_per_token: float
+    # Rate each stream sees, and the pair's total across streams.
+    tokens_per_second: float
+    aggregate_tokens_per_second: float
+
+
+class SplitSweepPoint(CamelModel):
+    crossing_us: float
+    tensor_tokens_per_second: float
+
+
+class SplitChoiceResponse(CamelModel):
+    """``GET /api/split``: the split-choice comparison. Opt-in; the trace is
+    unchanged."""
+
+    id: str
+    title: str
+    layers: int
+    layers_is_estimate: bool
+    tensor_crossing_us: float
+    break_even_us: float
+    layer_tokens_per_second: float
+    rows: list[SplitRow]
+    sweep: list[SplitSweepPoint]
+    summary: str

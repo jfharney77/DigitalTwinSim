@@ -44,6 +44,8 @@ export function ObjectPathView({
   regionLook,
   overlay,
   captions,
+  hollow,
+  regionNote,
 }: {
   anatomy: ObjectAnatomy;
   active?: Set<string>;
@@ -62,6 +64,12 @@ export function ObjectPathView({
   // The two orientation captions under the map. The compare view passes the
   // other design's; without them the map prints its own.
   captions?: string[];
+  // Regions drawn hollow (dashed outline, faint fill): node columns that have
+  // not joined the cluster on this step.
+  hollow?: ReadonlySet<string>;
+  // Extra words for a region's accessible name: what the node column holds
+  // of the drawn chunk on this step.
+  regionNote?: (id: string) => string | undefined;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -136,11 +144,18 @@ export function ObjectPathView({
     const showVLabel = !showLabel && !!r.label && r.w >= 3 && vSize >= 1.05;
     const fontSize = hSize;
     const stroke = isSel || isActive ? "var(--accent)" : style.stroke;
+    const isHollow = hollow?.has(r.id) ?? false;
+    const a11y = a11yMap.region(r.id);
+    const note = regionNote?.(r.id);
     return (
       <g
         key={r.id}
-        {...a11yMap.region(r.id)}
-        className={isActive ? "an-region region-active" : "an-region"}
+        {...a11y}
+        aria-label={note ? `${a11y["aria-label"]}: ${note}` : a11y["aria-label"]}
+        className={
+          (isActive ? "an-region region-active" : "an-region") +
+          (isHollow ? " region-hollow" : "")
+        }
         data-kind={r.kind}
         onClick={(e) => {
           e.stopPropagation();
@@ -164,10 +179,12 @@ export function ObjectPathView({
           height={r.h}
           rx={0.8}
           fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
+          fillOpacity={isHollow ? 0.4 : undefined}
           stroke={stroke}
           strokeWidth={isSel || isActive ? 0.5 : 0.25}
-          // The tree that is not there is always drawn dashed.
-          strokeDasharray={isGhost ? "1.2 0.9" : undefined}
+          // The tree that is not there is always drawn dashed; so is a node
+          // that has not joined yet, more finely.
+          strokeDasharray={isGhost ? "1.2 0.9" : isHollow ? "0.7 0.5" : undefined}
         />
         {showVLabel && (
           <text

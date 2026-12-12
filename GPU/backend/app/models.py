@@ -151,6 +151,29 @@ class Thermal(CamelModel):
     leak_doubling_k: float = Field(default=25.0, gt=0)  # K per doubling
 
 
+class PdnStage(CamelModel):
+    """DCI-118: one stage of the power-delivery ladder (app/pdn.py): series
+    inductance and resistance into a node whose capacitor has an ESR.
+    Every value is illustrative (profiles.PDN_SOURCES says how each was
+    chosen); none is a vendor figure."""
+
+    name: str
+    l_h: float = Field(gt=0)  # series inductance, henries
+    r_ohm: float = Field(ge=0)  # series resistance, ohms
+    c_f: float = Field(gt=0)  # shunt capacitance, farads
+    esr_ohm: float = Field(ge=0)  # the capacitor's series resistance, ohms
+
+
+class Pdn(CamelModel):
+    """DCI-118: a die's power-delivery ladder, regulator first, die last.
+    Kept in profiles.PDN beside its reasoning, not on GpuProfile, so the
+    profile every response echoes serialises exactly as before."""
+
+    vdd_v: float = Field(gt=0)  # illustrative core rail: no vendor publishes it
+    tolerance: float = Field(default=0.05, gt=0, lt=1)  # epsilon: allowed sag / V
+    stages: list[PdnStage] = Field(min_length=1)
+
+
 class GpuProfile(CamelModel):
     """Describes the die. Everything structural derives from this (spec §3)."""
 
@@ -287,6 +310,19 @@ class Workload(CamelModel):
     thermal: bool = False
     thermal_seconds: int = Field(default=300, ge=10, le=900)
     ambient_c: float | None = Field(default=None, ge=-20.0, le=60.0)
+    # DCI-118: price each power edge of the trace on the die's power-delivery
+    # ladder (Summary.pdn): the lanes wake over pdn_ramp_ns (0 = at once) and
+    # pdn_stretch adds a droop detector that halves the clock. Off by default
+    # and dropped from the echoed workload at its defaults (see _lean_wire),
+    # so every earlier response keeps its bytes. to_camel gives "pdnRampNs".
+    pdn: bool = False
+    pdn_ramp_ns: float = Field(default=0.0, ge=0.0, le=20000.0)
+    pdn_stretch: Literal["off", "naive", "hysteresis"] = "off"
+    # DCI-133: a silicon wear-out ledger over the thermal run
+    # (Summary.thermal.wear); needs thermal. design_life_years is the life
+    # at the reference state. Dropped from the wire at their defaults too.
+    wear: bool = False
+    design_life_years: float = Field(default=5.0, gt=0.0, le=50.0)
 
     @field_validator("m", "k_dim")
     @classmethod
@@ -311,6 +347,12 @@ class Workload(CamelModel):
             # DCI-001: one kernel on one die, back to back. Chained workloads
             # and two dies are decisions left for later (README).
             raise ValueError("thermal mode runs a single matmul on one die")
+        if self.pdn and self.gpus != 1:
+            # DCI-118: one die's ladder; two dies' interleaved states would
+            # read as edges between different dies.
+            raise ValueError("the droop model prices one die's power edges (gpus 1)")
+        if self.wear and not self.thermal:
+            raise ValueError("the wear ledger integrates the thermal run: set thermal")
         if self.kind == "llm_decode" and self.speculative_k and (
             self.prefill or self.attention == "fused"
         ):
@@ -340,6 +382,24 @@ class Workload(CamelModel):
                 "parallelism, deliberately out of scope)"
             )
         return self
+
+    @model_serializer(mode="wrap")
+    def _lean_wire(self, handler):
+        """DCI-118/133: the new switches leave the echoed workload when they
+        hold their defaults, so an earlier request's response keeps its
+        bytes."""
+        data = handler(self)
+        for key, default in _LEAN_WORKLOAD:
+            if data.get(key, default) == default:
+                data.pop(key, None)
+        return data
+
+
+_LEAN_WORKLOAD = (
+    ("pdn", False), ("pdnRampNs", 0.0), ("pdnStretch", "off"),
+    ("wear", False), ("designLifeYears", 5.0),
+    ("pdn_ramp_ns", 0.0), ("pdn_stretch", "off"), ("design_life_years", 5.0),
+)
 
 
 class Occupancy(CamelModel):
@@ -581,6 +641,50 @@ class ThermalSample(CamelModel):
     throughput: float  # work done this second relative to full clock
 
 
+class WearMechanism(CamelModel):
+    """DCI-133: one silicon wear-out mechanism as an acceleration factor
+    relative to the reference state R (app/wearout.py):
+
+        AF = [ f^freq_exp V^volt_exp exp((ea/k)(1/T_R - 1/T)) ]^(1/time_exp)
+
+    with V = f in the twin. time_exp < 1 is a power law in time (NBTI's
+    1/6), which enters Miner's rule with its exponents divided by it."""
+
+    key: str
+    name: str
+    ea_ev: float  # activation energy, eV (of the rate, before 1/time_exp)
+    volt_exp: float  # voltage exponent
+    freq_exp: float  # clock exponent (EM: J ~ C V f, J^n with V ~ f)
+    time_exp: float = 1.0  # m in dV ~ t^m; 1 = a plain time to failure
+    weight: float  # share of the damage at R (the three sum to 1)
+    source: str
+    estimated: bool  # True until every constant in the row is cited
+
+
+class WearLife(CamelModel):
+    """DCI-133: the modelled life at one steady operating point."""
+
+    clock: float
+    inlet_c: float
+    t_die: float | None  # steady die temperature; None = thermal runaway
+    life_years: float | None  # None = no steady state to wear at
+
+
+class WearInfo(CamelModel):
+    """DCI-133 read-out (ThermalInfo.wear): the run's damage by Miner's
+    rule, as relative lives under estimated constants."""
+
+    design_life_years: float  # life at the reference state
+    reference_t_die: float  # T_R: the compute-bound reference kernel at f = 1
+    reference_inlet_c: float
+    life_years_at_run_rate: float  # run length / damage done in it
+    damage_by_mechanism: dict[str, float]  # shares of the run's damage, sum 1
+    sample_rates: list[float]  # damage per year at each sample's state
+    life_if_clock: list[WearLife]  # this kernel steady at f = 0.8, 0.9, 1.0
+    life_if_coolant: list[WearLife]  # at f = 1, inlet 10 K colder, as is, 10 K hotter
+    mechanisms: list[WearMechanism]
+
+
 class ThermalInfo(CamelModel):
     """DCI-001 read-out (app/thermal.py)."""
 
@@ -607,6 +711,196 @@ class ThermalInfo(CamelModel):
     balance_error: float  # (in - out - stored) / in
     sustained_vs_burst: float  # last quarter's mean throughput / full clock
     samples: list[ThermalSample]
+    # DCI-133: the wear ledger over this run. None unless Workload.wear, and
+    # then left off the wire so earlier thermal answers keep their bytes.
+    wear: WearInfo | None = None
+
+    @model_serializer(mode="wrap")
+    def _lean_wire(self, handler):
+        data = handler(self)
+        if self.wear is None:
+            data.pop("wear", None)
+        return data
+
+
+class PdnStageInfo(CamelModel):
+    """DCI-118: one ladder stage with its derived numbers."""
+
+    name: str
+    l_h: float
+    r_ohm: float
+    c_f: float
+    esr_ohm: float
+    z_ohm: float  # sqrt(L/C)
+    f_hz: float  # 1 / (2 pi sqrt(LC))
+    zeta: float  # ESR / (2 Z)
+
+
+class PdnEdge(CamelModel):
+    """DCI-118: one power edge of the trace: the state where the watts
+    changed, priced on the ladder from rest. Rises sag; falls overshoot by
+    the same amount (the ladder is linear), recorded with negative amps."""
+
+    state: int  # index into the trace
+    delta_w: float
+    edge_amps: float  # delta_w / vdd (negative on a fall)
+    droop_mv: float  # worst excursion, load line included
+    droop_beyond_loadline_mv: float
+    guardband_needed_mv: float  # sag below the band the rail must be raised by (rises only)
+
+
+class PdnRampRow(CamelModel):
+    """DCI-118: one row of the guardband-versus-ramp table for an edge."""
+
+    ramp_ns: float  # 0 = step
+    peak_sag_mv: float
+    beyond_loadline_mv: float
+    bound_mv: float  # R_tot dI + max_k min(dI Z_k, 2 L_k dI / t_r): a check, not a proof
+    guardband_mv: float  # beyond minus the dynamic budget, if positive
+    guardband_power_cost: float  # (1 + g/V)^2 - 1 of the dynamic power, always
+    ramp_work_cost: float  # t_r / 2 per edge at EDGES_PER_SECOND
+
+
+class StretchInfo(CamelModel):
+    """DCI-118: the droop detector on one edge (nonlinear; app/pdn.py)."""
+
+    mode: Literal["naive", "hysteresis"]
+    release_ns: float  # the ramped restore (hysteresis only)
+    worst_beyond_loadline_mv: float
+    trips: int
+    settled_ns: float | None  # last change of clock; None = still switching at the end
+    span_ns: float
+    lost_ns: float  # work lost, in nanoseconds of full clock
+    stretched_fraction: float  # of the span spent below full clock
+    mean_clock_last_us: float  # mean clock factor over the span's last microsecond
+
+
+class PdnInfo(CamelModel):
+    """DCI-118 read-out for a trace (Summary.pdn): every edge priced from
+    rest on the die's ladder, the worst one, and what it would take to fix
+    it. Every ladder constant is illustrative."""
+
+    vdd_v: float
+    tolerance: float
+    r_total_ohm: float
+    ramp_ns: float
+    edges_per_second: float  # the rate the work cost is quoted at (illustrative)
+    stages: list[PdnStageInfo]
+    edges: list[PdnEdge]
+    worst_state: int | None
+    worst_edge_amps: float
+    worst_droop_mv: float
+    worst_beyond_loadline_mv: float
+    budget_mv: float  # epsilon V minus the worst edge's load line: the dynamic budget
+    min_safe_ramp_ns: float | None  # for the worst edge; 0 = a step fits; None = no ramp does
+    guardband_needed_mv: float
+    guardband_power_cost: float
+    ramp_work_cost: float
+    stretch: StretchInfo | None = None
+
+
+class PdnRequest(CamelModel):
+    """DCI-118: POST /api/pdn — the what-if full-die edge on one profile."""
+
+    profile: str = "H100-SXM"
+    ramp_ns: float = Field(default=184.0, ge=0.0, le=20000.0)
+
+
+class PdnWavePoint(CamelModel):
+    t_ns: float
+    v: float  # die voltage, volts (nominal minus the sag)
+
+
+class PdnLadder(CamelModel):
+    """DCI-118: GET /api/pdn/ladders — which profiles carry a ladder."""
+
+    profile: str
+    vdd_v: float
+    tolerance: float
+    stages: list[PdnStageInfo]
+    source: str
+
+
+class PdnView(CamelModel):
+    """DCI-118: POST /api/pdn — what if every lane woke at once."""
+
+    profile: str
+    vdd_v: float
+    tolerance: float
+    v_min: float  # vdd (1 - tolerance)
+    r_total_ohm: float
+    target_impedance_ohm: float  # epsilon V / dI
+    full_die_watts: float  # lane_w x lanes
+    edge_amps: float
+    loadline_mv: float
+    budget_mv: float  # epsilon V - R_tot dI
+    stages: list[PdnStageInfo]
+    stage_bounds_ns: list[float]  # 2 L_k dI / budget, per stage: single-stage, undamped
+    min_safe_ramp_ns: float | None
+    ramp_ns: float
+    wave: list[PdnWavePoint]  # the die voltage after the edge at ramp_ns
+    step_wave: list[PdnWavePoint]  # and as a step, for contrast
+    table: list[PdnRampRow]
+    edges_per_second: float
+    stretch: list[StretchInfo]  # naive, then hysteresis with a ramped release
+    source: str
+
+
+class WearState(CamelModel):
+    """DCI-133: one operating state of the planner's mix."""
+
+    p: float = Field(gt=0, le=1)  # share of the device's time
+    coolant_c: float = Field(ge=-20, le=60)  # inlet in this state
+    kernel: Literal["compute", "memory"]
+
+
+def _default_mix() -> list[WearState]:
+    # DCI-133's worked mix: 60 % compute, 40 % memory-bound time; coolant
+    # 25 C for 40 % of the time, 35 C for 40 %, 45 C for 20 %.
+    return [
+        WearState(p=ks * q, coolant_c=c, kernel=k)
+        for k, ks in (("compute", 0.6), ("memory", 0.4))
+        for c, q in ((25.0, 0.4), (35.0, 0.4), (45.0, 0.2))
+    ]
+
+
+class WearPolicy(CamelModel):
+    """DCI-133: POST /api/wear/plan — clocks per state under a life budget."""
+
+    profile: str = "H100-SXM"
+    states: list[WearState] = Field(default_factory=_default_mix, min_length=1, max_length=24)
+    target_years: float = Field(default=5.0, gt=0, le=100)
+    design_life_years: float = Field(default=5.0, gt=0, le=50)
+    f_max: float = Field(default=1.1, gt=0.3, le=1.3)
+
+
+class WearPlanState(CamelModel):
+    p: float
+    coolant_c: float
+    kernel: Literal["compute", "memory"]
+    knee: float  # C/L: the clock below which the kernel slows (above 1: compute-bound)
+    flat_clock: float
+    clock: float  # equal marginal wear at the target life
+    clock_same_throughput: float  # equal marginal wear at the flat policy's throughput
+    t_die: float | None  # at `clock`
+
+
+class WearPlanResult(CamelModel):
+    profile: str
+    target_years: float
+    reference_t_die: float
+    flat_clock: float  # one clock everywhere that meets the target life
+    flat_throughput: float
+    throughput: float  # equal marginal wear at the same life
+    gain: float  # throughput / flat_throughput - 1
+    lam: float  # the multiplier at the target life (wear per unit throughput)
+    life_same_throughput: float  # equal marginal wear at the flat throughput
+    life_gain: float  # life_same_throughput / target_years - 1
+    states: list[WearPlanState]
+    # clocks where some state's damage rate is not convex in f (checked on an
+    # 81-point grid): the planner does not need convexity, the theorem's
+    # uniqueness does. Empty when every state's rate is convex.
+    nonconvex_at: list[float]
 
 
 class Summary(CamelModel):
@@ -655,6 +949,8 @@ class Summary(CamelModel):
     speculative: SpecInfo | None = None
     # DCI-001: the die's temperature over a long run. None unless thermal.
     thermal: ThermalInfo | None = None
+    # DCI-118: the trace's power edges on the die's ladder. None unless pdn.
+    pdn: PdnInfo | None = None
 
     @model_serializer(mode="wrap")
     def _lean_wire(self, handler):
@@ -679,6 +975,8 @@ class Summary(CamelModel):
             data.pop("speculative", None)
         if self.thermal is None:
             data.pop("thermal", None)
+        if self.pdn is None:
+            data.pop("pdn", None)
         return data
 
 

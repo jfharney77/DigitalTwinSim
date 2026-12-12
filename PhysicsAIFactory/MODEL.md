@@ -110,6 +110,14 @@ its checkpoint note.
 - **Nominal conditions.** Timed events (degraded storage, a warm day, GPU
   failures added to the timeline) are left out of the search. A build sized
   this way can still be capped on a warm day.
+- **A capped build is refused even when it makes more tokens.** Since the
+  cap acts through the clock (DCI-084), a build over its budget runs every
+  GPU slower and can deliver more tokens than the largest build that fits.
+  The balancer still treats any power-capped hour as infeasible, so from an
+  over-budget start it sheds racks as forced steps and the token total
+  falls while $/Mtok improves (16 racks at 1 MW: 379.9 to 266.5 billion
+  tokens, $2.73 to $2.26 per million). Whether to admit capped builds is a
+  design question this item did not open.
 - **Four knobs.** GPU model, cooling type, fabric type and the job are not
   searched.
 - **The labs.** The balancer would hand out a graded answer, so the app does

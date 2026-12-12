@@ -170,6 +170,109 @@ cabled supply, so the same fault stops it; see `DellPowerEdgeT160/`
 `#tour/no-second-anything`. (This link lives here rather than in the step's
 prose because the trace prose is pinned by `tests/golden.json`.)
 
+## What it sounds like where you sit (DCI-120)
+
+Everything above judges **sound power**, which belongs to the machine. A
+person hears **sound pressure** at their chair, which also depends on the
+distance and the room. The card under the tower drawing carries Dell's sound
+power on each step to a chair, with two textbook formulas in
+`backend/app/acoustics.py`:
+
+- no room, source on a hard floor: `Lp = Lw − 10·log10(2π r²)`, which is
+  `Lw − 7.98 dB` at 1 m;
+- in a room: `Lp = Lw + 10·log10(Q/(4π r²) + 4/R)` with the room constant
+  `R = S·ᾱ/(1 − ᾱ)` and `Q = 2`. The two terms are the direct sound and the
+  sound the room hands back; they are equal at the critical distance
+  `√(Q·R/(16π))`.
+
+It is served by its own route, `GET /api/listener?distance_m=&room=&towers=`
+(`distance_m` 0.5 to 6, `room` one of `hard`, `treated`, `free`, `towers` 1
+or 2). `/api/office` and the office-day trace are byte for byte what they
+were: `DayState` gained no field. The level at the chair is
+`soundAtListenerDba` on each row of the answer's `steps`, beside Dell's
+`soundBels` and `dellBystanderDba` for the same step, and it is `null` where
+Dell declares no sound power. The page offers chairs at 0.5, 1, 1.5, 2, 3 and
+4 m (the lists in `frontend/src/roomPlan.ts` and `frontend/static.json` must
+agree, and a test holds them together); the route accepts any distance in
+range.
+
+**Whose figure is whose.**
+
+| Figure | Whose |
+|---|---|
+| Sound power on each step (`soundBels`) | Dell's, T560 guide Table 19 |
+| Bystander sound pressure (`dellBystanderDba`, the dB(A) in the tables) | Dell's, same table |
+| The five acoustical categories and their limits | Dell's, T360 guide |
+| Sound pressure at the chair, its direct and room parts, the critical distance | The twin's arithmetic |
+| The office: 5 x 4 x 2.7 m, 88.6 m² of surface | Illustrative |
+| Mean absorption 0.15 (hard) and 0.30 (treated) | Illustrative estimates, not measured |
+| The bystander position taken as 1 m | The twin's reading; ISO 7779 was not opened |
+
+What the model says for the illustrative office:
+
+| Room | R | Critical distance | Lp − Lw at 1 m | 2 m | 3 m | 5 m |
+|---|---|---|---|---|---|---|
+| Hard (ᾱ = 0.15) | 15.6 m² | 0.79 m | −3.8 | −5.3 | −5.6 | −5.8 |
+| Treated (ᾱ = 0.30) | 38.0 m² | 1.23 m | −5.8 | −8.4 | −9.1 | −9.5 |
+| No room | none | none | −8.0 | −14.0 | −17.5 | −22.0 |
+
+So in the hard room the chair is already past the critical distance at 1 m:
+moving it from 1 m to 3 m takes off 1.8 dB, where with no room the same move
+takes off 9.5 dB. Treating the room takes off 2.0 dB at 1 m and 3.5 dB at
+3 m. The traced build idles at about 39 dB(A) at 1 m in the hard room, about
+4 dB above Dell's bystander figure of 35. A second identical tower adds
+3.0 dB anywhere.
+
+**The check against Dell's own table.** Dell prints a sound power and a
+bystander sound pressure for every cell of Table 19, twenty in all. Putting
+the sound power through the no-room formula at 1 m gives Dell's sound
+pressure within 0.5 dB on eleven of them. The nine that do not fit are named
+in `BYSTANDER_EXCEPTIONS` in `engine.py`, shown on the page with their gaps,
+and pinned by
+`test_dells_table_fits_the_free_field_formula_except_the_named_cells`:
+
+| Cells | Dell's figure minus the formula's |
+|---|---|
+| Basic, operating | +2 dB |
+| Hilltop, all four rows | −6 dB each |
+| Minimum, Basic, Mainstream and Feature Rich at maximum loading, 35 °C | +5 dB each |
+
+Table 19 was re-read for this on 2026-12-10, in a reseller-hosted copy of the
+guide's **Rev. A02** (February 2024); Dell's own Rev. A04 returned HTTP 403
+that day. Every figure in `_ACOUSTICS` matches the re-read, so none of the
+gaps is a transcription slip: they are in Dell's printed table. Whether
+Rev. A04 prints the same sound-pressure figures was not checked. The guide
+gives no reason for the gaps. Its footnotes say the sound power is declared
+per ISO 9296 from ISO 7779 measurements and the sound pressure is "at the
+bystander position" per the same standards. The formula assumes the machine
+radiates evenly in every direction, and a bystander figure is taken at a few
+set positions, so a machine that radiates unevenly would not fit it; that is
+a possibility, not something the guide says, and the twin does not present it
+as the reason.
+
+Limits of the room model, also printed on the page: it takes the reflected
+sound to be the same everywhere in the room (a diffuse field), which a small,
+cluttered office is not, so levels are given as "about", to the decibel. The
+floor plan is a schematic: the model has a distance and a room constant in
+it and no wall positions. The level at the chair is never compared with
+Dell's categories, which are limits on sound power; `ListenerStep` has no
+category field and a test keeps it that way.
+
+Sources for this section. Opened on 2026-12-10: The Engineering ToolBox,
+"Propagation of Sound Indoors - the Room Constant" (the room equation and
+`R = A/(1 − αm)`) and "Sound - Room Absorption Coefficients" (plaster 0.01 to
+0.03, 12 mm gypsum board 0.04 to 0.07, wood floor 0.06 to 0.1, ordinary
+windows 0.1 to 0.2, heavy carpet 0.3 to 0.7, acoustic tiles 0.4 to 0.8).
+Those coefficients put a bare hard room near 0.06 and a carpeted room with
+an acoustic ceiling near 0.26; the 0.15 used for the hard office allows for
+furniture and people and is an estimate. Not opened: any acoustics textbook
+(the spec asked for one; the equation is cited from the reference page
+instead), ISO 7779, ISO 9296, and the T560 guide's Rev. A04.
+
+The formulas live in the twin's own `backend/app/acoustics.py`, which imports
+only `math`. DCI-120 proposed `twinkit/acoustics.py`; that file is outside
+this component, so the module is here, written to be lifted out unchanged.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

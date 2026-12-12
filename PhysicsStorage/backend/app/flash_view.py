@@ -7,7 +7,12 @@ the model's own field bounds, so the frontend holds none of these numbers.
 from __future__ import annotations
 
 from .constants import value as C
-from .engine import flash_overprovision, flash_pe_cycles, wa_at_used_pct
+from .engine import (
+    default_pe_cycles,
+    flash_overprovision,
+    flash_pe_cycles,
+    wa_at_used_pct,
+)
 from .flash import live_fraction, write_cost_factor
 from .models import FlashCurvePoint, FlashReadout, FlashSettings, Scenario
 
@@ -48,7 +53,7 @@ def flash_readout(scenario: Scenario) -> FlashReadout:
         overprovision_pct=round(100.0 * op, 4),
         pe_cycles=int(pe),
         default_overprovision_pct=round(100.0 * C("flash_overprovision"), 4),
-        default_pe_cycles=int(C("flash_pe_cycles")),
+        default_pe_cycles=int(default_pe_cycles(scenario.config.drive_class)),
         overprovision_pct_range=[op_lo, op_hi],
         pe_cycles_range=[int(pe_lo), int(pe_hi)],
         reference_used_pct=ref_pct,

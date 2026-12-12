@@ -34,6 +34,13 @@ per workload, per project). Two ledgers hold exactly, with no tolerance:
     allocated + idle == pool x elapsed            (GPU-minutes, cumulative)
     allocated == useful + lost + terminating      (GPU-minutes, cumulative)
 
+``run(..., checkpointing=...)`` is the same day with one thing changed
+(DCI-104): a checkpoint write takes time, and each training workload sets its
+interval from how often it is interrupted in its current state. The ledger
+then has a fourth term, ``+ checkpointing``. ``simulate()`` never passes it,
+so the default trace is byte for byte what it was; ``app/checkpoint_day.py``
+builds the other one.
+
 What is sourced and what is this twin's reading (see README.md): the rules
 (in-quota before over quota, only preemptible workloads over quota, reclaim
 between projects, eviction back to pending, gang scheduling, the default
@@ -50,6 +57,7 @@ give the same victim on this day.
 
 from __future__ import annotations
 
+from .checkpointing import optimal_interval, whole_minutes
 from .leveling import L
 from .models import (
     GpuSlot,
@@ -171,7 +179,9 @@ def priority_of(job_id: str, category: str, priorities: dict[str, int] | None = 
     return (priorities or {}).get(job_id, CATEGORY_PRIORITY[category])
 
 
-def _new_jobs(priorities: dict[str, int] | None = None) -> list[dict]:
+def _new_jobs(
+    priorities: dict[str, int] | None = None, demand: tuple | None = None
+) -> list[dict]:
     return [
         dict(
             id=i, name=n, project=p, category=c, gpus=g,
@@ -181,7 +191,7 @@ def _new_jobs(priorities: dict[str, int] | None = None) -> list[dict]:
             status="unsubmitted", progress=0, lost=0, evictions=0, waited=0,
             started=None, slots=[], entitled=False,
         )
-        for order, (i, n, p, c, g, t, w, k) in enumerate(_DEMAND)
+        for order, (i, n, p, c, g, t, w, k) in enumerate(demand or _DEMAND)
     ]
 
 
@@ -191,6 +201,71 @@ def checkpointed(progress: int, interval: int | None) -> int:
     if interval is None:
         return progress
     return (progress // interval) * interval
+
+
+def _saved(job: dict) -> int:
+    """Minutes of work a workload's checkpoints hold. With fixed intervals
+    that is a whole number of intervals. Under ``checkpointing`` a training
+    workload tracks its own last completed write."""
+    if "saved" in job and job["work"] is not None:
+        return job["saved"]
+    return checkpointed(job["progress"], job["interval"])
+
+
+def _advance(job: dict, minutes: int, delta: int) -> None:
+    """A training workload's minutes on its GPUs when a write takes ``delta``
+    of them: work until a checkpoint is due, then write. A write is due after
+    ``interval`` minutes of unsaved work, and never once the work is done.
+    The progress is saved only when the write completes."""
+    for _ in range(minutes):
+        due = (
+            job["periodic"]
+            and job["progress"] - job["saved"] >= job["interval"]
+            and job["progress"] < job["work"]
+        )
+        if job["writing"] or due:
+            job["writing"] += 1
+            job["write_minutes"] += 1
+            if job["writing"] == delta:
+                job["saved"] = job["progress"]
+                job["writing"] = 0
+                job["writes"] += 1
+        else:
+            job["progress"] += 1
+
+
+def interrupt_mean_minutes(quota_state: str, gpus: int, checkpointing: dict) -> float:
+    """Mean minutes between interruptions: a reclaim while borrowing, a
+    hardware fault on any one of the workload's GPUs inside quota."""
+    if quota_state == "borrowing":
+        return float(checkpointing["borrow_mean"])
+    return checkpointing["gpu_mtbf_hours"] * 60.0 / gpus
+
+
+def _retune(jobs: list[dict], quotas: dict[str, int], checkpointing: dict) -> None:
+    """Set each training workload's interval for the state it is in now. It
+    is recomputed only when the workload starts or crosses its quota line,
+    and capped at the work it has left: an interval that reaches the end
+    means nothing is written before the workload finishes."""
+    over = over_quota_gpus(jobs, quotas)
+    for j in jobs:
+        if j["work"] is None:
+            continue
+        if j["status"] == "terminating":
+            continue  # told to stop: it keeps the settings it was running with
+        if j["status"] != "running":
+            j.update(quota_state=None, mean=None, interval=None, periodic=False, writing=0)
+            continue
+        state = "borrowing" if over[j["id"]] > 0 else "inquota"
+        if state == j["quota_state"]:
+            continue
+        mean = interrupt_mean_minutes(state, j["gpus"], checkpointing)
+        tau = whole_minutes(optimal_interval(checkpointing["delta"], mean))
+        remaining = j["work"] - j["progress"]
+        j.update(
+            quota_state=state, mean=mean,
+            interval=min(tau, remaining), periodic=tau < remaining,
+        )
 
 
 def _holding(jobs: list[dict]) -> list[dict]:
@@ -251,13 +326,158 @@ def _free_slots(jobs: list[dict], pool_gpus: int = POOL_GPUS) -> list[int]:
     return [i for i in range(pool_gpus) if i not in taken]
 
 
-def _start(jobs: list[dict], job: dict, now: int, pool_gpus: int = POOL_GPUS) -> None:
-    """Bind every GPU of the gang at once, packing from the first free GPU."""
-    free = _free_slots(jobs, pool_gpus)
-    job["slots"] = free[: job["gpus"]]
+def _start(
+    jobs: list[dict], job: dict, now: int, pool_gpus: int = POOL_GPUS,
+    placement: str = "flat",
+) -> None:
+    """Bind every GPU of the gang at once. ``flat`` (the day as served) packs
+    from the first free GPU, whatever server it is in; ``node`` places by
+    best fit over servers (``node_slots``)."""
+    if placement == "node":
+        job["slots"] = node_slots(_free_slots(jobs, pool_gpus), job["gpus"])
+    else:
+        free = _free_slots(jobs, pool_gpus)
+        job["slots"] = free[: job["gpus"]]
     job["status"] = "running"
     job["started"] = now
     job["entitled"] = False
+
+
+# --- placement by server (DCI-103) -------------------------------------------
+#
+# ``flat`` is the scheduler the day has always used: the pool is one row of
+# 32 GPUs and a gang takes the first free ones, across a server edge if that
+# is where they are. ``node`` is the opt-in alternative: best fit over the
+# four servers. A workload of at most one server's GPUs never crosses a
+# server edge; a gang of a whole server or more takes whole empty servers.
+# This is the twin's placement rule, a mental model and not KAI Scheduler's
+# algorithm (KAI has its own bin-packing and topology options).
+
+PLACEMENTS = ("flat", "node")
+
+
+def node_of(slot: int) -> int:
+    """The server (1 to ``NODES``) a GPU index is in, as the map numbers it."""
+    return slot // GPUS_PER_NODE + 1
+
+
+def nodes_of(slots: list[int]) -> list[int]:
+    return sorted({node_of(s) for s in slots})
+
+
+def _free_by_node(free: list[int]) -> dict[int, list[int]]:
+    out: dict[int, list[int]] = {}
+    for s in sorted(free):
+        out.setdefault(node_of(s), []).append(s)
+    return out
+
+
+def node_slots(free: list[int], gpus: int) -> list[int] | None:
+    """Best fit over servers, or ``None`` when no placement exists.
+
+    A workload of fewer GPUs than a server goes to the server with the fewest
+    free GPUs that still holds it (ties to the lowest server), on that
+    server's lowest free GPUs. A gang of a server or more needs
+    ``ceil(gpus / GPUS_PER_NODE)`` empty servers, the lowest first."""
+    by_node = _free_by_node(free)
+    if gpus < GPUS_PER_NODE:
+        fits = [n for n, s in by_node.items() if len(s) >= gpus]
+        if not fits:
+            return None
+        best = min(fits, key=lambda n: (len(by_node[n]), n))
+        return by_node[best][:gpus]
+    whole = -(-gpus // GPUS_PER_NODE)
+    empty = sorted(n for n, s in by_node.items() if len(s) == GPUS_PER_NODE)
+    if len(empty) < whole:
+        return None
+    return [s for n in empty[:whole] for s in by_node[n]][:gpus]
+
+
+def _fits(jobs: list[dict], gpus: int, pool_gpus: int, placement: str) -> bool:
+    if placement == "node":
+        return node_slots(_free_slots(jobs, pool_gpus), gpus) is not None
+    return len(_free_slots(jobs, pool_gpus)) >= gpus
+
+
+def straddles(slots: list[int]) -> bool:
+    """True when a workload's GPUs are in more than one server."""
+    return len(nodes_of(slots)) > 1
+
+
+def remaining_minutes(job: dict) -> int:
+    return job["work"] - job["progress"]
+
+
+def consolidation_plan(
+    jobs: list[dict], gang: dict, pool_gpus: int, restart_minutes: int
+) -> dict | None:
+    """Section 4 of ``spec_topology.md``, with the day's exact remaining work.
+
+    When a whole-server gang waits, at least that many GPUs are idle and no
+    server is empty, empty the busy server with the fewest busy GPUs by moving
+    its workloads, by best fit, onto the other servers' idle GPUs. Only
+    running preemptible training workloads move. Returns the plan with its
+    price, or ``None`` when no server can be emptied:
+
+        cost    = sum(gpus x (minutes since last checkpoint + restart))
+        benefit = gang GPUs x the longest remaining work on that server
+        move    iff benefit > cost
+    """
+    free = _free_slots(jobs, pool_gpus)
+    if len(free) < gang["gpus"] or node_slots(free, gang["gpus"]) is not None:
+        return None
+    busy: dict[int, list[dict]] = {}
+    for j in _holding(jobs):
+        for n in nodes_of(j["slots"]):
+            busy.setdefault(n, []).append(j)
+    order = sorted(
+        busy, key=lambda n: (sum(1 for j in _holding(jobs) for s in j["slots"] if node_of(s) == n), n)
+    )
+    for n in order:
+        movers = busy[n]
+        if any(
+            j["status"] != "running" or not j["preemptible"] or j["work"] is None
+            or straddles(j["slots"])
+            for j in movers
+        ):
+            continue
+        # Re-place the movers, largest first, on the other servers' idle GPUs.
+        pool = [s for s in free if node_of(s) != n]
+        moves: dict[str, list[int]] = {}
+        for j in sorted(movers, key=lambda j: (-j["gpus"], j["order"])):
+            slots = node_slots(pool, j["gpus"])
+            if slots is None:
+                moves = {}
+                break
+            moves[j["id"]] = slots
+            pool = [s for s in pool if s not in slots]
+        if not moves:
+            continue
+        cost = sum(
+            j["gpus"] * ((j["progress"] - _saved(j)) + restart_minutes) for j in movers
+        )
+        benefit = gang["gpus"] * max(remaining_minutes(j) for j in movers)
+        return dict(
+            node=n, moves=moves, cost=cost, benefit=benefit, move=benefit > cost,
+            movers=[j["id"] for j in movers],
+        )
+    return None
+
+
+def _consolidate(jobs: list[dict], plan: dict, restart_minutes: int) -> None:
+    """Carry out a plan: each moved workload loses its work since its last
+    checkpoint now and spends ``restart_minutes`` on its new GPUs before it
+    works again; both are booked to ``lost`` as the time passes."""
+    for j in jobs:
+        if j["id"] in plan["moves"]:
+            kept = _saved(j)
+            loss = (j["progress"] - kept) * j["gpus"]
+            j["lost"] += loss
+            j["moved_lost"] = j.get("moved_lost", 0) + loss
+            j["progress"] = kept
+            j["slots"] = plan["moves"][j["id"]]
+            j["restart"] = restart_minutes
+            j["moves"] = j.get("moves", 0) + 1
 
 
 def _pick_victims(
@@ -294,15 +514,20 @@ def _pick_victims(
 def _cycle(
     jobs: list[dict], policy: str, now: int,
     pool_gpus: int = POOL_GPUS, quotas: dict[str, int] | None = None,
+    placement: str = "flat", consolidation: dict | None = None,
+    log: list[dict] | None = None,
 ) -> list[str]:
-    """One scheduling cycle. Returns the ids of workloads it touched."""
+    """One scheduling cycle. Returns the ids of workloads it touched.
+
+    ``placement`` and ``consolidation`` are opt-in (DCI-103); with the
+    defaults every branch below is the one the day has always taken."""
     quotas = quotas or QUOTAS
     touched: list[str] = []
     # A workload told to stop on the previous tick is gone now. It keeps what
     # its last checkpoint saved and returns to its project's queue.
     for j in jobs:
         if j["status"] == "terminating":
-            kept = checkpointed(j["progress"], j["interval"])
+            kept = _saved(j)
             j["lost"] += (j["progress"] - kept) * j["gpus"]
             j["progress"] = kept
             j["evictions"] += 1
@@ -311,11 +536,34 @@ def _cycle(
             touched.append(j["id"])
     # 1. In-quota requests are allocated before anything else.
     for j in _pending(jobs):
-        if _is_entitled(jobs, j, quotas) and len(_free_slots(jobs, pool_gpus)) >= j["gpus"]:
-            _start(jobs, j, now, pool_gpus)
+        if _is_entitled(jobs, j, quotas) and _fits(jobs, j["gpus"], pool_gpus, placement):
+            _start(jobs, j, now, pool_gpus, placement)
             touched.append(j["id"])
+    # 1b. Consolidation (opt-in, node placement only): an in-quota gang of a
+    # whole server that the idle count covers and no server can hold.
+    if placement == "node" and consolidation:
+        restart = consolidation["restart_minutes"]
+        for j in _pending(jobs):
+            if j["gpus"] != GPUS_PER_NODE or not _is_entitled(jobs, j, quotas):
+                continue
+            plan = consolidation_plan(jobs, j, pool_gpus, restart)
+            if plan is None:
+                continue
+            if log is not None:
+                log.append(dict(plan, gang=j["id"], now=now))
+            if plan["move"]:
+                _consolidate(jobs, plan, restart)
+                _start(jobs, j, now, pool_gpus, placement)
+                touched.extend([*plan["movers"], j["id"]])
     # 2. Reclaim: an in-quota request with no idle GPUs to run on.
-    if policy == "reclaim":
+    if policy == "reclaim" and placement == "node":
+        for j in _pending(jobs):
+            if not _is_entitled(jobs, j, quotas):
+                continue
+            for victim in _node_victims(jobs, j, quotas, pool_gpus):
+                victim["status"] = "terminating"
+                touched.extend([victim["id"], j["id"]])
+    elif policy == "reclaim":
         for j in _pending(jobs):
             if not _is_entitled(jobs, j, quotas):
                 continue
@@ -332,12 +580,89 @@ def _cycle(
                 continue
             if policy == "reclaim" and reserved:
                 continue  # idle GPUs are spoken for by an in-quota request
-            if len(_free_slots(jobs, pool_gpus)) >= j["gpus"]:
-                _start(jobs, j, now, pool_gpus)
+            if _fits(jobs, j["gpus"], pool_gpus, placement):
+                _start(jobs, j, now, pool_gpus, placement)
                 touched.append(j["id"])
     for j in jobs:
         j["entitled"] = j["status"] == "pending" and _is_entitled(jobs, j, quotas)
     return touched
+
+
+def _node_victims(
+    jobs: list[dict], job: dict, quotas: dict[str, int], pool_gpus: int
+) -> list[dict]:
+    """Reclaim under node placement. KAI Scheduler adds victims in its order
+    until a simulation places the whole pending workload; here the order is
+    the twin's (``_pick_victims``) and the simulation is ``node_slots`` on the
+    idle GPUs plus those of workloads already told to stop. Nothing is
+    evicted when no set of candidates makes room."""
+    incoming = _free_slots(jobs, pool_gpus) + [
+        s for v in jobs if v["status"] == "terminating" for s in v["slots"]
+    ]
+    if node_slots(incoming, job["gpus"]) is not None:
+        return []
+    over = over_quota_gpus(jobs, quotas)
+    by_project = {
+        p: sum(over[j["id"]] for j in _holding(jobs) if j["project"] == p)
+        for p in quotas
+    }
+    candidates = sorted(
+        (
+            j for j in jobs
+            if j["status"] == "running" and j["preemptible"]
+            and j["project"] != job["project"] and over[j["id"]] > 0
+        ),
+        key=lambda j: (-by_project[j["project"]], j["priority"], -j["started"], -j["order"]),
+    )
+    victims: list[dict] = []
+    for v in candidates:
+        victims.append(v)
+        if node_slots(incoming + [s for w in victims for s in w["slots"]], job["gpus"]) is not None:
+            return victims
+    return []
+
+
+def placement_exists(jobs: list[dict], gpus: int, extra: list[int] | None = None) -> bool:
+    return node_slots(_free_slots(jobs) + (extra or []), gpus) is not None
+
+
+def idle_while_jobs_wait_node(jobs: list[dict]) -> int:
+    """The hero counter when placement is by server: a waiting gang counts
+    only if a placement exists for it on the idle GPUs, not if the count
+    covers it. Gangs are taken in queue order and each placement uses up its
+    GPUs."""
+    free, count = _free_slots(jobs), 0
+    for j in _pending(jobs):
+        slots = node_slots(free, j["gpus"])
+        if slots is not None:
+            free = [s for s in free if s not in slots]
+            count += j["gpus"]
+    return count
+
+
+def gpus_stranded_for_gangs(jobs: list[dict]) -> int:
+    """Idle GPUs while a whole-server gang waits, the idle count covers it
+    and no server is empty: capacity that exists and cannot be used."""
+    free = _free_slots(jobs)
+    stranded = any(
+        j["gpus"] >= GPUS_PER_NODE and len(free) >= j["gpus"]
+        and node_slots(free, j["gpus"]) is None
+        for j in _pending(jobs)
+    )
+    return len(free) if stranded else 0
+
+
+def guarantees_violated_node(jobs: list[dict]) -> int:
+    """``guarantees_violated`` under node placement: a pending in-quota
+    request with no placement on the idle GPUs plus those already on their
+    way back from an eviction."""
+    incoming = [s for j in jobs if j["status"] == "terminating" for s in j["slots"]]
+    broken = {
+        j["project"] for j in jobs
+        if j["status"] == "pending" and _is_entitled(jobs, j)
+        and not placement_exists(jobs, j["gpus"], incoming)
+    }
+    return len(broken)
 
 
 def guarantees_violated(jobs: list[dict]) -> int:
@@ -357,14 +682,30 @@ def guarantees_violated(jobs: list[dict]) -> int:
 def run(
     policy: str, pool_gpus: int = POOL_GPUS, quotas: dict[str, int] | None = None,
     *, priorities: dict[str, int] | None = None, ticks: tuple[int, ...] = TICKS,
+    checkpointing: dict | None = None,
+    placement: str = "flat", consolidation: dict | None = None,
+    demand: tuple | None = None,
 ) -> list[dict]:
     """The day's demand under one policy: one snapshot per tick.
+
+    ``placement``, ``consolidation`` and ``demand`` are opt-in (DCI-103,
+    ``app/topology_day.py``): ``placement="node"`` places by best fit over
+    servers, ``consolidation=dict(restart_minutes=)`` lets the scheduler move
+    small workloads to give a waiting gang a whole server, and ``demand``
+    replaces the day's workloads. The defaults are the day as served.
 
     ``pool_gpus`` and ``quotas`` default to the twin's own pool and projects,
     which is the trace ``simulate()`` serves. A caller that hands in another
     pool (the composition layer does, from a MIG partition) must hand in
     quotas for the same projects that add up to it: the ledgers in this
-    module's docstring rest on quotas summing to the pool."""
+    module's docstring rest on quotas summing to the pool.
+
+    ``checkpointing`` is ``None`` for the day as served: fixed intervals and
+    free writes. Given ``dict(delta=, borrow_mean=, gpu_mtbf_hours=)`` (whole
+    minutes per write, mean minutes between reclaims for a borrower, hours
+    between failures of one GPU) a write takes ``delta`` minutes of the
+    workload's own time and its interval follows its quota status
+    (``_retune``)."""
     quotas = dict(quotas) if quotas is not None else QUOTAS
     if set(quotas) != set(QUOTAS) or sum(quotas.values()) != pool_gpus:
         raise ValueError(
@@ -373,7 +714,16 @@ def run(
         )
     # ``priorities`` and ``ticks`` default to the day ``simulate()`` serves;
     # the failure scenario (``app/scenarios.py``) passes its own.
-    jobs = _new_jobs(priorities)
+    if placement not in PLACEMENTS:
+        raise ValueError(f"placement {placement!r} is not one of {PLACEMENTS}")
+    jobs = _new_jobs(priorities, demand)
+    if checkpointing:
+        for j in jobs:
+            if j["work"] is not None:
+                j.update(
+                    interval=None, quota_state=None, mean=None, periodic=False,
+                    saved=0, writing=0, writes=0, write_minutes=0,
+                )
     ledger = dict(allocated=0, idle=0, terminating=0, owner_wait=0)
     snaps: list[dict] = []
     previous = 0
@@ -386,7 +736,18 @@ def run(
         ledger["idle"] += (pool_gpus - held) * dt
         for j in jobs:
             if j["status"] == "running":
-                j["progress"] += dt
+                if checkpointing and j["work"] is not None:
+                    _advance(j, dt, checkpointing["delta"])
+                elif j.get("restart"):
+                    # A moved workload restarting: its GPUs are held and do
+                    # no work, which is booked as lost (consolidation's R).
+                    r = min(j["restart"], dt)
+                    j["restart"] -= r
+                    j["lost"] += r * j["gpus"]
+                    j["moved_lost"] = j.get("moved_lost", 0) + r * j["gpus"]
+                    j["progress"] += dt - r
+                else:
+                    j["progress"] += dt
             elif j["status"] == "terminating":
                 ledger["terminating"] += j["gpus"] * dt
             elif j["status"] == "pending":
@@ -403,13 +764,22 @@ def run(
             if j["status"] == "unsubmitted" and j["submit"] == now:
                 j["status"] = "pending"
                 submitted.append(j["id"])
-        touched = _cycle(jobs, policy, now, pool_gpus, quotas)
+        moves: list[dict] = []
+        if placement == "flat" and not consolidation:
+            touched = _cycle(jobs, policy, now, pool_gpus, quotas)
+        else:
+            touched = _cycle(
+                jobs, policy, now, pool_gpus, quotas, placement, consolidation, moves
+            )
+        if checkpointing:
+            _retune(jobs, quotas, checkpointing)
         snaps.append(dict(
             now=now,
             jobs=[dict(j, slots=list(j["slots"])) for j in jobs],
             ledger=dict(ledger),
             touched=sorted({*finished, *submitted, *touched}),
             finished=finished,
+            **({"consolidations": moves} if placement != "flat" or consolidation else {}),
         ))
     return snaps
 
@@ -523,7 +893,7 @@ def build_trace(
                     category=j["category"], gpus=j["gpus"], priority=j["priority"],
                     preemptible=j["preemptible"], status=j["status"],
                     progress_minutes=j["progress"],
-                    checkpointed_minutes=checkpointed(j["progress"], j["interval"]),
+                    checkpointed_minutes=_saved(j),
                     checkpoint_interval_minutes=j["interval"],
                     lost_gpu_minutes=j["lost"], evictions=j["evictions"],
                     waited_minutes=j["waited"], entitled=j["entitled"],

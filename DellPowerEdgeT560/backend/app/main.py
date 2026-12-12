@@ -3,14 +3,24 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from fastapi import Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, DAY_INTRO, DAY_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import CATEGORIES, acoustic_rows, simulate, supply_rows
+from .engine import CATEGORIES, acoustic_rows, listen, simulate, supply_rows
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, DayResponse, TowerAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    DayResponse,
+    Listener,
+    ListenerResponse,
+    RoomId,
+    TowerAnatomy,
+    UseCase,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -40,6 +50,18 @@ def get_office(level: int = Level) -> DayResponse:
         ),
         level,
     )
+
+
+@app.get("/api/listener", response_model=ListenerResponse)
+def get_listener(
+    distance_m: float = Query(1.0, ge=0.5, le=6.0),
+    room: RoomId = "hard",
+    towers: int = Query(1, ge=1, le=2),
+) -> ListenerResponse:
+    """The office day as heard from a chair (DCI-120): Dell's sound power on
+    each step, carried through distance and an illustrative room. A separate
+    route so that /api/office answers exactly as it did."""
+    return listen(Listener(distance_m=distance_m, room=room, towers=towers))
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

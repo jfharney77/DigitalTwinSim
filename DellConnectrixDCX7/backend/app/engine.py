@@ -199,8 +199,24 @@ _QUIET = dict(
 )
 
 
-def simulate() -> list[FabricState]:
-    """The whole trace, as data."""
+def simulate(slowdrain_model: str = "constant", scenario: str = "slow") -> list[FabricState]:
+    """The whole trace, as data.
+
+    ``slowdrain_model="constant"`` (the default) is the trace as it has always
+    been: three illustrative constants for slow drain and a full recovery at
+    quarantine. ``"credits"`` derives the last three steps from buffer-to-
+    buffer credits (``app/slowdrain.py``, DCI-148); ``scenario="stuck"``
+    makes the slow host stop draining altogether. Both are served by
+    ``GET /api/slowdrain`` only."""
+    if slowdrain_model == "constant" and scenario == "slow":
+        return _constant_trace()
+    from .credits_trace import credit_trace
+
+    return credit_trace(_constant_trace(), scenario)
+
+
+def _constant_trace() -> list[FabricState]:
+    """The trace as built before DCI-148, byte for byte."""
     n_zones = len(ZONES)
     n_sessions = sum(len(visible_targets(h)) for h in HOSTS)
     probe = _traffic(probe=True)

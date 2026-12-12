@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LabPanel } from "./components/LabPanel";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import {
+  fetchConstants,
   fetchMedia,
   type ProductMediaWire,
   fetchAnatomy,
@@ -20,6 +22,9 @@ import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { ProductView } from "./components/ProductView";
 import { StripCharts } from "./components/StripCharts";
+import { TailPanel } from "./components/TailPanel";
+import type { ConstantWire } from "./api";
+import type { TailModel } from "./tail";
 import { Timeline, bandsWhere } from "./components/Timeline";
 import { useLevel } from "./level";
 import type {
@@ -90,8 +95,26 @@ function introFor(level: number): string {
 // immutable-bucket, right-size-the-mix, same-load-fuller-array). Returns null when the hash names
 // no scenario.
 function scenarioIdFromHash(): string | null {
-  const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
+  const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)(?:&h=\d+)?(?:&tail=pk(?:&c2=[0-9.]+)?)?$/i);
   return m ? m[1] : null;
+}
+
+// An optional tail model on a scenario link, ...&tail=pk or ...&tail=pk&c2=0
+// (DCI-070): the scenario opens with p99 read off the queue, at that c² or
+// the product's. Null when the link does not ask.
+function tailFromHash(): { scv: number | null } | null {
+  const m = window.location.hash.match(/#scenario=[a-z0-9_-]+(?:&h=\d+)?&tail=pk(?:&c2=([0-9.]+))?$/i);
+  if (!m) return null;
+  const scv = m[1] === undefined ? NaN : Number(m[1]);
+  return { scv: scv >= 0 && scv <= 1 ? scv : null };
+}
+
+// An optional hour on a scenario link, /#scenario=<id>&h=<hour>: the
+// scenario opens paused on that hour (DCI-086: the knee band at the hour a
+// controller fails). Null when the link names no hour.
+function hourFromHash(): number | null {
+  const m = window.location.hash.match(/#scenario=[a-z0-9_-]+&h=(\d+)(?:&tail=pk(?:&c2=[0-9.]+)?)?$/i);
+  return m ? Number(m[1]) : null;
 }
 
 // Keep the address bar pointing at what is loaded without firing hashchange.
@@ -137,6 +160,11 @@ export function App() {
   // The flash write-amplification model: null is off, which is how every
   // scenario ran before the model existed.
   const [flash, setFlash] = useState<FlashSettings | null>(null);
+  // The tail model (DCI-070): "fixed" is 3 × the mean, as before; "pk" reads
+  // p99 off the queue. serviceScv null is the product's c² constant.
+  const [queueTail, setQueueTail] = useState<"fixed" | "pk">("fixed");
+  const [serviceScv, setServiceScv] = useState<number | null>(null);
+  const [constants, setConstants] = useState<Record<string, ConstantWire>>({});
 
   const [result, setResult] = useState<SimResponse | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -175,6 +203,7 @@ export function App() {
 
   useEffect(() => {
     fetchMedia().then(setMedia).catch(() => {});
+    fetchConstants().then(setConstants).catch(() => {});
     Promise.all([fetchConfigPresets(), fetchWorkloadPresets()])
       .then(([cp, wp]) => {
         setConfigPresets(cp);
@@ -184,8 +213,15 @@ export function App() {
   }, []);
 
   const scenario: Scenario = useMemo(
-    () => ({ config, workload, durationH, events, flash }),
-    [config, workload, durationH, events, flash],
+    () => ({ config, workload, durationH, events, flash, queueTail, serviceScv }),
+    [config, workload, durationH, events, flash, queueTail, serviceScv],
+  );
+  // The tail model as the engine resolves it, for the drawings.
+  const productScv = constants[`service_scv_${config.product}`]?.value ?? 1;
+  const fixedMultiplier = constants.p99_multiplier?.value ?? 3;
+  const tailModel: TailModel = useMemo(
+    () => ({ mode: queueTail, scv: serviceScv ?? productScv, fixedMultiplier }),
+    [queueTail, serviceScv, productScv, fixedMultiplier],
   );
 
   const debounce = useRef<number | null>(null);
@@ -230,16 +266,24 @@ return () => {
   };
   const runIsFull = (state?.tH ?? 0) >= MAX_DURATION_H;
 
-  const applyGuided = useCallback((g: GuidedScenario) => {
+  const applyGuided = useCallback((
+    g: GuidedScenario,
+    hour: number | null = null,
+    tail: { scv: number | null } | null = null,
+  ) => {
     setActiveScenarioId(g.id);
-    writeHash(`#scenario=${g.id}`);
+    const tailHash = tail ? `&tail=pk${tail.scv === null ? "" : `&c2=${tail.scv}`}` : "";
+    writeHash(`#scenario=${g.id}${hour === null ? "" : `&h=${hour}`}${tailHash}`);
     setConfig(g.scenario.config);
     setWorkload(g.scenario.workload);
     setEvents(g.scenario.events);
     setDurationH(g.scenario.durationH);
     setFlash(g.scenario.flash ?? null);
-    setCursor(0);
-    setRunning(true);
+    setQueueTail(tail ? "pk" : (g.scenario.queueTail ?? "fixed"));
+    setServiceScv(tail ? tail.scv : (g.scenario.serviceScv ?? null));
+    // The trace arrives after this; the cursor is held inside it when it does.
+    setCursor(hour === null ? 0 : Math.min(hour, g.scenario.durationH));
+    setRunning(hour === null);
   }, []);
 
   // Apply a #scenario= deep link once the scenario list first arrives, and
@@ -250,13 +294,13 @@ return () => {
     hashApplied.current = true;
     const id = scenarioIdFromHash();
     const g = scenarios.find((x) => x.id === id);
-    if (g) applyGuided(g);
+    if (g) applyGuided(g, hourFromHash(), tailFromHash());
   }, [scenarios, applyGuided]);
   useEffect(() => {
     const onHash = () => {
       const id = scenarioIdFromHash();
       const g = scenarios.find((x) => x.id === id);
-      if (g) applyGuided(g);
+      if (g) applyGuided(g, hourFromHash(), tailFromHash());
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -272,9 +316,29 @@ return () => {
     setEvents(lab.start.events);
     setDurationH(lab.start.durationH);
     setFlash(lab.start.flash ?? null);
+    setQueueTail(lab.start.queueTail ?? "fixed");
+    setServiceScv(lab.start.serviceScv ?? null);
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -451,10 +515,14 @@ return () => {
               <ProductView
                 anatomy={anatomy}
                 state={state}
+                trace={trace}
+                cursor={cursor}
+                level={level}
                 selected={regionId}
                 onSelect={setRegionId}
                 underlay={underlay}
                 xray={underlay ? xray : "schematic"}
+                tail={tailModel}
               />
               {underlay && (
                 <div className="btnrow xray-row">
@@ -500,6 +568,16 @@ return () => {
                 bands={bands}
               />
             </div>
+            <RunTools
+              twin="PhysicsStorage"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -654,6 +732,19 @@ return () => {
             readout={result?.flash ?? null}
             flash={flash}
             onChange={setFlash}
+            explains={explains}
+            explainOn={explainOn}
+            level={level}
+          />
+          <TailPanel
+            state={state}
+            model={tailModel}
+            productScv={productScv}
+            serviceScv={serviceScv}
+            onChange={(mode, scv) => {
+              setQueueTail(mode);
+              setServiceScv(scv);
+            }}
             explains={explains}
             explainOn={explainOn}
             level={level}

@@ -42,11 +42,13 @@ from __future__ import annotations
 from .engine import (
     CPO_PATH,
     ELS_MODULES,
+    FAILED_ELS,
     LASERS_PER_ELS,
     PLUGGABLE_PATH,
     PORTS,
     cf_lasers,
     electrical_loss_db,
+    failure_marks,
     lanes_per_port,
     lasers,
     optics_watts,
@@ -63,16 +65,15 @@ LASER_SOURCE_FAILS = "laser-source-fails"
 
 HEALTHY_PHASES = [
     "dark", "power", "light", "serdes", "modulate", "faceplate", "link",
-    "ledger", "laserswap", "enginefault", "steady",
+    "ledger", "laserswap", "enginefault", "steady", "resiliency",
 ]
 LASER_SOURCE_FAILS_PHASES = [
     "steady", "laserfault", "located", "servicecall", "extract", "inspect",
     "seat", "relit", "restored",
 ]
 
-#: Which of the 18 modules fails. Arbitrary: the manual gives no reason one
-#: module would fail before another.
-FAILED_ELS = 7
+# Which of the 18 modules fails is ``engine.FAILED_ELS`` (7, arbitrary): the
+# same module the happy path's laser-swap step darkens on the map.
 #: NVIDIA's manual: the slot may not stay empty longer than this.
 SLOT_EMPTY_LIMIT_MINUTES = 30
 
@@ -149,6 +150,7 @@ def _counters(*, failed: bool, now: int, slot_empty: int = 0) -> dict:
         repair_at_faceplate=repairable_at_faceplate(CPO_PATH, "els"),
         elapsed_seconds=now,
         slot_empty_minutes=slot_empty,
+        **failure_marks("els" if failed else None),
         port_minutes_lost=(
             0 if now < T_FAULT
             else port_minutes(ports_lost(CPO_PATH, "els"), T_FAULT, lost_until)

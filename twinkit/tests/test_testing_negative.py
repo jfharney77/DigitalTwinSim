@@ -1231,6 +1231,401 @@ def _(kit):
         raise AssertionError(str(exc)) from exc
 
 
+# --- thermal-restriction matrices (twinkit.restrictions) -------------------------
+
+from twinkit.restrictions import Cell as _Cell, EnvClass as _EnvClass, Matrix as _Matrix
+
+#: A small matrix in the shape of a Dell table: two classes with different
+#: altitude slopes, a processor judged by class, a card judged by temperature,
+#: and nothing else.
+RM = _Matrix(
+    product="Toy server",
+    source="Toy manual, Rev. A00",
+    classes=(
+        _EnvClass("A2", 10, 35, 900, 300, "Table 1"),
+        _EnvClass("A3", 5, 40, 900, 175, "Table 2"),
+    ),
+    parts={"cpu": {"A2": _Cell("std", "", "Table 3"), "A3": _Cell("fan:HPR", "", "Table 3")}},
+    ceilings={"card": _Cell("max:35", "", "Table 4")},
+    fan_tiers=("STD", "HPR"),
+)
+RM_PRESETS = {"plain": ["cpu"], "with-card": ["cpu", "card"]}
+RM_DERATE = [("A2", 900, 35.0), ("A2", 1500, 33.0), ("A3", 1500, 36.6)]
+
+
+def rm_cell(cls_id: str, cell: Any) -> Any:
+    return RM._replace(parts={"cpu": {**RM.parts["cpu"], cls_id: cell}})
+
+
+@passes("assert_matrix_sourced", "a sourced matrix")
+def _(kit):
+    kit.assert_matrix_sourced(RM)
+
+
+@breaks("assert_matrix_sourced", "the matrix names its document", "names no source document")
+def _(kit):
+    kit.assert_matrix_sourced(RM._replace(source=" "))
+
+
+@breaks("assert_matrix_sourced", "the matrix declares classes", "declares no classes")
+def _(kit):
+    kit.assert_matrix_sourced(RM._replace(classes=(), parts={}))
+
+
+@breaks("assert_matrix_sourced", "class ids are unique", "duplicate class ids")
+def _(kit):
+    kit.assert_matrix_sourced(RM._replace(classes=RM.classes + RM.classes[:1]))
+
+
+@breaks("assert_matrix_sourced", "a class names its table", "class A3: no source table")
+def _(kit):
+    kit.assert_matrix_sourced(RM._replace(classes=(RM.classes[0], RM.classes[1]._replace(table=""))))
+
+
+@breaks("assert_matrix_sourced", "a class carries its own slope", "class A3: no altitude slope")
+def _(kit):
+    kit.assert_matrix_sourced(
+        RM._replace(classes=(RM.classes[0], RM.classes[1]._replace(derate_m_per_c=0)))
+    )
+
+
+@breaks("assert_matrix_sourced", "no cell outside the declared classes", "outside the declared classes")
+def _(kit):
+    kit.assert_matrix_sourced(rm_cell("A4", _Cell("std", "", "Table 3")))
+
+
+@breaks("assert_matrix_sourced", "a cell carries a known verdict", "is not a verdict")
+def _(kit):
+    kit.assert_matrix_sourced(rm_cell("A3", _Cell("probably fine", "", "Table 3")))
+
+
+@breaks("assert_matrix_sourced", "a cell names its table", "at A3: no source table")
+def _(kit):
+    kit.assert_matrix_sourced(rm_cell("A3", _Cell("fan:HPR", "", "")))
+
+
+@breaks("assert_matrix_sourced", "a ceiling is a temperature", "is not a max:<°C> cell")
+def _(kit):
+    kit.assert_matrix_sourced(RM._replace(ceilings={"card": _Cell("std", "", "Table 4")}))
+
+
+@breaks("assert_matrix_sourced", "a ceiling names its table", "ceiling of 'card': no source table")
+def _(kit):
+    kit.assert_matrix_sourced(RM._replace(ceilings={"card": _Cell("max:35", "", " ")}))
+
+
+@passes("assert_presets_judged", "every preset is listed")
+def _(kit):
+    kit.assert_presets_judged(RM, RM_PRESETS)
+
+
+@passes("assert_presets_judged", "an unlisted preset is allowed with a reason")
+def _(kit):
+    kit.assert_presets_judged(
+        RM, {**RM_PRESETS, "new-card": ["cpu", "card-2"]},
+        allow={"new-card": "on sale, no row in the manual yet"},
+    )
+
+
+@breaks("assert_presets_judged", "there are presets to judge", "no preset builds")
+def _(kit):
+    kit.assert_presets_judged(RM, {})
+
+
+@breaks("assert_presets_judged", "a preset with an unlisted part", "part 'card-2' is not listed")
+def _(kit):
+    kit.assert_presets_judged(RM, {**RM_PRESETS, "new-card": ["cpu", "card-2"]})
+
+
+@breaks("assert_presets_judged", "an allowance carries a reason", "allow-listed without a reason")
+def _(kit):
+    kit.assert_presets_judged(
+        RM, {**RM_PRESETS, "new-card": ["cpu", "card-2"]}, allow={"new-card": " "},
+    )
+
+
+@breaks("assert_presets_judged", "an allowance the matrix now answers", "the matrix lists every part")
+def _(kit):
+    kit.assert_presets_judged(RM, RM_PRESETS, allow={"plain": "was missing once"})
+
+
+@breaks("assert_presets_judged", "an allowance for no preset", "presets that do not exist")
+def _(kit):
+    kit.assert_presets_judged(RM, RM_PRESETS, allow={"gone": "removed last month"})
+
+
+@passes("assert_derate", "pinned altitude figures, one above 900 m per class")
+def _(kit):
+    kit.assert_derate(RM, RM_DERATE)
+
+
+@breaks("assert_derate", "there are cases", "no derate cases")
+def _(kit):
+    kit.assert_derate(RM, [])
+
+
+@breaks("assert_derate", "a class slope that is not the pinned one", "derate: class A3 at 1500 m")
+def _(kit):
+    kit.assert_derate(RM, [("A2", 1500, 33.0), ("A3", 1500, 38.0)])
+
+
+@breaks("assert_derate", "every class is pinned above its derate altitude", r"class\(es\) \['A3'\]")
+def _(kit):
+    kit.assert_derate(RM, [("A2", 1500, 33.0), ("A3", 900, 40.0)])
+
+
+# --- assert_claims: the map's words against a toy engine --------------------------
+
+#: Three regions in a row of air. ``a`` is upstream and coolest, ``c`` is
+#: downstream, hottest, throttles first and is the one the fans follow.
+CL_MAP = SimpleNamespace(
+    id="toy",
+    overview="Three seats share one airstream; the last seat is the hottest.",
+    regions=[
+        SimpleNamespace(id="a", label="Seat A", description="The first seat: coolest air, last to throttle."),
+        SimpleNamespace(id="b", label="Seat B", description="The middle seat runs warmer than the first."),
+        SimpleNamespace(id="c", label="Seat C", description="The last seat is the hottest, throttles first and sets the fans."),
+    ],
+)
+CL_ABC = ("a", "b", "c")
+CL_PRESETS = [
+    SimpleNamespace(id=name, scenario=name, narration=["The last seat throttles first."], question="Which seat?")
+    for name in ("steady", "crossed", "tied", "quiet", "all", "stray-fan", "cool-fan", "clockless")
+]
+
+
+def cl_simulate(scenario: str) -> Any:
+    """A deterministic toy trace, eleven ticks. ``steady`` is the honest run;
+    every other scenario bends one thing."""
+    trace = []
+    for t in range(11):
+        temps = {"a": 30.0, "b": 40.0, "c": 50.0 + t}
+        throttled = {r for r, at in (("c", 3), ("b", 5)) if t >= at}
+        fan = "c"
+        if scenario == "crossed" and t >= 6:
+            temps["a"] = 45.0
+        if scenario == "tied":
+            throttled = {"b", "c"} if t >= 3 else set()
+        if scenario == "quiet":
+            throttled = set()
+        if scenario == "all" and t >= 7:
+            throttled = throttled | {"a"}
+        if scenario == "stray-fan" and t >= 4:
+            fan = "b"
+        if scenario == "cool-fan":
+            fan = "b"
+        state = SimpleNamespace(region_temps=temps, throttled=throttled, fan=fan)
+        if scenario != "clockless":
+            state.t = t
+        trace.append(state)
+    # An engine answers with a bare trace or with (trace, log, summary).
+    return trace if scenario == "steady" else (trace, [], None)
+
+
+def claim(kit, kind: str, subject: str, among=CL_ABC, scenario="steady",
+          window=(1, 10), text_ref=None, quote=None):
+    words = {
+        "a": "coolest air, last to throttle",
+        "b": "runs warmer than the first",
+        "c": "throttles first and sets the fans",
+    }
+    return kit.Claim(
+        kind=kind, subject=subject, among=tuple(among), scenario=scenario, window=window,
+        text_ref=subject if text_ref is None else text_ref,
+        quote=words[subject] if quote is None else quote,
+    )
+
+
+def claims_call(kit, *claims, anatomy=CL_MAP, presets=CL_PRESETS, **kw):
+    kw.setdefault("throttled", lambda state: state.throttled)
+    kw.setdefault("fan_setter", lambda state: state.fan)
+    kit.assert_claims(anatomy, presets, cl_simulate, claims=list(claims), **kw)
+
+
+@passes("assert_claims", "one true claim of every kind")
+def _(kit):
+    claims_call(
+        kit,
+        claim(kit, "coolest", "a"),
+        claim(kit, "hottest", "c"),
+        claim(kit, "warmer_than", "b", among=("a",)),
+        claim(kit, "first_to_throttle", "c"),
+        claim(kit, "last_to_throttle", "a"),
+        claim(kit, "sets_fans", "c"),
+    )
+
+
+@passes("assert_claims", "last to throttle when it does throttle, after everyone")
+def _(kit):
+    claims_call(kit, claim(kit, "last_to_throttle", "a", scenario="all"))
+
+
+@passes("assert_claims", "maps as a dict, and a map-qualified text_ref")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "a", text_ref="toy/a"), anatomy={"toy": CL_MAP})
+
+
+@passes("assert_claims", "a claim on the overview and one on a scenario's narration")
+def _(kit):
+    claims_call(
+        kit,
+        claim(kit, "hottest", "c", text_ref="overview", quote="the last seat is the hottest"),
+        claim(kit, "first_to_throttle", "c", text_ref="scenario/steady", quote="throttles first"),
+        anatomy=[CL_MAP],
+    )
+
+
+@passes("assert_claims", "a quote from another reading level of the same text")
+def _(kit):
+    text = CL_MAP.regions[0].description
+    claims_call(
+        kit, claim(kit, "coolest", "a", quote="breathes the coldest air"),
+        registry={text: {1: "The first seat breathes the coldest air of the three."}},
+    )
+
+
+@passes("assert_claims", "claims read off the regions when none are passed")
+def _(kit):
+    carrying = SimpleNamespace(
+        id="toy", overview="", regions=[
+            SimpleNamespace(id=r.id, label=r.label, description=r.description,
+                            claims=[claim(kit, "coolest", "a")] if r.id == "a" else [])
+            for r in CL_MAP.regions
+        ],
+    )
+    kit.assert_claims(carrying, CL_PRESETS, cl_simulate)
+
+
+@passes("assert_claims", "temperature claims need no throttle or fan reader")
+def _(kit):
+    kit.assert_claims(CL_MAP, CL_PRESETS, cl_simulate, claims=[claim(kit, "coolest", "a")])
+
+
+@breaks("assert_claims", "there are claims", "no claims to check")
+def _(kit):
+    kit.assert_claims(CL_MAP, CL_PRESETS, cl_simulate)
+
+
+@breaks("assert_claims", "a claim has a known kind", "'chilliest' is not a claim kind")
+def _(kit):
+    claims_call(kit, claim(kit, "chilliest", "a"))
+
+
+@breaks("assert_claims", "text_ref names a text", "names no region, overview or scenario text")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "a", text_ref="seat-z"))
+
+
+@breaks("assert_claims", "a claim quotes its words", "quotes no words")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "a", quote=" "))
+
+
+@breaks("assert_claims", "the quoted words are still in the text", "are not in that text any more")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "a", quote="coldest air of all"))
+
+
+@breaks("assert_claims", "the scenario exists", "'monsoon' is not a guided scenario")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "a", scenario="monsoon"))
+
+
+@breaks("assert_claims", "there is something to compare with", "nothing to compare a with")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "a", among=("a",)))
+
+
+@breaks("assert_claims", "the window holds a tick", "holds no tick of 'steady'")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "a", window=(50, 60)))
+
+
+@breaks("assert_claims", "the state has a clock", "claims need a clock")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "a", scenario="clockless"))
+
+
+@breaks("assert_claims", "a throttle claim has a reader", "needs throttled=")
+def _(kit):
+    claims_call(kit, claim(kit, "first_to_throttle", "c"), throttled=None)
+
+
+@breaks("assert_claims", "every compared region has a temperature", r"\['z'\] carry no temperature")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "a", among=("a", "b", "z")))
+
+
+@breaks("assert_claims", "a sets_fans claim has a reader", "needs fan_setter=")
+def _(kit):
+    claims_call(kit, claim(kit, "sets_fans", "c"), fan_setter=None)
+
+
+@breaks("assert_claims", "a false coolest", r"claim fails: .*coolest.*at t=1 Seat B \(b\) 40\.0 °C against Seat A \(a\) 30\.0 °C")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "b", quote="warmer than the first"))
+
+
+@breaks("assert_claims", "coolest that stops holding inside the window", r"scenario 'crossed'.*at t=6 Seat A \(a\) 45\.0 °C against Seat B \(b\) 40\.0 °C")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "a", scenario="crossed"))
+
+
+@passes("assert_claims", "the window is what the claim is held to")
+def _(kit):
+    claims_call(kit, claim(kit, "coolest", "a", scenario="crossed", window=(0, 5)))
+
+
+@breaks("assert_claims", "a false hottest", r"\(hottest\): at t=1 Seat B \(b\) 40\.0 °C against Seat C \(c\) 51\.0 °C")
+def _(kit):
+    claims_call(kit, claim(kit, "hottest", "b"))
+
+
+@breaks("assert_claims", "a false warmer_than", r"\(warmer_than\): at t=1 Seat A \(a\) 30\.0 °C against Seat B \(b\) 40\.0 °C")
+def _(kit):
+    claims_call(kit, claim(kit, "warmer_than", "a", among=("b",)))
+
+
+@breaks("assert_claims", "first to throttle, but it never does", r"Seat A \(a\) never throttles in the window")
+def _(kit):
+    claims_call(kit, claim(kit, "first_to_throttle", "a", quote="last to throttle"))
+
+
+@breaks("assert_claims", "first to throttle, but another was earlier", r"Seat C \(c\) throttles at t=3, Seat B \(b\) at t=5: not first")
+def _(kit):
+    claims_call(kit, claim(kit, "first_to_throttle", "b"))
+
+
+@breaks("assert_claims", "a tie is not first", r"Seat B \(b\) throttles at t=3, Seat C \(c\) at t=3: not first")
+def _(kit):
+    claims_call(kit, claim(kit, "first_to_throttle", "c", scenario="tied"))
+
+
+@breaks("assert_claims", "last to throttle when nothing throttles", "nothing else throttles in the window")
+def _(kit):
+    claims_call(kit, claim(kit, "last_to_throttle", "a", scenario="quiet"))
+
+
+@breaks("assert_claims", "last to throttle, but another came later", r"Seat B \(b\) throttles at t=5, Seat C \(c\) at t=3: not last")
+def _(kit):
+    claims_call(kit, claim(kit, "last_to_throttle", "c", among=("b", "c")))
+
+
+@breaks("assert_claims", "last to throttle, but another never does", r"Seat B \(b\) throttles at t=5 and Seat A \(a\) never does: not last")
+def _(kit):
+    claims_call(kit, claim(kit, "last_to_throttle", "b"))
+
+
+@breaks("assert_claims", "the fans follow another region", r"at t=4 the fan controller follows Seat B \(b\), not Seat C \(c\)")
+def _(kit):
+    claims_call(kit, claim(kit, "sets_fans", "c", scenario="stray-fan"))
+
+
+@breaks("assert_claims", "the fans follow a region that is not the hottest", r"the fans follow Seat B \(b\) 40\.0 °C while Seat C \(c\) 51\.0 °C is hotter")
+def _(kit):
+    claims_call(kit, claim(kit, "sets_fans", "b", scenario="cool-fan"))
+
+
 # --- the test -------------------------------------------------------------------
 
 def test_case_ids_are_unique():

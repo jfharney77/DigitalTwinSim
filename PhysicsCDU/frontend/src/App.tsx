@@ -10,14 +10,20 @@ import {
 import { ControlPanel } from "./components/ControlPanel";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
+import { LeakBench } from "./components/LeakBench";
+import { ManifoldPanel } from "./components/ManifoldPanel";
+import { YearCard } from "./components/YearCard";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { LoopView } from "./components/LoopView";
 import { TraceViz } from "@twinsim/twin-ui";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
+  EconomizerRequest,
+  Manifold,
   CduConfig,
   ConfigPreset,
   Environment,
@@ -38,18 +44,24 @@ import type {
 
 const DEFAULT_CONFIG: CduConfig = {
   trayGroups: 5, pumps: 3, flowSetpointLpm: 340, minSupplyC: 32,
-  policy: "coordinated",
+  policy: "coordinated", outagePolicy: "hold-target",
 };
 const DEFAULT_WORKLOAD: Workload = { utilPct: 100 };
 const DEFAULT_ENV: Environment = {
   facilitySupplyC: 17, dewPointC: 12, facilityFlowPct: 100, hxFoulingPct: 0,
+  facilityVolumeL: 0, tank: "mixed", ups: ["cdu_pumps", "facility_pumps"],
 };
+
+// Run lengths on offer once an outage is in play: a ride-through on stored
+// water outlasts the default 15 minutes.
+const RUN_LENGTHS = [900, 1800, 3600, 7200];
 
 const SPEEDS = [1, 10, 60];
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: size-the-cdu, warm-water-day, warm-water-panic,
-// one-pump-down, no-spare, fouled-exchanger, humid-morning). Returns null when the hash
+// one-pump-down, no-spare, fouled-exchanger, humid-morning, chillers-stop,
+// chillers-stop-pumps-dark, chillers-stop-flat-cap). Returns null when the hash
 // names no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
@@ -81,6 +93,13 @@ export function App() {
   const [environment, setEnvironment] = useState<Environment>(DEFAULT_ENV);
   const [events, setEvents] = useState<SimEvent[]>([]);
   const [durationS, setDurationS] = useState(900);
+  // Opt-in physics: absent from the request unless switched on, so the
+  // default request stays the one a static build has prebaked.
+  const [manifold, setManifold] = useState<Manifold | null>(null);
+  const [economizer, setEconomizer] = useState<EconomizerRequest | null>(null);
+  const [leakOpen, setLeakOpen] = useState(() => window.location.hash === "#leak");
+  // Restart estimate carried by the next chiller-trip / utility-loss event.
+  const [restartS, setRestartS] = useState(600);
 
   const [result, setResult] = useState<SimResponse | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -125,8 +144,12 @@ export function App() {
   }, []);
 
   const scenario: Scenario = useMemo(
-    () => ({ config, workload, environment, durationS, events }),
-    [config, workload, environment, durationS, events],
+    () => ({
+      config, workload, environment, durationS, events,
+      ...(manifold ? { manifold } : {}),
+      ...(economizer ? { economizer } : {}),
+    }),
+    [config, workload, environment, durationS, events, manifold, economizer],
   );
 
   // Debounced re-simulation on any scenario change.
@@ -195,6 +218,7 @@ export function App() {
     setEnvironment(g.scenario.environment);
     setEvents(g.scenario.events);
     setDurationS(g.scenario.durationS);
+    setManifold(g.scenario.manifold ?? null);
     setCursor(0);
     setRunning(true);
   }, []);
@@ -229,9 +253,29 @@ export function App() {
     setEnvironment(lab.start.environment);
     setEvents(lab.start.events);
     setDurationS(lab.start.durationS);
+    setManifold((lab.start as Scenario).manifold ?? null);
+    setEconomizer((lab.start as Scenario).economizer ?? null);
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -295,6 +339,15 @@ export function App() {
           >
             Labs
           </button>
+          <button
+            className={leakOpen ? "active nav-leak" : "nav-leak"}
+            onClick={() => {
+              setLeakOpen(!leakOpen);
+              writeHash(leakOpen ? "" : "#leak");
+            }}
+          >
+            Leak bench
+          </button>
         </nav>
         <span className="sub">
           {state
@@ -323,6 +376,16 @@ export function App() {
           labeled an estimate.
         </p>
       </div>
+
+      {leakOpen && (
+        <LeakBench
+          level={level}
+          onClose={() => {
+            setLeakOpen(false);
+            writeHash("");
+          }}
+        />
+      )}
 
       {labsOpen && (
         <LabPanel
@@ -393,6 +456,8 @@ export function App() {
                 state={state}
                 deadPumps={deadPumps}
                 installedPumps={config.pumps}
+                facilityVolumeL={environment.facilityVolumeL}
+                tank={environment.tank}
                 selected={regionId}
                 onSelect={setRegionId}
                 onTogglePump={togglePump}
@@ -432,6 +497,16 @@ export function App() {
                 style={{ flex: 1 }}
               />
             </div>
+            <RunTools
+              twin="PhysicsCDU"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -571,7 +646,7 @@ export function App() {
                   : "Added to the clean plate resistance 1/UA₀. Illustrative levels, not a measured fouling rate."}
               </span>
             </label>
-            <div className="btnrow">
+            <div className="btnrow env-events">
               <button
                 onClick={() =>
                   setEvents((evs) => [
@@ -579,12 +654,12 @@ export function App() {
                     {
                       atS: state?.t ?? 0,
                       action: "set-facility-flow-cap",
-                      value: 18,
+                      value: 17,
                     },
                   ])
                 }
               >
-                Starve the facility branch (18%) now
+                Starve the facility branch (17%) now
               </button>
               <button
                 onClick={() =>
@@ -612,6 +687,133 @@ export function App() {
               </button>
             </div>
           </div>
+          <div className="an-panel outage-panel">
+            <h2>When the chillers stop</h2>
+            <label className="field">
+              Facility water still circulating {(environment.facilityVolumeL / 1000).toFixed(2)} m³
+              <input
+                type="range" min={0} max={5000} step={250}
+                value={environment.facilityVolumeL}
+                onChange={(e) =>
+                  setEnvironment({ ...environment, facilityVolumeL: +e.target.value })
+                }
+              />
+              <span className="mini">
+                {level <= 2
+                  ? "The building water that keeps moving through this unit with the chillers off. Zero means the rack's own coolant is all there is."
+                  : "This rack's share of the facility loop or buffer tank. 0 leaves the coolant loop's 815 kJ/K on its own."}
+              </span>
+            </label>
+            <label className="field cfg-row">
+              <span className="cfg-label">Tank</span>
+              <select
+                value={environment.tank}
+                onChange={(e) =>
+                  setEnvironment({ ...environment, tank: e.target.value as Environment["tank"] })
+                }
+              >
+                <option value="mixed">Mixed (warms as one volume)</option>
+                <option value="stratified">Stratified (cold water first)</option>
+              </select>
+            </label>
+            <div className="field ups-row">
+              <span>On the UPS</span>
+              {(["cdu_pumps", "facility_pumps"] as const).map((load) => (
+                <label key={load} className="ups-check">
+                  <input
+                    type="checkbox"
+                    checked={environment.ups.includes(load)}
+                    onChange={(e) =>
+                      setEnvironment({
+                        ...environment,
+                        ups: e.target.checked
+                          ? [...environment.ups, load]
+                          : environment.ups.filter((u) => u !== load),
+                      })
+                    }
+                  />
+                  {load === "cdu_pumps" ? "CDU pumps" : "Facility pumps"}
+                </label>
+              ))}
+            </div>
+            <label className="field cfg-row">
+              <span className="cfg-label">Outage policy</span>
+              <select
+                value={config.outagePolicy}
+                onChange={(e) =>
+                  setConfig({ ...config, outagePolicy: e.target.value as CduConfig["outagePolicy"] })
+                }
+              >
+                <option value="hold-target">Hold target (cap when silicon is hot)</option>
+                <option value="flat-cap">Flat cap (one cap, set at the outage)</option>
+              </select>
+            </label>
+            <label className="field">
+              Chillers expected back in {restartS} s
+              <input
+                type="range" min={60} max={1800} step={60} value={restartS}
+                onChange={(e) => setRestartS(+e.target.value)}
+              />
+            </label>
+            <label className="field cfg-row">
+              <span className="cfg-label">Run length</span>
+              <select value={durationS} onChange={(e) => setDurationS(+e.target.value)}>
+                {[...new Set([...RUN_LENGTHS, durationS])].sort((a, b) => a - b).map((d) => (
+                  <option key={d} value={d}>{Math.round(d / 60)} min</option>
+                ))}
+              </select>
+            </label>
+            <div className="btnrow outage-events">
+              <button
+                onClick={() =>
+                  setEvents((evs) => [
+                    ...evs,
+                    { atS: state?.t ?? 0, action: "chiller-trip", value: restartS },
+                  ])
+                }
+              >
+                Chillers stop now
+              </button>
+              <button
+                onClick={() =>
+                  setEvents((evs) => [
+                    ...evs,
+                    { atS: state?.t ?? 0, action: "utility-loss", value: restartS },
+                  ])
+                }
+              >
+                Utility loss now
+              </button>
+              <button
+                onClick={() =>
+                  setEvents((evs) => [
+                    ...evs,
+                    { atS: state?.t ?? 0, action: "chiller-restore" },
+                  ])
+                }
+              >
+                Chillers back now
+              </button>
+            </div>
+            <span className="mini">
+              {level <= 2
+                ? "A chiller stop leaves every pump running. A utility loss also stops any pump that is not ticked above. Times are for this model's estimated loop, not a real hall."
+                : "A chiller trip stops only the chillers; a utility loss also stops pumps not on the UPS. Times are for this twin's estimated loop volume and resistances, not design figures."}
+            </span>
+          </div>
+          <ManifoldPanel
+            manifold={manifold}
+            state={state}
+            level={level}
+            onChange={setManifold}
+            onEvent={(e) => setEvents((evs) => [...evs, e])}
+          />
+          <YearCard
+            request={economizer}
+            year={result?.summary.economizer}
+            level={level}
+            onChange={setEconomizer}
+          />
           <Instruments
             state={state}
             explains={explains}

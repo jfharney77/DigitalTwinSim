@@ -331,13 +331,16 @@ def test_unknown_scenarios_are_a_404():
 
 def test_scenarios_are_listed_with_sources():
     listed = client.get("/api/scenarios").json()
-    assert [s["id"] for s in listed] == ["first-run", SCENARIO_ID]
+    # The first two are these; later scenarios (tests/test_maintenance.py)
+    # are listed after them.
+    assert [s["id"] for s in listed][:2] == ["first-run", SCENARIO_ID]
     failure = listed[1]
     assert failure["kind"] == "failure"
     assert failure["phases"] == PHASE_ORDER
     assert len(failure["sources"]) >= 3
     assert all(src["url"].startswith("https://") for src in failure["sources"])
-    assert {s.id for s in SCENARIOS} == set(ANATOMIES)
+    assert {s.id for s in SCENARIOS} <= set(ANATOMIES)
+    assert {s["id"] for s in listed} == set(ANATOMIES)
 
 
 def test_the_scenario_prose_is_leveled():

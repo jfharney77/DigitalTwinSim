@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from .models import Bandwidth, GpuProfile, Link, Memory, Power, SMGrid, TensorSpec, Thermal
+from .models import (
+    Bandwidth, GpuProfile, Link, Memory, Pdn, PdnStage, Power, SMGrid, TensorSpec, Thermal,
+)
 
 # spec_25 power blocks: every idle_w / lane_w / byte_w below is a labeled
 # ESTIMATE — teaching numbers, not measurements. What is honest is the fleet
@@ -276,6 +278,79 @@ RTX_5090 = PROFILES[RTX_5090.name]
 MI300X = PROFILES[MI300X.name]
 
 DEFAULT_PROFILE = GENERIC_128
+
+# --- DCI-118: power-delivery ladders (all illustrative; reasoning below) -------
+# The H100-class ladder is DCI-118's: three stages chosen so the three droops
+# fall in the bands the literature describes (first droop, die capacitance
+# against package inductance, 50-150 MHz; second 1-10 MHz; third far lower:
+# Das, "Power Delivery Networks 101", Arm Research, 2018), with the board
+# stages at or below the target impedance and the die stage eleven times
+# above it, which is the usual situation: a board can be designed to a
+# target, the die's capacitance is what it is. The regulator stage is a
+# passive stand-in for a control loop the twin does not model. Waking the
+# lanes over a ramp rather than at once is how power-gated designs keep the
+# wake-up rush current down (Shi and Li, Synopsys, SOCC 2007: switch cells
+# daisy-chained so they turn on gradually; too short a delay and the rush
+# current is large, too long and wake-up is slow). Read 2026-12-10:
+#   https://developer.arm.com/community/arm-research/b/articles/posts/power-delivery-networks-101
+#   https://www.synopsys.com/apps/docs/pdfs/sps/programmable_wakeup_soc07.pdf
+PDN_H100_STAGES = (
+    PdnStage(name="regulator and bulk", l_h=20e-12, r_ohm=20e-6, c_f=20e-3, esr_ohm=19e-6),
+    PdnStage(name="package and board", l_h=3e-12, r_ohm=10e-6, c_f=1e-3, esr_ohm=33e-6),
+    PdnStage(name="die and package", l_h=1e-12, r_ohm=10e-6, c_f=2.5e-6, esr_ohm=0.2e-3),
+)
+PDN_H100_VDD = 0.80
+PDN_H100_AMPS = H100_SXM.power.lane_w * H100_SXM.total_cores() / PDN_H100_VDD
+
+
+def _resized(vdd: float, profile: GpuProfile) -> Pdn:
+    """The H100 ladder redesigned for another die: a board is designed to a
+    target impedance eps V / dI, so every impedance scales by
+    (V / V_H100) / (dI / dI_H100) (L, R and ESR by that factor, C by its
+    inverse, which keeps every resonance where it was). A full-die edge then
+    sags the same fraction of the rail on every die: the ladders differ in
+    amps, not in the lesson, and nothing here is a fact about any one part."""
+    amps = profile.power.lane_w * profile.total_cores() / vdd
+    q = (vdd / PDN_H100_VDD) / (amps / PDN_H100_AMPS)
+    return Pdn(vdd_v=vdd, stages=[
+        st.model_copy(update={"l_h": st.l_h * q, "r_ohm": st.r_ohm * q,
+                              "c_f": st.c_f / q, "esr_ohm": st.esr_ohm * q})
+        for st in PDN_H100_STAGES
+    ])
+
+
+PDN: dict[str, Pdn] = {
+    "H100-SXM": Pdn(vdd_v=PDN_H100_VDD, stages=list(PDN_H100_STAGES)),
+    "B300-Blackwell-Ultra": _resized(0.80, B300_ULTRA),
+    "MI300X": _resized(0.80, MI300X),
+    "RTX-5090": _resized(0.90, RTX_5090),
+    "RTX-4060-Laptop": _resized(0.90, RTX_4060_LAPTOP),
+}
+
+PDN_SOURCES: dict[str, str] = {
+    "H100-SXM": (
+        "illustrative: DCI-118's H100-class ladder (1 pH / 2.5 uF die stage at "
+        "100.7 MHz, 3 pH / 1 mF package and board at 2.91 MHz, 20 pH / 20 mF "
+        "regulator stand-in at 252 kHz) on an illustrative 0.80 V rail; NVIDIA "
+        "publishes neither the core voltage nor the PDN"
+    ),
+    "B300-Blackwell-Ultra": (
+        "illustrative: the H100 ladder resized to this die's full-die current "
+        "(1,126 W / 0.80 V) at the same target-impedance ratio"
+    ),
+    "MI300X": (
+        "illustrative: the H100 ladder resized to this die's full-die current "
+        "(589 W / 0.80 V) at the same target-impedance ratio"
+    ),
+    "RTX-5090": (
+        "illustrative: the H100 ladder resized to 506 W on an illustrative "
+        "0.90 V consumer rail at the same target-impedance ratio"
+    ),
+    "RTX-4060-Laptop": (
+        "illustrative: the H100 ladder resized to 61 W on an illustrative "
+        "0.90 V rail at the same target-impedance ratio"
+    ),
+}
 
 # --- DCI-044: where each smem_bytes_per_sm comes from ------------------------
 # NVIDIA's "Memory Information per Compute Capability" table gives the maximum

@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   ClusterAnatomy,
   NamespaceResponse,
+  ProtectionQuery,
+  ProtectionResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -44,5 +46,22 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The protection explorer. The default pool is a GET (snapshotted at every
+// level on the hosted site); any other pool is a POST, which the hosted site
+// answers by running the backend's pure protection module under Pyodide.
+export async function fetchProtection(
+  query: ProtectionQuery | null,
+): Promise<ProtectionResponse> {
+  const r = query
+    ? await apiFetch(url("/protection"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(query),
+      })
+    : await apiFetch(url("/protection"));
+  if (!r.ok) throw new Error(`protection ${r.status}`);
   return r.json();
 }

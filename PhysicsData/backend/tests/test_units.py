@@ -41,6 +41,8 @@ SPEC = TwinUnits(
     scenario_units={
         # The detector's threshold in standard deviations, not kelvin.
         "anomaly_k": None,
+        # DCI-099: a seed is a key, not a quantity.
+        "noise_seed": None,
     },
     literal_units={"engine": [
         # The "no forecast" sentinel is a number of days.
@@ -57,9 +59,15 @@ SPEC = TwinUnits(
         "health_score_worst": "%",
         "health_score_mean": "%",
         "days_to_full_forecast": "day",
+        # DCI-085: the check fit and the reported range are days too.
+        "days_to_full_check": "day",
+        "days_to_full_low": "day",
+        "days_to_full_high": "day",
         **_BACKLOG_FINDING,
     },
-    unitless_fields=set(),
+    # DCI-099: the metric, its detector statistic and the limit are in
+    # standard deviations of the noise: pure numbers.
+    unitless_fields={"metric_value", "detector_stat", "detector_limit"},
 )
 
 

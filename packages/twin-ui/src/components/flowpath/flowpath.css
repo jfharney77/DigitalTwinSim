@@ -90,10 +90,5 @@
   margin: 0;
 }
 
-/* A map that carries a FlowLayer keeps its promise under reduced motion:
-   the lit regions stop pulsing too, so nothing on the map moves. */
-@media (prefers-reduced-motion: reduce) {
-  svg:has(.flowpath-layer) .region-active rect {
-    animation: none;
-  }
-}
+/* The lit regions stop pulsing under reduced motion too, on every map and not
+   only one that carries a FlowLayer: that rule is in ../../styles/motion.css. */

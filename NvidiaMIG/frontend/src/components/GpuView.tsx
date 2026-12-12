@@ -4,6 +4,9 @@ import type {
   InstancePhase,
   RegionKind,
 } from "../types";
+import { useId } from "react";
+import { wallMarks, wallSentence } from "../sliceCells";
+import type { SmLane } from "../sliceCells";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven GPU map: draws whatever regions the backend sends, so a
@@ -33,6 +36,19 @@ const INSTANCE_TAG: Record<InstancePhase, string> = {
 };
 
 const ERROR = "#e0685a";
+
+// The wall's own marks (DCI-131), on the dark diagram in both page themes.
+// Exported for the legend beside the map.
+export const WALL_COLOURS = {
+  // Work being delivered: the compute family's text colour, so it reads as
+  // the SM block's own.
+  delivered: KIND_STYLE.compute.text,
+  cellBack: "#0d1420",
+  cellLine: "#5b6d87",
+  hatch: "#aebbd0",
+  ghost: "#e8eef7",
+  queue: ERROR,
+} as const;
 
 function instanceOf(id: string): number | null {
   const m = id.match(/-i(\d+)$/);
@@ -74,10 +90,21 @@ export function GpuView({
   camera: tourCamera,
   regionLook,
   instancePhases,
+  demandUnits,
+  deliveredUnits,
+  cfDeliveredUnits,
 }: {
   anatomy: GpuAnatomy;
   // What each instance is doing, instance 1 first; omit on pages with no trace.
   instancePhases?: InstancePhase[];
+  // The work each instance is asked for, what it delivers, and what the same
+  // demand would get under time-slicing, in the engine's units (100 per SM
+  // slice), instance 1 first. With all three (and instancePhases) the map
+  // draws the wall: slice cells, idle hatching, the queue and the
+  // time-slicing outline. Without them it draws exactly as before.
+  demandUnits?: number[];
+  deliveredUnits?: number[];
+  cfDeliveredUnits?: number[];
   active?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -111,6 +138,24 @@ export function GpuView({
   const rx = (r: { x: number }) => r.x + MARGIN;
   const ry = (r: { y: number }) => r.y + MARGIN;
   const lanes = lanesOf(anatomy.regions);
+  const hatchId = `mig-hatch-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const marks =
+    instancePhases && demandUnits && deliveredUnits && cfDeliveredUnits
+      ? wallMarks(
+          lanes.map((l): SmLane | null => {
+            const r = anatomy.regions.find((x) => x.id === `sm-i${l.idx}`);
+            return r && r.smSlices > 0 ? r : null;
+          }),
+          lanes.map((l) => l.x + l.w),
+          // Lanes are numbered from 1 with no gaps, so lane k reads entry k - 1.
+          {
+            phases: lanes.map((l) => instancePhases[l.idx - 1] ?? "none"),
+            demand: lanes.map((l) => demandUnits[l.idx - 1] ?? 0),
+            delivered: lanes.map((l) => deliveredUnits[l.idx - 1] ?? 0),
+            cfDelivered: lanes.map((l) => cfDeliveredUnits[l.idx - 1] ?? 0),
+          },
+        )
+      : null;
   const phaseOf = (idx: number): InstancePhase | undefined => instancePhases?.[idx - 1];
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
@@ -133,7 +178,7 @@ export function GpuView({
               .join(", ") +
             "."
           : ""
-      }`}
+      }${marks && marks.length > 0 ? ` Work: ${wallSentence(marks)}.` : ""}`}
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -250,6 +295,163 @@ export function GpuView({
           </g>
         );
       })}
+      {/* The wall (DCI-131): what each instance's SM slices deliver, the idle
+          capacity next door, the queue that stops at its own edge, and the
+          same demand under time-slicing. Geometry is sliceCells.ts. */}
+      {marks && (
+        <g pointerEvents="none" className="slice-wall">
+          <defs>
+            <pattern
+              id={hatchId}
+              width={0.9}
+              height={0.9}
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width={0.9} height={0.9} fill={WALL_COLOURS.cellBack} />
+              <rect width={0.28} height={0.9} fill={WALL_COLOURS.hatch} />
+            </pattern>
+          </defs>
+          {marks.map((m) => (
+            <g key={m.idx} className="slice-lane" data-instance={m.idx}>
+              {m.cells.map((c, k) => (
+                <rect
+                  key={`b${k}`}
+                  x={c.x + MARGIN}
+                  y={c.y + MARGIN}
+                  width={c.w}
+                  height={c.h}
+                  fill={WALL_COLOURS.cellBack}
+                />
+              ))}
+              {m.hatched.map((c, k) => (
+                <rect
+                  key={`h${k}`}
+                  className="slice-idle"
+                  x={c.x + MARGIN}
+                  y={c.y + MARGIN}
+                  width={c.w}
+                  height={c.h}
+                  fill={`url(#${hatchId})`}
+                />
+              ))}
+              {m.filled.map((c, k) => (
+                <rect
+                  key={`f${k}`}
+                  className="slice-fill"
+                  x={c.x + MARGIN}
+                  y={c.y + MARGIN}
+                  width={c.w}
+                  height={c.h}
+                  fill={WALL_COLOURS.delivered}
+                />
+              ))}
+              {m.cells.map((c, k) => (
+                <g key={`c${k}`}>
+                  <rect
+                    className="slice-cell"
+                    x={c.x + MARGIN}
+                    y={c.y + MARGIN}
+                    width={c.w}
+                    height={c.h}
+                    fill="none"
+                    stroke={m.crossed ? ERROR : WALL_COLOURS.cellLine}
+                    strokeWidth={0.22}
+                  />
+                  {m.crossed && (
+                    <path
+                      className="slice-cross"
+                      d={`M${c.x + MARGIN} ${c.y + MARGIN}l${c.w} ${c.h}M${c.x + MARGIN} ${
+                        c.y + c.h + MARGIN
+                      }l${c.w} ${-c.h}`}
+                      stroke={ERROR}
+                      strokeWidth={0.22}
+                      fill="none"
+                    />
+                  )}
+                </g>
+              ))}
+              {m.queue && (
+                <g className="slice-queue">
+                  <rect
+                    x={m.queue.x + MARGIN}
+                    y={m.queue.y + MARGIN}
+                    width={m.queue.w}
+                    height={m.queue.h}
+                    fill={WALL_COLOURS.queue}
+                  />
+                  {/* Chevrons at the bar's end: the work pressing on the wall. */}
+                  {[2.2, 1.3].map((back) => {
+                    const cx = m.queue!.x + m.queue!.w - back + MARGIN;
+                    const cy = m.queue!.y + MARGIN;
+                    const h = m.queue!.h;
+                    return (
+                      <path
+                        key={back}
+                        d={`M${cx} ${cy + 0.2}l0.45 ${h / 2 - 0.2}l-0.45 ${h / 2 - 0.2}`}
+                        stroke="#0d1420"
+                        strokeWidth={0.22}
+                        fill="none"
+                      />
+                    );
+                  })}
+                </g>
+              )}
+              {m.ghost &&
+                (m.ghost.w > 0 ? (
+                  <rect
+                    className="slice-ghost"
+                    x={m.ghost.x + MARGIN}
+                    y={m.ghost.y + MARGIN}
+                    width={m.ghost.w}
+                    height={m.ghost.h}
+                    fill="none"
+                    stroke={WALL_COLOURS.ghost}
+                    strokeWidth={0.2}
+                    strokeDasharray="0.7 0.5"
+                  />
+                ) : (
+                  // Time-slicing delivers nothing: the outline has no width
+                  // left, and what remains is its left edge.
+                  <rect
+                    className="slice-ghost slice-ghost-zero"
+                    x={m.ghost.x + MARGIN - 0.45}
+                    y={m.ghost.y + MARGIN}
+                    width={0.2}
+                    height={m.ghost.h}
+                    fill={WALL_COLOURS.ghost}
+                  />
+                ))}
+              {m.queue && (
+                <>
+                  <rect
+                    className="slice-wall-mark"
+                    x={m.queue.wall.x + MARGIN}
+                    y={m.queue.wall.y + MARGIN}
+                    width={m.queue.wall.w}
+                    height={m.queue.wall.h}
+                    fill={ERROR}
+                  />
+                  <text
+                    className="slice-queue-label"
+                    x={m.queue.wall.x + m.queue.wall.w + MARGIN + 0.7}
+                    y={m.queue.y + MARGIN + m.queue.h - 0.1}
+                    fontSize={1.45}
+                    letterSpacing={0.1}
+                    fill={ERROR}
+                    stroke="#0d1420"
+                    strokeWidth={0.5}
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
+                  >
+                    {m.queue.label}
+                  </text>
+                </>
+              )}
+            </g>
+          ))}
+        </g>
+      )}
       {/* Each instance's own state, written in its own lane. */}
       {instancePhases && (
         <g pointerEvents="none" className="instance-tags">
@@ -297,5 +499,74 @@ export function GpuView({
       </text>
     </svg>
     </MapFrame>
+  );
+}
+
+// The legend for the wall's marks, beside the map on the trace page.
+export function WallLegend() {
+  const id = `mig-hatch-key-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const box = { width: 22, height: 12, viewBox: "0 0 22 12", "aria-hidden": true } as const;
+  return (
+    <section className="wall-legend" aria-label="Work on the map">
+      <h2>Work on the map</h2>
+      <ul>
+        <li>
+          <svg {...box}>
+            <rect x={1} y={2} width={20} height={8} fill={WALL_COLOURS.cellBack} />
+            <rect x={1} y={2} width={13} height={8} fill={WALL_COLOURS.delivered} />
+            <path d="M1 2h20v8h-20zM11 2v8" fill="none" stroke={WALL_COLOURS.cellLine} />
+          </svg>
+          <span>
+            <b>Delivered</b>
+            <em>one cell per SM slice, 100 units of work each, filled to what the instance delivers</em>
+          </span>
+        </li>
+        <li>
+          <svg {...box}>
+            <defs>
+              <pattern id={id} width={4} height={4} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width={4} height={4} fill={WALL_COLOURS.cellBack} />
+                <rect width={1.3} height={4} fill={WALL_COLOURS.hatch} />
+              </pattern>
+            </defs>
+            <rect x={1} y={2} width={20} height={8} fill={`url(#${id})`} stroke={WALL_COLOURS.cellLine} />
+          </svg>
+          <span>
+            <b>Idle, and it cannot be lent</b>
+            <em>hatched only while another instance has work waiting</em>
+          </span>
+        </li>
+        <li>
+          <svg {...box}>
+            <rect x={1} y={4} width={16} height={4} fill={WALL_COLOURS.queue} />
+            <rect x={17} y={1} width={2.5} height={10} fill={WALL_COLOURS.queue} />
+          </svg>
+          <span>
+            <b>Queued behind the wall</b>
+            <em>work asked for beyond the instance's own slices; it stops at their edge</em>
+          </span>
+        </li>
+        <li>
+          <svg {...box}>
+            <rect x={1} y={2} width={20} height={8} fill={WALL_COLOURS.cellBack} />
+            <rect x={2} y={3} width={18} height={6} fill="none" stroke={WALL_COLOURS.ghost} strokeDasharray="3 2" />
+          </svg>
+          <span>
+            <b>Under time-slicing</b>
+            <em>what the same demand would get with no walls, on the same scale</em>
+          </span>
+        </li>
+        <li>
+          <svg {...box}>
+            <rect x={1} y={2} width={20} height={8} fill={WALL_COLOURS.cellBack} />
+            <path d="M1 2h20v8h-20zM1 2l20 8M1 10l20 -8" fill="none" stroke={ERROR} />
+          </svg>
+          <span>
+            <b>Stopped</b>
+            <em>a faulted or reset instance delivers nothing</em>
+          </span>
+        </li>
+      </ul>
+    </section>
   );
 }

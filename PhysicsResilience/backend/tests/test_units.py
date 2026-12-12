@@ -19,7 +19,7 @@ from app.models import Scenario
 from app.presets import GUIDED_SCENARIOS
 from twinkit.units import DimensionError, TwinUnits, UnitError, check_engine, shortened
 
-MODULES = ("engine",)
+MODULES = ("engine", "restore")
 
 _EVENT_VALUE = {
     "incident": "GB/h",
@@ -56,6 +56,10 @@ SPEC = TwinUnits(
         "ResilienceConfig.change_gb_day": "GB/day",
         "ResilienceConfig.noise_alerts_day": "1/day",
         "ResilienceConfig.inhouse_capacity_day": "1/day",
+        # Restore order (DCI-090): a system's size, and the reader's
+        # relative cost for an hour of it being down ("units per hour").
+        "System.tb": "TB",
+        "System.cost_per_h": "1/h",
     },
     module_units={"engine": {"DT_H": "h"}},
     literal_units={"engine": [

@@ -10,7 +10,7 @@ question: where do a monitor's watts and its lifetime carbon actually go?
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field
 
@@ -29,8 +29,15 @@ class Constant(CamelModel):
 
 # --- Configuration ---------------------------------------------------------
 
-PanelModel = Literal["edge-27", "miniled-32"]
+PanelModel = Literal["edge-27", "miniled-32", "ipsblack-40", "ipsblack-27als"]
 ContentProfile = Literal["dark", "mixed", "bright", "hdr"]
+AlsRange = Literal["low", "mid", "high"]
+DownstreamPort = Literal["tb4", "usbc1", "usbc2"]
+
+# Fields added after the first two classes (DCI-062, DCI-132) default to
+# None and are left off the wire while None, so every scenario, preset and
+# trace that does not use them serializes byte for byte as before.
+_ABSENT = {"exclude_if": lambda v: v is None}
 
 
 class DisplayConfig(CamelModel):
@@ -42,7 +49,20 @@ class DisplayConfig(CamelModel):
     local_dimming: bool = True
     # USB-C power delivery to a docked laptop, W. Pass-through, not panel
     # heat — but it rides the same wall cord, which is the teaching point.
-    hub_laptop_w: int = Field(0, ge=0, le=90)
+    # The schema allows the largest class's rating (140 W, USB PD EPR);
+    # validation refuses more than the selected class's own port rating and
+    # the engine negotiates down to it.
+    hub_laptop_w: int = Field(0, ge=0, le=140)
+    # DCI-062: loads on the monitor's own downstream ports, W per port.
+    # Each is clamped to its port's rating; a class without the port
+    # delivers nothing on it (and validation says so).
+    downstream_w: dict[DownstreamPort, Annotated[float, Field(ge=0, le=100)]] | None = Field(
+        None, **_ABSENT)
+    # DCI-132: the room's light and the ambient light sensor. Only classes
+    # whose Dell page lists an ambient light sensor follow it.
+    ambient_lux: float | None = Field(None, ge=0, le=100000, **_ABSENT)
+    auto_brightness: bool | None = Field(None, **_ABSENT)
+    als_range: AlsRange | None = Field(None, **_ABSENT)
 
 
 class Lifecycle(CamelModel):
@@ -62,6 +82,8 @@ EventAction = Literal[
     "hub-unplug",
     "standby",          # display sleeps
     "wake",
+    "set-ambient",          # value = lux in the room (DCI-132)
+    "set-auto-brightness",  # value = 0/1 (DCI-132)
 ]
 
 
@@ -95,7 +117,8 @@ class Validation(CamelModel):
 
 class SimState(CamelModel):
     """One sim tick. The power identity asserted every tick in the tests:
-    electronics + backlight + hub_out + hub_loss == dc, ac == dc / η."""
+    electronics + backlight + hub_out + downstream + hub_loss == dc,
+    ac == dc / η (downstream is 0 when absent)."""
 
     t: int
     on: bool
@@ -114,6 +137,10 @@ class SimState(CamelModel):
     zones_lit: int       # mini-LED zones above threshold (0 on edge-lit)
     # Running energy for this trace, Wh at the wall.
     cumulative_wh: float
+    # Present only when the scenario uses them (left off the wire otherwise).
+    downstream_w: float | None = Field(None, **_ABSENT)   # DCI-062: leaves over cables
+    ambient_lux: float | None = Field(None, **_ABSENT)    # DCI-132: the room
+    auto_brightness_pct: float | None = Field(None, **_ABSENT)  # sensor-set drive
 
 
 class LogEntry(CamelModel):

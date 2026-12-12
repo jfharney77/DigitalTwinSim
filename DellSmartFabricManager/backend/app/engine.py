@@ -45,6 +45,7 @@ from __future__ import annotations
 from .anatomy import ANATOMY, LEAVES, RACKS, SPINES
 from .leveling import L
 from .models import IntentInfo, IntentState, LinkState, Stat, SwitchState
+from .recable import plan_from_links
 
 # --- the constants -----------------------------------------------------------
 
@@ -307,7 +308,7 @@ def simulate() -> list[IntentState]:
 
     def snapshot(
         phase: str, label: str, description: str, active: list[str],
-        elapsed: int, cycle_cost: int = 1,
+        elapsed: int, cycle_cost: int = 1, recabling: bool = False,
     ) -> None:
         links = [
             LinkState(
@@ -361,6 +362,9 @@ def simulate() -> list[IntentState]:
             cables_moved_by_hand=fabric["cables_moved"],
             leaves_one_failure_from_isolation=len(leaves_isolated_by_one_spine_loss(fabric)),
             elapsed_minutes=elapsed, cycle_cost=cycle_cost,
+            # DCI-159: the plan is computed from the reading the manager holds
+            # (observed_*), which the recable step has not refreshed.
+            recabling_plan=plan_from_links(links) if recabling else None,
         ))
 
     all_switches = list(SWITCHES)
@@ -731,7 +735,7 @@ def simulate() -> list[IntentState]:
             ),
             expert="2 cable ends moved. Truth fixed, reading stale, gate still shut.",
         ),
-        ["leaf-3", "leaf-4"], elapsed=59, cycle_cost=3,
+        ["leaf-3", "leaf-4"], elapsed=59, cycle_cost=3, recabling=True,
     )
 
     # 7 — revalidate

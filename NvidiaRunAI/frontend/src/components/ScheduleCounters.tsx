@@ -23,6 +23,7 @@ const PHASE_LABEL: Record<SchedulePhase, string> = {
 };
 
 const hours = (gpuMinutes: number) => (gpuMinutes / 60).toFixed(1);
+const n = (value: number) => value.toLocaleString("en-US");
 
 export function ScheduleCounters({
   state,
@@ -87,6 +88,24 @@ export function ScheduleCounters({
         <span>work lost since last checkpoint</span>
         <span>{state ? `${state.lostGpuMinutes} GPU-min` : "0 GPU-min"}</span>
       </div>
+      {state && state.checkpointingGpuMinutes !== undefined && (
+        <>
+          <div className="stat">
+            <span>spent writing checkpoints</span>
+            <span>{state.checkpointingGpuMinutes} GPU-min</span>
+          </div>
+          <div className="stat checkpoint-ledger" style={{ display: "block" }}>
+            <span style={{ display: "block" }}>
+              useful + lost + stopping + writing = allocated (GPU-min)
+            </span>
+            <span style={{ display: "block", textAlign: "left" }}>
+              {`${n(state.usefulGpuMinutes)} + ${n(state.lostGpuMinutes)} + ${n(
+                state.terminatingGpuMinutes,
+              )} + ${n(state.checkpointingGpuMinutes)} = ${n(state.allocatedGpuMinutes)}`}
+            </span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>waited for own quota</span>
         <span>{state ? `${state.ownerWaitMinutes} min` : "0 min"}</span>

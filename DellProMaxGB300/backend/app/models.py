@@ -187,3 +187,55 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class PlacementCase(CamelModel):
+    """One placement of the model across the two memories (DCI-154,
+    ``app/placement.py``): what sits in each pool and the token rate it gives."""
+
+    id: str
+    label: str
+    context_tokens: int
+    kv_cache_gb: float
+    kv_in_hbm: bool
+    # HBM kept free of weights and KV cache, GB (the engine keeps 32).
+    reserve_gb: float
+    # Router popularity exponent (Zipf); 0 is a flat router.
+    zipf_s: float
+    # What sits in HBM3e, GB.
+    hbm_dense_gb: float
+    experts_in_hbm_gb: float
+    hbm_kv_gb: float
+    hbm_free_gb: float
+    # What sits in LPDDR5X, GB.
+    lpddr_experts_gb: float
+    lpddr_kv_gb: float
+    # Bytes each token reads from each pool, GB.
+    hbm_read_gb_per_token: float
+    lpddr_read_gb_per_token: float
+    tokens_per_second: float
+
+
+class PlacementResponse(CamelModel):
+    """``GET /api/placement``: fill the HBM by read density. Opt-in; the
+    trace is unchanged."""
+
+    id: str
+    title: str
+    zipf_s: float
+    hbm_gb: float
+    lpddr_gb: float
+    dense_gb: float
+    experts: int
+    experts_gb: float
+    kv_mb_per_token: float
+    # Read density of the hottest expert left in LPDDR5X at zero context,
+    # GB read per token per GB stored; the KV cache's is 1.
+    marginal_expert_density: float
+    long_context_tokens: int
+    # Context sweep, KV cache in HBM and in LPDDR5X, 32 GB kept free.
+    cases: list[PlacementCase]
+    # The same with no HBM kept free, and with a flat router (s = 0).
+    variants: list[PlacementCase]
+    estimates: list[str]
+    summary: str

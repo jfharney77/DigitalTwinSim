@@ -51,6 +51,18 @@ export function pfcRowLabel(level: number): string {
   return level <= 2 ? "pauses, one traffic class (PFC)" : "PFC pauses";
 }
 
+// The furthest correction bin the port reaches at least once an hour; the
+// histogram's tail, not a nonzero counter, is where a link's health shows.
+function fecTail(hist: number[]): string {
+  if (hist.length < 17) return "";
+  if (hist[16] * 3600 >= 1) return ", past bin 15 (uncorrectable)";
+  let tail = 0;
+  hist.slice(0, 16).forEach((v, i) => {
+    if (v * 3600 >= 1) tail = i;
+  });
+  return `, histogram tail at bin ${tail} of 15`;
+}
+
 // "leaf-l2:spine-s1" -> "leaf 2 to spine 1"
 function linkName(id: string): string {
   return id
@@ -139,10 +151,30 @@ export function FabricCounters({
           </div>
           <div className="stat">
             <span>per-link symbol errors</span>
-            <span className={located && state.symbolErrorsPerSec > 0 ? "stat-bad" : undefined}>
+            <span className={located && state.linkState === "drain" ? "stat-bad" : undefined}>
               {located
-                ? `${state.symbolErrorsPerSec.toLocaleString()} /s`
+                ? `${state.symbolErrorsPerSec.toLocaleString()} /s corrected`
                 : "not on any dashboard"}
+            </span>
+          </div>
+          <div className="stat">
+            <span>uncorrectable FEC codewords</span>
+            <span className={located && state.uncorrectableCodewordsPerSec > 0 ? "stat-bad" : undefined}>
+              {located
+                ? `${state.uncorrectableCodewordsPerSec.toLocaleString()} /s`
+                : "not on any dashboard"}
+            </span>
+          </div>
+          <div className="stat">
+            <span>link margin (model)</span>
+            <span className={located && state.linkState === "drain" ? "stat-bad" : undefined}>
+              {!located
+                ? "not on any dashboard"
+                : state.linkMarginDb === null
+                  ? "no live link"
+                  : `${state.linkMarginDb > 0 ? "+" : ""}${state.linkMarginDb.toFixed(2)} dB — ${state.linkState}${
+                      fecTail(state.fecHistogramPerSec)
+                    }`}
             </span>
           </div>
           <div className="stat">

@@ -28,7 +28,7 @@ from __future__ import annotations
 
 from twinkit.labs import Criterion, Lab, LabGoal, LabResult, Objective, grade
 
-from .engine import simulate
+from .engine import hot_spare_break_even_w, hot_spare_configured, simulate
 from .leveling import L
 from .models import (
     Environment,
@@ -48,6 +48,7 @@ EQ_CPU = "P_cpu = sockets × (P_idle + (TDP − P_idle) × util^1.4) × clamp"
 EQ_ZONE = "T_out = T_in + Q / (ṁ × cp)"
 EQ_FAN = "P_fan = N_alive × P_max × (rpm%)³"
 EQ_WALL = "P_wall = P_dc / η(load fraction)"
+EQ_AISLE = "Q_c = Q_s + Q_l;  p < 0: T_in = T_s + P/(ρc_p) · (1/Q_c − 1/Q_s)"
 
 
 # --- Measurement ----------------------------------------------------------
@@ -81,7 +82,60 @@ def measure(
     on = [s for s in trace if s.powered_on]
     fan_count = max(s.alive_fans for s in trace)
     first_dead = next((s.t for s in trace if s.alive_fans < fan_count), -1)
+    # Hot spare (DCI-065). A supply is asleep on a tick whose status list
+    # says so; wakes and sleeps are counted only while both are healthy.
+    asleep = [
+        "asleep" in getattr(s, "psu_status", ()) for s in trace
+    ]
+    healthy = [s.powered_on and s.alive_psus == 2 for s in trace]
+    wakes = sleeps = 0
+    for i in range(1, len(trace)):
+        if healthy[i] and healthy[i - 1]:
+            wakes += asleep[i - 1] and not asleep[i]
+            sleeps += asleep[i] and not asleep[i - 1]
+    spare = hot_spare_configured(cfg)
+    saved = 0.0
+    if spare:
+        # The same run with the pair sharing: DC is identical tick for
+        # tick (the mode touches only the wall side), so the difference in
+        # mean wall watts is what hot spare saved.
+        shared, _, _ = simulate(scenario.model_copy(update={
+            "config": cfg.model_copy(update={"psu_mode": "shared"}),
+        }))
+        saved = sum(a.ac_power_w - b.ac_power_w for a, b in zip(shared, trace)) / n
+    lightest = min((s.dc_power_w for s in on), default=0.0)
+    # Contained aisle (DCI-078): replay the environment's settings as the
+    # engine applied them, for the limits a lab puts on them.
+    env = scenario.environment
+    supply_ratio, leak, supply_c = env.supply_ratio, env.leak_area_m2, env.inlet_c
+    max_ratio, min_leak, min_supply_c = supply_ratio, leak, supply_c
+    for ev in events:
+        if ev.value is None or ev.at_s > trace[-1].t:
+            continue
+        if ev.action == "set-supply-ratio":
+            max_ratio = max(max_ratio, ev.value)
+        elif ev.action == "set-leak-area":
+            min_leak = min(min_leak, ev.value)
+        elif ev.action == "set-inlet":
+            min_supply_c = min(min_supply_c, ev.value)
     return {
+        "aisleMode": 1.0 if env.recirculation_mode == "aisle" else 0.0,
+        "maxInletC": round(max(s.inlet_effective_c for s in trace), 2),
+        "meanFanW": round(sum(s.fan_power_w for s in trace) / n, 2),
+        "maxSupplyRatio": round(float(max_ratio), 4),
+        "minLeakAreaM2": round(float(min_leak), 4),
+        "minSupplyC": round(float(min_supply_c), 2),
+        "rowServers": float(env.row_servers),
+        "meanRecircPct": round(
+            sum(getattr(s, "recirc_pct", 0.0) for s in trace) / n, 2),
+        "hotSpare": 1.0 if spare else 0.0,
+        "spareWakes": float(wakes),
+        "spareSleeps": float(sleeps),
+        "psuSleepW": float(cfg.psu_sleep_w),
+        "wallSavedW": round(saved, 2),
+        "lightLoadOverBreakEvenW": round(
+            lightest - hot_spare_break_even_w(cfg.psu_capacity_w, cfg.psu_sleep_w), 1
+        ),
         "durationS": float(trace[-1].t),
         "workRateW": round(work / n, 1),
         "peakCpuTempC": round(max(s.cpu_temp_c for s in trace), 2),
@@ -646,7 +700,466 @@ LOSE_A_FAN = Lab(
 )
 
 
-LABS: list[Lab] = [PSU_SWEET_SPOT, HOT_AISLE, LOSE_A_FAN]
+# --- Lab 4: share or spare (DCI-065) -----------------------------------------
+
+_LIGHT = Workload(cpu_pct=20, mem_pct=75, storage_pct=70)
+_PEAK = Workload(cpu_pct=90, mem_pct=75, storage_pct=70)
+_DAY = [
+    SimEvent(at_s=200, action="set-workload", workload=_PEAK),
+    SimEvent(at_s=500, action="set-workload", workload=_LIGHT),
+]
+_SPARE_START = Scenario(
+    config=BALANCED, workload=_LIGHT, environment=Environment(),
+    duration_s=800, events=_DAY,
+)
+# Break-even loads for 1400 W supplies, from the engine's own curve.
+_BE = {w: hot_spare_break_even_w(1400, w) for w in (3, 5, 10)}
+
+SHARE_OR_SPARE = Lab(
+    id="share-or-spare",
+    title="Idle server, two supplies: share or spare?",
+    difficulty=2,
+    goal=LabGoal(
+        statement=L(
+            standard=(
+                "The run is a quiet server with one busy spell: 20% CPU, "
+                "then 90% from t+200 s to t+500 s, then 20% again. Turn on "
+                "hot spare and size the supplies so the sleeping one wakes "
+                "for the busy spell and sleeps again after it, and so the "
+                "wall averages less than the same run with the pair "
+                "sharing — with the sleeping supply itself drawing at "
+                "least 3 W."
+            ),
+            novice=(
+                "This server is quiet most of the time and busy for five "
+                "minutes in the middle. It has two power supplies. They can "
+                "split the work in half all the time, or one can do "
+                "everything while the other sleeps (Dell calls that hot "
+                "spare). A supply wastes more when it is barely loaded, so "
+                "at quiet times one working supply wastes less than two "
+                "half-idle ones. Your job: switch hot spare on, and choose "
+                "the supply size so the sleeping supply wakes up for the "
+                "busy spell and goes back to sleep afterwards. The wall "
+                "power must average lower than it would with sharing, even "
+                "though the sleeping supply uses at least 3 W of its own."
+            ),
+            expert=(
+                "Hot spare on a 20/90/20% run: ≥1 wake and ≥1 sleep, "
+                "P_sleep ≥ 3 W, mean wall saving vs shared maximised."
+            ),
+        ),
+        constraints=[
+            L(standard="Two PSUs in 1+1 with hot spare on, both alive at the end.",
+              novice="Keep two power supplies set to '1+1', choose 'Hot spare' as the mode, and do not fail either supply.",
+              expert="1+1, hot spare, both alive."),
+            L(standard="The spare wakes at least once and sleeps again at least once.",
+              novice="The sleeping supply must wake up during the busy spell and go back to sleep after it. If it never wakes, the supplies are too big for this load to reach half of one.",
+              expert="≥1 wake, ≥1 sleep."),
+            L(standard="The sleeping supply draws at least 3 W, and the lightest load in the run is above the load where that draw cancels the saving.",
+              novice="Set the sleeping supply's own draw to 3 W or more. Nobody publishes the real figure, so the lab will not let you pretend it is zero. The quiet part of the run must still be busy enough that sleeping saves more than it costs.",
+              expert="P_sleep ≥ 3 W; min(P_dc) ≥ break-even."),
+            L(standard="No validation errors; the server stays on.",
+              novice="No red errors in the build panel, and the server must not switch itself off.",
+              expert="Zero errors, no trip."),
+        ],
+        delivered_work=L(
+            standard="At least 200 W-TDP of CPU work, averaged over the run.",
+            novice="The processors must do at least 200 units of work on average. The run's quiet and busy spells together give about 230, so keep the busy spell; a server left idle the whole time does not count.",
+            expert="workRateW ≥ 200.",
+        ),
+    ),
+    criteria=[
+        _work(200),
+        Criterion(
+            id="hot-spare", label="Hot spare on, with a 1+1 pair",
+            metric="hotSpare", op=">=", threshold=1, unit="",
+            explain_id="wall-power", equation=EQ_WALL,
+            why=L(
+                standard=(
+                    "Sharing halves the load fraction on each supply. At "
+                    "286 W on two 1400 W supplies that is 10% each, where "
+                    "the curve reads about 90%; one supply at 20% reads "
+                    "94%. Hot spare is the setting that picks the second "
+                    "point, and it exists only for a redundant pair."
+                ),
+                novice=(
+                    "With sharing, each of the two supplies does half the "
+                    "work, so each is only lightly loaded, and a lightly "
+                    "loaded supply wastes more. With hot spare, one supply "
+                    "does all the work and sits at a better point, while "
+                    "the other sleeps and is still there if the first one "
+                    "fails. The setting only means something when there "
+                    "are two supplies in '1+1'."
+                ),
+                expert="η(P/P_psu) > η(P/2P_psu) at light load; needs 1+1.",
+            ),
+        ),
+        Criterion(
+            id="wakes", label="The spare wakes for the busy spell",
+            metric="spareWakes", op=">=", threshold=1, unit="wakes",
+            weight=2.0, explain_id="wall-power", equation=EQ_WALL,
+            why=L(
+                standard=(
+                    "Dell's default wakes the sleeping supply when the "
+                    "active one passes 50% of its rating. The busy spell "
+                    "draws about 620 W DC: past half of an 1100 W or 800 W "
+                    "supply, short of half of a 1400 W one. Above half "
+                    "load sharing is the better point, so a spare that "
+                    "never wakes is on the wrong side of the curve's peak."
+                ),
+                novice=(
+                    "The sleeping supply wakes when the working one is "
+                    "asked for more than half of what it can give. The "
+                    "busy spell needs about 620 W. Half of a 1400 W supply "
+                    "is 700 W, so with those the spare never wakes; half "
+                    "of an 1100 W supply is 550 W, so with those it does. "
+                    "Past half load, two supplies sharing waste less than "
+                    "one working alone, which is why the wake-up is there."
+                ),
+                expert="Wake at P_dc > 0.5 P_psu; ~620 W needs P_psu < 1240 W.",
+            ),
+        ),
+        Criterion(
+            id="sleeps-again", label="The spare sleeps again afterwards",
+            metric="spareSleeps", op=">=", threshold=1, unit="sleeps",
+            weight=2.0, explain_id="wall-power", equation=EQ_WALL,
+            why=L(
+                standard=(
+                    "The spare sleeps again when each of the two active "
+                    "supplies falls below 20% of its rating, which is 40% "
+                    "of one rating in total. Between 40% and 50% the state "
+                    "depends on which way the load came from. The quiet "
+                    "load here is about 286 W: under 40% of 800, 1100 and "
+                    "1400 W supplies alike."
+                ),
+                novice=(
+                    "Once both supplies are awake, one goes back to sleep "
+                    "only when each is doing less than a fifth of what it "
+                    "can. That is a lower load than the one that woke it, "
+                    "on purpose: the gap stops the supply from flickering "
+                    "awake and asleep when the load hovers near one "
+                    "number. The quiet part of this run, about 286 W, is "
+                    "low enough for every supply size except the smallest "
+                    "margin cases."
+                ),
+                expert="Sleep at P_dc/2 < 0.2 P_psu; band 0.4–0.5 P_psu is hysteresis.",
+            ),
+        ),
+        Criterion(
+            id="sleep-draw", label="Sleeping supply draws at least 3 W",
+            metric="psuSleepW", op=">=", threshold=3, unit="W",
+            explain_id="wall-power", equation=EQ_WALL,
+            why=L(
+                standard=(
+                    "Dell publishes no figure for a sleeping supply's own "
+                    "draw, and the model's default of 0 W is a placeholder. "
+                    "3 W is this lab's assumption, not a measurement. It "
+                    "is there because the saving is a few watts: with "
+                    f"1400 W supplies a 3 W sleeper cancels it below "
+                    f"{_BE[3]:.0f} W DC, 5 W below {_BE[5]:.0f} W and 10 W "
+                    f"below {_BE[10]:.0f} W."
+                ),
+                novice=(
+                    "A sleeping supply is not switched off. It still uses "
+                    "a little electricity to stay ready. Dell does not say "
+                    "how much, and the simulator starts it at zero, which "
+                    "is a stand-in, not a real number. This lab assumes at "
+                    "least 3 W so the answer is not flattered. It matters "
+                    "because the whole saving is only a few watts: with "
+                    f"1400 W supplies, a sleeper that uses 3 W wipes the "
+                    f"saving out when the server draws less than "
+                    f"{_BE[3]:.0f} W, one that uses 5 W below "
+                    f"{_BE[5]:.0f} W, and one that uses 10 W below "
+                    f"{_BE[10]:.0f} W."
+                ),
+                expert=(
+                    f"P_sleep unpublished; lab floor 3 W. Break-even at "
+                    f"1400 W: {_BE[3]:.0f}/{_BE[5]:.0f}/{_BE[10]:.0f} W DC "
+                    "for 3/5/10 W."
+                ),
+            ),
+        ),
+        Criterion(
+            id="above-break-even",
+            label="Lightest load is above the sleep draw's break-even",
+            metric="lightLoadOverBreakEvenW", op=">=", threshold=0, unit="W",
+            explain_id="wall-power", equation=EQ_WALL,
+            why=L(
+                standard=(
+                    "The measured figure is the run's lightest DC load "
+                    "minus the load at which your sleep draw cancels the "
+                    "saving for your supply size. Negative means part of "
+                    "the run paid more at the wall with hot spare than it "
+                    "would have with sharing."
+                ),
+                novice=(
+                    "For any sleep draw there is a load below which hot "
+                    "spare costs more than it saves. The number shown here "
+                    "is how far the quietest moment of your run sits above "
+                    "that load. If it is negative, the server spent some "
+                    "of the run too quiet for sleeping to pay, and sharing "
+                    "would have been cheaper there. Raise the sleep draw "
+                    "in the build panel and watch this margin shrink."
+                ),
+                expert="min(P_dc) − P_break-even(P_psu, P_sleep) ≥ 0.",
+            ),
+        ),
+        Criterion(
+            id="redundant", label="Two PSUs, 1+1, both alive",
+            metric="redundantPsus", op=">=", threshold=1, unit="",
+            explain_id="wall-power", equation=EQ_WALL,
+            why=L(
+                standard=(
+                    "A sleeping supply is still a spare: it watches the "
+                    "active one's output and wakes if it drops. Failing "
+                    "one to end the comparison is not the exercise."
+                ),
+                novice=(
+                    "The sleeping supply is still the safety net. It "
+                    "watches the working supply and wakes at once if that "
+                    "one fails. Both supplies must still be working at the "
+                    "end of the run, so do not press 'Kill a PSU'."
+                ),
+                expert="Both alive at end; sleeper remains the redundant unit.",
+            ),
+        ),
+        _stays_up(),
+        _valid_build(),
+    ],
+    objective=Objective(
+        label="Mean wall power saved against sharing", metric="wallSavedW",
+        direction="maximize", par=4.8, worst=1.5, unit="W",
+        explain_id="wall-power", equation=EQ_WALL,
+    ),
+    hints=[
+        L(standard="Open the build panel's PSU mode and choose hot spare, then set the sleeping supply's draw to 3 W. The note under those controls states the wake and sleep loads for your supply size.",
+          novice="In the build panel on the left, find 'Power supply mode' and choose 'Hot spare', then move the sleeping supply's draw up to 3 W. A note under those controls then tells you at how many watts the sleeping supply wakes and at how many it sleeps again.",
+          expert="psu_mode = hot-spare, P_sleep = 3 W; thresholds are in the build-panel note."),
+        L(standard="Run it with the 1400 W supplies and read the event log: the busy spell peaks near 680 W and never passes 700 W, so the spare never wakes. The wake load is half of one supply's rating.",
+          novice="Run it as it is and look at the event log. With 1400 W supplies nothing happens in the busy spell: the server needs at most about 680 W, and the spare only wakes above 700 W, which is half of 1400. You cannot change the busy spell, so change what 'half' is.",
+          expert="Peak ≈ 680 W < 0.5 × 1400 W: no wake. Shrink P_psu."),
+        L(standard="1100 W supplies wake above 550 W and sleep below 440 W: the spare wakes at t+200 s, sleeps at t+500 s, and the run averages about 4.8 W less at the wall than sharing. 800 W supplies also pass but save less, because one 800 W supply at 286 W is already past the steep part of the curve.",
+          novice="Choose 1100 W supplies. Half of 1100 is 550 W, so the spare wakes when the busy spell starts, and it sleeps again when the load falls back under 440 W. Over the whole run the wall power averages about 4.8 W lower than with sharing. 800 W supplies pass too, but they save less: a small supply is already working fairly hard at the quiet load, so there is less waste for hot spare to remove.",
+          expert="2×1100 W: band 440–550 W, wake t+200, sleep t+500, ≈4.8 W mean saving."),
+    ],
+    start=_SPARE_START.model_dump(by_alias=True),
+)
+
+
+# --- Lab: seal or supply (DCI-078) --------------------------------------------
+
+_AISLE_START = Scenario(
+    config=BALANCED, workload=HPC,
+    environment=Environment(
+        recirculation_mode="aisle", supply_ratio=0.45, leak_area_m2=0.1,
+    ),
+    duration_s=900,
+)
+
+SEAL_OR_SUPPLY = Lab(
+    id="seal-or-supply",
+    title="A starved aisle: seal it or feed it?",
+    difficulty=2,
+    goal=LabGoal(
+        statement=L(
+            standard=(
+                "The server is one of 20 in a contained cold aisle, running "
+                "the HPC load. The cooling units send 45% of what the row's "
+                "fans move flat out in free air, through a leaky "
+                "containment (0.1 m² of gaps), and the inlet climbs past "
+                "30 °C on recirculated exhaust. Keep the inlet at or below "
+                "27 °C for the whole run with the least server fan power. "
+                "Your levers are the supply (up to 60%, all the cooling "
+                "units have) and the gaps (down to 0.01 m², as far as "
+                "sealing goes)."
+            ),
+            novice=(
+                "Picture twenty servers like this one breathing from one "
+                "closed-in cold aisle. Cooling units fill the aisle with "
+                "cold air, but not enough: the servers pull more than is "
+                "sent, so hot air from behind the racks sneaks back in "
+                "through the gaps, and the air going into the servers gets "
+                "above 30 °C. Your job: keep that air at 27 °C or cooler "
+                "for the whole run, while the servers' fans use as little "
+                "power as possible. You can turn the cooling units up, but "
+                "only to 60% (that is all they have), and you can seal the "
+                "gaps, but not below 0.01 m² (no aisle is airtight)."
+            ),
+            expert=(
+                "Aisle mode, row 20, HPC. max T_in ≤ 27 °C; minimise mean "
+                "P_fan; Q_c/Q_free,max ≤ 0.6, A ≥ 0.01 m², T_s ≥ 22 °C."
+            ),
+        ),
+        constraints=[
+            L(standard="Aisle mode stays on, with a row of at most 20 servers.",
+              novice="Keep 'Recirculation' set to the aisle model, and do not make the row bigger than 20 servers.",
+              expert="mode = aisle; n ≤ 20."),
+            L(standard="Supply at most 60% of the row's free-air fan flow, at any point in the run.",
+              novice="The cooling units can send at most 60% of what the servers' fans could move flat out. That is all the cooling there is.",
+              expert="Q_c/Q_free,max ≤ 0.6 throughout."),
+            L(standard="Containment gaps at least 0.01 m², at any point in the run.",
+              novice="You can seal the gaps in the aisle walls, but only down to 0.01 m². Real doors, cable holes and missing blanking panels never close completely.",
+              expert="A ≥ 0.01 m² throughout."),
+            L(standard="Supply air at 22 °C or warmer; no throttling, no shutdown, no validation errors; the full 900 s run.",
+              novice="Do not make the cold air colder than 22 °C, the processors must never slow down to protect themselves, the server must stay on, there must be no red errors, and the run must last the full 900 seconds.",
+              expert="T_s ≥ 22 °C; no throttle, no trip, zero errors, t ≥ 900 s."),
+        ],
+        delivered_work=L(
+            standard="At least 450 W-TDP of CPU work, averaged over the run: the HPC load, kept.",
+            novice="The processors must keep doing the HPC work: at least 450 units on average. Turning the load down to cool the aisle does not count.",
+            expert="workRateW ≥ 450.",
+        ),
+    ),
+    criteria=[
+        _work(450),
+        Criterion(
+            id="inlet", label="Inlet air never above 27 °C",
+            metric="maxInletC", op="<=", threshold=27, unit="°C",
+            weight=2.0, explain_id="aisle-balance", equation=EQ_AISLE,
+            why=L(
+                standard=(
+                    "In a starved aisle the inlet is the supply temperature "
+                    "plus P/(ρc_p)·(1/Q_c − 1/Q_s): it falls as the supply "
+                    "rises, and it rises with the air the servers pull. 27 °C "
+                    "is the top of ASHRAE's recommended range. The run's "
+                    "hottest tick counts, including the fan burst while the "
+                    "processors first warm up."
+                ),
+                novice=(
+                    "When the aisle is short of air, the servers mix their "
+                    "own hot exhaust into what they breathe. The more cold "
+                    "air the cooling units send, the less exhaust gets "
+                    "mixed in; the harder the servers' fans pull, the more "
+                    "gets mixed in. The air going in must never pass 27 °C, "
+                    "the top of the range the industry recommends, not even "
+                    "for a moment while the server is warming up."
+                ),
+                expert="max T_in ≤ 27 °C (ASHRAE recommended ceiling), whole run.",
+            ),
+        ),
+        Criterion(
+            id="aisle-mode", label="Aisle mode on",
+            metric="aisleMode", op=">=", threshold=1, unit="",
+            explain_id="aisle-balance", equation=EQ_AISLE,
+            why=L(
+                standard=(
+                    "The fixed recirculation dial says nothing about where "
+                    "recirculation comes from; this lab is about the "
+                    "balance that produces it."
+                ),
+                novice=(
+                    "The plain recirculation slider just mixes in a share "
+                    "of hot air you choose. This lab is about why that hot "
+                    "air comes back, so the aisle model has to stay on."
+                ),
+                expert="recirculation_mode = aisle.",
+            ),
+        ),
+        Criterion(
+            id="row", label="Row of at most 20 servers",
+            metric="rowServers", op="<=", threshold=20, unit="servers",
+            explain_id="aisle-balance", equation=EQ_AISLE,
+            why=L(
+                standard=(
+                    "The supply is set relative to the row's fans, but the "
+                    "gaps are an absolute area: a longer row behind the "
+                    "same gaps would be a tighter aisle for free."
+                ),
+                novice=(
+                    "The gaps in the aisle walls are a fixed size. Putting "
+                    "more servers behind the same gaps would make the "
+                    "aisle look tighter without anyone sealing anything, "
+                    "so the row stays at 20."
+                ),
+                expert="A is absolute; n > 20 shrinks A per server.",
+            ),
+        ),
+        Criterion(
+            id="supply-limit", label="Supply at most 60%",
+            metric="maxSupplyRatio", op="<=", threshold=0.6, unit="× free-air flow",
+            explain_id="aisle-balance", equation=EQ_AISLE,
+            why=L(
+                standard=(
+                    "At 100% of the row's free-air fan flow the aisle can "
+                    "never be starved, but cooling units are sized for the "
+                    "air the servers actually move, not the most they "
+                    "could. 60% is this lab's premise for what the units "
+                    "can deliver."
+                ),
+                novice=(
+                    "If the cooling units could send as much air as every "
+                    "fan could ever pull, there would be no problem to "
+                    "solve. Real cooling is sized for what the servers "
+                    "normally pull. Here that is 60% of their flat-out "
+                    "flow, and not a bit more."
+                ),
+                expert="Q_c/Q_free,max ≤ 0.6, the lab's premise.",
+            ),
+        ),
+        Criterion(
+            id="leak-limit", label="Gaps at least 0.01 m²",
+            metric="minLeakAreaM2", op=">=", threshold=0.01, unit="m²",
+            explain_id="aisle-balance", equation=EQ_AISLE,
+            why=L(
+                standard=(
+                    "A sealed aisle cannot recirculate at all, whatever the "
+                    "supply. Real containment leaks at doors, cable "
+                    "cut-outs and empty rack slots; Tatchell-Evans et al. "
+                    "cut rack bypass by 54 to 62% with foam strips, not to "
+                    "zero. 0.01 m² is this lab's floor."
+                ),
+                novice=(
+                    "If the aisle were perfectly airtight, no hot air could "
+                    "ever get in. No real aisle is: doors, cable holes and "
+                    "empty slots in the racks always leak a little. "
+                    "0.01 m² is as tight as this lab lets you go."
+                ),
+                expert="A ≥ 0.01 m²; sealing reduces, never removes, leakage.",
+            ),
+        ),
+        Criterion(
+            id="supply-temp", label="Supply air 22 °C or warmer",
+            metric="minSupplyC", op=">=", threshold=22, unit="°C",
+            explain_id="aisle-balance", equation=EQ_AISLE,
+            why=L(
+                standard=(
+                    "T_s is the first term of the inlet equation; colder "
+                    "supply hides the recirculation instead of removing it."
+                ),
+                novice=(
+                    "Making the cold air colder would cover up the hot air "
+                    "sneaking in without stopping it, so the supply stays "
+                    "at 22 °C or warmer."
+                ),
+                expert="T_s ≥ 22 °C.",
+            ),
+        ),
+        _no_throttle(),
+        _stays_up(),
+        _valid_build(),
+        _full_run(900),
+    ],
+    objective=Objective(
+        label="Mean server fan power", metric="meanFanW",
+        direction="minimize", par=2.0, worst=30.0, unit="W",
+        explain_id="fan-power", equation=EQ_FAN,
+    ),
+    hints=[
+        L(standard="Open the build panel's environment section. The inlet air there is the supply temperature in aisle mode; the supply and the gaps are the two sliders below it. Watch the aisle pressure readout: negative means the servers are pulling exhaust back in.",
+          novice="In the build panel, find the environment settings. In aisle mode two sliders matter: how much air the cooling units send, and how big the gaps in the aisle walls are. The instruments show the aisle pressure. If it is below zero, hot air is getting back in.",
+          expert="Levers: supplyRatio, leakAreaM2. p < 0 ⇔ recirculation."),
+        L(standard="Seal first and leave the supply at 45%: recirculation falls, but the aisle goes about −100 Pa negative and the fans run flat out against it, so the fan power is the worst in the lab.",
+          novice="Try sealing the gaps to 0.01 m² without adding air. Less hot air gets in, but now the aisle is like a closed room with fans trying to suck air out of it: the fans run at full speed and use the most power of any answer.",
+          expert="A → 0.01 at 0.45: r ≈ 13%, p ≈ −107 Pa, ω = 1."),
+        L(standard="Raise the supply to 60% and seal to 0.01 m². With more air sent than the fans want at this load, the aisle is pressurised: the cooling units push air through the servers, the fans drop to their floor, and the inlet stays at 22 °C. Sealing only after the supply is enough is what saves the fan power.",
+          novice="Turn the cooling up to its 60% limit and seal the gaps to 0.01 m². Now more air arrives than the servers pull, so no hot air gets in, and the cooling units' air even pushes through the servers for them. The fans can slow to their lowest speed.",
+          expert="0.6 and 0.01 m²: p > 0, ω → floor, mean P_fan ≈ 2 W."),
+    ],
+    start=_AISLE_START.model_dump(by_alias=True),
+)
+
+
+LABS: list[Lab] = [PSU_SWEET_SPOT, HOT_AISLE, SHARE_OR_SPARE, SEAL_OR_SUPPLY, LOSE_A_FAN]
 LABS_BY_ID: dict[str, Lab] = {lab.id: lab for lab in LABS}
 
 
@@ -673,9 +1186,26 @@ REFERENCE_SOLUTIONS: dict[str, Scenario] = {
         workload=Workload(cpu_pct=99, mem_pct=80, storage_pct=10),
         environment=_HOT, events=_KILL, duration_s=900,
     ),
+    "share-or-spare": Scenario(
+        config=BALANCED.model_copy(update={
+            "psu_mode": "hot-spare", "psu_capacity_w": 1100, "psu_sleep_w": 3,
+        }),
+        workload=_LIGHT, events=_DAY, duration_s=800,
+    ),
+    "seal-or-supply": Scenario(
+        config=BALANCED, workload=HPC,
+        environment=Environment(recirculation_mode="aisle", supply_ratio=0.6,
+                                leak_area_m2=0.01),
+        duration_s=900,
+    ),
 }
 
 _IDLE = Workload()
+
+
+def _aisle(sr: float, area: float, **extra) -> Environment:
+    return Environment(recirculation_mode="aisle", supply_ratio=sr,
+                       leak_area_m2=area, **extra)
 
 GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
     "psu-sweet-spot": {
@@ -709,6 +1239,61 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
             config=BALANCED.model_copy(update={
                 "cpu_tdp_w": 350, "fan_kit": "gold", "dimms": 8, "drives": 0}),
             workload=Workload(cpu_pct=65), environment=_HOT, duration_s=600),
+    },
+    "share-or-spare": {
+        "zero load": Scenario(
+            config=BALANCED.model_copy(update={
+                "psu_mode": "hot-spare", "psu_capacity_w": 1100, "psu_sleep_w": 3}),
+            workload=_IDLE, duration_s=800),
+        "free sleeper": Scenario(
+            config=BALANCED.model_copy(update={
+                "psu_mode": "hot-spare", "psu_capacity_w": 1100}),
+            workload=_LIGHT, events=_DAY, duration_s=800),
+        "oversized supplies that never wake": Scenario(
+            config=BALANCED.model_copy(update={
+                "psu_mode": "hot-spare", "psu_capacity_w": 2400, "psu_sleep_w": 3}),
+            workload=_LIGHT, events=_DAY, duration_s=800),
+        "hot spare on a single supply": Scenario(
+            config=BALANCED.model_copy(update={
+                "psu_mode": "hot-spare", "psu_capacity_w": 1100, "psu_sleep_w": 3,
+                "psu_count": 1, "redundancy": "1+0"}),
+            workload=_LIGHT, events=_DAY, duration_s=800),
+        "kill the active supply to wake the spare": Scenario(
+            config=BALANCED.model_copy(update={
+                "psu_mode": "hot-spare", "psu_capacity_w": 1100, "psu_sleep_w": 3}),
+            workload=_LIGHT,
+            events=_DAY + [SimEvent(at_s=600, action="kill-psu")],
+            duration_s=800),
+        "sleeper that costs more than it saves": Scenario(
+            config=BALANCED.model_copy(update={
+                "psu_mode": "hot-spare", "psu_capacity_w": 1100, "psu_sleep_w": 12}),
+            workload=_LIGHT, events=_DAY, duration_s=800),
+    },
+    "seal-or-supply": {
+        "zero load": Scenario(config=BALANCED, workload=_IDLE,
+                              environment=_aisle(0.6, 0.01), duration_s=900),
+        "fixed recirculation dial at zero": Scenario(
+            config=BALANCED, workload=HPC, duration_s=900),
+        "colder supply air": Scenario(
+            config=BALANCED, workload=HPC,
+            environment=_aisle(0.45, 0.1, inlet_c=15), duration_s=900),
+        "more supply than the units have": Scenario(
+            config=BALANCED, workload=HPC,
+            environment=_aisle(1.0, 0.03), duration_s=900),
+        "seal the aisle airtight": Scenario(
+            config=BALANCED, workload=HPC,
+            environment=_aisle(0.6, 0.0), duration_s=900),
+        "a longer row behind the same gaps": Scenario(
+            config=BALANCED, workload=HPC,
+            environment=_aisle(0.6, 0.01, row_servers=80), duration_s=900),
+        "short run": Scenario(
+            config=BALANCED, workload=HPC,
+            environment=_aisle(0.6, 0.01), duration_s=30),
+        "extra supply only during the check": Scenario(
+            config=BALANCED, workload=HPC, environment=_aisle(0.45, 0.01),
+            events=[SimEvent(at_s=10, action="set-supply-ratio", value=1.0),
+                    SimEvent(at_s=60, action="set-supply-ratio", value=0.45)],
+            duration_s=900),
     },
     "lose-a-fan": {
         "zero load": Scenario(config=BALANCED, workload=_IDLE,

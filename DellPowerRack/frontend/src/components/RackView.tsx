@@ -1,4 +1,5 @@
-import type { RackAnatomy, RackId, RackRegion, RegionKind } from "../types";
+import type { Connection, RackAnatomy, RackId, RackRegion, RegionKind } from "../types";
+import { RACKS, inRackOnSiteText, ledgerText, rackLedger, threadPath } from "../threadLayout";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven site renderer: draws whatever regions the backend sends, so a
@@ -8,6 +9,13 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 // the short lines at the rack edges come from the anatomy's `site`
 // connections, the only ones made at the customer's site; with a `made` set
 // they are drawn heavy once the trace has made them.
+//
+// DCI-151 adds the work the factory did. Every `internal` connection is a
+// thin thread routed by threadLayout.ts: faint and broken until the trace has
+// made it, solid after. Each rack's outline carries a tag that reads "Tested
+// at factory" once the trace has validated the racks, and a line under each
+// rack counts what was made at the factory and what was made on site. A
+// fourth line is the twin's zero: in-rack work done on site.
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
@@ -17,6 +25,20 @@ const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
 const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
+
+// A thread takes the colour of the region family that carries its medium.
+const MEDIUM_STROKE: Record<Connection["medium"], string> = {
+  power: KIND_STYLE.power.stroke,
+  data: KIND_STYLE.cabling.stroke,
+  management: KIND_STYLE.management.stroke,
+  coolant: KIND_STYLE.cdu.stroke,
+};
+
+const NOTE_TEXT = "#8494aa"; // the map's own caption colour
+const SEAL_TEXT = "#d7e0ea";
+const BROKEN_ZERO = "#ff8a80"; // the zero chip, if a schedule ever broke it
+const SEAL_W = 11.2;
+const SEAL_H = 1.5;
 
 const RACK_TITLE: Record<RackId, string> = {
   compute: "COMPUTE",
@@ -28,6 +50,8 @@ export function RackView({
   anatomy,
   active,
   made,
+  madeOnSite,
+  validated,
   selected,
   onSelect,
   onHover,
@@ -39,6 +63,11 @@ export function RackView({
   // Ids of connections the trace has made so far. Without it (the anatomy
   // and catalog pages) the site landings are drawn as plain guides.
   made?: Set<string>;
+  // Ids that became made on a step located on site (threadLayout's
+  // madeOnSiteIds). An internal id in here is in-rack work done on site.
+  madeOnSite?: Set<string>;
+  // The trace's racksValidated. Without it no seal is drawn.
+  validated?: number;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the photo tooltip; null on leave.
@@ -77,6 +106,9 @@ export function RackView({
         camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
       }`
     : `0 0 ${W} ${H + 4}`;
+  const ledger = made ? rackLedger(anatomy.connections, anatomy.regions, made, madeOnSite) : null;
+  const inRackOnSite = ledger ? ledger.reduce((n, r) => n + r.inRackOnSite, 0) : 0;
+  const rackCount = RACKS.filter((rack) => anatomy.regions.some((r) => r.rack === rack)).length;
 
   return (
     <MapFrame map={a11yMap}>
@@ -230,6 +262,110 @@ export function RackView({
           </g>
         );
       })}
+      {/* Factory threads: one per connection made inside a rack. Drawn over
+          the regions because they run in the cabling column; they take no
+          pointer events, so a region under one still selects. */}
+      <g className="factory-threads" pointerEvents="none" fill="none">
+        {anatomy.connections
+          .filter((c) => c.scope === "internal")
+          .map((c) => {
+            const path = threadPath(c, anatomy.regions);
+            if (!path) return null;
+            const isMade = made?.has(c.id) ?? false;
+            // In a tour, a thread fades with the dimmer of its two ends.
+            const look = regionLook
+              ? Math.min(regionLook(c.source).opacity, regionLook(c.target).opacity)
+              : 1;
+            return (
+              <polyline
+                key={c.id}
+                className={isMade ? "factory-thread factory-thread-made" : "factory-thread"}
+                data-medium={c.medium}
+                points={path.points.map((p) => `${p.x + MARGIN},${p.y + MARGIN}`).join(" ")}
+                stroke={MEDIUM_STROKE[c.medium]}
+                strokeWidth={isMade ? 0.2 : 0.12}
+                strokeLinejoin="round"
+                strokeDasharray={
+                  isMade ? (c.medium === "management" ? "0.7 0.3" : undefined) : "0.25 0.55"
+                }
+                opacity={(isMade ? 0.9 : 0.55) * look}
+              />
+            );
+          })}
+      </g>
+      {/* Seals: a tag on each rack's top edge, empty until the burn-in. */}
+      {validated !== undefined &&
+        RACKS.map((rack) => {
+          const rs = anatomy.regions.filter((r) => r.rack === rack);
+          if (rs.length === 0) return null;
+          const xRight = Math.max(...rs.map((r) => r.x + r.w)) + MARGIN + 0.7;
+          const yTop = Math.min(...rs.map((r) => r.y)) + MARGIN - 0.7;
+          const tested = validated >= rackCount;
+          return (
+            <g key={rack} pointerEvents="none">
+              <rect
+                className={tested ? "factory-seal factory-seal-tested" : "factory-seal"}
+                x={xRight - SEAL_W}
+                y={yTop - SEAL_H + 0.6}
+                width={SEAL_W}
+                height={SEAL_H}
+                rx={0.4}
+                fill="#0d1420"
+                stroke={tested ? "var(--accent)" : "#5a6b82"}
+                strokeWidth={tested ? 0.3 : 0.2}
+                strokeDasharray={tested ? undefined : "0.6 0.4"}
+              />
+              {tested && (
+                <text
+                  className="factory-seal-text"
+                  x={xRight - SEAL_W / 2}
+                  y={yTop - SEAL_H + 0.6 + 1.1}
+                  textAnchor="middle"
+                  fill={SEAL_TEXT}
+                  fontSize={1.05}
+                  letterSpacing={0.05}
+                >
+                  Tested at factory
+                </text>
+              )}
+            </g>
+          );
+        })}
+      {/* Ledger chips: counted from the connections and `made`, per rack. */}
+      {ledger &&
+        ledger.map((row) => {
+          const rs = anatomy.regions.filter((r) => r.rack === row.rack);
+          if (rs.length === 0) return null;
+          return (
+            <text
+              key={row.rack}
+              className="rack-ledger"
+              data-rack={row.rack}
+              x={Math.min(...rs.map((r) => r.x)) + MARGIN}
+              y={H - 1.35}
+              fill={NOTE_TEXT}
+              fontSize={1.15}
+              letterSpacing={0.05}
+              pointerEvents="none"
+            >
+              {ledgerText(row)}
+            </text>
+          );
+        })}
+      {ledger && (
+        <text
+          className="rack-ledger-zero"
+          x={W - MARGIN}
+          y={H - 1.35}
+          textAnchor="end"
+          fill={inRackOnSite === 0 ? NOTE_TEXT : BROKEN_ZERO}
+          fontSize={1.15}
+          letterSpacing={0.05}
+          pointerEvents="none"
+        >
+          {inRackOnSiteText(ledger)}
+        </text>
+      )}
       {/* Orientation: the site's services are outside the racks. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         OUTLINES — factory-built and tested

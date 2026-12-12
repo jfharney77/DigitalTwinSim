@@ -32,6 +32,7 @@ from twinkit.labs import Criterion, Lab, LabGoal, LabResult, Objective, grade
 from .engine import simulate
 from .leveling import L
 from .models import (
+    FAILURE_TOLERANCE,
     ArrayConfig,
     Scenario,
     SimEvent,
@@ -40,7 +41,7 @@ from .models import (
     Validation,
     Workload,
 )
-from .presets import ALL_FLASH, EXPLAINS, R6_CAPACITY
+from .presets import ALL_FLASH, CACHED_R6, EXPLAINS, R6_CAPACITY
 from .validation import validate
 
 # The equations, exactly as the Explain entries display them.
@@ -49,6 +50,7 @@ EQ_PENALTY = _EQ["write-penalty"]
 EQ_CAPACITY = _EQ["usable-capacity"]
 EQ_REBUILD = _EQ["rebuild-time"]
 EQ_KNEE = _EQ["latency-knee"]
+EQ_CACHE = _EQ["read-cache"]
 
 # "Never happened" for a first-failure time: far past any run the engine
 # allows, so an upper-bound criterion fails when the event is missing.
@@ -84,7 +86,11 @@ def measure(
         "saturatedTicks": float(sum(1 for s in trace if s.saturated)),
         "offlineTicks": float(sum(1 for s in trace if not s.online)),
         "dataLost": 1.0 if summary.data_lost else 0.0,
-        "usableTb": float(summary.usable_tb),
+        # Usable capacity that holds data: quick rebuild (DCI-089) shortens
+        # the window in proportion to the allocated share, so a pool left
+        # mostly empty is counted at what it stores. A full pool, the
+        # default, reads exactly as before.
+        "usableTb": float(summary.usable_tb) * cfg.allocated_pct / 100.0,
         "hotSpares": float(cfg.spares),
         "ssdDrives": float(cfg.drive_count if cfg.drive_type == "ssd" else 0),
         "catalogWarnings": float(sum(
@@ -101,6 +107,16 @@ def measure(
             sum(s.risk_index for s in trace) * hours_per_tick, 1
         ),
         "controllerDownHours": round(len(ctrl_down) * hours_per_tick, 2),
+        # DCI-094: the read cache lab.
+        "readWorkKiops": round(sum(s.served_read_kiops for s in trace) / n, 3),
+        "peakReadLatencyMs": round(max(
+            s.read_latency_ms if s.read_latency_ms is not None else s.latency_ms
+            for s in trace
+        ), 2),
+        "readCacheTb": float(cfg.read_cache_tb),
+        "skewAlpha": float(cfg.read_skew_alpha),
+        "hotVolumeTb": float(cfg.hot_volume_tb),
+        "faultTolerance": float(FAILURE_TOLERANCE[cfg.raid_level]),
     }
 
 
@@ -842,7 +858,221 @@ WORST_DAY = Lab(
 )
 
 
-LABS: list[Lab] = [WRITE_TAX, CLOSE_THE_WINDOW, WORST_DAY]
+# --- Lab 4: the smallest read cache (DCI-094) ---------------------------------
+
+_CACHE_LOAD = Workload(offered_kiops=1.5, read_pct=90, block_kb=8)
+_NO_CACHE = CACHED_R6.model_copy(update={"read_cache_tb": 0.0})
+
+_CACHE_START = Scenario(
+    config=_NO_CACHE, workload=_CACHE_LOAD, duration_min=240, tick_minutes=5,
+)
+
+SMALLEST_CACHE = Lab(
+    id="smallest-read-cache",
+    title="The smallest read cache",
+    difficulty=2,
+    goal=LabGoal(
+        statement=L(
+            standard=(
+                "A read-heavy database sits on 22 spinning drives in RAID 6, "
+                "with the reads following a typical skew over a 20 TB hot "
+                "volume. Keep every read under 2 ms at worst while serving "
+                "1.5 kIOPS, 90% reads, and do it with the smallest SSD read "
+                "cache you can."
+            ),
+            novice=(
+                "A database reads far more than it writes, and it reads some "
+                "of its data much more often than the rest. A spinning drive "
+                "takes about 6 ms to answer a read, which is too slow here: "
+                "every read must come back within 2 ms. A read cache, one or "
+                "two SSDs that keep copies of the most-read data, can answer "
+                "most reads much faster. SSDs cost money, so find the "
+                "smallest cache that keeps every read under 2 ms."
+            ),
+            expert=(
+                "1.5 kIOPS at 90/10 on 22 × 10k RAID 6 + spare, Zipf α = 1 "
+                "over 20 TB; max read latency ≤ 2 ms; minimize read-cache TB."
+            ),
+        ),
+        constraints=[
+            L(standard="Typical skew (α no higher than 1.0) over a hot volume of at least 20 TB.",
+              novice="Leave the read skew at 'typical' or broader, and the hot volume at 20 TB or more: the workload is the workload.",
+              expert="α ≤ 1.0; hot volume ≥ 20 TB."),
+            L(standard="At least 38 TB usable that survives two failures, on spinning drives; no configuration errors.",
+              novice="Keep at least 38 TB of usable space, protected so that two drives can fail without loss. Spinning drives only, and no red errors in the rules panel.",
+              expert="usable ≥ 38 TB, tolerance ≥ 2, HDD, zero errors."),
+            L(standard="Never saturated; every read 2 ms or less at worst.",
+              novice="The array must never fall behind, and even its slowest read must take 2 ms or less.",
+              expert="0 saturated ticks; max read latency ≤ 2 ms."),
+        ],
+        delivered_work=L(
+            standard="At least 1.5 kIOPS served on average, of which at least 1.35 kIOPS are reads.",
+            novice="The array must serve at least 1.5 thousand requests per second on average, and at least 1.35 thousand of those must be reads. Turning the load down or the reads off does not pass.",
+            expert="workKiops ≥ 1.5; readWorkKiops ≥ 1.35.",
+        ),
+    ),
+    criteria=[
+        Criterion(
+            id="work", label="Served load at least 1.5 kIOPS on average",
+            metric="workKiops", op=">=", threshold=1.5, unit="kIOPS",
+            weight=2.0, guards_work=True,
+            explain_id="read-cache", equation=EQ_CACHE,
+            why=L(
+                standard=(
+                    "Work is served kIOPS averaged over every tick. A lighter "
+                    "load leaves the drives less busy, so every miss is "
+                    "answered faster and a smaller cache would do; the floor "
+                    "stops that. Illustrative proxy, not a benchmark."
+                ),
+                novice=(
+                    "The array must keep doing its job: 1.5 thousand "
+                    "requests a second on average. If the load drops, the "
+                    "drives are less busy and slow reads get faster, which "
+                    "would let a smaller cache pass. This line stops that."
+                ),
+                expert="Mean served kIOPS ≥ 1.5. Illustrative proxy.",
+            ),
+        ),
+        Criterion(
+            id="read-work", label="Served reads at least 1.35 kIOPS on average",
+            metric="readWorkKiops", op=">=", threshold=1.35, unit="kIOPS",
+            weight=2.0, guards_work=True,
+            explain_id="read-cache", equation=EQ_CACHE,
+            why=L(
+                standard=(
+                    "The cache only helps reads, and reads are what the "
+                    "latency line measures. Shifting the mix toward writes "
+                    "would change the question, so the reads have a floor of "
+                    "their own."
+                ),
+                novice=(
+                    "A read cache only speeds up reads. If you made the "
+                    "workload mostly writes, there would be fewer reads to "
+                    "be slow. So the reads must stay at 1.35 thousand a "
+                    "second or more."
+                ),
+                expert="Mean served read kIOPS ≥ 1.35.",
+            ),
+        ),
+        Criterion(
+            id="read-latency", label="Every read 2 ms or less",
+            metric="peakReadLatencyMs", op="<=", threshold=2.0, unit="ms",
+            weight=2.0,
+            explain_id="read-cache", equation=EQ_CACHE,
+            why=L(
+                standard=(
+                    "Read latency is the controller's overhead plus the hit "
+                    "ratio's share at SSD speed plus the misses' share at "
+                    "the drives' queued service time. With a 6 ms spindle, "
+                    "2 ms needs roughly three reads in four from the cache, "
+                    "and fewer misses also leave the drives less busy."
+                ),
+                novice=(
+                    "A read the cache can answer takes a quarter of a "
+                    "millisecond. One it cannot answer goes to a spinning "
+                    "drive and takes 6 ms or more. To average 2 ms, about "
+                    "three reads in four must come from the cache. The more "
+                    "reads the cache answers, the less busy the drives are, "
+                    "which helps the rest too."
+                ),
+                expert="overhead + h·SSD + (1−h)·disk(ρ) ≤ 2 ms on every tick.",
+            ),
+        ),
+        Criterion(
+            id="typical-skew", label="Read skew no higher than typical (α ≤ 1.0)",
+            metric="skewAlpha", op="<=", threshold=1.0, unit="α",
+            explain_id="read-cache", equation=EQ_CACHE,
+            why=L(
+                standard=(
+                    "The skew is the workload, not a setting you own. A "
+                    "hotter set (α 1.2) lets a small cache catch nearly "
+                    "every read, which answers a different question."
+                ),
+                novice=(
+                    "How concentrated the reads are belongs to the database, "
+                    "not to you. If you pretended the reads were more "
+                    "concentrated, a tiny cache would look good enough."
+                ),
+                expert="α ≤ 1.0.",
+            ),
+        ),
+        Criterion(
+            id="hot-volume", label="Hot volume at least 20 TB",
+            metric="hotVolumeTb", op=">=", threshold=20, unit="TB",
+            explain_id="read-cache", equation=EQ_CACHE,
+            why=L(
+                standard=(
+                    "The cache's share of the hot volume sets the hit ratio; "
+                    "a smaller volume makes any cache look bigger."
+                ),
+                novice=(
+                    "A cache looks bigger next to less data. The data is "
+                    "20 TB, so the hot volume must stay at 20 TB or more."
+                ),
+                expert="hot volume ≥ 20 TB.",
+            ),
+        ),
+        Criterion(
+            id="capacity", label="At least 38 TB usable",
+            metric="usableTb", op=">=", threshold=38, unit="TB",
+            explain_id="usable-capacity", equation=EQ_CAPACITY,
+            why=L(
+                standard=(
+                    "Mirrors write ×2 instead of ×6, so RAID 10 would leave "
+                    "the drives idle enough for a smaller cache, at half the "
+                    "capacity. The floor keeps the pool the start build's "
+                    "size."
+                ),
+                novice=(
+                    "Mirroring would make writes cheaper and the drives less "
+                    "busy, so a smaller cache might pass. But mirroring "
+                    "gives up half the space. This line keeps the space."
+                ),
+                expert="usable ≥ 38 TB.",
+            ),
+        ),
+        Criterion(
+            id="two-failures", label="Survives two drive failures",
+            metric="faultTolerance", op=">=", threshold=2, unit="drives",
+            explain_id="usable-capacity", equation=EQ_CAPACITY,
+            why=L(
+                standard=(
+                    "RAID 5's ×4 writes would also lighten the drives. The "
+                    "pool must stay dual-parity: RAID 6 or ADAPT."
+                ),
+                novice=(
+                    "RAID 5 writes more cheaply, but one more failure during "
+                    "a rebuild loses everything. Keep the protection at two "
+                    "failures: RAID 6 or ADAPT."
+                ),
+                expert="tolerance ≥ 2.",
+            ),
+        ),
+        _never_saturated(),
+        _spinning_only(),
+        _valid_build(),
+    ],
+    objective=Objective(
+        label="Read cache size", metric="readCacheTb",
+        direction="minimize", par=2.5, worst=4.0, unit="TB",
+        explain_id="read-cache", equation=EQ_CACHE,
+    ),
+    hints=[
+        L(standard="Play the start build: no cache, and every read waits for a spindle, near 8 ms. The rules panel and Explain mode show the hit-ratio equation.",
+          novice="Play the starting build. There is no cache, so every read goes to a spinning drive and takes about 8 ms. Open Explain mode on the read cache to see the formula.",
+          expert="h = 0: read latency ≈ 8 ms."),
+        L(standard="Add a cache and watch the hit ratio and read latency. At α = 1.0 the hit ratio rises slowly with size: 0.4 TB catches about two reads in three, 4 TB about six in seven.",
+          novice="Add a read cache and watch two numbers: the share of reads it answers, and the read latency. With typical skew the share grows slowly as the cache grows: a 0.4 TB cache answers about two reads in three, a 4 TB cache about six in seven.",
+          expert="h(0.4 TB) ≈ 0.68, h(4 TB) ≈ 0.86 at α = 1."),
+        L(standard="About 2.5 TB passes on the start build; 2.4 does not. A third SSD slot is not available, but a 23rd spindle with a one-SSD cache spreads the misses wider.",
+          novice="Somewhere around 2.5 TB the slowest read drops to 2 ms. A different trade: use one SSD for the cache and add a 23rd spinning drive, so the reads the cache misses are spread over more drives.",
+          expert="≈ 2.5 TB on 22 drives; 23 + 1 SSD lowers it."),
+    ],
+    start=_CACHE_START.model_dump(by_alias=True),
+)
+
+
+LABS: list[Lab] = [WRITE_TAX, CLOSE_THE_WINDOW, SMALLEST_CACHE, WORST_DAY]
 LABS_BY_ID: dict[str, Lab] = {lab.id: lab for lab in LABS}
 
 
@@ -855,6 +1085,10 @@ _FLASH_2_SPARES = ALL_FLASH.model_copy(update={"spares": 2})
 _WORST_DAY_LOAD = Workload(offered_kiops=100.0, read_pct=79, block_kb=8)
 
 REFERENCE_SOLUTIONS: dict[str, Scenario] = {
+    "smallest-read-cache": Scenario(
+        config=CACHED_R6.model_copy(update={"read_cache_tb": 2.5}),
+        workload=_CACHE_LOAD, duration_min=240, tick_minutes=5,
+    ),
     "pay-the-write-tax": Scenario(
         config=_R5_24, workload=_VDI_LIGHT, duration_min=120, tick_minutes=1,
     ),
@@ -871,7 +1105,40 @@ REFERENCE_SOLUTIONS: dict[str, Scenario] = {
 
 _ZERO = Workload(offered_kiops=0.0, read_pct=70, block_kb=8)
 
+_SMALL_CACHE = CACHED_R6.model_copy(update={"read_cache_tb": 0.4})
+
 GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
+    "smallest-read-cache": {
+        "zero load": Scenario(config=_SMALL_CACHE, workload=_ZERO, duration_min=240, tick_minutes=5),
+        "turn the load down": Scenario(
+            config=_SMALL_CACHE,
+            workload=Workload(offered_kiops=0.5, read_pct=90, block_kb=8),
+            duration_min=240, tick_minutes=5),
+        "mostly writes": Scenario(
+            config=_SMALL_CACHE,
+            workload=Workload(offered_kiops=1.5, read_pct=10, block_kb=8),
+            duration_min=240, tick_minutes=5),
+        "a hotter workload": Scenario(
+            config=_SMALL_CACHE.model_copy(update={"read_skew_alpha": 1.2}),
+            workload=_CACHE_LOAD, duration_min=240, tick_minutes=5),
+        "a smaller hot volume": Scenario(
+            config=_SMALL_CACHE.model_copy(update={"hot_volume_tb": 2.0}),
+            workload=_CACHE_LOAD, duration_min=240, tick_minutes=5),
+        "mirror for cheap writes": Scenario(
+            config=_SMALL_CACHE.model_copy(update={"raid_level": "10", "spares": 0}),
+            workload=_CACHE_LOAD, duration_min=240, tick_minutes=5),
+        "raid 5": Scenario(
+            config=_SMALL_CACHE.model_copy(update={"raid_level": "5"}),
+            workload=_CACHE_LOAD, duration_min=240, tick_minutes=5),
+        "all flash": Scenario(
+            config=ALL_FLASH, workload=_CACHE_LOAD, duration_min=240, tick_minutes=5),
+        "a second read-cache group": Scenario(
+            config=CACHED_R6.model_copy(update={"read_cache_tb": 0.1, "read_cache_groups": 2}),
+            workload=_CACHE_LOAD, duration_min=240, tick_minutes=5),
+        "a cache over Dell's 4 TB": Scenario(
+            config=CACHED_R6.model_copy(update={"read_cache_tb": 6.0}),
+            workload=_CACHE_LOAD, duration_min=240, tick_minutes=5),
+    },
     "pay-the-write-tax": {
         "zero load": Scenario(config=_R5_24, workload=_ZERO, duration_min=120),
         "all reads": Scenario(
@@ -927,6 +1194,10 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
             duration_min=10080, tick_minutes=10, events=_FAIL_FIRST),
         "no spare, so nothing to wait for": Scenario(
             config=_R6_12TB.model_copy(update={"spares": 0}),
+            workload=Workload(offered_kiops=0.2, read_pct=95, block_kb=64),
+            duration_min=10080, tick_minutes=10, events=_FAIL_FIRST),
+        "allocate almost nothing": Scenario(
+            config=R6_CAPACITY.model_copy(update={"allocated_pct": 5}),
             workload=Workload(offered_kiops=0.2, read_pct=95, block_kb=64),
             duration_min=10080, tick_minutes=10, events=_FAIL_FIRST),
         "short run": Scenario(

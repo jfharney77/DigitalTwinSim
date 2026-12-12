@@ -55,7 +55,8 @@
           },
           "facility": {
             "mwBudget": 2.5,
-            "cooling": "liquid"
+            "cooling": "liquid",
+            "capMode": "clock"
           },
           "resilience": {
             "checkpointIntervalMin": 60,
@@ -72,7 +73,8 @@
           "tokensPerGpuS": 200,
           "dataGbpsPerGpu": 1.5,
           "stateGbPerGpu": 10,
-          "rampH": 24
+          "rampH": 24,
+          "memBoundFraction": 0.3
         },
         "durationH": 720,
         "events": [
@@ -86,7 +88,7 @@
       {
         "config": {
           "compute": {
-            "racks": 16,
+            "racks": 40,
             "gpusPerRack": 72,
             "gpuPeakW": 1200
           },
@@ -95,11 +97,12 @@
             "oversubscription": 1.0
           },
           "data": {
-            "storageGbps": 1728.0
+            "storageGbps": 4320.0
           },
           "facility": {
             "mwBudget": 1.0,
-            "cooling": "liquid"
+            "cooling": "liquid",
+            "capMode": "clock"
           },
           "resilience": {
             "checkpointIntervalMin": 60,
@@ -116,7 +119,8 @@
           "tokensPerGpuS": 200,
           "dataGbpsPerGpu": 1.5,
           "stateGbPerGpu": 10,
-          "rampH": 24
+          "rampH": 24,
+          "memBoundFraction": 0.3
         },
         "durationH": 720,
         "events": [
@@ -148,7 +152,8 @@
           },
           "facility": {
             "mwBudget": 1.8,
-            "cooling": "liquid"
+            "cooling": "liquid",
+            "capMode": "clock"
           },
           "resilience": {
             "checkpointIntervalMin": 5,
@@ -165,7 +170,8 @@
           "tokensPerGpuS": 200,
           "dataGbpsPerGpu": 1.5,
           "stateGbPerGpu": 400.0,
-          "rampH": 24
+          "rampH": 24,
+          "memBoundFraction": 0.3
         },
         "durationH": 720,
         "events": []

@@ -20,9 +20,11 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer, model_validator
 
 from twinkit.models import CamelModel
+
+from .restore import Job, problems
 
 SCOPE_NOTE = (
     "These simulators teach defensive architecture only: backup "
@@ -46,6 +48,21 @@ class Constant(CamelModel):
 Product = Literal["powerprotect", "cyberdetect", "mdr", "fortzero"]
 ResponseModel = Literal["inhouse", "mdr"]
 Architecture = Literal["perimeter", "zerotrust"]
+
+
+RestoreOrder = Literal["as-planned", "largest-first", "shared"]
+MAX_SYSTEMS = 12
+
+
+class System(CamelModel):
+    """One named part of the estate for the restore order (DCI-090).
+    ``cost_per_h`` is the reader's input: a relative weight for an hour of
+    this system being down, not money claimed for any business."""
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,31}$")
+    name: str = Field(min_length=1, max_length=40)
+    tb: float = Field(gt=0, le=2000)
+    cost_per_h: float = Field(0, ge=0, le=1_000_000)   # units per hour down
+    needs: list[str] = Field(default_factory=list)
 
 
 class ResilienceConfig(CamelModel):
@@ -73,6 +90,32 @@ class ResilienceConfig(CamelModel):
     grants_per_user: int = Field(3, ge=1, le=20)
     microseg_segments: int = Field(1, ge=1, le=20)
     review_cadence_days: int = Field(0, ge=0, le=180)  # 0 = never
+    # Restore order (DCI-090). None restores the estate as one block, as
+    # before; sizes that do not fill the estate leave a zero-cost remainder.
+    systems: list[System] | None = Field(None, max_length=MAX_SYSTEMS)
+    restore_order: RestoreOrder = "as-planned"
+
+    @model_validator(mode="after")
+    def _systems_can_be_scheduled(self) -> "ResilienceConfig":
+        if self.systems is not None:
+            found = problems(
+                [Job(s.id, s.tb, s.cost_per_h, tuple(s.needs)) for s in self.systems],
+                self.estate_tb,
+            )
+            if found:
+                raise ValueError("; ".join(found))
+        return self
+
+    @model_serializer(mode="wrap")
+    def _one_block_reads_as_before(self, handler):
+        """With no systems the two restore-order keys are left off the
+        wire, so every answer that carries a config is byte-identical to
+        what it was before the estate could be split."""
+        data = handler(self)
+        if self.systems is None:
+            for key in ("systems", "restore_order", "restoreOrder"):
+                data.pop(key, None)
+        return data
 
 
 EventAction = Literal[
@@ -109,6 +152,13 @@ class Validation(CamelModel):
 
 # --- Simulation output ----------------------------------------------------
 
+class CopyMark(CamelModel):
+    """One retained copy as the map draws it (DCI-056): how old it is on
+    this tick, and whether it is still clean."""
+    age_h: int          # t_h - the hour the copy was taken, >= 0
+    intact: bool
+
+
 class SimState(CamelModel):
     t_h: int
     # The estate & the (abstract) damage.
@@ -121,6 +171,12 @@ class SimState(CamelModel):
     repo_copies_intact: int
     vault_copies_intact: int
     last_clean_point_age_h: float     # the RPO gauge
+    # The same two lists the counts above are taken from, copy by copy
+    # (DCI-056). Oldest first; never longer than retention_copies.
+    repo_shelf: list[CopyMark] = Field(default_factory=list)
+    vault_shelf: list[CopyMark] = Field(default_factory=list)
+    next_sync_in_h: int = -1          # hours to the next vault sync; 0 in the sync hour; -1 = no vault
+    retention_copies: int = 0         # slots per shelf, for the drawing
     # Detection.
     corruption_score: float           # 0–100, what a scanner would read
     detected: bool
@@ -150,6 +206,17 @@ class SimState(CamelModel):
     policy_checks_per_session: int
     stale_grants: int
     region_load: dict[str, float]
+    # Share of the systems' hourly cost that is back and clean, 0-100
+    # (DCI-090). Only present when the config splits the estate.
+    recovered_weight_pct: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _one_block_reads_as_before(self, handler):
+        data = handler(self)
+        if self.recovered_weight_pct is None:
+            data.pop("recovered_weight_pct", None)
+            data.pop("recoveredWeightPct", None)
+        return data
 
 
 class LogEntry(CamelModel):
@@ -171,11 +238,60 @@ class Summary(CamelModel):
     peak_reachable_assets: int
 
 
+PlanPolicy = Literal["one-block", "largest-first", "shared", "as-planned"]
+
+
+class SystemTiming(CamelModel):
+    """One system under the chosen restore order. Hours are counted from
+    the restore order, decision hours included."""
+    id: str
+    name: str
+    tb: float
+    cost_per_h: float                 # the reader's input, units per hour down
+    needs: list[str]
+    pipe_hours: float                 # tb x 1000 / (GB/s x 3600)
+    start_h: float
+    back_at_h: float
+
+
+class PolicyOutcome(CamelModel):
+    policy: PlanPolicy
+    weighted_downtime: float          # sum(cost_per_h x back_at_h), unit-hours
+    back_at_h: dict[str, float]       # system id -> hours from the restore order
+
+
+class RestorePlan(CamelModel):
+    """The restore order's outcome, once per run and not per tick (DCI-090)."""
+    policy: RestoreOrder
+    ordered_at_h: int                 # the hour the restore was ordered; -1 = never
+    move_starts_after_h: float        # restore order -> first byte of the pass that counts
+    failed_first_attempt: bool        # a corrupt first restore pushed the schedule back
+    total_cost_per_h: float           # the sum of the reader's weights
+    weighted_downtime: float          # the chosen policy's, unit-hours
+    last_back_at_h: float             # the same under every policy
+    systems: list[SystemTiming]       # in the order they come back
+    policies: list[PolicyOutcome]     # one block, then the three orders
+    brute_force_checked: bool         # False above eight systems
+    best_weighted_downtime: float | None = None
+    best_order: list[str] = Field(default_factory=list)
+    greedy_is_optimal: bool | None = None   # None when not checked
+    weights_note: str
+
+
 class SimResponse(CamelModel):
     validations: list[Validation]
     trace: list[SimState]
     log: list[LogEntry]
     summary: Summary
+    restore_plan: RestorePlan | None = None   # only with config.systems set
+
+    @model_serializer(mode="wrap")
+    def _one_block_reads_as_before(self, handler):
+        data = handler(self)
+        if self.restore_plan is None:
+            data.pop("restore_plan", None)
+            data.pop("restorePlan", None)
+        return data
 
 
 # --- Maps -------------------------------------------------------------------

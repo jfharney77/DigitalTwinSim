@@ -9,11 +9,13 @@
         ".poweron-desc",
         ".tw-traceviz .tw-tl",
         ".tw-traceviz .tw-viz",
-        ".tw-hero-counter"
+        ".tw-hero-counter",
+        ".split-choice .split-chart"
       ],
       "text": [
         "Telemetry",
-        "One box on the desk, dark"
+        "One box on the desk, dark",
+        "Split by tensor or by layer"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -29,7 +31,7 @@
         ".phase"
       ],
       "text": [
-        "The model is split across both boxes — half crosses the cable once"
+        "The model is split across both boxes \u2014 half crosses the cable once"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -45,7 +47,7 @@
         ".phase"
       ],
       "text": [
-        "Decode — every token crosses the cable"
+        "Decode \u2014 every token crosses the cable"
       ]
     },
     {
@@ -54,7 +56,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell Pro Max with GB10 · two units, one cable",
+        "Dell Pro Max with GB10 \u00b7 two units, one cable",
         "Sources"
       ]
     },
@@ -101,7 +103,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "The model is split across both boxes — half crosses the cable once",
+        "The model is split across both boxes \u2014 half crosses the cable once",
         "Two boxes, one node"
       ],
       "play": {

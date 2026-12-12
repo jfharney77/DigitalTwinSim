@@ -21,9 +21,16 @@ export interface DataBlock {
   storageGbps: number;
 }
 
+// How the facility sheds load at its budget: through the GPU clock (the
+// backend's default) or by the older linear cut in utilization.
+export type CapMode = "clock" | "utilization";
+
 export interface FacilityBlock {
   mwBudget: number;
   cooling: Cooling;
+  // Optional so a build that never names it posts the same body as before;
+  // the backend defaults to "clock".
+  capMode?: CapMode;
 }
 
 export interface ResilienceBlock {
@@ -45,6 +52,52 @@ export interface FactoryConfig {
   facility: FacilityBlock;
   resilience: ResilienceBlock;
   costs: CostBlock;
+  // DCI-073: absent on the wire while it holds the default (off).
+  softErrors?: SoftErrorBlock;
+}
+
+export type SdcDetector = "replica-hash" | "loss-spike" | "both" | "replay";
+
+export interface SoftErrorBlock {
+  enabled: boolean;
+  site: { altitudeM: number; geomagFactor: number; solarFactor: number };
+  verify: { everyKCheckpoints: number; costS: number; detector: SdcDetector; keepVerified: number };
+  benignFraction: number;
+  postReductionShare: number;
+  largeMagnitudeShare: number;
+}
+
+export const DEFAULT_SOFT_ERRORS: SoftErrorBlock = {
+  enabled: false,
+  site: { altitudeM: 0, geomagFactor: 1, solarFactor: 1 },
+  verify: { everyKCheckpoints: 32, costS: 30, detector: "replica-hash", keepVerified: 3 },
+  benignFraction: 0.5, postReductionShare: 0.6, largeMagnitudeShare: 0.1,
+};
+
+export interface SoftErrorReport {
+  altitudeM: number;
+  fluxNCm2H: number;
+  fAlt: number;
+  rawFitGpu: number;
+  dueFitGpu: number;
+  sdcFitGpu: number;
+  clusterDueEveryH: number;
+  clusterSdcEveryH: number;
+  mHwH: number;
+  mTotalH: number;
+  intervalMin: number;
+  intervalWithDueMin: number;
+  q: number;
+  detectorBlind: boolean;
+  vStarH: number | null;
+  kStar: number | null;
+  windowH: number;
+  sdcWastePct: number | null;
+  sdcWasteBestPct: number | null;
+  keepNeeded: number | null;
+  keepOk: boolean;
+  escapeProb: number;
+  note: string;
 }
 
 export interface TrainingJob {
@@ -52,6 +105,8 @@ export interface TrainingJob {
   dataGbpsPerGpu: number;
   stateGbPerGpu: number;
   rampH: number;
+  // Share of a step that does not slow with the clock; backend default 0.3.
+  memBoundFraction?: number;
 }
 
 export type EventAction =
@@ -109,6 +164,8 @@ export interface SimState {
   itMw: number;
   mwBudget: number;
   powerCapped: boolean;
+  // GPU clock as a fraction of full; 1 unless the cap acts through it.
+  clockFraction: number;
   failuresCum: number;
   costUsdM: number;
   regionStatus: Record<string, number>;
@@ -130,6 +187,9 @@ export interface Summary {
   peakFacilityMw: number;
   failures: number;
   powerCappedHours: number;
+  sdcEvents?: number;
+  sdcDetected?: number;
+  sdcEscaped?: number;
 }
 
 export interface SimResponse {
@@ -137,6 +197,7 @@ export interface SimResponse {
   trace: SimState[];
   log: LogEntry[];
   summary: Summary;
+  softErrors?: SoftErrorReport;
 }
 
 export type RegionKind =

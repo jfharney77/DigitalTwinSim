@@ -1,4 +1,5 @@
-import type { NodeAnatomy, NodeRegion, RegionKind } from "../types";
+import type { NodeAnatomy, NodeRegion, PowerOnState, RegionKind } from "../types";
+import { BANK_WATTS, bankBar, lanes, streaks } from "../nodeGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven node floorplan renderer: draws whatever regions the backend
@@ -8,6 +9,12 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 // The baseboard wiring is drawn from `anatomy.links`: one line between the
 // centres of each linked pair of regions. NVLink lines turn bright once
 // `nvlinkLive`; the GPU-to-SuperNIC-to-port lines once `fabricLive`.
+//
+// With a trace `state` (the power-on page only) three more layers are drawn
+// from fields the trace already carries (DCI-156, arithmetic in
+// ../nodeGlyphs.ts): each GPU's lane out to its own port, air streaks from the
+// GPU fans, and a bar for one bank of supplies. With no state, as on the
+// anatomy page and in the tour, none of them is drawn.
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
@@ -17,6 +24,16 @@ const KIND_STYLE = kindStyles(KINDS);
 
 // Brighter fills for regions currently carrying activity in the trace.
 const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
+
+// The three trace layers take their colours from the same palette: the lanes
+// from the port kind, the streaks from the fan kind, the bar from the supply
+// kind, the hatch from the slot kind.
+const LANE_COLOR = KIND_STYLE.fabricport.text;
+const AIR_COLOR = KIND_STYLE.airflow.text;
+const BANK_COLOR = KIND_STYLE.power.text;
+const BANK_EDGE = KIND_STYLE.power.stroke;
+const HATCH_COLOR = KIND_STYLE.slot.text;
+const PORTS = 8; // the lanes go solid when every on-board port is up
 
 export function NodeView({
   anatomy,
@@ -28,8 +45,12 @@ export function NodeView({
   regionLook,
   nvlinkLive,
   fabricLive,
+  state,
 }: {
   anatomy: NodeAnatomy;
+  // The trace step being shown. Only the power-on page passes it; with it the
+  // lanes, the air streaks and the supply-bank bar are drawn.
+  state?: PowerOnState | null;
   // True once the trace has joined the GPUs: the NVLink lines draw bright.
   nvlinkLive?: boolean;
   // True once the on-board ports are up: each GPU's road out draws bright.
@@ -67,6 +88,31 @@ export function NodeView({
   const rx = (r: NodeRegion) => r.x + MARGIN;
   const ry = (r: NodeRegion) => r.y + MARGIN;
   const byId = new Map(anatomy.regions.map((r) => [r.id, r]));
+
+  // The trace layers. Everything is read from `state` and the anatomy.
+  const stepActive = new Set(state?.activeRegions ?? []);
+  const roads = state ? lanes(anatomy, stepActive) : [];
+  const lanesSolid = !!state && state.gpuFabricPortsUp >= PORTS;
+  const slots = anatomy.regions.filter((r) => r.kind === "slot");
+  const ports = anatomy.regions.filter((r) => r.kind === "fabricport");
+  // The trace's fan percent covers the CPU fans too, so only GPU fan banks
+  // the step lists as running blow streaks across the tray.
+  const gpuFans = anatomy.regions.filter(
+    (r) => r.kind === "airflow" && r.id.startsWith("gpu-fans") && stepActive.has(r.id),
+  );
+  // Streaks stop at the first column past the GPUs (the NVLink switches,
+  // on the way to the SuperNICs) and skip the rows the GPU labels sit on.
+  const pastGpus = anatomy.regions.filter((r) => r.kind === "nvswitch" || r.kind === "supernic");
+  const labelRows = anatomy.regions
+    .filter((r) => r.kind === "gpu")
+    .map((r) => ({ y0: r.y + 0.4, y1: r.y + 3.4 }));
+  const air =
+    state && pastGpus.length > 0
+      ? streaks(state.fanPercent, gpuFans, Math.min(...pastGpus.map((r) => r.x)), labelRows)
+      : [];
+  const psus = anatomy.regions.filter((r) => r.kind === "power");
+  const bank = state && psus.length >= 2 ? bankBar(state.powerWatts, state.fanWatts, BANK_WATTS) : null;
+  const hatchId = `slot-hatch-${anatomy.id}`;
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
   const viewBox = camera
@@ -96,6 +142,33 @@ export function NodeView({
       {/* The wiring sits under the blocks so each line ends at a block's
           edge. Every line joins two parts of the GPU baseboard; none runs
           up to the host's card slots. */}
+      {state && (
+        <g className="fabric-lanes" pointerEvents="none">
+          {roads.flatMap((lane) =>
+            lane.hops.map((h) => {
+              const a = byId.get(h.from);
+              const b = byId.get(h.to);
+              if (!a || !b || !(h.lit || lanesSolid)) return null;
+              return (
+                <line
+                  key={`${h.from}-${h.to}`}
+                  className={lanesSolid ? "fabric-lane lane-solid" : "fabric-lane lane-lit"}
+                  data-lane={lane.gpu}
+                  x1={rx(a) + a.w / 2}
+                  y1={ry(a) + a.h / 2}
+                  x2={rx(b) + b.w / 2}
+                  y2={ry(b) + b.h / 2}
+                  stroke={LANE_COLOR}
+                  strokeOpacity={lanesSolid ? 0.34 : 0.2}
+                  strokeWidth={1.3}
+                  strokeLinecap={lanesSolid ? "round" : "butt"}
+                  strokeDasharray={lanesSolid ? undefined : "2.4 1.4"}
+                />
+              );
+            }),
+          )}
+        </g>
+      )}
       <g className="board-links" pointerEvents="none">
         {anatomy.links.map((l) => {
           const a = byId.get(l.a);
@@ -196,6 +269,162 @@ export function NodeView({
           </g>
         );
       })}
+      {state && lanesSolid && slots.length > 0 && (
+        // From the step the ports come up, the host's card slots are marked:
+        // every lane is complete and none of them touches a slot.
+        <g className="slot-hatch" pointerEvents="none">
+          <defs>
+            <pattern
+              id={hatchId}
+              width={1.6}
+              height={1.6}
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect x={0} y={0} width={0.3} height={1.6} fill={HATCH_COLOR} />
+            </pattern>
+          </defs>
+          {slots.map((r) => (
+            <rect
+              key={r.id}
+              className="slot-hatch-fill"
+              x={rx(r) + 0.5}
+              y={ry(r) + 4}
+              width={r.w - 1}
+              height={r.h - 4.6}
+              fill={`url(#${hatchId})`}
+              opacity={0.28}
+            />
+          ))}
+          <text
+            className="slot-hatch-note"
+            x={(Math.min(...slots.map(rx)) + Math.max(...slots.map((r) => rx(r) + r.w))) / 2}
+            y={Math.max(...slots.map((r) => ry(r) + r.h)) + 2.6}
+            textAnchor="middle"
+            fill={HATCH_COLOR}
+            fontSize={1.5}
+            letterSpacing={0.1}
+          >
+            not on any GPU&apos;s road
+          </text>
+        </g>
+      )}
+      {state && lanesSolid && ports.length > 0 && (() => {
+        // One tag for the eight lanes, bracketed to the port column's edge.
+        const right = Math.max(...ports.map((r) => rx(r) + r.w));
+        const top = Math.min(...ports.map(ry));
+        const bottom = Math.max(...ports.map((r) => ry(r) + r.h));
+        return (
+          <g className="lane-tag" pointerEvents="none">
+            <path
+              d={`M${right + 0.4} ${top} H${right + 1.2} V${bottom + 1.6} H${right + 0.4}`}
+              fill="none"
+              stroke={LANE_COLOR}
+              strokeOpacity={0.7}
+              strokeWidth={0.2}
+            />
+            <text
+              x={right}
+              y={bottom + 2.1}
+              textAnchor="end"
+              fill={LANE_COLOR}
+              fontSize={1.5}
+              letterSpacing={0.1}
+            >
+              {`${state.pcieSlotsUsedForGpuNetworking} PCIe slots crossed`}
+            </text>
+          </g>
+        );
+      })()}
+      {air.length > 0 && state && (
+        // Air from the GPU fans toward the SuperNICs. More and brighter
+        // streaks at a higher fan speed, and they move faster (styles.css
+        // holds them still under prefers-reduced-motion).
+        <g
+          className="air-streaks"
+          pointerEvents="none"
+          data-streaks={air.length}
+          style={{ ["--air-seconds" as string]: `${(54 / Math.max(state.fanPercent, 1)).toFixed(2)}s` }}
+        >
+          {air.map((k, i) => (
+            <g key={i} className="air-streak" opacity={k.opacity}>
+              <line
+                className="air-streak-line"
+                x1={k.x1 + MARGIN}
+                y1={k.y1 + MARGIN}
+                x2={k.x2 + MARGIN - 0.3}
+                y2={k.y2 + MARGIN}
+                stroke={AIR_COLOR}
+                strokeWidth={0.32}
+              />
+              <path
+                d={`M${k.x2 + MARGIN - 1.1} ${k.y2 + MARGIN - 0.6} L${k.x2 + MARGIN} ${k.y2 + MARGIN} L${k.x2 + MARGIN - 1.1} ${k.y2 + MARGIN + 0.6}`}
+                fill="none"
+                stroke={AIR_COLOR}
+                strokeWidth={0.32}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+          ))}
+        </g>
+      )}
+      {bank && state && (() => {
+        // One bank of six supplies as the full scale; the server's draw fills
+        // it, fans first. The bar sits in the first bank's block and the
+        // reading in the second's.
+        const a = psus[0];
+        const b = psus[1];
+        const x = rx(a) + 1.5;
+        const w = a.w - 3;
+        const y = ry(a) + 3.7;
+        const fanW = w * bank.fanFrac;
+        const restW = w * bank.restFrac;
+        return (
+          <g className="bank-bar" pointerEvents="none">
+            <rect
+              className="bank-bar-track"
+              x={x}
+              y={y}
+              width={w}
+              height={1.7}
+              fill="#0d1420"
+              stroke={BANK_EDGE}
+              strokeWidth={0.2}
+            />
+            {fanW > 0 && (
+              <rect className="bank-bar-fans" x={x} y={y} width={fanW} height={1.7} fill={AIR_COLOR} />
+            )}
+            {restW > 0 && (
+              <rect className="bank-bar-rest" x={x + fanW} y={y} width={restW} height={1.7} fill={BANK_COLOR} />
+            )}
+            <text x={x} y={ry(a) + 7.3} fill={BANK_COLOR} fontSize={1.3} letterSpacing={0.1}>
+              illustrative draw, Dell&apos;s supply count; pale segment is fans
+            </text>
+            <text
+              className="bank-bar-reading"
+              x={rx(b) + b.w / 2}
+              y={ry(b) + 5.1}
+              textAnchor="middle"
+              fill={BANK_COLOR}
+              fontSize={1.5}
+              letterSpacing={0.1}
+            >
+              {`${bank.label} · ${bank.shareLabel}`}
+            </text>
+            <text
+              x={rx(b) + b.w / 2}
+              y={ry(b) + 7.3}
+              textAnchor="middle"
+              fill={BANK_COLOR}
+              fontSize={1.3}
+              letterSpacing={0.1}
+            >
+              {bank.fanLabel}
+            </text>
+          </g>
+        );
+      })()}
       {/* Orientation: a logical map, host band above the GPU tray. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         HOST above · HGX B300 GPU TRAY below

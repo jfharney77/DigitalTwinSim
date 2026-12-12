@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   HAPPY_SCENARIO,
   fetchAnatomy,
+  fetchDrainTable,
   fetchFirstRun,
   fetchScenarios,
   fetchTour,
@@ -21,11 +22,13 @@ import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   ClusterAnatomy,
+  DrainTable,
   FirstRunState,
   ScenarioInfo,
 } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
+const NODE_ADD_SCENARIO = "node-add-mismatch";
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
 type Page = "firstrun" | "anatomy" | "components" | "usecases" | "tour";
@@ -304,6 +307,27 @@ export function App() {
 
   const scenarioInfo = scenarios.find((s) => s.id === scenario) ?? null;
   const isFailure = scenario !== HAPPY_SCENARIO;
+  // The node-add page copy is that scenario's own; the maintenance scenarios
+  // (DCI-129) take their heading and summary from the backend.
+  const isNodeAdd = scenario === NODE_ADD_SCENARIO;
+  const isMaintenance = isFailure && !isNodeAdd;
+
+  // The drain-line table is numbers only, so one fetch serves every level.
+  const [drainTable, setDrainTable] = useState<DrainTable | null>(null);
+  useEffect(() => {
+    if (!isMaintenance || drainTable) return;
+    let stale = false;
+    fetchDrainTable()
+      .then((t) => {
+        if (!stale) setDrainTable(t);
+      })
+      .catch(() => {
+        // The table repeats what the trace already says; the page works without it.
+      });
+    return () => {
+      stale = true;
+    };
+  }, [isMaintenance, drainTable]);
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -419,11 +443,15 @@ export function App() {
         <>
           <div className="an-hero">
             <h2>
-              {isFailure
+              {isMaintenance
+                ? scenarioInfo?.title ?? "A host leaves the datastore"
+                : isFailure
                 ? "What happens when a node add is refused"
                 : "What happens on a cluster's first run"}
             </h2>
-            {isFailure ? (
+            {isMaintenance ? (
+              <p>{scenarioInfo?.summary}</p>
+            ) : isFailure ? (
               <p>
                 Months after the first run, the cluster needs capacity and a
                 fifth node arrives. Its factory image is older than the
@@ -486,6 +514,23 @@ export function App() {
                   failed={new Set(state?.failedRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  drain={
+                    state &&
+                    state.drainLinePct !== undefined &&
+                    state.fillPct !== undefined &&
+                    // The map and the trace arrive together; never draw six
+                    // bars on four nodes in between.
+                    state.nodeFillPct?.length ===
+                      anatomy.regions.filter((r) => r.kind === "storage").length
+                      ? {
+                          nodeFillPct: state.nodeFillPct,
+                          fillPct: state.fillPct,
+                          drainLinePct: state.drainLinePct,
+                          appliedLinePct: state.appliedLinePct ?? state.drainLinePct,
+                          abovePct: state.fillAboveDrainLinePct ?? 0,
+                        }
+                      : null
+                  }
                 />
               )}
               {state && (
@@ -502,7 +547,16 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              {isFailure ? (
+              {isMaintenance ? (
+                <div className="mini an-hint">
+                  Highlighted blocks are the parts doing work at this step.
+                  The bar on each NVMe block is that host's own fill. The bar
+                  under the map is the whole datastore as it stood when the
+                  host asked to leave, with the drain line drawn across it:
+                  fill has to end left of the line for the host's data to fit
+                  on the others.
+                </div>
+              ) : isFailure ? (
                 <div className="mini an-hint">
                   Highlighted blocks are the parts doing work at this step.
                   Blocks with a dashed red outline belong to the refused node.
@@ -519,13 +573,55 @@ export function App() {
                   described under Inside the cluster.
                 </div>
               )}
+              {isMaintenance && drainTable && (
+                <div className="mini drain-table">
+                  <p>
+                    How full a vSAN ESA RAID-5 datastore may be for one host
+                    to leave with its data, by host count. Six hosts is the
+                    only row with two values: past{" "}
+                    {drainTable.relayoutHours} hours the data is re-laid as
+                    2+1 and the line falls below the five-host row.
+                  </p>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Hosts</th>
+                        <th>Layout</th>
+                        <th>Away under {drainTable.relayoutHours} h</th>
+                        <th>Away {drainTable.relayoutHours} h or more</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {drainTable.rows.map((row) => (
+                        <tr key={row.hosts}>
+                          <td>{row.hosts}</td>
+                          <td>{row.layout ?? "none"}</td>
+                          <td>{row.shortPct === null ? "cannot leave" : `${row.shortPct}%`}</td>
+                          <td>{row.longPct === null ? "cannot leave" : `${row.longPct}%`}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
               {isFailure && scenarioInfo && (
                 <div className="mini scenario-note">
+                  {isMaintenance ? (
+                    <p>
+                      The layout rule, the 24-hour re-layout and what full
+                      data migration does follow the sources below; the drain
+                      line is arithmetic on them, not a figure any of them
+                      prints. The Broadcom KB is listed but was not opened.
+                      Fill, terabytes, VM count, watts and timings are
+                      illustrative.
+                    </p>
+                  ) : (
                   <p>
                     How the refusal, the re-image and discovery behave follows
                     the sources below. The version pair, terabytes, VM count,
                     watts and timings are illustrative.
                   </p>
+                  )}
                   <div className="an-sources">
                     {scenarioInfo.sources.map((src) => (
                       <a

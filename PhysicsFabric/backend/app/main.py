@@ -10,6 +10,7 @@ from twinkit.api import Level, make_app
 from twinkit.labs import Lab, LabResult
 
 from .anatomy import MAPS
+from .bufferreport import buffer_report
 from .constants import CONSTANTS
 from .engine import simulate
 from .labs import LABS, LABS_BY_ID, grade_scenario
@@ -17,6 +18,8 @@ from .linkreport import REPORT as LINK_HEALTH_REPORT
 from .media import MEDIA
 from .leveling import leveled, leveled_all, resolve
 from .models import (
+    BufferQuery,
+    BufferReport,
     ConfigPreset,
     Explain,
     FabricMap,
@@ -96,6 +99,20 @@ def get_link_health() -> LinkHealthReport:
     """The FEC cliff as a table, its crossing margins and a worked drain
     forecast (DCI-033). Built once from the pure link model."""
     return LINK_HEALTH_REPORT
+
+
+@app.get("/api/buffer", response_model=BufferReport)
+def get_buffer() -> BufferReport:
+    """Static slices against the dynamic threshold on the SN6000 preset's
+    leaf (DCI-139): per-port XOFF, the reserve and the first pause for every
+    alpha the slider takes."""
+    return buffer_report(BufferQuery())
+
+
+@app.post("/api/buffer", response_model=BufferReport)
+def post_buffer(query: BufferQuery) -> BufferReport:
+    """The same table for the build on screen."""
+    return buffer_report(query)
 
 
 def _run(scenario: Scenario) -> SimResponse:

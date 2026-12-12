@@ -39,7 +39,7 @@ def test_tour_is_deterministic():
 
 def test_whole_map_first_and_last():
     steps = TOUR.steps
-    assert 6 <= len(steps) <= 10
+    assert 6 <= len(steps) <= 11
     for step in (steps[0], steps[-1]):
         assert step.layer_reveal == 0
         assert (step.camera.w, step.camera.h) == (ANATOMY.width, ANATOMY.height)
@@ -173,7 +173,7 @@ def test_api_endpoints_answer():
     client = TestClient(api)
     assert client.get("/api/health").json() == {"status": "ok"}
     body = client.get("/api/object?level=5").json()
-    assert len(body["trace"]) == 11
+    assert len(body["trace"]) == 12
     assert all(s["namespaceDepth"] == 1 for s in body["trace"])
     assert all(s["directories"] == 0 for s in body["trace"])
     assert body["trace"][0]["partition"] is None

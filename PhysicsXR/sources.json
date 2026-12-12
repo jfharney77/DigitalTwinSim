@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://evolution.skf.com/us/improved-grease-life-model-for-y/",
+  "label": null,
+  "publisher": "evolution.skf.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-09",
+  "supports": [
+   "Grease life falls by about a factor of two per 15 °C, for one Y-bearing grease between 55 and 100 °C; held constant from 40 to 55 °C; no extrapolation below 40 °C. Basis of the spares planner's 15 K doubling and its cold floor, both flagged estimates because they are applied outside that range"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://infohub.delltechnologies.com/en-us/p/understanding-thermal-design-and-capabilities-for-the-poweredge-xr8000-server/",
   "label": null,
   "publisher": "infohub.delltechnologies.com",
@@ -11,6 +24,144 @@
   ]
  },
  {
+  "url": "https://mag.ebmpapst.com/en/industries/refrigeration-ventilation/l10-formula-for-the-mechanical-service-life-of-fans_22847/",
+  "label": null,
+  "publisher": "mag.ebmpapst.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-09",
+  "supports": [
+   "Grease service life, not L10 fatigue life, is very often what limits a fan; it is calculated separately, is not standardized, and depends on speed and temperature. Supports the direction of the fan wear terms, not their size"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.advancedenergy.com/getmedia/8cdd80fb-759e-4e44-8bbf-6d685beab817/TRN-DC-DC-DS1100SDC-3-Release-1-9-%282022-03-18%29.pdf",
+  "label": null,
+  "publisher": "advancedenergy.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "DS1100SDC-3 series, Rev. 03.18.22, PDF text extracted: 1U, 1100 W, -36 to -72 V DC input; 'MTBF Telcordia SR232 at 40degC, nominal input, full load', minimum 200 KHr. Basis of the spares planner's derived supply rate (4.29% a year at 40 °C, 2.14% at the 25 °C reference by the model's 15 K rule); a prediction for another maker's unit, not a field rate"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.backblaze.com/blog/backblaze-drive-stats-for-2024/",
+  "label": null,
+  "publisher": "backblaze.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-09",
+  "supports": [
+   "2024 annualized failure rate for all drives listed: 1.57%, over 298,954 drives. The spares planner's spinning-drive reference rate"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.backblaze.com/blog/ssd-edition-2023-mid-year-drive-stats-review/",
+  "label": null,
+  "publisher": "backblaze.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-09",
+  "supports": [
+   "Lifetime annualized failure rate for all SSDs: 0.90%, over 3,144 storage-server boot drives as of 30 June 2023. The spares planner's SSD reference rate"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000217749/how-to-configure-air-filter-bezel-and-replace-dust-filter",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Read through a web-fetch tool. Air-filter bezel on XR7620, XR4000, XR8000 and others: Countdown Mode with a user-set change interval (no default stated in text; the options are in a screenshot), Active Sensing Mode on a pressure sensor; 'When a dust filter starts to report alert events, it must be replaced.' Why the spares planner's default site keeps a new filter: Dell publishes no calendar interval"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-xr7620/xr7620_ism/cooling-fan-specifications?guid=guid-3fb151bd-3118-42df-a365-a45d7706da0f&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "'The PowerEdgeXR7620 system supports six cooling fans'; no redundancy, size or airflow figures"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-xr7620/xr7620_ism/environmental-specifications?guid=guid-bec4b1ba-eae2-44a9-8aa0-4ba92c95c0e7&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Classes A2 10-35 °C (1 °C per 300 m above 900 m), A3 5-40 °C (175 m), A4 5-45 °C (125 m), Edge1/Edge2 -5 to 55 °C (80 m); 3,048 m maximum; no cold start below 5 °C. No processor or GPU limits in this topic"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-xr7620/xr7620_ism/gpu-specifications?guid=guid-0f8fe651-83bf-4b7f-9de4-5fa4349a2682&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Up to 5 × 75 W single-width and up to 2 × 300 W double-width full-length GPUs; 'GPU power cables have a maximum capacity of 350 W'; each 300 W GPU needs one additional cable"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-xr7620/xr7620_ism/psu-specifications?guid=guid-cce9047f-5196-489f-86e4-32ae29448bc4&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "1800 W (200-240 V AC), 1400 W and 1100 W (100-240 V AC), 1100 W -48 to -60 V DC; 'If a system with AC 1400W/1100W PSUs operates at low line 100-120 V AC, then the power rating per PSU is derated to 1050 W'"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-xr7620/xr7620_ism/thermal-restriction-matrix?guid=guid-639b17ea-dc02-471c-aa73-210a11193469&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Read through a web-fetch tool that returns the page as flattened text processed by a model: table captions, row labels and the short cell-text sequences of the rows used were asked for line by line; plain curl got HTTP 403 and was not pursued. Column alignment is inferred where a row has fewer cells than columns",
+   "Tables 1 and 4 (front processors, without and with full-length cards), 3 and 6 (front parts), 7 and 9 (rear, no full-length card); Table 12 read but not usable",
+   "Table 3: A2/L4 up to 45 °C; E3.S 45; U.2 NVMe 40 (Hynix PE8010 35); Micron 7400 960 GB 50, 480 GB 55; QSFP 70 °C-rated 50, 85 °C-rated 55; SFP 55",
+   "Table 6: A2/L4 'Only support up to 35°C with CPU ≤ 185 W'; A100 80G, A30, A800, Intel PVC 300 W 'Support up to 45°C' (the twin's reading; 40 °C possible); L40S 350 W 'Support up to 40°C'; no Edge columns",
+   "Table 1: 125 to 185 W parts STD through Edge2; 6526Y (195 W) through A4; 6448Y (225 W) A2 only. Table 4: 6526Y A2 only; 6448Y 'Not supported' twice",
+   "Rear: 'Rear accessed configuration supports only up to 45°C'; Table 7 195/225 W A2 only, 5418Y (185 W) A2-A4; Table 9: A2/L4 35 °C with CPU ≤ 205 W, M.2 and 2.5-inch NVMe 35 °C, 70 °C optics not supported, 85 °C optics 45 °C",
+   "Bullets not modelled: two PSUs in redundancy above 50 °C; hot-swap fans not supported; 1U heat sink not above 45 °C"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/xr7620_rules.py"
+  ]
+ },
+ {
   "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr-rugged-spec-sheet.pdf",
   "label": null,
   "publisher": "delltechnologies.com",
@@ -19,6 +170,22 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr7620-techincal-guide.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Not opened: HTTP 403 to an automated read on 2026-12-09 and again on 2026-12-10 (dl.dell.com also returned 403 for a manual PDF). The twin takes no table figure from it any more; the manual's web topics replaced it",
+   "'N+1' fan redundancy is still only the guide's, as transcribed for DCI-107"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py",
+   "backend/app/xr7620_rules.py"
   ]
  },
  {
@@ -40,6 +207,34 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/PB-10577-001_v02.pdf",
+  "label": null,
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "PB-10577-001_v03 (March 2022; the URL says v02), PDF text extracted: 'Total board power 300 W default', 'Thermal solution Passive', 'Ambient operating temperature 0 °C to 50 °C', short term -5 °C to 55 °C"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/data-center/products/a30-gpu/pdf/a30-product-brief.pdf",
+  "label": null,
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "PB-10418-001_v03 (March 2022), PDF text extracted: 'Total board power 165 W', 'Thermal solution Passive', 'Ambient operating temperature 0 °C to 55 °C', short term -5 °C to 55 °C"
+  ],
+  "citedIn": [
+   "README.md",
    "backend/app/anatomy.py"
   ]
  }

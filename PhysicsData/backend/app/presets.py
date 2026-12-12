@@ -24,6 +24,12 @@ PIPELINE_KV = PIPELINE_GPU.model_copy(update={"kv_offload": True})
 CONSOLE = DataConfig(product="cloudiq", anomaly_k=3.0)
 CONSOLE_TOUCHY = CONSOLE.model_copy(update={"anomaly_k": 1.5})
 CONSOLE_DEAF = CONSOLE.model_copy(update={"anomaly_k": 5.5})
+# DCI-099: the same k = 3 knob on seeded Gaussian noise. Seed 8 is the draw
+# the guided run uses: its detection times sit near the long-run means the
+# tests pin over many seeds (threshold about 30 h, CUSUM about 20 h).
+NOISY_SEED = 8
+CONSOLE_NOISY = CONSOLE.model_copy(update={"noise_mode": "gaussian", "noise_seed": NOISY_SEED})
+CONSOLE_CUSUM = CONSOLE_NOISY.model_copy(update={"detector": "cusum"})
 
 CONFIG_PRESETS = [
     ConfigPreset(id="pipeline-cpu", compare_preset_id="pipeline-gpu", name="Pipeline · CPU process", config=PIPELINE_CPU,
@@ -38,6 +44,12 @@ CONFIG_PRESETS = [
                  blurb="Everything is an anomaly."),
     ConfigPreset(id="console-deaf", name="Console · k=5.5", config=CONSOLE_DEAF,
                  blurb="Nothing is an anomaly."),
+    ConfigPreset(id="console-noisy", compare_preset_id="console-cusum",
+                 name="Console · k=3 on real noise", config=CONSOLE_NOISY,
+                 blurb="The threshold rule on seeded Gaussian noise."),
+    ConfigPreset(id="console-cusum", name="Console · CUSUM at k=3's alarm rate",
+                 config=CONSOLE_CUSUM,
+                 blurb="Same false-alarm rate, evidence accumulated."),
 ]
 
 DEFAULT_WL = Workload()
@@ -228,6 +240,56 @@ GUIDED_SCENARIOS = [
         ),
     ),
     GuidedScenario(
+        id="same-alarms-sooner",
+        title="Same alarms, sooner: CUSUM on real noise",
+        narration=[
+            L(
+                novice=(
+                    "The same three problems are planted at the same "
+                    "times, but now every metric wobbles the way real "
+                    "measurements do. A plain threshold only notices a "
+                    "problem once one reading jumps past the line. This "
+                    "run uses a detector called CUSUM instead: it keeps a "
+                    "running total of how far readings sit above normal, "
+                    "so many small hints add up to an alarm. It has been "
+                    "tuned to raise false alarms exactly as often as the "
+                    "threshold at k = 3, about once every 370 hours per "
+                    "metric. On this draw neither detector raised a false "
+                    "alarm. The threshold found the problems 29.3 hours "
+                    "after they began, on average; CUSUM found them in "
+                    "21.7. Load the 'Console · k=3 on real noise' preset "
+                    "to see the threshold's run beside it."
+                ),
+                standard=(
+                    "Seeded Gaussian noise (seed 8) on three hourly "
+                    "metrics, drifts of 1.2σ/day planted at 48, 120 and "
+                    "240 h. The threshold at k = 3 false-alarms once per "
+                    "1/p = 370 h per metric, p = 2(1 − Φ(3)); CUSUM "
+                    "(κ = 0.25σ) is held to the same ARL₀ with h = 8.01. "
+                    "Neither raises a benign flag on this draw. MTTD: "
+                    "threshold 29.3 h, CUSUM 21.7 h. Over many draws the "
+                    "means are about 30 h and 20 h: accumulating evidence "
+                    "beats a better threshold on a slow drift. The old "
+                    "timetable said 61 h."
+                ),
+                expert=(
+                    "Seed 8, k = 3: ARL₀ 370 h/metric both sides; CUSUM "
+                    "κ 0.25, h 8.01. MTTD 29.3 h (threshold) vs 21.7 h "
+                    "(CUSUM), zero FP each. Long-run ≈ 30 vs 20 h."
+                ),
+            ),
+        ],
+        question="How much sooner did CUSUM find the planted drifts, at the same false-alarm rate?",
+        scenario=Scenario(
+            config=CONSOLE_CUSUM, duration_h=480,
+            events=[
+                SimEvent(at_h=48, action="inject-capacity"),
+                SimEvent(at_h=120, action="inject-gray"),
+                SimEvent(at_h=240, action="inject-fan-drift"),
+            ],
+        ),
+    ),
+    GuidedScenario(
         id="days-to-full",
         title="Days-to-full",
         narration=[
@@ -243,7 +305,14 @@ GUIDED_SCENARIOS = [
                     "event: the array hits 100% and the run records "
                     "a capacity outage. A forecast's value is "
                     "measured in the disasters it converts into "
-                    "purchase orders."
+                    "purchase orders. Watch the forecast tile on the way: "
+                    "one day after the filling speeds up, the countdown "
+                    "from the last week of history says 39.3 days, while "
+                    "a second countdown from just the last day says 16.7. "
+                    "The console shows both as a range and says the fill "
+                    "rate changed. It said so 4 hours after the change. "
+                    "After the expansion the countdown starts again from "
+                    "the new, emptier array and reads about 23 days."
                 ),
                 standard=(
                     "Inject-capacity at t=48 (fill 2.5%/day), the "
@@ -254,12 +323,21 @@ GUIDED_SCENARIOS = [
                     "both branches. Note the forecast-error gauge "
                     "settling as the week-long window fills with the "
                     "new slope — and try demand-change to watch it "
-                    "spike again."
+                    "spike again. At t=72 the 168 h fit reads 39.3 days "
+                    "and the 24 h check fit 16.7 (the truth is 16.7): "
+                    "the two differ by more than 1.5×, so the console "
+                    "reports the range and 'rate-changed', first at "
+                    "t=52, 4 h after the change. The expansion is a "
+                    "level shift, not a slope, so both fits restart at "
+                    "t=240 and the forecast reads 23.7 days there, not "
+                    "'never'."
                 ),
                 expert=(
                     "Fill 2.5%/d from t=48; fit converges; act at "
                     "t=240 → no outage. Inaction → 100%. Forecasts "
-                    "are outage-to-PO converters."
+                    "are outage-to-PO converters. t=72: d₁₆₈ 39.3, "
+                    "d₂₄ 16.7 → rate-changed (flag at +4 h). "
+                    "Expansion rebaselines the fit: 23.7 d at t=240."
                 ),
             ),
         ],
@@ -416,7 +494,13 @@ EXPLAINS = [
                 "what fraction of alarms were real, what fraction of "
                 "real problems were found, and how long finding "
                 "took. Watch all three move together as you turn one "
-                "knob — that is why tuning is hard."
+                "knob — that is why tuning is hard. Switch the noise to "
+                "Gaussian and the false alarms come from the wobble "
+                "itself: at k = 3 one metric crosses the line by chance "
+                "about once in 370 hours, at k = 2 about once a day. The "
+                "CUSUM detector, tuned to the same false-alarm rate, adds "
+                "up small hints and finds a slow drift about a third "
+                "sooner."
             ),
             standard=(
                 "The console's advantage over reality: injected "
@@ -425,12 +509,20 @@ EXPLAINS = [
                 "on a fixed cadence. One knob, three coupled scores "
                 "— the same ROC trade as PhysicsResilience's "
                 "sensitivity slider, and the spec's instruction to "
-                "note the rhyme is hereby followed."
+                "note the rhyme is hereby followed. That cadence is the "
+                "default teaching mode; under Gaussian noise (DCI-099) "
+                "one metric false-alarms at p = 2(1 − Φ(k)) per hour, "
+                "1/p = 370 h at k = 3 and 22 h at k = 2, and three "
+                "metrics are watched. CUSUM (κ = 0.25σ) and EWMA "
+                "(λ = 0.05) are held to the same 1/p by a pinned ARL₀ "
+                "table; at k = 3 they see a 1.2σ/day drift in about "
+                "20 h where the threshold takes about 30."
             ),
             expert=(
                 "GT ⇒ P/R/MTTD computable; one k, three coupled "
                 "curves. Same knob as the resilience app. Rhyme "
-                "noted, as instructed."
+                "noted, as instructed. Gaussian mode: ARL₀ = 1/p, "
+                "p = 2(1 − Φ(k)); CUSUM/EWMA matched, 20 h vs 30 h at k = 3."
             ),
         ),
     ),
@@ -447,7 +539,12 @@ EXPLAINS = [
                 "flaw: change the fill rate today and the forecast "
                 "stays wrong until a week of new evidence displaces "
                 "the old. Forecasts don't lie; they just answer "
-                "last week's question."
+                "last week's question. A console can catch itself "
+                "doing it: it runs a second countdown from only the "
+                "last day, and when the two disagree by more than "
+                "half it shows both as a range and says the fill rate "
+                "changed. Real measurements wobble, so a real console "
+                "needs a more careful test than this one."
             ),
             standard=(
                 "Linear fit over a 168 h rolling window: convergent "
@@ -456,11 +553,20 @@ EXPLAINS = [
                 "the forecast-error gauge decays as the window "
                 "refills). The actionable output is the expansion "
                 "decision — the days-to-full scenario runs both "
-                "branches, outage and averted."
+                "branches, outage and averted. A console can detect "
+                "its own lag by comparing windows: a 24 h check fit "
+                "runs beside the 168 h one, and a ratio above 1.5 "
+                "reports a range and 'rate-changed'. The fill here is "
+                "noise-free, so the ratio rule is the teaching "
+                "version; real telemetry needs a noise-aware test "
+                "such as a CUSUM on the residuals. A capacity change "
+                "is a level shift and restarts both fits."
             ),
             expert=(
                 "d2f = headroom/slope₁₆₈ₕ; error ≈ f(window ∩ "
-                "regime change). Value = outages converted to POs."
+                "regime change). Value = outages converted to POs. "
+                "Self-check: d₂₄/d₁₆₈ beyond 1.5× → range; CUSUM on "
+                "noisy data. Level shifts rebaseline."
             ),
         ),
     ),

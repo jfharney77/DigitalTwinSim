@@ -171,13 +171,32 @@ class FabricState(CamelModel):
     sick_link_located: bool = False
     # True while routing is withdrawn from the sick link (no job traffic on it).
     traffic_steered: bool = False
-    # Physical-layer symbol errors per second on the sick link (illustrative).
+    # Symbols the FEC corrected per second on the sick link's port, all eight
+    # lanes (DCI-033): computed by ``twinkit.linkphy`` from the link's SNR
+    # margin, never set by hand. A healthy 800 Gb/s port corrects millions a
+    # second, so this is never zero on a live link; 0 means shut or retraining.
     symbol_errors_per_sec: int = 0
+    # The sick link's SNR margin over the FEC's design threshold, dB (the
+    # input every count on this row is computed from). None: no live link.
+    link_margin_db: float | None = None
+    # Codewords per second with more than 15 bad symbols: RS(544,514) cannot
+    # repair them, and every frame riding on one fails its frame check.
+    uncorrectable_codewords_per_sec: int = 0
+    # The port's per-codeword correction histogram, codewords per second in
+    # bins 0..15 corrected symbols and bin 16 uncorrectable (3 significant
+    # figures). Its tail, not a nonzero counter, is where health shows.
+    fec_histogram_per_sec: list[float] = Field(default_factory=list)
+    # The DCI-033 three-state policy on that margin: healthy above +0.5 dB,
+    # watch down to 0 dB, drain at or below it.
+    link_state: Literal["healthy", "watch", "drain"] | None = None
     # Frames per second that arrived corrupt, were discarded by the frame
     # check, and had to be sent again by the sending NIC. This is NOT
     # ``dropped_packets``: that field counts congestion loss (a full buffer),
     # which stays zero. Corruption loss is a different mechanism with a
-    # different cure, and the scenario exists to separate the two.
+    # different cure, and the scenario exists to separate the two. Computed
+    # since DCI-033 as the frame loss ratio times the frames the link carries;
+    # under go-back-N each one also costs the frames sent behind it, which is
+    # where the throughput goes.
     retransmits_per_sec: int = 0
     # All-reduce completion time in milliseconds — the number the training
     # team actually feels. 0 when no collective is being timed.

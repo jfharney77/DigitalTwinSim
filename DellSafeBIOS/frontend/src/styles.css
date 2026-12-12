@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -612,4 +599,49 @@ select:hover {
 }
 .app.dell .tour-page {
   grid-row: 2 / -1;
+}
+
+/* DCI-155: the blind-window panel. */
+.blind-window .bw-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: 13px;
+}
+.blind-window .bw-bar {
+  position: relative;
+  height: 10px;
+  background: var(--line);
+  border-radius: 3px;
+  margin: 10px 0 6px;
+}
+.blind-window .bw-span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+  opacity: 0.35;
+  border-radius: 3px;
+}
+.blind-window .bw-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  border-left: 2px solid var(--txt);
+}
+.blind-window .bw-worst {
+  border-left-style: dashed;
+}
+.blind-window .bw-trace {
+  border-left-style: dotted;
+  border-left-color: var(--accent);
+}
+.blind-window .bw-documented {
+  padding-left: 16px;
+  margin: 8px 0;
+}
+.scenario-picker .btnrow {
+  flex-wrap: wrap;
 }

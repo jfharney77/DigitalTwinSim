@@ -4,12 +4,16 @@ skin cap, and the battery arithmetic — spec 07's mechanics as pytest."""
 
 from __future__ import annotations
 
+import math
+
 from app.anatomy import map_for
 from app.constants import value as C
 from app.engine import DT, psu_efficiency, simulate, thermal_budget_w
-from app.models import Environment, Scenario, SimEvent, Workload
+from app.models import DeviceConfig, Environment, Scenario, SimEvent, Workload
 from app.presets import (
     AAA,
+    CONFIG_PRESETS,
+    GUIDED_SCENARIOS,
     AW_DESKTOP,
     AW_LAPTOP,
     AW_LAPTOP_MAX,
@@ -174,6 +178,9 @@ def test_quiet_mode_trades_noise_for_fps():
     )
     b, _, _ = run(base)
     q, _, _ = run(quiet)
+    # DCI-064, fan law: balanced settles near 50% fan and 37.2 dB(A), quiet
+    # near 40% and 32.4, a 4.8 dB margin (the old quadratic gave 2.5). The
+    # 2 dB floor is kept: it asks only that quiet is audibly quieter.
     assert q[-1].noise_dba < b[-1].noise_dba - 2, "quiet mode must be quieter"
     assert q[-1].fps_proxy < b[-1].fps_proxy, "and it must cost frames"
     assert q[-1].fan_rpm_pct <= C("quiet_fan_cap_pct") + 0.1
@@ -334,6 +341,9 @@ def test_three_engines_loudest_leg_is_readable_on_the_noise_instrument():
     instrument prints must actually differ between the legs."""
     _, (trace, _, _) = _three_engines()
     cpu, gpu, npu = trace[399], trace[799], trace[1199]
+    # DCI-064, fan law: the GPU leg reads 33.3 dB(A) at about 42% fan, the
+    # CPU and NPU legs 21.8 at the 20% floor (17.1 of fan in a 20 dB(A)
+    # room). The margin is 11.5 dB, against about 4 under the old quadratic.
     assert round(gpu.noise_dba) >= round(cpu.noise_dba) + 3
     assert round(gpu.noise_dba) >= round(npu.noise_dba) + 3
     assert gpu.fan_rpm_pct > 35 and npu.fan_rpm_pct <= 21
@@ -356,3 +366,332 @@ def test_no_region_reads_below_ambient():
     _, (trace, _, _) = _three_engines()
     for s in trace:
         assert min(s.region_temps.values()) >= 22.0 - 1e-6, (s.t, s.region_temps)
+
+
+# --- The boost window the map draws (DCI-101) -------------------------------
+
+def _guided(scenario_id: str) -> Scenario:
+    from app.presets import GUIDED_SCENARIOS
+    return next(g for g in GUIDED_SCENARIOS if g.id == scenario_id).scenario
+
+
+def _every_guided_trace():
+    from app.presets import GUIDED_SCENARIOS
+    for g in GUIDED_SCENARIOS:
+        yield g.id, g.scenario, run(g.scenario)[0]
+
+
+def test_boost_left_is_inside_the_window_and_positive_while_boosting():
+    """pl_state == "pl2-boost" implies boost_left_s > 0, on every tick of
+    every guided scenario and of the profiled ones."""
+    window = C("pl2_tau_s")
+    traces = [t for _, _, t in _every_guided_trace()]
+    traces += [run(s)[0] for s in PROFILED_SCENARIOS]
+    boosted = 0
+    for trace in traces:
+        for s in trace:
+            assert 0.0 <= s.boost_left_s <= window, s.t
+            if s.pl_state == "pl2-boost":
+                boosted += 1
+                assert s.boost_left_s > 0, s.t
+    assert boosted > 0, "no scenario ever boosted — the check is empty"
+
+
+def test_cpu_falls_to_pl1_on_the_tick_the_window_empties():
+    """On the first tick after boost_left_s reaches 0 under load, the CPU
+    is at most PL1 (the clamps only lower it further)."""
+    seen = 0
+    for gid, scenario, trace in _every_guided_trace():
+        pl1 = scenario.config.cpu_pl1_w
+        for prev, cur in zip(trace, trace[1:]):
+            if prev.boost_left_s > 0 and cur.boost_left_s == 0 and cur.powered_on:
+                seen += 1
+                assert cur.cpu_power_w <= pl1 + 0.05, (gid, cur.t)
+    assert seen > 0
+
+
+def test_three_engines_boost_window_is_the_spec_table():
+    """Full at 0 s, 1 s left at 27 s (88 W, pl2-boost), empty at 28 s (55 W)."""
+    trace = run(_guided("three-engines"))[0]
+    assert trace[0].boost_left_s == C("pl2_tau_s")
+    assert (trace[27].boost_left_s, trace[27].pl_state, trace[27].cpu_power_w) == (1.0, "pl2-boost", 88.0)
+    assert (trace[28].boost_left_s, trace[28].pl_state, trace[28].cpu_power_w) == (0.0, "pl1", 55.0)
+    # A load step re-arms it: the GPU leg at t=400.
+    assert trace[400].boost_left_s == C("pl2_tau_s")
+
+
+def test_the_response_echoes_the_boost_window():
+    from app.main import get_simulate
+    assert get_simulate().boost_window_s == C("pl2_tau_s")
+
+
+# --- DCI-064: fan noise from the fan laws -----------------------------------
+
+def test_fan_noise_full_speed_is_l_max_and_halving_takes_15_dB():
+    from app.engine import fan_noise_dba
+
+    silent_room = -200.0  # the fan term alone
+    assert abs(fan_noise_dba(1.0, silent_room) - C("fan_noise_max_dba")) < 1e-9
+    # Full speed in the default room is L_max within 0.1 dB.
+    assert abs(fan_noise_dba(1.0, C("room_dba")) - C("fan_noise_max_dba")) < 0.1
+    for s in (1.0, 0.8, 0.5, 0.3):
+        drop = fan_noise_dba(s, silent_room) - fan_noise_dba(s / 2, silent_room)
+        assert abs(drop - 15.05) < 0.005, (s, drop)
+        assert abs(drop - C("fan_noise_k_db") * math.log10(2)) < 1e-9
+
+
+def test_two_equal_sources_add_3_dB_and_the_room_is_a_floor():
+    from app.engine import fan_noise_dba
+
+    # A fan as loud as the room: 10·log10(2) above either.
+    s_equal = 10 ** ((30.0 - C("fan_noise_max_dba")) / C("fan_noise_k_db"))
+    assert abs(fan_noise_dba(s_equal, 30.0) - (30.0 + 3.0103)) < 1e-3
+    for room in (0.0, 20.0, 35.0, 60.0):
+        for pct in range(0, 101, 5):
+            assert fan_noise_dba(pct / 100.0, room) >= room
+    assert fan_noise_dba(0.0, 20.0) == 20.0  # a stopped fan is the room
+
+
+def test_fan_noise_is_monotone_in_speed_and_in_room():
+    from app.engine import fan_noise_dba
+
+    for room in (10.0, 20.0, 35.0):
+        levels = [fan_noise_dba(p / 100.0, room) for p in range(1, 101)]
+        assert all(b > a for a, b in zip(levels, levels[1:]))
+    for pct in (20, 55, 100):
+        levels = [fan_noise_dba(pct / 100.0, r) for r in range(0, 61, 5)]
+        assert all(b > a for a, b in zip(levels, levels[1:]))
+
+
+def test_fan_noise_table_matches_the_spec():
+    """DCI-064's table: fan alone, and in the default 20 dB(A) room."""
+    from app.engine import fan_noise_dba
+
+    table = {20: (17.1, 21.8), 30: (25.9, 26.9), 40: (32.1, 32.4),
+             55: (39.0, 39.1), 70: (44.3, 44.3), 85: (48.5, 48.5),
+             100: (52.0, 52.0)}
+    for pct, (alone, in_room) in table.items():
+        assert round(fan_noise_dba(pct / 100.0, -200.0), 1) == alone, pct
+        assert round(fan_noise_dba(pct / 100.0, 20.0), 1) == in_room, pct
+
+
+def test_quiet_cap_reads_39_in_the_default_room_in_the_engine():
+    """A load that pins the fan at the quiet cap: the trace reads 39.0–39.2."""
+    trace, _, _ = run(Scenario(
+        config=AW_LAPTOP_MAX, workload=STRESS, duration_s=600,
+        environment=Environment(perf_mode="quiet", ambient_c=35),
+    ))
+    at_cap = [s for s in trace if s.fan_rpm_pct == C("quiet_fan_cap_pct")]
+    assert at_cap, "the scenario must reach the quiet cap"
+    assert all(39.0 <= s.noise_dba <= 39.2 for s in at_cap)
+
+
+def test_room_level_is_a_scenario_input_and_only_moves_the_noise():
+    quiet_room = Scenario(config=AW_LAPTOP, workload=AAA, duration_s=300)
+    office = Scenario(config=AW_LAPTOP, workload=AAA, duration_s=300,
+                      environment=Environment(room_dba=35))
+    a, _, _ = run(quiet_room)
+    b, _, _ = run(office)
+    strip = lambda s: s.model_dump(exclude={"noise_dba"})
+    assert [strip(x) for x in a] == [strip(x) for x in b]
+    assert all(y.noise_dba >= 35 and y.noise_dba >= x.noise_dba for x, y in zip(a, b))
+    assert a[0].noise_dba == 21.8 and b[0].noise_dba == 35.1  # the fan floor
+
+
+def test_a_dark_machine_reads_the_room():
+    trace, _, summary = run(Scenario(
+        config=PROMAX_NPU, workload=RENDER, duration_s=6000,
+        environment=Environment(plugged_in=False),
+    ))
+    assert summary.shutdown
+    assert trace[-1].fan_rpm_pct == 0 and trace[-1].noise_dba == C("room_dba")
+
+
+# --- DCI-105: what the hand feels -------------------------------------------
+
+def test_contact_temp_limits():
+    from app.engine import contact_temp_c
+
+    # Equal effusivities give the mean.
+    assert contact_temp_c(46.0, 33.0, 1000.0, 1000.0) == 39.5
+    # A surface of unbounded effusivity gives the surface temperature.
+    assert abs(contact_temp_c(46.0, 33.0, 1e15, 1180.0) - 46.0) < 1e-9
+    # And one of none gives the skin's own.
+    assert abs(contact_temp_c(46.0, 33.0, 1e-9, 1180.0) - 33.0) < 1e-9
+
+
+def test_contact_temp_table_matches_the_spec_to_a_tenth():
+    from app.constants import SKIN_EFFUSIVITY, shell_effusivity
+    from app.engine import contact_temp_c
+
+    table = {
+        "aluminium": (39.7, 42.5, 45.4, 47.3),
+        "magnesium-alloy": (39.4, 42.2, 44.9, 46.8),
+        "glass": (36.9, 38.5, 40.2, 41.3),
+        "abs": (35.1, 36.0, 36.9, 37.5),
+    }
+    for material, want in table.items():
+        e = shell_effusivity(material)
+        got = tuple(
+            contact_temp_c(t, C("skin_ref_c"), e, SKIN_EFFUSIVITY)
+            for t in (40.0, 43.0, 46.0, 48.0)
+        )
+        assert all(abs(g - w) <= 0.1 for g, w in zip(got, want)), (material, got)
+    # The effusivities themselves, W·s^½/(m²·K), to the spec's rounding.
+    assert round(shell_effusivity("aluminium"), -3) == 24000
+    assert round(shell_effusivity("magnesium-alloy"), -2) == 13100
+    assert round(shell_effusivity("glass"), -1) == 1450
+    assert round(shell_effusivity("abs"), -1) == 500
+    assert round(SKIN_EFFUSIVITY, -1) == 1180
+    assert shell_effusivity("not-stated") is None
+
+
+def test_shell_materials_carry_a_source_and_only_read_rows_claim_one():
+    from app.constants import SHELL_MATERIALS, SKIN
+
+    for key, m in {**SHELL_MATERIALS, "skin": SKIN}.items():
+        assert m.source.strip(), key
+        # A row is either read from a named page or says it is an estimate.
+        assert m.estimated == m.source.startswith("estimate"), key
+        assert m.estimated or "http" in m.source, key
+
+
+def test_no_product_preset_assumes_a_shell_material():
+    """Dell states no palm-rest or underside material for these machines on
+    the pages read, so the product presets leave it unstated. Only the two
+    presets that call themselves illustrative name one."""
+    for p in CONFIG_PRESETS:
+        named = (p.config.shell.palm_rest, p.config.shell.underside) != ("not-stated", "not-stated")
+        if named or p.config.skin_cap_mode != "surface":
+            assert "illustrative" in p.name and "Not a statement about any Dell product" in p.blurb, p.id
+        else:
+            assert p.config.shell.palm_rest == "not-stated", p.id
+    assert DeviceConfig().skin_cap_mode == "surface"
+    assert DeviceConfig().shell.palm_rest == "not-stated"
+
+
+def _without_feel(trace):
+    return [s.model_dump(exclude={"skin_contact_c"}) for s in trace]
+
+
+def test_surface_mode_ignores_the_shell_material():
+    """The default cap: naming a material adds the feels-like number and
+    changes nothing else, on the desk and on a lap."""
+    from app.models import Shell
+
+    for env in (Environment(ambient_c=28), Environment(on_lap=True)):
+        base, base_log, _ = run(Scenario(config=AW_LAPTOP, workload=AAA, environment=env, duration_s=900))
+        assert all(s.skin_contact_c is None for s in base)
+        for material in ("aluminium", "abs"):
+            cfg = AW_LAPTOP.model_copy(update={"shell": Shell(palm_rest=material, underside=material)})
+            got, got_log, _ = run(Scenario(config=cfg, workload=AAA, environment=env, duration_s=900))
+            assert _without_feel(got) == _without_feel(base), material
+            assert got_log == base_log
+            assert all(s.skin_contact_c is not None for s in got)
+
+
+def test_contact_mode_with_no_material_is_surface_mode():
+    cfg = AW_LAPTOP.model_copy(update={"skin_cap_mode": "contact"})
+    env = Environment(ambient_c=28)
+    a, _, _ = run(Scenario(config=AW_LAPTOP, workload=AAA, environment=env, duration_s=900))
+    b, _, _ = run(Scenario(config=cfg, workload=AAA, environment=env, duration_s=900))
+    assert a == b
+    from app.validation import validate
+    rules = {v.rule_id: v.level for v in validate(Scenario(config=cfg))}
+    assert rules["skin-cap-mode"] == "warning"
+
+
+def test_same_heat_different_hand():
+    """DCI-105's scenario: same watts and the same surface temperature on an
+    aluminium and an ABS shell, and the contact cap limits only the
+    aluminium one."""
+    from app.presets import SHELL_ABS, SHELL_ALUMINIUM
+
+    g = next(x for x in GUIDED_SCENARIOS if x.id == "same-heat-different-hand")
+    assert g.scenario.config == SHELL_ALUMINIUM and g.compare_preset_id == "shell-abs"
+    alu, alu_log, _ = run(g.scenario)
+    abs_, _, _ = run(g.scenario.model_copy(update={"config": SHELL_ABS}))
+    first = next(s.t for s in alu if s.pl_state == "skin-limited")
+    assert first == 238
+    # Up to and including that tick the two machines are the same machine.
+    for a, b in zip(alu[: first + 1], abs_[: first + 1]):
+        assert a.system_power_w == b.system_power_w and a.skin_temp_c == b.skin_temp_c
+        assert a.cpu_power_w == b.cpu_power_w and a.gpu_power_w == b.gpu_power_w
+    assert alu[first].skin_temp_c == abs_[first].skin_temp_c == 46.65
+    assert alu[first].skin_contact_c == 46.01 and abs_[first].skin_contact_c == 37.07
+    assert abs_[first].pl_state != "skin-limited"
+    assert all(s.pl_state != "skin-limited" for s in abs_)
+    assert any("feels hotter" in e.message for e in alu_log)
+    # The plastic one runs on, hotter to the thermometer and cooler to the hand.
+    assert abs_[-1].skin_temp_c == 49.54 and abs_[-1].skin_contact_c == 37.93
+    assert abs_[-1].fps_proxy > alu[-1].fps_proxy
+    # The governed quantity is held: what the hand feels stays near the cap.
+    assert max(s.skin_contact_c for s in alu) < C("skin_cap_c") + 1
+
+
+def test_the_lap_uses_the_long_contact_value_in_both_modes():
+    """On a lap the contact lasts, so the cap is compared with the surface
+    temperature whatever the mode and whatever the shell is made of."""
+    from app.presets import SHELL_ABS
+
+    env = Environment(on_lap=True)
+    surface, _, _ = run(Scenario(config=AW_LAPTOP, workload=AAA, environment=env, duration_s=900))
+    contact, _, _ = run(Scenario(config=SHELL_ABS, workload=AAA, environment=env, duration_s=900))
+    assert _without_feel(contact) == _without_feel(surface)
+    assert any(s.pl_state == "skin-limited" for s in contact)
+    assert all(s.on_lap and s.skin_contact_long_c == s.skin_temp_c for s in contact)
+    # The brief-touch number is still shown, for the underside, and would
+    # have let the plastic shell off: it never reaches the cap.
+    assert max(s.skin_contact_c for s in contact) < 40
+
+
+def test_moving_to_a_lap_switches_the_touched_surface():
+    from app.models import Shell
+
+    cfg = AW_LAPTOP.model_copy(update={"shell": Shell(palm_rest="aluminium", underside="abs")})
+    trace, _, _ = run(Scenario(
+        config=cfg, workload=AAA, duration_s=400,
+        events=[SimEvent(at_s=200, action="set-on-lap", value=1)],
+    ))
+    before, after = trace[199], trace[200]
+    assert not before.on_lap and after.on_lap
+    assert before.skin_temp_c - before.skin_contact_c < 1      # metal: feels like the surface
+    assert after.skin_temp_c - after.skin_contact_c > 4        # plastic: far cooler to a brief touch
+
+
+def test_the_tower_is_never_skin_limited_in_contact_mode():
+    from app.models import Shell
+
+    cfg = AW_DESKTOP.model_copy(update={
+        "shell": Shell(palm_rest="aluminium"), "skin_cap_mode": "contact"})
+    trace, _, _ = run(Scenario(config=cfg, workload=STRESS, duration_s=600))
+    assert all(s.pl_state != "skin-limited" and not s.on_lap for s in trace)
+    assert trace[-1].skin_contact_c is not None
+
+
+def test_the_api_serves_the_new_constants_as_estimates_with_sources():
+    """DCI-064 and DCI-105 through the wire: K and the room are flagged as
+    estimates with their source text, the old quadratic's constants are gone,
+    every material row says where it came from, and the touch-limit table is
+    marked as not enforced."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    client = TestClient(app)
+    body = client.get("/api/constants").json()
+    consts = body["constants"]
+    for name in ("fan_noise_k_db", "room_dba", "fan_noise_max_dba", "skin_ref_c"):
+        assert consts[name]["estimated"] is True and consts[name]["source"].startswith("estimate"), name
+    assert "40" in consts["fan_noise_k_db"]["blurb"] and "60" in consts["fan_noise_k_db"]["blurb"]
+    assert "noise_span_dba" not in consts and "noise_floor_dba" not in consts
+    mats = body["shellMaterials"]
+    assert set(mats) == {"aluminium", "magnesium-alloy", "glass", "abs", "skin"}
+    assert all(m["source"] for m in mats.values())
+    assert [k for k, m in mats.items() if not m["estimated"]] == ["aluminium"]
+    assert body["touchLimitsEnforced"] is False and "not opened" in body["touchLimitsSource"]
+    sim = client.get("/api/simulate").json()
+    assert sim["roomDba"] == 20
+    assert sim["trace"][0]["skinContactC"] is None and sim["trace"][0]["onLap"] is False
+    ids = [e["id"] for e in client.get("/api/explain").json()]
+    assert ids[-2:] == ["fan-noise", "contact-temperature"]

@@ -4,61 +4,232 @@
       "hash": "",
       "name": "sim",
       "svg": true,
-      "visible": [".scenario-list button", ".cfg-presets button", ".gauge-row .gauge", "input[aria-label='timeline scrubber']"],
-      "text": ["Burst, budget, skin, battery", "Configuration rules", "Instruments", "Strip charts", "The 10-minute benchmark lie"],
-      "play": { "click": "button:text-is('Idle')", "watch": "header .sub", "times": 2 }
+      "visible": [
+        ".scenario-list button",
+        ".cfg-presets button",
+        ".gauge-row .gauge",
+        "input[aria-label='timeline scrubber']",
+        "g.supply [data-supply='source']",
+        "g.supply [data-supply='sink']",
+        ".boost-bar .boost-track",
+        ".engine-watts[data-engine='cpu']",
+        ".engine-watts[data-engine='gpu']",
+        ".skin-feel[data-feel='not-stated']",
+        ".loudness-row",
+        ".feels-row",
+        "select[aria-label='Room background level']",
+        "select[aria-label='Palm rest material']",
+        ".age-panel"
+      ],
+      "text": [
+        "Burst, budget, skin, battery",
+        "Configuration rules",
+        "Instruments",
+        "Strip charts",
+        "The 10-minute benchmark lie",
+        "watts out, over watts in",
+        "charger rated 240 W",
+        "material not stated",
+        "as loud as the room",
+        "Age this pack"
+      ],
+      "play": {
+        "click": "button:text-is('Idle')",
+        "watch": "header .sub",
+        "times": 2
+      }
     },
     {
       "hash": "#scenario=benchmark-lie",
       "name": "scenario-benchmark-lie",
       "svg": true,
-      "visible": [".scenario-list button.active", ".scenario-narration"],
-      "text": ["The 10-minute benchmark lie"],
-      "play": { "click": "button:text-is('Reset')", "watch": "header .sub", "times": 1 }
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "The 10-minute benchmark lie"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": "header .sub",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=undersized-charger",
       "name": "scenario-undersized-charger",
       "svg": true,
-      "visible": [".scenario-narration", ".rule-warning"],
-      "text": ["The undersized charger"]
+      "visible": [
+        ".scenario-narration",
+        ".rule-warning",
+        "g.supply [data-supply='source'][data-id='charger']",
+        "g.supply .supply-ribbons [data-ribbon='gpu']"
+      ],
+      "text": [
+        "The undersized charger",
+        "The supply bar under the map"
+      ]
+    },
+    {
+      "hash": "#scenario=pm14-burst",
+      "name": "scenario-pm14-burst",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        "g.supply [data-supply='source'][data-id='charger']"
+      ],
+      "text": [
+        "Pro Max 14: the adapter is the limit",
+        "Pro Max 14 \u00b7 100 W adapter"
+      ]
+    },
+    {
+      "hash": "#scenario=quiet-cost",
+      "name": "scenario-quiet-cost",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".loudness-row"
+      ],
+      "text": [
+        "Quiet mode cost",
+        "halving fan speed cuts about",
+        "loudness in a 20 dB(A) room"
+      ]
     },
     {
       "hash": "#scenario=meeting-room",
       "name": "scenario-meeting-room",
       "svg": true,
-      "visible": [".scenario-narration"],
-      "text": ["Meeting-room inference", "Pro Max Plus"],
-      "play": { "click": "button:text-is('Explain mode')", "watch": ".thermal-grid > .thermal-col:nth-child(3)", "times": 1 }
+      "visible": [
+        ".scenario-narration"
+      ],
+      "text": [
+        "Meeting-room inference",
+        "Pro Max Plus"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".thermal-grid > .thermal-col:nth-child(3)",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=three-engines",
       "name": "scenario-three-engines",
       "svg": true,
-      "visible": [".scenario-banner .scenario-narration", ".leg-table table", ".intro-terms"],
-      "text": ["Same model, three engines", "Results by engine", "tok/J (system watts)", "which is loudest"]
+      "visible": [
+        ".scenario-banner .scenario-narration",
+        ".leg-table table",
+        ".intro-terms",
+        "g.supply [data-supply='source'][data-id='battery']",
+        ".engine-watts[data-engine='npu']",
+        ".boost-bar .boost-track"
+      ],
+      "text": [
+        "Same model, three engines",
+        "The bar on the CPU zone",
+        "Results by engine",
+        "tok/J (system watts)",
+        "which is loudest"
+      ]
+    },
+    {
+      "hash": "#scenario=same-heat-different-hand",
+      "name": "scenario-same-heat-different-hand",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".skin-feel[data-feel='brief']",
+        ".compare-panel",
+        ".feels-row",
+        ".rule-warning"
+      ],
+      "text": [
+        "Same heat, different hand",
+        "short touch of the palm rest",
+        "the cap acts on this",
+        "ABS plastic shell (illustrative)",
+        "skin-limited seconds"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".thermal-grid > .thermal-col:nth-child(3)",
+        "times": 1
+      }
     },
     {
       "hash": "#brands",
       "name": "brands",
-      "visible": [".cat-card", ".an-sources a"],
-      "text": ["Dell's client brands, mapped", "Reading a model name", "Dell Pro Max", "Alienware"],
-      "play": { "click": "button:text-is('Simulator')", "watch": ".an-hero h2", "times": 1 }
+      "visible": [
+        ".cat-card",
+        ".an-sources a"
+      ],
+      "text": [
+        "Dell's client brands, mapped",
+        "Reading a model name",
+        "Dell Pro Max",
+        "Alienware"
+      ],
+      "play": {
+        "click": "button:text-is('Simulator')",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
     },
     {
       "hash": "#labs",
       "name": "labs",
       "svg": true,
-      "visible": [".lab-panel", ".lab-list button"],
-      "text": ["Charge while you play", "An hour of tokens on a worn pack", "Warm lap, no clamp"]
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Charge while you play",
+        "An hour of tokens on a worn pack",
+        "Warm lap, no clamp"
+      ]
     },
     {
       "hash": "#lab=charge-while-you-play",
       "name": "lab-charge-while-you-play",
       "svg": true,
-      "visible": [".lab-goal", ".lab-run", ".lab-list button.active"],
-      "text": ["Run and grade", "No grade yet"],
-      "play": { "click": ".lab-run", "watch": ".lab-results", "times": 1 }
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#run=1.hVHBat0wEPyXOSvg5zaB6urStNBAaAo-lB7W9tpPRF4JafVCMO_fi9zkNYVCj6PRzszubBiDzG6B3TCQKqfnz0xej_ejwh6axrw-90fYD43BeKS0cOph2_cVxnLvDz3s9bXBHNL6iUYNCRaeooYIgyWW70vsYQ91QGKBnclnNpDTyl0oUq0MYgpTqbYg71ieKDEMYi4dRRqdPvd7osYg0Xo7wL5rDfKRva_pI_n1G-c6LkGvspLyBIMiE6fsJv6bOBvkRycdxbuwc7mkmUauxFQSqQvyAHtoqx_LyaUgK9ekG2gdHIt2sG1rEOQrxctKkdP8ojiQJxn3ENGXZeHpi8BqKmyQQlg_DgQrxXuDrJS02y_7evizAZ9YNMP-2EBjDVRjsl49hfToA1Vh0gfYm8Zg3T1_q53Ilwu4fLbbXtal1-UtcDJzYhn5TzcvdHM-__y3yhuN_yn8Ag&t=70",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "t+70s \u00b7 budget-limited \u00b7 235 W \u00b7 100%"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
+        "times": 1
+      }
     }
   ]
 }

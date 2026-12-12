@@ -37,7 +37,10 @@ def test_lab_invariants():
 
 
 def test_there_are_three_labs_of_rising_difficulty():
-    assert [lab.difficulty for lab in LABS] == [1, 2, 3]
+    # Four since DCI-065 added share-or-spare at difficulty 2, five since
+    # DCI-078 added seal-or-supply at difficulty 2; the order still never
+    # falls. The name is kept because sixteen apps and the course cite it.
+    assert [lab.difficulty for lab in LABS] == [1, 2, 2, 2, 3]
 
 
 def test_equations_are_the_explain_entries_verbatim():
@@ -134,3 +137,39 @@ def test_api_serves_labs_and_grades_without_leaking_solutions():
     assert all("measured" in c and "explainId" in c for c in out["criteria"])
 
     assert client.post("/api/labs/nope/grade", json=ref).status_code == 404
+
+
+def test_share_or_spare_turns_on_the_wake_threshold():
+    """DCI-065: the busy spell peaks under 700 W, so 1400 W supplies never
+    wake the spare; 1100 W supplies wake and sleep it and save about 4.8 W."""
+    ref = REFERENCE_SOLUTIONS["share-or-spare"]
+    good = grade_scenario("share-or-spare", ref)
+    assert good.passed and good.score == 100
+    m = _metrics(ref)
+    assert (m["spareWakes"], m["spareSleeps"]) == (1, 1)
+    assert 4.7 < m["wallSavedW"] < 4.9
+    big = ref.model_copy(update={
+        "config": ref.config.model_copy(update={"psu_capacity_w": 1400})})
+    r = grade_scenario("share-or-spare", big)
+    assert [c.id for c in r.criteria if not c.passed] == ["wakes", "sleeps-again"]
+    # Shared mode saves nothing against itself and is not hot spare.
+    shared = _metrics(ref.model_copy(update={
+        "config": ref.config.model_copy(update={"psu_mode": "shared"})}))
+    assert shared["hotSpare"] == 0 and shared["wallSavedW"] == 0
+
+
+def test_the_lab_shows_where_a_sleep_draw_cancels_the_saving():
+    """The margin criterion's measured value is lightest load minus the
+    break-even for the learner's supply size and sleep draw."""
+    from app.engine import hot_spare_break_even_w
+
+    ref = REFERENCE_SOLUTIONS["share-or-spare"]
+    for sleep_w in (3, 6, 12):
+        sc = ref.model_copy(update={
+            "config": ref.config.model_copy(update={"psu_sleep_w": sleep_w})})
+        m = _metrics(sc)
+        be = hot_spare_break_even_w(1100, sleep_w)
+        assert m["lightLoadOverBreakEvenW"] == round(286.2 - be, 1)
+    assert m["lightLoadOverBreakEvenW"] < 0   # 12 W never pays on this run
+    why = next(c.why for c in LABS_BY_ID["share-or-spare"].criteria if c.id == "sleep-draw")
+    assert "115 W" in why and "152 W" in why

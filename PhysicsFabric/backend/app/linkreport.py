@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import math
 
-from . import linkphy
+from twinkit import linkphy
+
 from .constants import value as C
 from .engine import MARGIN_MAX_DB, MARGIN_MIN_DB, fec_code, lane_phy
 from .models import (

@@ -58,9 +58,11 @@
   "url": "https://www.dell.com/support/kbdoc/en-us/000130811/how-to-run-bios-verification-using-dell-trusted-device",
   "label": "Dell support: How to run BIOS verification (return codes 0 to 13, result locations; versions through 6.0)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "re-read 2026-12-10 (DCI-155): code 13 is a network connectivity error; no automatic retry described; no schedule stated"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -69,9 +71,11 @@
   "url": "https://www.dell.com/support/kbdoc/en-us/000225839/dell-trusted-device-functionality-impacted-by-insufficient-or-no-network-connectivity",
   "label": "Dell support: Trusted Device with insufficient or no network (error 13, no image capture, assessment 15 minutes after startup)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "re-read 2026-12-10 (DCI-155): 'A security assessment will run fifteen minutes after Windows startup'; no-network log lists 'BIOS Verification : 13 (Network Connectivity Error)'; no retry described"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -102,9 +106,11 @@
   "url": "https://www.dell.com/support/manuals/en-cr/trusted-device/trusted_device-ag/bios-verification?guid=guid-5ee22b5f-f099-4e1a-ac3d-7dcc1d8a1c77&lang=en-us",
   "label": "Dell guide v8.1: BIOS Verification (24-hour default, where results are written)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "re-read 2026-12-10 (DCI-155): 'By default, BIOS Verification runs automatically every 24 hours'; no allowed interval values, no retry after code 13 stated"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

@@ -9,9 +9,13 @@ import {
   fetchAirField,
 } from "./api";
 import { BuildPanel } from "./components/BuildPanel";
+import { FanLoopPanel } from "./components/FanLoopPanel";
+import { stillMovingText } from "./fanLoop";
 import { Instruments } from "./components/Instruments";
 import { airGrid, hottestText } from "./airField";
 import { marginText, throttleMargins } from "./margin";
+import { hotSpareReadout, psuText, psuViews, type Curve } from "./hotSpare";
+import { AISLE_DEFAULTS, aisleOn, aisleReadout, normalizeEnvironment } from "./aisle";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -19,6 +23,7 @@ import { StripCharts } from "./components/StripCharts";
 import { ThermalChassisView } from "./components/ThermalChassisView";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { fetchConstants } from "./api";
 import { useLevel } from "./level";
 import type {
@@ -27,6 +32,7 @@ import type {
   ConfigPreset,
   Environment,
   Explain,
+  FanController,
   GuidedScenario,
   ConstantInfo,
   Scenario,
@@ -84,11 +90,13 @@ function BeforeAfter({
   now,
   eventAt,
   settled,
+  controller,
 }: {
   before: SimState;
   now: SimState | null;
   eventAt: number;
   settled: boolean;
+  controller?: FanController;
 }) {
   const rows: [string, (s: SimState) => number, string, number][] = [
     ["wall power", (s) => s.acPowerW, "W", 0],
@@ -132,7 +140,7 @@ function BeforeAfter({
         {now
           ? settled
             ? "The run has finished; the change column is the settled answer. Model estimates, not measurements."
-            : "The fans are still hunting for a minute or so after the event; let the run finish for the settled figure."
+            : stillMovingText(controller)
           : `The before column is the recorded baseline from t+${before.t}s — it does not track the live instruments. The second column fills in when the event fires at t+${eventAt}s.`}
       </div>
     </div>
@@ -156,6 +164,7 @@ export function App() {
   const [explains, setExplains] = useState<Explain[]>([]);
   const [explainOn, setExplainOn] = useState(false);
   const [constants, setConstants] = useState<Record<string, ConstantInfo> | null>(null);
+  const [psuCurve, setPsuCurve] = useState<Curve | null>(null);
   // Held by id so a reading-level refetch swaps in the re-levelled narration.
   const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
 
@@ -198,7 +207,12 @@ export function App() {
   }, [level]);
 
   useEffect(() => {
-    fetchConstants().then((r) => setConstants(r.constants)).catch(() => setConstants(null));
+    fetchConstants()
+      .then((r) => {
+        setConstants(r.constants);
+        setPsuCurve(r.psuEfficiencyCurve);
+      })
+      .catch(() => setConstants(null));
   }, []);
 
   useEffect(() => {
@@ -215,7 +229,7 @@ export function App() {
   }, []);
 
   const scenario: Scenario = useMemo(
-    () => ({ config, workload, environment, durationS, events }),
+    () => ({ config, workload, environment: normalizeEnvironment(environment), durationS, events }),
     [config, workload, environment, durationS, events],
   );
 
@@ -288,9 +302,19 @@ export function App() {
   const tightest = margins
     .filter((m) => m.regionIds.length > 0)
     .sort((a, b) => a.marginC - b.marginC)[0];
+  // What each supply is doing, for the map, and the hot-spare figures for
+  // the build panel and the instruments (hotSpare.ts).
+  const psus = useMemo(() => psuViews(state, config), [state, config]);
+  const hotSpare = useMemo(
+    () => hotSpareReadout(state, config, constants, psuCurve),
+    [state, config, constants, psuCurve],
+  );
+  const aisle = useMemo(() => aisleReadout(state), [state]);
+  const inAisle = aisleOn(environment);
   const mapSummary = [
     grid ? hottestText(grid) : null,
     tightest ? `Tightest throttle margin: ${marginText(tightest)}` : null,
+    hotSpare ? psus.map(psuText).join("; ") : null,
   ]
     .filter(Boolean)
     .join(". ");
@@ -381,6 +405,24 @@ export function App() {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -499,6 +541,7 @@ export function App() {
             config={config}
             presets={configPresets}
             validations={result?.validations ?? []}
+            hotSpare={hotSpare}
             onChange={(c) => setConfig(c)}
             onPreset={(p) => {
               setConfig(p.config);
@@ -530,7 +573,11 @@ export function App() {
                     now={afterEvent ? state : null}
                     eventAt={firstEventAt}
                     settled={atEnd}
+                    controller={config.fanController}
                   />
+                )}
+                {activeScenario.id === "fans-hunt" && (
+                  <FanLoopPanel scenario={scenario} level={level} cursor={cursor} />
                 )}
               </div>
             )}
@@ -552,6 +599,7 @@ export function App() {
                 air={grid}
                 airLabel={airForTrace?.label}
                 margins={margins}
+                psus={psus}
                 summary={mapSummary}
               />
             )}
@@ -600,6 +648,16 @@ export function App() {
                 style={{ flex: 1 }}
               />
             </div>
+            <RunTools
+              twin="DellPowerEdgeR760Thermal"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -691,18 +749,82 @@ export function App() {
               />
             </label>
             <label className="field">
-              Recirculation {environment.recirculationPct}%
-              <input
-                type="range" min={0} max={100}
-                value={environment.recirculationPct}
+              Recirculation
+              <select
+                className="recirc-mode"
+                value={environment.recirculationMode ?? "fixed"}
                 onChange={(e) =>
                   setEnvironment({
                     ...environment,
-                    recirculationPct: +e.target.value,
+                    recirculationMode: e.target.value as "fixed" | "aisle",
                   })
                 }
-              />
+              >
+                <option value="fixed">a fixed share (dial)</option>
+                <option value="aisle">from a contained aisle</option>
+              </select>
             </label>
+            {!inAisle && (
+              <label className="field">
+                Recirculation {environment.recirculationPct}%
+                <input
+                  type="range" min={0} max={100}
+                  value={environment.recirculationPct}
+                  onChange={(e) =>
+                    setEnvironment({
+                      ...environment,
+                      recirculationPct: +e.target.value,
+                    })
+                  }
+                />
+              </label>
+            )}
+            {inAisle && (
+              <div className="aisle-controls">
+                <div className="mini">
+                  {level <= 2
+                    ? "This server is one of a row of identical servers breathing from one closed-in cold aisle. The inlet slider above is now the temperature of the cooling units' air."
+                    : "This server stands for a row of identical servers in one contained cold aisle. Inlet above is the supply temperature."}
+                </div>
+                <label className="field">
+                  Servers in the row {environment.rowServers ?? AISLE_DEFAULTS.rowServers}
+                  <input
+                    type="range" min={1} max={80}
+                    value={environment.rowServers ?? AISLE_DEFAULTS.rowServers}
+                    onChange={(e) =>
+                      setEnvironment({ ...environment, rowServers: +e.target.value })
+                    }
+                  />
+                </label>
+                <label className="field">
+                  Cooling supply {Math.round(100 * (environment.supplyRatio ?? AISLE_DEFAULTS.supplyRatio))}%
+                  <input
+                    className="supply-ratio"
+                    type="range" min={20} max={130}
+                    value={Math.round(100 * (environment.supplyRatio ?? AISLE_DEFAULTS.supplyRatio))}
+                    onChange={(e) =>
+                      setEnvironment({ ...environment, supplyRatio: +e.target.value / 100 })
+                    }
+                  />
+                  <span className="mini">
+                    {level <= 2
+                      ? "How much cold air the cooling units send, compared with what all the row's fans could move flat out. At 100% or more no hot air can ever get back in."
+                      : "Percent of the row's free-air fan flow at 100% rpm. At 100% or more the aisle cannot be starved."}
+                  </span>
+                </label>
+                <label className="field">
+                  Containment gaps {(environment.leakAreaM2 ?? AISLE_DEFAULTS.leakAreaM2).toFixed(3)} m²
+                  <input
+                    className="leak-area"
+                    type="range" min={0} max={500} step={5}
+                    value={Math.round(1000 * (environment.leakAreaM2 ?? AISLE_DEFAULTS.leakAreaM2))}
+                    onChange={(e) =>
+                      setEnvironment({ ...environment, leakAreaM2: +e.target.value / 1000 })
+                    }
+                  />
+                </label>
+              </div>
+            )}
             <label className="field">
               Blocked intake {environment.blockedIntakePct}%
               <input
@@ -737,6 +859,8 @@ export function App() {
             config={config}
             constants={constants}
             margins={margins}
+            hotSpare={hotSpare}
+            aisle={aisle}
           />
           <StripCharts trace={trace} cursor={cursor} />
         </div>

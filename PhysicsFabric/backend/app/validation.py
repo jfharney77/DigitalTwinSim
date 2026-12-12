@@ -115,6 +115,17 @@ def validate(scenario: Scenario) -> list[Validation]:
             source="MODEL.md, loss to goodput: modeling scope",
         ))
 
+    if cfg.buffer_policy == "dynamic" and not (p == "sn6000" and cfg.lossless_roce):
+        out.append(Validation(
+            rule_id="buffer-policy", level="warning",
+            message=(
+                "The dynamic buffer threshold sets when a lossless Ethernet port "
+                "sends a pause. With RoCE lossless off, or on another fabric, it "
+                "changes nothing here."
+            ),
+            source="MODEL.md section 2.5: dynamic thresholds",
+        ))
+
     # Rule 5 — elephant flows without adaptive routing.
     if p == "sn6000" and wl.pattern == "elephant" and not cfg.adaptive_routing:
         out.append(Validation(

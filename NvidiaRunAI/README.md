@@ -32,7 +32,8 @@ longest (`cycleCost` is derived from the loss).
 Neighbours: `DellOpenManageEnterprise/` has the same shape one layer down (a
 declared state and a control plane that closes the gap to it).
 `PhysicsAIFactory/` works out checkpoint intervals for hardware failures;
-evictions are the same arithmetic. `DellPowerEdgeXE9712/` is a rack whose
+evictions are the same arithmetic, and the section "Checkpoint intervals
+from the interruption rate" below applies it to both. `DellPowerEdgeXE9712/` is a rack whose
 operations software, NVIDIA Mission Control, is one of the ways Run:ai is
 delivered. `DellPrivateCloud/` pools infrastructure under one control plane;
 this pools GPUs under one scheduler. `NvidiaMIG/` (a sibling built in the
@@ -40,10 +41,11 @@ same round, named and not depended on) is the fence done in hardware inside
 one GPU. `DellPowerEdgeXE9680/` draws the 8-GPU server a node here stands for.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py,
+           app/{checkpointing,checkpoint_day,topology_day,topology_tables,power,power_day,dvfs}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{PoolView,LedgerTable,AnatomyPage,
            CatalogPage,UseCasePage,ScheduleControls,ScheduleCounters,LevelControl}.tsx
-scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh, runai_frag_tables.py
 ```
 
 - Run: `./scripts/start_all.sh` (backend :8112 background, frontend :5285
@@ -133,9 +135,11 @@ three projects; each project is drawn as wide as its quota (12 : 12 : 8);
 nothing sits between the queues and the pool; declaration above, supply
 below; quotas sum to the GPUs drawn.
 
-Tour: nine beats, 216 s, signature step **`borrowed-then-returned`** whose
+Tour: ten beats, 244 s, signature step **`borrowed-then-returned`** whose
 `trace_cursor` is step 6 (compared by label, and by the identity of the
-eight GPUs that changed hands).
+eight GPUs that changed hands). The beat after the cost,
+`how-often-to-save`, gives the interval arithmetic below with its expected
+figures and says the day's own saving is one draw.
 
 ## When it goes wrong: `non-preemptible-over-quota`
 
@@ -170,6 +174,183 @@ GPU-minutes equal 32 × elapsed. The failure states use
 
 That a team would submit a sweep this way is the twin's reading. The rule
 itself, the 100 threshold and the 125 priority are NVIDIA's documentation.
+
+## Checkpoint intervals from the interruption rate
+
+`GET /api/checkpointing?borrow_mean=<minutes>&level=` serves the same day
+with one thing changed (DCI-104), and the trace page plays it under the
+**Checkpoint intervals** switch (`#checkpoint=young`, `&mb=<minutes>` for
+the slider). `GET /api/schedule` is untouched: its golden digests did not
+move.
+
+In the default day every training workload checkpoints at a fixed interval
+(45 or 60 minutes) and a write is free. Here a write takes 2 minutes of the
+workload's own time, and each training workload sets its interval from how
+often it expects to be interrupted:
+
+    w(τ) = δ/τ + τ/(2M)          share of time writing + share expected lost
+    τ*   = √(2 δ M)              Young's interval; both terms equal √(δ/2M)
+
+| Workload state | M | τ* | Waste at 45 min | at 60 min | at τ* |
+|---|---|---|---|---|---|
+| Borrowing | 250 min | 31.6 min | 13.4 % | 15.3 % | 12.6 % |
+| In quota, 8 GPUs | 6,250 h | 20.4 h | 4.5 % | 3.3 % | 0.33 % |
+| In quota, 4 GPUs | 12,500 h | 28.9 h | 4.4 % | 3.3 % | 0.23 % |
+| In quota, 2 GPUs | 25,000 h | 40.8 h | 4.4 % | 3.3 % | 0.16 % |
+
+A workload is **borrowing** while any of its GPUs is over quota (a reclaim
+can come at any moment) and **in quota** otherwise (only hardware interrupts
+it, `GPU_MTBF_HOURS / GPUs`). The interval is recomputed when a workload
+starts or crosses its quota line, rounded to whole minutes, and capped at
+the work it has left; a capped interval means nothing is written before the
+workload finishes.
+
+What the day shows at the defaults:
+
+- The sweep borrows from 10:00 at 32 minutes. By 14:10 it has held its GPUs
+  250 minutes, 14 of them in 7 writes: progress 236, last checkpoint 224. It
+  loses 12 minutes × 8 = **96 GPU-minutes** where the default day loses 200,
+  and has spent 112 GPU-minutes writing.
+- That 96 is one draw. The interval sets the expected loss, half an interval
+  per reclaim: 16 minutes at 32 against 22.5 at 45. The page, the step
+  descriptions and the tour all say so.
+- At 18:00 the sweep resumes inside quota. Young's interval there is 1,225
+  minutes and 676 minutes of work are left, so it writes nothing more.
+- The Robotics exploration run borrows its 2 GPUs all day, so it writes all
+  day: 15 writes, 60 GPU-minutes, and at 20:00 it has 30 minutes of work
+  left where the default day has it finished. No in-quota workload writes
+  anything.
+- The day's ledger: allocated 20,520 = useful 20,244 + lost 96 + 8 held
+  during the eviction + 172 writing. Useful work is 68 GPU-minutes *below*
+  the default day's 20,312, because the default day charges nothing for a
+  write. The gain the formula promises is in expectation and on the in-quota
+  side (0.33 % against 3.3 % for an hourly habit); one day with one reclaim
+  does not show it as a total, and the page does not claim it does.
+
+**Young or Daly.** `app/checkpointing.py` derives the first-order waste and
+checks it against the renewal model (exponential interruptions, free
+restart). At δ = 2, M = 250: Young 31.6 minutes, Daly's higher-order
+interval 30.3, the renewal model's numerical optimum 30.3. Young's interval
+is 1.3 minutes long there and costs 0.01 of a percentage point; the
+first-order waste itself reads 12.6 % where the renewal model reads 12.1 %.
+The engine uses Young's interval while δ/M is at most 0.1 and Daly's above
+it. No slider position reaches the switch (the largest δ/M is 0.067); the
+route accepts 10 to 1,440 minutes, and below 20 it is Daly's.
+
+**Estimates, all three served with their basis and printed on the page:**
+the 2-minute write (chosen for the twin, no source read); the 250 minutes
+between reclaims (the day's own single reclaim, which is weak evidence, so
+there is a slider: 30, 60, 120, 250, 480, 960); and 50,000 hours between
+failures of one GPU (copied by value from `PhysicsAIFactory/`, where it is
+illustrative; a test keeps the two equal). Young's and Daly's formulas are
+stated from their derivations and checked numerically, not read from a
+document opened for this twin. Changing an interval while a workload runs
+assumes the training code allows it; some stacks fix it at launch, and the
+18:00 step says so.
+
+Invariants (`tests/test_checkpointing.py`, `tests/test_checkpoint_day.py`):
+Young's optimum equalises the two terms and is the minimum; the table above
+reproduces; Daly tracks the renewal optimum and the switch is at 0.1; the
+default run carries no checkpoint state; every training workload's interval
+is the formula's for its current state on every step, under all three
+scheduling policies and eleven values of the reclaim interval, and changes
+on the step its quota status changes; `allocated == useful + lost +
+terminating + checkpointing` cumulatively and interval by interval; the hero
+counters stay 0; every quoted figure is pinned against the trace.
+
+## Node topology: gangs that span servers (DCI-103)
+
+`GET /api/topology?day=day|the-split-gang&placement=flat|node&consolidate=on|off&level=`
+serves the day with placement as a choice, and the trace page plays it under
+the **Placement by server** switch (`#topology=node`, `#topology=flat`,
+`&day=the-split-gang`, `&consolidate=off`). `GET /api/schedule` is untouched:
+`placement=flat` is the same run, with the servers each workload is in.
+Derivations, proofs and tables: [`spec_topology.md`](spec_topology.md).
+
+- **The day as served splits every 8-GPU gang.** `_start` packs from the
+  first free GPU, and `r-sim` at 08:00 sits across servers 1 and 2, so every
+  later gang inherits the offset: each of the three 8-GPU gangs runs 6 + 2
+  across two servers, under all three policies.
+  The map outlines every multi-GPU workload and breaks the outline where it
+  crosses a server edge.
+- **What a split costs.** A ring all-reduce moves `2 (n − 1)/n` of the
+  gradient per rank at its slowest link (nccl-tests' PERFORMANCE.md). With
+  the XE9680 twin's 450 GB/s of NVLink and 50 GB/s of scale-out per GPU each
+  way, a 4 + 4 split takes 2.14 times as long hierarchically and 9 times on a
+  flat ring; a step whose exchange is a share `f` of it takes
+  `σ = 1 + f (r − 1)` as long. `f` is illustrative per workload (0.05 to
+  0.20), so the trace does not slow progress; `straddleCostGpuMinutes`
+  reports the estimate beside unchanged ledgers (3,061 GPU-minutes by 20:00
+  on the flat day).
+- **Placed by server, best fit** (the twin's rule; KAI Scheduler's topology
+  documentation selects a domain by bin-packing in the same spirit), every
+  gang gets a whole server on the twin's own day and every ledger, status
+  and loss is identical, 20,312 useful and 200 lost.
+- **The split-gang day** strands a gang: two small jobs finish on two
+  servers, and NLP's in-quota 8-GPU fine-tune arrives at 14:10 with 10 GPUs
+  idle and no server empty. First free GPU starts it across servers 1, 2
+  and 4. Best fit without consolidation leaves it waiting 230 minutes:
+  `gpusStrandedForGangs` 10 and `guaranteesViolated` 1 for that step, the
+  guarantee broken by placement. With consolidation the scheduler moves one
+  2-GPU job (cost 2 × (10 + 5) = 30 GPU-minutes against 8 × 230 = 1,840 of
+  waiting) and the gang starts at once on a whole server.
+- **Counters.** Under `node`, `gpusIdleWhileJobsWait` counts a waiting gang
+  only if a placement exists (it stays 0 while GPUs are stranded), and
+  `guaranteesViolated` asks for a placement, not a count. Reclaim under
+  `node` adds victims until a placement exists, as KAI's reclaim simulates
+  placement.
+- **Steady state.** `scripts/runai_frag_tables.py` (seeded, standard library)
+  simulates an invented job mix on 4 × 8 GPUs for 33,000 hours × 3 seeds and
+  checks itself against an exact Markov chain on a 2-server pool (0.0086
+  both). Spreading small jobs is the worst rule for gangs; flat placement's
+  short waits come with 95 to 98% of gangs split; priced consolidation cuts
+  the gang wait at 80% load from 112.7 to 72.0 minutes for 0.87% of busy
+  GPU time. The tables are served in the model and printed on the page.
+
+Estimates: `f` per workload, the 5-minute restart after a move, the job mix
+of the steady-state study. Invariants (`tests/test_topology.py`): the flat
+run is the served day; under `node` no workload of 8 or fewer GPUs spans two
+servers on any step, day, policy or consolidation setting; section 5 of the
+spec holds; `allocated == useful + lost + terminating` step by step with the
+consolidation loss in `lost`; both branches of the consolidation rule; no
+consolidation while a server is empty; the `H_m` result by integration; the
+steady-state table within 5% of the item's figures; the chain and simulator
+within 0.001.
+
+## A power budget for the pool (DCI-128)
+
+`GET /api/power?budget_pct=50..100&policy=marginal|equal|cap|borrowers|weighted`
+divides one facility cap (a share of the pool's full-clock draw at 11:00,
+13.74 kW at 70%) among the workloads holding GPUs at each step of the day,
+and the trace page shows it under the **Power budget** switch
+(`#power=70&pp=marginal`): one clock per gang as a bar on each GPU, the
+price of a watt, and the other policies beside the chosen one. The day's
+schedule and its golden digests are untouched. Proofs and tables:
+[`spec_power.md`](spec_power.md).
+
+- **One clock per gang.** A synchronous gang steps at its slowest GPU, so
+  an uneven split only buys waiting at the barrier. `wattsWastedAtBarriers`
+  exists to be 0, and is on every step under every policy.
+- **Equal marginal work per watt** is the optimum (work is concave in power)
+  and is found by one bisection on the price. At 11:00 and 70% it keeps
+  89.19% of full-clock work, against 88.94% for equal clocks, 88.79% for one
+  watt cap per GPU and 86.52% for "borrowers slow first", which is the worst
+  of the four below 90%. Evicting the sweep instead keeps 71.33% (72.57%
+  with its GPUs powered down).
+- **The item's price was wrong.** As proposed, the marginal kept the duty
+  `u` in its denominator, the marginal of `n r` and not of the `n u r` it
+  maximises; it held notebooks at full clock and lost to equal clocks below
+  about 56% of full power. With `u` cancelled the optimum is never beaten
+  at any budget from 50% to 100% (a test runs the item's price too).
+- **Reclaim raises the price** at 14:11 (0.650 to 0.698 per kW per GPU):
+  the fine-tune is less memory-bound than the sweep it replaces.
+
+Estimates, all served with their basis: 700 W per GPU, idle at 12% of peak
+and a DVFS exponent of 2.5 (both PhysicsAIFactory's, a test keeps them
+equal), a clock floor of 0.5, and each workload's memory-bound share and
+duty. `app/dvfs.py` is a copy of PhysicsAIFactory's helpers, checked equal by
+a test. Caps are instantaneous here; real capping takes tens of
+milliseconds.
 
 ## Where research changed the brief
 
@@ -234,9 +415,14 @@ considered.
 
 **Illustrative (invented for the twin, labelled in the copy):** the pool (32
 GPUs, four 8-GPU nodes), the three projects and their quotas, all eight
-workloads, every time of day, the checkpoint intervals, the one-minute
-eviction, GPU placement (first free GPU, gangs may span nodes), and every
-GPU-minute total.
+workloads, every time of day, the checkpoint intervals, the checkpoint
+write time, the reclaim interval and the GPU failure interval behind the
+checkpointing day (estimates; see that section), the one-minute
+eviction, GPU placement (first free GPU, gangs may span nodes; best fit by
+server under `GET /api/topology`), the split-gang day, the share of a step
+spent on gradient exchange, the restart after a consolidation move, the
+steady-state job mix, every power figure and per-workload power estimate
+behind `GET /api/power`, and every GPU-minute total.
 
 **The twin's own simplification, labelled as such:** the order in which
 reclaim picks a victim (the project with the most GPUs over quota, then
@@ -294,17 +480,29 @@ Opened, raw text:
   release list through the GitHub API)
 - CNCF, KAI Scheduler project page; `cncf/sandbox` issues 372 and 458
 
+Read as raw text on December 10, 2026, for DCI-103:
+
+- NVIDIA, nccl-tests, `doc/PERFORMANCE.md`
+  (https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md):
+  the all-reduce's `2 (n − 1)/n` traffic factor and bus bandwidth
+- KAI Scheduler, `docs/topology/README.md`
+  (https://github.com/kai-scheduler/KAI-Scheduler/blob/main/docs/topology/README.md)
+  and its README: topology-aware scheduling, bin-packing domain selection,
+  bin-packing and spread strategies, workload consolidation
+
 Read second-hand: none.
 
 Could not be opened: none.
 
 ## Not modelled
 
-Consolidation, preemption inside a project, over-quota weights and
+Consolidation on the day as served (it is modelled, priced, under
+`GET /api/topology`), preemption inside a project, over-quota weights and
 time-based fairshare, project and department rank, the guaranteed
 min-runtime setting, semi-preemptible workloads, department-level quotas
-that bind, limits, CPU and memory quotas, node topology and fragmentation,
-fractional GPUs, more than one node pool, and inference autoscaling. All
+that bind, limits, CPU and memory quotas, topology above the server (racks, network
+blocks) and any slowdown applied to progress (it is reported as an
+estimate), fractional GPUs, more than one node pool, and inference autoscaling. All
 but rank and min-runtime are named in the catalog or the anatomy where a
 reader would look for them.
 

@@ -53,17 +53,24 @@ OLD_GUIDED = (
 )
 
 
+#: Config presets that existed before the model. Later presets (DCI-087's
+#: PowerStore 3200Q pair) are additive and pinned by their own tests.
+OLD_PRESETS = ("powerstore", "powermax", "powerscale", "objectscale",
+               "powerflex", "exascale")
+
+
 def pinned_scenarios() -> dict[str, Scenario]:
     out: dict[str, Scenario] = {}
     guided = {g.id: g for g in GUIDED_SCENARIOS}
+    old_presets = [cp for cp in CONFIG_PRESETS if cp.id in OLD_PRESETS]
     for gid in OLD_GUIDED:
         out[f"guided/{gid}"] = guided[gid].scenario
-    for cp in CONFIG_PRESETS:
+    for cp in old_presets:
         for wp in WORKLOAD_PRESETS:
             out[f"preset/{cp.id}/{wp.id}"] = Scenario(
                 config=cp.config, workload=wp.workload, duration_h=168)
     # A long fill: the run where a fill-dependent ceiling would show most.
-    for cp in CONFIG_PRESETS:
+    for cp in old_presets:
         wl = WORKLOAD_PRESETS[0].workload.model_copy(
             update={"ingest_tb_day": 100.0, "snapshots_per_day": 24})
         out[f"fill/{cp.id}"] = Scenario(config=cp.config, workload=wl, duration_h=2160)

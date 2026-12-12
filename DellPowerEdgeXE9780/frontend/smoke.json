@@ -12,16 +12,29 @@
       "hash": "#phase=ports",
       "name": "phase-ports",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Eight on-board ports train: the network leaves from the GPU board"],
+      "visible": [".phase", ".lane-tag", ".slot-hatch-fill", ".air-streaks", ".bank-bar-rest"],
+      "text": [
+        "Eight on-board ports train: the network leaves from the GPU board",
+        "0 PCIe slots crossed",
+        "not on any GPU's road",
+        "9,300 of 19,200 W"
+      ],
       "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
     },
     {
       "hash": "#step=7",
       "name": "step-7",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Burn-in passed"]
+      "visible": [".phase", ".bank-bar-rest", ".bank-bar-fans", ".lane-tag", ".air-streaks"],
+      "text": ["Burn-in passed", "13,000 of 19,200 W", "67.7% of one bank", "fans 1,600 W, 12.3% of the draw"]
+    },
+    {
+      "hash": "#step=3",
+      "name": "step-3-airflow",
+      "svg": true,
+      "visible": [".phase", ".air-streaks", ".bank-bar-fans"],
+      "text": ["1,900 of 19,200 W", "fans 400 W"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
     },
     {
       "hash": "#anatomy",

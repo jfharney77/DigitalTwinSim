@@ -151,16 +151,22 @@ def check_every_tick(scenario: Scenario) -> None:
 
     wp = WRITE_PENALTY[cfg.raid_level]
     tolerance = FAILURE_TOLERANCE[cfg.raid_level]
-    group_n = cfg.drive_count - cfg.spares
+    adapt = cfg.raid_level == "adapt"
+    group_n = cfg.drive_count if adapt else cfg.drive_count - cfg.spares
     per_drive = C(PER_DRIVE[cfg.drive_type])
     base_lat = C(BASE_LATENCY[cfg.drive_type])
     reserve = C("rebuild_reserve_frac")
 
     # Capacity arithmetic, rebuilt here from the configuration alone.
     raw = float(cfg.drive_count * cfg.drive_tb)
-    spare = float(cfg.spares * cfg.drive_tb)
-    members = {"1": group_n // 2, "10": group_n // 2, "5": group_n - 1, "6": group_n - 2}
-    usable = float(members[cfg.raid_level] * cfg.drive_tb)
+    if adapt:
+        # DCI-089: two drives of spare space; k data chunks per k + 2.
+        spare = float(2 * cfg.drive_tb)
+        usable = (raw - spare) * cfg.adapt_width / (cfg.adapt_width + 2)
+    else:
+        spare = float(cfg.spares * cfg.drive_tb)
+        members = {"1": group_n // 2, "10": group_n // 2, "5": group_n - 1, "6": group_n - 2}
+        usable = float(members[cfg.raid_level] * cfg.drive_tb)
 
     events = sorted(scenario.events, key=lambda e: e.at_min)
     ei = 0
@@ -190,10 +196,13 @@ def check_every_tick(scenario: Scenario) -> None:
         # x the RAID write penalty. Each figure is rounded to 0.001 kIOPS.
         assert s.write_penalty == wp, f"t={t}: write penalty"
         assert s.read_cost in (1.0, C("degraded_read_cost")), f"t={t}: read cost {s.read_cost}"
+        # DCI-094: reads the SSD read cache answered never reach a drive.
+        assert 0 <= s.cache_read_kiops <= s.served_read_kiops + 0.0006, f"t={t}: cache reads"
         assert_close(
             s.backend_disk_kiops,
-            s.served_read_kiops * s.read_cost + s.served_write_kiops * wp,
-            0.0005 * (1 + s.read_cost + wp) + 1e-9,
+            (s.served_read_kiops - s.cache_read_kiops) * s.read_cost
+            + s.served_write_kiops * wp,
+            0.0005 * (1 + 2 * s.read_cost + wp) + 1e-9,
             "backend disk I/O vs reads x cost + writes x penalty", at=t,
         )
         assert_close(
@@ -238,10 +247,13 @@ def check_every_tick(scenario: Scenario) -> None:
         assert 0 <= s.disk_util_pct <= 100, f"t={t}: disk utilisation {s.disk_util_pct}%"
 
         # Latency: above the drive's own service time, below the cap.
+        # With a read cache, a hit is answered at the SSD's service time.
         if s.online and s.drives_serving > 0:
-            assert base_lat + C("ctrl_overhead_ms") - 0.006 <= s.latency_ms, (
+            floor = base_lat if s.cache_hit_ratio == 0 else C("ssd_latency_ms")
+            assert floor + C("ctrl_overhead_ms") - 0.006 <= s.latency_ms, (
                 f"t={t}: latency {s.latency_ms} ms below the drive's own"
             )
+        assert 0 <= s.cache_hit_ratio <= 1 and 0 <= s.cache_warm_pct <= 100, f"t={t}: cache"
         assert s.latency_ms <= C("latency_cap_ms"), f"t={t}: latency above the cap"
 
         # --- Hardware ledger ------------------------------------------------
@@ -255,10 +267,17 @@ def check_every_tick(scenario: Scenario) -> None:
         check_rebuild_fan_in(s, cfg, group_n)
         if not was_online:
             assert not s.online, f"t={t}: array back online with no event that restores it"
-        if s.online:
+        if s.online and adapt:
+            # A drive whose data was rebuilt into spare space has left the
+            # group: it is neither serving nor missing.
+            assert s.drives_serving + s.drives_failed <= group_n, (
+                f"t={t}: {s.drives_serving} serving + {s.drives_failed} failed of {group_n}"
+            )
+        if s.online and not adapt:
             assert s.drives_serving + s.drives_failed == group_n, (
                 f"t={t}: {s.drives_serving} serving + {s.drives_failed} failed of {group_n}"
             )
+        if s.online:
             assert s.drives_failed <= tolerance, (
                 f"t={t}: online with {s.drives_failed} failed, tolerance {tolerance}"
             )
@@ -314,6 +333,17 @@ def check_rebuild_fan_in(s, cfg: ArrayConfig, group_n: int) -> None:
     # A rebuild with nothing to read is data loss, which takes the array
     # offline before a rebuild can be reported.
     assert s.rebuild_reads, f"t={t}: rebuilding from no drive at all"
+    if cfg.raid_level == "adapt":
+        # DCI-089: no target drive; the lost drive's data goes into spare
+        # space on every survivor, and every survivor reads.
+        assert s.rebuild_distributed and s.rebuild_target is None, f"t={t}: ADAPT target"
+        assert s.region_states[s.rebuild_replaces] == "failed", f"t={t}: ADAPT replaces"
+        assert s.rebuild_reads == [
+            f"drive-{j}" for j in range(group_n) if s.region_states[f"drive-{j}"] == "ok"
+        ], f"t={t}: ADAPT reads"
+        assert len(s.rebuild_reads) == s.drives_serving, f"t={t}: ADAPT reads every survivor"
+        return
+    assert not s.rebuild_distributed, f"t={t}: distributed rebuild outside ADAPT"
     assert s.region_states[s.rebuild_target] == "rebuilding", f"t={t}: target state"
     assert s.rebuild_replaces in s.region_states, f"t={t}: replaces an unknown slot"
     assert s.rebuild_target not in s.rebuild_reads, f"t={t}: the rebuild reads its own target"
@@ -334,7 +364,8 @@ def check_rebuild_fan_in(s, cfg: ArrayConfig, group_n: int) -> None:
 
 def check_drive_ledger_floor(scenario: Scenario) -> None:
     trace, _, _ = simulate(scenario)
-    group_n = scenario.config.drive_count - scenario.config.spares
+    cfg = scenario.config
+    group_n = cfg.drive_count if cfg.raid_level == "adapt" else cfg.drive_count - cfg.spares
     for s in trace:
         assert s.drives_failed >= 0, f"t={s.t}: {s.drives_failed} drives failed"
         assert s.drives_serving <= group_n, (

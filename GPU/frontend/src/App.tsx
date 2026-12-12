@@ -18,6 +18,7 @@ import { FusedPanel } from "./components/FusedPanel";
 import { AttentionBooks } from "./components/AttentionBooks";
 import { SpecPanel } from "./components/SpecPanel";
 import { ThermalStrip } from "./components/ThermalStrip";
+import { DroopStrip } from "./components/DroopStrip";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle, useReducedMotion } from "@twinsim/twin-ui";
 import { useLaneHeat } from "./laneHeat";
@@ -162,6 +163,18 @@ export function App() {
         doubleBuffer: true, dtype: "fp32", execution: "cuda", gpus: 1,
         profileName: "RTX-4060-Laptop", thermal: true, thermalSeconds: 300,
         ambientC: null, l2Blocks: 0, smemLayout: "row", tileOrder: "row" };
+    // DCI-133: #wear opens the H100 thermal run priced in years of life.
+    if (window.location.hash === "#wear")
+      return { ...stored, kind: "matmul", n: 16, m: 0, k: 0, tileSize: 8,
+        doubleBuffer: true, dtype: "fp32", execution: "cuda", gpus: 1,
+        profileName: "H100-SXM", thermal: true, thermalSeconds: 300,
+        ambientC: null, l2Blocks: 0, smemLayout: "row", tileOrder: "row", wear: true };
+    // DCI-118: #droop opens the H100 at the spec's teaching size with the
+    // trace's own edges priced on its power-delivery ladder.
+    if (window.location.hash === "#droop")
+      return { ...stored, kind: "matmul", n: 8, m: 0, k: 0, tileSize: 4,
+        doubleBuffer: false, dtype: "fp32", execution: "cuda", gpus: 1,
+        profileName: "H100-SXM", pdnProfile: "H100-SXM" };
     return stored;
   })();
   const [profiles, setProfiles] = useState<GpuProfile[]>([]);
@@ -187,6 +200,11 @@ export function App() {
   const [thermal, setThermal] = useState<boolean>(saved.thermal ?? false);
   const [thermalSeconds, setThermalSeconds] = useState<number>(saved.thermalSeconds ?? 300);
   const [ambientC, setAmbientC] = useState<number | null>(saved.ambientC ?? null);
+  // DCI-118: the profile whose trace edges the reader asked to price (null =
+  // off). Keyed by name so switching to a die without a ladder turns it off.
+  const [pdnProfile, setPdnProfile] = useState<string | null>(saved.pdnProfile ?? null);
+  // DCI-133: price the thermal run in years of silicon life.
+  const [wear, setWear] = useState<boolean>(saved.wear ?? false);
   const speculating =
     kind === "llm_decode" && !prefill && attention === "unfused" && specK > 0;
   const [llm, setLlm] = useState<LlmInfo | null>(null);
@@ -365,8 +383,13 @@ export function App() {
       ...(speculating ? { speculativeK: specK, draftNoise } : {}),
       // DCI-001: only sent when on, for the single-die matmul.
       ...(thermal && kind === "matmul" && gpus === 1 && profile.thermal
-        ? { thermal: true, thermalSeconds, ...(ambientC != null ? { ambientC } : {}) }
+        ? {
+            thermal: true, thermalSeconds, ...(ambientC != null ? { ambientC } : {}),
+            ...(wear ? { wear: true } : {}), // DCI-133
+          }
         : {}),
+      // DCI-118: only sent when on, for the die whose ladder the strip showed.
+      ...(pdnProfile === profile.name && gpus === 1 ? { pdn: true } : {}),
     })
       .then((res) => {
         setTrace(res.trace);
@@ -378,7 +401,7 @@ export function App() {
         setLlm(res.llm ?? null);
       })
       .catch((e) => setError(String(e)));
-  }, [profile, n, mDim, kDim, kind, steps, tileSize, dtype, doubleBuffer, blockSize, kvLen, prefill, execution, gpus, smemLayout, l2Blocks, tileOrder, groupRows, pipeline, microbatches, attention, speculating, specK, draftNoise, thermal, thermalSeconds, ambientC, stop]);
+  }, [profile, n, mDim, kDim, kind, steps, tileSize, dtype, doubleBuffer, blockSize, kvLen, prefill, execution, gpus, smemLayout, l2Blocks, tileOrder, groupRows, pipeline, microbatches, attention, speculating, specK, draftNoise, thermal, thermalSeconds, ambientC, wear, pdnProfile, stop]);
 
   const state = trace[cursor] ?? null;
   const done = state?.phase === "done";
@@ -904,7 +927,17 @@ export function App() {
         {summary?.attention && kind === "llm_decode" && (
           <AttentionBooks books={summary.attention} profileName={profile?.name ?? ""} />
         )}
-        {summary?.thermal && kind === "matmul" && <ThermalStrip t={summary.thermal} />}
+        {profile && gpus === 1 && (
+          <DroopStrip
+            profileName={profile.name}
+            traceOn={pdnProfile === profile.name}
+            tracePdn={pdnProfile === profile.name ? summary?.pdn : null}
+            onTracePdn={(on) => setPdnProfile(on ? profile.name : null)}
+          />
+        )}
+        {summary?.thermal && kind === "matmul" && (
+          <ThermalStrip t={summary.thermal} wear={wear} onWear={setWear} />
+        )}
         {summary?.speculative && llm?.specPasses && (
           <SpecPanel
             spec={summary.speculative}

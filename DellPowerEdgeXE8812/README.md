@@ -59,7 +59,8 @@ Key invariants (enforced in `backend/tests/`):
   the `fuse` phase and exactly 4 after; `domainsFused` goes 0 → 36; the
   fabric follows the fuse and does not grow a domain.
 - **The coolant rise carries the heat** — `coolantRiseC` is Q = ṁ·cp·ΔT at
-  fixed design flow, ~10 °C at ~300 kW (illustrative PG25-class coolant).
+  fixed design flow, ~10 °C at ~300 kW (PG25-class coolant; properties from
+  the shared table, see Coolant properties).
 - **Geometry carries the lesson** — no region of any fan or air kind exists
   (the model cannot express one); every GPU, CPU and NIC sits directly on
   exactly one cold-plate branch; every branch runs manifold to manifold;
@@ -99,6 +100,27 @@ term deleted), `PhysicsCDU/` (the coolant plant), `DellPowerEdgeXE9712/`
 box whose fans light the moment its GPUs wake), `DellQuantumX800/` (the
 fabric at Doudna), `DellIDRAC/` (the controller that gates power on flow),
 and `DellExascale/` (where the data lives).
+
+## Coolant properties
+
+The coolant's density and specific heat are not typed in this twin. They are
+read from the shared table in `twinkit/fluids.py` (`DOWFROST_30V`): Dow's
+typical properties for DOWFROST heat transfer fluid at 30 % propylene glycol
+by volume (Technical Data Sheet, Form No. 180-01314-1019, page 3, five rows
+from 10 to 120 °C; [a distributor's copy of the sheet](https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf),
+opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
+
+- Read at 40 °C, a printed row: 1,019.56 kg/m³ and 3.903 kJ/(kg·K), which is
+  3.979 kJ per litre per kelvin, or about 66 W per L/min per kelvin. The
+  40 °C is illustrative, a mid-loop temperature.
+- The coolant is of the PG25 class and this is Dow's 30 % table, the nearest
+  one that was opened. No 25 % table was read, so the figures are Dow's
+  typical PG30 values standing in for PG25, not a measurement of it.
+- Until December 2026 the engine typed 1.02 kg/L and 3,800 J/(kg·K), 2.6 % less
+  heat per litre. With the table the full-load rise reads 10.0 °C where it read
+  10.3.
+- `python3 tools/fluid_audit.py --check` fails if a density or specific heat
+  is typed into a backend again.
 
 ## Photos
 

@@ -125,6 +125,22 @@ class JoinState(CamelModel):
     # Illustrative wall-clock seconds since the Elite was racked (not
     # measured timing; the rebalance runs hours in real life).
     elapsed_seconds: int
+    # Share of the estate's volumes resident on the Elite's pool, 0 to 100.
+    # Illustrative: it assumes the copy runs at a constant rate across the
+    # rebalance window, so it is the trace's clock, not a measured migration.
+    data_on_elite_pct: int = Field(
+        ge=0,
+        le=100,
+        description=(
+            "Percent of the estate's volumes resident on the Elite. An "
+            "assumption of the drawing: a constant copy rate on the trace's "
+            "illustrative clock, not a measured migration."
+        ),
+    )
+    # Which appliance's front-end ports the production hosts are served
+    # through. It changes once, at cutover, and never changes back: the prior
+    # array's ports lighting again in its second job is not hosts returning.
+    serving_front_end: Literal["prior", "elite"]
     # UI dwell ticks; long stages (the live rebalance) get more.
     cycle_cost: int = 1
 

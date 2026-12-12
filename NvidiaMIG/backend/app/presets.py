@@ -154,6 +154,37 @@ EXPLAINS: list[Explain] = [
             expert="min(Σ idle, Σ unmet): work the walls forbid. The cost of isolation.",
         ),
     ),
+    Explain(
+        id="repartition-break-even",
+        title="Repartition or wait",
+        equation="break-even time = work the drained tenants stop delivering, out and back × drain time ÷ gain",
+        explanation=L(
+            standard=(
+                "A larger instance for the busy tenant delivers more work "
+                "per unit time; that difference is the gain. Getting "
+                "there stops every tenant whose instance changes for one "
+                "drain time, and putting the old layout back stops them "
+                "again. The change pays for itself only when the gain, "
+                "earned for as long as the higher demand lasts, exceeds "
+                "the work lost in both stops. The drain time is an "
+                "estimate and decides the answer."
+            ),
+            novice=(
+                "Changing how the chip is cut can give the busy user a "
+                "bigger piece, and a bigger piece gets more work done "
+                "each minute. That extra work is the gain. But a piece "
+                "cannot be changed while someone is using it. Every user "
+                "whose piece changes has to stop for a while, called the "
+                "drain time, and they stop a second time when the old "
+                "cut is put back afterwards. So the change is worth "
+                "making only if the busy spell lasts long enough for the "
+                "extra work to outweigh what was lost in the two stops. "
+                "How long a stop takes is a guess, and the answer "
+                "depends on it more than on anything else."
+            ),
+            expert="H* = (Σ drained delivered, out + back) · T_d ÷ Δdelivered. T_d is an estimate.",
+        ),
+    ),
 ]
 
 EXPLAINS_BY_ID = {e.id: e for e in EXPLAINS}

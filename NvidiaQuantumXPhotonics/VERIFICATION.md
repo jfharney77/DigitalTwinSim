@@ -56,3 +56,53 @@ the asserted strings changed. Two tests were added to
   the 1,538 W "not itemised" figure.
 - The Thermal Threshold page gives the Emergency threshold as 125 °C in
   its label and 130 °C in its text. The twin uses neither.
+
+## The ten-times resiliency claim, tested against a stated model (2026-12-10)
+
+DCI-130. The claim is NVIDIA's and has no published baseline. This pass
+looked for failure rates to test it with and found none; what it opened is
+below. Pages marked "summary" were read through a fetch tool that returns a
+summary with quotations, not the raw page.
+
+| Source | How read | What it says | Why it is not a rate for this model |
+|---|---|---|---|
+| NVIDIA Technical Blog, Aug 18, 2025, `https://developer.nvidia.com/blog/scaling-ai-factories-with-co-packaged-optics-for-better-power-efficiency/` | summary | "a 10x improvement in resiliency by reducing the number of overall optical components that may fail" | No baseline, rate or method. |
+| NVIDIA Silicon Photonics product page, `https://www.nvidia.com/en-us/networking/products/silicon-photonics/` | summary | As read on 2026-12-10: "15x higher resiliency over pluggable transceivers", and "10x higher mean time between incidents" in a video blurb | No number, sample or method. The page's figure is 15x, not the blog's 10x; the twin keeps quoting 10x, the figure in the source it cites, and records the difference here. |
+| Avago AV02-3650EN, July 9, 2012, `https://docs.broadcom.com/doc/AV02-3650EN` | PDF opened, both pages read | Telcordia SR-332 parts-count prediction for a 1 Gb/s SFP: 127.4 FIT at 40 °C, laser 3.2 FIT of it, 649.5 FIT at 85 °C | A prediction, not field data, for a 2012 one-laser module with no DSP. |
+| Broadcom release, Oct 1, 2025, `https://www.broadcom.com/company/news/product-releases/63616` | summary | One million cumulative 400G-equivalent port device-hours without a link flap in Meta's high-temperature lab | Another vendor's switch, link flaps and not part failures, a lab, and no rate. `investors.broadcom.com`'s copy returned 403. |
+
+Not opened: the ECOC 2025 paper Broadcom's release cites, and any OFC
+paper on hyperscale transceiver field failures. No field FIT for a
+1.6 Tb/s pluggable module, an external laser source or a co-packaged
+engine was found.
+
+**Result.** Every rate in `backend/app/constants.py` is therefore an
+estimate, and the engine rate's default is 0 FIT, the claim's best case.
+On those estimates (`backend/tests/test_availability.py`):
+
+- The pluggable build loses 3.12 port-hours per switch per year and this
+  one 0.79 to its laser modules: 3.96 times, with engines that never fail.
+- Each FIT of engine failure rate adds 0.454 port-hours a year if a failed
+  engine leaves six ports dark for 72 hours and then takes the switch out
+  for 2. **The two builds are level at 5.1 FIT per engine**, and at 8.6 if
+  the dark wait is 24 hours.
+- Ten times is reached at no engine rate. It needs about 989 FIT of
+  non-laser failure per pluggable module with perfect engines; with 2,000
+  FIT it still needs engines under 1.3 FIT.
+- Counting failures and not port-hours (the product page's "mean time
+  between incidents"), the best case is 4.89 times; ten needs about 725 FIT
+  of pluggable electronics.
+
+**Verdict.** The ten-times claim does not survive as arithmetic on the
+published part counts, and it is not refuted either: it is a claim about
+the optical engine's failure rate and the pluggable DSP's, and neither is
+published. The trace's `resiliency` step, `GET /api/resiliency` and the
+use-case panel all say that every rate is an estimate.
+
+One caution about the Avago sheet, since it is the only printed rate read:
+its laser is 3.2 FIT of 127.4, so by that method the electronics carry
+nearly all of a module's predicted rate. The model's default (8 lasers at
+50 FIT against 150 for the rest) leans the other way. Moving weight from
+lasers to electronics raises the ceiling ratio, which is why the
+pluggable-electronics slider runs to 2,000 FIT.
+

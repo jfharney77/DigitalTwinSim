@@ -303,3 +303,78 @@ export interface PlanOptions {
   examples: PlanExample[];
   sources: SourceLink[];
 }
+
+// --- repartition or wait (GET /api/repartition, DCI-134) --------------------
+// Mirrors backend/app/models.py by hand; keys checked against the served JSON.
+
+export interface RepartitionPlacement {
+  tenant: number;
+  profile: string;
+  start: number;
+  memorySlices: number;
+  smSlices: number;
+  demandUnits: number;
+  deliveredUnits: number;
+  kept: boolean; // the tenant holds this same instance in the layout drawn now
+}
+
+export interface RepartitionOption {
+  id: string;
+  placements: RepartitionPlacement[];
+  layoutText: string;
+  evicted: number[];
+  drained: number[];
+  shrunk: number[];
+  deliveredUnits: number;
+  gainUnits: number;
+  drainLossUnits: number;
+  returnLossUnits: number;
+  breakEvenDrains: number;
+  roundTripDrains: number;
+}
+
+export interface RepartitionAdvice {
+  drainMinutes: number;
+  servedMinutes: number;
+  neededMinutes: number | null;
+  oneWayMinutes: number | null;
+  verdict: "wait" | "repartition";
+  optionId: string | null;
+  text: string;
+}
+
+export interface RepartitionVariant {
+  id: string;
+  scope: "affected" | "gpu";
+  shrink: boolean;
+  options: RepartitionOption[];
+  otherOptions: number;
+  advice: RepartitionAdvice[];
+}
+
+export interface RepartitionResponse {
+  title: string;
+  intro: string;
+  saturateNote: string;
+  modelNote: string;
+  drainNote: string;
+  scopeNote: string;
+  shrinkNote: string;
+  placementsNote: string;
+  scopeLabel: string;
+  shrinkLabel: string;
+  explain: Explain;
+  memorySlices: number;
+  tenants: number[];
+  demandUnits: number[];
+  demandAfterUnits: number[];
+  current: RepartitionPlacement[];
+  deliveredUnits: number;
+  queuedUnits: number;
+  backlogMinutes: number;
+  drainMinutesDefault: number;
+  drainMinutesMin: number;
+  drainMinutesMax: number;
+  variants: RepartitionVariant[];
+  sources: SourceLink[];
+}

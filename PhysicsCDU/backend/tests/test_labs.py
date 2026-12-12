@@ -118,8 +118,8 @@ def test_lab_two_turns_on_coordination_beating_a_static_derate():
         assert m["trips"] == 0, name
         assert m["workRateKw"] < ref_work, name
         assert "work" in _failed("ride-the-flow-loss", attempts[name]), name
-    # The largest static derate inside the silicon ceiling (96%) delivers
-    # 230.4, well under the 237 floor; one notch more load breaks the ceiling
+    # The largest static derate inside the silicon ceiling (97%) delivers
+    # 232.8, well under the 237 floor; one notch more load breaks the ceiling
     # as well, so no fixed derate passes.
     assert "chip-ceiling" in _failed(
         "ride-the-flow-loss", attempts["static derate, controller off, run hot"])

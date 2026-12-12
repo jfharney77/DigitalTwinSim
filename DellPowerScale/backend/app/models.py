@@ -209,3 +209,70 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- Protection explorer (DCI-008) --------------------------------------------
+
+
+class ProtectionQuery(CamelModel):
+    """One node pool to price: the explorer's inputs. The defaults are the
+    trace's final state: six nodes, 600 TB raw, 57% used."""
+
+    nodes: int = Field(6, ge=3, le=40)
+    drives_per_node: int = Field(20, ge=1, le=60)
+    drive_tb: float = Field(5.0, ge=0.5, le=32.0)
+    fill_pct: float = Field(57.0, ge=5.0, le=100.0)
+    # The two estimates the answer leans on hardest, so a reader can move
+    # them (protection.CONSTANTS carries their defaults and why).
+    node_afr_pct: float = Field(2.0, ge=0.0, le=20.0)
+    reprotect_mbps_per_drive: float = Field(5.0, ge=0.5, le=100.0)
+
+
+class ProtectionConstant(CamelModel):
+    id: str
+    value: float
+    unit: str
+    source: str
+    estimated: bool
+
+
+class ProtectionRow(CamelModel):
+    """One protection policy on the pool, or the RAID comparison row.
+
+    Every figure is the twin's illustration from ``twinkit.durability``, not
+    a Dell durability figure. ``mttdl_years`` treats the drive datasheet's
+    unreadable-sector ceiling as the real rate (pessimistic);
+    ``mttdl_years_no_ure`` ignores unreadable sectors (optimistic)."""
+
+    id: str
+    label: str
+    tolerates: str
+    default: bool = False
+    supported: bool
+    why_not: str | None = None
+    units_per_node: int | None = None
+    parity_units: int
+    data_units: int
+    efficiency_pct: float
+    mttdl_years: float | None = None
+    mttdl_years_no_ure: float | None = None
+    mttdl_years_correlated: float | None = None
+    p_loss_one_year: float | None = None
+    p_loss_five_years: float | None = None
+    p_loss_five_years_no_ure: float | None = None
+    dominant: Literal["ure", "node", "drive", "failure"] | None = None
+    dominant_text: str | None = None
+
+
+class ProtectionResponse(CamelModel):
+    scenario: ProtectionQuery
+    intro: str
+    raw_tb: float
+    data_tb: float
+    drive_repair_hours: float
+    node_repair_hours: float
+    raid_repair_hours: float
+    rows: list[ProtectionRow]
+    comparison: ProtectionRow
+    constants: list[ProtectionConstant]
+    caveat: str

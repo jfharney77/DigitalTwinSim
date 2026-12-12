@@ -56,7 +56,12 @@ documented field repair.
 
 Phase order, one step each:
 `dark → power → light → serdes → modulate → faceplate → link → ledger →
-laserswap → enginefault → steady`.
+laserswap → enginefault → steady → resiliency`.
+
+The last step (DCI-130) is a year on and fails nothing. It carries the
+resiliency model's result in one field, `resiliency`, which is null on every
+other step. The eleven steps before it are byte-identical to what they were
+(`test_the_happy_path_is_byte_identical_to_before` hashes exactly those).
 
 ## Invariants (backend/tests)
 
@@ -197,6 +202,87 @@ As of November 25, 2026:
   general-availability notice and no described deployment of either model
   was found, so "shipping" is not confirmed for them.
 
+## The blast radius, drawn
+
+The light-path map draws the counts as marks (DCI-126; layout in
+`frontend/src/portTicks.ts`, checked by `npm test` in `frontend/`):
+
+- **144 port ticks** in the connector box, in 18 groups of 8, one group per
+  laser module. A tick is an outline until the links train, lit while its
+  port is up, dark while a faceplate repair would bring it back, and crossed
+  when none would. Lit ticks always number `portsUp`; dark plus crossed
+  always number `portsDown`.
+- **18 laser-module slots** in the laser bank. The failed one is hollow, a
+  dashed line ties it to its eight ticks, and its outline drains over the
+  manual's 30-minute empty-slot limit (`slotEmptyMinutes / 30`).
+- **The failed sub-assembly is hatched** and its six ticks are crossed.
+- **The pluggable's two** are two ticks and a bracket in the cage box, at the
+  connector box's own tick size, on both fault steps.
+- **Two loss bars on one dB scale** on the electrical-hop step only: 4 dB
+  solid, 22 dB dashed and 5.5 times as long.
+
+The marks are decoration for a screen reader; the connector box, laser bank,
+cage box and failed sub-assembly carry the same count in their accessible
+names. The grouping of ports is the twin's reading (see "Illustrative"
+below).
+
+## The ten-times claim, held against a model
+
+NVIDIA claims ten times better network resiliency and gives no baseline.
+`backend/app/availability.py` states a model on the engine's own part
+counts, expected port-hours lost per switch per year, and solves for the
+one rate nobody publishes, the optical engine's:
+
+```
+pluggable:   E_pl  = 72 · (8 λ_laser + λ_module) · 2 (T_wait + T_swap)
+CPO lasers:  E_els = 144 λ_laser (T_wait + 8 T_swap) + 18 λ_els · 8 (T_wait + T_swap)
+CPO engines: E_osa = 72 λ_engine · (6 T_dark + 144 T_out)
+```
+
+Every count in those lines comes from an engine function; none is typed in
+`availability.py` (`test_every_count_comes_from_the_engine`). **Every rate
+and repair time is an estimate** (`backend/app/constants.py`: 50 FIT per
+laser, 50 per laser module's electronics, 150 for the rest of a pluggable
+module, a 4 h wait, a 0.5 h swap, 72 h dark and 2 h out for an engine
+fault). No source read gives a field failure rate for any of these parts,
+so every result below is conditional on the estimates.
+
+| Finding, on the default estimates | Figure |
+|---|---|
+| Pluggable build, port-hours lost a year | 3.12 |
+| This build, laser modules only | 0.79 |
+| Ratio with engines that never fail | 3.96 |
+| Each FIT of engine failure rate adds | 0.454 port-hours a year |
+| The two builds are level at | 5.1 FIT per engine (8.6 if the dark wait is 24 h) |
+| Ten times is reached at | no engine rate |
+| Pluggable non-laser rate at which perfect engines give ten times | about 989 FIT a module |
+| Counting failures, not port-hours, at best | 4.89 |
+
+**Does ten times survive?** Not on these estimates, and not as arithmetic
+on part counts: four times fewer lasers gives about four. It holds only if
+a pluggable module's non-laser electronics fail at about 1,000 FIT or more
+and the co-packaged engines almost never fail (under 1.3 FIT each even
+with pluggable electronics at 2,000 FIT). If an engine fault takes the
+switch out of service, the co-packaged build is the worse of the two above
+about 5 FIT per engine. None of these rates is published, so the claim is
+neither confirmed nor refuted here. Showing an engine rate of 5.1 FIT at
+95% confidence needs about 583 million failure-free engine-hours, 924
+switch-years.
+
+The model is on the trace's last step, on `GET /api/resiliency`, and on the
+use-case page as a panel with four sliders (pluggable electronics, engine
+rate, dark wait, technician wait) and a chart of the ratio against the
+engine rate with the level and ten-times lines. The page recomputes it in
+`frontend/src/availability.ts`; `backend/tests/test_frontend_fixture.py`
+and `frontend/test/availability.test.ts` keep the two copies equal.
+
+What the model leaves out: it prices every port-hour alike, so eight ports
+dark at once cost the same as two four times over; it takes a pluggable
+laser failure as the whole module from the first minute, and an engine
+failure as its sub-assembly's six ports, not the engine's own two; it has
+constant rates and no spare lasers; and the engine default is 0 FIT, which
+is the claim's best case and not an estimate of the part.
+
 ## Sourced / the twin's arithmetic / illustrative / unpublished
 
 **Sourced (NVIDIA unless noted):** 144 × 800 Gb/s, 115.2 Tb/s, four ASICs
@@ -231,7 +317,13 @@ module counts in the use cases.
 
 **Illustrative:** every elapsed time and dwell; the 90-day and 180-day
 spacing of the two faults; the map's geometry (one package of four drawn in
-full, a logical layout and not a board).
+full, a logical layout and not a board); and which ports sit behind which
+part. The map draws laser module k as ports 8k to 8k + 7 and sub-assembly j
+as ports 6j to 6j + 5 (`engine.ports_of`, served as `darkPorts` and
+`crossedPorts`). Only the block sizes follow from the counts: NVIDIA's
+manual maps each laser to one connector but publishes no slot-to-connector
+table, and nothing published says which ports a sub-assembly carries. Which
+module fails (7) and which sub-assembly (OSA 2) are arbitrary.
 
 **Unpublished, and said to be:** any field procedure for an optical
 sub-assembly (the manual has none); whether surviving lasers can cover for

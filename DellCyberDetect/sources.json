@@ -46,6 +46,19 @@
   ]
  },
  {
+  "url": "https://indexengines.com/resources/what-is-cybersense-how-ai-powered-data-integrity-helps-organizations-recover-from-ransomware/",
+  "label": "Index Engines: what CyberSense is (byte-level content inspection, 200-plus statistics, the last known clean copy, a '99.99% accuracy SLA' left undefined; no per-file or per-snapshot scoring method published)",
+  "publisher": "indexengines.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "CyberSense inspects file and database contents at the byte level, analyzes 200+ content statistics, identifies the last known clean copy; '99.99% accuracy SLA' not defined; no per-file or per-snapshot scoring method published (DCI-153)"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://infohub.delltechnologies.com/en-us/l/dell-powermax-cybersecurity-3/security-and-compliance-9/",
   "label": "Dell PowerMax cybersecurity — security and compliance",
   "publisher": "infohub.delltechnologies.com",

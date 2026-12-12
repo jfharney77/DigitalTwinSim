@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -629,4 +616,42 @@ select:hover {
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px 12px;
   align-items: end;
+}
+
+/* DCI-131: the legend for the wall's marks, in the shared legend's shape. */
+.wall-legend {
+  margin-top: 14px;
+}
+.wall-legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wall-legend li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+.wall-legend svg {
+  flex: none;
+  width: 22px;
+  height: 12px;
+  max-height: none;
+  background: none;
+  border: 0;
+  margin-top: 2px;
+  border-radius: 2px;
+}
+.wall-legend b {
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.wall-legend em {
+  display: block;
+  font-style: normal;
 }

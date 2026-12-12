@@ -17,7 +17,7 @@ from app.models import Scenario
 from app.presets import GUIDED_SCENARIOS
 from twinkit.units import ScaleError, TwinUnits, UnitError, check_engine, shortened
 
-MODULES = ("engine",)
+MODULES = ("engine", "battery")
 
 _EVENT_VALUE = {"set-load": "W"}
 
@@ -32,8 +32,18 @@ SPEC = TwinUnits(
         "battery_wh_remaining": "Wh",
         "predicted_runtime_min_at_failure": "min",
         "actual_runtime_min_survived": "min",
+        "cell_voltage": "V",
+        "battery_current_a": "A",
+        "mean_amps_60s": "A",
+        "rms_amps_60s": "A",
     },
-    unitless_fields={"battery_capacity_fraction"},
+    unitless_fields={
+        "battery_capacity_fraction",
+        # DCI-088: ratios and indices of the harmonic profile.
+        "neutral_vs_phase", "displacement_pf", "true_pf", "k_factor",
+        # DCI-113: the breaker's rise as a fraction of its trip line.
+        "breaker_theta", "worst_breaker_theta",
+    },
 )
 
 

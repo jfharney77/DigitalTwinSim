@@ -41,6 +41,10 @@ SPEC = TwinUnits(
         # Millions of dollars per rack; ``musd`` matches no suffix.
         "CostBlock.capex_musd_per_rack": "1000000 USD",
         "FacilityBlock.mw_budget": "MW",
+        # DCI-073: ser.py's soft-error arithmetic is in plain numbers (FIT,
+        # metres, seconds); the engine gives its rates and cost the hour of
+        # the tick where they meet the clock.
+        "SiteEnv.altitude_m": None,
     },
     # DT_H and REPAIR_H are hours; the clock comes from ``range`` (see the
     # fixture below).
@@ -69,7 +73,11 @@ SPEC = TwinUnits(
         "cost_usd_m": "1000000 USD",
         "region_status": "%",
     },
-    unitless_fields={"pue", "avg_pue", "gpus_installed", "gpus_online", "failures_cum"},
+    unitless_fields={
+        "pue", "avg_pue", "gpus_installed", "gpus_online", "failures_cum",
+        # A ratio to full clock (DCI-084).
+        "clock_fraction",
+    },
 )
 
 

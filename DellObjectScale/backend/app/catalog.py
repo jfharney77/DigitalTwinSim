@@ -15,6 +15,12 @@ from twinkit.glossary import term
 from .anatomy import NODE_IDS
 from .leveling import L
 from .models import CatalogCategory, CatalogOption
+from .rebalance import plan as _rebalance_plan
+
+# The rebalance step's duration and orders (DCI-124), computed, so the copy
+# below cannot drift from the engine.
+_JOB = _rebalance_plan()
+_BY = {o.id: o for o in _JOB.orders}
 
 CATALOG: list[CatalogCategory] = [
     CatalogCategory(
@@ -1007,6 +1013,81 @@ CATALOG: list[CatalogCategory] = [
                         "rewrites chunk-table entries only. The twin doubles the "
                         "cluster, moves half the fragments and counts zero keys "
                         "changed. DellPowerScale promises the same for files."
+                    ),
+                ),
+            ),
+            CatalogOption(
+                id="rebalance-order",
+                name="Rebalance order (illustrative)",
+                summary=(
+                    "Moving all of one chunk's fragments together halves "
+                    "the time each chunk waits for the wider protection."
+                ),
+                details=L(
+                    standard=(
+                        "A rebalance is a copy job, and it takes as long as "
+                        "the copy takes. In the twin's trace the moved "
+                        f"fragments hold {_JOB.moved_tb} TB, {_JOB.per_node_tb} TB out "
+                        "of each old node and the same into each new one. "
+                        f"At an illustrative {_JOB.mb_s_per_node} MB/s into each "
+                        f"new node that is {_JOB.hours:.1f} hours; Dell "
+                        "publishes no Smart Rebalance rate. A chunk survives "
+                        f"{_JOB.tolerance_after} node losses only when all eight "
+                        "of its moved fragments have landed, and "
+                        f"{_JOB.tolerance_during} until then. So the order "
+                        "matters. Moving every chunk's ninth fragment, then "
+                        "every tenth, finishes no chunk until seven eighths "
+                        "of the job is done, and a chunk waits "
+                        f"{_BY['index'].exposure_hours:.1f} hours on average. "
+                        f"A random order gives {_BY['random'].exposure_hours:.1f}. "
+                        "Finishing eight chunks at a time gives "
+                        f"{_BY['chunk'].exposure_hours:.1f}, half the job. "
+                        "These orders are the twin's model on its own "
+                        "placement, not a description of how Dell's "
+                        "scheduler works, and hours at the lower tolerance "
+                        "are not a chance of losing data."
+                    ),
+                    novice=(
+                        "Spreading data onto new servers means copying it, "
+                        "and copying takes time. In this twin's example the "
+                        f"pieces that move hold {_JOB.moved_tb} terabytes. If "
+                        f"each new server takes in {_JOB.mb_s_per_node} "
+                        "megabytes a second, a made-up but reasonable speed, "
+                        f"the job takes about {_JOB.hours:.1f} hours. Dell "
+                        "does not publish a speed. While the job runs, a "
+                        "block of data is only as safe as before, able to "
+                        f"lose {_JOB.tolerance_during} servers, until all "
+                        "eight of its moving pieces have arrived. Then it "
+                        f"can lose {_JOB.tolerance_after}. So it matters what "
+                        "gets copied first. If the system copies one piece "
+                        "of every block, then a second piece of every block, "
+                        "and so on, no block is finished until the job is "
+                        "nearly over, and a block waits "
+                        f"{_BY['index'].exposure_hours:.1f} hours on average. "
+                        "Copying in no particular order is hardly better: "
+                        f"{_BY['random'].exposure_hours:.1f} hours. Copying "
+                        "all eight pieces of a few blocks, then the next "
+                        "few, finishes blocks steadily from the first hour, "
+                        "and the average wait is "
+                        f"{_BY['chunk'].exposure_hours:.1f} hours, half the "
+                        "job. This compares three orders the twin made up. "
+                        "It does not say which one Dell's product uses, and "
+                        "the hours are not a chance of losing data."
+                    ),
+                    expert=(
+                        f"{_JOB.moved_tb} TB moves, {_JOB.per_node_tb} TB per "
+                        f"node; {_JOB.hours:.1f} h at an illustrative "
+                        f"{_JOB.mb_s_per_node} MB/s per new node (no Dell "
+                        "figure). A chunk reaches tolerance "
+                        f"{_JOB.tolerance_after} when its eighth fragment "
+                        "lands. Mean time at tolerance "
+                        f"{_JOB.tolerance_during}: index order 15/16 of the "
+                        f"job ({_BY['index'].exposure_hours:.1f} h), random "
+                        f"8/9 ({_BY['random'].exposure_hours:.1f} h), "
+                        "chunk-major 1/2 "
+                        f"({_BY['chunk'].exposure_hours:.1f} h). The twin's "
+                        "model, not Smart Rebalance's scheduler; not a loss "
+                        "probability."
                     ),
                 ),
             ),

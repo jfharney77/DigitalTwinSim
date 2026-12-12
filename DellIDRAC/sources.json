@@ -22,6 +22,36 @@
   ]
  },
  {
+  "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7969/16gb-ddr5-sdram-dierevd.pdf",
+  "label": "Micron 16Gb DDR5 SDRAM addendum (MT60B4G4, die revision D), Table 1: 16Gb addressing; on-die ECC; sPPR and hPPR",
+  "publisher": "Micron Technology (distributor copy)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "16 Gb x4 DDR5: 8 bank groups x 4 banks = 32 banks, rows R0-R15, columns C0-C10, 1 KB page (Table 1)",
+   "features list: on-die ECC (bounded fault), ECS, sPPR and hPPR"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://pages.cs.wisc.edu/~remzi/Classes/739/Web/Papers/memoryerrors-asplos15.pdf",
+  "label": "Sridharan et al., Memory Errors in Modern Systems: The Good, The Bad, and The Ugly (ASPLOS 2015): Table 2 DRAM fault modes in Hopper; 25 FIT per device; counting errors versus faults",
+  "publisher": "ACM ASPLOS 2015 (author copy hosted by UW-Madison)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Table 2: DRAM fault modes in Hopper (single-bit 78.9%, column 5.9%, row 9.2%, bank 4.3%, multi-bank 0.6%, multi-rank 1.0%)",
+   "section 7.2: Hopper 25 FIT/device, Cielo 40 FIT/device",
+   "section 7: counting errors instead of faults misleads",
+   "section 2/4: chipkill-correct corrects any error from a single device"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/community/en/conversations/poweredge-hardware-general/idrac9-update-to-ver7000000-problems-reconnecting-to-management-port-after-flash/64c105fcf4ccf8a8decf4e66",
   "label": "Dell Community: reconnecting to the management port after an iDRAC9 7.00 update",
   "publisher": "dell.com",
@@ -42,6 +72,20 @@
    "telemetry streaming is enabled by the Datacenter licence",
    "streams over Redfish SSE, Redfish subscription or remote syslog",
    "telemetry can be fed to analytics tools to predict failure events"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-aw/000053203/what-is-ddr4-self-healing-on-dell-poweredge-servers-with-intel-xeon-scalable-processors?lang=en",
+  "label": "Dell KB 000053203: DDR4 self-healing with Intel Xeon Scalable processors (post-package repair scheduled by correctable errors, run at the next reboot)",
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "certain correctable memory errors schedule post-package repair on a DIMM slot",
+   "PPR runs at the next reboot and maps a spare row in (DDR4, Intel Xeon Scalable)"
   ],
   "citedIn": [
    "backend/app/scenarios.py"

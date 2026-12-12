@@ -36,6 +36,46 @@ engine, plus the iDRAC closer:
 Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
 Frontend build: `cd frontend && npm run build`
 
+Frontend unit tests: `cd frontend && npm test` (`node --test`, no browser).
+They run `src/seatGlyphs.ts` against frames saved from the `positional`
+scenario; `backend/tests/test_frontend_fixture.py` fails if the saved frames
+are not what the engine emits today.
+
+## Each seat's air and headroom on the XE7745 map
+
+Colour alone points at the wrong card. In the `positional` scenario seats 7
+and 8 throttle, cool down, and paint cooler than seat 6, which is not
+throttled. So each GPU card on the XE7745 map also draws:
+
+- a column at its foot whose height is the preheat the seats before it added
+  (0 to 10 °C over the bottom 30% of the card), labelled `+4.4°`;
+- a tick at its die temperature on the colour ramp's 15 to 105 °C scale, a
+  line rising to it from the column, and a dashed line at the 90 °C throttle
+  threshold across each row of cards;
+- the degrees left below that line (`1.6° left`), replaced by a corner notch
+  and `−4% clock` when the seat's clock is below 1;
+- chevrons from card to card in the order the engine preheats them.
+
+The numbers are hidden at reading level 1 unless Explain mode is on; the
+columns, ticks and notches stay. Each GPU region's accessible name carries
+the same sentence ("breathes 34.4 °C air, 1.6 °C below the throttle line").
+The XE9680 and the rack have no region per GPU position and draw as before.
+
+The engine sends two fields per position for this, on all three products:
+`seat_inlet_c` (room inlet plus preheat on the air servers, local coolant
+temperature on the rack) and `seat_headroom_c` (`gpu_throttle_c` minus the
+die temperature, negative above the line). No physics changed.
+
+Both constants behind the picture are estimates, not Dell figures: 1.1 °C of
+preheat per slot (`positional_preheat_c`) and the 90 °C threshold
+(`gpu_throttle_c`). The map's caption says "model estimate".
+
+Open question: the engine preheats the eight positions in one sequence, so
+GPU 5 breathes air 4.4 °C warmer than GPU 1. The anatomy text still calls
+GPU 5 "an early seat in the airstream", which fits two parallel lanes of
+four. The chevrons show the engine's order. Which airflow the XE7745 lesson
+should teach is undecided; neither is sourced to Dell.
+
 ## Sourced facts
 
 Checked against public documents in September 2026; everything else in
@@ -64,3 +104,19 @@ Checked against public documents in September 2026; everything else in
 - `DellIDRAC/` (:5177) — the controller behind the Redfish tab.
 - `PhysicsStorage/` (when built) — the other end of the data-feed
   slider.
+
+Under the playback controls, **Download CSV** saves the run on screen (one row per tick, units in the headers) and **Copy link to this moment** copies a `#run=` link that reopens this exact run at this tick.
+
+## Fan loop (DCI-098)
+
+The fan law here, `rpm += fan_kp × error` each tick, is an integral
+controller, not the proportional one it was first called: its ringing
+decays by √(1 − DT/τ) per tick whatever `fan_kp` is
+([`docs/spec_fan_loop.md`](../docs/spec_fan_loop.md)). `SystemConfig.fan_controller` (air products only; the liquid rack has no fan loop) selects
+`"pi"` (a PI from `twinkit/fancontrol.py`, gain λ/ĝ with ĝ read from
+`steady_air_c`, the tick's `seat_in + P·R / cool` with rpm free, for the hottest GPU seat or the CPUs, at the speed where the loop will settle) or `"pi-fixed"` (one fixed
+gain). The default stays `"integral"` and is left out of serialization, so
+every existing trace and golden digest is unchanged. `starved` rings 21 times under the default law and once under the scheduled PI, at the same resting speed. The scheduled PI pins the fans sooner on a hot board: up to 2.5% more fan energy (`power-plant`, 670.46 → 687.25 kJ) for fewer throttle seconds (`positional` 883 → 835 s). The fixed-gain PI spends less than the default in every scenario. The PI
+constants are estimates and nothing here describes vendor firmware. The
+option is reachable through the API only; this app's build panel has no
+selector yet. Tests: `backend/tests/test_fan_loop.py`.

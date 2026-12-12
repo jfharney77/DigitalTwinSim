@@ -55,6 +55,30 @@ _ELITE_SERVE = ["elite-bay", "elite-nvram", *_ELITE_IO, *_ELITE_CPUS]
 # (3x after cutover) are both expressed relative to it in the tests.
 _BASE_IOPS = 250
 
+# The service floor, as a percentage of that baseline. Illustrative: it is the
+# trace's own design rule (the rebalance may tax service, never stop it), not
+# a Dell figure. The map's floor strip draws its tick here.
+SERVICE_FLOOR_PCT = 85
+
+# The window the live copy runs in, on the trace's own illustrative clock
+# (seconds since the Elite was racked): it starts when the cluster network is
+# up and ends when placement is verified. Both are estimates, like every
+# timing in this trace.
+_COPY_START_S = 720
+_COPY_END_S = 21600
+
+
+def _moved_pct(elapsed_s: int) -> int:
+    """Share of the estate's volumes resident on the Elite, in whole percent.
+
+    An assumption of the drawing, not a measured migration: the copy is taken
+    to run at a constant rate across the window above, so the share is the
+    fraction of the window that has passed on the trace's clock, rounded half
+    up. Nothing is on the Elite before the window and everything after it."""
+    span = _COPY_END_S - _COPY_START_S
+    done = min(max(elapsed_s - _COPY_START_S, 0), span)
+    return (200 * done + span) // (2 * span)
+
 
 def simulate() -> list[JoinState]:
     """A live modernization, from lone prior-gen array to mixed-generation
@@ -115,6 +139,8 @@ def simulate() -> list[JoinState]:
             generations_in_cluster=1,
             effective_tb=1200,
             elapsed_seconds=0,
+            data_on_elite_pct=_moved_pct(0),
+            serving_front_end="prior",
         ),
         JoinState(
             step=1,
@@ -169,6 +195,8 @@ def simulate() -> list[JoinState]:
             generations_in_cluster=1,
             effective_tb=1200,
             elapsed_seconds=120,
+            data_on_elite_pct=_moved_pct(120),
+            serving_front_end="prior",
         ),
         JoinState(
             step=2,
@@ -225,6 +253,8 @@ def simulate() -> list[JoinState]:
             generations_in_cluster=1,
             effective_tb=1200,
             elapsed_seconds=420,
+            data_on_elite_pct=_moved_pct(420),
+            serving_front_end="prior",
             cycle_cost=3,
         ),
         JoinState(
@@ -288,6 +318,8 @@ def simulate() -> list[JoinState]:
             generations_in_cluster=1,
             effective_tb=1200,
             elapsed_seconds=540,
+            data_on_elite_pct=_moved_pct(540),
+            serving_front_end="prior",
         ),
         JoinState(
             step=4,
@@ -345,6 +377,8 @@ def simulate() -> list[JoinState]:
             generations_in_cluster=2,
             effective_tb=7000,
             elapsed_seconds=660,
+            data_on_elite_pct=_moved_pct(660),
+            serving_front_end="prior",
             cycle_cost=2,
         ),
         JoinState(
@@ -413,7 +447,9 @@ def simulate() -> list[JoinState]:
             downtime_seconds=0,
             generations_in_cluster=2,
             effective_tb=7000,
-            elapsed_seconds=720,
+            elapsed_seconds=_COPY_START_S,
+            data_on_elite_pct=_moved_pct(_COPY_START_S),
+            serving_front_end="prior",
         ),
         JoinState(
             step=6,
@@ -489,6 +525,8 @@ def simulate() -> list[JoinState]:
             generations_in_cluster=2,
             effective_tb=7000,
             elapsed_seconds=14400,
+            data_on_elite_pct=_moved_pct(14400),
+            serving_front_end="prior",
             cycle_cost=6,
         ),
         JoinState(
@@ -541,7 +579,9 @@ def simulate() -> list[JoinState]:
             downtime_seconds=0,
             generations_in_cluster=2,
             effective_tb=7000,
-            elapsed_seconds=21600,
+            elapsed_seconds=_COPY_END_S,
+            data_on_elite_pct=_moved_pct(_COPY_END_S),
+            serving_front_end="prior",
             cycle_cost=2,
         ),
         JoinState(
@@ -607,6 +647,8 @@ def simulate() -> list[JoinState]:
             generations_in_cluster=2,
             effective_tb=7000,
             elapsed_seconds=21900,
+            data_on_elite_pct=_moved_pct(21900),
+            serving_front_end="elite",
             cycle_cost=2,
         ),
         JoinState(
@@ -668,6 +710,8 @@ def simulate() -> list[JoinState]:
             generations_in_cluster=2,
             effective_tb=7000,
             elapsed_seconds=22500,
+            data_on_elite_pct=_moved_pct(22500),
+            serving_front_end="elite",
         ),
         JoinState(
             step=10,
@@ -729,5 +773,7 @@ def simulate() -> list[JoinState]:
             generations_in_cluster=2,
             effective_tb=7000,
             elapsed_seconds=23100,
+            data_on_elite_pct=_moved_pct(23100),
+            serving_front_end="elite",
         ),
     ]

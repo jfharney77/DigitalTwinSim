@@ -8,7 +8,10 @@
         ".an-region",
         ".gauge-row",
         ".scenario-list button",
-        ".stat"
+        ".stat",
+        ".pipe-connector",
+        ".pipe-crown",
+        ".pipe-caption"
       ],
       "text": [
         "Guided scenarios",
@@ -18,7 +21,7 @@
         "AI Data Platform"
       ],
       "play": {
-        "click": "button:text-is('\u00d748h')",
+        "click": "button:text-is('×48h')",
         "watch": "header .sub",
         "times": 2
       }
@@ -30,11 +33,18 @@
       "visible": [
         ".scenario-list button.active",
         ".scenario-narration",
-        ".an-region"
+        ".an-region",
+        ".pipe-connector .pipe-flow",
+        ".pipe-pile[data-stage='process']",
+        ".pipe-crown[data-region='process']",
+        ".pipe-caption"
       ],
       "text": [
         "Find the bottleneck",
-        "throughput"
+        "throughput",
+        "TB waiting",
+        "sets the pace",
+        "h stale"
       ],
       "play": {
         "click": ".playback-row button.primary",
@@ -49,11 +59,16 @@
       "visible": [
         ".scenario-list button.active",
         ".scenario-narration",
-        ".an-region"
+        ".an-region",
+        ".pipe-crown[data-region='sources']",
+        ".pipe-slowest[data-region='index']"
       ],
       "text": [
         "The KV-cache trick",
-        "throughput"
+        "throughput",
+        "arrivals set the pace",
+        "slowest, not binding",
+        "nothing waiting"
       ],
       "play": {
         "click": ".playback-row button.primary",
@@ -91,7 +106,7 @@
       ],
       "text": [
         "Tune the anomaly detector (scored)",
-        "precision \u00b7 recall"
+        "precision · recall"
       ],
       "play": {
         "click": ".playback-row button.primary",
@@ -106,17 +121,60 @@
       "visible": [
         ".scenario-list button.active",
         ".scenario-narration",
-        ".an-region"
+        ".an-region",
+        ".forecast-tile",
+        ".forecast-bar",
+        ".map-forecast"
       ],
       "text": [
         "Days-to-full",
-        "precision \u00b7 recall"
+        "precision · recall",
+        "24 h check fit",
+        "rate change noticed after"
       ],
       "play": {
         "click": ".playback-row button.primary",
         "watch": ".playback-row button.primary",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=days-to-full&h=72",
+      "name": "forecast-rate-changed",
+      "svg": true,
+      "visible": [
+        ".forecast-tile[data-status='rate-changed']",
+        ".forecast-bar .fb-range",
+        ".forecast-bar .fb-check",
+        ".map-forecast[data-status='rate-changed']",
+        ".map-forecast-band"
+      ],
+      "text": [
+        "39.3 days",
+        "the fill rate changed: 16.7 to 39.3 days",
+        "24 h check fit",
+        "4 h"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=days-to-full&h=252",
+      "name": "forecast-rebaselined",
+      "svg": true,
+      "visible": [
+        ".forecast-tile[data-status='rebaselined']",
+        ".forecast-note",
+        ".map-forecast[data-status='rebaselined']",
+        ".map-forecast-head"
+      ],
+      "text": [
+        "23.2 days",
+        "capacity changed: fit restarted"
+      ]
     },
     {
       "hash": "#scenario=green-but-sick",
@@ -129,7 +187,7 @@
       ],
       "text": [
         "Green but sick",
-        "precision \u00b7 recall"
+        "precision · recall"
       ],
       "play": {
         "click": ".playback-row button.primary",
@@ -168,6 +226,41 @@
         "watch": ".lab-results",
         "times": 1
       }
+    },
+    {
+      "hash": "#run=1.TZDNagMxDITfRWcH8tOG4ltID4EeGpreSg-qrXVMHHmx5U1C2Hcv3g3bHmc0DKPvDiZy4x3oOyDHM4bbG-iVAteWDWO4iTcZdIMh02DuUzSUs2c3uZ4tXT9_jqAXz1U5yjLI5VzBqXtvmhDRTvF2bBgS60HaYgQ0oLco2AaUJqYzKMiUOhpyq7mCC3l3lC22aLzcQD_9eY8XlpOzp1Q7kA3VYK_AloTiI-9Ar9ZzBdQRSwb9dQc09QAaJDoXaObaMnuMBAUoO9CLWt1hKASaSwgKLjGdxreq7r__OxXlA93BIE8sXFs-CO0rnZHtCGxdgTWUiA0dKtfIebyDrjNDZLeNLHSVfYVUQSS8bFLyHYah46XvfwE&t=66",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "h+66 · 6.0 TB/h · idle 31%"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=same-alarms-sooner",
+      "name": "scenario-same-alarms-sooner",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".strip-chart"
+      ],
+      "text": [
+        "Same alarms, sooner",
+        "detector statistic",
+        "metrics: capacity amber"
+      ]
     }
   ]
 }

@@ -77,6 +77,32 @@
   ]
  },
  {
+  "url": "https://www.manualowl.com/m/Dell/Brocade-G620/Manual/591647?page=133",
+  "label": null,
+  "publisher": "manualowl.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "F_Port buffers default to 8 (factory setting), per a search excerpt; the page returned 403"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.manualowl.com/m/Dell/Brocade-G620/Manual/591648?page=175",
+  "label": null,
+  "publisher": "manualowl.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Edge hold time default 500 ms on 16G/32G platforms, 80-500 ms allowed, per a search excerpt; the page returned 403"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.storagereview.com/news/64g-fibre-channel-expands-with-brocade-x7-director-7850-switch",
   "label": "StorageReview — 64G Fibre Channel expands with Brocade X7 director and 7850 switch",
   "publisher": "storagereview.com",

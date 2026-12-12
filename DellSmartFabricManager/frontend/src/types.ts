@@ -138,6 +138,39 @@ export interface IntentState {
   leavesOneFailureFromIsolation: number;
   elapsedMinutes: number;
   cycleCost: number;
+  recablingPlan: RecablingPlan | null;
+}
+
+// DCI-159: the recabling plan, on the recable step only (backend app/recable.py).
+export interface RecableMove {
+  action: "unplug" | "plug" | "remove";
+  port: string;
+  leaf: string;
+  cable: string;
+  note: string | null;
+  endsOut: number;
+  leavesWithNoUplink: string[];
+  leavesOneSpineFromIsolation: string[];
+}
+
+export interface RecableStart {
+  cycle: string[];
+  start: string;
+  worstDarkLeaves: number;
+  oneSpineActions: number;
+  avoidsDarkLeaf: boolean;
+  startsThatDarkenALeaf: string[];
+}
+
+export interface RecablingPlan {
+  misplacedEnds: number;
+  cycles: string[][];
+  chains: string[][];
+  cableMoves: number;
+  swaps: number;
+  starts: RecableStart[];
+  moves: RecableMove[];
+  procedure: string;
 }
 
 export interface IntentInfo {

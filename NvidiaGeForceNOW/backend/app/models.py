@@ -193,6 +193,10 @@ class Arithmetic(CamelModel):
 
     # The same click on a local gaming PC: the four streaming stages removed.
     local_round_trip_us: int
+    # That round trip stage by stage (engine.local_ledger), keyed by the
+    # engine's stage names; the removed stages are present and zero. The map's
+    # time ring draws the local machine's lap from it (DCI-136).
+    local_ledger_us: dict[str, int]
     # The same click at NVIDIA's stated limit of 80 ms of network latency.
     round_trip_at_limit_us: int
     network_limit_us: int
@@ -261,3 +265,93 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# ---- The jitter buffer sized from the path (DCI-140, app/jitter.py) ----------
+
+PathId = Literal["none", "wired", "wifi-busy"]
+
+
+class JitterState(StreamState):
+    """A stream step with the path's jitter applied. The happy path's fields
+    are unchanged in meaning; three are added."""
+
+    # The path's mean arrival jitter (exponential tail). Estimate.
+    jitter_mean_us: int = Field(ge=0)
+    # The receiver's buffer: the slack every frame is held to.
+    jitter_buffer_us: int = Field(ge=0)
+    # Expected frames late from jitter alone, cumulative: frames the queue
+    # model put inside the slack that a jitter draw still pushes past it.
+    # framesPastDeadline is not included.
+    expected_late_frames: float = Field(ge=0)
+
+
+class JitterPath(CamelModel):
+    id: PathId
+    name: str
+    mean_jitter_us: int
+    # The buffer this path is given: slack_for(target, mean, fps).
+    slack_us: int
+    slack_frames: int
+    # What the buffer adds to the display stage over today's 16 ms.
+    extra_display_us: int
+    late_per_frame_at_today: float
+    basis: str
+
+
+class JitterRow(CamelModel):
+    """One row of the sizing table, at the twin's healthy queue (q = 0)."""
+
+    mean_jitter_us: int
+    # Today's 16 ms slack: per-frame probability, late frames per second at
+    # 120 fps, and the seconds between late frames.
+    late_per_frame_at_today: float
+    late_per_second_at_today: float
+    seconds_between_late_at_today: float
+    # The slack for the late-frame target, before and after rounding up.
+    slack_exact_us: int
+    frames_120: int
+    slack_120_us: int
+    frames_360: int
+    slack_360_us: int
+    # The same mean jitter with a lognormal tail (sigma below): a heavier
+    # tail needs a larger buffer. Estimate, to show the exponential is the
+    # optimistic case.
+    slack_lognormal_us: int
+
+
+class DegradeTerm(CamelModel):
+    """The degrade step's reaction window at today's 16 ms slack."""
+
+    mean_jitter_us: int
+    # Queue wait before each frame of the window, in microseconds.
+    queue_waits_us: list[int]
+    queue_late: int
+    expected_from_jitter: float
+
+
+class AdaptivePoint(CamelModel):
+    frame: int
+    true_mean_us: int
+    estimate_us: int
+    slack_frames: int
+    slack_us: int
+
+
+class JitterResponse(CamelModel):
+    path: PathId
+    target: float
+    fps: int
+    today_slack_us: int
+    paths: list[JitterPath]
+    table: list[JitterRow]
+    lognormal_sigma: float
+    degrade_window: list[DegradeTerm]
+    # The online estimator on a seeded series that steps from 2 to 6 ms.
+    adaptive: list[AdaptivePoint]
+    adaptive_alpha: float
+    adaptive_hold_frames: int
+    note: str
+    # The happy path run with this path's buffer and jitter.
+    trace: list[JitterState]
+    arithmetic: Arithmetic

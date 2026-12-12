@@ -151,3 +151,39 @@ export interface Counterfactual {
   anatomy: FabricAnatomy;
   litWith: Record<string, string[]>;
 }
+
+// DCI-158: the optics thermal model. Every input carries its source; only
+// Dell's figures are not estimates.
+export interface ThermalInput {
+  id: string;
+  label: string;
+  unit: string;
+  value: number;
+  estimated: boolean;
+  source: string;
+}
+
+export interface ThermalRow {
+  tIn: number;
+  intakeSpeed: number | null;
+  intakeFanW: number | null;
+  intakeCaseC: number | null;
+  exhaustSpeed: number | null;
+  exhaustFanW: number | null;
+  exhaustCaseC: number | null;
+  exhaustPreheatK: number | null;
+}
+
+export interface ThermalResponse {
+  inputs: ThermalInput[];
+  rows: ThermalRow[];
+  intakeCeilingC: number;
+  exhaustCeilingC: number;
+  exhaustMinimiser: number;
+  typicalInletC: number;
+  flGapW: number;
+  fleetSwitches: number;
+  fleetEndpoints: number;
+  fleetOrientationMwhYear: number;
+  note: string;
+}

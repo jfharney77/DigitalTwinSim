@@ -1,4 +1,11 @@
-import type { Durability, Explain, SimState } from "../types";
+import type {
+  AdaptSummary,
+  Durability,
+  Explain,
+  ReadCacheSummary,
+  SimState,
+} from "../types";
+import { raidName } from "../types";
 
 // The instruments column: live readouts with the capacity bar, rebuild
 // progress, and the risk gauge, plus explain-mode cards that show the
@@ -73,7 +80,7 @@ function DurabilityRows({ d, info }: { d: Durability; info: React.ReactNode }) {
           {d.alternatives.map((o) => (
             <div className="stat" key={o.raidLevel}>
               <span>
-                RAID {o.raidLevel} · {o.usableTb} TB usable
+                {raidName(o.raidLevel)} · {+o.usableTb.toFixed(1)} TB usable
                 {o.raidLevel === d.raidLevel ? " (this build)" : ""}
               </span>
               <span>{span(fmtYears(o.mttdlYears), fmtYears(o.mttdlYearsNoUre))}</span>
@@ -85,8 +92,100 @@ function DurabilityRows({ d, info }: { d: Durability; info: React.ReactNode }) {
   );
 }
 
+// DCI-089: ADAPT's rebuild, led by the ratio (the robust part).
+function AdaptRows({ a, info }: { a: AdaptSummary; info: React.ReactNode }) {
+  return (
+    <div className="adapt-readout">
+      <div className="stat">
+        <span>ADAPT rebuild vs a hot spare</span>
+        <span>{a.speedup.toFixed(2)}× faster</span>
+      </div>
+      <div className="stat">
+        <span>window, unloaded (estimate)</span>
+        <span>~{a.windowHours.toFixed(1)} h vs ~{a.traditionalHours.toFixed(1)} h</span>
+      </div>
+      {info}
+      <div className="mini">
+        The rebuild constant is read as what one drive gives a rebuild,{" "}
+        {a.perDriveMbps} MB/s per drive, an estimate. {a.survivors} survivors
+        share {a.width + 1} chunk I/Os per lost chunk ({a.width} reads and one
+        write into spare space), so the group rebuilds at about{" "}
+        {a.rateMbps.toFixed(0)} MB/s
+        {a.allocatedPct < 100 ? `, and quick rebuild reconstructs only the ${a.allocatedPct}% that holds data` : ""}.
+        The hours move with the estimate; the ratio does not.
+      </div>
+    </div>
+  );
+}
+
+// DCI-094: hit ratio against cache size for this skew, Dell's 4 TB cap
+// marked, and this build's cache on the curve.
+function CacheCurve({ rc }: { rc: ReadCacheSummary }) {
+  const W = 100, H = 36, L = 10, B = 8;
+  const max = rc.curve[rc.curve.length - 1].cacheTb;
+  const x = (tb: number) => L + ((W - L - 3) * tb) / max;
+  const y = (h: number) => H - B - (H - B - 3) * h;
+  const pts = [{ cacheTb: 0, hitRatio: 0 }, ...rc.curve];
+  return (
+    <svg className="cache-curve" viewBox={`0 0 ${W} ${H}`} role="img"
+      aria-label={`Hit ratio against read cache size at skew ${rc.alpha}: ${rc.curve.map((p) => `${p.cacheTb} TB ${Math.round(p.hitRatio * 100)}%`).join(", ")}`}>
+      <line x1={L} y1={y(0)} x2={W - 3} y2={y(0)} stroke="#8494aa" strokeWidth={0.3} />
+      <line x1={L} y1={y(0)} x2={L} y2={y(1)} stroke="#8494aa" strokeWidth={0.3} />
+      <polyline fill="none" stroke="#2596be" strokeWidth={0.7}
+        points={pts.map((p) => `${x(p.cacheTb)},${y(p.hitRatio)}`).join(" ")} />
+      <line x1={x(max)} y1={y(0)} x2={x(max)} y2={y(1)} stroke="#c8281e"
+        strokeWidth={0.3} strokeDasharray="1 0.8" />
+      <circle cx={x(Math.min(rc.cacheTb, max))} cy={y(rc.hitRatio)} r={1.2} fill="#e8c33d" />
+      <g fontSize={2.6} fill="#4f5966">
+        <text x={L - 1} y={y(1) + 1} textAnchor="end">100%</text>
+        <text x={L - 1} y={y(0) + 1} textAnchor="end">0</text>
+        <text x={L} y={H - 2}>0 TB</text>
+        <text x={x(max)} y={H - 2} textAnchor="end">{max} TB, Dell's cap</text>
+      </g>
+    </svg>
+  );
+}
+
+function CacheRows({ s, rc, info }: { s: SimState | null; rc: ReadCacheSummary; info: React.ReactNode }) {
+  const hit = s?.cacheHitRatio ?? 0;
+  const warm = s?.cacheWarmPct ?? 0;
+  return (
+    <div className="cache-readout">
+      <div className="stat">
+        <span>read cache hit ratio</span>
+        <span>{`${(hit * 100).toFixed(0)}% (${(rc.hitRatio * 100).toFixed(0)}% when warm)`}</span>
+      </div>
+      <div className="stat">
+        <span>read cache warm</span>
+        <span>{`${warm.toFixed(0)}%${warm < 100 ? ` · refilling at ${s?.cachePromoteMbps ?? 0} MB/s` : ""}`}</span>
+      </div>
+      <div className="margin-bar" title="read cache warmth: share of the cache refilled since it was last emptied">
+        <div className="margin-fill" style={{ width: `${warm}%`, background: "#2596be" }} />
+      </div>
+      <div className="stat">
+        <span>read latency</span>
+        <span>{s?.readLatencyMs != null ? `${s.readLatencyMs.toFixed(2)} ms` : "—"}</span>
+      </div>
+      {info}
+      <CacheCurve rc={rc} />
+      <div className="mini">
+        {rc.cacheTb} TB of {rc.pageMib} MiB pages over a {rc.hotVolumeTb} TB hot volume at
+        skew α = {rc.alpha}. A failover empties the cache, and refilling it takes at
+        least {rc.fillHours.toFixed(1)} h at an illustrative {rc.promoteMbps} MB/s:
+        Dell publishes no promotion rule, so the refill shown is the best case.
+      </div>
+    </div>
+  );
+}
+
 function substituted(id: string, s: SimState, d?: Durability | null): string {
   switch (id) {
+    case "adapt-rebuild":
+      return s.rebuilding && s.rebuildDistributed
+        ? `${s.rebuildReads.length} survivors reading and writing · ${s.rebuildHoursRemaining.toFixed(1)} h left · spare space left: ${s.spareSpaceDrives ?? 0} drive(s)`
+        : `spare space: ${s.spareSpaceDrives ?? 0} drive(s), no rebuild running`;
+    case "read-cache":
+      return `h = ${(s.cacheHitRatio ?? 0).toFixed(3)} at ${(s.cacheWarmPct ?? 0).toFixed(0)}% warm · ${fmtK(s.cacheReadKiops ?? 0)}k reads from SSD · read latency ${(s.readLatencyMs ?? 0).toFixed(2)} ms`;
     case "durability":
       return d
         ? `${d.members} members, ${d.afrPct}% a year, ${d.repairHours.toFixed(0)} h to repair, ${(d.pUrePerRebuild * 100).toFixed(d.pUrePerRebuild < 0.1 ? 1 : 0)}% chance an unprotected rebuild of ${d.drivesRead} drive${d.drivesRead === 1 ? "" : "s"} meets an unreadable sector`
@@ -151,6 +250,8 @@ export function Instruments({
   explainOn,
   controllersConfigured,
   durability,
+  adapt,
+  readCache,
 }: {
   state: SimState | null;
   explains: Explain[];
@@ -160,6 +261,8 @@ export function Instruments({
   controllersConfigured: number;
   // The durability model's answer for the build (not per tick).
   durability?: Durability | null;
+  adapt?: AdaptSummary | null;
+  readCache?: ReadCacheSummary | null;
 }) {
   const s = state;
   const ex = (id: string) => explains.find((e) => e.id === id);
@@ -215,6 +318,7 @@ export function Instruments({
         <span>{s ? `${s.latencyMs.toFixed(2)} ms${s.saturated ? " · saturated" : ""}` : "—"}</span>
       </div>
       <Info id="latency-knee" />
+      {readCache && <CacheRows s={s} rc={readCache} info={<Info id="read-cache" />} />}
       <div className="stat"><span>throughput</span><span>{s ? `${s.throughputMbps.toFixed(0)} MB/s` : "—"}</span></div>
       <div className="stat"><span>disk busy</span><span>{s ? `${s.diskUtilPct.toFixed(0)}%` : "—"}</span></div>
       <div className="stat">
@@ -235,7 +339,9 @@ export function Instruments({
               {
                 // The ledger is the build's: a claimed spare is still the
                 // spare drive's terabytes, now working as a rebuild target.
-                label: s.spareTb > 0 && s.sparesLeft === 0 ? "spare (in use)" : "spare",
+                label: s.spareSpaceDrives != null
+                  ? "spare space (on every drive)"
+                  : s.spareTb > 0 && s.sparesLeft === 0 ? "spare (in use)" : "spare",
                 tb: s.spareTb,
                 color: "#3a4a5e",
               },
@@ -253,6 +359,7 @@ export function Instruments({
         </div>
       )}
       <Info id="rebuild-time" />
+      {adapt && <AdaptRows a={adapt} info={<Info id="adapt-rebuild" />} />}
       <div className="stat">
         <span>exposure index</span>
         <span style={{ color: risk > 60 ? "var(--dell-error)" : risk > 20 ? "var(--dell-warning)" : undefined }}>

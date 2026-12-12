@@ -325,7 +325,7 @@ Read second-hand (search extracts or summaries only):
   NVIDIA's own editor's note carry the claim.
 - Implicator ("six minutes"). Not used.
 
-## Invariants (backend/tests, 104 tests)
+## Invariants (backend/tests, 114 tests)
 
 Trace (`test_engine.py`), phase order
 `kit → midplane → compute → frontbays → test → insert → fabric → run → fault → service → returned`:
@@ -373,6 +373,16 @@ Geometry (`test_anatomy.py`):
 - The copy says what is the specification's and what is the twin's, and
   names StorageReview as the source of the 100 minutes.
 
+Ghosts and mate states (`test_engine.py`, `test_scenarios.py`,
+`test_frontend_fixture.py`; DCI-111): ghost strands equal `cfInternalCables`
+and `cfInternalHoses` on every step of both traces; no ghost before a module
+is seated, ten and ten at `frontbays`, eight and eight at `service`; the
+midplane design yields no ghost; `cfGhostsDisturbed` is the serviced module's
+and equals the two disturbed counters; `unverifiedMates` is every made
+internal mate before `test`, empty from `test` to `service`, and the
+replacement's two at `returned`; the trace without the three new keys has
+the digest it had before.
+
 Trace decision (`test_trace_decision.py`): the default trace's headline
 figures equal the values recorded in `trace_decision.json`.
 
@@ -387,7 +397,7 @@ always attributed to NVIDIA.
 ./NvidiaVeraRubinNVL72/scripts/start_all.sh     # backend :8104, frontend :5277
 ./NvidiaVeraRubinNVL72/scripts/stop_all.sh
 cd NvidiaVeraRubinNVL72/backend && . .venv/bin/activate && python -m pytest -q
-cd NvidiaVeraRubinNVL72/frontend && npm run build
+cd NvidiaVeraRubinNVL72/frontend && npm run build && npm test
 ```
 
 Vite proxies `/api` to `http://localhost:8104`. Endpoints: `GET /api/assemble`
@@ -411,6 +421,53 @@ with faceplate cables in their own colour. All of them are
 drawn heavy once the trace has made them. No NVIDIA product image or logo ships
 and there is no schematic in `frontend/public/`; the two photographs there
 are listed under Photos.
+
+### The cabled ghost and the mate states (DCI-111, 9 December 2026)
+
+The map also draws what the tray does not contain. On the assembly page and
+in the tour, `TrayView` takes the step's `cfGhosts` and draws one faint
+dashed strand for each cable (gold, dash `1.6 0.8`) and each hose (teal,
+dash `0.8 0.6`) the same modules would need under the cabled design, at 25%
+opacity, behind the mate marks. Nothing in the dashed layer is a part of
+this tray, and a legend chip under the map says so: "dashed: what a cabled
+tray would need here (not built)".
+
+- **What is the engine's and what is not.** The number of strands and the
+  two things each one joins are the engine's: `cfGhosts` is built by
+  `engine.ghosts()` from the same `cables_in` and `hoses_in` that
+  `tray_ledger(phase, "cabled")` sums, so the strands add up to
+  `cfInternalCables` and `cfInternalHoses` on every step. The route is
+  stylised and is nobody's: the MGX 1.2 specification draws the midplane
+  tray and not a cabled one. `frontend/src/ghostLayout.ts` holds the
+  routing, and the map's accessible name repeats the caveat.
+- **Mate states.** `unverifiedMates` lists the internal mates made since
+  the last whole-tray test. A made mate is drawn hollow while it is in that
+  list and filled once it is not. Before `test` that is every made mate; at
+  `test` the list empties.
+- **The swap.** At `service` the pulled bay's two cables and two hoses
+  (`cfGhostsDisturbed`) leave the tray's joins and are laid loose beside the
+  bay at 60% opacity, with the label "2 cables, 2 hoses to undo", which is
+  read from `cfCablesDisturbed` and `cfHosesDisturbed`. At `returned` they
+  are back in place, still at 60%, and the replacement's two blind mates are
+  hollow with an amber ring (title: "remade in the swap, not yet
+  re-verified"). The ring stays to the end of the trace, because the trace
+  has no re-test step, which the `returned` step's own prose already says.
+- **The failure scenario** uses the same three fields. The short-seated bay
+  has no ghost until it is home; a failed check still verifies the eight
+  mates it found; at `reseat` the bay's two mates are ringed, and the check
+  that passes clears them.
+- **Three fields, not the spec's two.** `cfGhostsDisturbed` was added so the
+  map does not have to work out which module was serviced. No field that
+  existed before changed: `test_the_new_fields_change_no_existing_number`
+  and the level 1, 3 and 5 digests in `test_scenarios.py` are taken with the
+  three new keys removed and are the digests from before.
+- Nothing animates. Under `forced-colors` the strands use `GrayText` and
+  keep their two dash patterns.
+
+Frontend unit tests: `cd NvidiaVeraRubinNVL72/frontend && npm test`
+(`node --test`, eight cases in `test/ghostLayout.test.ts`). They read
+`test/fixtures/ghosts.json`, which `backend/tests/test_frontend_fixture.py`
+keeps equal to what the engine emits (`REGEN_FIXTURES=1` rewrites it).
 
 Template: `DellPowerRack/`.
 

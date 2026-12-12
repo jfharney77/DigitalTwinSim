@@ -19,7 +19,8 @@ from .models import (
     Scenario,
     UseCase,
 )
-from .nodeadd import SCENARIOS, simulate_node_add
+from . import maintenance
+from .nodeadd import SCENARIOS as NODE_ADD_SCENARIOS, simulate_node_add
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -37,11 +38,18 @@ DEFAULT_SCENARIO = "first-run"
 TRACES = {
     DEFAULT_SCENARIO: simulate,
     "node-add-mismatch": simulate_node_add,
+    **maintenance.TRACES,
 }
+
+# Listed in the order they were added; the first two are unchanged.
+SCENARIOS = [*NODE_ADD_SCENARIOS, *maintenance.SCENARIOS]
 
 ScenarioParam = Query(
     DEFAULT_SCENARIO,
-    description="Which trace: first-run (default) or node-add-mismatch.",
+    description=(
+        "Which trace: first-run (default), node-add-mismatch, maintenance, "
+        "too-full or maintenance-six-hosts."
+    ),
 )
 
 
@@ -57,7 +65,8 @@ def _known(scenario: str) -> str:
 @app.get("/api/anatomy", response_model=ClusterAnatomy)
 def get_anatomy(level: int = Level, scenario: str = ScenarioParam) -> ClusterAnatomy:
     # The node-add scenario is drawn on a taller copy of the map with a fifth
-    # node; the default is the four-node map, unchanged.
+    # node and the six-host maintenance scenario on one with six; the default
+    # is the four-node map, unchanged.
     return leveled(ANATOMIES[_known(scenario)], level)
 
 
@@ -78,6 +87,19 @@ def get_firstrun(level: int = Level, scenario: str = ScenarioParam) -> dict:
 @app.get("/api/scenarios", response_model=list[Scenario])
 def get_scenarios(level: int = Level) -> list[Scenario]:
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/drainline")
+def get_drainline(level: int = Level) -> dict:
+    """The drain-line table the maintenance scenarios are read against: how
+    full a vSAN ESA RAID-5 datastore may be for one host to leave with its
+    data, by host count. Numbers only, computed by ``maintenance.drain_line``;
+    ``level`` is accepted like every other route and changes nothing."""
+    return {
+        "policy": maintenance.POLICY,
+        "relayoutHours": maintenance.ADAPTIVE_RELAYOUT_H,
+        "rows": maintenance.drain_table(),
+    }
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -79,6 +79,11 @@ export interface JoinState {
   generationsInCluster: number;
   effectiveTb: number;
   elapsedSeconds: number;
+  // Percent of the estate's volumes resident on the Elite. Illustrative: a
+  // constant copy rate on the trace's clock, not a measured migration.
+  dataOnElitePct: number;
+  // Whose front-end ports production hosts are served through.
+  servingFrontEnd: "prior" | "elite";
   cycleCost: number;
 }
 

@@ -8,13 +8,13 @@ const MARGIN = 2.5; // die outline padding, in the anatomy's own units
 
 const KIND_STYLE: Record<RegionKind, { fill: string; stroke: string; text: string }> = {
   compute: { fill: "var(--sm-idle)", stroke: "var(--sm-edge)", text: "#8a9bb5" },
-  l2: { fill: "#141d2c", stroke: "#31456b", text: "#5a6b82" },
-  mem: { fill: "var(--mem)", stroke: "#3d5a9e", text: "#4f7cff" },
+  l2: { fill: "#141d2c", stroke: "#31456b", text: "#7288a5" },
+  mem: { fill: "var(--mem)", stroke: "#3d5a9e", text: "#6b93ff" },
   nvlink: { fill: "#15282a", stroke: "#2e5c54", text: "#4fa08a" },
-  io: { fill: "#1d1a2b", stroke: "#453a66", text: "#8a7ab5" },
+  io: { fill: "#1d1a2b", stroke: "#453a66", text: "#9281c0" },
   media: { fill: "#281f2a", stroke: "#663a5c", text: "#b57aa4" },
-  cache: { fill: "#12233a", stroke: "#3d5a9e", text: "#4f7cff" },
-  fabric: { fill: "#241f33", stroke: "#4a4066", text: "#8a7ab5" },
+  cache: { fill: "#12233a", stroke: "#3d5a9e", text: "#6b93ff" },
+  fabric: { fill: "#241f33", stroke: "#4a4066", text: "#9281c0" },
 };
 
 // Faint grid of unit tiles inside a compute cluster suggesting its SMs/CUs.

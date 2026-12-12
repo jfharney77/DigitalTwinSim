@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -594,10 +581,6 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .before-after th { color: var(--dell-muted); }
 .before-after td:first-child, .before-after th:first-child { text-align: left; }
 .scenario-question { font-weight: 600; color: var(--dell-blue); }
-.flow-slow line { stroke-dashoffset: 0; animation: flowdash 3s linear infinite; }
-.flow-mid line { animation: flowdash 1.5s linear infinite; }
-.flow-fast line { animation: flowdash 0.6s linear infinite; }
-@keyframes flowdash { to { stroke-dashoffset: -9; } }
 
 /* Phone width: the header wraps instead of pushing the reading-level
    control off-screen, and the chassis map (the diagram) comes first. */
@@ -614,3 +597,11 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .air-toggle input { width: 16px; height: 16px; accent-color: var(--dell-blue); }
 .map-summary { margin: 4px 0 0; }
 .air-note { margin: 4px 0 0; }
+
+/* Why the fans hunt (DCI-098) */
+.fan-loop-panel { margin-top: 10px; }
+.fan-loop-panel h3 { font-size: 13px; margin: 6px 0; }
+.fan-loop-panel table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.fan-loop-panel th, .fan-loop-panel td { text-align: left; padding: 2px 4px; }
+.fan-loop-axis { color: inherit; }
+.fan-loop-swatch { display: inline-block; width: 10px; height: 3px; margin-right: 6px; vertical-align: middle; }

@@ -1,6 +1,9 @@
 {
   "params": {"product": ["e3200", "sn6000", "x800"]},
   "postBodies": {
+    "/api/buffer": [
+      {"spines": 4, "endpointsPerLeaf": 16, "downlinkGbps": 400, "uplinkGbps": 800, "cnpIntervalUs": 50}
+    ],
     "/api/simulate": [
       {
         "config": {

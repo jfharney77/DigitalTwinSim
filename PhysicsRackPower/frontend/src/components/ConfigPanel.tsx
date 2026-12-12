@@ -120,6 +120,23 @@ export function ConfigPanel({
         />
       </label>
 
+      <div className="mini" style={{ margin: "6px 0 2px" }}>Physics</div>
+      {([
+        ["harmonics", "Harmonics", ["off", "pf-consistent", "class-d-limit"]],
+        ["batteryModel", "Battery model", ["linear", "kibam"]],
+        ["breakerModel", "Breaker model", ["i2t", "thermal"]],
+      ] as const).map(([key, label, opts]) => (
+        <label className="field" key={key}>
+          {label}
+          <select
+            value={config[key] ?? opts[0]}
+            onChange={(e) => onChange({ ...config, [key]: e.target.value })}
+          >
+            {opts.map((o) => <option key={o} value={o}>{o}</option>)}
+          </select>
+        </label>
+      ))}
+
       <div className="rules">
         {validations.map((v) => (
           <div key={v.ruleId} className={`mini rule-${v.level}`} title={v.source}>

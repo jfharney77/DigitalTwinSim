@@ -16,6 +16,11 @@ One tick = one sim-hour. The shared Archetype-B physics:
 Product personalities are parameterizations, not separate engines —
 which is the spec's argument for building them in one app.
 
+* **The tail** (optional, ``Scenario.queue_tail = "pk"``): p99 is read off
+  the same queue instead of being 3 × the mean. The service-time variability
+  c² is one estimated constant per product, or the scenario's dial; at c² = 1
+  the mean is untouched. Arithmetic and derivation in ``tail.py``.
+
 * **Flash write amplification** (optional, ``Scenario.flash``): on a flash
   pool the live fraction of flash sets how many pages the log programs per
   host page, which raises the cost of a write in the knee and wears the
@@ -39,6 +44,7 @@ from .flash import (
     wa_fifo,
     write_cost_factor,
 )
+from .tail import p_response, queue_factor as pk_queue_factor
 from .models import (
     LogEntry,
     Scenario,
@@ -59,6 +65,9 @@ def media_latency_ms(cfg: StorageConfig) -> float:
         "nvme": C("lat_nvme_ms"),
         "ssd": C("lat_ssd_ms"),
         "hdd": C("lat_hdd_ms"),
+        # QLC is NVMe to the host: Dell claims "the same ultra-fast NVMe
+        # performance, sub-millisecond latency" as its TLC models (DCI-087).
+        "qlc": C("lat_nvme_ms"),
     }[cfg.drive_class]
 
 
@@ -130,7 +139,14 @@ def flash_pe_cycles(scenario: Scenario) -> float:
     f = scenario.flash
     if f is not None and f.pe_cycles is not None:
         return float(f.pe_cycles)
-    return C("flash_pe_cycles")
+    return default_pe_cycles(scenario.config.drive_class)
+
+
+def default_pe_cycles(drive_class: str) -> float:
+    """The rated-cycles constant for a drive class: QLC has its own (an
+    estimate from another maker's datasheet, DCI-087); every other flash
+    class uses the TLC-class figure."""
+    return C("flash_pe_cycles_qlc") if drive_class == "qlc" else C("flash_pe_cycles")
 
 
 def wa_at_used_pct(used_pct: float, overprovision: float) -> float:
@@ -138,6 +154,14 @@ def wa_at_used_pct(used_pct: float, overprovision: float) -> float:
     return wa_fifo(
         live_fraction(used_pct, overprovision), C("alpha_floor"), C("alpha_clamp"),
     )
+
+
+def service_scv(scenario: Scenario) -> float:
+    """Service-time variability c² in force: the scenario's dial or the
+    product's constant."""
+    if scenario.service_scv is not None:
+        return scenario.service_scv
+    return C(f"service_scv_{scenario.config.product}")
 
 
 def _fmt_hours(h: float) -> str:
@@ -189,6 +213,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     wa_ref = wa_at_used_pct(C("wa_reference_used_pct"), flash_op) if flash_on else 1.0
     wa_logged: set[str] = set()
     wear_pct = 0.0
+
+    # The tail model: off ("fixed") unless the scenario asks.
+    pk_tail = scenario.queue_tail == "pk"
+    scv = service_scv(scenario)
 
     steps = int(scenario.duration_h / DT_H)
     for step in range(steps + 1):
@@ -319,14 +347,39 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             service = hit * C("cache_hit_lat_ms") + (1 - hit) * media_latency_ms(cfg)
             if p == "objectscale":
                 service += 2.0  # object stack: ms-class floor, and that's fine
-            lat = service / (1.0 - rho_c)
+            if pk_tail and scv != 1.0:
+                # Pollaczek-Khinchine mean; equal to the line below at c² = 1.
+                queue_factor = pk_queue_factor(max(rho_c, 0.0), scv)
+                lat = service * queue_factor
+            else:
+                queue_factor = 1.0 / (1.0 - rho_c)
+                lat = service / (1.0 - rho_c)
+            rebuild_factor = 1.0
             if rebuild_gb_left > 0 or t <= rebalance_until_h:
+                rebuild_factor = C("rebuild_latency_penalty")
                 lat *= C("rebuild_latency_penalty")
             srdf_ms = 0.0
+            srdf_hold_ms = 0.0   # what one write waits; srdf_ms is its mean over the mix
             if p == "powermax" and cfg.srdf == "sync":
+                srdf_hold_ms = cfg.distance_km * C("srdf_ms_per_km") * 2.0
                 srdf_ms = cfg.distance_km * C("srdf_ms_per_km") * 2.0 * write_frac
                 lat += srdf_ms
             lat += blip_ms
+            # The milliseconds that are added, not multiplied (DCI-086).
+            added_ms = srdf_ms + blip_ms
+            if pk_tail:
+                # Same three parts as the mean: the rebuild factor scales the
+                # queue, only writes wait for the SRDF round trip, and the
+                # blip lands on every request this hour.
+                p99 = p_response(
+                    service, max(rho_c, 0.0), scv,   # a negative burst value can make demand negative
+                    scale=rebuild_factor,
+                    hold=srdf_hold_ms,
+                    hold_fraction=write_frac,
+                    shift=blip_ms,
+                )
+            else:
+                p99 = lat * C("p99_multiplier")
             blip_ms *= pow(0.5, DT_H / C("blip_decay_h"))
             delivered_k = min(demand_k, cap_k)
             saturated = demand_k > cap_k
@@ -411,6 +464,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             rho = 0.0
             hit = 0.0
             lat = 0.0
+            p99 = 0.0
+            service = 0.0
+            queue_factor = 0.0
+            rebuild_factor = 0.0
+            added_ms = 0.0
             srdf_ms = 0.0
             rpo_s = 0.0
             delivered_k = 0.0
@@ -522,7 +580,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             iops_demand_k=round(demand_k, 1),
             throughput_gbs=round(throughput, 2),
             latency_ms=round(lat, 3),
-            p99_ms=round(lat * C("p99_multiplier"), 3),
+            p99_ms=round(p99, 3),
             utilization_pct=round(util_pct, 1),
             cache_hit_pct=round(100 * hit, 1),
             saturated=saturated,
@@ -556,6 +614,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 if wear and wear.years_to_rated_wear is not None else None
             ),
             wear_pct=round(wear_pct, 5),
+            service_ms=round(service, 6),
+            queue_factor=round(queue_factor, 6),
+            rebuild_factor=rebuild_factor,
+            added_ms=round(added_ms, 6),
+            rho_clamp=C("rho_clamp") if online else 0.0,
         )
         trace.append(state)
 

@@ -493,7 +493,24 @@ NODE_ADD_ANATOMY = ANATOMY.model_copy(
     }
 )
 
+# --- The six-host map for the maintenance-six-hosts scenario (DCI-129):
+# the same additive copy, two more identical nodes. Six is where vSAN ESA's
+# RAID-5 layout changes from 2+1 to 4+1, which that trace is about.
+SIX_HOST_ANATOMY = ANATOMY.model_copy(
+    update={
+        "id": "vxrail-six-hosts",
+        "name": "VxRail six-node cluster",
+        "form_factor": "6× 1U/2U HCI nodes + redundant top-of-rack fabric",
+        "height": 92,
+        "regions": [*ANATOMY.regions, *_node(5, 65), *_node(6, 79)],
+    }
+)
+
 ANATOMIES = {
     "first-run": ANATOMY,
     "node-add-mismatch": NODE_ADD_ANATOMY,
+    # The four-host maintenance traces happen on the first-run map.
+    "maintenance": ANATOMY,
+    "too-full": ANATOMY,
+    "maintenance-six-hosts": SIX_HOST_ANATOMY,
 }

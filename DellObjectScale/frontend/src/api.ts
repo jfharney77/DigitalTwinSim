@@ -4,6 +4,7 @@ import type {
   CatalogCategory,
   ObjectAnatomy,
   ObjectResponse,
+  ReadTailResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -51,5 +52,12 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchCounterfactual(): Promise<Counterfactual> {
   const r = await apiFetch(url("/counterfactual"));
   if (!r.ok) throw new Error(`counterfactual ${r.status}`);
+  return r.json();
+}
+
+// DCI-138: the read-tail panel's grid. Carries no leveled prose.
+export async function fetchReadTail(): Promise<ReadTailResponse> {
+  const r = await apiFetch(`${BASE}/readtail`);
+  if (!r.ok) throw new Error(`readtail ${r.status}`);
   return r.json();
 }

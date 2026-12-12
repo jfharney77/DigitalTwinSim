@@ -10,11 +10,19 @@ not dice, so every run is reproducible.
 Identities asserted in the tests, house style:
 
 * **Power balance, every tick**: gpu + fabric + storage + other == IT MW,
-  and facility MW == IT × PUE. The power cap keeps facility ≤ budget by
-  clamping GPU utilization — load shedding as arithmetic, not adjectives.
-* **Throughput coupling**: tokens/s = GPUs × per-GPU rate × utilization,
-  where utilization = data availability × fabric efficiency × (1 −
-  checkpoint tax) × ramp. Undersized storage therefore *emerges* as
+  and facility MW == IT × PUE. The power cap keeps facility ≤ budget —
+  load shedding as arithmetic, not adjectives.
+* **The cap acts through the clock** (``cap_mode = "clock"``, the default,
+  DCI-084): GPU dynamic power goes as clock**alpha (``dvfs_exponent``), so
+  the engine solves the clock fraction phi that puts the facility on the
+  budget and keeps the offered work; tokens slow by ``1 / ((1 − m)/phi +
+  m)`` with m the job's memory-bound share. Only under the clock floor
+  (``clock_floor_fraction``) does it shed utilization as well.
+  ``cap_mode = "utilization"`` is the older linear model: utilization is
+  clamped and tokens fall one for one with the dynamic watts removed.
+* **Throughput coupling**: tokens/s = GPUs × per-GPU rate × utilization ×
+  clock speed, where utilization = data availability × fabric efficiency ×
+  (1 − checkpoint tax) × ramp. Undersized storage therefore *emerges* as
   GPU-idle-due-to-data %, the dashboard's hero number.
 * **A stalled GPU is not a dark GPU**: a GPU waiting for data busy-waits in
   its dataloader and collectives, so most of the utilization it demanded
@@ -33,11 +41,16 @@ in the sibling Physics* apps.
 
 from __future__ import annotations
 
+import math
+
+from . import ser
 from .constants import value as C
+from .dvfs import clock_fraction, speed
 from .models import (
     LogEntry,
     Scenario,
     SimState,
+    SoftErrorReport,
     Summary,
 )
 
@@ -68,6 +81,71 @@ def rollback_phrase(rolled_b: float) -> str:
     return f"rolled back {rolled_b:.2f} B tokens"
 
 
+def soft_error_report(scenario: Scenario) -> SoftErrorReport | None:
+    """The soft-error arithmetic for this build (DCI-073), or None when the
+    switch is off. Pure: the panel's numbers come from ``ser.py``."""
+    se = scenario.config.soft_errors
+    if not se.enabled:
+        return None
+    cfg, job = scenario.config, scenario.job
+    n = cfg.compute.racks * cfg.compute.gpus_per_rack
+    site = se.site
+    rates = ser.structure_rates(ser.ILLUSTRATIVE_GPU, site.altitude_m,
+                                site.geomag_factor, site.solar_factor)
+    due_h, sdc_h = ser.cluster_rates(rates, n, se.benign_fraction)
+    m_hw = cfg.resilience.gpu_mtbf_h / max(n, 1)
+    m_tot = ser.m_total(m_hw, due_h)
+    t_ckpt = (job.state_gb_per_gpu * n / max(cfg.data.storage_gbps, 1e-9)) / 3600.0
+    period = cfg.resilience.checkpoint_interval_min / 60.0 + t_ckpt
+    pol = se.verify
+    q = ser.q_from_table(pol.detector, se.post_reduction_share, se.large_magnitude_share)
+    # Replay re-runs one checkpoint period to compare: it costs that period.
+    cost_h = period if pol.detector == "replay" else pol.cost_s / 3600.0
+    window = pol.every_k_checkpoints * period
+    blind = q <= 0.0
+    opt = None if blind else ser.verify_optimum(period, cost_h, sdc_h, q)
+    keep = None if blind else ser.retention(q)
+    train_h = max(scenario.duration_h - _train_start(scenario), 0)
+    windows = int(train_h // window) if window > 0 else 0
+    note = (
+        "This check cannot find this fault: every silent corruption it could "
+        "see lands before the all-reduce, where all replicas agree."
+        if blind else
+        "DUE joins the crash arithmetic; SDC is bounded by verification, "
+        "not by checkpoints. Per-structure rates are illustrative."
+    )
+    return SoftErrorReport(
+        altitude_m=site.altitude_m,
+        flux_n_cm2_h=round(ser.flux(site.altitude_m, site.geomag_factor, site.solar_factor), 3),
+        f_alt=round(ser.f_alt(site.altitude_m), 3),
+        raw_fit_gpu=round(rates.raw_fit, 1),
+        due_fit_gpu=round(rates.due_fit, 2),
+        sdc_fit_gpu=round(rates.sdc_fit, 2),
+        cluster_due_every_h=round(1.0 / due_h, 1) if due_h > 0 else 0.0,
+        cluster_sdc_every_h=round(1.0 / sdc_h, 1) if sdc_h > 0 else 0.0,
+        m_hw_h=round(m_hw, 3),
+        m_total_h=round(m_tot, 3),
+        interval_min=round(ser.interval_min(t_ckpt, m_hw), 2),
+        interval_with_due_min=round(ser.interval_min(t_ckpt, m_tot), 2),
+        q=round(q, 4),
+        detector_blind=blind,
+        v_star_h=None if opt is None or opt["v_star_h"] == float("inf") else round(opt["v_star_h"], 2),
+        k_star=None if opt is None else int(opt["k_star"]),
+        window_h=round(window, 3),
+        sdc_waste_pct=None if blind else round(100.0 * ser.sdc_waste(window, cost_h, sdc_h, q), 4),
+        sdc_waste_best_pct=None if opt is None else round(100.0 * opt["waste"], 4),
+        keep_needed=keep,
+        keep_ok=keep is not None and pol.keep_verified >= keep,
+        escape_prob=round(ser.escape_prob(q, windows), 4),
+        note=note,
+    )
+
+
+def _train_start(scenario: Scenario) -> int:
+    racks = scenario.config.compute.racks
+    return int(C("procure_h")) + int(round(racks * C("install_h_per_rack"))) + int(C("bringup_h"))
+
+
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
     cfg = scenario.config
     job = scenario.job
@@ -76,6 +154,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     n_gpus = cfg.compute.racks * cfg.compute.gpus_per_rack
     peak_w = float(cfg.compute.gpu_peak_w)
     idle_w = C("gpu_idle_fraction") * peak_w
+    alpha = C("dvfs_exponent")
+    phi_floor = C("clock_floor_fraction")
+    clock_cap = cfg.facility.cap_mode == "clock"
 
     # Timeline boundaries (hours).
     procure_end = int(C("procure_h"))
@@ -88,6 +169,36 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     interval_h = cfg.resilience.checkpoint_interval_min / 60.0
     restart_h = cfg.resilience.restart_min / 60.0
     mtbf_cluster_h = cfg.resilience.gpu_mtbf_h / max(n_gpus, 1)
+    # DCI-073, behind the switch: detected-uncorrectable soft errors crash
+    # the job like hardware does (1/M = 1/M_hw + N lambda_DUE); silent ones
+    # arrive on their own cadence and are found only by verification.
+    se = cfg.soft_errors
+    sdc_on = se.enabled
+    if sdc_on:
+        rates = ser.structure_rates(ser.ILLUSTRATIVE_GPU, se.site.altitude_m,
+                                    se.site.geomag_factor, se.site.solar_factor)
+        due_n, sdc_n = ser.cluster_rates(rates, n_gpus, se.benign_fraction)
+        # ser.py works in plain numbers; per hour of the tick from here on.
+        due_per_h = due_n / DT_H
+        sdc_per_h = sdc_n / DT_H
+        mtbf_cluster_h = ser.m_total(mtbf_cluster_h, due_per_h)
+        q_check = ser.q_from_table(se.verify.detector, se.post_reduction_share,
+                                   se.large_magnitude_share)
+        verify_k = se.verify.every_k_checkpoints
+        # Deterministic stand-in for the geometric number of checks: ceil(1/q).
+        checks_to_find = math.ceil(1.0 / q_check - 1e-9) if q_check > 0 else 0
+        # Seconds over 3600, the same expression the checkpoint write uses.
+        sdc_cost_h = se.verify.cost_s / 3600.0
+    else:
+        sdc_per_h = 0.0
+        q_check = 0.0
+        verify_k = 1
+        checks_to_find = 0
+        sdc_cost_h = 0.0
+    next_sdc_h = float("inf")
+    sdc_events = sdc_detected = sdc_escaped = 0
+    sdc_pending: list[tuple[float, int]] = []   # (detection hour, landing window)
+    window_tokens: dict[int, float] = {}         # tokens at each verification window's start
 
     capex_usd_per_h = (
         cfg.compute.racks * cfg.costs.capex_musd_per_rack * 1e6
@@ -103,6 +214,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     tokens_at_ckpt = 0.0
     last_ckpt_index = -1
     next_failure_h = train_start + mtbf_cluster_h
+    window_h = verify_k * interval_h
+    if sdc_on and sdc_per_h > 0:
+        next_sdc_h = train_start + 1.0 / sdc_per_h
     failures = 0
     cost_usd = 0.0
     power_capped_hours = 0
@@ -202,6 +316,39 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                              f"{cfg.resilience.restart_min} min restart"),
                 ))
 
+            # Silent corruption (DCI-073): it lands unannounced; the check at
+            # the end of a later window finds it after ceil(1/q) checks and the
+            # job rolls back to the start of the window it landed in.
+            if sdc_on and t >= next_sdc_h:
+                sdc_events += 1
+                w = int((next_sdc_h - train_start) / window_h)
+                next_sdc_h += 1.0 / sdc_per_h
+                if checks_to_find > 0:
+                    sdc_pending.append((train_start + (w + checks_to_find) * window_h, w))
+                    log.append(LogEntry(
+                        t_h=t, severity="info",
+                        message="(ground truth: a silent data corruption landed — nothing announced it)",
+                    ))
+                else:
+                    sdc_escaped += 1
+                    log.append(LogEntry(
+                        t_h=t, severity="warning",
+                        message=("Silent data corruption landed — this check "
+                                 f"({se.verify.detector}) cannot find it"),
+                    ))
+            for due_t, w in [p for p in sdc_pending if t >= p[0]]:
+                sdc_pending.remove((due_t, w))
+                sdc_detected += 1
+                back = window_tokens.get(w, tokens_at_ckpt)
+                rolled = (tokens_total - back) / 1e9
+                tokens_total = back
+                tokens_at_ckpt = back
+                log.append(LogEntry(
+                    t_h=t, severity="warning",
+                    message=(f"Verification found silent corruption — rolled back to the "
+                             f"last clean verified checkpoint ({rolled:.1f} B tokens)"),
+                ))
+
             demand_gbps = online * job.data_gbps_per_gpu
             data_util = 1.0 if demand_gbps <= 0 else min(1.0, supply_gbps / demand_gbps)
 
@@ -210,6 +357,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             state_gb = job.state_gb_per_gpu * online
             t_ckpt_h = (state_gb / max(supply_gbps, 1e-9)) / 3600.0
             ckpt_frac = t_ckpt_h / (interval_h + t_ckpt_h)
+            if sdc_on and window_h > 0:
+                # The verification tax: c seconds per window.
+                ckpt_frac = min(1.0, ckpt_frac + sdc_cost_h / window_h)
 
             ramp_t = (t - train_start) / max(job.ramp_h, 1)
             ramp = min(1.0, C("ramp_floor") + (1.0 - C("ramp_floor")) * ramp_t)
@@ -233,9 +383,13 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         fixed_mw = fabric_mw + storage_mw
         of = C("other_it_fraction")
 
-        def it_of(u: float) -> tuple[float, float, float]:
-            # u is token utilization; min() only guards float noise.
+        def it_of(u: float, phi: float = 1.0) -> tuple[float, float, float]:
+            # u is token utilization; min() only guards float noise. The
+            # clock scales the dynamic part only, and only when phi < 1, so
+            # an uncapped hour is the same arithmetic as before the clock.
             pu = min(1.0, u * power_k)
+            if phi < 1.0:
+                pu *= phi ** alpha
             gpu_mw = online * (idle_w + (peak_w - idle_w) * pu) / 1e6
             other_mw = of * (gpu_mw + fixed_mw)
             return gpu_mw, other_mw, (gpu_mw + fixed_mw + other_mw)
@@ -244,16 +398,36 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         facility_mw = it_mw * pue
         capped = False
         u = u0
+        phi = 1.0
         if facility_mw > cfg.facility.mw_budget and online > 0:
-            # Shed load: solve u_max so facility == budget.
+            # Shed load so facility == budget. The budget solve is the same
+            # in both modes; they differ in what gives.
             it_allowed = cfg.facility.mw_budget / pue
             gpu_allowed = it_allowed / (1.0 + of) - fixed_mw
-            u_max = (gpu_allowed * 1e6 / online - idle_w) / (peak_w - idle_w) / power_k
-            u_capped = max(0.0, min(u0, u_max))
-            if u_capped < u0:
-                capped = True
-                u = u_capped
-                gpu_mw, other_mw, it_mw = it_of(u)
+            dyn_allowed_w = gpu_allowed * 1e6 / online - idle_w
+            if clock_cap:
+                # Clock first, holding the offered work u0.
+                pu0 = min(1.0, u0 * power_k)
+                clamp = dyn_allowed_w / ((peak_w - idle_w) * pu0) if pu0 > 0 else 1.0
+                if clamp < 1.0:
+                    capped = True
+                    phi_star = clock_fraction(clamp, alpha) if clamp > 0 else 0.0
+                    if phi_star >= phi_floor:
+                        phi = phi_star
+                    else:
+                        # At the clock floor; shed the rest by utilization.
+                        phi = phi_floor
+                        u_max = (dyn_allowed_w / (peak_w - idle_w) / power_k
+                                 / (phi_floor ** alpha))
+                        u = max(0.0, min(u0, u_max))
+            else:
+                u_max = dyn_allowed_w / (peak_w - idle_w) / power_k
+                u_capped = max(0.0, min(u0, u_max))
+                if u_capped < u0:
+                    capped = True
+                    u = u_capped
+            if capped:
+                gpu_mw, other_mw, it_mw = it_of(u, phi)
                 facility_mw = it_mw * pue
                 if phase == "train":
                     power_capped_hours += 1
@@ -277,6 +451,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
         # --- Tokens ---------------------------------------------------------
         tokens_per_s = online * job.tokens_per_gpu_s * u if phase == "train" else 0.0
+        if phi < 1.0:
+            tokens_per_s *= speed(phi, job.mem_bound_fraction)
         tokens_total += tokens_per_s * 3600.0 * DT_H
         if ttft_h < 0 and tokens_per_s > 0:
             ttft_h = t
@@ -289,6 +465,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             if ckpt_index > last_ckpt_index:
                 last_ckpt_index = ckpt_index
                 tokens_at_ckpt = tokens_total
+            if sdc_on and window_h > 0:
+                w = int((t - train_start) / window_h)
+                if w not in window_tokens:
+                    window_tokens[w] = tokens_total
 
         # --- Cost -------------------------------------------------------------
         cost_usd += (facility_mw * 1000.0 * cfg.costs.usd_per_kwh + capex_usd_per_h) * DT_H
@@ -367,6 +547,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             it_mw=round(it_mw, 4),
             mw_budget=cfg.facility.mw_budget,
             power_capped=capped,
+            clock_fraction=round(phi, 4),
             failures_cum=failures,
             cost_usd_m=round(cost_usd / 1e6, 3),
             region_status=region_status,
@@ -384,5 +565,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         peak_facility_mw=round(peak_facility, 3),
         failures=failures,
         power_capped_hours=power_capped_hours,
+        sdc_events=sdc_events if sdc_on else None,
+        sdc_detected=sdc_detected if sdc_on else None,
+        sdc_escaped=(sdc_escaped + len(sdc_pending)) if sdc_on else None,
     )
     return trace, log, summary

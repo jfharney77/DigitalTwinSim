@@ -1,6 +1,6 @@
 """The narrated tour of NVIDIA Dynamo-Triton's dynamic batcher — pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: eight beats
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats
 that follow one arrival sequence through one model configured two ways. The
 frontend player owns the clock; nothing here knows about time, IO or the web
 (AST-checked in ``tests/test_tour.py``, the same rule as ``engine.py``).
@@ -467,6 +467,57 @@ def build_tour(anatomy: PipelineAnatomy) -> Tour:
             layer_reveal=_EXECUTION,
             trace_cursor=10,
             duration_ms=28_000,
+        ),
+        TourStep(
+            id="writes-without-waiting",
+            title="For a model that writes, the batch should not wait for its longest reply",
+            script=L(
+                novice=(
+                    "Every request in this trace is answered in one go. "
+                    "A chatbot's model is different: it writes its answer "
+                    "one small piece at a time, one trip through the GPU "
+                    "per piece, and one answer can be thirty times longer "
+                    "than another. If a group of eight answers is started "
+                    "together and nothing new may join until the longest "
+                    "is finished, seats sit empty: in this twin's example "
+                    "the GPU uses 58 of every 100 seats it offers. A short "
+                    "answer then spends most of its time waiting behind "
+                    "other groups' long ones, about nine times longer "
+                    "than it needs. Triton's TensorRT-LLM backend has a "
+                    "setting for this, in-flight batching, where a waiting "
+                    "request takes a seat the moment one is free. The "
+                    "model and the answer lengths are illustrative, and "
+                    "the time to read the prompt is left out. The "
+                    "Generate page shows both."
+                ),
+                standard=(
+                    "Everything in this trace is one execution per "
+                    "request. A model that generates runs one decode step "
+                    "per token, and replies here range from 16 to 512 "
+                    "tokens. Held until its longest reply finishes, a "
+                    "batch of 8 uses 58% of its slot-steps, and at 85% "
+                    "load a reply of 64 tokens or fewer takes 1.83 s end "
+                    "to end against 0.20 s when TensorRT-LLM's "
+                    "batching_strategy is inflight_fused_batching, which "
+                    "lets finished sequences leave and queued requests "
+                    "join at every step: 1.70 times the tokens per "
+                    "second, saturated. NVIDIA names the setting; reading "
+                    "V1 as run to completion, the model shape and the "
+                    "lengths are this twin's, and prefill is not "
+                    "modelled. The Generate page has the tables and the "
+                    "slot strip."
+                ),
+                expert=(
+                    "Generative decode: V1 (read as run to completion) "
+                    "58% occupancy at B=8; in flight 1.70x tokens/s, short "
+                    "replies 1.83 s → 0.20 s. Prefill not modelled."
+                ),
+            ),
+            camera=frame("queue", "batcher", "instance", "gpu"),
+            region_ids=["batcher", "instance", "gpu"],
+            layer_reveal=_EXECUTION,
+            trace_cursor=10,
+            duration_ms=30_000,
         ),
         TourStep(
             id="ledgers-closed",

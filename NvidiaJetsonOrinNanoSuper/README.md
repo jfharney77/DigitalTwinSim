@@ -132,6 +132,36 @@ interpolation; the 15 W beat and the signature beat light the same hardware;
 the longest stage, the switch and the memory each get a beat; the uncapped
 row is never lit.
 
+## What the map draws at each step (DCI-141)
+
+On the trace page the map is given the step and the mode table, and draws
+two layers on top of its regions. The tour's map is not given them and
+draws as before.
+
+- **Clock bars in each mode row.** Three bars per row (CPU, GPU, memory),
+  each as long as the row's cap over the largest cap in its column among
+  the three drawn rows (MAXN SUPER's 1,728, 1,020 and 3,199 MHz). The row
+  in force is lit and the other two are dimmed. The 25 W row's CPU bar is
+  shorter than the 15 W row's (1,344 against 1,497.6 MHz) and its GPU and
+  memory bars are longer. The caps are NVIDIA's table. MAXN SUPER is
+  labelled "no budget"; its bars are the table's figures, and the file
+  `nvpmodel` reads leaves that row uncapped (-1). Below 760 px only the lit
+  row keeps its bars.
+- **A watt bucket beside the module.** The module's full height is 25 W.
+  The rim is the row's budget, so the 15 W rim sits lower. Four segments
+  (CPU, GPU, memory, the rest of the SoC) stack to `moduleWatts`, and the
+  space up to the rim is hatched and is `headroomWatts`. The split between
+  the four is illustrative, and the caption under the bucket says so. No
+  bucket is drawn while the kit is off.
+
+The arithmetic is in `frontend/src/kitGlyphs.ts` (`clockBars`,
+`wattBucket`; the second throws when the four columns miss `moduleWatts` by
+more than 0.05 W). `cd frontend && npm test` runs `node --test` over
+`frontend/test/`: the helper against every step of both traces, and
+`KitView` rendered to markup with and without the step.
+`frontend/test/fixtures/kit.json` is saved from the backend, and
+`backend/tests/test_frontend_fixture.py` fails when it is stale.
+
 ## When it goes wrong: `model-does-not-fit`
 
 `GET /api/powermode?scenario=model-does-not-fit` (listed by

@@ -16,6 +16,7 @@ from .models import (
     PageIntro,
     Term,
     Scenario,
+    Shell,
     SimEvent,
     Workload,
     WorkloadPreset,
@@ -48,6 +49,34 @@ PROMAX_GPU = DeviceConfig(
     npu=False, ram_gb=64, nvme_count=2, battery_wh=96, charger_w=280,
 )
 
+# Dell Pro Max 14 (MC14250), DCI-157: the same build on the two USB-C
+# adapters Dell lists for it, so the comparison is a buying decision. 72 Wh is
+# dell.com's; the sustained CPU (45 W) and configured GPU (50 W, inside
+# NVIDIA's 35-75 W) are estimates, and the adapters are DCI-157's reading of a
+# spec sheet this build could not re-read. Every figure and its source is in
+# app/pm14.py. The product is "promax" because the simulator's Pro Max map is
+# the only workstation interior it has; its chassis budget is a 16-inch one.
+PM14_100W = DeviceConfig(
+    product="promax", form_factor="laptop", cpu_pl1_w=45, gpu_tgp_w=50,
+    npu=False, ram_gb=32, nvme_count=1, battery_wh=72, charger_w=100,
+)
+PM14_130W = PM14_100W.model_copy(update={"charger_w": 130})
+
+# Two hypothetical shells on the Alienware 16 build's silicon (DCI-105). They
+# say nothing about any Dell product: Dell's Alienware laptop page
+# (https://www.dell.com/en-us/gaming/alienware-laptops, read 2026-12-09) names "anodized aluminum and magnesium alloy" for the range
+# without saying which part is which, and no page read for this model states
+# a palm-rest or underside material, so every product preset above keeps
+# shell "not-stated".
+SHELL_ALUMINIUM = AW_LAPTOP.model_copy(update={
+    "shell": Shell(palm_rest="aluminium", underside="aluminium"),
+    "skin_cap_mode": "contact",
+})
+SHELL_ABS = AW_LAPTOP.model_copy(update={
+    "shell": Shell(palm_rest="abs", underside="abs"),
+    "skin_cap_mode": "contact",
+})
+
 CONFIG_PRESETS = [
     ConfigPreset(id="aw-laptop", compare_preset_id="aw-desktop", name="Alienware 16 laptop", config=AW_LAPTOP,
                  blurb="55 W CPU, 140 W GPU, 90 Wh — the mainstream gaming laptop."),
@@ -59,6 +88,14 @@ CONFIG_PRESETS = [
                  blurb="Workstation with the discrete NPU card. Dell ships the card in place of the discrete GPU; this model keeps both so one machine can run the comparison."),
     ConfigPreset(id="promax-gpu", name="Pro Max Plus (GPU only)", config=PROMAX_GPU,
                  blurb="Same workstation without the NPU — the honest contrast."),
+    ConfigPreset(id="pm14-100w", compare_preset_id="pm14-130w", name="Pro Max 14 · 100 W adapter", config=PM14_100W,
+                 blurb="Dell Pro Max 14 (MC14250): 72 Wh, RTX PRO 500, on the smaller of its two USB-C adapters. CPU and GPU limits are estimates."),
+    ConfigPreset(id="pm14-130w", compare_preset_id="pm14-100w", name="Pro Max 14 · 130 W adapter", config=PM14_130W,
+                 blurb="The same Pro Max 14 on the 130 W adapter: only the adapter differs."),
+    ConfigPreset(id="shell-aluminium", compare_preset_id="shell-abs", name="Aluminium shell (illustrative)", config=SHELL_ALUMINIUM,
+                 blurb="The Alienware 16 build's silicon in a hypothetical aluminium shell, with the skin cap set on what the hand feels. Not a statement about any Dell product."),
+    ConfigPreset(id="shell-abs", compare_preset_id="shell-aluminium", name="ABS plastic shell (illustrative)", config=SHELL_ABS,
+                 blurb="The same silicon in a hypothetical ABS plastic shell, with the skin cap set on what the hand feels. Not a statement about any Dell product."),
 ]
 
 # --- Workload presets (spec 07) --------------------------------------------
@@ -184,8 +221,13 @@ GUIDED_SCENARIOS = [
                     "and to keep them safe the machine lowers how much "
                     "power they may draw. The result is a trade you can "
                     "read on two meters at once: the noise number falls, "
-                    "and the frame counter falls with it. Silence is a "
-                    "setting, and it has a price in frames."
+                    "and the frame counter falls with it. Here the fans "
+                    "drop from about half speed to about 40%, and the "
+                    "meter goes from about 37 to about 32 dB(A). A fan "
+                    "gets quiet quickly as it slows: halving fan speed "
+                    "cuts about 15 dB, and 10 dB sounds roughly half as "
+                    "loud. Silence is a setting, and it has a price in "
+                    "frames."
                 ),
                 standard=(
                     "AAA load; quiet mode engages at t=300 s, capping "
@@ -195,12 +237,21 @@ GUIDED_SCENARIOS = [
                     "GPU watts — therefore FPS — fall. Watch dB(A) and "
                     "FPS move together: acoustics is a first-class "
                     "output on a client device, and this scenario "
-                    "prices it."
+                    "prices it. Fan noise follows the fan law, "
+                    "52 + 50·log10(speed) dB(A), added to a 20 dB(A) "
+                    "room as energy, so halving fan speed cuts about "
+                    "15 dB. In this run the fans settle near 50% "
+                    "(about 37 dB(A)) before the switch and near 40% "
+                    "(about 32) after it, about 5 dB. The cap itself, "
+                    "55%, reads 39 against 52 at full speed: 13 dB is "
+                    "the most quiet mode can buy. The slope is an "
+                    "estimate."
                 ),
                 expert=(
                     "Quiet at t=300: fan cap + budget ×0.62 → hotter "
                     "silicon → clipped watts → FPS. dB(A) and FPS are "
-                    "one trade."
+                    "one trade: ~37 → ~32 dB(A) here; fan law, "
+                    "−15 dB per halving."
                 ),
             ),
         ],
@@ -240,6 +291,41 @@ GUIDED_SCENARIOS = [
                     "180 W brick vs ~280 W draw: hybrid deficit from "
                     "the pack, plugged in. Identity holds; battery "
                     "falls anyway."
+                ),
+            ),
+            L(
+                novice=(
+                    "Look at the two bars under the picture of the "
+                    "laptop. The top bar is where the watts go: the "
+                    "processor, the graphics chip, the fans and "
+                    "everything else. The bottom bar is where they "
+                    "come from. Once the game starts, the charger's "
+                    "part of the bottom bar stops at a white tick, "
+                    "which is all a 180-watt charger can give, and a "
+                    "second part in a warning colour carries on past "
+                    "it. That second part is the battery, and the "
+                    "label beside it says it is helping the charger. "
+                    "The two bars always end at the same place, "
+                    "because every watt used has to come from "
+                    "somewhere."
+                ),
+                standard=(
+                    "The supply bar under the map draws the identity. "
+                    "Its lower row is the sources and its upper row "
+                    "the loads, on one watt scale, and the two rows "
+                    "are the same length on every tick. After t=180 s "
+                    "the charger's segment ends at the tick marking "
+                    "its 180 W rating and the battery's segment, in "
+                    "the warning colour, extends past it: about 76 W "
+                    "at t=300 s, some 42% of the charger's length. "
+                    "The same colour marks the part of the GPU's load "
+                    "the pack is paying for."
+                ),
+                expert=(
+                    "Supply bar: sources under loads, one scale, equal "
+                    "length every tick. Charger stops at its 180 W "
+                    "tick; the pack's segment runs past it (~76 W at "
+                    "t=300 s)."
                 ),
             ),
         ],
@@ -310,6 +396,37 @@ GUIDED_SCENARIOS = [
                     "leg: tok/s, system W, dB(A), tok/J at the engine "
                     "and at the system. Compare after each boost "
                     "window closes."
+                ),
+            ),
+            L(
+                novice=(
+                    "At the very start, watch the thin bar along the "
+                    "top edge of the processor on the picture. It "
+                    "starts full and empties over about 28 seconds. "
+                    "While it has anything left, the processor is "
+                    "allowed extra power for a quick start, and the "
+                    "watt figure inside it reads 88. The moment the "
+                    "bar is empty the figure shows the drop, from 88 "
+                    "watts to 55, though the processor's colour has "
+                    "hardly changed, because heat follows power "
+                    "slowly. The 28 seconds is this simulator's "
+                    "estimate, not a figure measured on this laptop."
+                ),
+                standard=(
+                    "The bar on the CPU zone's top edge is the PL2 "
+                    "window: full on the load step, draining one "
+                    "second per tick, empty at about 28 s (an "
+                    "estimate, constants.py pl2_tau_s, as is the 1.6× "
+                    "multiplier, pl2_multiplier). On the tick it "
+                    "empties the CPU's watt label shows the step, 88 "
+                    "to 55 W, for three ticks. The zone's colour "
+                    "barely moves at that instant, since temperature "
+                    "lags power by the zone's time constant."
+                ),
+                expert=(
+                    "CPU top-edge bar = PL2 window, about 28 s "
+                    "(pl2_tau_s, an estimate). Empty at t=28: label "
+                    "steps 88 to 55 W; colour lags by the thermal τ."
                 ),
             ),
         ],
@@ -384,11 +501,11 @@ GUIDED_SCENARIOS = [
                 standard=(
                     "GPU inference to t=400 s, then the same load on "
                     "the NPU. The GPU leg drives ~130 W of system draw "
-                    "and holds the fans near 40% and ~29 dB(A) after a "
+                    "and holds the fans near 42% and ~33 dB(A) after a "
                     "louder burst at the start; the NPU leg drops draw "
                     "by about 40% and lets the fans fall to the floor "
-                    "at ~25 dB(A), with tokens/s down by about a "
-                    "quarter. dB(A) is the instrument to watch: the "
+                    "at ~22 dB(A), barely above the 20 dB(A) room, "
+                    "with tokens/s down by about a quarter. dB(A) is the instrument to watch: the "
                     "NPU's efficiency shows up as silence before it "
                     "shows up on any battery gauge."
                 ),
@@ -405,6 +522,141 @@ GUIDED_SCENARIOS = [
             duration_s=900,
             events=[SimEvent(at_s=400, action="set-workload", workload=LLM_NPU)],
         ),
+    ),
+    GuidedScenario(
+        id="same-heat-different-hand",
+        title="Same heat, different hand",
+        compare_preset_id="shell-abs",
+        narration=[
+            L(
+                novice=(
+                    "Two laptops with the same chips play the same game "
+                    "in a warm room, 28 °C. One has an aluminium case "
+                    "and the other a plastic one; both are made up for "
+                    "this lesson, and neither is a real Dell model. "
+                    "Their palm rests warm up together, degree for "
+                    "degree. What differs is what your hand feels. "
+                    "Metal passes heat into skin quickly, so a 46 °C "
+                    "aluminium palm rest feels like about 45 °C. "
+                    "Plastic passes it slowly, so the same 46 °C feels "
+                    "like about 37 °C at first touch. These two "
+                    "machines limit themselves on what the hand feels. "
+                    "About four minutes in, the aluminium one cuts its "
+                    "own power to stay touchable, and the plastic one "
+                    "never does. The plastic one runs on at full speed "
+                    "with a palm rest near 50 °C."
+                ),
+                standard=(
+                    "AAA load at 28 °C on two hypothetical shells, "
+                    "aluminium and ABS, with the skin cap set on "
+                    "contact temperature instead of surface "
+                    "temperature. On touch the interface settles at "
+                    "the effusivity-weighted mean, T = (e_s·T_s + "
+                    "e_skin·T_skin)/(e_s + e_skin) with e = √(kρc): "
+                    "aluminium at about 24,000 dominates skin at "
+                    "about 1,180, ABS at about 500 does not. The two "
+                    "runs are identical until t=238 s, surface about 46.6 °C "
+                    "on both; there the aluminium palm rest feels "
+                    "like 46 °C and its governor clamps, while the ABS "
+                    "one feels like 37 °C and runs on to a 49.5 °C "
+                    "surface at full power. The compare panel carries "
+                    "the ABS run. Skin is taken at 33 °C; the 46 °C "
+                    "cap on contact temperature is this model's "
+                    "single number, not a figure from a standard."
+                ),
+                expert=(
+                    "AAA, 28 °C, cap on contact temperature. Al and "
+                    "ABS identical to t=238 s (~46.6 °C surface); Al "
+                    "feels 46 → clamps, ABS feels 37 → never. "
+                    "e = √(kρc): 24,000 / 500 / skin 1,180."
+                ),
+            ),
+            L(
+                novice=(
+                    "The feels-like number is for a short touch, a "
+                    "few seconds up to a minute or two. Leave your "
+                    "hand on the plastic for longer and it slowly "
+                    "warms toward the real 50 °C, because the heat "
+                    "keeps arriving. That is why this simulator uses "
+                    "the real surface temperature, not the "
+                    "feels-like one, when the laptop is on a lap: a "
+                    "lap stays put for an hour. Read the two numbers "
+                    "on the palm rest in the picture, surface and "
+                    "feels, and watch them move apart on the plastic "
+                    "machine and stay together on the metal one."
+                ),
+                standard=(
+                    "The contact formula holds for seconds to a few "
+                    "minutes. Over a long contact the shell's finite "
+                    "thickness and the skin's blood flow take over "
+                    "and the interface drifts to the surface "
+                    "temperature, so the lap case is governed on the "
+                    "surface value in either mode. The map's skin "
+                    "zone shows both numbers, surface and feels. A "
+                    "UL brief on IEC 62368-1 gives 48 °C for metal "
+                    "and plastic alike when a part is held longer "
+                    "than a minute, and 51 °C against 60 °C for 10 s "
+                    "to 1 min: the material matters for a short "
+                    "touch and stops mattering for a long one. Those "
+                    "are surface limits read from the brief, not "
+                    "from the standard, and this model does not "
+                    "enforce them."
+                ),
+                expert=(
+                    "Brief-touch value only: long contact drifts to "
+                    "T_surface, so on-lap is governed on the surface "
+                    "in both modes. UL's brief on IEC 62368-1: 48 °C "
+                    "any material > 1 min; 51 vs 60 °C at 10 s–1 min "
+                    "(surface limits, not enforced here)."
+                ),
+            ),
+        ],
+        question="At what surface temperature does each shell's governor engage, and which machine would you rather rest a hand on for an hour?",
+        scenario=Scenario(
+            config=SHELL_ALUMINIUM, workload=AAA,
+            environment=Environment(ambient_c=28),
+            duration_s=1200,
+        ),
+    ),
+    GuidedScenario(
+        id="pm14-burst",
+        title="Pro Max 14: the adapter is the limit",
+        compare_preset_id="pm14-130w",
+        narration=[
+            L(
+                novice=(
+                    "A small 14-inch workstation, plugged into the smaller of "
+                    "its two chargers, starts a heavy job. For the first half "
+                    "minute the processor runs flat out, and the machine asks "
+                    "for more power than the 100-watt charger can give, so the "
+                    "battery makes up the difference even though the laptop is "
+                    "plugged in. Then the processor settles to its steady "
+                    "limit. On this charger the battery still has to help a "
+                    "little, and it slowly runs down. Run the same job on the "
+                    "130-watt charger beside it: once the burst is over, the "
+                    "battery stops helping and starts to charge."
+                ),
+                standard=(
+                    "The Pro Max 14 on its 100 W adapter under the stress "
+                    "load: during the burst the system draws about 148 W and "
+                    "the pack supplies about 48 W of it, plugged in; at the "
+                    "sustained limits the draw is about 113 W and the pack "
+                    "still supplies about 13 W. On the 130 W adapter the pack "
+                    "helps only during the burst and charges after it. Intel "
+                    "lists the processor at 115 W turbo and NVIDIA the GPU at "
+                    "up to 75 W, so the parts could ask for about 205 W; this "
+                    "simulator's burst is its generic 1.6 x the sustained "
+                    "limit, so its numbers are smaller than that arithmetic."
+                ),
+                expert=(
+                    "100 W adapter, stress: burst ~148 W, pack ~48 W; "
+                    "sustained ~113 W, pack ~13 W. 130 W: pack only in the "
+                    "burst. Vendor ceiling 115 + 75 + 15 = 205 W."
+                ),
+            ),
+        ],
+        question="On the 100 W adapter, how long could the pack keep up the sustained assist before it reaches the shutdown floor?",
+        scenario=Scenario(config=PM14_100W, workload=STRESS, duration_s=180),
     ),
 ]
 
@@ -455,7 +707,8 @@ PAGE_INTRO = PageIntro(
         Term(term="PL2 and PL1", meaning="The CPU's two power limits. PL2 is the short sprint allowed after a load step; PL1 is the pace it can hold indefinitely."),
         Term(term="TGP", meaning="Total graphics power, the GPU's sustained power limit. It may run a little above it during the boost window."),
         Term(term="skin temp", meaning="The temperature of the case where a person touches it. Above 46 °C the machine cuts power, whatever the fans are doing."),
-        Term(term="dB(A)", meaning="Fan noise as the ear weighs it. About 25 is a quiet room; each extra 10 sounds roughly twice as loud."),
+        Term(term="dB(A)", meaning="Sound level as the ear weighs it, fan and room together. This model's room is 20, a quiet office at night; each extra 10 sounds roughly twice as loud, which is a rule of thumb."),
+        Term(term="feels like", meaning="What a hand senses in the first seconds of touching the case. It lies between the skin's own 33 °C and the surface temperature, closer to the surface on metal than on plastic. Shown only when the build names a shell material."),
         Term(term="FPS proxy", meaning="A stand-in for game frame rate, scaled from the power the GPU receives. It is a model output, not a benchmark."),
         Term(term="tok/s", meaning="Tokens per second, the speed of a language model. A token is about one word."),
         Term(term="tok/J (engine) and tok/J (system)", meaning="Tokens per joule of energy. The engine figure divides by the working chip's watts alone; the system figure divides by the whole machine's watts, which is what the battery supplies."),
@@ -659,6 +912,96 @@ EXPLAINS = [
                 "(estimates). One model, ~13B-class at 4-bit weights, "
                 "same precision on every engine — the ratios are "
                 "architectural, not a quantization artefact."
+            ),
+        ),
+    ),
+]
+
+# Explain entries for two readouts no lab grades (DCI-064, DCI-105). Served
+# with the six above; kept apart because every entry in EXPLAINS is the
+# equation of some lab criterion (tests/test_labs.py).
+READOUT_EXPLAINS = [
+    Explain(
+        id="fan-noise",
+        title="Fan noise",
+        equation="L = 10·log10(10^(L_fan/10) + 10^(L_room/10));  L_fan = 52 + 50·log10(speed)",
+        inputs=["fan speed", "fan level", "room level", "meter reading"],
+        explanation=L(
+            novice=(
+                "Decibels are not ordinary numbers: every 10 more "
+                "sounds about twice as loud, and two sounds do not "
+                "simply add. A fan gets quiet fast as it slows, about "
+                "15 dB for each halving of its speed. And a quiet fan "
+                "in a room is hidden by the room: at its slowest this "
+                "fan makes 17 dB in a 20 dB room, and the meter reads "
+                "22, hardly above the room alone. The room is why you "
+                "cannot hear an idle laptop in an office."
+            ),
+            standard=(
+                "The fan law for sound power at fixed size gives "
+                "50·log10 of the speed ratio, sound power going with "
+                "speed to the fifth power, so halving speed takes off "
+                "15.05 dB. Fan and room are independent sources and "
+                "add as energy, not as decibels: a 17.1 dB(A) fan at "
+                "the 20% floor in a 20 dB(A) room reads 21.8, and two "
+                "equal sources read 3 dB above either. The loudness "
+                "figure beside the meter uses the 10 dB-per-doubling "
+                "rule of thumb. The slope (real blowers run roughly "
+                "40 to 60 dB per decade), the 52 dB(A) full-speed "
+                "level and the room are estimates, and the model "
+                "ignores how A-weighting shifts as the blade-pass "
+                "tone moves with speed."
+            ),
+            expert=(
+                "L_fan = 52 + 50·log10(s); energy sum with a 20 dB(A) "
+                "room. −15.05 dB per halving; floor reads 21.8, 55% "
+                "cap 39.1. K, L_max and room are estimates."
+            ),
+        ),
+    ),
+    Explain(
+        id="contact-temperature",
+        title="What the hand feels",
+        equation="T_contact = (e_shell·T_surface + e_skin·T_skin) ÷ (e_shell + e_skin);  e = √(k·ρ·c)",
+        inputs=["shell material", "surface temp", "skin at 33 °C", "contact temp"],
+        explanation=L(
+            novice=(
+                "A metal bench and a wooden bench in the same sun are "
+                "the same temperature, and the metal one feels far "
+                "hotter. Metal hands its heat to your skin quickly "
+                "and wood does not. A laptop is the same: at 46 °C an "
+                "aluminium palm rest feels like about 45 °C and a "
+                "plastic one like about 37 °C at first touch. Hold "
+                "on for many minutes and the difference fades, "
+                "because the plastic keeps warming your skin toward "
+                "its real temperature. The figure appears when the "
+                "build names a shell material; Dell does not state "
+                "one for these machines, so their builds leave it "
+                "blank."
+            ),
+            standard=(
+                "Two bodies brought into contact settle at once to "
+                "the mean of their temperatures weighted by thermal "
+                "effusivity, e = √(kρc). Aluminium's is about "
+                "24,000 W·s^½/(m²·K), a magnesium alloy's about "
+                "13,100, glass about 1,450, ABS about 500 and skin "
+                "about 1,180. With skin at 33 °C a 46 °C surface "
+                "feels like 45.4 °C in aluminium and 36.9 °C in ABS. "
+                "The result holds for seconds to a few minutes; a "
+                "long contact drifts to the surface temperature, "
+                "which is why the lap case always uses the surface "
+                "value. Skin's effusivity varies from roughly 1,000 "
+                "to 1,800 with site and blood flow, which moves the "
+                "ABS figure between 37.3 and 35.8 °C and the "
+                "aluminium figure by under half a degree. Only "
+                "aluminium's properties were read from a source; the "
+                "rest are textbook-order estimates."
+            ),
+            expert=(
+                "T_c = (e_s·T_s + e_k·T_k)/(e_s + e_k), e = √(kρc): "
+                "Al 24,000, Mg alloy 13,100, glass 1,450, ABS 500, "
+                "skin 1,180 (1,000–1,800). 46 °C → 45.4 (Al), 36.9 "
+                "(ABS). Brief touch only; long contact → T_surface."
             ),
         ),
     ),

@@ -93,6 +93,22 @@ CONSTANTS: dict[str, Constant] = {
         estimated=True,
         blurb="Rolling window of the days-to-full linear fit (the source of its lag).",
     ),
+    "forecast_check_window_h": Constant(
+        value=24, unit="h",
+        source=("estimate — one day: the shortest window that covers a whole "
+                "daily cycle of use, so a real console could fit it without "
+                "reading the time of day as a trend"),
+        estimated=True,
+        blurb="Window of the short check fit that runs beside the week-long one.",
+    ),
+    "forecast_disagree_ratio": Constant(
+        value=1.5, unit="×",
+        source=("estimate — a teaching threshold: the two fits must differ by "
+                "half again before the console calls it a rate change. A real "
+                "console would test the residuals against their noise instead"),
+        estimated=True,
+        blurb="How far the 24 h and 168 h forecasts may differ before a range is reported.",
+    ),
 }
 
 

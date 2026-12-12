@@ -1,4 +1,6 @@
-import type { ConfigPreset, DeviceConfig, Validation } from "../types";
+import type { ConfigPreset, DeviceConfig, ShellMaterial, SkinCapMode, Validation } from "../types";
+import { MATERIAL_LABEL } from "../feel";
+import { AgingPanel } from "./AgingPanel";
 import {
   BATTERY_WH,
   CHARGER_W,
@@ -49,6 +51,8 @@ export function BuildPanel({
     if (next.product !== "promax") next.npu = false;
     onChange(next);
   };
+  const shell = config.shell ?? { palmRest: "not-stated" as const, underside: "not-stated" as const };
+  const materials = Object.keys(MATERIAL_LABEL) as ShellMaterial[];
   const problems = validations.filter((v) => v.level !== "ok");
 
   return (
@@ -127,11 +131,12 @@ export function BuildPanel({
           </Row>
           <Row label={`Battery health (${config.batteryHealthPct}%)`}>
             <input
-              type="range" min={60} max={100} step={5}
+              type="range" min={50} max={100} step={1}
               value={config.batteryHealthPct}
               onChange={(e) => set({ batteryHealthPct: +e.target.value })}
             />
           </Row>
+          <AgingPanel onHealth={(pct) => set({ batteryHealthPct: pct })} />
           <Row label="Charger">
             <select value={config.chargerW} onChange={(e) => set({ chargerW: +e.target.value })}>
               {CHARGER_W.map((c) => (
@@ -141,6 +146,47 @@ export function BuildPanel({
           </Row>
         </>
       )}
+      <Row label={laptop ? "Palm rest" : "Side panel"}>
+        <select
+          aria-label={laptop ? "Palm rest material" : "Side panel material"}
+          value={shell.palmRest}
+          onChange={(e) => set({ shell: { ...shell, palmRest: e.target.value as ShellMaterial } })}
+        >
+          {materials.map((m) => (
+            <option key={m} value={m}>{MATERIAL_LABEL[m]}</option>
+          ))}
+        </select>
+      </Row>
+      {laptop && (
+        <>
+          <Row label="Underside">
+            <select
+              aria-label="Underside material"
+              value={shell.underside}
+              onChange={(e) => set({ shell: { ...shell, underside: e.target.value as ShellMaterial } })}
+            >
+              {materials.map((m) => (
+                <option key={m} value={m}>{MATERIAL_LABEL[m]}</option>
+              ))}
+            </select>
+          </Row>
+          <Row label="Skin cap acts on">
+            <select
+              aria-label="What the skin cap is compared with"
+              value={config.skinCapMode ?? "surface"}
+              onChange={(e) => set({ skinCapMode: e.target.value as SkinCapMode })}
+            >
+              <option value="surface">surface temperature</option>
+              <option value="contact">what the hand feels</option>
+            </select>
+          </Row>
+        </>
+      )}
+      <div className="mini shell-note">
+        Dell states no palm-rest or underside material for these machines
+        on the pages read for this model, so the product presets leave it
+        unstated. Choosing one here is a what-if.
+      </div>
       {!laptop && (
         <Row label="PSU">
           <select value={config.psuCapacityW} onChange={(e) => set({ psuCapacityW: +e.target.value })}>

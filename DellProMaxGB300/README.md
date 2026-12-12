@@ -79,6 +79,44 @@ LTS with NVIDIA AI Developer Tools; hands-on coverage called it DGX OS. Dell's
 MaxCool "five times more efficient" and "up to 1 trillion parameters" are
 Dell's claims.
 
+## Fill the HBM by bytes read per token (DCI-154, `GET /api/placement`)
+
+`backend/app/placement.py` decides the placement the engine set by hand.
+Decode time is linear in the bytes read from each pool, so the best placement
+fills HBM3e in order of **read density** (bytes read per token per byte
+stored): the dense layers and the KV cache have density 1, a routed expert has
+the router's pick rate. That is a fractional knapsack; the greedy fill is
+optimal, and `tests/test_placement.py` checks it against brute force. The
+trace page's "Fill the HBM by bytes read per token" panel picks a context and
+where the KV cache lives, and can draw the two memories' contents on the map.
+The trace itself is unchanged.
+
+| Context | KV cache | Experts in HBM | tokens/s, KV in HBM3e | tokens/s, KV in LPDDR5X |
+|---|---|---|---|---|
+| none | 0 | 212 GB | 64.8 | 64.8 |
+| 8k | 0.8 GB | 211.2 GB | 63.8 | 53.2 |
+| 32k | 3.2 GB | 208.8 GB | 61.1 | 34.6 |
+| 128k | 12.8 GB | 199.2 GB | 52.3 | 14.4 |
+| 320k | 32 GB | 180 GB | 40.5 | 6.7 |
+
+With the engine's 32 GB of HBM kept free. With none kept free: 72.5 tokens/s
+at no context, and 57.3 against 14.8 at 128k. With a flat router (s = 0, the
+worst case): 44.2 against 13.8 at 128k. The hottest expert left in LPDDR5X has
+density about 0.013, so the KV cache outranks it about 75 to 1.
+
+- **Estimates, all labelled in the app:** 8 GB of dense layers; 256 experts in
+  472 GB with 7 GB of routed reads per token; the router's Zipf exponent
+  (0.312, fitted so the engine's own 12 + 3 GB split is the best placement at
+  zero context, not measured); 0.1 MB of KV cache per token. For the order of
+  magnitude: DeepSeek-V3's published config has 256 routed experts and an
+  MLA cache of 61 layers × (512 + 64) values, about 0.07 MB per token at
+  16-bit.
+- **Limits:** the twin shows the best placement; a runtime that pages its KV
+  cache may not let anyone pin it. Popularity shifts with the prompt, so the
+  fixed Zipf law is a mean. `ACHIEVED_FRACTION` applies to both pools alike.
+  `decode_tps()` is the engine's `decode_rate()` without its integer cut, so
+  zero context reads 64.8 here and 64 in the trace.
+
 Sources:
 
 - Dell, Pro Max with NVIDIA AI developer page — https://www.dell.com/en-us/learn/lp/dell-pro-max-nvidia-ai-dev
@@ -88,6 +126,7 @@ Sources:
 - NVIDIA, DGX Station — https://www.nvidia.com/en-us/products/workstations/dgx-station/
 - HotHardware, Dell Pro Max GB300 hands-on — https://hothardware.com/news/dell-pro-max-gb300-hands-on
 - ServeTheHome, DGX Station systems available — https://www.servethehome.com/nvidia-dgx-station-systems-available-at-last-gb300-gb200-workstations-for-your-desktop/
+- DeepSeek-AI, DeepSeek-V3 config.json (256 routed experts, 61 layers, kv_lora_rank 512, qk_rope_head_dim 64; read 2026-12-10 for DCI-154) — https://huggingface.co/deepseek-ai/DeepSeek-V3/raw/main/config.json
 
 Cross-references: `DellProMaxPlus/` (the discrete-card counterpoint),
 `DellPowerEdgeXE9712/` (the rack-scale GB300 NVL72 this machine's

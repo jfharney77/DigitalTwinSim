@@ -229,6 +229,106 @@ class DayResponse(CamelModel):
     viz: Viz | None = None
 
 
+# --- DCI-120: what a person hears. Served by /api/listener, never by
+# /api/office, so the office-day answer is the same bytes it was. ---------------
+
+RoomId = Literal[
+    "hard",     # the illustrative office with hard, furnished surfaces
+    "treated",  # the same office with carpet and an absorbent ceiling
+    "free",     # no room at all: only the floor reflects
+]
+
+
+class Listener(CamelModel):
+    """Where the person sits. This is the request; everything else is derived."""
+
+    distance_m: float = Field(1.0, ge=0.5, le=6.0)
+    room: RoomId = "hard"
+    towers: int = Field(1, ge=1, le=2)
+
+
+class RoomOffset(CamelModel):
+    """Sound pressure minus sound power at one distance, for one tower."""
+
+    distance_m: float
+    offset_db: float
+
+
+class RoomModel(CamelModel):
+    """One of the three rooms the listener can be put in. The dimensions and
+    the absorption are illustrative; ``room_constant_m2`` and
+    ``critical_distance_m`` are computed from them. All four are None for the
+    free field, which has no walls to have them."""
+
+    id: RoomId
+    name: str
+    basis: str
+    length_m: float | None = None
+    width_m: float | None = None
+    height_m: float | None = None
+    surface_m2: float | None = None
+    absorption: float | None = None
+    room_constant_m2: float | None = None
+    critical_distance_m: float | None = None
+    offsets: list[RoomOffset] = Field(default_factory=list)
+
+
+class ListenerStep(CamelModel):
+    """One step of the office day as the listener hears it.
+
+    ``sound_bels`` and ``dell_bystander_dba`` are Dell's figures, copied from
+    the trace. The other three are the twin's: sound pressure at the
+    listener's chair, and the two parts it is the energy sum of. They are
+    None where Dell declares no sound power to start from. This row carries
+    no acoustical category on purpose: Dell's categories are limits on sound
+    power, and a sound pressure must not be judged against them."""
+
+    step: int
+    phase: DayPhase
+    sound_mode: SoundMode
+    sound_bels: float | None = None
+    dell_bystander_dba: int | None = None
+    sound_at_listener_dba: float | None = None
+    direct_dba: float | None = None
+    reverberant_dba: float | None = None
+    # The same step heard elsewhere, for the comparison table: one row per
+    # room in the order of ``ListenerResponse.rooms``, one figure per distance
+    # in the order of that room's ``offsets``. Empty where there is no figure.
+    table_dba: list[list[float]] = Field(default_factory=list)
+
+
+class BystanderCheck(CamelModel):
+    """One cell of Dell's table held against the free-field formula at 1 m:
+    Dell's sound power in, Dell's bystander sound pressure beside the result."""
+
+    column: str
+    state: str
+    sound_bels: float
+    free_field_dba: float
+    dell_dba: int
+    difference_db: float   # Dell's figure minus the formula's
+    fits: bool             # within the tolerance
+
+
+class ListenerResponse(CamelModel):
+    listener: Listener
+    room: RoomModel
+    rooms: list[RoomModel]
+    steps: list[ListenerStep]
+    # What the two things a person can change are worth, in decibels.
+    # Stepping back: from 1 m to 3 m in the chosen room. Treating the room:
+    # hard to treated at the chosen distance. A second tower: always 3.0.
+    step_back_gain_db: float
+    treatment_gain_db: float
+    second_tower_db: float
+    # Dell's table against the free-field formula, every cell.
+    check: list[BystanderCheck]
+    check_tolerance_db: float
+    # What is Dell's and what is the twin's, as sentences the page prints.
+    notes: list[str] = Field(default_factory=list)
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

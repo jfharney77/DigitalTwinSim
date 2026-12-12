@@ -19,6 +19,19 @@ function Row({
   );
 }
 
+// Mean hours between chance crossings of ±k on unit Gaussian noise, 1/p.
+// erfc by Abramowitz–Stegun 7.1.26 is enough for a label; the engine's
+// own figure is exact.
+function falseAlarmHours(k: number): string {
+  const x = k / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * x);
+  const erfc =
+    t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))))
+    * Math.exp(-x * x);
+  const h = 1 / erfc;
+  return h >= 1e6 ? h.toExponential(1) : h >= 100 ? Math.round(h).toLocaleString("en-US") : h.toFixed(1);
+}
+
 export function BuildPanel({
   config,
   presets,
@@ -110,6 +123,40 @@ export function BuildPanel({
               onChange={(e) => set({ anomalyK: +e.target.value })}
             />
           </Row>
+          <Row label="Metric noise">
+            <select
+              value={config.noiseMode ?? "timetable"}
+              onChange={(e) => set({ noiseMode: e.target.value as DataConfig["noiseMode"] })}
+            >
+              <option value="timetable">Timetable (teaching default)</option>
+              <option value="gaussian">Gaussian, seeded</option>
+            </select>
+          </Row>
+          {config.noiseMode === "gaussian" && (
+            <>
+              <Row label="Detector">
+                <select
+                  value={config.detector ?? "threshold"}
+                  onChange={(e) => set({ detector: e.target.value as DataConfig["detector"] })}
+                >
+                  <option value="threshold">Threshold |x| &gt; k</option>
+                  <option value="cusum">CUSUM, same false-alarm rate</option>
+                  <option value="ewma">EWMA, same false-alarm rate</option>
+                </select>
+              </Row>
+              <Row label={`Noise seed (${config.noiseSeed ?? 1})`}>
+                <input
+                  type="number" min={0} max={1000000} step={1} value={config.noiseSeed ?? 1}
+                  onChange={(e) => set({ noiseSeed: Math.max(0, Math.round(+e.target.value)) })}
+                />
+              </Row>
+              <div className="mini">
+                One metric crosses ±{config.anomalyK}σ by chance about once every{" "}
+                {falseAlarmHours(config.anomalyK)} h (1/p, p = 2(1 − Φ(k))); three
+                metrics are watched.
+              </div>
+            </>
+          )}
           {(
             [
               ["Weight: capacity", "weightCapacity"],

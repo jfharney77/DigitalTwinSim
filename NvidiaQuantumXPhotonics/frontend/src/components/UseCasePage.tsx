@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchAnatomy, fetchCatalog, fetchUseCases } from "../api";
 import { useLevel } from "../level";
 import { LightpathView } from "./LightpathView";
+import { ResiliencyPanel } from "./ResiliencyPanel";
 import type {
   CatalogCategory,
   SwitchAnatomy,
@@ -125,6 +126,7 @@ export function UseCasePage() {
             </table>
           </div>
         )}
+        <ResiliencyPanel />
       </div>
 
       <aside className="controls">

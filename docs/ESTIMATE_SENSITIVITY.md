@@ -19,26 +19,26 @@ How to read a flip. Most references are the leanest build that passes (the fewes
 
 | App | Constants | Estimated | Load-bearing (estimated) | Load-bearing (sourced) | Moderate | Inert | Unread | Restored |
 |---|---|---|---|---|---|---|---|---|
-| DellPowerEdgeR760Thermal | 55 | 45 | 5 | 1 | 12 | 18 | 19 | yes |
-| PhysicsAIFactory | 17 | 17 | 5 | 0 | 4 | 2 | 6 | yes |
-| PhysicsCDU | 36 | 28 | 17 | 1 | 1 | 12 | 5 | yes |
-| PhysicsClient | 55 | 54 | 19 | 0 | 10 | 21 | 5 | yes |
-| PhysicsCompute | 59 | 48 | 16 | 2 | 6 | 23 | 12 | yes |
-| PhysicsData | 14 | 9 | 5 | 0 | 1 | 4 | 4 | yes |
+| DellPowerEdgeR760Thermal | 69 | 56 | 5 | 2 | 13 | 20 | 29 | yes |
+| PhysicsAIFactory | 20 | 20 | 9 | 0 | 2 | 2 | 7 | yes |
+| PhysicsCDU | 38 | 27 | 16 | 3 | 0 | 15 | 4 | yes |
+| PhysicsClient | 62 | 61 | 19 | 0 | 10 | 23 | 10 | yes |
+| PhysicsCompute | 64 | 53 | 16 | 2 | 6 | 23 | 17 | yes |
+| PhysicsData | 16 | 11 | 5 | 0 | 1 | 7 | 3 | yes |
 | PhysicsDataDomain | 19 | 15 | 7 | 3 | 2 | 4 | 3 | yes |
-| PhysicsDisplay | 22 | 14 | 6 | 2 | 5 | 3 | 6 | yes |
-| PhysicsFabric | 51 | 24 | 3 | 6 | 0 | 27 | 15 | yes |
-| PhysicsFleet | 26 | 26 | 8 | 0 | 2 | 12 | 4 | yes |
+| PhysicsDisplay | 40 | 21 | 8 | 3 | 5 | 10 | 14 | yes |
+| PhysicsFabric | 52 | 25 | 3 | 6 | 1 | 27 | 15 | yes |
+| PhysicsFleet | 26 | 26 | 8 | 0 | 2 | 13 | 3 | yes |
 | PhysicsLifecycle | 29 | 28 | 9 | 0 | 2 | 16 | 2 | yes |
-| PhysicsME5 | 24 | 24 | 8 | 0 | 3 | 12 | 1 | yes |
-| PhysicsMX7000 | 36 | 27 | 10 | 5 | 8 | 7 | 6 | yes |
-| PhysicsRackPower | 16 | 13 | 3 | 1 | 3 | 7 | 2 | yes |
+| PhysicsME5 | 27 | 26 | 10 | 0 | 3 | 13 | 1 | yes |
+| PhysicsMX7000 | 41 | 32 | 10 | 5 | 8 | 7 | 11 | yes |
+| PhysicsRackPower | 32 | 24 | 3 | 1 | 3 | 20 | 5 | yes |
 | PhysicsResilience | 13 | 13 | 5 | 0 | 0 | 4 | 4 | yes |
-| PhysicsStorage | 38 | 25 | 6 | 4 | 3 | 17 | 8 | yes |
-| PhysicsXR | 60 | 44 | 22 | 5 | 4 | 11 | 18 | yes |
-| **All** | **570** | **454** | **154** | **30** | **66** | **200** | **120** | |
+| PhysicsStorage | 45 | 32 | 6 | 4 | 3 | 18 | 14 | yes |
+| PhysicsXR | 80 | 56 | 22 | 5 | 4 | 21 | 28 | yes |
+| **All** | **673** | **526** | **161** | **34** | **65** | **243** | **170** | |
 
-Apps with graded labs that were not swept, because their constants are not in a registry the sweep can move: DellAlienware, NvidiaGSync, NvidiaKyber800VDC, NvidiaMIG, NvidiaRunAI, NvidiaTriton. Their engines hold their numbers inline; covering them means moving those numbers into a `constants.py` first.
+Apps with graded labs that were not swept, because their constants are not in a registry the sweep can move: DellAlienware, DellPro7Webcam, NvidiaGSync, NvidiaKyber800VDC, NvidiaMIG, NvidiaRunAI, NvidiaTriton. Their engines hold their numbers inline; covering them means moving those numbers into a `constants.py` first.
 
 ## Lessons that hinge on a guess
 
@@ -46,17 +46,18 @@ For each lab and each scenario headline, the estimated constants that flip it in
 
 - **DellPowerEdgeR760Thermal** lab `hot-aisle-lean-wall` (Hot aisle, lean wall): `cpu_r_th_hp` 1.25× (reference fails; estimate); `cpu_target_c` +2 K (reference fails; estimate); `fan_cfm_gold` 0.8× (reference fails; estimate); `fan_count` 0.8× (reference fails; **sourced**); `heatsink_flow_exponent` 1.25× (reference fails; estimate); `heatsink_ref_cfm` 1.25× (reference fails; estimate).
 - **DellPowerEdgeR760Thermal** lab `lose-a-fan` (Lose a fan, keep the clocks): `cpu_r_th_hp` 0.8× (gaming `max cpu preset at full load` passes; estimate); `cpu_r_th_hp` 1.25× (reference fails; estimate); `fan_count` 0.8× (gaming `replace the fan` passes; **sourced**); `fan_count` 0.8× (reference fails; **sourced**); `fan_count` 1.25× (reference fails; **sourced**).
+- **DellPowerEdgeR760Thermal** lab `share-or-spare` (Idle server, two supplies: share or spare?): `psu_hot_spare_wake_fraction` 1.25× (reference fails; **sourced**).
 - **DellPowerEdgeR760Thermal** scenario `350w-problem`: `cpu_r_th_hp` 0.8× ("it settles under the 98 °C line with the fans still pinned" becomes False; estimate); `cpu_r_th_hp` 0.8× ("the CPUs throttle during the boost window" becomes False; estimate); `cpu_r_th_hp` 1.25× ("it settles under the 98 °C line with the fans still pinned" becomes False; estimate); `fan_count` 0.8× ("it settles under the 98 °C line with the fans still pinned" becomes False; **sourced**).
 - **DellPowerEdgeR760Thermal** scenario `kill-a-fan`: `fan_count` 0.8× ("five survivors draw more fan power than six did" becomes False; **sourced**); `fan_count` 1.25× ("five survivors draw more fan power than six did" becomes False; **sourced**).
 - **PhysicsAIFactory** lab `checkpoint-the-giant` (Checkpoint the giant): `bringup_h` 1.25× (reference fails; estimate); `fabric_eff_ib` 0.8× (reference fails; estimate); `install_h_per_rack` 1.25× (reference fails; estimate); `procure_h` 1.25× (reference fails; estimate); `pue_liquid` 1.25× (reference fails; estimate).
-- **PhysicsAIFactory** lab `spend-the-megawatt` (Spend the megawatt): `procure_h` 0.8× (gaming `overshoot to 12 racks` passes; estimate); `procure_h` 1.25× (reference fails; estimate); `pue_liquid` 0.8× (gaming `overshoot to 12 racks` passes; estimate); `pue_liquid` 1.25× (reference fails; estimate).
-- **PhysicsCDU** lab `full-rack-lean-pumps` (Full rack, leanest pumps) (*course M5*): `chip_target_c` -2 K (reference fails; estimate); `cp_pg25` 0.8× (reference fails; estimate); `fac_design_dt_c` 0.8× (gaming `one notch too lean` passes; estimate); `fac_design_dt_c` 1.25× (reference fails; estimate); `flow_nominal_lpm` 0.8× (gaming `one notch too lean` passes; estimate); `flow_nominal_lpm` 0.8× (gaming `switch the controller off` passes; estimate); `flow_nominal_lpm` 0.8× (gaming `two pumps to save power` passes; estimate); `flow_nominal_lpm` 1.25× (reference fails; estimate); `group_kw` 0.8× (reference fails; estimate); `group_kw` 1.25× (reference fails; estimate); `hx_rated_kw` 0.8× (reference fails; **sourced**); `hx_rated_kw` 1.25× (gaming `one notch too lean` passes; **sourced**); `hx_split_primary` 0.8× (gaming `one notch too lean` passes; estimate); `hx_split_primary` 1.25× (reference fails; estimate); `hx_split_secondary` 0.8× (gaming `one notch too lean` passes; estimate); `hx_split_secondary` 1.25× (reference fails; estimate); `hx_split_wall` 1.25× (reference fails; estimate); `hx_ua0_kw_per_k` 0.8× (reference fails; estimate); `hx_ua0_kw_per_k` 1.25× (gaming `one notch too lean` passes; estimate); `hx_ua0_kw_per_k` 1.25× (gaming `switch the controller off` passes; estimate); `hx_ua0_kw_per_k` 1.25× (gaming `two pumps to save power` passes; estimate); `pump_single_flow_lpm` 0.8× (reference fails; estimate); `r_chip_conduction_fraction` 1.25× (reference fails; estimate); `r_chip_flow_exponent` 0.8× (reference fails; estimate); `r_chip_flow_exponent` 1.25× (gaming `one notch too lean` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `one notch too lean` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `switch the controller off` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `two pumps to save power` passes; estimate); `r_chip_k_per_kw` 1.25× (reference fails; estimate); `rho_pg25` 0.8× (reference fails; estimate).
+- **PhysicsAIFactory** lab `spend-the-megawatt` (Spend the megawatt): `clock_floor_fraction` 0.8× (gaming `fill the hall (the start, unchanged)` passes; estimate); `dvfs_exponent` 1.25× (gaming `fill the hall (the start, unchanged)` passes; estimate); `fabric_kw_per_gpu` 0.8× (gaming `fill the hall (the start, unchanged)` passes; estimate); `gpu_idle_fraction` 0.8× (gaming `fill the hall (the start, unchanged)` passes; estimate); `pue_liquid` 1.25× (reference fails; estimate).
+- **PhysicsCDU** lab `full-rack-lean-pumps` (Full rack, leanest pumps) (*course M5*): `chip_target_c` -2 K (reference fails; estimate); `cp_pg25` 1.25× (gaming `one notch too lean` passes; **sourced**); `fac_design_dt_c` 0.8× (gaming `one notch too lean` passes; estimate); `fac_design_dt_c` 0.8× (gaming `switch the controller off` passes; estimate); `fac_design_dt_c` 1.25× (reference fails; estimate); `flow_nominal_lpm` 0.8× (gaming `one notch too lean` passes; estimate); `flow_nominal_lpm` 0.8× (gaming `switch the controller off` passes; estimate); `flow_nominal_lpm` 0.8× (gaming `two pumps to save power` passes; estimate); `flow_nominal_lpm` 1.25× (reference fails; estimate); `group_kw` 0.8× (reference fails; estimate); `group_kw` 1.25× (reference fails; estimate); `hx_film_exponent` 1.25× (gaming `one notch too lean` passes; estimate); `hx_rated_kw` 0.8× (reference fails; **sourced**); `hx_rated_kw` 1.25× (gaming `one notch too lean` passes; **sourced**); `hx_rated_kw` 1.25× (gaming `switch the controller off` passes; **sourced**); `hx_split_primary` 0.8× (gaming `one notch too lean` passes; estimate); `hx_split_primary` 1.25× (reference fails; estimate); `hx_split_secondary` 0.8× (gaming `one notch too lean` passes; estimate); `hx_split_secondary` 1.25× (reference fails; estimate); `hx_split_wall` 0.8× (gaming `one notch too lean` passes; estimate); `hx_ua0_kw_per_k` 0.8× (reference fails; estimate); `hx_ua0_kw_per_k` 1.25× (gaming `one notch too lean` passes; estimate); `hx_ua0_kw_per_k` 1.25× (gaming `switch the controller off` passes; estimate); `hx_ua0_kw_per_k` 1.25× (gaming `two pumps to save power` passes; estimate); `pump_single_flow_lpm` 0.8× (reference fails; estimate); `r_chip_conduction_fraction` 0.8× (gaming `one notch too lean` passes; estimate); `r_chip_flow_exponent` 0.8× (reference fails; estimate); `r_chip_flow_exponent` 1.25× (gaming `one notch too lean` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `one notch too lean` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `switch the controller off` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `two pumps to save power` passes; estimate); `r_chip_k_per_kw` 1.25× (reference fails; estimate); `rho_pg25` 1.25× (gaming `one notch too lean` passes; **sourced**).
 - **PhysicsCDU** lab `pump-down-warm-day` (A pump down on a warm day): `chip_target_c` -2 K (reference fails; estimate); `fac_design_dt_c` 1.25× (reference fails; estimate); `flow_nominal_lpm` 1.25× (reference fails; estimate); `group_kw` 0.8× (reference fails; estimate); `group_kw` 1.25× (reference fails; estimate); `hx_rated_kw` 0.8× (reference fails; **sourced**); `hx_ua0_kw_per_k` 0.8× (reference fails; estimate); `hx_ua0_kw_per_k` 1.25× (gaming `switch the controller off and run hot` passes; estimate); `pump_max_kw` 1.25× (reference fails; estimate); `pump_parallel_exponent` 0.8× (reference fails; estimate); `pump_single_flow_lpm` 0.8× (reference fails; estimate); `pump_single_flow_lpm` 1.25× (gaming `ignore the pump budget` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `switch the controller off and run hot` passes; estimate); `r_chip_k_per_kw` 1.25× (reference fails; estimate).
-- **PhysicsCDU** lab `ride-the-flow-loss` (Ride out a facility flow loss): `chip_target_c` +2 K (reference fails; estimate); `chip_target_c` -2 K (reference fails; estimate); `cp_pg25` 0.8× (reference fails; estimate); `cp_pg25` 1.25× (gaming `coordinated at the default setpoint` passes; estimate); `cp_pg25` 1.25× (gaming `more flow instead of a colder loop` passes; estimate); `fac_design_dt_c` 0.8× (gaming `coordinated at the default setpoint` passes; estimate); `fac_design_dt_c` 0.8× (gaming `more flow instead of a colder loop` passes; estimate); `fac_design_dt_c` 1.25× (reference fails; estimate); `flow_nominal_lpm` 0.8× (gaming `coordinated at the default setpoint` passes; estimate); `flow_nominal_lpm` 0.8× (gaming `more flow instead of a colder loop` passes; estimate); `flow_nominal_lpm` 1.25× (reference fails; estimate); `group_kw` 0.8× (reference fails; estimate); `group_kw` 1.25× (reference fails; estimate); `hx_rated_kw` 0.8× (reference fails; **sourced**); `hx_rated_kw` 1.25× (gaming `coordinated at the default setpoint` passes; **sourced**); `hx_rated_kw` 1.25× (gaming `more flow instead of a colder loop` passes; **sourced**); `loop_volume_l` 0.8× (reference fails; estimate); `loop_volume_l` 1.25× (gaming `coordinated at the default setpoint` passes; estimate); `loop_volume_l` 1.25× (gaming `more flow instead of a colder loop` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `coordinated at the default setpoint` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `more flow instead of a colder loop` passes; estimate); `r_chip_k_per_kw` 1.25× (reference fails; estimate); `rho_pg25` 0.8× (reference fails; estimate); `rho_pg25` 1.25× (gaming `coordinated at the default setpoint` passes; estimate); `rho_pg25` 1.25× (gaming `more flow instead of a colder loop` passes; estimate).
+- **PhysicsCDU** lab `ride-the-flow-loss` (Ride out a facility flow loss): `chip_target_c` +2 K (reference fails; estimate); `chip_target_c` -2 K (reference fails; estimate); `cp_pg25` 0.8× (reference fails; **sourced**); `cp_pg25` 1.25× (gaming `coordinated at the default setpoint` passes; **sourced**); `cp_pg25` 1.25× (gaming `more flow instead of a colder loop` passes; **sourced**); `fac_design_dt_c` 0.8× (gaming `coordinated at the default setpoint` passes; estimate); `fac_design_dt_c` 0.8× (gaming `more flow instead of a colder loop` passes; estimate); `fac_design_dt_c` 1.25× (reference fails; estimate); `flow_nominal_lpm` 0.8× (gaming `coordinated at the default setpoint` passes; estimate); `flow_nominal_lpm` 0.8× (gaming `more flow instead of a colder loop` passes; estimate); `flow_nominal_lpm` 1.25× (reference fails; estimate); `group_kw` 0.8× (reference fails; estimate); `group_kw` 1.25× (reference fails; estimate); `hx_rated_kw` 0.8× (reference fails; **sourced**); `hx_rated_kw` 1.25× (gaming `coordinated at the default setpoint` passes; **sourced**); `hx_rated_kw` 1.25× (gaming `more flow instead of a colder loop` passes; **sourced**); `loop_volume_l` 0.8× (reference fails; estimate); `loop_volume_l` 1.25× (gaming `coordinated at the default setpoint` passes; estimate); `loop_volume_l` 1.25× (gaming `more flow instead of a colder loop` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `coordinated at the default setpoint` passes; estimate); `r_chip_k_per_kw` 0.8× (gaming `more flow instead of a colder loop` passes; estimate); `r_chip_k_per_kw` 1.25× (reference fails; estimate); `rho_pg25` 0.8× (reference fails; **sourced**); `rho_pg25` 1.25× (gaming `coordinated at the default setpoint` passes; **sourced**); `rho_pg25` 1.25× (gaming `more flow instead of a colder loop` passes; **sourced**).
 - **PhysicsCDU** scenario `fouled-exchanger`: `group_kw` 0.8× ("and the supply drifts above its setpoint" becomes False; estimate); `group_kw` 0.8× ("at the last fouling step the facility valve is wide open" becomes False; estimate); `hx_ua0_kw_per_k` 1.25× ("and the supply drifts above its setpoint" becomes False; estimate); `hx_ua0_kw_per_k` 1.25× ("at the last fouling step the facility valve is wide open" becomes False; estimate).
 - **PhysicsCDU** scenario `size-the-cdu`: `group_kw` 0.8× ("all six banks run uncapped" becomes False; estimate).
 - **PhysicsCDU** scenario `warm-water-day`: `group_kw` 0.8× ("the starved branch caps the load" becomes False; estimate).
-- **PhysicsCDU** scenario `warm-water-panic`: `fac_design_dt_c` 0.8× ("the uncoordinated cascade trips racks" becomes False; estimate); `group_kw` 0.8× ("the uncoordinated cascade trips racks" becomes False; estimate); `hx_rated_kw` 1.25× ("the uncoordinated cascade trips racks" becomes False; **sourced**).
+- **PhysicsCDU** scenario `warm-water-panic`: `group_kw` 0.8× ("the uncoordinated cascade trips racks" becomes False; estimate).
 - **PhysicsClient** lab `charge-while-you-play` (Charge while you play) (*course M11*): `charge_rate_max_w` 0.8× (reference fails; estimate); `fan_floor_pct` 1.25× (gaming `big charger, exactly 100% GPU` passes; estimate); `fan_kp` 1.25× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_boost_multiplier` 0.8× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_r_th` 0.8× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_r_th` 1.25× (reference fails; estimate); `gpu_target_c` +2 K (reference fails; estimate); `gpu_target_c` -2 K (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_tau` 1.25× (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_throttle_c` +2 K (gaming `big charger, exactly 100% GPU` passes; estimate); `gpu_throttle_c` -2 K (reference fails; estimate); `skin_cap_c` -2 K (reference fails; estimate); `skin_r_th` 1.25× (reference fails; estimate).
 - **PhysicsClient** lab `hour-of-tokens` (An hour of tokens on a worn pack): `base_laptop_w` 1.25× (reference fails; estimate); `npu_max_w` 1.25× (reference fails; estimate); `tokps_npu` 0.8× (reference fails; estimate).
 - **PhysicsClient** lab `warm-lap-no-clamp` (Warm lap, no clamp): `base_laptop_w` 1.25× (reference fails; estimate); `charge_heat_fraction` 1.25× (reference fails; estimate); `cpu_util_exponent` 0.8× (reference fails; estimate); `cpu_util_exponent` 1.25× (reference fails; estimate); `nvme_w_each` 1.25× (reference fails; estimate); `pl2_multiplier` 0.8× (reference fails; estimate); `pl2_multiplier` 1.25× (reference fails; estimate); `ram_w_per_16gb` 1.25× (reference fails; estimate); `skin_cap_c` -2 K (reference fails; estimate); `skin_r_th` 1.25× (reference fails; estimate).
@@ -85,6 +86,7 @@ For each lab and each scenario headline, the estimated constants that flip it in
 - **PhysicsDisplay** lab `dark-mode-that-pays` (Make dark mode pay): `lit_dark` 0.8× (reference fails; estimate); `lit_dark` 1.25× (reference fails; estimate); `mini_electronics_w` 1.25× (reference fails; estimate).
 - **PhysicsDisplay** lab `dock-cool-desk` (Dock the laptop, keep the desk cool): `edge_backlight_max_w` 0.8× (gaming `full charge at the floor` passes; estimate); `edge_backlight_max_w` 1.25× (reference fails; estimate); `edge_electronics_w` 0.8× (gaming `full charge at the floor` passes; estimate); `edge_electronics_w` 1.25× (reference fails; estimate); `hub_efficiency` 0.8× (reference fails; estimate); `hub_efficiency` 1.25× (gaming `full charge at the floor` passes; estimate); `hub_max_w` 0.8× (reference fails; **sourced**); `lit_bright` 0.8× (reference fails; estimate).
 - **PhysicsDisplay** lab `greener-control-room` (The greener control-room panel): `embodied_mini_kg` 1.25× (reference fails; **sourced**); `lit_dark` 0.8× (reference fails; estimate); `lit_dark` 1.25× (reference fails; estimate); `mini_electronics_w` 1.25× (reference fails; estimate).
+- **PhysicsDisplay** lab `hub-140` (140 W through the monitor: where does it end up?): `hub_efficiency` 0.8× (reference fails; estimate); `lit_bright` 0.8× (reference fails; estimate); `u40_backlight_max_w` 1.25× (reference fails; estimate); `u40_electronics_w` 1.25× (reference fails; estimate); `u40_hub_max_w` 0.8× (reference fails; **sourced**).
 - **PhysicsFabric** lab `collectives-past-a-liar` (All-reduce past a gray failure): `asic_base_w` 1.25× (reference fails; estimate); `ber_threshold` 0.8× (reference fails; **sourced**); `ber_threshold` 1.25× (reference fails; **sourced**); `fec_k` 0.8× (reference fails; **sourced**); `fec_n` 1.25× (reference fails; **sourced**); `fec_symbol_bits` 0.8× (reference fails; estimate); `gray_margin_db` 0.8× (reference fails; **sourced**); `gray_margin_db` 1.25× (reference fails; **sourced**); `roce_payload_bytes` 0.8× (reference fails; **sourced**).
 - **PhysicsFabric** lab `elephants-on-a-budget` (Tame the elephants on a power budget) (*course M8*): `asic_base_w` 1.25× (reference fails; estimate); `optic_cpo_w` 1.25× (reference fails; estimate).
 - **PhysicsFabric** scenario `gray-failure`: `fec_k` 0.8× ("and lose more after the margin slips at t=400" becomes False; **sourced**); `fec_k` 0.8× ("yet the affected flows lose goodput at t=300" becomes False; **sourced**); `fec_n` 1.25× ("and lose more after the margin slips at t=400" becomes False; **sourced**); `fec_n` 1.25× ("yet the affected flows lose goodput at t=300" becomes False; **sourced**); `gray_margin_db` 1.25× ("and lose more after the margin slips at t=400" becomes False; **sourced**).
@@ -100,6 +102,7 @@ For each lab and each scenario headline, the estimated constants that flip it in
 - **PhysicsME5** lab `close-the-window` (Close the rebuild window): `degraded_read_cost` 1.25× (reference fails; estimate); `hdd_72k_iops` 0.8× (reference fails; estimate); `hdd_rebuild_mbps` 0.8× (reference fails; estimate).
 - **PhysicsME5** lab `pay-the-write-tax` (Pay the write tax) (*course M6*): `hdd_10k_iops` 0.8× (reference fails; estimate); `hdd_latency_ms` 1.25× (reference fails; estimate).
 - **PhysicsME5** lab `size-for-the-worst-day` (Size for the worst day): `degraded_read_cost` 1.25× (reference fails; estimate); `rebuild_reserve_frac` 1.25× (reference fails; estimate); `ssd_iops` 0.8× (reference fails; estimate); `ssd_latency_ms` 1.25× (reference fails; estimate).
+- **PhysicsME5** lab `smallest-read-cache` (The smallest read cache): `cache_page_mib` 1.25× (reference fails; estimate); `ctrl_overhead_ms` 1.25× (reference fails; estimate); `hdd_10k_iops` 0.8× (reference fails; estimate); `hdd_latency_ms` 1.25× (reference fails; estimate); `ssd_latency_ms` 1.25× (reference fails; estimate).
 - **PhysicsME5** scenario `flash-ceiling`: `ssd_iops` 1.25× ("with both controllers the doubled load is bound by the drives" becomes False; estimate).
 - **PhysicsMX7000** lab `the-budget-is-a-wall` (The budget is a wall): `air_cp` 0.8× (reference fails; **sourced**); `air_density` 0.8× (reference fails; **sourced**); `cfm_to_m3s` 0.8× (reference fails; **sourced**); `cpu_idle_fraction` 1.25× (reference fails; estimate); `cpu_util_exponent` 0.8× (reference fails; estimate); `dimm_active_w` 1.25× (reference fails; estimate); `fabric_iom_w` 1.25× (reference fails; estimate); `fan_cfm` 0.8× (reference fails; estimate); `fan_count` 0.8× (reference fails; **sourced**); `fan_count` 1.25× (reference fails; **sourced**); `fan_floor_pct` 0.8× (reference fails; estimate); `fan_pmax_w` 1.25× (reference fails; estimate); `sled_base_w` 1.25× (reference fails; estimate); `sled_r_th` 1.25× (reference fails; estimate); `sled_sockets` 1.25× (reference fails; **sourced**); `sled_target_c` -2 K (reference fails; estimate).
 - **PhysicsMX7000** scenario `power-cap`: `sled_sockets` 0.8× ("DC settles under the 4000 W ceiling" becomes False; **sourced**); `sled_sockets` 0.8× ("eight sleds at 100% start above the 4000 W budget" becomes False; **sourced**); `sled_sockets` 0.8× ("the clamp walks every compute sled down together" becomes False; **sourced**).
@@ -131,15 +134,21 @@ For each lab and each scenario headline, the estimated constants that flip it in
 Gaming attempts that pass when one estimate moves inside the plausible range.
 
 - DellPowerEdgeR760Thermal `lose-a-fan` gaming `max cpu preset at full load`: `cpu_r_th_hp` 0.8×
-- PhysicsAIFactory `spend-the-megawatt` gaming `overshoot to 12 racks`: `procure_h` 0.8×
-- PhysicsAIFactory `spend-the-megawatt` gaming `overshoot to 12 racks`: `pue_liquid` 0.8×
+- PhysicsAIFactory `spend-the-megawatt` gaming `fill the hall (the start, unchanged)`: `clock_floor_fraction` 0.8×
+- PhysicsAIFactory `spend-the-megawatt` gaming `fill the hall (the start, unchanged)`: `dvfs_exponent` 1.25×
+- PhysicsAIFactory `spend-the-megawatt` gaming `fill the hall (the start, unchanged)`: `fabric_kw_per_gpu` 0.8×
+- PhysicsAIFactory `spend-the-megawatt` gaming `fill the hall (the start, unchanged)`: `gpu_idle_fraction` 0.8×
 - PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `fac_design_dt_c` 0.8×
 - PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `flow_nominal_lpm` 0.8×
+- PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `hx_film_exponent` 1.25×
 - PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `hx_split_primary` 0.8×
 - PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `hx_split_secondary` 0.8×
+- PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `hx_split_wall` 0.8×
 - PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `hx_ua0_kw_per_k` 1.25×
+- PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `r_chip_conduction_fraction` 0.8×
 - PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `r_chip_flow_exponent` 1.25×
 - PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `r_chip_k_per_kw` 0.8×
+- PhysicsCDU `full-rack-lean-pumps` gaming `switch the controller off`: `fac_design_dt_c` 0.8×
 - PhysicsCDU `full-rack-lean-pumps` gaming `switch the controller off`: `flow_nominal_lpm` 0.8×
 - PhysicsCDU `full-rack-lean-pumps` gaming `switch the controller off`: `hx_ua0_kw_per_k` 1.25×
 - PhysicsCDU `full-rack-lean-pumps` gaming `switch the controller off`: `r_chip_k_per_kw` 0.8×
@@ -149,18 +158,14 @@ Gaming attempts that pass when one estimate moves inside the plausible range.
 - PhysicsCDU `pump-down-warm-day` gaming `ignore the pump budget`: `pump_single_flow_lpm` 1.25×
 - PhysicsCDU `pump-down-warm-day` gaming `switch the controller off and run hot`: `hx_ua0_kw_per_k` 1.25×
 - PhysicsCDU `pump-down-warm-day` gaming `switch the controller off and run hot`: `r_chip_k_per_kw` 0.8×
-- PhysicsCDU `ride-the-flow-loss` gaming `coordinated at the default setpoint`: `cp_pg25` 1.25×
 - PhysicsCDU `ride-the-flow-loss` gaming `coordinated at the default setpoint`: `fac_design_dt_c` 0.8×
 - PhysicsCDU `ride-the-flow-loss` gaming `coordinated at the default setpoint`: `flow_nominal_lpm` 0.8×
 - PhysicsCDU `ride-the-flow-loss` gaming `coordinated at the default setpoint`: `loop_volume_l` 1.25×
 - PhysicsCDU `ride-the-flow-loss` gaming `coordinated at the default setpoint`: `r_chip_k_per_kw` 0.8×
-- PhysicsCDU `ride-the-flow-loss` gaming `coordinated at the default setpoint`: `rho_pg25` 1.25×
-- PhysicsCDU `ride-the-flow-loss` gaming `more flow instead of a colder loop`: `cp_pg25` 1.25×
 - PhysicsCDU `ride-the-flow-loss` gaming `more flow instead of a colder loop`: `fac_design_dt_c` 0.8×
 - PhysicsCDU `ride-the-flow-loss` gaming `more flow instead of a colder loop`: `flow_nominal_lpm` 0.8×
 - PhysicsCDU `ride-the-flow-loss` gaming `more flow instead of a colder loop`: `loop_volume_l` 1.25×
 - PhysicsCDU `ride-the-flow-loss` gaming `more flow instead of a colder loop`: `r_chip_k_per_kw` 0.8×
-- PhysicsCDU `ride-the-flow-loss` gaming `more flow instead of a colder loop`: `rho_pg25` 1.25×
 - PhysicsClient `charge-while-you-play` gaming `big charger, exactly 100% GPU`: `fan_floor_pct` 1.25×
 - PhysicsClient `charge-while-you-play` gaming `big charger, exactly 100% GPU`: `fan_kp` 1.25×
 - PhysicsClient `charge-while-you-play` gaming `big charger, exactly 100% GPU`: `gpu_boost_multiplier` 0.8×
@@ -217,7 +222,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | App | Constant | Value | Step | Lab / headline | Flip | Criteria that turned: margin before → after |
 |---|---|---|---|---|---|---|
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `full-rack-lean-pumps` reference | now fails | `work` +0.0084 → -0.496 |
-| PhysicsCDU | `group_kw` | 40 kW | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.494 |
+| PhysicsCDU | `group_kw` | 40 kW | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.494 |
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `pump-down-warm-day` reference | now fails | `work` +0.0641 → -0.468 |
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `size-the-cdu`: all six banks run uncapped | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `warm-water-day`: the starved branch caps the load | True → False | |
@@ -225,19 +230,19 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `fouled-exchanger`: at the last fouling step the facility valve is wide open | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 0.5× | `fouled-exchanger`: and the supply drifts above its setpoint | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `full-rack-lean-pumps` reference | now fails | `work` +0.0084 → -0.193 |
-| PhysicsCDU | `group_kw` | 40 kW | 0.8× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.19 |
+| PhysicsCDU | `group_kw` | 40 kW | 0.8× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.19 |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `pump-down-warm-day` reference | now fails | `work` +0.0641 → -0.149 |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `size-the-cdu`: all six banks run uncapped | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `warm-water-day`: the starved branch caps the load | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `warm-water-panic`: the uncoordinated cascade trips racks | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `fouled-exchanger`: at the last fouling step the facility valve is wide open | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 0.8× | `fouled-exchanger`: and the supply drifts above its setpoint | True → False | |
-| PhysicsCDU | `group_kw` | 40 kW | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.0147; `no-capping` +0 → -798 |
-| PhysicsCDU | `group_kw` | 40 kW | 1.25× | `ride-the-flow-loss` reference | now fails | `chip-ceiling` +0.00821 → -0.00278 |
-| PhysicsCDU | `group_kw` | 40 kW | 1.25× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.0133; `no-capping` +0 → -799 |
-| PhysicsCDU | `group_kw` | 40 kW | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.0711; `no-capping` +0 → -876 |
-| PhysicsCDU | `group_kw` | 40 kW | 2× | `ride-the-flow-loss` reference | now fails | `chip-ceiling` +0.00821 → -0.025 |
-| PhysicsCDU | `group_kw` | 40 kW | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.0743; `no-capping` +0 → -878 |
+| PhysicsCDU | `group_kw` | 40 kW | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.0146; `no-capping` +0 → -797 |
+| PhysicsCDU | `group_kw` | 40 kW | 1.25× | `ride-the-flow-loss` reference | now fails | `chip-ceiling` +0.00832 → -0.00266 |
+| PhysicsCDU | `group_kw` | 40 kW | 1.25× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.0131; `no-capping` +0 → -798 |
+| PhysicsCDU | `group_kw` | 40 kW | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.0705; `no-capping` +0 → -876 |
+| PhysicsCDU | `group_kw` | 40 kW | 2× | `ride-the-flow-loss` reference | now fails | `chip-ceiling` +0.00832 → -0.025 |
+| PhysicsCDU | `group_kw` | 40 kW | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.0739; `no-capping` +0 → -878 |
 | PhysicsCDU | `group_kw` | 40 kW | 2× | `warm-water-day`: 40 °C water is absorbed: nothing shed before the branch starves | True → False | |
 | PhysicsCDU | `group_kw` | 40 kW | 2× | `no-spare`: with no spare pump the loop still carries the load uncapped | True → False | |
 | PhysicsStorage | `iops_per_unit_powerstore_k` | 400 thousand IOPS | 0.5× | `size-for-the-survivor` reference | now fails | `below-knee` +0.0375 → -0.925 |
@@ -288,62 +293,62 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `pump-down`: the return crosses the 65 °C throttle line | True → False | |
 | PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `pump-down`: protection steps every tray down together | True → False | |
 | PhysicsCompute | `tray_gpu_w` | 1400 W | 2× | `pump-down`: it stays under the 75 °C trip, running at partial performance | True → False | |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00777 → +0.11 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.108; `no-capping` -530 → +0 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.114 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.0127 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.0127 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `pump-down-warm-day` gaming `switch the controller off and run hot` | now passes | `chip-ceiling` -0.0239 → +0.0979; `no-trips` -1 → +0 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.111 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.108; `no-capping` -520 → +0 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.115 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.0038 → +0.0127 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00169 → +0.0127 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `pump-down-warm-day` gaming `switch the controller off and run hot` | now passes | `chip-ceiling` -0.0238 → +0.0985; `no-trips` -1 → +0 |
 | PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `warm-water-day`: the starved branch caps the load | True → False | |
 | PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.5× | `warm-water-panic`: the uncoordinated cascade trips racks | True → False | |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00777 → +0.0393 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.0366; `no-capping` -530 → +0 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.0452 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.00971 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.011 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `pump-down-warm-day` gaming `switch the controller off and run hot` | now passes | `chip-ceiling` -0.0239 → +0.0231; `no-trips` -1 → +0 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00682; `no-capping` +0 → -732; `work` +0.0084 → -0.0622 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 1.25× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.0127 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 1.25× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00624; `no-capping` +0 → -729; `work` +0.0641 → -0.00707 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.0312; `no-capping` +0 → -863; `work` +0.0084 → -0.266 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 2× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.0747 |
-| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.0342; `no-capping` +0 → -866; `work` +0.0641 → -0.228 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.0399 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.0372; `no-capping` -520 → +0 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.0458 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.0038 → +0.0101 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00169 → +0.0114 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 0.8× | `pump-down-warm-day` gaming `switch the controller off and run hot` | now passes | `chip-ceiling` -0.0238 → +0.0237; `no-trips` -1 → +0 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00682; `no-capping` +0 → -730; `work` +0.0084 → -0.0618 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 1.25× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.0122 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 1.25× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00612; `no-capping` +0 → -727; `work` +0.0641 → -0.00613 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.0312; `no-capping` +0 → -862; `work` +0.0084 → -0.264 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 2× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.0743 |
+| PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.034; `no-capping` +0 → -866; `work` +0.0641 → -0.227 |
 | PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 2× | `warm-water-day`: 40 °C water is absorbed: nothing shed before the branch starves | True → False | |
 | PhysicsCDU | `r_chip_k_per_kw` | 0.5 K/kW | 2× | `no-spare`: with no spare pump the loop still carries the load uncapped | True → False | |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00777 → +0.0441 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.0422; `no-capping` -530 → +0 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.0483 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.00844 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.00844 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `pump-down-warm-day` gaming `switch the controller off and run hot` | now passes | `chip-ceiling` -0.0239 → +0.0325; `no-trips` -1 → +0 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.8× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00777 → +0.012 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.8× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.00929; `no-capping` -530 → +0 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.0179 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.8× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.00127 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.8× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.00253 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00377; `no-capping` +0 → -618; `work` +0.0084 → -0.0135 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 1.25× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.000844 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 1.25× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00365; `no-capping` +0 → -610 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00918; `no-capping` +0 → -758; `work` +0.0084 → -0.095 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 2× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.019 |
-| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00918; `no-capping` +0 → -772; `work` +0.0641 → -0.0566 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 0.5× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.0197; `no-capping` +0 → -767; `work` +0.0084 → -0.253 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.0114 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 0.5× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.0173; `no-capping` +0 → -765; `work` +0.0641 → -0.198 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 0.8× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00729; `no-capping` +0 → -692; `work` +0.0084 → -0.0672 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 0.8× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00624; `no-capping` +0 → -679; `work` +0.0641 → -0.0066 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 1.25× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00777 → +0.0446 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 1.25× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.0414; `no-capping` -530 → +0 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 1.25× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.0512 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 1.25× | `pump-down-warm-day` gaming `switch the controller off and run hot` | now passes | `chip-ceiling` -0.0239 → +0.026; `no-trips` -1 → +0 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 1.25× | `fouled-exchanger`: at the last fouling step the facility valve is wide open | True → False | |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 1.25× | `fouled-exchanger`: and the supply drifts above its setpoint | True → False | |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 2× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00777 → +0.123 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 2× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.12; `no-capping` -530 → +0 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 2× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.129 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 2× | `pump-down-warm-day` gaming `switch the controller off and run hot` | now passes | `chip-ceiling` -0.0239 → +0.105; `no-trips` -1 → +0 |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 2× | `fouled-exchanger`: at the last fouling step the facility valve is wide open | True → False | |
-| PhysicsCDU | `hx_ua0_kw_per_k` | 47.3 kW/K | 2× | `fouled-exchanger`: and the supply drifts above its setpoint | True → False | |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.0447 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.0428; `no-capping` -520 → +0 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.0489 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.0038 → +0.00886 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00169 → +0.00886 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.5× | `pump-down-warm-day` gaming `switch the controller off and run hot` | now passes | `chip-ceiling` -0.0238 → +0.0331; `no-trips` -1 → +0 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.8× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.0126 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.8× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.00988; `no-capping` -520 → +0 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.0185 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.8× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.0038 → +0.00127 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 0.8× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00169 → +0.00253 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00365; `no-capping` +0 → -613; `work` +0.0084 → -0.0126 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 1.25× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.000422 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 1.25× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00353; `no-capping` +0 → -605 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00906; `no-capping` +0 → -757; `work` +0.0084 → -0.0941 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 2× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.0186 |
+| PhysicsCDU | `flow_nominal_lpm` | 340 L/min | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00918; `no-capping` +0 → -770; `work` +0.0641 → -0.0561 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 0.5× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.0194; `no-capping` +0 → -766; `work` +0.0084 → -0.251 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.011 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 0.5× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.0173; `no-capping` +0 → -763; `work` +0.0641 → -0.197 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 0.8× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00718; `no-capping` +0 → -689; `work` +0.0084 → -0.0664 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 0.8× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00612; `no-capping` +0 → -676; `work` +0.0641 → -0.00519 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 1.25× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.0451 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 1.25× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.042; `no-capping` -520 → +0 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 1.25× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.0517 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 1.25× | `pump-down-warm-day` gaming `switch the controller off and run hot` | now passes | `chip-ceiling` -0.0238 → +0.0265; `no-trips` -1 → +0 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 1.25× | `fouled-exchanger`: at the last fouling step the facility valve is wide open | True → False | |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 1.25× | `fouled-exchanger`: and the supply drifts above its setpoint | True → False | |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 2× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.123 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 2× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.12; `no-capping` -520 → +0 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 2× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.13 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 2× | `pump-down-warm-day` gaming `switch the controller off and run hot` | now passes | `chip-ceiling` -0.0238 → +0.105; `no-trips` -1 → +0 |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 2× | `fouled-exchanger`: at the last fouling step the facility valve is wide open | True → False | |
+| PhysicsCDU | `hx_ua0_kw_per_k` | 47.4 kW/K | 2× | `fouled-exchanger`: and the supply drifts above its setpoint | True → False | |
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 0.5× | `power-plant`: and climbs further as the fans reach full speed | True → False | |
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 0.8× | `power-plant`: and climbs further as the fans reach full speed | True → False | |
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 0.8× | `checkpoint-every-10-min`: rainflow finds one full cycle per checkpoint | True → False | |
@@ -359,23 +364,23 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 2× | `checkpoint-every-10-min`: rainflow finds one full cycle per checkpoint | True → False | |
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 2× | `checkpoint-every-30-min`: rainflow finds one full cycle per checkpoint | True → False | |
 | PhysicsCompute | `gpu_r_th_sxm` | 0.05 K/W | 2× | `checkpoint-every-30-min`: every cycle is the same swing | True → False | |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00777 → +0.00976 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.00659; `no-capping` -530 → +0 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.0169 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.0127 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.0127 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.0105 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0.00718; `no-capping` -520 → +0 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.0175 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.0038 → +0.0127 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00169 → +0.0127 |
 | PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `warm-water-day`: the starved branch caps the load | True → False | |
 | PhysicsCDU | `fac_design_dt_c` | 6 K | 0.5× | `warm-water-panic`: the uncoordinated cascade trips racks | True → False | |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.00635 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.8× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.0127 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.8× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.0127 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.8× | `warm-water-panic`: the uncoordinated cascade trips racks | True → False | |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00306; `no-capping` +0 → -493 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 1.25× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.03 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 1.25× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00294; `no-capping` +0 → -339 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00506; `no-capping` +0 → -650; `work` +0.0084 → -0.0336 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 2× | `ride-the-flow-loss` reference | now fails | `chip-ceiling` +0.00821 → -0.0103; `work` +0.00506 → -0.119 |
-| PhysicsCDU | `fac_design_dt_c` | 6 K | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00424; `no-capping` +0 → -622 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.8× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.00694 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.8× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.0038 → +0.0127 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 0.8× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00169 → +0.0127 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00306; `no-capping` +0 → -480 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 1.25× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.0291 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 1.25× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00294; `no-capping` +0 → -289 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00494; `no-capping` +0 → -647; `work` +0.0084 → -0.0336 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 2× | `ride-the-flow-loss` reference | now fails | `chip-ceiling` +0.00832 → -0.0102; `work` +0.00549 → -0.117 |
+| PhysicsCDU | `fac_design_dt_c` | 6 K | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00412; `no-capping` +0 → -618 |
 | PhysicsCompute | `gpu_r_th_pcie` | 0.09 K/W | 0.5× | `worst-seat` gaming `ride the throttle line` | now passes | `margin` -0.0103 → +0.101 |
 | PhysicsCompute | `gpu_r_th_pcie` | 0.09 K/W | 0.5× | `positional`: throttling starts with one position, not all at once | True → False | |
 | PhysicsCompute | `gpu_r_th_pcie` | 0.09 K/W | 0.5× | `positional`: the fan wall climbs to its ceiling | True → False | |
@@ -433,6 +438,7 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 1.25× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
 | DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.0898; `no-throttle` +0 → -579; `work` +0.0111 → -0.0862 |
 | DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `lose-a-fan` reference | now fails | `no-throttle` +0 → -897; `work` +0.0662 → -0.411 |
+| DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `seal-or-supply` reference | now fails | `no-throttle` +0 → -883; `work` +0.111 → -0.182 |
 | DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `idle-to-full`: the full load runs without throttling | True → False | |
 | DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `fan-feedback`: CPU power does not move when the inlet warms | True → False | |
 | DellPowerEdgeR760Thermal | `cpu_r_th_hp` | 0.145 K/W | 2× | `fan-feedback`: the fans run faster against 40 °C air | True → False | |
@@ -557,38 +563,14 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `filter-nobody-changed`: the CPU stays under its 98 °C limit at full clocks | True → False | |
 | PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `mountain-site`: fans work harder after the afternoon arrives | True → False | |
 | PhysicsXR | `cpu_r_th` | 0.16 K/W | 2× | `mountain-site`: the sim holds without throttling | True → False | |
-| PhysicsCDU | `chip_target_c` | 85 °C | -5 K | `full-rack-lean-pumps` reference | now fails | `no-capping` +0 → -735; `work` +0.0084 → -0.0731 |
-| PhysicsCDU | `chip_target_c` | 85 °C | -5 K | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.0165 |
-| PhysicsCDU | `chip_target_c` | 85 °C | -5 K | `pump-down-warm-day` reference | now fails | `no-capping` +0 → -729; `work` +0.0641 → -0.0156 |
-| PhysicsCDU | `chip_target_c` | 85 °C | -2 K | `full-rack-lean-pumps` reference | now fails | `no-capping` +0 → -632; `work` +0.0084 → -0.0168 |
-| PhysicsCDU | `chip_target_c` | 85 °C | -2 K | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.00253 |
-| PhysicsCDU | `chip_target_c` | 85 °C | -2 K | `pump-down-warm-day` reference | now fails | `no-capping` +0 → -606 |
-| PhysicsCDU | `chip_target_c` | 85 °C | +2 K | `ride-the-flow-loss` reference | now fails | `chip-ceiling` +0.00821 → -0.0135 |
-| PhysicsCDU | `chip_target_c` | 85 °C | +5 K | `ride-the-flow-loss` reference | now fails | `chip-ceiling` +0.00821 → -0.0229 |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 0.5× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00294; `no-capping` +0 → -643 |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.00717 |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 0.5× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00306; `no-capping` +0 → -663 |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 0.5× | `fouled-exchanger`: at the last fouling step the facility valve is wide open | True → False | |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 0.5× | `fouled-exchanger`: and the supply drifts above its setpoint | True → False | |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 0.8× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.000588 |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 0.8× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.00253 |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 1.25× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.00549 |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 1.25× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.00717 |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 2× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.00188 |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 2× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.0127 |
-| PhysicsCDU | `cp_pg25` | 3.8 kJ/(kg·K) | 2× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.0127 |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 0.5× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00294; `no-capping` +0 → -643 |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.00717 |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 0.5× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00306; `no-capping` +0 → -663 |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 0.5× | `fouled-exchanger`: at the last fouling step the facility valve is wide open | True → False | |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 0.5× | `fouled-exchanger`: and the supply drifts above its setpoint | True → False | |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 0.8× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.000588 |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 0.8× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.00253 |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 1.25× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.00549 |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 1.25× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.00717 |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 2× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.00188 |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 2× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.0127 |
-| PhysicsCDU | `rho_pg25` | 1.04 kg/L | 2× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.0127 |
+| PhysicsCDU | `chip_target_c` | 85 °C | -5 K | `full-rack-lean-pumps` reference | now fails | `no-capping` +0 → -733; `work` +0.0084 → -0.0727 |
+| PhysicsCDU | `chip_target_c` | 85 °C | -5 K | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.016 |
+| PhysicsCDU | `chip_target_c` | 85 °C | -5 K | `pump-down-warm-day` reference | now fails | `no-capping` +0 → -727; `work` +0.0641 → -0.0146 |
+| PhysicsCDU | `chip_target_c` | 85 °C | -2 K | `full-rack-lean-pumps` reference | now fails | `no-capping` +0 → -627; `work` +0.0084 → -0.016 |
+| PhysicsCDU | `chip_target_c` | 85 °C | -2 K | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.00211 |
+| PhysicsCDU | `chip_target_c` | 85 °C | -2 K | `pump-down-warm-day` reference | now fails | `no-capping` +0 → -600 |
+| PhysicsCDU | `chip_target_c` | 85 °C | +2 K | `ride-the-flow-loss` reference | now fails | `chip-ceiling` +0.00832 → -0.0135 |
+| PhysicsCDU | `chip_target_c` | 85 °C | +5 K | `ride-the-flow-loss` reference | now fails | `chip-ceiling` +0.00832 → -0.0217 |
 | PhysicsClient | `budget_laptop_base_w` | 140 W | 0.5× | `charge-while-you-play` reference | now fails | `work` +0.217 → -0.111 |
 | PhysicsClient | `budget_laptop_base_w` | 140 W | 0.5× | `warm-lap-no-clamp` reference | now fails | `work` +0.0299 → -0.28 |
 | PhysicsClient | `budget_laptop_base_w` | 140 W | 0.5× | `charge-while-you-play` gaming `biggest everything at full load` | now passes | `no-throttle` -1.54e+03 → +0 |
@@ -618,39 +600,18 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsXR | `psu_input_nominal_v` | 120 V | 1.25× | `worst-afternoon` gaming `second supply, dust lab's load` | now passes | `breaker` -0.0729 → +0.141 |
 | PhysicsXR | `psu_input_nominal_v` | 120 V | 2× | `ride-the-sag` gaming `second supply, full load` | now passes | `breaker` -0.0943 → +0.453 |
 | PhysicsXR | `psu_input_nominal_v` | 120 V | 2× | `worst-afternoon` gaming `second supply, dust lab's load` | now passes | `breaker` -0.0729 → +0.464 |
-| PhysicsAIFactory | `procure_h` | 72 h | 0.5× | `spend-the-megawatt` gaming `the comfortable 8 racks` | now passes | `work` -0.054 → +0.00289 |
-| PhysicsAIFactory | `procure_h` | 72 h | 0.5× | `spend-the-megawatt` gaming `overshoot to 12 racks` | now passes | `work` -0.0196 → +0.0437 |
-| PhysicsAIFactory | `procure_h` | 72 h | 0.5× | `warm-day`: the warm day caps GPU clocks | True → False | |
-| PhysicsAIFactory | `procure_h` | 72 h | 0.8× | `spend-the-megawatt` gaming `overshoot to 12 racks` | now passes | `work` -0.0196 → +0.0068 |
-| PhysicsAIFactory | `procure_h` | 72 h | 1.25× | `spend-the-megawatt` reference | now fails | `work` +0.0149 → -0.0171 |
-| PhysicsAIFactory | `procure_h` | 72 h | 1.25× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.0217 |
-| PhysicsAIFactory | `procure_h` | 72 h | 2× | `feed-the-worst-day` reference | now fails | `work` +0.0482 → -0.0808 |
-| PhysicsAIFactory | `procure_h` | 72 h | 2× | `spend-the-megawatt` reference | now fails | `work` +0.0149 → -0.113 |
-| PhysicsAIFactory | `procure_h` | 72 h | 2× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.115 |
-| PhysicsAIFactory | `procure_h` | 72 h | 2× | `starved-cluster`: $/Mtok climbs for the rest of the run | True → False | |
-| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 0.5× | `spend-the-megawatt` gaming `overshoot to 12 racks` | now passes | `work` -0.0196 → +0.0623 |
-| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 0.5× | `checkpoint-the-giant` gaming `buy all the storage there is` | now passes | `no-cap` -558 → +0; `work` -0.0592 → +0.0192 |
-| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 0.5× | `warm-day`: the warm day caps GPU clocks | True → False | |
-| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 0.8× | `spend-the-megawatt` gaming `overshoot to 12 racks` | now passes | `work` -0.0196 → +0.012 |
-| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 1.25× | `spend-the-megawatt` reference | now fails | `warm-spell` +0.191 → -1 |
-| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 1.25× | `checkpoint-the-giant` reference | now fails | `no-cap` +0 → -556 |
-| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 2× | `spend-the-megawatt` reference | now fails | `work` +0.0149 → -0.0831 |
-| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 2× | `checkpoint-the-giant` reference | now fails | `no-cap` +0 → -560; `work` +0.00966 → -0.104 |
-| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 2× | `warm-day`: no capping before the warm day | True → False | |
-| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 2× | `warm-day`: while capped, facility power sits on the budget and tokens/s dips | True → False | |
-| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 2× | `warm-day`: the cap releases once the weather breaks | True → False | |
-| PhysicsCDU | `loop_volume_l` | 200 L | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.0287 |
-| PhysicsCDU | `loop_volume_l` | 200 L | 0.8× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.00675 |
-| PhysicsCDU | `loop_volume_l` | 200 L | 1.25× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.00717 |
-| PhysicsCDU | `loop_volume_l` | 200 L | 1.25× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.00844 |
-| PhysicsCDU | `loop_volume_l` | 200 L | 2× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.00224 |
-| PhysicsCDU | `loop_volume_l` | 200 L | 2× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.00422 → +0.0127 |
-| PhysicsCDU | `loop_volume_l` | 200 L | 2× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.0127 |
-| PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.5× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00671; `no-capping` +0 → -736; `work` +0.0084 → -0.0706 |
-| PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00506 → -0.000422 |
-| PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.5× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00694; `no-capping` +0 → -771; `pump-budget` +0.05 → -0.55; `work` +0.0641 → -0.0344 |
-| PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.8× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00294; `no-capping` +0 → -458 |
-| PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.8× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00294; `no-capping` +0 → -381; `pump-budget` +0.05 → -0.485 |
+| PhysicsCDU | `loop_volume_l` | 200 L | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.0287 |
+| PhysicsCDU | `loop_volume_l` | 200 L | 0.8× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.00633 |
+| PhysicsCDU | `loop_volume_l` | 200 L | 1.25× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.0038 → +0.00717 |
+| PhysicsCDU | `loop_volume_l` | 200 L | 1.25× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00169 → +0.00886 |
+| PhysicsCDU | `loop_volume_l` | 200 L | 2× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.00282 |
+| PhysicsCDU | `loop_volume_l` | 200 L | 2× | `ride-the-flow-loss` gaming `coordinated at the default setpoint` | now passes | `work` -0.0038 → +0.0127 |
+| PhysicsCDU | `loop_volume_l` | 200 L | 2× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00169 → +0.0127 |
+| PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.5× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00659; `no-capping` +0 → -734; `work` +0.0084 → -0.0698 |
+| PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.5× | `ride-the-flow-loss` reference | now fails | `work` +0.00549 → -0.000422 |
+| PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.5× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00682; `no-capping` +0 → -769; `pump-budget` +0.05 → -0.55; `work` +0.0641 → -0.033 |
+| PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.8× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00294; `no-capping` +0 → -439 |
+| PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 0.8× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00294; `no-capping` +0 → -343; `pump-budget` +0.05 → -0.485 |
 | PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 1.25× | `pump-down-warm-day` gaming `ignore the pump budget` | now passes | `pump-budget` -0.475 → +0.175 |
 | PhysicsCDU | `pump_single_flow_lpm` | 210 L/min | 2× | `pump-down-warm-day` gaming `ignore the pump budget` | now passes | `pump-budget` -0.475 → +0.8 |
 | PhysicsCompute | `util_exponent` | 1.3 — | 0.5× | `worst-seat` reference | now fails | `margin` +0.00169 → -0.0101 |
@@ -660,6 +621,13 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsCompute | `util_exponent` | 1.3 — | 0.8× | `starved-not-stalled` reference | now fails | `overhead` +0.395 → -0.185 |
 | PhysicsCompute | `util_exponent` | 1.3 — | 0.8× | `warm-water-pump-down` reference | now fails | `no-throttle` +0 → -684; `work` +0.008 → -0.0207 |
 | PhysicsCompute | `util_exponent` | 1.3 — | 2× | `worst-seat` gaming `ride the throttle line` | now passes | `margin` -0.0103 → +0.00113 |
+| PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 0.5× | `hub-140` reference | now fails | `heat` +0.0378 → -0.336 |
+| PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 0.5× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.245 |
+| PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 0.8× | `hub-140` reference | now fails | `heat` +0.0378 → -0.0556 |
+| PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 0.8× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.059 |
+| PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 1.25× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.0413 |
+| PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 2× | `hub-140` gaming `full brightness` | now passes | `heat` -0.145 → +0.0422 |
+| PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 2× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.12 |
 | PhysicsResilience | `detect_threshold_base_h` | 60 h at sensitivity 1 | 1.25× | `slow-burn-on-a-budget` reference | now fails | `no-failed-restore` +0 → -1; `restore-after-contain` +1 → -3; `service` +0.0378 → -0.0411 |
 | PhysicsResilience | `detect_threshold_base_h` | 60 h at sensitivity 1 | 1.25× | `two-am-whole-clock` reference | now fails | `restore-after-contain` +0 → -2 |
 | PhysicsResilience | `detect_threshold_base_h` | 60 h at sensitivity 1 | 1.25× | `slow-burn`: content analysis fires within about 20 h of onset | True → False | |
@@ -686,24 +654,34 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsXR | `cpu_util_exponent` | 1.4 — | 0.8× | `worst-afternoon` reference | now fails | `breaker` +0 → -0.0229; `no-throttle` +0 → -11 |
 | PhysicsXR | `cpu_util_exponent` | 1.4 — | 2× | `worst-afternoon` gaming `the dust lab's answer` | now passes | `breaker` -0.0571 → +0.00857; `sag-work` -0.777 → +0.116; `stays-up` -1 → +0; `work` -0.254 → +0.116 |
 | PhysicsXR | `cpu_util_exponent` | 1.4 — | 2× | `phoenix-rooftop`: fans pin at 100% after the step | True → False | |
-| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00777 → +0.00118 |
-| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.00812 |
-| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.00224 |
-| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00282 |
-| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00306; `no-capping` +0 → -507 |
-| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00294; `no-capping` +0 → -398 |
-| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00777 → +0.00235 |
-| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.00882 |
-| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.00235 |
-| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00259 |
-| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00306; `no-capping` +0 → -488 |
-| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00294; `no-capping` +0 → -412 |
-| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 0.5× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00259 |
-| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 0.8× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.000824 |
-| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 1.25× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.000353 |
-| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00318; `no-capping` +0 → -535 |
-| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 2× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.00412 |
-| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 2× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00211 → +0.000844 |
+| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 0.5× | `spend-the-megawatt` gaming `fill the hall (the start, unchanged)` | now passes | `work` -0.11 → +0.142 |
+| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 0.5× | `checkpoint-the-giant` gaming `buy all the storage there is` | now passes | `no-cap` -558 → +0; `work` -0.00356 → +0.0192 |
+| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 0.5× | `warm-day`: the warm day caps GPU clocks | True → False | |
+| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 1.25× | `spend-the-megawatt` reference | now fails | `warm-spell` +0.191 → -1 |
+| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 1.25× | `checkpoint-the-giant` reference | now fails | `no-cap` +0 → -556 |
+| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 2× | `checkpoint-the-giant` reference | now fails | `no-cap` +0 → -560; `work` +0.00966 → -0.0238 |
+| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 2× | `warm-day`: no capping before the warm day | True → False | |
+| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 2× | `warm-day`: while capped, facility power sits on the budget and tokens/s dips | True → False | |
+| PhysicsAIFactory | `pue_liquid` | 1.15 PUE | 2× | `warm-day`: the cap releases once the weather breaks | True → False | |
+| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.00177 |
+| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.00859 |
+| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.00282 |
+| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00224 |
+| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00306; `no-capping` +0 → -495 |
+| PhysicsCDU | `hx_split_primary` | 0.4 fraction | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00294; `no-capping` +0 → -369 |
+| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 0.5× | `full-rack-lean-pumps` gaming `switch the controller off` | now passes | `chip-ceiling` -0.00718 → +0.00294 |
+| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 0.5× | `full-rack-lean-pumps` gaming `two pumps to save power` | now passes | `chip-ceiling` -0.00306 → +0; `no-capping` -520 → +0 |
+| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.00941 |
+| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.00294 |
+| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.002 |
+| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00306; `no-capping` +0 → -474 |
+| PhysicsCDU | `hx_split_secondary` | 0.55 fraction | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00294; `no-capping` +0 → -387 |
+| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 0.5× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.002 |
+| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 0.8× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.000235 |
+| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 1.25× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.000941 |
+| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 2× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00306; `no-capping` +0 → -526 |
+| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 2× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.00459 |
+| PhysicsCDU | `r_chip_flow_exponent` | 0.8 — | 2× | `ride-the-flow-loss` gaming `more flow instead of a colder loop` | now passes | `work` -0.00169 → +0.00127 |
 | PhysicsClient | `base_laptop_w` | 12 W | 1.25× | `hour-of-tokens` reference | now fails | `reserve` +0.34 → -0.261 |
 | PhysicsClient | `base_laptop_w` | 12 W | 1.25× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -712; `work` +0.0299 → -0.00619 |
 | PhysicsClient | `base_laptop_w` | 12 W | 2× | `hour-of-tokens` reference | now fails | `reserve` +0.34 → -0.716; `stays-up` +0 → -1 |
@@ -776,10 +754,10 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsDisplay | `edge_electronics_w` | 9 W | 0.8× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.036 |
 | PhysicsDisplay | `edge_electronics_w` | 9 W | 1.25× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.0558 |
 | PhysicsDisplay | `edge_electronics_w` | 9 W | 2× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.233 |
-| PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 0.5× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.245 |
-| PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 0.8× | `dock-cool-desk` reference | now fails | `heat` +0.00342 → -0.059 |
-| PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 1.25× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.0413 |
-| PhysicsDisplay | `hub_efficiency` | 0.9 fraction | 2× | `dock-cool-desk` gaming `full charge at the floor` | now passes | `heat` -0.0113 → +0.12 |
+| PhysicsDisplay | `lit_bright` | 0.9 fraction | 0.5× | `hub-140` reference | now fails | `light` +0.005 → -0.0867 |
+| PhysicsDisplay | `lit_bright` | 0.9 fraction | 0.5× | `dock-cool-desk` reference | now fails | `bright-content` +0 → -0.0889; `light` +0.005 → -0.0867 |
+| PhysicsDisplay | `lit_bright` | 0.9 fraction | 0.8× | `hub-140` reference | now fails | `light` +0.005 → -0.02 |
+| PhysicsDisplay | `lit_bright` | 0.9 fraction | 0.8× | `dock-cool-desk` reference | now fails | `bright-content` +0 → -0.0222; `light` +0.005 → -0.02 |
 | PhysicsDisplay | `mini_electronics_w` | 15 W | 1.25× | `dark-mode-that-pays` reference | now fails | `wall` +0.0932 → -0.0772 |
 | PhysicsDisplay | `mini_electronics_w` | 15 W | 1.25× | `greener-control-room` reference | now fails | `carbon` +0.044 → -0.054 |
 | PhysicsDisplay | `mini_electronics_w` | 15 W | 2× | `dark-mode-that-pays` reference | now fails | `wall` +0.0932 → -0.589 |
@@ -812,6 +790,14 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsME5 | `degraded_read_cost` | 2 disk I/Os per host read | 1.25× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.283; `never-saturated` +0 → -186 |
 | PhysicsME5 | `degraded_read_cost` | 2 disk I/Os per host read | 2× | `close-the-window` reference | now fails | `never-saturated` +0 → -667; `serves-throughout` +0 → -0.22; `window` +0.0417 → -0.158; `work` +0 → -0.145 |
 | PhysicsME5 | `degraded_read_cost` | 2 disk I/Os per host read | 2× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.283; `never-saturated` +0 → -446; `work` +0.25 → -0.095; `write-work` +0.05 → -0.0881 |
+| PhysicsME5 | `hdd_10k_iops` | 170 IOPS/drive | 0.5× | `smallest-read-cache` reference | now fails | `read-latency` +0 → -0.715 |
+| PhysicsME5 | `hdd_10k_iops` | 170 IOPS/drive | 0.5× | `pay-the-write-tax` reference | now fails | `latency` +0.146 → -3.81; `never-saturated` +0 → -121; `write-work` +0 → -0.302 |
+| PhysicsME5 | `hdd_10k_iops` | 170 IOPS/drive | 0.8× | `smallest-read-cache` reference | now fails | `read-latency` +0 → -0.11 |
+| PhysicsME5 | `hdd_10k_iops` | 170 IOPS/drive | 0.8× | `pay-the-write-tax` reference | now fails | `latency` +0.146 → -1.3 |
+| PhysicsME5 | `hdd_latency_ms` | 6 ms | 1.25× | `smallest-read-cache` reference | now fails | `read-latency` +0 → -0.2 |
+| PhysicsME5 | `hdd_latency_ms` | 6 ms | 1.25× | `pay-the-write-tax` reference | now fails | `latency` +0.146 → -0.0648 |
+| PhysicsME5 | `hdd_latency_ms` | 6 ms | 2× | `smallest-read-cache` reference | now fails | `read-latency` +0 → -0.8 |
+| PhysicsME5 | `hdd_latency_ms` | 6 ms | 2× | `pay-the-write-tax` reference | now fails | `latency` +0.146 → -0.699 |
 | PhysicsME5 | `ssd_iops` | 20000 IOPS/drive | 0.5× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.283; `never-saturated` +0 → -446; `work` +0.25 → -0.296; `write-work` +0.05 → -0.177 |
 | PhysicsME5 | `ssd_iops` | 20000 IOPS/drive | 0.5× | `flash-ceiling`: after a controller fails served IOPS falls | True → False | |
 | PhysicsME5 | `ssd_iops` | 20000 IOPS/drive | 0.5× | `flash-ceiling`: and the array flattens against the controller, not the disks | True → False | |
@@ -819,6 +805,10 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsME5 | `ssd_iops` | 20000 IOPS/drive | 1.25× | `flash-ceiling`: with both controllers the doubled load is bound by the drives | True → False | |
 | PhysicsME5 | `ssd_iops` | 20000 IOPS/drive | 2× | `size-for-the-worst-day` gaming `size for the healthy day` | now passes | `latency` -0.283 → +0.203; `never-saturated` -446 → +0 |
 | PhysicsME5 | `ssd_iops` | 20000 IOPS/drive | 2× | `flash-ceiling`: with both controllers the doubled load is bound by the drives | True → False | |
+| PhysicsME5 | `ssd_latency_ms` | 0.25 ms | 1.25× | `smallest-read-cache` reference | now fails | `read-latency` +0 → -0.025 |
+| PhysicsME5 | `ssd_latency_ms` | 0.25 ms | 1.25× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.0283 |
+| PhysicsME5 | `ssd_latency_ms` | 0.25 ms | 2× | `smallest-read-cache` reference | now fails | `read-latency` +0 → -0.105 |
+| PhysicsME5 | `ssd_latency_ms` | 0.25 ms | 2× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.377 |
 | PhysicsRackPower | `inverter_efficiency` | 0.93 fraction | 0.5× | `honest-front-panel` reference | now fails | `never-dark` +0 → -46 |
 | PhysicsRackPower | `inverter_efficiency` | 0.93 fraction | 0.5× | `surge-on-battery` reference | now fails | `never-dark` +0 → -47 |
 | PhysicsRackPower | `inverter_efficiency` | 0.93 fraction | 0.8× | `honest-front-panel` reference | now fails | `never-dark` +0 → -5 |
@@ -902,37 +892,55 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 1.25× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.00467 |
 | DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `hot-aisle-lean-wall` reference | now fails | `cpu-temp` +0.009 → -0.025 |
 | DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `lose-a-fan` reference | now fails | `no-throttle` +0 → -894; `work` +0.0662 → -0.144 |
+| DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `seal-or-supply` reference | now fails | `no-throttle` +0 → -860; `work` +0.111 → -0.00111 |
 | DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `fan-feedback`: CPU power does not move when the inlet warms | True → False | |
 | DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `fan-feedback`: fan power and wall power both rise at constant work | True → False | |
 | DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `kill-a-fan`: five survivors draw more fan power than six did | True → False | |
 | DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `350w-problem`: it settles under the 98 °C line with the fans still pinned | True → False | |
 | DellPowerEdgeR760Thermal | `heatsink_ref_cfm` | 120 CFM | 2× | `altitude`: silicon still holds its temperature without throttling | True → False | |
-| PhysicsAIFactory | `bringup_h` | 24 h | 0.5× | `spend-the-megawatt` gaming `overshoot to 12 racks` | now passes | `work` -0.0196 → +0.00144 |
 | PhysicsAIFactory | `bringup_h` | 24 h | 1.25× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.000805 |
-| PhysicsAIFactory | `bringup_h` | 24 h | 2× | `spend-the-megawatt` reference | now fails | `work` +0.0149 → -0.0278 |
 | PhysicsAIFactory | `bringup_h` | 24 h | 2× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.0321 |
-| PhysicsAIFactory | `fabric_eff_ib` | 0.96 fraction | 0.5× | `spend-the-megawatt` reference | now fails | `work` +0.0149 → -0.0124 |
+| PhysicsAIFactory | `clock_floor_fraction` | 0.5 fraction | 0.5× | `spend-the-megawatt` gaming `fill the hall (the start, unchanged)` | now passes | `work` -0.11 → +0.544 |
+| PhysicsAIFactory | `clock_floor_fraction` | 0.5 fraction | 0.5× | `spend-the-megawatt` gaming `overfill to 44 racks` | now passes | `work` -0.417 → +0.123 |
+| PhysicsAIFactory | `clock_floor_fraction` | 0.5 fraction | 0.8× | `spend-the-megawatt` gaming `fill the hall (the start, unchanged)` | now passes | `work` -0.11 → +0.08 |
+| PhysicsAIFactory | `dvfs_exponent` | 2.5 — | 1.25× | `spend-the-megawatt` gaming `fill the hall (the start, unchanged)` | now passes | `work` -0.11 → +0.364 |
+| PhysicsAIFactory | `dvfs_exponent` | 2.5 — | 2× | `spend-the-megawatt` gaming `fill the hall (the start, unchanged)` | now passes | `work` -0.11 → +1.73 |
+| PhysicsAIFactory | `dvfs_exponent` | 2.5 — | 2× | `spend-the-megawatt` gaming `overfill to 44 racks` | now passes | `work` -0.417 → +1.25 |
 | PhysicsAIFactory | `fabric_eff_ib` | 0.96 fraction | 0.5× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.0292 |
 | PhysicsAIFactory | `fabric_eff_ib` | 0.96 fraction | 0.8× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.000345 |
-| PhysicsAIFactory | `install_h_per_rack` | 2 h/rack | 0.5× | `spend-the-megawatt` gaming `overshoot to 12 racks` | now passes | `work` -0.0196 → +0.00144 |
+| PhysicsAIFactory | `fabric_kw_per_gpu` | 0.05 kW/GPU | 0.5× | `spend-the-megawatt` gaming `fill the hall (the start, unchanged)` | now passes | `work` -0.11 → +0.24 |
+| PhysicsAIFactory | `fabric_kw_per_gpu` | 0.05 kW/GPU | 0.8× | `spend-the-megawatt` gaming `fill the hall (the start, unchanged)` | now passes | `work` -0.11 → +0.0303 |
+| PhysicsAIFactory | `fabric_kw_per_gpu` | 0.05 kW/GPU | 2× | `checkpoint-the-giant` reference | now fails | `no-cap` +0 → -556 |
+| PhysicsAIFactory | `gpu_idle_fraction` | 0.12 fraction of peak W | 0.5× | `spend-the-megawatt` gaming `fill the hall (the start, unchanged)` | now passes | `work` -0.11 → +0.72 |
+| PhysicsAIFactory | `gpu_idle_fraction` | 0.12 fraction of peak W | 0.5× | `spend-the-megawatt` gaming `overfill to 44 racks` | now passes | `work` -0.417 → +0.513 |
+| PhysicsAIFactory | `gpu_idle_fraction` | 0.12 fraction of peak W | 0.8× | `spend-the-megawatt` gaming `fill the hall (the start, unchanged)` | now passes | `work` -0.11 → +0.224 |
 | PhysicsAIFactory | `install_h_per_rack` | 2 h/rack | 1.25× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.00425 |
 | PhysicsAIFactory | `install_h_per_rack` | 2 h/rack | 2× | `feed-the-worst-day` reference | now fails | `work` +0.0482 → -0.00906 |
-| PhysicsAIFactory | `install_h_per_rack` | 2 h/rack | 2× | `spend-the-megawatt` reference | now fails | `work` +0.0149 → -0.0171 |
 | PhysicsAIFactory | `install_h_per_rack` | 2 h/rack | 2× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.0455 |
-| PhysicsCDU | `hx_split_wall` | 0.05 fraction | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.000588 |
-| PhysicsCDU | `hx_split_wall` | 0.05 fraction | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.000235 |
-| PhysicsCDU | `hx_split_wall` | 0.05 fraction | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00224 |
+| PhysicsAIFactory | `procure_h` | 72 h | 0.5× | `spend-the-megawatt` gaming `the comfortable 8 racks` | now passes | `work` -0.054 → +0.00289 |
+| PhysicsAIFactory | `procure_h` | 72 h | 0.5× | `warm-day`: the warm day caps GPU clocks | True → False | |
+| PhysicsAIFactory | `procure_h` | 72 h | 1.25× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.0217 |
+| PhysicsAIFactory | `procure_h` | 72 h | 2× | `feed-the-worst-day` reference | now fails | `work` +0.0482 → -0.0808 |
+| PhysicsAIFactory | `procure_h` | 72 h | 2× | `spend-the-megawatt` reference | now fails | `work` +0.047 → -0.0804 |
+| PhysicsAIFactory | `procure_h` | 72 h | 2× | `checkpoint-the-giant` reference | now fails | `work` +0.00966 → -0.115 |
+| PhysicsAIFactory | `procure_h` | 72 h | 2× | `starved-cluster`: $/Mtok climbs for the rest of the run | True → False | |
+| PhysicsCDU | `hx_film_exponent` | 0.65 — | 1.25× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.000118 |
+| PhysicsCDU | `hx_film_exponent` | 0.65 — | 2× | `ride-the-flow-loss` reference | now fails | `chip-ceiling` +0.00832 → -0.000462; `work` +0.00549 → -0.0392 |
+| PhysicsCDU | `hx_film_exponent` | 0.65 — | 2× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.00118 |
+| PhysicsCDU | `hx_split_wall` | 0.05 fraction | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.00118 |
+| PhysicsCDU | `hx_split_wall` | 0.05 fraction | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.000353 |
+| PhysicsCDU | `hx_split_wall` | 0.05 fraction | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00165 |
 | PhysicsCDU | `pump_max_kw` | 3 kW | 0.5× | `pump-down-warm-day` gaming `ignore the pump budget` | now passes | `pump-budget` -0.475 → +0.263 |
 | PhysicsCDU | `pump_max_kw` | 3 kW | 1.25× | `pump-down-warm-day` reference | now fails | `pump-budget` +0.05 → -0.188 |
 | PhysicsCDU | `pump_max_kw` | 3 kW | 2× | `pump-down-warm-day` reference | now fails | `pump-budget` +0.05 → -0.897 |
-| PhysicsCDU | `pump_parallel_exponent` | 0.65 — | 0.5× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00365; `no-capping` +0 → -610; `work` +0.0084 → -0.013 |
-| PhysicsCDU | `pump_parallel_exponent` | 0.65 — | 0.5× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.00294; `no-capping` +0 → -392; `pump-budget` +0.05 → -0.527 |
+| PhysicsCDU | `pump_parallel_exponent` | 0.65 — | 0.5× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00353; `no-capping` +0 → -605; `work` +0.0084 → -0.0118 |
+| PhysicsCDU | `pump_parallel_exponent` | 0.65 — | 0.5× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00294; `no-capping` +0 → -359; `pump-budget` +0.05 → -0.527 |
 | PhysicsCDU | `pump_parallel_exponent` | 0.65 — | 0.8× | `pump-down-warm-day` reference | now fails | `pump-budget` +0.05 → -0.255 |
 | PhysicsCDU | `pump_parallel_exponent` | 0.65 — | 2× | `pump-down-warm-day` gaming `ignore the pump budget` | now passes | `pump-budget` -0.475 → +0.593 |
-| PhysicsCDU | `r_chip_conduction_fraction` | 0.6 fraction | 0.5× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00377 → -0.002 |
-| PhysicsCDU | `r_chip_conduction_fraction` | 0.6 fraction | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000824 → +0.00141 |
-| PhysicsCDU | `r_chip_conduction_fraction` | 0.6 fraction | 1.25× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.000353 |
-| PhysicsCDU | `r_chip_conduction_fraction` | 0.6 fraction | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.000471 → -0.00188 |
+| PhysicsCDU | `r_chip_conduction_fraction` | 0.6 fraction | 0.5× | `pump-down-warm-day` reference | now fails | `chip-ceiling` +0.00435 → -0.00141 |
+| PhysicsCDU | `r_chip_conduction_fraction` | 0.6 fraction | 0.5× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.002 |
+| PhysicsCDU | `r_chip_conduction_fraction` | 0.6 fraction | 0.8× | `full-rack-lean-pumps` gaming `one notch too lean` | now passes | `chip-ceiling` -0.000235 → +0.000471 |
+| PhysicsCDU | `r_chip_conduction_fraction` | 0.6 fraction | 2× | `full-rack-lean-pumps` reference | now fails | `chip-ceiling` +0.00106 → -0.00129 |
 | PhysicsClient | `charge_heat_fraction` | 0.1 fraction of charge W | 1.25× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -481 |
 | PhysicsClient | `charge_heat_fraction` | 0.1 fraction of charge W | 2× | `warm-lap-no-clamp` reference | now fails | `no-throttle` +0 → -729; `work` +0.0299 → -0.0206 |
 | PhysicsClient | `charge_rate_max_w` | 90 W | 0.5× | `charge-while-you-play` reference | now fails | `ends-charged` +0.0671 → -0.267 |
@@ -1016,8 +1024,11 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsDataDomain | `hdd_random_iops` | 100 reads/s per drive | 0.5× | `branch-box-memory` reference | now fails | `window` +0.00375 → -0.993 |
 | PhysicsDataDomain | `hdd_random_iops` | 100 reads/s per drive | 0.8× | `branch-box-memory` reference | now fails | `window` +0.00375 → -0.245 |
 | PhysicsDataDomain | `hdd_random_iops` | 100 reads/s per drive | 2× | `encrypted-tenant` gaming `long retention on the disk flagship` | now passes | `window` -0.431 → +0.284 |
-| PhysicsDisplay | `lit_bright` | 0.9 fraction | 0.5× | `dock-cool-desk` reference | now fails | `bright-content` +0 → -0.0889; `light` +0.005 → -0.0867 |
-| PhysicsDisplay | `lit_bright` | 0.9 fraction | 0.8× | `dock-cool-desk` reference | now fails | `bright-content` +0 → -0.0222; `light` +0.005 → -0.02 |
+| PhysicsDisplay | `u40_backlight_max_w` | 30.4 W | 0.5× | `hub-140` gaming `full brightness` | now passes | `heat` -0.145 → +0.132 |
+| PhysicsDisplay | `u40_backlight_max_w` | 30.4 W | 1.25× | `hub-140` reference | now fails | `heat` +0.0378 → -0.0549 |
+| PhysicsDisplay | `u40_backlight_max_w` | 30.4 W | 2× | `hub-140` reference | now fails | `heat` +0.0378 → -0.333 |
+| PhysicsDisplay | `u40_electronics_w` | 12 W | 1.25× | `hub-140` reference | now fails | `heat` +0.0378 → -0.0167 |
+| PhysicsDisplay | `u40_electronics_w` | 12 W | 2× | `hub-140` reference | now fails | `heat` +0.0378 → -0.18 |
 | PhysicsFabric | `fec_symbol_bits` | 10 bits per symbol | 0.5× | `collectives-past-a-liar` reference | now fails | `gray-persists` +0.082 → -1; `gray-starts-early` +0.4 → -99 |
 | PhysicsFabric | `fec_symbol_bits` | 10 bits per symbol | 0.5× | `gray-failure`: yet the affected flows lose goodput at t=300 | True → False | |
 | PhysicsFabric | `fec_symbol_bits` | 10 bits per symbol | 0.5× | `gray-failure`: and lose more after the margin slips at t=400 | True → False | |
@@ -1051,18 +1062,16 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 | PhysicsLifecycle | `repair_day` | 912 day (~2.5 y) | 2× | `sealed-fleet` gaming `virgin chassis` | now passes | `footprint` -0.0817 → +0.437 |
 | PhysicsLifecycle | `repair_part_kg` | 6 kgCO2e | 1.25× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.00333 |
 | PhysicsLifecycle | `repair_part_kg` | 6 kgCO2e | 2× | `crossover-window` reference | now fails | `crossover` +0.00333 → -0.02 |
-| PhysicsME5 | `hdd_10k_iops` | 170 IOPS/drive | 0.5× | `pay-the-write-tax` reference | now fails | `latency` +0.146 → -3.81; `never-saturated` +0 → -121; `write-work` +0 → -0.302 |
-| PhysicsME5 | `hdd_10k_iops` | 170 IOPS/drive | 0.8× | `pay-the-write-tax` reference | now fails | `latency` +0.146 → -1.3 |
+| PhysicsME5 | `cache_page_mib` | 4 MiB | 1.25× | `smallest-read-cache` reference | now fails | `read-latency` +0 → -0.015 |
+| PhysicsME5 | `cache_page_mib` | 4 MiB | 2× | `smallest-read-cache` reference | now fails | `read-latency` +0 → -0.04 |
+| PhysicsME5 | `ctrl_overhead_ms` | 0.2 ms | 1.25× | `smallest-read-cache` reference | now fails | `read-latency` +0 → -0.025 |
+| PhysicsME5 | `ctrl_overhead_ms` | 0.2 ms | 2× | `smallest-read-cache` reference | now fails | `read-latency` +0 → -0.1 |
 | PhysicsME5 | `hdd_72k_iops` | 80 IOPS/drive | 0.5× | `close-the-window` reference | now fails | `never-saturated` +0 → -667; `serves-throughout` +0 → -0.275; `window` +0.0417 → -0.158; `work` +0 → -0.18 |
 | PhysicsME5 | `hdd_72k_iops` | 80 IOPS/drive | 0.8× | `close-the-window` reference | now fails | `window` +0.0417 → -0.0591 |
-| PhysicsME5 | `hdd_latency_ms` | 6 ms | 1.25× | `pay-the-write-tax` reference | now fails | `latency` +0.146 → -0.0648 |
-| PhysicsME5 | `hdd_latency_ms` | 6 ms | 2× | `pay-the-write-tax` reference | now fails | `latency` +0.146 → -0.699 |
 | PhysicsME5 | `hdd_rebuild_mbps` | 50 MB/s | 0.5× | `close-the-window` reference | now fails | `protection-restored` +0 → -1; `window` +0.0417 → -0.741 |
 | PhysicsME5 | `hdd_rebuild_mbps` | 50 MB/s | 0.8× | `close-the-window` reference | now fails | `window` +0.0417 → -0.198 |
 | PhysicsME5 | `rebuild_reserve_frac` | 0.2 fraction of disk budget | 1.25× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.253 |
 | PhysicsME5 | `rebuild_reserve_frac` | 0.2 fraction of disk budget | 2× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.283; `never-saturated` +0 → -402 |
-| PhysicsME5 | `ssd_latency_ms` | 0.25 ms | 1.25× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.0283 |
-| PhysicsME5 | `ssd_latency_ms` | 0.25 ms | 2× | `size-for-the-worst-day` reference | now fails | `latency` +0.0867 → -0.377 |
 | PhysicsMX7000 | `cpu_idle_fraction` | 0.15 fraction of TDP | 1.25× | `the-budget-is-a-wall` reference | now fails | `budget` +0.00628 → -0.032 |
 | PhysicsMX7000 | `cpu_idle_fraction` | 0.15 fraction of TDP | 2× | `the-budget-is-a-wall` reference | now fails | `budget` +0.00628 → -0.151 |
 | PhysicsMX7000 | `cpu_util_exponent` | 1.4 — | 0.5× | `the-budget-is-a-wall` reference | now fails | `budget` +0.00628 → -0.336 |
@@ -1130,7 +1139,10 @@ Estimated constants that flip a lab outcome or a headline at ×0.8 or ×1.25 (±
 Constants marked as sourced (`estimated=False`) that flip an outcome at ×0.8 or ×1.25. The number is not a guess, but the lab sits within 20 to 25 % of it, so a correction to the source or a different product generation would flip it. The weekly job fails on a new entry here (`--fail-on-sourced`).
 
 - DellPowerEdgeR760Thermal `fan_count` = 6 fans: 0.8×: `hot-aisle-lean-wall` reference; 0.8×: `lose-a-fan` reference; 0.8×: `lose-a-fan` gaming `replace the fan`; 0.8×: `kill-a-fan` five survivors draw more fan power than six did; 0.8×: `350w-problem` it settles under the 98 °C line with the fans still pinned; 1.25×: `lose-a-fan` reference; 1.25×: `kill-a-fan` five survivors draw more fan power than six did.
-- PhysicsCDU `hx_rated_kw` = 220 kW: 0.8×: `full-rack-lean-pumps` reference; 0.8×: `ride-the-flow-loss` reference; 0.8×: `pump-down-warm-day` reference; 1.25×: `full-rack-lean-pumps` gaming `one notch too lean`; 1.25×: `ride-the-flow-loss` gaming `coordinated at the default setpoint`; 1.25×: `ride-the-flow-loss` gaming `more flow instead of a colder loop`; 1.25×: `warm-water-panic` the uncoordinated cascade trips racks.
+- DellPowerEdgeR760Thermal `psu_hot_spare_wake_fraction` = 0.5 × capacity: 1.25×: `share-or-spare` reference.
+- PhysicsCDU `cp_pg25` = 3.881 kJ/(kg·K): 0.8×: `ride-the-flow-loss` reference; 1.25×: `full-rack-lean-pumps` gaming `one notch too lean`; 1.25×: `ride-the-flow-loss` gaming `coordinated at the default setpoint`; 1.25×: `ride-the-flow-loss` gaming `more flow instead of a colder loop`.
+- PhysicsCDU `hx_rated_kw` = 220 kW: 0.8×: `full-rack-lean-pumps` reference; 0.8×: `ride-the-flow-loss` reference; 0.8×: `pump-down-warm-day` reference; 1.25×: `full-rack-lean-pumps` gaming `switch the controller off`; 1.25×: `full-rack-lean-pumps` gaming `one notch too lean`; 1.25×: `ride-the-flow-loss` gaming `coordinated at the default setpoint`; 1.25×: `ride-the-flow-loss` gaming `more flow instead of a colder loop`.
+- PhysicsCDU `rho_pg25` = 1.024 kg/L: 0.8×: `ride-the-flow-loss` reference; 1.25×: `full-rack-lean-pumps` gaming `one notch too lean`; 1.25×: `ride-the-flow-loss` gaming `coordinated at the default setpoint`; 1.25×: `ride-the-flow-loss` gaming `more flow instead of a colder loop`.
 - PhysicsCompute `nvswitch_trays` = 9 trays: 1.25×: `warm-water-pump-down` reference.
 - PhysicsCompute `water_cp` = 4186 J/(kg·K): 0.8×: `warm-water-pump-down` reference; 1.25×: `warm-water-pump-down` gaming `warmest water at full load`; 1.25×: `pump-down` the return crosses the 65 °C throttle line; 1.25×: `pump-down` protection steps every tray down together; 1.25×: `pump-down` it stays under the 75 °C trip, running at partial performance.
 - PhysicsDataDomain `container_mb` = 4 MiB: 0.8×: `branch-box-memory` reference.
@@ -1138,6 +1150,7 @@ Constants marked as sourced (`estimated=False`) that flip an outcome at ×0.8 or
 - PhysicsDataDomain `summary_vector_hashes` = 4 hash functions: 0.8×: `branch-box-memory` reference; 1.25×: `branch-box-memory` reference.
 - PhysicsDisplay `embodied_mini_kg` = 516 kgCO2e: 1.25×: `greener-control-room` reference.
 - PhysicsDisplay `hub_max_w` = 90 W: 0.8×: `dock-cool-desk` reference.
+- PhysicsDisplay `u40_hub_max_w` = 140 W: 0.8×: `hub-140` reference.
 - PhysicsFabric `ber_threshold` = 0.00024 bit error ratio before FEC: 0.8×: `collectives-past-a-liar` reference; 1.25×: `collectives-past-a-liar` reference.
 - PhysicsFabric `fec_k` = 514 data symbols per codeword: 0.8×: `collectives-past-a-liar` reference; 0.8×: `gray-failure` yet the affected flows lose goodput at t=300; 0.8×: `gray-failure` and lose more after the margin slips at t=400.
 - PhysicsFabric `fec_n` = 544 symbols per codeword: 1.25×: `collectives-past-a-liar` reference; 1.25×: `gray-failure` yet the affected flows lose goodput at t=300; 1.25×: `gray-failure` and lose more after the margin slips at t=400.
@@ -1167,20 +1180,18 @@ Flip an outcome only at ×0.5 or ×2 (±5 K).
 - DellPowerEdgeR760Thermal `air_cp` (sourced): 0.5× `hot-aisle-lean-wall` reference fails; 0.5× `lose-a-fan` reference fails; 0.5× `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; 2× `lose-a-fan` gaming `max cpu preset at full load` passes; 2× `350w-problem` "the CPUs throttle during the boost window" → False.
 - DellPowerEdgeR760Thermal `air_density_sl` (sourced): 0.5× `hot-aisle-lean-wall` reference fails; 0.5× `lose-a-fan` reference fails; 0.5× `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; 2× `lose-a-fan` gaming `max cpu preset at full load` passes; 2× `350w-problem` "the CPUs throttle during the boost window" → False.
 - DellPowerEdgeR760Thermal `ashrae_a2_allowable_c` (sourced): +5 K `fan-feedback` "the rules panel flags the 40 °C inlet" → False.
-- DellPowerEdgeR760Thermal `cfm_to_m3s` (sourced): 0.5× `hot-aisle-lean-wall` reference fails; 0.5× `lose-a-fan` reference fails; 0.5× `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; 2× `lose-a-fan` gaming `max cpu preset at full load` passes; 2× `350w-problem` "the CPUs throttle during the boost window" → False.
+- DellPowerEdgeR760Thermal `cfm_to_m3s` (sourced): 0.5× `hot-aisle-lean-wall` reference fails; 0.5× `lose-a-fan` reference fails; 0.5× `seal-or-supply` reference fails; 0.5× `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; 2× `lose-a-fan` gaming `max cpu preset at full load` passes; 2× `350w-problem` "the CPUs throttle during the boost window" → False.
 - DellPowerEdgeR760Thermal `cpu_tau`: 0.5× `hot-aisle-lean-wall` reference fails.
 - DellPowerEdgeR760Thermal `cpu_throttle_c`: -5 K `lose-a-fan` reference fails; -5 K `350w-problem` "it settles under the 98 °C line with the fans still pinned" → False; -5 K `altitude` "silicon still holds its temperature without throttling" → False; +5 K `lose-a-fan` gaming `max cpu preset at full load` passes; +5 K `350w-problem` "the CPUs throttle during the boost window" → False.
 - DellPowerEdgeR760Thermal `cpu_util_exponent`: 0.5× `hot-aisle-lean-wall` reference fails.
-- DellPowerEdgeR760Thermal `fan_cfm_std`: 0.5× `idle-to-full` "the full load runs without throttling" → False; 0.5× `fan-feedback` "CPU power does not move when the inlet warms" → False; 0.5× `fan-feedback` "the fans run faster against 40 °C air" → False; 0.5× `fan-feedback` "fan power and wall power both rise at constant work" → False; 0.5× `kill-a-fan` "the run never throttles" → False; 0.5× `kill-a-fan` "five survivors draw more fan power than six did" → False; 0.5× `altitude` "silicon still holds its temperature without throttling" → False.
+- DellPowerEdgeR760Thermal `fan_cfm_std`: 0.5× `seal-or-supply` reference fails; 0.5× `idle-to-full` "the full load runs without throttling" → False; 0.5× `fan-feedback` "CPU power does not move when the inlet warms" → False; 0.5× `fan-feedback` "the fans run faster against 40 °C air" → False; 0.5× `fan-feedback` "fan power and wall power both rise at constant work" → False; 0.5× `kill-a-fan` "the run never throttles" → False; 0.5× `kill-a-fan` "five survivors draw more fan power than six did" → False; 0.5× `altitude` "silicon still holds its temperature without throttling" → False.
 - DellPowerEdgeR760Thermal `fan_floor_pct`: 0.5× `hot-aisle-lean-wall` reference fails.
 - DellPowerEdgeR760Thermal `fan_kp`: 0.5× `hot-aisle-lean-wall` reference fails.
 - DellPowerEdgeR760Thermal `fan_pmax_std_w`: 2× `psu-sweet-spot` reference fails.
 - DellPowerEdgeR760Thermal `platform_base_w`: 2× `psu-sweet-spot` reference fails.
-- PhysicsAIFactory `fabric_kw_per_gpu`: 0.5× `spend-the-megawatt` gaming `overshoot to 12 racks` passes; 2× `spend-the-megawatt` reference fails; 2× `checkpoint-the-giant` reference fails.
-- PhysicsAIFactory `gpu_idle_fraction`: 0.5× `spend-the-megawatt` gaming `overshoot to 12 racks` passes.
-- PhysicsAIFactory `other_it_fraction`: 0.5× `spend-the-megawatt` gaming `overshoot to 12 racks` passes; 2× `spend-the-megawatt` reference fails; 2× `checkpoint-the-giant` reference fails.
+- DellPowerEdgeR760Thermal `psu_hot_spare_sleep_fraction` (sourced): 0.5× `share-or-spare` reference fails.
+- PhysicsAIFactory `other_it_fraction`: 2× `checkpoint-the-giant` reference fails.
 - PhysicsAIFactory `storage_w_per_gbps`: 0.5× `checkpoint-the-giant` gaming `buy all the storage there is` passes; 2× `checkpoint-the-giant` reference fails.
-- PhysicsCDU `hx_film_exponent`: 0.5× `full-rack-lean-pumps` reference fails; 2× `ride-the-flow-loss` reference fails; 2× `pump-down-warm-day` reference fails; 2× `full-rack-lean-pumps` gaming `one notch too lean` passes.
 - PhysicsClient `budget_per_gpu_tier_w`: 0.5× `on-lap` "fans ramp before the skin governor steps in" → False; 2× `benchmark-lie` "the shared budget arbitrates between CPU and GPU" → False; 2× `quiet-cost` "quiet mode lowers the noise" → False; 2× `quiet-cost` "and costs GPU watts and FPS" → False.
 - PhysicsClient `budget_quiet_factor`: 2× `quiet-cost` "quiet mode lowers the noise" → False; 2× `quiet-cost` "and costs GPU watts and FPS" → False.
 - PhysicsClient `cpu_idle_fraction`: 0.5× `warm-lap-no-clamp` gaming `big charger, best possible tuning` passes; 2× `hour-of-tokens` reference fails; 2× `warm-lap-no-clamp` reference fails.
@@ -1205,6 +1216,7 @@ Flip an outcome only at ×0.5 or ×2 (±5 K).
 - PhysicsDisplay `lit_hdr`: 0.5× `hdr-burst` "the HDR peak still exceeds the SDR bright-field peak" → False.
 - PhysicsDisplay `mini_backlight_max_w`: 2× `dark-mode-that-pays` reference fails; 2× `greener-control-room` reference fails.
 - PhysicsDisplay `psu_efficiency`: 0.5× `dark-mode-that-pays` reference fails; 0.5× `greener-control-room` reference fails.
+- PhysicsFabric `pfc_shared_buffer_mb`: 0.5× `dt-incast` "with the buffer shared, the same 16 senders cause no pause" → False.
 - PhysicsFleet `drift_per_node_day`: 2× `disconnected` "reconciliation drains drift back to zero" → False.
 - PhysicsFleet `repair_days`: 0.5× `headroom-for-the-last-day` gaming `FTT=2 on five nodes` passes; 0.5× `three-node-trap` "exposure stays up for the whole repair, then closes" → False; 2× `two-person-ceiling` reference fails.
 - PhysicsLifecycle `grid_clean_kg_kwh`: 2× `sealed-fleet` reference fails.
@@ -1235,15 +1247,9 @@ Flip an outcome only at ×0.5 or ×2 (±5 K).
 
 No flip, but a lab's tightest margin comes within 1 % of its threshold at ×0.8 or ×1.25.
 
-- PhysicsAIFactory `bringup_h` 1.25×: `spend-the-megawatt` reference, `work` +0.0149 → +0.00433
-- PhysicsAIFactory `fabric_eff_ib` 0.8×: `spend-the-megawatt` reference, `work` +0.0149 → +0.00783
-- PhysicsAIFactory `fabric_kw_per_gpu` 0.8×: `spend-the-megawatt` gaming `overshoot to 12 racks`, `work` -0.0196 → -0.00577
-- PhysicsAIFactory `gpu_idle_fraction` 0.8×: `spend-the-megawatt` gaming `overshoot to 12 racks`, `work` -0.0196 → -0.00783
-- PhysicsAIFactory `install_h_per_rack` 1.25×: `spend-the-megawatt` reference, `work` +0.0149 → +0.00783
-- PhysicsAIFactory `other_it_fraction` 0.8×: `spend-the-megawatt` gaming `overshoot to 12 racks`, `work` -0.0196 → -0.00804
 - PhysicsCDU `cp_pg25` 1.25×: `ride-the-flow-loss` gaming `static derate, controller on`, `work` -0.0114 → -0.0076
 - PhysicsCDU `fac_design_dt_c` 0.8×: `ride-the-flow-loss` gaming `static derate, controller on`, `work` -0.0114 → -0.0076
-- PhysicsCDU `flow_nominal_lpm` 0.8×: `pump-down-warm-day` gaming `switch the controller off and run hot`, `chip-ceiling` -0.0239 → -0.00424
+- PhysicsCDU `flow_nominal_lpm` 0.8×: `pump-down-warm-day` gaming `switch the controller off and run hot`, `chip-ceiling` -0.0238 → -0.00365
 - PhysicsCDU `flow_nominal_lpm` 0.8×: `ride-the-flow-loss` gaming `static derate, controller on`, `work` -0.0114 → -0.00802
 - PhysicsCDU `hx_rated_kw` 1.25×: `ride-the-flow-loss` gaming `static derate, controller on`, `work` -0.0114 → -0.0076
 - PhysicsCDU `loop_volume_l` 1.25×: `ride-the-flow-loss` gaming `static derate, controller on`, `work` -0.0114 → -0.0076
@@ -1268,15 +1274,15 @@ Before any constant moves: a reference whose criterion passes by less than 1 %, 
 - DellPowerEdgeR760Thermal `hot-aisle-lean-wall` reference: `cpu-temp` margin +0.009
 - DellPowerEdgeR760Thermal `psu-sweet-spot` reference: `efficiency` margin +0.00294
 - PhysicsAIFactory `checkpoint-the-giant` reference: `work` margin +0.00966
-- PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `chip-ceiling` margin -0.000824
-- PhysicsCDU `full-rack-lean-pumps` reference: `chip-ceiling` margin +0.000471
+- PhysicsCDU `full-rack-lean-pumps` gaming `one notch too lean`: `chip-ceiling` margin -0.000235
+- PhysicsCDU `full-rack-lean-pumps` reference: `chip-ceiling` margin +0.00106
 - PhysicsCDU `full-rack-lean-pumps` reference: `work` margin +0.0084
-- PhysicsCDU `full-rack-lean-pumps` gaming `switch the controller off`: `chip-ceiling` margin -0.00777
-- PhysicsCDU `pump-down-warm-day` reference: `chip-ceiling` margin +0.00377
-- PhysicsCDU `ride-the-flow-loss` gaming `coordinated at the default setpoint`: `work` margin -0.00422
-- PhysicsCDU `ride-the-flow-loss` gaming `more flow instead of a colder loop`: `work` margin -0.00211
-- PhysicsCDU `ride-the-flow-loss` reference: `chip-ceiling` margin +0.00821
-- PhysicsCDU `ride-the-flow-loss` reference: `work` margin +0.00506
+- PhysicsCDU `full-rack-lean-pumps` gaming `switch the controller off`: `chip-ceiling` margin -0.00718
+- PhysicsCDU `pump-down-warm-day` reference: `chip-ceiling` margin +0.00435
+- PhysicsCDU `ride-the-flow-loss` gaming `coordinated at the default setpoint`: `work` margin -0.0038
+- PhysicsCDU `ride-the-flow-loss` gaming `more flow instead of a colder loop`: `work` margin -0.00169
+- PhysicsCDU `ride-the-flow-loss` reference: `chip-ceiling` margin +0.00832
+- PhysicsCDU `ride-the-flow-loss` reference: `work` margin +0.00549
 - PhysicsCompute `starved-not-stalled` reference: `work` margin +0.00364
 - PhysicsCompute `warm-water-pump-down` reference: `pump-down` margin +0.00111
 - PhysicsCompute `warm-water-pump-down` reference: `work` margin +0.008
@@ -1286,6 +1292,7 @@ Before any constant moves: a reference whose criterion passes by less than 1 %, 
 - PhysicsDataDomain `late-alarm` reference: `attack-runs` margin +0.00833
 - PhysicsDisplay `dock-cool-desk` reference: `heat` margin +0.00342
 - PhysicsDisplay `dock-cool-desk` reference: `light` margin +0.005
+- PhysicsDisplay `hub-140` reference: `light` margin +0.005
 - PhysicsFleet `commit-to-the-trough` reference: `work` margin +0.0068
 - PhysicsFleet `two-person-ceiling` reference: `current` margin +0.00182
 - PhysicsLifecycle `crossover-window` reference: `crossover` margin +0.00333
@@ -1303,13 +1310,18 @@ Before any constant moves: a reference whose criterion passes by less than 1 %, 
 Every guided scenario's event signature (each boolean trace field ever true or ever false, each summary counter zero or not) under the plausible-range steps. A change means an event the narration may describe (a trip, capping, a drop, a status change) appeared or disappeared; read the narration to see whether it is the claim. Apps without explicit headlines are covered only by this proxy.
 
 - **DellPowerEdgeR760Thermal** `350w-problem`: `cpu_r_th_hp` 0.8× (throttleSeconds>0, cpuThrottling).
+- **DellPowerEdgeR760Thermal** `hot-spare`: `psu_hot_spare_wake_fraction` 1.25× (spareAwake).
+- **DellPowerEdgeR760Thermal** `starved-aisle`: `cpu_r_th_hp` 1.25× (throttleSeconds>0, cpuThrottling); `fan_cfm_std` 0.8× (throttleSeconds>0, cpuThrottling); `fan_count` 0.8× (throttleSeconds>0, cpuThrottling); `heatsink_flow_exponent` 1.25× (throttleSeconds>0, cpuThrottling); `heatsink_ref_cfm` 1.25× (throttleSeconds>0, cpuThrottling).
+- **PhysicsCDU** `chillers-stop`: `chip_target_c` +2 K (siliconTripAtS>0, steadyItKw>0, tripped, trips>0); `chip_trip_c` -2 K (siliconTripAtS>0, steadyItKw>0, tripped, trips>0); `group_kw` 0.8× (cappedSeconds>0, siliconTargetAtS>0, capping).
 - **PhysicsCDU** `fouled-exchanger`: `group_kw` 0.8× (facValveSaturated, floorActive); `hx_ua0_kw_per_k` 1.25× (facValveSaturated, floorActive).
+- **PhysicsCDU** `half-mated-qd`: `chip_target_c` +2 K (cappedSeconds>0, capping); `cp_pg25` 1.25× (cappedSeconds>0, capping); `flow_nominal_lpm` 0.8× (cappedSeconds>0, capping); `group_kw` 0.8× (cappedSeconds>0, capping); `r_chip_flow_exponent` 0.8× (cappedSeconds>0, capping); `r_chip_k_per_kw` 0.8× (cappedSeconds>0, capping); `rho_pg25` 1.25× (cappedSeconds>0, capping).
 - **PhysicsCDU** `warm-water-day`: `group_kw` 0.8× (cappedSeconds>0, capping).
-- **PhysicsCDU** `warm-water-panic`: `fac_design_dt_c` 0.8× (trips>0); `group_kw` 0.8× (trips>0); `hx_rated_kw` 1.25× (trips>0).
+- **PhysicsCDU** `warm-water-panic`: `group_kw` 0.8× (trips>0); `group_kw` 1.25× (steadyItKw>0).
 - **PhysicsClient** `benchmark-lie`: `fan_floor_pct` 1.25× (throttleSeconds>0, gpuThrottling); `fan_kp` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_boost_multiplier` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_r_th` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_target_c` -2 K (throttleSeconds>0, gpuThrottling); `gpu_tau` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_throttle_c` +2 K (throttleSeconds>0, gpuThrottling).
 - **PhysicsClient** `meeting-room`: `gpu_r_th_promax` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_target_c` +2 K (throttleSeconds>0, gpuThrottling); `gpu_throttle_c` -2 K (throttleSeconds>0, gpuThrottling).
 - **PhysicsClient** `on-lap`: `fan_floor_pct` 1.25× (gpuThrottling); `fan_kp` 1.25× (gpuThrottling); `gpu_boost_multiplier` 0.8× (gpuThrottling); `gpu_r_th` 0.8× (gpuThrottling); `gpu_target_c` -2 K (gpuThrottling); `gpu_tau` 1.25× (gpuThrottling); `gpu_throttle_c` +2 K (gpuThrottling).
 - **PhysicsClient** `quiet-cost`: `fan_floor_pct` 1.25× (throttleSeconds>0, gpuThrottling); `fan_kp` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_boost_multiplier` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_r_th` 0.8× (throttleSeconds>0, gpuThrottling); `gpu_target_c` -2 K (throttleSeconds>0, gpuThrottling); `gpu_tau` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_throttle_c` +2 K (throttleSeconds>0, gpuThrottling).
+- **PhysicsClient** `same-heat-different-hand`: `gpu_r_th` 0.8× (gpuThrottling); `gpu_throttle_c` +2 K (gpuThrottling).
 - **PhysicsClient** `three-engines`: `gpu_r_th_promax` 1.25× (throttleSeconds>0, gpuThrottling); `gpu_target_c` +2 K (throttleSeconds>0, gpuThrottling); `gpu_throttle_c` -2 K (throttleSeconds>0, gpuThrottling).
 - **PhysicsClient** `undersized-charger`: `gpu_r_th` 0.8× (gpuThrottling).
 - **PhysicsCompute** `air-vs-liquid`: `tray_gpu_w` 1.25× (shutdown, steadyDcW>0, wearRefCyclesPerDay>0, poweredOn).
@@ -1320,18 +1332,24 @@ Every guided scenario's event signature (each boolean trace field ever true or e
 - **PhysicsCompute** `pump-down`: `gpu_r_th_liquid` 1.25× (stragglerLossPct>0); `tray_gpu_w` 0.8× (gpuHoursWasted>0, throttleSeconds>0, wearRefCyclesPerDay>0); `tray_gpu_w` 1.25× (gpuHoursWasted>0, shutdown, steadyDcW>0, throttleSeconds>0, poweredOn); `water_cp` 1.25× (gpuHoursWasted>0, throttleSeconds>0, wearRefCyclesPerDay>0).
 - **PhysicsCompute** `slowest-sets-the-step`: `fan_floor_pct` 1.25× (limitCycleLossPct>0); `fan_kp` 1.25× (limitCycleLossPct>0); `gpu_r_th_pcie` 0.8× (barrierWaitWh>0, gpuHoursWasted>0, limitCycleLossPct>0, stragglerLossPct>0, throttleSeconds>0); `gpu_target_c` +2 K (limitCycleLossPct>0); `gpu_target_c` -2 K (limitCycleLossPct>0); `gpu_tau` 1.25× (limitCycleLossPct>0); `gpu_throttle_c` +2 K (barrierWaitWh>0, gpuHoursWasted>0, limitCycleLossPct>0, stragglerLossPct>0, throttleSeconds>0, wearRefCyclesPerDay>0); `positional_preheat_c` 0.8× (limitCycleLossPct>0).
 - **PhysicsCompute** `warm-water`: `tray_gpu_w` 1.25× (shutdown, steadyDcW>0, wearRefCyclesPerDay>0, poweredOn).
+- **PhysicsData** `same-alarms-sooner`: `issue_fill_pct_day` 0.8× (capacityOutage).
 - **PhysicsData** `tune-the-detector`: `issue_fill_pct_day` 0.8× (capacityOutage).
 - **PhysicsDataDomain** `entropy-alarm`: `capacity_notice_margin_pct` 1.25× (capacityNoticeDay>0, capacityNoticed); `lz_max_ratio` 0.8× (capacityNoticeDay>0, capacityNoticed).
 - **PhysicsDataDomain** `installed-ceiling`: `lz_max_ratio` 1.25× (capacityFullDay>0).
+- **PhysicsFabric** `drain-or-keep`: `queue_onset` 1.25× (secondsCongested>0).
 - **PhysicsFabric** `hash-collision`: `flows_per_endpoint_elephant` 0.8× (secondsCongested>0).
+- **PhysicsFleet** `widen-on-evidence`: `update_days` 1.25× (updating).
+- **PhysicsME5** `cache-failover`: `hdd_10k_iops` 0.8× (saturated).
 - **PhysicsMX7000** `power-cap`: `sled_sockets` 0.8× (throttleSeconds>0, chassisCapped).
+- **PhysicsRackPower** `will-it-last-until-the-generator`: `end_voltage_v` 1.25× (actualRuntimeMinSurvived>0, rideThroughMarginS>0, runtimeKibamMin>0, onBattery, rackPowered); `ocv_full_v` 0.8× (actualRuntimeMinSurvived>0, rideThroughMarginS>0, runtimeKibamMin>0, onBattery, rackPowered).
 - **PhysicsStorage** `controller-failover`: `iops_per_unit_powerstore_k` 0.8× (hoursSaturated>0, saturated).
 - **PhysicsStorage** `find-the-knee`: `iops_per_unit_powerstore_k` 0.8× (hoursSaturated>0, saturated).
 - **PhysicsStorage** `same-load-fuller-array`: `flash_overprovision` 0.8× (hoursSaturated>0, saturated); `iops_per_unit_powerstore_k` 0.8× (hoursSaturated>0, saturated); `ovh_raid6` 1.25× (hoursSaturated>0, saturated); `wa_reference_used_pct` 0.8× (hoursSaturated>0, saturated).
-- **PhysicsXR** `brownout`: `accel_sw_tdp` 0.8× (shutdown, steadyDcW>0, poweredOn).
-- **PhysicsXR** `filter-nobody-changed`: `accel_r_th` 1.25× (accelThrottling); `accel_sw_tdp` 1.25× (accelThrottling); `air_cp` 0.8× (accelThrottling, cpuThrottling); `air_density_sl` 0.8× (accelThrottling, cpuThrottling); `cfm_to_m3s` 0.8× (accelThrottling, cpuThrottling); `cpu_r_th` 1.25× (cpuThrottling); `fan_cfm` 0.8× (accelThrottling, cpuThrottling); `fan_count` 0.8× (accelThrottling, cpuThrottling); `fouling_rate_heavy` 1.25× (accelThrottling, cpuThrottling); `lane_a_share` 1.25× (accelThrottling).
+- **PhysicsXR** `brownout`: `accel_sw_tdp` 0.8× (shutdown, steadyDcW>0, poweredOn); `accel_sw_tdp` 1.25× (fanCeiling).
+- **PhysicsXR** `filter-nobody-changed`: `accel_r_th` 1.25× (accelThrottling); `accel_sw_tdp` 0.8× (fanCeiling); `accel_sw_tdp` 1.25× (accelThrottling); `air_cp` 0.8× (accelThrottling, cpuThrottling); `air_density_sl` 0.8× (accelThrottling, cpuThrottling); `cfm_to_m3s` 0.8× (accelThrottling, cpuThrottling); `cpu_r_th` 1.25× (cpuThrottling); `fan_cfm` 0.8× (accelThrottling, cpuThrottling); `fan_count` 0.8× (accelThrottling, cpuThrottling); `fouling_rate_heavy` 1.25× (accelThrottling, cpuThrottling); `lane_a_share` 1.25× (accelThrottling).
+- **PhysicsXR** `mountain-site`: `accel_sw_tdp` 1.25× (fanCeiling); `air_cp` 0.8× (fanCeiling); `air_density_sl` 0.8× (fanCeiling); `cfm_to_m3s` 0.8× (fanCeiling); `cpu_r_th` 1.25× (fanCeiling); `fan_cfm` 0.8× (fanCeiling); `fan_count` 0.8× (fanCeiling).
 
-Explicit headlines: 318, one to four per guided scenario, each a claim the narration makes (`HEADLINES` in `scripts/sensitivity.py` and `scripts/sensitivity_headlines.py`). Guided scenarios with no headline, covered by the event signature only: PhysicsCDU `humid-morning`.
+Explicit headlines: 320, one to four per guided scenario, each a claim the narration makes (`HEADLINES` in `scripts/sensitivity.py` and `scripts/sensitivity_headlines.py`). Guided scenarios with no headline, covered by the event signature only: DellPowerEdgeR760Thermal `fans-hunt`, DellPowerEdgeR760Thermal `hot-spare`, DellPowerEdgeR760Thermal `starved-aisle`, PhysicsAIFactory `soft-errors-denver`, PhysicsCDU `chillers-stop-flat-cap`, PhysicsCDU `chillers-stop-pumps-dark`, PhysicsCDU `chillers-stop`, PhysicsCDU `half-mated-qd`, PhysicsCDU `humid-morning`, PhysicsCDU `why-reverse-return`, PhysicsClient `pm14-burst`, PhysicsClient `same-heat-different-hand`, PhysicsData `same-alarms-sooner`, PhysicsDisplay `day-at-a-desk`, PhysicsDisplay `hub-140`, PhysicsFabric `drain-or-keep`, PhysicsFleet `widen-on-evidence`, PhysicsME5 `cache-failover`, PhysicsME5 `distributed-rebuild`, PhysicsRackPower `plan-the-moves`, PhysicsRackPower `pulsing-gpus`, PhysicsRackPower `the-neutral-that-should-be-zero`, PhysicsRackPower `will-it-last-until-the-generator`, PhysicsResilience `ordered-recovery`, PhysicsStorage `fewer-bigger-drives`, PhysicsXR `who-sets-the-ceiling`.
 
 ## Narration the trace does not bear out
 
@@ -1385,14 +1403,14 @@ Every `scenarioPins` entry in `Learn/course.js` for a swept app, and the constan
 | M12 | PhysicsAIFactory | `checkpoint-goldilocks` (patched) | -1 | `tokensTotalB` | 190.5 | `procure_h` 1.25× (4%), `bringup_h` 1.25× (1%), `fabric_eff_ib` 0.8× (1%), `install_h_per_rack` 1.25× (1%), `ramp_floor` 1.25× (0%) |
 | M12 | PhysicsAIFactory | `checkpoint-goldilocks` (patched) | -1 | `tokensTotalB` | 187.7 | `procure_h` 1.25× (4%), `bringup_h` 1.25× (1%), `fabric_eff_ib` 0.8× (1%), `install_h_per_rack` 1.25× (1%), `ramp_floor` 1.25× (0%) |
 | M12 | PhysicsAIFactory | `checkpoint-goldilocks` (patched) | -1 | `tokensTotalB` | 190.18 | `procure_h` 1.25× (4%), `bringup_h` 1.25× (1%), `fabric_eff_ib` 0.8× (1%), `install_h_per_rack` 1.25× (1%), `ramp_floor` 1.25× (0%) |
-| M12 | PhysicsAIFactory | `warm-day` | -1 | `tokensTotalB` | 140.36 | `procure_h` 1.25× (5%), `bringup_h` 1.25× (2%), `install_h_per_rack` 1.25× (1%), `pue_liquid` 1.25× (1%), `fabric_eff_ib` 0.8× (1%), `other_it_fraction` 1.25× (0%), and 4 more |
+| M12 | PhysicsAIFactory | `warm-day` | -1 | `tokensTotalB` | 142.13 | `procure_h` 1.25× (5%), `bringup_h` 1.25× (2%), `install_h_per_rack` 1.25× (1%), `fabric_eff_ib` 0.8× (1%), `pue_liquid` 1.25× (0%), `ramp_floor` 1.25× (0%), and 4 more |
 | M12 | PhysicsAIFactory | `warm-day` (patched) | -1 | `tokensTotalB` | 142.84 | `procure_h` 1.25× (5%), `bringup_h` 1.25× (2%), `install_h_per_rack` 1.25× (1%), `fabric_eff_ib` 0.8× (1%), `ramp_floor` 1.25× (0%) |
 | M12 | PhysicsAIFactory | `warm-day` | 260 | `powerCapped` | true | none: robust |
 | M12 | PhysicsAIFactory | `warm-day` | 260 | `facilityMw` | 0.95 | none: robust |
 | M5 | PhysicsCDU | `warm-water-day` | -1 | `groupsOnline` | 6 | none: robust |
-| M5 | PhysicsCDU | `warm-water-day` | -1 | `heatRemovedKw` | 206 | `fac_design_dt_c` 1.25× (13%), `hx_rated_kw` 0.8× (13%), `r_chip_k_per_kw` 1.25× (9%), `group_kw` 0.8× (7%), `chip_target_c` +2 K (4%), `flow_nominal_lpm` 1.25× (3%), and 6 more |
-| M5 | PhysicsCDU | `warm-water-panic` | -1 | `trips` | 3 | `fac_design_dt_c` 0.8× (100%), `group_kw` 0.8× (100%), `hx_rated_kw` 1.25× (100%), `r_chip_k_per_kw` 0.8× (67%), `c_steel` 0.8× (33%), `chip_trip_c` +2 K (33%), and 13 more |
-| M5 | PhysicsCDU | `warm-water-panic` | -1 | `heatRemovedKw` | 120 | `fac_design_dt_c` 0.8× (100%), `hx_rated_kw` 1.25× (100%), `r_chip_k_per_kw` 0.8× (67%), `group_kw` 0.8× (60%), `loop_volume_l` 1.25× (33%), `c_steel` 1.25× (33%), and 13 more |
+| M5 | PhysicsCDU | `warm-water-day` | -1 | `heatRemovedKw` | 198 | `fac_design_dt_c` 1.25× (14%), `hx_rated_kw` 0.8× (14%), `r_chip_k_per_kw` 1.25× (8%), `chip_target_c` -2 K (4%), `flow_nominal_lpm` 1.25× (3%), `group_kw` 0.8× (3%), and 6 more |
+| M5 | PhysicsCDU | `warm-water-panic` | -1 | `trips` | 3 | `group_kw` 0.8× (100%), `fac_design_dt_c` 0.8× (67%), `hx_rated_kw` 0.8× (67%), `chip_trip_c` -2 K (33%), `r_chip_k_per_kw` 0.8× (33%) |
+| M5 | PhysicsCDU | `warm-water-panic` | -1 | `heatRemovedKw` | 120 | `group_kw` 1.25× (100%), `fac_design_dt_c` 0.8× (67%), `hx_rated_kw` 1.25× (67%), `r_chip_k_per_kw` 0.8× (33%), `chip_trip_c` -2 K (33%) |
 | M11 | PhysicsClient | `three-engines` | 799 | `tokensPerS` | 39.2 | `tokps_gpu` 1.25× (25%), `cpu_util_exponent` 1.25× (3%), `gpu_idle_fraction` 1.25× (0%) |
 | M11 | PhysicsClient | `three-engines` | 799 | `tokensPerJoule` | 0.39 | `tokps_gpu` 1.25× (25%) |
 | M11 | PhysicsClient | `three-engines` | 799 | `systemTokensPerJoule` | 0.3 | `tokps_gpu` 1.25× (25%), `base_laptop_w` 1.25× (2%), `gpu_r_th_promax` 1.25× (2%), `nvme_w_each` 1.25× (1%), `ram_w_per_16gb` 1.25× (1%), `cpu_idle_fraction` 1.25× (1%), and 2 more |
@@ -1433,43 +1451,43 @@ Every `scenarioPins` entry in `Learn/course.js` for a swept app, and the constan
 
 Inert constants move numbers but flip nothing at any step. Unread constants move nothing in any lab run or guided scenario; they are candidates to delete or merge, or are read only by code the runs never reach.
 
-- **DellPowerEdgeR760Thermal**: inert estimates 17; unread 19: `air_dead_lane_flow_fraction`, `air_heatsink_ntu`, `air_lateral_mix_fraction`, `ashrae_a2_recommended_c`, `cpu_r_th_std`, `cpu_shutdown_c`, `derate_start_m`, `fan_floor_gpu_pct`, `gpu_dw_tdp`, `gpu_idle_fraction`, `gpu_r_th`, `gpu_sw_tdp`, `gpu_target_c`, `gpu_throttle_c`, `hdd_active_w`, `hdd_idle_w`, `psu_overcurrent_trip_fraction`, `shutdown_sustain_seconds`, `throttle_warn_margin_c`.
-- **PhysicsAIFactory**: inert estimates 2; unread 6: `fabric_eff_ethernet`, `mtbf_reference`, `oversub_penalty`, `pue_air`, `rack_overhead_kw`, `tokens_reference`.
-- **PhysicsCDU**: inert estimates 8; unread 5: `ashrae_w32_c`, `ashrae_w45_c`, `c7000_max_facility_c`, `cap_floor`, `tau_loop_s`.
-- **PhysicsClient**: inert estimates 20; unread 5: `budget_perf_factor`, `cpu_target_c`, `cpu_throttle_c`, `psu_trip_fraction`, `psu_trip_seconds`.
-- **PhysicsCompute**: inert estimates 20; unread 12: `air_cp`, `clamp_floor`, `coolant_trip_c`, `cpu_target_c`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`, `psu_trip_fraction`, `rack_fixed_weight_kg`, `rack_weight_limit_kg`, `tray_weight_kg`.
-- **PhysicsData**: inert estimates 3; unread 4: `fleet_arrays`, `fleet_servers`, `fleet_switches`, `noise_sigma`.
+- **DellPowerEdgeR760Thermal**: inert estimates 19; unread 29: `air_dead_lane_flow_fraction`, `air_heatsink_ntu`, `air_lateral_mix_fraction`, `aisle_leak_area_m2`, `aisle_row_servers`, `aisle_scan_step_pct`, `aisle_supply_ratio`, `ashrae_a2_recommended_c`, `cpu_r_th_std`, `cpu_shutdown_c`, `derate_start_m`, `fan_floor_gpu_pct`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `gpu_dw_tdp`, `gpu_idle_fraction`, `gpu_r_th`, `gpu_sw_tdp`, `gpu_target_c`, `gpu_throttle_c`, `hdd_active_w`, `hdd_idle_w`, `psu_overcurrent_trip_fraction`, `psu_sleep_w`, `shutdown_sustain_seconds`, `throttle_warn_margin_c`.
+- **PhysicsAIFactory**: inert estimates 2; unread 7: `fabric_eff_ethernet`, `mem_bound_reference`, `mtbf_reference`, `oversub_penalty`, `pue_air`, `rack_overhead_kw`, `tokens_reference`.
+- **PhysicsCDU**: inert estimates 9; unread 4: `ashrae_w32_c`, `ashrae_w45_c`, `chiller_restart_s`, `tau_loop_s`.
+- **PhysicsClient**: inert estimates 22; unread 10: `budget_perf_factor`, `cpu_target_c`, `cpu_throttle_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `psu_trip_fraction`, `psu_trip_seconds`.
+- **PhysicsCompute**: inert estimates 20; unread 17: `air_cp`, `clamp_floor`, `coolant_trip_c`, `cpu_target_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`, `psu_trip_fraction`, `rack_fixed_weight_kg`, `rack_weight_limit_kg`, `tray_weight_kg`.
+- **PhysicsData**: inert estimates 5; unread 3: `fleet_arrays`, `fleet_servers`, `fleet_switches`.
 - **PhysicsDataDomain**: inert estimates 3; unread 3: `capacity_warn_pct`, `entropy_alarm_floor_pct`, `ssd_seq_write_mbps`.
-- **PhysicsDisplay**: inert estimates 1; unread 6: `edge_max_ac_w`, `grid_default_kgco2_per_kwh`, `hdr_boost_edge`, `laptop_total_kg`, `laptop_use_pct`, `zone_floor_fraction`.
+- **PhysicsDisplay**: inert estimates 4; unread 14: `als_downstream_tb_w`, `als_hub_max_w`, `als_max_ac_w`, `als_operating_w`, `als_range_shift_pct`, `edge_max_ac_w`, `grid_default_kgco2_per_kwh`, `hdr_boost_edge`, `ipsblack_hdr_boost`, `laptop_total_kg`, `laptop_use_pct`, `u40_max_ac_w`, `u40_operating_w`, `zone_floor_fraction`.
 - **PhysicsFabric**: inert estimates 18; unread 15: `dcqcn_alpha_timer_us`, `dcqcn_byte_counter_mb`, `dcqcn_cnp_interval_us`, `dcqcn_fast_recovery_stages`, `dcqcn_g`, `dcqcn_rai_mbps`, `dcqcn_rate_timer_us`, `e3248p_poe_one_psu_w`, `e3248p_poe_two_psu_w`, `ecn_kmin_kb`, `ecn_pmax`, `gray_goodput_floor`, `incast_concentration`, `margin_drain_db`, `margin_watch_db`.
-- **PhysicsFleet**: inert estimates 12; unread 4: `artisanal_deploy_h`, `bad_change_outage_minutes`, `deploy_site_manual_h`, `second_stack_patch_overhead_manual`.
+- **PhysicsFleet**: inert estimates 13; unread 3: `artisanal_deploy_h`, `deploy_site_manual_h`, `second_stack_patch_overhead_manual`.
 - **PhysicsLifecycle**: inert estimates 16; unread 2: `extended_temp_limit_c`, `site_mttr_truck_h`.
 - **PhysicsME5**: inert estimates 12; unread 1: `latency_cap_ms`.
-- **PhysicsMX7000**: inert estimates 6; unread 6: `ashrae_a2_recommended_c`, `inlet_shutdown_c`, `psu_overcurrent_trip_fraction`, `shutdown_sustain_seconds`, `sled_bays`, `sled_shutdown_c`.
-- **PhysicsRackPower**: inert estimates 7; unread 2: `battery_capacity_floor`, `breaker_magnetic_multiple`.
+- **PhysicsMX7000**: inert estimates 6; unread 11: `ashrae_a2_recommended_c`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `inlet_shutdown_c`, `psu_overcurrent_trip_fraction`, `shutdown_sustain_seconds`, `sled_bays`, `sled_shutdown_c`.
+- **PhysicsRackPower**: inert estimates 18; unread 5: `battery_capacity_floor`, `breaker_magnetic_multiple`, `iec_conventional_non_trip`, `iec_conventional_time_s`, `iec_conventional_trip`.
 - **PhysicsResilience**: inert estimates 4; unread 4: `inhouse_triage_h`, `mdr_triage_h`, `score_visible_threshold`, `zt_policy_checks`.
-- **PhysicsStorage**: inert estimates 13; unread 8: `alpha_clamp`, `blip_decay_h`, `coordination_tax_cap`, `lat_ssd_ms`, `rebuild_gbps_per_node_powerflex`, `small_object_tax`, `wa_log_threshold_high`, `wa_log_threshold_low`.
-- **PhysicsXR**: inert estimates 10; unread 18: `cpu_shutdown_c`, `derate_m_per_c_extended`, `derate_m_per_c_standard`, `derate_start_m`, `extended_max_tdp_w`, `fouling_rate_moderate`, `inlet_shutdown_c`, `max_operational_altitude_m`, `psu_input_margin`, `psu_overcurrent_trip_fraction`, `psu_overcurrent_trip_seconds`, `shutdown_sustain_seconds`, `vib_hdd_roadside_pct`, `xr8000_max_tdp_w`, `xr_extended_max_c`, `xr_extended_min_c`, `xr_standard_max_c`, `xr_standard_min_c`.
+- **PhysicsStorage**: inert estimates 14; unread 14: `alpha_clamp`, `blip_decay_h`, `coordination_tax_cap`, `lat_ssd_ms`, `rebuild_gbps_per_node_powerflex`, `service_scv_exascale`, `service_scv_objectscale`, `service_scv_powerflex`, `service_scv_powermax`, `service_scv_powerscale`, `service_scv_powerstore`, `small_object_tax`, `wa_log_threshold_high`, `wa_log_threshold_low`.
+- **PhysicsXR**: inert estimates 16; unread 28: `cpu_shutdown_c`, `derate_m_per_c_extended`, `derate_m_per_c_standard`, `derate_start_m`, `extended_max_tdp_w`, `fan_ghat_delta_pct`, `fan_pi_kc_fixed`, `fan_pi_kc_max`, `fan_pi_kc_min`, `fan_pi_lambda`, `fouling_rate_moderate`, `gpu_throttle_c`, `gpu_w_a100`, `gpu_w_a800`, `gpu_w_intel_300`, `gpu_w_l40s`, `inlet_shutdown_c`, `max_operational_altitude_m`, `psu_input_margin`, `psu_overcurrent_trip_fraction`, `psu_overcurrent_trip_seconds`, `shutdown_sustain_seconds`, `vib_hdd_roadside_pct`, `xr8000_max_tdp_w`, `xr_extended_max_c`, `xr_extended_min_c`, `xr_standard_max_c`, `xr_standard_min_c`.
 
 ## Mechanics
 
-- **DellPowerEdgeR760Thermal**: logit space 10 (plain scaling would have left the range: `lane_a_share`); shifted in kelvin 8; excess over one `cpu_boost_multiplier`, `psu_overcurrent_trip_fraction`; never named outside constants.py: `throttle_warn_margin_c`.
-- **PhysicsAIFactory**: logit space 7 (plain scaling would have left the range: `fabric_eff_ethernet`, `fabric_eff_ib`, `stall_power_fraction`); excess over one `pue_air`, `pue_liquid`; never named outside constants.py: `mtbf_reference`, `rack_overhead_kw`, `tokens_reference`.
-- **PhysicsCDU**: logit space 6 (plain scaling would have left the range: `hx_split_secondary`, `r_chip_conduction_fraction`); shifted in kelvin 5; never named outside constants.py: `tau_loop_s`.
-- **PhysicsClient**: logit space 11 (plain scaling would have left the range: `budget_quiet_factor`, `charge_taper_pct`, `charger_efficiency`, `discharge_efficiency`, `on_lap_budget_factor`, `quiet_fan_cap_pct`); shifted in kelvin 5; excess over one `budget_perf_factor`, `gpu_boost_multiplier`, `pl2_multiplier`, `psu_trip_fraction`.
-- **PhysicsCompute**: logit space 7 (plain scaling would have left the range: `stall_power_fraction`); shifted in kelvin 6; excess over one `psu_trip_fraction`; never named outside constants.py: `air_cp`, `fatigue_sac_ea_over_k`, `fatigue_sac_m`, `fatigue_sac_n`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`.
-- **PhysicsData**: excess over one `gpu_analytics_speedup`, `gpu_process_speedup`, `kv_offload_multiplier`; never named outside constants.py: `fleet_arrays`, `fleet_servers`, `fleet_switches`.
+- **DellPowerEdgeR760Thermal**: logit space 12 (plain scaling would have left the range: `lane_a_share`); shifted in kelvin 8; excess over one `cpu_boost_multiplier`, `fan_pi_lambda`, `psu_overcurrent_trip_fraction`; zero, not swept `psu_sleep_w`; never named outside constants.py: `aisle_leak_area_m2`, `aisle_row_servers`, `aisle_supply_ratio`, `throttle_warn_margin_c`.
+- **PhysicsAIFactory**: logit space 9 (plain scaling would have left the range: `clock_floor_fraction`, `fabric_eff_ethernet`, `fabric_eff_ib`, `stall_power_fraction`); excess over one `pue_air`, `pue_liquid`; never named outside constants.py: `mem_bound_reference`, `mtbf_reference`, `rack_overhead_kw`, `tokens_reference`.
+- **PhysicsCDU**: logit space 6 (plain scaling would have left the range: `hx_split_secondary`, `r_chip_conduction_fraction`); shifted in kelvin 6; never named outside constants.py: `tau_loop_s`.
+- **PhysicsClient**: logit space 12 (plain scaling would have left the range: `budget_quiet_factor`, `charge_taper_pct`, `charger_efficiency`, `discharge_efficiency`, `on_lap_budget_factor`, `quiet_fan_cap_pct`); shifted in kelvin 6; excess over one `budget_perf_factor`, `fan_pi_lambda`, `gpu_boost_multiplier`, `pl2_multiplier`, `psu_trip_fraction`.
+- **PhysicsCompute**: logit space 8 (plain scaling would have left the range: `stall_power_fraction`); shifted in kelvin 6; excess over one `fan_pi_lambda`, `psu_trip_fraction`; never named outside constants.py: `air_cp`, `fatigue_sac_ea_over_k`, `fatigue_sac_m`, `fatigue_sac_n`, `fatigue_snpb_ea_over_k`, `fatigue_snpb_m`, `fatigue_snpb_n`, `mem_bound_fraction`.
+- **PhysicsData**: excess over one `forecast_disagree_ratio`, `gpu_analytics_speedup`, `gpu_process_speedup`, `kv_offload_multiplier`; never named outside constants.py: `fleet_arrays`, `fleet_servers`, `fleet_switches`.
 - **PhysicsDataDomain**: logit space 6 (plain scaling would have left the range: `capacity_warn_pct`, `encrypted_entropy_pct`, `entropy_alarm_floor_pct`, `filter_ram_fraction`); excess over one `lz_max_ratio`.
-- **PhysicsDisplay**: logit space 8 (plain scaling would have left the range: `hub_efficiency`, `lit_bright`, `lit_mixed`, `psu_efficiency`); excess over one `hdr_boost`, `hdr_boost_edge`; never named outside constants.py: `edge_max_ac_w`, `grid_default_kgco2_per_kwh`, `laptop_total_kg`, `laptop_use_pct`.
+- **PhysicsDisplay**: logit space 9 (plain scaling would have left the range: `hub_efficiency`, `lit_bright`, `lit_mixed`, `psu_efficiency`); excess over one `hdr_boost`, `hdr_boost_edge`, `ipsblack_hdr_boost`; never named outside constants.py: `als_max_ac_w`, `als_operating_w`, `edge_max_ac_w`, `grid_default_kgco2_per_kwh`, `laptop_total_kg`, `laptop_use_pct`, `u40_max_ac_w`, `u40_operating_w`.
 - **PhysicsFabric**: logit space 5 (plain scaling would have left the range: `pfc_xon_fraction`, `queue_onset`, `rho_clamp`, `sharp_link_relief`); excess over one `incast_concentration`, `sharp_speedup`; zero, not swept `margin_drain_db`; never named outside constants.py: `dcqcn_cnp_interval_us`, `e3248p_poe_one_psu_w`, `e3248p_poe_two_psu_w`.
 - **PhysicsFleet**: logit space 2; excess over one `spiky_amplitude`.
 - **PhysicsLifecycle**: logit space 5; shifted in kelvin 2; never named outside constants.py: `extended_temp_limit_c`.
 - **PhysicsME5**: logit space 3 (plain scaling would have left the range: `rebuild_load_derate`, `util_knee_cap`).
-- **PhysicsMX7000**: logit space 2; shifted in kelvin 5; excess over one `psu_overcurrent_trip_fraction`; never named outside constants.py: `sled_bays`.
-- **PhysicsRackPower**: logit space 6 (plain scaling would have left the range: `breaker_continuous_fraction`, `charge_efficiency`, `inverter_efficiency`, `power_factor`, `ups_pass_efficiency`); shifted in kelvin 1; excess over one `breaker_magnetic_multiple`.
+- **PhysicsMX7000**: logit space 3; shifted in kelvin 5; excess over one `fan_pi_lambda`, `psu_overcurrent_trip_fraction`; never named outside constants.py: `sled_bays`.
+- **PhysicsRackPower**: logit space 8 (plain scaling would have left the range: `breaker_continuous_fraction`, `charge_efficiency`, `inverter_efficiency`, `power_factor`, `ups_pass_efficiency`); shifted in kelvin 1; excess over one `breaker_magnetic_multiple`, `breaker_ultimate_multiple`, `iec_conventional_non_trip`, `iec_conventional_trip`; never named outside constants.py: `iec_conventional_non_trip`, `iec_conventional_time_s`, `iec_conventional_trip`.
 - **PhysicsResilience**: logit space 1 (plain scaling would have left the range: `perimeter_reach_fraction`); never named outside constants.py: `score_visible_threshold`.
-- **PhysicsStorage**: logit space 11 (plain scaling would have left the range: `alpha_clamp`, `ovh_mirror`, `rho_clamp`); excess over one `checkpoint_burst_multiplier`, `p99_multiplier`, `rebuild_latency_penalty`; never named outside constants.py: `ovh_ec16_4`, `ovh_ec8_2`, `ovh_mirror`, `ovh_raid5`, `ovh_raid6`.
-- **PhysicsXR**: logit space 11 (plain scaling would have left the range: `brownout_deep_cutoff_pct`, `fouling_cap`, `lane_a_share`); shifted in kelvin 8; excess over one `cpu_boost_multiplier`, `psu_input_margin`, `psu_overcurrent_trip_fraction`; never named outside constants.py: `max_operational_altitude_m`, `xr8000_max_tdp_w`.
+- **PhysicsStorage**: logit space 11 (plain scaling would have left the range: `alpha_clamp`, `ovh_mirror`, `rho_clamp`); excess over one `checkpoint_burst_multiplier`, `p99_multiplier`, `rebuild_latency_penalty`; never named outside constants.py: `ovh_ec16_4`, `ovh_ec8_2`, `ovh_mirror`, `ovh_raid5`, `ovh_raid6`, `service_scv_exascale`, `service_scv_objectscale`, `service_scv_powerflex`, `service_scv_powermax`, `service_scv_powerscale`, `service_scv_powerstore`.
+- **PhysicsXR**: logit space 12 (plain scaling would have left the range: `brownout_deep_cutoff_pct`, `fouling_cap`, `lane_a_share`); shifted in kelvin 10; excess over one `cpu_boost_multiplier`, `fan_pi_lambda`, `psu_input_margin`, `psu_overcurrent_trip_fraction`; never named outside constants.py: `gpu_w_a100`, `gpu_w_a30`, `gpu_w_a800`, `gpu_w_intel_300`, `gpu_w_l40s`, `max_operational_altitude_m`, `xr8000_max_tdp_w`.
 
 Restoration: after each shard's sweep the original constants were checked back in place and a final run of every lab and guided scenario reproduced the baseline fingerprint exactly (the Restored column). Every shard of an app computed the same baseline, which is also a determinism check.
 
@@ -1484,7 +1502,7 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsCompute `tray_gpu_w` (1400 W): 10 outcome(s) flip inside the plausible range.
 - PhysicsCDU `r_chip_k_per_kw` (0.5 K/kW): 9 outcome(s) flip inside the plausible range.
 - PhysicsCDU `flow_nominal_lpm` (340 L/min): 8 outcome(s) flip inside the plausible range.
-- PhysicsCDU `hx_ua0_kw_per_k` (47.3 kW/K): 8 outcome(s) flip inside the plausible range.
+- PhysicsCDU `hx_ua0_kw_per_k` (47.4 kW/K): 8 outcome(s) flip inside the plausible range.
 - PhysicsCompute `gpu_r_th_sxm` (0.05 K/W): 8 outcome(s) flip inside the plausible range.
 - PhysicsCDU `fac_design_dt_c` (6 K): 7 outcome(s) flip inside the plausible range.
 - PhysicsCompute `gpu_r_th_pcie` (0.09 K/W): 7 outcome(s) flip inside the plausible range.
@@ -1500,20 +1518,18 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsXR `accel_r_th` (0.3 K/W): 5 outcome(s) flip inside the plausible range.
 - PhysicsXR `cpu_r_th` (0.16 K/W): 5 outcome(s) flip inside the plausible range.
 - PhysicsCDU `chip_target_c` (85 °C): 4 outcome(s) flip inside the plausible range.
-- PhysicsCDU `cp_pg25` (3.8 kJ/(kg·K)): 4 outcome(s) flip inside the plausible range.
-- PhysicsCDU `rho_pg25` (1.04 kg/L): 4 outcome(s) flip inside the plausible range.
 - PhysicsClient `budget_laptop_base_w` (140 W): 4 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `lit_dark` (0.12 fraction): 4 outcome(s) flip inside the plausible range.
 - PhysicsXR `psu_input_nominal_v` (120 V): 4 outcome(s) flip inside the plausible range.
-- PhysicsAIFactory `procure_h` (72 h): 3 outcome(s) flip inside the plausible range.
-- PhysicsAIFactory `pue_liquid` (1.15 PUE): 3 outcome(s) flip inside the plausible range.
 - PhysicsCDU `loop_volume_l` (200 L): 3 outcome(s) flip inside the plausible range.
 - PhysicsCDU `pump_single_flow_lpm` (210 L/min): 3 outcome(s) flip inside the plausible range.
 - PhysicsCompute `util_exponent` (1.3 —): 3 outcome(s) flip inside the plausible range.
+- PhysicsDisplay `hub_efficiency` (0.9 fraction): 3 outcome(s) flip inside the plausible range.
 - PhysicsResilience `detect_threshold_base_h` (60 h at sensitivity 1): 3 outcome(s) flip inside the plausible range.
 - PhysicsXR `accel_target_c` (80 °C): 3 outcome(s) flip inside the plausible range.
 - PhysicsXR `brownout_deep_cutoff_pct` (60 % of nominal): 3 outcome(s) flip inside the plausible range.
 - PhysicsXR `cpu_util_exponent` (1.4 —): 3 outcome(s) flip inside the plausible range.
+- PhysicsAIFactory `pue_liquid` (1.15 PUE): 2 outcome(s) flip inside the plausible range.
 - PhysicsCDU `hx_split_primary` (0.4 fraction): 2 outcome(s) flip inside the plausible range.
 - PhysicsCDU `hx_split_secondary` (0.55 fraction): 2 outcome(s) flip inside the plausible range.
 - PhysicsCDU `r_chip_flow_exponent` (0.8 —): 2 outcome(s) flip inside the plausible range.
@@ -1531,7 +1547,7 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsDataDomain `entropy_alarm_delta` (20 points): 2 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `edge_backlight_max_w` (29 W): 2 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `edge_electronics_w` (9 W): 2 outcome(s) flip inside the plausible range.
-- PhysicsDisplay `hub_efficiency` (0.9 fraction): 2 outcome(s) flip inside the plausible range.
+- PhysicsDisplay `lit_bright` (0.9 fraction): 2 outcome(s) flip inside the plausible range.
 - PhysicsDisplay `mini_electronics_w` (15 W): 2 outcome(s) flip inside the plausible range.
 - PhysicsFabric `asic_base_w` (550 W): 2 outcome(s) flip inside the plausible range.
 - PhysicsFleet `admin_capacity_h_day` (16 h/day): 2 outcome(s) flip inside the plausible range.
@@ -1539,7 +1555,10 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsFleet `spiky_amplitude` (1.5 × mean during spikes): 2 outcome(s) flip inside the plausible range.
 - PhysicsLifecycle `grid_average_kg_kwh` (0.35 kgCO2e/kWh): 2 outcome(s) flip inside the plausible range.
 - PhysicsME5 `degraded_read_cost` (2 disk I/Os per host read): 2 outcome(s) flip inside the plausible range.
+- PhysicsME5 `hdd_10k_iops` (170 IOPS/drive): 2 outcome(s) flip inside the plausible range.
+- PhysicsME5 `hdd_latency_ms` (6 ms): 2 outcome(s) flip inside the plausible range.
 - PhysicsME5 `ssd_iops` (20000 IOPS/drive): 2 outcome(s) flip inside the plausible range.
+- PhysicsME5 `ssd_latency_ms` (0.25 ms): 2 outcome(s) flip inside the plausible range.
 - PhysicsRackPower `inverter_efficiency` (0.93 fraction): 2 outcome(s) flip inside the plausible range.
 - PhysicsRackPower `lithium_fade_per_year` (0.02 capacity fraction / equivalent year): 2 outcome(s) flip inside the plausible range.
 - PhysicsResilience `false_alarms_per_month_per_sensitivity` (1.2 alarms/month per sensitivity point): 2 outcome(s) flip inside the plausible range.
@@ -1558,8 +1577,14 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - DellPowerEdgeR760Thermal `heatsink_flow_exponent` (0.65 —): 1 outcome(s) flip inside the plausible range.
 - DellPowerEdgeR760Thermal `heatsink_ref_cfm` (120 CFM): 1 outcome(s) flip inside the plausible range.
 - PhysicsAIFactory `bringup_h` (24 h): 1 outcome(s) flip inside the plausible range.
+- PhysicsAIFactory `clock_floor_fraction` (0.5 fraction): 1 outcome(s) flip inside the plausible range.
+- PhysicsAIFactory `dvfs_exponent` (2.5 —): 1 outcome(s) flip inside the plausible range.
 - PhysicsAIFactory `fabric_eff_ib` (0.96 fraction): 1 outcome(s) flip inside the plausible range.
+- PhysicsAIFactory `fabric_kw_per_gpu` (0.05 kW/GPU): 1 outcome(s) flip inside the plausible range.
+- PhysicsAIFactory `gpu_idle_fraction` (0.12 fraction of peak W): 1 outcome(s) flip inside the plausible range.
 - PhysicsAIFactory `install_h_per_rack` (2 h/rack): 1 outcome(s) flip inside the plausible range.
+- PhysicsAIFactory `procure_h` (72 h): 1 outcome(s) flip inside the plausible range.
+- PhysicsCDU `hx_film_exponent` (0.65 —): 1 outcome(s) flip inside the plausible range.
 - PhysicsCDU `hx_split_wall` (0.05 fraction): 1 outcome(s) flip inside the plausible range.
 - PhysicsCDU `pump_max_kw` (3 kW): 1 outcome(s) flip inside the plausible range.
 - PhysicsCDU `pump_parallel_exponent` (0.65 —): 1 outcome(s) flip inside the plausible range.
@@ -1591,7 +1616,8 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsDataDomain `change_region_kib` (1024 KiB): 1 outcome(s) flip inside the plausible range.
 - PhysicsDataDomain `filter_ram_fraction` (0.5 fraction): 1 outcome(s) flip inside the plausible range.
 - PhysicsDataDomain `hdd_random_iops` (100 reads/s per drive): 1 outcome(s) flip inside the plausible range.
-- PhysicsDisplay `lit_bright` (0.9 fraction): 1 outcome(s) flip inside the plausible range.
+- PhysicsDisplay `u40_backlight_max_w` (30.4 W): 1 outcome(s) flip inside the plausible range.
+- PhysicsDisplay `u40_electronics_w` (12 W): 1 outcome(s) flip inside the plausible range.
 - PhysicsFabric `fec_symbol_bits` (10 bits per symbol): 1 outcome(s) flip inside the plausible range.
 - PhysicsFabric `optic_cpo_w` (6 W/port): 1 outcome(s) flip inside the plausible range.
 - PhysicsFleet `asvc_overage_per_vm_month` (45 $/VM/month above base): 1 outcome(s) flip inside the plausible range.
@@ -1605,12 +1631,11 @@ One line per load-bearing estimate, most outcomes first. Source it, or say in th
 - PhysicsLifecycle `recycled_chassis_saving` (0.12 fraction of embodied): 1 outcome(s) flip inside the plausible range.
 - PhysicsLifecycle `repair_day` (912 day (~2.5 y)): 1 outcome(s) flip inside the plausible range.
 - PhysicsLifecycle `repair_part_kg` (6 kgCO2e): 1 outcome(s) flip inside the plausible range.
-- PhysicsME5 `hdd_10k_iops` (170 IOPS/drive): 1 outcome(s) flip inside the plausible range.
+- PhysicsME5 `cache_page_mib` (4 MiB): 1 outcome(s) flip inside the plausible range.
+- PhysicsME5 `ctrl_overhead_ms` (0.2 ms): 1 outcome(s) flip inside the plausible range.
 - PhysicsME5 `hdd_72k_iops` (80 IOPS/drive): 1 outcome(s) flip inside the plausible range.
-- PhysicsME5 `hdd_latency_ms` (6 ms): 1 outcome(s) flip inside the plausible range.
 - PhysicsME5 `hdd_rebuild_mbps` (50 MB/s): 1 outcome(s) flip inside the plausible range.
 - PhysicsME5 `rebuild_reserve_frac` (0.2 fraction of disk budget): 1 outcome(s) flip inside the plausible range.
-- PhysicsME5 `ssd_latency_ms` (0.25 ms): 1 outcome(s) flip inside the plausible range.
 - PhysicsMX7000 `cpu_idle_fraction` (0.15 fraction of TDP): 1 outcome(s) flip inside the plausible range.
 - PhysicsMX7000 `cpu_util_exponent` (1.4 —): 1 outcome(s) flip inside the plausible range.
 - PhysicsMX7000 `dimm_active_w` (4 W): 1 outcome(s) flip inside the plausible range.

@@ -151,7 +151,51 @@ CONSTANTS: dict[str, Constant] = {
     ),
     "fan_kp": Constant(
         value=1.0, unit="%rpm per K per tick", source="estimate", estimated=True,
-        blurb="Proportional gain of the fan controller.",
+        blurb=(
+            "Gain of the default fan law, rpm += kp × error each tick: an "
+            "integral controller, not the proportional one it was first "
+            "called (DCI-098)."
+        ),
+    ),
+    # --- Fan loop PI option (DCI-098) -------------------------------------
+    # Used only when the config's fan_controller is "pi" or "pi-fixed"; the
+    # default law above is untouched. The integral time is the cooled
+    # part's own thermal time constant. Design choices, not vendor firmware.
+    "fan_pi_lambda": Constant(
+        value=2.0, unit="×",
+        source=(
+            "estimate: design choice, loop gain Kc·g giving a closed-loop "
+            "time constant of tau/2 (docs/spec_fan_loop.md)"
+        ),
+        estimated=True,
+        blurb="Target loop gain of the scheduled PI fan controller.",
+    ),
+    "fan_pi_kc_fixed": Constant(
+        value=1.5, unit="%rpm per K",
+        source="estimate: design choice for the fixed-gain PI (DCI-098)",
+        estimated=True,
+        blurb="Proportional gain of the fixed-gain PI fan controller.",
+    ),
+    "fan_pi_kc_min": Constant(
+        value=0.2, unit="%rpm per K",
+        source="estimate: lower clamp of the scheduled gain (DCI-098)",
+        estimated=True,
+        blurb="Smallest gain the scheduled PI may use.",
+    ),
+    "fan_pi_kc_max": Constant(
+        value=40.0, unit="%rpm per K",
+        source="estimate: upper clamp of the scheduled gain (DCI-098)",
+        estimated=True,
+        blurb="Largest gain the scheduled PI may use.",
+    ),
+    "fan_ghat_delta_pct": Constant(
+        value=0.5, unit="% rpm",
+        source=(
+            "estimate: a numerical setting, the half-step of the central "
+            "difference that measures the plant gain"
+        ),
+        estimated=True,
+        blurb="Step used to differentiate steady temperature by fan speed.",
     ),
     "gpu_r_th_pcie": Constant(
         value=0.09, unit="K/W", source="estimate — passive PCIe card sink in a duct",

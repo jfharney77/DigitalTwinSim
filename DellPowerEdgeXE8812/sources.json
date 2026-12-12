@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf",
+  "label": null,
+  "publisher": "Dow (copy hosted on a distributor's cdn.shopify.com store)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Coolant density and specific heat, through twinkit/fluids.py DOWFROST_30V: page 3, 'Saturation Properties of DOWFROST Heat Transfer Fluid at 30% Propylene Glycol Concentration by Volume', rows at 10, 40, 65, 90 and 120 °C (range 10 to 120 °C, not extrapolated); read at 40 °C: 1019.56 kg/m³, 3.903 kJ/(kg·K). Typical properties, not specifications. Basis is 30 % by volume; the twin's coolant is PG25, for which no table was opened."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/",
   "label": "NVIDIA technical blog — Inside the NVIDIA Vera Rubin platform (Vera 88 cores, Rubin 288 GB HBM4, NVLink-C2C, ConnectX-9)",
   "publisher": "developer.nvidia.com",

@@ -1,5 +1,15 @@
+import { useMemo } from "react";
 import type { SimState, SystemMap, SystemRegion } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
+import {
+  NOTCH_W,
+  T_MAX,
+  T_MIN,
+  chainCaption,
+  limitLines,
+  seatChain,
+  seatGlyphs,
+} from "../seatGlyphs";
 
 // Label ink: black or white, whichever contrasts more with the fill under it.
 // One of the two always reaches 4.58:1 on any opaque colour, so a label stays
@@ -19,8 +29,10 @@ function inkFor(fill: string): string {
 // throttle line (65 °C) is marked on the legend for the rack view.
 
 const MARGIN = 2.5;
-const T_MIN = 15;
-const T_MAX = 105;
+const BG = "#0d1420";
+const NOTE = "#8fa3bd";
+// Seat numbers (DCI-096): 1.3 units in a 10-unit card, monospace.
+const SEAT_FONT = 1.3;
 
 const STOPS: [number, string][] = [
   [0.0, "#2c4fd8"],
@@ -55,19 +67,41 @@ export function SystemView({
   state,
   selected,
   onSelect,
+  showSeatNumbers = true,
 }: {
   anatomy: SystemMap;
   state: SimState | null;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
+  /** Off, the seats keep their bars, ticks and notches and lose the numbers. */
+  showSeatNumbers?: boolean;
 }) {
+  // Each GPU seat's air and headroom (DCI-096). Empty on the XE9680 and the
+  // rack, whose maps have no region per GPU position.
+  const seats = useMemo(() => seatGlyphs(state, anatomy.regions), [state, anatomy.regions]);
+  const seatById = useMemo(() => new Map(seats.map((g) => [g.regionId, g])), [seats]);
+  // The same sentence the drawing makes, in each region's accessible name.
+  const namedRegions = useMemo(
+    () =>
+      seats.length === 0
+        ? anatomy.regions
+        : anatomy.regions.map((r) => {
+            const g = seatById.get(r.id);
+            return g ? { ...r, label: `${r.label}, ${g.aria}` } : r;
+          }),
+    [anatomy.regions, seats, seatById],
+  );
   // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
-  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
+  const a11yMap = useAccessibleMap({ name: anatomy.name, regions: namedRegions, selected, onSelect });
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: SystemRegion) => r.x + MARGIN;
   const ry = (r: SystemRegion) => r.y + MARGIN;
   const isRack = anatomy.id === "xe9712";
+  const hasSeats = anatomy.id === "xe7745";
+  const limits = limitLines(seats);
+  const chain = seatChain(seats);
+  const caption = chainCaption(seats);
 
   return (
     <MapFrame map={a11yMap}>
@@ -79,7 +113,7 @@ export function SystemView({
     >
       <rect
         x={0.5} y={0.5} width={W - 1} height={H - 1} rx={1.5}
-        fill="#0d1420" stroke="#1f2935" strokeWidth={0.6}
+        fill={BG} stroke="#1f2935" strokeWidth={0.6}
       />
       {state && isRack && state.flowLpm > 0 && (
         <g strokeWidth={0.8} opacity={0.85} fill="none">
@@ -207,6 +241,92 @@ export function SystemView({
           })}
         </g>
       )}
+      {seats.length > 0 && (
+        <g className="seat-glyphs" pointerEvents="none">
+          {seats.map((g) => {
+            const fill = tempColor(state?.regionTemps[g.regionId] ?? T_MIN);
+            const ink = inkFor(fill);
+            const x0 = g.box.x + MARGIN;
+            const bar = g.preheatBar;
+            return (
+              <g key={g.regionId} className="seat-glyph" data-seat={g.seat}>
+                {/* The air this seat is handed: a column whose height is the preheat. */}
+                <rect
+                  className="seat-preheat"
+                  x={bar.x + MARGIN} y={bar.y + MARGIN} width={bar.w} height={bar.h}
+                  fill={ink} opacity={0.55}
+                />
+                <line
+                  x1={bar.x + MARGIN - 0.3} y1={g.box.y + g.box.h + MARGIN - 0.25}
+                  x2={bar.x + bar.w + MARGIN + 0.3} y2={g.box.y + g.box.h + MARGIN - 0.25}
+                  stroke={ink} strokeWidth={0.3}
+                />
+                {g.rise && (
+                  <line
+                    className="seat-rise"
+                    x1={g.rise.x + MARGIN} y1={g.rise.y1 + MARGIN}
+                    x2={g.rise.x + MARGIN} y2={g.rise.y2 + MARGIN}
+                    stroke={ink} strokeWidth={0.3}
+                  />
+                )}
+                <line
+                  className="seat-tick"
+                  x1={x0 + 0.5} y1={g.tickY + MARGIN}
+                  x2={x0 + g.box.w - 0.5} y2={g.tickY + MARGIN}
+                  stroke={ink} strokeWidth={0.45}
+                />
+                {g.notch && (
+                  <g className="seat-notch">
+                    <rect
+                      x={g.notch.x + MARGIN} y={g.notch.y + MARGIN - 0.2}
+                      width={g.notch.w + 0.2} height={g.notch.h + 0.2}
+                      fill={BG}
+                    />
+                    <path
+                      d={`M ${g.notch.x + MARGIN} ${g.notch.y + MARGIN} v ${g.notch.h} h ${g.notch.w}`}
+                      fill="none" stroke={ink} strokeWidth={0.3}
+                    />
+                  </g>
+                )}
+              </g>
+            );
+          })}
+          {/* The throttle line, cased so it reads on the cards and between them. */}
+          {limits.map((l) => (
+            <g key={l.y} className="seat-limit">
+              <line
+                x1={l.x1 + MARGIN} y1={l.y + MARGIN} x2={l.x2 + MARGIN} y2={l.y + MARGIN}
+                stroke="#ffffff" strokeWidth={0.55}
+              />
+              <line
+                x1={l.x1 + MARGIN} y1={l.y + MARGIN} x2={l.x2 + MARGIN} y2={l.y + MARGIN}
+                stroke={BG} strokeWidth={0.3} strokeDasharray="1.2 0.8"
+              />
+            </g>
+          ))}
+          {/* Which card warms which: the engine's order, position 1 to 8. */}
+          <g className="seat-chain" fill="none" stroke={NOTE} strokeWidth={0.35} strokeLinecap="round" strokeLinejoin="round">
+            {chain.map((c) => {
+              if (c.kind === "step") {
+                const [x, y] = c.points[0];
+                return (
+                  <path
+                    key={c.from}
+                    d={`M ${x + MARGIN - 0.45} ${y + MARGIN - 0.9} l 0.9 0.9 l -0.9 0.9`}
+                  />
+                );
+              }
+              const [end] = c.points.slice(-1);
+              return (
+                <g key={c.from}>
+                  <path d={`M ${c.points.map(([x, y]) => `${x + MARGIN} ${y + MARGIN}`).join(" L ")}`} />
+                  <path d={`M ${end[0] + MARGIN - 0.7} ${end[1] + MARGIN - 0.9} l 0.7 0.8 l 0.7 -0.8`} />
+                </g>
+              );
+            })}
+          </g>
+        </g>
+      )}
       {/* Labels last, above the bezel facsimile, so faceplates and LEDs
           never strike through the text. */}
       <g pointerEvents="none">
@@ -267,6 +387,70 @@ export function SystemView({
         );
       })}
       </g>
+      {seats.length > 0 && (
+        <g className="seat-labels" pointerEvents="none">
+          {showSeatNumbers && seats.map((g) => {
+            const fill = tempColor(state?.regionTemps[g.regionId] ?? T_MIN);
+            const ink = inkFor(fill);
+            const halo = { stroke: fill, strokeWidth: 0.5, paintOrder: "stroke" as const };
+            const x0 = g.box.x + MARGIN;
+            const y0 = g.box.y + MARGIN;
+            const foot = y0 + g.box.h;
+            // The headroom number sits in the gap it measures when the gap is
+            // tall enough to hold it, and just under the tick when it is not.
+            const inGap = !g.clamped && g.tickY - g.limitY >= SEAT_FONT + 0.7;
+            const headY = (inGap ? g.tickY - 0.45 : g.tickY + SEAT_FONT + 0.45) + MARGIN;
+            const headX = x0 + (g.clamped ? (g.box.w - NOTCH_W) / 2 : g.box.w / 2);
+            const riseMid = g.rise ? (g.rise.y1 + g.rise.y2) / 2 + MARGIN + SEAT_FONT * 0.35 : 0;
+            const showRise =
+              !!g.rise && riseMid - SEAT_FONT > headY + 0.6 && riseMid < foot - SEAT_FONT - 1.4;
+            return (
+              <g key={g.regionId} fontSize={SEAT_FONT} fontWeight={700} fill={ink}>
+                <text className="seat-headroom" x={headX} y={headY} textAnchor="middle" {...halo}>
+                  {g.headroomLabel}
+                </text>
+                {showRise && g.rise && (
+                  <text className="seat-rise-label" x={g.rise.x + MARGIN + 0.7} y={riseMid} {...halo}>
+                    {g.riseLabel}
+                  </text>
+                )}
+                <text
+                  className="seat-preheat-label"
+                  x={g.preheatBar.x + g.preheatBar.w + MARGIN + 0.7} y={foot - 0.8}
+                  {...halo}
+                >
+                  {g.preheatLabel}
+                </text>
+              </g>
+            );
+          })}
+          {caption && (() => {
+            const top = Math.min(...seats.map((g) => g.box.y));
+            const first = seats.filter((g) => g.box.y === top);
+            const left = Math.min(...first.map((g) => g.box.x));
+            const right = Math.max(...first.map((g) => g.box.x + g.box.w));
+            const y = first[0].box.y + first[0].box.h + MARGIN + 5.4;
+            return (
+              <text
+                className="seat-chain-caption"
+                x={(left + right) / 2 + MARGIN} y={y}
+                textAnchor="middle" fill={NOTE} fontSize={SEAT_FONT}
+                stroke={BG} strokeWidth={0.5} paintOrder="stroke"
+              >
+                {caption}
+              </text>
+            );
+          })()}
+          <text
+            className="seat-key"
+            x={W - MARGIN} y={H - 1.6}
+            textAnchor="end" fill={NOTE} fontSize={SEAT_FONT}
+            stroke={BG} strokeWidth={0.5} paintOrder="stroke"
+          >
+            column: preheat · tick: die · dashed: {limits[0]?.limitC.toFixed(0)} °C throttle · notch: clock lost
+          </text>
+        </g>
+      )}
       <g>
         {Array.from({ length: 30 }, (_, i) => (
           <rect
@@ -285,6 +469,17 @@ export function SystemView({
               <line x1={capX} y1={H + 0.6} x2={capX} y2={H + 4} stroke="#fff" strokeWidth={0.35} />
               <text x={capX} y={H + 6.6} textAnchor="middle" fill="#8fa3bd" fontSize={1.6}>
                 coolant throttle
+              </text>
+            </g>
+          );
+        })()}
+        {hasSeats && limits.length > 0 && (() => {
+          const capX = MARGIN + ((limits[0].limitC - T_MIN) / (T_MAX - T_MIN)) * 60;
+          return (
+            <g className="seat-limit-key">
+              <line x1={capX} y1={H + 0.6} x2={capX} y2={H + 4} stroke="#fff" strokeWidth={0.35} />
+              <text x={capX} y={H + 6.6} textAnchor="middle" fill={NOTE} fontSize={1.6}>
+                GPU throttle
               </text>
             </g>
           );

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { madeOnSiteIds } from "./threadLayout";
 import { fetchAnatomy, fetchDelivery, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
@@ -198,6 +199,10 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
 
+  // Connections that became made while the racks were on site, for the
+  // map's ledger chips (DCI-151).
+  const madeOnSite = useMemo(() => madeOnSiteIds(trace, cursor), [trace, cursor]);
+
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
 
@@ -278,6 +283,8 @@ export function App() {
                   anatomy={anatomy}
                   active={stage.lit}
                   made={new Set(state?.madeConnections ?? [])}
+                  madeOnSite={madeOnSite}
+                  validated={state?.racksValidated}
                   selected={regionId}
                   onSelect={(id) => {
                     setRegionId(id);
@@ -330,6 +337,8 @@ export function App() {
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
                   made={new Set(state?.madeConnections ?? [])}
+                  madeOnSite={madeOnSite}
+                  validated={state?.racksValidated}
                   selected={regionId}
                   onSelect={setRegionId}
                 />

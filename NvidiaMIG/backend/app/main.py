@@ -180,3 +180,18 @@ def post_plan(body: PlanRequest, level: int = Level) -> PlanResponse:
             detail=f"unknown profile {unknown[0]!r}; see GET /api/plan",
         )
     return leveled(plan_response(body.requests), level)
+
+
+# --- Repartition or wait (app/repartition.py, DCI-134) -----------------------
+# The layouts that would shorten instance 2's queue on the saturate step,
+# what draining the tenants they touch costs, and the answer at every drain
+# time the panel's slider offers. Built once at import from the engine's own
+# trace (app/repartition_view.py); nothing here touches the trace.
+from .models import RepartitionResponse  # noqa: E402
+from .repartition_view import REPARTITION_RESPONSE  # noqa: E402
+
+
+@app.get("/api/repartition", response_model=RepartitionResponse)
+def get_repartition(level: int = Level) -> RepartitionResponse:
+    """The option table, the notes beside it and the advice per drain time."""
+    return leveled(REPARTITION_RESPONSE, level)

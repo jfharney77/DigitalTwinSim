@@ -949,6 +949,13 @@ label.check input {
     box-shadow: 0 0 14px 0 color-mix(in srgb, var(--mem-active) 55%, transparent);
   }
 }
+/* Reduced motion: the strip stays lit for the exchange and does not pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .link-strip.exchanging {
+    animation: none;
+    background: var(--mem);
+  }
+}
 
 /* --- Narrow screens ------------------------------------------------------
    The masthead (title, nav, regime badge, cycle, reading level) is wider
@@ -1587,4 +1594,51 @@ label.check input {
 }
 .thermal-strip .th-key-sink {
   fill: var(--mem-active);
+}
+
+/* DCI-133: the wear rate, faint, on its own log scale across the plot. */
+.thermal-strip .th-wear {
+  fill: none;
+  stroke: var(--txt-dim);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+.app.dell .wear-ledger ul.wear-mechs {
+  margin: 4px 0;
+  padding-left: 16px;
+}
+
+/* DCI-118: the droop strip reuses the thermal strip's diagram classes. */
+.droop-panel .droop-strip {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+}
+.app.dell .droop-beats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0;
+}
+.app.dell .droop-ramp {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0;
+}
+.app.dell .droop-table {
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 6px 0;
+  width: 100%;
+}
+.app.dell .droop-table th,
+.app.dell .droop-table td {
+  padding: 2px 4px;
+  text-align: right;
+}
+.app.dell .droop-table th:first-child,
+.app.dell .droop-table td:first-child {
+  text-align: left;
 }

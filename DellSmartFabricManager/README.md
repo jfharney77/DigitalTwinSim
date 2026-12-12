@@ -226,3 +226,31 @@ No product photos ship; `frontend/public/` is empty.
 ## Photos
 
 None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## The recabling plan (DCI-159)
+
+The recable step carries `recablingPlan` (pure module `backend/app/recable.py`,
+drawn as the "Recabling plan" table under the link table). It is computed from
+the manager's last reading (`observed*`), never from the cabled truth.
+
+- A cable is named by its spine end, which does not move. If the cable seen at
+  leaf port `p` is the one the blueprint puts at `q`, that is an edge `p → q`;
+  the edges form disjoint **cycles** (cables swapped among themselves) and
+  **chains** (ending at an empty port, or at a cable that reaches no blueprint
+  port, which the plan marks "needs a cable").
+- Procedure (one of several, stated rather than claimed to be the only safe
+  one): unplug the start port's cable and hold it; at each next port unplug its
+  cable and plug the held one in; the last cable goes into the start port. A
+  cycle of length `L` is `L` moves and `L − 1` swaps, at most two ends in hand.
+  Chains run from their open end so every plug lands in an empty port.
+- The start of each cycle is chosen by brute force over its `L` starts: fewest
+  leaves with no uplink at any moment, then fewest (action, leaf) pairs on one
+  spine, then blueprint order.
+- The trace's fault is one 2-cycle (`l3-s2 ↔ l4-s1`): 2 moves, 1 swap, and either
+  start keeps every leaf on an uplink, so the plan starts at `l3-s2` by order.
+  A synthetic 3-cycle `l2-s1 → l2-s2 → l3-s1` starts at `l3-s1`; the other two
+  starts leave leaf 2 with no uplink for one handling.
+- `tests/test_recable.py` runs all 40,320 permutations of the eight leaf ends
+  (about 10 s): moves = misplaced ends, swaps = `n − c`, the replay ends on the
+  blueprint, and where some start avoids a dark leaf (checked independently) the
+  chosen one does.

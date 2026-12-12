@@ -6,6 +6,7 @@ import type {
   PowerOnResponse,
   ScenarioInfo,
   UseCase,
+  WriteBurstResponse,
 } from "./types";
 import type { TourResponse } from "@twinsim/twin-ui";
 
@@ -61,5 +62,16 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The write-burst lab. Both dials are always sent, so the hosted build finds
+// the snapshot for every position listed in static.json.
+export async function fetchWriteBurst(
+  rate: number,
+  length: number,
+): Promise<WriteBurstResponse> {
+  const r = await apiFetch(`${url("/writeburst")}&rate=${rate}&length=${length}`);
+  if (!r.ok) throw new Error(`writeburst ${r.status}`);
   return r.json();
 }

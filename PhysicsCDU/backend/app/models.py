@@ -17,12 +17,35 @@ a source field; estimates are flagged through to the UI.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import Field
+from annotated_types import Ge, Le
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
+
+
+def _drop_none(d, keys):  # type: ignore[no-untyped-def]
+    """Leave opt-in fields out of a dump while they are unset, so every
+    answer that does not use them stays byte-identical to the answers
+    from before they existed (golden digests, ``#run=`` links)."""
+    if isinstance(d, dict):
+        for k in keys:
+            if k in d and d[k] is None:
+                del d[k]
+    return d
+
+
+_SCENARIO_OPTIONAL = ("manifold", "economizer")
+_SIMSTATE_OPTIONAL = (
+    "bank_flow_lpm", "bankFlowLpm", "bank_outlet_c", "bankOutletC",
+    "bank_chip_c", "bankChipC", "manifold_dp_kpa", "manifoldDpKpa",
+    "manifold_hydraulic_w", "manifoldHydraulicW", "manifold_epsilon",
+    "manifoldEpsilon", "worst_bank", "worstBank", "hottest_bank",
+    "hottestBank", "flow_spread_pct", "flowSpreadPct",
+)
+_SUMMARY_OPTIONAL = ("economizer",)
 
 
 # --- Constants (served to the UI so there is no second copy) -------------
@@ -38,6 +61,12 @@ class Constant(CamelModel):
 # --- Configuration ---------------------------------------------------------
 
 IrcPolicy = Literal["coordinated", "uncoordinated"]
+# What the coordinated controller does once the chillers have stopped
+# (DCI-108): go on holding the silicon target, or set one cap at the moment
+# of the outage, sized to last until the plant's expected restart.
+OutagePolicy = Literal["hold-target", "flat-cap"]
+TankKind = Literal["mixed", "stratified"]
+UpsLoad = Literal["cdu_pumps", "facility_pumps"]
 
 MAX_TRAY_GROUPS = 6
 PUMP_COUNTS = [2, 3]
@@ -51,6 +80,43 @@ class CduConfig(CamelModel):
     flow_setpoint_lpm: int = Field(340, ge=200, le=400)
     min_supply_c: float = Field(32, ge=15, le=45)
     policy: IrcPolicy = "coordinated"
+    outage_policy: OutagePolicy = "hold-target"
+
+
+ManifoldLayout = Literal["direct", "reverse"]
+# How the manifold's total flow is set (DCI-068): the CDU's flow control at
+# today's k^0.65 pump law ("flow"), or speed-controlled pumps on their
+# curves, meeting the network ("curve").
+ManifoldClosure = Literal["flow", "curve"]
+
+
+class Manifold(CamelModel):
+    """The rack manifold as a hydraulic network (DCI-068, ``manifold.py``).
+
+    Absent (the default), the rack's coolant is one stream and every bank
+    sees the same flow, as before. Present, the engine solves supply header,
+    branches and return header every tick and each bank's silicon follows
+    its own flow. Every default here is an estimate (``/api/manifold``)."""
+
+    enabled: bool = True
+    layout: ManifoldLayout = "reverse"
+    header_d_mm: float = Field(47, ge=10, le=150)
+    tap_pitch_m: float = Field(0.30, ge=0.02, le=2.0)
+    k_tee: float = Field(0.3, ge=0, le=5)
+    # Quick-disconnect pair + hoses + cold plates, at the design bank flow.
+    branch_dp_kpa: float = Field(50, ge=1, le=300)
+    # Per-bank multiplier on the branch resistance: 4 = a fouled plate, 9 =
+    # a half-mated quick-disconnect. Index-aligned with the banks.
+    branch_factor: list[Annotated[float, Ge(1), Le(100)]] = Field(
+        default_factory=lambda: [1.0] * MAX_TRAY_GROUPS,
+        min_length=MAX_TRAY_GROUPS, max_length=MAX_TRAY_GROUPS)
+    # Balancing orifices set at commissioning for an even split (clean
+    # branches, the starting bank count, the flow setpoint).
+    balance: bool = False
+    closure: ManifoldClosure = "flow"
+    # Multiplies every header loss; 0 = a frictionless header (the
+    # one-stream limit).
+    header_scale: float = Field(1.0, ge=0, le=10)
 
 
 class Workload(CamelModel):
@@ -69,6 +135,17 @@ class Environment(CamelModel):
     # Fouling on the exchanger plates, as a percentage added to the clean
     # design resistance (1/UA₀). 0 = clean.
     hx_fouling_pct: float = Field(0, ge=0, le=400)
+    # Ride-through (DCI-108). Facility water that keeps circulating through
+    # this CDU after the chillers stop: for a hall serving N racks, this
+    # rack's share. 0 = none, the coolant loop is on its own.
+    facility_volume_l: float = Field(0, ge=0, le=20000)
+    # How that water behaves: one well-mixed volume, or a tank that stays
+    # layered and hands out its cold water first.
+    tank: TankKind = "mixed"
+    # Which pumps the UPS carries through a utility loss. Chillers are never
+    # on it.
+    ups: list[UpsLoad] = Field(
+        default_factory=lambda: ["cdu_pumps", "facility_pumps"])
 
 
 EventAction = Literal[
@@ -82,7 +159,37 @@ EventAction = Literal[
     "restore-pump",
     "add-tray-group",
     "remove-tray-group",
+    "chiller-trip",         # value = restart estimate in s (optional)
+    "utility-loss",         # as chiller-trip, and pumps not on the UPS stop
+    "chiller-restore",
+    "set-branch-fouling",   # index = bank, value = resistance multiplier (manifold)
 ]
+
+
+#: The climates shipped in ``climate_bins.json`` (DCI-079) and the spec's
+#: synthetic one. ``tests/test_economizer.py`` checks the two lists agree.
+StationId = Literal["synthetic", "phoenix", "london", "singapore", "stockholm"]
+
+
+class EconomizerRequest(CamelModel):
+    """Ask for the year view (DCI-079, ``economizer.py``): a dry cooler, a
+    chiller trim and a year of hourly outdoor temperatures in 1 K bins."""
+
+    # A station id from ``GET /api/economizer/stations``, or "synthetic"
+    # (the spec's made-up normal climate, mean 12 °C, σ 8 K).
+    station: StationId = "synthetic"
+    # "setpoint": the facility supply the reader typed is what the CDU
+    # needs. "derived": the warmest facility supply at which the CDU still
+    # holds its coolant setpoint, from the exchanger's wide-open approach.
+    mode: Literal["setpoint", "derived"] = "setpoint"
+    # Heat the plant moves, kW. Default: the run's mean IT heat.
+    heat_kw: float | None = Field(None, gt=0, le=100000)
+    # Dry-cooler approach at design load, K (default: the constant).
+    approach_k: float | None = Field(None, ge=0.5, le=20)
+    # Facility-water rise across the exchanger, K. Default: the run's own.
+    rise_k: float | None = Field(None, ge=0.5, le=30)
+    # Chiller Carnot fraction (default: the constant).
+    eta_c: float | None = Field(None, gt=0.05, le=0.9)
 
 
 class SimEvent(CamelModel):
@@ -101,6 +208,14 @@ class Scenario(CamelModel):
     environment: Environment = Environment()
     duration_s: int = Field(900, ge=10, le=7200)
     events: list[SimEvent] = Field(default_factory=list)
+    # Opt-in physics (DCI-068, DCI-079). Absent, nothing changes, and the
+    # scenario serialises exactly as it did before they existed.
+    manifold: Manifold | None = None
+    economizer: "EconomizerRequest | None" = None
+
+    @model_serializer(mode="wrap")
+    def _drop_absent(self, handler):  # type: ignore[no-untyped-def]
+        return _drop_none(handler(self), _SCENARIO_OPTIONAL)
 
 
 # --- Validation rules ------------------------------------------------------
@@ -189,9 +304,51 @@ class SimState(CamelModel):
     # Condensation guard.
     dew_margin_c: float
     floor_active: bool
+    # Ride-through (DCI-108). All of it is inert until a chiller-trip or
+    # utility-loss event: facility_cooling stays True and the rest None.
+    facility_cooling: bool = True
+    # False once a utility loss has stopped facility pumps that are not on
+    # the UPS.
+    facility_pumps_on: bool = True
+    # The facility water this CDU is drawing after the chillers stopped (the
+    # mixed volume's temperature, or the layer at a stratified tank's
+    # outlet), and the heat held in that water above 0 °C.
+    facility_water_c: float | None = None
+    facility_stored_kj: float | None = None
+    # Closed-form seconds left, at this tick's heat, until settled silicon
+    # reaches its target, and until the facility water passes the CDU's
+    # rated inlet limit. None when not in an outage or when it never happens.
+    ride_through_s: float | None = None
+    rated_left_s: float | None = None
+    # Heat the loops can still take before silicon reaches its target.
+    heat_budget_kj: float | None = None
+    # Work done since the chillers stopped, in seconds of uncapped running.
+    work_full_s: float | None = None
     # Region id → temperature for the loop map (keys must exist in the
     # anatomy — asserted in tests).
     region_temps: dict[str, float]
+    # The manifold (DCI-068); absent unless the scenario carries one. Per
+    # bank, index-aligned with bank_status: flow, coolant leaving the
+    # bank's plates, settled silicon.
+    bank_flow_lpm: list[float] | None = None
+    bank_outlet_c: list[float] | None = None
+    bank_chip_c: list[float] | None = None
+    # Supply inlet to return outlet across the manifold, and its
+    # hydraulic power (Δp × flow).
+    manifold_dp_kpa: float | None = None
+    manifold_hydraulic_w: float | None = None
+    # Header-to-branch ratio ε at this flow and bank count.
+    manifold_epsilon: float | None = None
+    # The present bank with the least flow, and the online bank with the
+    # hottest silicon.
+    worst_bank: int | None = None
+    hottest_bank: int | None = None
+    # 100 × (max − min) / mean of the present banks' flows.
+    flow_spread_pct: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _drop_absent(self, handler):  # type: ignore[no-untyped-def]
+        return _drop_none(handler(self), _SIMSTATE_OPTIONAL)
 
 
 class LogEntry(CamelModel):
@@ -208,6 +365,62 @@ class Summary(CamelModel):
     capped_seconds: int
     trips: int
     delivered_kwh: float
+    # Ride-through (DCI-108); None / False on a run with no outage. The two
+    # closed-form times are read at the moment the chillers stop; the two
+    # "at" times are what the trace then did (seconds after the stop; None
+    # if the limit was not reached before the plant came back or the run
+    # ended).
+    ride_through_min: float | None = None
+    rated_min: float | None = None
+    silicon_target_at_s: int | None = None
+    facility_limit_at_s: int | None = None
+    silicon_trip_at_s: int | None = None
+    work_full_s: float | None = None
+    tripped: bool = False
+    # The year view (DCI-079), when the scenario asks for it.
+    economizer: "EconomizerYear | None" = None
+
+    @model_serializer(mode="wrap")
+    def _drop_absent(self, handler):  # type: ignore[no-untyped-def]
+        return _drop_none(handler(self), _SUMMARY_OPTIONAL)
+
+
+class EconomizerPoint(CamelModel):
+    t_req_c: float
+    chiller_off_h: float
+    chiller_mwh: float
+
+
+class EconomizerYear(CamelModel):
+    """One year of bins through a dry cooler and a chiller trim."""
+
+    station: str
+    station_name: str
+    # Where the hours came from, shown beside the chart.
+    source: str
+    period: str
+    hours: float
+    mode: Literal["setpoint", "derived"]
+    t_req_c: float
+    heat_kw: float
+    approach_k: float           # the dry cooler's, at this heat
+    rise_k: float
+    eta_c: float
+    chiller_off_h: float
+    trim_h: float
+    full_chiller_h: float
+    chiller_mwh: float
+    # Hours the facility water would run below the room dew point + 2 K.
+    dew_risk_h: float
+    dew_point_c: float
+    warmest_bin_c: float
+    # Chiller-off hours and chiller energy against the required supply,
+    # 10 to 45 °C in 1 K steps.
+    curve: list[EconomizerPoint]
+
+
+Summary.model_rebuild()
+Scenario.model_rebuild()
 
 
 class SimResponse(CamelModel):
@@ -290,3 +503,65 @@ class Explain(CamelModel):
     equation: str
     inputs: list[str]
     explanation: str
+
+
+# --- Coolant inventory and slow leaks (DCI-123) ------------------------------------
+
+class LeakRequest(CamelModel):
+    """One day-scale run of the leak bench (``inventory.py``): a seeded load
+    pattern, a leak, and the four detectors watching the tank's pressure."""
+
+    # Starting rate at 2.0 bar(g); it falls as √p. 0 = no leak.
+    leak_ml_min: float = Field(0.2, ge=0, le=30)
+    leak_start_h: float = Field(80, ge=0, le=300)
+    days: int = Field(16, ge=2, le=21)
+    seed: int = Field(1, ge=0, le=100000)
+    # Add hose compliance, a transit lag, sensor drift and post-fill
+    # degassing to the truth (the detectors' own model leaves them out).
+    realistic: bool = False
+
+
+class LeakDetectorResult(CamelModel):
+    id: str
+    label: str
+    threshold_ml: float
+    min_rate_ml_min: float
+    # Hours after the leak started when D first crossed h; None = never.
+    alarm_h: float | None
+    # Hours into the run of the first crossing before the leak (a false
+    # alarm); None = none.
+    false_alarm_h: float | None
+
+
+class LeakPoint(CamelModel):
+    t_h: float
+    util_pct: float
+    pressure_barg: float
+    tank_liquid_l: float
+    leaked_l: float
+    # The statistic D per detector, mL (None until the windows fill).
+    stat_ml: list[float | None]
+    margin_now_l: float
+    margin_cold_l: float
+    margin_full_l: float
+
+
+class LeakStateRow(CamelModel):
+    state: str
+    mean_coolant_c: float
+    pressure_barg: float
+    tank_liquid_l: float
+    dv_dp_l_per_bar: float
+
+
+class LeakRun(CamelModel):
+    request: LeakRequest
+    detectors: list[LeakDetectorResult]
+    f_hat: float
+    # Every 10 minutes.
+    series: list[LeakPoint]
+    alarm_liquid_l: float
+    # Truth: hours after the leak started when each margin reached zero.
+    cold_zero_h: float | None
+    full_zero_h: float | None
+    states: list[LeakStateRow]

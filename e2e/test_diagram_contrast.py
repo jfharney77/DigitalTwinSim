@@ -89,3 +89,21 @@ def test_a_registered_ink_pair_is_really_chosen_per_fill() -> None:
     root = HERE.parent
     missing = [e["file"] for e in reg["ramps"] if "ink" in e and "function inkFor(" not in (root / e["file"]).read_text()]
     assert missing == []
+
+
+def test_reduced_motion_outline_is_a_fixture_and_passes() -> None:
+    """DCI-115: the lit region's still outline is held to 3:1 on the canvas and
+    on every family's lit fill, and differs from every resting outline."""
+    pairs = [p for p in cdc.run() if p.source.startswith("outline ")]
+    palette = json.loads(cdc.PALETTE.read_text())
+    families = len(palette["families"])
+    assert len(pairs) == 1 + 2 * families
+    assert all(p.ok for p in pairs), [p for p in pairs if not p.ok]
+
+
+def test_reduced_motion_outline_fails_when_it_matches_the_canvas() -> None:
+    palette = json.loads(cdc.PALETTE.read_text())
+    entry = {"name": "probe", "colour": "--die", "tokens": "packages/twin-ui/src/tokens.css",
+             "against": ["background"], "unlike": "stroke"}
+    pairs = cdc.outline_pairs(entry, palette)
+    assert not pairs[0].ok and round(pairs[0].ratio, 2) == 1.0

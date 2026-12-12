@@ -6,6 +6,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { FabricView } from "./components/FabricView";
+import { SlowDrainPanel } from "./components/SlowDrainPanel";
 import { FabricControls } from "./components/FabricControls";
 import { FabricCounters } from "./components/FabricCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -357,6 +358,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <SlowDrainPanel state={state} />
               <TraceViz
                 viz={viz}
                 trace={trace}

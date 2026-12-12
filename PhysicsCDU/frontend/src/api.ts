@@ -5,6 +5,8 @@ import type {
   ConstantsResponse,
   Explain,
   GuidedScenario,
+  LeakRequest,
+  LeakRun,
   LoopMap,
   Scenario,
   SimResponse,
@@ -63,5 +65,19 @@ export async function simulate(scenario: Scenario): Promise<SimResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`simulate ${r.status}`);
+  return r.json();
+}
+
+// The leak bench (DCI-123): one day-scale run. The default request is the
+// GET, so a static build answers it from a snapshot.
+export async function runLeak(req: LeakRequest | null): Promise<LeakRun> {
+  const r = req === null
+    ? await apiFetch(`${BASE}/leak`)
+    : await apiFetch(`${BASE}/leak`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(req),
+      });
+  if (!r.ok) throw new Error(`leak ${r.status}`);
   return r.json();
 }

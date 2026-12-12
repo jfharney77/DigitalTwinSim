@@ -46,6 +46,20 @@ export async function fetchExplain(): Promise<Explain[]> {
   return r.json();
 }
 
+export interface ConstantWire {
+  value: number;
+  unit: string;
+  source: string;
+  estimated: boolean;
+  blurb: string;
+}
+
+export async function fetchConstants(): Promise<Record<string, ConstantWire>> {
+  const r = await apiFetch(`${BASE}/constants`);
+  if (!r.ok) throw new Error(`constants ${r.status}`);
+  return (await r.json()).constants;
+}
+
 export async function simulate(scenario: Scenario): Promise<SimResponse> {
   const r = await apiFetch(`${BASE}/simulate`, {
     method: "POST",

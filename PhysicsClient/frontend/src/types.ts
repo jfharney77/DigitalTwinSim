@@ -8,11 +8,20 @@ export type InferenceEngine = "cpu" | "gpu" | "npu";
 
 export const LAPTOP_CPU_PL1 = [45, 55, 65];
 export const DESKTOP_CPU_PL1 = [65, 125, 150];
-export const LAPTOP_GPU_TGP = [0, 80, 115, 140, 175];
+export const LAPTOP_GPU_TGP = [0, 50, 80, 115, 140, 175]; // 50: Pro Max 14 (DCI-157)
 export const DESKTOP_GPU_TGP = [0, 200, 300, 450];
-export const BATTERY_WH = [68, 90, 96, 97];
-export const CHARGER_W = [130, 165, 180, 240, 280, 330];
+export const BATTERY_WH = [68, 72, 90, 96, 97];
+export const CHARGER_W = [100, 130, 165, 180, 240, 280, 330];
 export const DESKTOP_PSU_W = [750, 1000, 1500];
+
+// What the shell is made of where it is touched (DCI-105). "not-stated" is
+// the default: no contact temperature is computed for it.
+export type ShellMaterial = "not-stated" | "aluminium" | "magnesium-alloy" | "glass" | "abs";
+export type SkinCapMode = "surface" | "contact";
+export interface Shell {
+  palmRest: ShellMaterial;
+  underside: ShellMaterial;
+}
 
 export interface DeviceConfig {
   product: Product;
@@ -26,6 +35,8 @@ export interface DeviceConfig {
   batteryHealthPct: number;
   chargerW: number;
   psuCapacityW: number;
+  shell?: Shell;                 // omitted = not stated
+  skinCapMode?: SkinCapMode;     // omitted = "surface"
 }
 
 export interface Workload {
@@ -41,6 +52,7 @@ export interface Environment {
   perfMode: PerfMode;
   pluggedIn: boolean;
   startChargePct: number;
+  roomDba?: number | null;       // background level; omitted = the model's 20 dB(A)
 }
 
 export type EventAction =
@@ -96,9 +108,13 @@ export interface SimState {
   runtimeMin: number;
   psuEfficiency: number;
   plState: PlState;
+  boostLeftS: number;            // s left in the PL2 window as the tick starts
   cpuTempC: number;
   gpuTempC: number;
   skinTempC: number;
+  skinContactC: number | null;   // first seconds of a touch; null = material not stated
+  skinContactLongC: number;      // a long contact: the surface temperature
+  onLap: boolean;
   fanRpmPct: number;
   noiseDba: number;
   cpuThrottling: boolean;
@@ -133,6 +149,8 @@ export interface SimResponse {
   trace: SimState[];
   log: LogEntry[];
   summary: Summary;
+  boostWindowS: number;          // the PL2 window's length (an estimate)
+  roomDba: number;               // the room's background level this run used
 }
 
 export type RegionKind =
@@ -190,6 +208,7 @@ export interface GuidedScenario {
   narration: string[];
   question: string;
   scenario: Scenario;
+  comparePresetId?: string | null;
 }
 
 export interface Explain {
@@ -217,4 +236,64 @@ export interface BrandMap {
   sinceNote: string;
   brands: Brand[];
   sources: { label: string; url: string }[];
+}
+
+// --- Battery aging (DCI-063) ------------------------------------------------
+export type ChargeMode = "standard" | "express" | "primarily-ac" | "adaptive" | "custom";
+
+export interface AgingSegment {
+  kind: "hold" | "cycle";
+  hours: number;
+  tempC: number;
+  cycles: number;
+  dod: number;
+}
+
+export interface AgingProfile {
+  chargeMode: ChargeMode;
+  days: number;
+  segments: AgingSegment[];
+  acHoldPct: number;
+  customStartPct?: number | null;
+  customStopPct?: number | null;
+}
+
+export interface AgingApplied {
+  hours: number;
+  socPct: number;
+  tempC: number;
+  cycles: number;
+  dod: number;
+  meanSocPct: number;
+}
+
+export interface AgingResult {
+  healthPct: number;
+  calendarLossPct: number;
+  cycleLossPct: number;
+  monthly: number[];
+  yearsTo80: number | null;
+  batteryHealthPct: number;
+  applied: AgingApplied[];
+  modelLabel: string;
+  modelSource: string;
+  estimated: boolean;
+  notes: string[];
+}
+
+export interface AgingPreset {
+  id: string;
+  name: string;
+  summary: string;
+  profile: AgingProfile;
+  result: AgingResult;
+}
+
+export interface AgingInfo {
+  presets: AgingPreset[];
+  chargeModes: ChargeMode[];
+  modelLabel: string;
+  modelSource: string;
+  ocvTable: number[][];
+  notes: string[];
 }

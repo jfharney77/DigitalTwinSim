@@ -2,6 +2,7 @@ import type { ChassisMap, SimState, ThermalRegion } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 import type { AirGrid } from "../airField";
 import { marginText, type Margin } from "../margin";
+import { psuText, type PsuView } from "../hotSpare";
 
 // Label ink: black or white, whichever contrasts more with the fill under it.
 // One of the two always reaches 4.58:1 on any opaque colour, so a label stays
@@ -23,6 +24,13 @@ function inkFor(fill: string): string {
 // switch; clicking anything else pins its detail card.
 
 const MARGIN = 2.5;
+// A supply that is asleep under hot spare, and one that has failed: drawn
+// dark, so neither reads as a temperature.
+const PSU_ASLEEP_FILL = "#1b2431";
+const PSU_ASLEEP_INK = "#c9d4e3";
+const PSU_FAILED_INK = "#e07b6a";
+const PSU_BAR_TRACK = "#0d1420";
+const PSU_BAR_FILL = "#f2f5f9";
 const T_MIN = 20;
 const T_MAX = 110;
 
@@ -67,6 +75,7 @@ export function ThermalChassisView({
   air,
   airLabel,
   margins = [],
+  psus = [],
   summary,
 }: {
   anatomy: ChassisMap;
@@ -81,6 +90,8 @@ export function ThermalChassisView({
   airLabel?: string;
   // Throttle margins, the same objects the instrument bars use.
   margins?: Margin[];
+  // What each supply is doing on this tick (hotSpare.ts psuViews).
+  psus?: PsuView[];
   // Hottest air cell and tightest margin in words, for the text alternative.
   summary?: string;
 }) {
@@ -152,7 +163,9 @@ export function ThermalChassisView({
         const isFan = r.kind === "cooling";
         const fanIdx = isFan ? Number(r.id.split("-")[1]) : -1;
         const dead = isFan && deadFans.has(fanIdx);
-        const fill = dead ? "#20242a" : tempColor(temp);
+        const psu = r.kind === "power" ? psus.find((p) => p.id === r.id) : undefined;
+        const psuDark = psu?.status === "asleep" || psu?.status === "failed";
+        const fill = dead ? "#20242a" : psuDark ? PSU_ASLEEP_FILL : tempColor(temp);
         const ink = inkFor(fill);
         const len = r.label.length || 1;
         const hSize = Math.min(1.9, r.h * 0.42, (r.w - 1.4) / (len * 0.62));
@@ -174,8 +187,9 @@ export function ThermalChassisView({
             <rect
               x={rx(r)} y={ry(r)} width={r.w} height={r.h} rx={0.8}
               fill={fill}
-              stroke={isSel ? "var(--accent)" : dead ? "#c8281e" : "#0d1420"}
+              stroke={isSel ? "var(--accent)" : dead || psu?.status === "failed" ? "#c8281e" : psu?.status === "asleep" ? PSU_ASLEEP_INK : "#0d1420"}
               strokeWidth={isSel ? 0.6 : 0.3}
+              strokeDasharray={psu?.status === "asleep" && !isSel ? "1 0.7" : undefined}
               opacity={dead ? 0.9 : 1}
             />
             {(showLabel || dead) && !showVLabel && (
@@ -183,7 +197,7 @@ export function ThermalChassisView({
                 x={rx(r) + r.w / 2}
                 y={ry(r) + (r.h < 6 ? r.h / 2 + hSize * 0.35 : 2.4)}
                 textAnchor="middle"
-                fill={dead ? "#e07b6a" : ink}
+                fill={dead ? "#e07b6a" : psuDark ? PSU_ASLEEP_INK : ink}
                 fontSize={Math.max(hSize, 1.0)}
                 fontWeight={600}
                 letterSpacing={0.1}
@@ -205,7 +219,57 @@ export function ThermalChassisView({
               </text>
             )}
             {/* Temperature readout on the larger blocks. */}
-            {r.w >= 10 && r.h >= 8 && state && !dead && (
+            {/* The supply's own state: a load bar while it carries load,
+                words while it sleeps or after it has failed. */}
+            {psu && psu.status === "active" && (
+              <g className="psu-state" data-psu={psu.id} data-status="active" data-load={psu.loadPct.toFixed(1)}>
+                <title>{psuText(psu)}</title>
+                <text
+                  x={rx(r) + r.w / 2} y={ry(r) + 5.6} textAnchor="middle"
+                  fill={ink} fontSize={1.5} fontWeight={600}
+                >
+                  {psu.loadPct.toFixed(0)}% load
+                </text>
+                <rect
+                  x={rx(r) + 1.2} y={ry(r) + 6.5} width={r.w - 2.4} height={1.5} rx={0.4}
+                  fill={PSU_BAR_TRACK}
+                />
+                <rect
+                  className="psu-load"
+                  x={rx(r) + 1.4} y={ry(r) + 6.7}
+                  width={Math.max(0.2, (r.w - 2.8) * Math.min(1, psu.loadPct / 100))}
+                  height={1.1} rx={0.3}
+                  fill={PSU_BAR_FILL}
+                />
+              </g>
+            )}
+            {psu && psuDark && (
+              <g className="psu-state" data-psu={psu.id} data-status={psu.status}>
+                <title>{psuText(psu)}</title>
+                <text
+                  x={rx(r) + r.w / 2} y={ry(r) + 7.2} textAnchor="middle"
+                  fill={psu.status === "failed" ? PSU_FAILED_INK : PSU_ASLEEP_INK}
+                  fontSize={1.6} fontWeight={700}
+                >
+                  {psu.status === "failed" ? "failed" : "asleep"}
+                </text>
+                {psu.status === "asleep" && (
+                  <text
+                    x={rx(r) + r.w / 2} y={ry(r) + 9.4} textAnchor="middle"
+                    fill={PSU_ASLEEP_INK} fontSize={1.4}
+                  >
+                    (hot spare)
+                  </text>
+                )}
+                {/* A thin rect, so a browser test has something with size to wait on. */}
+                <rect
+                  className="psu-load"
+                  x={rx(r) + 1.2} y={ry(r) + 11} width={r.w - 2.4} height={0.3}
+                  fill={psu.status === "failed" ? PSU_FAILED_INK : PSU_ASLEEP_INK} opacity={0.5}
+                />
+              </g>
+            )}
+            {r.w >= 10 && r.h >= 8 && state && !dead && !psuDark && (
               <text
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}

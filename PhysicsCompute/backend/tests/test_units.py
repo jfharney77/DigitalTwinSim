@@ -57,6 +57,8 @@ SPEC = TwinUnits(
         "t": "s",
         # Named ``_c`` but a rise, not a temperature.
         "coolant_delta_t_c": "K",
+        # Named ``_c`` but degrees left below the throttle line (DCI-096).
+        "seat_headroom_c": "K",
         "region_temps": "°C",
         "gpu_hours_wasted": "h",
         "joules_per_token": "J",

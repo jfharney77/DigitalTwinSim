@@ -11,11 +11,13 @@ import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { PhaseMeters } from "./components/PhaseMeters";
+import { PlanPanel } from "./components/PlanPanel";
 import { RackView } from "./components/RackView";
 import { StripCharts } from "./components/StripCharts";
 import { UpsPanel } from "./components/UpsPanel";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   ConfigPreset,
@@ -60,7 +62,7 @@ const SPEEDS = [1, 10, 60];
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: balance-the-phases, old-batteries,
-// self-test-truth, breaker-math, chemistry-choice). Returns null when
+// self-test-truth, breaker-math, chemistry-choice, plan-the-moves). Returns null when
 // the hash names no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
@@ -250,6 +252,24 @@ export function App() {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -445,6 +465,16 @@ export function App() {
                 style={{ flex: 1 }}
               />
             </div>
+            <RunTools
+              twin="PhysicsRackPower"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -485,9 +515,21 @@ export function App() {
             explainOn={explainOn}
             breakerAmps={config.breakerAmps}
           />
+          {/* The planner would answer the phase-balance lab, so it is
+              hidden while the labs are open (DCI-069). */}
+          {!labsOpen && (
+            <PlanPanel
+              scenario={scenario}
+              t={state?.t ?? 0}
+              onApply={(evs) => setEvents((old) => [...old, ...evs])}
+            />
+          )}
           <UpsPanel
             state={state}
             summary={result?.summary ?? null}
+            trace={trace}
+            cursor={cursor}
+            nameplateWh={config.upsNameplateWh}
             explains={explains}
             explainOn={explainOn}
             onUtilityFail={() => addEvent({ action: "utility-fail" })}

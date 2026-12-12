@@ -16,6 +16,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   ArrayConfig,
@@ -233,6 +234,24 @@ export function App() {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -386,6 +405,8 @@ export function App() {
                 showRebuildFlows
                 raidLevel={config.raidLevel}
                 driveTb={config.driveTb}
+                adaptWidth={config.adaptWidth ?? 8}
+                allocatedPct={config.allocatedPct ?? 100}
               />
             )}
             <div className="btnrow playback-row">
@@ -415,6 +436,16 @@ export function App() {
                 style={{ flex: 1 }}
               />
             </div>
+            <RunTools
+              twin="PhysicsME5"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -436,8 +467,8 @@ export function App() {
             </div>
           </div>
           <div className="mini footnote">
-            What we don't model: caching beyond a flat controller overhead,
-            snapshots, thin provisioning, stripe geometry, disk-group size
+            What we don't model: write caching beyond a flat controller
+            overhead, auto-tiering, snapshots, thin provisioning, stripe geometry, disk-group size
             limits (the sim builds one group from every drive, where a real
             ME5 caps a RAID 6 group at 10 drives and a RAID 10 group at 16
             and would split 24 drives into several groups, each paying its
@@ -525,6 +556,8 @@ export function App() {
             explainOn={explainOn}
             controllersConfigured={config.controllers}
             durability={result?.summary.durability ?? null}
+            adapt={result?.summary.adapt ?? null}
+            readCache={result?.summary.readCache ?? null}
           />
           <StripCharts trace={trace} cursor={cursor} />
         </div>

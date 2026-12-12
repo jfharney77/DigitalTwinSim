@@ -116,3 +116,29 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// DCI-114: one protection scheme at a node count. Below the scheme's minimum
+// the row is not legal and `refusal` quotes Dell.
+export interface ProtectionRow {
+  scheme: string;
+  label: string;
+  nodes: number;
+  legal: boolean;
+  refusal: string;
+  usablePercent: number;
+  sparePercent: number;
+  rebuildReadTb: number;
+  rebuildMinutes: number;
+  failuresToLoss: number;
+  lossProbability: number;
+}
+
+export interface ProtectionResponse {
+  nodes: number;
+  nodeTb: number;
+  rebuildGbS: number;
+  nodeAfr: number;
+  stripKib: number;
+  rows: ProtectionRow[];
+  note: string;
+}

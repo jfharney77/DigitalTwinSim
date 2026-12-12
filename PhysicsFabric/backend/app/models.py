@@ -14,9 +14,9 @@ Tick = one second. Conventions as everywhere in the suite.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import ConfigDict, Field, model_serializer
 
 from twinkit.models import CamelModel
 
@@ -33,6 +33,26 @@ class Constant(CamelModel):
 
 Product = Literal["e3200", "sn6000", "x800"]
 Pattern = Literal["uniform", "incast", "alltoall", "elephant"]
+
+BufferPolicy = Literal["static", "dynamic"]
+
+
+def _without(data: Any, absent: dict[str, Any]) -> Any:
+    """Drop the named keys while they hold their absent value, under either
+    the Python name or the wire name. Fields added by DCI-139 use it so an
+    answer that does not use them is byte-identical to what it was before."""
+    if isinstance(data, dict):
+        for name, value in absent.items():
+            for key in (name, _camel(name)):
+                if key in data and data[key] == value:
+                    del data[key]
+    return data
+
+
+def _camel(name: str) -> str:
+    head, *rest = name.split("_")
+    return head + "".join(part.title() for part in rest)
+
 
 UPLINK_GBPS = {
     "e3200": [1, 10, 25],
@@ -60,12 +80,23 @@ class FabricConfig(CamelModel):
     # DCQCN's CNP interval, the one congestion-control knob exposed (DCI-038):
     # a sender can cut its rate at most once per interval.
     cnp_interval_us: int = Field(50, ge=5, le=200)
+    # How the lossless ports share the packet buffer (DCI-139). "static":
+    # every port owns a fixed slice (what the twin always did). "dynamic":
+    # a port may fill alpha times the buffer that is free right now.
+    # ``buffer_alpha`` None reads the constant ``pfc_dt_alpha``. Both are
+    # left off the wire at their defaults.
+    buffer_policy: BufferPolicy = "static"
+    buffer_alpha: float | None = Field(None, ge=0.25, le=8)
     # E3200 campus/PoE world (leaves = access switches).
     poe_aps: int = Field(0, ge=0, le=200)
     poe_cameras: int = Field(0, ge=0, le=200)
     poe_phones: int = Field(0, ge=0, le=200)
     poe_budget_w: int = Field(740, ge=0, le=2000)
     psu_redundant: bool = True
+
+    @model_serializer(mode="wrap")
+    def _defaults_off_the_wire(self, handler: Any) -> Any:
+        return _without(handler(self), {"buffer_policy": "static", "buffer_alpha": None})
 
 
 class Workload(CamelModel):
@@ -90,6 +121,8 @@ EventAction = Literal[
     "kill-uplink",        # E3200: one of the access uplinks (STP failover)
     "gray-failure",       # a link's SNR margin falls to `value` dB (default: constant)
     "clear-gray",
+    "drain-gray",         # take the gray link out of service (DCI-109)
+    "undrain-gray",       # put it back
     "toggle-adaptive",
     "toggle-sharp",
     "kill-psu",           # E3200: PoE budget halves
@@ -188,6 +221,68 @@ class PfcReadout(CamelModel):
     shared_buffer_mb: float
     lossless_ports: int
     per_sender_kb: float             # tau x C: what each extra sender adds
+    # DCI-139, present only under the dynamic threshold (sizes in MB).
+    # ``xoff_mb`` is the per-port limit with ``hot_ports`` ingress ports
+    # filling together, ``reserve_mb`` the buffer still free then,
+    # ``victim_xoff_mb`` the threshold a quiet port's fresh burst meets
+    # (alpha x reserve) and ``victim_fill_mb`` what it can queue before the
+    # hot ports give anything back.
+    alpha: float | None = None
+    hot_ports: int | None = None
+    xoff_mb: float | None = None
+    reserve_mb: float | None = None
+    victim_xoff_mb: float | None = None
+    victim_fill_mb: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _static_off_the_wire(self, handler: Any) -> Any:
+        return _without(handler(self), dict.fromkeys(
+            ("alpha", "hot_ports", "xoff_mb", "reserve_mb", "victim_xoff_mb",
+             "victim_fill_mb")))
+
+
+class BufferQuery(CamelModel):
+    """The part of a build the buffer comparison depends on. Extra keys are
+    refused so that no other request body is mistaken for one."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    spines: int = Field(4, ge=1, le=8)
+    endpoints_per_leaf: int = Field(16, ge=1, le=64)
+    downlink_gbps: int = Field(400, ge=1, le=800)
+    uplink_gbps: int = Field(800, ge=1, le=800)
+    cnp_interval_us: int = Field(50, ge=5, le=200)
+
+
+class BufferRow(CamelModel):
+    """One sharing policy on one build. Sizes in MB."""
+
+    policy: BufferPolicy
+    alpha: float | None              # None for static slices
+    xoff_mb: float                   # per-port XOFF with ``hot_ports`` hot
+    one_port_mb: float               # one hot port's limit
+    reserve_mb: float | None         # free with ``hot_ports`` hot; None: slices
+    victim_fill_mb: float            # a quiet port's burst, before any give-back
+    first_pause: int | None          # senders into one receiver; None: no pause
+    crossover_ports: float | None    # static gives more above this many hot ports
+
+
+class BufferReport(CamelModel):
+    """Static slices against the dynamic threshold for one leaf (DCI-139),
+    from the engine's own burst peak and constants."""
+
+    shared_buffer_mb: float
+    buffer_estimated: bool
+    alpha_estimated: bool
+    default_alpha: float
+    lossless_ports: int
+    headroom_kb: float
+    pool_mb: float                   # B - P H
+    hot_ports: int                   # ingress ports an incast arrives through
+    link_gbps: float
+    max_senders: int
+    static: BufferRow
+    dynamic: list[BufferRow]         # one row per slider position
 
 
 class EcmpState(CamelModel):
@@ -226,6 +321,30 @@ class LinkHealthState(CamelModel):
     state: Literal["healthy", "watch", "drain"]
 
 
+class DrainAdvice(CamelModel):
+    """Keep the gray link or drain it (DCI-109), compared as completion-time
+    factors under the engine's own queue rule. ``keep_cost`` is the one the
+    workload's rule picks: the slowest flow for all-to-all and collective
+    traffic, the mean flow otherwise. ``drain-later`` means the drain would
+    pay at a quieter load but the survivors are past the queue knee now."""
+
+    advice: Literal["keep", "drain", "drain-later"]
+    rule: Literal["mean-flow", "slowest-flow"]
+    drained: bool                      # a drain-gray event is in force
+    spines: int                        # live uplinks on the leaf, the gray one included
+    leaf_load_pct: float               # the leaf's worst uplink with no drain
+    survivor_load_pct: float | None    # the same link once S - 1 carry the leaf
+    survivors_overloaded: bool         # S rho / (S - 1) >= 1: they cannot carry it
+    goodput_factor: float
+    keep_cost_mean: float
+    keep_cost_max: float
+    keep_cost: float
+    drain_cost: float | None           # None: no other live uplink
+    # The margin at which draining starts to pay at this load, by bisection
+    # (linkphy.drain_margin). None when no margin in the modelled range does.
+    drain_margin_db: float | None
+
+
 class SimState(CamelModel):
     t: int
     # Flow accounting: delivered + lost == demanded (drop mode); in
@@ -261,6 +380,13 @@ class SimState(CamelModel):
     # V4: per-link utilization (%) — "l{leaf}-s{spine}" in the fabrics,
     # "a{access}-u{uplink}" in the campus tree. The drawn mesh's data.
     link_load: dict[str, float]
+    # DCI-106: the link a gray failure made sick, while one is active (a
+    # ``link_load`` key), and the engine's queue rule applied to every link's
+    # drawn load. ``latency_us`` still uses the fabric-wide worst link.
+    gray_link: str | None = None
+    link_queue_mult: dict[str, float] = Field(default_factory=dict)
+    # DCI-109: present while a gray link is carrying traffic or drained.
+    drain_advice: DrainAdvice | None = None
     # DCI-048: the hash-collision model behind worst_link_pct. Flows per
     # ECMP group, the fair count per link, the expected count on the most
     # loaded link in the fabric, and the chance no group is uneven at all.

@@ -1,6 +1,9 @@
 import { apiFetch } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
+  AgingInfo,
+  AgingProfile,
+  AgingResult,
   BrandMap,
   ConfigPreset,
   DeviceMap,
@@ -96,5 +99,26 @@ export interface ProductMediaWire {
 export async function fetchMedia(): Promise<Record<string, ProductMediaWire>> {
   const r = await apiFetch(`${BASE}/media`);
   if (!r.ok) throw new Error(`media ${r.status}`);
+  return r.json();
+}
+
+// Battery aging (DCI-063): where "battery health" comes from.
+export async function fetchAging(): Promise<AgingInfo> {
+  const r = await apiFetch(url("/aging"));
+  if (!r.ok) throw new Error(`aging ${r.status}`);
+  return r.json();
+}
+
+export async function ageProfile(profile: AgingProfile): Promise<AgingResult> {
+  const r = await apiFetch(`${BASE}/age`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(profile),
+  });
+  if (r.status === 422) {
+    const body = await r.json().catch(() => null);
+    throw new Error(typeof body?.detail === "string" ? body.detail : "This day cannot be run on that charge mode.");
+  }
+  if (!r.ok) throw new Error(`age ${r.status}`);
   return r.json();
 }

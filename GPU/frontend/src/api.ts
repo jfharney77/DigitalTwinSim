@@ -8,6 +8,8 @@ import type {
   LiveSessionInfo,
   LiveState,
   Measurements,
+  PdnLadder,
+  PdnView,
   SessionSummary,
   SimulateResponse,
   TuneResult,
@@ -197,5 +199,23 @@ export async function tune(
     body: JSON.stringify({ profile, workload }),
   });
   if (!r.ok) throw new Error(`tune ${r.status}`);
+  return r.json();
+}
+
+// DCI-118: which profiles carry a power-delivery ladder, and the what-if
+// full-die edge on one of them (POST so static hosting runs the engine).
+export async function fetchPdnLadders(): Promise<PdnLadder[]> {
+  const r = await apiFetch(`${BASE}/pdn/ladders`);
+  if (!r.ok) throw new Error(`pdn/ladders ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPdnView(profile: string, rampNs: number): Promise<PdnView> {
+  const r = await apiFetch(`${BASE}/pdn`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profile, rampNs }),
+  });
+  if (!r.ok) throw new Error(`pdn ${r.status}`);
   return r.json();
 }

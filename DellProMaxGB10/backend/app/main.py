@@ -11,7 +11,8 @@ from .anatomy import ANATOMY, PAIR_INTRO, PAIR_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PairAnatomy, PairResponse, UseCase
+from .models import CatalogCategory, PairAnatomy, PairResponse, SplitChoiceResponse, UseCase
+from .split import split_choice
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -38,6 +39,13 @@ def get_pair(level: int = Level) -> PairResponse:
         ),
         level,
     )
+
+
+@app.get("/api/split", response_model=SplitChoiceResponse)
+def get_split(level: int = Level) -> SplitChoiceResponse:
+    """Split by tensor or by layer (DCI-145): the same model run three more
+    ways beside the trace's one. Opt-in; ``/api/pair`` is unchanged."""
+    return leveled(split_choice(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

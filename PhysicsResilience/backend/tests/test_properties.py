@@ -24,6 +24,7 @@ from app.constants import value as C
 from app.engine import simulate
 from app.main import app
 from app.models import Scenario, SimEvent
+from tests.test_shelves import assert_shelves
 from twinkit.proptest import (
     assert_close,
     assert_http_rejects,
@@ -44,8 +45,32 @@ from twinkit.proptest import (
 # business weeks so the in-house queue is seen open and closed.
 MAX_TICKS = 800
 
-# No configuration field is unbounded in this model.
-DOMAIN: dict = {}
+# The estate split into systems (DCI-090). A list drawn field by field would
+# mostly be refused (ids must be unique, needs must point back at a listed
+# system, sizes must fit the estate), so the whole list is drawn valid: up to
+# five systems of at most 0.2 TB each, which fits the smallest estate the
+# model allows (1 TB) and usually leaves a remainder, each needing any of the
+# systems listed before it. Half the draws leave the estate as one block.
+@st.composite
+def _systems(draw):
+    n = draw(st.integers(1, 5))
+    out = []
+    for i in range(n):
+        earlier = [f"s{k}" for k in range(i)]
+        out.append({
+            "id": f"s{i}", "name": f"System {i}",
+            "tb": draw(st.floats(0.01, 0.2, allow_nan=False)),
+            "cost_per_h": draw(st.floats(0, 100, allow_nan=False)),
+            "needs": draw(st.lists(st.sampled_from(earlier), unique=True, max_size=2))
+            if earlier else [],
+        })
+    return out
+
+
+# No other configuration field is unbounded in this model.
+DOMAIN: dict = {
+    "ResilienceConfig.systems": st.one_of(st.none(), _systems()),
+}
 
 # The corruption rate in GB/h. The model gives the event value no range; the
 # engine's own defaults are 500 (loud) and 20 (slow), used when none is sent.
@@ -66,7 +91,7 @@ SCENARIOS = scenarios(
 )
 ANYTHING = scenarios(
     Scenario, duration="duration_h", max_ticks=MAX_TICKS,
-    event_model=SimEvent, at="at_h", wild=True,
+    event_model=SimEvent, at="at_h", wild=True, overrides=DOMAIN,
 )
 INVALID = invalid_payloads(Scenario, SCENARIOS)
 # Small estates on a fast link (both inside the model's bounds), with a
@@ -76,6 +101,7 @@ RESTORES = scenarios(
     Scenario, duration="duration_h", max_ticks=200,
     event_model=SimEvent, at="at_h", actions=ACTIONS,
     overrides={
+        **DOMAIN,
         "ResilienceConfig.estate_tb": st.floats(1, 50, allow_nan=False),
         "ResilienceConfig.restore_gbps": st.floats(1, 10, allow_nan=False),
     },
@@ -95,6 +121,7 @@ FORT_ZERO = scenarios(
     Scenario, duration="duration_h", max_ticks=48,
     event_model=SimEvent, at="at_h", actions=ACTIONS,
     overrides={
+        **DOMAIN,
         "ResilienceConfig.product": st.just("fortzero"),
         "ResilienceConfig.assets": st.integers(10, 20),
         "ResilienceConfig.microseg_segments": st.just(1),
@@ -105,7 +132,8 @@ FORT_ZERO = scenarios(
 
 # rpo_realised_h is -1 until a restore has been ordered: a sentinel, not an
 # amount. Everything else is a size, a count, a duration or a percentage.
-SIGNED = ("rpo_realised_h",)
+# next_sync_in_h is -1 when the configuration has no vault (DCI-056).
+SIGNED = ("rpo_realised_h", "next_sync_in_h")
 
 # Counters that only ever accumulate.
 COUNTERS = (
@@ -145,6 +173,9 @@ def check_every_tick(scenario: Scenario) -> None:
     assert_no_negatives(trace, clock="t_h", signed=SIGNED)
     assert_monotone(trace, COUNTERS, clock="t_h")
     assert_monotone(trace, LATCHES, clock="t_h")
+    # The copy shelves and the gate the map draws (DCI-056).
+    for s in trace:
+        assert_shelves(s, cfg)
 
     detection_on = cfg.detection or cfg.product == "cyberdetect"
     month_alarms = int(C("false_alarms_per_month_per_sensitivity") * cfg.sensitivity)
@@ -252,6 +283,30 @@ def check_every_tick(scenario: Scenario) -> None:
         assert summary.rpo_hours == last.last_clean_point_age_h
         assert summary.rto_hours == last.rto_hours
     assert all(0 <= e.t_h <= scenario.duration_h for e in log)
+
+    # Restore order (DCI-090): the share back is a percentage that only
+    # rises and is whole exactly when the estate is; and splitting the
+    # estate changes no other number in the trace.
+    if cfg.systems is None:
+        assert all(s.recovered_weight_pct is None for s in trace)
+    else:
+        shares = [s.recovered_weight_pct for s in trace]
+        assert all(0 <= x <= 100 for x in shares)
+        assert all(a <= b for a, b in zip(shares, shares[1:])), "share back fell"
+        for s in trace:
+            if s.recovered:
+                assert s.recovered_weight_pct == 100
+            elif not s.restoring:
+                assert s.recovered_weight_pct == 0 or s.failed_restores or s.restore_failed
+        block = scenario.model_copy(update={
+            "config": cfg.model_copy(update={"systems": None}),
+        })
+        block_trace, _, block_summary = simulate(block)
+        drop = {"recovered_weight_pct"}
+        assert [s.model_dump(exclude=drop) for s in trace] == [
+            s.model_dump(exclude=drop) for s in block_trace
+        ], "splitting the estate moved a number that is not the restore order's"
+        assert summary == block_summary
 
 
 def check_reach_is_within_the_estate(scenario: Scenario) -> None:

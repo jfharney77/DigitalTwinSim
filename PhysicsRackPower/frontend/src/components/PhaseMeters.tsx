@@ -115,6 +115,36 @@ export function PhaseMeters({
           <span>{neutral.toFixed(1)} A</span>
         </div>
       )}
+      {s?.neutralRmsAmps !== undefined && (
+        <div className="stat">
+          <span>neutral with harmonics</span>
+          <span>{`${s.neutralRmsAmps.toFixed(2)} A RMS · ${s.neutralTriplenAmps?.toFixed(2)} A triplen · THD ${s.thdPct?.toFixed(1)}%`}</span>
+        </div>
+      )}
+      {s?.breakerTheta &&
+        (["A", "B", "C"] as Phase[]).map((p) => {
+          const eta = s.tripEtaS?.[p];
+          return (
+            <div className="stat" key={p}>
+              <span>breaker {p}</span>
+              <span>{`${(100 * s.breakerTheta![p]).toFixed(0)}% of trip · ${
+                eta == null ? "holds" : `trips in ${eta.toFixed(0)} s`
+              } · 60 s mean ${s.meanAmps60s?.[p].toFixed(1)} A, RMS ${s.rmsAmps60s?.[p].toFixed(1)} A`}</span>
+            </div>
+          );
+        })}
+      {s?.neutralRmsAmps !== undefined && (
+        <Info
+          id="harmonics"
+          live={`fundamental ${neutral?.toFixed(2)} A → ${s.neutralRmsAmps.toFixed(2)} A RMS`}
+        />
+      )}
+      {s?.breakerTheta && (
+        <Info
+          id="breaker-thermal"
+          live={`phase A at ${(100 * s.breakerTheta.A).toFixed(0)}% of its trip line`}
+        />
+      )}
       <Info
         id="imbalance"
         live={

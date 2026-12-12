@@ -49,12 +49,45 @@
       ]
     },
     {
+      "hash": "#scenario=timing-loss&step=13",
+      "name": "scenario-timing-loss",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".te-gauge",
+        ".scenario-picker"
+      ],
+      "text": [
+        "Eight hours on the oven-controlled crystal",
+        "time error / budget",
+        "Timing loss, with the holdover module"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=timing-loss-tcxo&phase=muted",
+      "name": "scenario-timing-loss-tcxo",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".te-gauge"
+      ],
+      "text": [
+        "The error reaches the budget: carriers muted",
+        "carriers muted"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
       "text": [
         "Overview",
-        "PowerEdge XR8720t · a Cloud RAN distributed unit in one sled",
+        "PowerEdge XR8720t \u00b7 a Cloud RAN distributed unit in one sled",
         "Sources"
       ]
     },

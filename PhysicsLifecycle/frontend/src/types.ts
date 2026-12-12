@@ -162,6 +162,8 @@ export interface ConfigPreset {
   id: string;
   name: string;
   blurb: string;
+  // The canonical foil to run beside this preset (A/B compare).
+  comparePresetId?: string | null;
   config: LifecycleConfig;
 }
 

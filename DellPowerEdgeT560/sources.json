@@ -1,5 +1,20 @@
 [
  {
+  "url": "https://26327232.fs1.hubspotusercontent-eu1.net/hubfs/26327232/Bytestock/Product%20Literature/DELL%2016th%20Generation/poweredge-t560-technical-guide.pdf",
+  "label": null,
+  "publisher": "Dell Technologies (copy hosted by a reseller on hubspotusercontent-eu1.net)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Table 19: LwA,m and LpA,m for all five columns at idle, operating, idle at 28 °C and maximum loading at 35 °C",
+   "Footnotes 1 and 2: ISO 9296 (2017) and ISO 7779 (2010), sound pressure at the bystander position",
+   "The nine cells where Dell's sound pressure does not fit sound power less 8 dB are as printed"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
   "url": "https://edshop.edsystem.cz/fileshare/products/datasheet/del/poweredge-t360-technical-guide(757281",
   "label": null,
   "publisher": "edshop.edsystem.cz",
@@ -40,7 +55,35 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://www.engineeringtoolbox.com/accoustic-sound-absorption-d_68.html",
+  "label": null,
+  "publisher": "engineeringtoolbox.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Absorption coefficients used to bracket the illustrative 0.15 and 0.30: plaster 0.01-0.03, gypsum board 0.04-0.07, wood floor 0.06-0.1, windows 0.1-0.2, heavy carpet 0.3-0.7, acoustic tiles 0.4-0.8"
+  ],
+  "citedIn": [
+   "backend/app/acoustics.py"
+  ]
+ },
+ {
+  "url": "https://www.engineeringtoolbox.com/sound-propagation-indoor-d_72.html",
+  "label": null,
+  "publisher": "engineeringtoolbox.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Lp = LN + 10 log(D / (4 pi r^2) + 4 / R)",
+   "R = A / (1 - am), A the room's total absorption in m2 sabin"
+  ],
+  "citedIn": [
+   "backend/app/acoustics.py"
   ]
  },
  {

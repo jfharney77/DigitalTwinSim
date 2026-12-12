@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -630,4 +617,52 @@ select:hover {
 }
 .app.dell .tour-page {
   grid-row: 2 / -1;
+}
+
+/* DCI-114: the protection compare strip on the failure and rebuild steps. */
+.pf-panel {
+  margin: 0.75rem 0;
+}
+.pf-panel h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+.pf-nodes {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.pf-lead {
+  margin: 0.4rem 0;
+}
+.pf-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+}
+.pf-table th,
+.pf-table td {
+  text-align: left;
+  padding: 0.2rem 0.5rem 0.2rem 0;
+  vertical-align: top;
+}
+.pf-bar {
+  display: inline-block;
+  height: 0.6rem;
+  vertical-align: middle;
+  background: currentColor;
+  opacity: 0.6;
+}
+.pf-bar.pf-spare {
+  opacity: 0.25;
+  margin-right: 0.5rem;
+}
+.pf-table td > .pf-bar:only-of-type {
+  margin-right: 0.5rem;
+}
+.pf-refused td {
+  color: var(--dell-muted);
+}
+.pf-note {
+  margin-top: 0.4rem;
 }

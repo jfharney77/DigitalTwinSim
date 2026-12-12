@@ -10,6 +10,7 @@ from .models import (
     ResilienceConfig,
     Scenario,
     SimEvent,
+    System,
 )
 
 # --- Config presets --------------------------------------------------------
@@ -38,11 +39,28 @@ ZT = ResilienceConfig(
 PERIMETER = ZT.model_copy(update={"architecture": "perimeter",
                                   "microseg_segments": 1})
 
+# The estate split into five named systems (DCI-090). Sizes and costs are
+# illustrative scenario inputs, chosen so the order visibly matters; they
+# describe no real company. Every system needs identity back first.
+ILLUSTRATIVE_SYSTEMS = [
+    System(id="identity", name="Identity", tb=2, cost_per_h=5),
+    System(id="erp", name="ERP", tb=20, cost_per_h=40, needs=["identity"]),
+    System(id="email", name="Email", tb=30, cost_per_h=10, needs=["identity"]),
+    System(id="files", name="File shares", tb=100, cost_per_h=4, needs=["identity"]),
+    System(id="analytics", name="Analytics", tb=48, cost_per_h=1, needs=["identity"]),
+]
+ORDERED = ResilienceConfig(
+    **VAULTED.model_dump(), systems=ILLUSTRATIVE_SYSTEMS,
+    restore_order="as-planned",
+)
+
 CONFIG_PRESETS = [
     ConfigPreset(id="vaulted", compare_preset_id="repo-only", name="PowerProtect + vault", config=VAULTED,
                  blurb="Repository plus the air-gapped, locked copy."),
     ConfigPreset(id="repo-only", name="Repository only", config=REPO_ONLY,
                  blurb="Backups without isolation — the cautionary preset."),
+    ConfigPreset(id="ordered", name="Restore in order", config=ORDERED,
+                 blurb="The vaulted estate as five systems with illustrative sizes and costs, restored one at a time."),
     ConfigPreset(id="detecting", compare_preset_id="blind", name="Cyber Detect on", config=DETECTING,
                  blurb="Content analysis naming the last clean point."),
     ConfigPreset(id="blind", name="No detection", config=BLIND,
@@ -185,6 +203,82 @@ GUIDED_SCENARIOS = [
         ),
         scenario=Scenario(
             config=VAULTED, duration_h=480,
+            events=[
+                SimEvent(at_h=100, action="incident", value=500),
+                SimEvent(at_h=110, action="contain"),
+                SimEvent(at_h=120, action="attempt-restore"),
+            ],
+        ),
+    ),
+    GuidedScenario(
+        id="ordered-recovery",
+        title="Restore in order",
+        narration=[
+            L(
+                novice=(
+                    "This is the same restore as 'The RTO surprise': "
+                    "200 TB through a 1 GB/s pipe, ordered at h+120, "
+                    "finished about 62 hours later. The difference is "
+                    "that the estate is now five named systems, and "
+                    "the pipe brings them back one at a time. Each "
+                    "system has a size and a cost for every hour it "
+                    "is down. The costs are made-up inputs on a "
+                    "relative scale, and you can change them under "
+                    "Architecture. Identity, the sign-in system, goes "
+                    "first because the other four need it. After "
+                    "that the rule is: restore next whichever system "
+                    "has the most cost per hour of pipe. ERP is small "
+                    "and expensive to lose, so it lands 12.1 hours "
+                    "after the order, and by then 75% of the hourly "
+                    "cost is running again. Email follows at 20.4 "
+                    "hours and brings it to 92%. The last system "
+                    "still lands at 61.6 hours, so the RTO has not "
+                    "moved. What moved is the bill: add up cost × "
+                    "hours down for every system and this order "
+                    "comes to 976, against 3,693 when everything "
+                    "returns together at the end. Under Architecture, "
+                    "change 'Restore order' to 'Largest first' or "
+                    "'Shared pipe' and watch the recovery curve in "
+                    "Instruments."
+                ),
+                standard=(
+                    "The pipe and the 61.6 h are the ones from 'The "
+                    "RTO surprise'. The estate is split into five "
+                    "systems with a size, an hourly cost of being "
+                    "down and a dependency on identity. The sizes "
+                    "and costs are illustrative inputs, editable "
+                    "under Architecture, on a relative scale. The "
+                    "planned order is Smith's rule under precedence: "
+                    "identity first, then the ready system with the "
+                    "largest cost per hour of pipe. ERP is back 12.1 "
+                    "h after the order with 75% of the hourly cost, "
+                    "email at 20.4 h with 92%, file shares at 48.2 h "
+                    "and analytics at 61.6 h, the same last hour as "
+                    "the one-block restore. Weighted downtime, the "
+                    "sum of cost × hours until back, is 976 "
+                    "unit-hours against 3,693 for one block: about "
+                    "a quarter. Largest first costs 3,240. Starting "
+                    "every job at once, so the four share the pipe, "
+                    "costs 1,848, nearly twice the planned order. "
+                    "Change 'Restore order' under Architecture; the "
+                    "recovery curve in Instruments keeps the "
+                    "one-block step as a dashed ghost."
+                ),
+                expert=(
+                    "Same pipe, same 61.6 h. Five systems, w/p order "
+                    "after the identity root: Σ w·C = 976 unit-hours "
+                    "vs 3,693 one block, 3,240 largest first, 1,848 "
+                    "processor sharing. 75% of weight back at 12.1 "
+                    "h. Weights are inputs."
+                ),
+            ),
+        ],
+        question=(
+            "The last system lands at the same hour under every order, "
+            "so what did restoring in the planned order change?"
+        ),
+        scenario=Scenario(
+            config=ORDERED, duration_h=480,
             events=[
                 SimEvent(at_h=100, action="incident", value=500),
                 SimEvent(at_h=110, action="contain"),
@@ -437,6 +531,71 @@ EXPLAINS = [
             expert=(
                 "decide + TB/BW (+ retry on corrupt-first). BW "
                 "dominates; buy the pipe in peacetime."
+            ),
+        ),
+    ),
+    Explain(
+        id="restore-order",
+        title="Restore order — most cost per hour of pipe first",
+        equation=(
+            "weighted downtime = Σ cost per hour × hours until that "
+            "system is back;  next = the ready system with the largest "
+            "cost per hour ÷ pipe hours"
+        ),
+        inputs=[
+            "system size", "your cost per hour", "what it needs first",
+            "restore order", "weighted downtime",
+        ],
+        explanation=L(
+            novice=(
+                "The pipe can only do so much per hour, so the "
+                "systems queue for it. Whatever goes first comes "
+                "back first, and everything behind it waits. A "
+                "small system that is expensive to lose should not "
+                "wait behind a huge one that hardly matters. So "
+                "divide each system's cost per hour by the hours "
+                "of pipe it needs, and restore the biggest answer "
+                "first, after anything it depends on. To see why "
+                "that is best, take two neighbours in the queue "
+                "and swap them. Nothing else moves. The one that "
+                "goes later waits longer by the other's pipe "
+                "hours, and the one that goes earlier saves its "
+                "own. Putting the higher cost-per-pipe-hour one "
+                "first always wins that trade. The total time "
+                "never changes, because the pipe is busy until the "
+                "last byte either way. The costs are numbers you "
+                "enter, not facts about a company."
+            ),
+            standard=(
+                "One pipe is one machine, so this is single-machine "
+                "scheduling: each system has a processing time p = "
+                "TB ÷ pipe rate and a weight w, your cost per hour "
+                "down, and the bill is Σ w × C over completion "
+                "times C. Smith's rule sorts by w ÷ p. The exchange "
+                "argument: swap two adjacent systems a then b and "
+                "only those two completion times move, changing "
+                "the bill by w_a × p_b − w_b × p_a, which is "
+                "negative exactly when b has the larger w ÷ p. "
+                "Repeat until no swap helps and the order is "
+                "sorted. With dependencies the rule is applied to "
+                "the systems that are ready; that is optimal when "
+                "everything hangs off one root, as here, and can "
+                "lose on a general dependency graph, so up to "
+                "eight systems the simulator also tries every "
+                "allowed order and says when a better one exists. "
+                "Sharing the pipe among all jobs at once delays "
+                "every completion and never beats the best "
+                "sequence. The last completion is the same under "
+                "every order. Weights are the reader's inputs. "
+                "Not modelled: restoring from several targets in "
+                "parallel."
+            ),
+            expert=(
+                "1|prec|Σw·C on one pipe. Smith's ratio w/p, "
+                "adjacent-exchange proof; optimal for a single "
+                "root, greedy otherwise and checked by brute force "
+                "to n = 8. Processor sharing is dominated. C_max "
+                "invariant."
             ),
         ),
     ),

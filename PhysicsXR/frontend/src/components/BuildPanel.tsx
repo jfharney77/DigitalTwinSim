@@ -3,7 +3,7 @@ import type {
   ServerConfig,
   Validation,
 } from "../types";
-import { DIMM_COUNTS, PLATFORM_TDP_TIERS, PSU_CAPACITIES } from "../types";
+import { DIMM_COUNTS, PLATFORM_TDP_TIERS, PSU_CAPACITIES, XR7620_PSU_CAPACITIES } from "../types";
 
 // The build panel: configuration controls with the validation results
 // inline — the mini thermal-restriction (and rugged-deployment) document.
@@ -35,11 +35,19 @@ export function BuildPanel({
     // Keep the CPU tier legal when the platform changes.
     const tiers = PLATFORM_TDP_TIERS[next.platform];
     if (!tiers.includes(next.cpuTdpW)) {
-      next.cpuTdpW = tiers[tiers.length - 1];
+      next.cpuTdpW = next.platform === "xr7620" ? tiers[1] : tiers[tiers.length - 1];
+    }
+    // Keep the supply one the platform lists.
+    if (next.platform === "xr7620" && !XR7620_PSU_CAPACITIES.includes(next.psuCapacityW)) {
+      next.psuCapacityW = 1400;
     }
     onChange(next);
   };
+  const xr7620 = config.platform === "xr7620";
+  const psuSizes = xr7620 ? XR7620_PSU_CAPACITIES : PSU_CAPACITIES;
   const problems = validations.filter((v) => v.level !== "ok");
+  // On the XR7620 the ceiling is the lesson, so it is shown when it passes too.
+  const ceiling = validations.find((v) => v.ruleId === "xr7620-ceiling" && v.level === "ok");
 
   return (
     <div className="an-panel">
@@ -56,6 +64,7 @@ export function BuildPanel({
         <select value={config.platform} onChange={(e) => set({ platform: e.target.value as ServerConfig["platform"] })}>
           <option value="xr8000">XR8000 (sled, Xeon SP)</option>
           <option value="xr4000">XR4000 (stackable, Xeon D)</option>
+          <option value="xr7620">XR7620 (2U, two Xeon SP, GPUs)</option>
         </select>
       </Row>
       <Row label="CPU TDP tier">
@@ -91,11 +100,51 @@ export function BuildPanel({
           onChange={(e) => set({ drives: +e.target.value })}
         />
       </Row>
-      <Row label="Accelerators">
+      <Row label={xr7620 ? "A2 / L4 cards" : "Accelerators"}>
         <select value={config.accelsSingleWide} onChange={(e) => set({ accelsSingleWide: +e.target.value })}>
           {[0, 1, 2].map((n) => <option key={n} value={n}>{n}× 75 W</option>)}
         </select>
       </Row>
+      {xr7620 && (
+        <>
+          <Row label="Full-length GPUs">
+            <select value={config.accelsDoubleWide} onChange={(e) => set({ accelsDoubleWide: +e.target.value })}>
+              {[0, 1, 2, 3].map((n) => <option key={n} value={n}>{n}× double-width</option>)}
+            </select>
+          </Row>
+          <Row label="GPU model">
+            <select value={config.gpuModel} onChange={(e) => set({ gpuModel: e.target.value as ServerConfig["gpuModel"] })}>
+              <option value="a30">NVIDIA A30 (165 W)</option>
+              <option value="a100">NVIDIA A100 80G (300 W)</option>
+              <option value="a800">NVIDIA A800 (300 W)</option>
+              <option value="intel-300">Intel 300 W card</option>
+              <option value="l40s">NVIDIA L40S (350 W)</option>
+            </select>
+          </Row>
+          <Row label="Drive media">
+            <select value={config.storageMedia} onChange={(e) => set({ storageMedia: e.target.value as ServerConfig["storageMedia"] })}>
+              <option value="e3s">E3.S NVMe</option>
+              <option value="u2-nvme">2.5-inch U.2 NVMe</option>
+              <option value="micron-7400-960">Micron 7400 960 GB</option>
+              <option value="micron-7400-480">Micron 7400 480 GB</option>
+            </select>
+          </Row>
+          <Row label="Optics">
+            <select value={config.optics} onChange={(e) => set({ optics: e.target.value as ServerConfig["optics"] })}>
+              <option value="none">None</option>
+              <option value="sfp">SFP</option>
+              <option value="qsfp85">QSFP rated 85 °C</option>
+              <option value="qsfp70">QSFP rated 70 °C</option>
+            </select>
+          </Row>
+          <Row label="Access side">
+            <select value={config.access} onChange={(e) => set({ access: e.target.value as ServerConfig["access"] })}>
+              <option value="front">Front-accessed</option>
+              <option value="rear">Rear-accessed (tables not transcribed)</option>
+            </select>
+          </Row>
+        </>
+      )}
       <Row label={`I/O cards (${config.ioCardW} W)`}>
         <input
           type="range" min={0} max={100} step={5}
@@ -118,11 +167,16 @@ export function BuildPanel({
       </Row>
       <Row label="PSU capacity">
         <select value={config.psuCapacityW} onChange={(e) => set({ psuCapacityW: +e.target.value })}>
-          {PSU_CAPACITIES.map((c) => <option key={c} value={c}>{c} W</option>)}
+          {psuSizes.map((c) => <option key={c} value={c}>{c} W</option>)}
         </select>
       </Row>
 
       <h2 style={{ marginTop: 12 }}>Configuration rules</h2>
+      {ceiling && (
+        <div className="mini rule-ok ceiling-rule" title={ceiling.source}>
+          {ceiling.message}
+        </div>
+      )}
       {problems.length === 0 && (
         <div className="mini rule-ok">✓ This build passes every rule.</div>
       )}

@@ -67,12 +67,34 @@ from twinkit.testing import (
 
 PHASE_ORDER = [
     "idle", "put", "shard", "index", "encode", "grow", "list", "search",
-    "rebalance", "get",
+    "rebalance", "get", "get-wide",
 ]
 PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY)
 KIND = {r.id: r.kind for r in ANATOMY.regions}
 TRACE = simulate()
+
+# sha256 of the trace with ``sampleChunk`` removed from every step (camelCase,
+# sorted keys, compact separators): the fields that predate DCI-121.
+TRACE_WITHOUT_SAMPLE_CHUNK_SHA256 = "dd936b4d508a7abcb6c8d5fc08b7ecb1c17f5b3d9421b6e8a773723ae5f3ce3e"
+# The trace fields DCI-124 added, left out of that digest as well.
+REBALANCE_FIELDS = ("movedTb", "rebalanceHours", "rebalanceOrder", "exposureHours")
 AFTER = GROWN_OBJECTS + 1
+# The GET step's level-3 prose before DCI-138 corrected it (a 4 MB frame
+# reads one data fragment, not twelve).
+PRE_DCI138_GET_DESCRIPTION = (
+    "The object is read back three years later by the key it was written "
+    "with. Hash, partition 76, one lookup: the object table returns chunk 0 "
+    "with an offset and a length, the chunk table returns where that chunk's "
+    "fragments are now, and the 12 data fragments are read from nodes 1 to "
+    "12. The 4 coding fragments are needed only if one of those is missing. "
+    "Between PUT and GET the bytes were mirrored, erasure coded and moved, "
+    "the bucket grew by eight orders of magnitude and the cluster doubled, "
+    "and none of it reached the name. That is what the flat namespace "
+    "bought: depth 1 and 0 directories on every step, one lookup per key at "
+    "any size. What it cost is in step 7. Object size and count, node "
+    "counts, the partition count and all timings are illustrative; the "
+    "mechanism is the one Dell documents."
+)
 
 
 def _phase(name: str):
@@ -151,7 +173,7 @@ def test_the_hash_takes_the_whole_key():
 
 
 def test_lookup_counters_appear_only_where_a_key_is_resolved():
-    resolving = {2: KEY, 3: KEY, 6: NEXT_KEY, 10: KEY}
+    resolving = {2: KEY, 3: KEY, 6: NEXT_KEY, 10: KEY, 11: KEY}
     for s in TRACE:
         if s.step in resolving:
             key = resolving[s.step]
@@ -235,7 +257,7 @@ def test_mirror_copies_exist_exactly_while_a_chunk_is_open():
     for s in TRACE:
         open_chunk = s.step in (1, 2) or open_chunk_objects(s.objects) > 0
         assert s.mirror_copies == (MIRROR_COPIES if open_chunk else 0), s.step
-    assert [s.mirror_copies for s in TRACE] == [0, 3, 3, 3, 0, 0, 3, 3, 3, 3, 3]
+    assert [s.mirror_copies for s in TRACE] == [0, 3, 3, 3, 0, 0, 3, 3, 3, 3, 3, 3]
 
 
 def test_durability_never_regresses():
@@ -244,8 +266,8 @@ def test_durability_never_regresses():
     frag = [s.fragment_losses_tolerated for s in TRACE]
     node = [s.node_losses_tolerated for s in TRACE]
     assert frag == sorted(frag) and node == sorted(node)
-    assert frag == [0, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4]
-    assert node == [0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4]
+    assert frag == [0, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4]
+    assert node == [0, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4]
     assert MIRROR_COPIES - 1 == 2 and CODING_FRAGMENTS == 4
     assert max_fragments_on_a_node(8) == 2 and max_fragments_on_a_node(16) == 1
     assert node_losses_tolerated(8) == 2 and node_losses_tolerated(16) == 4
@@ -404,7 +426,7 @@ def test_half_the_fragments_move_when_the_cluster_doubles():
 
 def test_nodes_join_once_and_all_together():
     counts = [s.nodes for s in TRACE]
-    assert counts == [8] * 9 + [16] * 2
+    assert counts == [8] * 9 + [16] * 3
     reb = _phase("rebalance")[0]
     assert set(reb.active_regions) == {"mgmt", "chunks", *NODE_IDS}
     late = set(NODE_IDS[INITIAL_NODES:])
@@ -415,11 +437,19 @@ def test_nodes_join_once_and_all_together():
 
 
 def test_the_get_reads_the_data_fragments_where_they_are_now():
+    """The 4 MB frame sits in data fragment 1 of chunk 0 (DCI-138), so its
+    GET lights that fragment's node only; the 12-wide read after it lights
+    the twelve data nodes and the parity nodes its hedge reads."""
     got = _phase("get")[0]
-    data_nodes = {f"dn-{n}" for n in placement(0, NODE_COUNT)[:DATA_FRAGMENTS]}
-    assert len(data_nodes) == 12
-    assert set(got.active_regions) == {"client", "api", "router", "namespace", "chunks", *data_nodes}
+    frame_node = {f"dn-{placement(0, NODE_COUNT)[0]}"}
+    assert set(got.active_regions) == {"client", "api", "router", "namespace", "chunks", *frame_node}
+    assert got.read.fragments_touched == got.read.fragments_issued == 1
     assert got.elapsed_seconds - TRACE[1].elapsed_seconds == 3 * 365 * 86_400
+    wide = _phase("get-wide")[0]
+    issued = {f"dn-{n}" for n in placement(0, NODE_COUNT)[:wide.read.fragments_issued]}
+    assert len(issued) == wide.read.fragments_issued >= DATA_FRAGMENTS
+    assert set(wide.active_regions) == {"client", "api", "router", "namespace", "chunks", *issued}
+    assert wide.step == got.step + 1 == len(TRACE) - 1
 
 
 # --- structure and prose -----------------------------------------------------
@@ -434,7 +464,7 @@ def test_the_namespace_is_lit_only_to_resolve_or_enumerate():
 def test_objects_never_decrease_and_end_at_the_grown_size():
     objs = [s.objects for s in TRACE]
     assert objs == sorted(objs)
-    assert objs == [0, 0, 0, 1, 32, 120_000_000] + [AFTER] * 5
+    assert objs == [0, 0, 0, 1, 32, 120_000_000] + [AFTER] * 6
 
 
 def test_labels_carry_the_numbers_the_engine_computes():
@@ -446,7 +476,8 @@ def test_labels_carry_the_numbers_the_engine_computes():
     assert "120,001 requests of 1,000 keys" in labels[7]
     assert "42 requests" in labels[8]
     assert "30 million fragments" in labels[9]
-    assert "12 data fragments" in labels[10]
+    assert "one fragment" in labels[10]
+    assert "slowest fragment" in labels[11]
 
 
 def test_the_prose_quotes_the_computed_numbers():
@@ -458,6 +489,9 @@ def test_the_prose_quotes_the_computed_numbers():
     assert "42,000" in by_step[8] and "120,001" in by_step[8]
     assert "30 million" in by_step[9]
     assert "illustrative" in by_step[10]
+    assert "illustrative" in by_step[11] and "not documented ObjectScale" in by_step[11]
+    wide = TRACE[11].read
+    assert f"{wide.read_p99_plain_ts:g}" in by_step[11] and f"{wide.read_p99_ts:g}" in by_step[11]
 
 
 def test_the_twins_readings_and_dells_claims_are_labelled():
@@ -469,3 +503,78 @@ def test_the_twins_readings_and_dells_claims_are_labelled():
     # The spec's tiering step was replaced; the step that replaced it says so.
     assert "stands in for the spec's tiering step" in by_step[9]
     assert "No Dell source opened" in by_step[9]
+
+
+# --- the sample chunk the map draws (DCI-121) --------------------------------
+
+
+def test_the_sample_chunk_is_three_copies_while_open():
+    """Unsealed, the drawn chunk is mirror_nodes(0, nodes) and nothing else."""
+    for s in TRACE:
+        if s.chunks_sealed == 0:
+            assert len(s.sample_chunk.mirror_nodes) == s.mirror_copies, s.step
+            assert s.sample_chunk.fragment_nodes == [], s.step
+            if s.mirror_copies:
+                assert s.sample_chunk.mirror_nodes == mirror_nodes(0, s.nodes)
+    assert [s.step for s in TRACE if s.sample_chunk.mirror_nodes] == [1, 2, 3]
+    assert TRACE[1].sample_chunk.mirror_nodes == [1, 2, 3]
+
+
+def test_the_sample_chunk_is_the_placement_once_sealed():
+    """Sealed, it is placement(0, nodes): sixteen fragments, and the copies
+    drawn on later steps belong to another chunk, so none are listed."""
+    sealed = [s for s in TRACE if s.chunks_sealed > 0]
+    assert [s.step for s in sealed] == [4, 5, 6, 7, 8, 9, 10, 11]
+    for s in sealed:
+        chunk = s.sample_chunk
+        assert chunk.fragment_nodes == placement(0, s.nodes), s.step
+        assert len(chunk.fragment_nodes) == fragments_per_chunk() == 16
+        assert chunk.mirror_nodes == [], s.step
+        assert set(chunk.fragment_nodes) <= set(range(1, s.nodes + 1))
+        worst = max(Counter(chunk.fragment_nodes).values())
+        assert CODING_FRAGMENTS // worst == s.node_losses_tolerated, s.step
+        assert s.fragments_stored // s.chunks_sealed == len(chunk.fragment_nodes)
+
+
+def test_the_sample_chunk_moves_half_its_fragments_on_the_rebalance_step_only():
+    rebalance = _phase("rebalance")[0]
+    chunk = rebalance.sample_chunk
+    assert len(chunk.moved_from) == fragments_moved(0, INITIAL_NODES, NODE_COUNT) == 8
+    assert chunk.moved_fragments == list(range(9, 17))
+    assert chunk.moved_from == list(range(1, 9))
+    before, after = placement(0, INITIAL_NODES), placement(0, NODE_COUNT)
+    for fragment, old in zip(chunk.moved_fragments, chunk.moved_from):
+        assert before[fragment - 1] == old
+        assert after[fragment - 1] == old + INITIAL_NODES
+    # The trace's total is this chunk's count times the sealed chunks.
+    assert rebalance.fragments_moved == len(chunk.moved_from) * rebalance.chunks_sealed
+    for s in TRACE:
+        if s.phase != "rebalance":
+            assert s.sample_chunk.moved_from == [] == s.sample_chunk.moved_fragments, s.step
+
+
+def test_the_sample_chunk_is_the_only_field_the_drawing_added():
+    """Every other field of the trace is what it was before DCI-121, except
+    what DCI-138 changed on purpose: the GET step's ``read`` and the three
+    fields that said a 4 MB frame reads 12 fragments (put back here as they
+    were), and the get-wide step it appended (left out)."""
+    import hashlib
+    import json
+
+    rows = [s.model_dump(by_alias=True) for s in TRACE][:11]
+    get = rows[10]
+    get["label"] = "Three years on, GET by the same key: one lookup, 12 data fragments"
+    get["description"] = PRE_DCI138_GET_DESCRIPTION
+    get["activeRegions"] = ["client", "api", "router", "namespace", "chunks",
+                            *(f"dn-{n}" for n in range(1, 13))]
+    for row in rows:
+        row.pop("read", None)
+        del row["sampleChunk"]
+        # DCI-124 added four fields after it; they are checked in
+        # tests/test_rebalance.py and left out of this digest the same way.
+        for added in REBALANCE_FIELDS:
+            del row[added]
+    digest = hashlib.sha256(
+        json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    assert digest == TRACE_WITHOUT_SAMPLE_CHUNK_SHA256

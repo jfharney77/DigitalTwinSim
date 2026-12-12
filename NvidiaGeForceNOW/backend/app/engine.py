@@ -168,11 +168,14 @@ def stage_ledger(
     propagation_us: int = PROPAGATION_US,
     queue_us: int = 0,
     fps: int = FPS,
+    display_us: int = DISPLAY_US,
 ) -> dict[str, int]:
     """The seven stages of one streamed round trip, in microseconds.
 
     The downlink is distance, plus the time to push the frame's bits through
-    the path, plus any wait in the bottleneck queue.
+    the path, plus any wait in the bottleneck queue. ``display_us`` is the
+    display stage; a jitter buffer larger than :data:`SLACK_US` adds to it
+    (``jitter.py``, DCI-140), because the buffer sits before the display.
     """
     return {
         "input": INPUT_US,
@@ -183,7 +186,7 @@ def stage_ledger(
         + transit_us(frame_bits(bitrate_bps, fps), capacity_bps)
         + queue_us,
         "decode": CODEC_US[mode],
-        "display": DISPLAY_US,
+        "display": display_us,
     }
 
 
@@ -259,8 +262,10 @@ def arithmetic() -> Arithmetic:
     """The trace's inputs and its counterfactuals, for the UI and the tests."""
     at_limit = stage_ledger(propagation_us=NETWORK_LIMIT_US // 2)
     stalled = run_queue([frame_bits(BITRATE_4K, FPS)] * FPS, CAPACITY_DEGRADED)
+    local = local_ledger()
     return Arithmetic(
-        local_round_trip_us=round_trip_us(local_ledger()),
+        local_round_trip_us=round_trip_us(local),
+        local_ledger_us={stage: local[stage] for stage in STAGES},
         round_trip_at_limit_us=round_trip_us(at_limit),
         network_limit_us=NETWORK_LIMIT_US,
         late_frames_without_adapting=stalled["late"],
@@ -1109,13 +1114,19 @@ def simulate() -> list[StreamState]:
     return run(_steps())
 
 
-def run(steps: list[dict]) -> list[StreamState]:
+def run(
+    steps: list[dict],
+    slack_us: int = SLACK_US,
+    display_us: int = DISPLAY_US,
+) -> list[StreamState]:
     """Run every ledger over a list of moments (see :func:`_steps`).
 
     Two optional keys exist for the failure scenario and are absent from
     every step of the happy path: ``fps`` (the step's frame rate, default
     :data:`FPS`) and ``drop`` (the sender drops a frame that would be late
-    instead of queueing it).
+    instead of queueing it). ``slack_us`` and ``display_us`` are the
+    receiver's jitter buffer and the display stage; ``jitter.py`` sizes both
+    from the path (DCI-140), and the defaults are the trace as it always was.
     """
     states: list[StreamState] = []
     on_device_gb = 0.0
@@ -1138,6 +1149,7 @@ def run(steps: list[dict]) -> list[StreamState]:
                 [frame_bits(s["bitrate"], fps)] * s["frames"],
                 s["capacity"],
                 fps=fps,
+                slack_us=slack_us,
                 backlog_bits=backlog,
             )
             backlog = queue["backlog"]
@@ -1149,6 +1161,7 @@ def run(steps: list[dict]) -> list[StreamState]:
                 [frame_bits(s["bitrate"], fps)] * s["frames"],
                 s["capacity"],
                 fps=fps,
+                slack_us=slack_us,
                 backlog_bits=backlog,
             )
             backlog = queue["backlog"]
@@ -1159,7 +1172,8 @@ def run(steps: list[dict]) -> list[StreamState]:
         spent = dict.fromkeys(STAGES, 0)
         if s["reached"]:
             ledger = stage_ledger(
-                mode, s["bitrate"], s["capacity"], queue_us=queue_us, fps=fps
+                mode, s["bitrate"], s["capacity"], queue_us=queue_us, fps=fps,
+                display_us=display_us,
             )
             for stage in STAGES[: s["reached"]]:
                 spent[stage] = ledger[stage]

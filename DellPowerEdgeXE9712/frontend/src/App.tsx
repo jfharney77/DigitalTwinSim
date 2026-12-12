@@ -357,6 +357,7 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  state={state}
                 />
               )}
               aside={
@@ -437,6 +438,7 @@ export function App() {
                   failed={new Set(state?.failedRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  state={state}
                 />
               )}
               {state && (
@@ -463,6 +465,14 @@ export function App() {
                     straight to 72 the moment the cables finish linking them —
                     there is no halfway. Click a block to see what it is; the
                     narrated walk-through is under Guided tour.
+                    {" "}The small bars down the right edge are the 18 cooling
+                    branches, one for each shelf of chips: empty until that
+                    branch is proven leak-free, filled once it is. The four
+                    squares in each drawn shelf are its graphics processors,
+                    and they light only when that shelf's branch is filled. The
+                    line over the two middle blocks closes when all 72 join,
+                    and it is open at any other count. The order of the bars
+                    is this drawing's, not the maker's numbering.
                     {scenario !== "nominal" &&
                       " In the cooling-fault run, the shelf whose coolant failed is outlined in dashed red and stays dark for as long as the fault lasts."}
                   </>
@@ -474,6 +484,14 @@ export function App() {
                     the whole bring-up, then snaps to 72 when the NVLink fabric
                     fuses. Click a block to pin what it is; the narrated
                     walk-through lives under Guided tour.
+                    {" "}The rungs on the manifold are the 18 tray coolant
+                    branches: hollow until verified, filled once verified, red
+                    with a cross when faulted. Each drawn tray carries four
+                    GPU pips, lit only behind a verified branch, with a stub
+                    to its rung. The bracket over the NVLink switch trays is
+                    the domain: closed at 72, open at 0, and never anything
+                    between. Branch order is this drawing's, not Dell's or
+                    NVIDIA's numbering.
                     {scenario !== "nominal" &&
                       " In the coolant-fault scenario a faulted tray is outlined in dashed red and stays unlit while the fault stands."}
                   </>

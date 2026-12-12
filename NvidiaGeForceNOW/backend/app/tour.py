@@ -429,6 +429,55 @@ def build_tour(anatomy: StackAnatomy) -> Tour:
             duration_ms=40_000,
         ),
         TourStep(
+            id="ping-is-the-mean",
+            title="Ping is the mean, the buffer pays for the tail",
+            script=L(
+                novice=(
+                    "For a whole second every picture arrives in time. "
+                    "That is partly because this stream's connection "
+                    "delivers every picture after exactly the same "
+                    "delay. Real connections wobble: some pictures arrive "
+                    "a little late. The device keeps a small waiting "
+                    "room, about two pictures long, so a late picture "
+                    "can still be shown in its turn. A speed test shows "
+                    "the average delay, but the waiting room has to "
+                    "cover the slow ones. On a clean cable connection "
+                    "two pictures of waiting room is enough. On a busy "
+                    "Wi-Fi network it has to be five pictures long, and "
+                    "every click then takes about 26 milliseconds longer "
+                    "to reach the screen, 68 in all. A faster screen "
+                    "does not shrink it. The wobble figures are "
+                    "estimates; NVIDIA publishes none. Pick a path in "
+                    "the playback panel to see the whole trace with it."
+                ),
+                standard=(
+                    "A second of steady stream, no frame late, because "
+                    "the trace's arrivals have no jitter. The receiver "
+                    "holds 16 ms of slack, about two frames at 120 fps. "
+                    "Sized for one late frame in a thousand, the slack "
+                    "is the mean jitter times ln 1000, rounded up to "
+                    "whole frames: two frames for a clean wired path at "
+                    "about 2 ms of jitter, five for busy Wi-Fi at about "
+                    "6 ms, which closes the round trip at 68.2 ms "
+                    "instead of 42.5. Ping reports the mean; the buffer "
+                    "pays for the tail. At 360 fps the same jitter needs "
+                    "about three times the frames and nearly the same "
+                    "milliseconds. The jitter figures are estimates and "
+                    "NVIDIA publishes no buffer size; the path selector "
+                    "replays the trace with either path."
+                ),
+                expert=(
+                    "Slack = m_J ln 1000, ceil to frames: wired 2 ms → 2, "
+                    "busy Wi-Fi 6 ms → 5, 68.2 ms round trip. Estimates."
+                ),
+            ),
+            camera=frame("downlink", "app", "display"),
+            region_ids=["downlink", "app", "display"],
+            layer_reveal=_PLANT,
+            trace_cursor=9,
+            duration_ms=30_000,
+        ),
+        TourStep(
             id="the-path-narrows",
             title="The path narrows and frames arrive late",
             script=L(

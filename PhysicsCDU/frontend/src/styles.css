@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -589,11 +576,6 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .scenario-narration { margin-top: 8px; line-height: 1.5; }
 .scenario-narration p { margin: 0 0 6px; }
 .scenario-question { font-weight: 600; color: var(--dell-blue); }
-/* LoopView draws the flow lines as <path>s. */
-.flow-slow path { animation: flowdash 3s linear infinite; }
-.flow-mid path { animation: flowdash 1.5s linear infinite; }
-.flow-fast path { animation: flowdash 0.6s linear infinite; }
-@keyframes flowdash { to { stroke-dashoffset: -9; } }
 
 /* Phone widths: the header's five items cannot share one 390 px row — the
    reading-level scale pushed the page into horizontal scroll. Let it wrap. */
@@ -605,3 +587,22 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .scenario-answer { margin-top: 6px; }
 .scenario-answer summary { cursor: pointer; color: var(--dell-blue); }
 .scenario-answer p { margin: 6px 0 0; }
+
+/* Ride-through controls (DCI-108). */
+.ups-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 6px 0; }
+.ups-check { display: inline-flex; align-items: center; gap: 4px; }
+.outage-readouts { margin-bottom: 8px; }
+
+/* DCI-068 / 079 / 123: manifold panel, year card, leak bench. */
+.manifold-table, .leak-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.manifold-table th, .manifold-table td, .leak-table th, .leak-table td { text-align: left; padding: 2px 4px; }
+.manifold-table tr.hottest td { font-weight: 700; }
+.manifold-events button { font-size: 0.75rem; }
+.year-chart, .leak-chart { width: 100%; height: auto; margin-top: 6px; }
+.year-numbers { display: flex; gap: 12px; flex-wrap: wrap; margin: 6px 0; }
+.leak-bench { margin: 12px 0; }
+.leak-controls { display: flex; flex-wrap: wrap; gap: 12px; }
+.leak-row { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.leak-gauge { width: 240px; max-width: 100%; height: auto; }
+.leak-row .leak-table { flex: 1; min-width: 280px; }
+.leak-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; vertical-align: middle; }

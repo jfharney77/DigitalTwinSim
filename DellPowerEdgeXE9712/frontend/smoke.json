@@ -30,12 +30,17 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".rack-rung-verified rect",
+        ".rack-seal-open .rack-seal-label",
+        ".rack-rungs-label"
       ],
       "text": [
         "3 / 8",
         "liquid before silicon",
-        "coolant loop priming"
+        "coolant loop priming",
+        "0 in the domain",
+        "14 trays not drawn"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -48,12 +53,15 @@
       "name": "poweron-phase-fused",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".rack-seal-closed .rack-seal-label",
+        ".rack-pip-lit",
+        ".rack-stub"
       ],
       "text": [
         "7 / 8",
         "72 / 72",
-        "domain fused — 72 GPUs, one domain"
+        "domain fused \u2014 72 GPUs, one domain"
       ]
     },
     {
@@ -103,7 +111,9 @@
         ".phase",
         ".region-failed",
         ".stat-fault",
-        ".legend-failed"
+        ".legend-failed",
+        ".rack-rung-faulted rect",
+        ".rack-rung-verified rect"
       ],
       "text": [
         "4 / 15",
@@ -123,13 +133,17 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".region-failed"
+        ".region-failed",
+        ".rack-rung-faulted rect",
+        ".rack-pip-lit",
+        ".rack-seal-open .rack-seal-label"
       ],
       "text": [
         "13 / 15",
         "68 / 72",
         "0 / 72",
-        "leak under load"
+        "leak under load",
+        "0 in the domain"
       ],
       "play": {
         "click": "button:text-is('Reset')",
@@ -149,7 +163,7 @@
         "Overview",
         "Specs",
         "Sources",
-        "PowerEdge XE9712 · GB200 NVL72 rack"
+        "PowerEdge XE9712 \u00b7 GB200 NVL72 rack"
       ]
     },
     {
@@ -237,10 +251,11 @@
       "svg": true,
       "visible": [
         ".tour-caption",
-        ".tour-step-current"
+        ".tour-step-current",
+        ".rack-seal-closed .rack-seal-label"
       ],
       "text": [
-        "One NVLink domain — every one of 72 GPUs reaches every other",
+        "One NVLink domain \u2014 every one of 72 GPUs reaches every other",
         "the fuse is atomic"
       ],
       "play": {

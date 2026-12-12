@@ -218,23 +218,25 @@ def test_guided_answers_are_read_off_their_own_traces():
         assert g.answer.strip(), g.id
 
     # Size the CDU: valve 17 → 21 → 25 → 29%, supply pinned at 32 °C,
-    # silicon 57.4 °C at six banks, facility return 39.6 °C.
+    # silicon 57.3 °C at six banks, facility return 39.5 °C. (57.4 and 39.6
+    # on the old 1.04 × 3.8 coolant; Dow's table carries the same heat on
+    # a 0.5 % smaller rise.)
     size_sc = by_id["size-the-cdu"].scenario
     size, _, size_sum = simulate(size_sc)
     valves = [round(size[e.at_s - 1].fac_valve_pct) for e in size_sc.events]
     assert valves + [round(size[-1].fac_valve_pct)] == [17, 21, 25, 29]
     assert size_sum.capped_seconds == 0 and size[-1].heat_removed_kw == 240
     assert all(s.sec_supply_c == 32.0 for s in size[5:])
-    assert abs(size[-1].chip_temp_c - 57.4) <= 0.05
-    assert abs(size[-1].fac_return_c - 39.6) <= 0.05
+    assert abs(size[-1].chip_temp_c - 57.3) <= 0.05
+    assert abs(size[-1].fac_return_c - 39.5) <= 0.05
 
     day_sc = by_id["warm-water-day"].scenario
     day, _, day_sum = simulate(day_sc)
     warm_t, starve_t = (e.at_s for e in day_sc.events)
-    assert [e.value for e in day_sc.events] == [40, 18]
+    assert [e.value for e in day_sc.events] == [40, 17]
     # Settled and uncapped before the warm water ...
     cold = day[warm_t - 1]
-    assert abs(cold.chip_temp_c - 57.4) <= 0.05 and cold.cap_pct == 100
+    assert abs(cold.chip_temp_c - 57.3) <= 0.05 and cold.cap_pct == 100
     # ... 40 °C water is absorbed: valve wide open, a 3.3 K approach,
     # supply 43.3 °C, silicon 68.6 °C, nothing shed ...
     before = day[starve_t - 1]
@@ -242,16 +244,18 @@ def test_guided_answers_are_read_off_their_own_traces():
     assert abs(before.sec_supply_c - 43.3) <= 0.05
     assert abs(before.chip_temp_c - 68.6) <= 0.05
     assert before.cap_pct == 100 and before.it_load_kw == 240
-    # ... and the starved branch costs "about 34 kW", caps near 86%.
+    # ... and the branch starved to 17% costs "about 42 kW", caps near 83%
+    # (18% and 34 kW, 86% until December 2026; see presets._WARM_DAY).
     after = day[-1]
-    assert abs(after.heat_removed_kw - 206) <= 1
-    assert 33 <= 240 - after.heat_removed_kw <= 35
-    assert 85 <= after.cap_pct <= 87
-    assert abs(after.approach_c - 23.5) <= 0.1
-    assert abs(after.fac_dt_c - 31) <= 0.5
+    assert abs(after.heat_removed_kw - 198) <= 1
+    assert 41 <= 240 - after.heat_removed_kw <= 43
+    assert 82 <= after.cap_pct <= 84
+    assert abs(after.approach_c - 24.3) <= 0.1
+    assert abs(after.fac_dt_c - 32) <= 0.5
+    assert abs(after.hx_effectiveness - 0.962) <= 0.001
     first_cap = next(s.t for s in day if s.capping)
-    assert 940 <= first_cap <= 952            # "near t=946"
-    assert day_sum.trips == 0 and abs(day_sum.delivered_kwh - 130) <= 1
+    assert 927 <= first_cap <= 939            # "near t=933"
+    assert day_sum.trips == 0 and abs(day_sum.delivered_kwh - 127) <= 1
 
     panic_sc = by_id["warm-water-panic"].scenario
     assert panic_sc.events == day_sc.events
@@ -260,22 +264,24 @@ def test_guided_answers_are_read_off_their_own_traces():
     assert ([s.chip_temp_c for s in panic[:starve_t]]
             == [s.chip_temp_c for s in day[:starve_t]])
     assert panic_sum.trips == 3 and abs(panic_sum.delivered_kwh - 103) <= 1
+    # "nearly three times what the heat required"
+    assert 2.5 <= 120 / (240 - after.heat_removed_kw) < 3.0
     assert panic[-1].it_load_kw == 120 and abs(panic[-1].heat_removed_kw - 120) <= 0.05
     trip_ts = [e.t for e in log if "powered off" in e.message]
-    assert trip_ts == [989, 994, 999]
+    assert trip_ts == [970, 975, 980]
     # The stagger is said out loud, once, before the first trip line.
     assert sum("staggered" in e.message for e in log) == 1
 
-    # One pump down on N+1: ~97% of the flow, silicon +0.3 K, 4.5 → 6.0 kW.
+    # One pump down on N+1: ~97% of the flow, silicon +0.35 K, 4.5 → 6.0 kW.
     one_sc = by_id["one-pump-down"].scenario
     one, _, one_sum = simulate(one_sc)
     f = one_sc.events[0].at_s
     assert round(100 * one[-1].sec_flow_lpm / 340) == 97
-    assert abs((one[-1].chip_temp_c - one[f - 1].chip_temp_c) - 0.3) <= 0.05
+    assert abs((one[-1].chip_temp_c - one[f - 1].chip_temp_c) - 0.35) <= 0.02
     assert (round(one[f - 1].pump_power_kw, 1), one[-1].pump_power_kw) == (4.5, 6.0)
     assert one_sum.capped_seconds == 0
 
-    # No spare: 210 L/min, 56.8 → 63.0 °C, rise 9.2 → 14.5 K, R_th 0.505 →
+    # No spare: 210 L/min, 56.8 → 63.0 °C, rise 9.2 → 14.4 K, R_th 0.505 →
     # 0.594, valve 25 → 21%.
     spare_sc = by_id["no-spare"].scenario
     spare, _, spare_sum = simulate(spare_sc)
@@ -284,7 +290,7 @@ def test_guided_answers_are_read_off_their_own_traces():
     assert end.sec_flow_lpm == 210 and spare_sum.capped_seconds == 0
     assert abs(pre.chip_temp_c - 56.8) <= 0.05 and abs(end.chip_temp_c - 63.0) <= 0.05
     assert abs((pre.sec_return_c - pre.sec_supply_c) - 9.2) <= 0.05
-    assert abs((end.sec_return_c - end.sec_supply_c) - 14.5) <= 0.05
+    assert abs((end.sec_return_c - end.sec_supply_c) - 14.4) <= 0.05
     assert (round(pre.r_chip_k_per_kw, 3), round(end.r_chip_k_per_kw, 3)) == (0.505, 0.594)
     assert (round(pre.fac_valve_pct), round(end.fac_valve_pct)) == (25, 21)
 

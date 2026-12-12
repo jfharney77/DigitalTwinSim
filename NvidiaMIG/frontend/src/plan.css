@@ -230,3 +230,49 @@
     padding-right: 8px;
   }
 }
+
+/* "Repartition or wait" (DCI-134): the same panel family, one more table. */
+.app.dell .repart-panel input:focus-visible {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 2px;
+}
+.app.dell .repart-slider {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  accent-color: var(--dell-blue);
+}
+.app.dell .repart-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 860px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.app.dell .repart-check input {
+  margin-top: 4px;
+  accent-color: var(--dell-blue);
+}
+.app.dell .repart-drawing {
+  margin-top: 16px;
+  max-width: 720px;
+}
+.app.dell .repart-scroll {
+  margin-top: 8px;
+  overflow-x: auto;
+}
+.app.dell .repart-table {
+  max-width: none;
+  min-width: 760px;
+}
+.app.dell .repart-table tbody th {
+  font-family: inherit;
+  font-weight: 500;
+}
+.app.dell .repart-shrunk {
+  color: var(--dell-muted);
+}
+.app.dell .repart-note a {
+  color: var(--dell-blue);
+}

@@ -108,10 +108,14 @@ def accelerator_cards(cards: dict[str, str]) -> int:
     return sum(1 for role in cards.values() if role == ACCELERATOR_ROLE)
 
 
-def unsynced_sectors(sectors_on_air: int, timing_locked: bool) -> int:
-    """Sectors transmitting while the clock is not locked. A trace that put
-    a carrier on air early would show it here."""
-    return 0 if timing_locked else sectors_on_air
+def unsynced_sectors(
+    sectors_on_air: int, timing_locked: bool, within_budget: bool = False
+) -> int:
+    """Sectors transmitting while the clock is neither locked nor, in
+    holdover, still inside its time-error budget (DCI-144). A trace that put
+    a carrier on air early, or kept one on air past the budget, would show it
+    here."""
+    return 0 if (timing_locked or within_budget) else sectors_on_air
 
 
 def site_arithmetic() -> SiteArithmetic:

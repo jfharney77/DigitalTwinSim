@@ -22,7 +22,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from app.constants import value as C
-from app.engine import simulate
+from app.engine import FAN_CEILING_PCT, double_wide_cards, fan_wall, simulate
 from app.main import app
 from app.models import (
     DIMM_COUNTS,
@@ -66,7 +66,10 @@ DOMAIN = {
     "ServerConfig.psu_capacity_w": st.sampled_from(PSU_CAPACITIES),
 }
 
-FAN = st.integers(0, int(C("fan_count")) - 1)
+# Fan indices up to the largest fan wall (the XR7620's six). A kill aimed at
+# a fan a four-fan sled does not have still takes one fan out, as it always
+# has for any index the engine is handed.
+FAN = st.integers(0, int(C("xr7620_fan_count")) - 1)
 
 # What each event sets, and so what range its payload has.
 ACTIONS = {
@@ -95,12 +98,12 @@ ANYTHING = scenarios(
 )
 INVALID = invalid_payloads(Scenario, SCENARIOS)
 
-# Seven component powers are each rounded to 0.1 W independently of the total.
+# Eight component powers are each rounded to 0.1 W independently of the total.
 ROUND_TOL = 0.5
 
 # Celsius readings: ambient goes down to -25 degC out here.
 SIGNED = (
-    "inlet_effective_c", "cpu_temp_c", "accel_temp_c", "drive_temp_c",
+    "inlet_effective_c", "cpu_temp_c", "accel_temp_c", "gpu_temp_c", "drive_temp_c",
     "exhaust_c", "region_temps",
 )
 
@@ -123,11 +126,12 @@ def check_every_tick(scenario: Scenario) -> None:
 
     was_on = True
     psus = cfg.psu_count
+    fans, fan_pmax_w, _ = fan_wall(cfg)
     for s in trace:
         # THE identity: the component powers sum to the DC total.
         parts = (
             s.cpu_power_w + s.accel_power_w + s.dimm_power_w + s.drive_power_w
-            + s.io_power_w + s.platform_power_w + s.fan_power_w
+            + s.io_power_w + s.platform_power_w + s.fan_power_w + s.gpu_power_w
         )
         assert_close(parts, s.dc_power_w, ROUND_TOL, "component powers vs DC total", at=s.t)
 
@@ -164,7 +168,7 @@ def check_every_tick(scenario: Scenario) -> None:
             # Margins are the rounding of the reported figures only.
             m_lo = max(s.airflow_cfm - 0.05, 1.0) * kg_per_cfm
             m_hi = max(s.airflow_cfm + 0.05, 1.0) * kg_per_cfm
-            swing = s.cpu_power_w + s.accel_power_w
+            swing = s.cpu_power_w + s.accel_power_w + s.gpu_power_w
             top = (s.dc_power_w + swing + 0.2) / (m_lo * cp) + 0.011
             bottom = max(0.0, s.dc_power_w - swing - 0.2) / (m_hi * cp) - 0.011
             assert bottom <= s.delta_t_c <= top, (
@@ -183,7 +187,31 @@ def check_every_tick(scenario: Scenario) -> None:
         assert 0 <= s.perf_lost_pct <= 90, f"t={s.t}: performance lost {s.perf_lost_pct}%"
         assert 0 <= s.accel_perf_lost_pct <= 90, f"t={s.t}: accel lost {s.accel_perf_lost_pct}%"
         assert 0 <= s.fouling_pct <= 100 * C("fouling_cap"), f"t={s.t}: fouling {s.fouling_pct}%"
-        assert 0 <= s.alive_fans <= C("fan_count"), f"t={s.t}: {s.alive_fans} fans"
+        assert 0 <= s.alive_fans <= fans, f"t={s.t}: {s.alive_fans} fans"
+        # DCI-071: a clean filter never costs more fan power than a dirty
+        # one, costs the same when there is no dust, and the fans are at
+        # their cap only when they draw their full power.
+        assert s.fan_power_clean_w <= s.fan_power_w, (
+            f"t={s.t}: clean-filter fan power {s.fan_power_clean_w} W above "
+            f"the actual {s.fan_power_w} W"
+        )
+        if s.fouling_pct == 0:
+            assert s.fan_power_clean_w == s.fan_power_w, f"t={s.t}: dust watts with no dust"
+        full_w = s.alive_fans * fan_pmax_w
+        if s.fan_ceiling:
+            assert s.powered_on or s.dc_power_w == 0
+            assert s.fan_power_w >= full_w * (FAN_CEILING_PCT / 100) ** 3 - 0.06, (
+                f"t={s.t}: fans flagged at the cap drawing {s.fan_power_w} W of {full_w} W"
+            )
+        elif s.dc_power_w > 0:
+            assert s.fan_power_w < full_w * (FAN_CEILING_PCT / 100) ** 3 + 0.06, (
+                f"t={s.t}: fans at {s.fan_power_w} W of {full_w} W and not flagged at the cap"
+            )
+        # DCI-107: double-width cards draw power only where there is a bay.
+        if not double_wide_cards(cfg):
+            assert s.gpu_power_w == 0 and not s.gpu_throttling, f"t={s.t}: card watts with no card"
+        assert 0 <= s.gpu_perf_lost_pct <= 90, f"t={s.t}: card lost {s.gpu_perf_lost_pct}%"
+        assert s.gpu_throttling == (s.gpu_perf_lost_pct > 0), f"t={s.t}: card throttle flag vs clamp"
         assert s.cpu_throttling == (s.perf_lost_pct > 0), f"t={s.t}: throttle flag vs clamp"
         if cfg.drive_type == "ssd" or cfg.drives == 0:
             assert s.storage_perf_lost_pct == 0, f"t={s.t}: vibration taxed a drive with no heads"
@@ -198,7 +226,7 @@ def check_every_tick(scenario: Scenario) -> None:
     assert_close(summary.peak_dc_w, max(s.dc_power_w for s in trace), 0.11, "peak DC")
     assert_close(summary.peak_ac_w, max(s.ac_power_w for s in trace), 0.11, "peak AC")
     assert summary.throttle_seconds == sum(
-        1 for s in trace if s.cpu_throttling or s.accel_throttling
+        1 for s in trace if s.cpu_throttling or s.accel_throttling or s.gpu_throttling
     )
     assert summary.shutdown == (not trace[-1].powered_on)
     assert summary.steady_dc_w == trace[-1].dc_power_w

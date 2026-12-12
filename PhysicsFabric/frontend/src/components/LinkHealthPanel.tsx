@@ -1,4 +1,4 @@
-import type { Explain, LinkHealthReport, LinkHealthState } from "../types";
+import type { DrainAdvice, Explain, LinkHealthReport, LinkHealthState } from "../types";
 
 // The FEC cliff and the sick link's counters (DCI-033). Every number drawn
 // here comes from GET /api/linkhealth or from the trace's linkHealth field.
@@ -37,9 +37,31 @@ const STATE_LABEL: Record<LinkHealthState["state"], string> = {
   drain: "drain it",
 };
 
+const ADVICE_LABEL: Record<DrainAdvice["advice"], string> = {
+  keep: "keep it",
+  drain: "drain it now",
+  "drain-later": "drain it later",
+};
+
+function adviceReason(a: DrainAdvice): string {
+  const others = a.spines - 1;
+  if (a.advice === "drain") {
+    return `Draining costs less than keeping: the ${others} other uplink${others === 1 ? " has" : "s have"} room for this leaf's traffic.`;
+  }
+  if (a.advice === "drain-later") {
+    return a.survivorsOverloaded
+      ? `The ${others} other uplink${others === 1 ? "" : "s"} could not carry this leaf's traffic at all. Wait for lighter traffic, or turn on adaptive routing first.`
+      : `Draining now would put the other uplinks past the 90% queue onset, which costs more than the link does. Wait for lighter traffic, or turn on adaptive routing first.`;
+  }
+  if (a.drainCost === null) return "This leaf has no other live uplink to drain onto.";
+  return "At this margin and load, keeping the link costs no more than draining it.";
+}
+
 export function LinkHealthPanel({
   report,
   health,
+  advice = null,
+  grayLink = null,
   margin,
   onMargin,
   explains = [],
@@ -47,6 +69,8 @@ export function LinkHealthPanel({
 }: {
   report: LinkHealthReport | null;
   health: LinkHealthState | null;
+  advice?: DrainAdvice | null;
+  grayLink?: string | null;
   margin: number;
   onMargin: (m: number) => void;
   explains?: Explain[];
@@ -171,6 +195,46 @@ export function LinkHealthPanel({
           </div>
           <Info id="fec-histogram" />
         </>
+      )}
+      {health && advice && (
+        <div className="drain-advice" data-advice={advice.advice}>
+          <div className="stat">
+            <span>drain or keep{grayLink ? ` ${grayLink}` : ""}, by cost today</span>
+            <span>{ADVICE_LABEL[advice.advice]}{advice.drained ? " · drained" : ""}</span>
+          </div>
+          <div className="stat">
+            <span>keep it: {advice.rule === "slowest-flow" ? "the slowest flow" : "the average flow"}</span>
+            <span>×{advice.keepCost.toFixed(2)}</span>
+          </div>
+          <div className="stat">
+            <span>drain it: every flow on the leaf</span>
+            <span>{advice.drainCost === null ? "not possible" : `×${advice.drainCost.toFixed(2)}`}</span>
+          </div>
+          {advice.survivorLoadPct !== null && (
+            <div className="stat">
+              <span>worst uplink on the leaf, {advice.spines} uplinks then {advice.spines - 1}</span>
+              <span>{advice.leafLoadPct.toFixed(1)}% then {advice.survivorLoadPct.toFixed(1)}%</span>
+            </div>
+          )}
+          <div className="stat">
+            <span>drain line at this load</span>
+            <span>{advice.drainMarginDb === null ? "none" : `${advice.drainMarginDb >= 0 ? "+" : ""}${advice.drainMarginDb.toFixed(2)} dB`}</span>
+          </div>
+          <div className="mini">
+            {advice.drained ? "The link is drained now. " : ""}{adviceReason(advice)}
+            {advice.rule === "slowest-flow"
+              ? " This traffic waits for its slowest flow, so keeping is priced by the flows on the sick link."
+              : " This traffic is priced by its average flow."}
+            {health.state === "drain" && advice.advice === "keep"
+              ? " The margin policy above says drain because it looks ahead to a falling margin; this comparison prices today's traffic only."
+              : ""}
+          </div>
+          <div className="mini">
+            Costs are completion-time factors from this model's queue rule, with the leaf's traffic spread
+            evenly over the other uplinks. Illustrative.
+          </div>
+          <Info id="drain-or-keep" />
+        </div>
       )}
       <div className="mini link-forecast">
         Worked forecast: a link read hourly for {f.observedDays} days from +{f.startMarginDb.toFixed(1)} dB

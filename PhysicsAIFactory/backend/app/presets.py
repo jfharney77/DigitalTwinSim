@@ -24,7 +24,10 @@ from .models import (
     ResilienceBlock,
     Scenario,
     SimEvent,
+    SiteEnv,
+    SoftErrorBlock,
     TrainingJob,
+    VerifyPolicy,
 )
 
 # --- Factory presets --------------------------------------------------------
@@ -285,12 +288,21 @@ GUIDED_SCENARIOS = [
                     "the least bad choice is the GPUs slowing down "
                     "gracefully. Watch tokens per second dip while the "
                     "power line hugs the budget ceiling — the weather, "
-                    "showing up in the arithmetic. To price it, read "
+                    "showing up in the arithmetic. The dip is small: the "
+                    "GPUs run at about 97% of their normal clock speed, "
+                    "which saves about 6% of their working power and "
+                    "costs under 2% of the tokens, because a slower clock "
+                    "saves power much faster than it loses speed. To "
+                    "price it, read "
                     "'tokens produced' in the run summary, then raise the "
                     "facility budget slider and read it again: the "
                     "difference is what the warm spell cost. Keep raising "
                     "the budget until the number stops improving, and "
-                    "that is the headroom the day needed."
+                    "that is the headroom the day needed. Then put the "
+                    "budget back, switch 'Power cap acts on' from GPU "
+                    "clock to Utilization, and run it once more: that is "
+                    "the same cap done the crude way, by leaving GPUs "
+                    "idle, and it costs more than three times as much."
                 ),
                 standard=(
                     "Facility sized to ~90% of budget; at t=250 h a warm "
@@ -298,19 +310,27 @@ GUIDED_SCENARIOS = [
                     "the budget, so the engine sheds load — GPU clocks "
                     "cap until facility sits exactly on the ceiling — and "
                     "tokens/s pays the difference until the weather "
-                    "breaks at t=350 h. PUE headroom and compute headroom "
+                    "breaks at t=350 h. The clock settles at 97.4%: "
+                    "dynamic power goes as clock to the 2.5, so that sheds "
+                    "6.3% of it, and with 30% of each step memory-bound "
+                    "tokens/s falls 1.8% (110,445 to 108,445). PUE headroom and compute headroom "
                     "are the same budget wearing different clothes. The "
                     "page shows no counterfactual, so measure it: note "
                     "'tokens produced', raise the facility budget, "
                     "re-read, and sweep upward until the total stops "
                     "moving — that budget is the headroom the warm day "
-                    "would have needed."
+                    "would have needed. Then set 'Power cap acts on' to "
+                    "Utilization at the original budget: the same watts "
+                    "shed by idling GPUs cost 6.3% of tokens/s, not 1.8%."
                 ),
                 expert=(
-                    "ΔPUE +0.2 at 90% budget → cap: u solved so IT·PUE = "
-                    "budget; tokens ∝ u. Cooling excursions are compute "
-                    "excursions at tight budgets. No counterfactual is "
-                    "displayed: sweep B and re-read tokens_total."
+                    "ΔPUE +0.2 at 90% budget → cap: φ solved so IT·PUE = "
+                    "budget, φ = 0.974; P_dyn ∝ φ^2.5 (−6.3%), tokens ∝ "
+                    "1/((1 − m)/φ + m) (−1.8% at m = 0.3). Cooling "
+                    "excursions are compute excursions at tight budgets. "
+                    "No counterfactual is displayed: sweep B and re-read "
+                    "tokens_total; cap_mode = utilization gives the "
+                    "linear cap (−6.3%)."
                 ),
             ),
         ],
@@ -318,7 +338,9 @@ GUIDED_SCENARIOS = [
             "Note 'tokens produced' in the run summary, then raise the "
             "facility budget slider and read it again. How many billion "
             "tokens did the warm spell cost, and what budget stops the "
-            "total improving?"
+            "total improving? Then, at the original budget, switch 'Power "
+            "cap acts on' from GPU clock to Utilization and run again: "
+            "which costs more tokens, and why does the clock cost less?"
         ),
         scenario=Scenario(
             config=FACTORY.model_copy(update={
@@ -329,6 +351,58 @@ GUIDED_SCENARIOS = [
                 SimEvent(at_h=250, action="warm-day", value=0.2),
                 SimEvent(at_h=350, action="end-warm-day"),
             ],
+        ),
+    ),
+    GuidedScenario(
+        id="soft-errors-denver",
+        title="Move the factory to Denver: soft errors",
+        narration=[
+            L(
+                novice=(
+                    "Cosmic rays make neutrons in the air, and a neutron "
+                    "can flip a bit in a chip. Most flips land in memory "
+                    "that fixes itself; some crash the job, like a broken "
+                    "GPU; a few change a number and nobody notices. That "
+                    "last kind, silent corruption, is the dangerous one, "
+                    "because a checkpoint saves the mistake along with "
+                    "everything else. This factory sits in Denver, 1,609 "
+                    "metres up, where there are about four times as many "
+                    "neutrons as at sea level. The crashes barely change: "
+                    "the best checkpoint interval moves from 28.7 to 28.4 "
+                    "minutes. The silent kind quadruples, so the state "
+                    "should be checked about every 6 hours instead of "
+                    "every 12. Every chip number here is illustrative."
+                ),
+                standard=(
+                    "Soft errors on, site altitude 1,609 m: F_alt = 4.01 "
+                    "(attenuation length 131.3 g/cm², an estimate). "
+                    "Detected-uncorrectable errors fold into the crash "
+                    "rate: cluster MTBF 86.3 h at sea level becomes 84.7 h, "
+                    "the refined interval 28.70 to 28.44 min. Silent "
+                    "corruption, after a 50% benign share, quadruples; a "
+                    "replica-hash check (q = 0.6, the share landing after "
+                    "the all-reduce) should run every V* = 6.17 h, k* = 6 "
+                    "checkpoints, against 12.37 h at sea level, with 8 "
+                    "verified checkpoints kept. Per-structure FIT, AVF and "
+                    "coverage are illustrative."
+                ),
+                expert=(
+                    "1,609 m: F_alt 4.01. M 86.3 → 84.7 h; I* 28.70 → "
+                    "28.44 min. SDC ×4: V* 12.37 → 6.17 h (k* 12 → 6) at "
+                    "q 0.6; keep 8. Illustrative structures."
+                ),
+            ),
+        ],
+        question=(
+            "How far did the checkpoint interval move, how far did the "
+            "verification window, and what do both read at altitude 0?"
+        ),
+        scenario=Scenario(
+            config=FACTORY.model_copy(update={"soft_errors": SoftErrorBlock(
+                enabled=True, site=SiteEnv(altitude_m=1609),
+                verify=VerifyPolicy(every_k_checkpoints=6, keep_verified=8),
+            )}),
+            job=FRONTIER_LLM, duration_h=720,
         ),
     ),
 ]
@@ -423,14 +497,15 @@ EXPLAINS = [
                 "The power identity, asserted every tick: subsystem "
                 "draws sum to IT MW, facility = IT × PUE (≈1.15 liquid, "
                 "≈1.45 air), and the budget is enforced by shedding GPU "
-                "clocks — solving for the utilization at which facility "
+                "clocks — solving for the clock fraction at which facility "
                 "sits exactly on the ceiling (the tile then reads "
-                "CAPPED). The multiplier is the PUE tile's number. The "
+                "CAPPED, with the clock beside it). The multiplier is the PUE tile's number. The "
                 "R760Thermal and IR7000 "
                 "sims are this identity at one-box and one-rack scale."
             ),
             expert=(
-                "ΣP·PUE ≤ B enforced by solving u s.t. equality. Same "
+                "ΣP·PUE ≤ B enforced by solving φ (then u under the "
+                "clock floor) s.t. equality. Same "
                 "identity as R760Thermal/IR7000, top of the stack."
             ),
         ),
@@ -464,7 +539,7 @@ EXPLAINS = [
             ),
             expert=(
                 "PUE = P_facility/P_IT; exogenous here (1.15 liquid, 1.45 "
-                "air, + event Δ). At fixed B, ΔPUE maps to Δu via the cap."
+                "air, + event Δ). At fixed B, ΔPUE maps to Δφ via the cap."
             ),
         ),
     ),
@@ -580,6 +655,54 @@ EXPLAINS = [
                 "implements rollback literally on periodic (not "
                 "memoryless) failures at a 1 h tick: flat below 60 min; "
                 "interior optimum test-pinned at 5/60/480."
+            ),
+        ),
+    ),
+    Explain(
+        id="clock-cap",
+        title="Why a clock cap is cheap",
+        equation=(
+            "GPU W = idle + (peak − idle) × utilization × clock^2.5 ; "
+            "speed = 1 ÷ ((1 − m) ÷ clock + m)"
+        ),
+        inputs=["budget", "PUE", "allowed GPU W", "clock", "tokens / second"],
+        explanation=L(
+            novice=(
+                "When the building runs out of power, the GPUs are not "
+                "switched off or left idle: their clock — how fast the "
+                "chip ticks — is turned down a little, and the voltage "
+                "with it. That saves power much faster than it loses "
+                "speed. On top of that, part of every training step is "
+                "spent waiting on memory, and that part takes the same "
+                "time at any clock. In this model, cutting the working "
+                "power by 10% costs about 3% of the tokens; cutting it by "
+                "half costs about 18%. The model will not go below half "
+                "clock; past that it makes the GPUs do less work "
+                "instead, which costs tokens one for one. The exponent, "
+                "the memory share and the half-clock floor are estimates."
+            ),
+            standard=(
+                "The cap acts through the clock. Dynamic power is C·V²·f, "
+                "and with voltage following frequency it falls as clock "
+                "to the 2.5 (an estimate, the same exponent as the "
+                "PhysicsCompute sim), while the step slows less than the "
+                "clock because the memory-bound share m (0.3 by default) "
+                "does not stretch. Allowing 90, 80, 70, 60 and 50% of "
+                "dynamic power leaves 97.1, 93.9, 90.3, 86.3 and 81.7% of "
+                "tokens, where shedding utilization would leave 90, 80, "
+                "70, 60 and 50%. Below a clock floor of 0.5 the engine "
+                "sheds utilization as well. 'Power cap acts on' in the "
+                "build panel switches to the linear model for comparison. "
+                "Simplification: the whole dynamic range is scaled by the "
+                "clock, though HBM and fabric power do not follow the "
+                "core clock, so the saving is slightly overstated; and "
+                "real capping is firmware-driven, not one clock."
+            ),
+            expert=(
+                "P = P_idle + ΔP·u·φ^α, α = 2.5; rate ∝ u/((1 − m)/φ + m), "
+                "m = 0.3. φ* = (P_dyn,allowed/(ΔP·u))^(1/α); φ ≥ 0.5, then "
+                "shed u. All of ΔP scaled by φ^α (overstates: HBM, "
+                "fabric). cap_mode = utilization: rate ∝ P_dyn."
             ),
         ),
     ),

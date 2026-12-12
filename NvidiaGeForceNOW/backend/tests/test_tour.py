@@ -44,7 +44,7 @@ def test_tour_is_deterministic():
 
 def test_whole_map_first_and_last():
     steps = TOUR.steps
-    assert 6 <= len(steps) <= 9
+    assert 6 <= len(steps) <= 10  # ten since DCI-140 added the jitter beat
     assert steps[0].layer_reveal == 0
     assert (steps[0].camera.w, steps[0].camera.h) == (ANATOMY.width, ANATOMY.height)
     assert steps[1].layer_reveal >= 1
@@ -285,3 +285,14 @@ def test_the_correct_choice_is_what_the_signature_trace_step_shows():
         assert phrase in pinned, phrase
     for wrong in (c for c in q.choices if not c.correct):
         assert wrong.text != right.text
+
+
+def test_the_jitter_beat_quotes_the_path_trace():
+    """DCI-140: the beat's 68.2 ms is the busy Wi-Fi path's closed round trip."""
+    from app.jitter import path_trace
+
+    step = STEPS["ping-is-the-mean"]
+    assert simulate()[step.trace_cursor].phase == "steady"
+    photon = next(s for s in path_trace("wifi-busy") if s.phase == "photon")
+    assert f"{photon.round_trip_us / 1000:.1f} ms" in step.script
+    assert "estimates" in step.script

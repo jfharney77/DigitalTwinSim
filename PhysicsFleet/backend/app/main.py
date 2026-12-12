@@ -9,7 +9,7 @@ from twinkit.api import Level, make_app
 
 from .anatomy import MAPS
 from .constants import CONSTANTS
-from .engine import simulate
+from .engine import rollout_report, simulate
 from .media import MEDIA
 from .leveling import leveled, leveled_all
 from .models import (
@@ -95,6 +95,7 @@ def _run(scenario: Scenario) -> SimResponse:
         trace=trace,
         log=log,
         summary=summary,
+        rollout=rollout_report(scenario),
     )
 
 

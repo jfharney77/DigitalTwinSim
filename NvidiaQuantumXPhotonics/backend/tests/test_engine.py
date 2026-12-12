@@ -14,6 +14,7 @@ from app.engine import (
     CPO_PATH,
     ELS_MODULES,
     ENGINES_PER_OSA,
+    FAILED_ELS,
     FAILED_OSA,
     GHOST_CAGES,
     GHOST_TRACE,
@@ -39,6 +40,7 @@ from app.engine import (
     optical_sub_assemblies,
     optics_watts,
     ports_lost,
+    ports_of,
     ports_per_els,
     ports_per_osa,
     repairable_at_faceplate,
@@ -54,7 +56,7 @@ from twinkit.testing import (
 
 PHASE_ORDER = [
     "dark", "power", "light", "serdes", "modulate", "faceplate", "link",
-    "ledger", "laserswap", "enginefault", "steady",
+    "ledger", "laserswap", "enginefault", "steady", "resiliency",
 ]
 PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY)
 
@@ -213,6 +215,59 @@ def test_the_two_failures_are_the_cost_and_both_halves_are_shown():
     for s in simulate():
         if s.phase not in {"laserswap", "enginefault"}:
             assert s.ports_down == 0 and s.cf_ports_down == 0, s.step
+
+
+# --- the drawing fields (DCI-126) ----------------------------------------------
+
+
+def test_every_unit_owns_its_own_block_of_ports():
+    """Laser module k lights ports 8k to 8k + 7 and sub-assembly j carries
+    6j to 6j + 5 (the twin's reading); either way the blocks tile the 144
+    ports exactly once."""
+    assert ports_of("els", 0) == list(range(8))
+    assert ports_of("els", 6) == list(range(48, 56))
+    assert ports_of("osa", 1) == list(range(6, 12))
+    for unit, count, size in (
+        ("els", ELS_MODULES, ports_per_els()),
+        ("osa", optical_sub_assemblies(), ports_per_osa()),
+    ):
+        blocks = [ports_of(unit, i) for i in range(count)]
+        assert all(len(b) == size for b in blocks)
+        assert sorted(p for b in blocks for p in b) == list(range(PORTS))
+        for bad in (-1, count):
+            with pytest.raises(ValueError):
+                ports_of(unit, bad)
+
+
+def test_dark_and_crossed_ports_are_exactly_the_ports_down():
+    for s in simulate():
+        assert len(s.dark_ports) + len(s.crossed_ports) == s.ports_down, s.step
+        assert not set(s.dark_ports) & set(s.crossed_ports), s.step
+        marked = s.dark_ports + s.crossed_ports
+        assert len(set(marked)) == len(marked), s.step
+        assert all(0 <= p < PORTS for p in marked), s.step
+
+
+def test_ports_are_crossed_only_where_no_faceplate_repair_brings_them_back():
+    trace = simulate()
+    assert [s.phase for s in trace if s.crossed_ports] == ["enginefault"]
+    assert [s.phase for s in trace if s.dark_ports] == ["laserswap"]
+    for s in trace:
+        assert bool(s.crossed_ports) == (not s.repair_at_faceplate), s.step
+        assert (s.failed_osa is not None) == bool(s.crossed_ports), s.step
+
+
+def test_the_marks_name_the_unit_the_step_fails():
+    by_phase = {s.phase: s for s in simulate()}
+    laser, engine = by_phase["laserswap"], by_phase["enginefault"]
+    assert laser.dark_ports == ports_of("els", FAILED_ELS - 1)
+    assert len(laser.dark_ports) == 8 and laser.failed_osa is None
+    # The hatched sub-assembly is the one the step leaves lit alone.
+    assert engine.failed_osa == FAILED_OSA
+    assert engine.failed_osa in engine.active_regions
+    assert engine.failed_osa in {r.id for r in ANATOMY.regions}
+    assert engine.crossed_ports == ports_of("osa", OSAS.index(FAILED_OSA))
+    assert len(engine.crossed_ports) == 6
 
 
 def test_the_sub_assembly_fault_is_the_longest_stage():

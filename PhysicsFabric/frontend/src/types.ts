@@ -21,7 +21,12 @@ export interface FabricConfig {
   psuRedundant: boolean;
   selectiveRetransmit?: boolean;
   cnpIntervalUs?: number;
+  // DCI-139. Absent means static slices and the engine's default alpha.
+  bufferPolicy?: BufferPolicy;
+  bufferAlpha?: number | null;
 }
+
+export type BufferPolicy = "static" | "dynamic";
 
 export interface Workload {
   demandGbps: number;
@@ -38,6 +43,8 @@ export type EventAction =
   | "kill-uplink"
   | "gray-failure"
   | "clear-gray"
+  | "drain-gray"
+  | "undrain-gray"
   | "toggle-adaptive"
   | "toggle-sharp"
   | "kill-psu";
@@ -92,10 +99,32 @@ export interface SimState {
   devicesTotal: number;
   regionLoad: Record<string, number>;
   linkLoad: Record<string, number>;
+  // DCI-106: the sick link's key while a gray failure is active, and the
+  // engine's queue rule on every link's load.
+  grayLink?: string | null;
+  linkQueueMult?: Record<string, number>;
+  // DCI-109: keep the gray link or drain it.
+  drainAdvice?: DrainAdvice | null;
   linkHealth?: LinkHealthState | null;
   episode?: CongestionEpisode | null;
   ecmp?: EcmpState | null;
   pfc?: PfcReadout | null;
+}
+
+export interface DrainAdvice {
+  advice: "keep" | "drain" | "drain-later";
+  rule: "mean-flow" | "slowest-flow";
+  drained: boolean;
+  spines: number;
+  leafLoadPct: number;
+  survivorLoadPct: number | null;
+  survivorsOverloaded: boolean;
+  goodputFactor: number;
+  keepCostMean: number;
+  keepCostMax: number;
+  keepCost: number;
+  drainCost: number | null;
+  drainMarginDb: number | null;
 }
 
 export interface EcmpState {
@@ -139,6 +168,47 @@ export interface PfcReadout {
   sharedBufferMb: number;
   losslessPorts: number;
   perSenderKb: number;
+  // DCI-139: present only under the dynamic threshold, in MB.
+  alpha?: number;
+  hotPorts?: number;
+  xoffMb?: number;
+  reserveMb?: number;
+  victimXoffMb?: number;
+  victimFillMb?: number;
+}
+
+export interface BufferQuery {
+  spines: number;
+  endpointsPerLeaf: number;
+  downlinkGbps: number;
+  uplinkGbps: number;
+  cnpIntervalUs: number;
+}
+
+export interface BufferRow {
+  policy: BufferPolicy;
+  alpha: number | null;
+  xoffMb: number;
+  onePortMb: number;
+  reserveMb: number | null;
+  victimFillMb: number;
+  firstPause: number | null;
+  crossoverPorts: number | null;
+}
+
+export interface BufferReport {
+  sharedBufferMb: number;
+  bufferEstimated: boolean;
+  alphaEstimated: boolean;
+  defaultAlpha: number;
+  losslessPorts: number;
+  headroomKb: number;
+  poolMb: number;
+  hotPorts: number;
+  linkGbps: number;
+  maxSenders: number;
+  static: BufferRow;
+  dynamic: BufferRow[];
 }
 
 export interface LinkHealthState {

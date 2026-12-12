@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -612,4 +599,39 @@ select:hover {
 }
 .app.dell .tour-page {
   grid-row: 2 / -1;
+}
+
+/* DCI-154: fill the HBM by bytes read per token */
+.placement-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.placement-bar {
+  display: flex;
+  height: 12px;
+  border: 1px solid var(--dell-border);
+  margin: 2px 0 6px;
+}
+.placement-seg {
+  display: block;
+  height: 100%;
+}
+.placement-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.placement-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  vertical-align: middle;
+  border: 1px solid var(--dell-border);
+}
+.placement-estimates {
+  padding-left: 16px;
+  margin: 4px 0 0;
 }

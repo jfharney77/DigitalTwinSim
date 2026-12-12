@@ -1,6 +1,8 @@
 # PhysicsME5 durability model
 
-What `backend/app/durability.py` computes, where each input comes from, how
+What `twinkit/durability.py` computes for this app (it lived in
+`backend/app/durability.py` until 2026-12-10, when DCI-008 lifted it into
+`twinkit/` unchanged so DellPowerScale could share it), where each input comes from, how
 it was checked, and what it leaves out. Added for DCI-008 on 2026-12-05.
 Every figure this model produces is the simulator's illustration. None is a
 Dell durability figure, and the page says so beside the numbers.
@@ -123,7 +125,10 @@ are the URE path is μp / (b_1 + μp).
 
 ## How it was verified
 
-`backend/tests/test_durability.py`, 29 test functions:
+`twinkit/tests/test_durability.py` (the chain: closed forms, rational
+solve, Monte Carlo, limits, properties) and `backend/tests/test_durability.py`
+(this app's builds, worked examples and wiring), 29 test functions between
+them before the cross-node chain was added:
 
 1. Closed forms above, to 1e-9 relative, over random n, λ, μ, p, c.
 2. The textbook shortcuts within 1 % (the spec's acceptance check).
@@ -234,10 +239,30 @@ exponential. So the formula holds across the app's range.
   data. Greenan, Plank and Wylie argue for expected bytes lost per usable
   terabyte over a mission time instead; this model does not compute it.
 
+## ADAPT (DCI-089)
+
+ADAPT 8+2 and 16+2 tolerate two failures per stripe, so `durability_of`
+solves the RAID 6 chain, `parity_chain(n, tolerance=2)`, over all n drives
+of the group with ADAPT's own repair time and no wait for a replacement (the
+spare space is already there):
+
+    repair hours = u × C × 1000 ÷ (R × 3.6),   R = (n − 1) × b ÷ (k + 1)
+
+with b the rebuild constant read per drive (50 MB/s for spindles, an
+estimate), k the stripe's data width and u the allocated share. The chain is
+the conservative side in one known way: stripes are scattered, so a second
+failure leaves only the stripes that held both lost drives critical, and
+Dell's Administrator's Guide ("ADAPT reconstruction") says those are
+repaired first, in a phase "much faster" than the rest. The chain treats the
+whole group as critical for the whole window instead. Dell gives no figure
+for that first phase, so it is not modelled. The ADAPT figure is solved over
+one more member than RAID 6 with a hot spare on the same drives, which costs
+it a little; the shorter repair wins by a wide margin.
+
 ## Not built
 
-- Erasure coding across nodes with two failure domains (PowerScale's
-  +2d:1n). `parity_chain(n = k + m, tolerance = m)` covers one domain; the
-  combined drive-and-node chain is not written.
-- ADAPT distributed RAID, which spreads the rebuild and shortens the window.
+- Erasure coding across nodes with two failure domains is built in
+  `twinkit.durability.node_chain` and used by DellPowerScale's protection
+  explorer (`DellPowerScale/MODEL.md`), not by this app.
+- ADAPT's critical-stripes-first phase after a second failure (above).
 - Wear-dependent failure rates (DCI-023's wear as an input to λ).

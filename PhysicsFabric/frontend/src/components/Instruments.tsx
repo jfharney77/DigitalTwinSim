@@ -1,5 +1,5 @@
 import { Gauge } from "./Gauge";
-import type { Explain, SimState } from "../types";
+import type { BufferReport, Explain, SimState } from "../types";
 
 function fmtG(g: number): string {
   return g >= 1000 ? `${(g / 1000).toFixed(1)} Tb/s` : `${g.toFixed(0)} Gb/s`;
@@ -38,6 +38,8 @@ export function Instruments({
   explainOn,
   product,
   baselineFctMs = null,
+  buffer = null,
+  bufferAlpha = null,
 }: {
   state: SimState | null;
   explains: Explain[];
@@ -45,8 +47,15 @@ export function Instruments({
   product: string;
   /** FCT on the step before the gray failure began, if this run has one. */
   baselineFctMs?: number | null;
+  /** DCI-139: both buffer policies for this build, and the alpha selected. */
+  buffer?: BufferReport | null;
+  bufferAlpha?: number | null;
 }) {
   const s = state;
+  const dynamicRow = buffer
+    ? buffer.dynamic.find((r) => r.alpha === (bufferAlpha ?? buffer.defaultAlpha)) ?? null
+    : null;
+  const count = (n: number | null, max: number) => (n === null ? `none up to ${max}` : `${n}`);
   const ex = (id: string) => explains.find((e) => e.id === id);
 
   const Info = ({ id }: { id: string }) => {
@@ -128,11 +137,19 @@ export function Instruments({
           <div className="stat">
             <span title="Synchronized senders into one receiver before PFC fires, on this build">senders until pause</span>
             <span>
-              {s.pfc.sendersUntilPause === null
-                ? `none up to ${s.pfc.maxSenders}`
-                : `${s.pfc.sendersUntilPause}`}
+              {count(s.pfc.sendersUntilPause, s.pfc.maxSenders)}
+              {s.pfc.xoffMb !== undefined ? " · dynamic threshold" : " · static slices"}
             </span>
           </div>
+          {buffer && dynamicRow && (
+            <div className="stat senders-both-policies">
+              <span title="The same build under each buffer policy, with every uplink live">static slices · dynamic α = {dynamicRow.alpha}</span>
+              <span>
+                {count(buffer.static.firstPause, buffer.maxSenders)} ·{" "}
+                {count(dynamicRow.firstPause, buffer.maxSenders)}
+              </span>
+            </div>
+          )}
           {s.episode && (
             <div className="mini dcqcn-episode">
               Burst of {s.episode.senders}: peak queue {(s.episode.peakQueueKb / 1000).toFixed(1)} MB
@@ -145,7 +162,8 @@ export function Instruments({
           )}
           <div className="mini">
             Each extra sender adds about {(s.pfc.perSenderKb / 1000).toFixed(1)} MB to the peak.
-            The {s.pfc.sharedBufferMb} MB shared buffer is an illustrative estimate.
+            The {s.pfc.sharedBufferMb} MB shared buffer is an illustrative estimate
+            {buffer ? ", and so is α" : ""}.
           </div>
           <Info id="dcqcn" />
         </>

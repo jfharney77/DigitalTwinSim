@@ -9,12 +9,14 @@ import { BlockView } from "./components/BlockView";
 import { BringUpControls } from "./components/BringUpControls";
 import { BringUpCounters } from "./components/BringUpCounters";
 import { PrognosisCounters, PrognosisPanel } from "./components/PrognosisPanel";
+import { MemFaultCounters, MemFaultPanel } from "./components/MemFaultPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   BringUpState,
+  MemFaultModel,
   Prognosis,
   RegionKind,
   ScenarioId,
@@ -49,6 +51,7 @@ const SCENARIO_IDS: ScenarioId[] = [
   "bring-up",
   "firmware-update-rollback",
   "predictive-failure",
+  "memory-ce-history",
 ];
 const DEFAULT_SCENARIO: ScenarioId = "bring-up";
 
@@ -93,6 +96,14 @@ const SCENARIO_HERO: Record<ScenarioId, { title: string; body: string }> = {
       "when each will reach its limit, and each is swapped first. Beside it " +
       "run the same days with no line drawn. The wear model and the trend " +
       "detector are this twin's illustration.",
+  },
+  "memory-ce-history": {
+    title: "The DIMM with the most errors is not the one to replace",
+    body:
+      "Twelve weeks of correctable memory errors on three DIMMs. Where the " +
+      "errors land tells a bad cell from a bad row, bank or device, and the " +
+      "kind of fault, not the count, gives the odds of an error nobody can " +
+      "fix. The model and its threshold are this twin's, not Dell's policy.",
   },
 };
 
@@ -167,6 +178,7 @@ export function App() {
   const [trace, setTrace] = useState<BringUpState[]>([]);
   const [viz, setViz] = useState<Viz | null>(null);
   const [prognosis, setPrognosis] = useState<Prognosis | null>(null);
+  const [memfault, setMemfault] = useState<MemFaultModel | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -265,6 +277,7 @@ export function App() {
         setTrace(bu.trace);
         setViz(bu.viz ?? null);
         setPrognosis(bu.prognosis ?? null);
+        setMemfault(bu.memfault ?? null);
         traceRef.current = bu.trace;
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -496,6 +509,7 @@ export function App() {
                 </div>
               )}
               <PrognosisPanel trace={trace} state={state} prognosis={prognosis} />
+              <MemFaultPanel state={state} model={memfault} />
               <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
               <TraceViz
                 viz={viz}
@@ -537,6 +551,13 @@ export function App() {
               <PrognosisCounters
                 state={state}
                 prognosis={prognosis}
+                stepIndex={cursor}
+                stepCount={trace.length}
+              />
+            ) : state && state.memory !== undefined ? (
+              <MemFaultCounters
+                state={state}
+                model={memfault}
                 stepIndex={cursor}
                 stepCount={trace.length}
               />

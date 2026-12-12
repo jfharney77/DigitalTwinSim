@@ -409,7 +409,7 @@ _CHAIN_PROSE: dict[str, tuple[str, str]] = {
     "closed-loop": (
         L(standard="The same ramp, but the building's water turns to 40 °C at 200 s and the facility branch is starved to 18% of its design flow at 300 s. The CDU's supply climbs, the racks' own coolant-return throttle holds their GPUs back, the racks make less heat, and the loop is iterated until it settles.",
           novice="The same two racks, but partway through the building's cooling water turns warm, and then the building sends only about a fifth of the water it should. The liquid reaching the racks gets hot, so the computers slow themselves down, which changes the heat, which changes how hot the liquid gets. The loop repeats until the two simulators agree.",
-          expert="C1 + C2 closed; facility supply 17 → 40 °C at t = 200 s, facility flow cap 18% at t = 300 s; damping 0.5, tol 0.5%; settles in 16 passes."),
+          expert="C1 + C2 closed; facility supply 17 → 40 °C at t = 200 s, facility flow cap 18% at t = 300 s; damping 0.5, tol 0.5%; settles in 17 passes."),
         L(standard="Step through the iterations: the CDU never caps or trips, so what comes back is its supply temperature, and the residual rings down inside a shrinking envelope.",
           novice="Use the iteration control to step through the passes and watch the two simulators come to agree.",
           expert="Cap 100% on every pass, 0 trips; 402 ticks throttled; tokens 5.84 M against 7.32 M open loop (about −20%)."),

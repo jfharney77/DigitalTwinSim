@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   CellSiteResponse,
+  ScenarioInfo,
   SledAnatomy,
   UseCase,
 } from "./types";
@@ -9,6 +10,7 @@ import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 
 const BASE = "/api";
+export const BASELINE = "baseline";
 
 // Every request carries the reader's current level. The backend
 // resolves the prose server-side and returns plain strings, so the
@@ -23,8 +25,14 @@ export async function fetchAnatomy(): Promise<SledAnatomy> {
   return r.json();
 }
 
-export async function fetchCellSite(): Promise<CellSiteResponse> {
-  const r = await apiFetch(url("/cellsite"));
+// The bring-up is requested without ?scenario=, exactly as before; a
+// timing-loss scenario (DCI-144) adds it.
+export async function fetchCellSite(
+  scenario: string = BASELINE,
+): Promise<CellSiteResponse> {
+  const q =
+    scenario === BASELINE ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/cellsite") + q);
   if (!r.ok) throw new Error(`cellsite ${r.status}`);
   return r.json();
 }
@@ -44,5 +52,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }

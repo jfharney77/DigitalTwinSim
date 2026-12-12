@@ -3,21 +3,36 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, SCHEDULE_INTRO, SCHEDULE_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import POOL_INFO, simulate
+from .checkpoint_day import (
+    BORROW_MEAN_MAX,
+    BORROW_MEAN_MIN,
+    DEFAULT_BORROW_MEAN_MINUTES,
+    checkpoint_model,
+    simulate_checkpointing,
+)
+from .engine import PLACEMENTS, POOL_INFO, simulate
+from .power import POLICIES as POWER_POLICIES
+from .power_day import BUDGET_MAX, BUDGET_MIN, DEFAULT_BUDGET_PCT, power_model, power_steps
+from .topology_day import SCENARIOS as TOPOLOGY_SCENARIOS
+from .topology_day import pool_for as topology_pool
+from .topology_day import simulate_topology, topology_model
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    CheckpointResponse,
     FailureScheduleResponse,
     PoolAnatomy,
     ScenarioInfo,
     ScheduleResponse,
+    PowerResponse,
+    TopologyResponse,
     UseCase,
 )
 from .scenarios import (
@@ -74,6 +89,81 @@ def get_schedule(
             intro=SCHEDULE_INTRO,
         ),
         level,
+    )
+
+
+@app.get("/api/checkpointing", response_model=CheckpointResponse)
+def get_checkpointing(
+    level: int = Level,
+    borrow_mean: int = Query(
+        DEFAULT_BORROW_MEAN_MINUTES,
+        ge=BORROW_MEAN_MIN,
+        le=BORROW_MEAN_MAX,
+        description="Mean minutes a borrower runs before a reclaim (an estimate).",
+    ),
+) -> CheckpointResponse:
+    """The same day with each training workload's checkpoint interval set
+    from how often it is interrupted, and a write that takes time (DCI-104).
+    ``GET /api/schedule`` is the day with fixed intervals and is unchanged."""
+    return leveled(
+        CheckpointResponse(
+            trace=simulate_checkpointing(borrow_mean),
+            viz=VIZ,
+            pool=POOL_INFO,
+            intro_title=SCHEDULE_INTRO_TITLE,
+            intro=SCHEDULE_INTRO,
+            checkpointing=checkpoint_model(borrow_mean),
+        ),
+        level,
+    )
+
+
+@app.get("/api/topology", response_model=TopologyResponse)
+def get_topology(
+    level: int = Level,
+    day: str = Query("day", description="day or the-split-gang"),
+    placement: str = Query("node", description="flat (as served) or node (best fit by server)"),
+    consolidate: str = Query("on", description="on or off; node placement only"),
+) -> TopologyResponse:
+    """The day placed by server (DCI-103). ``placement=flat`` is the day as
+    ``GET /api/schedule`` serves it, with the servers each workload is in;
+    ``node`` places by best fit over servers. ``day=the-split-gang`` is a second
+    day built to strand an 8-GPU gang. ``GET /api/schedule`` is unchanged."""
+    if day not in TOPOLOGY_SCENARIOS:
+        raise HTTPException(status_code=404, detail=f"unknown topology day {day!r}")
+    if placement not in PLACEMENTS:
+        raise HTTPException(status_code=422, detail=f"placement must be one of {PLACEMENTS}")
+    if consolidate not in ("on", "off"):
+        raise HTTPException(status_code=422, detail="consolidate must be on or off")
+    on = consolidate == "on"
+    return leveled(
+        TopologyResponse(
+            trace=simulate_topology(day, placement, on),
+            viz=VIZ,
+            pool=topology_pool(day),
+            intro_title=SCHEDULE_INTRO_TITLE,
+            intro=SCHEDULE_INTRO,
+            topology=topology_model(day, placement, on),
+        ),
+        level,
+    )
+
+
+@app.get("/api/power", response_model=PowerResponse)
+def get_power(
+    budget_pct: int = Query(
+        DEFAULT_BUDGET_PCT, ge=BUDGET_MIN, le=BUDGET_MAX,
+        description="Facility cap as a percent of the pool's full-clock draw at 11:00.",
+    ),
+    policy: str = Query("marginal", description="marginal, equal, cap, borrowers or weighted"),
+) -> PowerResponse:
+    """The day under a power budget (DCI-128): at each step, one clock per
+    gang dividing the watts under the chosen policy, with the other policies
+    beside it. The day's schedule is unchanged."""
+    if policy not in POWER_POLICIES:
+        raise HTTPException(status_code=422, detail=f"policy must be one of {POWER_POLICIES}")
+    return PowerResponse(
+        steps=power_steps(budget_pct, policy), power=power_model(budget_pct, policy)
     )
 
 

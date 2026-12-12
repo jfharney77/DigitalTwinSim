@@ -27,7 +27,17 @@ The identities and mechanics this app exists to teach, all asserted in
 
 from __future__ import annotations
 
-from .constants import PSU_EFFICIENCY_CURVE, value as C
+import math
+
+from twinkit.fancontrol import FanLoop, central_difference, settling_speed
+from twinkit.fancontrol import step as fan_step
+
+from .constants import (
+    PSU_EFFICIENCY_CURVE,
+    SKIN_EFFUSIVITY,
+    shell_effusivity,
+    value as C,
+)
 from .models import (
     DeviceConfig,
     Environment,
@@ -44,6 +54,26 @@ DT = 1.0  # sim timestep, seconds
 CPU_FLOOR_W = 8.0  # the allocator never starves the CPU below this
 
 
+
+def fan_loop(cfg: DeviceConfig) -> FanLoop:
+    """The PI fan controller a device opts into (DCI-098)."""
+    return FanLoop(
+        mode=cfg.fan_controller,
+        kp=C("fan_kp"),
+        lam=C("fan_pi_lambda"),
+        kc_fixed=C("fan_pi_kc_fixed"),
+        kc_min=C("fan_pi_kc_min"),
+        kc_max=C("fan_pi_kc_max"),
+        ti_s=C("cpu_tau"),
+        dt_s=DT,
+    )
+
+
+def steady_air_c(base_c: float, rise_at_full_cooling: float, rpm: float) -> float:
+    """A die's steady temperature at a held fan speed: the tick's
+    ``ambient + preheat + P·R / cool`` with ``cool = 0.35 + 0.65·rpm``."""
+    return base_c + rise_at_full_cooling / (0.35 + 0.65 * (rpm / 100.0))
+
 def psu_efficiency(load_fraction: float) -> float:
     """Piecewise-linear interpolation over the desktop PSU curve."""
     pts = PSU_EFFICIENCY_CURVE
@@ -54,6 +84,37 @@ def psu_efficiency(load_fraction: float) -> float:
             f = (load_fraction - x0) / (x1 - x0)
             return y0 + f * (y1 - y0)
     return pts[-1][1]
+
+
+def fan_noise_dba(speed_fraction: float, room_dba: float) -> float:
+    """What a meter reads beside the machine, dB(A) (DCI-064).
+
+    The fan set is one source whose level follows the fan law for sound
+    power, ``L_fan = L_max + K·log10(s)`` with ``s`` the speed as a fraction
+    of maximum, so halving the speed takes off ``K·log10(2)`` (15.05 dB at
+    K = 50). Fan and room are independent sources and add as energy, which
+    is why the result never falls below the room. A stopped fan is the room
+    alone. First-order: the A-weighting shift as blade-pass frequency moves
+    with speed is ignored.
+    """
+    if speed_fraction <= 0:
+        return room_dba
+    fan = C("fan_noise_max_dba") + C("fan_noise_k_db") * math.log10(speed_fraction)
+    return 10.0 * math.log10(10.0 ** (fan / 10.0) + 10.0 ** (room_dba / 10.0))
+
+
+def contact_temp_c(
+    t_surface: float, t_skin: float, e_surface: float, e_skin: float
+) -> float:
+    """Interface temperature when skin touches a surface, °C (DCI-105).
+
+    Two semi-infinite bodies brought together settle at once to the mean of
+    their temperatures weighted by thermal effusivity, and stay there. It
+    holds for a touch of seconds to a few minutes; over a long contact the
+    shell's finite thickness and the skin's blood flow take over and the
+    interface drifts to the surface temperature.
+    """
+    return (e_surface * t_surface + e_skin * t_skin) / (e_surface + e_skin)
 
 
 def thermal_budget_w(cfg: DeviceConfig, env: Environment) -> float:
@@ -125,6 +186,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         + C("nvme_w_each") * cfg.nvme_count
     )
     capacity_wh = cfg.battery_wh * cfg.battery_health_pct / 100.0
+    room = env.room_dba if env.room_dba is not None else C("room_dba")
 
     # Mutable machine state.
     powered_on = True
@@ -136,6 +198,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     cpu_clamp = 1.0
     gpu_clamp = 1.0
     rpm = C("fan_floor_pct")
+    # Fan loop (DCI-098): None runs the default integral law inline.
+    loop = None if cfg.fan_controller == "integral" else fan_loop(cfg)
+    e_prev: float | None = None
     overcurrent_s = 0.0
     t_cpu = env.ambient_c
     t_gpu = env.ambient_c
@@ -204,6 +269,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 charger_w = ev.value
                 log.append(LogEntry(t=t, severity="info",
                                     message=f"Charger swapped: {ev.value:g} W"))
+
+        # What is left of the PL2 window as this tick starts (DCI-101): the
+        # full window on a load step, 0 on the tick PL1 binds.
+        boost_at_tick = max(0.0, boost_left)
 
         if powered_on:
             # --- Demands under the current power limits -------------------
@@ -348,19 +417,59 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 C("quiet_fan_cap_pct")
                 if (env.perf_mode == "quiet" and laptop) else 100.0
             )
-            rpm = max(C("fan_floor_pct"), min(ceiling, rpm + C("fan_kp") * err))
-            noise = C("noise_floor_dba") + C("noise_span_dba") * (rpm / 100.0) ** 2
+            if loop is None:
+                # The default law: an integral controller (DCI-098).
+                rpm = max(C("fan_floor_pct"), min(ceiling, rpm + C("fan_kp") * err))
+            else:
+                gpu_owns = bool(tgp) and t_gpu - C("gpu_target_c") > t_cpu - C("cpu_target_c")
+                if gpu_owns:
+                    rise, target, tau = gpu_w * r_gpu, C("gpu_target_c"), C("gpu_tau")
+                else:
+                    rise, target, tau = cpu_w * r_cpu, C("cpu_target_c"), C("cpu_tau")
+                base_c = env.ambient_c + preheat
+
+                def ss(u: float, _b: float = base_c, _r: float = rise) -> float:
+                    return steady_air_c(_b, _r, u)
+
+                g_hat = 0.0
+                if loop.mode == "pi":
+                    u_star = settling_speed(ss, target, C("fan_floor_pct"), ceiling)
+                    g_hat = central_difference(ss, u_star, C("fan_ghat_delta_pct"))
+                if e_prev is None:
+                    e_prev = err
+                rpm = fan_step(loop, rpm, err, e_prev, g_hat,
+                               C("fan_floor_pct"), ceiling, ti_s=tau)
+                e_prev = err
+            noise = fan_noise_dba(rpm / 100.0, room)
 
             # --- Skin governor (overrides everything, spec 07) ------------
+            # What the cap is compared with. By default the surface itself.
+            # In contact mode, on a desk, it is what the hand feels on the
+            # palm rest in the first seconds of a touch (DCI-105). On a lap
+            # the contact lasts, the interface drifts to the surface
+            # temperature, and the two modes are the same number.
             was_skin = skin_clamp < 1.0
-            if laptop and t_skin > C("skin_cap_c"):
+            governed = t_skin
+            by_feel = False
+            if cfg.skin_cap_mode == "contact" and not (env.on_lap and laptop):
+                e_palm = shell_effusivity(cfg.shell.palm_rest)
+                if e_palm is not None:
+                    governed = contact_temp_c(
+                        t_skin, C("skin_ref_c"), e_palm, SKIN_EFFUSIVITY
+                    )
+                    by_feel = True
+            if laptop and governed > C("skin_cap_c"):
                 skin_clamp = max(0.3, skin_clamp - 0.02)
                 if not was_skin:
                     log.append(LogEntry(
                         t=t, severity="warning",
-                        message="Skin over the contact cap — power limits reduced",
+                        message=(
+                            "Palm rest feels hotter than the contact cap — power limits reduced"
+                            if by_feel else
+                            "Skin over the contact cap — power limits reduced"
+                        ),
                     ))
-            elif skin_clamp < 1.0 and t_skin < C("skin_cap_c") - 1.5:
+            elif skin_clamp < 1.0 and governed < C("skin_cap_c") - 1.5:
                 skin_clamp = min(1.0, skin_clamp + 0.01)
 
             # --- Silicon throttle -----------------------------------------
@@ -390,7 +499,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             cpu_w = gpu_w = npu_w = fan_w = 0.0
             system_w = ac_w = adapter_dc = charge_w = batt_out = 0.0
             eff = 1.0
-            noise = 0.0
+            noise = room  # nothing turning: the meter reads the room
             rpm = 0.0
             budget_limited = False
             boosting = False
@@ -452,6 +561,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         if laptop:
             min_batt = min(min_batt, batt_pct)
 
+        # What the hand feels on the surface it is on: the underside on a
+        # lap, otherwise the palm rest (the tower's side panel).
+        on_lap = env.on_lap and laptop
+        e_touch = shell_effusivity(
+            cfg.shell.underside if on_lap else cfg.shell.palm_rest
+        )
+        skin_contact = (
+            contact_temp_c(t_skin, C("skin_ref_c"), e_touch, SKIN_EFFUSIVITY)
+            if e_touch is not None else None
+        )
+
         # Region temperatures for the device map (ids in anatomy.py).
         off = not powered_on
         amb = env.ambient_c
@@ -501,9 +621,15 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             runtime_min=round(runtime_min, 1),
             psu_efficiency=round(eff, 4),
             pl_state=pl_state,
+            boost_left_s=round(boost_at_tick, 1),
             cpu_temp_c=round(t_cpu, 2),
             gpu_temp_c=round(t_gpu, 2),
             skin_temp_c=round(t_skin, 2),
+            skin_contact_c=(
+                round(skin_contact, 2) if skin_contact is not None else None
+            ),
+            skin_contact_long_c=round(t_skin, 2),
+            on_lap=on_lap,
             fan_rpm_pct=round(rpm, 1),
             noise_dba=round(noise, 1),
             cpu_throttling=cpu_throttling,

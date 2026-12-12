@@ -10,7 +10,9 @@
         ".cfg-presets button",
         "label.cfg-row select",
         ".event-log",
-        ".hx-streams"
+        ".hx-streams",
+        ".outage-panel",
+        ".outage-events button"
       ],
       "text": [
         "Guided scenarios",
@@ -21,7 +23,11 @@
         "click a pump to fail it",
         "Facility branch limit",
         "Exchanger fouling",
-        "facility valve (of design flow)"
+        "facility valve (of design flow)",
+        "When the chillers stop",
+        "On the UPS",
+        "Rack manifold",
+        "The year outside"
       ],
       "play": {
         "click": ".playback-row button.primary",
@@ -47,7 +53,7 @@
         "Show the answer"
       ],
       "play": {
-        "click": "button:text-is('\u00d760')",
+        "click": "button:text-is('×60')",
         "watch": "header .sub",
         "times": 1
       }
@@ -69,7 +75,7 @@
         "Show the answer"
       ],
       "play": {
-        "click": "button:text-is('\u00d760')",
+        "click": "button:text-is('×60')",
         "watch": "header .sub",
         "times": 1
       }
@@ -105,7 +111,7 @@
         "Show the answer"
       ],
       "play": {
-        "click": "button:text-is('\u00d760')",
+        "click": "button:text-is('×60')",
         "watch": "header .sub",
         "times": 1
       }
@@ -124,6 +130,67 @@
       "play": {
         "click": "button:text-is('Explain mode')",
         "watch": ".an-panel:has(> h2:text-is('Instruments'))",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=chillers-stop",
+      "name": "scenario-chillers-stop",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".ride-gauge",
+        ".ride-gauge-fill",
+        ".outage-panel"
+      ],
+      "text": [
+        "The chillers stop",
+        "Stored water 1.00 m³ · mixed",
+        "40 °C rated",
+        "Show the answer"
+      ],
+      "play": {
+        "click": "button:text-is('×60')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=chillers-stop-pumps-dark",
+      "name": "scenario-chillers-stop-pumps-dark",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".ride-gauge"
+      ],
+      "text": [
+        "The chillers stop, pumps off the UPS",
+        "Stored water 2.00 m³ · mixed"
+      ],
+      "play": {
+        "click": "button:text-is('×60')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=chillers-stop-flat-cap",
+      "name": "scenario-chillers-stop-flat-cap",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".outage-panel"
+      ],
+      "text": [
+        "The chillers stop, one flat cap",
+        "Outage policy"
+      ],
+      "play": {
+        "click": "button:text-is('×60')",
+        "watch": "header .sub",
         "times": 1
       }
     },
@@ -157,6 +224,79 @@
       "play": {
         "click": ".lab-run",
         "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=half-mated-qd",
+      "name": "scenario-half-mated-qd",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".manifold-panel",
+        ".manifold-table",
+        ".branch-flow"
+      ],
+      "text": [
+        "Rack manifold",
+        "across the manifold",
+        "Show the answer"
+      ],
+      "play": {
+        "click": "button:text-is('×60')",
+        "watch": ".manifold-table",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=why-reverse-return",
+      "name": "scenario-why-reverse-return",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".manifold-panel",
+        ".manifold-readout"
+      ],
+      "text": [
+        "Why reverse return",
+        "Rack manifold",
+        "across the manifold"
+      ]
+    },
+    {
+      "hash": "#leak",
+      "name": "leak-bench",
+      "svg": true,
+      "visible": [
+        ".leak-bench",
+        ".leak-chart",
+        ".leak-gauge",
+        ".leak-table"
+      ],
+      "text": [
+        "Leak bench: the tank is a ledger",
+        "Calibrated split and gas temperature",
+        "cold restart"
+      ]
+    },
+    {
+      "hash": "#run=1.pZBNawIxEIb_y3seYXXtB7kK7cWDIPRSpIQkrsFsZkknrovsfy9Za721hx7nybzheecCw3HvG6gL9oH7rZOOfZR110LVy4rQ-rjNXReGFVS9IHAW3bgNB28GKBw42Jno1DgBobthw5ysj1qcLTi33SdUTZCkh9fEeRpHgs1Ji-e4hZovqorg4sknjq2LUpys6zfFZ1XeCXttfPAyvATuN0ag5iVzoz-e86c7fOOQW7eGqgiH8wvn4GMzZSuC6HiEQuvPk-ek9Q5j88dV-f7NN9iNBHdyUcriBdoUeShoa2el26wp5UDQUio9VwQfrTtDxRwC4aRDdtdhpD_z9eP_8g_L3_I7Qs_pGFjbcuosPtxuOo5f&t=62",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "t+62s"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
         "times": 1
       }
     }

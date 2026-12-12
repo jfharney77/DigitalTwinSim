@@ -645,3 +645,93 @@ fields (each would be constant to a millikelvin across one kernel; they ride
 on the per-second samples instead); no time compression (argued above); a
 `thermal` toggle with `thermalSeconds` and `ambientC` instead of a `repeat`
 knob; the die tint is not built, the strip carries the temperature.
+
+## Voltage droop: the edge where the lanes wake (DCI-118)
+
+The power model (spec_25) has edges where the watts jump, the biggest when
+the lanes go from waiting on a load to all doing math. A real chip cannot
+draw those amps instantly: the current comes through package and board
+inductance, so the die's voltage sags first (the die capacitance against the
+package inductance, around 100 MHz), again as the package capacitors run
+down (a few MHz), and a third time while the regulator catches up. The droop
+strip under the Counters panel (deep link `#droop`; any profile with a
+ladder) asks what happens if every lane woke at once, and prices the three
+answers: a guardband on the rail, a wake ramp, and a clock stretcher.
+
+On the H100-class ladder (686 A full-die edge, 0.80 V rail, ±5 % band, 40 µΩ
+load line): the step sags 343 mV beyond the load line, which would take a
+330 mV guardband (41 % of the rail, +99.6 % dynamic power); waking the lanes
+over 184 ns keeps it inside the 12.5 mV budget and costs 0.009 % of
+throughput at a thousand such edges a second. The one-line reason: a ramp's
+overshoot through an inductance L is at most 2·L·ΔI/t_r, whatever the
+capacitance. A stretcher that halves the clock on a droop cuts the step's
+sag to 157 mV, but released at once it never settles on this ladder (each
+restore is a new half-size edge, and the die capacitor's ESR alone drops the
+voltage past the trip); with hysteresis and a release ramped over 109 ns it
+settles in 140 ns.
+
+- **Illustrative.** Every ladder constant and every rail voltage is
+  illustrative (`profiles.PDN_SOURCES`); no vendor publishes a GPU's core
+  voltage or PDN. The four ladders besides H100's are its ladder resized to
+  each die's full-die current at the same target-impedance ratio, so the
+  lesson is the same on every die. The comparisons (step against ramp, ramp
+  against guardband, the stretcher's release) are the twin's reasoning.
+- **Sources read.** Das, "Power Delivery Networks 101", Arm Research, 2018
+  (the three resonances and their bands):
+  https://developer.arm.com/community/arm-research/b/articles/posts/power-delivery-networks-101 ;
+  Shi and Li, "A Wakeup Rush Current and Charge-up Time Analysis Method for
+  Programmable Power-Gating Designs", Synopsys, SOCC 2007 (gradual turn-on
+  as the rush-current fix):
+  https://www.synopsys.com/apps/docs/pdfs/sps/programmable_wakeup_soc07.pdf
+- **Wire.** `POST /api/pdn` `{profile, rampNs}` (the full-die what-if, with
+  the table and both stretchers), `GET /api/pdn/ladders`, and
+  `Workload.pdn` (+ `pdnRampNs`, `pdnStretch`) for `Summary.pdn`: every power
+  edge of the trace priced from rest. Off by default; the trace never
+  changes, and every earlier answer keeps its bytes.
+- Derivations, the integrator and the deviations: `spec_32_voltage_droop.md`.
+  `scripts/gpu_pdn_tables.py` re-computes the table by a different method.
+
+## What a clock costs in years: silicon wear-out (DCI-133)
+
+The thermal run (DCI-001) says what a clock does to the die's temperature;
+the wear ledger says what that costs in life. Three mechanisms, each an
+acceleration factor against a reference state (full clock, the compute-bound
+kernel's steady temperature): electromigration (Black's equation, current
+density going with the clock squared), gate-oxide breakdown (a power law in
+voltage) and NBTI (a threshold shift growing as t^(1/6), which by the
+spec's Lemma 1 enters Miner's rule with its exponents multiplied by six).
+Tick "Price this run in years of silicon life" on the thermal strip (deep
+link `#wear`): one line gives the life at the run's rate and each
+mechanism's share, two more the life at clock 0.8, 0.9 and 1.0 and at the
+inlet 10 K colder and hotter, and a faint dashed line on the strip is the
+wear rate on a log axis.
+
+On H100-SXM's thermal constants: a 10 % boost on a compute-bound kernel at
+35 °C cuts the modelled life from 5.0 to 0.16 years (the oxide's voltage
+term alone multiplies damage 94-fold); a 10 % cut stretches it to 41.7.
+Coolant matters as much as clock: 11.3 years at 25 °C, 2.2 at 45 °C. A
+memory-bound kernel gains nothing above its knee, so the planner
+(`POST /api/wear/plan`, equal marginal wear per unit of throughput) clocks
+those to the knee and spends the saved life boosting compute kernels when
+the coolant is cold: +0.58 % throughput at the same five years, or 6.70
+years instead of 5.0 at the same throughput.
+
+- **Relative, not predictive.** Every wear constant is an estimate, inside a
+  cited range where one was read; the UI labels each "(estimate)". The
+  boosted row puts the die above the 87 °C limit, a state the governor
+  prevents; real parts ship with guardbands sized for their boost tables.
+  NBTI recovery and electromigration's short-wire immunity are ignored, both
+  on the cautious side. V = f is the twin's crude assumption.
+- **Sources read.** Black's equation and n = 2:
+  https://en.wikipedia.org/wiki/Electromigration ; copper n 1–2, Ea
+  0.8–1.2 eV, the power-law TDDB model, BTI time exponent 0.17 (Babu et
+  al., "Extending Silicon Lifetime", 2025): https://arxiv.org/html/2503.21165v1 ;
+  the NBTI power law and its partial recovery:
+  https://en.wikipedia.org/wiki/Negative-bias_temperature_instability .
+  The TDDB exponent (40), the NBTI voltage exponent and activation energy,
+  the weights and the 5-year design life are estimates; JEDEC JEP122 was not
+  read.
+- Lemmas, the theorem, the tables and the deviations (among them: convexity
+  fails at the memory-bound knee, which the planner does not need):
+  `spec_33_silicon_wear.md`. `scripts/gpu_wear_tables.py` re-computes the
+  tables by different numerics.

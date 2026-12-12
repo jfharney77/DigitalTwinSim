@@ -9,13 +9,20 @@
         ".poweron-desc",
         ".legend, .tw-legend",
         ".tw-traceviz .tw-tl",
-        ".tw-traceviz .tw-charts"
+        ".tw-traceviz .tw-charts",
+        ".bay-gauge-prior .bay-fill",
+        ".host-arrow-serving.host-arrow-prior .host-arrow-label",
+        ".floor-strip-tick",
+        ".floor-strip-seal",
+        ".chassis-readout"
       ],
       "text": [
         "Telemetry",
         "The estate before",
         "1 / 11",
-        "downtime"
+        "downtime",
+        "All of the estate's volumes are on the prior array",
+        "Hosts are served through the prior array's ports"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -29,17 +36,81 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".bay-gauge-prior .bay-fill",
+        ".bay-gauge-elite[data-pct='66'] .bay-fill",
+        ".host-arrow-serving.host-arrow-prior .host-arrow-label",
+        ".host-arrow-standby.host-arrow-elite .host-arrow-label",
+        ".floor-strip-tick"
       ],
       "text": [
         "7 / 11",
-        "Volumes rebalance live"
+        "Volumes rebalance live",
+        "66 % of the estate's volumes are on the Elite",
+        "the Elite's are mapped and standing by",
+        "92 % of the baseline, above the 85 % floor"
       ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
         "times": 1
       }
+    },
+    {
+      "hash": "#step=5",
+      "name": "join-step-before-copy",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".bay-gauge-prior[data-pct='100'] .bay-fill",
+        ".bay-gauge-elite[data-pct='0'] .bay-track",
+        ".host-arrow-serving.host-arrow-prior .host-arrow-label"
+      ],
+      "text": [
+        "6 / 11",
+        "All of the estate's volumes are on the prior array"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".chassis-readout",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=cutover",
+      "name": "join-phase-cutover",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".bay-gauge-elite[data-pct='100'] .bay-fill",
+        ".host-arrow-serving.host-arrow-elite .host-arrow-label",
+        ".floor-strip-over .floor-strip-extension",
+        ".floor-strip-overflow"
+      ],
+      "text": [
+        "9 / 11",
+        "Hosts are served through the Elite's ports",
+        "Served IOPS is ×3.0 the baseline"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".chassis-readout",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=repurpose",
+      "name": "join-phase-repurpose",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".bay-gauge-prior[data-pct='0'] .bay-repurposed",
+        ".host-arrow-serving.host-arrow-elite .host-arrow-label"
+      ],
+      "text": [
+        "10 / 11",
+        "repurposed; the migrated data did not go back"
+      ]
     },
     {
       "hash": "#step=10",

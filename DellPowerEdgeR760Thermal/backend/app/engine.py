@@ -25,21 +25,41 @@ house style of the Alienware energy identity and the IR7000 heat balance:
   path — the spec's §5.1 simplification, stated honestly.)
 
 The model is simplified and legible on purpose (spec §1): serial thermal
-zones, first-order thermal masses, a proportional fan controller. Correct
+zones, first-order thermal masses, and a fan controller. The default fan
+law, ``rpm += kp × error`` each tick, was long described as proportional;
+it is an integral controller, and its ringing decays at a rate no gain can
+change (DCI-098, ``docs/spec_fan_loop.md``). ``ServerConfig.fan_controller``
+selects a PI controller from ``twinkit.fancontrol`` instead, opt-in, so the
+default trace is the one every earlier lesson was written against. Correct
 relationships and orders of magnitude, not CFD.
 """
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
+from twinkit.aisle import AisleParams, AislePoint, point as aisle_point
+from twinkit.fancontrol import (
+    FanLoop,
+    central_difference,
+    lag_factor,
+    scheduled_gain,
+    settling_speed,
+)
+from twinkit.fancontrol import step as fan_step
+
 from .airfield import AirInputs
 from .constants import PSU_EFFICIENCY_CURVE, value as C
 from .leveling import L
 from .models import (
+    AisleSimState,
     Environment,
     LogEntry,
     Scenario,
     ServerConfig,
     SimState,
+    SpareAisleSimState,
+    SpareSimState,
     Summary,
     Workload,
 )
@@ -57,6 +77,52 @@ def psu_efficiency(load_fraction: float) -> float:
             f = (load_fraction - x0) / (x1 - x0)
             return y0 + f * (y1 - y0)
     return pts[-1][1]
+
+
+def hot_spare_configured(cfg: ServerConfig) -> bool:
+    """Hot spare needs a redundant pair: two supplies in 1+1."""
+    return (
+        cfg.psu_mode == "hot-spare"
+        and cfg.redundancy == "1+1" and cfg.psu_count == 2
+    )
+
+
+def pair_wall_power(dc_w: float, capacity_w: float, *, asleep: bool,
+                    sleep_w: float = 0.0) -> float:
+    """Wall watts of a healthy 1+1 pair at one DC load. ``asleep`` is hot
+    spare with one supply sleeping (the other carries everything and the
+    sleeper adds its own draw); otherwise the two share the load."""
+    cap = max(capacity_w, 1)
+    if asleep:
+        return dc_w / psu_efficiency(min(dc_w / cap, 1.2)) + sleep_w
+    return dc_w / psu_efficiency(min(dc_w / (2 * cap), 1.2))
+
+
+def hot_spare_saving_w(dc_w: float, capacity_w: float, sleep_w: float = 0.0) -> float:
+    """Wall watts hot spare saves over sharing with the spare asleep.
+    Negative when the sleeper's draw is more than the efficiency gain."""
+    return (
+        pair_wall_power(dc_w, capacity_w, asleep=False)
+        - pair_wall_power(dc_w, capacity_w, asleep=True, sleep_w=sleep_w)
+    )
+
+
+def hot_spare_break_even_w(capacity_w: float, sleep_w: float) -> float:
+    """The lightest DC load, in whole watts, at which hot spare stops
+    costing wall watts once the sleeping supply draws ``sleep_w``: below
+    it the sleeper's draw is more than the efficiency gain. 0 when the
+    sleeper draws nothing. If no load up to the wake threshold pays, the
+    wake threshold is returned: there the spare is awake anyway and the
+    two modes are the same. The gross saving is not monotonic on this
+    curve (it dips at the curve's 20% knee), so this is a scan from the
+    bottom, not a root of one crossing."""
+    if sleep_w <= 0:
+        return 0.0
+    top = int(C("psu_hot_spare_wake_fraction") * capacity_w)
+    for dc in range(1, top + 1):
+        if hot_spare_saving_w(float(dc), capacity_w, sleep_w) >= 0:
+            return float(dc)
+    return float(top)
 
 
 def _cpu_power(cfg: ServerConfig, util: float, boost: bool, clamp: float) -> float:
@@ -92,14 +158,21 @@ def _drive_power(cfg: ServerConfig, sto: float) -> float:
     return cfg.drives * (idle + (active - idle) * sto)
 
 
-def _airflow_kgps(cfg: ServerConfig, env: Environment, rpm_pct: float,
-                  alive_fans: int) -> tuple[float, float]:
-    """(mass flow kg/s, volumetric CFM) at the current fan state."""
-    cfm_per = C("fan_cfm_gold") if cfg.fan_kit == "gold" else C("fan_cfm_std")
+def _airflow_penalty(cfg: ServerConfig, env: Environment) -> float:
+    """Fraction of the fans' free-air flow lost to the chassis' own
+    obstructions and a blocked intake."""
     penalty = min(0.15, cfg.drives * C("drive_airflow_penalty"))
     if cfg.dimms >= 32:
         penalty += C("dimm_airflow_penalty")
     penalty += env.blocked_intake_pct / 100.0
+    return penalty
+
+
+def _airflow_kgps(cfg: ServerConfig, env: Environment, rpm_pct: float,
+                  alive_fans: int) -> tuple[float, float]:
+    """(mass flow kg/s, volumetric CFM) at the current fan state."""
+    cfm_per = C("fan_cfm_gold") if cfg.fan_kit == "gold" else C("fan_cfm_std")
+    penalty = _airflow_penalty(cfg, env)
     cfm = cfm_per * alive_fans * (rpm_pct / 100.0) * max(0.0, 1.0 - penalty)
     density = C("air_density_sl") * (
         1.0 - C("altitude_density_per_km") * env.altitude_m / 1000.0
@@ -108,22 +181,240 @@ def _airflow_kgps(cfg: ServerConfig, env: Environment, rpm_pct: float,
     return m_dot, cfm
 
 
+class DieSteady(NamedTuple):
+    """The zone and die temperatures one tick's powers settle to at a held
+    fan speed, with every watt reaching the air at once (the targets the
+    thermal masses chase)."""
+
+    m_dot: float
+    cfm: float
+    front_out: float
+    m_b: float
+    lane_b_out: float
+    r_cpu_eff: float
+    t_cpu_ss: float
+    t_gpu_ss: float
+    n_gpu: int
+
+
+def die_steady(cfg: ServerConfig, env: Environment, rpm: float, alive_fans: int,
+               inlet_c: float, share: float | None, cpu_w: float, dimm_w: float,
+               gpu_w: float, io_w: float, drive_w: float) -> DieSteady:
+    """Steady CPU and GPU temperatures as a pure function of fan speed, for
+    the tick and for the PI controller's plant gain (DCI-098). ``share`` is
+    the aisle's flow share (None outside aisle mode)."""
+    r_cpu = (
+        C("cpu_r_th_hp") if cfg.heatsink == "high-performance" else C("cpu_r_th_std")
+    )
+    cp = C("air_cp")
+    m_dot, cfm = _airflow_kgps(cfg, env, rpm, alive_fans)
+    if share is not None:
+        # The fans deliver less against a starved aisle, more into
+        # a pressurised one.
+        m_dot = m_dot * share
+        cfm = cfm * share
+    # Front zone: drives heat the intake air first.
+    front_out = inlet_c + drive_w / (m_dot * cp)
+    # Lane split after the fan wall.
+    m_a = m_dot * C("lane_a_share")
+    m_b = m_dot * (1.0 - C("lane_a_share"))
+    lane_a_out = front_out + (cpu_w + dimm_w) / (m_a * cp)
+    lane_b_out = front_out + (gpu_w + io_w) / (m_b * cp)
+    cpu_air = (front_out + lane_a_out) / 2.0
+    # Heatsink convection weakens as airflow falls (R ∝ flow^-n):
+    # this is what makes the controller buy temperature with fan
+    # watts, and so what closes the fan-power feedback loop.
+    # The rated resistance is the best case, reached at the
+    # reference airflow; it only degrades below it.
+    r_cpu_eff = r_cpu * max(1.0, (
+        C("heatsink_ref_cfm") / max(cfm, 1.0)
+    ) ** C("heatsink_flow_exponent"))
+    t_cpu_ss = cpu_air + (cpu_w / max(cfg.sockets, 1)) * r_cpu_eff
+    gpu_air = (front_out + lane_b_out) / 2.0
+    n_gpu = cfg.gpus_double_wide + cfg.accels_single_wide
+    t_gpu_ss = gpu_air + (gpu_w / max(n_gpu, 1)) * C("gpu_r_th") if n_gpu else gpu_air
+    return DieSteady(m_dot, cfm, front_out, m_b, lane_b_out, r_cpu_eff,
+                     t_cpu_ss, t_gpu_ss, n_gpu)
+
+
+def fan_loop(cfg: ServerConfig) -> FanLoop:
+    """The fan controller a build runs (DCI-098)."""
+    return FanLoop(
+        mode=cfg.fan_controller,
+        kp=C("fan_kp"),
+        lam=C("fan_pi_lambda"),
+        kc_fixed=C("fan_pi_kc_fixed"),
+        kc_min=C("fan_pi_kc_min"),
+        kc_max=C("fan_pi_kc_max"),
+        ti_s=C("cpu_tau"),
+        dt_s=DT,
+    )
+
+
+class LoopTick(NamedTuple):
+    """What the fan controller saw and did on one tick (DCI-098): served by
+    /api/fanloop, never part of the trace."""
+
+    t: int
+    err_k: float
+    owner: str        # "cpu" or "gpu": whose error the controller acted on
+    g_here: float     # plant gain, K per % rpm, at the fans' speed this tick
+    u_settle: float   # % rpm where this tick's steady die meets its target
+    g_settle: float   # plant gain there: what the scheduled PI uses
+    kc: float         # PI gain used (the integral law's kp in that mode)
+    command_pct: float
+
+
+# --- Contained cold aisle (DCI-078) -----------------------------------------
+# In recirculation_mode="aisle" this server stands for a row of identical
+# servers fed by one contained cold aisle. Each tick the row's fans run at
+# this server's rpm, the row's heat is row_servers times the heat this
+# server's air carried on the previous tick, and twinkit.aisle solves the
+# aisle pressure. The server then breathes the aisle's mixed inlet and pulls
+# the flow its fans deliver against that pressure. The fan controller is
+# untouched: it still acts on die temperature, which is how faster fans end
+# up breathing more of their own exhaust.
+
+
+def aisle_supply_m3s(cfg: ServerConfig, env: Environment) -> float:
+    """The cooling units' supply: supply_ratio times what the row's fans
+    move at full speed in free air (every fan, no impedance)."""
+    cfm_per = C("fan_cfm_gold") if cfg.fan_kit == "gold" else C("fan_cfm_std")
+    full = env.row_servers * C("fan_count") * cfm_per * C("cfm_to_m3s")
+    return env.supply_ratio * full
+
+
+def aisle_params(cfg: ServerConfig, env: Environment, alive_fans: int,
+                 server_heat_w: float) -> AisleParams:
+    """The row as twinkit.aisle sees it. Q_nom is the row's free-delivery
+    flow at 100% rpm with this server's live fans and impedance; the fan
+    curve's shut-off is the R760 fan wall's at full speed."""
+    cfm_per = C("fan_cfm_gold") if cfg.fan_kit == "gold" else C("fan_cfm_std")
+    cfm_full = cfm_per * alive_fans * max(0.0, 1.0 - _airflow_penalty(cfg, env))
+    density = C("air_density_sl") * (
+        1.0 - C("altitude_density_per_km") * env.altitude_m / 1000.0
+    )
+    return AisleParams(
+        heat_w=env.row_servers * server_heat_w,
+        supply_c=env.inlet_c,
+        supply_m3s=aisle_supply_m3s(cfg, env),
+        leak_area_m2=env.leak_area_m2,
+        design_rise_k=0.0,
+        shutoff_pa=C("aisle_fan_shutoff_pa"),
+        discharge_coeff=C("aisle_discharge_coeff"),
+        rho=density,
+        cp=C("air_cp"),
+        nominal_m3s=env.row_servers * max(cfm_full, 1.0) * C("cfm_to_m3s"),
+    )
+
+
+def aisle_flow_share(params: AisleParams, pt: AislePoint) -> float:
+    """What the servers actually pull, over their free-air flow at this
+    speed: below 1 when the aisle is starved, above 1 when it is
+    pressurised. sqrt(1 + p / (a ω²))."""
+    free = pt.omega * params.nominal_m3s
+    if free > 0:
+        return pt.server_m3s / free
+    return 1.0
+
+
+def aisle_steady_error(cfg: ServerConfig, env: Environment, wl: Workload,
+                       alive_fans: int, cpu_clamp: float, gpu_clamp: float,
+                       rpm: float) -> float:
+    """The fan controller's error (K) once everything has settled at a held
+    fan speed ``rpm`` in aisle mode: the steady die temperature minus its
+    target, the larger of CPU and GPU. The controller integrates this error,
+    so it rests where the error is zero (or at the floor or at 100%). The
+    same zone equations as the tick, with every watt released to the air."""
+    r_cpu = (
+        C("cpu_r_th_hp") if cfg.heatsink == "high-performance" else C("cpu_r_th_std")
+    )
+    fan_pmax = C("fan_pmax_gold_w") if cfg.fan_kit == "gold" else C("fan_pmax_std_w")
+    cp = C("air_cp")
+    cpu_w = _cpu_power(cfg, wl.cpu_pct / 100.0, False, cpu_clamp)
+    gpu_w = _gpu_power(cfg, wl.gpu_pct / 100.0, gpu_clamp)
+    dimm_w = cfg.dimms * (
+        C("dimm_idle_w")
+        + (C("dimm_active_w") - C("dimm_idle_w")) * wl.mem_pct / 100.0
+    )
+    drive_w = _drive_power(cfg, wl.storage_pct / 100.0)
+    io_w = float(cfg.io_card_w)
+    fan_w = alive_fans * fan_pmax * (rpm / 100.0) ** 3
+    dc = cpu_w + gpu_w + dimm_w + drive_w + io_w + C("platform_base_w") + fan_w
+    params = aisle_params(cfg, env, alive_fans, dc)
+    pt = aisle_point(params, rpm / 100.0)
+    share = aisle_flow_share(params, pt)
+    m_dot, cfm = _airflow_kgps(cfg, env, rpm, alive_fans)
+    m_dot = m_dot * share
+    cfm = cfm * share
+    front_out = pt.inlet_c + drive_w / (m_dot * cp)
+    lane_a_out = front_out + (cpu_w + dimm_w) / (m_dot * C("lane_a_share") * cp)
+    r_cpu_eff = r_cpu * max(1.0, (
+        C("heatsink_ref_cfm") / max(cfm, 1.0)
+    ) ** C("heatsink_flow_exponent"))
+    t_cpu_ss = (front_out + lane_a_out) / 2.0 + (cpu_w / max(cfg.sockets, 1)) * r_cpu_eff
+    err = t_cpu_ss - C("cpu_target_c")
+    n_gpu = cfg.gpus_double_wide + cfg.accels_single_wide
+    if n_gpu:
+        lane_b_out = front_out + (gpu_w + io_w) / (
+            m_dot * (1.0 - C("lane_a_share")) * cp)
+        t_gpu_ss = (front_out + lane_b_out) / 2.0 + (gpu_w / n_gpu) * C("gpu_r_th")
+        err = max(err, t_gpu_ss - C("gpu_target_c"))
+    return err
+
+
+def aisle_stable_speeds(cfg: ServerConfig, env: Environment, wl: Workload,
+                        alive_fans: int, cpu_clamp: float, gpu_clamp: float,
+                        floor: float) -> list[float]:
+    """Every fan speed (% rpm) the controller can rest at for these settings,
+    lowest first. The controller adds kp × error each second, so a speed is
+    a resting point when the steady error is zero there and falls as the
+    speed rises (more fan, cooler: a disturbance decays), or when it is the
+    floor with a negative error, or 100% with a positive one. Found on a
+    grid of ``aisle_scan_step_pct``; a crossing is placed at the grid point
+    after it."""
+    step = C("aisle_scan_step_pct")
+    n = int(round((100.0 - floor) / step))
+    speeds = [floor + (100.0 - floor) * i / n for i in range(n + 1)]
+    errs = [
+        aisle_steady_error(cfg, env, wl, alive_fans, cpu_clamp, gpu_clamp, r)
+        for r in speeds
+    ]
+    stable: list[float] = []
+    if errs[0] <= 0:
+        stable.append(speeds[0])
+    for i in range(1, len(speeds)):
+        if errs[i - 1] > 0 and errs[i] <= 0:
+            stable.append(speeds[i])
+    if errs[-1] > 0:
+        stable.append(speeds[-1])
+    return stable
+
+
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
-    trace, log, summary, _ = _simulate(scenario)
+    trace, log, summary, _, _ = _simulate(scenario)
     return trace, log, summary
+
+
+def simulate_loop(scenario: Scenario) -> tuple[list[SimState], Summary, list[LoopTick]]:
+    """The trace plus, per powered tick, what the fan controller saw: its
+    error, whose error it was, the plant gain ĝ at the current speed and
+    the gain it used (DCI-098). The trace is the one ``simulate`` returns."""
+    trace, _, summary, _, loop = _simulate(scenario, record_loop=True)
+    return trace, summary, loop
 
 
 def simulate_air(scenario: Scenario) -> tuple[list[SimState], list[AirInputs]]:
     """The trace plus, per tick, what the illustrative air field needs:
     the released heat of each source, the mass flow and the dead fans
     (see airfield.py). The trace is the one ``simulate`` returns."""
-    trace, _, _, air = _simulate(scenario)
+    trace, _, _, air, _ = _simulate(scenario)
     return trace, air
 
 
 def _simulate(
-    scenario: Scenario,
-) -> tuple[list[SimState], list[LogEntry], Summary, list[AirInputs]]:
+    scenario: Scenario, record_loop: bool = False,
+) -> tuple[list[SimState], list[LogEntry], Summary, list[AirInputs], list[LoopTick]]:
     cfg = scenario.config
     env = scenario.environment.model_copy()
     wl: Workload = scenario.workload.model_copy()
@@ -131,18 +422,30 @@ def _simulate(
 
     has_dw_gpu = cfg.gpus_double_wide > 0
     floor = C("fan_floor_gpu_pct") if has_dw_gpu else C("fan_floor_pct")
-    r_cpu = (
-        C("cpu_r_th_hp") if cfg.heatsink == "high-performance" else C("cpu_r_th_std")
-    )
     fan_pmax = C("fan_pmax_gold_w") if cfg.fan_kit == "gold" else C("fan_pmax_std_w")
     cp = C("air_cp")
+    # Fan loop (DCI-098): the controller, its optional lags, and its state.
+    loop = fan_loop(cfg)
+    sensor_lagged = cfg.sensor_lag_s > 0
+    fan_lagged = cfg.fan_lag_s > 0
+    k_sensor = lag_factor(cfg.sensor_lag_s, DT)
+    k_fan = lag_factor(cfg.fan_lag_s, DT)
+    g_delta = C("fan_ghat_delta_pct")
+    e_prev: float | None = None
 
     # Mutable machine state.
     powered_on = True
     alive_fans = int(C("fan_count"))
     dead_fans: set[int] = set()
     alive_psus = cfg.psu_count
+    # Hot spare (DCI-065): one bit of state, and which supply has failed.
+    hot_spare = hot_spare_configured(cfg)
+    spare_awake = False
+    psu_ids = ("psu-a", "psu-b")
+    primary = psu_ids.index(cfg.primary_psu)
+    dead_psu = -1
     rpm = floor
+    rpm_cmd = floor      # the controller's command; rpm chases it with a fan lag
     cpu_clamp = 1.0
     gpu_clamp = 1.0
     boost_left = C("cpu_boost_seconds")
@@ -151,12 +454,23 @@ def _simulate(
     overtemp_s = 0
     overcurrent_s = 0
     exhaust_prev = env.inlet_c
+    # Contained aisle (DCI-078): the heat this server's air carried last
+    # tick, the aisle's last state, and the stable-speed search's memo.
+    aisle_mode = env.recirculation_mode == "aisle"
+    air_heat_prev = 0.0
+    aisle_starved = False
+    aisle_bistable = False
+    stable_memo: dict[tuple, list[float]] = {}
     # Thermal-mass temperatures start at cold ambient.
     t_cpu = env.inlet_c
     t_gpu = env.inlet_c
     t_drive = env.inlet_c
+    # What the controller reads: the die temperature through a sensor lag.
+    t_cpu_seen = env.inlet_c
+    t_gpu_seen = env.inlet_c
 
     trace: list[SimState] = []
+    loop_log: list[LoopTick] = []
     air: list[AirInputs] = []
     log: list[LogEntry] = []
     ei = 0
@@ -197,6 +511,23 @@ def _simulate(
                         shutdown_reason = "PSU failure with no redundancy"
                         log.append(LogEntry(t=t, severity="critical",
                                             message="PSU failed — no survivor; power lost"))
+                    elif hot_spare and dead_psu < 0:
+                        # Hot spare names its supplies: the event's index
+                        # picks one, and with none it is the active
+                        # (primary) supply, the case that tests the spare.
+                        dead_psu = ev.index if ev.index in (0, 1) else primary
+                        name = f"PSU {dead_psu + 1}"
+                        if spare_awake:
+                            msg = f"{name} failed — survivor carrying full load"
+                        elif dead_psu == primary:
+                            # The sleeper watches the active supply's
+                            # output voltage and wakes in the same tick.
+                            msg = (f"{name} (active) failed — the sleeping "
+                                   "spare woke and took the load")
+                        else:
+                            msg = (f"{name} (asleep) failed — the active "
+                                   "supply carries on with no spare")
+                        log.append(LogEntry(t=t, severity="warning", message=msg))
                     else:
                         log.append(LogEntry(
                             t=t, severity="warning",
@@ -214,11 +545,39 @@ def _simulate(
                 env.blocked_intake_pct = int(ev.value)
                 log.append(LogEntry(t=t, severity="info",
                                     message=f"Intake blockage set to {ev.value:g}%"))
+            elif ev.action == "set-supply-ratio" and ev.value is not None:
+                env.supply_ratio = ev.value
+                log.append(LogEntry(t=t, severity="info", message=(
+                    f"Cooling-unit supply set to {100 * ev.value:g}% of the "
+                    "row's free-air fan flow")))
+            elif ev.action == "set-leak-area" and ev.value is not None:
+                env.leak_area_m2 = ev.value
+                log.append(LogEntry(t=t, severity="info", message=(
+                    f"Containment leak area set to {ev.value:g} m²")))
 
-        # Effective inlet: recirculation mixes yesterday's exhaust back in.
-        inlet_eff = env.inlet_c + (env.recirculation_pct / 100.0) * (
-            exhaust_prev - env.inlet_c
-        )
+        if aisle_mode:
+            # The aisle balance at this tick's fan speed, carrying the heat
+            # the row's air carried last tick. A dark server stands for a
+            # dark row: no heat, no fans, and the supply all leaks away.
+            a_params = aisle_params(cfg, env, alive_fans,
+                                    air_heat_prev if powered_on else 0.0)
+            a_pt = aisle_point(a_params, (rpm if powered_on else 0.0) / 100.0)
+            a_share = aisle_flow_share(a_params, a_pt)
+            inlet_eff = a_pt.inlet_c
+            now_starved = a_pt.recirc_frac > 0
+            if now_starved != aisle_starved and powered_on:
+                aisle_starved = now_starved
+                log.append(LogEntry(t=t, severity="warning" if now_starved else "info", message=(
+                    "Aisle starved: the servers pull more air than the cooling "
+                    "units supply, and hot exhaust leaks back into the cold aisle"
+                    if now_starved else
+                    "Aisle pressurised again: no exhaust reaches the inlets"
+                )))
+        else:
+            # Effective inlet: recirculation mixes yesterday's exhaust back in.
+            inlet_eff = env.inlet_c + (env.recirculation_pct / 100.0) * (
+                exhaust_prev - env.inlet_c
+            )
 
         if powered_on:
             # --- Powers -------------------------------------------------
@@ -269,13 +628,42 @@ def _simulate(
             dc = cpu_w + gpu_w + dimm_w + drive_w + io_w + plat_w + fan_w
 
             active_capacity = alive_psus * cfg.psu_capacity_w
-            if cfg.redundancy == "1+1" and alive_psus == 2:
+            sleep_w = 0.0
+            if hot_spare and alive_psus == 2:
+                # Dell's two default rules, both on "the load on the
+                # active PSU": asleep, that is the whole DC load; awake,
+                # each supply carries half. So the spare wakes above 50%
+                # of one rating and sleeps again below 40%, and between
+                # the two the state depends on where the load came from.
+                cap = max(cfg.psu_capacity_w, 1)
+                other = f"PSU {2 - primary}"
+                if not spare_awake and dc > C("psu_hot_spare_wake_fraction") * cap:
+                    spare_awake = True
+                    log.append(LogEntry(t=t, severity="info", message=(
+                        f"Hot spare: load passed "
+                        f"{100 * C('psu_hot_spare_wake_fraction'):.0f}% of one "
+                        f"supply's rating — {other} woke and the pair shares the load"
+                    )))
+                elif spare_awake and dc / 2 < C("psu_hot_spare_sleep_fraction") * cap:
+                    spare_awake = False
+                    log.append(LogEntry(t=t, severity="info", message=(
+                        f"Hot spare: each supply fell below "
+                        f"{100 * C('psu_hot_spare_sleep_fraction'):.0f}% of its "
+                        f"rating — {other} went back to sleep and "
+                        f"PSU {primary + 1} carries the whole load"
+                    )))
+                if spare_awake:
+                    load_frac = dc / (2 * cap)
+                else:
+                    load_frac = dc / cap
+                    sleep_w = cfg.psu_sleep_w
+            elif cfg.redundancy == "1+1" and alive_psus == 2:
                 # Load shared; efficiency point per PSU at half load.
                 load_frac = dc / active_capacity
             else:
                 load_frac = dc / max(active_capacity, 1)
             eff = psu_efficiency(min(load_frac, 1.2))
-            ac = dc / eff
+            ac = dc / eff + sleep_w
 
             # PSU overcurrent trip (spec §3.5): the surviving budget for a
             # trip check is one PSU in 1+1, all PSUs otherwise.
@@ -296,33 +684,16 @@ def _simulate(
                 overcurrent_s = 0
 
             # --- Airflow & zone temperatures -----------------------------
-            m_dot, cfm = _airflow_kgps(cfg, env, rpm, alive_fans)
-            # Front zone: drives heat the intake air first.
-            front_out = inlet_eff + drive_w / (m_dot * cp)
-            # Lane split after the fan wall.
-            m_a = m_dot * C("lane_a_share")
-            m_b = m_dot * (1.0 - C("lane_a_share"))
-            lane_a_out = front_out + (cpu_w + dimm_w) / (m_a * cp)
-            lane_b_out = front_out + (gpu_w + io_w) / (m_b * cp)
             # These zone temperatures assume every watt reaches the air at
             # once. They are the targets the thermal masses chase below;
             # the air temperatures the instruments report come after the
             # masses have moved, from the heat actually released.
-
-            # Component steady-states, approached with first-order lag.
-            cpu_air = (front_out + lane_a_out) / 2.0
-            # Heatsink convection weakens as airflow falls (R ∝ flow^-n):
-            # this is what makes the controller buy temperature with fan
-            # watts, and so what closes the fan-power feedback loop.
-            # The rated resistance is the best case, reached at the
-            # reference airflow; it only degrades below it.
-            r_cpu_eff = r_cpu * max(1.0, (
-                C("heatsink_ref_cfm") / max(cfm, 1.0)
-            ) ** C("heatsink_flow_exponent"))
-            t_cpu_ss = cpu_air + (cpu_w / max(cfg.sockets, 1)) * r_cpu_eff
-            gpu_air = (front_out + lane_b_out) / 2.0
-            n_gpu = cfg.gpus_double_wide + cfg.accels_single_wide
-            t_gpu_ss = gpu_air + (gpu_w / max(n_gpu, 1)) * C("gpu_r_th") if n_gpu else gpu_air
+            ds = die_steady(cfg, env, rpm, alive_fans, inlet_eff,
+                            a_share if aisle_mode else None,
+                            cpu_w, dimm_w, gpu_w, io_w, drive_w)
+            m_dot, cfm, front_out = ds.m_dot, ds.cfm, ds.front_out
+            m_b, lane_b_out, r_cpu_eff = ds.m_b, ds.lane_b_out, ds.r_cpu_eff
+            t_cpu_ss, t_gpu_ss, n_gpu = ds.t_cpu_ss, ds.t_gpu_ss, ds.n_gpu
             t_drive_ss = inlet_eff + 8.0 + 10.0 * (wl.storage_pct / 100.0)
 
             t_cpu += (t_cpu_ss - t_cpu) * DT / C("cpu_tau")
@@ -373,11 +744,62 @@ def _simulate(
                 "planar": plat_w * board_frac,
             }
 
-            # --- Fan controller (proportional, spec §5.3) ----------------
-            err = t_cpu - C("cpu_target_c")
+            # --- Fan controller (spec §5.3; DCI-098) ---------------------
+            # The default law adds kp × error to the speed every tick: an
+            # integral controller. It acts on the larger of the CPU and GPU
+            # errors; a PI acts on the same error with the plant gain of
+            # whichever part owns it.
+            if sensor_lagged:
+                t_cpu_seen += (t_cpu - t_cpu_seen) * k_sensor
+                t_gpu_seen += (t_gpu - t_gpu_seen) * k_sensor
+            else:
+                t_cpu_seen = t_cpu
+                t_gpu_seen = t_gpu
+            err = t_cpu_seen - C("cpu_target_c")
+            owner = "cpu"
             if n_gpu:
-                err = max(err, t_gpu - C("gpu_target_c"))
-            rpm = max(floor, min(100.0, rpm + C("fan_kp") * err))
+                err_gpu = t_gpu_seen - C("gpu_target_c")
+                if err_gpu > err:
+                    owner = "gpu"
+                err = max(err, err_gpu)
+            # The scheduled PI takes its gain from the plant at the speed
+            # where this tick's steady die temperature meets its target
+            # (where the loop will settle), not at the current speed: the
+            # plant is convex in speed, and a gain read at the floor is
+            # far too timid for the move a load step needs. At an
+            # equilibrium the two are the same point.
+            g_here = g_hat = u_settle = 0.0
+            if loop.mode == "pi" or record_loop:
+                def die_at(u: float, _gpu: bool = owner == "gpu") -> float:
+                    if aisle_mode:
+                        pt_u = aisle_point(a_params, u / 100.0)
+                        d = die_steady(cfg, env, u, alive_fans, pt_u.inlet_c,
+                                       aisle_flow_share(a_params, pt_u),
+                                       cpu_w, dimm_w, gpu_w, io_w, drive_w)
+                    else:
+                        d = die_steady(cfg, env, u, alive_fans, inlet_eff, None,
+                                       cpu_w, dimm_w, gpu_w, io_w, drive_w)
+                    return d.t_gpu_ss if _gpu else d.t_cpu_ss
+                target = C("gpu_target_c") if owner == "gpu" else C("cpu_target_c")
+                u_settle = settling_speed(die_at, target, floor, 100.0)
+                g_hat = central_difference(die_at, u_settle, g_delta)
+                if record_loop:
+                    g_here = central_difference(die_at, rpm, g_delta)
+            if e_prev is None:
+                e_prev = err
+            ti = C("gpu_tau") if owner == "gpu" else C("cpu_tau")
+            rpm_cmd = fan_step(loop, rpm_cmd, err, e_prev, g_hat, floor, 100.0, ti_s=ti)
+            e_prev = err
+            if record_loop:
+                kc = loop.kp if loop.mode == "integral" else scheduled_gain(loop, g_hat)
+                loop_log.append(LoopTick(
+                    t=t, err_k=err, owner=owner, g_here=g_here,
+                    u_settle=u_settle, g_settle=g_hat, kc=kc,
+                    command_pct=rpm_cmd))
+            if fan_lagged:
+                rpm += (rpm_cmd - rpm) * k_fan
+            else:
+                rpm = rpm_cmd
 
             # --- Protective behaviors (spec §5.5) ------------------------
             was_throttling = cpu_clamp < 1.0
@@ -443,6 +865,23 @@ def _simulate(
                 ))
 
             exhaust_prev = exhaust
+            air_heat_prev = air_heat
+            if aisle_mode:
+                key = (wl.cpu_pct, wl.mem_pct, wl.storage_pct, wl.gpu_pct,
+                       alive_fans, cpu_clamp, gpu_clamp, env.inlet_c,
+                       env.supply_ratio, env.leak_area_m2, env.row_servers,
+                       env.blocked_intake_pct, env.altitude_m)
+                if key not in stable_memo:
+                    stable_memo[key] = aisle_stable_speeds(
+                        cfg, env, wl, alive_fans, cpu_clamp, gpu_clamp, floor)
+                bistable_now = len(stable_memo[key]) > 1
+                if bistable_now and not aisle_bistable:
+                    speeds = ", ".join(f"{v:.0f}%" for v in stable_memo[key])
+                    log.append(LogEntry(t=t, severity="info", message=(
+                        f"Aisle bistable: with these settings the fans could "
+                        f"rest at {speeds} rpm; which one depends on the way here"
+                    )))
+                aisle_bistable = bistable_now
         else:
             # Dark server: no powers, temperatures decay toward ambient.
             cpu_w = gpu_w = dimm_w = drive_w = io_w = plat_w = fan_w = 0.0
@@ -461,7 +900,10 @@ def _simulate(
             t_gpu += (inlet_eff - t_gpu) * DT / C("gpu_tau")
             t_drive += (inlet_eff - t_drive) * DT / C("drive_tau")
             rpm = 0.0
+            rpm_cmd = 0.0
             exhaust_prev = inlet_eff
+            air_heat_prev = 0.0
+            aisle_bistable = False
 
         cpu_throttling = cpu_clamp < 1.0
         if cpu_throttling or gpu_clamp < 1.0:
@@ -497,7 +939,44 @@ def _simulate(
             dead_fans=tuple(sorted(dead_fans)),
             heat_w=air_heat_by_source,
         ))
-        trace.append(SimState(
+        if aisle_mode:
+            aisle_extra = dict(
+                aisle_pressure_pa=round(a_pt.pressure_pa, 2),
+                recirc_pct=round(100 * a_pt.recirc_frac, 2),
+                recirc_m3s=round(max(0.0, -a_pt.leak_m3s), 4),
+                bypass_m3s=round(max(0.0, a_pt.leak_m3s), 4),
+                aisle_supply_m3s=round(a_params.supply_m3s, 4),
+                aisle_server_m3s=round(a_pt.server_m3s, 4),
+                aisle_bistable=aisle_bistable,
+            )
+        if hot_spare:
+            # Per-supply view for the map: [PSU 1, PSU 2].
+            if not powered_on:
+                statuses = ["failed" if i == dead_psu else "off" for i in (0, 1)]
+                loads = [0.0, 0.0]
+            elif alive_psus == 2 and not spare_awake:
+                statuses = ["active" if i == primary else "asleep" for i in (0, 1)]
+                loads = [100 * load_frac if i == primary else 0.0 for i in (0, 1)]
+            else:
+                statuses = ["failed" if i == dead_psu else "active" for i in (0, 1)]
+                loads = [0.0 if i == dead_psu else 100 * load_frac for i in (0, 1)]
+            extra = dict(
+                spare_awake=statuses.count("asleep") == 0,
+                psu_loads_pct=[round(v, 1) for v in loads],
+                psu_status=statuses,
+            )
+            state_cls = SpareSimState
+            if aisle_mode:
+                extra.update(aisle_extra)
+                state_cls = SpareAisleSimState
+        elif aisle_mode:
+            extra = aisle_extra
+            state_cls = AisleSimState
+        else:
+            extra = {}
+            state_cls = SimState
+        trace.append(state_cls(
+            **extra,
             t=t,
             powered_on=powered_on,
             cpu_power_w=round(cpu_w, 1),
@@ -541,4 +1020,4 @@ def _simulate(
         shutdown=not last.powered_on,
         shutdown_reason=shutdown_reason,
     )
-    return trace, log, summary, air
+    return trace, log, summary, air, loop_log

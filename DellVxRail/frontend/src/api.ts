@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   ClusterAnatomy,
+  DrainTable,
   FirstRunResponse,
   ScenarioInfo,
   UseCase,
@@ -46,6 +47,12 @@ export async function fetchFirstRun(scenario?: string): Promise<FirstRunResponse
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchDrainTable(): Promise<DrainTable> {
+  const r = await apiFetch(url("/drainline"));
+  if (!r.ok) throw new Error(`drainline ${r.status}`);
   return r.json();
 }
 

@@ -17,10 +17,21 @@ function fmtUsd(m: number): string {
   return m < 1 ? `$${(m * 1000).toFixed(0)} k` : `$${m.toFixed(2)} M`;
 }
 
+function clockPct(s: SimState): string {
+  return `${(s.clockFraction * 100).toFixed(0)}%`;
+}
+
 function substituted(id: string, s: SimState, summary?: Summary | null): string {
   switch (id) {
     case "tokens-per-s":
-      return `${fmtTokens(s.tokensPerS)} tok/s = ${s.gpusOnline} × rate × ${(s.gpuUtilPct / 100).toFixed(2)}`;
+      return (
+        `${fmtTokens(s.tokensPerS)} tok/s = ${s.gpusOnline} × rate × ${(s.gpuUtilPct / 100).toFixed(2)}` +
+        (s.clockFraction < 1 ? ` × speed at ${clockPct(s)} clock` : "")
+      );
+    case "clock-cap":
+      if (!s.powerCapped) return "full clock: the cap is not acting this hour";
+      if (s.clockFraction >= 1) return "capped by utilization: the clock is left at full";
+      return `clock ${clockPct(s)} of full this hour, utilization ${s.gpuUtilPct.toFixed(1)}%`;
     case "idle-data":
       if (s.storageDemandGbps <= 0)
         return `no demand yet: the GPUs ask for data only once training starts (${s.storageSupplyGbps.toFixed(0)} GB/s available)`;
@@ -52,6 +63,8 @@ function Tile({
   tone,
   explain,
   live,
+  explain2,
+  live2,
 }: {
   label: string;
   value: string;
@@ -59,6 +72,9 @@ function Tile({
   tone?: "hero" | "warn" | "";
   explain?: Explain | null;
   live?: string;
+  // A second card under the same tile (the clock cap, under facility power).
+  explain2?: Explain | null;
+  live2?: string;
 }) {
   return (
     <div className={`headline-tile ${tone ?? ""}`}>
@@ -71,6 +87,15 @@ function Tile({
           {live && <div className="explain-live">{live}</div>}
           <div>{explain.explanation}</div>
           <div className="explain-chain">{explain.inputs.join(" → ")}</div>
+        </div>
+      )}
+      {explain2 && (
+        <div className="mini explain-card explain-clock-cap">
+          <div className="explain-title">{explain2.title}</div>
+          <div className="explain-eq">{explain2.equation}</div>
+          {live2 && <div className="explain-live">{live2}</div>}
+          <div>{explain2.explanation}</div>
+          <div className="explain-chain">{explain2.inputs.join(" → ")}</div>
         </div>
       )}
     </div>
@@ -122,10 +147,18 @@ export function Headline({
       <Tile
         label="facility power"
         value={s ? `${s.facilityMw.toFixed(2)} MW` : "—"}
-        sub={s ? `budget ${s.mwBudget.toFixed(2)} MW${s.powerCapped ? " · CAPPED" : ""}` : undefined}
+        sub={
+          s
+            ? `budget ${s.mwBudget.toFixed(2)} MW${s.powerCapped ? " · CAPPED" : ""}${
+                s.clockFraction < 1 ? ` · clock ${clockPct(s)}` : ""
+              }`
+            : undefined
+        }
         tone={s?.powerCapped ? "warn" : ""}
         explain={ex("facility-mw")}
         live={s ? substituted("facility-mw", s) : undefined}
+        explain2={ex("clock-cap")}
+        live2={s ? substituted("clock-cap", s) : undefined}
       />
       <Tile
         label="PUE"

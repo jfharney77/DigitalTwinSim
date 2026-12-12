@@ -28,6 +28,8 @@ from app.models import FirstRunResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+for _trace in __import__("app.maintenance", fromlist=["TRACES"]).TRACES.values():
+    _trace()  # the maintenance scenarios register their prose the same way
 
 
 def test_levels_are_one_to_five():

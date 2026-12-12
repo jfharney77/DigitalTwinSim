@@ -79,8 +79,8 @@ buffer. The second trace, `GET /api/fabric?scenario=gray-link` (listed by
 `GET /api/scenarios`, deep link `/#scenario=gray-link`, which composes as
 `/#scenario=gray-link&phase=blind`), is the failure that guarantee does not
 cover. One leaf-to-spine optic degrades. Forward error correction hides the
-first errors; then bursts outrun it, corrupt frames fail the frame check at
-the receiving port, and the NICs retransmit. The link never goes down, so
+first errors; then the errors outrun it, corrupt frames fail the frame check
+at the receiving port, and the NICs retransmit. The link never goes down, so
 link state reads 8 of 8 up while the all-reduce stretches from 120 ms to
 205 ms. Per-link error counters (NIC RoCE retransmits, switch symbol errors)
 name the port, an operator withdraws routing from the link so it leaves the
@@ -90,8 +90,45 @@ shuts the port, the optic is replaced, and the link retrains.
 Phases: `steady→degrade→blind→telemetry→steer→drain→replace→restored`. The
 hero number is `collectiveMs`. `FabricState` gained only defaulted fields
 (`sickLink`, `sickLinkStatus`, `sickLinkLocated`, `trafficSteered`,
-`symbolErrorsPerSec`, `retransmitsPerSec`, `collectiveMs`), and
-`tests/test_gray_link.py` pins the healthy trace to its earlier hash.
+`symbolErrorsPerSec`, `retransmitsPerSec`, `collectiveMs`, and since
+DCI-033 `linkMarginDb`, `uncorrectableCodewordsPerSec`, `fecHistogramPerSec`,
+`linkState`), and `tests/test_gray_link.py` pins the healthy trace to its
+earlier hash over the original fields.
+
+### Counts from margins (DCI-033)
+
+No error count in the trace is typed. Each live step gives the sick link an
+SNR margin over the FEC's design threshold (pre-FEC BER 2.4e-4), and
+`twinkit.linkphy` (the model PhysicsFabric's gray link runs on; derivation
+and sources in `PhysicsFabric/MODEL.md`) turns it into the corrected-symbol
+count, the per-codeword correction histogram, the uncorrectable codewords,
+the frame loss ratio, and the go-back-N goodput. The port is modelled as
+eight 100 Gb/s PAM4 lanes under RS(544,514) at one margin, 4,158-byte frames
+and 122 frames in flight.
+
+| Step | Margin | Corrected symbols/s (port) | Uncorrectable codewords/s | Policy | Frame loss | Fabric | All-reduce |
+|---|---|---|---|---|---|---|---|
+| steady, restored | +1.5 dB | ≈15.8 million | 0 | healthy | ≈3e-29 | 29 Tb/s | 120 ms |
+| degrade | +0.5 dB | ≈95 million | 0 | watch | ≈6e-17 | 29 Tb/s | 120 ms |
+| blind, telemetry, steer | −1.25 dB | ≈985 million | ≈124,000 | drain | ≈5.6e-3 | 17 Tb/s | 205 ms |
+
+The hero number did not change: the blind steps' 17 Tb/s is now
+`round(29 × goodput_gbn(−1.25 dB))`, and 205 ms follows from it as before.
+That coupling charges the whole fabric the goodput of the gray member, on
+the grounds that per-packet spraying puts every leaf-2 flow across it and
+the all-reduce waits for its slowest flow; it is an approximation, and the
+margins themselves are chosen (illustrative). Under selective repeat the
+same loss would cost about 0.6%, not 40%. Retransmits are the frame loss
+ratio times the frames the link carries at its drawn load (about 55,000 a
+second on the blind steps; it was a typed 1,400). The old counts (40 and
+9,000 symbol errors a second) sat deep inside the region where RS(544,514)
+corrects everything; a healthy port corrects millions a second, so the
+early warning is the histogram's tail and the margin's trend, not a counter
+leaving zero. Labelled limits: Spectrum-6 runs 200 Gb/s lanes (IEEE
+802.3dj), which the model does not cover; errors are independent (no DFE
+bursts); the spec's extra "prediction" step (a margin trend and a drain date
+while every light is green) is not in the trace, because adding a step
+would renumber the `#step=` links, the tour and the course stops.
 
 What the tests hold, because the failure happened:
 
@@ -108,6 +145,10 @@ What the tests hold, because the failure happened:
 - Seven uplinks are not eight: throughput stays below healthy until the
   repair, and never exceeds healthy capacity.
 - The blind hunt is the unique longest stage.
+- Every count on a live step is `twinkit.linkphy`'s at that step's margin,
+  the blind steps' throughput is the go-back-N goodput at the gray margin,
+  and the repaired link is back at the steady step's margin (so it still
+  corrects millions of symbols a second).
 - Symbol errors need a live link and retransmits need job traffic on it;
   the steer and drain steps show the management plane acting, because
   adaptive routing never leaves a corrupting link unprompted.

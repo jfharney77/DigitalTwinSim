@@ -47,11 +47,22 @@
       "visible": [
         ".scenario-list button.active",
         ".scenario-narration",
-        ".scenario-question"
+        ".scenario-question",
+        ".seat-glyph[data-seat='1']",
+        ".seat-glyph[data-seat='8'] .seat-preheat",
+        ".seat-chain path",
+        ".seat-headroom",
+        ".seat-preheat-label",
+        ".seat-chain-caption",
+        ".seat-key",
+        ".seat-limit-key"
       ],
       "text": [
         "8 GPUs at 30 °C inlet",
-        "PowerEdge XE7745"
+        "PowerEdge XE7745",
+        "air per seat in this order (model estimate)",
+        "GPU throttle",
+        "notch: clock lost"
       ],
       "play": {
         "click": ".levelctl-scale button:text-is('1')",
@@ -288,6 +299,7 @@
         "watch": ".playback-row button.primary",
         "times": 1
       }
-    }
+    },
+    {"hash": "#run=1.PZDNTsMwEITfZc4WchJKyx6pVA5wQCoSB8TBsjfF4NiW7fRHVd4dOWo47je7s7N7hQ6-twfQFToEp3zZuXB6jQOoaaVY4H6M0V22oHYloOP4buIHqFtJgUF52wdntioqbctlnm2lFPBWZ9BGIGrLz8vQQ5Vu5CanYEZdQDjzen2_gkDM4-JX98x2-Ztdv9CXE6jpWoF8Hv6tG1n7SlKXDGo2k4AZkyo2-D3osWrsjzYFP7Av9WTrHZctqJOTAB_Zlwz6_BLIwRlOIGSlO1kTnUL6dUGZ-VNxfKt56_lGFbVjNjNo6o7DTZ2LH1sKp7muv-LhKYze7JLSNRZI3nUCUWneF-Zk_QHUK5e5wqScY2fzAIL1hiN7U4NP0x8&t=70", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "t+70s"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
   ]
 }

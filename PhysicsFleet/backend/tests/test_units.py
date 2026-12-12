@@ -86,8 +86,12 @@ SPEC = TwinUnits(
         "mean_cost_per_vm_hour_asvc": "USD/h",
         "mean_cost_per_vm_hour_capex": "USD/h",
         "region_load": "%",
+        # DCI-083: exposure is node-days; a node count is a pure number.
+        "rollout_exposure_node_days": "day",
     },
-    unitless_fields={"nodes_total", "nodes_healthy"},
+    unitless_fields={"nodes_total", "nodes_healthy",
+                     # DCI-083: node counts.
+                     "rollout_nodes_on_release", "blast_radius_nodes", "blast_radius_expected"},
 )
 
 

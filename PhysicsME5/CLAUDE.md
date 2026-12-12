@@ -72,8 +72,24 @@ Key points beyond the R760Thermal pattern:
   convention). The engine tracks `members` / `missing` / `replaces`, so one
   failure can never be rebuilt twice: a fresh drive nobody is waiting for
   becomes a spare. `ArrayView` draws the lines and the caption under the map.
-- **Durability (DCI-008).** `app/durability.py` is a pure Markov-chain
+- **Durability (DCI-008).** `twinkit/durability.py` (lifted from
+  `app/durability.py` on 2026-12-10, shared with DellPowerScale) is a pure Markov-chain
   solver (subtraction-free state elimination); `engine.durability_of(cfg)`
   fills `Summary.durability`. Read `MODEL.md` before touching a rate. The
   exposure index is kept beside it. `tests/test_trace_pins.py` pins every
   pre-existing trace over its old fields; new fields are additions.
+- **ADAPT (DCI-089).** `raid_level="adapt"` with `adapt_width` 8 or 16: no
+  designated spares (a validation error), two drives of spare space,
+  usable (n−2)C·k/(k+2), rebuild rate (survivors × b)/(k+1) with b the
+  rebuild constant read per drive. The engine keeps ADAPT's own state
+  (`spare_space`, `adapt_queue`, `adapt_active`, `adapt_waiting`); a rebuilt
+  drive stays `failed` and leaves the group, so `drives_serving +
+  drives_failed <= group` for ADAPT only. `SimState.rebuild_distributed`
+  marks the rebuild with no target. `allocated_pct` (quick rebuild) scales
+  every level's window. Durability is the RAID 6 chain with ADAPT's repair.
+- **SSD read cache (DCI-094).** `app/readcache.py` (pure): bucketed Zipf,
+  Che's characteristic time by Newton on log T. `engine.ReadCache` memoises
+  hit ratios by page count; the cache is warm at t = 0 and emptied by
+  `fail-controller` / `restore-controller`. With `read_cache_tb = 0` every
+  cache field is zero and every old trace is unchanged
+  (`tests/test_trace_pins.py`). Lab four, `smallest-read-cache`.

@@ -149,6 +149,49 @@ class Arithmetic(CamelModel):
     cf_switch_max_watts: int
 
 
+class ThermalInput(CamelModel):
+    """One input of the optics thermal model (DCI-158), with where it came
+    from. ``estimated`` is False only for Dell's figures."""
+
+    id: str
+    label: str
+    unit: str
+    value: float
+    estimated: bool
+    source: str
+
+
+class ThermalRow(CamelModel):
+    """Both orientations at one inlet temperature: the least fan speed that
+    keeps every module at its case limit, its watts, the hottest case, and
+    the exhaust orientation's preheat. None above the inlet ceiling."""
+
+    t_in: float
+    intake_speed: float | None = None
+    intake_fan_w: int | None = None
+    intake_case_c: float | None = None
+    exhaust_speed: float | None = None
+    exhaust_fan_w: int | None = None
+    exhaust_case_c: float | None = None
+    exhaust_preheat_k: float | None = None
+
+
+class ThermalResponse(CamelModel):
+    """``GET /api/thermal``: the Z9964F-ON's optics and fan wall."""
+
+    inputs: list[ThermalInput]
+    rows: list[ThermalRow]
+    intake_ceiling_c: float
+    exhaust_ceiling_c: float
+    exhaust_minimiser: float
+    typical_inlet_c: float
+    fl_gap_w: int
+    fleet_switches: int
+    fleet_endpoints: int
+    fleet_orientation_mwh_year: float
+    note: str
+
+
 class FabricResponse(CamelModel):
     trace: list[FabricState]
     # Optional drawing declarations (twinkit.viz): which trace fields the

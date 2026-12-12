@@ -36,8 +36,26 @@ export function Instruments({ state, summary, explains, explainOn }: {
           <Row label="Backlight" value={state.backlightW.toFixed(1)} unit="W" />
           <Row label="Electronics" value={state.electronicsW.toFixed(1)} unit="W" />
           <Row label="Hub → laptop" value={state.hubOutW.toFixed(0)} unit="W" />
+          {state.downstreamW != null && (
+            <Row label="Downstream ports" value={state.downstreamW.toFixed(0)} unit="W" />
+          )}
           <Row label="Hub loss" value={state.hubLossW.toFixed(1)} unit="W" />
           <Row label="Heat into the room" value={state.heatW.toFixed(1)} unit="W" />
+          {state.ambientLux != null && (
+            <>
+              <Row label="Room light" value={state.ambientLux.toFixed(0)} unit="lux" />
+              <Row label="Brightness"
+                   value={state.autoBrightnessPct != null
+                     ? `auto ${state.autoBrightnessPct.toFixed(1)}`
+                     : `${state.brightnessPct}`}
+                   unit="%" />
+              {state.autoBrightnessPct != null && (
+                <div className="mini badge-estimate">
+                  estimate: the sensor law and its lag are the simulator's own
+                </div>
+              )}
+            </>
+          )}
           <Row label="Lit fraction"
                value={(state.litFraction * 100).toFixed(0)} unit="%" />
           <Row label="This run" value={state.cumulativeWh.toFixed(2)} unit="Wh" />
@@ -86,7 +104,9 @@ export function Instruments({ state, summary, explains, explainOn }: {
                 {e.id === "wall-power" &&
                   `= ${state.acPowerW.toFixed(1)} W from ${state.dcPowerW.toFixed(1)} W DC`}
                 {e.id === "heat" &&
-                  `= ${state.dcPowerW.toFixed(1)} − ${state.hubOutW.toFixed(0)} = ${state.heatW.toFixed(1)} W`}
+                  `= ${state.dcPowerW.toFixed(1)} − ${state.hubOutW.toFixed(0)}${state.downstreamW ? ` − ${state.downstreamW.toFixed(0)}` : ""} = ${state.heatW.toFixed(1)} W`}
+                {e.id === "auto-brightness" && state.ambientLux != null &&
+                  `= ${state.autoBrightnessPct != null ? state.autoBrightnessPct.toFixed(1) + "%" : "off"} at ${state.ambientLux.toFixed(0)} lux (estimate)`}
                 {e.id === "use-carbon" && c &&
                   `= ${c.annualKwh.toFixed(0)} kWh/yr → ${c.useKg.toFixed(0)} kg over the service life`}
               </div>

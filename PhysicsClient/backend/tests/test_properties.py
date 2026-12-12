@@ -16,6 +16,8 @@ example database. A failure worth keeping goes in ``tests/regressions/``.
 
 from __future__ import annotations
 
+import math
+
 import pytest
 from fastapi.testclient import TestClient
 from hypothesis import Phase, given, settings
@@ -221,10 +223,30 @@ def check_every_tick(scenario: Scenario) -> None:
         # Fan and noise.
         ceiling = C("quiet_fan_cap_pct") if (env.perf_mode == "quiet" and laptop) else 100.0
         assert C("fan_floor_pct") <= s.fan_rpm_pct <= ceiling, f"t={s.t}: fan {s.fan_rpm_pct}% (cap {ceiling})"
+        # Fan law plus the room, added as energy (DCI-064). The tolerance is
+        # the trace's rounding: 0.05 dB on the noise and 0.05 % on the speed,
+        # the latter through the fan term's slope K / (s·ln 10) per unit s.
+        s_frac = s.fan_rpm_pct / 100.0
+        room = env.room_dba if env.room_dba is not None else C("room_dba")
+        l_fan = C("fan_noise_max_dba") + C("fan_noise_k_db") * math.log10(s_frac)
         assert_close(
-            s.noise_dba, C("noise_floor_dba") + C("noise_span_dba") * (s.fan_rpm_pct / 100.0) ** 2,
-            0.051 + C("noise_span_dba") * 2 * 0.00051, "noise vs fan speed squared", at=s.t,
+            s.noise_dba,
+            10 * math.log10(10 ** (l_fan / 10) + 10 ** (room / 10)),
+            0.051 + C("fan_noise_k_db") / (s_frac * math.log(10)) * 0.00051,
+            "noise vs fan law + room", at=s.t,
         )
+        assert s.noise_dba >= room - 0.051, f"t={s.t}: quieter than the room"
+
+        # What the hand feels (DCI-105): between skin and surface, the long
+        # contact equal to the surface, and absent with no material stated.
+        assert s.skin_contact_long_c == s.skin_temp_c
+        touched = cfg.shell.underside if (env.on_lap and laptop) else cfg.shell.palm_rest
+        assert s.on_lap == (env.on_lap and laptop)
+        if touched == "not-stated":
+            assert s.skin_contact_c is None
+        else:
+            lo, hi = sorted((C("skin_ref_c"), s.skin_temp_c))
+            assert lo - 0.011 <= s.skin_contact_c <= hi + 0.011, f"t={s.t}: contact outside skin..surface"
 
         # Output.
         assert s.fps_proxy <= C("fps_ref") * C("gpu_boost_multiplier") ** C("fps_exponent") + 0.051

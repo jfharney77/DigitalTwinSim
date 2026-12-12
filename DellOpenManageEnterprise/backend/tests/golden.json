@@ -31,6 +31,7 @@
   {"route":"GET /api/usecases?level=2","sha256":"1cc8988deee3c041fedcd4332d2ee63ff370eabc3b3fa46eadd2b1488ad763f1","same":"GET /api/usecases?level=1"},
   {"route":"GET /api/usecases?level=3","sha256":"ac3f160ce3478735f5dadfb1c0fb06b213b1852048fb0c0a9e72acd3824e66bb","same":"GET /api/usecases"},
   {"route":"GET /api/usecases?level=4","sha256":"6974fe87b9e8dfb1d3fac26a591cbd4b2cfa3fe0c83f27737d7ac7180af4247c","trace":"","steps":3,"rows":"4925b9 869e99 4ea5e9","fields":{"config":"d6484ded","id":"bdd11ea0","narrative":"d54dc160","outcomes":"19ab877b","summary":"d972e768","title":"1f56927a"},"head":[{"id":"quarterly-cycle"},{"id":"urgent-fix"},{"id":"settings-and-firmware"}],"tail":{}},
-  {"route":"GET /api/usecases?level=5","sha256":"6974fe87b9e8dfb1d3fac26a591cbd4b2cfa3fe0c83f27737d7ac7180af4247c","same":"GET /api/usecases?level=4"}
+  {"route":"GET /api/usecases?level=5","sha256":"6974fe87b9e8dfb1d3fac26a591cbd4b2cfa3fe0c83f27737d7ac7180af4247c","same":"GET /api/usecases?level=4"},
+  {"route":"POST /api/plan body=e5a03788","sha256":"03075a213d74664875433ce31d9ce33af0e2e62292433424e377e7abc17f3c94","keys":{"ceiling":"8139b339","fleet":"90d93629","groups":"ec7e10bf","independentLowerBound":"41cfc0d1","independentMinutes":"41cfc0d1","lockstepMinutes":"41cfc0d1","lockstepWaves":"04189512","ruleNote":"d350b9ca","windowMinutes":"2abaca49","windowsNeeded":"6b86b273"},"trace":"groups","steps":3,"rows":"4869a8 35ff91 be95c2","fields":{"blocked":"fe44a8cc","downAllowed":"9e07ab64","group":"a4d6b18a","lanes":"6438c76d","lowerBound":"ad4bdad7","makespan":"ad4bdad7","servers":"a51ad75d","utilization":"fe44a8cc","windows":"381906e6"},"head":[{},{},{}],"tail":{"downAllowed":1,"lowerBound":0,"makespan":0,"servers":2}}
  ]
 }

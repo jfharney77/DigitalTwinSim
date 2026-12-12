@@ -36,6 +36,36 @@ CONSTANTS: dict[str, Constant] = {
         estimated=True,
         blurb="Per-rack IT power that is not GPU silicon.",
     ),
+    # --- Power cap through the clock (DCI-084) ------------------------------
+    "dvfs_exponent": Constant(
+        value=2.5, unit="—",
+        source="estimate — dynamic CMOS power is C·V²·f; with voltage scaled "
+               "in step with frequency the exponent is 3, with voltage "
+               "pinned it is 1, and leakage and the voltage floor pull a "
+               "real part below 3. The same value the PhysicsCompute sim "
+               "uses (a test keeps the two equal)",
+        estimated=True,
+        blurb="How steeply GPU power falls with clock: power goes as clock to this power.",
+    ),
+    "clock_floor_fraction": Constant(
+        value=0.5, unit="fraction",
+        source="estimate — below about half clock the voltage is at its "
+               "floor and a further cut saves little, so the model stops "
+               "lowering the clock there and sheds work instead; not a "
+               "published firmware limit",
+        estimated=True,
+        blurb="Lowest clock the power cap will set before it sheds work.",
+    ),
+    "mem_bound_reference": Constant(
+        value=0.3, unit="fraction of a step",
+        source="estimate — the share of a training step spent waiting on "
+               "HBM, which does not stretch when the clock slows; the "
+               "default of the job's memory-bound share and the same "
+               "default the PhysicsCompute sim uses (a test keeps the "
+               "three equal)",
+        estimated=True,
+        blurb="Default memory-bound share of a training step.",
+    ),
     # --- Fabric -----------------------------------------------------------
     "fabric_eff_ib": Constant(
         value=0.96, unit="fraction",

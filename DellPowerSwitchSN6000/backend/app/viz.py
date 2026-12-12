@@ -15,7 +15,9 @@ CHARTS = [
     ChartSpec(fields=["ecnMarkedPercent"], unit="%", labels=["packets marked for congestion"]),
     ChartSpec(fields=["pfcPausesPerSec"], unit="/s", labels=["pause frames"]),
     ChartSpec(fields=["droppedPackets"], labels=["dropped packets"]),
-    ChartSpec(fields=["symbolErrorsPerSec"], unit="/s", labels=["symbol errors on the sick link"]),
+    ChartSpec(fields=["symbolErrorsPerSec"], unit="/s", labels=["symbols corrected on the sick link"]),
+    ChartSpec(fields=["uncorrectableCodewordsPerSec"], unit="/s",
+              labels=["codewords the FEC could not repair"]),
     ChartSpec(fields=["retransmitsPerSec"], unit="/s", labels=["retransmits"]),
     ChartSpec(fields=["collectiveMs"], unit="ms", labels=["time for one collective operation"]),
 ]

@@ -18,6 +18,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { FrontierPage } from "./components/FrontierPage";
+import { GeneratePage } from "./components/GeneratePage";
 import { PipelineView } from "./components/PipelineView";
 import { BatchControls } from "./components/BatchControls";
 import { BatchCounters } from "./components/BatchCounters";
@@ -52,7 +53,8 @@ type Page =
   | "usecases"
   | "tour"
   | "compare"
-  | "frontier";
+  | "frontier"
+  | "generate";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -62,6 +64,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#tour")) return "tour";
   if (h.startsWith("#compare")) return "compare";
   if (h.startsWith("#frontier")) return "frontier";
+  if (h.startsWith("#generate")) return "generate";
   return "batch";
 }
 
@@ -73,6 +76,7 @@ const PAGE_HASH: Record<Page, string> = {
   tour: "tour",
   compare: "compare",
   frontier: "frontier",
+  generate: "generate",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -146,7 +150,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour|compare|frontier)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|compare|frontier|generate)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -460,6 +464,12 @@ export function App() {
             Delay frontier
           </button>
           <button
+            className={page === "generate" ? "active" : ""}
+            onClick={() => setPage("generate")}
+          >
+            Generate
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -488,6 +498,7 @@ export function App() {
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
       {page === "frontier" && <FrontierPage />}
+      {page === "generate" && <GeneratePage />}
 
       {page === "tour" && (
         <div className="tour-page">

@@ -134,3 +134,37 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// DCI-145: GET /api/split, the split-choice comparison (opt-in; the trace
+// is unchanged).
+export interface SplitRow {
+  id: string;
+  label: string;
+  splitMode: "layer" | "tensor";
+  streams: number;
+  crossingUs: number;
+  crossingsPerToken: number;
+  memoryMs: number;
+  crossingMs: number;
+  msPerToken: number;
+  tokensPerSecond: number;
+  aggregateTokensPerSecond: number;
+}
+
+export interface SplitSweepPoint {
+  crossingUs: number;
+  tensorTokensPerSecond: number;
+}
+
+export interface SplitChoiceResponse {
+  id: string;
+  title: string;
+  layers: number;
+  layersIsEstimate: boolean;
+  tensorCrossingUs: number;
+  breakEvenUs: number;
+  layerTokensPerSecond: number;
+  rows: SplitRow[];
+  sweep: SplitSweepPoint[];
+  summary: string;
+}

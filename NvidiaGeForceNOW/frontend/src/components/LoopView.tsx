@@ -1,4 +1,7 @@
 import type { StackAnatomy, StackRegion, RegionKind } from "../types";
+import { RING_MARGIN, ringCaption, queueCaption } from "../ringArcs";
+import type { LedgerState } from "../ringArcs";
+import { LateTally, TimeRing } from "./TimeRing";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so
@@ -10,8 +13,13 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 // while it is lit, so the loop's direction is visible exactly when something
 // is crossing. A region of kind `ghost` is drawn dashed and hollow: it marks
 // where a gaming GPU would be, and nothing is there.
+//
+// Given a step's ledger (`state`, with `ringScaleUs`), the map also draws the
+// click's lap round itself: a ring whose arcs are the stages' microseconds
+// (components/TimeRing.tsx, arithmetic in ../ringArcs.ts). The map's margin
+// grows to hold four laps; without `state` the drawing is exactly as before.
 
-const MARGIN = 2.5; // outline padding, in the anatomy's own units
+const PLAIN_MARGIN = 2.5; // outline padding, in the anatomy's own units
 const TILE_PAD = 1.3;
 
 const ZONE_LABEL: Record<string, string> = {
@@ -56,6 +64,10 @@ export function LoopView({
   regionLook,
   overlay,
   captions,
+  state,
+  ringScaleUs,
+  slackUs,
+  ringRegions,
 }: {
   anatomy: StackAnatomy;
   active?: Set<string>;
@@ -73,6 +85,13 @@ export function LoopView({
   // The two orientation captions under the map. The compare view passes the
   // other machine's.
   captions?: string[];
+  // The click's lap: this step's ledger, the µs that one lap stands for
+  // (ringScale(trace)), and the slack the queue's wait is measured against.
+  state?: LedgerState | null;
+  ringScaleUs?: number;
+  slackUs?: number;
+  // A stage's region under another id (the local PC renders on "gpu-space").
+  ringRegions?: Record<string, string>;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -91,22 +110,32 @@ export function LoopView({
     onSelect,
     panZoom,
   });
+  const ring = state && ringScaleUs && ringScaleUs > 0 ? { state, scaleUs: ringScaleUs } : null;
+  // The outline padding; wider when the ring is drawn round the regions.
+  const MARGIN = ring ? RING_MARGIN : PLAIN_MARGIN;
+  // Lines under the map: the orientation captions, then the ring's two.
+  const FOOT = ring ? 9 : 4;
+  const ringText = ring ? ringCaption(ring.state, ring.scaleUs) : "";
+  const queueText = ring ? queueCaption(ring.state, slackUs ?? 0) : "";
+  const displayRegion = anatomy.regions.find((r) => r.id === "display");
   const W = anatomy.width + 2 * MARGIN;
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: StackRegion) => r.x + MARGIN;
   const ry = (r: StackRegion) => r.y + MARGIN;
   const viewBox = camera
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
-        camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
+        camera.h + (2 * MARGIN + FOOT) * (camera.h / anatomy.height)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W} ${H + FOOT}`;
 
   return (
     <MapFrame map={a11yMap}>
     <svg
       {...a11yMap.svgProps}
       viewBox={viewBox}
-      aria-label={`${anatomy.name}: the device, the two directions of the network and one rig in an NVIDIA data center`}
+      aria-label={`${anatomy.name}: the device, the two directions of the network and one rig in an NVIDIA data center${
+        ring ? `. Time ring: ${ringText}${queueText ? `. ${queueText}` : ""}` : ""
+      }`}
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -143,6 +172,17 @@ export function LoopView({
           </text>
         </g>
       ))}
+      {ring && (
+        <TimeRing
+          regions={anatomy.regions}
+          offset={MARGIN}
+          state={ring.state}
+          scaleUs={ring.scaleUs}
+          slackUs={slackUs ?? 0}
+          regionFor={ringRegions}
+          colourOf={(r) => KIND_STYLE[r.kind].stroke}
+        />
+      )}
       {anatomy.regions.map((r) => {
         const style = KIND_STYLE[r.kind];
         const isSel = r.id === selected;
@@ -250,6 +290,14 @@ export function LoopView({
           </g>
         );
       })()}
+      {ring && displayRegion && (
+        <LateTally
+          region={displayRegion}
+          offset={MARGIN}
+          state={ring.state}
+          textColour={KIND_STYLE[displayRegion.kind].text}
+        />
+      )}
       {overlay}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         {captions?.[0] ?? "LEFT — the device: click out, photon back"}
@@ -264,6 +312,16 @@ export function LoopView({
       >
         {captions?.[1] ?? "RIGHT — the rig: game, GPU, encoder"}
       </text>
+      {ring && (
+        <text className="ring-caption" x={W / 2} y={H + 5.4} textAnchor="middle" fill="#c8d3e2" fontSize={1.6} letterSpacing={0.15}>
+          {ringText}
+        </text>
+      )}
+      {ring && queueText && (
+        <text className="ring-queue-caption" x={W / 2} y={H + 7.8} textAnchor="middle" fill="#c8d3e2" fontSize={1.6} letterSpacing={0.15}>
+          {queueText}
+        </text>
+      )}
     </svg>
     </MapFrame>
   );

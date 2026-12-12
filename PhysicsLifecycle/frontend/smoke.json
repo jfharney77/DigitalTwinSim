@@ -88,12 +88,22 @@
         ".scenario-list button.active",
         ".scenario-narration",
         ".an-region",
-        ".replace-panel"
+        ".replace-panel",
+        ".ledger-bar[data-ledger-row='a'] .ledger-device",
+        ".ledger-bar[data-ledger-row='b'] .ledger-device",
+        ".ledger-caption",
+        ".crisis-strip .crisis-pin",
+        ".compare-panel"
       ],
       "text": [
         "Sealed vs serviceable, 8 years",
         "Design decisions",
-        "No replacement can repay its manufacture"
+        "No replacement can repay its manufacture",
+        "useful years",
+        "kgCO2e/kWh",
+        "this build",
+        "Laptop · sealed",
+        "whole device"
       ],
       "play": {
         "click": "button:text-is('Pause')",
@@ -108,11 +118,16 @@
       "visible": [
         ".scenario-list button.active",
         ".scenario-narration",
-        ".an-region"
+        ".an-region",
+        ".ledger-bar[data-ledger-row='a'] .ledger-device",
+        ".ledger-caption",
+        ".crisis-strip .crisis-pin"
       ],
       "text": [
         "Grid matters",
-        "Design decisions"
+        "Design decisions",
+        "per useful-year",
+        "bar axis 0 to 1000 kgCO2e"
       ],
       "play": {
         "click": "button:text-is('Pause')",
@@ -127,11 +142,16 @@
       "visible": [
         ".scenario-list button.active",
         ".scenario-narration",
-        ".an-region"
+        ".an-region",
+        ".ledger-bar[data-ledger-row='a'] .ledger-device",
+        ".ledger-caption",
+        ".crisis-strip .crisis-pin"
       ],
       "text": [
         "The battery year",
-        "Design decisions"
+        "Design decisions",
+        "per useful-year",
+        "bar axis 0 to 1000 kgCO2e"
       ],
       "play": {
         "click": "button:text-is('Pause')",
@@ -191,6 +211,7 @@
         "watch": ".lab-results",
         "times": 1
       }
-    }
+    },
+    {"hash": "#run=1.hZDBTgJBEET_pc5jshD1MFe9EaIBL8Z46J0pYMLszqanFySEfzeKYDx57Xrdr9JHhNKv0hr-COn7UfJsv4G_bxxaMaMeFhyyBEqbCW860iFspNZUFwyHkBkv48ghl8O8RMKjzSVsKxz4Yewj4wu74UKuklZ72vfUV4pW-FuHtaYID9lRZU04DEWtzkscs-hlcdASx2DwMGaG0l01Kt2yhC3tt4-yK8YFO8Yklkp_CWoyVvhJ0zjUQZQPMkhIdrgCY1uDppZan6nLZJzBT5uTQxz1-9Qj_GTaOHDH3ir82xESzo6fP9ycLQ5iX3DjsJM8Ev6uObl_6Ns_9PvpEw&t=38", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "day 38 · coverage 100%"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
   ]
 }

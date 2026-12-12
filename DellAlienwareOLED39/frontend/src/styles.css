@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -635,4 +622,28 @@ select:hover {
 }
 .app.dell .limiter-table th {
   color: var(--dell-muted);
+}
+
+/* DCI-143: years of a static HUD */
+.aging-slider input {
+  width: 100%;
+}
+.aging-step {
+  font-size: 12px;
+  margin: 2px 0 6px;
+}
+.aging-grid {
+  width: 100%;
+  height: auto;
+  margin-bottom: 6px;
+}
+.aging-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0;
+}
+.aging-table th,
+.aging-table td {
+  text-align: right;
+  padding: 1px 4px;
 }

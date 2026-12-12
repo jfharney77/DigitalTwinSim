@@ -21,6 +21,7 @@ from .models import (
     Scenario,
     SimResponse,
 )
+from .planner import PlanResponse, plan_response
 from .presets import CONFIG_PRESETS, EXPLAINS, GUIDED_SCENARIOS
 from .validation import validate
 
@@ -74,6 +75,15 @@ def _run(scenario: Scenario) -> SimResponse:
 @app.post("/api/simulate", response_model=SimResponse)
 def post_simulate(scenario: Scenario) -> SimResponse:
     return _run(scenario)
+
+
+@app.post("/api/plan", response_model=PlanResponse)
+def post_plan(scenario: Scenario) -> PlanResponse:
+    """The phase-balance planner (DCI-069): the fewest moves that hold every
+    phase under the continuous-load line, and what each further move does to
+    the neutral. Phases are read from the scenario's config; watts are each
+    slot's peak over the config and the scenario's set-load events."""
+    return plan_response(scenario.config, scenario.events)
 
 
 @app.get("/api/simulate", response_model=SimResponse)

@@ -21,7 +21,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from app.constants import value as C
-from app.engine import simulate
+from app.engine import DOWNSTREAM_PORTS, class_value, simulate
 from app.main import app
 from app.models import DisplayConfig, Scenario, SimEvent
 from twinkit.proptest import (
@@ -45,8 +45,13 @@ from twinkit.proptest import (
 # and for the energy integral to accumulate.
 MAX_TICKS = 300
 
-# Every configuration field is bounded in the model.
-DOMAIN: dict = {}
+# Every configuration field is bounded in the model; the downstream-port map
+# (DCI-062) is a dict, so its strategy is stated here.
+DOMAIN: dict = {
+    "DisplayConfig.downstream_w": st.none() | st.dictionaries(
+        st.sampled_from(["tb4", "usbc1", "usbc2"]),
+        st.floats(0, 100, allow_nan=False), max_size=3),
+}
 
 # What each event sets, and so what range its payload has.
 ACTIONS = {
@@ -57,6 +62,8 @@ ACTIONS = {
     "hub-unplug": {},
     "standby": {},
     "wake": {},
+    "set-ambient": {"value": like(DisplayConfig, "ambient_lux").map(lambda v: float(v or 0))},
+    "set-auto-brightness": {"value": st.sampled_from([0.0, 1.0])},
 }
 
 SCENARIOS = scenarios(
@@ -65,7 +72,7 @@ SCENARIOS = scenarios(
 )
 ANYTHING = scenarios(
     Scenario, duration="duration_s", max_ticks=MAX_TICKS,
-    event_model=SimEvent, at="at_s", wild=True,
+    event_model=SimEvent, at="at_s", wild=True, overrides=DOMAIN,
 )
 INVALID = invalid_payloads(Scenario, SCENARIOS)
 
@@ -80,10 +87,10 @@ def check_every_tick(scenario: Scenario) -> None:
     mini = cfg.model == "miniled-32"
     psu_eff = C("psu_efficiency")
     hub_eff = C("hub_efficiency")
-    max_bl = (
-        C("mini_backlight_max_w") * C("hdr_boost") if mini
-        else C("edge_backlight_max_w") * C("hdr_boost_edge")
-    )
+    full_bl = class_value(cfg.model, "backlight")
+    max_bl = full_bl * max(1.0, class_value(cfg.model, "hdr"))
+    hub_max = class_value(cfg.model, "hub")
+    port_max = sum(C(k) for k in DOWNSTREAM_PORTS[cfg.model].values())
 
     assert_tick_clock(trace, clock="t", duration=scenario.duration_s)
     # Watts, fractions, zone counts and watt-hours: nothing here is signed.
@@ -93,15 +100,19 @@ def check_every_tick(scenario: Scenario) -> None:
     wall_wh = 0.0
     for n, s in enumerate(trace, start=1):
         # THE identity: the four component powers sum to the DC total.
-        parts = s.electronics_w + s.backlight_w + s.hub_out_w + s.hub_loss_w
-        assert_close(parts, s.dc_power_w, 5 * HALF + 1e-9, "component powers vs DC total", at=s.t)
-        # Heat is DC minus what leaves over the USB-C cable.
-        assert_close(s.heat_w, s.dc_power_w - s.hub_out_w, 3 * HALF + 1e-9,
+        ds = s.downstream_w or 0.0
+        parts = s.electronics_w + s.backlight_w + s.hub_out_w + ds + s.hub_loss_w
+        assert_close(parts, s.dc_power_w, 6 * HALF + 1e-9, "component powers vs DC total", at=s.t)
+        # Heat is DC minus what leaves over the USB-C cable and the ports.
+        assert_close(s.heat_w, s.dc_power_w - s.hub_out_w - ds, 4 * HALF + 1e-9,
                      "heat vs DC - hub delivery", at=s.t)
         # The hub's conversion loss is the delivery over efficiency, minus it.
-        assert_close(s.hub_loss_w, s.hub_out_w / hub_eff - s.hub_out_w,
-                     HALF + HALF * (1 / hub_eff - 1) + 1e-9, "hub loss vs delivery", at=s.t)
-        assert s.hub_out_w <= C("hub_max_w"), f"t={s.t}: hub delivers {s.hub_out_w} W"
+        passed = s.hub_out_w + ds
+        assert_close(s.hub_loss_w, passed / hub_eff - passed,
+                     2 * HALF + 2 * HALF * (1 / hub_eff - 1) + 1e-9,
+                     "hub loss vs delivery", at=s.t)
+        assert s.hub_out_w <= hub_max, f"t={s.t}: hub delivers {s.hub_out_w} W"
+        assert ds <= port_max + HALF, f"t={s.t}: ports deliver {ds} W"
 
         if s.on:
             # Wall power is DC over PSU efficiency, and conversion loses.
@@ -112,8 +123,13 @@ def check_every_tick(scenario: Scenario) -> None:
             assert s.backlight_w <= max_bl + HALF, f"t={s.t}: backlight {s.backlight_w} W"
             # The backlight is max watts x drive x lit fraction, so with the
             # field fully lit and SDR content it is exactly the slider.
-            if s.content != "hdr" and s.lit_fraction == 1.0:
-                full = C("mini_backlight_max_w") if mini else C("edge_backlight_max_w")
+            if s.content != "hdr" and s.lit_fraction == 1.0 and s.auto_brightness_pct is not None:
+                # The sensor set the drive (DCI-132): exact, not truncated.
+                assert_close(s.backlight_w, full_bl * s.auto_brightness_pct / 100,
+                             HALF + full_bl * 0.005 / 100 + 1e-9,
+                             "backlight vs sensor brightness", at=s.t)
+            elif s.content != "hdr" and s.lit_fraction == 1.0:
+                full = full_bl
                 # brightness_pct is truncated to an int for display.
                 assert full * s.brightness_pct / 100 - HALF <= s.backlight_w
                 assert s.backlight_w < full * (s.brightness_pct + 1) / 100 + HALF
@@ -127,7 +143,8 @@ def check_every_tick(scenario: Scenario) -> None:
                 assert s.lit_fraction == 1.0 and s.zones_lit == 0, f"t={s.t}"
         else:
             # Standby: the wall draws the standby figure and nothing else runs.
-            assert s.ac_power_w == C("standby_w"), f"t={s.t}: standby draws {s.ac_power_w}"
+            assert s.ac_power_w == class_value(cfg.model, "standby"), (
+                f"t={s.t}: standby draws {s.ac_power_w}")
             assert s.dc_power_w == 0 and s.heat_w == 0, f"t={s.t}: a sleeping panel draws DC"
             assert s.backlight_w == 0 and s.electronics_w == 0, f"t={s.t}"
             assert s.hub_out_w == 0 and s.hub_loss_w == 0, f"t={s.t}"
@@ -144,7 +161,7 @@ def check_every_tick(scenario: Scenario) -> None:
     assert summary.peak_ac_w == max(s.ac_power_w for s in trace)
     on_states = [s for s in trace if s.on]
     assert summary.steady_ac_w == (on_states[-1] if on_states else trace[-1]).ac_power_w
-    assert summary.standby_w == C("standby_w")
+    assert summary.standby_w == class_value(cfg.model, "standby")
     c = summary.carbon
     # Carbon closure: embodied + use == lifetime, and the shares sum to 100.
     assert_close(c.embodied_kg + c.use_kg, c.lifetime_kg, 0.11, "embodied + use vs lifetime")

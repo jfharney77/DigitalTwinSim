@@ -18,7 +18,9 @@ The mechanics servers never meet, each asserted in the tests:
   the allocator favors the GPU under game load and clips the CPU. The
   desktop tower is the control group: separate coolers, no budget state.
 - **The skin cap** — a slow (τ ≈ 120 s) chassis zone with a hard 46 °C
-  contact limit that overrides fan logic entirely.
+  contact limit that overrides fan logic entirely. The cap acts on the
+  surface temperature by default, or on what a hand feels when the build
+  names a shell material (see "What the hand feels").
 - **Battery arithmetic** — runtime = Wh × health × 0.92 ÷ W, verified
   against the readout; the undersized charger drains the pack while
   plugged in, and the tick-level supply identity
@@ -35,6 +37,191 @@ The mechanics servers never meet, each asserted in the tests:
 
 Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
 Frontend build: `cd frontend && npm run build`
+Frontend unit tests: `cd frontend && npm test` (`node --test`, no browser)
+
+## Watts on the map
+
+The device map draws the three client mechanics as well as temperature
+(`frontend/src/powerGlyphs.ts`, pure; drawn inside `DeviceView.tsx`):
+
+- **The supply bar** under the map. The lower row is the sources (charger or
+  PSU, and battery), the upper row the loads (base, fans, CPU, NPU, GPU,
+  charging), on one watt scale that is fixed for the run: the largest rating
+  the run uses, or the largest total if the load goes past it. The two rows
+  are the same length on every tick. A white tick marks the charger's or
+  PSU's rating. When the pack discharges with the wall connected its segment
+  takes a warning colour and the words "battery helping the charger". The
+  loads are coloured by the source paying for them; the wall's watts are
+  assigned to base, fans, CPU, NPU and GPU in that order, which is a drawing
+  convention (electrically it is one rail). A machine that is off draws an
+  empty bar.
+- **Engine watts** under the temperature in the CPU, GPU and NPU zones; a
+  dash for an engine the build does not have.
+- **The PL2 boost window** as a bar on the CPU zone's top edge, from the
+  trace field `boostLeftS` and the response's `boostWindowS`. For three
+  ticks after it empties the CPU's label shows the step, such as
+  "88 → 55 W". The window (28 s) and the PL2 multiplier (1.6×) are
+  estimates: `backend/app/constants.py`, `pl2_tau_s` and `pl2_multiplier`.
+
+The node tests run on traces saved from the engine in
+`frontend/test/fixtures/supply-traces.json`;
+`backend/tests/test_frontend_fixture.py` fails when that file is stale and
+says how to regenerate it.
+
+## Fan noise (DCI-064)
+
+Noise is the fan law for sound power plus the room, added as energy
+(`engine.fan_noise_dba`, pure):
+
+    L_fan = 52 + 50·log10(speed fraction)
+    L     = 10·log10(10^(L_fan/10) + 10^(L_room/10))
+
+Halving fan speed takes off 15.05 dB, two equal sources read 3.01 dB above
+either, and the meter never reads below the room. A machine that is off
+reads the room.
+
+| Fan % | Fan alone | In the 20 dB(A) room | In a 35 dB(A) room |
+|---|---|---|---|
+| 20 (floor) | 17.1 | 21.8 | 35.1 |
+| 40 | 32.1 | 32.4 | 36.8 |
+| 55 (quiet cap) | 39.0 | 39.1 | 40.5 |
+| 100 | 52.0 | 52.0 | 52.1 |
+
+All three constants are estimates (`constants.py`: `fan_noise_k_db`,
+`fan_noise_max_dba`, `room_dba`). The 50 dB-per-decade slope is the usual
+fan-law figure for a fan of fixed size; it was seen only as excerpts in search
+results, no handbook was opened, and real blowers run roughly 40 to 60. The
+model is first-order: one source for all fans, and no account of how
+A-weighting shifts as the blade-pass tone moves with speed. The room is a
+scenario input (`environment.roomDba`, default 20; the Environment panel
+offers 35 for an open office). The Instruments panel adds a loudness figure
+beside the room by the 10 dB-per-doubling rule of thumb, and says it is one.
+
+What the old quadratic got wrong, in this app's own scenario: `quiet-cost`
+moves the fans from about 50% to about 40%, which is 37.1 to 32.4 dB(A), a
+4.7 dB saving (the quadratic said 2.5). The quiet cap itself (55%) is 13 dB
+below full speed, not the 19.5 dB the quadratic gave.
+
+## What the hand feels (DCI-105)
+
+A surface and the skin that touches it settle at once to the mean of their
+temperatures weighted by thermal effusivity, `e = √(kρc)`
+(`engine.contact_temp_c`, pure):
+
+    T_contact = (e_shell·T_surface + e_skin·T_skin) / (e_shell + e_skin)
+
+With skin at 33 °C (`skin_ref_c`, an estimate), a 46 °C surface feels like
+45.4 °C in aluminium, 44.9 °C in a magnesium alloy, 40.2 °C in glass and
+36.9 °C in ABS. The formula is for a touch of seconds to a few minutes. Over a
+long contact the interface drifts to the surface temperature, so the trace
+carries both: `skinContactC` (short touch; null when the material is not
+stated) and `skinContactLongC` (equal to `skinTempC`). The surface in question
+is the palm rest on a desk and the underside on a lap (`onLap`).
+
+- `DeviceConfig.shell` has a material for each of the two surfaces:
+  `not-stated` (the default), `aluminium`, `magnesium-alloy`, `glass`, `abs`.
+- `DeviceConfig.skinCapMode` is `surface` (the default, today's behaviour) or
+  `contact`. In `contact` the 46 °C cap is compared with the short-touch
+  temperature of the palm rest. On a lap, and when the palm rest's material is
+  not stated, it is compared with the surface temperature, as in `surface`.
+- The guided scenario `same-heat-different-hand` runs one AAA load at 28 °C on
+  two hypothetical shells. The traces are identical until t=238 s (surface
+  46.65 °C on both); there the aluminium palm rest feels like 46.0 °C and its
+  governor clamps, while the ABS one feels like 37.1 °C and runs on at full
+  power to a 49.5 °C surface.
+
+What is sourced and what is not:
+
+- **Read:** the contact formula and the definition of effusivity (Wikipedia,
+  "Thermal effusivity"); aluminium's conductivity, density and heat capacity
+  (Wikipedia, "Aluminium"; the pure metal).
+- **Estimates:** the magnesium-alloy, glass, ABS and skin properties
+  (textbook-order values, not re-read), the 33 °C skin temperature, and skin's
+  effusivity, which varies from roughly 1,000 to 1,800 with site and blood
+  flow.
+- **Not stated by Dell on the pages read:** any palm-rest or underside
+  material for these machines. Dell's Alienware laptop page names "anodized
+  aluminum and magnesium alloy" for the range without assigning them to parts.
+  Every product preset keeps `not-stated`; the two presets that name a
+  material are called illustrative.
+- **Touch-temperature limits are not applied.** IEC 62368-1 and ISO 13732-1
+  were not opened. A UL technical brief on IEC 62368-1 (2010) was, and its
+  abridged table is served at `/api/constants` (`touchLimitsTs1`) for
+  reference: 48 °C for metal and plastic alike held longer than a minute,
+  51 against 60 °C for 10 s to 1 min. Those are surface temperatures, with the
+  material already folded in, so they are not limits on a contact temperature.
+  `contact` mode therefore uses this model's single 46 °C and says so in a
+  configuration rule.
+
+## Where battery health comes from (DCI-063)
+
+The build panel's battery-health slider was an unexplained input. **Age this
+pack…** under it turns a use pattern, a Dell charge mode, a pack temperature
+and a number of years into a capacity loss, split into calendar fade (time
+held at a charge level, Arrhenius in temperature, linear in open-circuit
+voltage) and cycle fade (square root of charge throughput, with depth of
+discharge and mean voltage), and one button puts the result on the slider.
+Nothing else in the simulator reads it; the default scenario still runs at
+100 %.
+
+- Model: `twinkit/battery_aging.py` (pure, `math` only): the virtual-time
+  integrator, the charge modes as segment generators, `CELL_MODELS` keyed by
+  source. Tests: `twinkit/tests/test_battery_aging.py`. Derivation and
+  caveats: [`MODEL_battery_aging.md`](MODEL_battery_aging.md).
+- App: `backend/app/aging.py` (six worked profiles), `GET /api/aging`
+  (leveled), `POST /api/age` (422 for a day the mode cannot run, such as an
+  80 % discharge from a 60 % hold). Frontend: `components/AgingPanel.tsx`.
+  The slider now runs 50 to 100 in steps of 1 so it can show the result.
+- The lessons are tested as inequalities: holding lower extends a docked
+  pack's life; ten degrees costs more than Primarily AC Use saves; a mobile
+  user saves a smaller share. With the constants as written: docked at 100 %
+  reaches 80 % after 3.4 years, at 80 % after 4.6 years (14.5 months more).
+
+Sources. Dell's charge modes, read 2026-12-10 in Dell KB 000123069
+(https://www.dell.com/support/kbdoc/en-us/000123069/how-to-troubleshoot-dell-laptop-battery-issues):
+Standard charges to 100 %, Primarily AC Use limits charge to 50 to 80 %,
+Adaptive learns usage patterns, ExpressCharge charges to 80 % in about an
+hour, Custom stops at a set limit. The aging law's form is Schmalstieg et
+al., J. Power Sources 257 (2014) 325-334
+(https://doi.org/10.1016/j.jpowsour.2014.02.012), **not opened**: the
+paper is paywalled and no open copy was found, so its constants are the
+values DCI-063 wrote down from memory and are carried as estimates. The
+open-circuit voltage table, the Adaptive approximation and the pack
+temperatures are estimates too.
+
+## Dell Pro Max 14 (DCI-157)
+
+Two presets, `pm14-100w` and `pm14-130w`, that differ only in the adapter,
+and a guided scenario, `pm14-burst` (`#scenario=pm14-burst`, stress load on
+the 100 W adapter, compare preset the 130 W one). `GET /api/pm14` serves every
+figure with its source, the burst arithmetic on both adapters, and the
+scenario's three counters (adapter W, battery assist W, minutes to the
+shutdown floor) at the burst and at the sustained point. Code:
+`backend/app/pm14.py`; tests: `backend/tests/test_pm14.py`.
+
+- The arithmetic, with the vendors' ceilings: 115 W (Intel's maximum turbo)
+  + 75 W (NVIDIA's top) + 15 W (estimate) = 205 W; the battery supplies 105 W
+  of a burst on the 100 W adapter and 75 W on the 130 W one (65 to 105 W and
+  35 to 75 W across NVIDIA's whole GPU range). Sustained 45 + 50 + 15 = 110 W:
+  10 W from the pack on 100 W (7.2 h to empty), 20 W spare on 130 W.
+- The simulator's own run is smaller: its burst is the generic 1.6 x the
+  sustained limit (72 W, not 115 W). On 100 W the pack supplies about 48 W in
+  the burst and 13 W at the sustained point; on 130 W it helps in the burst
+  only and then charges.
+- Sources read 2026-12-10: Intel's 265H page
+  (https://www.intel.com/content/www/us/en/products/sku/241750/intel-core-ultra-7-processor-265h-24m-cache-up-to-5-30-ghz/specifications.html):
+  28 W base, 115 W maximum turbo. NVIDIA's comparison
+  (https://www.nvidia.com/en-gb/products/workstations/professional-laptops/compare/):
+  RTX PRO 500 Blackwell 35-75 W including Dynamic Boost. dell.com's product
+  page (https://www.dell.com/en-us/shop/cty/pdp/spd/dell-pro-max-mc14250-laptop),
+  marked Unavailable: 72 Whr, 1.79 kg, 313.00 x 227.30 mm, "45W" on the 265H
+  line, no adapter wattage. The 100 W and 130 W adapters are DCI-157's reading
+  of Dell's Swedish spec sheet, which returned 403 here, so they are carried
+  as estimates. The sustained CPU (45 W) and configured GPU (50 W) are
+  estimates; Dell publishes neither.
+- Not done: the 14-inch skin ceiling. No 16-inch footprint was read to scale
+  from, and the engine's chassis budget and skin model are 16-inch ones, so
+  the preset runs on them and the README says so.
 
 ## Brand-map page (`#brands`)
 
@@ -76,3 +263,19 @@ static site the same `labs.py` grades in the browser under Pyodide.
   once, host idle during decode). This app prices the same inference in
   watts, dB(A), and tokens per joule.
 - `DellPowerEdgeR760Thermal/` (:5203) — the engine this one extends.
+
+Under the playback controls, **Download CSV** saves the run on screen (one row per tick, units in the headers) and **Copy link to this moment** copies a `#run=` link that reopens this exact run at this tick.
+
+## Fan loop (DCI-098)
+
+The fan law here, `rpm += fan_kp × error` each tick, is an integral
+controller, not the proportional one it was first called: its ringing
+decays by √(1 − DT/τ) per tick whatever `fan_kp` is
+([`docs/spec_fan_loop.md`](../docs/spec_fan_loop.md)). `DeviceConfig.fan_controller` selects
+`"pi"` (a PI from `twinkit/fancontrol.py`, gain λ/ĝ with ĝ read from
+`steady_air_c`, the tick's `ambient + preheat + P·R / cool` with rpm free, under the quiet-mode ceiling, at the speed where the loop will settle) or `"pi-fixed"` (one fixed
+gain). The default stays `"integral"` and is left out of serialization, so
+every existing trace and golden digest is unchanged. `quiet-cost` rings 27 times under the default law and once under the scheduled PI, and its 7 s of throttling go to 0. In the two skin-governed scenarios (`undersized-charger`, `same-heat-different-hand`) the governor's hysteresis lets the scheduled PI rest at a different clamp level and a higher fan speed, costing up to 11.5% more fan energy; the fixed-gain PI does not. The PI
+constants are estimates and nothing here describes vendor firmware. The
+option is reachable through the API only; this app's build panel has no
+selector yet. Tests: `backend/tests/test_fan_loop.py`.

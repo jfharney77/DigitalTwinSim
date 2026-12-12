@@ -1,11 +1,14 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  CheckpointResponse,
   PoolAnatomy,
   RunResponse,
   Scenario,
   ScheduleResponse,
   ScenarioInfo,
+  PowerResponse,
+  TopologyResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -46,6 +49,48 @@ export async function fetchSchedule(
       : `&scenario=${encodeURIComponent(scenario)}`;
   const r = await apiFetch(url("/schedule") + which);
   if (!r.ok) throw new Error(`schedule ${r.status}`);
+  return r.json();
+}
+
+// The same day with each training workload's checkpoint interval set from
+// how often it is interrupted (DCI-104). The slider's positions are the mean
+// minutes a borrower runs before a reclaim; frontend/static.json lists the
+// same values so the hosted build has every one, and a backend test keeps
+// the three lists equal.
+export const BORROW_MEAN_CHOICES = [30, 60, 120, 250, 480, 960];
+export const DEFAULT_BORROW_MEAN = 250;
+
+export async function fetchCheckpointing(
+  borrowMean: number = DEFAULT_BORROW_MEAN,
+): Promise<CheckpointResponse> {
+  const r = await apiFetch(url("/checkpointing") + `&borrow_mean=${borrowMean}`);
+  if (!r.ok) throw new Error(`checkpointing ${r.status}`);
+  return r.json();
+}
+
+// The day placed by server (DCI-103). frontend/static.json lists every
+// value of the three parameters so the hosted build has each combination.
+export const TOPOLOGY_DAYS = ["day", "the-split-gang"];
+
+export async function fetchTopology(
+  day: string,
+  placement: string,
+  consolidate: boolean,
+): Promise<TopologyResponse> {
+  const q = `&day=${day}&placement=${placement}&consolidate=${consolidate ? "on" : "off"}`;
+  const r = await apiFetch(url("/topology") + q);
+  if (!r.ok) throw new Error(`topology ${r.status}`);
+  return r.json();
+}
+
+// The day under a power budget (DCI-128). static.json lists the same
+// budgets and policies; a backend test keeps them equal.
+export const BUDGET_CHOICES = [50, 60, 70, 80, 90, 100];
+export const POWER_POLICIES = ["marginal", "equal", "cap", "borrowers", "weighted"];
+
+export async function fetchPower(budgetPct: number, policy: string): Promise<PowerResponse> {
+  const r = await apiFetch(`${BASE}/power?budget_pct=${budgetPct}&policy=${policy}`);
+  if (!r.ok) throw new Error(`power ${r.status}`);
   return r.json();
 }
 

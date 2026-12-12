@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import math
 
+from . import buffer
 from .models import CongestionEpisode, DcqcnParams, EcnProfile, PfcParams
 
 MAX_SENDERS = 64
@@ -52,14 +53,26 @@ def xoff_kb(c_gbps: float, ports: int, pfc: PfcParams) -> float:
     """The largest static per-port XOFF threshold that is still lossless: if
     all P ports sit at XOFF and each then takes its headroom, the shared
     buffer is exactly full. X_off = (B_sh - P H) / P."""
-    if ports < 1:
-        raise ValueError("a switch has at least one port")
-    x = (pfc.shared_buffer_mb * 1000.0 - ports * headroom_kb(c_gbps, pfc)) / ports
-    if x <= 0:
-        raise ValueError(
-            f"{pfc.shared_buffer_mb} MB cannot give {ports} ports their headroom"
-        )
-    return x
+    return port_xoff_kb(c_gbps, ports, pfc)
+
+
+def pool_kb(c_gbps: float, ports: int, pfc: PfcParams) -> float:
+    """The shared pool B_s = B - P H the thresholds are cut from."""
+    return buffer.shared_pool(
+        pfc.shared_buffer_mb * 1000.0, ports, headroom_kb(c_gbps, pfc))
+
+
+def port_xoff_kb(
+    c_gbps: float, ports: int, pfc: PfcParams,
+    policy: str = "static", alpha: float = 1.0, hot: int = 1,
+) -> float:
+    """Per-port XOFF under the buffer policy (DCI-139). Static: the slice
+    above. Dynamic: alpha times the free pool with ``hot`` ingress ports
+    filling together, alpha B_s / (1 + alpha S)."""
+    return buffer.port_xoff(
+        policy, pfc.shared_buffer_mb * 1000.0, ports, headroom_kb(c_gbps, pfc),
+        alpha, hot,
+    )
 
 
 def reaction_cuts(n: int) -> int:
@@ -182,6 +195,8 @@ def episode(
     ingress_ports: int | None = None,
     ingress_gbps: float | None = None,
     throttled_share: float = 0.0,
+    policy: str = "static",
+    alpha: float = 1.0,
 ) -> CongestionEpisode:
     """One burst of ``n`` senders on a link of ``c_gbps``.
 
@@ -189,12 +204,14 @@ def episode(
     ``ingress_ports`` is how many of them the burst arrives through (default
     one per sender), each of rate ``ingress_gbps`` (default the link's). PFC
     fires iff the queue's share per ingress port passes XOFF, and those ports
-    stay paused until their share falls to XON."""
+    stay paused until their share falls to XON. ``policy`` and ``alpha``
+    choose how XOFF is cut from the shared buffer (DCI-139); under the
+    dynamic threshold the hot ports are the ingress ports."""
     ingress = n if ingress_ports is None else max(1, ingress_ports)
     in_gbps = c_gbps if ingress_gbps is None else ingress_gbps
     pts = trajectory(n, c_gbps, ecn, dcqcn)
     peak_t, peak = max(pts, key=lambda p: p[1])
-    xoff = xoff_kb(in_gbps, ports, pfc)
+    xoff = port_xoff_kb(in_gbps, ports, pfc, policy, alpha, ingress)
     xon = pfc.xon_fraction * xoff
     share = [(t, q / ingress) for t, q in pts]
     per_port = peak / ingress
@@ -233,14 +250,15 @@ def senders_until_pause(
     ingress_cap: int | None = None,
     ingress_gbps: float | None = None,
     max_senders: int = MAX_SENDERS,
+    policy: str = "static",
+    alpha: float = 1.0,
 ) -> int | None:
     """Smallest N whose burst fires PFC, or None if none up to the cap does.
     ``ingress_cap`` bounds the ingress ports (senders arriving over a leaf's
     uplinks share them)."""
     in_gbps = c_gbps if ingress_gbps is None else ingress_gbps
-    xoff = xoff_kb(in_gbps, ports, pfc)
-    for n in range(2, max_senders + 1):
-        ingress = n if ingress_cap is None else max(1, min(n, ingress_cap))
-        if incast_peak_kb(n, c_gbps, ecn, dcqcn) / ingress > xoff:
-            return n
-    return None
+    return buffer.first_pause(
+        policy, pfc.shared_buffer_mb * 1000.0, ports, headroom_kb(in_gbps, pfc),
+        alpha, lambda n: incast_peak_kb(n, c_gbps, ecn, dcqcn),
+        ingress_cap=ingress_cap, max_senders=max_senders,
+    )

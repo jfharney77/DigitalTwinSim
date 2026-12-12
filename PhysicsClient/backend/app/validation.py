@@ -213,4 +213,29 @@ def validate(scenario: Scenario) -> list[Validation]:
             source="estimate — spec 07's on-lap scenario",
         ))
 
+    # Rule 8 — a cap on what the hand feels needs to know the material.
+    if cfg.skin_cap_mode == "contact" and cfg.shell.palm_rest == "not-stated":
+        out.append(Validation(
+            rule_id="skin-cap-mode", level="warning",
+            message=(
+                "The skin cap is set on contact temperature, but the palm "
+                "rest's material is not stated, so there is no contact "
+                "temperature to compare. The cap acts on the surface "
+                "temperature, as in surface mode."
+            ),
+            source="contact temperature needs the shell's effusivity (constants.py, SHELL_MATERIALS)",
+        ))
+    elif cfg.skin_cap_mode == "contact" and laptop:
+        out.append(Validation(
+            rule_id="skin-cap-mode", level="warning",
+            message=(
+                "The skin cap is set on what the hand feels in a short "
+                "touch of the palm rest, using this model's single 46 °C. "
+                "No touch-temperature standard's limit table is applied. "
+                "A long contact, and a laptop on a lap, feel the surface "
+                "temperature itself."
+            ),
+            source="estimate — one cap for every material until IEC 62368-1 and ISO 13732-1 are read first-hand",
+        ))
+
     return out

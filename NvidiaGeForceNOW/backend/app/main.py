@@ -11,7 +11,9 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY, STREAM_INTRO, STREAM_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import arithmetic
+from .jitter import PATHS, jitter_response
 from .leveling import leveled, leveled_all
+from .models import JitterResponse
 from .models import CatalogCategory, Scenario, StackAnatomy, StreamResponse, UseCase
 from .scenarios import HEALTHY, SCENARIOS, TRACES
 from .tour import TOUR_RESPONSE
@@ -54,6 +56,23 @@ def get_stream(
         ),
         level,
     )
+
+
+@app.get("/api/jitter", response_model=JitterResponse)
+def get_jitter(
+    level: int = Level,
+    path: str = Query("none", description="none, wired or wifi-busy"),
+) -> JitterResponse:
+    """The receiver's jitter buffer sized from the path (DCI-140): the sizing
+    table, the degrade window's jitter terms, the adaptive estimator on a
+    seeded series, and the happy path run with this path's buffer.
+    ``/api/stream`` is unchanged; ``path=none`` here is the same trace."""
+    if path not in PATHS:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown path {path!r}; one of {', '.join(PATHS)}",
+        )
+    return leveled(jitter_response(path), level)
 
 
 @app.get("/api/scenarios", response_model=list[Scenario])

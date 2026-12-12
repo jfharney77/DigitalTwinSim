@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -655,4 +642,24 @@ select:hover {
 }
 .app.dell .scenario-summary a {
   color: var(--dell-blue);
+}
+
+/* --- The gate layers on the rack map (DCI-146) --- */
+/* Below 420 px the fourteen undrawn rungs are one bar with the count beside it. */
+.rack-rungs-bar {
+  display: none;
+}
+@media (max-width: 420px) {
+  .rack-rungs-rest {
+    display: none;
+  }
+  .rack-rungs-bar {
+    display: inline;
+  }
+}
+.tour-stage .rack-gate g {
+  transition: opacity 0.6s ease, transform 0.8s ease;
+}
+.tour-reduced .rack-gate g {
+  transition: opacity 0.3s linear;
 }

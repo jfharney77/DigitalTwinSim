@@ -6,6 +6,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { ClusterView } from "./components/ClusterView";
 import { ClusterControls } from "./components/ClusterControls";
 import { ClusterCounters } from "./components/ClusterCounters";
+import { ProtectionPanel } from "./components/ProtectionPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -406,6 +407,9 @@ export function App() {
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {state && ["failure", "rebuild", "rebalanced"].includes(state.phase) && (
+                <ProtectionPanel />
               )}
               <TraceViz
                 viz={viz}

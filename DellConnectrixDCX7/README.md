@@ -157,3 +157,36 @@ trade coverage of the 64-port blade; the URLs are in the anatomy `sources`.
 The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
 
 - `fc-sfp-transceiver`: A generic Fibre Channel SFP+ optical transceiver (a QLogic-branded 16 Gb/s part, not Dell's). Every port on a director's port blade takes a module like this one, and the fibre plugs into the module. Credit: Antonio Kless · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:QLogic_FC_transceiver_2.jpg).
+
+## Slow drain from credits (DCI-148)
+
+`GET /api/fabric` still plays the constant slow-drain model (an illustrative
+700,000 µs/s stall, the victim at 9 Gb/s, full recovery at quarantine), byte
+for byte. `GET /api/slowdrain?scenario=slow|stuck` serves the same trace with
+the last three steps derived from buffer-to-buffer credits, and the trace
+page shows it beside the constant figures on those steps ("The same step,
+worked out from credits"). Changing the nominal trace is left to the owner.
+
+- Derivations: [`spec_slowdrain.md`](spec_slowdrain.md). Closed forms:
+  `backend/app/slowdrain.py`; the credit trace: `backend/app/credits_trace.py`
+  (both pure). Frame-level check: `scripts/slowdrain_tables.py` (21 rows,
+  all within 3 %; the backend tests run it at 20 ms).
+- **Coupling.** Everyone sharing a full credit pool with a slow device runs at
+  its drain over its demand: with the engine's own numbers the victim gets
+  **3 Gb/s, not 9** (900,000 µs/s). The engine's 700,000 matches a 3 Gb/s
+  drain, not its own 1.
+- **First hop.** The victim shares the PowerStore port with the slow host, so
+  quarantine (which acts past the first hop) leaves it at 3 Gb/s; only the
+  array offering the slow host no more than it drains gives it 30 back. A
+  victim meeting the slow host only on a shared VC is whole after quarantine.
+- **Two regimes, two signals.** Slow: nothing discarded, frames wait ~34 µs.
+  Stuck: frames leave only by hold-time discard, 16 a second at 500 ms with 8
+  credits. host-h3's port is at zero transmit credit 98.3 % of the time,
+  host-h2's never; a throughput-drop alarm flags both flows below demand.
+- Estimates: 57.8 Gb/s line rate (not re-read), 8 F_Port credits and a 500 ms
+  edge hold time (search excerpts only; the Fabric OS guide mirrors refused to
+  open: https://www.manualowl.com/m/Dell/Brocade-G620/Manual/591647?page=133
+  and https://www.manualowl.com/m/Dell/Brocade-G620/Manual/591648?page=175,
+  search excerpts, not opened), a 2.5 µs zero-credit tick, demand-proportional
+  interleave (assumption A1), backplane VCs keyed by destination and the VC
+  arbiter (this twin's reading).

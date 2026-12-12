@@ -137,3 +137,95 @@ The limits are `cpu_throttle_c` (98 °C) and `gpu_throttle_c` (92 °C) in
 with `throttle_warn_margin_c` (8 K, a display choice). `frontend/src/margin.ts`
 computes one `Margin` object per part; the instrument bar draws its `used`
 fraction and the map ring its `remaining` fraction, and `used + remaining = 1`.
+
+# Aisle mode: where recirculation comes from (DCI-078)
+
+`Environment.recirculation_mode = "aisle"` (default `"fixed"`) replaces the
+recirculation dial with a pressure and flow balance of one contained cold
+aisle. The balance is `twinkit/aisle.py`; its derivation, the uniqueness
+and monotonicity proofs and the recomputed worked table are in
+[`spec_aisle.md`](spec_aisle.md). It is a lumped single-pressure model of an
+aisle, a mental model and not CFD, and the instruments say so beside every
+recirculation figure.
+
+## How the engine uses it
+
+The R760 stands for a row of `row_servers` identical servers.
+
+- **Supply.** `Q_c = supply_ratio × row_servers × 6 fans × CFM per fan`
+  (converted to m³/s): the cooling units' air as a fraction of what the
+  row's fans move at 100% rpm in free air. At `supply_ratio ≥ 1` the aisle
+  can never be starved, because no fan speed pulls more than that.
+- **Fan curve.** `Q_nom` is the row's free-delivery flow at 100% rpm with
+  this server's live fans and impedance (drive and DIMM penalties, blocked
+  intake), `ω = rpm / 100`, and the shut-off pressure at full speed is
+  `aisle_fan_shutoff_pa`. So at `p = 0` the servers pull exactly the
+  engine's own airflow.
+- **Each tick**, before the powers: the row's heat is `row_servers ×` the
+  heat this server's air carried on the previous tick (`air_heat_w`, so PSU
+  loss stays outside, as everywhere in the engine); the aisle is solved at
+  this tick's fan speed; the inlet is the aisle's mixed inlet; and the
+  server's mass flow and CFM are scaled by `Q_s / (ω Q_nom) = √(1 + p/(a ω²))`,
+  the flow its fans deliver against the aisle pressure. The one-tick lag on
+  the heat is the same lag the dial has on the exhaust.
+- **The fan controller is unchanged.** It still integrates the die
+  temperature error. That is how the loop closes: a starved aisle warms the
+  inlet, the die warms, the fans speed up, and everything extra they pull is
+  exhaust.
+- **Resting speeds.** Whenever the settings change (workload, fans alive,
+  throttle clamp, supply, gaps, row size, inlet, blockage, altitude), the
+  engine searches the steady fan speeds the controller can rest at
+  (`aisle_stable_speeds`, `spec_aisle.md` §5.2). Two or more set
+  `aisle_bistable` and log it once.
+- **A dark server** stands for a dark row: no heat, no fans, the inlet is
+  the supply and the whole supply leaks out as bypass.
+
+The trace of an aisle-mode run is `AisleSimState` (or `SpareAisleSimState`
+with hot spare): `SimState` plus `aisle_pressure_pa`, `recirc_pct`,
+`recirc_m3s`, `bypass_m3s`, `aisle_supply_m3s`, `aisle_server_m3s` and
+`aisle_bistable` (on the wire the `_m3s` fields are `...M3S`). A fixed-mode
+run emits plain `SimState`, and `Environment` omits the four aisle settings
+from its serialization while they are all at their defaults, so every
+fixed-mode answer kept its golden digest.
+
+## What is tested
+
+`twinkit/tests/test_aisle.py`: the unique root for 10,000 random parameter
+sets with residual below 10⁻⁹ m³/s; `T_out = T_s + P/(ρc_pQ_c)` to 10⁻⁹ K in
+the starved branch at any ω; the closed form equals the mixing computation;
+`T_in` nondecreasing in ω; the seven table rows to the printed precision;
+the least operating point equals the first fixed point the grid finds.
+`backend/tests/test_aisle_mode.py`: fixed mode untouched; with
+`supply_ratio ≥ 1` the recirculation is 0 on every tick of every preset and
+workload, with a fan killed and the intake blocked; each tick's inlet is the
+balance of the previous tick's heat; the settled exhaust is the closed form;
+the aisle mass balance on every tick; the guided scenario's narration
+numbers; bistability reported where the scan finds it.
+
+## Sourced figures and estimates
+
+| Figure | Value | Basis |
+|---|---|---|
+| Fan shut-off at 100% rpm, one server | 150 Pa | estimate. Siddarth et al., ITHERM 2018, measured flow reversal in a 60 mm server fan above 0.61 inH2O (152 Pa); no R760 figure is published |
+| Discharge coefficient of the gaps | 0.61 | estimate: the sharp-edged orifice range 0.6 to 0.63 (Wikipedia, "Orifice plate"), applied to gaps that are not sharp-edged orifices |
+| Default leak area for a row of 20 | 0.03 m² | estimate sized from Arghode's ~10% bypass at 6.2 Pa, as reported by Tatchell-Evans et al., Applied Energy 186 (2017), which also gives 2 to 20 Pa as the aisle pressures recommended in white papers and up to 20% bypass through racks |
+| Row size | 20 | estimate: about twenty 2U servers in a 42U rack |
+| Supply ratio reference | the row's free-air flow at 100% rpm | model definition |
+| Servers raise fan speed against aisle pressure | qualitative | Moss and Curtis, "IT Equipment Response to External Pressure", Dell white paper, 2009: fan speed is the response, a speed change shifts the fan curve up and to the right, and a tightly contained rack's pressure "can exacerbate the amount of recirculation" (https://i.dell.com/sites/csdocuments/Business_solutions_whitepapers_Documents/en/us/equipment-response-pressure.pdf) |
+
+## Where it differs from the spec
+
+- `supply_ratio` is measured against the row's free-air flow at **full**
+  fan speed, not against a design flow at a design rise. The acceptance line
+  "with `supply_ratio ≥ 1`, recirculation is 0 on every tick" only holds for
+  a reference no fan speed can exceed. Typical operating ratios are
+  therefore 0.4 to 0.7, and the guided scenario steps 0.60 → 0.42 where the
+  spec wrote 1.07 → 0.78.
+- The R760's controller integrates die temperature; it is not a static map
+  of inlet temperature, so bistability is a search over its resting speeds
+  (`spec_aisle.md` §5.2), not a grid of `Φ(ω) − ω`.
+- With a flow-source supply an oversupplied, nearly sealed aisle holds tens
+  of pascals (47 Pa at 0.60 and 0.01 m² in the guided scenario), above the 2
+  to 20 Pa Tatchell-Evans cite. That pressure pushes air through the servers
+  and lets their fans idle. A real cooling unit would not hold it; the
+  number is the model's, and the follow-up is a fan curve for the supply.

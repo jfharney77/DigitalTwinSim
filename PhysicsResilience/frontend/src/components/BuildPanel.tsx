@@ -1,4 +1,5 @@
-import type { ConfigPreset, ResilienceConfig, Validation } from "../types";
+import { ORDER_OPTIONS, illustrativeSystems, needChoices, scaleSystems } from "../restore";
+import type { ConfigPreset, ResilienceConfig, RestoreOrder, System, Validation } from "../types";
 
 const PRODUCT_LABEL: Record<ResilienceConfig["product"], string> = {
   powerprotect: "PowerProtect · vault",
@@ -29,7 +30,33 @@ export function BuildPanel({
   onChange: (c: ResilienceConfig) => void;
   onPreset: (p: ConfigPreset) => void;
 }) {
-  const set = (patch: Partial<ResilienceConfig>) => onChange({ ...config, ...patch });
+  const set = (patch: Partial<ResilienceConfig>) => {
+    const next = { ...config, ...patch };
+    // The systems' sizes follow the estate, so the list always fits it.
+    if (config.systems && patch.estateTb !== undefined && patch.estateTb !== config.estateTb) {
+      next.systems = scaleSystems(config.systems, config.estateTb, patch.estateTb);
+    }
+    onChange(next);
+  };
+  // "One block" takes both keys off the config, which is the body the
+  // engine was always sent; an order puts the systems there.
+  const setOrder = (value: string) => {
+    if (value === "one-block") {
+      const { systems: _systems, restoreOrder: _order, ...rest } = config;
+      onChange(rest);
+    } else {
+      onChange({
+        ...config,
+        systems: config.systems ?? illustrativeSystems(config.estateTb),
+        restoreOrder: value as RestoreOrder,
+      });
+    }
+  };
+  const setSystem = (id: string, patch: Partial<System>) =>
+    onChange({
+      ...config,
+      systems: (config.systems ?? []).map((s) => (s.id === id ? { ...s, ...patch } : s)),
+    });
   const problems = validations.filter((v) => v.level !== "ok");
   const p = config.product;
 
@@ -89,6 +116,64 @@ export function BuildPanel({
               onChange={(e) => set({ restoreGbps: +e.target.value })}
             />
           </Row>
+          <Row label="Restore order">
+            <select
+              className="ro-order"
+              value={config.systems ? config.restoreOrder ?? "as-planned" : "one-block"}
+              onChange={(e) => setOrder(e.target.value)}
+            >
+              <option value="one-block">One block (everything at the end)</option>
+              {ORDER_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </Row>
+          {config.systems && (
+            <div className="ro-systems">
+              <div className="mini">
+                Cost per hour down is your input, on a relative scale. The
+                sizes and costs below are illustrative and describe no
+                real company.
+              </div>
+              {config.systems.map((sys) => (
+                <div key={sys.id} className="ro-edit mini" data-system={sys.id}>
+                  <span className="ro-edit-name">
+                    {sys.name} · {sys.tb.toFixed(sys.tb >= 10 ? 0 : 1)} TB
+                  </span>
+                  <label>
+                    cost/h
+                    <input
+                      type="number"
+                      min={0}
+                      max={1000000}
+                      step={1}
+                      value={sys.costPerH}
+                      aria-label={`Your cost per hour while ${sys.name} is down`}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        if (!Number.isNaN(v) && v >= 0) setSystem(sys.id, { costPerH: v });
+                      }}
+                    />
+                  </label>
+                  <label>
+                    after
+                    <select
+                      value={sys.needs[0] ?? ""}
+                      aria-label={`What must be back before ${sys.name}`}
+                      onChange={(e) =>
+                        setSystem(sys.id, { needs: e.target.value ? [e.target.value] : [] })
+                      }
+                    >
+                      <option value="">nothing</option>
+                      {needChoices(config.systems ?? [], sys.id).map((o) => (
+                        <option key={o.id} value={o.id}>{o.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              ))}
+            </div>
+          )}
           <Row label="Detection">
             <select
               value={config.detection || p === "cyberdetect" ? "on" : "off"}

@@ -21,6 +21,12 @@ export interface RackConfig {
   upsNameplateWh: number;
   upsAgeYears: number;
   startChargePct: number;
+  // Opt-in physics (DCI-088, DCI-093, DCI-113); absent means the default.
+  harmonics?: "off" | "pf-consistent" | "class-d-limit";
+  batteryModel?: "linear" | "kibam";
+  breakerModel?: "i2t" | "thermal";
+  breakerPreloadPct?: number | null;
+  generator?: Record<string, number> | null;
 }
 
 export interface Environment {
@@ -88,6 +94,24 @@ export interface SimState {
   actualRuntimeMin: number;
   selfTested: boolean;
   regionWatts: Record<string, number>;
+  // Opt-in physics: present only when the scenario turns it on.
+  // DCI-088 harmonics.
+  neutralRmsAmps?: number;
+  neutralTriplenAmps?: number;
+  thdPct?: number;
+  kFactor?: number;
+  // DCI-093 kinetic battery and generator.
+  cellVoltage?: number;
+  batteryCurrentA?: number;
+  availableChargePct?: number;
+  boundChargePct?: number;
+  maxPowerW?: number;
+  generatorState?: string;
+  // DCI-113 thermal breaker, per phase.
+  breakerTheta?: Record<Phase, number>;
+  tripEtaS?: Record<Phase, number | null>;
+  meanAmps60s?: Record<Phase, number>;
+  rmsAmps60s?: Record<Phase, number>;
 }
 
 export interface LogEntry {
@@ -105,6 +129,9 @@ export interface Summary {
   trippedPhases: Phase[];
   rackWentDark: boolean;
   darkReason: string;
+  runtimeLinearMin?: number;
+  runtimeKibamMin?: number;
+  rideThroughMarginS?: number;
 }
 
 export interface SimResponse {
@@ -174,4 +201,23 @@ export interface ConstantInfo {
 
 export interface ConstantsResponse {
   constants: Record<string, ConstantInfo>;
+}
+
+// DCI-069: the phase-balance planner's answer (backend/app/planner.py).
+export interface PlanRung {
+  moves: [number, Phase, Phase][]; // slot index, from, to
+  neutralAmps: number;
+  worstPhasePct: number;
+  feasible: boolean;
+}
+
+export interface PlanResponse {
+  rungs: PlanRung[]; // rungs[0] is the rack as it stands
+  anyFeasible: boolean;
+  planningWatts: number[];
+  peakTotalW: number;
+  lineAmps: number;
+  lineW: number;
+  ceilingW: number;
+  usesPeak: boolean;
 }

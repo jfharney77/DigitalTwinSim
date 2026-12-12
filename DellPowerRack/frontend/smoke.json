@@ -38,6 +38,59 @@
       }
     },
     {
+      "hash": "#step=0",
+      "name": "step-0-nothing-made",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".factory-seal",
+        ".rack-ledger",
+        ".rack-ledger-zero"
+      ],
+      "text": [
+        "0 made at factory \u00b7 0 on site",
+        "in-rack work on site: 0"
+      ]
+    },
+    {
+      "hash": "#step=1",
+      "name": "step-1-factory-threads",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".factory-seal",
+        ".rack-ledger[data-rack='network']"
+      ],
+      "text": [
+        "20 made at factory \u00b7 0 on site",
+        "36 made at factory \u00b7 0 on site",
+        "14 made at factory \u00b7 0 on site"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7-ledger",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".factory-seal-tested",
+        ".factory-seal-text",
+        ".rack-ledger-zero"
+      ],
+      "text": [
+        "Tested at factory",
+        "20 made at factory \u00b7 3 on site",
+        "36 made at factory \u00b7 3 on site",
+        "14 made at factory \u00b7 2 on site",
+        "in-rack work on site: 0"
+      ]
+    },
+    {
       "hash": "#step=9",
       "name": "step-9",
       "svg": true,

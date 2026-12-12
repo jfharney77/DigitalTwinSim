@@ -1,5 +1,14 @@
 import type { Connection, RegionKind, TrayAnatomy, TrayRegion } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
+import {
+  LABEL_SIZE,
+  disturbedLabel,
+  ghostPaths,
+  loosePaths,
+  mateState,
+  strandCount,
+} from "../ghostLayout";
+import type { GhostCount, GhostPath } from "../ghostLayout";
 
 // Data-driven tray renderer: draws whatever regions the backend sends, so a
 // different module list is data (anatomy.py), not code. Three things are
@@ -11,9 +20,61 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 // the outline come from its `edge` connections: rack mates at the rear,
 // network cables at the front. With a `mated` set, each is drawn heavy once
 // the trace has made it.
+//
+// DCI-111 adds what is not there. With `ghosts` (the engine's `cfGhosts`) the
+// map draws the cabled counterfactual as faint dashed strands, one per cable
+// and one per hose the same modules would need, and never as part of this
+// tray: dashed, low opacity, behind the mate marks, and named in the legend.
+// Their routing is stylised (ghostLayout.ts); the count and the two ends are
+// the engine's. With `unverified` a made mate is hollow until the tray test
+// has covered it, and the mates a swap remade carry an amber ring.
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 const CABLE = "#c9a94f"; // faceplate cables: real cables, drawn in their own colour
+const COOLANT = "#4fb3c9"; // a made liquid mate, and a counterfactual hose
+// twin-ui's warning hue as it reads on a dark surface (--dell-warning, dark
+// theme). The map's own fill is dark in both themes, so the value is fixed.
+const WARNING = "#e3b34a";
+const MAP_FILL = "#0d1420";
+const GHOST_OPACITY = 0.25;
+const GHOST_DISTURBED_OPACITY = 0.6;
+// Cables and hoses differ in dash shape as well as hue.
+const GHOST_DASH = { cable: "1.6 0.8", hose: "0.8 0.6" } as const;
+export const REMADE_TITLE = "remade in the swap, not yet re-verified";
+export const GHOST_LEGEND = "dashed: what a cabled tray would need here (not built)";
+
+// The legend chip under the map. Kept beside the drawing it explains.
+export function GhostLegend() {
+  const swatch = (kind: "cable" | "hose") => (
+    <svg className="ghost-swatch" viewBox="0 0 8 2" width={32} height={8} aria-hidden="true">
+      <line
+        className={`ghost-strand ghost-${kind}`}
+        x1={0}
+        y1={1}
+        x2={8}
+        y2={1}
+        stroke={kind === "cable" ? CABLE : COOLANT}
+        strokeWidth={0.5}
+        strokeDasharray={GHOST_DASH[kind]}
+      />
+    </svg>
+  );
+  return (
+    <p className="ghost-legend">
+      <span className="ghost-chip">
+        {swatch("cable")}
+        {swatch("hose")}
+        {GHOST_LEGEND}
+      </span>
+      <span className="ghost-legend-note">
+        Gold is a cable, teal a hose. The count and the two ends are the
+        model's; the route is not NVIDIA's. A hollow mark is a blind mate made
+        and not yet tested, a filled one is verified, and an amber ring is a
+        mate {REMADE_TITLE}.
+      </span>
+    </p>
+  );
+}
 
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
 const KINDS: readonly RegionKind[] = ["midplane", "compute", "network", "dpu", "power", "liquid", "rackpower", "rackspine", "rackcoolant", "fabric"];
@@ -63,6 +124,10 @@ export function TrayView({
   onHover,
   camera: tourCamera,
   regionLook,
+  ghosts,
+  disturbedGhosts,
+  unverified,
+  remade = false,
 }: {
   anatomy: TrayAnatomy;
   active?: Set<string>;
@@ -78,6 +143,15 @@ export function TrayView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // The cabled counterfactual at this step (`cfGhosts`), and the serviced
+  // module's share of it while a swap is counted (`cfGhostsDisturbed`).
+  ghosts?: GhostCount[];
+  disturbedGhosts?: GhostCount[];
+  // Internal mates made since the last tray test (`unverifiedMates`), and
+  // whether a service action remade them. Without `unverified` a made mate
+  // is drawn made, as on the anatomy page.
+  unverified?: Set<string>;
+  remade?: boolean;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -120,12 +194,41 @@ export function TrayView({
     return s && t ? { s, t } : null;
   };
 
+  // The counterfactual's strands. A disturbed join still in the ledger is
+  // drawn in place and brighter; one whose module is out is drawn loose,
+  // beside the bay it came from.
+  const inPlace = ghosts ? ghostPaths(anatomy, ghosts) : [];
+  const here = new Set((ghosts ?? []).map((g) => g.connection));
+  const swap = disturbedGhosts ?? [];
+  const swapIds = new Set(swap.map((g) => g.connection));
+  const loose = loosePaths(anatomy, swap.filter((g) => !here.has(g.connection)));
+  const swapLabel = swap.length ? disturbedLabel(anatomy, swap, loose.length) : null;
+  const strand = (p: GhostPath, bright: boolean, isLoose: boolean) => (
+    <polyline
+      key={`${isLoose ? "loose" : "in"}:${p.id}`}
+      className={`ghost-strand ghost-${p.kind}${bright ? " ghost-disturbed" : ""}${isLoose ? " ghost-loose" : ""}`}
+      points={p.points.map((pt) => `${pt.x + MARGIN},${pt.y + MARGIN}`).join(" ")}
+      fill="none"
+      stroke={p.kind === "cable" ? CABLE : COOLANT}
+      strokeWidth={0.22}
+      strokeDasharray={GHOST_DASH[p.kind]}
+      strokeOpacity={
+        (bright ? GHOST_DISTURBED_OPACITY : GHOST_OPACITY) * (regionLook?.(p.module).opacity ?? 1)
+      }
+    />
+  );
+
   return (
     <MapFrame map={a11yMap}>
     <svg
       {...a11yMap.svgProps}
       viewBox={viewBox}
-      aria-label={`${anatomy.name}: one compute tray, its midplane and the rack services at its edge`}
+      aria-label={
+        `${anatomy.name}: one compute tray, its midplane and the rack services at its edge` +
+        (ghosts
+          ? `. Dashed lines are not parts of this tray: they are the ${strandCount(ghosts, "cable")} cables and ${strandCount(ghosts, "hose")} hoses the same modules would need if cabled. Their routes are stylised; only the count and the two ends are meant.`
+          : "")
+      }
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -134,7 +237,7 @@ export function TrayView({
         width={W - 1}
         height={H - 1}
         rx={1.5}
-        fill="#0d1420"
+        fill={MAP_FILL}
         stroke="#1f2935"
         strokeWidth={0.6}
       />
@@ -268,6 +371,32 @@ export function TrayView({
           </g>
         );
       })}
+      {(inPlace.length > 0 || loose.length > 0 || swapLabel) && (
+        <g
+          className="tray-ghost"
+          pointerEvents="none"
+          data-cables={inPlace.filter((p) => p.kind === "cable").length}
+          data-hoses={inPlace.filter((p) => p.kind === "hose").length}
+          data-loose={loose.length}
+        >
+          {inPlace.map((p) => strand(p, swapIds.has(p.connection), false))}
+          {loose.map((p) => strand(p, true, true))}
+          {swapLabel && (
+            <text
+              className="ghost-label"
+              x={swapLabel.x + MARGIN}
+              y={swapLabel.y + MARGIN}
+              textAnchor={swapLabel.anchor}
+              fill="#aab8cc"
+              fontSize={LABEL_SIZE}
+              letterSpacing={0.1}
+              opacity={regionLook?.(swapLabel.module).opacity ?? 1}
+            >
+              {swapLabel.text}
+            </text>
+          )}
+        </g>
+      )}
       {anatomy.connections
         .filter((c) => c.scope === "internal")
         .map((c, _i, internal) => {
@@ -276,24 +405,49 @@ export function TrayView({
           // This module's mates to the same target, in ledger order.
           const mine = internal.filter((o) => o.source === c.source && o.target === c.target);
           const m = mateMark(e.s, e.t, mine.indexOf(c), mine.length);
-          const isMade = mated?.has(c.id) ?? false;
+          const state = mateState(c.id, mated, unverified, remade);
+          const isMade = state !== "open";
+          // Hollow until the tray test has covered it: made, not yet proven.
+          const isHollow = state === "unverified" || state === "remade";
           // A liquid mate keeps the coolant colour once made, so the two
           // kinds of join can be told apart without a legend.
-          const madeColour = c.carrier === "fluid" ? "#4fb3c9" : "var(--accent)";
+          const madeColour = c.carrier === "fluid" ? COOLANT : "var(--accent)";
           return (
-            <rect
-              key={c.id}
-              className={isMade ? "blind-mate blind-mate-made" : "blind-mate"}
-              x={m.x + MARGIN}
-              y={m.y + MARGIN}
-              width={m.w}
-              height={m.h}
-              rx={0.3}
-              fill={isMade ? madeColour : "#0d1420"}
-              stroke={isMade ? madeColour : "#5a6b82"}
-              strokeWidth={0.2}
-              pointerEvents="none"
-            />
+            <g key={c.id}>
+              {state === "remade" && (
+                <rect
+                  className="mate-ring"
+                  x={m.x + MARGIN - 0.55}
+                  y={m.y + MARGIN - 0.55}
+                  width={m.w + 1.1}
+                  height={m.h + 1.1}
+                  rx={0.7}
+                  fill="none"
+                  stroke={WARNING}
+                  strokeWidth={0.3}
+                  pointerEvents="stroke"
+                >
+                  <title>{REMADE_TITLE}</title>
+                </rect>
+              )}
+              <rect
+                className={
+                  "blind-mate" +
+                  (isMade ? " blind-mate-made" : "") +
+                  (isHollow ? " blind-mate-unverified" : "") +
+                  (state === "verified" && unverified ? " blind-mate-verified" : "")
+                }
+                x={m.x + MARGIN}
+                y={m.y + MARGIN}
+                width={m.w}
+                height={m.h}
+                rx={0.3}
+                fill={isMade && !isHollow ? madeColour : MAP_FILL}
+                stroke={isMade ? madeColour : "#5a6b82"}
+                strokeWidth={isHollow ? 0.3 : 0.2}
+                pointerEvents="none"
+              />
+            </g>
           );
         })}
       {/* Orientation: front at the left, the rack at the right. */}

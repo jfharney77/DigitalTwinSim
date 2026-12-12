@@ -187,3 +187,68 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- DCI-120: what a person hears (GET /api/listener) ---
+
+export type RoomId = "hard" | "treated" | "free";
+
+export interface Listener {
+  distanceM: number;
+  room: RoomId;
+  towers: number;
+}
+
+export interface RoomOffset {
+  distanceM: number;
+  offsetDb: number;
+}
+
+export interface RoomModel {
+  id: RoomId;
+  name: string;
+  basis: string;
+  lengthM: number | null;
+  widthM: number | null;
+  heightM: number | null;
+  surfaceM2: number | null;
+  absorption: number | null;
+  roomConstantM2: number | null;
+  criticalDistanceM: number | null;
+  offsets: RoomOffset[];
+}
+
+export interface ListenerStep {
+  step: number;
+  phase: DayPhase;
+  soundMode: "silent" | "idle" | "operating" | "unpublished";
+  soundBels: number | null;
+  dellBystanderDba: number | null;
+  soundAtListenerDba: number | null;
+  directDba: number | null;
+  reverberantDba: number | null;
+  tableDba: number[][];
+}
+
+export interface BystanderCheck {
+  column: string;
+  state: string;
+  soundBels: number;
+  freeFieldDba: number;
+  dellDba: number;
+  differenceDb: number;
+  fits: boolean;
+}
+
+export interface ListenerResponse {
+  listener: Listener;
+  room: RoomModel;
+  rooms: RoomModel[];
+  steps: ListenerStep[];
+  stepBackGainDb: number;
+  treatmentGainDb: number;
+  secondTowerDb: number;
+  check: BystanderCheck[];
+  checkToleranceDb: number;
+  notes: string[];
+  sources: SourceLink[];
+}

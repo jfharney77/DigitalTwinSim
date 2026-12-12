@@ -8,16 +8,36 @@
         ".phase",
         ".poweron-desc",
         ".tw-traceviz .tw-tl",
-        ".tw-traceviz .tw-charts"
+        ".tw-traceviz .tw-charts",
+        ".placement-panel .placement-bar"
       ],
       "text": [
         "Telemetry",
-        "Beside the desk, dark"
+        "Beside the desk, dark",
+        "Fill the HBM by bytes read per token"
       ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
         "times": 3
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "placement",
+      "svg": true,
+      "visible": [
+        ".placement-panel",
+        ".placement-rate"
+      ],
+      "text": [
+        "Fill the HBM by bytes read per token",
+        "52.3"
+      ],
+      "play": {
+        "click": "label:has-text('KV in LPDDR5X') input",
+        "watch": ".placement-rate",
+        "times": 1
       }
     },
     {
@@ -28,7 +48,7 @@
         ".phase"
       ],
       "text": [
-        "The model is mapped into one address space — nothing copied"
+        "The model is mapped into one address space \u2014 nothing copied"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -46,7 +66,7 @@
         ".flowpath-layer .flowpath"
       ],
       "text": [
-        "Decode — tokens stream",
+        "Decode \u2014 tokens stream",
         "GPU reads of weights held in LPDDR5X"
       ]
     },
@@ -56,7 +76,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell Pro Max with GB300 · deskside AI workstation",
+        "Dell Pro Max with GB300 \u00b7 deskside AI workstation",
         "Sources"
       ]
     },
@@ -103,7 +123,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "The model is mapped into one address space — nothing copied",
+        "The model is mapped into one address space \u2014 nothing copied",
         "One address space, nothing copied"
       ],
       "play": {

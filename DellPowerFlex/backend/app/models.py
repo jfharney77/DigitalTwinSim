@@ -158,6 +158,37 @@ class ClusterState(CamelModel):
     cycle_cost: int = 1
 
 
+class ProtectionRow(CamelModel):
+    """One protection scheme at a node count (DCI-114). ``legal`` is False
+    below the scheme's minimum, and ``refusal`` then quotes Dell."""
+
+    scheme: str
+    label: str
+    nodes: int
+    legal: bool
+    refusal: str = ""
+    usable_percent: float = 0.0
+    # Of the raw capacity, the usable share one spare node's worth holds back.
+    spare_percent: float = 0.0
+    rebuild_read_tb: int = 0
+    rebuild_minutes: float = 0.0
+    failures_to_loss: int = 0
+    loss_probability: float = 0.0
+
+
+class ProtectionResponse(CamelModel):
+    """``GET /api/protection?nodes=``: mirroring against 2+2 and 8+2 for one
+    node failure. Sizes, rates and failure odds are illustrative."""
+
+    nodes: int
+    node_tb: int
+    rebuild_gb_s: float
+    node_afr: float
+    strip_kib: int
+    rows: list[ProtectionRow]
+    note: str
+
+
 class ClusterResponse(CamelModel):
     trace: list[ClusterState]
     # Optional drawing declarations (twinkit.viz): which trace fields the

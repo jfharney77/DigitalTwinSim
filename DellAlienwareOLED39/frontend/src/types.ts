@@ -96,6 +96,12 @@ export interface SessionState {
   pixelShiftActive: boolean;
   compensationRunning: boolean;
   compensationCycles: number;
+  // DCI-143: the aging model's judgement (the nit-hour ledger stays).
+  zoneDamage: Record<string, number>;
+  zoneHeadroomLeft: Record<string, number>;
+  zoneDeficit: Record<string, number>;
+  visibleBurnIn: boolean;
+  yearsToLimit: number | null;
   emissionWh: number;
   wallWh: number;
   elapsedSeconds: number;
@@ -154,4 +160,56 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+}
+
+// DCI-143: GET /api/aging, the years-of-hud scenario and the model's tables.
+export interface AgingZoneStep {
+  step: number;
+  years: number;
+  label: string;
+  event: "start" | "year" | "limit" | "visible";
+  zoneNits: Record<string, number>;
+  zoneDamage: Record<string, number>;
+  zoneHeadroomLeft: Record<string, number>;
+  zoneDeficit: Record<string, number>;
+  zoneDrive: Record<string, number>;
+  zoneLedgerFraction: Record<string, number>;
+  visibleBurnIn: boolean;
+  firstLimitZone: string | null;
+  cycleCost: number;
+}
+
+export interface AgingLifeRow {
+  nits: number;
+  linearHours: number;
+  hoursN15: number;
+  hoursN17: number;
+  hoursN19: number;
+}
+
+export interface AgingResponse {
+  id: string;
+  title: string;
+  hoursPerDay: number;
+  hudZone: string;
+  hudNits: number;
+  sceneNits: number;
+  panelC: number;
+  hudSceneRatio: number;
+  linearHudSceneRatio: number;
+  hudYearsToLimit: number;
+  hudYearsToVisible: number;
+  hudYearsToVisibleWithShift: number;
+  sceneYearsToLimit: number;
+  linearHudYears: number;
+  postLimitHours: number;
+  compensationCost: number;
+  warmLifeFactor: number;
+  tandemFactor: number;
+  steps: AgingZoneStep[];
+  lifeTable: AgingLifeRow[];
+  sweep: { param: string; value: number; hudSceneRatio: number; hudYearsToLimit: number; hudYearsToVisible: number; warmLifeFactor: number }[];
+  params: { name: string; value: number; low: number; high: number; unit: string; source: string }[];
+  leftOut: string[];
+  summary: string;
 }

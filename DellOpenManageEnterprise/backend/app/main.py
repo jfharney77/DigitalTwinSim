@@ -10,10 +10,11 @@ from .anatomy import ANATOMY, BASELINE_INTRO, BASELINE_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import BASELINE_INFO, simulate
 from .leveling import leveled, leveled_all
-from .models import BaselineResponse, CatalogCategory, ConsoleAnatomy, UseCase
+from .models import BaselineResponse, CatalogCategory, ConsoleAnatomy, Plan, PlanRequest, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
+from .windows import GroupLoad, plan_for
 
 app = make_app(
     title="OpenManage Enterprise Baseline",
@@ -57,3 +58,16 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+@app.post("/api/plan", response_model=Plan)
+def post_plan(req: PlanRequest) -> Plan:
+    """The maintenance-window planner (DCI-150). Additive: the trace is
+    untouched. Reads the engine's own fleet and reboot constants."""
+    return plan_for(
+        req.fleet,
+        [GroupLoad(g.group, g.utilization) for g in req.loads],
+        req.window_minutes,
+        req.ceiling,
+        req.max_down,
+    )

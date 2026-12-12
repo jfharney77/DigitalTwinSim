@@ -54,6 +54,31 @@ The 0.5 fraction and the even spread are illustrative. Real OneFS places
 data per file by protection policy, and AutoBalance is a job whose rate
 depends on load; the twin shows the direction and the end state, not a rate.
 
+## Protection odds (DCI-008)
+
+`#protection` prices one node pool under every erasure-coding policy in Dell's
+protection table (+1n to +4n): mean time to data loss (MTTDL) as a range, the
+odds of losing data in one and five years, and the most likely way it
+happens, beside the same drives as RAID 6 inside one box per node.
+`GET /api/protection` answers the default pool, the trace's final state (six
+nodes, 600 TB raw, 57% used); `POST /api/protection` prices any pool, and the
+hosted site runs the same pure module under Pyodide. The chain is
+`twinkit.durability.node_chain`, shared with PhysicsME5's RAID model.
+
+Sourced from Dell's High Availability and Data Protection white paper
+(https://www.dell.com/en-us/infohub/articles/high-availability-and-data-protection-with-dell-powerscale-scale-out-nas,
+read 2026-12-10): what each policy tolerates, the double and triple stripe
+widths, the seven-node minimum for +3n, the +2d:1n default and the parallel
+reprotect. The drive failure rate is Backblaze's 2024 fleet figure
+(https://www.backblaze.com/blog/backblaze-drive-stats-for-2024/, read
+2026-12-10), carried as an estimate. Illustrative and labelled as estimates:
+the node failure rate, the reprotect speed, the wait before a dead node is
+reprotected, the 16-unit stripe cap, the correlated-failure factor and the
+URE ceiling. Not a Dell figure: Dell states an aim of at least 5,000 years,
+and the page shows where and why the model lands below it. Derivation,
+checks and limits: [`MODEL.md`](MODEL.md). Tests: `tests/test_protection.py`
+and `twinkit/tests/test_durability.py`.
+
 ## Guided tour
 
 `#tour` is a narrated walk through the cluster (`GET /api/tour`, built in

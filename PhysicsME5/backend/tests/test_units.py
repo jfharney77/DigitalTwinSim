@@ -18,8 +18,10 @@ from typing import Any, Iterator
 
 import pytest
 
+import sys
+
 import app
-import app.durability as durability
+import twinkit.durability as durability
 from app.models import Scenario
 from app.presets import GUIDED_SCENARIOS
 from twinkit.units import MATH_SHIM, Q, TwinUnits, check_engine, shortened
@@ -34,24 +36,33 @@ SPEC = TwinUnits(
     },
     # AFR is the probability a drive fails within one year: durability.py
     # takes it inside log1p, so it is a pure fraction there and the year is
-    # carried by the window (HOURS_PER_YEAR at durability.py:53).
-    constant_units={"hdd_afr_pct": "%", "ssd_afr_pct": "%"},
+    # carried by the window (HOURS_PER_YEAR at twinkit/durability.py's failure_rate_per_hour).
+    constant_units={"hdd_afr_pct": "%", "ssd_afr_pct": "%", "read_cache_max_tb": "TB"},
     literal_units={
         "engine": [
             # One drive's rebuild time in hours: TB * 1000 is GB, and GB over
             # MB/s is 1000 s, so the 3.6 is 3600 s/h over 1000 MB/GB.
             ("rebuild_mbps(cfg.drive_type) * 3.6", 3.6, "GB·s/(MB·h)"),
             ("gb_left / (rate * 3.6)", 3.6, "GB·s/(MB·h)"),
+            # The same conversion where the risk gauge prices a queued
+            # rebuild, and in the unloaded window (DCI-089).
+            ("rebuild_total_gb / (rebuild_rate(0.0) * 3.6)", 3.6, "GB·s/(MB·h)"),
+            ("rebuild_gb(cfg) / (rate * 3.6)", 3.6, "GB·s/(MB·h)"),
+            # DCI-094: the read cache's promotion budget in bytes per second
+            # and back, and the minutes since the flush in seconds.
+            ('C("cache_promote_mbps") * 1e6', 1e6, "B/MB"),
+            ("cache.budget_bps / 1e6", 1e6, "B/MB"),
+            ("(t - cache_flushed_at) * 60.0", 60.0, "s/min"),
         ],
     },
-    # HARNESS: HOURS_PER_YEAR plays two roles. At durability.py:53 it is the
+    # HARNESS: HOURS_PER_YEAR plays two roles. At twinkit/durability.py's failure_rate_per_hour it is the
     # one-year AFR window in hours (so the failure rate comes out per hour,
     # like the repair rate it is summed with); at :273-275 it converts hours
     # to years. A module number takes one unit, and the first role is the
     # one the Markov chain's rate sums need, so the MTTDL "years" below are
     # checked as multiples of that window (pure numbers), and the loss
     # horizons passed to loss_probability stay plain.
-    module_units={"durability": {"HOURS_PER_YEAR": "h"}},
+    module_units={"durability": {"HOURS_PER_YEAR": "h"}, "engine": {"MIB": "B/MiB"}},
     field_units={
         "t": "min",
         "rebuild_hours_total": "h",
@@ -60,16 +71,19 @@ SPEC = TwinUnits(
         "throughput_mbps": "MiB/s",
         # See the HOURS_PER_YEAR note above.
         "mttdl_years": "1",
+        # DCI-089 / DCI-094: megabytes per second, not megabits.
+        "per_drive_mbps": "MB/s", "rate_mbps": "MB/s",
+        "promote_mbps": "MB/s", "cache_promote_mbps": "MB/s",
     },
     unitless_fields={"risk_index", "read_cost"},
 )
 
 
 class _FsumMath:
-    """``math`` for durability.py with a unit-aware ``fsum``.
+    """``math`` for twinkit/durability.py with a unit-aware ``fsum``.
 
     HARNESS: twinkit's math shim has no ``fsum``, so ``math.fsum`` of
-    transition rates (durability.py:156 and :181) falls through to the
+    transition rates (``absorb`` in twinkit/durability.py) falls through to the
     real ``fsum``, which calls ``float()`` on each quantity and raises.
     Here the terms are added as quantities (so unlike rates still fail) and
     the number is the real ``fsum``'s, so the float run is unchanged. The
@@ -93,12 +107,23 @@ class _FsumMath:
 
 @contextmanager
 def _fsum_aware() -> Iterator[None]:
+    # The durability arithmetic lives in ``twinkit/durability.py`` since it
+    # was lifted out of this app (DCI-008). ``check_engine`` patches modules
+    # by their name under ``app``, so the shared module is offered under
+    # that name for the duration of the check, and the patch lands on the
+    # module the engine actually calls.
+    saved = sys.modules.get("app.durability")
+    sys.modules["app.durability"] = durability
     original = durability.math
     durability.math = _FsumMath()
     try:
         yield
     finally:
         durability.math = original
+        if saved is None:
+            sys.modules.pop("app.durability", None)
+        else:
+            sys.modules["app.durability"] = saved
 
 
 def check(scenario: Scenario, label: str = "scenario", spec: TwinUnits = SPEC, **kw: Any):

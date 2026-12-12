@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchCounterfactual, fetchScenarios, fetchStream, fetchTour } from "./api";
+import { fetchAnatomy, fetchCounterfactual, fetchJitter, fetchScenarios, fetchStream, fetchTour } from "./api";
 import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
@@ -14,8 +14,16 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Arithmetic, Counterfactual, Scenario, StreamState, StackAnatomy } from "./types";
+import type {
+  Arithmetic,
+  Counterfactual,
+  JitterResponse,
+  Scenario,
+  StreamState,
+  StackAnatomy,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
+import { RING_MARGIN, localState, ringScale } from "./ringArcs";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -49,15 +57,28 @@ function tourStepFromHash(): string | null {
 // #step=N / #phase=<name> deep-links start playback at a chosen step, and
 // #scenario=<id> picks the trace. They compose with "&" in any order
 // (#scenario=path-collapses&phase=starve). All of them fall through
-// pageFromHash() and land on the default page.
+// pageFromHash() and land on the default page. #path=<id> (DCI-140) replays
+// the happy path with a jitter buffer sized for that network path.
 const HEALTHY = "healthy";
+const NO_PATH = "none";
 
-function simHash(): { scenario: string; step: number | null; phase: string | null } {
-  const out = { scenario: HEALTHY, step: null as number | null, phase: null as string | null };
+function simHash(): {
+  scenario: string;
+  path: string;
+  step: number | null;
+  phase: string | null;
+} {
+  const out = {
+    scenario: HEALTHY,
+    path: NO_PATH,
+    step: null as number | null,
+    phase: null as string | null,
+  };
   for (const part of window.location.hash.replace(/^#/, "").split("&")) {
-    const m = part.match(/^(scenario|step|phase)=([a-z0-9_-]+)$/i);
+    const m = part.match(/^(scenario|path|step|phase)=([a-z0-9_-]+)$/i);
     if (!m) continue;
     if (m[1] === "scenario") out.scenario = m[2];
+    else if (m[1] === "path") out.path = m[2];
     else if (m[1] === "phase") out.phase = m[2];
     else if (/^\d+$/.test(m[2])) out.step = Number(m[2]);
   }
@@ -97,6 +118,10 @@ export function App() {
   // is always a link.
   const [scenario, setScenario] = useState<string>(() => simHash().scenario);
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  // The network path whose jitter the buffer is sized for (DCI-140). Only
+  // the happy path takes one; "none" is the trace as it always was.
+  const [path, setPath] = useState<string>(() => simHash().path);
+  const [jitter, setJitter] = useState<JitterResponse | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
@@ -135,16 +160,25 @@ export function App() {
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
     let stale = false;
-    Promise.all([fetchAnatomy(), fetchStream(scenario), fetchScenarios()])
-      .then(([an, po, sc]) => {
+    const withPath = scenario === HEALTHY && path !== NO_PATH;
+    Promise.all([
+      fetchAnatomy(),
+      fetchStream(scenario),
+      fetchScenarios(),
+      withPath ? fetchJitter(path) : Promise.resolve(null),
+    ])
+      .then(([an, po, sc, ji]) => {
         if (stale) return;
         setError(null);
         setAnatomy(an);
         setScenarios(sc);
-        setTrace(po.trace);
+        setJitter(ji);
+        // With a path, the trace and the slack are the jitter route's: the
+        // same steps with the path's buffer in the queue and the display.
+        setTrace(ji ? ji.trace : po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
-        setArithmetic(po.arithmetic);
+        setArithmetic(ji ? ji.arithmetic : po.arithmetic);
         if (!hashApplied.current) {
           hashApplied.current = true;
           const s = initialStepFromHash(po.trace);
@@ -153,6 +187,12 @@ export function App() {
       })
       .catch((e) => {
         if (stale) return;
+        if (withPath && String(e).includes("jitter 404")) {
+          setNotice(`There is no network path called "${path}". Showing the trace with no jitter.`);
+          setPath(NO_PATH);
+          window.location.hash = "";
+          return;
+        }
         // A scenario id the backend does not know (a mistyped deep link):
         // say so and show the happy path, not a dead page.
         if (scenario !== HEALTHY && String(e).includes("404")) {
@@ -166,7 +206,7 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [level, scenario]);
+  }, [level, scenario, path]);
 
   // The counterfactual's map is fetched the first time the side-by-side
   // view opens (and again on a level change). It carries no trace: both
@@ -238,13 +278,17 @@ export function App() {
       // A scenario change resets the cursor and lets the fetch apply the
       // rest of the hash against the new trace.
       if (next === "stream") {
-        const wanted = simHash().scenario;
-        if (wanted !== scenario) {
+        const wanted = simHash();
+        if (wanted.scenario !== scenario || wanted.path !== path) {
           stop();
-          setCursor(0);
-          setTrace([]);
-          hashApplied.current = false;
-          setScenario(wanted);
+          // A path change keeps the cursor: the steps are the same steps.
+          if (wanted.scenario !== scenario) {
+            setCursor(0);
+            setTrace([]);
+            hashApplied.current = false;
+          }
+          setScenario(wanted.scenario);
+          setPath(wanted.path);
           return;
         }
       }
@@ -256,7 +300,7 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [stop, scenario]);
+  }, [stop, scenario, path]);
 
   // The guided tour and the side-by-side view narrate the happy path and
   // drive this same cursor.
@@ -267,11 +311,16 @@ export function App() {
       setTrace([]);
       setScenario(HEALTHY);
     }
-  }, [page, scenario, stop]);
+    if ((page === "tour" || page === "compare") && path !== NO_PATH) setPath(NO_PATH);
+  }, [page, scenario, path, stop]);
 
   const pickScenario = useCallback((id: string) => {
     setNotice(null);
     window.location.hash = id === HEALTHY ? "" : `scenario=${id}`;
+  }, []);
+  const pickPath = useCallback((id: string) => {
+    setNotice(null);
+    window.location.hash = id === NO_PATH ? "" : `path=${id}`;
   }, []);
   const activeScenario = scenarios.find((s) => s.id === scenario) ?? null;
   const failing = scenario !== HEALTHY;
@@ -286,6 +335,18 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
+
+  // The click's lap round the map (DCI-136). One lap is the closed round
+  // trip, fixed for the whole trace; the local PC's ring uses the same scale.
+  const ringScaleUs = ringScale(trace);
+  const slackUs = arithmetic?.slackUs;
+  const localRing =
+    state && arithmetic ? localState(state, arithmetic.localLedgerUs) : null;
+  // The local PC renders on the part the stream leaves dashed: each promoted
+  // region takes the stage of the region it lights with.
+  const localRingRegions = Object.fromEntries(
+    Object.entries(cf?.litWith ?? {}).flatMap(([to, from]) => from.map((id) => [id, to])),
+  );
 
   return (
     <div className="app dell">
@@ -441,11 +502,14 @@ export function App() {
                         active={new Set(state?.activeRegions ?? [])}
                         selected={regionId}
                         onSelect={setRegionId}
+                        state={state}
+                        ringScaleUs={ringScaleUs}
+                        slackUs={slackUs}
                         overlay={
                           <DiffOutline
                             regions={anatomy.regions}
                             ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
-                            offset={2.5}
+                            offset={state && ringScaleUs > 0 ? RING_MARGIN : 2.5}
                           />
                         }
                       />
@@ -469,11 +533,15 @@ export function App() {
                         selected={regionId}
                         onSelect={setRegionId}
                         captions={cf.captions}
+                        state={localRing}
+                        ringScaleUs={ringScaleUs}
+                        slackUs={slackUs}
+                        ringRegions={localRingRegions}
                         overlay={
                           <DiffOutline
                             regions={cf.anatomy.regions}
                             ids={diffRegions(anatomy.regions, cf.anatomy.regions)}
-                            offset={2.5}
+                            offset={localRing && ringScaleUs > 0 ? RING_MARGIN : 2.5}
                           />
                         }
                       />
@@ -487,6 +555,9 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  state={state}
+                  ringScaleUs={ringScaleUs}
+                  slackUs={slackUs}
                 />
               )}
               {state && (
@@ -522,7 +593,13 @@ export function App() {
                 the loop: out along the bottom, up through the rig, back
                 along the top. Watch the round trip counter grow by one
                 stage at a time; it is always the exact sum of the seven
-                stages listed above it. The dashed outline on the device is
+                stages listed above it. The ring round the map is the same
+                ledger drawn as a lap: one lap is the closed round trip, each
+                arc is one stage’s time on the side of the map where it
+                happens, and a longer round trip runs on to an outer lap.
+                The hatched part of the downlink’s arc is the wait in the
+                queue, and the bars in the display count the frames that
+                arrived late. The dashed outline on the device is
                 where a gaming GPU would be, and it never lights. When the
                 path narrows, frames past deadline moves, and it stops once
                 the stream sends a smaller picture. Click a block to pin
@@ -536,6 +613,8 @@ export function App() {
               scenarios={page === "compare" ? [] : scenarios}
               scenario={scenario}
               onScenario={pickScenario}
+              path={page === "compare" || failing ? null : path}
+              onPath={pickPath}
               speed={speed}
               running={running}
               done={done}
@@ -553,6 +632,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
               arithmetic={arithmetic}
+              jitter={jitter}
             />
             {selectedRegion && (
               <section className="an-panel">

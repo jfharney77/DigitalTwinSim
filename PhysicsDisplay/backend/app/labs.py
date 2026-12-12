@@ -30,7 +30,7 @@ from __future__ import annotations
 from twinkit.labs import Criterion, Lab, LabGoal, LabResult, Objective, grade
 
 from .constants import value as C
-from .engine import simulate
+from .engine import class_value, simulate
 from .leveling import L
 from .models import (
     DisplayConfig,
@@ -70,7 +70,6 @@ def measure(
     """One run as named numbers. Keys are the wire names criteria refer to."""
     cfg = scenario.config
     life = scenario.lifecycle
-    mini = cfg.model == "miniled-32"
     events = sorted(scenario.events, key=lambda e: e.at_s)
     ei = 0
     brightness = float(cfg.brightness_pct)
@@ -85,7 +84,10 @@ def measure(
                 brightness = max(0.0, min(100.0, ev.value))
         if s.on:
             if s.content == "hdr":
-                drive = C("hdr_boost") if mini else C("hdr_boost_edge")
+                drive = class_value(cfg.model, "hdr")
+            elif s.auto_brightness_pct is not None:
+                # The ambient light sensor set the drive (DCI-132).
+                drive = s.auto_brightness_pct / 100.0
             else:
                 drive = brightness / 100.0
             light += drive * _content_lit(s.content) * 100.0
@@ -98,6 +100,8 @@ def measure(
         "peakWallW": round(max(s.ac_power_w for s in trace), 2),
         "peakHeatW": round(max(s.heat_w for s in trace), 2),
         "meanHubW": round(sum(s.hub_out_w for s in trace) / n, 1),
+        "meanDeliveredW": round(
+            sum(s.hub_out_w + (s.downstream_w or 0.0) for s in trace) / n, 1),
         "minContentLit": round(min(lits), 2),
         "maxContentLit": round(max(lits), 2),
         "standbySeconds": float(sum(1 for s in trace if not s.on)),
@@ -172,12 +176,9 @@ def _full_run(seconds: int) -> Criterion:
     )
 
 
-def _valid_build() -> Criterion:
-    return Criterion(
-        id="valid-build", label="Setup has no validation errors",
-        metric="validationErrors", op="<=", threshold=0, unit="errors",
-        explain_id="wall-power", equation=EQ_WALL,
-        why=L(
+def _valid_build(cap_w: int = 90) -> Criterion:
+    if cap_w == 90:
+        why = L(
             standard=(
                 "The USB-C port delivers at most 90 W on this class; a setup "
                 "asking for more is an error, not a plan. Warnings (dimming "
@@ -190,7 +191,28 @@ def _valid_build() -> Criterion:
                 "Yellow warnings are allowed; red errors are not."
             ),
             expert="Zero error-level findings (PD ≤ 90 W); warnings pass.",
-        ),
+        )
+    else:
+        why = L(
+            standard=(
+                f"Each class's port has its own rating: {cap_w} W over "
+                "Thunderbolt 4 on the two Thunderbolt hub classes, 90 W on "
+                "the other two. A setup asking a port for more than its "
+                "class allows is an error, not a plan. Warnings are allowed."
+            ),
+            novice=(
+                "The panel on the left checks your setup. A red error means "
+                "the monitor could not really do what you asked: the two "
+                f"Thunderbolt monitors can hand a laptop up to {cap_w} W, the "
+                "other two only 90 W. Yellow warnings are allowed; red "
+                "errors are not."
+            ),
+            expert=f"Zero error-level findings (PD ≤ class cap: {cap_w} or 90 W).",
+        )
+    return Criterion(
+        id="valid-build", label="Setup has no validation errors",
+        metric="validationErrors", op="<=", threshold=0, unit="errors",
+        explain_id="wall-power", equation=EQ_WALL, why=why,
     )
 
 
@@ -635,7 +657,129 @@ GREENER_PANEL = Lab(
 )
 
 
-LABS: list[Lab] = [DARK_MODE_PAYS, DOCK_COOL_DESK, GREENER_PANEL]
+# --- Lab 4: 140 W through the monitor (DCI-062) -------------------------------
+
+_HUB140_START = Scenario(
+    config=DisplayConfig(model="edge-27", brightness_pct=75, content="bright",
+                         local_dimming=False, hub_laptop_w=90),
+    duration_s=300,
+)
+
+HUB_140 = Lab(
+    id="hub-140",
+    title="140 W through the monitor: where does it end up?",
+    difficulty=2,
+    goal=LabGoal(
+        statement=L(
+            standard=(
+                "A docked workstation laptop wants 140 W, and the desk pod "
+                "allows each monitor 55 W of heat. Show bright documents at "
+                "a usable brightness, give the laptop at least 130 W on "
+                "average, never put more than 55 W of heat into the room, "
+                "and hand out as many watts over cables as you can."
+            ),
+            novice=(
+                "A powerful laptop charges through the monitor and wants "
+                "140 W, far more than the 90 W a basic USB-C monitor "
+                "offers. The desk pod lets each monitor give off at most "
+                "55 W of heat. Keep white documents readable, give the "
+                "laptop at least 130 W on average, never go over 55 W of "
+                "heat, and then charge as much else as you can from the "
+                "monitor's other ports (a phone, a second device). Watch "
+                "the wall readout and the heat readout: they tell very "
+                "different stories."
+            ),
+            expert=(
+                "Useful light ≥ 60 %-field, mean PD ≥ 130 W, peak Q ≤ 55 W; "
+                "maximize mean PD + downstream."
+            ),
+        ),
+        constraints=[
+            L(standard="Heat into the room never above 55 W.",
+              novice="The 'heat' readout may never go above 55 W, not even for a second.",
+              expert="max Q ≤ 55 W."),
+            L(standard="At least 130 W delivered to the laptop, averaged over the full 300-second run; no validation errors.",
+              novice="The laptop must receive at least 130 W on average over the whole 300-second run, so docking it late does not count. No red errors in the panel on the left.",
+              expert="Mean PD ≥ 130 W over 300 s; zero errors."),
+        ],
+        delivered_work=L(
+            standard="At least 60 %-field of useful light, averaged over the run — bright content at 67% brightness or more.",
+            novice="The screen must deliver at least 60 units of useful light on average. With bright documents that means a brightness of 67% or more. A dim or sleeping screen does not count.",
+            expert="usefulLightPct ≥ 60 (b ≥ 0.67 at lit 0.9).",
+        ),
+    ),
+    criteria=[
+        _light(60, "bright content at 67% brightness"),
+        Criterion(
+            id="heat", label="Heat into the room never above 55 W",
+            metric="peakHeatW", op="<=", threshold=55, unit="W", weight=2.0,
+            explain_id="heat", equation=EQ_HEAT,
+            why=L(
+                standard=(
+                    "Heat is DC power minus every watt that leaves over a "
+                    "cable: the laptop's and the downstream ports'. Of each "
+                    "watt handed out, only the conversion loss, about "
+                    "0.11 W, stays in the monitor. With 185 W leaving, that "
+                    "loss is about 21 W, so the panel gets what is left of "
+                    "the 55 W."
+                ),
+                novice=(
+                    "Nearly all the electricity a monitor uses ends up as "
+                    "warmth in the room, except what it passes on down a "
+                    "cable to a laptop or a phone. Of each watt it passes "
+                    "on, it keeps about a tenth as heat from the "
+                    "conversion. So charging lots of things is cheap in heat "
+                    "but not free, and whatever heat is left over in the "
+                    "55 W allowance is what the screen's own light can use."
+                ),
+                expert="Q = P_elec + P_bl + (PD + DS)(1/η_hub − 1).",
+            ),
+        ),
+        Criterion(
+            id="laptop-charges", label="At least 130 W to the laptop on average",
+            metric="meanHubW", op=">=", threshold=130, unit="W", weight=2.0,
+            explain_id="wall-power", equation=EQ_WALL,
+            why=L(
+                standard=(
+                    "130 W is beyond a 90 W USB-C port: only a class whose "
+                    "Thunderbolt 4 port offers USB PD's Extended Power Range "
+                    "(140 W) can do it. The figure is a mean over the run, "
+                    "so a laptop docked in the last seconds has not been "
+                    "charged."
+                ),
+                novice=(
+                    "The laptop needs at least 130 W on average. The two "
+                    "older monitors stop at 90 W; only the two Thunderbolt "
+                    "monitors go up to 140 W. Docking late brings the "
+                    "average down, so dock from the start."
+                ),
+                expert="Mean P_hub_out ≥ 130 W ⇒ a 140 W EPR class.",
+            ),
+        ),
+        _full_run(300),
+        _valid_build(140),
+    ],
+    objective=Objective(
+        label="Mean power handed out over cables", metric="meanDeliveredW",
+        direction="maximize", par=185, worst=130, unit="W",
+        explain_id="heat", equation=EQ_HEAT,
+    ),
+    hints=[
+        L(standard="Pick the Curved 40\" preset, click 'bright' again and dock a 140 W laptop. Compare the wall and heat readouts before and after: the wall jumps by about 177 W, the heat by about 16 W.",
+          novice="Choose the 'Curved 40\"' panel, click 'bright' in the content row again, and set the laptop slider to 140 W. Watch the wall readout jump by about 177 W while the heat readout rises by only about 16 W. Most of the power left down the cable.",
+          expert="U40: ΔP_ac ≈ 177 W, ΔQ ≈ 16 W for PD 140 W."),
+        L(standard="The 40-inch class has three 15 W downstream ports (Thunderbolt 4 and two USB-C); the 27-inch sensor class lists a wattage for its Thunderbolt port only. Each 15 W port adds about 1.7 W of heat.",
+          novice="The 40-inch monitor has three extra ports that can each charge a device at 15 W; the 27-inch only one. Each one you load adds about 1.7 W of heat.",
+          expert="U40: 3 × 15 W downstream; each +1.67 W Q."),
+        L(standard="With all three ports loaded and 140 W to the laptop, about 33 W of the 55 W remain for the panel: 12 W of electronics plus 30.4 W × brightness. At 67% it fits; at 75% it does not.",
+          novice="With everything charging, the screen has about 33 W of the heat allowance left: 12 W for its electronics plus about 0.3 W per point of brightness. 67% fits; 75% goes over.",
+          expert="Q = 12 + 30.4b + 185/9 ≤ 55 ⇒ b ≤ 0.72."),
+    ],
+    start=_HUB140_START.model_dump(by_alias=True),
+)
+
+
+LABS: list[Lab] = [DARK_MODE_PAYS, DOCK_COOL_DESK, HUB_140, GREENER_PANEL]
 LABS_BY_ID: dict[str, Lab] = {lab.id: lab for lab in LABS}
 
 
@@ -650,7 +794,12 @@ _EDGE_DOCK = DisplayConfig(model="edge-27", brightness_pct=67, content="bright",
                            local_dimming=False, hub_laptop_w=85)
 _LONG_LIFE = _CONTROL_ROOM.model_copy(update={"service_years": 12})
 
+_U40_HUB = DisplayConfig(model="ipsblack-40", brightness_pct=67, content="bright",
+                         local_dimming=False, hub_laptop_w=140,
+                         downstream_w={"tb4": 15.0, "usbc1": 15.0, "usbc2": 15.0})
+
 REFERENCE_SOLUTIONS: dict[str, Scenario] = {
+    "hub-140": Scenario(config=_U40_HUB, duration_s=300),
     "dark-mode-that-pays": Scenario(config=_MINI_DARK, duration_s=300),
     "dock-cool-desk": Scenario(config=_EDGE_DOCK, duration_s=300),
     "greener-control-room": Scenario(
@@ -658,6 +807,33 @@ REFERENCE_SOLUTIONS: dict[str, Scenario] = {
 }
 
 GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
+    "hub-140": {
+        "zero load": Scenario(
+            config=_U40_HUB.model_copy(update={"brightness_pct": 0}),
+            duration_s=300),
+        "undock the laptop": Scenario(
+            config=_U40_HUB.model_copy(update={"hub_laptop_w": 0}),
+            duration_s=300),
+        "dock at the last tick": Scenario(
+            config=_U40_HUB.model_copy(update={"hub_laptop_w": 0}),
+            events=[SimEvent(at_s=299, action="hub-plug", value=140)],
+            duration_s=300),
+        "ask a 90 W port for 140 W": Scenario(
+            config=_U40_HUB.model_copy(update={"model": "edge-27",
+                                               "downstream_w": None}),
+            duration_s=300),
+        "dark content at full brightness": Scenario(
+            config=_U40_HUB.model_copy(update={"content": "dark",
+                                               "brightness_pct": 100}),
+            duration_s=300),
+        "sleep with the laptop charging": Scenario(
+            config=_U40_HUB, events=[SimEvent(at_s=1, action="standby")],
+            duration_s=300),
+        "full brightness": Scenario(
+            config=_U40_HUB.model_copy(update={"brightness_pct": 100}),
+            duration_s=300),
+        "short run": Scenario(config=_U40_HUB, duration_s=10),
+    },
     "dark-mode-that-pays": {
         "zero load": Scenario(
             config=_MINI_DARK.model_copy(update={"brightness_pct": 0}),

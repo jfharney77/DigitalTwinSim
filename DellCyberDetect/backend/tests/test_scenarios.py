@@ -272,7 +272,7 @@ def test_service_ends_on_a_checked_baseline():
 
 def test_scenario_data_cites_its_sources():
     by_id = {s.id: s for s in SCENARIOS}
-    assert list(by_id) == [BASELINE, DWELL_EXCEEDS_RETENTION]
+    assert list(by_id) == [BASELINE, DWELL_EXCEEDS_RETENTION, "slow-start"]
     info = by_id[DWELL_EXCEEDS_RETENTION]
     assert len(info.sources) >= 3
     assert all(src.url.startswith("https://") for src in info.sources)
@@ -303,5 +303,5 @@ def test_the_endpoint_serves_both_and_refuses_unknowns():
     assert all(s["lastCleanSnapshot"] == -1 for s in body["trace"])
     assert client.get("/api/detect?scenario=nope").status_code == 404
     listed = client.get("/api/scenarios").json()
-    assert [s["id"] for s in listed] == [BASELINE, DWELL_EXCEEDS_RETENTION]
+    assert [s["id"] for s in listed] == [BASELINE, DWELL_EXCEEDS_RETENTION, "slow-start"]
     assert listed[1]["heroValue"] == "0"

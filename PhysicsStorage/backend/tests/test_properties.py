@@ -16,13 +16,16 @@ example database. A failure worth keeping goes in ``tests/regressions/``.
 
 from __future__ import annotations
 
+import math
+
 import pytest
 from fastapi.testclient import TestClient
 from hypothesis import given
 from hypothesis import strategies as st
 
 from app.constants import PROTECTION_OVERHEAD, value as C
-from app.engine import flash_overprovision, flash_pe_cycles, simulate
+from app.engine import flash_overprovision, flash_pe_cycles, service_scv, simulate
+from app.tail import p99_response
 from app.flash import live_fraction, protection_write_multiplier, wa_fifo
 from app.main import app
 from app.models import Scenario, SimEvent, Workload
@@ -206,8 +209,28 @@ def check_every_tick(scenario: Scenario) -> None:
                 == s.latency_ms == s.rpo_seconds == 0
             ), f"t_h={t}: an offline array is serving"
             assert not s.saturated
-        assert_close(s.p99_ms, s.latency_ms * C("p99_multiplier"),
-                     0.00051 * (1 + C("p99_multiplier")), "p99 vs latency", at=t)
+        if scenario.queue_tail == "fixed":
+            assert_close(s.p99_ms, s.latency_ms * C("p99_multiplier"),
+                         0.00051 * (1 + C("p99_multiplier")), "p99 vs latency", at=t)
+        elif s.online:
+            # DCI-070, "pk": p99 is read off the queue. It is never below the
+            # service time or the blip, and with nothing added to the queue
+            # it is tail.py's quantile of the factors this tick reports.
+            scaled = s.service_ms * s.rebuild_factor
+            blip = s.added_ms - s.srdf_latency_ms
+            assert s.p99_ms >= scaled + blip - 0.0011, f"t_h={t}: p99 below the service time"
+            if s.added_ms == 0:
+                scv = service_scv(scenario)
+                if scv == 1.0 and s.iops_demand_k >= 0:
+                    assert_close(s.p99_ms, math.log(100.0) * s.latency_ms,
+                                 0.00051 * (1 + math.log(100.0)), "p99 = ln 100 x mean", at=t)
+                assert_close(s.latency_ms, scaled * s.queue_factor, 0.00051 + 2e-6 * s.rebuild_factor,
+                             "mean vs its factors", at=t)
+                assert s.p99_ms <= p99_response(scaled, C("rho_clamp"), scv) + 0.00051, (
+                    f"t_h={t}: p99 above the clamp's wall"
+                )
+        else:
+            assert s.p99_ms == 0
 
         # Bounded quantities stay in their ranges.
         assert 0 <= s.utilization_pct <= 200

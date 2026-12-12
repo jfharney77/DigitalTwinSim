@@ -272,3 +272,18 @@ def test_the_answer_is_the_batch_of_three_the_signature_step_shows():
     assert "all three leave as one batch" in state.description
     assert "all three leave as one batch" in q.explanation
     assert "One execution of 3.5 ms" in state.description and "One execution of 3.5 ms" in q.explanation
+
+
+def test_the_generate_beat_quotes_the_generate_runs():
+    """DCI-119: the beat's figures are app/generate.py's seeded runs."""
+    from app.generate import INFLIGHT, V1, generate_response
+
+    step = next(s for s in TOUR.steps if s.id == "writes-without-waiting")
+    r = generate_response()
+    sat = {(x.triton_max_batch_size, x.batching_strategy): x for x in r.saturated}
+    loop = {(x.triton_max_batch_size, x.load, x.batching_strategy): x for x in r.open_loop}
+    assert f"{round(100 * sat[(8, V1)].occupancy)}%" in step.script
+    ratio = sat[(8, INFLIGHT)].tokens_per_s / sat[(8, V1)].tokens_per_s
+    assert f"{ratio:.2f} times" in step.script
+    assert f"{loop[(8, 0.85, V1)].mean_short_s:.2f} s" in step.script
+    assert f"{loop[(8, 0.85, INFLIGHT)].mean_short_s:.2f} s" in step.script

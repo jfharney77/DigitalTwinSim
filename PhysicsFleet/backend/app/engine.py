@@ -9,16 +9,26 @@ outage, monthly updates that manual fleets fall behind on (bounded by
 the team's daily hour budget), drift that accumulates on unmanaged
 nodes, and the APEX cost model (committed base + overage vs amortized
 ownership) running as Archetype F on top.
+
+Staged rollouts (DCI-083) sit behind ``config.rollout``. With the default
+``all-at-once`` a bad change is today's fixed outage. With any other mode
+the bad change's release goes out along the plan's path n(t) (``rollout.py``),
+exposure accumulates in node-days, the first symptom is placed at the
+median exposure (S(E) = 1/2) so the trace stays deterministic, the rollout
+stops there, and the outage scales with the nodes it reached. The expected
+blast radius from the same path is reported beside the trace's outcome.
 """
 
 from __future__ import annotations
 
 import math
 
+from . import rollout as ro
 from .constants import value as C
 from .models import (
     FleetConfig,
     LogEntry,
+    RolloutReport,
     Scenario,
     SimState,
     Summary,
@@ -34,6 +44,76 @@ def demand_multiplier(curve: str, day: int) -> float:
     if curve == "spiky":
         return C("spiky_amplitude") if (day % 60) < 10 else 0.85
     return 1.0
+
+
+def rollout_path(scenario: Scenario, nodes: int) -> tuple[list[tuple[float, float]], float]:
+    """The bad release's path n(t) under the config's rollout policy, and
+    the duration it was planned for."""
+    cfg = scenario.config
+    pol = cfg.rollout
+    per_node = C("patch_node_auto_h") if cfg.ops_mode == "automated" else C("patch_node_manual_h")
+    # Nodes patched per day at full speed (the budget is per tick of DT_D).
+    rate = C("admin_capacity_h_day") / per_node / DT_D
+    window = nodes / rate                                # the team's patch window
+    D = pol.duration_d if pol.duration_d is not None else window
+    budget = rate if pol.respect_patch_budget else None
+    if pol.mode == "constant-rate":
+        D = max(D, window) if budget else D
+        return ro.constant_rate_path(nodes, D), D
+    if pol.mode == "stages":
+        plan = [(min(s.nodes, nodes), s.soak_d) for s in pol.stages if s.nodes < nodes]
+        path = ro.plan_path(plan, nodes, budget)
+        return path, ro.path_duration(path)
+    opt = ro.optimal_stages(nodes, D, pol.stage_count, release_risk(scenario), budget,
+                            pol.detection_delay_d)
+    return opt["path"], opt["duration"]
+
+
+def rollout_report(scenario: Scenario) -> RolloutReport | None:
+    """What the rollout panel draws: the plan's n(t) for the fleet at the
+    start, the instant-patching optimum over the same days, and the
+    expected blast radius of each. None unless a bad change is staged."""
+    cfg = scenario.config
+    if cfg.rollout.mode == "all-at-once" or not any(
+            e.action == "bad-change" for e in scenario.events):
+        return None
+    nodes = cfg.sites * cfg.nodes_per_site
+    risk = release_risk(scenario)
+    delay = cfg.rollout.detection_delay_d
+    path, D = rollout_path(scenario, nodes)
+    per_node = C("patch_node_auto_h") if cfg.ops_mode == "automated" else C("patch_node_manual_h")
+    window = nodes * per_node / C("admin_capacity_h_day") * DT_D
+    D = max(D, 1e-9)
+    known = ro.Risk(risk.hazard, None, risk.p_bad)
+    opt = ro.optimal_continuous(nodes, D, risk)
+    steps = 40
+    opt_path = [[round(D * i / steps, 4),
+                 round(ro.optimal_n_of_t(nodes, D, known, D * i / steps), 2)]
+                for i in range(steps + 1)]
+    stop = None
+    if cfg.rollout.stop_on_symptom:
+        stop = ro.time_at_exposure(path, ro.median_exposure(risk), nodes) + delay
+    plan_b = (ro.blast_radius_path(path, risk, nodes, delay)
+              if cfg.rollout.stop_on_symptom else float(nodes))
+    return RolloutReport(
+        plan_path=[[round(t, 4), round(n, 2)] for t, n in path],
+        optimum_path=opt_path,
+        duration_d=round(ro.path_duration(path), 3),
+        patch_window_d=round(window, 3),
+        stop_d=None if stop is None else round(stop, 3),
+        plan_blast_expected=round(plan_b, 1),
+        optimum_blast=round(opt["B"], 1),
+        constant_rate_blast=round(ro.blast_radius_path(
+            ro.constant_rate_path(nodes, max(D, window) if cfg.rollout.respect_patch_budget else D),
+            risk, nodes, delay), 1),
+        median_exposure_node_days=round(ro.median_exposure(risk), 2),
+        budget_bound=bool(cfg.rollout.respect_patch_budget and D <= window + 1e-9),
+    )
+
+
+def release_risk(scenario: Scenario) -> ro.Risk:
+    r = scenario.release
+    return ro.Risk(r.hazard_per_node_day, r.hazard_shape, r.p_bad)
 
 
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
@@ -82,6 +162,18 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         )
     exposure_open_day = -1
     exposure_days = 0
+    # DCI-083: the staged rollout of a bad release, if one is under way.
+    staged = cfg.rollout.mode != "all-at-once"
+    risk = release_risk(scenario)
+    ro_start = -1                      # day the bad release started out
+    ro_path: list[tuple[float, float]] = []
+    ro_nodes = 0
+    ro_stop = -1.0                     # rollout days from start to the stop (or completion)
+    ro_hit = 0.0                       # nodes on the release at the stop
+    ro_charged = True
+    ro_logged: set[int] = set()
+    blast_nodes: float | None = None
+    blast_expected: float | None = None
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -138,6 +230,37 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         message="Bad change CAUGHT IN TEST — the gate held; production never saw it",
                     ))
                     backlog_h += 2.0
+                elif staged:
+                    ro_nodes = sites * nodes_per
+                    ro_start = t
+                    ro_path, planned_d = rollout_path(scenario, ro_nodes)
+                    delay = cfg.rollout.detection_delay_d
+                    if cfg.rollout.stop_on_symptom:
+                        tau = ro.time_at_exposure(ro_path, ro.median_exposure(risk), ro_nodes)
+                        ro_stop = tau + delay
+                        ro_hit = ro._n_at(ro_path, ro_stop, ro_nodes)
+                        blast_expected = ro.blast_radius_path(ro_path, risk, ro_nodes, delay)
+                    else:
+                        ro_stop = ro.path_duration(ro_path)
+                        ro_hit = float(ro_nodes)
+                        blast_expected = float(ro_nodes)
+                    blast_nodes = ro_hit
+                    ro_charged = False
+                    ro_logged = set()
+                    log.append(LogEntry(
+                        t_d=t, severity="info",
+                        message=(
+                            f"Release going out {cfg.rollout.mode.replace('-', ' ')}: "
+                            + (
+                                (f"{ro_nodes / planned_d:.0f} nodes a day"
+                                 if planned_d > 0 else "every node at once")
+                                if ro_path[1][1] >= ro_nodes else
+                                f"{ro_path[1][1]:.0f} of {ro_nodes} nodes first"
+                            )
+                            + f", {planned_d:.2f} days to reach all of them "
+                            "(this release carries a bad change)"
+                        ),
+                    ))
                 else:
                     outage_min += C("bad_change_outage_minutes")
                     backlog_h += 8.0
@@ -156,6 +279,45 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 demand_spike_until = t + 30
                 log.append(LogEntry(t_d=t, severity="info",
                                     message=f"Demand spike ×{ev.value:g} for 30 days"))
+
+        # --- Staged rollout of a bad release (DCI-083) ----------------------
+        ro_on: float | None = None
+        ro_exp: float | None = None
+        ro_post: float | None = None
+        if ro_start >= 0:
+            el = min(float(t - ro_start), ro_stop)
+            ro_on = ro._n_at(ro_path, el, ro_nodes) if el < ro_stop else ro_hit
+            ro_exp = ro.path_exposure(ro_path, el) + (
+                max(0.0, el - ro.path_duration(ro_path)) * ro_nodes
+            )
+            ro_post = 100.0 * ro.posterior_bad(ro_exp, risk)
+            # Each widening of the plan, logged on its day with the evidence.
+            for i, ((t0, n0), (t1, n1)) in enumerate(zip(ro_path, ro_path[1:])):
+                if n1 > n0 and t0 < ro_stop and t0 <= el and i not in ro_logged and t0 > 0:
+                    ro_logged.add(i)
+                    e0 = ro.path_exposure(ro_path, t0)
+                    log.append(LogEntry(
+                        t_d=t, severity="info",
+                        message=(
+                            f"Rollout widened past {n0:.0f} nodes after "
+                            f"{e0:.1f} node-days quiet — P(bad) now "
+                            f"{100.0 * ro.posterior_bad(e0, risk):.2f}%"
+                        ),
+                    ))
+            if not ro_charged and t - ro_start >= ro_stop:
+                ro_charged = True
+                outage_min += C("bad_change_outage_minutes") * ro_hit / max(ro_nodes, 1)
+                backlog_h += 8.0
+                log.append(LogEntry(
+                    t_d=t, severity="critical",
+                    message=(
+                        f"First symptom — rollout stopped and rolled back: "
+                        f"{ro_hit:.1f} of {ro_nodes} nodes ran the bad release "
+                        f"(expected {blast_expected:.1f})"
+                        if cfg.rollout.stop_on_symptom else
+                        f"Bad release reached all {ro_nodes} nodes — no stop rule"
+                    ),
+                ))
 
         # --- Growth & demand ----------------------------------------------
         grown = vms_demand * wl.growth_pct_month / 100.0 / 30.0
@@ -409,6 +571,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 capex_cost_acc / vm_hours_acc, 4
             ) if vm_hours_acc else 0.0,
             region_load=region_load,
+            rollout_nodes_on_release=None if ro_on is None else round(ro_on, 1),
+            rollout_exposure_node_days=None if ro_exp is None else round(ro_exp, 2),
+            rollout_posterior_bad_pct=None if ro_post is None else round(ro_post, 3),
         ))
 
     last = trace[-1]
@@ -425,5 +590,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         total_bill=round(bill_cum, 0),
         mean_cost_per_vm_hour_asvc=last.cost_per_vm_hour_asvc,
         mean_cost_per_vm_hour_capex=last.cost_per_vm_hour_capex,
+        blast_radius_nodes=None if blast_nodes is None else round(blast_nodes, 1),
+        blast_radius_expected=None if blast_expected is None else round(blast_expected, 1),
     )
     return trace, log, summary

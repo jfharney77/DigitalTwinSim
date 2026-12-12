@@ -41,7 +41,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -73,7 +75,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -105,7 +109,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -137,7 +143,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -169,7 +177,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -201,7 +211,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -233,7 +245,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -265,7 +279,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -297,7 +313,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -329,7 +347,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -361,7 +381,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -393,7 +415,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -425,7 +449,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -457,7 +483,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -489,7 +517,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -521,7 +551,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -553,7 +585,9 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
    },
    {
     "config": {
@@ -585,7 +619,115 @@
     },
     "durationH": 168,
     "events": [],
-    "flash": null
+    "flash": null,
+    "queueTail": "fixed",
+    "serviceScv": null
+   },
+   {
+    "config": {
+     "product": "powerstore",
+     "units": 2,
+     "drivesPerUnit": 12,
+     "driveTb": 15.36,
+     "driveClass": "nvme",
+     "protection": "raid6",
+     "nicGbps": 25,
+     "srdf": "off",
+     "distanceKm": 0,
+     "smallObjects": false,
+     "immutable": false,
+     "lightningUnits": 0,
+     "fileUnits": 0,
+     "objectUnits": 0,
+     "blockUnits": 0
+    },
+    "workload": {
+     "iopsDemandK": 300,
+     "blockKb": 8,
+     "readPct": 70,
+     "sequentialPct": 5,
+     "workingSetFitPct": 80,
+     "ingestTbDay": 1.0,
+     "snapshotsPerDay": 0,
+     "reductionRatio": 3.0
+    },
+    "durationH": 72,
+    "events": [
+     {
+      "atH": 24,
+      "action": "set-workload",
+      "value": null,
+      "workload": {
+       "iopsDemandK": 600,
+       "blockKb": 8,
+       "readPct": 70,
+       "sequentialPct": 5,
+       "workingSetFitPct": 80,
+       "ingestTbDay": 1.0,
+       "snapshotsPerDay": 0,
+       "reductionRatio": 3.0
+      }
+     },
+     {
+      "atH": 48,
+      "action": "set-workload",
+      "value": null,
+      "workload": {
+       "iopsDemandK": 780,
+       "blockKb": 8,
+       "readPct": 70,
+       "sequentialPct": 5,
+       "workingSetFitPct": 80,
+       "ingestTbDay": 1.0,
+       "snapshotsPerDay": 0,
+       "reductionRatio": 3.0
+      }
+     }
+    ],
+    "flash": null,
+    "queueTail": "pk",
+    "serviceScv": 0.0
+   },
+   {
+    "config": {
+     "product": "powerstore",
+     "units": 2,
+     "drivesPerUnit": 12,
+     "driveTb": 15.36,
+     "driveClass": "nvme",
+     "protection": "raid6",
+     "nicGbps": 25,
+     "srdf": "off",
+     "distanceKm": 0,
+     "smallObjects": false,
+     "immutable": false,
+     "lightningUnits": 0,
+     "fileUnits": 0,
+     "objectUnits": 0,
+     "blockUnits": 0
+    },
+    "workload": {
+     "iopsDemandK": 400,
+     "blockKb": 16,
+     "readPct": 60,
+     "sequentialPct": 10,
+     "workingSetFitPct": 70,
+     "ingestTbDay": 0.5,
+     "snapshotsPerDay": 0,
+     "reductionRatio": 6.0
+    },
+    "durationH": 72,
+    "events": [
+     {
+      "atH": 24,
+      "action": "fail-controller",
+      "value": null,
+      "workload": null
+     }
+    ],
+    "flash": null,
+    "queueTail": "pk",
+    "serviceScv": null
    }
   ]
  }

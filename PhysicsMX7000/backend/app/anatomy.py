@@ -13,6 +13,8 @@ model, not a service manual.
 
 from __future__ import annotations
 
+from twinkit.testing import Claim
+
 from .leveling import L
 from .models import ChassisMap, ChassisRegion
 
@@ -202,3 +204,51 @@ ANATOMY = ChassisMap(
          "url": "../physics_specs/10-additional-products.md"},
     ],
 )
+
+
+# --- Claims (DCI-100) ----------------------------------------------------------
+# Where the words above say how a run will order things, a Claim names the
+# guided scenario and the window that show it, and tests/test_claims.py checks
+# it on the trace. Claims are backend-only: no model carries them and no
+# response includes them. `quote` is the words as they stand above (any
+# reading level); reword the sentence and the claim must be re-read with it.
+
+_SLEDS = tuple(f"sled-{i}" for i in range(1, 9))
+
+
+def _busy_sled_sets_the_fans(text_ref: str, quote: str) -> Claim:
+    """`noisy-neighbor`: sled 1 goes to full load at t = 120 s and seven stay
+    idle. From t = 150 s it is the hottest sled and the one the controller
+    follows, on every tick to the end of the run."""
+    return Claim(
+        kind="sets_fans", subject="sled-1", among=_SLEDS,
+        scenario="noisy-neighbor", window=(150, 600),
+        text_ref=text_ref, quote=quote,
+    )
+
+
+CLAIMS: tuple[Claim, ...] = (
+    _busy_sled_sets_the_fans(
+        "fan-0",
+        quote="hold the hottest sled at target, so one busy neighbor sets the speed",
+    ),
+    _busy_sled_sets_the_fans(
+        "overview",
+        quote="they spin fast enough to keep the hottest sled happy",
+    ),
+    _busy_sled_sets_the_fans(
+        "overview",
+        quote="The fan controller targets the hottest sled",
+    ),
+    _busy_sled_sets_the_fans(
+        "overview",
+        quote=(
+            "holds the hottest sled to target, which makes cooling a "
+            "commons: one 100%-load sled sets the rpm"
+        ),
+    ),
+)
+
+#: Claims the trace contradicts. None today; tests/test_claims.py holds any
+#: entry here as a strict expected failure.
+KNOWN_FALSE_CLAIMS: tuple[tuple[Claim, str], ...] = ()

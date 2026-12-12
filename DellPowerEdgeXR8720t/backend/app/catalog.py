@@ -537,7 +537,9 @@ CATALOG: list[CatalogCategory] = [
                         "site stay on air through a timing outage; without "
                         "it, a site that loses its source must stop "
                         "transmitting once its clock has drifted out of "
-                        "bounds. The twin's trace does not model an outage."
+                        "bounds. The timing-loss scenarios play an outage on "
+                        "this crystal (about 13.7 hours to the 1.5 us budget, "
+                        "estimated) and on a plain one (about 20 minutes)."
                     ),
                     novice=(
                         "This comes from the reseller's copy of Dell's guide. It is a "
@@ -550,15 +552,18 @@ CATALOG: list[CatalogCategory] = [
                         "lets a site stay on air when its timing source is lost for a "
                         "while. Without it, a site that loses its source has to stop "
                         "transmitting once its clock has drifted too far. The twin's "
-                        "trace does not model an outage."
+                        "timing-loss scenarios show an outage with this crystal, about "
+                        "fourteen hours of margin, and without it, about twenty "
+                        "minutes. Those figures are estimates."
                     ),
                     expert=(
                         "Per the reseller's copy of Dell's guide: Microchip timing "
                         "module, PLL for PTP and SyncE, OCXO rated for four or eight "
                         "hours of holdover, not available at initial launch. Holdover "
                         "keeps a site on air through a timing outage; without it the "
-                        "site must stop transmitting once drift is out of bounds. No "
-                        "outage in the trace."
+                        "site must stop transmitting once drift is out of bounds. "
+                        "Scenarios timing-loss / timing-loss-tcxo: ~13.7 h vs ~20 min "
+                        "to 1.5 us (estimated)."
                     ),
                 ),
             ),

@@ -39,6 +39,28 @@
       }
     },
     {
+      "hash": "#scenario=offline-laptop&phase=offline",
+      "name": "scenario-offline-laptop",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".blind-window",
+        ".bw-bar",
+        ".scenario-picker"
+      ],
+      "text": [
+        "The scheduled check runs offline: code 13, no verdict",
+        "Blind window",
+        "Offline laptop",
+        "not documented"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=10",
       "name": "step-10",
       "svg": true,
@@ -55,7 +77,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell SafeBIOS · off-host BIOS verification with Dell Trusted Device",
+        "Dell SafeBIOS \u00b7 off-host BIOS verification with Dell Trusted Device",
         "Sources"
       ]
     },

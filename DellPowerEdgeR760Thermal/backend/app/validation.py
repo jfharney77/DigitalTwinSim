@@ -147,6 +147,62 @@ def validate(scenario: Scenario) -> list[Validation]:
             source="spec §3.5",
         ))
 
+    # Hot spare (DCI-065). Reported only when the mode is chosen, so a
+    # shared-mode build's findings are what they always were.
+    if cfg.psu_mode == "hot-spare":
+        src = ("Dell PowerEdge R760 Installation and Service Manual — Hot "
+               "spare feature (default thresholds)")
+        if cfg.redundancy == "1+1" and cfg.psu_count == 2:
+            wake = C("psu_hot_spare_wake_fraction") * cfg.psu_capacity_w
+            sleep = 2 * C("psu_hot_spare_sleep_fraction") * cfg.psu_capacity_w
+            out.append(Validation(
+                rule_id="hot-spare", level="ok",
+                message=(
+                    f"Hot spare: one {cfg.psu_capacity_w} W supply carries "
+                    f"the load and the other sleeps. The sleeper wakes above "
+                    f"{wake:.0f} W DC and sleeps again below {sleep:.0f} W."
+                ),
+                source=src,
+            ))
+        else:
+            out.append(Validation(
+                rule_id="hot-spare", level="warning",
+                message=(
+                    "Hot spare needs two supplies in 1+1 redundancy; with "
+                    "this build the setting does nothing and the supplies "
+                    "run as configured."
+                ),
+                source=src,
+            ))
+
+    # Contained aisle (DCI-078). Reported only in aisle mode, so a fixed-mode
+    # run's findings are what they always were.
+    if env.recirculation_mode == "aisle":
+        src = ("this model (DCI-078): a lumped single-pressure balance of one "
+               "contained cold aisle, not CFD; see MODEL.md")
+        if env.recirculation_pct > 0:
+            out.append(Validation(
+                rule_id="aisle", level="warning",
+                message=(
+                    f"Aisle mode derives recirculation from the aisle's "
+                    f"pressure balance; the {env.recirculation_pct}% "
+                    "recirculation dial is ignored."
+                ),
+                source=src,
+            ))
+        else:
+            out.append(Validation(
+                rule_id="aisle", level="ok",
+                message=(
+                    f"Aisle mode: {env.row_servers} servers like this one, "
+                    f"cooling units supplying {100 * env.supply_ratio:.0f}% "
+                    "of what their fans move flat out in free air, "
+                    f"{env.leak_area_m2:g} m² of gaps in the containment. "
+                    f"Inlet air {env.inlet_c:g} °C is the supply temperature."
+                ),
+                source=src,
+            ))
+
     # Rule 5 — altitude derating advisory (spec §6.5).
     if env.altitude_m >= C("derate_start_m"):
         above = env.altitude_m - C("derate_start_m")

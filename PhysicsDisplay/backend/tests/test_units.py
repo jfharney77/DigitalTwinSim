@@ -23,6 +23,7 @@ _EVENT_VALUE = {
     "set-brightness": "%",
     "set-dimming": "1",
     "hub-plug": "W",
+    "set-auto-brightness": "1",
 }
 
 SPEC = TwinUnits(
@@ -32,6 +33,10 @@ SPEC = TwinUnits(
         "Lifecycle.grid_kgco2_per_kwh": "kgCO2e/kWh",
     },
     module_units={"engine": {"DT": "s"}},
+    # DCI-132: the sensor's range shift is in points of the brightness
+    # slider, which this engine carries as a plain number (brightness_pct
+    # is never a quantity here), so the shift is a plain number too.
+    constant_units={"als_range_shift_pct": "1"},
     field_units={
         "t": "s",
         # Named ``_kg`` but carbon, its own base dimension, not mass.

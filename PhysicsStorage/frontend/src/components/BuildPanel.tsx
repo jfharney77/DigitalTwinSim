@@ -65,7 +65,9 @@ export function BuildPanel({
       </Row>
       <Row label={`Drives/unit (${config.drivesPerUnit})`}>
         <input
-          type="range" min={2} max={24} value={config.drivesPerUnit}
+          type="range" min={2}
+          max={p === "powerstore" && config.driveClass === "qlc" ? 93 : 24}
+          value={config.drivesPerUnit}
           onChange={(e) => set({ drivesPerUnit: +e.target.value })}
         />
       </Row>
@@ -81,6 +83,8 @@ export function BuildPanel({
           <option value="nvme/15.36">NVMe 15.36 TB</option>
           <option value="nvme/30.72">NVMe 30.72 TB</option>
           <option value="ssd/7.68">SSD 7.68 TB</option>
+          <option value="qlc/15.36">QLC NVMe 15.36 TB</option>
+          <option value="qlc/30.72">QLC NVMe 30.72 TB</option>
           <option value="hdd/20">HDD 20 TB</option>
         </select>
       </Row>

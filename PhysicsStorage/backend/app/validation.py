@@ -5,6 +5,7 @@ are contradictions. Pure module."""
 from __future__ import annotations
 
 from .constants import PROTECTION_SURVIVES
+from .constants import value as C
 from .engine import iops_capacity_k, network_cap_iops_k
 from .models import Scenario, Validation
 
@@ -121,6 +122,40 @@ def validate(scenario: Scenario) -> list[Validation]:
                 "rebuild window is a when, not an if."
             ),
             source="estimate — rebuild-window exposure argument, spec 02",
+        ))
+
+    # Rule 6b — drive limits and the QLC class (DCI-087). Dell's 3200Q page
+    # (read 2026-12-10): "Max drives: 93 per appliance", NVMe QLC drives of
+    # 15.36 TB and 30.72 TB.
+    q3200 = p == "powerstore" and cfg.drive_class == "qlc"
+    if cfg.drives_per_unit > 24 and not q3200:
+        out.append(Validation(
+            rule_id="drives", level="error",
+            message=(
+                f"{cfg.drives_per_unit} drives per unit: this twin allows "
+                "more than 24 only on a PowerStore 3200Q (PowerStore with "
+                "QLC drives), which Dell lists at up to 93 per appliance."
+            ),
+            source="Dell PowerStore 3200Q product page (read 2026-12-10) — Max drives: 93 per appliance",
+        ))
+    if q3200 and cfg.drive_tb not in (15.36, 30.72):
+        out.append(Validation(
+            rule_id="qlc-drive", level="error",
+            message=(
+                f"The 3200Q's QLC drives come in 15.36 TB and 30.72 TB; "
+                f"{cfg.drive_tb:g} TB is not one of them."
+            ),
+            source="Dell PowerStore 3200Q product page (read 2026-12-10) — NVMe QLC SSDs, 15.36TB and 30.72TB",
+        ))
+    if cfg.drive_class == "qlc":
+        out.append(Validation(
+            rule_id="qlc-endurance", level="warning",
+            message=(
+                f"QLC wear uses an estimated rated-cycle figure "
+                f"({C('flash_pe_cycles_qlc'):,.0f}) from another maker's 30.72 TB QLC drive: Dell publishes no "
+                "endurance for the 3200Q's drives. Wear years are a proxy."
+            ),
+            source="estimate — Solidigm D5-P5430 rating (0.57 DWPD, 5 years), see constants.flash_pe_cycles_qlc",
         ))
 
     # Rule 7 — Exascale partition must cover the pool.

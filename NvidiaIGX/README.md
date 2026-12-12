@@ -126,6 +126,55 @@ stops the safety MCU, the last active part before the stop wire.
   10 ms refresh and three-refresh window are this twin's illustration of
   ordinary de-energise-to-trip practice, which is the integrator's design.
 
+## The heartbeat window, priced both ways (DCI-149)
+
+The stop ledger's window (10 ms × 3 = 30 ms, illustrative) is a trade the
+trace names and does not price. `backend/app/heartbeat.py` (pure) prices it,
+and `GET /api/heartbeat` serves it to the **Heartbeat window** panel beside the
+telemetry. `GET /api/frame` and every trace digest are unchanged: under
+`window_mode=planned` only the ledger the panel shows takes the planner's
+window, and `stopMsByStep` keeps the trace's cumulative meaning (window run
+out, output asserted, torque removed), ending at `stop_latency_ms(window)`.
+
+- **Distance**: `S = K·T + C` in the style of ISO 13855 with K = 2,000 mm/s,
+  so each millisecond of stop latency is 2 mm. Today's 42 ms is 84 mm.
+- **False stops a year**: independent late beats, `(1000/P)·3.15e7·(1 − q)·q^n`;
+  pauses at rate ρ with tail P(X > W), `ρ·3.15e7·P(X > W)`, where the tail is
+  an exponential mean or a histogram the reader enters (`model=empirical`,
+  `histogram=ms:count,...`, `histogram_hours`). The histogram is the input to
+  trust; neither model is.
+- **The planner** searches periods of 2, 5, 10 and 20 ms for the smallest
+  worst-case window that meets the target (one a year by default) and lists
+  each period's pick.
+
+| Inputs (estimates) | Pick | Window | Stop latency | K·T |
+|---|---|---|---|---|
+| Today's ledger (q = 0.001: 3.15 false stops a year) | 10 ms × 3 | 30 ms | 42 ms | 84 mm |
+| Independent, q = 0.001 | 2 ms × 4 | 8 ms | 20 ms | 40 mm |
+| Independent, q = 0.001, periods of 5 ms and up | 5 ms × 4 | 20 ms | 32 ms | 64 mm |
+| Independent, q = 0.001, period kept at 10 ms | 10 ms × 4 | 40 ms | 52 ms | 104 mm |
+| Independent, q = 0.0001 | 2 ms × 3 | 6 ms | 18 ms | 36 mm |
+| Independent, q = 0.0001, periods of 5 ms and up | 5 ms × 3 | 15 ms | 27 ms | 54 mm |
+| Pauses once a second, mean 2 ms (W ≥ 34.5 ms) | 5 ms × 7 | 35 ms | 47 ms | 94 mm |
+| Pauses once a second, mean 3 ms (W ≥ 51.8 ms) | 2 ms × 26 | 52 ms | 64 ms | 128 mm |
+
+With independent misses a shorter period and one more beat shorten the
+window; with pauses the window is set in time by the tail (a 30 ms window
+trips about 9.6 times a year at a 2 ms mean and 1,432 at 3 ms) and the period
+only buys resolution. The spec's table searched from 5 ms; with 2 ms periods
+allowed the independent rows pick 2 ms, so both are listed. At q = 0.01 the
+planner needs 5 beats from 5 ms up and 6 at 2 ms (the spec said 5 at every
+period).
+
+**Estimates, all of them**: q, the pause rate and mean, the example histogram,
+the one-a-year target, and K. **Not read**: ISO 13855 (for K and the
+formula's validity limits) and ISO 13849-1 / IEC 61508 (for how a watchdog's
+diagnostic coverage is credited). Both are sold, not published, so no figure
+here is cited from them. The formula is written for a protective device and
+an approaching body; applying it to a software watchdog is an analogy, and
+the panel teaches the trade, not a certified distance. The decide, output and
+actuate lines (1, 1 and 10 ms) are the trace's own illustrative figures.
+
 ## Where research changed the brief
 
 - **IGX Thor is the current generation, not IGX Orin.** NVIDIA's developer

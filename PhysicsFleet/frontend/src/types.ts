@@ -21,7 +21,26 @@ export interface FleetConfig {
   twoNodeHa: boolean;
   wanReliable: boolean;
   testGate: boolean;
+  // DCI-083: absent on the wire while it holds the default (all at once).
+  rollout?: RolloutPolicy;
 }
+
+export type RolloutMode = "all-at-once" | "constant-rate" | "stages" | "optimal";
+
+export interface RolloutPolicy {
+  mode: RolloutMode;
+  stages: { nodes: number; soakD: number }[];
+  stopOnSymptom: boolean;
+  detectionDelayD: number;
+  durationD: number | null;
+  stageCount: number;
+  respectPatchBudget: boolean;
+}
+
+export const DEFAULT_ROLLOUT: RolloutPolicy = {
+  mode: "all-at-once", stages: [], stopOnSymptom: true, detectionDelayD: 0,
+  durationD: null, stageCount: 5, respectPatchBudget: true,
+};
 
 export interface Workload {
   vmsPerSite: number;
@@ -48,6 +67,8 @@ export interface Scenario {
   workload: Workload;
   durationD: number;
   events: SimEvent[];
+  // DCI-083: a bad release's symptom law (illustrative); absent = default.
+  release?: { pBad: number; hazardPerNodeDay: number; hazardShape: number | null };
 }
 
 export type RuleLevel = "ok" | "warning" | "error";
@@ -87,6 +108,10 @@ export interface SimState {
   costPerVmHourAsvc: number;
   costPerVmHourCapex: number;
   regionLoad: Record<string, number>;
+  // DCI-083, staged rollouts of a bad release only.
+  rolloutNodesOnRelease?: number;
+  rolloutExposureNodeDays?: number;
+  rolloutPosteriorBadPct?: number;
 }
 
 export interface LogEntry {
@@ -108,6 +133,21 @@ export interface Summary {
   totalBill: number;
   meanCostPerVmHourAsvc: number;
   meanCostPerVmHourCapex: number;
+  blastRadiusNodes?: number;
+  blastRadiusExpected?: number;
+}
+
+export interface RolloutReport {
+  planPath: [number, number][];
+  optimumPath: [number, number][];
+  durationD: number;
+  patchWindowD: number;
+  stopD: number | null;
+  planBlastExpected: number;
+  optimumBlast: number;
+  constantRateBlast: number;
+  medianExposureNodeDays: number;
+  budgetBound: boolean;
 }
 
 export interface SimResponse {
@@ -115,6 +155,7 @@ export interface SimResponse {
   trace: SimState[];
   log: LogEntry[];
   summary: Summary;
+  rollout?: RolloutReport;
 }
 
 export type RegionKind =

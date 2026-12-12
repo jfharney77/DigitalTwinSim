@@ -39,7 +39,7 @@ export function FabricView({
     sickLinkStatus: LinkStatus | null;
     sickLinkLocated: boolean;
     trafficSteered: boolean;
-    symbolErrorsPerSec: number;
+    linkState: "healthy" | "watch" | "drain" | null;
   } | null;
   anatomy: FabricAnatomy;
   active?: Set<string>;
@@ -88,7 +88,9 @@ export function FabricView({
   const faulty =
     !!sick &&
     sick.sickLinkLocated &&
-    (sick.symbolErrorsPerSec > 0 || sick.sickLinkStatus !== "up");
+    // A healthy link corrects millions of symbols a second, so the count
+    // itself is no verdict; the margin policy's drain state is (DCI-033).
+    (sick.linkState === "drain" || sick.sickLinkStatus !== "up");
   const sickId = faulty ? sick!.sickLink : null;
   const sickLeaf = leaves.find((l) => sickId?.startsWith(`${l.id}:`));
   const sickSpine = spines.find((s) => sickId?.endsWith(`:${s.id}`));

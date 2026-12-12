@@ -1,4 +1,5 @@
-import type { ChassisAnatomy, ChassisRegion, RegionKind } from "../types";
+import type { ChassisAnatomy, ChassisRegion, JoinState, RegionKind } from "../types";
+import { bayFills, floorStrip, hostArrows, stripLayout } from "../chassisGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven chassis floorplan renderer: draws whatever regions the backend
@@ -15,6 +16,10 @@ const KIND_STYLE = kindStyles(KINDS);
 // Brighter fills for regions currently carrying power/activity in the trace.
 const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
+// The data-and-door layers (DCI-160) sit on the diagram's dark panel.
+const GLYPH_HOLLOW = "#0d1420";
+const GLYPH_MUTED = "#8494aa";
+
 export function ChassisView({
   anatomy,
   active,
@@ -23,6 +28,8 @@ export function ChassisView({
   onHover,
   camera: tourCamera,
   regionLook,
+  state,
+  baselineIops,
 }: {
   anatomy: ChassisAnatomy;
   active?: Set<string>;
@@ -35,6 +42,11 @@ export function ChassisView({
   // offset. Both optional; without them the floorplan draws as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // The trace step to draw the data-and-door layers from: a gauge in each
+  // drive bay, the host path, and the served-IOPS strip against the baseline
+  // (the first step's IOPS). Without it none of that is drawn.
+  state?: JoinState | null;
+  baselineIops?: number;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -162,6 +174,14 @@ export function ChassisView({
           </g>
         );
       })}
+      {state && (
+        <DataDoorLayers
+          anatomy={anatomy}
+          state={state}
+          baselineIops={baselineIops ?? state.iopsThousands}
+          onSelect={onSelect}
+        />
+      )}
       {/* Orientation: drive bay / bezel end vs node canister / cabling end. */}
       <text
         x={MARGIN}
@@ -184,5 +204,244 @@ export function ChassisView({
       </text>
     </svg>
     </MapFrame>
+  );
+}
+
+// Where the data lives and which door the hosts use, drawn over the regions
+// from one trace step. Layout comes from chassisGlyphs.ts. Only the bay
+// gauges take the pointer (their tooltip states the constant-rate
+// assumption); a click on one selects its bay.
+function DataDoorLayers({
+  anatomy,
+  state,
+  baselineIops,
+  onSelect,
+}: {
+  anatomy: ChassisAnatomy;
+  state: JoinState;
+  baselineIops: number;
+  onSelect?: (id: string | null) => void;
+}) {
+  const M = MARGIN;
+  const bays = bayFills(state, anatomy);
+  const hosts = hostArrows(state, anatomy);
+  const strip = floorStrip(state.iopsThousands, baselineIops);
+  const at = stripLayout(anatomy);
+  const store = KIND_STYLE.storage;
+  const io = KIND_STYLE.io;
+  const HEAD = 0.8; // arrowhead length and half-width, anatomy units
+  const tickX = at ? at.bar.x + at.bar.w * strip.tick : 0;
+  const downtimeOk = state.downtimeSeconds === 0;
+  return (
+    <g className="data-door">
+      {bays.map((b) => (
+        <g
+          key={b.side}
+          className={`bay-gauge bay-gauge-${b.side}`}
+          data-pct={b.pct}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect?.(b.regionId);
+          }}
+        >
+          <title>{b.title}</title>
+          <rect
+            className="bay-track"
+            x={b.track.x + M}
+            y={b.track.y + M}
+            width={b.track.w}
+            height={b.track.h}
+            rx={0.3}
+            fill={GLYPH_HOLLOW}
+            stroke={store.stroke}
+            strokeWidth={0.2}
+          />
+          {b.fill.h > 0 && (
+            <rect
+              className="bay-fill"
+              x={b.fill.x + M}
+              y={b.fill.y + M}
+              width={b.fill.w}
+              height={b.fill.h}
+              rx={0.3}
+              fill={store.text}
+            />
+          )}
+          <text
+            className="bay-caption"
+            x={b.captionAt.x + M}
+            y={b.captionAt.y + M}
+            fill={store.text}
+            fontSize={1.3}
+          >
+            {b.caption}
+          </text>
+          {b.repurposed && (
+            <text
+              className="bay-repurposed"
+              x={b.repurposedAt.x + M}
+              y={b.repurposedAt.y + M}
+              fill={GLYPH_MUTED}
+              fontSize={1.3}
+            >
+              repurposed
+            </text>
+          )}
+        </g>
+      ))}
+      {hosts && (
+        <g className="host-paths" pointerEvents="none">
+          <rect
+            className="host-tab"
+            x={hosts.tab.x + M}
+            y={hosts.tab.y + M}
+            width={hosts.tab.w}
+            height={hosts.tab.h}
+            rx={0.6}
+            fill={GLYPH_HOLLOW}
+            stroke={io.text}
+            strokeWidth={0.3}
+          />
+          <text
+            x={hosts.tab.x + hosts.tab.w / 2 + M}
+            y={hosts.tab.y + hosts.tab.h / 2 + 0.55 + M}
+            textAnchor="middle"
+            fill={io.text}
+            fontSize={1.5}
+            letterSpacing={0.12}
+          >
+            hosts
+          </text>
+          {hosts.arrows.map((a) => {
+            const standby = a.mode === "standby";
+            return (
+              <g
+                key={a.target}
+                className={`host-arrow host-arrow-${a.mode} host-arrow-${a.target}`}
+              >
+                <path
+                  d={a.points
+                    .map(([x, y], i) => `${i === 0 ? "M" : "L"} ${x + M} ${y + M}`)
+                    .join(" ")}
+                  fill="none"
+                  stroke={io.text}
+                  strokeWidth={standby ? 0.25 : 0.4}
+                  strokeDasharray={standby ? "0.9 0.7" : undefined}
+                  strokeLinejoin="round"
+                />
+                {a.heads.map((h) => {
+                  // The head's base sits on the path; its tip touches the ports.
+                  const base = a.points[a.points.length - 1][1];
+                  const tip = h.dir === "up" ? Math.min(h.y, base - HEAD) : Math.max(h.y, base + HEAD);
+                  return (
+                    <path
+                      key={h.dir}
+                      d={`M ${h.x - HEAD + M} ${base + M} L ${h.x + M} ${tip + M} L ${h.x + HEAD + M} ${base + M} Z`}
+                      fill={standby ? GLYPH_HOLLOW : io.text}
+                      stroke={io.text}
+                      strokeWidth={0.2}
+                      strokeLinejoin="round"
+                    />
+                  );
+                })}
+                <text
+                  className="host-arrow-label"
+                  x={a.labelAt.x + M}
+                  y={a.labelAt.y + M}
+                  fill={standby ? GLYPH_MUTED : io.text}
+                  fontSize={1.3}
+                >
+                  {a.label}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      )}
+      {at && (
+        <g
+          className={`floor-strip${strip.overflow ? " floor-strip-over" : ""}`}
+          pointerEvents="none"
+        >
+          <text
+            className="floor-strip-caption"
+            x={at.captionX + M}
+            y={at.textY + M}
+            textAnchor="end"
+            fill={io.text}
+            fontSize={1.3}
+          >
+            {`served ${strip.pctLabel}`}
+          </text>
+          <rect
+            x={at.bar.x + M}
+            y={at.bar.y + M}
+            width={at.bar.w}
+            height={at.bar.h}
+            fill={GLYPH_HOLLOW}
+            stroke={io.stroke}
+            strokeWidth={0.2}
+          />
+          <rect
+            className="floor-strip-fill"
+            x={at.bar.x + M}
+            y={at.bar.y + M}
+            width={at.bar.w * strip.fill}
+            height={at.bar.h}
+            fill={io.text}
+          />
+          <rect
+            className="floor-strip-tick"
+            x={tickX - 0.2 + M}
+            y={at.bar.y - 0.4 + M}
+            width={0.4}
+            height={at.bar.h + 0.8}
+            fill="var(--dell-warning)"
+            stroke={GLYPH_HOLLOW}
+            strokeWidth={0.1}
+          />
+          <text
+            x={tickX + M}
+            y={at.tickLabelY + M}
+            textAnchor="middle"
+            fill={GLYPH_MUTED}
+            fontSize={1.1}
+          >
+            {`${Math.round(strip.tick * 100)} % floor`}
+          </text>
+          {strip.overflow && (
+            <>
+              <rect
+                className="floor-strip-extension"
+                x={at.extension.x + M}
+                y={at.extension.y + M}
+                width={at.extension.w}
+                height={at.extension.h}
+                fill={io.text}
+              />
+              <text
+                className="floor-strip-overflow"
+                x={at.overflowLabelX + M}
+                y={at.textY + M}
+                fill={io.text}
+                fontSize={1.3}
+              >
+                {strip.overflow}
+              </text>
+            </>
+          )}
+          <text
+            className="floor-strip-seal"
+            x={at.sealX + M}
+            y={at.textY + M}
+            textAnchor="end"
+            fill={downtimeOk ? io.text : "var(--dell-error)"}
+            fontSize={1.3}
+          >
+            {`downtime ${state.downtimeSeconds} s`}
+          </text>
+        </g>
+      )}
+    </g>
   );
 }

@@ -118,6 +118,124 @@ CONSTANTS: dict[str, Constant] = {
         estimated=False,
         blurb="Room temperature at which battery aging runs at 1×.",
     ),
+    # --- Two-body breaker (DCI-113), used when breaker_model = "thermal" ---
+    "iec_conventional_non_trip": Constant(
+        value=1.13, unit="× rating",
+        source="IEC 60898-1 conventional non-tripping current, 1.13 In for "
+               "the conventional time; Schneider Electric FAQ FA369327 "
+               "(https://www.se.com/au/en/faqs/FA369327/), read 2026-12-10",
+        estimated=False,
+        blurb="A breaker must carry this multiple of its rating for an hour "
+              "without tripping.",
+    ),
+    "iec_conventional_trip": Constant(
+        value=1.45, unit="× rating",
+        source="IEC 60898-1 conventional tripping current, 1.45 In within the "
+               "conventional time; Schneider Electric FAQ FA369327, read "
+               "2026-12-10", estimated=False,
+        blurb="A breaker must trip at this multiple of its rating within an "
+              "hour.",
+    ),
+    "iec_conventional_time_s": Constant(
+        value=3600, unit="s",
+        source="IEC 60898-1 conventional time, 1 h for In up to 63 A; "
+               "Schneider Electric FAQ FA369327, read 2026-12-10",
+        estimated=False,
+        blurb="The hour both conventional currents are tested over.",
+    ),
+    "breaker_fast_share": Constant(
+        value=0.4, unit="fraction",
+        source="estimate — chosen with the three below so the curve sits "
+               "inside IEC 60898-1's bands (no trip at 1.13 In, trip within "
+               "1 h at 1.45 In from cold and from hot); no maker's curve read",
+        estimated=True,
+        blurb="Share of the steady heating carried by the fast body (the "
+              "bimetal).",
+    ),
+    "breaker_tau_fast_s": Constant(
+        value=40, unit="s",
+        source="estimate — inside IEC 60898-1's bands with the other three "
+               "breaker constants; no maker's curve read", estimated=True,
+        blurb="Time constant of the bimetal.",
+    ),
+    "breaker_tau_slow_s": Constant(
+        value=1200, unit="s",
+        source="estimate — inside IEC 60898-1's bands with the other three "
+               "breaker constants; gives the breaker its memory of preload",
+        estimated=True,
+        blurb="Time constant of the housing and terminals.",
+    ),
+    "breaker_ultimate_multiple": Constant(
+        value=1.3, unit="× rating",
+        source="estimate — any value between 1.13 and 1.45 satisfies the "
+               "IEC 60898-1 conventional currents in steady state; 1.3 is "
+               "near the middle", estimated=True,
+        blurb="The steady current, as a multiple of rating, at which the "
+              "thermal release finally trips.",
+    ),
+    # --- Kinetic battery (DCI-093), used when battery_model = "kibam" -------
+    "cells_per_string": Constant(
+        value=24, unit="cells",
+        source="estimate — a 48 V nominal string of 2 V lead-acid cells for "
+               "every UPS tier; the real string voltage per model was not read",
+        estimated=True,
+        blurb="Cells in series in the UPS battery.",
+    ),
+    "cell_nominal_v": Constant(
+        value=2.0, unit="V per cell",
+        source="the nominal voltage of a lead-acid cell (a 12 V block is six "
+               "cells); converts nameplate Wh to Ah", estimated=False,
+        blurb="Nominal cell voltage: Ah = Wh / (cells x 2 V).",
+    ),
+    "kibam_c": Constant(
+        value=0.43, unit="fraction",
+        source="estimate fitted to CSB HR1234W constant-current table to 1.70 V/cell "
+               "(CSB datasheet 2008, 10 to 90 min), RMS error 3.5%; see "
+               "spec_battery.md; datasheet mirror: "
+               "https://www.meditronik.com.pl/doc/plusik/hr1234w.pdf", estimated=True,
+        blurb="Width of the available well: the charge a fast discharge "
+              "can reach at once.",
+    ),
+    "kibam_k_per_h": Constant(
+        value=0.62, unit="per hour",
+        source="estimate fitted with kibam_c to the same CSB HR1234W table",
+        estimated=True,
+        blurb="Rate at which bound charge flows into the available well.",
+    ),
+    "ocv_full_v": Constant(
+        value=2.15, unit="V per cell",
+        source="estimate — typical rested open-circuit voltage of a full "
+               "VRLA cell; not read from a datasheet", estimated=True,
+        blurb="Open-circuit cell voltage with the available well full.",
+    ),
+    "ocv_empty_v": Constant(
+        value=1.95, unit="V per cell",
+        source="estimate — open-circuit cell voltage with the available "
+               "well empty; not read from a datasheet", estimated=True,
+        blurb="Open-circuit cell voltage with the available well empty.",
+    ),
+    "end_voltage_v": Constant(
+        value=1.70, unit="V per cell",
+        source="estimate — one of the end voltages CSB HR1234W's constant-current table "
+               "is published at; real UPSs choose their own, often by load",
+        estimated=True,
+        blurb="The UPS stops discharging below this terminal voltage.",
+    ),
+    "r_spec_ohm_ah": Constant(
+        value=0.0269, unit="Ω·Ah per cell",
+        source="CSB HR1234W: about 19 mΩ per 12 V block (six cells) at "
+               "8.5 Ah (20 h rate), so 3.17 mΩ x 8.5 Ah per cell; datasheet "
+               "read 2026-12-10", estimated=False,
+        blurb="Cell resistance times capacity: a cell twice as big has half "
+              "the resistance.",
+    ),
+    "r_aging_slope": Constant(
+        value=2.5, unit="—",
+        source="estimate — resistance rises by this times the capacity lost "
+               "(a pack at 80% capacity reads 1.5x new); no ohmic-trend "
+               "source read", estimated=True,
+        blurb="How fast internal resistance climbs as the pack fades.",
+    ),
     # --- Self-test ----------------------------------------------------------
     "self_test_seconds": Constant(
         value=10, unit="s",

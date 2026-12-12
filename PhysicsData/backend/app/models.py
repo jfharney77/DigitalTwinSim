@@ -14,14 +14,17 @@ Two personalities in one app:
   and the gray failure caught-by-trend-missed-by-status pays off.
 
 Tick = one sim-hour. Deterministic throughout: injected issues are
-scripted, and "noise" is a sum of fixed sinusoids, never random.
+scripted, and "noise" is a sum of fixed sinusoids by default. Under
+``noise_mode = "gaussian"`` (DCI-099) the detector's metrics carry seeded
+Gaussian noise from a counter-based hash, still a pure function of the
+scenario: the same seed gives the same bytes.
 """
 
 from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 from twinkit.models import CamelModel
 
@@ -41,6 +44,14 @@ Product = Literal["aidataplatform", "cloudiq"]
 STAGES = ["ingest", "process", "index", "serve"]
 
 
+NoiseMode = Literal["timetable", "gaussian"]
+Detector = Literal["threshold", "cusum", "ewma"]
+
+# DCI-099 fields left off the wire while they hold their defaults, so every
+# answer that does not use them stays byte-identical to the one before.
+_DETECTOR_DEFAULTS = {"noiseMode": "timetable", "detector": "threshold", "noiseSeed": 1}
+
+
 class DataConfig(CamelModel):
     product: Product = "aidataplatform"
     # Pipeline stage capacities, TB/h.
@@ -53,9 +64,27 @@ class DataConfig(CamelModel):
     kv_offload: bool = False              # KV cache spills to shared storage
     # CloudIQ console.
     anomaly_k: float = Field(3.0, ge=1.0, le=6.0)   # baseline ± kσ
+    # DCI-099. "timetable" keeps the original fixed false-alarm cadence and
+    # noise-free drift; "gaussian" runs the chosen detector on seeded noise.
+    noise_mode: NoiseMode = "timetable"
+    detector: Detector = "threshold"
+    noise_seed: int = Field(1, ge=0, le=1_000_000)
     weight_capacity: int = Field(40, ge=0, le=100)
     weight_performance: int = Field(40, ge=0, le=100)
     weight_config: int = Field(20, ge=0, le=100)
+
+    @model_serializer(mode="wrap")
+    def _omit_default_detector(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        for key, default in _DETECTOR_DEFAULTS.items():
+            for k in (key, _snake(key)):
+                if k in data and data[k] == default:
+                    del data[k]
+        return data
+
+
+def _snake(name: str) -> str:
+    return "".join("_" + c.lower() if c.isupper() else c for c in name)
 
 
 class Workload(CamelModel):
@@ -105,6 +134,9 @@ class Validation(CamelModel):
 
 # --- Simulation output ----------------------------------------------------
 
+ForecastStatus = Literal["steady", "rate-changed", "rebaselined"]
+
+
 class SimState(CamelModel):
     t_h: int
     # Pipeline.
@@ -131,10 +163,29 @@ class SimState(CamelModel):
     issues_detected: int
     mttd_h: float
     array_fill_pct: float
-    days_to_full_forecast: float
+    days_to_full_forecast: float     # the 168 h fit: the headline
+    days_to_full_check: float        # the 24 h fit beside it
+    days_to_full_low: float          # the reported range; low == high
+    days_to_full_high: float         # unless the status is rate-changed
+    forecast_status: ForecastStatus
+    rate_change_detect_h: float      # mean h from a rate change to the flag; 0 = none yet
     forecast_error_days: float
     device_status_all_green: bool
     region_load: dict[str, float]
+    # DCI-099, gaussian mode only (absent otherwise): each watched metric in
+    # sigma units, each detector's statistic, and the limit it is held to.
+    metric_value: dict[str, float] | None = None
+    detector_stat: dict[str, float] | None = None
+    detector_limit: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_detector_series(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        for key in ("metricValue", "detectorStat", "detectorLimit",
+                    "metric_value", "detector_stat", "detector_limit"):
+            if key in data and data[key] is None:
+                del data[key]
+        return data
 
 
 class LogEntry(CamelModel):
@@ -151,6 +202,7 @@ class Summary(CamelModel):
     precision_pct: float
     recall_pct: float
     mttd_h: float
+    rate_change_detect_h: float
     capacity_outage: bool
 
 

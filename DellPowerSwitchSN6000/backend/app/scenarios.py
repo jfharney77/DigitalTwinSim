@@ -52,11 +52,22 @@ threshold, and this trace sits inside it. And turning adaptive routing off on
 one port would not move traffic off it (the port would still be an
 equal-cost next hop), which is why the steer step withdraws routing instead.
 
-Rates, times and error counts are illustrative. The ordering is the content.
-PhysicsFabric's gray-failure toggle is the same lesson with a dial on it.
+Error counts are computed, not typed (DCI-033). Each step gives the sick
+link an SNR margin over the FEC's design threshold, and ``twinkit.linkphy``
+carries it through PAM4 symbol errors and RS(544,514) to the corrected-symbol
+count, the correction histogram, the uncorrectable codewords, the frame loss
+ratio and the go-back-N goodput. The margins are chosen (illustrative); what
+follows from them is the model. The port is modelled as eight 100 Gb/s PAM4
+lanes, the case the model is confirmed for; Spectrum-6 runs 200 Gb/s lanes,
+which the model does not cover, so the counts are of the right kind and
+order, not a reading from an SN6000. Rates and times are illustrative. The
+ordering is the content. PhysicsFabric's gray-failure margin is the same
+lesson with a dial on it.
 """
 
 from __future__ import annotations
+
+from twinkit import linkphy
 
 from .engine import _endpoints, _leaves, _spines, simulate
 from .leveling import L
@@ -136,6 +147,61 @@ GRAY_LINK_SOURCES = [
 ]
 
 
+# --- The sick link's physics (DCI-033) ----------------------------------------
+#
+# One 800 Gb/s port, modelled as eight 100 Gb/s PAM4 lanes at one margin, each
+# under RS(544,514) (twinkit.linkphy.LANE_100G and KP4). A 4 KiB RoCE frame
+# with headers (4,158 bytes, seven codewords) and 122 frames in flight are the
+# model's own defaults; go-back-N is the retransmission mode assumed.
+PORT_LANES = 8
+PORT_GBPS = 800
+FRAME_BYTES = 4158
+WINDOW_FRAMES = 122.0
+
+# The margins the story is told at, dB over the FEC's design threshold
+# (pre-FEC BER 2.4e-4). Chosen, and so illustrative; everything else follows.
+MARGIN_HEALTHY_DB = 1.5    # a clean optic: the FEC corrects ~16 million symbols/s
+MARGIN_DEGRADE_DB = 0.5    # the watch line: still corrects everything
+MARGIN_GRAY_DB = -1.25     # inside the cliff: one frame in ~180 fails
+
+
+def _health(margin_db: float) -> linkphy.LinkHealth:
+    return linkphy.link_health(
+        margin_db, frame_bytes=FRAME_BYTES, window_frames=WINDOW_FRAMES
+    )
+
+
+def _link(margin_db: float, load_percent: int = 0) -> dict:
+    """The counter fields for a live sick link at ``margin_db``.
+    ``load_percent`` is the job traffic on it; zero (routing withdrawn) still
+    counts symbol errors, because a live link signals idles at line rate,
+    and retransmits nothing."""
+    h = _health(margin_db)
+    frames_per_s = PORT_GBPS * 1e9 * load_percent / 100 / (FRAME_BYTES * 8)
+    return {
+        "link_margin_db": margin_db,
+        "symbol_errors_per_sec": round(PORT_LANES * h.corrected_symbols_per_s),
+        "uncorrectable_codewords_per_sec": round(PORT_LANES * h.hist_per_s[-1]),
+        "fec_histogram_per_sec": [
+            float(f"{PORT_LANES * v:.3g}") for v in h.hist_per_s
+        ],
+        "link_state": linkphy.lane_state(margin_db),
+        "retransmits_per_sec": round(h.flr * frames_per_s),
+    }
+
+
+def _gray_tbps() -> int:
+    """What the fabric delivers while every flow crosses the gray link: the
+    healthy rate times the link's go-back-N goodput. The all-reduce runs at
+    the pace of its slowest flow, and per-packet spraying puts every leaf-2
+    flow across the gray member, so the member's goodput paces the job (an
+    approximation; it charges the whole fabric what the slowest flow pays)."""
+    return round(HEALTHY_STEADY_TBPS * _health(MARGIN_GRAY_DB).goodput_gbn)
+
+
+GRAY_TBPS = _gray_tbps()
+
+
 def _fabric() -> list[str]:
     return _spines() + _leaves() + _endpoints()
 
@@ -210,6 +276,7 @@ def simulate_gray_link() -> list[FabricState]:
             elapsed_seconds=0,
             sick_link=SICK_LINK,
             sick_link_status="up",
+            **_link(MARGIN_HEALTHY_DB, 68),
             collective_ms=_collective_ms(HEALTHY_STEADY_TBPS),
         ),
         FabricState(
@@ -227,10 +294,15 @@ def simulate_gray_link() -> list[FabricState]:
                     "bits by itself, which is called forward error "
                     "correction. For now it repairs all of them. The job "
                     "runs at full speed and nothing looks different. The "
-                    "only trace is a counter of damaged bits, which engineers "
-                    "call symbol errors, creeping upward on one port, and "
-                    "nobody is looking at it. The panel's symbol errors row "
-                    "says so: not on any dashboard."
+                    "only trace is in the repair counters of one port. A link "
+                    "this fast always has damaged bits to repair, about 16 "
+                    "million a second even on a good cable, so the count of "
+                    "repairs (engineers call them symbol errors) is never "
+                    "zero. What changes is that it climbs about six times, to "
+                    "95 million a second, and the worst-damaged blocks come "
+                    "closer to the most the correction can fix. Nobody is "
+                    "looking at it. The panel's symbol errors row says so: "
+                    "not on any dashboard."
                 ),
                 standard=(
                     "The optic on leaf 2's uplink to spine 1 begins to "
@@ -240,16 +312,26 @@ def simulate_gray_link() -> list[FabricState]:
                     "redundant bits that let the receiver repair a bounded "
                     "number of errors without asking for anything again. For "
                     "now FEC repairs all of them, so throughput and "
-                    "all-reduce time are unchanged. The only evidence is a "
-                    "symbol-error counter on one port climbing from zero, "
-                    "which is the early warning a fleet with tens of "
-                    "thousands of optics has to be watching for."
+                    "all-reduce time are unchanged. The only evidence is in "
+                    "one port's FEC counters. A healthy 800 Gb/s port already "
+                    "corrects about 16 million symbols a second, so the "
+                    "counter is never zero; here the link's margin has "
+                    "fallen from +1.5 dB to +0.5 dB over the FEC's design "
+                    "threshold, the count is up sixfold to about 95 million "
+                    "a second, and the correction histogram's tail now "
+                    "reaches codewords needing 12 of the 15 repairs the code "
+                    "can make. That tail and its trend are the early warning "
+                    "a fleet with tens of thousands of optics has to be "
+                    "watching for, and a margin policy would already have "
+                    "this link on watch."
                 ),
                 expert=(
                     "Optic on leaf-2↔spine-1 goes marginal. Pre-FEC BER "
                     "rises, FEC corrects everything, goodput unchanged. "
-                    "Symbol-error counter on one port leaves zero — the "
-                    "only signal, and an early one."
+                    "Margin +1.5 → +0.5 dB: corrected symbols ≈16M → ≈95M/s "
+                    "per port, histogram tail out to bin 12 of 15, zero "
+                    "uncorrectable. Policy state: watch. The only signal, "
+                    "and an early one."
                 ),
             ),
             active_regions=_fabric() + ["optics"],
@@ -258,7 +340,7 @@ def simulate_gray_link() -> list[FabricState]:
             elapsed_seconds=3600,
             sick_link=SICK_LINK,
             sick_link_status="up",
-            symbol_errors_per_sec=40,
+            **_link(MARGIN_DEGRADE_DB, 68),
             collective_ms=_collective_ms(HEALTHY_STEADY_TBPS),
         ),
         FabricState(
@@ -267,7 +349,10 @@ def simulate_gray_link() -> list[FabricState]:
             label="Errors outrun correction — the link stays up, the job slows",
             description=L(
                 novice=(
-                    "The wrong bits now come in bursts too large to repair. "
+                    "The wrong bits now come too often to repair. About one "
+                    "block in 1,250 has more damage than the correction can "
+                    "fix, and a message spans seven blocks, so about one "
+                    "message in 180 arrives damaged. "
                     "A damaged message fails its checksum at the receiving "
                     "port and is thrown away there, and the sending network "
                     "card (a NIC) has to notice and send it again; the "
@@ -276,7 +361,10 @@ def simulate_gray_link() -> list[FabricState]:
                     "dropped-packet counter still reads zero. But a round of "
                     "result-swapping finishes only when its slowest message "
                     "arrives, and every round now contains some re-sent "
-                    "messages. The round takes 205 ms instead of 120. The "
+                    "messages. Each re-send also repeats the messages sent "
+                    "after the damaged one, which is why so small a share of "
+                    "damage costs so much time. The round takes 205 ms "
+                    "instead of 120. The "
                     "network spreads each conversation across all the "
                     "up-cables, so every conversation through lower switch 2 "
                     "touches the bad cable. A cable that got much worse "
@@ -285,10 +373,16 @@ def simulate_gray_link() -> list[FabricState]:
                     "that, so it still reports that it is up."
                 ),
                 standard=(
-                    "Error bursts now exceed what FEC can repair. A frame "
-                    "that arrives corrupt fails its frame check at the "
+                    "The margin is now 1.25 dB below the FEC's design "
+                    "threshold, inside the cliff where the code stops "
+                    "coping: about one codeword in 1,250 carries more than "
+                    "the 15 bad symbols RS(544,514) can repair, and a 4 KB "
+                    "frame rides on seven codewords, so about one frame in "
+                    "180 arrives corrupt. It fails its frame check at the "
                     "receiving port and is discarded there; the sending NIC "
-                    "detects the gap and retransmits. Nothing is lost for "
+                    "detects the gap and goes back N, resending the lost "
+                    "frame and every frame sent behind it, so 0.56% frame "
+                    "loss costs about 40% of the link's goodput. Nothing is lost for "
                     "good and no buffer overflowed, so dropped packets — "
                     "congestion loss — is still zero. But the collective "
                     "library has no heavy error recovery, and an all-reduce "
@@ -304,8 +398,10 @@ def simulate_gray_link() -> list[FabricState]:
                     "once."
                 ),
                 expert=(
-                    "Uncorrectable bursts: corrupt frames fail FCS at "
-                    "ingress, NICs retransmit. Congestion loss still zero. "
+                    "Margin −1.25 dB: P_cw ≈ 8e-4, FLR ≈ 5.6e-3 on 4 KiB "
+                    "frames; corrupt frames fail FCS at ingress, go-back-N "
+                    "retransmit (W = 122) leaves goodput ×0.59. Congestion "
+                    "loss still zero. "
                     "All-reduce 120 → 205 ms, 29 → 17 Tb/s. Per-packet AR "
                     "selects on queue occupancy and utilization, so it "
                     "sprays every leaf-2 flow across the erring link. Error "
@@ -314,15 +410,14 @@ def simulate_gray_link() -> list[FabricState]:
                 ),
             ),
             active_regions=_fabric() + ["optics"],
-            fabric_tbps=17,
+            fabric_tbps=GRAY_TBPS,
             peak_link_percent=41,
             elapsed_seconds=10800,
             cycle_cost=2,
             sick_link=SICK_LINK,
             sick_link_status="up",
-            symbol_errors_per_sec=9000,
-            retransmits_per_sec=1400,
-            collective_ms=_collective_ms(17),
+            **_link(MARGIN_GRAY_DB, 41),
+            collective_ms=_collective_ms(GRAY_TBPS),
         ),
         FabricState(
             step=3,
@@ -367,15 +462,14 @@ def simulate_gray_link() -> list[FabricState]:
                 ),
             ),
             active_regions=_fabric() + ["optics"],
-            fabric_tbps=17,
+            fabric_tbps=GRAY_TBPS,
             peak_link_percent=41,
             elapsed_seconds=21600,
             cycle_cost=5,
             sick_link=SICK_LINK,
             sick_link_status="up",
-            symbol_errors_per_sec=9000,
-            retransmits_per_sec=1400,
-            collective_ms=_collective_ms(17),
+            **_link(MARGIN_GRAY_DB, 41),
+            collective_ms=_collective_ms(GRAY_TBPS),
         ),
         FabricState(
             step=4,
@@ -387,10 +481,13 @@ def simulate_gray_link() -> list[FabricState]:
                     "The network cards in the racks count how often they "
                     "re-send, and the cards in rack 2 are re-sending "
                     "constantly (the NIC retransmits row). The switches count "
-                    "damaged bits on each port (the symbol errors row), and "
+                    "repaired bits on each port (the symbol errors row) and "
+                    "the blocks too damaged to repair (the uncorrectable "
+                    "row). Every port repairs millions of bits a second, but "
                     "one port on upper switch 1 — the one facing "
-                    "lower switch 2 — shows thousands per second while the "
-                    "other seven show none. The two counters point at the "
+                    "lower switch 2 — also has about 124,000 blocks a second "
+                    "it cannot repair, while the other seven have none. The "
+                    "two counters point at the "
                     "same cable. It is now drawn in the warning colour. It "
                     "still reports up, and the job is still slow: knowing "
                     "which cable is bad has not yet fixed anything."
@@ -399,32 +496,35 @@ def simulate_gray_link() -> list[FabricState]:
                     "The answer is in per-link counters, not link state. "
                     "NIC telemetry shows RoCE retransmission counters "
                     "climbing on the hosts behind leaf 2. Switch telemetry, "
-                    "streamed at high frequency per port, shows symbol "
-                    "errors and uncorrectable FEC blocks on one spine-1 port "
-                    "— the one facing leaf 2 — and zero on the other seven "
-                    "uplinks. The two ends agree, and the link is located. "
+                    "streamed at high frequency per port, shows about 124,000 "
+                    "uncorrectable FEC codewords a second on one spine-1 port "
+                    "— the one facing leaf 2 — and none on the other seven "
+                    "uplinks, whose FEC repairs every error it sees. Its "
+                    "corrected-symbol count is near a billion a second and "
+                    "its correction histogram runs off the end of the code. "
+                    "The two ends agree, and the link is located. "
                     "From here the map draws it in the error colour. Its "
                     "state is still up and the job is still slow: locating "
                     "the fault has not yet moved a single packet."
                 ),
                 expert=(
                     "NIC RoCE retransmit counters high behind leaf 2; "
-                    "per-port switch telemetry shows symbol errors and "
-                    "uncorrectable FEC on one spine-1 port, zero on the "
+                    "per-port switch telemetry shows ≈124k uncorrectable "
+                    "codewords/s (≈1e9 corrected symbols/s, histogram past "
+                    "bin 15) on one spine-1 port, zero uncorrectable on the "
                     "other seven. Located. Still oper-up, still 17 Tb/s."
                 ),
             ),
             active_regions=_fabric() + ["optics", "telemetry", "mgmt"],
-            fabric_tbps=17,
+            fabric_tbps=GRAY_TBPS,
             peak_link_percent=41,
             elapsed_seconds=25200,
             cycle_cost=2,
             sick_link=SICK_LINK,
             sick_link_status="up",
             sick_link_located=True,
-            symbol_errors_per_sec=9000,
-            retransmits_per_sec=1400,
-            collective_ms=_collective_ms(17),
+            **_link(MARGIN_GRAY_DB, 41),
+            collective_ms=_collective_ms(GRAY_TBPS),
         ),
         FabricState(
             step=5,
@@ -488,7 +588,7 @@ def simulate_gray_link() -> list[FabricState]:
             sick_link_status="up",
             sick_link_located=True,
             traffic_steered=True,
-            symbol_errors_per_sec=9000,
+            **_link(MARGIN_GRAY_DB),
             collective_ms=_collective_ms(26),
         ),
         FabricState(
@@ -556,8 +656,9 @@ def simulate_gray_link() -> list[FabricState]:
                     "running. The two ends then tune themselves to the new "
                     "part, the same training every cable went through when "
                     "the network was first powered on. The cable is held "
-                    "out of use until its damaged-bit counter has stayed at "
-                    "zero for a while, so a marginal repair is caught here "
+                    "out of use until it has gone a while with no block it "
+                    "could not repair and no more repairs than a good cable "
+                    "makes, so a marginal repair is caught here "
                     "and not by the job. The job keeps running on seven "
                     "up-cables throughout."
                 ),
@@ -571,13 +672,15 @@ def simulate_gray_link() -> list[FabricState]:
                     "reason that option's reliability figures matter. The "
                     "link retrains, exactly as in the healthy trace's link "
                     "training, and routing stays withdrawn until its error "
-                    "counters have stayed at zero. The job runs on seven "
+                    "counters show no uncorrectable codewords and a correction "
+                    "histogram back to a healthy link's tail. The job runs on seven "
                     "uplinks throughout."
                 ),
                 expert=(
                     "Connector cleaned, transceiver swapped hot (CPO: fibre "
                     "or external laser source instead). Link retrains, soaks "
-                    "at zero errors before routing is restored. Job "
+                    "at zero uncorrectable and a healthy histogram tail "
+                    "before routing is restored. Job "
                     "continues on seven uplinks."
                 ),
             ),
@@ -642,6 +745,7 @@ def simulate_gray_link() -> list[FabricState]:
             sick_link=SICK_LINK,
             sick_link_status="up",
             sick_link_located=True,
+            **_link(MARGIN_HEALTHY_DB, 68),
             collective_ms=_collective_ms(HEALTHY_STEADY_TBPS),
         ),
     ]

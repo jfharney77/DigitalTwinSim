@@ -335,6 +335,8 @@ export function App() {
                   onSelect={setRegionId}
                   nvlinkLive={(state?.gpusInDomain ?? 0) > 0}
                   fabricLive={(state?.gpuFabricPortsUp ?? 0) > 0}
+                  // The trace page only: lanes, air and the supply-bank bar.
+                  state={state}
                 />
               )}
               {state && (
@@ -358,8 +360,16 @@ export function App() {
                 tray&apos;s wiring: each GPU to the NVLink switches, and each
                 GPU to its own SuperNIC and on to its own OSFP port. All of
                 them stay inside the tray band, and none runs up to the four
-                PCIe slots, which is why the slot counter reads zero. The GPU
-                fans light one step before the GPUs do. The trace shows
+                PCIe slots, which is why the slot counter reads zero. A wide
+                band under a line is that GPU&apos;s lane: dashed as far as
+                power has reached, solid once all eight ports are up, when
+                the four slots are hatched. The GPU fans light one step before
+                the GPUs do, and the arrows across the tray are their air:
+                one arrow per fan bank for each 15% of fan speed. The bar in
+                the supply blocks is the server&apos;s draw against one bank of
+                six supplies, 19,200 W, with the fans&apos; share pale; the
+                watts are illustrative and the supply count is Dell&apos;s. The
+                trace shows
                 NVLink before the ports to separate inside from outside;
                 neither waits on the other in a real server. Click a block to
                 pin what it is; the full tour lives under Guided tour.

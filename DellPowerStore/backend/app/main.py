@@ -4,7 +4,7 @@ state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.ask import mount_ask
@@ -22,10 +22,12 @@ from .models import (
     PowerOnResponse,
     ScenarioInfo,
     UseCase,
+    WriteBurstResponse,
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
+from .writeburst import DEFAULT_LENGTH_S, DEFAULT_RATE_GB_S, simulate_burst
 
 app = make_app(
     title="PowerStore Inside",
@@ -83,6 +85,19 @@ def get_catalog(level: int = Level) -> list[CatalogCategory]:
 @app.get("/api/usecases", response_model=list[UseCase])
 def get_usecases(level: int = Level) -> list[UseCase]:
     return leveled_all(USE_CASES, level)
+
+
+@app.get("/api/writeburst", response_model=WriteBurstResponse)
+def get_writeburst(
+    level: int = Level,
+    rate: int = Query(DEFAULT_RATE_GB_S, ge=1, le=20),
+    length: int = Query(DEFAULT_LENGTH_S, ge=1, le=600),
+) -> WriteBurstResponse:
+    """The write-burst lab: one burst of ``rate`` GB/s for ``length`` seconds
+    against every data type, with both nodes serving and with one. A pure
+    closed-form model (``app/writeburst.py``); it reads no trace and changes
+    none."""
+    return leveled(simulate_burst(rate, length), level)
 
 
 @app.get("/api/tour", response_model=TourResponse)

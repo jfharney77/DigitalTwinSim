@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -842,4 +829,127 @@ select:hover {
   position: sticky;
   top: 0;
   background: var(--dell-surface);
+}
+
+/* --- memory-ce-history (DCI-058): which DIMM to replace ------------------- */
+.app.dell .mf-panel h2 {
+  margin-bottom: 4px;
+}
+.app.dell .mf-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.app.dell .mf-horizon {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+}
+.app.dell .mf-growth {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.app.dell .mf-growth legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+.app.dell .mf-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0;
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.app.dell .mf-key {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  vertical-align: -2px;
+  border-radius: 2px;
+}
+.app.dell .mf-seg-bit { background: var(--viz-1); }
+.app.dell .mf-seg-row { background: var(--viz-2); }
+.app.dell .mf-seg-column { background: var(--viz-3); }
+.app.dell .mf-seg-bank { background: var(--viz-4); }
+.app.dell .mf-seg-multibank { background: var(--dell-error); }
+.app.dell .mf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.app.dell .mf-table th,
+.app.dell .mf-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 6px 6px 0;
+}
+.app.dell .mf-table thead th {
+  font-weight: 500;
+  color: var(--dell-muted);
+}
+.app.dell .mf-table tbody tr + tr {
+  border-top: 1px solid var(--dell-border);
+}
+.app.dell .mf-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 90px;
+}
+.app.dell .mf-count-bar {
+  display: inline-block;
+  height: 10px;
+  max-width: 70px;
+  background: var(--dell-muted);
+  border-radius: 2px;
+}
+.app.dell .mf-count-n,
+.app.dell .mf-p {
+  font-variant-numeric: tabular-nums;
+}
+.app.dell .mf-post {
+  display: flex;
+  height: 12px;
+  width: 140px;
+  background: var(--dell-track);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.app.dell .mf-dev {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.app.dell .mf-action {
+  font-weight: 500;
+  display: block;
+}
+.app.dell .mf-action-replace {
+  color: var(--dell-error);
+}
+.app.dell .mf-action-repair-row {
+  color: var(--dell-warning);
+}
+.app.dell .mf-action-keep {
+  color: var(--dell-ok);
+}
+.app.dell .mf-reason {
+  display: block;
+}
+.app.dell .mf-model,
+.app.dell .mf-sources {
+  margin-top: 8px;
+  font-size: 13px;
 }

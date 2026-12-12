@@ -4,72 +4,201 @@
       "hash": "",
       "name": "root",
       "svg": true,
-      "visible": [".scenario-list button", ".an-panel .stat", ".event-log", "input[type=range]"],
-      "text": ["Guided scenarios", "Instruments", "Environment — the unlocked sliders", "Rooftop in Phoenix", "total DC power"],
-      "play": { "click": ".scenario-list button:text-is('Rooftop in Phoenix')", "watch": "label.field:has-text('Ambient')", "times": 1 }
+      "visible": [
+        ".scenario-list button",
+        ".an-panel .stat",
+        ".event-log",
+        "input[type=range]",
+        ".fan-split .fan-split-clean",
+        ".filter-dust-pct",
+        ".spares-panel .spares-table .spares-fan .spares-keep",
+        ".spares-inputs input[type=number]",
+        ".spares-lever"
+      ],
+      "text": [
+        "Guided scenarios",
+        "Instruments",
+        "Environment — the unlocked sliders",
+        "Rooftop in Phoenix",
+        "total DC power",
+        "bar = fan watts; warm part = what the dust adds",
+        "Spares kit",
+        "Fail per visit"
+      ],
+      "play": {
+        "click": ".scenario-list button:text-is('Rooftop in Phoenix')",
+        "watch": "label.field:has-text('Ambient')",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=phoenix-rooftop",
       "name": "scenario-phoenix-rooftop",
       "svg": true,
-      "visible": [".scenario-narration", ".scenario-list button.active:text-is('Rooftop in Phoenix')"],
-      "text": ["Ambient 38 °C"],
-      "play": { "click": ".playback-row button.primary", "watch": ".playback-row button.primary", "times": 1 }
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('Rooftop in Phoenix')"
+      ],
+      "text": [
+        "Ambient 38 °C"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=fargo-february",
       "name": "scenario-fargo-february",
       "svg": true,
-      "visible": [".scenario-narration", ".scenario-list button.active:text-is('February in Fargo')"],
-      "text": ["Ambient -15 °C"],
-      "play": { "click": ".playback-row button.primary", "watch": ".playback-row button.primary", "times": 1 }
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('February in Fargo')"
+      ],
+      "text": [
+        "Ambient -15 °C"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=filter-nobody-changed",
       "name": "scenario-filter-nobody-changed",
       "svg": true,
-      "visible": [".scenario-narration", ".scenario-list button.active:text-is('The filter nobody changed')"],
-      "text": ["Months since filter service: 6"],
-      "play": { "click": "button:text-is('Change the filter now')", "watch": ".event-log", "times": 1 }
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('The filter nobody changed')",
+        ".filter-grain circle",
+        ".fan-split .fan-split-dust",
+        ".filter-dust-save",
+        ".spares-table .spares-fan .spares-keep:text-is('2 fans')",
+        ".spares-why-fan"
+      ],
+      "text": [
+        "Months since filter service: 6",
+        "dust 42 %",
+        "The filter is the other lever."
+      ],
+      "play": {
+        "click": "button:text-is('Change the filter now')",
+        "watch": ".event-log",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=brownout",
       "name": "scenario-brownout",
       "svg": true,
-      "visible": [".scenario-narration", ".scenario-list button.active:text-is('Brownout at the cell site')"],
-      "text": ["Ambient 30 °C"],
-      "play": { "click": ".playback-row button.primary", "watch": ".playback-row button.primary", "times": 1 }
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('Brownout at the cell site')"
+      ],
+      "text": [
+        "Ambient 30 °C"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=hdd-mistake",
       "name": "scenario-hdd-mistake",
       "svg": true,
-      "visible": [".scenario-narration", ".scenario-list button.active:text-is('The HDD mistake')"],
-      "text": ["Ambient 30 °C"],
-      "play": { "click": ".playback-row button.primary", "watch": ".playback-row button.primary", "times": 1 }
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('The HDD mistake')"
+      ],
+      "text": [
+        "Ambient 30 °C"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=mountain-site",
       "name": "scenario-mountain-site",
       "svg": true,
-      "visible": [".scenario-narration", ".scenario-list button.active:text-is('The mountain site')"],
-      "text": ["Altitude 2500 m"],
-      "play": { "click": ".playback-row button.primary", "watch": ".playback-row button.primary", "times": 1 }
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('The mountain site')"
+      ],
+      "text": [
+        "Altitude 2500 m"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=who-sets-the-ceiling",
+      "name": "scenario-who-sets-the-ceiling",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('Who sets the ceiling?')",
+        ".ceiling-rule",
+        ".ceiling-readout",
+        ".gpu-readout",
+        ".fan-split .fan-split-clean"
+      ],
+      "text": [
+        "Ambient 35 °C",
+        "GPU bay 1",
+        "GPU bay 2",
+        "CPU 2",
+        "Dell's tables put this build's ceiling at 45.0 °C",
+        "NVIDIA A30 (full-length GPU) (Table 6)"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
     },
     {
       "hash": "#labs",
       "name": "labs",
       "svg": true,
-      "visible": [".lab-panel", ".lab-list button"],
-      "text": ["Six months of dust, one hot afternoon", "Ride the sag on a 7 A breaker", "The worst afternoon at the cell site"]
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Six months of dust, one hot afternoon",
+        "Ride the sag on a 7 A breaker",
+        "The worst afternoon at the cell site"
+      ]
     },
     {
       "hash": "#lab=dust-and-heat",
       "name": "lab-dust-and-heat",
       "svg": true,
-      "visible": [".lab-goal", ".lab-run", ".lab-list button.active"],
-      "text": ["Run and grade", "No grade yet"],
-      "play": { "click": ".lab-run", "watch": ".lab-results", "times": 1 }
-    }
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {"hash": "#run=1.TVLBihsxDP2Xd60XnGRTprqm10AhCzmUHrS2JmvWYw-2PLsh5N_LTGZLb9KT3nvwpBtcTn24gG5g5yTWn7m9RjkHLyBrVvAU0uUL3D7AWkHoS04KAze2Fz-eQVu7N_BhGCqoM_AlTPJyHQWEWj1WpC4ql7Eds5cIAu8sDEI-cPFn0MZagzxqcLNJ7UcYjJG1z2UA4bN01s6EsbYDj-yCXs-gbmbNUG5JQRuDIr4lz8ldQdh8mylVc-GLHMUHBkF2FQb6JmXgeFijQFVOnovH3cC3whpyOoF-zAaSplByGmT2uIGjBm1ejktavlUFYcheCqvAoA9RpRxz0re6rIQURQ-gXWcwhdeHOAgpJ5n9ZJKkFfR7Psg6q6JPCw8GrCfQ9nlR8vIJSi1GgyouJ1-_2oljE9B-a_CRy3vM7B-j-x-DDy7DSbkoSEuT_1fWL_jlFPTdLodd6m5vMMiw1Hv7L8al39j7_S8&t=63", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "t+63s · running · 449 W wall · 38 °C outside"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
   ]
 }

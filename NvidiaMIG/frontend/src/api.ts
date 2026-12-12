@@ -5,6 +5,7 @@ import type {
   GpuAnatomy,
   PlanOptions,
   PlanResponse,
+  RepartitionResponse,
   RunResponse,
   Scenario,
   ScenarioInfo,
@@ -96,5 +97,13 @@ export async function postPlan(requests: string[]): Promise<PlanResponse> {
     body: JSON.stringify({ requests }),
   });
   if (!r.ok) throw new Error(`plan ${r.status}`);
+  return r.json();
+}
+
+// Repartition or wait (DCI-134): the option table, the notes beside it and
+// the answer at every drain time the slider offers, all computed server-side.
+export async function fetchRepartition(): Promise<RepartitionResponse> {
+  const r = await apiFetch(url("/repartition"));
+  if (!r.ok) throw new Error(`repartition ${r.status}`);
   return r.json();
 }

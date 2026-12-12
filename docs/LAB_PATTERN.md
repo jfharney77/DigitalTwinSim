@@ -5,7 +5,7 @@ is do-mode: a goal, constraints, the learner builds a `Scenario` with the
 app's existing controls, the pure engine runs it, and a **pure scoring
 function** grades the trace.
 
-Pilot: `DellPowerEdgeR760Thermal/` (three labs). Shared code: `twinkit/labs.py`
+Pilot: `DellPowerEdgeR760Thermal/` (four labs: the fourth, on hot-spare supplies, came with DCI-065). Shared code: `twinkit/labs.py`
 (models + `grade()`), `twinkit.testing.assert_lab_invariants`. This document is
 the exact recipe for every other scenario-driven physics app (`Physics*/`).
 

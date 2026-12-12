@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer
 
 from twinkit.models import CamelModel
 
@@ -37,6 +37,10 @@ class Constant(CamelModel):
 
 FabricType = Literal["spectrum-x", "quantum-ib"]
 Cooling = Literal["liquid", "air"]
+# How the facility sheds load at its budget (DCI-084). "clock" lowers GPU
+# clock and voltage, the way accelerators are capped; "utilization" is the
+# older linear model, kept so the two can be compared on one build.
+CapMode = Literal["clock", "utilization"]
 
 GPU_WATT_TIERS = [700, 1000, 1200]  # H100-class, B200-class, GB200-class
 
@@ -67,6 +71,7 @@ class FacilityBlock(CamelModel):
 
     mw_budget: float = Field(1.5, ge=0.1, le=200)
     cooling: Cooling = "liquid"
+    cap_mode: CapMode = "clock"
 
 
 class ResilienceBlock(CamelModel):
@@ -85,6 +90,41 @@ class CostBlock(CamelModel):
     amortization_years: float = Field(4.0, ge=1.0, le=10.0)
 
 
+class SiteEnv(CamelModel):
+    """Where the factory sits, for the neutron flux (DCI-073)."""
+
+    altitude_m: float = Field(0, ge=0, le=4500)
+    geomag_factor: float = Field(1.0, ge=0.3, le=2.0)
+    solar_factor: float = Field(1.0, ge=0.7, le=1.3)
+
+
+SdcDetector = Literal["replica-hash", "loss-spike", "both", "replay"]
+
+
+class VerifyPolicy(CamelModel):
+    """Verify the training state every k-th checkpoint; keep R verified."""
+
+    every_k_checkpoints: int = Field(32, ge=1, le=10000)
+    cost_s: float = Field(30.0, ge=0, le=36000)
+    detector: SdcDetector = "replica-hash"
+    keep_verified: int = Field(3, ge=1, le=64)
+
+
+class SoftErrorBlock(CamelModel):
+    """Radiation soft errors (DCI-073), off by default so every existing
+    trace is unchanged. Every per-structure number is illustrative."""
+
+    enabled: bool = False
+    site: SiteEnv = SiteEnv()
+    verify: VerifyPolicy = VerifyPolicy()
+    benign_fraction: float = Field(0.5, ge=0, le=1)       # corruption training absorbs
+    post_reduction_share: float = Field(0.6, ge=0, le=1)  # SDC landing after the all-reduce
+    large_magnitude_share: float = Field(0.1, ge=0, le=1)  # SDC in high exponent bits
+
+
+_SOFT_DEFAULTS = (SoftErrorBlock().model_dump(by_alias=True), SoftErrorBlock().model_dump())
+
+
 class FactoryConfig(CamelModel):
     compute: ComputeBlock = ComputeBlock()
     fabric: FabricBlock = FabricBlock()
@@ -92,6 +132,17 @@ class FactoryConfig(CamelModel):
     facility: FacilityBlock = FacilityBlock()
     resilience: ResilienceBlock = ResilienceBlock()
     costs: CostBlock = CostBlock()
+    soft_errors: SoftErrorBlock = SoftErrorBlock()
+
+    @model_serializer(mode="wrap")
+    def _omit_default_soft_errors(self, handler: SerializerFunctionWrapHandler):
+        # Left off the wire at its default so every answer that does not
+        # use it stays byte-identical (DCI-073).
+        data = handler(self)
+        for k in ("softErrors", "soft_errors"):
+            if k in data and data[k] in _SOFT_DEFAULTS:
+                del data[k]
+        return data
 
 
 class TrainingJob(CamelModel):
@@ -101,6 +152,9 @@ class TrainingJob(CamelModel):
     data_gbps_per_gpu: float = Field(1.5, ge=0.01, le=100)
     state_gb_per_gpu: float = Field(10, ge=0.1, le=1000)
     ramp_h: int = Field(24, ge=1, le=336)
+    # Share of a training step that waits on memory and does not stretch
+    # when the clock slows. Same default as PhysicsCompute (estimate).
+    mem_bound_fraction: float = Field(0.3, ge=0.0, le=0.9)
 
 
 EventAction = Literal[
@@ -174,6 +228,9 @@ class SimState(CamelModel):
     it_mw: float
     mw_budget: float
     power_capped: bool
+    # GPU clock as a fraction of full: 1.0 unless the power cap is acting
+    # through the clock this hour.
+    clock_fraction: float = 1.0
     failures_cum: int
     cost_usd_m: float              # cumulative $M spent (energy + amortization)
     # Region id → 0–100 activity/health, for the factory diagram painting.
@@ -196,6 +253,51 @@ class Summary(CamelModel):
     peak_facility_mw: float
     failures: int
     power_capped_hours: int
+    # DCI-073, soft errors on only (absent otherwise).
+    sdc_events: int | None = None
+    sdc_detected: int | None = None
+    sdc_escaped: int | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_sdc(self, handler: SerializerFunctionWrapHandler):
+        return _omit_none(handler(self), ("sdcEvents", "sdcDetected", "sdcEscaped",
+                                          "sdc_events", "sdc_detected", "sdc_escaped"))
+
+
+def _omit_none(data: dict, keys: tuple[str, ...]) -> dict:
+    for k in keys:
+        if k in data and data[k] is None:
+            del data[k]
+    return data
+
+
+class SoftErrorReport(CamelModel):
+    """What the 'Site and soft errors' panel shows (DCI-073). FIT is per
+    1e9 GPU-hours. Illustrative per-structure inputs throughout."""
+
+    altitude_m: float
+    flux_n_cm2_h: float
+    f_alt: float
+    raw_fit_gpu: float
+    due_fit_gpu: float
+    sdc_fit_gpu: float
+    cluster_due_every_h: float
+    cluster_sdc_every_h: float       # after the benign fraction
+    m_hw_h: float
+    m_total_h: float
+    interval_min: float              # Young/Daly refined, hardware crashes only
+    interval_with_due_min: float
+    q: float
+    detector_blind: bool
+    v_star_h: float | None
+    k_star: int | None
+    window_h: float                  # the policy's k x checkpoint period
+    sdc_waste_pct: float | None      # at the policy's k
+    sdc_waste_best_pct: float | None  # at k*
+    keep_needed: int | None
+    keep_ok: bool
+    escape_prob: float
+    note: str
 
 
 class SimResponse(CamelModel):
@@ -203,6 +305,11 @@ class SimResponse(CamelModel):
     trace: list[SimState]
     log: list[LogEntry]
     summary: Summary
+    soft_errors: SoftErrorReport | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_soft(self, handler: SerializerFunctionWrapHandler):
+        return _omit_none(handler(self), ("softErrors", "soft_errors"))
 
 
 # --- Factory map (the block diagram) ----------------------------------------

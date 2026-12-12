@@ -4,6 +4,7 @@ import type {
   ScenarioInfo,
   CatalogCategory,
   FrontierResponse,
+  GenerateResponse,
   BatchResponse,
   PipelineAnatomy,
   RunResponse,
@@ -91,5 +92,13 @@ export async function runBatch(scenario: Scenario): Promise<RunResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`batch ${r.status}`);
+  return r.json();
+}
+
+// In-flight batching for a model that generates (DCI-119): every run on the
+// #generate page in one answer.
+export async function fetchGenerate(): Promise<GenerateResponse> {
+  const r = await apiFetch(url("/generate"));
+  if (!r.ok) throw new Error(`generate ${r.status}`);
   return r.json();
 }

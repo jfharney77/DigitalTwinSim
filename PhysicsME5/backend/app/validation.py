@@ -9,7 +9,13 @@ Pure module: no FastAPI, no IO — rules are data in, findings out.
 from __future__ import annotations
 
 from .constants import value as C
-from .engine import drive_iops, rebuild_mbps
+from .engine import (
+    ReadCache,
+    drive_iops,
+    group_size,
+    read_cache_active,
+    rebuild_mbps,
+)
 from .models import (
     ArrayConfig,
     MODEL_MAX_DRIVES,
@@ -18,14 +24,43 @@ from .models import (
     WRITE_PENALTY,
 )
 
-RAID_MIN = {"1": 2, "5": 3, "6": 4, "10": 4}
+RAID_MIN = {"1": 2, "5": 3, "6": 4, "10": 4, "adapt": 12}
+
+# Where the ADAPT and read-cache rules were read (DCI-089, DCI-094).
+AG = "Dell PowerVault ME5 Series Administrator's Guide"
+AG_RAID = "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/raid-levels?guid=guid-9b165030-450e-494c-ab4e-42639880d166&lang=en-us"
+AG_SPARES = "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/spares?guid=guid-e84c3178-af97-46c7-9623-877735b0b24d&lang=en-us"
+AG_ADAPT = "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/adapt?guid=guid-8e800f7c-0e67-41fa-aaec-cd2cc976b983&lang=en-us"
+AG_CACHE = "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/ssd-read-cache?guid=guid-87bfe075-0eeb-4d0c-a30e-0e98249b5ffb&lang=en-us"
+AG_CACHE_GROUPS = "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/read-cache-disk-groups?guid=guid-7661132f-8f28-4b15-bc8e-386695f22784&lang=en-us"
+H19551 = "https://www.delltechnologies.com/asset/en-ie/products/storage/technical-support/h19551-dell-powervault-me5-series-storage-system-best-practices-wp.pdf"
+SRC_ADAPT_MIN = (
+    f"{AG}, 'RAID levels' (read 2026-12-10): ADAPT 'Requires minimum of 12 "
+    f"disks', '12–128 total'. {AG_RAID}"
+)
+SRC_ADAPT_16 = (
+    "Dell H19551, 'Dell PowerVault ME5 Series Storage System Best Practices', "
+    "as quoted in DCI-089 ('16+2 can only be selected with a minimum of 20 "
+    "drives'); not re-read for this build (the PDF answered HTTP 403). The "
+    f"arithmetic agrees: an 18-chunk stripe plus two drives of spare space. {H19551}"
+)
+SRC_ADAPT_SPARES = (
+    f"{AG}, 'Spares' (read 2026-12-10): 'ADAPT disk groups do not use global "
+    f"spares or dynamic spares' ({AG_SPARES}); 'ADAPT': 'Spare disks are not "
+    f"used by ADAPT disk groups' ({AG_ADAPT})"
+)
+SRC_CACHE = (
+    f"{AG}, 'SSD read cache' ({AG_CACHE}) and 'Read-cache disk groups' "
+    f"({AG_CACHE_GROUPS}), read 2026-12-10"
+)
 
 
 def validate(scenario: Scenario) -> list[Validation]:
     cfg = scenario.config
     wl = scenario.workload
     out: list[Validation] = []
-    group_n = cfg.drive_count - cfg.spares
+    group_n = group_size(cfg)
+    adapt = cfg.raid_level == "adapt"
 
     # Rule 1 — the enclosure has a fixed number of slots.
     max_drives = MODEL_MAX_DRIVES[cfg.model]
@@ -50,7 +85,44 @@ def validate(scenario: Scenario) -> list[Validation]:
         ))
 
     # Rule 2 — RAID minimum member counts (and evenness for RAID 10).
-    if group_n < RAID_MIN[cfg.raid_level]:
+    if adapt and cfg.spares > 0:
+        out.append(Validation(
+            rule_id="raid-members", level="error",
+            message=(
+                "ADAPT disk groups do not use global spares or dynamic "
+                "spares: the spare capacity is built into every drive. Set "
+                "hot spares to 0."
+            ),
+            source=SRC_ADAPT_SPARES,
+        ))
+    elif adapt and group_n < 12:
+        out.append(Validation(
+            rule_id="raid-members", level="error",
+            message=(
+                f"ADAPT requires a minimum of 12 disks; this group has "
+                f"{group_n}."
+            ),
+            source=SRC_ADAPT_MIN,
+        ))
+    elif adapt and cfg.adapt_width == 16 and group_n < 20:
+        out.append(Validation(
+            rule_id="raid-members", level="error",
+            message=(
+                "16+2 can only be selected with a minimum of 20 drives; this "
+                f"group has {group_n}. Use 8+2, or add drives."
+            ),
+            source=SRC_ADAPT_16,
+        ))
+    elif adapt:
+        out.append(Validation(
+            rule_id="raid-members", level="ok",
+            message=(
+                f"ADAPT {cfg.adapt_width}+2 over {group_n} drives is legal: "
+                "two drives' worth of spare space is spread over all of them."
+            ),
+            source=SRC_ADAPT_MIN,
+        ))
+    elif group_n < RAID_MIN[cfg.raid_level]:
         out.append(Validation(
             rule_id="raid-members", level="error",
             message=(
@@ -142,6 +214,55 @@ def validate(scenario: Scenario) -> list[Validation]:
             source="sizing practice — spares buy back the human hours",
         ))
 
+    # Rule 4b — the SSD read cache (DCI-094).
+    if cfg.read_cache_tb > 0:
+        cache_rules: list[tuple[str, str, str]] = []
+        if cfg.drive_type == "ssd":
+            cache_rules.append((
+                "read-cache-flash",
+                "error",
+                "If a virtual pool contains a flash tier, then read-cache is "
+                "not allowed. This pool is SSD, so the cache is left out.",
+            ))
+        if cfg.read_cache_tb > 4:
+            cache_rules.append((
+                "read-cache-size",
+                "error",
+                "Each read-cache disk group has a maximum usable capacity of "
+                f"4TB; this build asks for {cfg.read_cache_tb:g} TB.",
+            ))
+        if cfg.read_cache_groups > 1:
+            cache_rules.append((
+                "read-cache-groups",
+                "error",
+                "Only a single read-cache disk group may exist within a pool; "
+                f"this build asks for {cfg.read_cache_groups}.",
+            ))
+        if cfg.drive_count + cfg.read_cache_ssds > max_drives:
+            cache_rules.append((
+                "read-cache-slots",
+                "error",
+                f"The read cache's {cfg.read_cache_ssds} SSD"
+                f"{'s' if cfg.read_cache_ssds > 1 else ''} need free slots: "
+                f"{cfg.drive_count} of the {cfg.model}'s {max_drives} are "
+                "already drives. Use fewer drives.",
+            ))
+        if not cache_rules:
+            cache_rules.append((
+                "read-cache",
+                "ok",
+                f"A {cfg.read_cache_tb:g} TB read cache on {cfg.read_cache_ssds} "
+                f"SSD{'s' if cfg.read_cache_ssds > 1 else ''} "
+                f"({'RAID 0' if cfg.read_cache_ssds > 1 else 'NRAID'}): it "
+                "holds copies of hot pages, adds no capacity, and empties on "
+                "a controller failover.",
+            ))
+        for rule_id, level, message in cache_rules:
+            out.append(Validation(
+                rule_id=rule_id, level=level, message=message,
+                source=SRC_CACHE,
+            ))
+
     # Rule 5 — single controller.
     if cfg.controllers == 1:
         out.append(Validation(
@@ -161,7 +282,12 @@ def validate(scenario: Scenario) -> list[Validation]:
     wp = WRITE_PENALTY[cfg.raid_level]
     budget = max(group_n, 0) * per_drive
     rf = wl.read_pct / 100.0
-    cost_per_iop = rf + (1.0 - rf) * wp
+    # A warm read cache answers its share of reads without a drive (DCI-094).
+    hit = 0.0
+    if read_cache_active(cfg):
+        rc = ReadCache(cfg)
+        hit = rc.hit(rc.cap_pages)
+    cost_per_iop = rf * (1.0 - hit) + (1.0 - rf) * wp
     capable_kiops = min(
         budget / cost_per_iop / 1000.0 if cost_per_iop else 0.0,
         cfg.controllers * C("ctrl_cap_kiops"),

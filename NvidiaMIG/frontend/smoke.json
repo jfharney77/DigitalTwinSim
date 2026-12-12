@@ -24,7 +24,10 @@
       "name": "phase-fault",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".slice-wall .slice-cross",
+        ".slice-wall .slice-fill",
+        ".slice-ghost-zero"
       ],
       "text": [
         "Instance 2 faults; three neighbours are unchanged"
@@ -40,12 +43,27 @@
       "name": "phase-saturate",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".slice-wall .slice-fill",
+        ".slice-wall .slice-idle",
+        ".slice-wall-mark",
+        ".slice-queue-label",
+        ".slice-ghost",
+        ".wall-legend",
+        ".repart-note"
       ],
       "text": [
         "the idle slices next door stay idle",
-        "30%"
-      ]
+        "30%",
+        "+300 queued",
+        "Idle, and it cannot be lent",
+        "so the answer here is to wait"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#step=3",
@@ -58,6 +76,24 @@
         "A 1g.20gb instance at position 6 closes the ledger",
         "8 + 0 free = 8"
       ]
+    },
+    {
+      "hash": "#step=4",
+      "name": "step-4-running",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".slice-wall .slice-fill",
+        ".slice-ghost"
+      ],
+      "text": [
+        "Work on the map"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
     },
     {
       "hash": "#scenario=uncontained-memory-error",
@@ -90,7 +126,7 @@
       "text": [
         "3 / 4",
         "The GPU is reset: all four tenants stop",
-        "RESET · 0 of 122 asked",
+        "RESET \u00b7 0 of 122 asked",
         "0 / 0 of 700"
       ],
       "play": {
@@ -105,7 +141,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA Multi-Instance GPU · one H100 cut four ways",
+        "NVIDIA Multi-Instance GPU \u00b7 one H100 cut four ways",
         "Sources"
       ]
     },
@@ -269,6 +305,31 @@
       "play": {
         "click": "button:text-is('Add 1g.10gb')",
         "watch": ".plan-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#repartition",
+      "name": "repartition",
+      "svg": true,
+      "visible": [
+        ".repart-panel",
+        ".repart-lanes .repart-kept",
+        ".repart-lanes .repart-rebuilt",
+        ".repart-table",
+        ".repart-slider"
+      ],
+      "text": [
+        "Repartition or wait",
+        "Wait. A 10-minute drain leaves 20 of the backlog's 30 minutes",
+        "4g.40gb at 0 (tenant 2), 2g.20gb at 4 (tenant 3), 1g.20gb at 6 (tenant 4); tenant 1 evicted",
+        "6.05 drain times",
+        "322 \u00d7 drain time",
+        "The drain time is an estimate"
+      ],
+      "play": {
+        "click": ".repart-scope",
+        "watch": ".repart-table",
         "times": 1
       }
     }

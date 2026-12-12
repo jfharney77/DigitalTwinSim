@@ -14,6 +14,10 @@
 //   - a file from an older course version lists its unknown module,
 //   - the class table shows one row per file, flags the edited one, names the
 //     other course version, and lists a file it could not read,
+//   - tour answers (DCI-059) held in the shared storage travel in the file,
+//     come back on a clean profile, a twin's "Save my answers" file loads,
+//     a format-1 file still loads, and the teacher page's Questions view
+//     shows one row per question,
 //   - both pages say "a record, not a credential", pass axe's contrast and
 //     critical rules in light and dark, and the printed summary hides the
 //     controls.
@@ -35,6 +39,17 @@ const first = course.modules[0];
 const labModule = course.modules.find((m) => m.lab);
 const work = mkdtempSync(join(tmpdir(), "learn-progress-"));
 const KEY = "learn-progress-v1";
+const TOUR_KEY = "twinsim-tour-answers-v1";
+// What a twin's TourPlayer writes on the hosted site, where the twins and the
+// course share one storage: first answers, keyed by twin/tour/step@qhash.
+const tourAnswer = (twin, step, choice) => ({
+  twin, tourId: "powerstore-tour", stepId: step, qhash: "0a1b2c3d", choice, correct: choice === 1,
+  at: "2026-12-08", prompt: `What happens at ${step}?`, choices: ["This", "That", "Neither"], key: 1,
+});
+const TOUR_HELD = Object.fromEntries(
+  [tourAnswer("DellPowerStore", "mirrored-ack", 1), tourAnswer("DellPowerStore", "front-bezel", 0)]
+    .map((e) => [`${e.twin}/${e.tourId}/${e.stepId}@${e.qhash}`, e]),
+);
 
 let exe;
 try { exe = chromium.executablePath(); } catch { exe = ""; }
@@ -103,6 +118,9 @@ if (labModule) {
 let goodFile, goodText, originState;
 {
   const page = await open(origin, "/Learn/progress.html");
+  await page.evaluate(([k, v]) => window.localStorage.setItem(k, JSON.stringify(v)), [TOUR_KEY, TOUR_HELD]);
+  await page.reload({ waitUntil: "load" });
+  expect((await page.locator(".fact-tour-answers").innerText()) === "2", "progress.html: the tour answers held here are not counted");
   expect((await page.locator(".record-note").innerText()).includes("This is a record, not a credential."),
     "progress.html does not say it is a record, not a credential");
   expect((await page.locator(".level-control button").count()) === 5, "progress.html: no reading-level control");
@@ -136,6 +154,8 @@ let goodFile, goodText, originState;
   expect(record.format === "learn-progress" && /^sha256:[0-9a-f]{64}$/.test(record.contentHash), "the file carries no content hash");
   expect(/^sha256:[0-9a-f]{64}$/.test(record.course.hash), "the file carries no course hash");
   expect(record.learner === "Ada Example", "the file does not carry the name");
+  expect(record.formatVersion === 2 && Array.isArray(record.tourAnswers) && record.tourAnswers.length === 2,
+    "the file does not carry the tour answers");
   expect((await page.locator(".fact-course").innerText()).includes(record.course.hash.slice(7, 19)),
     "the summary does not state the course fingerprint the file carries");
   originState = await stored(page);
@@ -162,11 +182,24 @@ let goodFile, goodText, originState;
     const state = JSON.parse(window.localStorage.getItem(key));
     state.modules.X9 = { predicted: 1, revealed: true, done: true, doneAt: "2026-06-02", checks: { 0: "got" } };
     state.learner = "Old Version";
+    // A file from before tour answers existed: format 1, no tourAnswers.
+    const v1 = JSON.parse(text);
+    delete v1.tourAnswers;
+    delete v1.contentHash;
+    v1.formatVersion = 1;
+    v1.learner = "Format One";
+    v1.contentHash = P.hashOf(v1);
     return {
       edited: JSON.stringify(edited),
       older: P.serialise(P.exportRecord(old, state, { now: "2026-06-03T09:00:00.000Z" })),
+      v1: P.serialise(v1),
     };
   }, [goodText, KEY]);
+  writeFileSync(join(work, "v1.json"), made.v1);
+  writeFileSync(join(work, "saved-answers.json"), JSON.stringify({
+    format: "twinsim-tour-answers", formatVersion: 1, savedAt: "2026-12-09",
+    tourAnswers: [tourAnswer("localhost:5175", "mirrored-ack", 0), tourAnswer("localhost:5175", "nvram", 2)],
+  }));
   writeFileSync(join(work, "edited.json"), made.edited);
   writeFileSync(join(work, "older.json"), made.older);
   writeFileSync(join(work, "notes.json"), JSON.stringify({ hello: "world" }));
@@ -185,6 +218,8 @@ await origin.close();
   const after = await stored(page);
   expect(sorted(after) === sorted(originState),
     `clean import did not restore the state:\n  exported ${sorted(originState)}\n  restored ${sorted(after)}`);
+  const answers = await page.evaluate((k) => JSON.parse(window.localStorage.getItem(k) || "null"), TOUR_KEY);
+  expect(sorted(answers) === sorted(TOUR_HELD), `clean import did not restore the tour answers: ${sorted(answers)}`);
   await page.close();
   const home = await open(clean, "/Learn/index.html#track=full");
   const status = await home.locator("ul.modules li.module").first().locator(".status").innerText();
@@ -231,6 +266,25 @@ await origin.close();
   await clean.close();
 }
 
+// ---- a format-1 file loads as before; a twin's saved answers load too -----------------
+{
+  const clean = await profile();
+  const page = await open(clean, "/Learn/progress.html");
+  await page.locator("#progress-file").setInputFiles(join(work, "v1.json"));
+  await page.locator(".import-done").waitFor({ timeout: 5000 }).catch(() => problems.push("format-1 file: not loaded"));
+  const after = await stored(page);
+  expect(after && after.learner === "Format One" && sorted(after.modules) === sorted(originState.modules),
+    "format-1 file: the progress did not load unchanged");
+  expect((await page.locator(".fact-tour-answers").innerText()) === "0", "format-1 file: tour answers appeared from nowhere");
+  await page.locator("#progress-file").setInputFiles(join(work, "saved-answers.json"));
+  await page.waitForFunction(() => /2 tour answers/.test(document.querySelector(".import-done")?.textContent || ""), null, { timeout: 5000 })
+    .catch(() => problems.push("saved answers file: not loaded"));
+  expect((await page.locator(".fact-tour-answers").innerText()) === "2", "saved answers file: the count did not change to 2");
+  expect(sorted((await stored(page)).modules) === sorted(after.modules), "saved answers file: it changed module progress");
+  await page.close();
+  await clean.close();
+}
+
 // ---- the class table ---------------------------------------------------------------
 for (const scheme of ["light", "dark"]) {
   const clean = await profile({ colorScheme: scheme });
@@ -250,10 +304,22 @@ for (const scheme of ["light", "dark"]) {
   expect((await ada.locator(".cell-finished").innerText()) === "1", "class table: Ada's finished count is not 1");
   expect(/notes\.json: This is not a Learn progress file/.test(await page.locator(".rejected").innerText()), "class table: the unreadable file is not listed");
   expect((await page.locator(".class-grid tbody tr").count()) === course.modules.length, "class grid: not one row per module");
+  // Questions: two questions from the good file (and its edited copy), with
+  // counts and no flag, since two readers are far fewer than ten.
+  const questions = page.locator(".questions-table tbody tr");
+  expect((await questions.count()) === 2, `questions view: ${await questions.count()} rows for two questions`);
+  expect((await page.locator(".questions-view").innerText()).includes("questions, not readers"),
+    "questions view: does not say it shows questions, not readers");
+  expect(/Too few answers yet/.test(await questions.first().innerText()), "questions view: a question with two answers is not marked too few");
+  expect((await page.locator('.questions-table a[href*="#tour/mirrored-ack"]').count()) === 1, "questions view: no link to the tour step");
   // The same file again is not a second row.
   await page.locator("#class-files").setInputFiles(goodFile);
   await page.waitForTimeout(300);
   expect((await rows.count()) === 3, "class table: a file loaded twice became two rows");
+  await page.locator("#class-files").setInputFiles(join(work, "saved-answers.json"));
+  await page.waitForTimeout(300);
+  expect(/saved-answers\.json: This is one twin's saved tour answers/.test(await page.locator(".rejected").innerText()),
+    "class table: a saved answers file is not turned away with a reason");
   expect((await clean.pages()[0].evaluate((k) => window.localStorage.getItem(k), KEY)) === null, "class table: loading files wrote to this browser's progress");
   await axe(page, `teacher.html (${scheme})`);
   if (process.env.ARTIFACTS) await page.screenshot({ path: join(process.env.ARTIFACTS, `teacher-${scheme}.png`), fullPage: true });

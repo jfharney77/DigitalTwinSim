@@ -1,4 +1,6 @@
 import { Gauge } from "./Gauge";
+import { ForecastTile } from "./ForecastTile";
+import { forecastReadout } from "../forecastRange";
 import type { Explain, SimState } from "../types";
 
 function substituted(id: string, s: SimState): string {
@@ -12,7 +14,7 @@ function substituted(id: string, s: SimState): string {
     case "scored-detection":
       return `P ${s.precisionPct.toFixed(0)}% · R ${s.recallPct.toFixed(0)}% · MTTD ${s.mttdH.toFixed(0)} h`;
     case "forecast-lag":
-      return `${s.daysToFullForecast.toFixed(1)} days to full (± ${s.forecastErrorDays.toFixed(1)}d wrong)`;
+      return `${s.daysToFullForecast.toFixed(1)} days to full (± ${s.forecastErrorDays.toFixed(1)}d wrong) · ${forecastReadout(s).words}`;
     default:
       return "";
   }
@@ -122,7 +124,7 @@ export function Instruments({
               {s ? `${s.arrayFillPct.toFixed(1)}%` : "—"}
             </span>
           </div>
-          <div className="stat"><span>days to full (forecast)</span><span>{s ? s.daysToFullForecast.toFixed(1) : "—"}</span></div>
+          <ForecastTile state={s} />
           <div className="stat"><span>forecast error</span><span>{s ? `${s.forecastErrorDays.toFixed(1)} d` : "—"}</span></div>
           <Info id="forecast-lag" />
         </>

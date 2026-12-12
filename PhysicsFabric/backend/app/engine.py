@@ -12,7 +12,7 @@ lessons are first-class mechanics:
 
 The gray-failure event is the adversarial bit, and since DCI-033 it is a
 margin dial rather than a loss constant: the sick link is given an SNR margin
-against the FEC's design threshold, and ``linkphy`` carries that through PAM4
+against the FEC's design threshold, and ``twinkit.linkphy`` carries that through PAM4
 symbol errors, the RS(544,514) codeword failure probability and the frame loss
 ratio to the goodput left after retransmission. Every status light stays
 green; the FEC counters in ``link_health`` are the instrument that sees it.
@@ -22,12 +22,16 @@ from __future__ import annotations
 
 import math
 
+from twinkit import linkphy
+
+from . import buffer, rocecc
 from . import ecmp as ecmp_model
-from . import linkphy, rocecc
+from .constants import GRAY_LINK_LEAF, GRAY_LINK_SPINE
 from .constants import value as C
 from .models import (
     CongestionEpisode,
     DcqcnParams,
+    DrainAdvice,
     EcmpState,
     EcnProfile,
     FabricConfig,
@@ -165,6 +169,98 @@ def _gray_log(margin_db: float, h: linkphy.LinkHealth) -> str:
     )
 
 
+# --- Where the gray link runs, and what a queue costs (DCI-106) -------------
+
+
+def gray_link_spine(cfg: FabricConfig) -> int:
+    """The spine the gray link lands on: the chosen one, or the last spine a
+    smaller fabric has."""
+    return min(GRAY_LINK_SPINE, cfg.spines - 1)
+
+
+def gray_link_key(cfg: FabricConfig) -> str:
+    """The ``link_load`` key of the link a gray failure makes sick. A fixed,
+    deliberate choice (``constants.GRAY_LINK_KEY`` on any fabric with three or
+    more spines): not the most loaded link, so load and health are seen to be
+    independent."""
+    return f"l{GRAY_LINK_LEAF}-s{gray_link_spine(cfg)}"
+
+
+def queue_factor(util: float) -> float:
+    """The engine's queue rule, the one behind ``latency_us``: 1/(1 - rho)
+    past ``queue_onset``, 1 + 0.2 rho up to it, rho clamped at ``rho_clamp``.
+    ``util`` is a fraction of the link, and may pass 1."""
+    rho = min(util, C("rho_clamp"))
+    return 1.0 / (1.0 - rho) if util > C("queue_onset") else 1.0 + rho * 0.2
+
+
+def link_queue_factors(
+    link_load: dict[str, float], gray_key: str | None, gray_factor: float,
+) -> dict[str, float]:
+    """``queue_factor`` for every link, from its drawn load. The gray link's
+    load is divided by its goodput factor first: the frames it sends again
+    ride the same wire."""
+    out: dict[str, float] = {}
+    for key, pct in link_load.items():
+        util = pct / 100.0
+        if key == gray_key:
+            util /= max(gray_factor, C("gray_goodput_floor"))
+        out[key] = round(queue_factor(util), 3)
+    return out
+
+
+# --- Drain or keep the gray link (DCI-109) ---------------------------------
+
+
+def uses_slowest_flow_rule(wl: Workload) -> bool:
+    """A synchronous step waits for its slowest flow, so all-to-all traffic
+    and any collective share are judged by the sick link's own flows."""
+    return wl.pattern == "alltoall" or wl.collective_pct > 0
+
+
+def drain_advice(
+    rho: float, spines: int, goodput: float, slowest: bool, drained: bool,
+    drain_margin_db: float | None,
+) -> DrainAdvice:
+    """Keep the gray link or drain it, at this load and this goodput factor,
+    under the engine's own queue rule. ``rho`` is the leaf's worst uplink as a
+    fraction, before any drain; ``spines`` counts its live uplinks, the gray
+    one included."""
+    g = max(goodput, C("gray_goodput_floor"))
+    keep_mean = linkphy.keep_cost_mean(rho, spines, g, queue_factor)
+    keep_max = linkphy.keep_cost_slowest(rho, g, queue_factor)
+    keep = keep_max if slowest else keep_mean
+    survivor: float | None = None
+    cost: float | None = None
+    overloaded = False
+    advice = "keep"
+    if spines >= 2:
+        survivor = linkphy.survivor_load(rho, spines)
+        cost = linkphy.drain_cost(rho, spines, queue_factor)
+        overloaded = survivor >= 1.0
+        # What the drain would cost if the survivors stayed below the knee.
+        quiet = 1.0 + 0.2 * min(survivor, C("rho_clamp"))
+        if not overloaded and cost < keep:
+            advice = "drain"
+        elif keep > quiet:
+            advice = "drain-later"
+    return DrainAdvice(
+        advice=advice,
+        rule="slowest-flow" if slowest else "mean-flow",
+        drained=drained,
+        spines=spines,
+        leaf_load_pct=round(100.0 * rho, 1),
+        survivor_load_pct=None if survivor is None else round(100.0 * survivor, 1),
+        survivors_overloaded=overloaded,
+        goodput_factor=round(g, 6),
+        keep_cost_mean=round(keep_mean, 3),
+        keep_cost_max=round(keep_max, 3),
+        keep_cost=round(keep, 3),
+        drain_cost=None if cost is None else round(cost, 3),
+        drain_margin_db=drain_margin_db,
+    )
+
+
 # --- Lossless Ethernet under overload (DCI-038) ---------------------------
 
 
@@ -208,21 +304,40 @@ def incast_geometry(cfg: FabricConfig, spines_alive: int) -> tuple[float, int, f
     return float(cfg.downlink_gbps), max(1, spines_alive), float(cfg.uplink_gbps)
 
 
+def buffer_alpha(cfg: FabricConfig) -> float:
+    """The dynamic threshold's alpha: the build's, else the constant."""
+    return float(C("pfc_dt_alpha") if cfg.buffer_alpha is None else cfg.buffer_alpha)
+
+
 def pfc_readout(cfg: FabricConfig, spines_alive: int) -> PfcReadout:
     c, ingress, in_gbps = incast_geometry(cfg, spines_alive)
     ecn, dq, pfc = ecn_profile(), dcqcn_params(cfg), pfc_params()
     ports = lossless_ports(cfg)
-    return PfcReadout(
+    policy, alpha = cfg.buffer_policy, buffer_alpha(cfg)
+    readout = PfcReadout(
         senders_until_pause=rocecc.senders_until_pause(
             c, ports, ecn, dq, pfc, ingress_cap=ingress, ingress_gbps=in_gbps,
+            policy=policy, alpha=alpha,
         ),
         max_senders=rocecc.MAX_SENDERS,
-        xoff_kb=round(rocecc.xoff_kb(in_gbps, ports, pfc), 1),
+        xoff_kb=round(rocecc.port_xoff_kb(in_gbps, ports, pfc, policy, alpha, ingress), 1),
         headroom_kb=round(rocecc.headroom_kb(in_gbps, pfc), 1),
         shared_buffer_mb=pfc.shared_buffer_mb,
         lossless_ports=ports,
         per_sender_kb=round(dq.cnp_interval_us * rocecc.kb_per_us(c), 1),
     )
+    if policy == "dynamic":
+        # DCI-139: the threshold with every live uplink hot, the buffer
+        # still free then, and what that leaves a quiet port.
+        pool = rocecc.pool_kb(in_gbps, ports, pfc)
+        limit, reserve = buffer.dt_steady(pool, alpha, ingress)
+        readout.alpha = alpha
+        readout.hot_ports = ingress
+        readout.xoff_mb = round(limit / 1000.0, 2)
+        readout.reserve_mb = round(reserve / 1000.0, 2)
+        readout.victim_xoff_mb = round(buffer.victim_xoff(pool, alpha, ingress) / 1000.0, 2)
+        readout.victim_fill_mb = round(buffer.victim_fill(pool, alpha, ingress) / 1000.0, 2)
+    return readout
 
 
 def congestion_episode(
@@ -248,6 +363,7 @@ def congestion_episode(
         n, c, ports, ecn, dq, pfc,
         ingress_ports=ingress, ingress_gbps=in_gbps,
         throttled_share=excess_fraction,
+        policy=cfg.buffer_policy, alpha=buffer_alpha(cfg),
     )
 
 
@@ -288,6 +404,37 @@ def ecmp_state(cfg: FabricConfig, wl: Workload, spines_alive: int, adaptive: boo
     )
 
 
+def fabric_worst_util(
+    cfg: FabricConfig, wl: Workload, demand: float, fair: float, imb: float,
+    link_demand_scale: float, spines_alive: int, lossless: bool, ib: bool,
+    drain_scale: float = 1.0,
+) -> tuple[float, float]:
+    """(worst link, worst uplink) as fractions of their links. The two differ
+    only under lossless incast, where the hot link is the receiver's port.
+    ``drain_scale`` is S/(S - 1) while the gray link's leaf runs on one uplink
+    fewer (DCI-109), otherwise 1."""
+    worst_link_gbps = fair * (1.0 + imb) * link_demand_scale * drain_scale
+    worst_util = worst_link_gbps / cfg.uplink_gbps
+    uplink_util = worst_util
+    if wl.pattern == "incast" and lossless and not ib:
+        # DCI-038: the hot link is the receiver's port, offered the
+        # workload's senders' per-endpoint rate each.
+        per_endpoint = demand * link_demand_scale / max(
+            cfg.leaves * cfg.endpoints_per_leaf, 1)
+        worst_util = max(
+            worst_util, wl.senders * per_endpoint / cfg.downlink_gbps,
+        )
+    elif wl.pattern == "incast":
+        hot = demand * link_demand_scale / max(cfg.leaves, 1) \
+            * C("incast_concentration")
+        worst_link_gbps = max(
+            worst_link_gbps,
+            hot / max(spines_alive, 1),
+        )
+        worst_util = worst_link_gbps / cfg.uplink_gbps
+    return worst_util, uplink_util
+
+
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
     cfg = scenario.config
     wl: Workload = scenario.workload.model_copy()
@@ -302,6 +449,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     # The gray link: its SNR margin in dB, or None while every link is well.
     gray_margin: float | None = None
     gray_health: linkphy.LinkHealth | None = None
+    # DCI-109: the operator has taken the gray link out of service.
+    gray_drained = False
+    gray_spine = gray_link_spine(cfg)
+    gray_key = gray_link_key(cfg)
+    drain_lines: dict[tuple[float, int, bool], float | None] = {}
     uplink_dead_until = -1.0
     dead_uplinks = 0
     psu_alive = 2 if cfg.psu_redundant else 1
@@ -362,8 +514,36 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             elif ev.action == "clear-gray":
                 gray_margin = None
                 gray_health = None
+                gray_drained = False
                 log.append(LogEntry(t=t, severity="info",
                                     message="Gray link replaced"))
+            elif ev.action == "drain-gray":
+                if gray_margin is None:
+                    log.append(LogEntry(
+                        t=t, severity="info",
+                        message="Drain not applied: no gray link in this fabric",
+                    ))
+                elif gray_spine >= spines_alive or spines_alive < 2:
+                    log.append(LogEntry(
+                        t=t, severity="info",
+                        message="Drain not applied: the gray link's leaf has no other live uplink",
+                    ))
+                elif not gray_drained:
+                    gray_drained = True
+                    log.append(LogEntry(
+                        t=t, severity="warning",
+                        message=(
+                            f"Gray link {gray_key} drained: its leaf's traffic "
+                            f"moved to the {spines_alive - 1} surviving uplinks"
+                        ),
+                    ))
+            elif ev.action == "undrain-gray":
+                if gray_drained:
+                    gray_drained = False
+                    log.append(LogEntry(
+                        t=t, severity="info",
+                        message=f"Gray link {gray_key} back in service",
+                    ))
             elif ev.action == "toggle-adaptive":
                 adaptive = not adaptive
                 log.append(LogEntry(
@@ -400,6 +580,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             mean_util = per_access / (2 * cfg.uplink_gbps) if cfg.uplink_gbps else 9.9
             in_stp_outage = dead_uplinks > 0 and t < uplink_dead_until
             ecmp_now: EcmpState | None = None
+            base_worst_util = worst_util
+            uplink_util = worst_util
+            gray_carries = False
+            drain_now = False
+            drain_scale = 1.0
         else:
             fair = demand / max(cfg.leaves, 1) / max(spines_alive, 1)
             ecmp_now = ecmp_state(cfg, wl, spines_alive, adaptive)
@@ -410,24 +595,21 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 link_demand_scale = 1.0 - (
                     wl.collective_pct / 100.0
                 ) * C("sharp_link_relief")
-            worst_link_gbps = fair * (1.0 + imb) * link_demand_scale
-            worst_util = worst_link_gbps / cfg.uplink_gbps
-            if wl.pattern == "incast" and lossless and not ib:
-                # DCI-038: the hot link is the receiver's port, offered the
-                # workload's senders' per-endpoint rate each.
-                per_endpoint = demand * link_demand_scale / max(
-                    cfg.leaves * cfg.endpoints_per_leaf, 1)
-                worst_util = max(
-                    worst_util, wl.senders * per_endpoint / cfg.downlink_gbps,
+            # The gray link carries traffic while its spine is up; a drain
+            # (DCI-109) takes it out and leaves its leaf S - 1 uplinks.
+            gray_carries = gray_margin is not None and gray_spine < spines_alive
+            drain_now = gray_drained and gray_carries and spines_alive >= 2
+            drain_scale = spines_alive / (spines_alive - 1) if drain_now else 1.0
+            base_worst_util, uplink_util = fabric_worst_util(
+                cfg, wl, demand, fair, imb, link_demand_scale, spines_alive,
+                lossless, ib,
+            )
+            worst_util = base_worst_util
+            if drain_now:
+                worst_util, _ = fabric_worst_util(
+                    cfg, wl, demand, fair, imb, link_demand_scale, spines_alive,
+                    lossless, ib, drain_scale,
                 )
-            elif wl.pattern == "incast":
-                hot = demand * link_demand_scale / max(cfg.leaves, 1) \
-                    * C("incast_concentration")
-                worst_link_gbps = max(
-                    worst_link_gbps,
-                    hot / max(spines_alive, 1),
-                )
-                worst_util = worst_link_gbps / cfg.uplink_gbps
             mean_util = fair * link_demand_scale / cfg.uplink_gbps
             in_stp_outage = False
 
@@ -478,8 +660,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         health_state: LinkHealthState | None = None
         if gray_margin is not None and gray_health is not None:
             health_state = link_health_state(cfg, gray_margin, gray_health)
-            gray_factor = health_state.goodput_factor
-            if delivered > 0:
+            # Drained, the sick link carries no flow, so nothing pays for it.
+            if not drain_now:
+                gray_factor = health_state.goodput_factor
+            if delivered > 0 and not drain_now:
                 affected_penalty = 100.0 * (1.0 - gray_factor)
                 affected_share = 1.0 / max(cfg.leaves, 1)
                 goodput_penalty = affected_share * affected_penalty
@@ -487,7 +671,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
         # --- Latency & FCT -------------------------------------------------
         hops = 2 if p != "e3200" else 3
-        queue_mult = 1.0 / (1.0 - rho) if congested else 1.0 + rho * 0.2
+        queue_mult = queue_factor(worst_util)
         latency = hops * C("base_hop_us") * queue_mult
         if episode is not None:
             # The burst's peak queue, drained at the hot link's rate.
@@ -537,6 +721,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         # --- Map coloring --------------------------------------------------
         wl_pct = min(200.0, worst_util * 100.0)
         ml_pct = min(100.0, mean_util * 100.0)
+        # The worst link as it would be with no drain: the other leaves'
+        # links are drawn from this, since a drain moves one leaf's traffic.
+        base_pct = min(200.0, base_worst_util * 100.0)
 
         # V4: per-link utilization. Deterministic skew — link (0,0)
         # carries the worst load; the rest spread between mean and worst
@@ -558,13 +745,18 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 for s_i in range(cfg.spines):
                     if s_i >= spines_alive:
                         link_load[f"l{l_i}-s{s_i}"] = 0.0
+                    elif drain_now and l_i == GRAY_LINK_LEAF and s_i == gray_spine:
+                        link_load[f"l{l_i}-s{s_i}"] = 0.0
                     elif l_i == 0 and s_i == 0:
                         link_load[f"l{l_i}-s{s_i}"] = round(wl_pct, 1)
                     else:
                         w = ((l_i * 7 + s_i * 3) % 10) / 12.0
-                        link_load[f"l{l_i}-s{s_i}"] = round(
-                            ml_pct + (wl_pct - ml_pct) * w * 0.6, 1
-                        )
+                        load = ml_pct + (base_pct - ml_pct) * w * 0.6
+                        if drain_now and l_i == GRAY_LINK_LEAF:
+                            # Spread evenly: each survivor carries S/(S - 1)
+                            # of what it did.
+                            load = min(200.0, load * drain_scale)
+                        link_load[f"l{l_i}-s{s_i}"] = round(load, 1)
         if p == "e3200":
             region_load = {
                 "core": round(ml_pct, 1),
@@ -594,6 +786,38 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 "sharp": round(100.0 * coll_share if sharp_on else 0.0, 1),
             }
 
+        # DCI-106: which link is sick, and the queue rule on every link.
+        gray_on_map = gray_key if gray_margin is not None else None
+        link_queue = link_queue_factors(
+            link_load, gray_on_map if gray_carries and not drain_now else None,
+            health_state.goodput_factor if health_state is not None else 1.0,
+        )
+
+        # DCI-109: keep the gray link or drain it, at this load and margin.
+        advice: DrainAdvice | None = None
+        if health_state is not None and gray_carries:
+            slowest = uses_slowest_flow_rule(wl)
+            line_key = (round(uplink_util, 9), spines_alive, slowest)
+            if line_key not in drain_lines:
+                # No line when the survivors could not carry the leaf at all.
+                carried = linkphy.survivor_load(uplink_util, spines_alive) < 1.0
+                line = None if not carried else linkphy.drain_margin(
+                    uplink_util, spines_alive,
+                    "slowest-flow" if slowest else "mean-flow",
+                    lambda mu: max(
+                        link_health_state(
+                            cfg, mu, gray_link_health(cfg, mu)).goodput_factor,
+                        C("gray_goodput_floor"),
+                    ),
+                    queue=queue_factor, lo=MARGIN_MIN_DB, hi=MARGIN_MAX_DB,
+                    iterations=16,
+                )
+                drain_lines[line_key] = None if line is None else round(line, 3)
+            advice = drain_advice(
+                uplink_util, spines_alive, health_state.goodput_factor,
+                slowest, drain_now, drain_lines[line_key],
+            )
+
         state = SimState(
             t=t,
             demanded_gbps=round(demand, 1),
@@ -621,6 +845,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             devices_total=devices_total,
             region_load=region_load,
             link_load=link_load,
+            gray_link=gray_on_map,
+            link_queue_mult=link_queue,
+            drain_advice=advice,
             link_health=health_state,
             ecmp=ecmp_now,
             episode=episode,

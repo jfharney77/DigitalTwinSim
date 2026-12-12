@@ -10,13 +10,18 @@
         ".tw-traceviz",
         ".tw-controls-bar",
         ".tw-ledgerflow",
-        ".tw-hero-counter"
+        ".tw-hero-counter",
+        ".pack-gauge[data-armed='no']",
+        ".write-ledger"
       ],
       "text": [
         "Telemetry",
         "Power on — the energy pack is empty",
         "Same power cut, three policies",
-        "Is the pack big enough?"
+        "Is the pack big enough?",
+        "arm 384 J",
+        "one save 307 J",
+        "lost 0"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -42,15 +47,66 @@
       }
     },
     {
+      "hash": "#step=2",
+      "name": "step-2-under-the-line",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pack-gauge[data-armed='no'][data-fill='0.4560'][data-arm='0.4800']",
+        ".write-ledger[data-lost='0']"
+      ],
+      "text": [
+        "365 J now",
+        "arm 384 J",
+        "one save 307 J",
+        "aged 560 J",
+        "illustrative"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8-half-saved",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".save-stroke[data-save='0.500']",
+        ".pack-gauge-spent",
+        ".ledger-cache"
+      ],
+      "text": [
+        "646 J · 154 J spent",
+        "in cache 20,480",
+        "in flash 0",
+        "lost 0"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=9",
       "name": "step-9",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".save-stroke[data-save='1.000']",
+        ".pack-gauge[data-armed='yes'] .pack-gauge-spent",
+        ".ledger-flash"
       ],
       "text": [
         "The save completes — every acknowledged write is in flash",
-        "the energy pack alone"
+        "the energy pack alone",
+        "493 J · 307 J spent",
+        "in flash 20,480",
+        "in cache 0",
+        "lost 0"
       ]
     },
     {
@@ -58,10 +114,17 @@
       "name": "phase-dark",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".save-stroke",
+        ".flash-keeps",
+        ".ledger-unacked"
       ],
       "text": [
-        "Dark for three days"
+        "Dark for three days",
+        "keeps the image",
+        "never acknowledged 384",
+        "0 J now",
+        "lost 0"
       ]
     },
     {
@@ -114,7 +177,9 @@
       "svg": true,
       "visible": [
         ".tour-caption",
-        ".tour-step-current"
+        ".tour-step-current",
+        ".write-ledger",
+        ".pack-gauge"
       ],
       "text": [
         "Acknowledged means kept",

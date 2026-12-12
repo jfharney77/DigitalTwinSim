@@ -101,6 +101,24 @@ credits), `DellPowerSwitchE3200/` (the campus switch and ONIE),
 `DellPowerEdgeXE9680/` (the per-GPU NICs this fabric joins), `DellIR7000/`
 and `PhysicsCDU/` (the liquid loop the Z9964FL-ON plugs into).
 
+## The optics and the fan wall (DCI-158)
+
+`GET /api/thermal` and a panel on the trace page: how hot the 64 OSFP224
+modules run on the air-cooled Z9964F-ON and what its fans pay, by inlet
+temperature and airflow direction. With the ports facing the cold aisle the
+optics breathe inlet air; facing the hot aisle they breathe air the ASIC,
+supplies and fans have already heated, about 11 K warmer. At 27 °C inlet the
+fans need about 105 W one way and 325 W the other; the hot-aisle direction
+stops at 35.3 °C inlet, the cold-aisle one at 45 °C. Across the twin's
+131,072-endpoint fabric (768 switches) the wrong direction costs about
+1,480 MWh a year. The liquid-cooled FL has no fan wall: Dell's two maximum
+figures differ by 780 W, which is the worst case (the model's 766 W at 35 °C
+facing the hot aisle); at 27 °C facing the cold aisle the saving is 105 W of
+fans, and the FL's coolant side is not modelled. Every input except Dell's
+two power figures and the port count is an estimate, shown with its source
+in the panel. Model, proofs, table and deviations:
+[`spec_thermal.md`](spec_thermal.md).
+
 ## Sources
 
 - Dell press release, Nov 17, 2025 — "Dell Technologies Accelerates

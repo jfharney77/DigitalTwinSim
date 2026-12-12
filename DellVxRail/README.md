@@ -161,6 +161,77 @@ the retry passes, the host joins, vSAN claims its drives and rebalances.
 - The guided tour stays on the first run and the four-node map. Opening it
   from the scenario switches back to the first run.
 
+## The drain line: how full the datastore may be before a host can leave (DCI-129)
+
+`backend/app/maintenance.py` is pure, like the engine. It holds a helper and
+three day-2 traces, served on the same route as `?scenario=maintenance`,
+`too-full` and `maintenance-six-hosts`, and the table at `GET /api/drainline`.
+
+Evacuating one of N hosts must fit the data on N − 1 hosts in the RAID layout
+those hosts imply. With fill f (raw used over raw total, every host in):
+
+```
+f_line = ((N − 1) / N) · (o_before / o_after)
+```
+
+| Hosts | RAID-5 layout | Host away under 24 h | Host away 24 h or more |
+|---|---|---|---|
+| 3 | 2+1 | cannot leave | cannot leave |
+| 4 (the twin) | 2+1 | 75.0% | 75.0% |
+| 5 | 2+1 | 80.0% | 80.0% |
+| 6 | 4+1 | 83.3% | 69.4% (re-laid as 2+1) |
+| 7 | 4+1 | 85.7% | 85.7% |
+| 8 | 4+1 | 87.5% | 87.5% |
+
+The 75% for the twin's four nodes does not depend on which one-failure policy
+is in use: RAID-5 2+1 and a RAID-1 mirror both keep their layout on three
+hosts, so both give 3/4. RAID-6 needs six hosts and cannot be this cluster's
+policy. `tests/test_maintenance.py` pins the table, the one place the line
+falls as hosts are added (five to six on a long absence), and that the formula
+agrees with counting the bytes.
+
+- **`maintenance`**: four hosts at 60%. Host 4 enters maintenance mode with
+  Full data migration, 18 TB moves to the other three (80% full each), the
+  host is serviced, returns empty, and the data spreads back. Fill above the
+  drain line is 0 on every step.
+- **`too-full`**: the same request at 80%. 96 TB does not fit in 90 TB, the
+  pre-check fails, and no data moves. Fill above the line is 5 points.
+- **`maintenance-six-hosts`**: six hosts at 60%, host 6 away 30 hours. The
+  line is 83.3% until the away clock passes 24 hours; then vSAN re-lays 4+1
+  as 2+1, raw use grows from 108 to 129.6 TB, and the line that applied all
+  along for an absence that long is 69.4%. The second line appears on the
+  datastore bar at that step.
+
+**Sourced** (all opened 2026-12-10; URLs in `sources.json`): the layout by
+host count and the minimum hosts per layout (Duncan Epping, Yellow Bricks,
+2022 and 2024); the 1.25× and 1.5× overheads and the 24-hour re-layout (Pete
+Koehler, VMware, 2022; Epping 2022); that Full data migration moves every
+component and a three-host cluster cannot use it (Broadcom TechDocs, vSAN
+8.0); that the host rebuild reserve is one host's capacity, 25% on four nodes,
+and that reserves are off by default (Broadcom TechDocs; Koehler 2022); that
+VxRail's upgrades use Ensure Accessibility (Dell KB 000204535).
+
+**Derived, not printed by any source:** the drain-line formula and every
+percentage in the table.
+
+**Illustrative:** the 60% and 80% fills, terabytes, VM count, watts and all
+timings.
+
+**Not read, and said so:** Broadcom KB 463825 on the same transition (the
+page did not render for an automated fetch). What vSAN prints when the data
+does not fit, and whether it lets the admin proceed; the `too-full` trace
+stops at the pre-check. What vSAN does when the 2+1 re-layout would not fit;
+the six-host trace runs at a fill where it fits. The operations reserve has
+no single published percentage, so `can_leave(..., slack=0.0)` leaves it to
+the caller and the line is a ceiling, not a recommendation.
+
+**Where this differs from the spec.** The spec's `upgrade` step is `service`:
+Dell documents that an upgrade uses Ensure Accessibility, which does not
+drain a host, so the host here leaves for a hardware service and the admin
+chooses Full data migration. The spec's `resync` step is `rebalance`: a host
+that was fully evacuated holds nothing stale, so there is nothing to resync.
+The six-host preset is its own scenario on a six-node map.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

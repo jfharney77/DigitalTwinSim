@@ -52,7 +52,7 @@ from .anatomy import (
     hoses_in,
 )
 from .leveling import L
-from .models import Arithmetic, AssembleState
+from .models import Arithmetic, AssembleState, Ghost
 
 PHASES = [
     "kit", "midplane", "compute", "frontbays", "test",
@@ -85,6 +85,7 @@ class Ledger(NamedTuple):
     hoses: int              # hoses inside the tray, under the design
     edge_mates: int         # tray-to-rack blind mates in place
     faceplate_cables: int   # scale-out network cables plugged in
+    unverified: list[str]   # internal mates made since the last tray test
 
 
 def tray_ledger(
@@ -100,6 +101,7 @@ def tray_ledger(
     ``design``. Nothing here knows the answer in advance."""
     seated: list[str] = []
     mated = []
+    unverified: list[str] = []
     made = 0
     for phase in PHASES:
         for part in seats.get(phase, []):
@@ -107,7 +109,11 @@ def tray_ledger(
             for c in INTERNAL:
                 if c.source == part:
                     mated.append(c)
+                    unverified.append(c.id)
                     made += 1
+        if phase == "test":
+            # The whole-tray test is the only thing that verifies a mate.
+            unverified = []
         if phase == "insert":
             mated.extend(RACK_MATES)
         if phase == "fabric":
@@ -116,11 +122,13 @@ def tray_ledger(
             # The failed module is out: its mate and its faceplate cable go.
             seated.remove(serviced)
             mated = [c for c in mated if c.source != serviced]
+            unverified = [i for i in unverified if i in {c.id for c in mated}]
         if phase == "returned":
             seated.append(serviced)
             for c in connections_of(serviced):
                 mated.append(c)
                 if c.scope == "internal":
+                    unverified.append(c.id)
                     made += 1
         if phase == upto:
             break
@@ -134,7 +142,35 @@ def tray_ledger(
         hoses=sum(hoses_in(c, design) for c in internal),
         edge_mates=sum(1 for c in mated if c.scope == "edge" and c.join == "blindmate"),
         faceplate_cables=sum(1 for c in mated if c.scope == "edge" and c.join == "cable"),
+        unverified=unverified,
     )
+
+
+_INTERNAL_BY_ID = {c.id: c for c in INTERNAL}
+
+
+def ghosts(connection_ids: list[str], design: str = "cabled") -> list[Ghost]:
+    """The cables and hoses ``design`` needs for these connections, one
+    entry per internal connection with a nonzero count. It calls the same
+    ``cables_in`` and ``hoses_in`` that ``tray_ledger`` sums, so the counts
+    add up to the ledger's on any list of mated ids. Edge connections are
+    skipped: the faceplate cables are real and are drawn as such."""
+    out: list[Ghost] = []
+    for cid in connection_ids:
+        c = _INTERNAL_BY_ID.get(cid)
+        if c is None:
+            continue
+        cables, hoses = cables_in(c, design), hoses_in(c, design)
+        if cables:
+            out.append(Ghost(connection=c.id, kind="cable", count=cables))
+        if hoses:
+            out.append(Ghost(connection=c.id, kind="hose", count=hoses))
+    return out
+
+
+def module_ghosts(module: str, design: str = "cabled") -> list[Ghost]:
+    """The cables and hoses a swap of ``module`` undoes under ``design``."""
+    return ghosts([c.id for c in INTERNAL if c.source == module], design)
 
 
 def assembly_seconds(parts: int, cables: int, hoses: int) -> int:
@@ -230,6 +266,9 @@ def _state(
         mates_disturbed=disturbed(SERVICED, "midplane") if moves else 0,
         cf_cables_disturbed=disturbed(SERVICED, "cabled") if moves else 0,
         cf_hoses_disturbed=hoses_disturbed(SERVICED, "cabled") if moves else 0,
+        cf_ghosts=ghosts(cf.mated),
+        cf_ghosts_disturbed=module_ghosts(SERVICED) if moves else [],
+        unverified_mates=now.unverified,
         tray_tested=i >= PHASES.index("test"),
         tray_in_rack=i >= PHASES.index("insert"),
         tray_serving=phase in ("run", "returned"),

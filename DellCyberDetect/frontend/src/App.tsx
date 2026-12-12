@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAnatomy, fetchDetect, fetchScenarios, fetchTour } from "./api";
+import { RestorePanel } from "./components/RestorePanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -16,6 +17,7 @@ import type { TourResponse } from "@twinsim/twin-ui";
 import type {
   DetectAnatomy,
   DetectState,
+  RestorePanelData,
   ScenarioInfo,
 } from "./types";
 import { Legend } from "@twinsim/twin-ui";
@@ -139,6 +141,7 @@ export function App() {
 
   const [anatomy, setAnatomy] = useState<DetectAnatomy | null>(null);
   const [trace, setTrace] = useState<DetectState[]>([]);
+  const [restore, setRestore] = useState<RestorePanelData | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
@@ -184,6 +187,7 @@ export function App() {
         if (stale) return;
         setAnatomy(an);
         setTrace(det.trace);
+        setRestore(det.restore ?? null);
         setViz(det.viz ?? null);
         setScenarios(sc);
         setError(null);
@@ -462,6 +466,7 @@ export function App() {
                   onSelect={setRegionId}
                 />
               )}
+              {restore && <RestorePanel data={restore} state={state} />}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {emph(state.description)}
@@ -480,9 +485,9 @@ export function App() {
               {scenarioInfo && scenarioInfo.id !== BASELINE && (
                 <div className="mini an-hint">
                   <strong>{scenarioInfo.name}.</strong> {scenarioInfo.summary}{" "}
-                  The per-copy results and the vault recovery follow Dell and
-                  Index Engines documentation; the hours, counts and the
-                  seven-day retention window are illustrative.
+                  {restore
+                    ? "The count model, its rates and the prior are estimates: Dell and Index Engines do not publish how a copy is scored."
+                    : "The per-copy results and the vault recovery follow Dell and Index Engines documentation; the hours, counts and the seven-day retention window are illustrative."}
                 </div>
               )}
               {scenarioInfo && (

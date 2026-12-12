@@ -1,8 +1,10 @@
 // Wire types for the display physics simulator. These mirror the pydantic
 // models in backend/app/models.py (snake_case → camelCase).
 
-export type PanelModel = "edge-27" | "miniled-32";
+export type PanelModel = "edge-27" | "miniled-32" | "ipsblack-40" | "ipsblack-27als";
 export type ContentProfile = "dark" | "mixed" | "bright" | "hdr";
+export type AlsRange = "low" | "mid" | "high";
+export type DownstreamPort = "tb4" | "usbc1" | "usbc2";
 
 export interface DisplayConfig {
   model: PanelModel;
@@ -10,6 +12,11 @@ export interface DisplayConfig {
   content: ContentProfile;
   localDimming: boolean;
   hubLaptopW: number;
+  // DCI-062 / DCI-132: absent unless the scenario uses them.
+  downstreamW?: Partial<Record<DownstreamPort, number>> | null;
+  ambientLux?: number | null;
+  autoBrightness?: boolean | null;
+  alsRange?: AlsRange | null;
 }
 
 export interface Lifecycle {
@@ -26,7 +33,9 @@ export type EventAction =
   | "hub-plug"
   | "hub-unplug"
   | "standby"
-  | "wake";
+  | "wake"
+  | "set-ambient"
+  | "set-auto-brightness";
 
 export interface SimEvent {
   atS: number;
@@ -66,6 +75,9 @@ export interface SimState {
   litFraction: number;
   zonesLit: number;
   cumulativeWh: number;
+  downstreamW?: number;
+  ambientLux?: number;
+  autoBrightnessPct?: number;
 }
 
 export interface LogEntry {
@@ -164,4 +176,45 @@ export interface ConstantEntry {
 
 export interface ConstantsResponse {
   constants: Record<string, ConstantEntry>;
+}
+
+// DCI-062: GET /api/link — the link budget per input, per class.
+export interface LinkBudget {
+  link: string;
+  linkName: string;
+  rawGbps: number;
+  payloadGbps: number;
+  ratio: number;
+}
+
+export interface InputReadout {
+  input: string;
+  link: string;
+  budget8Bit: LinkBudget;
+  budget10Bit: LinkBudget;
+  dellSays: string;
+  dscStated: boolean;
+  verdict: string;
+}
+
+export interface InputsResponse {
+  model: PanelModel;
+  mode: string;
+  width: number;
+  height: number;
+  hz: number;
+  sourceUrl: string;
+  readOn: string;
+  inputs: InputReadout[];
+  note: string;
+}
+
+// DCI-132: GET /api/als — the estimated auto-brightness law.
+export interface AlsResponse {
+  estimated: boolean;
+  source: string;
+  midCurve: { lux: number; pct: number }[];
+  rangeShiftPct: number;
+  tauS: number;
+  classes: PanelModel[];
 }

@@ -1,4 +1,5 @@
-import type { KeyRow, ObjectPhase, ObjectState } from "../types";
+import type { KeyRow, ObjectPhase, ObjectState, RebalancePlan } from "../types";
+import { counterLines } from "../rebalanceChart";
 
 const PHASE_LABEL: Record<ObjectPhase, string> = {
   idle: "empty bucket",
@@ -11,6 +12,7 @@ const PHASE_LABEL: Record<ObjectPhase, string> = {
   search: "metadata search",
   rebalance: "nodes added",
   get: "read back",
+  "get-wide": "wide read",
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -32,12 +34,14 @@ function fmtDuration(s: number): string {
 export function ObjectCounters({
   state,
   keys,
+  rebalance = null,
   traceKey,
   stepIndex,
   stepCount,
 }: {
   state: ObjectState | null;
   keys: KeyRow[];
+  rebalance?: RebalancePlan | null;
   traceKey: string;
   stepIndex: number;
   stepCount: number;
@@ -143,6 +147,34 @@ export function ObjectCounters({
         <span>fragments moved by the rebalance</span>
         <span>{moved ? n(state!.fragmentsMoved) : "—"}</span>
       </div>
+      {state &&
+        counterLines(state, rebalance).map((line) => (
+          <div className="stat rb-stat" key={line.label}>
+            <span>{line.label}</span>
+            <span>{line.value}</span>
+          </div>
+        ))}
+      {state?.read && (
+        <>
+          <div className="stat rt-stat">
+            <span>data fragments touched / needed / issued</span>
+            <span>
+              {state.read.fragmentsTouched} / {state.read.fragmentsNeeded} /{" "}
+              {state.read.fragmentsIssued}
+            </span>
+          </div>
+          <div className="stat rt-stat">
+            <span>read p99, plain → as read (× one fragment's time)</span>
+            <span>
+              {state.read.readP99PlainTs} → {state.read.readP99Ts}
+            </span>
+          </div>
+          <div className="stat rt-stat">
+            <span>hedge (illustrative load {Math.round(state.read.nodeLoad * 100)}%)</span>
+            <span>{state.read.hedgeChoice}</span>
+          </div>
+        </>
+      )}
       <div className="stat hero-zero">
         <span>keys changed</span>
         <span>{state ? state.keysChanged : 0}</span>
@@ -190,7 +222,8 @@ export function ObjectCounters({
         levels, then builds a directory tree from the same names. The
         table's columns are slashes in the key, its partition, lookups in
         the flat table, and lookups in that tree. Object size and count, node counts, 128 partitions,
-        the 42,000 matches and all timings are illustrative. The mechanism
+        the 42,000 matches, the rebalance rate and all timings are
+        illustrative. The mechanism
         (128 MB chunks, three copies then 12+4, a partitioned object
         table, a journal entry before the acknowledgement) is the one
         Dell documents.

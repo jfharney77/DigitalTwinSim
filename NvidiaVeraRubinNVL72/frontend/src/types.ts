@@ -97,6 +97,13 @@ export type AssemblePhase =
   | "reseat"
   | "retest";
 
+// One internal join as the cabled counterfactual would make it.
+export interface Ghost {
+  connection: string;
+  kind: "cable" | "hose";
+  count: number;
+}
+
 export interface AssembleState {
   step: number;
   phase: AssemblePhase;
@@ -123,6 +130,13 @@ export interface AssembleState {
   matesDisturbed: number;
   cfCablesDisturbed: number;
   cfHosesDisturbed?: number;
+  // DCI-111: the counterfactual as drawable data. Strand counts sum to
+  // cfInternalCables / cfInternalHoses (and, for the disturbed list, to
+  // cfCablesDisturbed / cfHosesDisturbed) on every step.
+  cfGhosts?: Ghost[];
+  cfGhostsDisturbed?: Ghost[];
+  // Internal connection ids mated since the last whole-tray test.
+  unverifiedMates?: string[];
   trayTested: boolean;
   trayInRack: boolean;
   trayServing: boolean;

@@ -87,12 +87,50 @@ export interface DetectState {
   recoverySource: "" | "array-snapshot" | "powerprotect-vault";
   recoveryPointAgeHours: number;
   failedRegions: string[];
+  // slow-start scenario only (DCI-153); absent elsewhere.
+  flaggedFiles?: number[];
+  pDirty?: number[];
+  restoreAdvice?: RestoreAdvice;
+}
+
+export interface RestoreAdvice {
+  snapshot: number;
+  expectedCostHours: number;
+  naiveSnapshot: number | null;
+  breakEvenR: number | null;
+  rCost: number;
+}
+
+// The restore-point panel (DCI-153, backend/app/scenarios.py restore_panel).
+export interface RestorePanelData {
+  snapshots: number[];
+  agesAtRestoreHours: number[];
+  flaggedFiles: number[];
+  cleanMean: number;
+  threshold: number;
+  log10BayesFactors: number[];
+  pDirty: number[];
+  pDirtyMonotone: number[];
+  pDirtyByPrior: { earlyPrior: number; pDirty: number[] }[];
+  advice: {
+    earlyPrior: number;
+    rCost: number;
+    snapshot: number;
+    expectedCostHours: number;
+  }[];
+  naiveSnapshot: number;
+  rFloorHours: number;
+  breakEvenR: number | null;
+  defaultR: number;
+  defaultEarlyPrior: number;
+  note: string;
 }
 
 export interface DetectResponse {
   trace: DetectState[];
   viz?: Viz | null;
   scenario: string;
+  restore?: RestorePanelData;
 }
 
 export interface ScenarioInfo {

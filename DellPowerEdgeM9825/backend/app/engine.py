@@ -30,6 +30,8 @@ mental model over measured numbers (project scope guardrail).
 
 from __future__ import annotations
 
+from twinkit import fluids
+
 from .anatomy import (
     CORES_PER_NODE,
     ENCLOSURES,
@@ -47,9 +49,16 @@ SHELF_WATTS = 33_000
 SHELVES_INSTALLED = 5
 SHELVES_RESERVE = 1
 
-# Illustrative coolant: a propylene-glycol/water mix of the PG25 class.
-COOLANT_CP_J_PER_KG_K = 3800.0
-COOLANT_DENSITY_KG_PER_L = 1.02
+#: The coolant is of the PG25 class. Its properties are read from the shared
+#: table: Dow's typical properties for DOWFROST at 30 % propylene glycol by
+#: volume (``twinkit.fluids.DOWFROST_30V``), the nearest table to PG25 that
+#: was opened. Neither Dell nor the table says what PG25 itself measures.
+COOLANT_FLUID = fluids.DOWFROST_30V
+#: Temperature the properties are read at. Illustrative: a mid-loop coolant
+#: temperature, and a printed row of the table (so nothing is interpolated).
+COOLANT_DESIGN_TEMP_C = 40.0
+COOLANT_CP_J_PER_KG_K = fluids.cp(COOLANT_FLUID, COOLANT_DESIGN_TEMP_C) * 1000.0
+COOLANT_DENSITY_KG_PER_L = fluids.rho(COOLANT_FLUID, COOLANT_DESIGN_TEMP_C) / 1000.0
 PRIMING_FLOW_LPM = 40
 DESIGN_FLOW_LPM = 120
 #: The largest supply-to-return rise the loop is run at (illustrative).
@@ -357,7 +366,7 @@ def simulate() -> list[PowerOnState]:
                     "cool in a sled this dense, so a branch without flow is "
                     "four processors that may not run. At 120 L/min "
                     "(illustrative) the loop could carry the processor heat "
-                    "of 84 nodes inside its allowed 12 °C rise, more than "
+                    "of 86 nodes inside its allowed 12 °C rise, more than "
                     "the 72 the rack holds. The coolant budget is ready; the "
                     "watt budget is still zero, so cores supported is too. "
                     "Dell has not published a commissioning sequence for the "
@@ -366,13 +375,13 @@ def simulate() -> list[PowerOnState]:
                 technical=(
                     "Pumps to design flow (120 L/min, illustrative); "
                     "per-branch pressure-decay leak test and flow check. "
-                    "Coolant capacity at 12 °C max rise: ~93 kW, 84 nodes "
+                    "Coolant capacity at 12 °C max rise: ~95.5 kW, 86 nodes "
                     "of CPU heat vs 72 slots. Shelves off: coresSupported "
                     "= 0. Commissioning sequence modeled, not published."
                 ),
                 expert=(
                     "Per-branch leak + flow verify at 120 L/min. Coolant "
-                    "covers 84 nodes; watts cover 0. Modeled sequence."
+                    "covers 86 nodes; watts cover 0. Modeled sequence."
                 ),
             ),
             active=_LOOP,
@@ -802,16 +811,16 @@ def simulate() -> list[PowerOnState]:
                     "processors are a footnote. The bound is real: with "
                     "four shelves instead of five, the watts cover 66 "
                     "nodes, and with flow cut to 90 L/min the coolant "
-                    "covers 63, so in either case some of these 36,864 "
+                    "covers 65, so in either case some of these 36,864 "
                     "cores could not be run. The engine's tests check both."
                 ),
                 technical=(
                     "Load to ~108 kW (72 × 1,500 W, illustrative). "
                     "Headroom 24 kW of 132 kW (N+1). liquidWatts 79.2 kW "
                     "(CPU only, 73%), airWatts 28.8 kW, sum == itWatts "
-                    "exactly. ΔT ≈ 10.2 °C at 120 L/min vs 12 °C limit. "
+                    "exactly. ΔT ≈ 10.0 °C at 120 L/min vs 12 °C limit. "
                     "Counterfactuals: 4 shelves cover 66 nodes; 90 L/min "
-                    "covers 63."
+                    "covers 65."
                 ),
                 expert=(
                     "~108 kW; headroom 24 kW (N+1). 79.2 kW to plates, "
@@ -875,7 +884,7 @@ def simulate() -> list[PowerOnState]:
                 ),
                 technical=(
                     "Steady at ~108 kW: coresOnline == coresSupported == "
-                    "36,864; headroom 24 kW; ΔT ≈ 10.2 °C; liquidWatts + "
+                    "36,864; headroom 24 kW; ΔT ≈ 10.0 °C; liquidWatts + "
                     "airWatts == itWatts on every step. Nodes per rack "
                     "assumed (M7725 geometry). Announced 2026-05-19, "
                     "2H 2026 (Dell). Illustrative values."

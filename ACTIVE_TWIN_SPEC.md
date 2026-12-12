@@ -116,7 +116,8 @@ class Tour(BaseModel):
 - **Take-over:** clicking any region or switching tabs pauses the tour and leaves
   the camera where it is; "Resume tour" returns to the active step's framing.
 - **Reduced motion:** `prefers-reduced-motion` swaps camera tweens for cuts and
-  disables the explode translation (layers fade only).
+  disables the explode translation (layers fade only). The lit-region pulse and the
+  flow dashes stop too, through `packages/twin-ui/src/styles/motion.css` (DCI-115).
 - **Dell clean-design skin** for all chrome; the schematic stays dark — it is the
   diagram. No eyebrow text, no step numbering in copy (the step list is a list of
   titles, not "Step 1/2/3" labels).

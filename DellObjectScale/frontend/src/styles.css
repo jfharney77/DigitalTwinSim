@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -684,4 +671,174 @@ select:hover {
   white-space: nowrap;
   direction: rtl;
   text-align: left;
+}
+
+/* --- The chunk drawn on the node columns (DCI-121) --- */
+.chunk-legend {
+  margin-top: 14px;
+}
+.chunk-swatch {
+  flex: none;
+  width: 16px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 2px;
+}
+.chunk-legend-note {
+  margin: 4px 0 0;
+}
+
+/* --- The rebalance as a job: duration and order (DCI-124) --- */
+.rb-panel {
+  margin-top: 18px;
+}
+.rb-panel h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dell-text);
+}
+.rb-lead {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.rb-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  align-items: flex-start;
+  margin-top: 10px;
+}
+.rb-table {
+  flex: 1 1 320px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.rb-table th,
+.rb-table td {
+  text-align: right;
+  padding: 5px 6px;
+  font-variant-numeric: tabular-nums;
+}
+.rb-table th {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.rb-table th:first-child,
+.rb-table td:first-child {
+  text-align: left;
+}
+.rb-table tr.rb-own td {
+  font-weight: 600;
+  color: var(--dell-text);
+}
+.rb-swatch {
+  display: inline-block;
+  width: 28px;
+  height: 8px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.rb-figure {
+  flex: 1 1 300px;
+  max-width: 420px;
+  margin: 0;
+}
+.rb-figure figcaption {
+  font-size: 12px;
+  color: var(--dell-muted);
+  margin-bottom: 4px;
+}
+.rb-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rb-grid {
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+.rb-line {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.rb-line-own {
+  stroke: var(--dell-blue);
+  stroke-width: 2.4;
+}
+.rb-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--dell-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rb-note {
+  margin-top: 10px;
+  max-width: 78ch;
+}
+
+/* DCI-138: the read-tail panel on the get-wide step. */
+.rt-panel {
+  margin: 0.75rem 0;
+}
+.rt-panel h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+.rt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.rt-slow {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.rt-slow legend {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.rt-lead {
+  margin: 0.4rem 0;
+}
+.rt-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+}
+.rt-table th,
+.rt-table td {
+  text-align: left;
+  padding: 0.2rem 0.5rem 0.2rem 0;
+}
+.rt-table tr.rt-own td {
+  font-weight: 600;
+}
+.rt-table tr.rt-unstable td {
+  color: var(--dell-muted);
+}
+.rt-bar {
+  display: inline-block;
+  height: 0.6rem;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+  background: currentColor;
+  opacity: 0.45;
+}
+.rt-table tr.rt-own .rt-bar {
+  opacity: 0.9;
+}
+.rt-note {
+  margin-top: 0.4rem;
 }

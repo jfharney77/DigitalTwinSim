@@ -100,6 +100,72 @@
       }
     },
     {
+      "hash": "#scenario=maintenance",
+      "name": "scenario-maintenance",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".drain-gauge .drain-line",
+        ".node-fill",
+        ".drain-table table",
+        ".scenario-note a"
+      ],
+      "text": [
+        "Host 4 asks to leave with its data",
+        "1 / 7",
+        "fill above the drain line",
+        "drain line 75%",
+        "Away under 24 h"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=too-full&phase=refuse",
+      "name": "scenario-too-full-refused",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".drain-gauge .drain-fill-over",
+        ".stat-failed"
+      ],
+      "text": [
+        "3 / 3",
+        "Refused: 96 TB will not fit on three hosts",
+        "request refused"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=maintenance-six-hosts&phase=relayout",
+      "name": "scenario-six-hosts-relayout",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".drain-gauge .drain-line-long",
+        ".drain-gauge .drain-line"
+      ],
+      "text": [
+        "5 / 8",
+        "CPU · Node 6",
+        "drain line past 24 h 69.4%",
+        "inside 24 h 83.3%"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

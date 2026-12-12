@@ -148,7 +148,9 @@ def test_geometry_carries_each_architecture():
 def test_preset_ids_unique_and_valid():
     ids = [p.id for p in CONFIG_PRESETS] + [w.id for w in WORKLOAD_PRESETS]
     assert len(ids) == len(set(ids))
-    assert len(CONFIG_PRESETS) == 6, "one preset per product"
+    # One preset per product, plus DCI-087's PowerStore 3200Q pair.
+    assert len(CONFIG_PRESETS) == 8, "one preset per product + the 3200Q pair"
+    assert len({p.config.product for p in CONFIG_PRESETS}) == 6
     for p in CONFIG_PRESETS:
         assert p.blurb.strip(), p.id
 

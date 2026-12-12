@@ -14,6 +14,7 @@ const PHASE_LABEL: Record<LightPhase, string> = {
   laserswap: "laser module fault",
   enginefault: "optical sub-assembly fault",
   steady: "steady",
+  resiliency: "the ten-times claim",
   laserfault: "laser module dark",
   located: "fault located",
   servicecall: "waiting for service",
@@ -145,6 +146,42 @@ export function LightpathCounters({
           <div className="stat">
             <span>chassis opened</span>
             <span>{s.repairAtFaceplate ? "no" : "yes"}</span>
+          </div>
+        </>
+      )}
+      {s?.resiliency && (
+        <>
+          <div className="stat">
+            <span>port-hours lost a year (estimated rates)</span>
+            <span className="resiliency-step-hours">
+              {s.resiliency.portHoursPerYear.toFixed(2)} against{" "}
+              {s.resiliency.cfPortHoursPerYear.toFixed(2)} pluggable
+            </span>
+          </div>
+          <div className="stat">
+            <span>ratio, engines never failing</span>
+            <span>{s.resiliency.resiliencyRatio.toFixed(2)}×</span>
+          </div>
+          <div className="stat">
+            <span>builds level at</span>
+            <span>
+              {s.resiliency.engineFitForParity === null
+                ? "never"
+                : `${s.resiliency.engineFitForParity.toFixed(1)} FIT per engine`}
+            </span>
+          </div>
+          <div className="stat">
+            <span>ten times reached at</span>
+            <span>
+              {s.resiliency.engineFitForTenX === null
+                ? "no engine rate"
+                : `${s.resiliency.engineFitForTenX.toFixed(1)} FIT per engine`}
+            </span>
+          </div>
+          <div className="btnrow" style={{ marginTop: 8 }}>
+            <button onClick={() => (window.location.hash = "usecases")}>
+              Change the rates
+            </button>
           </div>
         </>
       )}

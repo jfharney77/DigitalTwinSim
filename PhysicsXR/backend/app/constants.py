@@ -128,6 +128,93 @@ CONSTANTS: dict[str, Constant] = {
         value=92, unit="°C", source="estimate", estimated=True,
         blurb="Accelerator throttle threshold.",
     ),
+    # --- PowerEdge XR7620 (DCI-107) ----------------------------------------
+    # Card powers from NVIDIA's briefs or the names in Dell's manual; fans and
+    # supplies from the manual's web topics (read 2026-12-10). Everything
+    # else is an estimate.
+    "gpu_w_a30": Constant(
+        value=165, unit="W",
+        source="NVIDIA A30 product brief PB-10418-001_v03 (March 2022, opened 2026-12-10): 'Total board power 165 W'",
+        estimated=False,
+        blurb="NVIDIA A30: card power, XR7620 double-width slot.",
+    ),
+    "gpu_w_a100": Constant(
+        value=300, unit="W",
+        source="NVIDIA A100 80GB PCIe product brief PB-10577-001_v03 (March 2022, opened 2026-12-10): 'Total board power 300 W default'",
+        estimated=False,
+        blurb="NVIDIA A100 80G: card power, XR7620 double-width slot.",
+    ),
+    "gpu_w_a800": Constant(
+        value=300, unit="W",
+        source="PowerEdge XR7620 Installation and Service Manual, GPU specifications (dell.com, read 2026-12-10): '300 W, double-width, full-height, full-length' GPU class; no A800 datasheet was read",
+        estimated=False,
+        blurb="NVIDIA A800: card power, XR7620 double-width slot.",
+    ),
+    "gpu_w_intel_300": Constant(
+        value=300, unit="W",
+        source="PowerEdge XR7620 Installation and Service Manual, thermal restriction matrix Table 6 (dell.com, read 2026-12-10): the row is named 'Intel Ponte Vecchio (PVC) 300 W'",
+        estimated=False,
+        blurb="Intel 300 W card: card power, XR7620 double-width slot.",
+    ),
+    "gpu_w_l40s": Constant(
+        value=350, unit="W",
+        source="PowerEdge XR7620 Installation and Service Manual, thermal restriction matrix Table 6 (dell.com, read 2026-12-10): the row is named 'Nvidia GPU L40S 350 W'",
+        estimated=False,
+        blurb="NVIDIA L40S: card power, XR7620 double-width slot.",
+    ),
+    "gpu_r_th": Constant(
+        value=0.11, unit="K/W",
+        source="estimate — double-width card cooler; NVIDIA's briefs give no thermal resistance",
+        estimated=True,
+        blurb="Double-width card junction-to-air thermal resistance.",
+    ),
+    "gpu_tau": Constant(
+        value=30, unit="s", source="estimate", estimated=True,
+        blurb="First-order thermal time constant, double-width card.",
+    ),
+    "gpu_target_c": Constant(
+        value=80, unit="°C", source="estimate — fan controller target", estimated=True,
+        blurb="Fan controller's double-width card temperature target.",
+    ),
+    "gpu_throttle_c": Constant(
+        value=90, unit="°C",
+        source="estimate — not a card's rated limit; NVIDIA's briefs give an ambient range, not a throttle temperature",
+        estimated=True,
+        blurb="Double-width card throttle threshold in the model. It is not "
+              "a manufacturer's figure, so the margin it shows against "
+              "Dell's ceiling is the model's, not the card's.",
+    ),
+    "xr7620_fan_count": Constant(
+        value=6, unit="fans",
+        source="PowerEdge XR7620 Installation and Service Manual (dell.com, read 2026-12-10): 'The PowerEdgeXR7620 system supports six cooling fans'; 'Hot-swap fans are not supported' (thermal restriction matrix). N+1 is the technical guide's, which was not opened",
+        estimated=False,
+        blurb="Fan population on the XR7620.",
+    ),
+    "xr7620_fan_pmax_w": Constant(
+        value=30, unit="W", source="estimate — 2U 60 mm fan class", estimated=True,
+        blurb="XR7620 per-fan power at 100% rpm.",
+    ),
+    "xr7620_fan_cfm": Constant(
+        value=55, unit="CFM/fan", source="estimate — 2U 60 mm fan class", estimated=True,
+        blurb="XR7620 per-fan airflow at 100% rpm through a clean filter.",
+    ),
+    "xr7620_platform_base_w": Constant(
+        value=90, unit="W", source="estimate — two-socket 2U board, BMC, VRs", estimated=True,
+        blurb="XR7620 fixed platform power.",
+    ),
+    "xr7620_low_line_psu_w": Constant(
+        value=1050, unit="W",
+        source="PowerEdge XR7620 Installation and Service Manual, PSU specifications (dell.com, read 2026-12-10): 'If a system with AC 1400W/1100W PSUs operates at low line 100-120 V AC, then the power rating per PSU is derated to 1050 W'",
+        estimated=False,
+        blurb="What an XR7620 1100 W or 1400 W supply delivers on the 120 V "
+              "feed this model uses.",
+    ),
+    "xr7620_low_line_from_w": Constant(
+        value=1100, unit="W",
+        source="PowerEdge XR7620 Installation and Service Manual, PSU specifications (dell.com, read 2026-12-10): 1100 W is the smallest AC unit listed",
+        estimated=False,
+        blurb="Smallest XR7620 supply rating the low-line derate applies to.",
+    ),
     # --- Platform --------------------------------------------------------
     "platform_base_w": Constant(
         value=45, unit="W", source="estimate — board, BMC, VRs, misc", estimated=True,
@@ -161,7 +248,51 @@ CONSTANTS: dict[str, Constant] = {
     ),
     "fan_kp": Constant(
         value=0.8, unit="%rpm per K per tick", source="estimate", estimated=True,
-        blurb="Proportional gain of the fan controller.",
+        blurb=(
+            "Gain of the default fan law, rpm += kp × error each tick: an "
+            "integral controller, not the proportional one it was first "
+            "called (DCI-098)."
+        ),
+    ),
+    # --- Fan loop PI option (DCI-098) -------------------------------------
+    # Used only when the config's fan_controller is "pi" or "pi-fixed"; the
+    # default law above is untouched. The integral time is the cooled
+    # part's own thermal time constant. Design choices, not vendor firmware.
+    "fan_pi_lambda": Constant(
+        value=2.0, unit="×",
+        source=(
+            "estimate: design choice, loop gain Kc·g giving a closed-loop "
+            "time constant of tau/2 (docs/spec_fan_loop.md)"
+        ),
+        estimated=True,
+        blurb="Target loop gain of the scheduled PI fan controller.",
+    ),
+    "fan_pi_kc_fixed": Constant(
+        value=1.5, unit="%rpm per K",
+        source="estimate: design choice for the fixed-gain PI (DCI-098)",
+        estimated=True,
+        blurb="Proportional gain of the fixed-gain PI fan controller.",
+    ),
+    "fan_pi_kc_min": Constant(
+        value=0.2, unit="%rpm per K",
+        source="estimate: lower clamp of the scheduled gain (DCI-098)",
+        estimated=True,
+        blurb="Smallest gain the scheduled PI may use.",
+    ),
+    "fan_pi_kc_max": Constant(
+        value=40.0, unit="%rpm per K",
+        source="estimate: upper clamp of the scheduled gain (DCI-098)",
+        estimated=True,
+        blurb="Largest gain the scheduled PI may use.",
+    ),
+    "fan_ghat_delta_pct": Constant(
+        value=0.5, unit="% rpm",
+        source=(
+            "estimate: a numerical setting, the half-step of the central "
+            "difference that measures the plant gain"
+        ),
+        estimated=True,
+        blurb="Step used to differentiate steady temperature by fan speed.",
     ),
     "lane_a_share": Constant(
         value=0.65, unit="fraction", source="estimate — lane split", estimated=True,

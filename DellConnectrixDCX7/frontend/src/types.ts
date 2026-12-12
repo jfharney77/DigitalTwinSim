@@ -142,3 +142,30 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- slow drain from credits (GET /api/slowdrain; backend app/slowdrain.py) ---
+
+export interface CreditFabricState extends FabricState {
+  txCreditZeroPct: Record<string, number>;
+  txCreditZeroTicksPerSec: Record<string, number>;
+  flowsBelowDemand: string[];
+  remedy: string;
+  framesDiscardedHoldTime: number;
+}
+
+export interface SlowDrainModel {
+  model: string;
+  scenario: string;
+  lineGbps: number;
+  credits: number;
+  holdTimeMs: number;
+  zeroCreditTickUs: number;
+  drainGbps: number;
+  interleave: string;
+  notes: string[];
+}
+
+export interface SlowDrainResponse {
+  trace: CreditFabricState[];
+  model: SlowDrainModel;
+}

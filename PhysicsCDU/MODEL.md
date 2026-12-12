@@ -59,16 +59,19 @@ heat at the design rise, `220 kW / 6 K = 36.7 kW/K` (526.6 L/min of water).
 
 ## 3. Calibration
 
-`UA₀` is chosen so the design point (220 kW, 340 L/min of PG25, the
-facility branch wide open at 36.7 kW/K) gives a 3.0 K approach, the middle
-of the 2 to 5 K range. Bisection gives `UA₀ = 47.3 kW/K` (2 K would need
-61.5, 5 K 32.7).
+`UA₀` is chosen so the design point (220 kW, 340 L/min of coolant, the
+facility branch wide open at 36.7 kW/K, so a 20 °C supply on 17 °C water)
+gives a 3.0 K approach, the middle of the 2 to 5 K range. Bisection gives
+`UA₀ = 47.4 kW/K` (47.38; 2 K would need 61.6, 5 K 32.7). It was 47.3
+(47.28) on the old coolant figures; section 10.
 
-Hand check, worked in `test_one_operating_point_by_hand`:
-`C_s = 340/60 × 1.04 × 3.8 = 22.39`, `C_p = 36.67`, `C_r = 0.611`,
-`NTU = 2.112`, `ε = 0.766`; `T_s,ret − T_p,sup = 220/(0.766 × 22.39) =
-12.84 K`; rack-loop rise 9.83 K; approach 3.0 K. LMTD cross-check: end gaps
-3.0 and 6.8 K, LMTD 4.64 K, `220/4.64 = 47.4 kW/K`, within 1% of UA₀.
+Hand check, worked in `test_one_operating_point_by_hand`, with the coolant
+read from Dow's table at the 20 °C supply (1.02950 kg/L × 3.8482 kJ/(kg·K)
+= 3.9617 kJ/(L·K)): `C_s = 340/60 × 3.9617 = 22.45`, `C_p = 36.67`,
+`C_r = 0.612`, `NTU = 2.111`, `ε = 0.766`; `T_s,ret − T_p,sup =
+220/(0.766 × 22.45) = 12.81 K`; rack-loop rise 9.81 K; approach 3.0 K.
+LMTD cross-check: end gaps 3.0 and 6.8 K, `Q/LMTD = 47.4 kW/K`, within 1%
+of UA₀.
 
 **Source.** Dell publishes no approach for the C7000. Delta's SuperCDU-1200
 specification page (cited in `constants.py` and `sources.json`, page opened
@@ -108,10 +111,11 @@ Cold-plate resistance follows flow through its convective share:
 at 210 L/min gives 0.594 K/kW.
 
 The free `tau_loop_s` is gone. The engine integrates the stored heat:
-`M·dT_s/dt = Q_IT − Q_hx`, with `M = 200 L × 1.04 × 3.8 + 40 kg × 0.5 =
-810 kJ/K` (coolant inventory plus plate pack). With the valve wide open at
-the design point the effective time constant is `M/(ε·C_min) ≈ 47 s`; on a
-branch starved to 18% it is about two minutes. `tau_loop_s` survives in the
+`M·dT_s/dt = Q_IT − Q_hx`, with `M(T) = 200 L × ρc_p(T) + 40 kg × 0.5`
+(coolant inventory plus plate pack): 812 kJ/K at a 20 °C supply, 815 kJ/K
+at 32 °C, read each tick from the coolant table (section 10). With the
+valve wide open at the design point the effective time constant is
+`M/(ε·C_min) ≈ 47 s`; on a branch starved to 17% it is about two minutes. `tau_loop_s` survives in the
 constants table as that derived figure, checked against the trace.
 
 The ledger asserted every tick: `Q_IT = ṁ_s·cp·ΔT_s`,
@@ -119,6 +123,9 @@ The ledger asserted every tick: `Q_IT = ṁ_s·cp·ΔT_s`,
 relation evaluated on the trace's reported flows and inlet temperatures.
 
 ## 6. What the numbers became
+
+(Figures as DCI-018 left them. DCI-125's move to the coolant table changed
+each by under 0.1 K; section 10.)
 
 Chip rise above facility water at 220 kW with the valve wide open
 (`a + ΔT_s/2 + 40 kW × r(flow)`); "trip at" is the facility temperature
@@ -145,11 +152,11 @@ Two reversals the copy now states rather than hides:
 
 | Lesson | Was | Is |
 |---|---|---|
-| Coordinated vs cascade (`warm-water-day`, `warm-water-panic`) | 17 → 23 → 30 °C water | 17 → 40 °C water (absorbed, 68.6 °C), then the facility branch starved to 18% at t=780: coordinated caps to about 86% (about 206 kW, zero trips); panic trips three banks at t=989/994/999 (120 kW shed against about 34 kW required); 130 against 103 kWh |
-| Size the CDU | six banks at 76.6 °C, 8.4 K margin | supply held at 32 °C; capacity shows as valve travel 17 → 21 → 25 → 29%; silicon 57.4 °C |
+| Coordinated vs cascade (`warm-water-day`, `warm-water-panic`) | 17 → 23 → 30 °C water | 17 → 40 °C water (absorbed, 68.6 °C), then the facility branch starved to 17% at t=780: coordinated caps to about 83% (about 198 kW, zero trips); panic trips three banks at t=970/975/980 (120 kW shed against about 42 kW required); 127 against 103 kWh. (18%, 86%, 206 kW, 34 kW and t=989/994/999 until DCI-125; section 10 says why the starvation moved) |
+| Size the CDU | six banks at 76.6 °C, 8.4 K margin | supply held at 32 °C; capacity shows as valve travel 17 → 21 → 25 → 29%; silicon 57.3 °C |
 | No spare pump | 12 K of margin, caps from about 20 °C | 6.2 K of margin (56.8 → 63.0 °C); loop rise and cold plate take it, the exchanger gets better |
 | A fouling exchanger (new) | none | valve 29 → 40 → 71% with supply pinned; at +300% it saturates and the supply drifts to 35.3 °C |
-| Lab 2 | `ride-the-chiller-trip` (32 °C water) | `ride-the-flow-loss` (branch to 10% for 400 s): pre-cooling the loop's 810 kJ/K is the trick |
+| Lab 2 | `ride-the-chiller-trip` (32 °C water) | `ride-the-flow-loss` (branch to 10% for 400 s): pre-cooling the loop's 815 kJ/K is the trick |
 | Labs 1 and 3 | 27 °C / 30 °C water | 40 °C water through an exchanger fouled +340% |
 
 The spec's other options were not taken: widening the facility range to
@@ -173,4 +180,100 @@ ceiling because it is the figure Dell states for the C7000.
   supply differ only while the inventory is catching up.
 - Fouling is a percentage of clean resistance, stepped by events; there is
   no fouling-rate model.
-- Pump heat, glycol ageing, filters, leaks and CFD are absent, as before.
+- Pump heat, glycol ageing, filters and CFD are absent, as before. Leaks
+  have their own day-scale bench (DCI-123, `spec_leak.md`), outside this
+  1 s engine.
+- The rack's coolant is one stream unless the scenario carries a manifold
+  (DCI-068, `spec_manifold.md`).
+
+## 9. Ride-through (DCI-108)
+
+With the chillers stopped the facility supply is no longer an input: the
+water still circulating is a second heat capacity joined to the coolant by
+this same exchanger and valve. The two-node equations, their exact
+solution, the stratified tank and the flat-cap policy are derived in
+[`spec_ride_through.md`](spec_ride_through.md). Nothing in sections 1 to 8
+changes, and no trace changes without a `chiller-trip` or `utility-loss`
+event.
+
+## 10. The coolant's properties (DCI-125)
+
+**The rack coolant reads a table, every tick.** Until December 2026 the twin
+typed 1.04 kg/L and 3.8 kJ/(kg·K), from no table. It now reads Dow's typical
+properties for DOWFROST at 30 % propylene glycol by volume (Technical Data
+Sheet, Form No. 180-01314-1019, page 3, rows at 10, 40, 65, 90 and 120 °C;
+[a distributor's copy](https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf),
+opened 2026-12-10) through `twinkit/fluids.py`. It is a 30 % table and the
+coolant here is called PG25: no 25 % table could be read (a second search
+on 2026-12-10 found Dow's sheets tabulating 30, 40 and 50 % only, Dow's
+DOWFROST LC 25 page giving no density or specific heat, and distributor
+figures for LC 25 that disagree with each other; `twinkit/fluids.py` lists
+what was opened).
+
+`engine.coolant_properties(T)` gives ρ and c_p at the inventory's lumped
+temperature each tick. The model holds the inventory as one well-mixed
+volume at the supply temperature (section 5), so the table is read at the
+supply the tick reports, after the condensation guard. Reading it at the
+loop's mean temperature (supply plus half the rise) instead would change
+ρ·c_p by under 0.1 % at the default point. `rho_pg25` and `cp_pg25` in
+`constants.py` are the same table at `coolant_design_c` = 32 °C (the
+default setpoint), for the hand checks, `tau_loop_s` and the ride-through
+closed forms, which hold the properties at their outage-moment value.
+
+| | Old figures | Dow 30 % at 15 °C | at 20 °C | at 32 °C | at 60 °C |
+|---|---|---|---|---|---|
+| Density, kg/L | 1.04 | 1.0317 | 1.0295 | 1.0238 | 1.0076 |
+| Specific heat, kJ/(kg·K) | 3.8 | 3.835 | 3.848 | 3.881 | 3.958 |
+| Per litre, kJ/(L·K) | 3.952 | 3.956 | 3.962 | 3.973 | 3.988 |
+
+The old density was above every Dow row and the specific heat below every
+one; their product, which every loop rise depends on, was 0.1 % low at
+15 °C and 0.9 % low at 60 °C. So the move shifts every rise by under 1 %.
+What it changed:
+
+| | Old | Now |
+|---|---|---|
+| `UA₀` for a 3.0 K approach at the rated point | 47.3 (47.28) | 47.4 (47.38) |
+| `C_s` at 340 L/min, kW/K | 22.39 | 22.45 at 20 °C, 22.52 at 32 °C |
+| Loop heat capacity `M`, kJ/K | 810.4 | 812.3 at 20 °C, 814.7 at 32 °C |
+| `M/(ε·C_min)` at the rated point, s | 47.2 | 47.3 |
+| Default run: return, silicon, °C | 40.93, 56.47 | 40.88, 56.44 |
+| Six banks on 17 °C water, silicon, °C | 57.36 | 57.33 |
+| Coolant alone to the 85 °C target after a chiller trip, s | 116 | 117 (closed form 116.3) |
+| 1 m³ mixed: rated inlet, silicon target, min | 8.60, 16.79 | 8.61, 16.81 |
+| Flat cap over 600 s, kW and full-load s | 61.4, 376 | 61.7, 377 |
+
+The ride-through closed forms (section 9, `ridethrough.py`) hold the
+coolant's heat capacity at its value when the chillers stop, and the engine
+reads it every tick, so the trace now reaches each limit 0.9 to 1.5 s after
+the closed form (it was under one tick), and a flat cap leaves about 0.1 K
+of its budget unspent.
+
+**Two lessons sat on a few hundredths of a kelvin, and one had to move.**
+
+- *The cascade* (`warm-water-panic`). With the facility branch starved to
+  18 %, the third bank's trip timer ran out with the silicon 0.06 K over
+  the 87 °C line on the old figures. Dow's table gives the coolant 0.9 %
+  more heat capacity near 60 °C, the silicon reads 87.00 °C the
+  second the timer would expire, and only two banks trip: exactly the two
+  whole banks steady state needs (five banks settle at 87.05 °C), so the
+  claim that stored heat makes independent protection over-correct was no
+  longer shown. Both coolants give three trips at 16 and 17 % and two at
+  19 %, so the guided pair (and the tests) now starve the branch to
+  17 %, where the third trip has 0.2 K to spare on either coolant. The
+  numbers that moved with it: coordinated caps about 83 % (198 kW, about
+  42 kW shed, was 86 %, 206 and 34), trips at t=970/975/980 (was
+  989/994/999), 127 against 103 kWh (was 130 against 103). Retuning a model
+  constant to keep 18 % was not an option the item allows.
+- *The labs.* No lab changed its pass or fail. In `full-rack-lean-pumps`
+  the leanest passing flow moved from 370 to 366 L/min; the attempt "one
+  notch too lean" (365 L/min) still fails, at 85.02 °C, and the hints now
+  say so. In `ride-the-flow-loss` the largest fixed derate that stays under
+  the silicon ceiling moved from 96 % to 97 % (232.8 kW-compute, still under
+  the 237 floor), so the two static-derate attempts moved up one notch each
+  (97 % inside the ceiling, 98 % over it); the reference passes with 96 s of
+  capping instead of 98.
+
+The facility water still uses the typed 4.186 kJ/(kg·K) and 0.998 kg/L
+(`tools/fluid_audit.py` allows them, with the reason): the ride-through
+tables are built on them, and `fluids.WATER` is there when they move.

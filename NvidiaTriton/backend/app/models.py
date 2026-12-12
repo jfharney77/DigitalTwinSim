@@ -436,3 +436,93 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- In-flight batching for a model that generates (DCI-119, app/generate.py) --
+
+
+class GenerateConfig(CamelModel):
+    """The step-time model's inputs. Bandwidth is NVIDIA's H100 SXM figure;
+    the rest is illustrative."""
+
+    weight_bytes: int
+    kv_bytes_per_token: int
+    hbm_bytes_per_s: int
+    prompt_tokens: int
+    reply_min: int
+    reply_max: int
+    max_tokens: int
+    short_reply: int
+    # One decode step at mid-reply (512 + 264 tokens of context each).
+    step_ms_8: float
+    step_ms_32: float
+    # Run to completion's occupancy, closed form E[L] / E[max of B].
+    expected_occupancy_8: float
+    expected_occupancy_32: float
+    saturated_requests: int
+    open_loop_requests: int
+    kv_tokens: int
+    kv_batch: int
+    kv_load: float
+
+
+class GenerateRun(CamelModel):
+    """One scheduler over one seeded request set. Times in seconds."""
+
+    batching_strategy: str
+    triton_max_batch_size: int
+    # Fraction of run to completion's saturated capacity; 1.0 = saturated.
+    load: float
+    requests: int
+    tokens: int
+    tokens_served: int
+    # Hero counter carried over: requests never finished. Zero.
+    requests_dropped: int
+    occupancy: float
+    tokens_per_s: float
+    mean_s: float
+    p99_s: float
+    mean_short_s: float
+    mean_long_s: float
+    mean_ttft_s: float
+
+
+class KvRun(CamelModel):
+    """In flight with a bounded KV cache, under one batch_scheduler_policy."""
+
+    batch_scheduler_policy: str
+    max_tokens_in_paged_kv_cache: int
+    run: GenerateRun
+    mean_cache_tokens: int
+    peak_cache_tokens: int
+    mean_live_sequences: float
+    pauses: int
+    # Context a paused sequence must rebuild on resume. Its time is not
+    # modelled (prefill is not), which flatters max_utilization.
+    recomputed_tokens: int
+
+
+class SlotSegment(CamelModel):
+    start: int
+    steps: int
+    # The request in the slot; -1 is an empty slot.
+    request: int
+
+
+class SlotStrip(CamelModel):
+    """The first decode steps of the saturated batch-8 run: one row per slot."""
+
+    batching_strategy: str
+    triton_max_batch_size: int
+    steps: int
+    rows: list[list[SlotSegment]]
+    empty_cells: int
+
+
+class GenerateResponse(CamelModel):
+    note: str
+    config: GenerateConfig
+    saturated: list[GenerateRun]
+    open_loop: list[GenerateRun]
+    kv: list[KvRun]
+    strips: list[SlotStrip]

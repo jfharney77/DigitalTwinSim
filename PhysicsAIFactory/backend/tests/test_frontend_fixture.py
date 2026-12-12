@@ -27,7 +27,13 @@ FIXTURE = (
 
 # sha256 of the default trace (GET /api/simulate: the balanced factory, the
 # frontier-LLM job, 480 h), camelCase, compact separators, sorted keys.
-DEFAULT_TRACE_SHA256 = "97c038485da8b59a55fa96195195236c7e8692c0b83691f3204c42e801015fba"
+DEFAULT_TRACE_SHA256 = "9522deebdd290afe938f7c7db6fcc614c662c2a5d7fa94cc8d5ca06e8808d565"
+# The same trace without ``clockFraction``: the digest this pin held before
+# DCI-084 added that field. The default run is never capped, so nothing else
+# in it may move.
+DEFAULT_TRACE_SHA256_BEFORE_CLOCK = (
+    "97c038485da8b59a55fa96195195236c7e8692c0b83691f3204c42e801015fba"
+)
 
 
 def _dump(trace) -> list[dict]:
@@ -77,6 +83,11 @@ def test_the_default_trace_is_pinned():
         json.dumps(default, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
     assert digest == DEFAULT_TRACE_SHA256
+    assert all(row["clockFraction"] == 1.0 for row in default)
+    stripped = [{k: v for k, v in row.items() if k != "clockFraction"} for row in default]
+    assert hashlib.sha256(
+        json.dumps(stripped, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest() == DEFAULT_TRACE_SHA256_BEFORE_CLOCK
 
 
 def test_the_fixture_hours_show_what_their_names_say():

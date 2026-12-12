@@ -130,7 +130,8 @@ dated.
 
 Illustrative (this twin's numbers): every watt in the per-region load
 table, and so the 12,980 W / 9,100 W / 3,880 W full-load figures; the
-20 L/min flow and the PG25-class fluid properties behind the coolant rise;
+20 L/min flow and the 40 °C the coolant's properties are read at (the
+properties themselves are Dow's, see Coolant properties);
 fan duty; all timings; the rack's 109 kW and 47 kW. The per-part watts were
 chosen to be plausible and to be consistent with Dell's 70%; the 70% is not
 derived from them.
@@ -178,6 +179,26 @@ IR7000 and a busbar, with a switchless mesh in place of NVSwitch),
 GPUs per rack, and whose retrofit use case puts rear-door heat exchange on
 IR5000 racks), `PhysicsCDU/` (the loop), `DellIDRAC/` and
 `DellOpenManageEnterprise/` (management), `PhysicsRackPower/` (the feeds).
+
+## Coolant properties
+
+The coolant's density and specific heat are not typed in this twin. They are
+read from the shared table in `twinkit/fluids.py` (`DOWFROST_30V`): Dow's
+typical properties for DOWFROST heat transfer fluid at 30 % propylene glycol
+by volume (Technical Data Sheet, Form No. 180-01314-1019, page 3, five rows
+from 10 to 120 °C; [a distributor's copy of the sheet](https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf),
+opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
+
+- Read at 40 °C, a printed row: 1,019.56 kg/m³ and 3.903 kJ/(kg·K), which is
+  3.979 kJ per litre per kelvin, or about 66 W per L/min per kelvin. The
+  40 °C is illustrative, a mid-loop temperature.
+- The coolant is of the PG25 class and this is Dow's 30 % table, the nearest
+  one that was opened. No 25 % table was read, so the figures are Dow's
+  typical PG30 values standing in for PG25, not a measurement of it.
+- Until December 2026 the engine typed 1.02 kg/L and 3,900 J/(kg·K), which is
+  0.03 % from the table. No served figure moved.
+- `python3 tools/fluid_audit.py --check` fails if a density or specific heat
+  is typed into a backend again.
 
 ## Photos
 

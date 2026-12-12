@@ -96,3 +96,12 @@ beyond theirs; each is corrected in the copy.
   taken from NVIDIA's post. The repository README gives the registry paths
   (`nvcr.io/nvidia/runai-oss`, `helm.ngc.nvidia.com/nvidia/runai-oss`).
 - The SaaS edition's current version. Only its 2.26-era pages were read.
+- (Added 2026-12-10, DCI-104.) Nothing behind the checkpointing day was read
+  from a source. The 2-minute checkpoint write is an estimate chosen for the
+  twin. The 250 minutes between reclaims is the trace's own single reclaim.
+  The 50,000 hours between GPU failures is PhysicsAIFactory's illustrative
+  default, copied by value. Young's and Daly's intervals are stated from
+  their derivations and checked numerically against a renewal model
+  (`backend/tests/test_checkpointing.py`); neither paper was opened. The
+  page, the step descriptions and the tour label all three inputs as
+  estimates.

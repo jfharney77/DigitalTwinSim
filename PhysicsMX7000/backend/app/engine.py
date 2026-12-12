@@ -32,6 +32,9 @@ the steady-state heat balance ΔT = DC/(ṁ·cp).
 
 from __future__ import annotations
 
+from twinkit.fancontrol import FanLoop, central_difference, settling_speed
+from twinkit.fancontrol import step as fan_step
+
 from .constants import PSU_EFFICIENCY_CURVE, value as C
 from .fanbill import (
     airport_shapley,
@@ -55,6 +58,30 @@ DT = 1.0  # sim timestep, seconds — fixed; playback pacing is the frontend's
 
 SLED_COUNT = 8
 
+
+
+def fan_loop(cfg: ChassisConfig) -> FanLoop:
+    """The PI fan controller a chassis opts into (DCI-098)."""
+    return FanLoop(
+        mode=cfg.fan_controller,
+        kp=C("fan_kp"),
+        lam=C("fan_pi_lambda"),
+        kc_fixed=C("fan_pi_kc_fixed"),
+        kc_min=C("fan_pi_kc_min"),
+        kc_max=C("fan_pi_kc_max"),
+        ti_s=C("sled_tau"),
+        dt_s=DT,
+    )
+
+
+def steady_sled_c(inlet_c: float, sled_w: float, rise_c: float,
+                  alive_fans: int, rpm: float) -> float:
+    """A sled's steady temperature at a held fan speed: the tick's slot air
+    temperature plus the sled's own rise, with rpm free (DCI-098)."""
+    cfm = C("fan_cfm") * alive_fans * (rpm / 100.0)
+    m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * C("air_density")
+    m_slot = m_dot / SLED_COUNT
+    return inlet_c + sled_w / (m_slot * C("air_cp")) + rise_c
 
 def psu_efficiency(load_fraction: float) -> float:
     """Piecewise-linear interpolation over the Platinum-class curve."""
@@ -138,6 +165,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     dead_psus: set[int] = set()
     feed_up = {"A": True, "B": True}
     rpm = floor
+    # Fan loop (DCI-098): None runs the default integral law inline.
+    loop = None if cfg.fan_controller == "integral" else fan_loop(cfg)
+    e_prev: float | None = None
     clamps = [1.0] * SLED_COUNT       # per-sled throttle multipliers
     chassis_clamp = 1.0               # power-budget clamp, applied to all
     overtemp_s = 0.0
@@ -330,6 +360,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 / SLED_COUNT
             )
             needs: list[float | None] = [None] * SLED_COUNT
+            rises = [0.0] * SLED_COUNT
+            taus = [C("sled_tau")] * SLED_COUNT
 
             for i, sled in enumerate(sleds):
                 if sled.kind == "compute":
@@ -352,6 +384,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     t_ss = env.inlet_c
                     tau = C("sled_tau")
                     rise = 0.0
+                rises[i] = rise
+                taus[i] = tau
                 needs[i] = standalone_need(
                     sled.kind, sled_w[i], rise, env.inlet_c,
                     target_c=C("sled_target_c"), air_cp=cp,
@@ -380,7 +414,25 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             else:
                 hottest = -1
                 err = -100.0
-            rpm = max(floor, min(100.0, rpm + C("fan_kp") * err))
+            if loop is None:
+                # The default law: an integral controller (DCI-098).
+                rpm = max(floor, min(100.0, rpm + C("fan_kp") * err))
+            elif hottest >= 0:
+                def ss(u: float, _i: int = hottest) -> float:
+                    return steady_sled_c(env.inlet_c, sled_w[_i], rises[_i],
+                                         alive_fans, u)
+
+                g_hat = 0.0
+                if loop.mode == "pi":
+                    u_star = settling_speed(ss, C("sled_target_c"), floor, 100.0)
+                    g_hat = central_difference(ss, u_star, C("fan_ghat_delta_pct"))
+                if e_prev is None:
+                    e_prev = err
+                rpm = fan_step(loop, rpm, err, e_prev, g_hat, floor, 100.0,
+                               ti_s=taus[hottest])
+                e_prev = err
+            else:
+                rpm = floor
 
             # --- Per-sled protective throttling ----------------------------
             for i, sled in enumerate(sleds):

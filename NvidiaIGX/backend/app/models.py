@@ -313,3 +313,59 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- The heartbeat window sized from both sides (DCI-149, app/heartbeat.py) ---
+
+
+class HeartbeatEval(CamelModel):
+    """One heartbeat setting priced both ways."""
+
+    label: str = ""
+    # "independent", "pauses" or "empirical": the lateness model used.
+    model: str
+    period_ms: float
+    beats: int
+    window_ms: float
+    # Time from the hang to the trip: a hang just before a beat was due
+    # (best) and just after one (worst).
+    detect_best_ms: float
+    detect_worst_ms: float
+    # The stop ledger with this window: window + decide + output + actuate.
+    stop_latency_ms: float
+    # K * T in the style of ISO 13855, K = 2,000 mm/s (estimate).
+    distance_mm: float
+    false_stops_per_year: float
+    beats_per_second: float
+
+
+class HeartbeatPlanRow(CamelModel):
+    label: str
+    periods_ms: list[float]
+    pick: HeartbeatEval
+
+
+class HeartbeatResponse(CamelModel):
+    """``GET /api/heartbeat``: the reader's setting, the planner's picks, and
+    the comparison table. The frame trace is unchanged."""
+
+    window_mode: str
+    model: str
+    target_per_year: float
+    q: float
+    pause_rate_per_s: float
+    pause_mean_ms: float
+    histogram: list[list[float]]
+    histogram_hours: float
+    k_mm_per_s: float
+    chosen: HeartbeatEval
+    today: HeartbeatEval
+    plan: list[HeartbeatEval]
+    # The stop ledger the panel draws: today's under "fixed", the planner's
+    # first pick's under "planned".
+    stop_ledger: list[LedgerLine]
+    # stopLatencyMs at the trace's detect, stop and safe steps under that
+    # ledger (cumulative, as in the trace).
+    stop_ms_by_step: list[float]
+    table: list[HeartbeatPlanRow]
+    note: str

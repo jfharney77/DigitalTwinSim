@@ -69,7 +69,7 @@ def build_tour(anatomy: ObjectAnatomy) -> Tour:
         return [r.id for r in anatomy.regions if r.kind == kind]
 
     nodes = of("datanode")
-    first_three, first_eight, first_twelve = nodes[:3], nodes[:8], nodes[:12]
+    first_three, first_eight = nodes[:3], nodes[:8]
 
     def frame(*ids: str, pad: float = 2.0) -> CameraTarget:
         return camera_around(anatomy, ids, pad=pad)
@@ -529,7 +529,7 @@ def build_tour(anatomy: ObjectAnatomy) -> Tour:
                     "became sixteen pieces, the pieces moved, and the "
                     "bucket is 120 million objects bigger. Finding it "
                     "works as it did on the first day: hash the name, "
-                    "section 76, one lookup, read 12 pieces, done. The "
+                    "section 76, one lookup, read the one piece it sits in, done. The "
                     "depth is still 1, and the dashed tree never lit. "
                     "What you pay for that is a slow list and no rename. "
                     "The sizes, counts and times in this tour are made-up "
@@ -539,8 +539,8 @@ def build_tour(anatomy: ObjectAnatomy) -> Tour:
                 standard=(
                     "GET by the original key, three years on: hash, "
                     "partition 76, one lookup to a chunk id, the chunk "
-                    "table for where its fragments are now, 12 data "
-                    "fragments read. The bytes were mirrored, coded and "
+                    "table for where its fragments are now, the one data "
+                    "fragment holding the frame read. The bytes were mirrored, coded and "
                     "moved, and the name never changed. Depth 1 and 0 "
                     "directories on every step; the cost was the listing "
                     "and the missing rename. Object size and count, node "
@@ -549,14 +549,55 @@ def build_tour(anatomy: ObjectAnatomy) -> Tour:
                     "one."
                 ),
                 expert=(
-                    "GET, same key: one lookup, 12 fragments. Depth 1 "
+                    "GET, same key: one lookup, one fragment. Depth 1 "
                     "throughout. Figures illustrative."
                 ),
             ),
             camera=whole_map(anatomy),
-            region_ids=["client", "api", "router", "namespace", "chunks", *first_twelve],
-            layer_reveal=_OUTSIDE,
+            region_ids=["client", "api", "router", "namespace", "chunks", nodes[0]],
+            layer_reveal=_BYTES,
             trace_cursor=10,
+            duration_ms=26_000,
+        ),
+        TourStep(
+            id="slowest-fragment-sets-the-read",
+            title="The slowest fragment sets the read",
+            script=L(
+                novice=(
+                    "Now a big read, a 128 MB training file spread over "
+                    "12 nodes. It is done only when the last piece "
+                    "arrives, so one slow node, here node 7, makes the "
+                    "whole read slow. Because any 12 of the 16 pieces "
+                    "can rebuild the file, the system could ask for a "
+                    "few spare pieces and keep the first 12 that come "
+                    "back. That cuts the slow reads by about ten times, "
+                    "and it costs every node extra work. For the small "
+                    "picture it would mean reading 13 pieces to get one, "
+                    "so it is not worth it. Dell does not say ObjectScale "
+                    "does this; the times are made-up round numbers."
+                ),
+                standard=(
+                    "A 128 MB shard touches all 12 data fragments, so the "
+                    "read waits for the slowest node, and one slow node "
+                    "sets it. Any 12 of the 16 fragments rebuild the "
+                    "chunk, so issuing parity reads too and finishing on "
+                    "the twelfth reply cuts the tail by about ten times, "
+                    "at the price of load on every node. A 4 MB frame "
+                    "touches one fragment, and hedging it would read 13, "
+                    "so it is read plainly. Hedging is a design option "
+                    "the code allows, not documented ObjectScale "
+                    "behaviour; times and loads are illustrative."
+                ),
+                expert=(
+                    "Wide read = max of 12; any 12 of 16 lets parity "
+                    "hedge the slow node. Not documented behaviour; "
+                    "figures illustrative."
+                ),
+            ),
+            camera=whole_map(anatomy),
+            region_ids=["chunks", *nodes],
+            layer_reveal=_OUTSIDE,
+            trace_cursor=11,
             duration_ms=26_000,
         ),
     ]

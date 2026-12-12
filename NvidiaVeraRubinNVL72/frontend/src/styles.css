@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -622,4 +609,49 @@ select:hover {
 .app.dell .cf-bad {
   color: var(--dell-error);
   font-weight: 500;
+}
+
+/* DCI-111: the legend under the tray map for the cabled counterfactual's
+   ghost and the blind-mate states. Nothing here animates. */
+.ghost-legend {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dell-muted);
+}
+.ghost-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 10px;
+  padding: 2px 10px;
+  border: 1px solid var(--dell-border, currentColor);
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+svg.ghost-swatch {
+  display: inline-block;
+  width: 32px;
+  height: 8px;
+  flex: none;
+  background: var(--die);
+  border-radius: 2px;
+}
+@media (forced-colors: active) {
+  /* Keep the dash patterns; give up the hues and the faintness. */
+  .ghost-strand {
+    stroke: GrayText;
+    stroke-opacity: 1;
+  }
+  .mate-ring {
+    stroke: Highlight;
+  }
+  .ghost-label {
+    fill: CanvasText;
+  }
+}
+@media print {
+  .ghost-strand {
+    stroke-opacity: 0.7;
+  }
 }

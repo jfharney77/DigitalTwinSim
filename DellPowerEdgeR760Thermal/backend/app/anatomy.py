@@ -203,8 +203,13 @@ ANATOMY = ChassisMap(
                 "are Platinum and run slightly lower), so wall watts "
                 "exceed DC watts by a "
                 "margin that changes with configuration. In 1+1 the pair "
-                "shares load at a lower, often more efficient point each; "
-                "kill one and watch the survivor's efficiency shift."
+                "shares the load, which halves the load on each supply. At "
+                "light load that moves each one down the curve to a less "
+                "efficient point, which is why Dell offers hot spare: one "
+                "supply carries everything and the other sleeps until the "
+                "load passes half of one rating. Near or above half load "
+                "sharing is the better point. Kill one and watch the "
+                "survivor's efficiency shift."
             ),
         ),
         ThermalRegion(
@@ -299,6 +304,10 @@ ANATOMY = ChassisMap(
          "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760/per760_ism_pub/environmental-specifications?guid=guid-11193b30-1caa-4e7b-900f-bc79a66398ad&lang=en-us"},
         {"label": "Dell R760 Installation and Service Manual — thermal restriction matrix (heatsinks, fan kits, GPU rules)",
          "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760/per760_ism_pub/thermal-restriction-matrix?guid=guid-3fe6e7bc-1d2c-4b91-a8ec-dff2e88e1168&lang=en-us"},
+        {"label": "Dell R760 Installation and Service Manual — hot spare feature (sleep state, default 50% wake and 20% sleep thresholds)",
+         "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760/per760_ism_pub/hot-spare-feature?guid=guid-2eb2af3f-236e-4eee-a8d6-488afba1c293&lang=en-us"},
+        {"label": "Dell KB 000202926, PowerEdge: Power Settings (hot spare and primary PSU settings)",
+         "url": "https://www.dell.com/support/kbdoc/en-us/000202926/poweredge-power-settings"},
         {"label": "80 PLUS program details (Titanium and Platinum efficiency thresholds)",
          "url": "https://www.clearesult.com/80plus/program-details"},
         {"label": "Simulator spec (this repo)",

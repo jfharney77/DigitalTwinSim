@@ -218,3 +218,24 @@ def _frontier() -> FrontierResponse:
 def get_frontier(level: int = Level) -> FrontierResponse:
     """GPU time per request against p99, per request rate and queue delay."""
     return leveled(_frontier(), level)
+
+
+# --- In-flight batching for a model that generates (DCI-119) -------------------
+# app/generate.py runs two schedulers over seeded token-generating requests. It
+# is not the trace and takes no parameter: every run the page draws (each
+# batching_strategy, both batch sizes, both batch_scheduler_policy values) is
+# in the one answer, computed once on the first request.
+from .generate import generate_response  # noqa: E402
+from .models import GenerateResponse  # noqa: E402
+
+
+@lru_cache(maxsize=1)
+def _generate() -> GenerateResponse:
+    return generate_response()
+
+
+@app.get("/api/generate", response_model=GenerateResponse)
+def get_generate(level: int = Level) -> GenerateResponse:
+    """Run to completion (V1) against inflight_fused_batching, and the two
+    KV cache policies, on a model that writes one token per step."""
+    return leveled(_generate(), level)

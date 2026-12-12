@@ -54,6 +54,7 @@ LightPhase = Literal[
     "laserswap",   # a laser module fails and is swapped at the faceplate
     "enginefault", # an optical sub-assembly fails: no faceplate swap exists
     "steady",      # repaired and carrying traffic
+    "resiliency",  # a year on: what the ten-times claim needs (DCI-130)
     # The laser-source-fails scenario's own phases (app/scenarios.py). The
     # happy path never reaches them.
     "laserfault",  # one external laser source stops emitting
@@ -115,6 +116,28 @@ class SwitchAnatomy(CamelModel):
     photo: Photo | None = None
 
 
+class Resiliency(CamelModel):
+    """Expected port-hours lost per switch per year, both builds, on the
+    estimated rates in ``constants.py`` (``app/availability.py``, DCI-130).
+    Carried by the ``resiliency`` step only. Every figure is conditional on
+    those estimates."""
+
+    # This build, with engines that never fail: its laser modules alone.
+    port_hours_per_year: float = Field(ge=0)
+    # The same 144 ports on pluggable modules.
+    cf_port_hours_per_year: float = Field(ge=0)
+    # cf over ours at an engine rate of zero: the most the estimates allow.
+    resiliency_ratio: float = Field(ge=0)
+    # What each FIT of engine failure rate adds to this build's loss.
+    port_hours_per_engine_fit: float = Field(ge=0)
+    # The engine rate, in FIT, above which this build loses more than the
+    # pluggable one.
+    engine_fit_for_parity: float | None = None
+    # The engine rate at or below which the ratio reaches 10; None when no
+    # engine rate reaches it.
+    engine_fit_for_ten_x: float | None = None
+
+
 class LightState(CamelModel):
     """One step of the trace; pure data the renderer consumes."""
 
@@ -161,6 +184,19 @@ class LightState(CamelModel):
     slot_empty_minutes: int = Field(default=0, ge=0, le=30)
     # The outage as a running count: ports down times minutes down.
     port_minutes_lost: int = Field(default=0, ge=0)
+    # Drawing fields (DCI-126): which marks on the map a failure touches.
+    # The sub-assembly that has failed, as a region id; None when none has.
+    failed_osa: str | None = None
+    # Port indices, 0 to 143, that are down and come back with a faceplate
+    # repair (a laser module), and those that do not (a sub-assembly).
+    # Together they are exactly ``ports_down`` ports. Which ports sit behind
+    # which unit is the twin's reading (``engine.ports_of``): NVIDIA
+    # publishes no slot-to-connector table.
+    dark_ports: list[int] = Field(default_factory=list)
+    crossed_ports: list[int] = Field(default_factory=list)
+    # The resiliency model's result (DCI-130); None on every step but the
+    # ``resiliency`` one.
+    resiliency: Resiliency | None = None
 
 
 class Arithmetic(CamelModel):
@@ -255,3 +291,95 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the resiliency model (app/availability.py, DCI-130) ----------------------
+
+
+class ResiliencyRate(CamelModel):
+    """One failure rate or repair time. All are estimates; ``basis`` says
+    why the value is what it is."""
+
+    id: str
+    label: str
+    unit: str
+    value: float
+    # Slider range. ``slider`` is False for the rates the page holds fixed.
+    min: float
+    max: float
+    step: float
+    slider: bool = False
+    basis: str
+    blurb: str
+
+
+class ResiliencyCounts(CamelModel):
+    """The part counts the closed forms use, all from engine functions."""
+
+    ports: int
+    modules: int
+    lasers_per_module: int
+    ports_per_module: int
+    lasers: int
+    els_modules: int
+    ports_per_laser: int
+    ports_per_els: int
+    engines: int
+    ports_per_osa: int
+
+
+class ResiliencyResult(CamelModel):
+    """The model at one set of rates. Port-hours lost per switch per year."""
+
+    pluggable_lasers: float
+    pluggable_electronics: float
+    cpo_lasers: float
+    cpo_els: float
+    cpo_engines: float
+    pluggable: float
+    cpo_faceplate: float
+    cpo: float
+    ratio: float
+    ceiling_ratio: float
+    port_hours_per_engine_fit: float
+    engine_fit_for_parity: float | None = None
+    engine_fit_for_ten_x: float | None = None
+    # Part failures a year, pluggable over co-packaged, whatever each costs.
+    incident_ratio: float
+
+
+class BreakEvenRow(CamelModel):
+    module_fit: float
+    osa_dark_hours: float
+    ceiling_ratio: float
+    engine_fit_for_parity: float | None = None
+    engine_fit_for_ten_x: float | None = None
+
+
+class SourceRead(CamelModel):
+    """A page opened while looking for rates, and why it is not one."""
+
+    label: str
+    url: str
+    says: str
+    is_not: str
+
+
+class ResiliencyResponse(CamelModel):
+    title: str
+    summary: str
+    # Whether the ten-times claim survives, in one paragraph.
+    verdict: str
+    # What the model leaves out or assumes, one sentence each.
+    assumptions: list[str]
+    rates: list[ResiliencyRate]
+    counts: ResiliencyCounts
+    # The model at the default rates.
+    result: ResiliencyResult
+    table: list[BreakEvenRow]
+    # Engine-hours of failure-free running needed to show, at 95%
+    # confidence, an engine rate no higher than the parity rate.
+    engine_hours_to_show_parity: float | None = None
+    hours_per_year: int
+    fit_hours: int
+    sources: list[SourceRead] = Field(default_factory=list)

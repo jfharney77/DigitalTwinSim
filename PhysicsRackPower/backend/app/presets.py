@@ -15,6 +15,7 @@ from .models import (
     ConfigPreset,
     Environment,
     Explain,
+    GeneratorConfig,
     GuidedScenario,
     RackConfig,
     RackLoad,
@@ -77,6 +78,42 @@ LITHIUM_AGED = RackConfig(
     breaker_amps=16, ups_chemistry="lithium", ups_nameplate_wh=500,
     ups_age_years=4,
 )
+
+# --- Opt-in physics (DCI-088, DCI-093, DCI-113) ------------------------------
+
+BALANCED_HARMONICS = BALANCED.model_copy(update={"harmonics": "pf-consistent"})
+
+OLD_BATTERIES_KIBAM = OLD_BATTERIES.model_copy(update={
+    "battery_model": "kibam",
+    # Two failed starts: crank, rest, crank, rest, and the third crank catches
+    # at its end, 75 s after the utility failed.
+    "generator": GeneratorConfig(fails_first_attempts=2),
+})
+
+PULSE_HI_W, PULSE_LO_W, PULSE_HALF_S = 1100, 500, 30
+
+PULSING_GPUS = HEAVY_PHASE.model_copy(update={
+    "loads": _loads(
+        ("GPU 1", PULSE_HI_W, "A"), ("GPU 2", PULSE_HI_W, "A"),
+        ("GPU 3", PULSE_HI_W, "A"), ("GPU 4", PULSE_HI_W, "A"),
+    ),
+    "breaker_model": "thermal",
+    # The job has run for hours: the breaker starts settled at the train's
+    # RMS current, 94.8% of rating (15.16 A of 16 A).
+    "breaker_preload_pct": 94.8,
+})
+
+
+def _pulse_events(duration_s: int) -> list[SimEvent]:
+    """Compute and communication phases: every box steps between 1,100 W and
+    500 W every 30 s."""
+    out = []
+    for k in range(1, duration_s // PULSE_HALF_S):
+        w = PULSE_LO_W if k % 2 else PULSE_HI_W
+        out += [SimEvent(at_s=PULSE_HALF_S * k, action="set-load", index=i, value=w)
+                for i in range(4)]
+    return out
+
 
 CONFIG_PRESETS = [
     ConfigPreset(
@@ -329,6 +366,204 @@ GUIDED_SCENARIOS = [
             events=[SimEvent(at_s=60, action="utility-fail")],
         ),
     ),
+    GuidedScenario(
+        id="plan-the-moves",
+        title="Plan the moves",
+        narration=[
+            L(
+                novice=(
+                    "Six servers are plugged into one feed, phase A, and the "
+                    "other two feeds are empty. Nothing is overloaded, so no "
+                    "alarm will ever tell you to fix it. The cost is hidden "
+                    "in the shared return wire, the neutral, which carries "
+                    "8.87 amps because nothing on B or C cancels what A "
+                    "sends back. Open the panel called Plan the moves. It "
+                    "has tried every way of plugging these servers into the "
+                    "three feeds and lists the best result for one move, "
+                    "two moves, and so on. Press Apply on the two-move row "
+                    "and watch the neutral fall to 3.55 amps. The panel then "
+                    "plans again from where the rack now stands; apply its "
+                    "last row and the neutral falls to 0.44 amps, four "
+                    "moves in all. Each move is a server unplugged and "
+                    "plugged in again, so the question is always how many "
+                    "moves the improvement is worth."
+                ),
+                standard=(
+                    "Six servers, all on phase A, and no scripted moves this "
+                    "time. Open Plan the moves: the planner has searched "
+                    "every assignment of the eight slots and lists the "
+                    "smallest neutral current reachable in one, two, three "
+                    "and four moves. Apply the two-move rung and the "
+                    "neutral drops from 8.87 A to 3.55 A. The panel replans "
+                    "from the new layout; apply its last rung and the "
+                    "neutral reaches 0.44 A, four moves in total. A fifth "
+                    "move buys nothing."
+                ),
+                expert=(
+                    "All-on-A, no scripted moves. Exhaustive search over "
+                    "3^8 assignments; frontier 8.87 / 6.40 / 3.55 / 1.93 / "
+                    "0.44 A at 0 to 4 moves. Apply rung 2, replan, apply "
+                    "the last rung."
+                ),
+            ),
+        ],
+        question=(
+            "The four-move plan leaves 700, 700 and 600 W on the three "
+            "phases. Why can no fifth move bring the neutral below 0.44 A?"
+        ),
+        scenario=Scenario(
+            config=LOPSIDED, environment=Environment(), duration_s=600,
+            events=[],
+        ),
+    ),
+]
+
+GUIDED_SCENARIOS += [
+    GuidedScenario(
+        id="the-neutral-that-should-be-zero",
+        title="The neutral that should be zero",
+        narration=[
+            L(
+                novice=(
+                    "This is the tidy rack: 700, 600 and 700 watts on the three "
+                    "feeds. The shared return wire, the neutral, should carry "
+                    "almost nothing, and the usual calculation agrees: 0.44 amps. "
+                    "But server power supplies do not draw a smooth current. "
+                    "They take it in short gulps, and a gulping current carries "
+                    "small extra currents at three, five, seven times the mains "
+                    "frequency. Most of these cancel in the neutral the way the "
+                    "main current does. The ones at three, nine, fifteen times "
+                    "the frequency do not: on all three feeds they rise and fall "
+                    "together, so they pile up. With harmonics turned on, the "
+                    "neutral reads 1.545 amps, three and a half times the usual "
+                    "number. The twin invented nothing to get there: its own "
+                    "power factor of 0.98 already says the current is about 20% "
+                    "distorted."
+                ),
+                standard=(
+                    "The Balanced rack (700 / 600 / 700 W) with harmonics on, "
+                    "using the profile the twin's own power factor implies: PF "
+                    "0.98 with a displacement factor of 1 means 20.3% current "
+                    "THD, spread over the orders in IEC 61000-3-2 Class D's "
+                    "proportions. Phase amps are unchanged (3.11 A on A). Compare "
+                    "the two neutral readouts: the fundamental phasor sum is "
+                    "0.44 A, and the true RMS is 1.545 A, of which 1.48 A is "
+                    "triplen (3rd, 9th, 15th...). Triplens are in phase on all "
+                    "three phases and add; every other order cancels when the "
+                    "phases are balanced. A spectrum at the Class D limit would "
+                    "put about 1.7 x a phase current on the neutral."
+                ),
+                expert=(
+                    "Balanced rack, harmonics pf-consistent (THD 20.3%, K 2.07). "
+                    "I_N fundamental 0.44 A, RMS 1.545 A, triplen 1.48 A; "
+                    "I_N/I_ph 0.50. Triplens add (3·I_h balanced), the rest "
+                    "cancel; narrow pulses give √3."
+                ),
+            ),
+        ],
+        question=(
+            "If every phase carried exactly 600 W, what would the fundamental "
+            "neutral read, and why would the RMS neutral not be zero?"
+        ),
+        scenario=Scenario(
+            config=BALANCED_HARMONICS, environment=Environment(), duration_s=300,
+            events=[],
+        ),
+    ),
+    GuidedScenario(
+        id="will-it-last-until-the-generator",
+        title="Will it last until the generator?",
+        narration=[
+            L(
+                novice=(
+                    "The four-year-old batteries again, with two changes. The "
+                    "battery now behaves like a real lead-acid battery: drawing "
+                    "it hard leaves charge stranded inside it, and its voltage "
+                    "sags under load, so it needs more current as it empties. "
+                    "And there is a standby generator, which fails to start "
+                    "twice and catches on its third try, 75 seconds after the "
+                    "power goes out. The front panel promises 13.9 minutes. The "
+                    "simple model says 10.6. The battery model says 4.4. Is "
+                    "4.4 minutes enough to cover the generator's 75 seconds and "
+                    "the few seconds it takes to hand over? Watch the battery "
+                    "panel's voltage fall and its current climb until the "
+                    "generator takes the load."
+                ),
+                standard=(
+                    "Old batteries (500 Wh VRLA, 4 years, 2,000 W) on the "
+                    "kinetic battery model, with a generator that fails twice "
+                    "and is ready on the third crank at 75 s. The front panel "
+                    "predicts 13.9 min; the linear model on the faded pack, "
+                    "10.6 min; the two-well model with resistance, 4.43 min, "
+                    "because at this rate only the available well's charge is "
+                    "reachable and the cell starts at 1.96 V under load. The "
+                    "generator needs 79.5 s (75 s, a 2 s transfer and half of "
+                    "a 5 s walk-in), so the margin is 186.5 s: it holds, with "
+                    "less than half the time the linear model promised."
+                ),
+                expert=(
+                    "Old batteries, kibam, generator fails ×2 (ready at 75 s). "
+                    "Panel 13.9 min, linear 10.6, kibam 4.43. Demand 79.5 s; "
+                    "margin +186.5 s. Collapse limit E²/4R·n·η ≈ 6.2 kW."
+                ),
+            ),
+        ],
+        question=(
+            "The generator locks out if its third crank also fails. How long "
+            "does this rack then stay up, and what would buy more time: a "
+            "bigger pack or a lighter load?"
+        ),
+        scenario=Scenario(
+            config=OLD_BATTERIES_KIBAM, environment=Environment(), duration_s=600,
+            events=[SimEvent(at_s=60, action="utility-fail")],
+        ),
+    ),
+    GuidedScenario(
+        id="pulsing-gpus",
+        title="Pulsing GPUs",
+        narration=[
+            L(
+                novice=(
+                    "Four GPU servers share one 16-amp feed, and their training "
+                    "job pulses: half a minute of heavy computing at 1,100 watts "
+                    "each, half a minute of waiting on the network at 500. A "
+                    "power meter that averages over a minute reads 89% of the "
+                    "breaker's rating. But a breaker trips on heat, and heat "
+                    "grows with the square of the current, so the high half-"
+                    "minutes count for more than the low ones take away. The "
+                    "number that measures heat is called the RMS current, and "
+                    "here it is 95%. Watch the breaker's thermometer swing with "
+                    "the pulses and never settle. The planning rule says stay "
+                    "under 80%: the meter says this feed is 9 points over, the "
+                    "RMS says 15."
+                ),
+                standard=(
+                    "HEAVY_PHASE's four boxes on 16 A, pulsing 1,100 / 500 W, "
+                    "30 s / 30 s, on the two-body breaker (settled at the start, "
+                    "as if the job had run for hours). The 60-second mean is "
+                    "14.20 A (89% of rating); the 60-second RMS is 15.16 A "
+                    "(95%). The breaker heats on I², so the RMS is what it sees: "
+                    "its combined rise peaks near 0.99 against a steady 89% "
+                    "load's 0.79, with a trip line at 1.69 (k = 1.3). It holds, "
+                    "but by the planning rule the feed is 15 points over 80%, "
+                    "not the 9 the meter shows."
+                ),
+                expert=(
+                    "1,100/500 W × 4 on 16 A, 30/30 s, thermal breaker. Mean "
+                    "14.20 A (89%), RMS 15.16 A (95%). θ peak ≈ 0.99 vs k² 1.69; "
+                    "steady 89% gives 0.79. Apply 80% to RMS."
+                ),
+            ),
+        ],
+        question=(
+            "Which number should the 80% rule use, the meter's mean or the RMS "
+            "current, and how far over the line is this feed by each?"
+        ),
+        scenario=Scenario(
+            config=PULSING_GPUS, environment=Environment(), duration_s=1200,
+            events=_pulse_events(1200),
+        ),
+    ),
 ]
 
 # --- Explain-mode entries -------------------------------------------------------
@@ -409,7 +644,8 @@ EXPLAINS = [
                 "factor, so the common lag rotates all three arrows "
                 "together and does not change the sum. Limits: this is the "
                 "fundamental only. Triplen harmonics from switch-mode "
-                "supplies add in the neutral and are not modelled. The "
+                "supplies add in the neutral and are left out of this "
+                "number; turn harmonics on to see them. The "
                 "neutral has no breaker in this twin: the conductor is "
                 "sized for the current, not tripped by it."
             ),
@@ -444,6 +680,125 @@ EXPLAINS = [
             expert=(
                 "I²t: ∫(I/I_r)²−1 dt ≥ K → trip; magnetic at 5×. "
                 "K=60 here (estimate)."
+            ),
+        ),
+    ),
+    Explain(
+        id="harmonics",
+        title="Harmonics and the neutral",
+        equation="I_N,rms = √(Σ_h I_N,h²); triplen: I_N,h = I_A,h + I_B,h + I_C,h",
+        inputs=["phase amps", "harmonic profile", "power factor"],
+        explanation=L(
+            novice=(
+                "A server's power supply does not draw a smooth wave of "
+                "current. It sips in short bursts near the top of each voltage "
+                "swing, and a bursty current is the main wave plus smaller "
+                "waves at three, five, seven times the frequency. On the three "
+                "feeds the main waves are a third of a cycle apart and cancel "
+                "in the neutral when the feeds are equal. The waves at three "
+                "times the frequency (and nine, fifteen...) line up instead, "
+                "because a third of a cycle of the main wave is a whole cycle "
+                "of theirs, so they add. If the bursts are short enough never "
+                "to overlap, the neutral carries 1.73 times a phase current, "
+                "more than any phase. The twin's power factor of 0.98 already "
+                "implies about 20% of this distortion, and the pf-consistent "
+                "profile spreads exactly that much over the orders. The other "
+                "profile is the most a small supply may draw under the IEC "
+                "61000-3-2 Class D limits, not what any Dell supply draws."
+            ),
+            standard=(
+                "Each phase draws odd harmonics h = 1 to 39 in a fixed "
+                "profile. Per order the neutral is the phasor sum with angles "
+                "h × 0, 120, 240 degrees. Fact 1: for h = 3m the angles are "
+                "whole turns, so triplens add, three times a phase when "
+                "balanced. Fact 2: for other h the three unit phasors are the "
+                "cube roots of unity and sum to zero when balanced. Fact 3: "
+                "pulses under 60 degrees wide never overlap across phases, so "
+                "I_N = √3 × I_phase. Orders are orthogonal, so RMS values add "
+                "in squares. Phase RMS amps stay W ÷ (V × PF): the displacement "
+                "factor is PF × √(1 + THD²). Profiles: pf-consistent (THD "
+                "20.3% from PF 0.98) and the Class D limit (a compliant small "
+                "supply's worst case)."
+            ),
+            expert=(
+                "I_N,h = |Σ I_x,h e^(−jhθ_x)|; triplens add, others cancel "
+                "balanced; non-overlapping pulses → √3. PF = cos φ₁/√(1+THD²); "
+                "K = Σ(I_h/I)²h²."
+            ),
+        ),
+    ),
+    Explain(
+        id="battery-kibam",
+        title="Where runtime comes from",
+        equation="i = (E − √(E² − 4·R·P_cell)) ÷ (2R); P_max = E² ÷ 4R",
+        inputs=["cell open-circuit volts", "cell resistance", "load watts per cell"],
+        explanation=L(
+            novice=(
+                "A lead-acid battery keeps its charge in two places: some is "
+                "ready to flow at once, and the rest has to seep through the "
+                "plates first. Draw hard and the ready part runs dry while "
+                "plenty is still waiting, so a battery gives fewer minutes at "
+                "a high load than its size suggests, and comes back for a few "
+                "minutes after a rest. Its voltage also drops under load, and "
+                "since the UPS must keep delivering the same watts it pulls "
+                "more current as the voltage falls. Past a certain load no "
+                "current is enough, and the pack gives up the moment it is "
+                "asked. This model is behind the battery-model switch; the "
+                "front panel still predicts with the simple division."
+            ),
+            standard=(
+                "Kinetic battery model: an available well (width c = 0.43) "
+                "feeds the load and a bound well refills it at rate k = 0.62 "
+                "per hour, both fitted to a CSB HR1234W constant-current "
+                "table. Cell voltage V = E − R·i, with E linear in the "
+                "available well. At constant power the current is the smaller "
+                "root of R·i² − E·i + P = 0; with no real root the pack "
+                "collapses, above E²/4R per cell. The run ends when the "
+                "available well empties, V falls below 1.70 V, or it "
+                "collapses. Ageing raises R as capacity fades (an estimate)."
+            ),
+            expert=(
+                "KiBaM (c, k) + series R, constant power: smaller root of "
+                "R·i² − E·i + P = 0; collapse when E² < 4RP; stop at y₁ = 0 "
+                "or V < V_cut."
+            ),
+        ),
+    ),
+    Explain(
+        id="breaker-thermal",
+        title="A breaker that remembers",
+        equation="τ₁θ₁′ = a·x² − θ₁; τ₂θ₂′ = (1 − a)·x² − θ₂; trip at θ₁ + θ₂ ≥ k²",
+        inputs=["phase amps", "breaker rating", "the breaker's history"],
+        explanation=L(
+            novice=(
+                "Inside a breaker a strip of two metals bends as it warms and "
+                "springs the contacts open. It sits in a plastic case that "
+                "warms more slowly. The thermal breaker model follows both: "
+                "the strip reacts within a minute, the case over twenty, and "
+                "the breaker opens when their warmth together crosses a line. "
+                "Because the case remembers, a breaker that has carried a "
+                "heavy load all day trips sooner on the same overload than a "
+                "cold one. Because warmth grows with the square of the "
+                "current, a pulsing load heats it like its RMS current, which "
+                "is higher than the average a meter shows. The standard for "
+                "these breakers says 113% must hold for an hour and 145% must "
+                "trip within one; this model is one curve inside those bands, "
+                "not any maker's curve."
+            ),
+            standard=(
+                "Two first-order bodies heated by x² = (I/In)²: the bimetal "
+                "(share a = 0.4, τ₁ = 40 s) and the housing (τ₂ = 1,200 s). "
+                "Trip when θ₁ + θ₂ ≥ k² (k = 1.3), at once above 5 In. Steady "
+                "θ = x², so nothing at or below 1.3 In ever trips. Inside IEC "
+                "60898-1's bands: 1.13 In holds; 1.45 In trips in 1,341 s from "
+                "cold and 309 s after an hour at 1.13 In. The time to trip "
+                "comes from the closed form each tick. The constants are the "
+                "twin's estimates."
+            ),
+            expert=(
+                "Two-body release: θ(t) = x² − (ax²−θ₁₀)e^(−t/τ₁) − "
+                "((1−a)x²−θ₂₀)e^(−t/τ₂); a 0.4, τ 40/1,200 s, k 1.3. Trips "
+                "on RMS², remembers preload."
             ),
         ),
     ),

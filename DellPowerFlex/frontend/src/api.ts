@@ -5,6 +5,7 @@ import type {
   CatalogCategory,
   ClusterAnatomy,
   ClusterResponse,
+  ProtectionResponse,
   UseCase,
 } from "./types";
 
@@ -44,5 +45,12 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// DCI-114: one node failure under mirroring, 2+2 and 8+2. No leveled prose.
+export async function fetchProtection(nodes: number): Promise<ProtectionResponse> {
+  const r = await apiFetch(`${BASE}/protection?nodes=${nodes}`);
+  if (!r.ok) throw new Error(`protection ${r.status}`);
   return r.json();
 }

@@ -5,6 +5,7 @@ import { ObjectPathView } from "./ObjectPathView";
 import type { Photo, ObjectAnatomy, RegionKind } from "../types";
 import { kindSwatches } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
+import { ChunkLegend } from "./ChunkOverlay";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
 
@@ -161,6 +162,7 @@ export function AnatomyPage() {
               regions={anatomy?.regions ?? []}
               kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
             />
+            <ChunkLegend />
           </section>
         )}
 

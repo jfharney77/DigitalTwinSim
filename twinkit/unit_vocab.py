@@ -46,6 +46,7 @@ VOCAB: dict[str, str] = {
     # Fan controller gain: percent of max rpm per kelvin of error, applied
     # once per tick (a tick is a step count, not a time).
     "%rpm per K per tick": "%/K",
+    "%rpm per K": "%/K",
     # --- air and liquid ----------------------------------------------------------
     "(m³/s)/CFM": "(m³/s)/CFM",
     "CFM": "CFM",
@@ -61,6 +62,9 @@ VOCAB: dict[str, str] = {
     "(overload²−1)·s": "s",
     "V": "V",
     "V line-to-neutral": "V",
+    "V per cell": "V",
+    "Ω·Ah per cell": "Ω·A·h",
+    "per hour": "h⁻¹",
     "W": "W",
     "W at full discharge": "W",
     "W per GB/s": "W/(GB/s)",
@@ -72,6 +76,13 @@ VOCAB: dict[str, str] = {
     "kW/rack": "kW",
     "kW/K": "kW/K",
     "K": "K",
+    "Pa": "Pa",
+    "m²": "m^2",
+    "kPa": "kPa",
+    # Gauge or absolute, a bar is 100 kPa; the origin is the constant's to say.
+    "bar": "kPa*100",
+    "L/bar": "L/(kPa*100)",
+    "mm": "mm",
     "K/W": "K/W",
     "K/kW": "K/kW",
     "°C": "°C",
@@ -151,6 +162,7 @@ VOCAB: dict[str, str] = {
     "GB/s per 1k 8K IOPS": "GB/s/kIOPS",
     "Gb/s of data per lane": "Gb/s",
     "Gb/s per lane on the wire": "Gb/s",
+    "TB": "TB",
     "TB/h": "TB/h",
     # --- logarithmic ------------------------------------------------------------------
     "dB": "dB",
@@ -216,6 +228,7 @@ VOCAB: dict[str, str] = {
     "concurrent long-context sessions": "1",
     "data symbols per codeword": "1",
     "drives": "1",
+    "cells": "1",
     "fans": "1",
     "flows per endpoint": "1",
     "hash functions": "1",

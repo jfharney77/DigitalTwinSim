@@ -198,19 +198,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -625,3 +612,20 @@ select:hover {
 .app.dell .scenario-sources a {
   color: var(--dell-blue);
 }
+
+/* --- The click's lap (DCI-136) ----------------------------------------------- */
+/* Only the dot glides between steps; arcs change at once. */
+.ring-dot {
+  transition: transform 0.25s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-dot {
+    transition: none;
+  }
+}
+
+/* The jitter buffer sized from the path (DCI-140). */
+.jitter-panel { margin-top: 8px; }
+.jitter-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.jitter-table th, .jitter-table td { text-align: left; padding: 2px 4px; font-weight: normal; }
+.jitter-table th { color: var(--muted, inherit); }

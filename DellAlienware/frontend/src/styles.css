@@ -440,17 +440,16 @@ select:hover {
   fill: var(--txt-dim);
   font-size: 1.5px;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
+/* Reduced motion: the power path holds still. The lit block keeps its accent
+   outline, the flow keeps its dashes, the charging bar its fill, and the fan
+   its "on" colour and the percentage beside it. (The lit-region pulse itself
+   is stopped by twin-ui's motion.css.) */
+@media (prefers-reduced-motion: reduce) {
+  .pp-block.pp-active rect,
+  .pp-batt-charging,
+  .pp-flow-on,
+  .pp-fan-blades {
+    animation: none !important;
   }
 }
 

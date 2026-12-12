@@ -153,6 +153,7 @@ attributed to Dell.
 ./DellPowerRack/scripts/stop_all.sh
 cd DellPowerRack/backend && . .venv/bin/activate && python -m pytest -q
 cd DellPowerRack/frontend && npm run build
+cd DellPowerRack/frontend && npm test    # node --test: thread layout and ledger chips
 ```
 
 Vite proxies `/api` to `http://localhost:8080`. Endpoints: `GET /api/delivery`
@@ -169,7 +170,18 @@ frontend/src/  App.tsx, api.ts, types.ts, level.ts, components/{RackView,Anatomy
 
 `RackView.tsx` derives each rack's outline from the regions' `rack` field
 and draws the eight site landings from `anatomy.connections`, heavy once the
-trace has made them. No product photos ship and there is no schematic in
+trace has made them. It also draws the work the factory did (DCI-151): one
+thread per `internal` connection (70), broken and faint until the trace has
+made it and solid after; a tag on each rack's top edge that reads "Tested at
+factory" once `racksValidated` is 3; and a line under each rack counted from
+the connections and `madeConnections` ("20 made at factory · 3 on site"),
+with a fourth line for in-rack work done on site, which is 0. The routes and
+counts come from `frontend/src/threadLayout.ts`, a pure module tested by
+`frontend/test/threadLayout.test.ts` against `test/fixtures/delivery.json`;
+`backend/tests/test_frontend_fixture.py` keeps that file equal to what the
+backend emits. A thread's route is a drawing choice: it runs in the rack's
+"Factory cabling" column and says which two parts are joined and by what
+medium, not where a real cable lies. No product photos ship and there is no schematic in
 `frontend/public/`.
 
 Template: `DellPowerEdgeXE8812/`.

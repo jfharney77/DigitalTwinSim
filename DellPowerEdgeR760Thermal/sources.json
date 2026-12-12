@@ -1,5 +1,66 @@
 [
  {
+  "url": "https://en.wikipedia.org/wiki/Orifice_plate",
+  "label": "Orifice plate (Wikipedia)",
+  "publisher": "wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Sharp-edged orifices have discharge coefficients around 0.6 to 0.63; the aisle mode's 0.61 is taken from that range and applied, as an estimate, to containment gaps"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://eprints.whiterose.ac.uk/101005/11/1-s2.0-S0306261916303968-main.pdf",
+  "label": "Tatchell-Evans, Kapur, Summers, Thompson, Oldham: An experimental and theoretical investigation of the extent of bypass air within data centres employing aisle containment, Applied Energy 186 (2017) 457-469",
+  "publisher": "University of Leeds (White Rose eprints), CC BY 4.0",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "At typical cold aisle pressures as much as 20% of the supplied air may bypass servers through the racks themselves",
+   "White papers and specifications propose hot-to-cold aisle pressure differentials of 2 to 20 Pa",
+   "Arghode's measurement, as reported: roughly 10% of the air supplied to the cold aisle bypassed the racks at 6.2 Pa (the basis of the default 0.03 m² leak area, which is this model's sizing)",
+   "Two foam strips over the main leakage paths cut rack bypass by 54 to 62% over 10 to 23 Pa, not to zero"
+  ],
+  "citedIn": [
+   "backend/app/constants.py",
+   "MODEL.md"
+  ]
+ },
+ {
+  "url": "https://i.dell.com/sites/csdocuments/Business_solutions_whitepapers_Documents/en/us/equipment-response-pressure.pdf",
+  "label": "Moss and Curtis: IT Equipment Response to External Pressure, Dell technical white paper, 2009",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "A fan delivers its maximum flow at zero static pressure and none at its shut-off pressure; a speed change shifts the fan curve up and to the right",
+   "Dell servers respond to external pressure with a fan speed increase, producing a near-vertical flow line, at a small fan-power cost",
+   "The increased pressure differential in a tightly contained rack can exacerbate recirculation, especially in racks with many gaps",
+   "Gives no shut-off pressure or impedance figure for a current server"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://par.nsf.gov/servlets/purl/10065917",
+  "label": "Siddarth, Eiland, Fernandes, Agonafer: Impact of Static Pressure Differential Between Supply Air and Return Exhaust on Server Level Performance, IEEE ITHERM 2018",
+  "publisher": "NSF Public Access Repository",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "Flow reversal onsets when the pressure across a 60 mm axial server fan exceeds 0.61 inH2O (152 Pa); the R760 shut-off of 150 Pa is an estimate taken from it",
+   "At negative pressure differential across the server, fan power becomes strongly dependent on the pressure differential",
+   "The Open Compute server studied had a free-delivery flow of 125 CFM"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.ashrae.org/technical-resources/bookstore/datacom-series",
   "label": null,
   "publisher": "ashrae.org",
@@ -22,12 +83,48 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000202926/poweredge-power-settings",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-09",
+  "supports": [
+   "Hot spare lets one or more PSUs be set as standby in a low-power state until needed for failover (KB 000202926, last modified 10 Feb 2025, lists the R760 as an affected product)",
+   "A Primary PSU setting picks which PSU is active; it applies only when hot spare is enabled",
+   "To split load evenly among the PSUs, disable hot spare",
+   "Gives no thresholds, no default state and no figure for the sleeping PSU's draw"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760/per760_ism_pub/environmental-specifications?guid=guid-11193b30-1caa-4e7b-900f-bc79a66398ad&lang=en-us",
   "label": null,
   "publisher": "dell.com",
   "howRead": "unrecorded",
   "dateAccessed": null,
   "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r760/per760_ism_pub/hot-spare-feature?guid=guid-2eb2af3f-236e-4eee-a8d6-488afba1c293&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-09",
+  "supports": [
+   "With hot spare enabled one of the redundant PSUs is switched to the sleep state and the active PSU supports 100 percent of the system load",
+   "The sleeping PSU monitors the active PSU's output voltage and returns to an active output state if it drops",
+   "Default: the redundant PSU becomes active if the load on the active PSU is more than 50 percent of PSU rated power wattage (psu_hot_spare_wake_fraction)",
+   "Default: the redundant PSU returns to sleep if the load on the active PSU falls below 20 percent of PSU rated power wattage (psu_hot_spare_sleep_fraction)",
+   "Configured through iDRAC settings",
+   "Read through a fetch agent: the first half of each threshold sentence was returned verbatim, the second half (which PSU switches to which state) as a paraphrase",
+   "Does not say whether hot spare is on by default and gives no figure for the sleeping PSU's draw"
+  ],
   "citedIn": [
    "backend/app/anatomy.py",
    "backend/app/constants.py"

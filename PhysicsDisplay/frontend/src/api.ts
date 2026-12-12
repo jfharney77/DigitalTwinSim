@@ -1,7 +1,9 @@
 import { apiFetch } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
+  AlsResponse,
   ConstantsResponse,
+  InputsResponse,
   Explain,
   GuidedScenario,
   ModelPreset,
@@ -55,5 +57,17 @@ export async function simulate(scenario: Scenario): Promise<SimResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`simulate ${r.status}`);
+  return r.json();
+}
+
+export async function fetchLink(): Promise<Record<string, InputsResponse>> {
+  const r = await apiFetch(`${BASE}/link`);
+  if (!r.ok) throw new Error(`link ${r.status}`);
+  return r.json();
+}
+
+export async function fetchAls(): Promise<AlsResponse> {
+  const r = await apiFetch(`${BASE}/als`);
+  if (!r.ok) throw new Error(`als ${r.status}`);
   return r.json();
 }

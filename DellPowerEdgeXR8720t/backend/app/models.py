@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -57,7 +57,33 @@ CellSitePhase = Literal[
     "fronthaul",  # the links to the radios come up
     "layer1",     # the DU's layer-1 software starts on the cores and vRAN Boost
     "onair",      # sectors transmit
+    # The timing-loss scenarios only (DCI-144); the bring-up never reaches them.
+    "ptp-lost",   # PTP gone, SyncE still arrives: holdover on the network's frequency
+    "synce-lost", # both gone: the local oscillator is alone
+    "muted",      # the time error reached the budget and the carriers stopped
+    "restored",   # the source is back and the clock relocked
 ]
+
+#: Wire keys that exist only in the timing-loss scenarios. They are dropped
+#: when unset, so the bring-up trace serializes byte-for-byte as it did before
+#: the scenarios existed.
+_SCENARIO_ONLY = {
+    "time_error_ns", "timeErrorNs",
+    "holdover_left_s", "holdoverLeftS",
+    "in_holdover", "inHoldover",
+    "oscillator",
+    "scenario",
+}
+
+
+class _DropUnsetScenarioFields:
+    @model_serializer(mode="wrap")
+    def _drop_unset(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if isinstance(data, dict):
+            for key in [k for k in data if k in _SCENARIO_ONLY and data[k] is None]:
+                del data[key]
+        return data
 
 
 class Photo(CamelModel):
@@ -108,7 +134,7 @@ class SledAnatomy(CamelModel):
     photo: Photo | None = None
 
 
-class CellSiteState(CamelModel):
+class CellSiteState(_DropUnsetScenarioFields, CamelModel):
     """One step of the cell-site bring-up; pure data the renderer consumes."""
 
     step: int
@@ -145,6 +171,16 @@ class CellSiteState(CamelModel):
     elapsed_seconds: int
     # UI dwell ticks; the long stage (timing lock) gets more.
     cycle_cost: int = 1
+    # Timing-loss scenarios only (DCI-144, app/holdover.py); absent from the
+    # bring-up trace. Time error against the common reference, in ns.
+    time_error_ns: float | None = None
+    # Seconds until the time error reaches the 1.5 us budget at the current
+    # rates; non-increasing while in holdover.
+    holdover_left_s: int | None = None
+    # True while the sled runs on its oscillator without a phase source.
+    in_holdover: bool | None = None
+    # The oscillator preset: "ocxo" (the optional module) or "tcxo".
+    oscillator: str | None = None
 
 
 class SiteArithmetic(CamelModel):
@@ -170,8 +206,10 @@ class SiteArithmetic(CamelModel):
     note: str
 
 
-class CellSiteResponse(CamelModel):
+class CellSiteResponse(_DropUnsetScenarioFields, CamelModel):
     trace: list[CellSiteState]
+    # The scenario id; absent for the bring-up, so its answer is unchanged.
+    scenario: str | None = None
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared LedgerFlow, TraceCharts and Timeline draw.
     viz: Viz | None = None
@@ -215,3 +253,59 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class ScenarioInfo(CamelModel):
+    """One selectable trace for ``GET /api/cellsite?scenario=``."""
+
+    id: str
+    name: str
+    summary: str
+    oscillator: str | None = None
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class HoldoverRow(CamelModel):
+    id: str
+    label: str
+    oscillator: str
+    x0_ns: float
+    y0: float
+    aging_per_day: float
+    y_temp: float
+    residual_offset: float
+    holdover_s: float
+    holdover_hours: float
+
+
+class RatingRead(CamelModel):
+    rating_hours: int
+    max_residual_offset: float
+
+
+class OscillatorInfo(CamelModel):
+    name: str
+    label: str
+    y0: float
+    y0_range: list[float]
+    aging_per_day: float
+    aging_range: list[float]
+    temp_coeff_per_c: float
+    temp_coeff_range: list[float]
+    source: str
+
+
+class HoldoverResponse(CamelModel):
+    """The closed-form holdover table (DCI-144), served beside the trace."""
+
+    budget_ns: float
+    neighbour_cell_limit_ns: float
+    x0_ns: float
+    synce_residual: float
+    budget_source: str
+    rating_source: str
+    rows: list[HoldoverRow]
+    rating_reads: list[RatingRead]
+    oscillators: list[OscillatorInfo]
+    note: str
+    sources: list[SourceLink] = Field(default_factory=list)

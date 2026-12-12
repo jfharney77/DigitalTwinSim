@@ -199,19 +199,6 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
-/* Regions carrying power/activity in the current trace step. */
-.region-active rect {
-  animation: region-pulse 1.4s ease-in-out infinite;
-}
-@keyframes region-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
 
 /* --- Chassis anatomy page --- */
 .an-hint {
@@ -590,10 +577,6 @@ select:hover {
 .scenario-question { font-weight: 600; color: var(--dell-blue); }
 .scenario-card { margin-bottom: 12px; }
 .hero-product { margin-top: 8px; }
-.flow-slow line { stroke-dashoffset: 0; animation: flowdash 3s linear infinite; }
-.flow-mid line { animation: flowdash 1.5s linear infinite; }
-.flow-fast line { animation: flowdash 0.6s linear infinite; }
-@keyframes flowdash { to { stroke-dashoffset: -9; } }
 
 /* iDRAC mock-Redfish explorer */
 .redfish-json {
@@ -669,3 +652,13 @@ label.field.flash-toggle { flex-direction: row; align-items: center; gap: 8px; m
 .flash-curve { margin-bottom: 8px; }
 .flash-curve svg { width: 100%; display: block; border-radius: 4px; }
 .flash-caveat { margin-top: 8px; }
+
+/* Tail panel (DCI-070): p99 over the mean against utilization. */
+label.field.tail-toggle { flex-direction: row; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tail-toggle input { accent-color: var(--dell-blue); width: 16px; height: 16px; flex: 0 0 auto; margin: 0; }
+.tail-panel label.field { margin-bottom: 8px; }
+.tail-note { margin-bottom: 8px; }
+.tail-curve { margin-bottom: 8px; }
+.tail-curve svg { width: 100%; display: block; border-radius: 4px; }
+.tail-caption { margin-top: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.tail-caveat { margin-top: 8px; }

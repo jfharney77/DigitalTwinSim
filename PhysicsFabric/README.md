@@ -23,6 +23,20 @@ latency/loss** (the storage app's 1/(1−ρ) knee, per link).
   illustrative 64 MB buffer; `MODEL.md`); the optics
   ledger (18 W pluggable vs 6 W CPO per port — estimates; Dell's
   datasheet claims 5x better power efficiency for CPO) rivals the ASIC at scale.
+- **Buffer sharing** (DCI-139). That 9 is under static slices, where each
+  lossless port owns a fixed 3.06 MB whether it is busy or idle. Set the
+  build's buffer policy to the dynamic threshold and a port may fill α times
+  the buffer that is free at that moment: with four uplinks hot each settles
+  at α·B_s/(1 + 4α), 12.25 MB at α = 1, and the first pause moves to 24
+  senders. Raising α to 8 buys four more senders and leaves 1.86 MB free
+  where 12.25 MB was, so a port that was quiet can queue 1.65 MB when its own
+  burst starts, about half a static slice. Static slices give a port more
+  only when more than P − 1/α ports are hot at once. The Buffer sharing
+  panel shows both policies for the build on screen (`POST /api/buffer`);
+  the guided scenario is "Sharing the buffer" (`#scenario=dt-incast`). Static
+  is the default and its answers did not change. The 64 MB buffer and α are
+  estimates, and the 1998 paper the rule comes from is cited by name, not
+  re-read (`MODEL.md` section 2.5).
 - **Quantum-X800 InfiniBand** — lossless *by construction*: drops are
   structurally zero on every step (tested under stress, not at idle);
   congestion is sender stall-µs; SHARP makes the link-bytes and
@@ -34,6 +48,18 @@ latency/loss** (the storage app's 1/(1−ρ) knee, per link).
   (`MODEL.md`). At the default −1.11 dB the link loses 0.1% of frames and
   its flows 11% of goodput; 0.14 dB lower they lose 41%. Every status light
   stays green; the FEC counters in the Link health panel do not.
+- **The map and the drain decision** (DCI-106, DCI-109). The map draws the
+  gray link where it runs (`l0-s2`, an amber hatch that thickens with frame
+  loss, labelled with its goodput factor), a bead on every uplink sized by
+  the engine's queue rule on that link's load, and on the worst link one
+  tick per flow the hash put there beside a bracket at the fair share. The
+  Link health panel then prices keeping the gray link against draining it
+  onto the leaf's other uplinks, which each carry S/(S − 1) of what they
+  did: drain under steady traffic, drain later under an all-reduce that
+  would push the survivors past the 0.9 queue onset. `drain-gray` and
+  `undrain-gray` events do it; the guided scenario is "Drain now or later?"
+  (`#scenario=drain-or-keep`). The link's position, the even spread and the
+  cost comparison are illustrative (`MODEL.md` section 4).
 
 ## Run
 
@@ -44,6 +70,11 @@ latency/loss** (the storage app's 1/(1−ρ) knee, per link).
 
 Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
 Frontend build: `cd frontend && npm run build`
+Frontend unit tests (the map's glyph arithmetic): `cd frontend && npm test`
+(runs the repo root's Vitest; nothing is installed here)
+
+A guided scenario opens paused at a tick with `#scenario=<id>&t=<seconds>`,
+for example `#scenario=drain-or-keep&t=300`.
 
 ## Companions
 
@@ -69,3 +100,5 @@ is a criterion measured from the trace. Scores and rates are illustrative.
 The labs cite two Explain entries added for them, `sharp` and `gray-failure`
 (appended at the end of `presets.py`). In a static build the grade route runs
 in the browser through the bundled engine, like `POST /api/simulate`.
+
+Under the playback controls, **Download CSV** saves the run on screen (one row per tick, units in the headers) and **Copy link to this moment** copies a `#run=` link that reopens this exact run at this tick.

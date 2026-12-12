@@ -68,6 +68,13 @@
    "phoneBarReason": "tw-controls-bar added to the Run/Step/Reset row in the twin's own controls component; smoke --mobile passed"
   },
   {
+   "twin": "DellConnectrixDS7710B",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
    "twin": "DellCyberDetect",
    "viz": "adopted",
    "vizReason": "Line charts only: snapshots taken and corrupted, metadata alerts, content confidence, recovery-point age; held on every scenario by tests/test_viz.py. No ledger: the trace has counters, none that sum to a stated total.",
@@ -200,6 +207,13 @@
    "phoneBarReason": "tw-controls-bar on the Run/Step/Reset row; smoke --mobile passed (44 px, tapped)"
   },
   {
+   "twin": "DellPowerEdgeHS5610",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
    "twin": "DellPowerEdgeM9825",
    "viz": "adopted",
    "vizReason": "two ledgers (shelf capacity = IT load + headroom; IT load = liquid + air) and charts",
@@ -222,6 +236,20 @@
    "phoneBarReason": "tw-controls-bar on the playback button row; smoke --mobile passed"
   },
   {
+   "twin": "DellPowerEdgeR360",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeR470",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
    "twin": "DellPowerEdgeR570",
    "viz": "adopted",
    "vizReason": "built with the twin on 2026-12-05 (DCI new-product spec)",
@@ -231,6 +259,20 @@
    "flowReason": "the trace carries no rate along a drawn path",
    "phoneBar": "adopted",
    "phoneBarReason": "built with the twin on 2026-12-05 (DCI new-product spec)"
+  },
+  {
+   "twin": "DellPowerEdgeR660xs",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeR670",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
   },
   {
    "twin": "DellPowerEdgeR6715",
@@ -277,6 +319,34 @@
    "phoneBarReason": "not assessed in spec 52: no agent owned this component"
   },
   {
+   "twin": "DellPowerEdgeR760xd2",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeR760xs",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeR7615",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
+   "twin": "DellPowerEdgeR7625",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
    "twin": "DellPowerEdgeR770",
    "viz": "adopted",
    "vizReason": "Ledger: scmWatts + hostWatts + peripheralWatts = powerWatts on every step. Hero counter unverifiedHostWatts (0). Lines for modules identified and fan speed.",
@@ -286,6 +356,13 @@
    "flowReason": "The map draws no power path (no rail or busbar region) between the supplies and the modules, so a line would be invented geometry; the ledger carries the per-module watts.",
    "phoneBar": "adopted",
    "phoneBarReason": "class tw-controls-bar on the playback button row; smoke --mobile passed with .tw-controls-bar visible"
+  },
+  {
+   "twin": "DellPowerEdgeR770AP",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
   },
   {
    "twin": "DellPowerEdgeR7725",
@@ -429,6 +506,13 @@
    "flowReason": "coolantLpm joins the coolant supply and return regions and would feed a FlowLayer; not built. The mesh links carry bandwidth as capacity, not traffic.",
    "phoneBar": "adopted",
    "phoneBarReason": "class tw-controls-bar on the playback button row; smoke --mobile passed with .tw-controls-bar visible"
+  },
+  {
+   "twin": "DellPowerEdgeXR5610",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
   },
   {
    "twin": "DellPowerEdgeXR8720t",
@@ -607,6 +691,13 @@
    "phoneBarReason": "already used the shared ControlPanel, whose button row carries tw-controls-bar; smoke --mobile passed"
   },
   {
+   "twin": "DellPowerSwitchS5212F",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
    "twin": "DellPowerSwitchS5448F",
    "viz": "adopted",
    "vizReason": "Hero counter bondsDown (0) beside its counterfactual field singleSwitchServersDown. Lines for capacity percent, server-facing and uplink Gb/s, bond members up, bonds up, OS versions. No ledger: capacities halve, nothing sums to a total.",
@@ -684,6 +775,13 @@
    "phoneBarReason": "tw-controls-bar on the Run/Step/Reset row; smoke --mobile passed (44 px, tapped)"
   },
   {
+   "twin": "DellPro7Webcam",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
+  },
+  {
    "twin": "DellProMaxGB10",
    "viz": "adopted",
    "vizReason": "zero hero counter (switches between units) and charts; no ledger because the refused load requests 141 GB and places none, so weights do not sum to the request on every step",
@@ -704,6 +802,13 @@
    "flowReason": "One flowPath, LPDDR5X through NVLink-C2C into the GPU, reads c2cGbps (GB/s): no markers until prefill, more at decode.",
    "phoneBar": "adopted",
    "phoneBarReason": "tw-controls-bar on the playback button row; smoke --mobile passed"
+  },
+  {
+   "twin": "DellProMaxMicro",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
   },
   {
    "twin": "DellProMaxPlus",
@@ -770,6 +875,13 @@
    "flowReason": "pixels down and input up drawn across the link, rates from pixelsDownMbps and inputUpKbps",
    "phoneBar": "adopted",
    "phoneBarReason": "the playback row (Run, Step, Reset) carries tw-controls-bar; smoke --mobile passed"
+  },
+  {
+   "twin": "DellProRugged12Tablet",
+   "viz": "adopted",
+   "compare": "planned",
+   "flow": "planned",
+   "phoneBar": "adopted"
   },
   {
    "twin": "DellProRugged14",

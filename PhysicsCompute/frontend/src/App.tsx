@@ -25,6 +25,7 @@ import { Timeline, bandsWhere } from "./components/Timeline";
 import { SystemView } from "./components/SystemView";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   ConfigPreset,
@@ -296,6 +297,26 @@ return () => window.removeEventListener("hashchange", onHash);
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      // The lab loader leaves the solder alone; a link carries it.
+      setSolder(body.solder ?? "sac305");
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -490,6 +511,7 @@ return () => window.removeEventListener("hashchange", onHash);
                   state={state}
                   selected={regionId}
                   onSelect={setRegionId}
+                  showSeatNumbers={level >= 2 || explainOn}
                 />
               )}
               <div className="btnrow playback-row">
@@ -517,6 +539,16 @@ return () => window.removeEventListener("hashchange", onHash);
                 bands={bands}
               />
               </div>
+              <RunTools
+                twin="PhysicsCompute"
+                scenarioId={activeScenarioId}
+                scenario={scenario}
+                trace={trace}
+                cursor={cursor}
+                sel={regionId}
+                level={level}
+                notice={shared.notice}
+              />
               {selectedRegion && (
                 <div className="mini region-card">
                   <strong>{selectedRegion.label}.</strong>{" "}

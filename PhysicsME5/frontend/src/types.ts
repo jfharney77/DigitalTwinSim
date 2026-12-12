@@ -3,7 +3,7 @@
 
 export type ArrayModel = "ME5012" | "ME5024";
 export type DriveType = "hdd-7.2k" | "hdd-10k" | "ssd";
-export type RaidLevel = "1" | "5" | "6" | "10";
+export type RaidLevel = "1" | "5" | "6" | "10" | "adapt";
 export type HostInterface = "iSCSI" | "SAS" | "FC";
 
 export const MODEL_MAX_DRIVES: Record<ArrayModel, number> = {
@@ -16,7 +16,13 @@ export const WRITE_PENALTY: Record<RaidLevel, number> = {
   "10": 2,
   "5": 4,
   "6": 6,
+  adapt: 6,
 };
+
+// Display names for the RAID levels ("adapt" is Dell's distributed RAID).
+export function raidName(level: RaidLevel, width = 8): string {
+  return level === "adapt" ? `ADAPT ${width}+2` : `RAID ${level}`;
+}
 
 export interface ArrayConfig {
   model: ArrayModel;
@@ -27,6 +33,15 @@ export interface ArrayConfig {
   spares: number;
   controllers: number;
   hostInterface: HostInterface;
+  // DCI-089 ADAPT and quick rebuild; DCI-094 SSD read cache. Optional so a
+  // saved #run= link from before these existed still reads.
+  adaptWidth?: 8 | 16;
+  allocatedPct?: number;
+  readCacheTb?: number;
+  readCacheSsds?: number;
+  readCacheGroups?: number;
+  readSkewAlpha?: number;
+  hotVolumeTb?: number;
 }
 
 export interface Workload {
@@ -100,6 +115,15 @@ export interface SimState {
   rebuildTarget: string | null;
   rebuildReplaces: string | null;
   rebuildReads: string[];
+  // ADAPT: no target drive; the data goes into spare space on every survivor.
+  rebuildDistributed?: boolean;
+  spareSpaceDrives?: number | null;
+  // SSD read cache (all zero with none).
+  cacheHitRatio?: number;
+  cacheWarmPct?: number;
+  cachePromoteMbps?: number;
+  cacheReadKiops?: number;
+  readLatencyMs?: number | null;
 }
 
 export interface LogEntry {
@@ -149,6 +173,32 @@ export interface Summary {
   offlineReason: string;
   usableTb: number;
   durability: Durability | null;
+  adapt?: AdaptSummary | null;
+  readCache?: ReadCacheSummary | null;
+}
+
+export interface AdaptSummary {
+  width: number;
+  survivors: number;
+  perDriveMbps: number;
+  rateMbps: number;
+  allocatedPct: number;
+  windowHours: number;
+  traditionalHours: number;
+  speedup: number;
+}
+
+export interface ReadCacheSummary {
+  cacheTb: number;
+  alpha: number;
+  hotVolumeTb: number;
+  pages: number;
+  hotPages: number;
+  hitRatio: number;
+  fillHours: number;
+  pageMib: number;
+  promoteMbps: number;
+  curve: { cacheTb: number; hitRatio: number }[];
 }
 
 export interface SimResponse {

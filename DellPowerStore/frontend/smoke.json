@@ -92,6 +92,21 @@
       "text": ["Edge site: block + file from one box"]
     },
     {
+      "hash": "#usecases",
+      "name": "usecases-write-burst",
+      "svg": true,
+      "visible": [".wb-lab .wb-chart svg polyline >> nth=0", ".wb-table tbody tr >> nth=2", ".wb-badge >> nth=0", ".wb-verdict"],
+      "text": ["Write burst against the destage", "196 of 360 GB", "5.3 s", "unlimited", "estimate"],
+      "play": { "click": ".wb-data button[aria-pressed='false'] >> nth=1", "watch": ".wb-verdict", "times": 1 }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases-write-burst-dials",
+      "svg": true,
+      "visible": [".wb-rate-dial button >> nth=0", ".wb-length-dial button >> nth=0", ".wb-nodes button >> nth=1"],
+      "play": { "click": ".wb-rate-dial button[aria-pressed='false'] >> nth=3", "watch": ".wb-acked", "times": 1 }
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

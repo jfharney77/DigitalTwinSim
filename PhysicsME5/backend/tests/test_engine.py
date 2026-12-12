@@ -273,7 +273,7 @@ def test_region_states_match_anatomy():
 # frontend's ``STATE_FILL`` table in ``ArrayView.tsx`` has a colour for each.
 PAINTABLE_STATES = {
     "ok", "failed", "rebuilding", "queued", "spare", "empty", "offline",
-    "write-through",
+    "write-through", "read-cache",
 }
 
 
@@ -515,7 +515,9 @@ def test_rebuild_fields_name_real_regions_and_are_empty_when_idle():
         for st in run(g.scenario)[0]:
             named = [*st.rebuild_reads]
             if st.rebuilding:
-                named += [st.rebuild_target, st.rebuild_replaces]
+                # ADAPT (DCI-089) writes into spare space, not to a target.
+                assert (st.rebuild_target is None) == st.rebuild_distributed
+                named += [r for r in (st.rebuild_target, st.rebuild_replaces) if r]
                 assert st.rebuild_reads, f"{g.id} t={st.t}: rebuilding from nothing"
             else:
                 assert st.rebuild_target is None and st.rebuild_replaces is None

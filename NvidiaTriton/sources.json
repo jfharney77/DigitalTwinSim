@@ -30,6 +30,25 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tensorrtllm_backend/docs/model_config.html",
+  "label": null,
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "batching_strategy: 'Set to inflight_fused_batching when enabling in-flight batching support'; 'To disable in-flight batching, set to V1'",
+   "triton_max_batch_size: 'The maximum batch size that the Triton model instance will run with'; the runtime batch for tensorrt_llm can be larger",
+   "max_tokens_in_paged_kv_cache: 'The maximum size of the KV cache in number of tokens'; unspecified means 'infinite'",
+   "kv_cache_free_gpu_mem_fraction: fraction of GPU memory after loading the model that may hold the KV cache (default 0.9)",
+   "batch_scheduler_policy: max_utilization 'greedily pack as many requests as possible', with pause/resume overhead when KV cache limits are reached; guaranteed_no_evict (default) guarantees 'a started request is never paused'",
+   "The page does not say how a V1 batch is formed or released"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/generate.py"
+  ]
+ },
+ {
   "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tutorials/Conceptual_Guide/Part_2-improving_resource_utilization/README.html",
   "label": "Triton conceptual guide, part 2 — dynamic batching and concurrent model execution, with Performance Analyzer results",
   "publisher": "docs.nvidia.com",
@@ -145,6 +164,21 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/h100/",
+  "label": null,
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "GPU memory bandwidth: H100 SXM 3.35 TB/s, H100 NVL 3.9 TB/s",
+   "GPU memory: H100 SXM 80 GB, H100 NVL 94 GB"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/generate.py"
   ]
  }
 ]

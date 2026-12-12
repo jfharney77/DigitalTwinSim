@@ -4,11 +4,13 @@ import {
   type ProductMediaWire,
   fetchAnatomy,
   fetchConfigPresets,
+  fetchConstants,
   fetchExplain,
   fetchScenarios,
   simulate,
 } from "./api";
 import { BuildPanel } from "./components/BuildPanel";
+import { ComparePanel } from "./components/ComparePanel";
 import { ReplacePanel } from "./components/ReplacePanel";
 import { ProductGallery } from "./components/ProductGallery";
 import { Instruments } from "./components/Instruments";
@@ -20,6 +22,7 @@ import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   ConfigPreset,
@@ -46,6 +49,10 @@ const DEFAULT_EVENTS: SimEvent[] = [
 ];
 
 const SPEEDS = [1, 7, 30];
+
+function sameConfig(a: LifecycleConfig, b: LifecycleConfig): boolean {
+  return (Object.keys(a) as (keyof LifecycleConfig)[]).every((k) => a[k] === b[k]);
+}
 
 // Duration follows the product: rollouts run a year, lifecycles eight.
 // Applied when the reader picks a product or preset — never as an effect,
@@ -76,6 +83,7 @@ export function App() {
   const [anatomy, setAnatomy] = useState<LifecycleMap | null>(null);
   const [configPresets, setConfigPresets] = useState<ConfigPreset[]>([]);
   const [media, setMedia] = useState<Record<string, ProductMediaWire>>({});
+  const [gridKg, setGridKg] = useState<Partial<Record<LifecycleConfig["grid"], number>>>({});
   const [scenarios, setScenarios] = useState<GuidedScenario[]>([]);
   const [explains, setExplains] = useState<Explain[]>([]);
   const [explainOn, setExplainOn] = useState(false);
@@ -126,6 +134,17 @@ export function App() {
     fetchConfigPresets()
       .then(setConfigPresets)
       .catch((e) => setError(String(e)));
+    // The Grid block reads its intensity from here; without it the block
+    // shows its color and no figure.
+    fetchConstants()
+      .then((c) =>
+        setGridKg({
+          clean: c.grid_clean_kg_kwh?.value,
+          average: c.grid_average_kg_kwh?.value,
+          coal: c.grid_coal_kg_kwh?.value,
+        }),
+      )
+      .catch(() => {});
   }, []);
 
   const scenario: Scenario = useMemo(
@@ -149,6 +168,38 @@ return () => {
       if (debounce.current !== null) clearTimeout(debounce.current);
     };
   }, [scenario]);
+
+  // A/B compare: the same scenario run on a second preset's configuration.
+  // On the laptop map the two ledgers are drawn on one scale.
+  const [comparePresetId, setComparePresetId] = useState("");
+  const [ghost, setGhost] = useState<SimResponse | null>(null);
+  const comparePreset =
+    configPresets.find(
+      (p) => p.id === comparePresetId && p.config.product === config.product,
+    ) ?? null;
+  useEffect(() => {
+    if (!comparePreset) {
+      setGhost(null);
+      return;
+    }
+    let stale = false;
+    simulate({ ...scenario, config: comparePreset.config })
+      .then((r) => {
+        if (!stale) setGhost(r);
+      })
+      .catch(() => {
+        if (!stale) setGhost(null);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [comparePreset, scenario]);
+  // The foil of the preset whose configuration this is, if it is one.
+  const foilFor = useCallback(
+    (c: LifecycleConfig) =>
+      configPresets.find((p) => sameConfig(p.config, c))?.comparePresetId ?? "",
+    [configPresets],
+  );
 
   const trace = result?.trace ?? [];
   const state = trace[cursor] ?? null;
@@ -174,6 +225,17 @@ return () => {
     setCursor(0);
     setRunning(true);
   }, []);
+  // A laptop scenario built on a preset loads that preset's foil, so the
+  // ledger draws both bars. Telecom scenarios leave the compare off. An
+  // effect, because a deep link can apply before the presets arrive.
+  const guidedConfig = activeScenario?.scenario.config ?? null;
+  useEffect(() => {
+    if (!guidedConfig) return;
+    setComparePresetId(
+      guidedConfig.product === "circulardesign" ? foilFor(guidedConfig) : "",
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeScenarioId, foilFor]);
 
   // Apply a #scenario= deep link once the scenario list first arrives, and
   // follow the hash afterwards (a link typed into an open tab, back button).
@@ -206,6 +268,24 @@ return () => {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -245,6 +325,7 @@ return () => {
       setEvents(c.product === "telecomblocks" ? DEFAULT_EVENTS : []);
       setActiveScenario(null);
       setCursor(0);
+      setComparePresetId("");
     }
     setConfig(c);
   };
@@ -357,11 +438,28 @@ return () => {
               setConfig(p.config);
               setCursor(0);
               setActiveScenario(null);
+              setComparePresetId(p.comparePresetId ?? "");
               if (inLab && p.config.product === config.product) return;
               setDurationD(durationFor(p.config.product));
               setEvents(p.config.product === "telecomblocks" ? DEFAULT_EVENTS : []);
             }}
           />
+          <div className="an-panel compare-pick">
+            <h2>Compare (A/B)</h2>
+            <select
+              aria-label="Preset to compare against"
+              value={comparePreset ? comparePresetId : ""}
+              onChange={(e) => setComparePresetId(e.target.value)}
+              style={{ width: "100%" }}
+            >
+              <option value="">— off —</option>
+              {configPresets
+                .filter((p) => p.config.product === config.product)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>vs {p.name}</option>
+                ))}
+            </select>
+          </div>
           <div className="an-panel">
             <h2>Guided scenarios</h2>
             <div className="scenario-list">
@@ -395,6 +493,20 @@ return () => {
                 state={state}
                 selected={regionId}
                 onSelect={setRegionId}
+                ledger={
+                  telecom
+                    ? null
+                    : {
+                        trace,
+                        log: result?.log ?? [],
+                        cursor,
+                        gridKgPerKwh: gridKg[config.grid] ?? null,
+                        compare:
+                          ghost && comparePreset
+                            ? { name: comparePreset.name, trace: ghost.trace, log: ghost.log }
+                            : null,
+                      }
+                }
               />
             )}
             <div className="btnrow playback-row">
@@ -422,6 +534,16 @@ return () => {
                 bands={bands}
               />
             </div>
+            <RunTools
+              twin="PhysicsLifecycle"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             {selectedRegion && (
               <div className="mini region-card">
                 <strong>{selectedRegion.label}.</strong>{" "}
@@ -481,6 +603,30 @@ return () => {
               curve={result.summary.refreshCurve ?? []}
               explain={explains.find((e) => e.id === "keep-or-replace") ?? null}
               explainOn={explainOn}
+            />
+          )}
+          {ghost && result && comparePreset && (
+            <ComparePanel
+              aName="current build"
+              bName={comparePreset.name}
+              headline={telecom ? "integration hours" : "total carbon"}
+              unit={telecom ? "h" : "kgCO2e"}
+              a={trace.map((s) => (telecom ? s.integrationHoursCum : s.totalCarbonKg))}
+              b={ghost.trace.map((s) => (telecom ? s.integrationHoursCum : s.totalCarbonKg))}
+              deltas={
+                telecom
+                  ? [
+                      { label: "integration hours", a: result.summary.integrationHours, b: ghost.summary.integrationHours, unit: "h" },
+                      { label: "version mismatches", a: result.summary.mismatchEvents, b: ghost.summary.mismatchEvents, unit: "" },
+                      { label: "lowest coverage", a: result.summary.minCoveragePct, b: ghost.summary.minCoveragePct, unit: "%" },
+                    ]
+                  : [
+                      { label: "total carbon", a: result.summary.totalCarbonKg, b: ghost.summary.totalCarbonKg, unit: "kgCO2e" },
+                      { label: "carbon per useful-year", a: result.summary.carbonPerUsefulYear, b: ghost.summary.carbonPerUsefulYear, unit: "kg/y" },
+                      { label: "devices consumed", a: result.summary.devicesConsumed, b: ghost.summary.devicesConsumed, unit: "" },
+                      { label: "e-waste", a: result.summary.ewasteKg, b: ghost.summary.ewasteKg, unit: "kg" },
+                    ]
+              }
             />
           )}
           <StripCharts trace={trace} cursor={cursor} telecom={telecom} />

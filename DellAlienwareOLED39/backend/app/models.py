@@ -162,6 +162,21 @@ class SessionState(CamelModel):
     compensation_running: bool
     compensation_cycles: int
 
+    # DCI-143 (app/aging.py): the wear *judgement*. The nit-hour ledger above
+    # stays as the record of light delivered. Equivalent damage D per zone
+    # that has emitted (absent means zero);
+    # the share of the compensation headroom each zone has left (1 = none
+    # spent); the luminance deficit once headroom is gone, listed only for
+    # zones that have one (so empty on the session).
+    zone_damage: dict[str, float] = Field(default_factory=dict)
+    zone_headroom_left: dict[str, float] = Field(default_factory=dict)
+    zone_deficit: dict[str, float] = Field(default_factory=dict)
+    # Exists to be False on the session.
+    visible_burn_in: bool = False
+    # Years until the lead zone's headroom runs out if it is held at this
+    # step's luminance AGING_HOURS_PER_DAY a day; None when it is dark.
+    years_to_limit: float | None = None
+
     # Energy turned into light so far, and energy drawn from the wall so far.
     emission_wh: float
     wall_wh: float
@@ -227,3 +242,84 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class AgingZoneStep(CamelModel):
+    """One moment of the ``years-of-hud`` scenario (DCI-143)."""
+
+    step: int
+    years: float
+    label: str
+    # "year" for a calendar tick, "limit" when the HUD zone's compensation
+    # runs out, "visible" when its deficit passes the threshold.
+    event: Literal["start", "year", "limit", "visible"]
+    zone_nits: dict[str, float]
+    zone_damage: dict[str, float]
+    zone_headroom_left: dict[str, float]
+    zone_deficit: dict[str, float]
+    zone_drive: dict[str, float]
+    # Linear ledger for comparison: nit-hours over the 3,000,000 budget.
+    zone_ledger_fraction: dict[str, float]
+    visible_burn_in: bool
+    first_limit_zone: str | None
+    cycle_cost: int = 1
+
+
+class AgingLifeRow(CamelModel):
+    nits: float
+    linear_hours: float
+    # Compensated life (hours to the headroom limit) at n = 1.5, 1.7, 1.9.
+    hours_n15: float
+    hours_n17: float
+    hours_n19: float
+
+
+class AgingParamRow(CamelModel):
+    name: str
+    value: float
+    low: float
+    high: float
+    unit: str
+    source: str
+
+
+class AgingSweepRow(CamelModel):
+    """The HUD lesson across each estimate's range, others at default."""
+
+    param: str
+    value: float
+    hud_scene_ratio: float
+    hud_years_to_limit: float
+    hud_years_to_visible: float
+    # Life of a zone 5 °C warmer than the reference, as a fraction.
+    warm_life_factor: float
+
+
+class AgingResponse(CamelModel):
+    """``GET /api/aging``: the ``years-of-hud`` scenario and the model's
+    tables. Every constant is an estimate."""
+
+    id: str
+    title: str
+    hours_per_day: float
+    hud_zone: str
+    hud_nits: float
+    scene_nits: float
+    panel_c: float
+    hud_scene_ratio: float
+    linear_hud_scene_ratio: float
+    hud_years_to_limit: float
+    hud_years_to_visible: float
+    hud_years_to_visible_with_shift: float
+    scene_years_to_limit: float
+    linear_hud_years: float
+    post_limit_hours: float
+    compensation_cost: float
+    warm_life_factor: float
+    tandem_factor: float
+    steps: list[AgingZoneStep]
+    life_table: list[AgingLifeRow]
+    sweep: list[AgingSweepRow]
+    params: list[AgingParamRow]
+    left_out: list[str]
+    summary: str

@@ -3,10 +3,12 @@
 Three of this app's behaviours used to be hand-set constants. Each is now
 computed from a model whose equations are written out here, with what was
 sourced, what is an estimate, and what the model leaves out. The code is in
-`backend/app/linkphy.py` (the gray link), `backend/app/rocecc.py` (lossless
-Ethernet under overload) and `backend/app/ecmp.py` (hash collisions). All
-three are pure modules with no randomness; the Monte Carlo and discrete
-simulations that check them live in `backend/tests/`.
+`twinkit/linkphy.py` (the gray link; it lived in `backend/app/` until
+December 2026 and moved to `twinkit` unchanged so `DellPowerSwitchSN6000`
+can use it too), `backend/app/rocecc.py` (lossless Ethernet under overload)
+and `backend/app/ecmp.py` (hash collisions). All three are pure modules with
+no randomness; the Monte Carlo and discrete simulations that check them live
+in `twinkit/tests/test_linkphy.py` and `backend/tests/`.
 
 ## 1. The gray link: from SNR margin to goodput (DCI-033)
 
@@ -61,7 +63,7 @@ is divided by `G` (floored at 0.01 so the readout stays finite).
 ### 1.2 Numbers
 
 Per 100 Gb/s lane (106.25 Gb/s on the wire, 1.95e7 codewords per second).
-`tests/test_linkphy.py::test_spec_table` pins every row.
+`twinkit/tests/test_linkphy.py::test_spec_table` pins every row.
 
 | Margin (dB) | Pre-FEC BER | Mean corrected per codeword | P_cw | FLR | Goodput, go-back-N (W = 122) | Goodput, selective |
 |---|---|---|---|---|---|---|
@@ -238,7 +240,8 @@ exception, not hidden.
 
 On the SN6000 preset (16 endpoints and 4 spines a leaf, 400G down, 800G up,
 64 MB buffer): headroom 138 kB a port at 800 Gb/s, XOFF 3.06 MB, and PFC
-fires from **9 senders** a receiver. A CNP interval of 25 µs raises that and
+fires from **9 senders** a receiver. That is under static slices, the
+default; under the dynamic threshold at α = 1 it is 24 (section 2.5). A CNP interval of 25 µs raises that and
 100 µs lowers it; Kmin and Kmax barely matter because Kmax appears once and
 τ·C appears once per sender.
 
@@ -255,8 +258,9 @@ fires from **9 senders** a receiver. A CNP interval of 25 µs raises that and
 
 Left out: hyper increase (the paper's fluid model also ignores it),
 staggered starts (they give smaller peaks; the synchronized burst is the
-worst case collectives produce), several priorities, dynamic thresholds,
-and pauses cascading across more than one hop.
+worst case collectives produce), several priorities, and pauses cascading
+across more than one hop. Dynamic thresholds were on this list until
+DCI-139; section 2.5 models them.
 
 ### 2.4 Numbers that moved (DCI-038)
 
@@ -273,6 +277,141 @@ Only lossless-Ethernet traces past 100% moved (`tests/test_trace_digests.py`:
 | same, delivered | 6,400 Gb/s | 3,197.7 Gb/s (16 senders a receiver now) |
 | Lab `no-damage` | ticks with drops, pauses or stalls | also ticks where DCQCN throttles |
 | Constants removed | `pause_spread_factor` | |
+
+### 2.5 Who gets the buffer: static slices and dynamic thresholds (DCI-139)
+
+Sections 2.1 to 2.4 give every lossless port a fixed slice of the shared
+buffer. Switch ASICs more often share it with a **dynamic threshold**
+(Choudhury and Hahne, "Dynamic Queue Length Thresholds for Shared-Memory
+Packet Switches", IEEE/ACM Transactions on Networking, 1998; cited by name
+and not re-read for this build). `buffer_policy` on the build chooses:
+`"static"` (the default, and what the twin always computed) or `"dynamic"`.
+Code: `backend/app/buffer.py`; table: `backend/app/bufferreport.py`
+(`GET` and `POST /api/buffer`); checks: `tests/test_buffer.py` and
+`tests/check_buffer.py`.
+
+**The rule.** Take the headroom out first, as before: the pool the ports
+share is `B_s = B − P·H`. A port may queue while it holds less than α times
+the pool that is free at that moment:
+
+    T(t) = α · (B_s − Q_total(t))
+
+**The fixed point.** Let S ports be hot together, each offered more than it
+drains, and the rest empty. By symmetry they hold the same Q, so
+Q_total = S·Q and a port stops being admitted where Q = α·(B_s − S·Q):
+
+    Q* = α·B_s / (1 + α·S)        free reserve  R = B_s − S·Q* = B_s / (1 + α·S)
+
+So one hot port may take α/(1 + α) of the pool, and the reserve is never
+zero.
+
+**It is stable for any α > 0.** Write g(Q) = α·(B_s − S·Q) − Q, the room a
+hot port has left. g is linear in Q with slope −(1 + α·S) < 0 and one zero,
+at Q*. Below Q* a port is admitted and grows; above it the port is refused
+and only drains; so every start moves toward Q* and none moves away. Unequal
+starts converge too: a port above the common threshold is refused while one
+below it fills.
+
+**It is the engine's test, not only its resting point.** The engine compares
+a burst's share per ingress port, q/S, with XOFF. Under the dynamic
+threshold `q/S > Q*` rearranges to `q/S > α·(B_s − q)`: the same inequality
+as the rule at that instant, with the burst spread over S ports and nothing
+else queued. So `dt_xoff(pool, α, S)` drops into the existing PFC code path
+where the static slice was, with S the ingress ports the burst arrives
+through (`min(N, live spines)` for an incast). XON stays XOFF/2, a modeling
+choice as before; a real switch's XON would follow the moving threshold.
+
+**It is lossless for any α.** The worst case is every port at its limit and
+then taking its headroom: `P·Q*(P) + P·H = B_s·αP/(1 + αP) + P·H < B`.
+
+**When static is better.** `Q*(S) < B_s/P` exactly when `α·P < 1 + α·S`:
+
+    S > P − 1/α
+
+With P = 20 and α = 1 that is more than 19 ports hot: all 20. At α = 0.25 it
+is 17 or more.
+
+**The quiet port.** A port that was idle while S ports sat at Q* meets the
+threshold α·R when its burst starts, which by the fixed point is Q* itself
+(`victim_xoff`). It cannot reach it. Its own bytes shrink the free pool, so
+before the hot ports have given anything back it stops where
+v = α·(R − v):
+
+    v = α·R / (1 + α)            (`victim_fill`)
+
+Later the hot ports, now over the lower threshold, are refused until all
+S + 1 hold `Q*(S + 1)`. The first fill is what an unrelated flow gets when
+it needs it, and it is the price of a large α: with 4 ports hot on the
+preset it is 6.12 MB at α = 1, twice the 3.06 MB static slice, and 1.65 MB at
+α = 8, about half of it. It falls under the static slice between α = 2 and
+α = 4. DCI-139 named `victim_xoff` only; `victim_fill` was added because the
+threshold alone overstates what the quiet port can use.
+
+**Numerical check.** `tests/check_buffer.py` applies the rule itself, 1 kB at
+a time (a quantum is stored iff the port holds less than α times what is
+free), and knows nothing of the closed forms. From empty, from above the
+limit and from unequal starts, with 1, 4 and 12 ports and every α on the
+slider, the queues rest on Q*; a fifth port started against four held at
+their limit stops at α·R/(1 + α); with all five live they end at Q*(5). The
+stepped queues ride in a band of about α·S quanta (one round of S ports
+moves the threshold that far), and a quarter of the quantum leaves about a
+quarter of the gap, so the gap is the step and not the formula.
+
+**Numbers.** SN6000 preset: B = 64 MB (estimate), P = 20, H = 138.3 kB,
+B_s = 61.23 MB, the incast entering through min(N, 4) uplinks, and the
+engine's own `q_peak(N)` (11.6 MB at 8 senders, 13.99 at 9, 51.05 at 24).
+
+| Policy | XOFF per port, 4 hot | One hot port's limit | Free with 4 hot | Quiet port's first fill | First pause (senders) |
+|---|---|---|---|---|---|
+| Static | 3.06 MB | 3.06 MB | n/a (slices) | 3.06 MB | 9 |
+| DT, α = 0.25 | 7.65 MB | 12.25 MB | 30.62 MB | 6.12 MB | 16 |
+| DT, α = 0.5 | 10.21 MB | 20.41 MB | 20.41 MB | 6.80 MB | 20 |
+| DT, α = 1 | 12.25 MB | 30.62 MB | 12.25 MB | 6.12 MB | 24 |
+| DT, α = 2 | 13.61 MB | 40.82 MB | 6.80 MB | 4.54 MB | 26 |
+| DT, α = 4 | 14.41 MB | 48.99 MB | 3.60 MB | 2.88 MB | 27 |
+| DT, α = 8 | 14.84 MB | 54.43 MB | 1.86 MB | 1.65 MB | 28 |
+
+The static row is section 2.2's "9 senders". Raising α from 1 to 8 buys four
+more senders and takes the reserve from 12.25 MB to 1.86 MB. Three cells
+differ by 0.01 MB from the table in DCI-139, which rounded up where the
+values round down: 40.82 (spec 40.83), 54.43 (54.44) and 14.84 (14.85); the
+exact figures are 40,822 kB, 54,430 kB and 14,845 kB. The α = 0.25 row and
+the first-fill column are new here.
+
+Guided scenario `dt-incast` is `lossless-vs-drop` with the policy set to
+dynamic: 16 senders, 7.7 MB a port against 12.25 MB, no pause on any tick,
+and the readout says 24. At 24 senders it pauses 4 ports for 664 µs.
+
+**In the trace.** Under static slices no answer changed by a byte: the two
+settings are left off the wire at their defaults, and the PFC readout's new
+fields (`alpha`, `hotPorts`, `xoffMb`, `reserveMb`, `victimXoffMb`,
+`victimFillMb`) appear only under the dynamic policy. `xoffKb` and
+`sendersUntilPause` follow whichever policy is on.
+
+**Sourced, estimated, left out.**
+
+| Item | Status |
+|---|---|
+| α = 1 (`pfc_dt_alpha`) | Estimate. Dell's SN6000 pages read for this twin give neither the buffer size nor the α in use |
+| Shared buffer 64 MB | Estimate, as in 2.3. Every figure above scales with it |
+| The dynamic-threshold rule | Choudhury and Hahne 1998, from DCI-139's statement of it; the paper was not opened for this build |
+| Slider stops 0.25 to 8 in powers of two | Modeling choice |
+
+Left out: a guaranteed minimum per queue, which real switches reserve
+before the shared pool; α set per pool and per priority; and the transient,
+where hot queues can pass T(t) by one round trip of arrivals before the
+threshold bites. The headroom H already holds those bytes for a lossless
+port, which is why the comparison uses the pool after headroom. The
+readout's hot-port count is the leaf's live uplinks; ports hot for another
+reason at the same moment would lower every limit, and the twin does not
+count them.
+
+**Sensitivity.** `pfc_dt_alpha` and `pfc_shared_buffer_mb` are both in
+`constants.py` as estimates, so `scripts/sensitivity.py` sweeps them with
+the rest. `dt-incast`'s headline (no pause at 16 senders) holds while
+XOFF stays above 7.68 MB a port: for α above 0.251 at 64 MB, or for a buffer
+above 41.1 MB at α = 1. So halving the buffer estimate brings the pause
+back, and the slider's lowest stop (α = 0.25) does too.
 
 ## 3. Hash collisions: balls in bins (DCI-048)
 
@@ -415,3 +554,107 @@ reference worst link 81% → 76%; lab 3's "1.5 × fair share" → about 1.11.
 removed: `imbalance_uniform`, `imbalance_alltoall`, `imbalance_elephant`,
 `adaptive_residual`; added: `flows_per_endpoint_mice` (8, estimate),
 `flows_per_endpoint_elephant` (1), `adaptive_chunks` (8, estimate).
+
+## 4. The gray link on the map, and whether to drain it (DCI-106, DCI-109)
+
+Nothing in this section changes a number an older trace carried: the digests
+in `tests/test_trace_digests.py` are untouched, and `latency_us` is the same
+function of the worst link it was. Three fields are added to every tick
+(`gray_link`, `link_queue_mult`, `drain_advice`) and two events
+(`drain-gray`, `undrain-gray`).
+
+### 4.1 Where the sick link runs
+
+The engine's link loads are a fixed pattern that puts the worst load on
+`l0-s0`. A gray failure is put on `l0-s2` (the last spine on a fabric with
+fewer than three). That is a deliberate teaching choice, not a measurement:
+it is not the worst link, so the map shows load and health as independent.
+`gray_link` carries the key while a gray failure is active. The campus tree
+never carries one, because the gray-link model is not applied there
+(section 1.5); `a1-u0` is reserved for it in `constants.py`.
+
+### 4.2 The queue on every link
+
+`link_queue_mult[k]` is the engine's own queue rule on link k's drawn load:
+
+    Q(ρ) = 1 + 0.2 ρ        for ρ ≤ 0.9 (queue_onset)
+    Q(ρ) = 1 / (1 − ρ)      past it, ρ clamped at 0.985 (rho_clamp)
+
+For the gray link ρ is divided by its goodput factor G first, since the
+frames it sends again ride the same wire. The rule is discontinuous at the
+onset (1.18 at 0.9, 10 just past it), so a bead on the map jumps there. The
+loads are a pattern, not routed flows, so a bead is queue delay computed from
+load, not a measured queue. The spec for this item asked for the onset to be
+inclusive and the clamp to be 0.99; the code uses the engine's existing
+strict comparison and 0.985 so the per-link rule and `latency_us` are one
+function (`engine.queue_factor`).
+
+### 4.3 Keep or drain
+
+S live uplinks on the gray link's leaf at load ρ, one of them gray with
+goodput factor G(μ). Costs are completion-time factors.
+
+    keep, mean flow     (S − 1)/S · Q(ρ) + 1/S · Q(ρ/G) / G
+    keep, slowest flow  Q(ρ/G) / G
+    drain               Q(S ρ / (S − 1))
+
+All-to-all traffic and any collective share use the slowest-flow rule, since
+a synchronous step waits for its slowest flow; other traffic uses the mean.
+The drain line μ*(ρ) is the margin at which keep equals drain, found by
+bisection (`linkphy.drain_margin`, which takes Q as an argument).
+
+With the smooth Q = 1/(1 − ρ), S = 4 and G from section 1 on an 800 Gb/s
+uplink (pinned in `tests/test_drain.py`):
+
+| ρ | Drain cost | μ* mean flow | G there | μ* slowest flow | G there |
+|---|---|---|---|---|---|
+| 0.30 | 1.67 | −1.201 dB | 0.720 | −1.099 dB | 0.900 |
+| 0.40 | 2.14 | −1.217 | 0.680 | −1.124 | 0.867 |
+| 0.50 | 3.00 | −1.222 | 0.667 | −1.146 | 0.833 |
+| 0.60 | 5.00 | −1.217 | 0.680 | −1.164 | 0.800 |
+| 0.70 | 15.0 | −1.201 | 0.720 | −1.180 | 0.767 |
+| 0.74 | 75.0 | −1.191 | 0.743 | −1.186 | 0.753 |
+
+The line stays inside a band 0.12 dB wide because the FEC cliff is steep,
+and at ρ ≥ 0.75 three uplinks cannot carry what four did.
+
+**In the engine** the same comparison runs on the engine's own Q, so the twin
+agrees with its latency readout, and ρ is the leaf's worst uplink (one load
+stands for all of the leaf's uplinks, as in the formulas). Under that rule a
+drain is nearly free until the survivors pass the 0.9 onset and expensive
+after it. `drain_advice.advice` is:
+
+- `drain` when the drain cost is below the keep cost and S ρ/(S − 1) < 1;
+- `drain-later` when it is not, but the keep cost is above what the drain
+  would cost with the survivors below the onset (1 + 0.2 · S ρ/(S − 1)):
+  the link is worth draining, at a quieter load or after adaptive routing;
+- `keep` otherwise, and always when the leaf has no other live uplink.
+
+On `sn6000-static` at −1.11 dB (G = 0.886): steady traffic, worst uplink
+42.8%, keep 1.124 (mean) against drain 1.114, advice drain, survivors at
+57.1%. All-reduce, 68.6%, keep 1.303 (slowest) against drain 11.66, advice
+drain-later, because 4/3 × 68.6% = 91.4% is past the onset. With adaptive
+routing 62.5% becomes 83.4%, drain 1.167 against keep 1.288, advice drain.
+
+**The drain event.** `drain-gray` takes the gray link's load to zero and
+multiplies every other live uplink on its leaf by S/(S − 1); the worst link
+(and so latency, loss and FCT) follows. The flows that crossed the sick link
+no longer pay its goodput factor. No other leaf moves and the fabric mean is
+left as it was.
+
+### 4.4 Estimated and left out
+
+- The spread over the survivors is even. Static hashing would leave them
+  uneven (section 3); this is an approximation of what ECMP does after a
+  drain.
+- The costs compare completion-time factors, not a business cost, and they
+  price today's traffic only. A margin that is still falling (section 1.3's
+  trend) argues for draining earlier than the line, which is why the margin
+  policy's "drain" at 0 dB and this advice can disagree; the panel says so.
+- The leaf's fair-share traffic is conserved by a drain (S ρ before,
+  (S − 1) · S ρ/(S − 1) after). The drawn per-link pattern is not a routed
+  flow model, so the sum of the drawn loads on the leaf is not exactly
+  conserved.
+- The gray link's key, the 4/3 spread and the three-way advice rule are
+  modelling choices of this twin. No measured drain is behind them.
+

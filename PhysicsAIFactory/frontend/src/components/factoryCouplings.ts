@@ -166,17 +166,26 @@ export function couplings(s: SimState, level: number): Coupling[] {
 
   // power -> compute: facility draw against the budget.
   const p = record("power", s.mwBudget, s.facilityMw, "MW", s.facilityMw > 0);
+  // The cap acts through the clock unless the build asked for the linear
+  // cut, in which case the clock stays at full and is not mentioned.
+  const clocked = s.powerCapped && s.clockFraction < 1;
+  const clockPct = `${(s.clockFraction * 100).toFixed(0)}%`;
+  const clock = clocked ? `, clock ${clockPct}` : "";
   const power: Coupling = {
     ...p,
     starved: false,
     atWall: s.powerCapped,
     label: s.powerCapped
-      ? (plain ? "at the power limit" : "at the wall")
+      ? (plain ? "at the power limit" : "at the wall") + clock
       : (plain ? `${pct(p.f)} of the power limit` : `${pct(p.f)} of budget`),
     aria:
       `Power to compute: the facility draws ${s.facilityMw.toFixed(2)} of its ` +
       `${s.mwBudget.toFixed(2)} MW budget` +
-      (s.powerCapped ? "; it is at the wall and GPU clocks are capped." : "."),
+      (!s.powerCapped
+        ? "."
+        : clocked
+          ? `; it is at the wall and GPU clocks are capped at ${clockPct} of full.`
+          : "; it is at the wall and GPU utilization is cut to fit."),
   };
 
   // cooling -> compute: the IT share of facility power, which is 1 / PUE.

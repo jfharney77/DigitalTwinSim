@@ -57,11 +57,14 @@
       "name": "phase-slowdrain",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".slowdrain-panel"
       ],
       "text": [
         "Slow drain: one host stops returning credits, a neighbour waits",
-        "700 ms/s"
+        "700 ms/s",
+        "The same step, worked out from credits",
+        "Victim, from credits"
       ]
     },
     {
@@ -70,7 +73,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Connectrix ED-DCX7-8B · Fibre Channel director",
+        "Connectrix ED-DCX7-8B \u00b7 Fibre Channel director",
         "Sources"
       ]
     },

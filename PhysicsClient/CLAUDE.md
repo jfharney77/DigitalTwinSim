@@ -74,3 +74,28 @@ Key points beyond the R760Thermal pattern:
   `test_leveling.py` guards the scale. Wattages/rates/timings are
   illustrative — every constant in `constants.py` carries units + source and
   estimates are flagged through to the UI.
+- **Watts on the map (DCI-101).** `DeviceView` draws the supply bar, a watt
+  label in each engine zone and the PL2 boost window, all from the pure
+  `frontend/src/powerGlyphs.ts` (which reuses twin-ui's
+  `ledgerflow/layout.ts` by relative import so it runs under `node --test`;
+  `npm test`). The trace gained one field, `boost_left_s`, and the response
+  `boost_window_s`. If the engine's numbers change, regenerate
+  `frontend/test/fixtures/supply-traces.json` (see
+  `backend/tests/test_frontend_fixture.py`).
+- **Fan noise (DCI-064).** `engine.fan_noise_dba(speed_fraction, room_dba)`:
+  `52 + 50·log10(s)` for the fan, added to the room as energy. All three
+  constants are estimates and no acoustics reference was opened. The room is
+  `environment.room_dba` (None takes the constant, 20) and is echoed as the
+  response's `room_dba`. A machine that is off reads the room, not 0.
+- **What the hand feels (DCI-105).** `engine.contact_temp_c` and the material
+  table in `constants.py` (`SHELL_MATERIALS`; only aluminium's row was read
+  from a source). `DeviceConfig.shell` defaults to `not-stated` for both
+  surfaces and `skin_cap_mode` to `surface`; in that default the trace differs
+  from before only by the three added fields (`skin_contact_c`,
+  `skin_contact_long_c`, `on_lap`). No product preset may name a material Dell
+  has not stated (`test_no_product_preset_assumes_a_shell_material`). The
+  touch-limit table from the UL brief is served for reference and enforced
+  nowhere. The two readouts' Explain entries live in `READOUT_EXPLAINS`,
+  because every entry in `EXPLAINS` must be a lab criterion's equation.
+  `frontend/src/feel.ts` words both readouts (pure, `npm test`);
+  `backend/tests/test_feel_fixture.py` keeps its small fixture current.

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchAnatomy,
   fetchConfigPresets,
+  fetchConstants,
   fetchExplain,
   fetchScenarios,
   fetchWorkloadPresets,
@@ -16,6 +17,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
+import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import type {
   ChassisConfig,
@@ -57,8 +59,16 @@ const SPEEDS = [1, 10, 60];
 // GET /api/scenarios: noisy-neighbor, grid-feed-loss, nplus1-feed-loss, fan-bill,
 // composability, power-cap). Returns null when the hash names no scenario.
 function scenarioIdFromHash(): string | null {
-  const m = window.location.hash.match(/#scenario=([a-z0-9_+-]+)$/i);
+  const m = window.location.hash.match(/#scenario=([a-z0-9_+-]+)(?:&t=\d+)?$/i);
   return m ? m[1] : null;
+}
+
+// Optional moment in the run: /#scenario=<id>&t=<seconds> opens the guided
+// scenario paused at that second (clamped to the run), so a link can point
+// at the tick that makes its point. Null when the hash names no moment.
+function scenarioTimeFromHash(): number | null {
+  const m = window.location.hash.match(/#scenario=[a-z0-9_+-]+&t=(\d+)$/i);
+  return m ? Number(m[1]) : null;
 }
 
 // Keep the address bar pointing at what is loaded without firing hashchange.
@@ -94,6 +104,14 @@ export function App() {
   const [speed, setSpeed] = useState(1);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Which split of the fan watts is shown: the fair bill (by need) or the
+  // split by sled power. One value for the Instruments bars and the map's
+  // ribbons; the toggle stays in Instruments.
+  const [billMode, setBillMode] = useState<"need" | "power">("need");
+  // The PSU efficiency curve the engine uses, for the map's sparkline.
+  const [psuCurve, setPsuCurve] = useState<[number, number][]>([]);
+  // A #scenario=<id>&t=<seconds> link waiting for that scenario's trace.
+  const pendingSeek = useRef<{ config: ChassisConfig; t: number } | null>(null);
   const level = useLevel();
   // Graded labs (#labs, #lab=<id>): held by id so a level refetch re-levels.
   const [labs, setLabs] = useState<Lab[]>([]);
@@ -131,6 +149,10 @@ export function App() {
         setWorkloadPresets(wp);
       })
       .catch((e) => setError(String(e)));
+    // The map draws without the sparkline if the constants cannot be read.
+    fetchConstants()
+      .then((c) => setPsuCurve(c.psuEfficiencyCurve))
+      .catch(() => setPsuCurve([]));
   }, []);
 
   const scenario: Scenario = useMemo(
@@ -146,7 +168,15 @@ export function App() {
       simulate(scenario)
         .then((r) => {
           setResult(r);
-          setCursor((c) => Math.min(c, r.trace.length - 1));
+          const seek = pendingSeek.current;
+          if (seek && seek.config === scenario.config) {
+            // The trace is one state per second from t = 0.
+            pendingSeek.current = null;
+            setRunning(false);
+            setCursor(Math.max(0, Math.min(seek.t, r.trace.length - 1)));
+          } else {
+            setCursor((c) => Math.min(c, r.trace.length - 1));
+          }
           setError(null);
         })
         .catch((e) => setError(String(e)));
@@ -209,16 +239,17 @@ export function App() {
     setEvents((evs) => [...evs, { ...e, atS: state?.t ?? 0 }]);
   };
 
-  const applyGuided = useCallback((g: GuidedScenario) => {
+  const applyGuided = useCallback((g: GuidedScenario, atS: number | null = null) => {
     setActiveScenarioId(g.id);
-    writeHash(`#scenario=${g.id}`);
+    writeHash(atS === null ? `#scenario=${g.id}` : `#scenario=${g.id}&t=${atS}`);
     setConfig(g.scenario.config);
     setWorkload(g.scenario.workload);
     setEnvironment(g.scenario.environment);
     setEvents(g.scenario.events);
     setDurationS(g.scenario.durationS);
     setCursor(0);
-    setRunning(true);
+    setRunning(atS === null);
+    pendingSeek.current = atS === null ? null : { config: g.scenario.config, t: atS };
   }, []);
 
   // Apply a #scenario= deep link once the scenario list first arrives, and
@@ -229,13 +260,13 @@ export function App() {
     hashApplied.current = true;
     const id = scenarioIdFromHash();
     const g = scenarios.find((x) => x.id === id);
-    if (g) applyGuided(g);
+    if (g) applyGuided(g, scenarioTimeFromHash());
   }, [scenarios, applyGuided]);
   useEffect(() => {
     const onHash = () => {
       const id = scenarioIdFromHash();
       const g = scenarios.find((x) => x.id === id);
-      if (g) applyGuided(g);
+      if (g) applyGuided(g, scenarioTimeFromHash());
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -254,6 +285,24 @@ export function App() {
     setCursor(0);
     setRunning(false);
   }, []);
+
+  // A #run= link (twin-ui's shareLink) carries the whole request and the tick.
+  // It is sent through this app's own simulate first, so the model accepts or
+  // refuses it, and only then loaded with the setters a lab's start uses. It
+  // never opens a lab: choosing a lab afterwards loads that lab's start.
+  const shared = useSharedRun<Scenario>({
+    scenario,
+    ready: anatomy !== null,
+    regionIds: anatomy?.regions.map((r) => r.id),
+    validate: simulate,
+    apply: (body, at) => {
+      setLabsOpen(false);
+      setActiveLabId(null);
+      loadLabStart({ start: body } as Lab);
+      if (at.t !== null) setCursor(at.t);
+      setRegionId(at.sel);
+    },
+  });
   const selectLab = useCallback(
     (lab: Lab) => {
       setLabsOpen(true);
@@ -437,6 +486,8 @@ export function App() {
                 redundancy={config.redundancy}
                 psuCount={config.psuCount}
                 onToggleFan={toggleFan}
+                billMode={billMode}
+                psuCurve={psuCurve}
               />
             )}
             <div className="btnrow playback-row">
@@ -466,6 +517,16 @@ export function App() {
                 style={{ flex: 1 }}
               />
             </div>
+            <RunTools
+              twin="PhysicsMX7000"
+              scenarioId={activeScenarioId}
+              scenario={scenario}
+              trace={trace}
+              cursor={cursor}
+              sel={regionId}
+              level={level}
+              notice={shared.notice}
+            />
             <div className="btnrow">
               <button onClick={() => addEvent({ action: "lose-feed", index: 0 })}>
                 Lose feed A now
@@ -608,6 +669,8 @@ export function App() {
             selectedSlot={loadSlot}
             onSelectSlot={setLoadSlot}
             summary={result?.summary ?? null}
+            billMode={billMode}
+            onBillMode={setBillMode}
           />
           <StripCharts trace={trace} cursor={cursor} />
         </div>

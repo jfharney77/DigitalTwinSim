@@ -1,5 +1,44 @@
 [
  {
+  "url": "https://csb-battery.com/wp-content/uploads/2026/03/CSB-Datasheet-HR1234W-01312026.pdf",
+  "label": null,
+  "publisher": "CSB",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "HR1234W 34.3 W/cell for 15 min and 73.0 W/cell for 5 min to 1.67 V/cell; internal resistance approx. 19.0 mOhm"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/IEC_61000-3-2",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "IEC 61000-3-2 Class D limits in mA/W and absolute caps, orders 3 to 39, from the obsolete 2005+A1+A2 edition"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/K-factor_%28electrical_engineering%29",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "K = sum of (I_h per unit)^2 h^2"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://standards.ieee.org/ieee/1188/1800/",
   "label": null,
   "publisher": "standards.ieee.org",
@@ -8,6 +47,58 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://storage.electrika.com/flips/0266-eaton-ind-swgr-11-p6/files/assets/basic-html/page-512.html",
+  "label": null,
+  "publisher": "Eaton",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "MCB curve annotations: 1.13 In t > 1 h, 1.45 In t < 1 h, 2.55 In 1 to 60 s for In below 32 A; B 3-5, C 5-10, D 10-20 In"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://ufgscriteriadocreport.tpub.com/16263A/16263A0049.htm",
+  "label": null,
+  "publisher": "UFGS 16263A (tpub mirror)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "three cranking periods of at most 15 s with 15 s intervals, written to NFPA 99 and NFPA 110 (secondary)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.cat.com/en_AU/by-industry/electric-power/Articles/ep-news/ep-news-nfpa-110-2016-design-considerations.html",
+  "label": null,
+  "publisher": "Caterpillar",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "NFPA 110 Type 10: power restored within 10 seconds (secondary)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.cummins.com/sites/default/files/2019-04/FAQ_NFPA%20110%20Time%20to%20Readiness.pdf",
+  "label": null,
+  "publisher": "Cummins",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "NFPA 110: the generator must deliver power to the load within 10 seconds (secondary)"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {
@@ -22,6 +113,20 @@
   ]
  },
  {
+  "url": "https://www.meditronik.com.pl/doc/plusik/hr1234w.pdf",
+  "label": null,
+  "publisher": "CSB (mirror)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "HR1234W 8.5 Ah at 20 h to 1.75 V/cell; constant-current table to 1.67/1.70/1.75 V/cell, 2 to 90 min; internal resistance approx. 19 mOhm"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70",
   "label": null,
   "publisher": "nfpa.org",
@@ -30,6 +135,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.se.com/au/en/faqs/FA369327/",
+  "label": null,
+  "publisher": "Schneider Electric",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-10",
+  "supports": [
+   "IEC 60898-1 conventional non-tripping current 1.13 In, tripping current 1.45 In, conventional time 1 h, 30 °C reference"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/constants.py"
   ]
  },
  {

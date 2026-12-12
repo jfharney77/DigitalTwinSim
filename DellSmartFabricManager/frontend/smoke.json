@@ -39,6 +39,19 @@
       }
     },
     {
+      "hash": "#step=6",
+      "name": "step-6-recable-plan",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".recable-plan"
+      ],
+      "text": [
+        "Recabling plan, from the manager's last reading",
+        "unplug and hold"
+      ]
+    },
+    {
       "hash": "#step=8",
       "name": "step-8",
       "svg": true,
@@ -55,7 +68,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "SmartFabric Manager for SONiC · a fabric declared, checked, then built",
+        "SmartFabric Manager for SONiC \u00b7 a fabric declared, checked, then built",
         "Sources"
       ]
     },

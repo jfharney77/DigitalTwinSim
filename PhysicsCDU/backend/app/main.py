@@ -12,8 +12,15 @@ from fastapi import HTTPException
 from twinkit.api import Level, make_app
 from twinkit.labs import Lab, LabResult
 
+from . import economizer
+from . import inventory
 from .anatomy import ANATOMY
-from .constants import CONSTANTS
+from .constants import (
+    CONSTANTS,
+    ECONOMIZER_CONSTANTS,
+    INVENTORY_CONSTANTS,
+    MANIFOLD_CONSTANTS,
+)
 from .engine import simulate
 from .labs import LABS, LABS_BY_ID, grade_scenario
 from .leveling import leveled, leveled_all
@@ -21,6 +28,8 @@ from .models import (
     ConfigPreset,
     Explain,
     GuidedScenario,
+    LeakRequest,
+    LeakRun,
     LoopMap,
     Scenario,
     SimResponse,
@@ -74,6 +83,9 @@ def get_explain(level: int = Level) -> list[Explain]:
 
 def _run(scenario: Scenario, level: int = 3) -> SimResponse:
     trace, log, summary = simulate(scenario)
+    if scenario.economizer is not None:
+        summary = summary.model_copy(update={
+            "economizer": economizer.block(scenario, trace, summary)})
     return SimResponse(
         # Rule messages carry reading levels; the trace is numbers.
         validations=leveled_all(validate(scenario), level),
@@ -112,3 +124,67 @@ def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabRe
     if lab_id not in LABS_BY_ID:
         raise HTTPException(status_code=404, detail=f"no lab {lab_id!r}")
     return leveled(grade_scenario(lab_id, scenario), level)
+
+
+# --- The manifold (DCI-068) and the year view (DCI-079) ----------------------------
+
+def _dump(table: dict) -> dict[str, object]:
+    return {k: v.model_dump(by_alias=True) for k, v in table.items()}
+
+
+@app.get("/api/manifold")
+def get_manifold() -> dict[str, object]:
+    """The manifold's constants (all estimates, each with its source) and
+    the closed forms the page quotes beside ε."""
+    from . import manifold as mf
+    from .constants import value as C
+
+    r = mf.ratio_matching_power_law(C("pump_parallel_exponent"))
+    return {
+        "constants": _dump(MANIFOLD_CONSTANTS),
+        "closedForms": {
+            "directCoefficient6": round(mf.discrete_coefficient("direct", 6), 4),
+            "reverseCoefficient6": round(mf.discrete_coefficient("reverse", 6), 4),
+            "directContinuum": 0.25,
+            "reverseContinuum": 0.125,
+            "pumpRatio": round(r, 3),
+            "twoPumpsCurve": round(mf.parallel_pump_ratio(2, r), 3),
+            "threePumpsCurve": round(mf.parallel_pump_ratio(3, r), 3),
+            "threePumpsPowerLaw": round(3 ** C("pump_parallel_exponent"), 3),
+        },
+    }
+
+
+@app.get("/api/economizer/stations")
+def get_economizer_stations() -> dict[str, object]:
+    """The climates the year view can use, where their hours came from, and
+    the year view's constants."""
+    return {
+        "stations": [{"id": "synthetic", "name": "Synthetic (not a city)"}]
+        + [{"id": s["id"], "name": s["name"]} for s in economizer.stations()],
+        "source": economizer.CLIMATE["source"],
+        "sourceUrl": economizer.CLIMATE["sourceUrl"],
+        "licence": economizer.CLIMATE["licence"],
+        "period": economizer.CLIMATE["period"],
+        "constants": _dump(ECONOMIZER_CONSTANTS),
+    }
+
+
+# --- The leak bench (DCI-123) --------------------------------------------------------
+
+@app.get("/api/leak/constants")
+def get_leak_constants() -> dict[str, object]:
+    return {"constants": _dump(INVENTORY_CONSTANTS),
+            "thresholdsMl": {k: round(v * 1000, 2)
+                             for k, v in inventory.THRESHOLDS_L.items()}}
+
+
+@app.post("/api/leak", response_model=LeakRun)
+def post_leak(req: LeakRequest) -> LeakRun:
+    return inventory.bench(req)
+
+
+@app.get("/api/leak", response_model=LeakRun)
+def get_leak() -> LeakRun:
+    """The default bench: a 0.2 mL/min weep from hour 80, ten days."""
+    return inventory.bench(LeakRequest())

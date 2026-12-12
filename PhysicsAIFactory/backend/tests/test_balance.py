@@ -206,7 +206,30 @@ def test_over_the_power_budget_racks_are_shed_until_the_build_fits():
     assert r.status == "balanced" and r.final.feasible
     assert r.final_knobs.racks < 16
     assert r.steps[0].knob == "racks" and r.steps[0].constraint == "power"
-    # Shedding capped racks loses no tokens: capped GPUs still drew idle watts.
+    # Since the cap acts through the clock (DCI-084) a capped rack still
+    # earns tokens, so shedding one is taken only to fit the budget (forced)
+    # and is paid for in tokens; what it buys is a lower $/Mtok.
+    rack_steps = [s for s in r.steps if s.knob == "racks"]
+    assert all(s.forced for s in rack_steps)
+    assert all(s.metrics.tokens_b < s.metrics_before.tokens_b for s in rack_steps)
+    assert all(s.metrics.usd_per_mtok < s.metrics_before.usd_per_mtok for s in rack_steps)
+    assert r.final.usd_per_mtok < r.start.usd_per_mtok
+    assert r.final.power_capped_hours == 0
+    # The figures MODEL.md quotes.
+    assert (round(r.start.tokens_b, 1), round(r.final.tokens_b, 1)) == (379.9, 266.5)
+    assert (round(r.start.usd_per_mtok, 2), round(r.final.usd_per_mtok, 2)) == (2.73, 2.26)
+
+
+def test_under_the_linear_cap_shedding_capped_racks_loses_no_tokens():
+    """The pre-DCI-084 assertions, which still hold when the build asks for
+    the linear cap: capped GPUs drew idle watts and earned nothing for them."""
+    linear = OVER_POWER.model_copy(update={
+        "facility": FacilityBlock(mw_budget=1.0, cap_mode="utilization")})
+    r = balance(linear, FRONTIER_LLM)
+    assert not r.start.feasible and r.start.power_capped_hours > 0
+    assert r.status == "balanced" and r.final.feasible
+    assert r.final_knobs.racks < 16
+    assert r.steps[0].knob == "racks" and r.steps[0].constraint == "power"
     assert r.steps[0].metrics.tokens_b >= r.steps[0].metrics_before.tokens_b
     assert r.final.tokens_b > r.start.tokens_b
     assert r.final.power_capped_hours == 0

@@ -205,3 +205,34 @@ OpenManage Portfolio Software Licensing Guide; Dell community threads on
 ## Photos
 
 None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## The maintenance-window planner (DCI-150)
+
+`POST /api/plan` (pure module `backend/app/windows.py`, panel
+`frontend/src/components/PlanPanel.tsx` under the fleet table) answers "how
+many windows does this baseline take?". The trace is untouched; the planner
+reads the engine's own fleet and its illustrative reboot cost (8 + 9 minutes
+per update).
+
+- **Lock-step waves cost the sum of maxima; groups on their own clocks cost the
+  maximum of sums.** On today's six servers both give 52 minutes. On a two-group
+  toy with reboots (35, 17, 17) and (17, 35, 35) they give 105 and 87.
+- **Capacity decides how many go down.** A group of `n` at utilization `u` whose
+  survivors may run at most `c` may lose `n − ⌈n·u/c⌉`. `c = 0.9` is an
+  estimate. Sixteen at 60 % may lose 5, at 80 % 1; a pair at 50 % none, and the
+  group is shown as blocked ("cannot be patched without moving load"), never
+  scheduled.
+- **Within a group it is identical-machine scheduling.** Longest reboot first
+  (LPT) is within `4/3 − 1/(3k)` of the optimum (tested against brute force);
+  the lower bound `max(⌈Σt/k⌉, max t)` is reported beside it. Reboots are packed
+  whole into windows (first-fit decreasing), so none crosses a window's end.
+- **Seeded 48-server fleet** (xorshift32, seed 150; three groups of 16, one to
+  three updates each): lock-step 470 minutes; on their own clocks k = 1: 398
+  (bound 398, 4 windows of 120), k = 2: 199 (199, 2), k = 3: 138 (133, 2),
+  k = 4: 104 (100, 1). The spec's scratch numbers (515, 407, 208, 147, 104)
+  came from a different generator; the shape is the same.
+- **What OME offers.** Dell KB 000144728 and the `ome_firmware` Ansible module
+  (both read 2026-12-10) list Update Now, Schedule Later and Stage for next
+  server reboot, and `schedule`/`reboot_type`; neither describes a per-group
+  concurrency limit, so the planner's rule is this twin's reading, labelled as
+  such. Groups are independent here; an order between groups is not modelled.
