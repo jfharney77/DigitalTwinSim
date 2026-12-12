@@ -67,6 +67,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-211 | Draw the click on one clock in NvidiaReflex's ClickCounters: two lanes from 0 to 41 ms (Reflex on ends at 23.5 ms, off at 40), the 16 ms of back pressure and queue drawn as an empty gap, the three 0.5 ms overlaps hatched, and the 25 and 41 ms stage sums as ghost bars past each lane's end | Visual | P1 | Proposed | M | 2026-12-11 | [spec](DCI-211-reflex-click-clock-strip.md) |
 | DCI-216 | Draw where each access goes on DellPowerEdgeR960's NodeView: a local/remote ring on every socket (25 / 75 interleaved, 90 / 10 NUMA-aware), six socket-pair links filled to what they carry (40 of 40 GB/s, then 9.4, then 14.1 with socket 4 offline), and a per-socket bandwidth gauge with both ceilings marked and the binding one ringed | Visual | P1 | Proposed | M | 2026-12-11 | [spec](DCI-216-r960-nodeview-where-each-access-goes.md) |
 | DCI-221 | Draw where the heat goes on DellPowerEdgeXE8812's RackView: each drawn board's cold-plate branch tinted by the coolant rise (0.1 °C at standby to 10.3 °C at full load) and stroked as thick as its 80 to 8,330 W, a ring around each board's four GPUs once the 36 NVL4 domains fuse ("× 9" for the four drawn boards), a scale-out tick per board when the SuperNICs join, and an air chute that stays empty at 0 W | Visual | P1 | Proposed | M | 2026-12-11 | [spec](DCI-221-xe8812-rackview-board-warmth-and-nvl4-islands.md) |
+| DCI-226 | Draw the 80 seconds on DellPowerScaleCybersecurity's ClusterView: a file-loss strip on user-4's path filling at 8 files a second (80, 320, 480, 640), a lag bracket from the first encrypted file to the lockout with signal and snapshot ticks at +40 s and +60 s, and at restore 160 files back from the protective snapshot beside 480 hatched files back from the 6-hour-old scheduled one | Visual | P1 | Proposed | M | 2026-12-11 | [spec](DCI-226-powerscale-cyber-clusterview-the-80-seconds.md) |
 | DCI-060 | Ask the twin: check that every number an answer quotes is in the step it cites | Other | P2 | Approved | M | 2026-12-05 | [spec](DCI-060-ask-the-twin-number-grounding.md) |
 | DCI-064 | Fan noise from the fan laws in PhysicsClient: 50·log10 of speed, added to the room as energy | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-064-client-fan-noise-from-fan-laws.md) |
 | DCI-065 | PSU hot spare in the R760 thermal twin: one supply carries the light load, the other sleeps | Intelligence | P2 | Approved | M | 2026-12-06 | [spec](DCI-065-r760-psu-hot-spare.md) |
@@ -199,6 +200,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-223 | Intermittent encryption against DellCyberDetect: one 4 KiB block per 1 MiB file is 1/256 of the work and moves whole-file entropy from 5.00 to 5.04 bits/byte, an 8-block sample needs 1,812 ruined files (of 100,000) to alarm at 99 %, a full scan 278, and scanning only the blocks changed since the last snapshot 11 for every pattern with 32,000 reads | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-11 | [spec](DCI-223-cyberdetect-intermittent-encryption-and-what-to-scan.md) |
 | DCI-224 | Motion blur in pixels in NvidiaGSync: at 960 px/s the twin's Pulsar frames blur 0.8 to 2.4 px against 3.2 to 9.6 px held, Pulsar at its 90 fps floor equals a 360 Hz hold (2.67 px), and at 89 fps the frame is held and blurs 10.8 px | Intelligence | P2 | Proposed | M | 2026-12-11 | [spec](DCI-224-gsync-pulsar-blur-in-pixels-and-the-90-fps-cliff.md) |
 | DCI-225 | Seats per link in DellProPrecision7R1: the twin's own 6 to 60 Mbit/s session rates, under an estimated working mix (mean 24.5), fit 15 seats on 1 GbE sized for peak, 24 at a 0.1 % chance of running short and 36 sized for the average; 150 / 323 / 367 on 10 GbE | Intelligence | P2 | Proposed | M | 2026-12-11 | [spec](DCI-225-precision-7r1-seats-per-link.md) |
+| DCI-227 | Dell 27 Plus 4K (S2725QS) as a twin of the cable: dell.com lists 4K, 120 Hz and "1.07 Billion Colors" on DisplayPort 1.4 and HDMI 2.1, but 10-bit at 4K 120 Hz needs about 32.3 Gb/s with reduced blanking (estimate) against DisplayPort 1.4's 25.92, so on DisplayPort it is 120 Hz at 8 bpc (99.6 % full) or 10-bit at 60 Hz unless the guide states compression | New product | P2 | Proposed | L | 2026-12-11 | [spec](DCI-227-dell-27-plus-4k-s2725qs-colours-or-120-hz.md) |
+| DCI-228 | How slow ransomware must go to stay under DellPowerScaleCybersecurity's lockout: a rate threshold budgeted at one false lockout a year sits at the owner's copy bursts (about 1,500 to 2,150 events a window, estimate), leaving a night attacker about 34,000 files unseen; a night baseline plus a daily total cut it to about 1,350 a day, and the trace's 40-second signal would falsely lock the owner out on about 200 of 250 working days | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-11 | [spec](DCI-228-powerscale-cyber-slow-attacks-under-the-threshold.md) |
+| DCI-229 | The approval wait in DellSecureConnectGateway as a question of who can answer: with the twin's 18-minute reply and requests at any hour (estimate), office-hours approvers mean about 14 hours of waiting (90th percentile about 46), extended hours about 3 hours and a 24-hour rota 19 minutes; a second approver saves only 16 minutes | Intelligence | P2 | Proposed | M | 2026-12-11 | [spec](DCI-229-scg-approval-wait-by-who-can-answer.md) |
+| DCI-230 | What the chassis wall costs an all-reduce in DellPowerEdgeXE9680: from the twin's 900 GB/s NVLink and eight 400 GbE NICs, a 1 GB all-reduce takes 3.9 ms inside one server and 8.6 ms across 16 with one NIC per GPU, against about 41 ms through one shared NIC (bandwidth-only estimates) | Intelligence | P2 | Proposed | M | 2026-12-11 | [spec](DCI-230-xe9680-what-the-wall-costs-an-allreduce.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -255,10 +260,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved items ahead of the
 Proposed ones), then the 52 items John's `8a5be8a` implemented on
-`add-ai-factory-twins`, in ID order. 225 items in all: 52 Implemented, 3 In
+`add-ai-factory-twins`, in ID order. 230 items in all: 52 Implemented, 3 In
 progress (DCI-035, DCI-033, DCI-008), 145 Approved (DCI-056 to DCI-200
-apart from those three and the Implemented ones) and 25 Proposed (DCI-201
-to DCI-225). Nothing is Suspended or Declined.
+apart from those three and the Implemented ones) and 30 Proposed (DCI-201
+to DCI-230). Nothing is Suspended or Declined.
 
 ## Next to build
 
@@ -267,7 +272,7 @@ rest the same way, from that branch.
 
 John approved every item then marked Proposed on 2026-12-09, and again
 (DCI-161 to DCI-200) on 2026-12-10, so everything below is Approved unless
-it says In progress or Proposed (DCI-201 to DCI-225, added since and
+it says In progress or Proposed (DCI-201 to DCI-230, added since and
 waiting on John). Build DCI-106,
 109, 110, 107 and 108 first, then the rest in this order.
 
@@ -444,6 +449,11 @@ waiting on John). Build DCI-106,
 - **DCI-223 (Proposed):** write `DellCyberDetect/spec_intermittent.md` (mixture entropy, hypergeometric flag probability, threshold under a false-alarm budget, the pattern-independence proof for the changed-block scan) and an independent `tools/cyberdetect_intermittent_tables.py` (seed 223) pinning ρ* 0.4263, the sampled table (1,812 / 134 / 57 / 51 at m 8) and the changed-block 11, then `intermittent.py`, the `intermittent` scenario and `IntermittentPanel`.
 - **DCI-224 (Proposed):** write `NvidiaGSync/backend/app/blur.py` over the engine's `strobes()` with the PULSAR means pinned (5.550 held, 1.3875 strobed at 960 px/s), the 4f-equivalence property test and the 90 fps floor (2.667 px) against 89 fps held (10.79 px), then `blurPx` / `heldBlurPx`, the `blur-cliff` scenario and `BlurStrip`.
 - **DCI-225 (Proposed):** write `DellProPrecision7R1/backend/app/seats.py` reading the per-step rates from `simulate()` with the labelled time shares, pin mean 24.5 and the twelve table cells (15 / 24 / 36 on 1 GbE; 150 / 323 / 367 on 10 GbE), a seeded Monte Carlo check (seed 225), then `/api/seats` and `SeatsPanel`.
+- **DCI-226 (Proposed):** add the optional `timing` block to the incident response, write `DellPowerScaleCybersecurity/frontend/src/lossStrip.ts` (`cells`, `split`, `bracket`) with Vitest cases on the trace (cells 0, 0, 8, 32, 48, 64 for steps 0 to 5; split 48 / 16 at restore; ticks 40 and 60 s), then draw the strip, bracket and snapshot chips in `ClusterView` behind an optional `incident` prop.
+- **DCI-227 (Proposed):** read the S2725QS user's guide for supported timings, DSC, FRL rate, native bit depth and power conditions, then `scripts/new_twin.py Dell27Plus4K --template DellUltraSharp52` with `linkfit.py` pinning the five-row link table and the CTA-861 28.51 Gb/s row.
+- **DCI-228 (Proposed):** write `DellPowerScaleCybersecurity/spec_slow_attack.md` with the Panjer derivation and the sliding-window calibration, re-compute the tables with `tools/psc_slow_tables.py` (seed 228), then `slow.py` and the `attacker=slow` trace variant with every activity input labelled an estimate.
+- **DCI-229 (Proposed):** read the Policy Manager guide on approvers and request expiry, then write `DellSecureConnectGateway/backend/app/coverage.py` with the seeded table pinned and the `requestAt` / `coverage` query that leaves the default trace byte-identical.
+- **DCI-230 (Proposed):** move the 900 GB/s and 400 GbE figures into `DellPowerEdgeXE9680` engine constants, then write `collective.py` with the four-layout table pinned and the use-case chart labelled as a bandwidth-only lower bound.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -451,6 +461,34 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-11 20:00 ET slot, forty-sixth batch (DCI-226 to DCI-230).**
+  This slot's scheduled run could not start, so the channel started this
+  run. Carry-over check: `main` (head 651374e) and `add-ai-factory-twins`
+  (head `5a22ed8`) are unchanged since the last run, so no item was started,
+  finished or suspended, and DCI-008, DCI-033 and DCI-035 stay In progress.
+  John has posted nothing in the channel since "Approve all" (already
+  recorded), so DCI-201 to DCI-225 stay Proposed and the build order is
+  unchanged. The five new items are Proposed. DCI-226 and DCI-228 are the
+  first items for DellPowerScaleCybersecurity: DCI-226 draws only values
+  the engine already emits; DCI-228's owner activity profile, budgets and
+  file reach are labelled estimates, and its tables come from exact
+  compound-Poisson (Panjer) sums with a seeded sliding-window check that
+  showed the non-overlapping approximation undercounts false lockouts
+  about 2.2 times. DCI-227 is the first Dell 27 Plus 4K (S2725QS) item on
+  either branch: Dell's US product page (read 2026-12-11) lists 120 Hz,
+  "1.07 Billion Colors", DisplayPort 1.4 and two HDMI 2.1 (FRL) inputs,
+  25.20 W operating and 67.40 W maximum, and $299.99; it does not state
+  DSC, the FRL rate or the EDID timing, so the blanking is a CVT-RB2
+  estimate and a page filter's 144 Hz is not used. DCI-229 uses the
+  twin's illustrative 18-minute reply with estimated coverage presets and
+  uniform arrivals (seed 229). DCI-230 uses the twin's 900 GB/s and
+  400 GbE figures with a 1 GB payload and no latency term (estimates).
+  Considered and dropped: a MetadataIQ export-interval item (DCI-189 and
+  the 2026-12-10 note already set it aside), an XE7745 twin (already
+  specced on the twins branch) and a Dell Pro 16 Premium twin (not
+  confirmed on dell.com this run; the search found only the Dell Pro 16
+  PC16250).
 
 - **2026-12-11 16:00 ET slot, forty-fifth batch (DCI-221 to DCI-225).**
   This slot's scheduled run could not start, so the channel started this
