@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -107,3 +107,6 @@ care is in stating the formula's limits honestly.
 - 2026-12-11: Proposed (16:00 ET slot). `NvidiaGSync` README and
   `engine.py` read on `add-ai-factory-twins` 5a22ed8; every figure
   computed from the engine's constants and frame lists.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

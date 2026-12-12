@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -125,3 +125,6 @@ opt-in scenario. About 5 hours.
   engine on `add-ai-factory-twins` 5a22ed8; table from a deterministic
   scratch script. First catalog item for DellPowerSwitchSN6600 (it
   appeared only as a coolant-table user in DCI-125).
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

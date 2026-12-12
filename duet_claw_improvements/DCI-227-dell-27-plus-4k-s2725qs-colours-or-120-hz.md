@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-11
 
@@ -144,3 +144,6 @@ the guide and the honest labelling of each figure take most of the time.
   read 2026-12-11; `DellUltraSharp52/backend/app/engine.py` read on
   `add-ai-factory-twins` 5a22ed8. Link table from a scratch script
   (blanking is a CVT-RB2 estimate). First S2725QS item on either branch.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -114,3 +114,6 @@ reading is short.
   `add-ai-factory-twins` 5a22ed8. Table from a seeded scratch
   simulation (seed 229); coverage presets and arrival pattern are
   estimates, the 18-minute reply is the twin's illustrative figure.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

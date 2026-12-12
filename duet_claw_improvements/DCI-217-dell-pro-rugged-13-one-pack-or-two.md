@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-11
 
@@ -141,3 +141,6 @@ the reading of Dell's manual (which may change the second-bay reading).
   README and `engine.py` read on `add-ai-factory-twins` 5a22ed8; the
   shift tables from running the unchanged engine's schedule through a
   scratch ledger.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

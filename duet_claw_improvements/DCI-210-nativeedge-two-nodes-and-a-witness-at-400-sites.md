@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -139,3 +139,6 @@ a panel. About 4 hours, plus the documentation read in step 1.
   on `add-ai-factory-twins` 5a22ed8; Dell's May 2026 press release and KB
   000457924 read 2026-12-11; tables from a deterministic scratch script
   (Markov chain and first-order form).
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

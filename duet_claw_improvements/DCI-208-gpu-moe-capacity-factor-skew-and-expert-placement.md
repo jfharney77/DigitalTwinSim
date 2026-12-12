@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-11
 
@@ -199,3 +199,6 @@ consistent.
   GPU twin's module list read on `add-ai-factory-twins` 5a22ed8; tables
   from a deterministic scratch script (closed form, Monte Carlo seed 208).
   No MoE item exists in the catalog or the repo.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

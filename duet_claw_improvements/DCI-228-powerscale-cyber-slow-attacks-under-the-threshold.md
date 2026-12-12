@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-11
 
@@ -185,3 +185,6 @@ passes; the code itself is modest.
   `usecases.py` read on `add-ai-factory-twins` 5a22ed8. Tables from a
   scratch Panjer script with a seeded sliding-window check (seed 226);
   all activity inputs and the 400,000-file reach are estimates.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

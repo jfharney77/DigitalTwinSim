@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -143,3 +143,6 @@ to making the strokes, tints and rings legible at the default zoom.
   `engine.py`, `viz.py`, `RackView.tsx` and `App.tsx` read on
   `add-ai-factory-twins` 5a22ed8; every figure from running the unchanged
   engine. First visual item for XE8812.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

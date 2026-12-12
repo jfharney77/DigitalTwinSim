@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-11
 
@@ -143,3 +143,6 @@ decides the wired rule. About a day and a half.
   read (stored copy 2026-12-11); `DellPro14Premium` README and
   `engine.py` read and run on `add-ai-factory-twins` 5a22ed8. First Dell
   Pro 14 Plus item on either branch.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

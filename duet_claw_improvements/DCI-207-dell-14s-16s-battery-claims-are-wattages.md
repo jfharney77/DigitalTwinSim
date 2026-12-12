@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-11
 
@@ -149,3 +149,6 @@ reading and the fit.
   US product pages read on 2026-12-11 (stored copies dated 2026-12-10 and
   2026-12-11). Neither machine is modelled on `main` or
   `add-ai-factory-twins`.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -96,3 +96,6 @@ panel; the convolution is a few lines.
 - 2026-12-11: Proposed (16:00 ET slot). `DellProPrecision7R1` README and
   `engine.py` read and run on `add-ai-factory-twins` 5a22ed8; table from
   a scratch script (exact convolution).
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

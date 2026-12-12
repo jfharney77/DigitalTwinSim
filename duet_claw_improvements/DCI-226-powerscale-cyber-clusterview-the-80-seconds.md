@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -144,3 +144,6 @@ time.
   `types.ts` and `IncidentCounters.tsx` read on `add-ai-factory-twins`
   5a22ed8; counts checked against `files_encrypted_at` (80, 320, 480,
   640; split 480 / 160). First item for DellPowerScaleCybersecurity.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

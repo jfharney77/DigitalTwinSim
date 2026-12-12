@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -123,3 +123,6 @@ the trace, two counters, a slider and the tests.
   `engine.py` read on `add-ai-factory-twins` 5a22ed8; crossing figures
   from running the engine's own functions with 2 and 4 domains; latency
   from a scratch calculation. First item that changes DellPowerEdgeR9810.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

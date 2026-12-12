@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -114,3 +114,6 @@ Moving the two constants out of the copy is the only refactor.
 - 2026-12-11: Proposed (20:00 ET slot). `engine.py` and `README.md` read
   on `add-ai-factory-twins` 5a22ed8. Table from a scratch script; 1 GB
   payload and α = 0 are estimates.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-11
 
@@ -223,3 +223,6 @@ scenario so it does not overstate what the product does. About 3 days.
   Every number from a scratch script (scipy hypergeometric, binomial and
   chi-square; changed-block results by exact convolution). First
   intermittent-encryption item in the catalog.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

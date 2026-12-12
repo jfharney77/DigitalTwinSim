@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -130,3 +130,6 @@ existing view. No backend change. About 4 to 5 hours.
 - 2026-12-11: Proposed (00:00 ET slot). Figures from running the
   unchanged engine on `add-ai-factory-twins` 5a22ed8. First visual item
   for NvidiaBlueField3 (it appeared only in DCI-020).
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

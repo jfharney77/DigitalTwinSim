@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-11
 
@@ -270,3 +270,6 @@ derivation and checking passes.
   StorageReview's report of the Rugged 13 Extreme (read 2026-12-11). Every
   table from a deterministic scratch script (Euler, 1 s; checked at 0.1 s).
   First cold-weather item in the catalog.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

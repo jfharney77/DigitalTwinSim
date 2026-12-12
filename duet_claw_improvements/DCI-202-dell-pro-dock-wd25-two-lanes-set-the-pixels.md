@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-11
 
@@ -136,3 +136,6 @@ About a day and a half.
   Solutions Family Brochure read this slot; bandwidth table from a
   deterministic scratch script. First appearance of the WD25 in the
   catalog or the repo.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

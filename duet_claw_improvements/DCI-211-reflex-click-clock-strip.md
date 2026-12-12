@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P1
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -131,3 +131,6 @@ units; the hatch needs a minimum drawn width with a true-width outline).
   `PipelineView.tsx`, `engine.py` and the README read on
   `add-ai-factory-twins` 5a22ed8; every figure from running the unchanged
   engine. First visual catalog item for NvidiaReflex.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

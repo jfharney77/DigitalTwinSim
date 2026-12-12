@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -121,3 +121,6 @@ look-up in step 3.
   `add-ai-factory-twins` 5a22ed8; every figure from running the unchanged
   engine's `heat_ledger` over `_LOADS`. First catalog item that changes
   DellPowerEdgeXE9685L.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

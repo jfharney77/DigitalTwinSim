@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-11
 
@@ -151,3 +151,6 @@ read. About a day.
   2026-12-09, StorageReview's review read 2026-12-11. Engine figures from
   running the unchanged `PhysicsClient` engine on `add-ai-factory-twins`
   5a22ed8.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

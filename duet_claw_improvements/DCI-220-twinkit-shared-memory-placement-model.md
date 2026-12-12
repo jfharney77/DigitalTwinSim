@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -132,3 +132,6 @@ digit, and the digest catches it.
   read on `add-ai-factory-twins` 5a22ed8 and their traces run unchanged;
   the R7725 what-if from a scratch calculation. Companion to DCI-216 and
   DCI-219.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.

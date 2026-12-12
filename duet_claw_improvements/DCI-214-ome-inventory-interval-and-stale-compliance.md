@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-11
 
@@ -121,3 +121,6 @@ M: closed forms, one Monte Carlo test, one endpoint and one panel. About
   README and `engine.py` read on `add-ai-factory-twins` 5a22ed8; DCI-150
   read to avoid overlap. Tables from a deterministic scratch script.
   Second catalog item for DellOpenManageEnterprise.
+- 2026-12-11: Approved. John wrote "approve all new features" in the
+  channel at 04:17 UTC on 2026-12-12, covering every item then marked
+  Proposed; priority unchanged.
