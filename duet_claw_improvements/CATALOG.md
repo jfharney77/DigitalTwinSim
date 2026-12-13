@@ -253,6 +253,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-278 | Why a hard-drive backup store verifies about eight times slower than it streams: a positioning-time model for a 7,200 rpm drive (square-root seek curve, rotation, zoned transfer rate, shortest-positioning-time-first queueing) and a fork-join model of chunk reads across RAID 6 strips, which derives the ME5 twin's flat 80 IOPS from first principles and finds that a 2 MiB chunk store on twelve 20 TB drives verifies at about 236 MB/s with 64 KiB strips against 1.96 GB/s streaming, and that a 1 MiB strip more than doubles it (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 600k tokens) | 2026-12-13 | [spec](DCI-278-hdd-positioning-model-chunk-reads-on-raid6.md) |
 | DCI-279 | Where DellProMaxGB300's 240-second model load comes from: 480 GB in 240 s is 2.0 GB/s, a page-fault loader's pace rather than the drives' (one Gen4 x4 drive reads it in about 69 s, four striped in about 17 s, estimates), so the twin names the loader and the drive layout as inputs, keeps 240 s as the default, and shows that with a parallel reader the 90 s boot, not the load, is the longest wait before the first token | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-279-gb300-where-the-240-second-map-comes-from.md) |
 | DCI-280 | Draw the seed and the nightly slug on DellPowerScaleAzure's HybridView: the WAN link as a 10 Gb/s pipe filled to the 8 Gb/s replication gets (2 Gb/s hatched as left to everything else), a 108 TB gauge on the Azure namespace that fills to 50 % at hour 15 and 100 % at hour 30, the nightly 2.16 TB drawn as a 36-minute slug on a 24-hour ring, and a lock on the Azure copy while it is read-only | Visual | P2 | Proposed | M | 2026-12-13 | [spec](DCI-280-powerscale-azure-hybridview-the-pipe-and-the-seed.md) |
+| DCI-281 | Draw the executions under NvidiaTriton's PipelineView: one block per GPU execution on a shared clock for both lanes, as wide as its run and as tall as its batch, so 19 executions do the work of 68 (72 ms of GPU time against 170 ms) and the batching-off queue stretches to a 70.5 ms wait | Visual | P2 | Proposed | M | 2026-12-13 | [spec](DCI-281-triton-pipelineview-executions-strip.md) |
+| DCI-282 | Dell 100W USB-C GaN Ultra Slim Adapter (492-BDNJ) in PhysicsClient: the brick's own heat, a load curve in place of the flat 90 %, and why it runs about 37 to 54 K above the room at 100 W but 13 to 19 K at a 45 W working load | New product | P2 | Proposed | L | 2026-12-13 | [spec](DCI-282-gan-100w-adapter-the-bricks-own-heat.md) |
+| DCI-283 | When the cooling stops in DellPowerEdgeR760Thermal's contained aisle: a lumped room model gives the minutes to 35 °C, about 1.7 if only the air took the heat, 7 with the metal, 14 with the coil's water and 51 when the fans and pumps ride the UPS | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-13 | [spec](DCI-283-r760thermal-room-ride-through-when-cooling-stops.md) |
+| DCI-284 | What telemetry streaming costs in DellIDRAC: about 0.8 Mb/s a server at one report a second, under 4 % of a 1 GbE management uplink for 48 servers, while a 1,000-server collector parses 8.6 TB of JSON a day into about 48 GB of samples | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-284-idrac-telemetry-streaming-budget.md) |
+| DCI-285 | Where a DellVxRail rolling upgrade's hours go: evacuate by vMotion, reboot, resync; about 83 minutes for four nodes on 25 GbE with the reboot 72 % of it, so 100 GbE saves only about 9 minutes | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-285-vxrail-rolling-upgrade-where-the-hours-go.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -310,10 +315,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 280 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 285 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 5 Proposed (DCI-276 to DCI-280). Nothing is Suspended or
+Approved and 10 Proposed (DCI-276 to DCI-285). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -560,6 +565,11 @@ built at once.
 - **DCI-278 (Proposed):** read two 20 TB-class drive datasheets, then write `twinkit/hdd.py` (8/15 mean-seek closed form, zoned rate, seeded SPTF simulation) and `twinkit/stripe.py` (fork-join chunk reads, 236 MB/s at 2 MiB / 64 KiB / 16 readers within 10 %), then derive PhysicsME5's 80 IOPS with its golden unchanged.
 - **DCI-279 (Proposed):** look for the drive model in Dell's GB300 documents, then write `DellProMaxGB300/backend/app/load.py` with the default pinned to today's 240 s, and add the `loader`, `layout` and `dropAfterCopy` inputs with the golden trace unchanged.
 - **DCI-280 (Proposed):** write `DellPowerScaleAzure/frontend/src/replicationGlyphs.ts` with the step 5 to 8 cases pinned (seed 0.5 at 15 h, 1.0 at 30 h, slug 0.025 of a day), then draw the pipe, seed gauge, day ring and lock in `HybridView`.
+- **DCI-281 (Proposed):** add `single_batches` to Triton's `BatchResponse`, write `frontend/src/executions.ts` with the 19 / 68 block counts and the 70.5 ms tail pinned, then draw the two-lane strip and cursor under `PipelineView`.
+- **DCI-282 (Proposed):** read Dell's 492-BDNJ detail page live to confirm size, weight and voltages, then write the adapter module (loss curve and surface rise pinned at 45 and 100 W) and the PhysicsClient preset pair with goldens unchanged when no adapter is named.
+- **DCI-283 (Proposed):** commit the missing `twinkit.aisle` first, then write `twinkit/roomthermal.py` (closed form plus integrator, the ride-through table within 2 %), the semi-infinite envelope, and the three-variant chiller-trip scenario.
+- **DCI-284 (Proposed):** read Dell's iDRAC9 telemetry streaming reference for the report list and minimum intervals, then write `DellIDRAC/backend/app/telemetry.py` with the interval table pinned and the budget panel.
+- **DCI-285 (Proposed):** write `DellVxRail/backend/app/upgrade.py` with both tables pinned (3.0 min evacuation, 83.1 min, 72 % reboot share), then the stacked-bar upgrade panel.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -567,6 +577,37 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-13 16:00 ET slot, fifty-seventh batch (DCI-281 to DCI-285).**
+  Started from the channel because the scheduled 4:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John since
+  his approval of DCI-246 to DCI-275 (applied in `8bc2bb5`); DCI-276 to
+  DCI-280 stay Proposed. New, all Proposed: DCI-281 (Visual, an
+  executions strip under NvidiaTriton's PipelineView, numbers from
+  running the unchanged engine; the response already carries the
+  records and no component draws them), DCI-282 (New product, Dell 100W
+  USB-C GaN Ultra Slim Adapter, part 492-BDNJ at $69.99 on dell.com's
+  US search page; the detail page rendered only as the accessories
+  category, so size, weight and voltages are from a reseller-hosted Dell
+  sheet and flagged to confirm; loss curve and temperatures are
+  estimates), DCI-283 (Intelligence, Deep reasoning, a lumped room
+  ride-through model for DellPowerEdgeR760Thermal when the cooling
+  plant stops; every constant an estimate, the engine itself could not
+  be run because `twinkit.aisle` is missing from `15ddf9c5`), DCI-284
+  (Intelligence, DellIDRAC telemetry streaming budget; report size and
+  metric count are estimates) and DCI-285 (Intelligence, DellVxRail
+  rolling-upgrade duration; all rates estimates). Considered and
+  dropped: PowerVault ML3 tape library and LTO-9 drive (their dell.com
+  shop pages now redirect to the home page, so they could not be
+  confirmed as current), PowerEdge XE9785 (close to the XE9780 twin's
+  air-cooled B300 story), a visual for DellPowerSwitchZ9964F's
+  FabricView (its compare view already draws both fabrics), and another
+  fabric-congestion item for DellPowerSwitchSN6000 (DCI-038, DCI-139).
+  None of the five duplicates an existing item, `TWIN_IMPROVEMENTS.md`
+  or `future_enhancements/`. 285 items: 53 Implemented, 91 In progress,
+  131 Approved, 10 Proposed.
 
 - **2026-12-13 12:00 ET slot, fifty-sixth batch (DCI-276 to DCI-280).**
   Started from the channel because the scheduled 12:45 PM run could not
