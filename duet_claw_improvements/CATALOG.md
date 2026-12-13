@@ -238,6 +238,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-263 | How many of NvidiaVeraRubinNVL72's 18 trays to hold back as spares: the NVLink domain ends at the rack, and a repairable k-out-of-18 model says one spare pays once a tray takes about 41 h to return (14 h at three times the failure rate) and a second past about 205 h (68 h) (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-13 | [spec](DCI-263-verarubin-spare-trays-in-the-nvlink-domain.md) |
 | DCI-264 | NvidiaNIM's 30 GB download when a fleet starts at once: on a 10 Gb/s uplink 16 hosts take 384 s and 64 take 1,536 s, and one pull into a shared cache beats it from 12 hosts on 1 Gb/s links (2 on 25 Gb/s) while the registry sends 30 GB instead of N × 30 GB (estimates) | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-264-nim-fleet-cold-start-and-the-shared-cache.md) |
 | DCI-265 | What a bad WAN does to DellNativeEdge's 240 s provision: about 24 GB in lockstep needs about 1 Gb/s to fit the trace, and with an outage every few hours a resumable pull takes 68 min at 50 Mb/s where restarting takes 81 (170 against 265 at 20 Mb/s) (estimates) | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-265-nativeedge-provision-over-a-bad-wan.md) |
+| DCI-266 | Draw the boxes taking turns under DellProMaxGB10's PairView: a turn strip where unit A's 36.6 ms read, a 0.5 ms cable tick, unit B's 36.6 ms and the return tick tile one 74.3 ms token, so each box idles 50.7 % of every token, beside memory bars showing the 71 and 70 GB halves inside 120 GB each | Visual | P2 | Proposed | M | 2026-12-13 | [spec](DCI-266-gb10-pairview-turn-strip.md) |
+| DCI-267 | Dell Pro Premium Wireless ANC Headset (WL7024) twin: one 750 mAh battery and four published run times are four average currents (9.4, 12.5, 26.8, 28.8 mA), so a call costs about 17 mA over music and ANC about 3, and a day with four hours of calls uses about 165 mAh, 4.5 days a charge (estimates) | New product | P2 | Proposed | L | 2026-12-13 | [spec](DCI-267-pro-premium-wireless-anc-headset-wl7024.md) |
+| DCI-268 | Which of DellPowerScaleH710's sixty drives to retire before they fail: a three-state SMART model where a flag raises yearly failure odds from about 0.4 % to 22 %, retiring on growth catches half the failures with one false retirement in twelve years, and the best policy turns on what an unplanned rebuild costs (crossovers 0.21, 0.54 and 1.19 drives), not on data loss, unless a batch goes bad (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 500k tokens) | 2026-12-13 | [spec](DCI-268-h710-smart-proactive-smartfail-policy.md) |
+| DCI-269 | Where DellExascale's metadata server comes back into the path: throughput is min(6 TB/s, files opened per second × file size), so at 500,000 opens a second files under 12 MB never reach 6 TB/s, 110 KB images get 55 GB/s, and 256 MB shards turn a 33-minute epoch into 18 s (estimates) | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-269-exascale-small-files-and-the-metadata-ceiling.md) |
+| DCI-270 | Which mixture-of-experts imbalance DellPowerEdgeXE9785L's mesh punishes: a hot expert costs no more than on a switch of equal bandwidth, but a hot pair rides one 76.8 GB/s link, so sending half of every GPU's tokens to one peer makes the all-to-all 4.2 times slower, and 7 times at the limit (estimates) | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-270-xe9785l-which-moe-skew-the-mesh-punishes.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -295,10 +300,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 265 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 270 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 101
-Approved and 20 Proposed (DCI-246 to DCI-265). Nothing is Suspended or
+Approved and 25 Proposed (DCI-246 to DCI-270). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -529,6 +534,11 @@ built at once.
 - **DCI-263 (Proposed):** confirm the Llama 3 report's interruption counts and look for any NVIDIA or Dell tray failure or service figure, then write `NvidiaVeraRubinNVL72/spec_spares.md` and `spares.py` with the G(m) tables and the four crossovers pinned and a seeded Monte Carlo check.
 - **DCI-264 (Proposed):** look in NVIDIA's NIM documentation for pre-filled or shared model caches, then write `NvidiaNIM/backend/app/fleet.py` with the six-row table and the 12 and 2 host crossovers pinned, and `/api/fleet` beside the unchanged trace.
 - **DCI-265 (Proposed):** look in Dell's NativeEdge documentation for image sizes and resumable downloads, then write `DellNativeEdge/backend/app/wan.py` with the five-row table pinned (resume never above restart) and `/api/wan` beside the unchanged trace.
+- **DCI-266 (Proposed):** add `token_segments()` to DellProMaxGB10's engine with `seconds_per_token()` as its sum (36.63 / 0.50 / 36.63 / 0.50 ms pinned, `PAIR_TPS` unchanged), write `turnStrip.ts` with Vitest cases (idle 0.507, cable 0.0135), then draw `TurnStrip` and `MemoryBars` under the first `PairView` with the golden unchanged.
+- **DCI-267 (Proposed):** re-read the WL7024 product page and look for its User's Guide (cell voltage, full charge time, the quick-charge basis), then scaffold the twin from `DellProPlusEarbuds` with `battery.py` pinning the four currents, the 1.0 to 3.1 mA talk interval and the three-row day table, and a day trace whose `ledgerGapMah` is 0.
+- **DCI-268 (Proposed):** confirm the Backblaze SMART anchors and the fleet failure rate and read OneFS's SmartFail and drive-health documentation, then backtest the three-state model on public SMART data, write `DellPowerScaleH710/spec_drive_health.md` and `drivehealth.py` with the policy, exposure and crossover tables pinned, and the opt-in `drive-health` scenario.
+- **DCI-269 (Proposed):** look in Dell's Exascale, Lightning and OneFS pNFS material for a metadata rate and layout caching, then write `DellExascale/backend/app/smallfiles.py` with the crossover, throughput and epoch tables pinned and `/api/smallfiles` beside the unchanged trace.
+- **DCI-270 (Proposed):** confirm the per-direction Infinity Fabric rate, then write `DellPowerEdgeXE9785L/backend/app/alltoall.py` with the ten-time table pinned (hot expert 1.00×, permutation 7.00× at s = 1) and `/api/alltoall` beside the unchanged trace.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -537,6 +547,29 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-13 04:00 ET slot, fifty-fourth batch (DCI-266 to DCI-270).**
+  Started from the channel because the scheduled 4:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), and no
+  new message from John since his approval of DCI-231 to DCI-245; no
+  status changes. DCI-246 to DCI-265 are still Proposed. New, all
+  Proposed: DCI-266 (Visual, a turn strip and memory bars under
+  DellProMaxGB10's PairView, from the engine's own constants), DCI-267
+  (New product, Dell Pro Premium Wireless ANC Headset WL7024, read on
+  dell.com's US product page; currents are Dell's capacity over Dell's
+  run times, and only the 3.7 V cell voltage is an estimate), DCI-268
+  (Intelligence, Deep reasoning, a SMART-based retirement policy for the
+  H710's sixty drives; the Backblaze anchors are quoted from memory and
+  marked to confirm, and the second crossover was checked against a
+  per-drive watch-for-growth comparison), DCI-269 (Intelligence,
+  Exascale's metadata ceiling for small files, with the metadata rate an
+  input) and DCI-270 (Intelligence, which MoE imbalance the XE9785L
+  mesh punishes, against a hypothetical switch of equal bandwidth).
+  Considered and dropped: PowerSwitch N2200 again (set aside on
+  2026-12-09 beside the E3200), a KV-cache context item for the GB10
+  pair (DCI-154, DCI-164 and DCI-039 teach it), a DIMM-failure predictor
+  (DCI-058), and building DellTelecomBlocks from its own spec. 270 items:
+  53 Implemented, 91 In progress, 101 Approved, 25 Proposed.
 - **2026-12-13 00:00 ET slot, fifty-third batch (DCI-261 to DCI-265).**
   Started from the channel because the scheduled 12:45 AM run could not
   start. No new commits on either branch since the last slot
