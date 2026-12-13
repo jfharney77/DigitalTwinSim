@@ -233,6 +233,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-258 | A short on NvidiaKyber800VDC's 800 V bus: the capacitors ring in at 800 A/µs toward about 40 kA, a solid-state breaker (2,500 A trip, 2 µs) opens at about 4.1 kA with about 8 J in the inductance whatever the capacitance, a millisecond breaker lets 1,280 J out, and the 54 V bus's capacitors cannot reach twice its rated current (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-12 | [spec](DCI-258-kyber-bus-fault-and-the-breaker-race.md) |
 | DCI-259 | An office day on DellAlienwareOLED39: at a 200-nit page the twin's model gives 110.5 W light against 41.1 W dark and about five times the nit-hours (8.7 against about 44 years of working days to the wear budget), and a light page asked for 400 nits is held at 323 (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-259-oled39-office-day-light-or-dark-theme.md) |
 | DCI-260 | DellPowerEdgeR770's memory training from the DIMMs fitted: channels in parallel, ranks in turn, so about 45 s for 16 single-rank, 70 s for 16 dual-rank, the trace's 120 s for 32 dual-rank, and about 10 s on a warm reboot with saved training (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-260-r770-memory-training-from-the-dimm-population.md) |
+| DCI-261 | Draw who acted under DellNativeEdge's PlatformView: three lanes (person at the site, the device, the Orchestrator) on the trace's own clock, where the person's one 120 s chip is followed by 660 s of nothing, the device proves itself for 180 s and the Orchestrator does the other 420 s, with a second person chip for the replacement three days later | Visual | P2 | Proposed | M | 2026-12-13 | [spec](DCI-261-nativeedge-platformview-who-acted-lanes.md) |
+| DCI-262 | PowerSwitch S3248T-ON twin: the 1GbE management switch that keeps every iDRAC reachable when the data fabric is down; Dell's figures close exactly (48 × 1 + 4 × 10 + 2 × 100 = 288 Gb/s, 576 Gb/s full duplex), so ports run out before bandwidth, and one 550 W supply carries the 212 W maximum at 39 % | New product | P2 | Proposed | L | 2026-12-13 | [spec](DCI-262-powerswitch-s3248t-on-out-of-band-network.md) |
+| DCI-263 | How many of NvidiaVeraRubinNVL72's 18 trays to hold back as spares: the NVLink domain ends at the rack, and a repairable k-out-of-18 model says one spare pays once a tray takes about 41 h to return (14 h at three times the failure rate) and a second past about 205 h (68 h) (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-13 | [spec](DCI-263-verarubin-spare-trays-in-the-nvlink-domain.md) |
+| DCI-264 | NvidiaNIM's 30 GB download when a fleet starts at once: on a 10 Gb/s uplink 16 hosts take 384 s and 64 take 1,536 s, and one pull into a shared cache beats it from 12 hosts on 1 Gb/s links (2 on 25 Gb/s) while the registry sends 30 GB instead of N × 30 GB (estimates) | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-264-nim-fleet-cold-start-and-the-shared-cache.md) |
+| DCI-265 | What a bad WAN does to DellNativeEdge's 240 s provision: about 24 GB in lockstep needs about 1 Gb/s to fit the trace, and with an outage every few hours a resumable pull takes 68 min at 50 Mb/s where restarting takes 81 (170 against 265 at 20 Mb/s) (estimates) | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-265-nativeedge-provision-over-a-bad-wan.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -290,10 +295,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 260 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 265 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 101
-Approved and 15 Proposed (DCI-246 to DCI-260). Nothing is Suspended or
+Approved and 20 Proposed (DCI-246 to DCI-265). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -519,6 +524,11 @@ built at once.
 - **DCI-258 (Proposed):** read NVIDIA's 2026 800 VDC white paper and OCP's LVDC white paper for protection figures, then write `NvidiaKyber800VDC/backend/app/fault.py` (closed form checked against RK4, the C-independence of the opening current pinned) and `/api/fault` with the power-path trace unchanged.
 - **DCI-259 (Proposed):** commit `app/aging.py` so the OLED39 backend imports, then write `office.py` over the existing `drive()` with the five-row table pinned and `/api/office` beside the session trace.
 - **DCI-260 (Proposed):** look for Dell's R770 population rules and any saved-training BIOS setting, then write `training.py` (default reproduces 120 s) and thread its duration through `simulate()` with the golden byte-identical.
+- **DCI-261 (Proposed):** write `DellNativeEdge/frontend/src/actorLanes.ts` with Vitest cases (totals 120 / 180 / 420 s; chips tile 0 to 720 s; two site chips and one axis break in the attestation-fails scenario), then draw `ActorStrip.tsx` under the main `PlatformView` with the trace unchanged.
+- **DCI-262 (Proposed):** look for the S3248T-ON spec sheet and installation guide (typical power, fans, buffer, the 349.06 BTU/hr figure), then `scripts/new_twin.py DellPowerSwitchS3248T --template DellPowerSwitchE3200` with `budget.py` pinning 288 / 576 Gb/s, 428.6 Mpps and 38.5 % supply load, every figure tagged by source.
+- **DCI-263 (Proposed):** confirm the Llama 3 report's interruption counts and look for any NVIDIA or Dell tray failure or service figure, then write `NvidiaVeraRubinNVL72/spec_spares.md` and `spares.py` with the G(m) tables and the four crossovers pinned and a seeded Monte Carlo check.
+- **DCI-264 (Proposed):** look in NVIDIA's NIM documentation for pre-filled or shared model caches, then write `NvidiaNIM/backend/app/fleet.py` with the six-row table and the 12 and 2 host crossovers pinned, and `/api/fleet` beside the unchanged trace.
+- **DCI-265 (Proposed):** look in Dell's NativeEdge documentation for image sizes and resumable downloads, then write `DellNativeEdge/backend/app/wan.py` with the five-row table pinned (resume never above restart) and `/api/wan` beside the unchanged trace.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -527,6 +537,26 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-13 00:00 ET slot, fifty-third batch (DCI-261 to DCI-265).**
+  Started from the channel because the scheduled 12:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), and no
+  new message from John since his approval of DCI-231 to DCI-245; no
+  status changes. DCI-246 to DCI-260 are still Proposed. New, all
+  Proposed: DCI-261 (Visual, NativeEdge PlatformView who-acted lanes,
+  from the trace's phases and times), DCI-262 (New product, PowerSwitch
+  S3248T-ON, read on dell.com: the en-us product page and Dell's blog on
+  out-of-band management; the page's 349.06 BTU/hr does not match its
+  212 W maximum and is flagged, not resolved), DCI-263 (Intelligence,
+  Deep reasoning, spare trays in the Vera Rubin NVL72 domain as a
+  repairable k-out-of-18 system; failure rate anchored on Meta's Llama 3
+  report and marked to confirm), DCI-264 (Intelligence, NIM fleet cold
+  start against a shared cache, from the twin's own constants) and
+  DCI-265 (Intelligence, NativeEdge provision over a WAN with outages,
+  resume against restart). Considered and dropped: a NIM-style shared
+  cache item for NativeEdge (same lesson as DCI-264) and an MX7000 spare
+  sled item (same lesson as DCI-263). 265 items: 53 Implemented, 91 In
+  progress, 101 Approved, 20 Proposed.
 - **2026-12-12 20:00 ET slot, fifty-second batch (DCI-256 to DCI-260).**
   Started from the channel because the scheduled 8:45 PM run could not
   start. No new commits on either branch since the last slot
