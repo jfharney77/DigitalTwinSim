@@ -243,6 +243,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-268 | Which of DellPowerScaleH710's sixty drives to retire before they fail: a three-state SMART model where a flag raises yearly failure odds from about 0.4 % to 22 %, retiring on growth catches half the failures with one false retirement in twelve years, and the best policy turns on what an unplanned rebuild costs (crossovers 0.21, 0.54 and 1.19 drives), not on data loss, unless a batch goes bad (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 500k tokens) | 2026-12-13 | [spec](DCI-268-h710-smart-proactive-smartfail-policy.md) |
 | DCI-269 | Where DellExascale's metadata server comes back into the path: throughput is min(6 TB/s, files opened per second × file size), so at 500,000 opens a second files under 12 MB never reach 6 TB/s, 110 KB images get 55 GB/s, and 256 MB shards turn a 33-minute epoch into 18 s (estimates) | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-269-exascale-small-files-and-the-metadata-ceiling.md) |
 | DCI-270 | Which mixture-of-experts imbalance DellPowerEdgeXE9785L's mesh punishes: a hot expert costs no more than on a switch of equal bandwidth, but a hot pair rides one 76.8 GB/s link, so sending half of every GPU's tokens to one peer makes the all-to-all 4.2 times slower, and 7 times at the limit (estimates) | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-270-xe9785l-which-moe-skew-the-mesh-punishes.md) |
+| DCI-271 | Draw DellProMaxTowerT2's FitMatrix as bars: each build's peak as a stacked CPU + card + rest bar against its supply's rating line, the overflow marked (580, 57, 40 and 190 W over), and an efficiency curve under TowerView whose dot rides the trace from 78.9 % at idle to 91.2 % at the 940 W peak | Visual | P2 | Proposed | M | 2026-12-13 | [spec](DCI-271-tower-t2-fit-matrix-bars.md) |
+| DCI-272 | Dell UltraSharp 32 6K Monitor (U3224KB) twin: resolution is an angle, so its 0.1134 mm pixels stop being resolvable past 15.3 inches against 24.6 for a 32-inch 4K panel and 26.6 for the U52, the 6K gain at a desk is 2x-scaled text on a 3072 × 1728 workspace, and the Thunderbolt 4 input needs compression for 6K60 at any colour depth | New product | P2 | Proposed | L | 2026-12-13 | [spec](DCI-272-ultrasharp-32-6k-u3224kb-pixels-at-the-chair.md) |
+| DCI-273 | When a DellProMaxTowerT2 build that fits on average trips on a spike: over-power protection as a filtered threshold gives a closed-form trip curve, short periodic spikes raise what it sees by only 2 to 5 points, and the 500 W build trips if its card holds 1.64 times its rating for about 10 ms while a 100 µs spike would need 7.7 times (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 500k tokens) | 2026-12-13 | [spec](DCI-273-tower-t2-spikes-and-the-trip-curve.md) |
+| DCI-274 | Is DellPowerEdgeR570's first-fit packing the fewest servers? A lower bound proves it is in all 36 scenarios, but the eight inference-on-800 W ones need a big-item bound: no two 380 W services fit in one 650 W budget, so six is the minimum where total demand says four | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-274-r570-fewest-servers-lower-bound.md) |
+| DCI-275 | One 80 PLUS table in twinkit: eight twins carry their own supply-efficiency curves, PhysicsClient's "Gold" curve is Platinum's 90 / 92 / 89 % and PhysicsCompute's and PhysicsXR's "Titanium" curves give 94 % at full load against a 91 % minimum, so each twin names a grade, an input and a cited light-load estimate | Other | P2 | Proposed | M | 2026-12-13 | [spec](DCI-275-twinkit-80-plus-efficiency-table.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -300,10 +305,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 270 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 275 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 101
-Approved and 25 Proposed (DCI-246 to DCI-270). Nothing is Suspended or
+Approved and 30 Proposed (DCI-246 to DCI-275). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -539,6 +544,11 @@ built at once.
 - **DCI-268 (Proposed):** confirm the Backblaze SMART anchors and the fleet failure rate and read OneFS's SmartFail and drive-health documentation, then backtest the three-state model on public SMART data, write `DellPowerScaleH710/spec_drive_health.md` and `drivehealth.py` with the policy, exposure and crossover tables pinned, and the opt-in `drive-health` scenario.
 - **DCI-269 (Proposed):** look in Dell's Exascale, Lightning and OneFS pNFS material for a metadata rate and layout caching, then write `DellExascale/backend/app/smallfiles.py` with the crossover, throughput and epoch tables pinned and `/api/smallfiles` beside the unchanged trace.
 - **DCI-270 (Proposed):** confirm the per-direction Infinity Fabric rate, then write `DellPowerEdgeXE9785L/backend/app/alltoall.py` with the ten-time table pinned (hot expert 1.00×, permutation 7.00× at s = 1) and `/api/alltoall` beside the unchanged trace.
+- **DCI-271 (Proposed):** add `efficiency_curve` to DellProMaxTowerT2's `BudgetResponse` with a test that each `FitRow`'s three peaks sum to `peak_dc_watts`, then write `FitBars.tsx` (nine rows, overflow 580 / 57 / 40 / 190 W pinned) and `EfficiencyStrip.tsx` (74.3 / 78.9 / 91.2 % at the power-on, idle and peak steps).
+- **DCI-272 (Proposed):** read the U3224KB user guide for the Mini DP 2.1 link rate, DSC per input and the basis of the 420 W figure, then scaffold `DellUltraSharp32_6K` with `acuity.py` pinning D* = 390 / 624 / 677 mm and the pixels-per-degree table.
+- **DCI-273 (Proposed):** read Intel's ATX 3.1 design guide excursion section and PCIe CEM 5.1's card table, then write `DellProMaxTowerT2/backend/app/spikes.py` with the trip curve, train peak and droop bound, checked against a simulated filter (500 W row: 1.64× at 10 ms, 7.73× at 0.1 ms).
+- **DCI-274 (Proposed):** write `DellPowerEdgeR570/backend/app/bounds.py` (volume and big-item bounds) with a test that `serversAboveBound` is 0 on all 36 scenarios and positive on a constructed counterexample.
+- **DCI-275 (Proposed):** read the 80 PLUS programme's requirements table for five grades at three inputs, write `twinkit/psu.py`, then port the eight twins' curves and settle PhysicsClient's label and the 94 % full-load point in PhysicsCompute and PhysicsXR.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -547,6 +557,35 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-13 08:00 ET slot, fifty-fifth batch (DCI-271 to DCI-275).**
+  Started from the channel because the scheduled 8:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), and no
+  new message from John since his approval of DCI-231 to DCI-245; no
+  status changes. DCI-246 to DCI-270 are still Proposed. New, all
+  Proposed: DCI-271 (Visual, DellProMaxTowerT2's FitMatrix table as
+  stacked bars against each supply's rating, and an efficiency strip
+  under TowerView; the twin's idle step is 85 W, not the 40 W power-on
+  step, and the spec uses both), DCI-272 (New product, Dell UltraSharp
+  32 6K Monitor U3224KB, read on dell.com's US product page; its
+  "typical 420 Watt" line conflicts with 56.73 W on mode and is flagged,
+  and the Mini DP 2.1 link rate is not published), DCI-273
+  (Intelligence, Deep reasoning, a filtered over-power-protection model
+  and the ATX 3.1 excursion envelope for the Tower T2's builds; the
+  200 % / 100 µs point read in Tom's Hardware, the 180 / 160 / 120 %
+  points in Seasonic's summary of the ATX guides, the OPP threshold and
+  filter are estimates swept over), DCI-274 (Intelligence, a lower bound
+  for DellPowerEdgeR570's packing, from a scratch re-implementation of
+  the engine's rules over all 36 scenarios) and DCI-275 (Other, one
+  80 PLUS table in twinkit; curves read from eight twins, Gold's and
+  Titanium's 115 V rows recalled and marked to read). Considered and
+  dropped: a visual for NvidiaGeForceRTX5090's CardView (DCI-168 already
+  draws the six pins there), a GB300 batching item (DCI-165 teaches
+  users per box), the Tower T2's idle cost on an oversized supply as its
+  own item (folded into DCI-271's strip), and the UltraSharp 32 6K's
+  cable bandwidth as the main lesson (DCI-227, DCI-202 and DCI-237 teach
+  cables). 275 items: 53 Implemented, 91 In progress, 101 Approved,
+  30 Proposed.
 - **2026-12-13 04:00 ET slot, fifty-fourth batch (DCI-266 to DCI-270).**
   Started from the channel because the scheduled 4:45 AM run could not
   start. No new commits on either branch since the last slot
