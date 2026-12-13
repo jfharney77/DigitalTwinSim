@@ -248,6 +248,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-273 | When a DellProMaxTowerT2 build that fits on average trips on a spike: over-power protection as a filtered threshold gives a closed-form trip curve, short periodic spikes raise what it sees by only 2 to 5 points, and the 500 W build trips if its card holds 1.64 times its rating for about 10 ms while a 100 µs spike would need 7.7 times (estimates) | Intelligence | P2 | Approved | XL, **Deep reasoning** (~300k to 500k tokens) | 2026-12-13 | [spec](DCI-273-tower-t2-spikes-and-the-trip-curve.md) |
 | DCI-274 | Is DellPowerEdgeR570's first-fit packing the fewest servers? A lower bound proves it is in all 36 scenarios, but the eight inference-on-800 W ones need a big-item bound: no two 380 W services fit in one 650 W budget, so six is the minimum where total demand says four | Intelligence | P2 | Approved | M | 2026-12-13 | [spec](DCI-274-r570-fewest-servers-lower-bound.md) |
 | DCI-275 | One 80 PLUS table in twinkit: eight twins carry their own supply-efficiency curves, PhysicsClient's "Gold" curve is Platinum's 90 / 92 / 89 % and PhysicsCompute's and PhysicsXR's "Titanium" curves give 94 % at full load against a 91 % minimum, so each twin names a grade, an input and a cited light-load estimate | Other | P2 | Approved | M | 2026-12-13 | [spec](DCI-275-twinkit-80-plus-efficiency-table.md) |
+| DCI-276 | Draw the one cable's two budgets on DellThunderboltDock's DockView: power connectors as thick as their watts (314.5 W in at step 11, split 280 to the laptop, 16.5 downstream, 18 to the dock) under the adapter's 330 W line with the published 370.5 W ghosted past it, and the cable as a bundle of tunnels (96 Gb/s of displays, 10.8 PCIe, 2.5 Ethernet, 0.5 USB) inside lanes that flip from 80/80 to 120/40 when the third display arrives | Visual | P2 | Proposed | M | 2026-12-13 | [spec](DCI-276-sd25tb5-dockview-watt-widths-and-tunnel-bundle.md) |
+| DCI-277 | PowerEdge R5715 twin: the 2U one-socket box Dell tested as a backup target with twelve 20 TB drives in RAID 6, where the cheapest 8-core processor is enough and the disks set every clock: a night's new data lands in about 13 minutes, a 1 TB restore takes about an hour, and checking every stored chunk takes about a week (estimates) | New product | P2 | Proposed | L | 2026-12-13 | [spec](DCI-277-poweredge-r5715-backup-box-the-disks-set-the-clock.md) |
+| DCI-278 | Why a hard-drive backup store verifies about eight times slower than it streams: a positioning-time model for a 7,200 rpm drive (square-root seek curve, rotation, zoned transfer rate, shortest-positioning-time-first queueing) and a fork-join model of chunk reads across RAID 6 strips, which derives the ME5 twin's flat 80 IOPS from first principles and finds that a 2 MiB chunk store on twelve 20 TB drives verifies at about 236 MB/s with 64 KiB strips against 1.96 GB/s streaming, and that a 1 MiB strip more than doubles it (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 600k tokens) | 2026-12-13 | [spec](DCI-278-hdd-positioning-model-chunk-reads-on-raid6.md) |
+| DCI-279 | Where DellProMaxGB300's 240-second model load comes from: 480 GB in 240 s is 2.0 GB/s, a page-fault loader's pace rather than the drives' (one Gen4 x4 drive reads it in about 69 s, four striped in about 17 s, estimates), so the twin names the loader and the drive layout as inputs, keeps 240 s as the default, and shows that with a parallel reader the 90 s boot, not the load, is the longest wait before the first token | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-279-gb300-where-the-240-second-map-comes-from.md) |
+| DCI-280 | Draw the seed and the nightly slug on DellPowerScaleAzure's HybridView: the WAN link as a 10 Gb/s pipe filled to the 8 Gb/s replication gets (2 Gb/s hatched as left to everything else), a 108 TB gauge on the Azure namespace that fills to 50 % at hour 15 and 100 % at hour 30, the nightly 2.16 TB drawn as a 36-minute slug on a 24-hour ring, and a lock on the Azure copy while it is read-only | Visual | P2 | Proposed | M | 2026-12-13 | [spec](DCI-280-powerscale-azure-hybridview-the-pipe-and-the-seed.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -305,10 +310,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 275 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 280 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
-`15ddf9c5` partly built; see the status note of 2026-12-12) and 131
-Approved. Nothing is Proposed, Suspended or Declined.
+`15ddf9c5` partly built; see the status note of 2026-12-12), 131
+Approved and 5 Proposed (DCI-276 to DCI-280). Nothing is Suspended or
+Declined.
 
 ## Next to build
 
@@ -549,6 +555,11 @@ built at once.
 - **DCI-273 (Approved):** read Intel's ATX 3.1 design guide excursion section and PCIe CEM 5.1's card table, then write `DellProMaxTowerT2/backend/app/spikes.py` with the trip curve, train peak and droop bound, checked against a simulated filter (500 W row: 1.64× at 10 ms, 7.73× at 0.1 ms).
 - **DCI-274 (Approved):** write `DellPowerEdgeR570/backend/app/bounds.py` (volume and big-item bounds) with a test that `serversAboveBound` is 0 on all 36 scenarios and positive on a constructed counterexample.
 - **DCI-275 (Approved):** read the 80 PLUS programme's requirements table for five grades at three inputs, write `twinkit/psu.py`, then port the eight twins' curves and settle PhysicsClient's label and the 94 % full-load point in PhysicsCompute and PhysicsXR.
+- **DCI-276 (Proposed):** write `DellThunderboltDock/frontend/src/budgets.ts` with the step 8, 9 and 11 cases pinned (adapter 314.5 = 280 + 16.5 + 18, lanes 2 then 3 down), pass the current state into `DockView`, then draw the watt-width connectors, the 330 W bar with the 370.5 W ghost, and the four-lane tunnel tube.
+- **DCI-277 (Proposed):** read the Proxmox Backup Server chunk docs and the PERC 12 guide's strip sizes, then scaffold `DellPowerEdgeR5715` from dell.com's facts with `clocks.py` pinning ingest about 13 min, restore and verify from DCI-278's scratch table, and `cpuBoundStages` 0 for all four processors.
+- **DCI-278 (Proposed):** read two 20 TB-class drive datasheets, then write `twinkit/hdd.py` (8/15 mean-seek closed form, zoned rate, seeded SPTF simulation) and `twinkit/stripe.py` (fork-join chunk reads, 236 MB/s at 2 MiB / 64 KiB / 16 readers within 10 %), then derive PhysicsME5's 80 IOPS with its golden unchanged.
+- **DCI-279 (Proposed):** look for the drive model in Dell's GB300 documents, then write `DellProMaxGB300/backend/app/load.py` with the default pinned to today's 240 s, and add the `loader`, `layout` and `dropAfterCopy` inputs with the golden trace unchanged.
+- **DCI-280 (Proposed):** write `DellPowerScaleAzure/frontend/src/replicationGlyphs.ts` with the step 5 to 8 cases pinned (seed 0.5 at 15 h, 1.0 at 30 h, slug 0.025 of a day), then draw the pipe, seed gauge, day ring and lock in `HybridView`.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -556,6 +567,35 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-13 12:00 ET slot, fifty-sixth batch (DCI-276 to DCI-280).**
+  Started from the channel because the scheduled 12:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. John's only new message is the
+  approval of DCI-246 to DCI-275, already applied in `8bc2bb5`; no other
+  status or priority changes. New, all Proposed: DCI-276 (Visual, watt
+  widths and a tunnel bundle on DellThunderboltDock's DockView, numbers
+  from running the unchanged engine), DCI-277 (New product, PowerEdge
+  R5715, read on dell.com's R5715 product page and Dell's InfoHub
+  article on the R4715 and R5715, launched March 2026; Dell's own test
+  is Proxmox Backup Server on twelve 20 TB drives in RAID 6), DCI-278
+  (Intelligence, Deep reasoning, a hard-drive positioning model and
+  fork-join chunk reads on RAID 6; every figure from a scratch
+  implementation, drive constants marked as estimates), DCI-279
+  (Intelligence, where DellProMaxGB300's 240 s model load comes from;
+  drive read rate an estimate, the default trace unchanged) and DCI-280
+  (Visual, the seed and nightly transfer on DellPowerScaleAzure's
+  HybridView). Considered and dropped: the PowerEdge R4715 as the new
+  product (it is the R6715's 1U one-socket EPYC 9005 lesson again, and
+  DCI-137 and DCI-242 already teach memory channels), the PowerEdge
+  XR4000 (its US product page did not open, so it could not be
+  confirmed as current), a lane strip on NvidiaGSync's ChainView
+  (FrameCounters' `Lanes` already draws tears and waits), a fourth
+  display through DSC on the dock (DCI-202 covers DSC), and a G-SYNC
+  stutter measure (the result hinges on how a game times its frames,
+  which the twin does not model). 280 items: 53 Implemented, 91 In
+  progress, 131 Approved, 5 Proposed.
 
 - **2026-12-13, John's approval of DCI-246 to DCI-275.** John wrote
   "Approve all improvements that haven't been approved so far" in the
