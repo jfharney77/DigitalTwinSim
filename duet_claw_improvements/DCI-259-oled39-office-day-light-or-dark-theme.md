@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -120,3 +120,7 @@ emission model, one endpoint and one page section.
   `DellAlienwareOLED39/backend/app/engine.py` at `add-ai-factory-twins`
   (`5f368ec`); the table is this item's computation with the twin's
   limiter re-implemented; the office pictures are assumptions.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

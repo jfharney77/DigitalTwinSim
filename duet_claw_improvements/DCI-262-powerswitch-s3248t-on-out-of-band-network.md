@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-13
 
@@ -174,3 +174,7 @@ key figures.
 - 2026-12-13: Proposed (00:00 ET slot). Figures read on dell.com (product
   page and Dell blog, stored copies retrieved 2026-12-03 and 2026-12-05).
   Not modelled on `main` or `add-ai-factory-twins` (`5f368ec`).
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

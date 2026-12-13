@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence (**Deep reasoning**)
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~300k to 600k tokens: deriving and checking the RLC closed forms, the trip-and-delay algebra, a sensitivity study over C, L, R and delay, an independent ODE check, and careful sourcing of what NVIDIA and OCP say about protection)
 - **Added:** 2026-12-12
 
@@ -230,3 +230,7 @@ Token-heavy because of the derivations and checks.
   catalog states it. All circuit values and breaker timings are
   estimates; the tables come from a deterministic scratch integration
   checked against the closed form.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -131,3 +131,7 @@ estimates labelled and not implying NVIDIA's buffer sizes.
   `add-ai-factory-twins` `5f368ec`; the 4.9 ns/m propagation, 200 ns
   processing time, 96 KB buffer and link lengths are this item's
   estimates; every table value is this item's own arithmetic.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

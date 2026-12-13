@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~300k to 600k tokens)
 - **Added:** 2026-12-13
 
@@ -263,3 +263,7 @@ public are where the reasoning goes (about 300k to 600k tokens).
   `NvidiaVeraRubinNVL72` at `add-ai-factory-twins` (`5f368ec`). All rates
   are estimates; tables from a deterministic scratch calculation of the
   model above.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

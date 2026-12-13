@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -130,3 +130,7 @@ forms, a small grid panel and tests.
 - 2026-12-13: Proposed (04:00 ET slot). Constants read from
   `DellPowerEdgeXE9785L/backend/app/engine.py` at `add-ai-factory-twins`
   (`5f368ec`); times from a scratch calculation of the formulas above.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

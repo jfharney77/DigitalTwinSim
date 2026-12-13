@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -144,3 +144,7 @@ twin's own tie-breaking order.
   share order, first fit, 150 W base, one supply's rating) over the 36
   scenarios in `presets.py` at `add-ai-factory-twins` (`5f368ec`); to be
   confirmed against the engine's own output when built.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

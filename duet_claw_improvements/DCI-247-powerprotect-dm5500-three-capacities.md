@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-12
 
@@ -159,3 +159,7 @@ twin needs.
   Installation Guide "DM5500 storage capacity" and Release Notes
   "Product description") on 2026-12-12; ratios and per-TB cache are
   this item's own arithmetic.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

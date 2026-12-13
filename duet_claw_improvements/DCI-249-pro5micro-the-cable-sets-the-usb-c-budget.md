@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -142,3 +142,7 @@ rating becomes a function of the supply and cable.
   tolerance are this item's working figures from the USB specifications,
   to be confirmed in step 1; every table value is this item's own
   arithmetic.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

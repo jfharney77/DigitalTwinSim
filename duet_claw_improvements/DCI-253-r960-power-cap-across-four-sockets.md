@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~300k to 600k tokens)
 - **Added:** 2026-12-12
 
@@ -185,3 +185,7 @@ small.
   (`5f368ec`); the model, proofs and tables are this item's own work, from
   a deterministic scratch computation; every power and timing constant is
   an estimate.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

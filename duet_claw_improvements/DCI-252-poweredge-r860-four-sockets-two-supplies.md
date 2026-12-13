@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-12
 
@@ -154,3 +154,7 @@ which the build model depends on.
   Manual's PSU and environmental pages, stored copies); the R960 and T560
   patterns read on `add-ai-factory-twins` (`5f368ec`); the redundancy
   framing is this item's.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

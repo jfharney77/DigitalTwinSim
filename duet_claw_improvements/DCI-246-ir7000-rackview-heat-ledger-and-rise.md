@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -131,3 +131,7 @@ already exists. Most of the time is layout, keeping ribbons readable at
   from `DellIR7000/backend/app/engine.py` on `add-ai-factory-twins`
   `5f368ec`; the coolant figure from the README and `pagecopy.py`; the
   shares and rises are this item's own arithmetic.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

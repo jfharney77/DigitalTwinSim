@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-13
 
@@ -163,3 +163,7 @@ lines and the link arithmetic is closed form.
   dell.com US product page (stored copy retrieved 2026-12-13). Angles,
   PPD and link rates computed with a scratch script from the formulas
   above.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

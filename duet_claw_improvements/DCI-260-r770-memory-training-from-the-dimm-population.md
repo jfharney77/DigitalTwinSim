@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -122,3 +122,7 @@ the engine's later timestamps, an endpoint query and a picker.
   `DellPowerEdgeR770/backend/app/engine.py` at `add-ai-factory-twins`
   (`5f368ec`); T_fixed, t_rank and T_fast are estimates fitted to the
   trace's 120 s; the yearly figures are this item's arithmetic.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

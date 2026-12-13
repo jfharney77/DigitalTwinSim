@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-12
 
@@ -130,3 +130,7 @@ syncing the cursor.
   `DellPowerEdgeR770/backend/app/engine.py` at `add-ai-factory-twins`
   (`5f368ec`); the 18-second and 90-second figures are this item's
   arithmetic on them.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

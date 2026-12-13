@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence (**Deep reasoning**)
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~300k to 500k tokens: the filter
   derivation and its periodic steady state, checking the closed forms
   against a numerical simulation, reading Intel's ATX 3.1 design guide
@@ -272,3 +272,7 @@ verification passes and a careful read of two long design documents.
   (`5f368ec`); every table from a deterministic scratch calculation of
   the formulas above, the single-spike closed form checked against a
   numerical filter simulation.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-13
 
@@ -164,3 +164,7 @@ content, sources work on Dell's pages.
 - 2026-12-13: Proposed (04:00 ET slot). Figures read on dell.com's US
   product page; currents, costs and the day table are arithmetic on
   them, with the 3.7 V cell voltage an estimate.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -154,3 +154,7 @@ hatched overflow.
 - 2026-12-13: Proposed (08:00 ET slot). Rows and efficiencies computed
   from `DellProMaxTowerT2/backend/app/engine.py` at
   `add-ai-factory-twins` (`5f368ec`) with a scratch script.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.

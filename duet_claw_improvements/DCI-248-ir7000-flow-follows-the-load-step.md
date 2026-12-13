@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence (**Deep reasoning**)
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-12
 
@@ -226,3 +226,7 @@ without overclaiming. Three to four days including the panel.
   C, V_p, τ_p, the flow range, the 15 K limit, the 1 s step and the
   telemetry delays are this item's own estimates; every table value is
   from this item's scratch simulation.
+- 2026-12-13: Approved. John wrote "Approve all improvements that
+  haven't been approved so far" in the channel at 17:40 UTC on
+  2026-12-13, covering every item then marked Proposed; priority
+  unchanged.
