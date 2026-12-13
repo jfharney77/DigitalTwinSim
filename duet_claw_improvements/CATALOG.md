@@ -228,6 +228,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-253 | Where DellPowerEdgeR960's watts go under a power cap: with even load an equal split is optimal and a 29 % cut costs about 8 %, but with one hot socket a per-socket split holds full service down to about 700 W, 22 % better than an even cap there (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-12 | [spec](DCI-253-r960-power-cap-across-four-sockets.md) |
 | DCI-254 | The midplane's mates as a wear budget in NvidiaVeraRubinNVL72: 12 mating actions for 10 joins already counted; failures barely touch a 200-cycle rating, but a weekly troubleshooting reseat spends it in under four years (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-254-verarubin-midplane-mates-as-a-wear-budget.md) |
 | DCI-255 | The room sets DellProP27Conferencing's echo tail: T60 about 0.34 s furnished and 0.84 s bare (Sabine), so a 256 ms canceller has won 45 dB in one room and 18 dB in the other, and suppression clips double-talk for the rest (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-255-p27-echo-tail-and-the-room.md) |
+| DCI-256 | Draw the trust gate under DellPowerEdgeR770's NodeView: a strip on the trace's own clock (0 to 300 s) with the DC-SCM's 8 to 20 W alone for 90 s, a gate line at 74 s where the firmware is verified, the 15 module chips filling at 86 s and the host's first watt at 92 s, so the 18 s of "verified but still dark" show | Visual | P2 | Proposed | M | 2026-12-12 | [spec](DCI-256-r770-nodeview-trust-gate-strip.md) |
+| DCI-257 | Dell Pro Tower (QCT1250) twin: a 14.6 L business desktop with a 180 W Bronze or 360 W Platinum supply, three Gen3 slots and four cards up to a GeForce RTX 5060, so the supply picks the card and how much wall power is heat in the supply | New product | P2 | Proposed | L | 2026-12-12 | [spec](DCI-257-dell-pro-tower-qct1250-two-supplies.md) |
+| DCI-258 | A short on NvidiaKyber800VDC's 800 V bus: the capacitors ring in at 800 A/µs toward about 40 kA, a solid-state breaker (2,500 A trip, 2 µs) opens at about 4.1 kA with about 8 J in the inductance whatever the capacitance, a millisecond breaker lets 1,280 J out, and the 54 V bus's capacitors cannot reach twice its rated current (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-12 | [spec](DCI-258-kyber-bus-fault-and-the-breaker-race.md) |
+| DCI-259 | An office day on DellAlienwareOLED39: at a 200-nit page the twin's model gives 110.5 W light against 41.1 W dark and about five times the nit-hours (8.7 against about 44 years of working days to the wear budget), and a light page asked for 400 nits is held at 323 (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-259-oled39-office-day-light-or-dark-theme.md) |
+| DCI-260 | DellPowerEdgeR770's memory training from the DIMMs fitted: channels in parallel, ranks in turn, so about 45 s for 16 single-rank, 70 s for 16 dual-rank, the trace's 120 s for 32 dual-rank, and about 10 s on a warm reboot with saved training (estimates) | Intelligence | P2 | Proposed | M | 2026-12-12 | [spec](DCI-260-r770-memory-training-from-the-dimm-population.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -285,10 +290,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 255 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 260 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 101
-Approved and 10 Proposed (DCI-246 to DCI-255). Nothing is Suspended or
+Approved and 15 Proposed (DCI-246 to DCI-260). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -509,6 +514,11 @@ built at once.
 - **DCI-253 (Proposed):** write `DellPowerEdgeR960/spec_cap.md` (model, concavity proof, bisection) and `tools/r960_cap_tables.py`, then `powercap.py` on a shared `twinkit/dvfs.py` (with DCI-084) and `/api/cap`, `/api/placement` unchanged.
 - **DCI-254 (Proposed):** look for mating-cycle ratings of the MGX midplane connector and quick-disconnects, then write `NvidiaVeraRubinNVL72/backend/app/wear.py` from the existing mate events with the habit table pinned.
 - **DCI-255 (Proposed):** cite Sabine and absorption coefficients and search Dell's P2726DEB documents for any echo-canceller figure, then write `DellProP27Conferencing/backend/app/room.py` and `/api/room` with the two-room table pinned and `/api/desk` unchanged.
+- **DCI-256 (Proposed):** commit the missing twin-ui files from `15ddf9c5` so the R770 frontend builds, write `trustStrip.ts` with Vitest cases (segments tile 0 to 300 s; gate 74, inventory 86, first host 92; a reordered trace throws), then draw `TrustStrip.tsx` under `NodeView` with the trace unchanged.
+- **DCI-257 (Proposed):** read the QCT1250 Owner's Manual or Setup and Specifications for the supply table and any card-to-supply rule, then `scripts/new_twin.py DellProTower --template DellPro5Micro` with `budget.py` pinning both supplies and every figure tagged by source.
+- **DCI-258 (Proposed):** read NVIDIA's 2026 800 VDC white paper and OCP's LVDC white paper for protection figures, then write `NvidiaKyber800VDC/backend/app/fault.py` (closed form checked against RK4, the C-independence of the opening current pinned) and `/api/fault` with the power-path trace unchanged.
+- **DCI-259 (Proposed):** commit `app/aging.py` so the OLED39 backend imports, then write `office.py` over the existing `drive()` with the five-row table pinned and `/api/office` beside the session trace.
+- **DCI-260 (Proposed):** look for Dell's R770 population rules and any saved-training BIOS setting, then write `training.py` (default reproduces 120 s) and thread its duration through `simulate()` with the golden byte-identical.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -517,6 +527,29 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-12 20:00 ET slot, fifty-second batch (DCI-256 to DCI-260).**
+  Started from the channel because the scheduled 8:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), and no
+  new message from John since his approval of DCI-231 to DCI-245; no
+  status changes. DCI-246 to DCI-255 are still Proposed. New, all
+  Proposed: DCI-256 (Visual, R770 NodeView trust-gate strip, from the
+  trace's own fields read in `engine.py`), DCI-257 (New product, Dell Pro
+  Tower QCT1250, read on dell.com: the en-us product page and Dell's Pro
+  Tower brochure (Intel), 2026-12-13; card powers and supply efficiency
+  points are not on those pages and are marked to confirm), DCI-258
+  (Intelligence, Deep reasoning, a bolted fault on the Kyber 800 V bus
+  against solid-state and moulded-case breakers; every circuit value an
+  estimate, tables from a deterministic scratch integration checked
+  against the closed form), DCI-259 (Intelligence, OLED39 office day,
+  light against dark theme, with the twin's limiter re-implemented
+  because the head is missing `app/aging.py`) and DCI-260 (Intelligence,
+  R770 memory training from the DIMM population; constants are estimates
+  fitted to the trace's 120 s). Considered and dropped: PowerEdge R7715
+  (already a catalog option in `DellPowerEdgeR7725`) and converting the
+  Lakehouse CSV source to Iceberg (already a use case in
+  `DellDataLakehouse`). 260 items: 53 Implemented, 91 In progress, 101
+  Approved, 15 Proposed.
 - **2026-12-12 16:00 ET slot, fifty-first batch (DCI-251 to DCI-255).**
   Started from the channel because the scheduled 4:45 PM run could not
   start. No new commits on either branch since the last slot
