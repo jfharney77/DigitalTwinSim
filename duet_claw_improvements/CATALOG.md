@@ -278,6 +278,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-303 | Prefill in NvidiaTriton's in-flight batching, chunked or split: a 5.6 ms decode step hides about 175 prompt tokens of arithmetic, so prompts up to about 1,900 tokens cost nothing at full decode load; at 4,096 tokens one GPU doing both serves 8.0 requests/s at a 15.1 ms token gap, a split pool 5.0 per GPU at 10.1 ms, so splitting buys the token gap, not throughput (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-303-triton-prefill-chunked-or-split.md) |
 | DCI-304 | Fix the source, not the query, in DellDataLakehouse: rewriting the CSV `returns` table once as Iceberg partitioned by reason cuts it from 90 GB to about 0.5 GB a query, the query from 138.3 to about 48.8 GB and 70.5 to about 27.6 s, and pays back on the second run (estimates) | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-304-lakehouse-rewrite-the-csv-table.md) |
 | DCI-305 | One laptop charge model in twinkit, in pack-relative rates: PhysicsClient and DellAlienware push a fixed 90 W into any ExpressCharge pack, so a 68 Wh pack reaches 80 % in about 36 minutes instead of Dell's "about an hour"; one CC/CV model fitted to Dell's two stated points fixes both and serves the new laptop twins | Other | P2 | Proposed | M | 2026-12-14 | [spec](DCI-305-twinkit-charge-model-in-c-rate.md) |
+| DCI-306 | Draw the addresses the slot keeps on DellPowerEdgeMX7000's ChassisView: a four-line address card on every slot lane (two virtual MACs, two virtual WWPNs), lit while the fabrics see them and hollow while the bay is empty, with the replacement sled's own factory addresses drawn struck through under slot 3 | Visual | P2 | Proposed | M | 2026-12-14 | [spec](DCI-306-mx7000-chassisview-slot-address-cards.md) |
+| DCI-307 | Dell Pro Compact Silent Keyboard and Mouse (KM555) twin: "up to 36 months" is set by the hours the keyboard stays awake, not by typing (37.2 months at 8 h on weekdays, 27.5 left awake all week), while the mouse on one AA reaches 36 months only below about 28 minutes of movement a day and lasts about 12 months at two hours (estimates) | New product | P2 | Proposed | L | 2026-12-14 | [spec](DCI-307-dell-pro-km555-keyboard-and-mouse-battery-years.md) |
+| DCI-308 | A rate controller for NvidiaGeForceNOW on a changing path: detect the drop from queue delay (8 ms, false alarms about one in 263 s at 2 ms jitter), back off to 0.75 of the measured rate (10 late frames instead of the twin's 38), and climb back in steps bounded by the slack, so a path that stays bad loses no frames where jumping back to 4K loses 230 to 430 in 10 s (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-308-geforce-now-rate-control-detect-back-off-climb.md) |
+| DCI-309 | What DellAlienwareArea51's fans can really push: fan curves and filter resistance put full speed at about 6.8 Pa and 313 CFM instead of 16 Pa and 480, the 770 W exhaust rise at about 4.3 K instead of 2.8 K and about 7.1 K with loaded filters, while both layouts stay positive (estimates) | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-309-area51-fan-curves-and-filling-filters.md) |
+| DCI-310 | Retire the last port collision: DellPowerMax and DellPowerSwitchE3200 both serve on :8005 and :5178; move the E3200 to the next free pair and empty `knownCollisions` | Other | P2 | Proposed | S | 2026-12-14 | [spec](DCI-310-retire-the-powermax-e3200-port-collision.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -335,10 +340,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 305 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 310 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 30 Proposed (DCI-276 to DCI-305). Nothing is Suspended or
+Approved and 35 Proposed (DCI-276 to DCI-310). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -610,6 +615,11 @@ built at once.
 - **DCI-303 (Proposed):** land DCI-234 and `app/generate.py` first, re-read NVIDIA's H100 page for dense BF16 and TensorRT-LLM's chunked-context docs, then write `NvidiaTriton/spec_prefill.md` and `tools/triton_prefill_tables.py`, and `app/prefill.py` with the five-row table pinned within 1 % and checked against a seeded event simulation.
 - **DCI-304 (Proposed):** add `RETURNS_ICEBERG` and `simulate(returns=...)` to DellDataLakehouse with the CSV golden byte-identical, then write `rewrite.py` with 0.48 GB, 48.80 GB, 27.6 s and a payback of 1.2 queries pinned, and the switch in `QueryControls`.
 - **DCI-305 (Proposed):** re-read Dell KB 000123069's two charge-mode figures, write `twinkit/charge.py` (CC in C-rates, exponential CV to the termination fraction) with the 60-minute and 20-minute points pinned for every pack in `BATTERY_WH`, then port DellAlienware and PhysicsClient with a regression note for each changed golden.
+- **DCI-306 (Proposed):** add `reserved`, `factory` and `profile_on_sled` to DellPowerEdgeMX7000's replace response (goldens otherwise unchanged), write `frontend/src/addressCard.ts` with Vitest cases (slot 3 held at the empty step, ghost `f4:02:70:06:46:01`.. while undeployed, same four strings as step 0 at SAN boot), then draw the cards, ghost and fabric ties in `ChassisView`.
+- **DCI-307 (Proposed):** re-read the KM555 page on dell.com live and find the 36-month footnote's usage basis in Dell's user guide, then scaffold `DellProKM555` with `scripts/new_twin.py` and write `cells.py` and `load.py` with 37.2 / 36.3 / 27.5 / 19.8 keyboard months and 50.6 / 34.8 / 21.5 / 12.1 mouse months pinned.
+- **DCI-308 (Proposed):** write `NvidiaGeForceNOW/spec_ratecontrol.md` and `tools/geforce_now_rate_tables.py`, then `app/ratecontrol.py` whose first test reproduces the twin's 9 and 38 late frames, with the closed-form onset count checked against the event model and the overshoot rule proved or refuted over lags of 10 to 40 ms.
+- **DCI-309 (Proposed):** look for P-Q curves of the three fan sizes, then add `p_max_pa`, `filter_r` and `solve_case` to DellAlienwareArea51 with 6.8 Pa / 313 CFM, 2.5 Pa / 191 CFM and 0.61 Pa / 94 CFM pinned, and regenerate goldens with a regression note (before DCI-181 draws the old numbers).
+- **DCI-310 (Proposed):** take the next free pair from `allocate_ports` for DellPowerSwitchE3200, update its start script, Vite config and `ports.json`, regenerate the derived JSON files, empty `knownCollisions` and tighten `test_ports_registry`.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -618,6 +628,34 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-14 12:00 ET slot, sixty-second batch (DCI-306 to DCI-310).**
+  Started from the channel because the scheduled 12:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John since
+  his approval of DCI-246 to DCI-275 (applied in `8bc2bb5`); DCI-276 to
+  DCI-305 stay Proposed, and DCI-106 is still first to build. New, all
+  Proposed: DCI-306 (Visual, DellPowerEdgeMX7000's `ChassisView`;
+  addresses from the twin's `pool_identities` and `factory_identities`),
+  DCI-307 (New product, Dell Pro Compact Silent Keyboard and Mouse KM555;
+  read on dell.com's US page, stored copy of 2026-10-05: $34.99, 2 x AAA
+  and 1 x AA, "up to 36 months", RF 2.4 GHz and Bluetooth 5.1, up to 4,020
+  DPI; the page's "up to 64 %" recycled plastic differs from its table's
+  70 % and 54 %, noted; cell capacities and currents are estimates),
+  DCI-308 (Intelligence, Deep reasoning, rate control in NvidiaGeForceNOW;
+  a frame-level model that reproduces the twin's 9 and 38 late frames,
+  then a closed-form onset count, a jitter threshold table and a climb
+  rule bounded by the slack; lag and jitter are estimates), DCI-309
+  (Intelligence, DellAlienwareArea51 fan curves and filters; fan pressure
+  limits and filter resistance are estimates) and DCI-310 (Other, the one
+  remaining `knownCollisions` entry in `ports.json`). Considered and
+  dropped: the Dell Pro 24 Plus USB-C Hub Monitor P2425HE (its
+  DisplayPort-lane arithmetic is close to DCI-202's), an RTX 5090 boost
+  clock and leakage model (close to DCI-001, DCI-173 and DCI-198), an
+  MX7000 spares model (close to DCI-074 and DCI-263) and drawing pin
+  currents on the RTX 5090's `CardView` (part of DCI-168). None of the five
+  duplicates an existing item, `TWIN_IMPROVEMENTS.md` or
+  `future_enhancements/`.
 - **2026-12-14 08:00 ET slot, sixty-first batch (DCI-301 to DCI-305).**
   Started from the channel because the scheduled 8:45 AM run could not
   start. No new commits on either branch since the last slot
