@@ -263,6 +263,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-288 | Corrosion life in PhysicsXR: Dell's ISA-71 Class G1 limits, the board's own humidity from the inlet and the server's heat, and a lognormal lifetime, so a spare left off in a humid cabinet corrodes about 37 times faster than a running one and a G2 site loses about 14 % of boards in five years (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-13 | [spec](DCI-288-xr-corrosion-humidity-and-the-server-left-off.md) |
 | DCI-289 | How far the desktop can be from a DellThinClient desk: the 28 ms keystroke round trip as about 20 ms of fixed work and 8 ms of fibre (about 530 km), a 50 ms budget reaching about 1,670 km, and 30 fps costing about 530 km of reach (estimates) | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-289-thinclient-how-far-the-desktop-can-be.md) |
 | DCI-290 | Fingers, tries and the false-accept budget in DellSafeID: Microsoft's FAR limits times fingers enrolled times tries allowed (ten fingers, five tries, small sensor: about 1 in 1,000, worse than a four-digit PIN), and bad-finger days setting the PIN fallbacks | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-290-safeid-fingers-tries-and-the-false-accept-budget.md) |
+| DCI-291 | Per-link loads and pause marks on DellPowerSwitchSN6000's FabricView: eight leaf-spine links drawn by load (leaf 2 to spine 1 at 98 % in the congestion step), with the pause frames shown on the links that sent them | Visual | P2 | Proposed | M | 2026-12-14 | [spec](DCI-291-sn6000-fabricview-link-loads-and-pause-marks.md) |
+| DCI-292 | Dell Pro Max 14 Premium (MA14250) in PhysicsClient: a 7 % smaller, thinner shell than the Pro Max 14 caps the watts, so the wider RTX PRO 2000 beats the RTX PRO 1000 by about 17 % at the same power | New product | P2 | Proposed | L | 2026-12-14 | [spec](DCI-292-dell-pro-max-14-premium-shell-sets-the-watts.md) |
+| DCI-293 | The reorder timeout for packet spraying on the SN6000 fabric: skew quantiles from link loads, the timeout that must outlast a pause, and goodput for go-back-N against selective repeat | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-293-sn6000-spraying-reorder-timeout.md) |
+| DCI-294 | Weekly cleaning and Retention Lock overhang in PhysicsDataDomain: a weekly clean adds about 0.3 TB of peak on a branch DD3410, and a lock that outlives retention with no delete retry fills it in about 1.7 years | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-294-datadomain-weekly-clean-and-lock-overhang.md) |
+| DCI-295 | When the utility asks PhysicsAIFactory to shed load: a 20 % cut through the clock costs about 7 % of the hour's tokens, against 23 % plus restarts if GPUs are paused | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-295-aifactory-utility-curtailment.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -320,10 +325,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 290 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 295 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 15 Proposed (DCI-276 to DCI-290). Nothing is Suspended or
+Approved and 20 Proposed (DCI-276 to DCI-295). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -580,6 +585,11 @@ built at once.
 - **DCI-288 (Proposed):** read ANSI/ISA-71.04-2013's silver class limits and one field study of silver creep corrosion, then write `twinkit/corrosion.py` (Magnus board RH, rate ratio, lognormal loss) with both tables pinned and the 37× off-against-running ratio, before PhysicsXR's environment fields.
 - **DCI-289 (Proposed):** read the HDX, Blast and RDP guides for encode and frame defaults, then write `DellThinClient/backend/app/latency.py` with the reach table pinned and the trace's 28 ms reproduced from a default distance.
 - **DCI-290 (Proposed):** find Windows Hello's fingerprint attempt limit and Dell's ControlVault sensor class, then write `DellSafeID/backend/app/biometrics.py` with both tables pinned (1 in 1,000 for ten fingers and five tries on a small sensor; 12.5 fallbacks a day clustered).
+- **DCI-291 (Proposed):** add `link_load_percent` and `paused_links` to DellPowerSwitchSN6000's FabricState with the closure test (loads sum to fabric Tb/s within 0.5), then write `frontend/src/linkLoads.ts` with Vitest cases and draw the eight links by load in FabricView.
+- **DCI-292 (Proposed):** finish DCI-157's Pro Max 14 first, then add `shell_area_mm2` and `gpu_cores` to PhysicsClient and the three MA14250 presets from the dell.com and NVIDIA pages, with the "same watts, wider chip" scenario pinned at 1.17 ± 0.03.
+- **DCI-293 (Proposed):** write `tools/spray_check.py` (event simulation of eight sprayed paths) and check the closed-form skew quantiles against it before writing `twinkit/spray.py` and the new FabricState fields.
+- **DCI-294 (Proposed):** add the cleaner schedule and lock fields to PhysicsDataDomain with every golden unchanged, then pin the three cases (weekly peak 6.42 TB, lock with retry 6.84 TB, no retry full in about 629 days).
+- **DCI-295 (Proposed):** land DCI-084's missing `dvfs.py` and `ser.py`, then add the `curtail` event with notice and method and pin the clock table (20 % cut: clock 0.902, 7.1 % tokens lost).
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -588,6 +598,26 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-14 00:00 ET slot, fifty-ninth batch (DCI-291 to DCI-295).**
+  Started from the channel because the scheduled 12:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John since
+  his approval of DCI-246 to DCI-275 (applied in `8bc2bb5`); DCI-276 to
+  DCI-290 stay Proposed, and DCI-106 is still first to build. New, all
+  Proposed: DCI-291 (Visual, DellPowerSwitchSN6000's FabricView; trace
+  values from running the engine, per-link splits are estimates that
+  close on its fabric totals), DCI-292 (New product, Dell Pro Max 14
+  Premium MA14250, read on dell.com's US page, stored copy of 2026-12-09,
+  with NVIDIA's RTX PRO Blackwell laptop compare page for the GPU power
+  ranges and core counts; the 1.17 ratio is from the twin's own power law),
+  DCI-293 (Intelligence, Deep reasoning, spraying reorder timeout; PFC
+  pause quanta and go-back-N goodput from PhysicsFabric's MODEL.md, every
+  other constant an estimate), DCI-294 (Intelligence, PhysicsDataDomain;
+  steady-state figures from running the engine, cleaning cadence from the
+  Dell knowledge-base articles cited in DellPowerProtect's `cleaning.py`)
+  and DCI-295 (Intelligence, PhysicsAIFactory curtailment; table from the
+  engine's own constants, restart time an estimate).
 - **2026-12-13 20:00 ET slot, fifty-eighth batch (DCI-286 to DCI-290).**
   Started from the channel because the scheduled 8:45 PM run could not
   start. No new commits on either branch since the last slot
