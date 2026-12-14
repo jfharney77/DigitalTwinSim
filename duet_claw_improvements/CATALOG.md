@@ -268,6 +268,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-293 | The reorder timeout for packet spraying on the SN6000 fabric: skew quantiles from link loads, the timeout that must outlast a pause, and goodput for go-back-N against selective repeat | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-293-sn6000-spraying-reorder-timeout.md) |
 | DCI-294 | Weekly cleaning and Retention Lock overhang in PhysicsDataDomain: a weekly clean adds about 0.3 TB of peak on a branch DD3410, and a lock that outlives retention with no delete retry fills it in about 1.7 years | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-294-datadomain-weekly-clean-and-lock-overhang.md) |
 | DCI-295 | When the utility asks PhysicsAIFactory to shed load: a 20 % cut through the clock costs about 7 % of the hour's tokens, against 23 % plus restarts if GPUs are paused | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-295-aifactory-utility-curtailment.md) |
+| DCI-296 | Draw Dell's verdict on DellPowerEdgeR6725's ServerView: an inlet ruler with the room's class and the cell's ceiling (the 5 °C a `**` cell takes away hatched), each processor's watts against the store's 240 W heat-sink line, the fan wall tinted by fan tier, and the cold-plate path drawn as "needed" when the cell says Require DLC (the default 9755 order) | Visual | P2 | Proposed | M | 2026-12-14 | [spec](DCI-296-r6725-serverview-verdict-on-the-map.md) |
+| DCI-297 | Dell Pro Precision 7 T1 (PW7T1260) as DellProMaxTowerT2's 15-litre sibling: on the 360 W Platinum supply a 145 W RTX PRO 4000 Blackwell leaves the Core Ultra 9 285 about 125 W of its 182 W turbo, and the 260 W Bronze supply cannot carry that card at all (estimates, with the T2 twin's 90 W platform) | New product | P2 | Proposed | L | 2026-12-14 | [spec](DCI-297-dell-pro-precision-7-t1-the-small-tower-budget.md) |
+| DCI-298 | What a dead fan really costs in PhysicsXR: fan curves against the chassis's resistance, air flowing backwards through the stopped fan, and the starved zone behind it, so one dead fan in the XR8610t sled leaves that zone about 43 % of its air (not the 75 % today's model gives everyone), an empty slot 28 % and a back-flow flap 61 % (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-298-xr-dead-fan-backflow-and-the-starved-socket.md) |
+| DCI-299 | The nearest order Dell's table allows in DellPowerEdgeR6725: rank the changes that clear a Require DLC or Not supported cell by cores, drive bays and room temperature given up, read only from Tables 37 to 44, so the default 9755 is answered with the 9845 (32 more cores, same chassis, HPR Silver, room under 30 °C) | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-299-r6725-the-nearest-order-the-table-allows.md) |
+| DCI-300 | Bringing the rack back after an outage in PhysicsRackPower: every supply's inrush lands at once, so the breaker's instant trip decides how many may start together (k = 3, 2 or 1 for 20, 30 or 50 A a supply on a 16 A phase), per-outlet delays of a second or two clear it, and the boot surge only trips a phase already near 99 % of its rating (estimates) | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-300-rackpower-restart-after-an-outage.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -325,10 +330,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 295 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 300 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 20 Proposed (DCI-276 to DCI-295). Nothing is Suspended or
+Approved and 25 Proposed (DCI-276 to DCI-300). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -590,6 +595,11 @@ built at once.
 - **DCI-293 (Proposed):** write `tools/spray_check.py` (event simulation of eight sprayed paths) and check the closed-form skew quantiles against it before writing `twinkit/spray.py` and the new FabricState fields.
 - **DCI-294 (Proposed):** add the cleaner schedule and lock fields to PhysicsDataDomain with every golden unchanged, then pin the three cases (weekly peak 6.42 TB, lock with retry 6.84 TB, no retry full in about 629 days).
 - **DCI-295 (Proposed):** land DCI-084's missing `dvfs.py` and `ser.py`, then add the `curtail` event with notice and method and pin the clock table (20 % cut: clock 0.902, 7.1 % tokens lost).
+- **DCI-296 (Proposed):** check DCI-110's `twinkit/restrictions.py` has landed, then write `DellPowerEdgeR6725/frontend/src/verdictGlyphs.ts` with its four Vitest cases (default order: coolant "needed", 260 W over the 240 W line) and draw the ruler, CPU bars, fan tint and dashed coolant path in `ServerView`, unchanged when no verdict is passed.
+- **DCI-297 (Proposed):** read the PW7T1260 owner's manual on dell.com for the 260 W and 360 W supplies and the card pairing, and NVIDIA's and Intel's pages for the remaining cards and processors, then add `machine: "t1"` to DellProMaxTowerT2 with every T2 golden unchanged and pin the allowance table (270, 125, 170, 25 W at rest 90).
+- **DCI-298 (Proposed):** read a published 40 to 60 mm server-fan curve and Dell's note on back-flow flaps, then write `twinkit/fannetwork.py` (quadratic curve, network, Newton with bisection fallback) with the six-row share table pinned within one point, behind PhysicsXR's `airflow_model = "network"` with every golden unchanged.
+- **DCI-299 (Proposed):** check DCI-110's file has landed, then write `DellPowerEdgeR6725/backend/app/nearest.py` (432-order enumeration, lexicographic cost) with the default order's first moves pinned (9845 and 9745 in 10x25, HPR Silver, 30 °C) and the property test against `verdict()`.
+- **DCI-300 (Proposed):** read the per-supply inrush figure in the preset servers' Dell manuals and APC's outlet power-on delay, then add `PowerOnProfile`, `on_delay_s` and `plan_restart` to PhysicsRackPower with every golden unchanged and k = 3, 2, 1 pinned.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -598,6 +608,26 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-14 04:00 ET slot, sixtieth batch (DCI-296 to DCI-300).**
+  Started from the channel because the scheduled 4:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John since
+  his approval of DCI-246 to DCI-275 (applied in `8bc2bb5`); DCI-276 to
+  DCI-295 stay Proposed, and DCI-106 is still first to build. New, all
+  Proposed: DCI-296 (Visual, DellPowerEdgeR6725's `ServerView`; verdict
+  cells read from `matrix.py`'s Table 37 rows), DCI-297 (New product, Dell
+  Pro Precision 7 T1 PW7T1260; read on dell.com's US product page, with the
+  260 W Bronze and 360 W Platinum supplies and the card list from a
+  reseller's copy of Dell's data sheet, to be re-read on dell.com because
+  Dell's manual pages refused a fetch; 182 W from intel.com, 145 W from
+  nvidia.com; the allowance table uses the T2 twin's 90 W platform
+  estimate), DCI-298 (Intelligence, Deep reasoning, dead-fan back-flow in
+  PhysicsXR; the share table is from solving the proposed network with
+  normalized estimated constants), DCI-299 (Intelligence, nearest allowed
+  R6725 order; table read from `matrix.py`) and DCI-300 (Intelligence,
+  PhysicsRackPower restart; arithmetic on the twin's own breaker
+  constants, inrush figures left as inputs to read).
 - **2026-12-14 00:00 ET slot, fifty-ninth batch (DCI-291 to DCI-295).**
   Started from the channel because the scheduled 12:45 AM run could not
   start. No new commits on either branch since the last slot
