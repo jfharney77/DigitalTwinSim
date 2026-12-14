@@ -258,6 +258,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-283 | When the cooling stops in DellPowerEdgeR760Thermal's contained aisle: a lumped room model gives the minutes to 35 °C, about 1.7 if only the air took the heat, 7 with the metal, 14 with the coil's water and 51 when the fans and pumps ride the UPS | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-13 | [spec](DCI-283-r760thermal-room-ride-through-when-cooling-stops.md) |
 | DCI-284 | What telemetry streaming costs in DellIDRAC: about 0.8 Mb/s a server at one report a second, under 4 % of a 1 GbE management uplink for 48 servers, while a 1,000-server collector parses 8.6 TB of JSON a day into about 48 GB of samples | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-284-idrac-telemetry-streaming-budget.md) |
 | DCI-285 | Where a DellVxRail rolling upgrade's hours go: evacuate by vMotion, reboot, resync; about 83 minutes for four nodes on 25 GbE with the reboot 72 % of it, so 100 GbE saves only about 9 minutes | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-285-vxrail-rolling-upgrade-where-the-hours-go.md) |
+| DCI-286 | Draw the engine comparison on PhysicsClient's LegTable: tok/s and tok/J bars on each engine's row, the platform's share hatched inside the efficiency bar (about half of the NPU's, under a quarter of the GPU's), and a "beaten by NPU" tag on the CPU row | Visual | P2 | Proposed | M | 2026-12-13 | [spec](DCI-286-physicsclient-legtable-engine-bars-and-the-dominated-row.md) |
+| DCI-287 | Dell Pro 14 Essential (PV14250) in PhysicsClient: sold without a charger and charging only at 27 to 53 W, so chargers above about 65 W buy nothing, a 30 W phone brick reaches 80 % in about 1.8 hours at a desk, and a 55 W turbo burst drains the pack on any charger | New product | P2 | Proposed | L | 2026-12-13 | [spec](DCI-287-dell-pro-14-essential-the-charger-in-the-drawer.md) |
+| DCI-288 | Corrosion life in PhysicsXR: Dell's ISA-71 Class G1 limits, the board's own humidity from the inlet and the server's heat, and a lognormal lifetime, so a spare left off in a humid cabinet corrodes about 37 times faster than a running one and a G2 site loses about 14 % of boards in five years (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-13 | [spec](DCI-288-xr-corrosion-humidity-and-the-server-left-off.md) |
+| DCI-289 | How far the desktop can be from a DellThinClient desk: the 28 ms keystroke round trip as about 20 ms of fixed work and 8 ms of fibre (about 530 km), a 50 ms budget reaching about 1,670 km, and 30 fps costing about 530 km of reach (estimates) | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-289-thinclient-how-far-the-desktop-can-be.md) |
+| DCI-290 | Fingers, tries and the false-accept budget in DellSafeID: Microsoft's FAR limits times fingers enrolled times tries allowed (ten fingers, five tries, small sensor: about 1 in 1,000, worse than a four-digit PIN), and bad-finger days setting the PIN fallbacks | Intelligence | P2 | Proposed | M | 2026-12-13 | [spec](DCI-290-safeid-fingers-tries-and-the-false-accept-budget.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -315,10 +320,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 285 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 290 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 10 Proposed (DCI-276 to DCI-285). Nothing is Suspended or
+Approved and 15 Proposed (DCI-276 to DCI-290). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -570,6 +575,11 @@ built at once.
 - **DCI-283 (Proposed):** commit the missing `twinkit.aisle` first, then write `twinkit/roomthermal.py` (closed form plus integrator, the ride-through table within 2 %), the semi-infinite envelope, and the three-variant chiller-trip scenario.
 - **DCI-284 (Proposed):** read Dell's iDRAC9 telemetry streaming reference for the report list and minimum intervals, then write `DellIDRAC/backend/app/telemetry.py` with the interval table pinned and the budget panel.
 - **DCI-285 (Proposed):** write `DellVxRail/backend/app/upgrade.py` with both tables pinned (3.0 min evacuation, 83.1 min, 72 % reboot share), then the stacked-bar upgrade panel.
+- **DCI-286 (Proposed):** commit the missing `twinkit/fancontrol.py` first, then write `PhysicsClient/frontend/src/legGlyphs.ts` (`barScales`, `platformShare` 0.23 / 0.49 / 0.36, `beatenBy` CPU → NPU) with Vitest cases, add the two bar cells and the tag to `LegTable`, and the `three-engines` scenario.
+- **DCI-287 (Proposed):** open the PV14250 owner's manual PDF for the adapter and battery sections and Dell's USB-C slow-charger article, then add `sink_min_w`/`sink_max_w` to PhysicsClient with every golden unchanged and pin the charge-time table (office load on 30 W: 108 min to 80 %).
+- **DCI-288 (Proposed):** read ANSI/ISA-71.04-2013's silver class limits and one field study of silver creep corrosion, then write `twinkit/corrosion.py` (Magnus board RH, rate ratio, lognormal loss) with both tables pinned and the 37× off-against-running ratio, before PhysicsXR's environment fields.
+- **DCI-289 (Proposed):** read the HDX, Blast and RDP guides for encode and frame defaults, then write `DellThinClient/backend/app/latency.py` with the reach table pinned and the trace's 28 ms reproduced from a default distance.
+- **DCI-290 (Proposed):** find Windows Hello's fingerprint attempt limit and Dell's ControlVault sensor class, then write `DellSafeID/backend/app/biometrics.py` with both tables pinned (1 in 1,000 for ten fingers and five tries on a small sensor; 12.5 fallbacks a day clustered).
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -578,6 +588,29 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-13 20:00 ET slot, fifty-eighth batch (DCI-286 to DCI-290).**
+  Started from the channel because the scheduled 8:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John since
+  his approval of DCI-246 to DCI-275 (applied in `8bc2bb5`); DCI-276 to
+  DCI-285 stay Proposed, and DCI-106 is still first to build. New, all
+  Proposed: DCI-286 (Visual, PhysicsClient's `LegTable`; numbers from
+  running the engine at `5a22ed8`, because `15ddf9c5` is missing
+  `twinkit/fancontrol.py` and the current branch's engine cannot be
+  imported), DCI-287 (New product, Dell Pro 14 Essential PV14250; read on
+  dell.com's UK page, which sells it from £1,022.21 with "This device
+  charges at 27 - 53W" and no charger, while the US page lists it as
+  Unavailable; Intel's page gives the Core 7 150U's 15 W base and 55 W
+  turbo; charge times are estimates from the engine's own rules),
+  DCI-288 (Intelligence, Deep reasoning, corrosion life in PhysicsXR from
+  the XR8000 technical guide's Tables 29 and 30 and its humidity tables;
+  every other constant an estimate, silver class limits above G1 to be
+  re-read from the standard), DCI-289 (Intelligence, DellThinClient's
+  latency budget as distance; all parts estimates) and DCI-290
+  (Intelligence, DellSafeID's false-accept and fallback rates from
+  Microsoft's Windows Hello biometric requirements page; fleet constants
+  estimates).
 - **2026-12-13 16:00 ET slot, fifty-seventh batch (DCI-281 to DCI-285).**
   Started from the channel because the scheduled 4:45 PM run could not
   start. No new commits on either branch since the last slot
