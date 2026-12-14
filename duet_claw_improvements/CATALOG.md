@@ -283,6 +283,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-308 | A rate controller for NvidiaGeForceNOW on a changing path: detect the drop from queue delay (8 ms, false alarms about one in 263 s at 2 ms jitter), back off to 0.75 of the measured rate (10 late frames instead of the twin's 38), and climb back in steps bounded by the slack, so a path that stays bad loses no frames where jumping back to 4K loses 230 to 430 in 10 s (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-308-geforce-now-rate-control-detect-back-off-climb.md) |
 | DCI-309 | What DellAlienwareArea51's fans can really push: fan curves and filter resistance put full speed at about 6.8 Pa and 313 CFM instead of 16 Pa and 480, the 770 W exhaust rise at about 4.3 K instead of 2.8 K and about 7.1 K with loaded filters, while both layouts stay positive (estimates) | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-309-area51-fan-curves-and-filling-filters.md) |
 | DCI-310 | Retire the last port collision: DellPowerMax and DellPowerSwitchE3200 both serve on :8005 and :5178; move the E3200 to the next free pair and empty `knownCollisions` | Other | P2 | Proposed | S | 2026-12-14 | [spec](DCI-310-retire-the-powermax-e3200-port-collision.md) |
+| DCI-311 | Draw the 24 cages and the clock on DellPowerEdgeXR8720t's SledView: every SFP28 cage coloured by its job (18 fronthaul in three sector colours, 2 transport, 4 spare) and lit when its link is up, and a lock ring on the timing block that closes in two halves (SyncE, then PTP) before any sector badge turns "on air" | Visual | P2 | Proposed | M | 2026-12-14 | [spec](DCI-311-xr8720t-sledview-port-cages-and-lock-ring.md) |
+| DCI-312 | Dell S 34 USB-C Monitor (S3425DW) in PhysicsDisplay: the suite's first VA panel, 3,000:1 on axis, and why its 1800R curve matters more than an IPS panel's: at 70 cm the edge is seen 29.6° off axis flat and 18.4° curved, about 1,950:1 there instead of 1,250:1 (estimates) | New product | P2 | Proposed | L | 2026-12-14 | [spec](DCI-312-dell-s34-s3425dw-va-panel-and-the-curve.md) |
+| DCI-313 | Liquid-crystal response from the director equation, in twinkit: a VA panel's 0 → 63 grey takes 100.7 ms without help, one frame of overdrive at 120 Hz lands every rise but no fall into black (255 → 0 keeps 26 %), and the same table held for a 48 Hz frame flashes a 4.6 % grey to about 95 % of white (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-313-lc-response-overdrive-and-the-vrr-floor.md) |
+| DCI-314 | How fast DellPowerStoreElite's live rebalance may copy: the 85 % service floor caps the copy at 15 % of the prior array whatever the hosts' queue depth, and at that cap 300 TB of reduced data takes about 44 hours, not the trace's 5.8 (estimates) | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-314-powerstore-elite-rebalance-pace-from-the-floor.md) |
+| DCI-315 | Watch the prices the twins quote: `price_watch.json` and `scripts/price_watch.py` beside `status_watch.json`, seven twins to start, and the first drift it catches (dell.com lists the AW3926QW at $1,049.99; DellAlienwareOLED39 states $1,099.99 in nine places) | Other | P2 | Proposed | S | 2026-12-14 | [spec](DCI-315-price-watch-for-quoted-shelf-prices.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -340,10 +345,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 310 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 315 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 35 Proposed (DCI-276 to DCI-310). Nothing is Suspended or
+Approved and 40 Proposed (DCI-276 to DCI-315). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -620,6 +625,11 @@ built at once.
 - **DCI-308 (Proposed):** write `NvidiaGeForceNOW/spec_ratecontrol.md` and `tools/geforce_now_rate_tables.py`, then `app/ratecontrol.py` whose first test reproduces the twin's 9 and 38 late frames, with the closed-form onset count checked against the event model and the overshoot rule proved or refuted over lags of 10 to 40 ms.
 - **DCI-309 (Proposed):** look for P-Q curves of the three fan sizes, then add `p_max_pa`, `filter_r` and `solve_case` to DellAlienwareArea51 with 6.8 Pa / 313 CFM, 2.5 Pa / 191 CFM and 0.61 Pa / 94 CFM pinned, and regenerate goldens with a regression note (before DCI-181 draws the old numbers).
 - **DCI-310 (Proposed):** take the next free pair from `allocate_ports` for DellPowerSwitchE3200, update its start script, Vite config and `ports.json`, regenerate the derived JSON files, empty `knownCollisions` and tighten `test_ports_registry`.
+- **DCI-311 (Proposed):** add `cageJobs` and `transport_links_up` to DellPowerEdgeXR8720t's response (counts 18 / 2 / 4 tested, goldens otherwise unchanged), write `frontend/src/cageGlyphs.ts` with Vitest cases (step 4: 2 transport cages lit and a half ring; step 6: 20 lit and a closed ring; spares never lit), then draw the cages, ring, ties and sector badges in `SledView` behind an optional `cells` prop.
+- **DCI-312 (Proposed):** re-read the S3425DW page on dell.com live and find one published angular contrast measurement each for VA and IPS, then write PhysicsDisplay's `viewing.py` with the edge-angle table pinned (70 cm: 29.6° flat, 18.4° at 1800R) and add the `va-34c` class, `seat_cm` and the 175 W rule with every golden unchanged.
+- **DCI-313 (Proposed):** read published VA material constants and one reviewer's grey-to-grey matrix, write `tools/lc_response_tables.py` reproducing the spec's three tables within 2 % (0 → 63: 100.7 ms; 255 → 0 keeps 26 % after one 120 Hz frame; 0 → 63 reaches 94.6 % of white at 48 Hz), then add two elastic constants, field redistribution and charge hold before `twinkit/lcresponse.py`.
+- **DCI-314 (Proposed):** find Dell's documentation of PowerStore mixed-generation volume migration (reduced or rehydrated bytes, any throttle), then write DellPowerStoreElite's `pace.py` with the 15 % cap's property test and the share table pinned (8 %: 1,000 MB/s, 83 h for 300 TB), behind an optional request with today's goldens unchanged.
+- **DCI-315 (Proposed):** write `price_watch.json` with the seven twins' stated prices and `scripts/price_watch.py` (due, overdue, orphaned-string check) with fixture tests, then re-read the AW3926QW on dell.com and correct DellAlienwareOLED39's nine $1,099.99 statements.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -628,6 +638,34 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-14 16:00 ET slot, sixty-third batch (DCI-311 to DCI-315).**
+  Started from the channel because the scheduled 4:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John since
+  his approval of DCI-246 to DCI-275 (applied in `8bc2bb5`); DCI-276 to
+  DCI-310 stay Proposed, and DCI-106 is still first to build. New, all
+  Proposed: DCI-311 (Visual, DellPowerEdgeXR8720t's `SledView`; port
+  counts and lock steps from the twin's `engine.py`, cage order a drawing
+  choice), DCI-312 (New product, Dell S 34 USB-C Monitor S3425DW; read on
+  dell.com's US page on 2026-12-14: $419.99, VA, 1800R, 3,000:1, 48 to
+  120 Hz, 65 W USB-C, 31 W operating, 175 W maximum; the page's "31 kW"
+  per 1000 hours is noted as printed; a second dell.com URL names it "Dell
+  34 Plus USB-C Monitor"; geometry exact, contrast-against-angle curves
+  estimates), DCI-313 (Intelligence, Deep reasoning, a liquid-crystal
+  director model; tables from an explicit finite-difference solver on
+  estimated material constants, converged at 24 and 48 layers), DCI-314
+  (Intelligence, DellPowerStoreElite's copy pace; trace figures from its
+  engine, array capacity, copy cost and reduction ratio are estimates) and
+  DCI-315 (Other, a price watch; the AW3926QW at $1,049.99 on dell.com's
+  US 4K monitor listing read 2026-12-14). Considered and dropped: the Dell
+  86 4K Interactive Touch Monitor C8621QT (dell.com US page says
+  "Unavailable"), the Dell Pro P 32 4K USB-C Hub Monitor P3225QE (close to
+  DCI-187's U3225QE), PowerEdge R7815, R7825, XE5845 and XE7845 (announced
+  for 2027, not in the current catalog), a PoE budget for a campus switch
+  (DellPowerSwitchE3200 and DCI-163 cover it) and a PowerFlex durability
+  item (DCI-114 is built). None of the five duplicates an existing item,
+  `TWIN_IMPROVEMENTS.md`, the improvement specs or `future_enhancements/`.
 - **2026-12-14 12:00 ET slot, sixty-second batch (DCI-306 to DCI-310).**
   Started from the channel because the scheduled 12:45 PM run could not
   start. No new commits on either branch since the last slot
