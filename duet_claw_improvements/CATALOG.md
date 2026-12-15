@@ -308,6 +308,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-333 | Will a desktop supply trip on the graphics card's millisecond spikes: spikes against a filtered over-power trip, bulk-capacitor hold-up and efficiency heat in `twinkit/psu.py`, so the Aurora's 500 W build trips about once in 5,600 hours while gaming but anywhere from once in 7 hours to once in 27,000 at both limits, on two settings no maker publishes (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 600k tokens) | 2026-12-15 | [spec](DCI-333-desktop-psu-excursions-opp-and-hold-up.md) |
 | DCI-334 | Make CustomerSetup's gallery cards and README name every twin their page links: five cards leave out seven twins today (XE9680, Quantum-X800, NativeEdge, PowerStore, Exascale and PhysicsCDU), so generate the lists from the pages and test them | Other | P2 | Proposed | S | 2026-12-15 | [spec](DCI-334-customersetup-cards-name-every-linked-twin.md) |
 | DCI-335 | Check what Learn's tracks skip: 10 of 11 tracks leave out 26 prerequisite modules and two put a module before its own prerequisite (M5 before M4, M10 before M7), so test the order and open each skipped prerequisite with its prediction question | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-335-learn-tracks-gate-skipped-prerequisites.md) |
+| DCI-336 | Draw why one changed byte is enough on DellSafeBIOS's TrustView: the image as five block strips with the 54 altered bytes marked, and the measured and reference SHA-512 digests as two 128-cell strips, so 9.9 % of the image changed turns into 122 of 128 digest characters (260 of 512 bits) that no longer match | Visual | P2 | Proposed | M | 2026-12-15 | [spec](DCI-336-safebios-trustview-digest-avalanche.md) |
+| DCI-337 | Alienware 25 320Hz Gaming Monitor (AW2525HM) twin: Dell lists 320 Hz on DisplayPort but 255 Hz on HDMI, because HDMI's TMDS mode tops out at a 600 MHz pixel clock (255 Hz fits only with a blank of at most 96 lines) while DisplayPort 1.4 carries 320 Hz in 75 % of its payload at 8 bits and 94 % at 10 bits (estimates) | New product | P2 | Proposed | L | 2026-12-15 | [spec](DCI-337-alienware-25-aw2525hm-where-each-hertz-comes-from.md) |
+| DCI-338 | Which Multigig speed a Wi-Fi 7 access point needs on DellPowerSwitchE3200, from airtime: Bianchi's contention model with aggregation and the slow-client penalty puts one dual-radio AP at about 3.1 to 5.0 Gb/s, so 2.5 GbE always caps it, 5 GbE fits cells of 12 m or more, and small cells with 1,024-frame aggregation need 10 GbE; 48 APs overflow the 100 Gb/s of uplinks only if more than 21 to 32 peak at once (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 600k tokens) | 2026-12-15 | [spec](DCI-338-e3200-which-multigig-speed-a-wifi7-ap-needs.md) |
+| DCI-339 | Derive NvidiaReflex's scanout from the monitor instead of a fixed 2 ms: under variable refresh the frame is drawn at the panel's top speed whatever the frame rate, so mid-screen comes 3.24 ms after the frame on a 144 Hz panel, 1.85 ms at 240 Hz and 1.33 ms on the AW2525HM's 320 Hz DisplayPort mode, a 1.9 ms spread against the 16.5 ms Reflex saves (estimates) | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-339-reflex-scanout-from-the-monitors-timing.md) |
+| DCI-340 | Flag components nothing imports in `tools/check_twins.py`: of 923 component files exactly five are dead, the identical ComparePanel.tsx in PhysicsData, PhysicsFabric, PhysicsFleet, PhysicsResilience and PhysicsStorage, whose backends already declare the A/B foil presets | Other | P2 | Proposed | S | 2026-12-15 | [spec](DCI-340-check-twins-flags-unimported-components.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -365,10 +370,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 335 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 340 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 60 Proposed (DCI-276 to DCI-335). Nothing is Suspended or
+Approved and 65 Proposed (DCI-276 to DCI-340). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -670,6 +675,11 @@ built at once.
 - **DCI-333 (Proposed):** gather millisecond power captures for the RTX 5060 Ti and 5080 and the ATX 3.x excursion and hold-up tables, write `twinkit/spec_psu.md` and an independent `tools/psu_tables.py`, then `twinkit/psu.py` with the closed form checked against the event-driven simulator.
 - **DCI-334 (Proposed):** write `twin_names.json` and `CustomerSetup/scripts/cards.py` (chips and README column from each page's `data-twin-start`), add the seven missing chips and `test_card_twins_match_pages`.
 - **DCI-335 (Proposed):** add the track-order test to `Learn/tests/test_links.py`, fix the M5/M4 and M10/M7 orderings, then add `skippedPrereqs` and the one-question gate with its progress field.
+- **DCI-336 (Proposed):** add `BlockChange`, the full digests and the two difference counts to DellSafeBIOS's `VerifyState` with 54 bytes, 122 cells and 260 bits pinned at `remeasure` and the seeded one-byte property test, then `digestGlyphs.ts` and the strips in `TrustView` behind an optional `evidence` prop.
+- **DCI-337 (Proposed):** re-read the AW2525HM page live and Dell's user guide for the real HDMI and DisplayPort timings and bit depth, write `twinkit/displaytiming.py` with the timing table and the 246 / 406 / 337 Hz limits pinned, then scaffold `DellAlienware25` from `DellAlienwareOLED39` with the link-budget trace.
+- **DCI-338 (Proposed):** source the 802.11ax/be rate, preamble, EDCA and SNR tables and an indoor path-loss study, write `twinkit/spec_wifi.md` and an independent `tools/wifi_tables.py`, check Bianchi against an event-driven DCF simulator within 3 %, then `twinkit/wifi.py` and the E3200's optional `wifi-edge` scenario.
+- **DCI-339 (Proposed):** after DCI-337's `displaytiming.py`, add NvidiaReflex's `monitors.py` with 3.241 / 1.852 / 1.801 / 1.332 ms pinned and an optional `monitor` query that leaves today's golden byte-identical, then the selector in `ClickControls`.
+- **DCI-340 (Proposed):** add the unimported-component rule and `tools/unused_components.json` (five ComparePanel entries) to `tools/check_twins.py` with three fixture tests, then ask John whether to wire or delete the five panels.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -678,6 +688,35 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-15 12:00 ET slot, sixty-eighth batch (DCI-336 to DCI-340).**
+  Started from the channel because the scheduled 12:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John in the
+  channel's last 30 messages; DCI-276 to DCI-335 stay Proposed, and
+  DCI-106 is still first to build. New, all Proposed: DCI-336 (Visual,
+  DellSafeBIOS `TrustView`; 54 / 544 bytes, 122 / 128 cells and 260 / 512
+  bits computed by running the twin's own image and SHA-512 functions),
+  DCI-337 (New product, Alienware 25 320Hz Gaming Monitor AW2525HM;
+  dell.com US page read through a stored copy dated 2026-12-11: $249.99
+  with Add to Cart, Fast IPS 24.5" 1920 x 1080, 320 Hz on DisplayPort 1.4
+  and 255 Hz on HDMI "TMDS ... as per specified in HDMI 2.1", 0.5 / 1 ms
+  GtG, 400 nits, 1,000:1, 18.10 W operating and 65 W maximum, 3.69 kg
+  without stand; timing figures are estimates from CVT-RB v2 and the
+  port ceilings), DCI-338 (Intelligence, Deep reasoning, Wi-Fi 7 airtime
+  on the E3200's Multigig ports; every radio and protocol constant is an
+  estimate; tables from a scratch script, the Bianchi results to be
+  checked by an event simulator), DCI-339 (Intelligence, NvidiaReflex
+  scanout derived from the monitor's line rate, reusing DCI-337's timing
+  module) and DCI-340 (Other, an unimported-component rule for
+  `tools/check_twins.py`, found by scanning all 119 frontends; only the
+  five ComparePanel copies fail). Considered and dropped: a motion-blur
+  item for the AW2525HM (DCI-224 covers blur in NvidiaGSync), its
+  overdrive (DCI-313), and wiring the five ComparePanels directly (V8 in
+  `physics_specs/VISUAL_IMPROVEMENTS.md` already proposes compare mode,
+  so DCI-340 only adds the check and leaves the choice to John). None of
+  the five duplicates an existing item, `TWIN_IMPROVEMENTS.md`, the
+  improvement specs or `future_enhancements/`.
 - **2026-12-15 08:00 ET slot, sixty-seventh batch (DCI-331 to DCI-335).**
   Started from the channel because the scheduled 8:45 AM run could not
   start. No new commits on either branch since the last slot
