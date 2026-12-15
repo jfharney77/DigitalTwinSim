@@ -293,6 +293,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-318 | Will PhysicsCDU's pumps cavitate: suction head from the expansion tank, the coolant's vapour pressure, altitude and the strainer gives about 23 m at the design point, a lost tank charge at 1,600 m with a loaded strainer leaves 2.4 m, a pump failure then lifts each survivor's need to about 4.5 m so they cavitate, a tank on the discharge side cavitates at any temperature, and stopped pumps leave the rack's top 25 kPa below the room, drawing in air (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-318-cdu-pump-suction-npsh-and-sub-atmospheric-high-points.md) |
 | DCI-319 | How full DellPowerScaleF910's pools may get and still heal a lost node: at the twin's own +2d:1n bound an N-node pool re-protects only below (N − 2)/(N − 1) of usable space, so the four-node F600 pool must stay under 66.7 % (the trace starts at 81.4 %, 27.12 TB over) and the new three-node F910 pool under 50 % | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-319-powerscale-heal-line-after-a-lost-node.md) |
 | DCI-320 | One air in twinkit: density from the site's pressure and the inlet's temperature replaces six copies of 1.2 kg/m³, which put exhaust rises 4.5 % low at a 35 °C inlet, 10.4 % low at PhysicsXR's 55 °C and 18.5 % high at its −25 °C, while the 9 %-per-km rule understates the loss at a fixed inlet (26 % at 2,500 m, not 22.5 %) | Other | P2 | Proposed | M | 2026-12-14 | [spec](DCI-320-twinkit-air-density-from-altitude-and-inlet.md) |
+| DCI-321 | Draw who knows whom on DellConnectrixDCX7's FabricView: a four-rung login ladder on every device (address, registered, zoned, session), each port's 24-bit address once it has one, and a directory card on each host listing only the targets the name server told it about, with the probe's target struck through | Visual | P2 | Proposed | M | 2026-12-15 | [spec](DCI-321-dcx7-fabricview-login-ladder-and-directory-cards.md) |
+| DCI-322 | PowerEdge R7715 twin: one EPYC 9005 socket in 2U with 18 processors on Dell's menu, where a per-core licence picks the part: with no licence the 160-core 9845 does the most work per dollar, above about $550 per core per year the 16-core, 320 W 9175F does, and no winner fits the default 240 W heatsink (estimates) | New product | P2 | Proposed | L | 2026-12-15 | [spec](DCI-322-poweredge-r7715-per-core-licences-pick-the-processor.md) |
+| DCI-323 | Do DellPowerScaleH710's own fans slow its disks: a servo model of rotational vibration puts writes below 90 % between about 6,370 and 11,480 fan rpm (1.2 % at the carrier's resonance, 146 MB/s for the pool instead of 12,000) while reads stay above 99.9 %, and a skip band costs about 5.9 times the fan power to jump (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-15 | [spec](DCI-323-h710-fan-tones-and-the-disk-write-cliff.md) |
+| DCI-324 | What zoning style costs DellConnectrixDCX7's director: on 384 ports one big zone sends 73,536 state-change notices in a boot storm and 766 per host link bounce, against 640 and 4 with single-initiator or peer zones | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-324-dcx7-rscn-fan-out-by-zoning-style.md) |
+| DCI-325 | Keep the READMEs' trace tables honest: `tools/check_readme_traces.py` checks the "## The trace" table in 14 twins' READMEs against `simulate()` through a small key file per twin | Other | P2 | Proposed | M | 2026-12-15 | [spec](DCI-325-check-readme-trace-tables-against-the-engines.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -350,10 +355,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 320 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 325 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 45 Proposed (DCI-276 to DCI-320). Nothing is Suspended or
+Approved and 50 Proposed (DCI-276 to DCI-325). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -640,6 +645,11 @@ built at once.
 - **DCI-318 (Proposed):** after `twinkit/fluids.py` and PhysicsCDU's `manifold.py` are committed, write `PhysicsCDU/spec_npsh.md` and `tools/cdu_npsh_tables.py` reproducing both tables (22.9 m design, 2.4 m charge lost at 1,600 m with a loaded strainer, ratio 0.54 with a pump failed) and the onset temperatures, read ANSI/HI 9.6.1 and one small-pump NPSHr curve, then `app/npsh.py` behind an absent-by-default `LoopPressureConfig`.
 - **DCI-319 (Proposed):** read Dell's OneFS protection, SmartFail and Virtual Hot Spare documentation, then add `heal_line_tb` and the three `PoolState` fields with 122.88 TB, 368.64 TB and the −27.12 TB first-step margin pinned, and the heal tick on `ClusterView`'s fill gauges.
 - **DCI-320 (Proposed):** write `twinkit/air.py` (`p_atm_kpa`, `density`, `density_ratio`) with the density table pinned, add `air_model` defaulting to `"constant"` in the six twins, then switch PhysicsXR to `"ideal-gas"` with a regenerated golden and digest note, and add `tools/check_air_constants.py`.
+- **DCI-321 (Proposed):** add `rungs_for` and `fcid` to DellConnectrixDCX7's `engine.py` with tests (every host's `sees` equals `visible_targets`; `host-h3` refused `stor-s1` from the probe on), the optional `device_rungs` field and regenerated golden, then `loginGlyphs.ts` with Vitest cases and the three layers in `FabricView` behind an optional `rungs` prop.
+- **DCI-322 (Proposed):** re-read the R7715 page on dell.com and its technical guide's thermal table, read AMD's clocks and L3 for the 18 parts, then scaffold `DellPowerEdgeR7715` with `cost_per_work`, `best` and `crossovers` under property tests, pinning the cube-root estimate table (crossover to the 9175F at about $550 per core per year) until the sourced-clock model replaces it.
+- **DCI-323 (Proposed):** read one nearline drive manual's vibration tolerance and a servo text's write-inhibit figures, write `tools/h710_vibration_tables.py` reproducing the table and the 6,370 / 11,480 rpm band, then `twinkit/vibration.py` with property tests and an absent-by-default `VibrationConfig` on DellPowerScaleH710 with the `hot-aisle-write` scenario.
+- **DCI-324 (Proposed):** look for Fabric OS RSCN and name-server documentation, then write DellConnectrixDCX7's `rscn.py` with the closed forms checked against a brute-force simulator on random small fabrics, the default table pinned (73,536 / 18,874,240 / 766 against 640 / 4,160 / 4) and `GET /api/rscn`.
+- **DCI-325 (Proposed):** write `tools/check_readme_traces.py` with the range-expanding table parser and fixtures for H710 and R6715, then a `readme_trace.json` for each of the 14 twins, fixing any README that disagrees with its engine, and hook it into the root tests.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -648,6 +658,34 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-15 00:00 ET slot, sixty-fifth batch (DCI-321 to DCI-325).**
+  Started from the channel because the scheduled 12:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John since
+  his approval of DCI-246 to DCI-275 (applied in `8bc2bb5`); DCI-276 to
+  DCI-320 stay Proposed, and DCI-106 is still first to build. New, all
+  Proposed: DCI-321 (Visual, DellConnectrixDCX7's `FabricView`; rungs and
+  directory lines from the twin's `ZONES`, `visible_targets` and `PROBE`;
+  the address numbering is a stated illustration), DCI-322 (New product,
+  PowerEdge R7715; dell.com US page, stored copy 2026-12-11, from
+  $11,899.01 with Add to Cart, 18 processors with cores and TDP as listed,
+  DDR5-6400, default heatsink for CPUs up to 240 W, liquid +$851.96, PSUs
+  800 to 3,200 W; 24 DIMM slots and up to 160 cores from the Installation
+  and Service Manual; the per-core clock rule and $20,000 hardware figure
+  are estimates), DCI-323 (Intelligence, Deep reasoning, fan blade-pass
+  vibration and HDD write inhibits in DellPowerScaleH710; every structural
+  and servo constant an estimate; closed form checked against a seeded
+  wedge simulation), DCI-324 (Intelligence, RSCN fan-out by zoning style
+  in DellConnectrixDCX7; closed forms, query rate an estimate) and DCI-325
+  (Other, README trace-table checker; H710 and R6715 tables match their
+  engines today). Considered and dropped: Dell 14 Portable Monitor P1424H
+  (dell.com US "Temporarily Out of Stock"), Dell Pro Webcam WB5023 (close
+  to DCI-092), Dell Pro 13 Premium (close to the DellPro14Premium twin),
+  PowerSwitch N3248TE-ON (same hardware family as DellPowerSwitchE3200)
+  and S5296F-ON (dell.com lists no figures beyond 96 ports and 4.8 Bpps).
+  None of the five duplicates an existing item, `TWIN_IMPROVEMENTS.md`,
+  the improvement specs or `future_enhancements/`.
 - **2026-12-14 20:00 ET slot, sixty-fourth batch (DCI-316 to DCI-320).**
   Started from the channel because the scheduled 8:45 PM run could not
   start. No new commits on either branch since the last slot
