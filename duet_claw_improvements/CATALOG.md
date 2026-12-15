@@ -313,6 +313,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-338 | Which Multigig speed a Wi-Fi 7 access point needs on DellPowerSwitchE3200, from airtime: Bianchi's contention model with aggregation and the slow-client penalty puts one dual-radio AP at about 3.1 to 5.0 Gb/s, so 2.5 GbE always caps it, 5 GbE fits cells of 12 m or more, and small cells with 1,024-frame aggregation need 10 GbE; 48 APs overflow the 100 Gb/s of uplinks only if more than 21 to 32 peak at once (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 600k tokens) | 2026-12-15 | [spec](DCI-338-e3200-which-multigig-speed-a-wifi7-ap-needs.md) |
 | DCI-339 | Derive NvidiaReflex's scanout from the monitor instead of a fixed 2 ms: under variable refresh the frame is drawn at the panel's top speed whatever the frame rate, so mid-screen comes 3.24 ms after the frame on a 144 Hz panel, 1.85 ms at 240 Hz and 1.33 ms on the AW2525HM's 320 Hz DisplayPort mode, a 1.9 ms spread against the 16.5 ms Reflex saves (estimates) | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-339-reflex-scanout-from-the-monitors-timing.md) |
 | DCI-340 | Flag components nothing imports in `tools/check_twins.py`: of 923 component files exactly five are dead, the identical ComparePanel.tsx in PhysicsData, PhysicsFabric, PhysicsFleet, PhysicsResilience and PhysicsStorage, whose backends already declare the A/B foil presets | Other | P2 | Proposed | S | 2026-12-15 | [spec](DCI-340-check-twins-flags-unimported-components.md) |
+| DCI-341 | Draw the lease and the evidence on DellFortZero's PillarView: a confidence strip beside the policy engine climbing 0, 45, 72, 88 with the pillars that raised it named, a lease bar on each granted pillar draining 300, 120, 0 s with one tick per verification (25 ticks in 180 s of monitoring), and an "inside, 0 reachable" badge on the network pillar at the breach, all inside the existing boxes so nothing becomes a perimeter | Visual | P2 | Proposed | M | 2026-12-15 | [spec](DCI-341-fortzero-pillarview-lease-and-evidence.md) |
+| DCI-342 | Alienware 16 Aurora (AC16250) as DellAlienware's third laptop: sold with a 130 W or 180 W adapter and a 60 or 96 Wh battery, so with the Core 7 240H at Intel's 45 W base power the 130 W brick leaves about 65 W for the graphics before the battery helps, and a 35 W shortfall takes a 96 Wh pack to the twin's 20 % hybrid floor in about 2.2 hours while plugged in (estimates) | New product | P2 | Proposed | L | 2026-12-15 | [spec](DCI-342-alienware-16-aurora-ac16250-which-brick-covers-the-game.md) |
+| DCI-343 | Where NvidiaJetsonOrinNanoSuper's tokens come from: a decode model of bytes over bandwidth plus work over each clock, fitted to NVIDIA's two published rates; the 25 W row raises the memory and GPU clocks by the same 1.50 times, so it writes about 41.3 tokens/s (1.50 times the 15 W row), not today's 39.2 (1.42), the processor's share is near zero, the gain splits about 65 % memory and 35 % GPU, and energy per token rises 11 %, not 17 % (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 500k tokens) | 2026-12-15 | [spec](DCI-343-jetson-decode-rate-from-bytes-and-clocks.md) |
+| DCI-344 | One dead SuperNIC on DellPowerEdgeXE9780, run degraded or swap the GPU tray: two GPUs' traffic through one port slows a job with a 25 % communication share by 20 % when nothing overlaps, so a restart on a spare pays off after about 2.5 hours and a tray swap without one after about 22.5, while a job that overlaps loses nothing until communication passes a third of the step (estimates) | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-344-xe9780-dead-supernic-run-degraded-or-swap-the-tray.md) |
+| DCI-345 | A fan-stops failure scenario for NvidiaJetsonOrinNanoSuper: the engine's no-fan resistance, which only a test reads, puts the 25 W row at 106.6 °C steady, so it crosses 99 °C about 4.7 minutes after the fan stops and must shed to about 21.8 W, under its budget and still too hot, while the 15 W row settles at 74.3 °C (estimates from the twin's constants) | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-345-jetson-fan-stops-in-the-25w-row.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -370,10 +375,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 340 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 345 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 65 Proposed (DCI-276 to DCI-340). Nothing is Suspended or
+Approved and 70 Proposed (DCI-276 to DCI-345). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -680,6 +685,11 @@ built at once.
 - **DCI-338 (Proposed):** source the 802.11ax/be rate, preamble, EDCA and SNR tables and an indoor path-loss study, write `twinkit/spec_wifi.md` and an independent `tools/wifi_tables.py`, check Bianchi against an event-driven DCF simulator within 3 %, then `twinkit/wifi.py` and the E3200's optional `wifi-edge` scenario.
 - **DCI-339 (Proposed):** after DCI-337's `displaytiming.py`, add NvidiaReflex's `monitors.py` with 3.241 / 1.852 / 1.801 / 1.332 ms pinned and an optional `monitor` query that leaves today's golden byte-identical, then the selector in `ClickControls`.
 - **DCI-340 (Proposed):** add the unimported-component rule and `tools/unused_components.json` (five ComparePanel entries) to `tools/check_twins.py` with three fixture tests, then ask John whether to wire or delete the five panels.
+- **DCI-341 (Proposed):** write `DellFortZero/frontend/src/leaseGlyphs.ts` (`confidenceNotches`, `leaseBar`, `grantedPillars`) with Vitest cases pinned to notches 45/72/88, lease fractions 1.0/0.4/0.0 and ticks 0/25/27, then the three overlays in `PillarView` behind optional `trace` and `cursor` props.
+- **DCI-342 (Proposed):** re-read the AC16250 page live and the owner's manual's Power adapter, Battery and GPU—Discrete sections (graphics power per build, which build ships which brick), then add `AURORA_16` to `DellAlienware/backend/app/catalog.py` and `coverage()` to the engine.
+- **DCI-343 (Proposed):** re-read how NVIDIA measured the 27.7 and 43.1 figures and Llama 3.2 3B's config, then write `decode.py` (constrained fit, envelope, Shapley split) and replace `token_rate`, updating the 23 "1.4 times" mentions.
+- **DCI-344 (Proposed):** confirm from NCCL's documentation how traffic leaves a GPU whose NIC is down and from Dell's XE9780 service manual what a SuperNIC replacement takes, then write `nicfault.py` with the 1.25 / 2.5 h / 22.5 h cases.
+- **DCI-345 (Proposed):** check the Jetson Linux guide's thermal section for what happens at 99 °C, then add `minutes_to_trip`, `hold_watts` and the five-step `fan-stops` scenario.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -688,6 +698,34 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-15 16:00 ET slot, sixty-ninth batch (DCI-341 to DCI-345).**
+  Started from the channel because the scheduled 4:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John in the
+  channel's last 30 messages; DCI-276 to DCI-340 stay Proposed, and
+  DCI-106 is still first to build. New, all Proposed: DCI-341 (Visual,
+  DellFortZero `PillarView`; every figure read from the twin's own trace),
+  DCI-342 (New product, Alienware 16 Aurora AC16250; dell.com US page read
+  through a stored copy retrieved 2026-12-15: $1,599.99 shown with Add to
+  Cart, though the same copy also shows "Sold Out" and a technical-issue
+  note; Core 7 240H, RTX 5050 / 5060 / 5070 / 4050, 96 Wh, 130 W and 180 W
+  adapters, 16" 2560 x 1600 120 Hz; the owner's manual lists a 60 Wh pack
+  too; Intel's 240H page gives 45 W base and 115 W turbo; Dell states no
+  graphics power, so the coverage table is swept over it), DCI-343
+  (Intelligence, Deep reasoning, the Jetson's decode rate from bytes and
+  clocks; fit and tables from a scratch script, the KV sizes to be
+  re-read), DCI-344 (Intelligence, XE9780 NIC-fault decision; every input
+  an estimate, the rerouting assumption to confirm first) and DCI-345
+  (Intelligence, a Jetson fan-stop scenario from the twin's own
+  constants). Considered and dropped: a Jetson throttled-rate item (folded
+  into DCI-345 once DCI-343 lands), a perimeter overlay on FortZero's map
+  (`TWIN_IMPROVEMENTS.md` already proposes a separate counterfactual view,
+  and the map's test forbids a perimeter), and the Alienware 34 QD-OLED
+  monitor (PhysicsDisplay already has many monitor items). None of the
+  five duplicates an existing item, `TWIN_IMPROVEMENTS.md`, the
+  improvement specs or `future_enhancements/`. 345 items: 53
+  Implemented, 91 In progress, 131 Approved, 70 Proposed.
 - **2026-12-15 12:00 ET slot, sixty-eighth batch (DCI-336 to DCI-340).**
   Started from the channel because the scheduled 12:45 PM run could not
   start. No new commits on either branch since the last slot
