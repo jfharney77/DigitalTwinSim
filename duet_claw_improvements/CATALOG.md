@@ -298,6 +298,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-323 | Do DellPowerScaleH710's own fans slow its disks: a servo model of rotational vibration puts writes below 90 % between about 6,370 and 11,480 fan rpm (1.2 % at the carrier's resonance, 146 MB/s for the pool instead of 12,000) while reads stay above 99.9 %, and a skip band costs about 5.9 times the fan power to jump (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-15 | [spec](DCI-323-h710-fan-tones-and-the-disk-write-cliff.md) |
 | DCI-324 | What zoning style costs DellConnectrixDCX7's director: on 384 ports one big zone sends 73,536 state-change notices in a boot storm and 766 per host link bounce, against 640 and 4 with single-initiator or peer zones | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-324-dcx7-rscn-fan-out-by-zoning-style.md) |
 | DCI-325 | Keep the READMEs' trace tables honest: `tools/check_readme_traces.py` checks the "## The trace" table in 14 twins' READMEs against `simulate()` through a small key file per twin | Other | P2 | Proposed | M | 2026-12-15 | [spec](DCI-325-check-readme-trace-tables-against-the-engines.md) |
+| DCI-326 | Draw the chunks on DellPowerFlex's ClusterView: a ten-slot shelf of copies in every node, the ten chunks left with one copy when node-6 dies, each survivor sending exactly two of them in a directed rebuild mesh, and twelve-slot shelves that show why the pool had to keep a sixth of its space free | Visual | P2 | Proposed | M | 2026-12-15 | [spec](DCI-326-powerflex-chunk-shelves-and-directed-rebuild.md) |
+| DCI-327 | Dell Pro 5 Wireless Speakerphone (SL525) twin: Dell lists a 98.4-inch (2.5 m) pickup range, but past about half a metre the room's echo is louder at the microphones than the talker, and in an untreated 6 × 4 m room a 128 ms echo canceller would leave the far end's voice only about 11 dB down (estimates) | New product | P2 | Proposed | L | 2026-12-15 | [spec](DCI-327-dell-pro-5-wireless-speakerphone-sl525-the-room-sets-the-reach.md) |
+| DCI-328 | How often DellPowerScaleMetadataIQ should export: the fixed cycle cost sets the floor (a 10 % job budget gives about 30 minutes), aligned schedules cut a fleet-wide answer's mean age from about 25.5 to 18.1 minutes while staggering makes it 28.1, and a recursive permission change on 420 M entries leaves the index 173 minutes old with the twin's "changes behind" about 486 times too low (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 500k tokens) | 2026-12-15 | [spec](DCI-328-metadataiq-export-cadence-staleness-and-bursts.md) |
+| DCI-329 | Prove DellPrivateCloud's zero instead of typing it: a cutover planner that never puts two instances of a service in one wave, so a 40-VM tranche moves in three waves and about 109 minutes, with 0 minutes of service downtime and 43 minutes of planned restarts for its three single-instance VMs (estimates) | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-329-privatecloud-cutover-wave-planner.md) |
+| DCI-330 | What LPCAMM2's speed costs against what its upgrade saves, in DellProPrecision5: 8533 MT/s is at most 11.1 % slower than soldered 9600 and 14.3 % faster than the XPS 14's soldered 16 GB at 7467, while paging 24 GB makes each pass over the working set roughly 80 to 140 times slower (estimates) | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-330-proprecision5-module-speed-against-paging.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -355,10 +360,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 325 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 330 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 50 Proposed (DCI-276 to DCI-325). Nothing is Suspended or
+Approved and 55 Proposed (DCI-276 to DCI-330). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -650,6 +655,11 @@ built at once.
 - **DCI-323 (Proposed):** read one nearline drive manual's vibration tolerance and a servo text's write-inhibit figures, write `tools/h710_vibration_tables.py` reproducing the table and the 6,370 / 11,480 rpm band, then `twinkit/vibration.py` with property tests and an absent-by-default `VibrationConfig` on DellPowerScaleH710 with the `hot-aisle-write` scenario.
 - **DCI-324 (Proposed):** look for Fabric OS RSCN and name-server documentation, then write DellConnectrixDCX7's `rscn.py` with the closed forms checked against a brute-force simulator on random small fabrics, the default table pinned (73,536 / 18,874,240 / 766 against 640 / 4,160 / 4) and `GET /api/rscn`.
 - **DCI-325 (Proposed):** write `tools/check_readme_traces.py` with the range-expanding table parser and fixtures for H710 and R6715, then a `readme_trace.json` for each of the 14 twins, fixing any README that disagrees with its engine, and hook it into the root tests.
+- **DCI-326 (Proposed):** write `DellPowerFlex/frontend/src/chunkShelf.ts` (`CHUNKS`, `singleCount`, `rebuildMoves`, `shelfFor`) with Vitest cases (10 copies a node, 10 single chunks at 68 %, 3 at 89 %, one move per survivor pair, 12 copies a survivor after), then draw the shelves, rings, directed arcs and spare bar through `ClusterView`'s `overlay`.
+- **DCI-327 (Proposed):** re-read the SL525 page on dell.com and Dell's user guide for the echo-canceller tail and the battery unit, then scaffold `DellPro5Speakerphone` with `room.py` and `battery.py` under property tests, pinning the three-room table, before the meeting trace and `RoomView`.
+- **DCI-328 (Proposed):** read Dell's MetadataIQ paper and the OneFS Job Engine documentation for what a scheduled job does when its previous run is still going, then write `tools/metadataiq_cadence_tables.py` reproducing the five tables and `cadence.py` with property tests, behind optional fields that leave today's trace unchanged.
+- **DCI-329 (Proposed):** write DellPrivateCloud's `cutover.py` (`plan`, `service_downtime_s`, `planned_restart_s`, `naive_plan`) with property tests, then compute `workload_downtime_seconds` and the new `planned_restart_seconds` from the 40-VM tranche (waves 17, 17, 6; 2,580 s) and draw the wave strip.
+- **DCI-330 (Proposed):** confirm the bus width in Intel's Core Ultra Series 3 guide and an SSD's low-queue-depth 4 KiB read rate, then write DellProPrecision5's `memspeed.py` with the −11.1 % and +14.3 % ratios pinned and add `memoryBandwidthGbS` and `passSeconds` to the trace.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -658,6 +668,34 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-15 04:00 ET slot, sixty-sixth batch (DCI-326 to DCI-330).**
+  Started from the channel because the scheduled 4:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John in the
+  channel's last 30 messages; DCI-276 to DCI-325 stay Proposed, and
+  DCI-106 is still first to build. New, all Proposed: DCI-326 (Visual,
+  DellPowerFlex's `ClusterView`; a 30-chunk teaching layout whose single-
+  copy count is derived from the trace's `protectedPercent`, and a regular
+  tournament on the five survivors for the directed rebuild), DCI-327
+  (New product, Dell Pro 5 Wireless Speakerphone SL525; dell.com US page
+  read 2026-12-15, $189.99 with Add to Cart, 4 omni microphones, 98.40 in
+  pickup, 8 W RMS 60 mm speaker, 12 h talk / 9 h music, Bluetooth 5.3,
+  2 of 8 paired devices at once, Teams and Zoom certified; the battery's
+  "3200" has no unit on the page, and every room figure is an estimate),
+  DCI-328 (Intelligence, Deep reasoning, MetadataIQ export cadence from
+  the twin's own `c₀` and export rate; hot-set sizes, ingest rate and the
+  skip-on-busy rule are estimates to confirm; fleet ages by seeded Monte
+  Carlo checked against `D + nP/(n+1)`), DCI-329 (Intelligence,
+  DellPrivateCloud cutover waves; tranche, deltas and rates are
+  estimates) and DCI-330 (Intelligence, DellProPrecision5; ratios from
+  the twins' own 8533, 9600 and 7467 MT/s, bandwidths assume a 128-bit
+  bus, paging rate an estimate). Considered and dropped: PowerEdge R6625
+  (dropped before as close to the R6725 twin), Dell UltraSharp 24 USB-C
+  Hub Monitor U2424HE (close to DCI-062, 132, 187 and 237), and a
+  PowerFlex rebuild-throttle model (close to DCI-114's rebuild budget and
+  loss table). None of the five duplicates an existing item,
+  `TWIN_IMPROVEMENTS.md`, the improvement specs or `future_enhancements/`.
 - **2026-12-15 00:00 ET slot, sixty-fifth batch (DCI-321 to DCI-325).**
   Started from the channel because the scheduled 12:45 AM run could not
   start. No new commits on either branch since the last slot
