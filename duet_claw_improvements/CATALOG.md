@@ -288,6 +288,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-313 | Liquid-crystal response from the director equation, in twinkit: a VA panel's 0 → 63 grey takes 100.7 ms without help, one frame of overdrive at 120 Hz lands every rise but no fall into black (255 → 0 keeps 26 %), and the same table held for a 48 Hz frame flashes a 4.6 % grey to about 95 % of white (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-313-lc-response-overdrive-and-the-vrr-floor.md) |
 | DCI-314 | How fast DellPowerStoreElite's live rebalance may copy: the 85 % service floor caps the copy at 15 % of the prior array whatever the hosts' queue depth, and at that cap 300 TB of reduced data takes about 44 hours, not the trace's 5.8 (estimates) | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-314-powerstore-elite-rebalance-pace-from-the-floor.md) |
 | DCI-315 | Watch the prices the twins quote: `price_watch.json` and `scripts/price_watch.py` beside `status_watch.json`, seven twins to start, and the first drift it catches (dell.com lists the AW3926QW at $1,049.99; DellAlienwareOLED39 states $1,099.99 in nine places) | Other | P2 | Proposed | S | 2026-12-14 | [spec](DCI-315-price-watch-for-quoted-shelf-prices.md) |
+| DCI-316 | Draw the watts on NvidiaGraceCPU's NodeView: a watt tag on each LPDDR5X bank with the DIMM yardstick ghosted beside it (8 W against 40 W at full load), memory connections as wide as their bandwidth, a 468 / 32 / 100 W ledger strip on the module outline, and the rack strip marked at 33 and 27 nodes with the six-node, 864-core gap hatched | Visual | P2 | Proposed | M | 2026-12-14 | [spec](DCI-316-grace-nodeview-watts-on-the-map-and-the-six-node-gap.md) |
+| DCI-317 | Dell 16 Plus 2-in-1 (DB06250) in PhysicsClient: the hinge sets the power limit, so the same 17 W Core Ultra 5 226V holds base power on a desk or in tent mode, about 12 W on a lap and about 9 W held as a 2.05 kg tablet with both hands on its aluminium base cover, just above Intel's 8 W minimum assured power (estimates) | New product | P2 | Proposed | L | 2026-12-14 | [spec](DCI-317-dell-16-plus-2-in-1-the-hinge-sets-the-power-limit.md) |
+| DCI-318 | Will PhysicsCDU's pumps cavitate: suction head from the expansion tank, the coolant's vapour pressure, altitude and the strainer gives about 23 m at the design point, a lost tank charge at 1,600 m with a loaded strainer leaves 2.4 m, a pump failure then lifts each survivor's need to about 4.5 m so they cavitate, a tank on the discharge side cavitates at any temperature, and stopped pumps leave the rack's top 25 kPa below the room, drawing in air (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-14 | [spec](DCI-318-cdu-pump-suction-npsh-and-sub-atmospheric-high-points.md) |
+| DCI-319 | How full DellPowerScaleF910's pools may get and still heal a lost node: at the twin's own +2d:1n bound an N-node pool re-protects only below (N − 2)/(N − 1) of usable space, so the four-node F600 pool must stay under 66.7 % (the trace starts at 81.4 %, 27.12 TB over) and the new three-node F910 pool under 50 % | Intelligence | P2 | Proposed | M | 2026-12-14 | [spec](DCI-319-powerscale-heal-line-after-a-lost-node.md) |
+| DCI-320 | One air in twinkit: density from the site's pressure and the inlet's temperature replaces six copies of 1.2 kg/m³, which put exhaust rises 4.5 % low at a 35 °C inlet, 10.4 % low at PhysicsXR's 55 °C and 18.5 % high at its −25 °C, while the 9 %-per-km rule understates the loss at a fixed inlet (26 % at 2,500 m, not 22.5 %) | Other | P2 | Proposed | M | 2026-12-14 | [spec](DCI-320-twinkit-air-density-from-altitude-and-inlet.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -345,10 +350,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 315 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 320 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 40 Proposed (DCI-276 to DCI-315). Nothing is Suspended or
+Approved and 45 Proposed (DCI-276 to DCI-320). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -630,6 +635,11 @@ built at once.
 - **DCI-313 (Proposed):** read published VA material constants and one reviewer's grey-to-grey matrix, write `tools/lc_response_tables.py` reproducing the spec's three tables within 2 % (0 → 63: 100.7 ms; 255 → 0 keeps 26 % after one 120 Hz frame; 0 → 63 reaches 94.6 % of white at 48 Hz), then add two elastic constants, field redistribution and charge hold before `twinkit/lcresponse.py`.
 - **DCI-314 (Proposed):** find Dell's documentation of PowerStore mixed-generation volume migration (reduced or rehydrated bytes, any throttle), then write DellPowerStoreElite's `pace.py` with the 15 % cap's property test and the share table pinned (8 %: 1,000 MB/s, 83 h for 300 TB), behind an optional request with today's goldens unchanged.
 - **DCI-315 (Proposed):** write `price_watch.json` with the seven twins' stated prices and `scripts/price_watch.py` (due, overdue, orphaned-string check) with fixture tests, then re-read the AW3926QW on dell.com and correct DellAlienwareOLED39's nine $1,099.99 statements.
+- **DCI-316 (Proposed):** write `NvidiaGraceCPU/frontend/src/nodeGlyphs.ts` (`bankTags`, `ledgerStrip`, `rackMarks`) with Vitest cases on the trace (load: 8 / 40 W and 250 GB/s per bank, ledger 0.78 / 0.0533 / 0.1667 with a 0.2133 overrun; idle 2 / 10 W; rack 33, 27 and 864 cores), then the optional `ledger` prop and the four layers in `NodeView`, byte-identical when it is not passed.
+- **DCI-317 (Proposed):** read the Dell 16 Plus 2-in-1 (DB06250) owner's or service manual on dell.com for the hinge range and vent locations, then add `Posture` (with `on_lap` as an alias, every golden unchanged), the sourced preset and the `fold-it-back` scenario with 17 / 17 / 17 / 11.9 / 9.4 W pinned as estimates.
+- **DCI-318 (Proposed):** after `twinkit/fluids.py` and PhysicsCDU's `manifold.py` are committed, write `PhysicsCDU/spec_npsh.md` and `tools/cdu_npsh_tables.py` reproducing both tables (22.9 m design, 2.4 m charge lost at 1,600 m with a loaded strainer, ratio 0.54 with a pump failed) and the onset temperatures, read ANSI/HI 9.6.1 and one small-pump NPSHr curve, then `app/npsh.py` behind an absent-by-default `LoopPressureConfig`.
+- **DCI-319 (Proposed):** read Dell's OneFS protection, SmartFail and Virtual Hot Spare documentation, then add `heal_line_tb` and the three `PoolState` fields with 122.88 TB, 368.64 TB and the −27.12 TB first-step margin pinned, and the heal tick on `ClusterView`'s fill gauges.
+- **DCI-320 (Proposed):** write `twinkit/air.py` (`p_atm_kpa`, `density`, `density_ratio`) with the density table pinned, add `air_model` defaulting to `"constant"` in the six twins, then switch PhysicsXR to `"ideal-gas"` with a regenerated golden and digest note, and add `tools/check_air_constants.py`.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -638,6 +648,34 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-14 20:00 ET slot, sixty-fourth batch (DCI-316 to DCI-320).**
+  Started from the channel because the scheduled 8:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John since
+  his approval of DCI-246 to DCI-275 (applied in `8bc2bb5`); DCI-276 to
+  DCI-315 stay Proposed, and DCI-106 is still first to build. New, all
+  Proposed: DCI-316 (Visual, NvidiaGraceCPU's `NodeView`; every figure
+  from its `engine.py` and `WattsState`), DCI-317 (New product, Dell 16
+  Plus 2-in-1 DB06250; dell.com US page, stored copy 2026-12-13, from
+  $1,429.99 with Add to Cart, the Ultra 9 builds Out of Stock, 64 Wh,
+  2.05 kg, aluminium base cover, plastic palmrest; the page lists no
+  adapter, pen, vent locations or hinge angle; processor figures 17 / 37
+  / 8 W from Intel's Core Ultra 5 226V page; posture factors other than
+  the twin's 0.70 are estimates), DCI-318 (Intelligence, Deep reasoning,
+  pump suction head and air ingress in PhysicsCDU; standard atmosphere
+  and Antoine constants are published, every pump, strainer and tank
+  figure an estimate, and it waits on the uncommitted `twinkit/fluids.py`
+  and `manifold.py`), DCI-319 (Intelligence, PowerScale heal line, from
+  the F910 twin's own `usable_fraction`) and DCI-320 (Other, air density
+  in twinkit; six constants found on the branch). Considered and dropped:
+  the Dell 32 Plus 4K QD-OLED Monitor S3225QC and the Dell Pro 24 Plus
+  Touch USB-C Hub Monitor P2424HT (both dell.com US pages say "currently
+  unavailable"), a DRAM fault item for Grace (DCI-058), an IGX heartbeat
+  item (DCI-149), an Exascale straggler item (DCI-138 and DCI-269), and
+  the PowerSwitch Z9864F-ON (already the radix class in
+  `DellPowerSwitchZ9964F`). None of the five duplicates an existing item,
+  `TWIN_IMPROVEMENTS.md`, the improvement specs or `future_enhancements/`.
 - **2026-12-14 16:00 ET slot, sixty-third batch (DCI-311 to DCI-315).**
   Started from the channel because the scheduled 4:45 PM run could not
   start. No new commits on either branch since the last slot
