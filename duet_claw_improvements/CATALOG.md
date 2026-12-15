@@ -303,6 +303,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-328 | How often DellPowerScaleMetadataIQ should export: the fixed cycle cost sets the floor (a 10 % job budget gives about 30 minutes), aligned schedules cut a fleet-wide answer's mean age from about 25.5 to 18.1 minutes while staggering makes it 28.1, and a recursive permission change on 420 M entries leaves the index 173 minutes old with the twin's "changes behind" about 486 times too low (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 500k tokens) | 2026-12-15 | [spec](DCI-328-metadataiq-export-cadence-staleness-and-bursts.md) |
 | DCI-329 | Prove DellPrivateCloud's zero instead of typing it: a cutover planner that never puts two instances of a service in one wave, so a 40-VM tranche moves in three waves and about 109 minutes, with 0 minutes of service downtime and 43 minutes of planned restarts for its three single-instance VMs (estimates) | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-329-privatecloud-cutover-wave-planner.md) |
 | DCI-330 | What LPCAMM2's speed costs against what its upgrade saves, in DellProPrecision5: 8533 MT/s is at most 11.1 % slower than soldered 9600 and 14.3 % faster than the XPS 14's soldered 16 GB at 7467, while paging 24 GB makes each pass over the working set roughly 80 to 140 times slower (estimates) | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-330-proprecision5-module-speed-against-paging.md) |
+| DCI-331 | Draw each setup as it really is on CustomerSetup's gallery cards: a miniature generated from the page's own diagram in place of the hand-drawn rectangle sketch, dashed where the page is representative, and a basis bar counted from the page's sourced, inferred and representative tags (Isambard-3 reads 1, 0, 3) | Visual | P2 | Proposed | M | 2026-12-15 | [spec](DCI-331-customersetup-gallery-real-thumbnails-and-basis-bar.md) |
+| DCI-332 | Alienware Aurora (ACT1250) twin: Dell ships the RTX 5060 Ti build on a 500 W Platinum supply where NVIDIA asks for 600 W, and with the processor's own 182 W limit the budget closes at about 422 W, 84 % of the supply, while the RTX 5080 builds need about 602 W and cannot be on it (estimates) | New product | P2 | Proposed | L | 2026-12-15 | [spec](DCI-332-alienware-aurora-act1250-what-500-w-covers.md) |
+| DCI-333 | Will a desktop supply trip on the graphics card's millisecond spikes: spikes against a filtered over-power trip, bulk-capacitor hold-up and efficiency heat in `twinkit/psu.py`, so the Aurora's 500 W build trips about once in 5,600 hours while gaming but anywhere from once in 7 hours to once in 27,000 at both limits, on two settings no maker publishes (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 600k tokens) | 2026-12-15 | [spec](DCI-333-desktop-psu-excursions-opp-and-hold-up.md) |
+| DCI-334 | Make CustomerSetup's gallery cards and README name every twin their page links: five cards leave out seven twins today (XE9680, Quantum-X800, NativeEdge, PowerStore, Exascale and PhysicsCDU), so generate the lists from the pages and test them | Other | P2 | Proposed | S | 2026-12-15 | [spec](DCI-334-customersetup-cards-name-every-linked-twin.md) |
+| DCI-335 | Check what Learn's tracks skip: 10 of 11 tracks leave out 26 prerequisite modules and two put a module before its own prerequisite (M5 before M4, M10 before M7), so test the order and open each skipped prerequisite with its prediction question | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-335-learn-tracks-gate-skipped-prerequisites.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -360,10 +365,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 330 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 335 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 55 Proposed (DCI-276 to DCI-330). Nothing is Suspended or
+Approved and 60 Proposed (DCI-276 to DCI-335). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -660,6 +665,11 @@ built at once.
 - **DCI-328 (Proposed):** read Dell's MetadataIQ paper and the OneFS Job Engine documentation for what a scheduled job does when its previous run is still going, then write `tools/metadataiq_cadence_tables.py` reproducing the five tables and `cadence.py` with property tests, behind optional fields that leave today's trace unchanged.
 - **DCI-329 (Proposed):** write DellPrivateCloud's `cutover.py` (`plan`, `service_downtime_s`, `planned_restart_s`, `naive_plan`) with property tests, then compute `workload_downtime_seconds` and the new `planned_restart_seconds` from the 40-VM tranche (waves 17, 17, 6; 2,580 s) and draw the wave strip.
 - **DCI-330 (Proposed):** confirm the bus width in Intel's Core Ultra Series 3 guide and an SSD's low-queue-depth 4 KiB read rate, then write DellProPrecision5's `memspeed.py` with the −11.1 % and +14.3 % ratios pinned and add `memoryBandwidthGbS` and `passSeconds` to the trace.
+- **DCI-331 (Proposed):** write `CustomerSetup/scripts/thumbs.py` with a `--check` mode (page diagram to a 300-wide miniature, dashes kept, text dropped, basis counts from the block table), regenerate the ten cards between markers, then add the two gallery tests.
+- **DCI-332 (Proposed):** re-read the ACT1250 page live and Dell's owner's manual for the supply each graphics card ships with, the cooler and the fans, and Intel ARK for the 285K, then scaffold `DellAlienwareAurora` with the budget engine pinning 422 W, 84 % and 469 W.
+- **DCI-333 (Proposed):** gather millisecond power captures for the RTX 5060 Ti and 5080 and the ATX 3.x excursion and hold-up tables, write `twinkit/spec_psu.md` and an independent `tools/psu_tables.py`, then `twinkit/psu.py` with the closed form checked against the event-driven simulator.
+- **DCI-334 (Proposed):** write `twin_names.json` and `CustomerSetup/scripts/cards.py` (chips and README column from each page's `data-twin-start`), add the seven missing chips and `test_card_twins_match_pages`.
+- **DCI-335 (Proposed):** add the track-order test to `Learn/tests/test_links.py`, fix the M5/M4 and M10/M7 orderings, then add `skippedPrereqs` and the one-question gate with its progress field.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -668,6 +678,33 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-15 08:00 ET slot, sixty-seventh batch (DCI-331 to DCI-335).**
+  Started from the channel because the scheduled 8:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John in the
+  channel's last 30 messages; DCI-276 to DCI-330 stay Proposed, and
+  DCI-106 is still first to build. New, all Proposed: DCI-331 (Visual,
+  CustomerSetup's gallery cards in `index.html`; thumbnails today are
+  hand-typed hex rectangles, basis counts read from each page's block
+  table), DCI-332 (New product, Alienware Aurora ACT1250; dell.com US
+  page read through a stored copy dated 2026-12-09: from $2,329.99 with
+  Add to Cart but a "Sold Out" notice, 265F or 285K, RTX 5060 Ti, 5070
+  or 5080, base build on a "500W Platinum Rated PSU" with an air cooler,
+  418.00 × 197.00 × 458.40 mm, 15.37 kg; no supply listed for the 5070
+  and 5080 builds; NVIDIA's 180 W / 600 W and 360 W / 850 W and Intel's
+  65 W / 182 W read the same day; rest-of-system and VRM figures are
+  estimates), DCI-333 (Intelligence, Deep reasoning, desktop supply
+  spikes, OPP filter and hold-up; every spike and protection parameter
+  is an estimate; closed form checked by a 200,000-draw Monte Carlo),
+  DCI-334 (Other, seven twins missing from five gallery cards, found by
+  comparing `data-twin-start` with the card spans) and DCI-335
+  (Intelligence, Learn tracks; table computed from `course.js`).
+  Considered and dropped: a visual for NvidiaGeForceRTX5090's CardView
+  (DCI-168 covers the connector), DellSafeBIOS's check cadence (DCI-155's
+  blind window) and building DellMDR or DellTelecomBlocks from their
+  specs (dropped before). None of the five duplicates an existing item,
+  `TWIN_IMPROVEMENTS.md`, the improvement specs or `future_enhancements/`.
 - **2026-12-15 04:00 ET slot, sixty-sixth batch (DCI-326 to DCI-330).**
   Started from the channel because the scheduled 4:45 AM run could not
   start. No new commits on either branch since the last slot
