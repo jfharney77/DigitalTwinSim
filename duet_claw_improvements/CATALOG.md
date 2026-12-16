@@ -323,6 +323,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-348 | Which optic will take a PhysicsFabric link down, read from its laser: under automatic power control a wearing laser draws more current and the light stays put, so a slow wear-out shows up years early in the bias and almost never in the margin (once its current is at the ceiling it takes about 2.2 times its whole life again to lose 1 dB of light), the optics that do fail are the ones whose temperature-corrected bias curve bends upward, which a 28-day curvature test catches in about 7 of 10 cases with a median of about 4 weeks' warning when the corrected reading is steady to 0.5 %, and both ends' readings tell a laser from a dirty connector (estimates) | Intelligence | P2 | Approved | XL, **Deep reasoning** (~400k to 600k tokens) | 2026-12-15 | [spec](DCI-348-fabric-laser-bias-tells-which-optic-will-fail.md) |
 | DCI-349 | The line DellSecureConnectGateway holds only stays held if something crosses the firewall more often than the firewall forgets: with a 60-second keep-alive no common idle timeout ever cuts it, but at 300 s behind a 4-minute cloud NAT about 28 % of Dell's requests land on a dead line and wait up to about 93 s, at 900 s about 74 % wait up to about 11.5 minutes, and the heartbeat on the other connection does not help, because the firewall keeps state per connection (estimates) | Intelligence | P2 | Approved | M | 2026-12-15 | [spec](DCI-349-scg-held-line-and-the-firewall-idle-timer.md) |
 | DCI-350 | Show DellCloudIQ's "connected, but no data" outage on PlatformView itself: a pile of waiting batches on the customer's side of the break, one notch per five-minute batch (1 at the refusal, 3 when ingest starves, 24 when the score goes stale, 30 at the repair), an age tag on each cloud block ("newest data 120 min old"), and the 31 batches crossing the link at backfill, all read from fields the trace already carries but only the counters show | Visual | P2 | Approved | M | 2026-12-15 | [spec](DCI-350-cloudiq-platformview-backlog-pile-and-data-age.md) |
+| DCI-351 | Draw what the manager last saw on DellSmartFabricManager's FabricView: on the recable step the two moved cables are drawn red at ports where they are now correct, so draw the reading as a faded red ghost at the port it was read on (leaf-3 Eth1/2 at spine-1 Eth1/4, leaf-4 Eth1/1 at spine-2 Eth1/3), the real cable in an "unverified" grey, a blueprint notch on every spine port, and a halo on the two leaves that sit one spine from isolation for the first five steps before anyone has read a cable | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-351-smartfabric-fabricview-stale-reading-ghosts.md) |
+| DCI-352 | Alienware 27 4K QD-OLED (AW2725Q) as the real panel behind NvidiaDLSS's 1,990,656,000 pixels a second: against its QHD 280 Hz sibling (AW2725D) on the same 26.7-inch glass, it is 1.5 times finer standing still, finer in motion only below about 55 mm/s, about 17 % blurrier above 64 mm/s, asks the GPU for 1.93 times the pixels, and needs DSC on both its ports at 240 Hz (estimates) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-352-alienware-27-4k-qd-oled-aw2725q-pixels-or-hertz.md) |
+| DCI-353 | Pacing generated frames when render times wobble, in NvidiaDLSS: the trace's 236 frames for 240 slots leave the pacer 1.7 % of headroom, so with a 10 % wobble in render time a pacer that shows every frame queues up to 33 ms of latency (twice the ideal 16.87 ms) and 8.3 ms of judder, about 32 pixels at one screen width a second on a 4K panel; capping output at 225 frames a second brings that to 18.5 ms and 1.5 ms, and Kingman's queueing formula predicts the backlog (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-353-dlss-frame-generation-pacing-near-the-panel-ceiling.md) |
+| DCI-354 | What NvidiaDRIVEHyperion's 120 ms command hold costs, manoeuvre by manoeuvre: holding the last steering command is harmless (0.07 mm off line entering a motorway curve, 0.6 mm in the middle of a lane change), while holding cruise as the car ahead starts braking costs exactly the hold's length of following time, 0.12 s or 3.0 m of a 2 s, 50 m gap (5.0 m at the 200 ms budget), so the hold's price is paid in headway, not in lane position (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-354-hyperion-what-the-120-ms-hold-costs-by-manoeuvre.md) |
+| DCI-355 | Promote DellCircularDesign, the repo's only `partial` component, to `built`: two of the three gaps `docs/LIFECYCLE.md` gives are already closed (its trace prose is leveled and its spec says built), the third is a per-component CLAUDE.md file it never got, and its README's other gap (no CustomerSetup page) is not something `built` requires | Other | P2 | Proposed | S | 2026-12-16 | [spec](DCI-355-promote-dellcirculardesign-the-last-partial-twin.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -380,10 +385,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 350 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 355 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
-`15ddf9c5` partly built; see the status note of 2026-12-12) and 206
-Approved. Nothing is Proposed, Suspended or Declined.
+`15ddf9c5` partly built; see the status note of 2026-12-12), 206
+Approved and 5 Proposed (DCI-351 to DCI-355, waiting on John). Nothing is
+Suspended or Declined.
 
 ## Next to build
 
@@ -700,6 +706,11 @@ built at once.
 - **DCI-348 (Approved):** read CMIS's lane monitors and a laser-reliability source for the end-of-life criterion, activation energy and `T0`, then write `twinkit/laserlife.py` with the two seeded simulations (348, 3480) as tests before any UI.
 - **DCI-349 (Approved):** look for SCG's keep-alive and heartbeat intervals and confirm three vendors' idle timeouts, then write `heldline.py` with the dead-share table pinned and add the read-out on the `request` step.
 - **DCI-350 (Approved):** serve `pointsPerInterval` on `PipelineResponse`, write `DellCloudIQ/frontend/src/backlogGlyphs.ts` with batches 1 / 1 / 3 / 24 / 30 / 0 pinned to the trace, then draw the pile and age tags in `PlatformView` behind an optional `state` prop.
+- **DCI-351 (Proposed, needs John's approval):** write `DellSmartFabricManager/frontend/src/linkGlyphs.ts` with Vitest cases pinned to the trace (ghosts on the recable step only, leaf-3 Eth1/2 and leaf-4 Eth1/1; halo count equal to `leavesOneFailureFromIsolation` 2 / 2 / 2 / 2 / 2 / 2 / 0 ...), then ghosts, notches, halo and the stale tag in `FabricView` behind an optional prop.
+- **DCI-352 (Proposed, needs John's approval):** re-read both dell.com pages live and the AW2725Q and AW2725D user's guides (timing tables, DSC per input, the operating-watt conditions), then scaffold `DellAlienware27QDOLED` from `DellAlienwareOLED39` with `detail.py` pinning the 55.0 mm/s crossover and 1,990,656,000 pixels a second.
+- **DCI-353 (Proposed, needs John's approval):** write `NvidiaDLSS/docs/spec_pacing.md` with the four closed forms, then `pacing.py` reproducing the six-row table (seed 351) with CV 0 leaving the golden trace unchanged, then the opt-in `wobble` scenario.
+- **DCI-354 (Proposed, needs John's approval):** write `NvidiaDRIVEHyperion/backend/app/holdcost.py` and `spec_hold_cost.md` with 0.072 / 0.62 / 3,000 mm at 120 ms and 0.33 / 2.88 / 5,000 mm at 200 ms pinned, then serve `holdCost` and its four-row table.
+- **DCI-355 (Proposed, needs John's approval):** run `pytest DellCircularDesign` and its frontend build at the head; if both pass, write `DellCircularDesign/CLAUDE.md`, drop the README's What's missing block, set `EDITORIAL` to `built` and regenerate `components.json` and the docs tables.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -707,6 +718,38 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-16 00:00 ET slot, seventy-first batch (DCI-351 to DCI-355).**
+  Started from the channel because the scheduled 12:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. John's only message in the channel's
+  last 30 is his approval of all unbuilt items (applied in `8245d8f`);
+  nothing else to apply, and DCI-106 is still first to build. New, all
+  Proposed: DCI-351 (Visual, DellSmartFabricManager `FabricView`; per-step
+  figures from running the engine at `5a22ed8` = `15ddf9c5^`, since the
+  head imports DCI-159's uncommitted `app/recable.py`; it found that the
+  recable step draws the two moved cables red at their now-correct
+  ports), DCI-352 (New product, Alienware 27 4K QD-OLED AW2725Q, dell.com
+  US page read through a stored copy retrieved 2026-12-15: $799.99 with
+  Add to Cart, 3840 x 2160 at 240 Hz, 0.153 mm pitch, DP 1.4 with DSC, two
+  HDMI 2.1 FRL, 39.40 W operating, 190 W maximum; compared with the
+  AW2725D, stored copy retrieved 2026-12-14, $549.99 and marked "currently
+  unavailable"; the link figures assume CVT-RB2 timing), DCI-353
+  (Intelligence, Deep reasoning, frame-generation pacing in NvidiaDLSS;
+  every table figure from a seeded scratch prototype of the specified
+  algorithm, Kingman's formula checked against it; the predictor and its
+  weight are assumptions), DCI-354 (Intelligence, NvidiaDRIVEHyperion's
+  120 ms hold by manoeuvre; road and traffic values are estimates) and
+  DCI-355 (Other, promote DellCircularDesign from `partial` to `built`;
+  its engine runs at the head). Considered and dropped: a pixel-provenance
+  mosaic in NvidiaDLSS's `PixelCounters` (it would have put three of the
+  five items on one twin), a T560 warm-afternoon fan item (DCI-120 and
+  DCI-251 cover its acoustics and power), and a repeat of the 4K link
+  table (DCI-227 owns `linkfit.py`; DCI-352 reuses it). None of the five
+  duplicates an existing item, `TWIN_IMPROVEMENTS.md`, the improvement
+  specs or `future_enhancements/`. 355 items: 53 Implemented, 91 In
+  progress, 206 Approved, 5 Proposed.
 
 - **2026-12-15, John's approval of DCI-276 to DCI-350.** John wrote
   "approve all DCI that has not been implemented yet" in the channel at
