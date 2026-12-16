@@ -328,6 +328,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-353 | Pacing generated frames when render times wobble, in NvidiaDLSS: the trace's 236 frames for 240 slots leave the pacer 1.7 % of headroom, so with a 10 % wobble in render time a pacer that shows every frame queues up to 33 ms of latency (twice the ideal 16.87 ms) and 8.3 ms of judder, about 32 pixels at one screen width a second on a 4K panel; capping output at 225 frames a second brings that to 18.5 ms and 1.5 ms, and Kingman's queueing formula predicts the backlog (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-353-dlss-frame-generation-pacing-near-the-panel-ceiling.md) |
 | DCI-354 | What NvidiaDRIVEHyperion's 120 ms command hold costs, manoeuvre by manoeuvre: holding the last steering command is harmless (0.07 mm off line entering a motorway curve, 0.6 mm in the middle of a lane change), while holding cruise as the car ahead starts braking costs exactly the hold's length of following time, 0.12 s or 3.0 m of a 2 s, 50 m gap (5.0 m at the 200 ms budget), so the hold's price is paid in headway, not in lane position (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-354-hyperion-what-the-120-ms-hold-costs-by-manoeuvre.md) |
 | DCI-355 | Promote DellCircularDesign, the repo's only `partial` component, to `built`: two of the three gaps `docs/LIFECYCLE.md` gives are already closed (its trace prose is leveled and its spec says built), the third is a per-component CLAUDE.md file it never got, and its README's other gap (no CustomerSetup page) is not something `built` requires | Other | P2 | Proposed | S | 2026-12-16 | [spec](DCI-355-promote-dellcirculardesign-the-last-partial-twin.md) |
+| DCI-356 | Draw the one question and the four pipes on DellExascale's PlatformView: a layout token that goes to the metadata server and back once, four stripe pipes as wide as each data server's share (3,000 Gb/s each at first stripe, 12,000 at full feed, 9,000 flowing the other way at the checkpoint), and a sum bar that meets Dell's 6 TB/s line at 48,000 Gb/s | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-356-exascale-platformview-stripe-pipes-and-the-one-question.md) |
+| DCI-357 | Dell 15 (DC15250) twin: one memory module is one channel, so the build Dell sells with a single 16 GB stick runs its graphics as "Intel UHD" on 41.6 GB/s instead of "Iris Xe" on 83.2 GB/s, and the graphics' ridge point doubles from 24 to 48 operations a byte (estimates for everything past Intel's and Dell's figures) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-357-dell-15-dc15250-one-module-one-channel.md) |
+| DCI-358 | When SHARP pays and who gets it, in DellQuantumX800: an α–β–γ model of ring, recursive halving-doubling and in-network all-reduce turns the trace's flat 1,600 → 2,900 into a function of endpoints and message size (SHARP's edge is 2.0x on large buckets and 7 to 16x on 64 KiB ones at 512 to 4,096 endpoints), shows the twin's 1.81x fits only about 8 endpoints, and allocates the switches' limited aggregation trees by an exact search that beats "biggest job first" by 48 % in a three-job example (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-358-quantum-x800-allreduce-alpha-beta-and-sharp-allocation.md) |
+| DCI-359 | Which slot lets NvidiaConnectX8 reach 800 Gb/s: a PCIe Gen5 x16 link carries about 460 Gb/s of data, so the twin's 64 GB tensor takes about 1.11 s instead of 640 ms unless every link on the path is Gen6 x16 (about 890 Gb/s) or two Gen5 x16 links through the auxiliary connector (about 920 Gb/s) (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-359-connectx8-which-slot-reaches-800-gbps.md) |
+| DCI-360 | Open the tensor-core flash into a grid in the GPU twin: on each MMA step an R x C grid of multiply-accumulate cells where A's values march right and B's march down one cell a beat, so a 16 x 16 x 16 step takes 46 beats with the grid busy 34.8 % of them, and a double-buffered tile that streams four steps without refilling reaches 68.1 % (illustrative) | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-360-gpu-systolic-pe-grid-for-mma-steps.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -385,10 +390,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 355 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 360 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 206
-Approved and 5 Proposed (DCI-351 to DCI-355, waiting on John). Nothing is
+Approved and 10 Proposed (DCI-351 to DCI-360, waiting on John). Nothing is
 Suspended or Declined.
 
 ## Next to build
@@ -711,6 +716,11 @@ built at once.
 - **DCI-353 (Proposed, needs John's approval):** write `NvidiaDLSS/docs/spec_pacing.md` with the four closed forms, then `pacing.py` reproducing the six-row table (seed 351) with CV 0 leaving the golden trace unchanged, then the opt-in `wobble` scenario.
 - **DCI-354 (Proposed, needs John's approval):** write `NvidiaDRIVEHyperion/backend/app/holdcost.py` and `spec_hold_cost.md` with 0.072 / 0.62 / 3,000 mm at 120 ms and 0.33 / 2.88 / 5,000 mm at 200 ms pinned, then serve `holdCost` and its four-row table.
 - **DCI-355 (Proposed, needs John's approval):** run `pytest DellCircularDesign` and its frontend build at the head; if both pass, write `DellCircularDesign/CLAUDE.md`, drop the README's What's missing block, set `EDITORIAL` to `built` and regenerate `components.json` and the docs tables.
+- **DCI-356 (Proposed, needs John's approval):** write `DellExascale/frontend/src/stripeGlyphs.ts` with Vitest cases pinned to the trace (pipes 0 / 4 / 4 / 4 / 4 / 4, widths 3,000 / 12,000 / 9,000 / 2,000 / 12,000 Gb/s, `write` only on `checkpoint`, token on `layout` only), then `StripeLayer` through `PlatformView`'s `overlay` and the sum bar against 48,000 Gb/s behind an optional `state` prop.
+- **DCI-357 (Proposed, needs John's approval):** re-read the DC15250 page live and the owner's manual memory, GPU and power-adapter pages (they returned no data on 2026-12-16), then `new_twin.py Dell15Laptop --template DellProPrecision5` with `memory.py` pinning 41.6 / 83.2 GB/s, ridge 48 / 24 FLOP/B and Intel's UHD / Iris Xe rule.
+- **DCI-358 (Proposed, needs John's approval):** look for NVIDIA's Q3400 latency and SHARP v4 aggregation limits, write `DellQuantumX800/docs/spec_collective.md` with Lemmas 1 and 2 and an independent `tools/collective_tables.py`, then `collective.py` with the table, the exact allocator beside greedy, and the derived SHARP ratio with its unit and (p, n) named.
+- **DCI-359 (Proposed, needs John's approval):** read the ConnectX-8 manual's PCIe and Auxiliary Card Kit pages and Dell's XE9780 and XE9680 guides, then `pcie.py` with 460 / 890 / 920 Gb/s and 1,111 ms at Gen5 x16 pinned and an optional `slot` query that leaves today's golden byte-identical.
+- **DCI-360 (Proposed, needs John's approval):** write `GPU/frontend/src/systolic.ts` with beats 22 / 46 / 94 / 78 and busy 36.4 / 34.8 / 68.1 / 82.1 % pinned, then `SystolicPanel` shown only on MMA steps, with the beat driven from `App.tsx`'s dwell and no engine change.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -718,6 +728,38 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+- **2026-12-16 04:00 ET slot, seventy-second batch (DCI-356 to DCI-360).**
+  Started from the channel because the scheduled 4:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. John's only message in the channel's
+  last 30 is his approval of all unbuilt items (applied in `8245d8f`); it
+  came before DCI-351 to DCI-355 existed, so those stay Proposed. DCI-106 is
+  still first to build. New, all Proposed: DCI-356 (Visual, DellExascale
+  `PlatformView`; per-step figures read from the engine; the twin's
+  48,000 Gb/s is Dell's 6 TB/s), DCI-357 (New product, Dell 15 DC15250,
+  dell.com US page read 2026-12-16: $1,099.99 with Add to Cart, i7-1355U,
+  1 x 16 GB DDR5, 54 Wh, the title saying Iris Xe and the spec list UHD;
+  Intel ARK for the i7-1355U through a stored copy retrieved 2026-12-15;
+  Intel article 000094617 and Dell KB 000203922; the owner's manual memory,
+  processor, GPU and adapter pages returned no data, so the slot count is
+  unconfirmed), DCI-358 (Intelligence, Deep reasoning, ring /
+  halving-doubling / SHARP cost model and SHARP tree allocation in
+  DellQuantumX800; every table figure from a scratch prototype of the
+  stated formulas with estimated constants), DCI-359 (Intelligence,
+  NvidiaConnectX8's PCIe ceiling; NVIDIA's Supported Interfaces page
+  through a stored copy retrieved 2026-10-27, PCIe overheads estimated)
+  and DCI-360 (Visual, the GPU twin's systolic grid that spec_23 §7 left
+  out). Considered and dropped: a GB10 context-length fit (DCI-039 and
+  DCI-164 cover KV-cache fit), an RTX 5090 cable-loss item (DCI-168 already
+  puts the wire in the path), an XE9685L air-side fan feedback item (close
+  to DCI-209), a PowerProtect dedupe-ratio item (PhysicsDataDomain already
+  derives it), and an Omniverse opinion-stack visual (`StageView` already
+  draws it). None of the five duplicates an existing item,
+  `TWIN_IMPROVEMENTS.md`, the improvement specs, the GPU twin's own specs or
+  `future_enhancements/`. 360 items: 53 Implemented, 91 In progress, 206
+  Approved, 10 Proposed.
 
 - **2026-12-16 00:00 ET slot, seventy-first batch (DCI-351 to DCI-355).**
   Started from the channel because the scheduled 12:45 AM run could not
