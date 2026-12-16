@@ -87,6 +87,32 @@ Tour: nine beats, 256 s, signature step `no-second-anything`, pinned to the
 trace step labelled "The power supply fails: there is no second one, and the
 server is down". The question sits on the closet beat before it.
 
+## The rings and the downtime band (DCI-231)
+
+`exposedRegions` is `exposed` as region ids, one per part, mapped in
+`engine.exposed_region_ids`; the frontend never reads the names.
+`failedRegions` is the part that fails on the step and is empty on every
+other step. `TowerView` rings each exposed region in red, with the count at
+the chassis' corner, and draws a band of hours below the map. The geometry is
+in `frontend/src/exposedGlyphs.ts` (pure, `npm test`), checked against a
+fixture that `backend/tests/test_exposed_regions.py` keeps equal to the
+engine.
+
+- The number of rings equals `exposedSinglePoints` on every step of every
+  build and of the power cut.
+- The trace fails drive 2, so the third ring is on drive 1, the mirror member
+  still working, from the fault to the end of the rebuild. The failed drive
+  has no ring, because it can no longer stop the server.
+- A ring is solid only on the step where its part fails, so in the traced
+  year that is the supply on `psufail`.
+- The band is one cell an hour up to a 60 h year and one per two hours above
+  that. A half hour is half a cell. Planned cells come first.
+- The bars in the builds table share one scale, the longest of the six years
+  (53.5 h for one drive with no RAID).
+
+The parts with no spare follow Dell's one-supply, one-processor design. The
+hours in the band are the illustrative repair times listed below.
+
 ## The power cut (TI-117)
 
 `GET /api/office?scenario=power-cut` (`#scenario=power-cut` on the landing

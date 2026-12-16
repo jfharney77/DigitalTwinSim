@@ -100,6 +100,9 @@ export interface OfficeState {
   // Ledger 1: parts whose single failure stops the server.
   exposedSinglePoints: number;
   exposed: string[];
+  // The same parts as region ids, and the part that fails on this step.
+  exposedRegions: string[];
+  failedRegions: string[];
   exposedOneDrive: number;
   // Ledger 2: hours of outage so far; the two parts sum to the total.
   downtimeHours: number;
@@ -157,6 +160,8 @@ export interface BuildRow {
   psuFaultHours: number;
   driveFaultHours: number;
   downtimeHours: number;
+  unplannedDowntimeHours: number;
+  plannedDowntimeHours: number;
   yearKwh: number;
   closetHeadroomC: number;
   closetInSpec: boolean;

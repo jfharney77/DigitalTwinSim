@@ -37,6 +37,7 @@ from .scenarios import (
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
+from .wear import wear_budget
 
 app = make_app(
     title="NVIDIA Vera Rubin NVL72 Compute Tray Inside",
@@ -68,6 +69,7 @@ def get_assemble(
                 arithmetic=arithmetic(),
                 intro_title=ASSEMBLE_INTRO_TITLE,
                 intro=ASSEMBLE_INTRO,
+                wear=wear_budget(),
             ),
             level,
         )

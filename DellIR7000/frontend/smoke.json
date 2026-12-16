@@ -19,6 +19,45 @@
       }
     },
     {
+      "hash": "#phase=steady",
+      "name": "heat-ledger",
+      "svg": true,
+      "visible": [
+        "[data-ribbon='liquid']",
+        "[data-ribbon='air']",
+        "[data-rise-gauge]"
+      ],
+      "text": [
+        "Cold plates 240 kW, 90.9%",
+        "Rear door 24 kW",
+        "10.08 K"
+      ]
+    },
+    {
+      "hash": "#phase=load",
+      "name": "heat-ledger-first-heat",
+      "svg": true,
+      "visible": [
+        "[data-ribbon='air']"
+      ],
+      "text": [
+        "Cold plates 55 kW, 91.7%",
+        "Rear door 5 kW",
+        "10.05 K"
+      ]
+    },
+    {
+      "hash": "#phase=pump",
+      "name": "heat-ledger-flow-first",
+      "svg": true,
+      "visible": [
+        ".heat-ledger"
+      ],
+      "text": [
+        "No heat yet. Coolant is moving at 80 L/min."
+      ]
+    },
+    {
       "hash": "#phase=verify",
       "name": "deeplink-phase",
       "svg": true,
@@ -79,7 +118,7 @@
         ".tour-step-current"
       ],
       "text": [
-        "IT load arrives — heat appears on the cold plates",
+        "IT load arrives \u2014 heat appears on the cold plates",
         "Liquid plus air equals IT load, exactly"
       ],
       "play": {
@@ -116,7 +155,7 @@
       ],
       "text": [
         "trays trip on temperature",
-        "80 °C"
+        "80 \u00b0C"
       ]
     }
   ]

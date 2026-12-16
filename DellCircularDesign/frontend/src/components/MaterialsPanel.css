@@ -1,0 +1,18 @@
+/* The material split (MaterialsPanel.tsx). Dell clean design: no dividers, no
+   highlighted text. */
+.materials-panel { margin-top: 20px; }
+.materials-panel h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--dell-text); }
+.materials-rates { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-bottom: 8px; }
+.materials-rates div { display: flex; flex-direction: column; color: var(--dell-muted); font-size: 0.82rem; max-width: 34ch; }
+.materials-rates strong { font-size: 1.6rem; color: var(--dell-text); }
+.materials-note { margin: 0 0 10px; font-size: 0.9rem; color: var(--dell-text); max-width: 72ch; }
+.materials-scroll { overflow-x: auto; margin-bottom: 10px; }
+.materials-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; color: var(--dell-text); }
+.materials-table th { text-align: left; font-weight: 600; color: var(--dell-muted); padding: 4px 10px 4px 0; }
+.materials-table td { padding: 4px 10px 4px 0; vertical-align: middle; }
+.materials-mass { display: inline-block; height: 8px; margin-right: 6px; background: var(--dell-muted); border-radius: 2px; }
+.materials-split { display: flex; width: 120px; height: 10px; border-radius: 2px; overflow: hidden; }
+.materials-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.materials-reused { background: var(--dell-blue); }
+.materials-reclaimed { background: var(--dell-blue); opacity: 0.45; }
+.materials-lost { background: var(--dell-error); }

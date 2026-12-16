@@ -7,6 +7,9 @@
       "visible": [
         ".phase",
         ".poweron-desc",
+        ".executions-strip .exec-block[data-lane='dynamic'][data-id='6']",
+        ".executions-strip .exec-block[data-lane='single'][data-id='51']",
+        ".executions-strip .exec-cursor",
         ".shapes-panel .shape-lane[data-row='alternating']",
         ".shapes-table"
       ],

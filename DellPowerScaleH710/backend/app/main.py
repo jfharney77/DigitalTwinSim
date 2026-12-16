@@ -4,17 +4,22 @@ state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from typing import Literal
+
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY
 from .catalog import CATALOG
+from .curve import policy_bet
 from .engine import (
+    COLD_DAYS,
     CONSTANTS,
     POLICY,
     SCENARIO_ATIME_OFF,
+    YOUNG_DAYS,
     ceiling_sweep,
     pools,
     scenario_infos,
@@ -26,6 +31,7 @@ from .models import (
     CatalogCategory,
     ClusterAnatomy,
     NamespaceResponse,
+    PolicyBet,
     ScenarioInfo,
     UseCase,
 )
@@ -68,6 +74,17 @@ def get_namespace(level: int = Level, scenario: str | None = None) -> NamespaceR
         ),
         level,
     )
+
+
+@app.get("/api/policy", response_model=PolicyBet)
+def get_policy(
+    curve: Literal["exponential", "longtail"] | None = None,
+    young: int = Query(YOUNG_DAYS, ge=1, le=365),
+    cold: int = Query(COLD_DAYS, ge=1, le=365),
+) -> PolicyBet:
+    """What a pair of thresholds costs under two read curves (DCI-235). All
+    numbers, no prose, so it takes no reading level."""
+    return policy_bet(young, cold, curve)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

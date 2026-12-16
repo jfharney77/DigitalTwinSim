@@ -215,6 +215,55 @@ class SourcesResponse(CamelModel):
     examples: list[MonitorExample]
 
 
+class SupplyStep(CamelModel):
+    """One step of the day on one supply, counted at the board (DCI-249)."""
+
+    step: int
+    phase: DayPhase
+    # At the supply's nominal voltage, then at the low end of its tolerance.
+    headroom_watts: float
+    over_watts: float = Field(ge=0)
+    headroom_low_watts: float
+    over_low_watts: float = Field(ge=0)
+    # None when the step asks more than the board can get: what would flow
+    # then is not known. The cable is also None for the barrel adapter.
+    source_watts: float | None = None
+    cable_loss_watts: float | None = None
+    wall_watts: float | None = None
+    adapter_loss_watts: float | None = None
+
+
+class Supply(CamelModel):
+    """A supply and its cable, and the whole day on them."""
+
+    id: str
+    name: str
+    source_rating_watts: float = Field(gt=0)
+    # None for the barrel adapter, whose rating is taken at the plug.
+    cable_amps: float | None = None
+    contract_amps: float | None = None
+    cable_ohms: float | None = None
+    board_max_watts: float = Field(gt=0)
+    board_max_low_watts: float = Field(gt=0)
+    steps: list[SupplyStep]
+
+
+class CableFigure(CamelModel):
+    label: str
+    value: str
+    basis: str
+
+
+class SuppliesResponse(CamelModel):
+    title: str
+    intro: str
+    caveat: str
+    nominal_volts: float
+    low_volts: float
+    figures: list[CableFigure]
+    supplies: list[Supply]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

@@ -32,6 +32,7 @@ illustrative.
 
 from __future__ import annotations
 
+from . import fronthaul as fh
 from .leveling import L
 from .models import CellSiteState, SiteArithmetic
 
@@ -64,10 +65,13 @@ PREVIOUS_SLED = {"ports": SLED["ports"] // 2, "cores": 32}
 #: An illustrative three-sector site. None of these is a Dell figure.
 SITE = {
     "sectors": 3,
-    "radios_per_sector": 6,     # one fronthaul link per radio unit
+    "radios_per_sector": 6,
     "transport_ports": 2,       # midhaul/backhaul, which also carry timing
     "cores_per_sector": 16,     # layer 1 and layer 2, dedicated
     "shared_cores": 6,          # operating system, platform, management
+    "carrier_mhz": 100,         # DCI-239: what each radio's link carries
+    "streams_per_radio": 4,     # spatial streams on the fronthaul
+    "bfp_bits": 9,              # block floating point width, one common choice
 }
 
 #: Illustrative ceiling for iDRAC alone on standby power.
@@ -77,8 +81,32 @@ STANDBY_MAX_WATTS = 25
 PSU_WATTS = 1400
 
 
+def radio_peak_gbps(site: dict[str, int]) -> float:
+    """One radio's fronthaul with every symbol full (DCI-239, an estimate)."""
+    return fh.radio_gbps(
+        site["streams_per_radio"],
+        bw_mhz=site["carrier_mhz"],
+        bfp_bits=site["bfp_bits"],
+    )
+
+
+def ports_per_radio(site: dict[str, int]) -> int:
+    """1 for the twin's site, because a 4-stream radio fits one port. A
+    demand with no stream count (``reach.pooled_demand``) already counts
+    links, so each entry is one port."""
+    if "streams_per_radio" not in site:
+        return 1
+    return fh.ports_for(radio_peak_gbps(site))
+
+
+def fronthaul_peak_gbps(site: dict[str, int]) -> float:
+    """All of the site's radios together."""
+    return site["sectors"] * site["radios_per_sector"] * radio_peak_gbps(site)
+
+
 def fronthaul_ports_needed(site: dict[str, int]) -> int:
-    return site["sectors"] * site["radios_per_sector"]
+    """Ports for the radios: each takes as many as its traffic fills."""
+    return site["sectors"] * site["radios_per_sector"] * ports_per_radio(site)
 
 
 def ports_needed(site: dict[str, int]) -> int:
@@ -120,6 +148,7 @@ def unsynced_sectors(
 
 def site_arithmetic() -> SiteArithmetic:
     """The sum behind ``servers_per_site``, as data for the UI."""
+    radio = radio_peak_gbps(SITE)
     return SiteArithmetic(
         sectors=SITE["sectors"],
         fronthaul_ports_needed=fronthaul_ports_needed(SITE),
@@ -142,6 +171,17 @@ def site_arithmetic() -> SiteArithmetic:
             "is this twin's figure, consistent with Dell's 'more than "
             "double the cores'."
         ),
+        carrier_mhz=SITE["carrier_mhz"],
+        streams_per_radio=SITE["streams_per_radio"],
+        bfp_bits=SITE["bfp_bits"],
+        radio_peak_gbps=round(radio, 2),
+        port_gbps=fh.PORT_GBPS,
+        busiest_port_percent=round(
+            100 * radio / ports_per_radio(SITE) / fh.PORT_GBPS, 1
+        ),
+        fronthaul_rows=fh.rows(SITE["carrier_mhz"]),
+        fronthaul_note=fh.NOTE,
+        fronthaul_sources=fh.SOURCES,
     )
 
 
@@ -157,6 +197,9 @@ def _state(
         unsynced_sectors=unsynced_sectors(sectors, locked),
         accelerator_cards=accelerator_cards(FITTED_CARDS),
         servers_per_site=servers_needed(SITE, SLED),
+        fronthaul_peak_gbps=(
+            round(fronthaul_peak_gbps(SITE), 1) if fields["fronthaul_links_up"] else None
+        ),
         **fields,
     )
 

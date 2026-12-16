@@ -215,6 +215,31 @@ class PowerOnResponse(CamelModel):
     switched_gbps: float = 0.0
 
 
+class AllToAllCase(CamelModel):
+    """One skew of one traffic pattern (DCI-270). Times are estimates."""
+
+    skew: float = Field(ge=0, le=1)
+    megabytes: list[list[float]]  # sender row, receiver column; diagonal stays home
+    mesh_ms: float
+    switch_ms: float  # a hypothetical switch of equal per-GPU bandwidth
+    ratio: float  # mesh over switch
+
+
+class AllToAllPattern(CamelModel):
+    id: str
+    label: str
+    explanation: str  # leveled
+    cases: list[AllToAllCase]
+
+
+class AllToAllResponse(CamelModel):
+    link_gbps_each_way: float
+    gpu_gbps_each_way: float
+    gigabytes_per_gpu: float  # illustrative scale
+    patterns: list[AllToAllPattern]
+    assumption: str  # leveled
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

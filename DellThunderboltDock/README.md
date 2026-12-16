@@ -183,6 +183,20 @@ Where sources differ: the guide's quad row is 1280 x 1024, the family brochure
 rate; the guide asks for monitor MST to be off on that row. The DSC rows fit at
 3:1, but so do sets Dell does not list, so DSC upper limits are not derived.
 
+## The cable's two budgets on the map (DCI-276)
+
+On the plug-in page the Thunderbolt dock's map draws each step's watts and
+gigabits (`frontend/src/budgets.ts`, pure, and `components/CableBudgets.tsx`).
+Power lines are as thick as the square root of their watts. A bar under the
+adapter stacks laptop, ports and dock, which sum to `adapterWatts`, against the
+330 W rating. The cable's four 40 Gb/s lanes run 2 / 2, then 3 / 1 once
+Bandwidth Boost is on. `npm test` in `frontend/` checks the helpers.
+
+- **Published**: 330 W, and 300 W + 70.5 W = 370.5 W of maxima (the hatch).
+- **Illustrative**: the watts and stream rates, as in the trace.
+- **Drawing choice**: tunnels fill lanes in order; upstream is one strand,
+  because the trace has only its total.
+
 ## Photos
 
 The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.

@@ -1,0 +1,222 @@
+[
+ {
+  "workloadsOnNew": 104,
+  "oldPerServer": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "oldPoweredPerServer": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "coresOnlineNew": 1024,
+  "coresCommittedNew": 416,
+  "workloadsDown": 0,
+  "serverUp": [
+   true,
+   true
+  ],
+  "serverWorkloads": [
+   52,
+   52
+  ]
+ },
+ {
+  "workloadsOnNew": 52,
+  "oldPerServer": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "oldPoweredPerServer": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "coresOnlineNew": 512,
+  "coresCommittedNew": 208,
+  "workloadsDown": 52,
+  "serverUp": [
+   true,
+   false
+  ],
+  "serverWorkloads": [
+   52,
+   0
+  ]
+ },
+ {
+  "workloadsOnNew": 85,
+  "oldPerServer": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "oldPoweredPerServer": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "coresOnlineNew": 512,
+  "coresCommittedNew": 340,
+  "workloadsDown": 19,
+  "serverUp": [
+   true,
+   false
+  ],
+  "serverWorkloads": [
+   85,
+   0
+  ]
+ },
+ {
+  "workloadsOnNew": 85,
+  "oldPerServer": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "oldPoweredPerServer": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "coresOnlineNew": 512,
+  "coresCommittedNew": 340,
+  "workloadsDown": 19,
+  "serverUp": [
+   true,
+   false
+  ],
+  "serverWorkloads": [
+   85,
+   0
+  ]
+ },
+ {
+  "workloadsOnNew": 104,
+  "oldPerServer": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "oldPoweredPerServer": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "coresOnlineNew": 1024,
+  "coresCommittedNew": 416,
+  "workloadsDown": 0,
+  "serverUp": [
+   true,
+   true
+  ],
+  "serverWorkloads": [
+   85,
+   19
+  ]
+ }
+]

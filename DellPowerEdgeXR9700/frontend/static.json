@@ -1,1 +1,1 @@
-{"params": {"paint": ["white", "gray", "dark"], "orientation": ["ew", "ns"], "wind": ["calm", "breeze", "windy"], "leak": ["0", "1", "2", "2.5", "3", "3.35", "4"], "ambient": ["-40", "-20"], "heater": ["80", "120"]}}
+{"params": {"paint": ["white", "gray", "dark"], "orientation": ["ew", "ns"], "wind": ["calm", "breeze", "windy"], "leak": ["0", "1", "2", "2.5", "3", "3.35", "4"], "ambient": ["-40", "-20"], "heater": ["80", "120"], "phase": ["load", "hotday", "evening"]}}

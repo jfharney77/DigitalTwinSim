@@ -93,6 +93,29 @@ the leaf's own buffers fill and it grants the spines no credit. The rack's
 link still runs at the peak, spending each credit as it returns, so it is not
 drawn as waiting.
 
+## Credits from cable length (DCI-250)
+
+`backend/app/creditloop.py` (pure) works out how much credit a busy link keeps
+on loan: rate × round trip, where the round trip is 2 × length × 4.9 ns/m plus
+200 ns. `GET /api/creditloop` serves it for 1 m to 2 km, the Cable length page
+(`#cable`) shows it, and the tour has a beat on it (`credits-cross-the-cable`).
+The ledger's `creditFill` now comes from the same sum and the `linkClasses`
+lengths on the anatomy, in place of a typed "half at full load". Spine meters
+keep about the values they had and rack meters read fuller. No verdict changed:
+nothing is sent without a credit, and only the burst makes senders wait.
+
+Invariants (`tests/test_creditloop.py`): the seven-row table; the ceiling is
+the line rate exactly while the buffer covers the round trip (to just under
+80 m here); held share rises with length; a spine link holds more than a rack
+link at equal load; every non-empty meter equals the formula.
+
+- **Published**: the 800 Gb/s port rate. **Physics, approximate**: 4.9 ns/m.
+- **Estimates**: the 200 ns of processing, the 96 KiB buffer (chosen so a 30 m
+  link holds about half), and the lengths, 30 m spine to leaf and 3 m leaf to
+  rack. A web search on 2026-12-15 found no NVIDIA figure for Q3400 buffer size,
+  port latency or maximum reach; the manual itself was not opened.
+- **Left out**: virtual lanes, the 64-byte credit unit and packet size.
+
 ## When the subnet manager dies
 
 `GET /api/fabric?scenario=manager-lost` (and `manager-lost-no-standby`), ids
@@ -139,8 +162,8 @@ faults land inside that window.
   in `engine.py` from the topology and each step's totals: a spine link's
   load is the step's `fabricTbps` times 16/9 percent per Tb/s (so the
   `collective` step's 36 Tb/s puts every spine link at its 64% peak), a
-  rack's link carries `peakLinkPercent`, free credits fall linearly to half a
-  buffer at full load, and under the burst the two held spine links share
+  rack's link carries `peakLinkPercent`, free credits fall
+  linearly with load and with cable length (see DCI-250 above), and under the burst the two held spine links share
   what the hot link drains while the rest share the remaining traffic. Which
   rack receives the incast (the third) is a choice, not a fact. The legend
   under the map says the per-link loads and credit levels are illustrative.

@@ -608,3 +608,19 @@ select:hover {
 .outside-chassis {
   margin: 0 0 8px;
 }
+
+/* The builds table's downtime bars (DCI-231). */
+.downtime-mini {
+  display: block;
+  width: 120px;
+  height: 9px;
+  margin-top: 4px;
+}
+
+/* In the tour the rings move with the blocks they mark. */
+.tour-stage .exposed-rings rect {
+  transition: opacity 0.6s ease, transform 0.8s ease;
+}
+.tour-reduced .exposed-rings rect {
+  transition: opacity 0.3s linear;
+}

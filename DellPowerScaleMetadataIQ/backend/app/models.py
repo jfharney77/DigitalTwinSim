@@ -292,3 +292,63 @@ class SizingPlan(CamelModel):
     hosts_note: str
     rebuild_note: str
     assumptions: list[SizingAssumption]
+
+
+# --- losing the index host (app/indexhost.py, DCI-245) ------------------------
+
+RecoveryPhase = Literal[
+    "whole",      # steady state, before the failure
+    "host-lost",  # the index host's disk fails
+    "fallback",   # the question is asked with whatever is left
+    "recover",    # the index is being rebuilt or restored
+    "back",       # it answers again, as of an older snapshot
+    "caught-up",  # the next scheduled cycle has landed
+]
+
+
+class RecoveryState(IndexState):
+    """One step of an index-lost trace. The walk may be non-zero here, and
+    only while the index is empty."""
+
+    phase: RecoveryPhase  # type: ignore[assignment]
+    cluster_full_passes: int = Field(ge=0)
+    directories_walked_by_query: int = Field(ge=0)
+    # Complete copies of the index across its data nodes.
+    index_copies: int = Field(ge=0)
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
+    hero_metric: str
+    basis: str
+
+
+class HostRiskRow(CamelModel):
+    """``used`` is the figure the traces run on, between ``low`` and ``high``."""
+
+    id: str
+    label: str
+    unit: Literal["bytes", "count", "minutes"]
+    low: int
+    used: int
+    high: int
+    basis: str
+
+
+class HostRisk(CamelModel):
+    documents: int
+    bytes_per_document_low: int
+    bytes_per_document_used: int
+    bytes_per_document_high: int
+    rows: list[HostRiskRow]
+    note: str
+
+
+class RecoveryResponse(IndexResponse):
+    """``GET /api/index?scenario=index-lost...``"""
+
+    trace: list[RecoveryState]  # type: ignore[assignment]
+    scenario: ScenarioInfo
+    index_host: HostRisk

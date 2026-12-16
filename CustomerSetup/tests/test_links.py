@@ -563,6 +563,66 @@ def test_photo_strips_match_the_locks():
         _fail(["run python3 CustomerSetup/scripts/photo_strip.py:"] + out.getvalue().splitlines())
 
 
+def _cards():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("cards", SETUP_DIR / "scripts" / "cards.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_card_twins_match_pages():
+    """DCI-334: a card and its README row name every twin the page links, and
+    no other. Read here without cards.py's renderer, then checked with it."""
+    import contextlib
+    import io
+
+    names = json.loads((SETUP_DIR / "scripts" / "twin_names.json").read_text())
+    index = INDEX.read_text()
+    readme = (SETUP_DIR / "README.md").read_text()
+    problems = []
+    for page in SETUP_PAGES:
+        folder = page.parent.name
+        linked = set(re.findall(r'data-twin-start="([^"]+)"', page.read_text()))
+        card = re.search(rf'<a class="card" href="{re.escape(folder)}/setup.html">.*?</a>', index, re.S)
+        row = re.search(rf"^\| `{re.escape(folder)}/` \|.*\| ([^|]*) \|$", readme, re.M)
+        if not card or not row:
+            problems.append(f"{folder}: no gallery card or no README row")
+            continue
+        chips = re.search(r'<div class="twins">(.*?)</div>', card[0], re.S)
+        shown = {
+            "card": sorted(html_lib.unescape(x) for x in re.findall(r"<span>(.*?)</span>", chips[1])),
+            "README row": sorted(row[1].split(", ")),
+        }
+        want = {
+            "card": sorted(names["cards"].get(t, t) for t in linked),
+            "README row": sorted(names["readme"].get(t, names["cards"].get(t, t)) for t in linked),
+        }
+        for where in shown:
+            if shown[where] != want[where]:
+                problems.append(f"{folder} {where}: shows {shown[where]}, page links {want[where]}")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = _cards().main(["--check"])
+    if code:
+        problems += out.getvalue().splitlines()
+    if problems:
+        _fail(["run python3 CustomerSetup/scripts/cards.py:"] + problems)
+
+
+def test_changed_twin_links_make_the_lists_stale():
+    """Adding or dropping a page's twin link changes both rendered files."""
+    cards = _cards()
+    names = json.loads((SETUP_DIR / "scripts" / "twin_names.json").read_text())
+    pages = {p.parent.name: cards.page_twins(p.read_text()) for p in SETUP_PAGES}
+    index, readme = INDEX.read_text(), (SETUP_DIR / "README.md").read_text()
+    for changed in (pages["F1Soft"][:-1], pages["F1Soft"] + ["GPU"]):
+        edited = {**pages, "F1Soft": changed}
+        assert cards.render_index(index, edited, names) != index
+        assert cards.render_readme(readme, edited, names) != readme
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 if __name__ == "__main__":

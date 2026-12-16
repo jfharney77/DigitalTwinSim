@@ -14,11 +14,13 @@ from .models import (
     CatalogCategory,
     DeskAnatomy,
     SourcesResponse,
+    SuppliesResponse,
     UseCase,
     WorkdayResponse,
 )
 from .sources import sources_response
 from .tour import TOUR_RESPONSE
+from .usbc import supplies_response
 from .usecases import USE_CASES
 from .viz import VIZ
 
@@ -51,6 +53,12 @@ def get_workday(level: int = Level) -> WorkdayResponse:
 def get_sources(level: int = Level) -> SourcesResponse:
     """The same day against each USB-C source rating. The trace is unchanged."""
     return leveled(sources_response(), level)
+
+
+@app.get("/api/supplies", response_model=SuppliesResponse)
+def get_supplies(level: int = Level) -> SuppliesResponse:
+    """The same day on each supply and cable. The trace is unchanged."""
+    return leveled(supplies_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

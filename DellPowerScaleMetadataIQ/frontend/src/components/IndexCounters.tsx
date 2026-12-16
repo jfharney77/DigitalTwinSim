@@ -10,6 +10,12 @@ const PHASE_LABEL: Record<IndexPhase, string> = {
   query: "question asked",
   answer: "answer returned",
   steady: "steady state",
+  whole: "before the failure",
+  "host-lost": "disk lost",
+  fallback: "question asked",
+  recover: "recovering the index",
+  back: "index back",
+  "caught-up": "caught up",
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -35,6 +41,8 @@ export function IndexCounters({
   const hasIndex = !!state && state.indexAgeMinutes !== null;
   const asked = !!state && state.treeWalkAvoidedDirsK > 0;
   const answered = !!state && state.docsMatchedK > 0;
+  // An index-lost scenario: the walk is real while the index is empty.
+  const lossRun = state?.indexCopies !== undefined;
   const active = new Set(state?.activeRegions ?? []);
   return (
     <div className="an-panel">
@@ -58,7 +66,7 @@ export function IndexCounters({
       <div className="stat hero-zero">
         <span>index age</span>
         <span>
-          {hasIndex ? `${n(state!.indexAgeMinutes!)} min` : "no index yet"}
+          {hasIndex ? `${n(state!.indexAgeMinutes!)} min` : lossRun ? "no index" : "no index yet"}
         </span>
       </div>
       <div className="stat">
@@ -73,6 +81,12 @@ export function IndexCounters({
         <span>documents in the index</span>
         <span>{state ? `${n(state.docsInIndexK)} K` : "0 K"}</span>
       </div>
+      {lossRun && (
+        <div className="stat">
+          <span>copies of the index</span>
+          <span className="index-copies">{state!.indexCopies}</span>
+        </div>
+      )}
       <div className="stat">
         <span>clusters in the index</span>
         <span>{state ? `${state.clustersIndexed} of 3` : "—"}</span>
@@ -149,9 +163,10 @@ export function IndexCounters({
         index = change rate × index age.
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        The 0 is computed: the backend follows the question's path on the
-        map and counts the directories of every cluster it reaches, which
-        is none. Cluster sizes, change rates, the export rate and all
+        {lossRun
+          ? "The walk is counted the same way as in the main trace: 0 while the index can answer, and every directory on the three clusters while it is empty."
+          : "The 0 is computed: the backend follows the question's path on the map and counts the directories of every cluster it reaches, which is none."}{" "}
+        Cluster sizes, change rates, the export rate and all
         timings are illustrative; Dell publishes no throughput or
         freshness figure for MetadataIQ. The mechanism (snapshot,
         changelist, batches of up to 2,048) is the one Dell documents.

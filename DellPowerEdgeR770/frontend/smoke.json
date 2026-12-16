@@ -1,11 +1,26 @@
 {
   "routes": [
     {
+      "hash": "#phase=post",
+      "name": "memory-training",
+      "svg": true,
+      "visible": [".training-panel", ".training-now", ".training-year"],
+      "text": ["Memory fitted", "120 s", "45 s", "22 minutes"],
+      "play": {
+        "click": ".training-saved input",
+        "watch": ".training-now",
+        "times": 1
+      }
+    },
+    {
       "hash": "",
       "name": "poweron",
       "svg": true,
       "visible": [
         ".phase",
+        ".trust-strip",
+        ".ts-host",
+        ".ts-now",
         ".poweron-desc",
         ".tw-traceviz",
         ".tw-ledgerflow",
@@ -30,7 +45,9 @@
         ".phase"
       ],
       "text": [
-        "Host firmware verified before the host gets power"
+        "Host firmware verified before the host gets power",
+        "firmware verified, 74 s",
+        "verified, still dark: 18 s"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -99,7 +116,8 @@
       "svg": true,
       "visible": [
         ".tour-caption",
-        ".tour-step-current"
+        ".tour-step-current",
+        ".trust-strip"
       ],
       "text": [
         "Host firmware verified before the host gets power",

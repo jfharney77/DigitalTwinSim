@@ -1,0 +1,160 @@
+[
+ {
+  "id": "split-8",
+  "label": "8",
+  "jobs": [
+   {
+    "gpus": [
+     "gpu-g1",
+     "gpu-g2",
+     "gpu-g3",
+     "gpu-g4",
+     "gpu-g5",
+     "gpu-g6",
+     "gpu-g7",
+     "gpu-g8"
+    ],
+    "size": 8,
+    "linksPerGpu": 7,
+    "gpuGbps": 1075.2,
+    "share": 1.0,
+    "switchedShare": 1.0
+   }
+  ],
+  "linksOwned": 28,
+  "linksIdle": 0,
+  "caption": "Split 8: the job owns all 28 links, so each GPU has 7 of 7 of its own links, 1,075.2 GB/s in a job of 8 (both directions added), the same total the seven directed rings reach."
+ },
+ {
+  "id": "split-4-4",
+  "label": "4+4",
+  "jobs": [
+   {
+    "gpus": [
+     "gpu-g1",
+     "gpu-g2",
+     "gpu-g3",
+     "gpu-g4"
+    ],
+    "size": 4,
+    "linksPerGpu": 3,
+    "gpuGbps": 460.8,
+    "share": 0.42857142857142855,
+    "switchedShare": 1.0
+   },
+   {
+    "gpus": [
+     "gpu-g5",
+     "gpu-g6",
+     "gpu-g7",
+     "gpu-g8"
+    ],
+    "size": 4,
+    "linksPerGpu": 3,
+    "gpuGbps": 460.8,
+    "share": 0.42857142857142855,
+    "switchedShare": 1.0
+   }
+  ],
+  "linksOwned": 12,
+  "linksIdle": 16,
+  "caption": "Split 4+4: a job owns only the links among its members, so 12 of 28 carry a job and 16 are idle. Each GPU uses 3 of 7 of its links, 460.8 GB/s in a job of 4 (both directions added). On the XE9680's switched board each GPU keeps 100% of its own port."
+ },
+ {
+  "id": "split-4-2-2",
+  "label": "4+2+2",
+  "jobs": [
+   {
+    "gpus": [
+     "gpu-g1",
+     "gpu-g2",
+     "gpu-g3",
+     "gpu-g4"
+    ],
+    "size": 4,
+    "linksPerGpu": 3,
+    "gpuGbps": 460.8,
+    "share": 0.42857142857142855,
+    "switchedShare": 1.0
+   },
+   {
+    "gpus": [
+     "gpu-g5",
+     "gpu-g6"
+    ],
+    "size": 2,
+    "linksPerGpu": 1,
+    "gpuGbps": 153.6,
+    "share": 0.14285714285714285,
+    "switchedShare": 1.0
+   },
+   {
+    "gpus": [
+     "gpu-g7",
+     "gpu-g8"
+    ],
+    "size": 2,
+    "linksPerGpu": 1,
+    "gpuGbps": 153.6,
+    "share": 0.14285714285714285,
+    "switchedShare": 1.0
+   }
+  ],
+  "linksOwned": 8,
+  "linksIdle": 20,
+  "caption": "Split 4+2+2: a job owns only the links among its members, so 8 of 28 carry a job and 20 are idle. Each GPU uses 3 of 7 and 1 of 7 of its links, 460.8 GB/s in a job of 4 and 153.6 GB/s in a job of 2 (both directions added). On the XE9680's switched board each GPU keeps 100% of its own port."
+ },
+ {
+  "id": "split-2-2-2-2",
+  "label": "2+2+2+2",
+  "jobs": [
+   {
+    "gpus": [
+     "gpu-g1",
+     "gpu-g2"
+    ],
+    "size": 2,
+    "linksPerGpu": 1,
+    "gpuGbps": 153.6,
+    "share": 0.14285714285714285,
+    "switchedShare": 1.0
+   },
+   {
+    "gpus": [
+     "gpu-g3",
+     "gpu-g4"
+    ],
+    "size": 2,
+    "linksPerGpu": 1,
+    "gpuGbps": 153.6,
+    "share": 0.14285714285714285,
+    "switchedShare": 1.0
+   },
+   {
+    "gpus": [
+     "gpu-g5",
+     "gpu-g6"
+    ],
+    "size": 2,
+    "linksPerGpu": 1,
+    "gpuGbps": 153.6,
+    "share": 0.14285714285714285,
+    "switchedShare": 1.0
+   },
+   {
+    "gpus": [
+     "gpu-g7",
+     "gpu-g8"
+    ],
+    "size": 2,
+    "linksPerGpu": 1,
+    "gpuGbps": 153.6,
+    "share": 0.14285714285714285,
+    "switchedShare": 1.0
+   }
+  ],
+  "linksOwned": 4,
+  "linksIdle": 24,
+  "caption": "Split 2+2+2+2: a job owns only the links among its members, so 4 of 28 carry a job and 24 are idle. Each GPU uses 1 of 7 of its links, 153.6 GB/s in a job of 2 (both directions added). On the XE9680's switched board each GPU keeps 100% of its own port."
+ }
+]

@@ -158,6 +158,25 @@ With `shapes=None` or one shape the schedule is the trace's, unchanged.
 - Bucketing into separate models and ragged batching are described, not
   simulated.
 
+## Executions strip (DCI-281)
+
+Under the map on the trace page, both configurations' GPU executions sit on
+one clock: 19 with dynamic batching (72 ms of GPU time) against 68 with
+batching off (170 ms). A block is as wide as its run and as tall as its
+batch; the line above it is how long its oldest request waited, drawn
+higher the longer the wait. Blocks after the cursor are hollow. A
+filled block's outline says why the batch left. `frontend/src/executions.ts` lays
+out whatever response is live, so the overflow scenario and lab runs draw
+their own.
+
+- `/api/batch` serves `singleBatches` beside `batches`; both come from the
+  engine's one scheduler.
+- Widths in a lane add to that lane's GPU busy time, and the batching-off
+  wait peaks at 70.5 ms (execution 51).
+- The run times are this twin's illustrative cost model (2 ms plus 0.5 ms a
+  request), not a measurement. The reasons a batch leaves follow Triton's
+  documented batcher settings.
+
 ## When it goes wrong: `queue-overflows`
 
 `GET /api/batch?scenario=queue-overflows` (UI: `#scenario=queue-overflows`,

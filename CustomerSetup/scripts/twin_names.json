@@ -1,0 +1,37 @@
+{
+  "cards": {
+    "DellCloudIQ": "CloudIQ",
+    "DellCyberDetect": "CyberDetect",
+    "DellExascale": "Exascale",
+    "DellFortZero": "FortZero",
+    "DellIDRAC": "iDRAC",
+    "DellIR7000": "IR7000",
+    "DellNativeEdge": "NativeEdge",
+    "DellPowerEdgeR760": "R760",
+    "DellPowerEdgeR760Thermal": "R760Thermal",
+    "DellPowerEdgeXE8812": "XE8812",
+    "DellPowerEdgeXE9680": "XE9680",
+    "DellPowerEdgeXE9712": "XE9712",
+    "DellPowerFlex": "PowerFlex",
+    "DellPowerMax": "PowerMax",
+    "DellPowerProtect": "PowerProtect",
+    "DellPowerScale": "PowerScale",
+    "DellPowerStore": "PowerStore",
+    "DellPowerSwitchSN6000": "SN6000",
+    "DellPrivateCloud": "PrivateCloud",
+    "DellQuantumX800": "QuantumX800",
+    "DellVxRail": "VxRail",
+    "GPU": "GPU",
+    "NvidiaConnectX8": "ConnectX-8",
+    "NvidiaGraceCPU": "Grace CPU",
+    "NvidiaQuantumXPhotonics": "Quantum-X Photonics",
+    "NvidiaVeraRubinNVL72": "Vera Rubin",
+    "PhysicsCDU": "PhysicsCDU"
+  },
+  "readme": {
+    "NvidiaConnectX8": "ConnectX8",
+    "NvidiaGraceCPU": "GraceCPU",
+    "NvidiaQuantumXPhotonics": "QuantumXPhotonics",
+    "NvidiaVeraRubinNVL72": "VeraRubinNVL72"
+  }
+}

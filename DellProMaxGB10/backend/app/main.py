@@ -11,7 +11,7 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, PAIR_INTRO, PAIR_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import PEER_LOST, simulate, simulate_peer_lost
+from .engine import PEER_LOST, simulate, simulate_peer_lost, token_turns
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
@@ -67,6 +67,7 @@ def get_pair(
             viz=VIZ,
             intro_title=PAIR_INTRO_TITLE,
             intro=PAIR_INTRO,
+            token_segments=token_turns(),
         ),
         level,
     )

@@ -1,4 +1,6 @@
-import type { DockAnatomy, DockRegion, RegionKind } from "../types";
+import type { DockAnatomy, DockRegion, DockState, RegionKind } from "../types";
+import { strokeFor, wattEdges } from "../budgets";
+import { LaneTube, PortStub, WattBar } from "./CableBudgets";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven plug-in map: draws whatever regions the backend sends, so the
@@ -88,6 +90,7 @@ export function DockView({
   onHover,
   camera: tourCamera,
   regionLook,
+  budgets,
 }: {
   anatomy: DockAnatomy;
   active?: Set<string>;
@@ -99,6 +102,8 @@ export function DockView({
   // added here) and a per-region look for the layer peel.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // The current step, to draw its watts and lanes (DCI-276). Thunderbolt dock only.
+  budgets?: DockState | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -172,6 +177,10 @@ export function DockView({
       {connectors(anatomy.regions).map(({ a, b, path }) => {
         const live = (active?.has(a.id) ?? false) && (active?.has(b.id) ?? false);
         const p = ends(a, b);
+        const watts =
+          budgets && path !== "data"
+            ? wattEdges(budgets).find((e) => e.from === a.kind && e.to === b.kind)?.watts ?? 0
+            : 0;
         const ghost =
           regionLook && (regionLook(a.id).opacity < 0.5 || regionLook(b.id).opacity < 0.5);
         return (
@@ -182,13 +191,21 @@ export function DockView({
             y1={p.y1 + MARGIN}
             x2={p.x2 + MARGIN}
             y2={p.y2 + MARGIN}
-            stroke={live ? EDGE_COLOR[path] : "#2a3648"}
-            strokeWidth={live ? 0.45 : 0.2}
-            strokeDasharray={live ? undefined : "0.8 0.6"}
+            stroke={live || watts > 0 ? EDGE_COLOR[path] : "#2a3648"}
+            strokeWidth={watts > 0 ? strokeFor(watts) : live ? 0.45 : 0.2}
+            data-watts={watts > 0 ? watts : undefined}
+            strokeDasharray={live || watts > 0 ? undefined : "0.8 0.6"}
             opacity={ghost ? 0.25 : 1}
           />
         );
       })}
+      {budgets && (
+        <g transform={`translate(${MARGIN} ${MARGIN})`}>
+          <PortStub state={budgets} />
+          <WattBar state={budgets} />
+          <LaneTube state={budgets} anatomy={anatomy} />
+        </g>
+      )}
       {anatomy.regions.map((r) => {
         const style = KIND_STYLE[r.kind];
         const isSel = r.id === selected;

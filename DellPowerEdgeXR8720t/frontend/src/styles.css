@@ -695,3 +695,27 @@ select:hover {
 .controls .an-panel label.field + label.field {
   margin-top: 10px;
 }
+
+/* DCI-239: one radio's traffic against one port. */
+.fronthaul-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: var(--dell-text);
+  margin: 8px 0;
+}
+.fronthaul-panel th,
+.fronthaul-panel td {
+  text-align: right;
+  padding: 4px;
+}
+.fronthaul-panel th:first-child {
+  text-align: left;
+}
+.fronthaul-panel td.current {
+  color: var(--dell-blue);
+  font-weight: 600;
+}
+.fronthaul-panel a {
+  color: var(--dell-blue);
+}

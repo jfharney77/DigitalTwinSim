@@ -35,6 +35,7 @@ from .anatomy import ANATOMY, MAX_SECTORS, RATED_MAX_C, RATED_MIN_C
 from .leveling import L
 from .models import (HEAT_KINDS, PowerOnState, WeatherHour, WeatherResponse,
                      WeatherWind)
+from .ridethrough import bracket
 from .weather import (DesignDay, Peak, Shell, absorbed_sun_w, calibrate_a_conv,
                       design_day, design_day_peak, pole_mounted_faces,
                       shell_temperature, sky_temperature_c)
@@ -225,6 +226,21 @@ def sunlit_shell(q_w: float, ambient_c: float, paint: str, orientation: str,
     q_sun = absorbed_sun_w(day, shell, hot_peak(paint, orientation, wind).solar_hour)
     return shell_temperature(q_w + q_sun, ambient_c, day, shell), q_sun
 
+
+def sink_c(q_w: float, ambient_c: float, sun: bool, paint: str = DEFAULT_PAINT,
+           orientation: str = DEFAULT_ORIENTATION, wind: str = DEFAULT_WIND) -> float:
+    """What the loop rejects to, °C (DCI-236): the air, plus what the sun adds.
+
+    The sun's rise is the shell's temperature less what the same shell would
+    reach with the same load, air and wind and no sunlight on it. In shade it
+    is zero and the sink is the air."""
+    if not sun:
+        return round(ambient_c, 1)
+    sunlit, _ = sunlit_shell(q_w, ambient_c, paint, orientation, wind)
+    unlit = shell_temperature(q_w, ambient_c, _day(wind), _shell_for(paint, orientation))
+    return round(ambient_c + sunlit - unlit, 1)
+
+
 #: The loop, lit whenever the pump runs: plate, pump, exchanger, the air.
 LOOP = ["coldplate", "pump", "exchanger", "outside-air"]
 
@@ -261,10 +277,12 @@ def _state(
     if pump_on:
         coolant, pump_pct = loop_point(shell, ambient, sun, paint, orientation, wind)
         silicon = silicon_c(budget, ambient, sun, paint, orientation, wind)
+        sink = sink_c(shell, ambient, sun, paint, orientation, wind)
     else:
         # Pump off: board, plate and coolant are one lump at the soak value.
-        coolant = silicon = ambient if soak_c is None else soak_c
+        sink = coolant = silicon = ambient if soak_c is None else soak_c
         pump_pct = 0
+    headroom = round(SILICON_LIMIT_C - silicon, 1)
     return PowerOnState(
         step=step,
         phase=phase,
@@ -280,9 +298,13 @@ def _state(
         outside_air_through_enclosure_cfm=airflow_cfm(vented),
         heater_watts=budget.get("heater", 0),
         pump_percent=pump_pct,
+        sink_c=sink,
         coolant_c=coolant,
         silicon_c=silicon,
-        headroom_c=round(SILICON_LIMIT_C - silicon, 1),
+        limit_c=SILICON_LIMIT_C,
+        headroom_c=headroom,
+        pump_stop_seconds=bracket(headroom, inside, R_PLATE_K_PER_W,
+                                  WARMED_MASS_J_PER_K) if pump_on else None,
         sectors_on_air=sectors,
         elapsed_seconds=elapsed,
         cycle_cost=cost,

@@ -83,6 +83,8 @@ export interface ThermalState {
   liquidWatts: number;
   airWatts: number;
   flowLpm: number;
+  // Computed by the backend from the heat and flow above; 0 with no heat.
+  riseK: number;
   elapsedSeconds: number;
   cycleCost: number;
   // Present only on the branch-leak trace (backend/app/models.py LeakState).

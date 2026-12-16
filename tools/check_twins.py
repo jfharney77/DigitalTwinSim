@@ -25,6 +25,61 @@ SCRIPTS = ("start_backend.sh", "start_frontend.sh", "start_all.sh", "stop_all.sh
 # further; this is the pattern-level echo so a twin without that test
 # still gets caught).
 IMPURE = {"fastapi", "uvicorn", "time", "asyncio", "threading", "socket", "requests"}
+# Components nothing imports, kept on purpose or as listed debt: each
+# "Twin/Component" key carries the reason (DCI-340).
+UNUSED_COMPONENTS = Path(__file__).resolve().parent / "unused_components.json"
+
+
+def _is_test(path):
+    return ".test." in path.name or ".spec." in path.name
+
+
+def unimported_components(src):
+    """Names in src/components/*.tsx that no other file under src/ imports.
+
+    Text matching on import lines, so no TypeScript toolchain is needed. A
+    test file does not count as an importer, and neither does a commented-out
+    import. A barrel (index.ts) would count as one; no twin has one today.
+    """
+    texts = {}
+    for path in src.rglob("*"):
+        if path.suffix in (".ts", ".tsx") and not _is_test(path):
+            texts[path] = re.sub(r"^\s*//.*$", "", path.read_text(), flags=re.M)
+    dead = []
+    for path in sorted((src / "components").glob("*.tsx")):
+        if _is_test(path):
+            continue
+        # from "./X", import "../components/X", import("./X")
+        imports = re.compile(
+            r"""\b(?:from|import)\s*\(?\s*["'][^"'\n]*/%s(?:\.tsx|\.js)?["']"""
+            % re.escape(path.stem)
+        )
+        if not any(imports.search(t) for p, t in texts.items() if p != path):
+            dead.append(path.stem)
+    return dead
+
+
+def check_components(root, twins, allowed, problems):
+    """Every component is imported or allow-listed, and no entry is stale."""
+    dead = set()
+    for name in sorted(twins):
+        for comp in unimported_components(root / name / "frontend" / "src"):
+            key = f"{name}/{comp}"
+            dead.add(key)
+            if key not in allowed:
+                problems.append(
+                    f"{name}: frontend/src/components/{comp}.tsx is imported by "
+                    f"nothing; import it, delete it, or list it with a reason "
+                    f"in tools/unused_components.json"
+                )
+    for key, reason in sorted(allowed.items()):
+        name, _, comp = key.partition("/")
+        if not (isinstance(reason, str) and reason.strip()):
+            problems.append(f"unused_components.json: {key} has no reason")
+        if not (root / name / "frontend" / "src" / "components" / f"{comp}.tsx").exists():
+            problems.append(f"unused_components.json: {key} is stale, the file is gone")
+        elif key not in dead:
+            problems.append(f"unused_components.json: {key} is stale, it is imported now")
 
 
 def check_twin(name, ports, problems):
@@ -122,6 +177,8 @@ def main():
     for name in sorted(registry):
         if name in on_disk:
             check_twin(name, registry[name], problems)
+    allowed = json.loads(UNUSED_COMPONENTS.read_text())["allow"]
+    check_components(ROOT, set(registry) & on_disk, allowed, problems)
     check_hub(registry, problems)
 
     if problems:

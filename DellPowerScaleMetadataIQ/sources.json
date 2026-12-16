@@ -124,5 +124,16 @@
   "citedIn": [
    "README.md"
   ]
+ },
+ {
+  "url": "https://www.elastic.co/guide/en/elasticsearch/reference/8.19/high-availability-cluster-small-clusters.html",
+  "label": "Elastic — Resilience in small clusters: one-node and two-node clusters (read through a page summariser)",
+  "publisher": "elastic.co",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-15",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
  }
 ]

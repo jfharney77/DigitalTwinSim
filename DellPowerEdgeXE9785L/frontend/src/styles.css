@@ -633,3 +633,45 @@ select:hover {
   margin-right: 6px;
   border-radius: 2px;
 }
+
+/* --- Mixture-of-experts traffic (AllToAllPanel, DCI-270) --- */
+.a2a {
+  margin-top: 28px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.a2a .btnrow {
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 8px 0;
+}
+.a2a-grid {
+  border-collapse: separate;
+  border-spacing: 2px;
+  margin: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+.a2a-grid caption {
+  text-align: left;
+  color: var(--txt-dim);
+  margin-bottom: 4px;
+}
+.a2a-grid th {
+  color: var(--txt-dim);
+  font-weight: 500;
+  padding: 3px 6px;
+  text-align: left;
+  white-space: nowrap;
+}
+.a2a-grid td {
+  min-width: 46px;
+  padding: 4px 6px;
+  text-align: right;
+}
+.a2a-home {
+  background: color-mix(in srgb, var(--txt-dim) 18%, transparent);
+}
+.a2a-slowest {
+  outline: 2px solid var(--txt);
+  outline-offset: -2px;
+}

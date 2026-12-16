@@ -4,7 +4,7 @@ engine — no state."""
 
 from __future__ import annotations
 
-from fastapi import Query
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -12,11 +12,20 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY, INDEX_INTRO, INDEX_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import LEDGER, QUESTION, SCHEDULE, simulate
+from .indexhost import (
+    DEFAULT_ID,
+    SCENARIO_MODE,
+    SCENARIOS,
+    host_risk,
+    simulate_index_lost,
+)
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     IndexAnatomy,
     IndexResponse,
+    RecoveryResponse,
+    ScenarioInfo,
     SizingInputs,
     SizingPlan,
     UseCase,
@@ -56,9 +65,37 @@ def get_anatomy(level: int = Level) -> IndexAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/index", response_model=IndexResponse)
-def get_index(level: int = Level) -> IndexResponse:
-    return leveled(index_response(), level)
+def recovery_response(scenario: str) -> RecoveryResponse:
+    """An index-lost trace (``app/indexhost.py``, DCI-245)."""
+    return RecoveryResponse(
+        trace=simulate_index_lost(SCENARIO_MODE[scenario]),
+        clusters=LEDGER,
+        question=QUESTION,
+        schedule=SCHEDULE,
+        intro_title=INDEX_INTRO_TITLE,
+        intro=INDEX_INTRO,
+        scenario=next(s for s in SCENARIOS if s.id == scenario),
+        index_host=host_risk(),
+    )
+
+
+@app.get("/api/index", response_model=IndexResponse | RecoveryResponse)
+def get_index(
+    level: int = Level, scenario: str = DEFAULT_ID
+) -> IndexResponse | RecoveryResponse:
+    if scenario == DEFAULT_ID:
+        return leveled(index_response(), level)
+    if scenario in SCENARIO_MODE:
+        return leveled(recovery_response(scenario), level)
+    raise HTTPException(
+        status_code=404,
+        detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+    )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

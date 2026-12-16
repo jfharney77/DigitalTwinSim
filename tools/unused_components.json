@@ -1,0 +1,10 @@
+{
+  "_comment": "Component files under <Twin>/frontend/src/components/ that no other file imports, each with the reason it is still in the tree. tools/check_twins.py fails on an unimported component that is not listed here, and on an entry whose file has since been imported or deleted.",
+  "allow": {
+    "PhysicsData/ComparePanel": "backend foil presets exist; frontend wiring not built (see DCI-340)",
+    "PhysicsFabric/ComparePanel": "backend foil presets exist; frontend wiring not built (see DCI-340)",
+    "PhysicsFleet/ComparePanel": "backend foil presets exist; frontend wiring not built (see DCI-340)",
+    "PhysicsResilience/ComparePanel": "backend foil presets exist; frontend wiring not built (see DCI-340)",
+    "PhysicsStorage/ComparePanel": "backend foil presets exist; frontend wiring not built (see DCI-340)"
+  }
+}

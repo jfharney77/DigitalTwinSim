@@ -129,6 +129,34 @@ upper bound; see [`AGING.md`](AGING.md).
 The dates scale with the twin's own 10,000-hour calibration at 300 nits; the
 ratios do not. No Dell or LG Display figure is used.
 
+## An office day, light theme or dark (DCI-259, `GET /api/office?nits=&page=`)
+
+`backend/app/office.py` puts two office pictures through the session's own
+`drive()` and books eight hours, 250 days a year. The light theme is 85% white
+page and 15% text at a tenth of its luminance; the dark theme is its mirror,
+85% background at a fortieth of its text's luminance. At 200 nits:
+
+| | Light | Dark |
+|---|---|---|
+| Panel power | 110.5 W | 41.1 W |
+| Wear per day | 1,384 nit-h | 274 nit-h |
+| Wear budget lasts | 8.7 years | 43.8 years |
+| Limiter ceiling | 465 nits | 1,300 nits |
+
+Dark saves 69.4 W, about 139 kWh a year. A light page asked for 400 nits gets
+321 (DCI-259 said 323; the twin's curve gives 594 / 1.85). Dark text asked for 400 gets it, but its ceiling also falls below 1,300.
+The light theme wears 5.1 times as fast by nit-hours and 5.6 on the aging
+law, only slightly more, because the lit pixels run at the same 200 nits in
+both themes.
+
+Invariants (`tests/test_office.py`): the table comes from `drive()`; panel
+watts are light plus the 24 W floor; dark draws less at every tested
+brightness and share; years fall as nit-hours rise. The default session trace
+is untouched. Nothing here is sourced: the picture shares, ratios and working
+hours are assumptions, and the watts and the wear budget are illustrative.
+The page's options must match `frontend/static.json`, which the static build
+snapshots.
+
 ## Sourced, illustrative, unpublished
 
 **Sourced (reported by outlets opened for this twin; URLs in the anatomy

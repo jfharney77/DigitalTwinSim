@@ -89,6 +89,17 @@ class Stat(CamelModel):
     value: str
 
 
+class LinkClass(CamelModel):
+    """The cable between two tiers of the map (DCI-250). The length is an
+    estimate, not a surveyed run; it sets how many credits the link holds."""
+
+    a: RegionKind
+    b: RegionKind
+    label: str
+    length_m: float = Field(gt=0)
+    basis: str = "estimate"
+
+
 class FabricAnatomy(CamelModel):
     """The leaf/spine topology map. ``width``/``height`` set the viewBox."""
 
@@ -107,6 +118,7 @@ class FabricAnatomy(CamelModel):
     photo: Photo | None = None
     # Where traffic travels on the map (twinkit.flow); the rate is a trace field.
     flow_paths: list[FlowPath] = Field(default_factory=list)
+    link_classes: list[LinkClass] = Field(default_factory=list)
 
 
 class LinkState(CamelModel):
@@ -134,6 +146,34 @@ class LinkState(CamelModel):
     # The sender at a holds data and has no credit to send it against. Only
     # ever true where credit_fill is 0, and only under the incast burst.
     waiting: bool = False
+
+
+class CreditLoopConstant(CamelModel):
+    label: str
+    value: float
+    unit: str
+    basis: Literal["sourced", "physics", "estimate"]
+
+
+class CreditLoopRow(CamelModel):
+    """One cable length at full load (app/creditloop.py)."""
+
+    length_m: float
+    round_trip_ns: float
+    # Share of the round trip that is processing and not cable.
+    processing_percent: float
+    # Credits the link must have outstanding to stay busy.
+    in_flight_kib: float
+    # The same as a share of the buffer; above 1 the buffer is too small.
+    held_share: float
+    # The most the link can carry, percent of line rate.
+    ceiling_percent: float
+
+
+class CreditLoopResponse(CamelModel):
+    constants: list[CreditLoopConstant]
+    rows: list[CreditLoopRow]
+    note: str
 
 
 class FabricState(CamelModel):

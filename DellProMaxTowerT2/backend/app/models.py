@@ -166,6 +166,16 @@ class FitRow(CamelModel):
     fitted: bool = False
 
 
+class EfficiencyPoint(CamelModel):
+    """One point of the supply's efficiency curve (DCI-271). The page draws
+    straight lines between the points, as ``engine.efficiency`` does."""
+
+    load_percent: float
+    efficiency_percent: float
+    # True below 20% load, where 80 PLUS Platinum certifies nothing.
+    estimated: bool
+
+
 class BudgetResponse(CamelModel):
     trace: list[BudgetState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -173,6 +183,8 @@ class BudgetResponse(CamelModel):
     viz: Viz | None = None
     # The peak-step arithmetic repeated for other supplies and cards.
     matrix: list[FitRow] = Field(default_factory=list)
+    # The curve behind every step's efficiency, for the strip under the map.
+    efficiency_curve: list[EfficiencyPoint] = Field(default_factory=list)
     # The trace page's landing prose, leveled like every other block of text
     # (authored in ``anatomy.py``).
     intro_title: str = ""

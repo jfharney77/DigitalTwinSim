@@ -44,6 +44,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Every import resolves to a tracked file
+        run: python3 scripts/check_tracked_imports.py
+
       # No component .venv exists on a runner, so scripts/build_static.py runs
       # under this interpreter: the engines are pure Python and need only
       # fastapi + pydantic to import.

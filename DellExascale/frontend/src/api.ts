@@ -5,6 +5,7 @@ import type {
   CatalogCategory,
   DataResponse,
   PlatformAnatomy,
+  SmallFilesResponse,
   UseCase,
 } from "./types";
 
@@ -44,5 +45,14 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// Numbers only, so this one carries no reading level.
+export async function fetchSmallFiles(
+  metaFilesPerS: number,
+): Promise<SmallFilesResponse> {
+  const r = await apiFetch(`${BASE}/smallfiles?metaFilesPerS=${metaFilesPerS}`);
+  if (!r.ok) throw new Error(`smallfiles ${r.status}`);
   return r.json();
 }

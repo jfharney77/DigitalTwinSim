@@ -59,6 +59,30 @@
       }
     },
     {
+      "hash": "#step=0",
+      "name": "office-day",
+      "svg": true,
+      "visible": [
+        ".office-panel",
+        ".office-light .office-monitor",
+        ".office-dark .office-monitor"
+      ],
+      "text": [
+        "An office day, light theme or dark",
+        "110.5 W",
+        "41.1 W",
+        "1,384 nit-h"
+      ]
+    },
+    {
+      "hash": "#tour/the-same-panel-at-work",
+      "name": "tour-office",
+      "svg": true,
+      "text": [
+        "The same panel at work"
+      ]
+    },
+    {
       "hash": "#phase=dark",
       "name": "phase-dark",
       "svg": true,

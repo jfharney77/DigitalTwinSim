@@ -172,6 +172,10 @@ class OfficeState(CamelModel):
     # for the same box bought with one drive and no RAID.
     exposed_single_points: int = Field(ge=0)
     exposed: list[str] = Field(default_factory=list)
+    # The same parts as region ids, one per entry of ``exposed``, and the
+    # part that fails on this step, if one does (DCI-231).
+    exposed_regions: list[str] = Field(default_factory=list)
+    failed_regions: list[str] = Field(default_factory=list)
     exposed_one_drive: int = Field(ge=0)
     # Ledger 2: hours the server has been unavailable so far this year.
     # The two parts sum to the total.
@@ -269,6 +273,8 @@ class BuildRow(CamelModel):
     psu_fault_hours: float
     drive_fault_hours: float
     downtime_hours: float
+    unplanned_downtime_hours: float
+    planned_downtime_hours: float
     year_kwh: int
     closet_headroom_c: int
     closet_in_spec: bool

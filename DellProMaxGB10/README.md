@@ -91,6 +91,37 @@ and reach the tensor split's best aggregate with two loose crossings a token.
   each stream in the two-stream case reads its own experts. A tensor-split
   crossing moves its 16 kB at the community-measured 14 GB/s per port.
 
+## The boxes take turns (DCI-266)
+
+`token_segments()` in `backend/app/engine.py` lists one token's time in order,
+and `seconds_per_token()` is its sum, so the strip and the rate counter cannot
+disagree. `GET /api/pair` carries both cases as `tokenSegments`, beside the
+trace; no step changed. Under the map, `TurnStrip` draws them to one scale on
+`single`, `decode` and `steady`:
+
+| Segment | Time |
+|---|---|
+| Unit 1 reads its 6 GB | 36.63 ms |
+| Cable, out | 0.50 ms |
+| Unit 2 reads its 6 GB | 36.63 ms |
+| Cable, back | 0.50 ms |
+| One token | 74.26 ms, 13.5 tokens/s |
+
+Each unit is idle 50.7% of every token and the cable takes 1.3%. The one-box
+model's token is 18.32 ms (54.6 tokens/s): the pair's is four times that
+because it reads four times the bytes (12 GB against 3), in turn.
+
+`MemoryBars` draws each powered unit's 128 GB on `fits`, `refused`, `cable` and
+`split`: 71 GB of weights and 49 free on unit 1, 70 and 50 on unit 2, with the
+8 GB reserve hatched. On `refused` the 141 GB model runs 21 GB past the 120 one
+unit can give.
+
+**Sourced:** 128 GB, 273 GB/s and the 200 Gb/s port. **Estimates:** the GB read
+per token, the 60% achieved bandwidth, the 0.5 ms crossing and the 8 GB reserve.
+Invariants are in `backend/tests/test_turns.py` (segment times, strip rate equal
+to the counter, a changed constant moving both) and `frontend/test/` (`npm test`:
+segments tile the row, idle and cable shares, common scale).
+
 ## The second unit is lost (TI-012, `#scenario=peer-lost`)
 
 Two boxes make one node and also one failure domain. `GET /api/pair?scenario=peer-lost`

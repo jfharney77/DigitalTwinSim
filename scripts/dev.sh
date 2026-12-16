@@ -5,6 +5,7 @@
 #   scripts/dev.sh --list storage     just that hardware family
 #   scripts/dev.sh DellPowerMax       backend in the background, frontend in front
 #   scripts/dev.sh DellPowerMax --backend-only
+#   scripts/dev.sh --install-hooks    turn on .githooks/ for this clone (opt-in)
 #
 # Ports, status and the trace endpoint come from components.json, which is
 # generated from disk — so this cannot drift from what is actually there.
@@ -17,7 +18,7 @@ INDEX="$REPO/components.json"
 py() { python3 -c "$1" "${@:2}"; }
 
 usage() {
-  sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 list() {
@@ -60,6 +61,10 @@ print(match[0][sys.argv[3]] if match[0][sys.argv[3]] is not None else "")
 case "${1:-}" in
   ""|-h|--help) usage; exit 0 ;;
   --list|-l)    list "${2:-}"; exit 0 ;;
+  --install-hooks)
+    git -C "$REPO" config core.hooksPath .githooks
+    echo "Hooks on for this clone: .githooks/. Turn off with: git config --unset core.hooksPath"
+    exit 0 ;;
 esac
 
 NAME="$(lookup "$1" name)"

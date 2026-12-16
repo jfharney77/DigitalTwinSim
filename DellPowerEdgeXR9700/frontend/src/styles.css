@@ -638,3 +638,52 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- Temperature staircase beside the map (DCI-236) --- */
+.box-and-stairs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 290px);
+  gap: 16px;
+  align-items: start;
+}
+.stairs {
+  margin: 0;
+}
+.stairs figcaption {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.stairs-note {
+  margin: 8px 0 0;
+}
+.stairs-block {
+  transition: y 0.45s ease, height 0.45s ease;
+}
+.stairs-text {
+  transition: transform 0.45s ease;
+  pointer-events: none;
+}
+@media (max-width: 1100px) {
+  .box-and-stairs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stairs {
+    max-width: 340px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stairs-block,
+  .stairs-text {
+    transition: none;
+  }
+}
+
+/* DCI-240: the pump-stop table keeps its columns on a narrow screen. */
+.pumpstop-scroll {
+  overflow-x: auto;
+}
+
+.pump-stop-stat > span:last-child {
+  white-space: nowrap;
+}

@@ -1,5 +1,7 @@
 import type { ServerAnatomy, ServerRegion, RegionKind } from "../types";
 import { PROCESSOR_COLOR, WiringLayer } from "./WiringLayer";
+import type { SupplyBar } from "../gridBars";
+import { SupplyBarGlyph } from "./SupplyBarGlyph";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven chassis floorplan renderer: draws whatever regions the backend
@@ -29,6 +31,7 @@ export function ChassisView({
   camera: tourCamera,
   regionLook,
   wiring,
+  supplyBars,
 }: {
   anatomy: ServerAnatomy;
   active?: Set<string>;
@@ -46,6 +49,9 @@ export function ChassisView({
   // The wiring view: tint by processor and draw the trunks, lighting the
   // path of each card named in `pair`. Absent, nothing is added.
   wiring?: { pair: string[] };
+  // The GPU-zone supplies' ratings, drawn inside their bays (DCI-241).
+  // Absent, nothing is added.
+  supplyBars?: SupplyBar[];
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -125,6 +131,7 @@ export function ChassisView({
         const isActive = active?.has(r.id) ?? false;
         const isFailed = failed?.has(r.id) ?? false;
         const look = regionLook?.(r.id);
+        const bar = supplyBars?.find((b) => b.id === r.id);
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
         const len = r.label.length || 1;
@@ -203,7 +210,18 @@ export function ChassisView({
                 </text>
               </g>
             )}
-            {isFailed && (
+            {bar && (
+              <SupplyBarGlyph
+                bar={bar}
+                x={rx(r)}
+                y={ry(r)}
+                h={r.h}
+                barFill={style.stroke}
+                textFill={isSel || isActive ? "var(--accent)" : style.text}
+                failedFill={FAILED_STROKE}
+              />
+            )}
+            {isFailed && !bar && (
               <text
                 x={rx(r) + r.w / 2}
                 y={ry(r) + r.h - 1.6}

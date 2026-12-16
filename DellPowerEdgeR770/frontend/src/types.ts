@@ -90,6 +90,24 @@ export interface PowerOnState {
   cycleCost: number;
 }
 
+// Memory training time per build (GET /api/training). Estimates.
+export interface TrainingCase {
+  dimms: number;
+  ranksPerDimm: number;
+  ranksPerChannel: number;
+  fullSeconds: number;
+  savedSeconds: number;
+}
+
+export interface TrainingResponse {
+  basis: "estimate";
+  note: string;
+  defaultDimms: number;
+  defaultRanks: number;
+  rebootsPerYear: number;
+  cases: TrainingCase[];
+}
+
 export interface PowerOnResponse {
   trace: TraceState[];
   viz?: Viz | null;

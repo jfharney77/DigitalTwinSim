@@ -159,6 +159,28 @@
       ]
     },
     {
+      "hash": "#cable",
+      "name": "cable-length",
+      "svg": true,
+      "visible": [
+        "[data-cable-panel]",
+        ".cable-bars",
+        "[data-cable-verdict]",
+        ".uc-build table tbody tr"
+      ],
+      "text": [
+        "A longer cable needs more credit",
+        "48.2 KiB",
+        "1,933.6 KiB",
+        "estimate"
+      ],
+      "play": {
+        "click": "button:text-is('100 m')",
+        "watch": "[data-cable-verdict]",
+        "times": 1
+      }
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
@@ -247,6 +269,18 @@
         "6 / 6",
         "6 of 12",
         "not installed"
+      ]
+    },
+    {
+      "hash": "#tour/credits-cross-the-cable",
+      "name": "tour-cable",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "A longer cable holds more credit"
       ]
     }
   ]

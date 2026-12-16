@@ -204,3 +204,35 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The policy as a bet (DCI-235): GET /api/policy.
+export interface MoveRow {
+  day: number;
+  readsPerDay: number;
+  readsLeft: number;
+  waitH710Hours: number;
+  waitA310Hours: number;
+}
+
+export interface ReadCurve {
+  kind: "exponential" | "longtail";
+  name: string;
+  scaleDays: number;
+  dailyUntil: number;
+  monthlyUntil: number;
+  archiveDay: number | null;
+  waitHours: number;
+  quietProbability: number;
+  moves: MoveRow[];
+  points: { day: number; readsPerDay: number }[];
+}
+
+export interface PolicyBet {
+  youngDays: number;
+  coldDays: number;
+  horizonDays: number;
+  lastReadDay: number;
+  readSeconds: Record<string, number>;
+  tracePoints: { day: number; readsPerDay: number; fitted: boolean }[];
+  curves: ReadCurve[];
+}

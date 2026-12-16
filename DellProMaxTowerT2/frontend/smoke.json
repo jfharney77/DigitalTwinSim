@@ -7,7 +7,8 @@
       "visible": [
         ".phase",
         ".poweron-desc",
-        ".fit-table",
+        ".fit-bars",
+        ".eff-strip svg",
         ".tw-traceviz",
         ".tw-controls-bar",
         ".tw-ledgerflow",
@@ -22,6 +23,8 @@
         "Telemetry",
         "Under the desk, switched off",
         "The same sum, other builds",
+        "580 W over",
+        "560 W spare",
         "How long the processor's 250 W lasts",
         "What spare headroom costs",
         "(smallest that fits)",
@@ -48,6 +51,20 @@
         "watch": ".phase",
         "times": 1
       }
+    },
+    {
+      "hash": "#phase=idle",
+      "name": "phase-idle",
+      "svg": true,
+      "visible": [
+        ".eff-now",
+        ".eff-small"
+      ],
+      "text": [
+        "78.9%",
+        "90.2% on a 360 W supply",
+        "is this twin's estimate"
+      ]
     },
     {
       "hash": "#step=6",

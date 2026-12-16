@@ -64,7 +64,8 @@ The costs are in the trace, not hidden:
 - **Guided tour** (`/#tour`, `/#tour/<stepId>`) — nine beats; the signature
   step is `question-never-walks`.
 
-Deep links: `#phase=<name>` and `#step=N` open the trace at that point.
+Deep links: `#phase=<name>` and `#step=N` open the trace at that point, and
+`#scenario=<id>` (alone or with `&phase=`) opens an index-lost scenario.
 
 ## Sizing the index
 
@@ -101,6 +102,32 @@ description; this twin does not claim what changing it does on a cluster.
 
 The default plan is a `GET`; a moved slider sends a `POST`, so the hosted
 static site can answer it with the same `sizing.py` in the browser.
+
+## Losing the index host (DCI-245)
+
+`backend/app/indexhost.py` (pure) starts where the main trace ends and fails
+the index host's disk. `GET /api/scenarios` lists the ids;
+`GET /api/index?scenario=<id>` serves the trace plus an `indexHost` table, and
+an unknown id is a 404. The main trace is unchanged.
+
+| Scenario | Setup | Minutes with no index |
+|---|---|---|
+| `index-lost` | one host, no backup | 310, the engine's first build, as a floor |
+| `index-lost-restore` | one host, index snapshot kept elsewhere | 27 (11 to 81) |
+| `index-lost-replica` | two data nodes, one replica | 0 |
+
+Invariants (`test_indexhost.py`): `directoriesWalkedByQuery` is 60 million
+exactly while the index is empty and 0 otherwise; the gap equals
+`recovery_minutes(mode, bytes)`; documents equal the entries at the snapshot
+the index reflects; the first step matches the main trace's last.
+
+Sourced (Elastic): a replica never shares a node with its primary; a one-node
+cluster recovers lost indices from a snapshot; a two-node cluster tolerates
+losing one particular node and not the other, so a third master-eligible node
+is advised. Assumed: 200, 500 and 1,500 bytes a document (the planner's range),
+a 0.5 GB/s restore, and a backup taken right after the last cycle. Not
+modelled: finding a replacement host, how a cluster is told to export from
+nothing, and how long a returning node takes to refill its replica.
 
 ## Run
 
@@ -263,6 +290,9 @@ Read only as search-result excerpts:
 
 - Elastic, red or yellow cluster health (replica placement) —
   https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status
+- Elastic, Resilience in small clusters, one and two nodes (read through a
+  page summariser on 2026-12-15):
+  https://www.elastic.co/guide/en/elasticsearch/reference/8.19/high-availability-cluster-small-clusters.html
 
 - Dell KB 000337012, SnapshotDelete performance on OneFS 9.10 —
   https://www.dell.com/support/kbdoc/en-bb/000337012/powerscale-onefs-9-10-rare-performance-issues-while-running-snapshotdelete-job

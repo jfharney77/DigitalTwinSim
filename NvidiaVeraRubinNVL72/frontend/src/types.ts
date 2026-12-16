@@ -144,6 +144,9 @@ export interface AssembleState {
   cfGhostsDisturbed?: Ghost[];
   // Internal connection ids mated since the last whole-tray test.
   unverifiedMates?: string[];
+  // DCI-254: cycles on the most-used internal connector, and its rating.
+  cyclesUsedMax?: number;
+  cyclesRated?: number;
   trayTested: boolean;
   trayInRack: boolean;
   trayServing: boolean;
@@ -184,6 +187,31 @@ export interface AssembleResponse {
   // Present only on the midplane-fault scenario's response.
   comparison?: FaultRow[];
   comparisonNote?: string;
+  // Present only on the default trace's response (DCI-254).
+  wear?: WearBudget | null;
+}
+
+export interface WearBudget {
+  ratings: {
+    id: "io" | "liquid" | "edge";
+    label: string;
+    cycles: number;
+    basis: "source" | "estimate";
+    note: string;
+    source: SourceLink | null;
+  }[];
+  cyclesRated: number;
+  factoryCycles: number;
+  replacementsPerYear: number;
+  rows: {
+    id: string;
+    label: string;
+    reseatsPerYear: number;
+    cyclesPerYear: number;
+    yearsToBudget: number;
+    inTable: boolean;
+  }[];
+  note: string;
 }
 
 // One cell of the midplane-fault comparison: one fault, one design.

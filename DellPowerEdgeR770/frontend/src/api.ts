@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   PowerOnResponse,
   ScenarioInfo,
+  TrainingResponse,
   NodeAnatomy,
   UseCase,
 } from "./types";
@@ -26,16 +27,34 @@ export async function fetchAnatomy(): Promise<NodeAnatomy> {
 
 export const DEFAULT_SCENARIO = "power-on";
 
-// The default sends no parameter, so that request is unchanged.
+// The memory fitted, which sets the training step's length (DCI-260).
+export interface MemoryBuild {
+  dimms: number;
+  ranks: number;
+  warm: boolean; // reuse saved training results
+}
+
+// The default sends no parameter, so that request is unchanged. A repair
+// trace has no memory choice; callers pass no build with one.
 export async function fetchPowerOn(
   scenario: string = DEFAULT_SCENARIO,
+  build: MemoryBuild | null = null,
 ): Promise<PowerOnResponse> {
   const extra =
     scenario === DEFAULT_SCENARIO
       ? ""
       : `&scenario=${encodeURIComponent(scenario)}`;
-  const r = await apiFetch(url("/poweron") + extra);
+  const memory = build
+    ? `&dimms=${build.dimms}&ranks=${build.ranks}&warm=${build.warm ? 1 : 0}`
+    : "";
+  const r = await apiFetch(url("/poweron") + extra + memory);
   if (!r.ok) throw new Error(`poweron ${r.status}`);
+  return r.json();
+}
+
+export async function fetchTraining(): Promise<TrainingResponse> {
+  const r = await apiFetch(`${BASE}/training`);
+  if (!r.ok) throw new Error(`training ${r.status}`);
   return r.json();
 }
 

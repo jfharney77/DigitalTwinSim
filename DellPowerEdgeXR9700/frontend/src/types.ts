@@ -91,12 +91,18 @@ export interface PowerOnState {
   outsideAirThroughEnclosureCfm: number;
   heaterWatts: number;
   pumpPercent: number;
+  // Outside air plus the sun's rise; the lump's temperature with the pump off.
+  sinkC: number;
   coolantC: number;
   siliconC: number;
+  limitC: number;
   headroomC: number;
   sectorsOnAir: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Seconds to the limit if the pump stopped now, [plate only, whole warmed
+  // mass]; absent while the pump is off.
+  pumpStopSeconds?: [number, number];
   // The shell balance behind a sunlit step; absent everywhere else.
   sunWatts?: number;
   skyC?: number;
@@ -175,6 +181,41 @@ export interface ColdStartResponse {
   curve: ColdStartPoint[];
   verdictText: string;
   note: string;
+}
+
+export type PumpStopPhase = "load" | "hotday" | "evening";
+
+export interface PumpStopMoment {
+  seconds: number;
+  coolantC: number;
+  siliconC: number;
+  processorWatts: number;
+  sectorsOnAir: number;
+  throttling: boolean;
+  switchedOff: boolean;
+}
+
+export interface PumpStopRun {
+  shed: boolean;
+  coolantJPerK: number;
+  limitSeconds: number | null;
+  offSeconds: number | null;
+  points: PumpStopMoment[];
+}
+
+export interface PumpStopResponse {
+  phase: PumpStopPhase;
+  ambientC: number;
+  headroomC: number;
+  limitC: number;
+  loadWatts: number;
+  shedAtSeconds: number;
+  shedToWatts: number;
+  throttleOnlySeconds: [number, number];
+  shedAtOnceSeconds: [number, number];
+  runs: PumpStopRun[];
+  note: string;
+  verdict: string;
 }
 
 export interface PowerOnResponse {

@@ -694,3 +694,41 @@ select:hover {
   font-size: 12px;
   line-height: 1.6;
 }
+
+/* --- Many hosts at once (DCI-264), beside the download step. */
+.app.dell .fleet-panel .an-desc {
+  margin: 8px 0;
+}
+.app.dell .fleet-panel .fleet-crossover {
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.app.dell .fleet-table {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--dell-text);
+  font-variant-numeric: tabular-nums;
+}
+.app.dell .fleet-table caption {
+  text-align: left;
+  font-weight: 500;
+}
+.app.dell .fleet-table th,
+.app.dell .fleet-table td {
+  padding: 0;
+  text-align: right;
+  font-weight: 400;
+}
+.app.dell .fleet-table th:first-child {
+  text-align: left;
+}
+.app.dell .fleet-panel .stat span:last-child {
+  white-space: nowrap;
+}
+.app.dell .fleet-panel .btnrow button[aria-pressed="true"] {
+  border: 2px solid var(--dell-blue);
+  font-weight: 700;
+}

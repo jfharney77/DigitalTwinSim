@@ -681,3 +681,12 @@ svg.ghost-swatch {
 .fault-compare tbody th {
   font-weight: 600;
 }
+/* DCI-254: the wear budget under the trace reuses .fault-compare's table. */
+.wear-pick {
+  margin-top: 10px;
+  max-width: 260px;
+}
+.wear-years {
+  margin: 8px 0;
+  font-weight: 600;
+}

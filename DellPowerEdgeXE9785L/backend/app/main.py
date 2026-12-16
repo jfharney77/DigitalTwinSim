@@ -6,11 +6,12 @@ from __future__ import annotations
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
+from .alltoall import ALLTOALL
 from .anatomy import ANATOMY, POWERON_INTRO, POWERON_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PowerOnResponse, NodeAnatomy, UseCase
+from .models import AllToAllResponse, CatalogCategory, PowerOnResponse, NodeAnatomy, UseCase
 from .patterns import PATTERNS, SWITCHED_GBPS, TENANT_ASSUMPTION, TENANT_SPLITS
 from .tour import TOUR_RESPONSE
 from .viz import VIZ
@@ -42,6 +43,12 @@ def get_poweron(level: int = Level) -> PowerOnResponse:
         ),
         level,
     )
+
+
+@app.get("/api/alltoall", response_model=AllToAllResponse)
+def get_alltoall(level: int = Level) -> AllToAllResponse:
+    """Mixture-of-experts traffic on the mesh: every pattern and skew at once."""
+    return leveled(ALLTOALL, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

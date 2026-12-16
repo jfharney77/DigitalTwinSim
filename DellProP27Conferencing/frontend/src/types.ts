@@ -209,3 +209,37 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// GET /api/room (DCI-255).
+export interface TailResult {
+  tailMs: number;
+  taps: number;
+  decayDb: number;
+  residualEchoDb: number;
+}
+
+export interface RoomResult {
+  id: string;
+  label: string;
+  lengthM: number;
+  widthM: number;
+  heightM: number;
+  volumeM3: number;
+  surfaceM2: number;
+  alpha: number;
+  absorptionM2: number;
+  sabineSeconds: number;
+  eyringSeconds: number;
+  tailForTargetMs: number;
+  tapsForTarget: number;
+  tails: TailResult[];
+}
+
+export interface RoomResponse {
+  targetDb: number;
+  sampleRateHz: number;
+  defaultTailMs: number;
+  rooms: RoomResult[];
+  intro: string;
+  caveat: string;
+}

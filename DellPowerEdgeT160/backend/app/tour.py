@@ -338,7 +338,9 @@ def build_tour(anatomy: TowerAnatomy) -> Tour:
                     "head office cannot see what happened. The two drives "
                     "still hold their copies of the data, and nobody can "
                     "reach them. The server is down until a person arrives "
-                    "with a new part."
+                    "with a new part. The red ring that was always around "
+                    "the power supply is now solid: it marked the part that "
+                    "just failed."
                 ),
                 standard=(
                     "Day 200: the power supply fails and the server is "
@@ -348,8 +350,9 @@ def build_tour(anatomy: TowerAnatomy) -> Tour:
                     "The wall socket is live and is the only thing lit. "
                     "iDRAC9 is dark as well, since it ran on the same "
                     "supply's standby output, so nothing reports the fault. "
-                    "The mirror is intact and makes no difference. From "
-                    "here the ledger that counts is hours."
+                    "The mirror is intact and makes no difference. The ring "
+                    "that was always there is around the part that just "
+                    "failed. From here the ledger that counts is hours."
                 ),
                 expert=(
                     "PSU fault: server down. One cabled supply, no "

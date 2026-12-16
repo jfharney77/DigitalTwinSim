@@ -15,7 +15,7 @@ from twinkit.turbo import TurboResponse
 from .anatomy import ANATOMY, BUDGET_INTRO, BUDGET_INTRO_TITLE
 from .catalog import CATALOG
 from .energy import DEFAULT_CPU, DEFAULT_GPU, energy_response
-from .engine import fit_matrix, simulate
+from .engine import efficiency_curve, fit_matrix, simulate
 from .leveling import leveled, leveled_all
 from .models import BudgetResponse, CatalogCategory, EnergyResponse, TowerAnatomy, UseCase
 from .tour import TOUR_RESPONSE
@@ -41,6 +41,7 @@ def get_budget(level: int = Level) -> BudgetResponse:
             trace=simulate(),
             viz=VIZ,
             matrix=fit_matrix(),
+            efficiency_curve=efficiency_curve(),
             intro_title=BUDGET_INTRO_TITLE,
             intro=BUDGET_INTRO,
         ),

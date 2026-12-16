@@ -53,6 +53,7 @@ from .anatomy import (
 )
 from .leveling import L
 from .models import Arithmetic, AssembleState, Ghost
+from .wear import with_wear
 
 PHASES = [
     "kit", "midplane", "compute", "frontbays", "test",
@@ -294,7 +295,7 @@ _T_RETURNED = _T_PULLED + 320
 
 def simulate() -> list[AssembleState]:
     """One compute tray, assembled then serviced, as pure data."""
-    return [
+    return with_wear([
         _state(
             step=0,
             phase="kit",
@@ -1200,7 +1201,7 @@ def simulate() -> list[AssembleState]:
             elapsed=_T_RETURNED,
             cost=2,
         ),
-    ]
+    ])
 
 
 # Sanity at import: the schedule seats every part exactly once.

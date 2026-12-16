@@ -46,6 +46,26 @@
       }
     },
     {
+      "hash": "#phase=download",
+      "name": "phase-download-fleet",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".fleet-panel",
+        ".fleet-table"
+      ],
+      "text": [
+        "Many hosts at once",
+        "The shared cache is faster from 12 hosts",
+        "1,575 s"
+      ],
+      "play": {
+        "click": "button:text-is('25 Gb/s')",
+        "watch": ".fleet-crossover",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=ready",
       "name": "phase-ready-capacity",
       "svg": true,

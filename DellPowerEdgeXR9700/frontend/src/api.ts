@@ -5,6 +5,8 @@ import type {
   BoxAnatomy,
   ColdStartChoice,
   ColdStartResponse,
+  PumpStopPhase,
+  PumpStopResponse,
   UseCase,
   WeatherChoice,
   WeatherResponse,
@@ -65,5 +67,11 @@ export async function fetchColdStart(c: ColdStartChoice): Promise<ColdStartRespo
     `${url("/coldstart")}&leak=${c.leak}&ambient=${c.ambient}&heater=${c.heater}`,
   );
   if (!r.ok) throw new Error(`coldstart ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPumpStop(phase: PumpStopPhase): Promise<PumpStopResponse> {
+  const r = await apiFetch(`${url("/pumpstop")}&phase=${phase}`);
+  if (!r.ok) throw new Error(`pumpstop ${r.status}`);
   return r.json();
 }

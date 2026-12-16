@@ -26,6 +26,7 @@ region id the trace or the tour ever lights.
 from __future__ import annotations
 
 from .engine import (
+    GRID_A,
     BASEBOARD_WATTS,
     CPU_TDP_WATTS,
     DW_CAP_WATTS,
@@ -465,11 +466,11 @@ _SHARED = [
         ),
     ),
     ServerRegion(
-        id="psu-1", kind="power", label="PSU 1",
+        id="psu-1", kind="power", label="PSU 1", grid="A",
         x=0, y=52, w=14.5, h=12, description=_CPU_PSU_DESC,
     ),
     ServerRegion(
-        id="psu-2", kind="power", label="PSU 2",
+        id="psu-2", kind="power", label="PSU 2", grid="B",
         x=15.5, y=52, w=14.5, h=12, description=_CPU_PSU_DESC,
     ),
     ServerRegion(
@@ -561,6 +562,7 @@ _SHARED = [
     *[
         ServerRegion(
             id=f"psu-{n}", kind="power", label=f"PSU {n}",
+            grid="A" if f"psu-{n}" in GRID_A else "B",
             x=34 + (n - 3) * 11.2, y=52, w=10, h=12, description=_GPU_PSU_DESC,
         )
         for n in range(3, 9)

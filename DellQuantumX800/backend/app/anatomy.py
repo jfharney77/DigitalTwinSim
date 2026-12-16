@@ -496,3 +496,16 @@ def _flow_paths() -> list[FlowPath]:
 
 
 ANATOMY = ANATOMY.model_copy(update={"flow_paths": _flow_paths()})
+
+
+# --- Cable lengths (DCI-250) ------------------------------------------------
+# Estimates: a run inside a rack and a run across a row. They
+# set how much credit each link holds in the ledger (app/creditloop.py).
+from .models import LinkClass  # noqa: E402
+
+LINK_CLASSES = [
+    LinkClass(a="spine", b="leaf", label="Spine to leaf", length_m=30),
+    LinkClass(a="leaf", b="endpoint", label="Leaf to rack", length_m=3),
+]
+
+ANATOMY = ANATOMY.model_copy(update={"link_classes": LINK_CLASSES})

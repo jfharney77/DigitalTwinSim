@@ -368,7 +368,10 @@ def test_the_new_fields_change_no_existing_number():
     import hashlib
     import json
 
-    drop = {"cf_ghosts", "cf_ghosts_disturbed", "unverified_mates"}
+    drop = {
+        "cf_ghosts", "cf_ghosts_disturbed", "unverified_mates",
+        "cycles_used_max", "cycles_rated",  # DCI-254
+    }
     rows = [{k: v for k, v in s.model_dump().items() if k not in drop} for s in simulate()]
     digest = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
     assert digest == PRE_DCI_111_DIGEST

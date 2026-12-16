@@ -23,9 +23,9 @@ the hottest rated afternoon is the step with the least margin, and it is
 the longest stage in the trace.
 
 ```
-backend/   app/{models,anatomy,engine,coldstart,weather,catalog,usecases,leveling,tour,main}.py + tests/
-frontend/  src/{api,types,level}.ts, App.tsx, components/{BoxView,AnatomyPage,
-           CatalogPage,UseCasePage,WeatherPanel,ColdStartPanel,PowerOnControls,PowerOnCounters,LevelControl}.tsx
+backend/   app/{models,anatomy,engine,coldstart,ridethrough,pumpstop,weather,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level,staircase}.ts, App.tsx, components/{BoxView,AnatomyPage,
+           CatalogPage,UseCasePage,WeatherPanel,ColdStartPanel,PumpStopPanel,TemperatureStaircase,PowerOnControls,PowerOnCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -135,6 +135,65 @@ Sources for the formulas:
   https://jestec.taylors.edu.my/Vol%2018%20Issue%206%20December%202023/18_6_24.pdf
 - ASHRAE hourly profile, as EnergyPlus hard-codes it:
   https://raw.githubusercontent.com/NREL/EnergyPlus/develop/src/EnergyPlus/WeatherManager.cc
+
+## The temperature staircase (DCI-236)
+
+Beside the map on the trace page, the engine's chain of temperatures is drawn
+as steps on one axis shared by every step of the trace: outside air, the sun's
+rise, the loop, the cold plate, and the margin up to the dashed limit.
+`PowerOnState` gained `sinkC` (outside air plus the sun's rise) and `limitC`.
+The sun's rise is the sunlit shell's temperature less what the same shell
+would reach unlit, at the same load, air and wind: **3.2 K** on the hot
+afternoon, where the loop takes 19.5 K, the plate 19.2 K and 7.1 K is left. On
+the cold morning the loop step is 85 K because the control slows the pump to
+10% (boot) and 16% (on air) to hold the coolant at 45 °C. With the pump off
+the board, plate and coolant are one lump and draw as one block.
+
+- The four rises sum to `siliconC - ambientC`, and the margin is
+  `limitC - siliconC`, on every pump-on step and every weather replay
+  (`tests/test_staircase.py`, `frontend/src/staircase.test.ts`).
+- No temperature is typed in TypeScript; the frontend tests read
+  `src/fixtures/staircase.json`, which the backend suite keeps equal to the
+  trace.
+- On the hot step the staircase follows the weather panel, including the
+  replays that run over the limit.
+
+Only the -40 and 46 °C outside temperatures are Dell's. Every other height is
+this twin's estimate.
+
+## Seconds to the limit when the pump stops (DCI-240)
+
+There is no fan to fall back on, so a stopped loop is a clock.
+`app/ridethrough.py` solves two nodes with no flow: the coolant warms at
+`P / C` and the silicon follows through the plate with a 12 s lag. `C` is
+bracketed, 400 J/K (only the plate) to 3,600 J/K (the cold-start mass), and
+every time is a pair. `pumpStopSeconds` carries it on each pump-on step.
+
+| Step | Margin | Load | Throttle only | Cut to 110 W at once |
+|---|---|---|---|---|
+| hotday | 7.1 K | 390 W | 16 to 78 s | 38 to 254 s |
+| evening | 26.3 K | 390 W | 39 to 255 s | 68 to 520 s |
+| load | 30.8 K | 385 W | 44 to 300 s | 77 to 594 s |
+
+DCI-240 quotes 8 to 33 s for the hot afternoon; that used the 2.3 K margin
+from before DCI-188, and the tests still reproduce it.
+
+`GET /api/pumpstop?phase=load|hotday|evening` (`app/pumpstop.py`, panel under
+the trace, `#scenario=pump-stop`) runs two minutes second by second, with only
+the throttle acting and with the controller cutting the processor to its boot
+level at 5 s. Invariants (`tests/test_ridethrough.py`): the silicon never
+passes 95 °C, sectors and processor watts only fall, and each run reaches the
+limit when the closed form says. The throttle only buys time: at the 400 J/K
+end the coolant itself reaches the limit at 36 s on the hot afternoon and the
+box switches off.
+
+- Assumptions: 150 J/K for the processor and plate base, 400 J/K for the plate
+  alone, the 3,600 J/K estimate, the 5 s shed, the throttle and switch-off
+  rules, and sectors in proportion to processor watts between the trace's boot
+  level (110 W, none) and on-air level (170 W, all 15).
+- Left out: heat reaching the shell through still coolant, which would
+  lengthen the mild-day times, and the heat the silicon itself keeps.
+- Dell publishes nothing about the pump's redundancy or failure behaviour.
 
 What is sourced and what is not:
 

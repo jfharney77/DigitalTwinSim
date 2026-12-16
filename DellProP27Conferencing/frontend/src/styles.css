@@ -627,3 +627,49 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+/* --- The room's echo against the canceller's filter (DCI-255) --- */
+.app.dell .room-panel {
+  width: 100%;
+  margin-top: 16px;
+}
+.app.dell .room-panel .btnrow {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.app.dell .room-chart {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin: 10px 0 4px;
+}
+.app.dell .room-chart text {
+  fill: var(--dell-text);
+  font-size: 10.5px;
+}
+.app.dell .room-axis,
+.app.dell .room-target {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.app.dell .room-target {
+  stroke-dasharray: 4 3;
+}
+.app.dell .room-decay {
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.app.dell .room-tail {
+  stroke: var(--dell-text);
+  stroke-width: 1.5;
+}
+.app.dell .room-left {
+  fill: var(--dell-blue);
+  fill-opacity: 0.25;
+}
+.app.dell .room-panel h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+}

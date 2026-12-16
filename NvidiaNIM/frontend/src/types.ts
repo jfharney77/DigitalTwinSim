@@ -311,3 +311,35 @@ export interface ScenarioInfo {
   basis: string;
   sources: SourceLink[];
 }
+
+// Many hosts starting at once (GET /api/fleet, DCI-264).
+export interface FleetPath {
+  downloadS: number;
+  readyS: number;
+  registryGb: number;
+}
+
+export interface FleetRow {
+  hosts: number;
+  direct: FleetPath;
+  sharedCache: FleetPath;
+}
+
+export interface FleetResponse {
+  profile: string;
+  profileGb: number;
+  hostLinkGbps: number;
+  hostLinkChoices: number[];
+  uplinkGbps: number;
+  cacheGbps: number;
+  registryClientGbps: number | null;
+  fixedS: number;
+  loadS: number;
+  crossoverHosts: number | null;
+  selected: FleetRow;
+  rows: FleetRow[];
+  sweep: FleetRow[];
+  explanation: string;
+  caution: string;
+  basis: string;
+}

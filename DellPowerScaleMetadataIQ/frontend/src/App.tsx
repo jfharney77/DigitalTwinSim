@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchIndex, fetchTour, fetchCounterfactual } from "./api";
+import {
+  DEFAULT_SCENARIO,
+  fetchAnatomy,
+  fetchIndex,
+  fetchScenarios,
+  fetchTour,
+  fetchCounterfactual,
+} from "./api";
 import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
 import type { Counterfactual } from "./types";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
@@ -10,6 +17,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { IndexPathView } from "./components/IndexPathView";
 import { IndexControls } from "./components/IndexControls";
 import { IndexCounters } from "./components/IndexCounters";
+import { HostRiskPanel } from "./components/HostRiskPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -19,7 +27,9 @@ import type {
   IndexAnatomy,
   ClusterLedger,
   IndexState,
-  } from "./types";
+  HostRisk,
+  ScenarioInfo,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -53,9 +63,10 @@ function tourStepFromHash(): string | null {
 
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
+// Either can follow a scenario: #scenario=index-lost&phase=fallback.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
+  const h = window.location.hash.replace(/^#scenario=[a-z0-9-]+&?/i, "#");
   const step = h.match(/^#step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
   const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
@@ -66,9 +77,33 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
   return null;
 }
 
+// #scenario=<id> picks an index-lost trace (DCI-245). An id the backend does
+// not know is answered with a 404, which the page shows.
+function scenarioFromHash(): string {
+  const m = window.location.hash.match(/^#scenario=([a-z0-9-]+)/i);
+  return m ? m[1] : DEFAULT_SCENARIO;
+}
+
+// The map labels the tree walk "never made", which stops being true once the
+// index is lost.
+function walkIsReal(anatomy: IndexAnatomy): IndexAnatomy {
+  return {
+    ...anatomy,
+    regions: anatomy.regions.map((r) =>
+      r.id === "tree-walk" ? { ...r, label: "Tree walk across every cluster" } : r,
+    ),
+  };
+}
+
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [hostRisk, setHostRisk] = useState<HostRisk | null>(null);
+  // The tour and the side-by-side view are about the main trace.
+  const liveScenario = page === "index" ? scenario : DEFAULT_SCENARIO;
+  const lossRun = liveScenario !== DEFAULT_SCENARIO;
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
@@ -77,9 +112,13 @@ export function App() {
     const onPage = want
       ? h.startsWith(`#${want}`)
       : !/^#(anatomy|components|usecases|tour|compare)/.test(h);
-    if (!onPage) window.location.hash = want;
+    if (!onPage)
+      window.location.hash =
+        page === "index" && scenario !== DEFAULT_SCENARIO
+          ? `scenario=${scenario}`
+          : want;
     document.body.classList.add("dell-body");
-  }, [page]);
+  }, [page, scenario]);
 
   const [anatomy, setAnatomy] = useState<IndexAnatomy | null>(null);
   const [trace, setTrace] = useState<IndexState[]>([]);
@@ -104,7 +143,8 @@ export function App() {
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
   // Apply the #step=/#phase= deep-link only on the first load — a
   // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  const hashApplied = useRef<string | null>(null);
+  const liveRef = useRef(liveScenario);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<IndexState[]>([]);
@@ -121,8 +161,20 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchIndex()])
+    let stale = false;
+    // A different scenario is a different trace: stop, and start it over. The
+    // tour sets its own cursor, so leave that one alone.
+    if (liveRef.current !== liveScenario) {
+      liveRef.current = liveScenario;
+      stop();
+      setTrace([]);
+      if (page !== "tour") setCursor(0);
+    }
+    Promise.all([fetchAnatomy(), fetchIndex(liveScenario)])
       .then(([an, po]) => {
+        if (stale) return;
+        setError(null);
+        setHostRisk(po.indexHost ?? null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -130,14 +182,31 @@ export function App() {
         setQuestion(po.question);
         setSchedule(po.schedule);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        if (hashApplied.current !== liveScenario) {
+          hashApplied.current = liveScenario;
           const s = initialStepFromHash(po.trace);
           if (s !== null) setCursor(s);
         }
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        if (!stale) setError(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, liveScenario, stop]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch(() => setScenarios([])); // no picker; the main trace still plays
   }, [level]);
+
+  const chooseScenario = (id: string) => {
+    window.location.hash = id === DEFAULT_SCENARIO ? "" : `scenario=${id}`;
+    setScenario(id);
+  };
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -213,7 +282,9 @@ export function App() {
   // hash without remounting the app.
   useEffect(() => {
     const onHash = () => {
-      setPage(pageFromHash());
+      const next = pageFromHash();
+      setPage(next);
+      if (next === "index") setScenario(scenarioFromHash());
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -350,8 +421,12 @@ export function App() {
       {(page === "index" || page === "compare") && (
         <>
           <div className="an-hero">
-            <h2>{intro?.title ?? ""}</h2>
-            <p>{intro?.body ?? ""}</p>
+            <h2>{lossRun ? "What losing the index host costs" : intro?.title ?? ""}</h2>
+            <p>
+              {lossRun
+                ? "The index answers questions without opening a directory on any cluster, but it lives on a host of its own. Here that host's disk fails. How long the directory walk is back depends on whether there was a backup or a second copy."
+                : intro?.body ?? ""}
+            </p>
             <button
               className="primary poweron-tour-link"
               onClick={() => setPage("tour")}
@@ -419,7 +494,7 @@ export function App() {
               )}
               {anatomy && page !== "compare" && (
                 <IndexPathView
-                  anatomy={anatomy}
+                  anatomy={lossRun ? walkIsReal(anatomy) : anatomy}
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
@@ -438,6 +513,7 @@ export function App() {
                   )}
                 </div>
               )}
+              {hostRisk && lossRun && <HostRiskPanel risk={hostRisk} />}
               {question && (
                 <details className="sql-block">
                   <summary>The question this trace asks</summary>
@@ -454,11 +530,11 @@ export function App() {
                 }}
               />
               <div className="mini an-hint">
-                Highlighted blocks are the parts doing work at this step.
-                Watch the network strip in the middle: it lights only while
-                metadata is crossing to the index, and it stays dark when
-                the question is asked. The dashed bar along the bottom is
-                the tree walk; no step lights it. The three clusters are
+                Highlighted blocks are the parts doing work at this step.{" "}
+                {lossRun
+                  ? "The dashed bar along the bottom is the tree walk. It lights when a question is asked and the index is empty."
+                  : "Watch the network strip in the middle: it lights only while metadata is crossing to the index, and it stays dark when the question is asked. The dashed bar along the bottom is the tree walk; no step lights it."}{" "}
+                The three clusters are
                 drawn cycling together so the trace can be read; each
                 really runs its own schedule. Field names in the question
                 are from Dell's schema table and the syntax is
@@ -469,6 +545,27 @@ export function App() {
           </div>
 
           <aside className="controls">
+            {page === "index" && scenarios.length > 0 && (
+              <div className="an-panel scenario-pick">
+                <h2>Scenario</h2>
+                <label className="field">
+                  What happens to the index
+                  <select
+                    value={scenario}
+                    onChange={(e) => chooseScenario(e.target.value)}
+                  >
+                    {scenarios.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="mini">
+                  {scenarios.find((s) => s.id === scenario)?.summary}
+                </div>
+              </div>
+            )}
             <IndexControls
               speed={speed}
               running={running}
@@ -497,7 +594,11 @@ export function App() {
               <section className="an-panel">
                 <Legend
                   regions={anatomy?.regions ?? []}
-                  kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
+                  kindLabel={(k) =>
+                    lossRun && k === "ghost"
+                      ? "tree walk"
+                      : (KIND_LABEL as Record<string, string>)[k] ?? k
+                  }
                 />
               </section>
             )}

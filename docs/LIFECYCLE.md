@@ -67,6 +67,9 @@ is a reviewed step, not something a script does on its own.
   `scripts/gen_root_pytest.py` has written its `backend/conftest.py`. Add it to
   the `SHARD` list in `.gitlab-ci.yml`; `gen_root_pytest.py --check` fails
   until you do.
+- A twin that states a shelf, list, launch or subscription price registers it
+  in `price_watch.json`. `python3 scripts/price_watch.py` lists the prices due
+  another look; `--check` fails when the copy no longer states a registered one.
 - `built` to `partial`: add the `## What's missing` block to the top of the
   README first, or the generator will refuse.
 - `partial` to `built`: close the gaps, delete the block, set the status.

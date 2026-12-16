@@ -317,3 +317,46 @@ class AvailabilityRequest(CamelModel):
     witness_outage_hours: float = Field(default=4, ge=0.1, le=168)
     sites: int = Field(default=400, ge=1, le=100_000)
     level: int = Field(default=3, ge=1, le=5)
+
+
+# --- Provisioning over a slow or failing WAN (DCI-265, app/wan.py) ---------
+
+
+class WanRequest(CamelModel):
+    """Every default is illustrative."""
+
+    endpoints: int = Field(default=4, ge=1, le=16)
+    image_gb: float = Field(default=6.0, ge=0.5, le=50)
+    link_mbps: float = Field(default=1000.0, ge=10, le=10_000)
+    up_min: float = Field(default=190.0, ge=30, le=100_000)
+    down_min: float = Field(default=10.0, ge=0, le=1_440)
+    reconnect_s: float = Field(default=30.0, ge=0, le=600)
+    install_s: float = Field(default=48.0, ge=0, le=200)
+    level: int = Field(default=3, ge=1, le=5)
+
+
+class WanInput(CamelModel):
+    id: str
+    label: str
+    value: float
+    unit: str
+    basis: str  # "illustrative": no Dell figure was used
+
+
+class WanRow(CamelModel):
+    link_mbps: float
+    clean_min: float  # no outages
+    resume_min: float  # expected, progress kept
+    restart_min: float  # expected, progress lost at every outage
+    expected_outages: float  # during the transfer, when it resumes
+
+
+class WanProvision(CamelModel):
+    inputs: list[WanInput]
+    total_gb: float
+    trace_provision_s: float
+    implied_link_mbps: float  # the outage-free link the trace's step assumes
+    link_up_fraction: float
+    selected: WanRow
+    rows: list[WanRow]
+    lesson: str

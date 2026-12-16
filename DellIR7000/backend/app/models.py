@@ -24,11 +24,13 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, computed_field
 
 from twinkit.flow import FlowPath
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
+
+from .looprise import loop_rise_k
 
 RegionKind = Literal[
     "cdu",        # the in-rack coolant distribution unit — pumps + heat exchanger
@@ -139,6 +141,15 @@ class ThermalState(CamelModel):
     elapsed_seconds: int
     # UI dwell ticks; long stages (the leak/flow verification) get more.
     cycle_cost: int = 1
+
+    @computed_field
+    @property
+    def rise_k(self) -> float:
+        """Design-point rise of the loop, K, from this step's heat and flow
+        (DCI-246). Computed, so no step can state a rise its flow disagrees
+        with. Heat stored in a plate on the leak trace never reached the
+        coolant and is not counted."""
+        return loop_rise_k(self.liquid_watts + self.air_watts, self.flow_lpm)
 
 
 class LeakState(ThermalState):

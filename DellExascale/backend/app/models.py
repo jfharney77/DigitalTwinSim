@@ -183,3 +183,47 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# File size against throughput (DCI-269, app/smallfiles.py). "bound" names
+# which side sets the pace: "metadata" or "data".
+
+
+class SmallFileCrossover(CamelModel):
+    meta_files_per_s: int
+    crossover_bytes: float
+
+
+class SmallFileRow(CamelModel):
+    label: str
+    note: str
+    file_bytes: int
+    throughput_bytes_per_s: float
+    share: float  # of the data servers' sum, 0 to 1
+    bound: str
+
+
+class SmallFilePoint(CamelModel):
+    file_bytes: float
+    throughput_bytes_per_s: float
+
+
+class SmallFileEpoch(CamelModel):
+    files: int
+    total_bytes: int
+    open_seconds: float
+    read_seconds: float
+    epoch_seconds: float  # the longer of the two; they overlap
+    bound: str
+
+
+class SmallFilesResponse(CamelModel):
+    meta_files_per_s: int  # illustrative input, summed over metadata servers
+    default_meta_files_per_s: int
+    data_bytes_per_s: float
+    crossover_bytes: float
+    crossovers: list[SmallFileCrossover]
+    rows: list[SmallFileRow]
+    curve: list[SmallFilePoint]
+    loose: SmallFileEpoch  # one sample a file
+    packed: SmallFileEpoch  # the same samples in shards

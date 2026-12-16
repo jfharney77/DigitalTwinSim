@@ -14,6 +14,7 @@ import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { PowerOnState, NodeAnatomy, TenantSplit, TrafficPattern } from "./types";
 import { linkJobs, patternCaption } from "./linkUse";
+import { AllToAllPanel } from "./components/AllToAllPanel";
 import { TenantSplitPanel } from "./components/TenantSplitPanel";
 import { Legend } from "@twinsim/twin-ui";
 
@@ -404,6 +405,7 @@ export function App() {
                 waits on the other in a real server. Click a block to pin
                 what it is; the full tour lives under Guided tour.
               </div>
+              <AllToAllPanel level={level} />
             </div>
           </div>
 

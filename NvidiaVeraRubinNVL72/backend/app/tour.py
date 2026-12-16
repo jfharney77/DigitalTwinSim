@@ -635,7 +635,13 @@ def build_tour(anatomy: TrayAnatomy) -> Tour:
                     "is one part that everything depends on. And the "
                     "cabinet around the tray still holds thousands of "
                     "cables. The work of wiring did not vanish. Most of "
-                    "it moved into a circuit board and a factory test."
+                    "it moved into a circuit board and a factory test. One "
+                    "more habit to watch: every pull wears the sockets a "
+                    "little, and they belong to the middle assembly. By "
+                    "this model's estimates, swapping failed parts hardly "
+                    "matters, but pulling a bay every week just to check it "
+                    "would use up the sockets' tested life in under four "
+                    "years."
                 ),
                 standard=(
                     "The replacement is seated, the cables replugged, "
@@ -647,19 +653,24 @@ def build_tour(anatomy: TrayAnatomy) -> Tour:
                     "page: blind mates are proven by test, the manifold "
                     "and midplane assembly is a single part the whole "
                     "tray depends on, and the rack around it is still "
-                    "cabled. The wiring moved into a board and a test."
+                    "cabled. The wiring moved into a board and a test. Every "
+                    "pull is also spent from a budget: the swapped slot is "
+                    "at two mating cycles of an estimated 200. Failures "
+                    "alone will not use that up, but reseating a bay every "
+                    "week to troubleshoot would in under four years."
                 ),
                 expert=(
                     "Swap done: 40 s vs 980 s, 2 mates vs 2 cables + 2 "
                     "hoses. Internal cables 0 throughout. Costs: test, "
-                    "assembly dependency, cabled rack."
+                    "assembly dependency, cabled rack, connector cycles (2 of "
+                    "an estimated 200; weekly reseats spend it in 3.8 years)."
                 ),
             ),
             camera=whole_map(anatomy),
             region_ids=[],
             layer_reveal=_OUTSIDE,
             trace_cursor=10,
-            duration_ms=26_000,
+            duration_ms=36_000,
         ),
     ]
 

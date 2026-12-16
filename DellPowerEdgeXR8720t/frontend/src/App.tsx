@@ -10,6 +10,7 @@ import {
 } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
+import { FronthaulPanel } from "./components/FronthaulPanel";
 import { ReachPage } from "./components/ReachPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { SledView } from "./components/SledView";
@@ -477,6 +478,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            {arithmetic && <FronthaulPanel arithmetic={arithmetic} />}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

@@ -18,12 +18,13 @@ import { IsoSwitch, hasDepth, useIsoMode } from "@twinsim/twin-ui";
 import { AssembleControls } from "./components/AssembleControls";
 import { AssembleCounters } from "./components/AssembleCounters";
 import { FaultComparison } from "./components/FaultComparison";
+import { WearBudget } from "./components/WearBudget";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Arithmetic, AssembleState, FaultRow, TrayAnatomy } from "./types";
+import type { Arithmetic, AssembleState, FaultRow, TrayAnatomy, WearBudget as Wear } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -118,6 +119,7 @@ export function App() {
   const [comparison, setComparison] = useState<{ rows: FaultRow[]; note?: string } | null>(
     null,
   );
+  const [wear, setWear] = useState<Wear | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -167,6 +169,7 @@ export function App() {
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setArithmetic(po.arithmetic ?? null);
+        setWear(po.wear ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setComparison(
           po.comparison ? { rows: po.comparison, note: po.comparisonNote } : null,
@@ -483,6 +486,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {wear && <WearBudget wear={wear} state={state} />}
               <div className="mini an-hint">
                 Highlighted blocks are the parts being worked on at this step.
                 The outline is the tray. The small marks where a module

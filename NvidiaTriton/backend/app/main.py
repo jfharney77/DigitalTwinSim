@@ -17,6 +17,7 @@ from .engine import (
     batch_records,
     comparison,
     dynamic_run,
+    single_run,
     simulate,
 )
 from .leveling import leveled, leveled_all
@@ -36,6 +37,7 @@ from .overflow import (
     SCENARIOS,
     SETTINGS as OVERFLOW_SETTINGS,
     dynamic_run as overflow_run,
+    single_run as overflow_single_run,
     simulate_overflow,
 )
 from .tour import TOUR_RESPONSE
@@ -54,6 +56,7 @@ def batch_response() -> BatchResponse:
         viz=VIZ,
         settings=SETTINGS,
         batches=batch_records(dynamic_run()),
+        single_batches=batch_records(single_run()),
         comparison=comparison(),
         config_text=CONFIG_TEXT,
         intro_title=BATCH_INTRO_TITLE,
@@ -73,6 +76,7 @@ def overflow_response() -> OverflowResponse:
         viz=OVERFLOW_VIZ,
         settings=OVERFLOW_SETTINGS,
         batches=batch_records(overflow_run()),
+        single_batches=batch_records(overflow_single_run()),
         comparison=[],
         config_text=OVERFLOW_CONFIG_TEXT,
         intro_title=BATCH_INTRO_TITLE,
@@ -163,6 +167,7 @@ def run_response(scenario: Scenario) -> RunResponse:
         viz=RUN_VIZ,
         settings=scenario_settings(scenario),
         batches=batch_records(scenario_runs(scenario)[0]),
+        single_batches=batch_records(scenario_runs(scenario)[1]),
         comparison=scenario_comparison(scenario),
         config_text=scenario_config_text(scenario),
         intro_title=BATCH_INTRO_TITLE,

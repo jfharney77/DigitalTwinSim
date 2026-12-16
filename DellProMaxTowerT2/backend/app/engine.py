@@ -32,7 +32,7 @@ from __future__ import annotations
 from typing import NamedTuple
 
 from .leveling import L
-from .models import BudgetState, FitRow
+from .models import BudgetState, EfficiencyPoint, FitRow
 
 
 class Psu(NamedTuple):
@@ -138,6 +138,19 @@ def efficiency(load_fraction: float) -> float:
     """The supply's conversion efficiency at a DC load given as a fraction of
     its rating: straight lines between the points above. Pure arithmetic."""
     return _interpolate(_CURVE, load_fraction)
+
+
+def efficiency_curve() -> list[EfficiencyPoint]:
+    """The points ``efficiency`` interpolates, as data the page can draw
+    (DCI-271): the light-load estimates, then the certified minimums."""
+    return [
+        EfficiencyPoint(
+            load_percent=round(x * 100, 2),
+            efficiency_percent=round(y * 100, 2),
+            estimated=(x, y) not in CERTIFIED_POINTS,
+        )
+        for x, y in _CURVE
+    ]
 
 
 # The other edge of the light-load band (TI-017). One Dell 500 W Platinum unit

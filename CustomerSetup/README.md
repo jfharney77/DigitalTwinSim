@@ -12,18 +12,20 @@ announcements, and trade-press coverage — not floor plans. Counts, wattages, a
 topologies are illustrative unless a source states them; each page's note box and
 per-block basis tags (sourced / inferred / representative) say exactly which is which.
 
+<!-- twins-table -->
 | Folder | Customer | Setup | Twins referenced |
 |---|---|---|---|
-| `xAI-Colossus/` | xAI (Memphis, TN) | Colossus AI supercluster — 100k+ GPUs in 122 days, Dell PowerEdge GPU servers, Spectrum-X Ethernet, liquid cooling | XE9712, SN6000, IR7000, Exascale, GPU |
-| `TACC-Horizon/` | Texas Advanced Computing Center (Austin, TX) | Horizon — largest academic supercomputer in the US, Dell IRSS liquid-cooled racks, 4,000 NVIDIA GPUs, Quantum-X800 InfiniBand | XE9712, IR7000, SN6000, iDRAC, GPU |
-| `McLarenRacing/` | McLaren Racing (Woking, UK) | F1 factory HPC + trackside edge — PowerEdge, PowerStore, PowerScale, Dell AI Factory, ~1.5 TB per race weekend | R760, PowerStore, PowerScale, GPU, CloudIQ |
+| `xAI-Colossus/` | xAI (Memphis, TN) | Colossus AI supercluster — 100k+ GPUs in 122 days, Dell PowerEdge GPU servers, Spectrum-X Ethernet, liquid cooling | XE9680, XE9712, GPU, SN6000, IR7000, Exascale |
+| `TACC-Horizon/` | Texas Advanced Computing Center (Austin, TX) | Horizon — largest academic supercomputer in the US, Dell IRSS liquid-cooled racks, 4,000 NVIDIA GPUs, Quantum-X800 InfiniBand | XE9712, IR7000, QuantumX800, SN6000, iDRAC, GPU |
+| `McLarenRacing/` | McLaren Racing (Woking, UK) | F1 factory HPC + trackside edge — PowerEdge, PowerStore, PowerScale, Dell AI Factory, ~1.5 TB per race weekend | R760, GPU, PowerStore, CloudIQ, NativeEdge, PowerScale |
 | `RHB-Bank/` | RHB Banking Group (Malaysia) | Air-gapped cyber-recovery vault — PowerProtect Cyber Recovery + CyberSense (now Cyber Detect for PowerProtect) over the production estate | PowerProtect, CyberDetect, PowerStore, PowerMax |
 | `Rackspace/` | Rackspace Technology | Managed private clouds — VMware Cloud Foundation on VxRail, PowerStore beside the HCI | VxRail, PowerStore, R760, PrivateCloud |
-| `F1Soft/` | F1Soft (Kathmandu, Nepal) | National payments platform on PowerFlex software-defined storage | PowerFlex, R760, SN6000, CloudIQ |
+| `F1Soft/` | F1Soft (Kathmandu, Nepal) | National payments platform on PowerFlex software-defined storage | PowerFlex, R760, SN6000, CloudIQ, PowerStore |
 | `DoD-FortZero/` | US Department of Defense | Project Fort Zero Target Level zero-trust validation — seven pillars, one policy engine, no perimeter drawn | FortZero, iDRAC, PrivateCloud, R760 |
-| `NERSC-Doudna/` | NERSC, Lawrence Berkeley National Laboratory (Berkeley, CA) | Doudna — Dell PowerEdge XE8812 racks on NVIDIA Vera Rubin NVL4, Quantum-X800 InfiniBand, IBM and VAST storage | XE8812, QuantumX800, IR7000, PhysicsCDU, VeraRubinNVL72, ConnectX8 |
+| `NERSC-Doudna/` | NERSC, Lawrence Berkeley National Laboratory (Berkeley, CA) | Doudna — Dell PowerEdge XE8812 racks on NVIDIA Vera Rubin NVL4, Quantum-X800 InfiniBand, IBM and VAST storage | XE8812, QuantumX800, PhysicsCDU, IR7000, Exascale, VeraRubinNVL72, ConnectX8 |
 | `Lambda-QuantumX-Photonics/` | Lambda | Quantum-X Photonics co-packaged-optics switches beside 10,000+ GB300 GPUs. **NVIDIA hardware; the Dell twins are stand-ins** | QuantumXPhotonics, ConnectX8, XE9712, QuantumX800 |
 | `Isambard-3/` | University of Bristol / GW4 (Bristol, UK) | Isambard 3 — 384 Grace CPU Superchip nodes in six air-cooled racks. **Built by HPE, not Dell; only the Grace block is sourced** | GraceCPU, SN6000, Exascale, R760Thermal |
+<!-- /twins-table -->
 
 ## Viewing
 
@@ -68,6 +70,11 @@ works, but the liveness pings and shared localStorage behave uniformly only over
   twins' shared 1–5 reading-level choice (`localStorage` key `twin-reading-level`):
   levels 1–2 read novice, 3–5 standard. The control follows the reader between twins and
   these pages.
+- **Twin lists.** The chips on each gallery card and the "Twins referenced" column above
+  are generated from the pages' `data-twin-start` attributes, in first-link order. After
+  changing a page's twin links, run `python3 CustomerSetup/scripts/cards.py`; labels live in
+  `CustomerSetup/scripts/twin_names.json`. A new setup needs a card with
+  `<!-- twins:<Folder> --><!-- /twins:<Folder> -->` and a table row first.
 - **Scale badges.** Where a drawing shows fewer units than reality ("4 of ~1,500"),
   the ratio is on the SVG itself, so a screenshot can't mislead; representative blocks are
   drawn with dashed borders.

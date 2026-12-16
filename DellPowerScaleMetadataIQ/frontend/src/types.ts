@@ -75,11 +75,20 @@ export type IndexPhase =
   | "drift"
   | "query"
   | "answer"
-  | "steady";
+  | "steady"
+  // Index-lost scenarios only (backend/app/indexhost.py, DCI-245).
+  | "whole"
+  | "host-lost"
+  | "fallback"
+  | "recover"
+  | "back"
+  | "caught-up";
 
 export interface IndexState {
   step: number;
   phase: IndexPhase;
+  // Complete copies of the index; index-lost scenarios only.
+  indexCopies?: number;
   label: string;
   description: string;
   activeRegions: string[];
@@ -127,6 +136,36 @@ export interface IndexResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // Present only on an index-lost scenario.
+  scenario?: ScenarioInfo;
+  indexHost?: HostRisk;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  basis: string;
+}
+
+export interface HostRiskRow {
+  id: string;
+  label: string;
+  unit: "bytes" | "count" | "minutes";
+  low: number;
+  used: number;
+  high: number;
+  basis: string;
+}
+
+export interface HostRisk {
+  documents: number;
+  bytesPerDocumentLow: number;
+  bytesPerDocumentUsed: number;
+  bytesPerDocumentHigh: number;
+  rows: HostRiskRow[];
+  note: string;
 }
 
 export interface CatalogOption {

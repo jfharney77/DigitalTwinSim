@@ -12,6 +12,7 @@ import { RoomHeatCard } from "./components/RoomHeatCard";
 import { FlowLayer, FlowLegend, ThemeToggle, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
+import { SUPPLY_RATING_W, ledgerText } from "./socketLedger";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type {
@@ -360,18 +361,34 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  ledger={
+                    state
+                      ? { state, previous: trace[cursor - 1] ?? null }
+                      : undefined
+                  }
                   overlay={
-                    <FlowLayer
-                      paths={anatomy.flowPaths}
-                      state={state}
-                      trace={trace}
-                      offset={2.5}
-                    />
+                    <g className="ledger-flow">
+                      <FlowLayer
+                        paths={anatomy.flowPaths}
+                        state={state}
+                        trace={trace}
+                        offset={2.5}
+                      />
+                    </g>
                   }
                 />
               )}
               {anatomy && (
                 <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
+              )}
+              {state && (
+                <p className="mini ledger-note">
+                  {ledgerText(state, trace[cursor - 1] ?? null)} Cord width
+                  follows the square root of the watts, so read the number,
+                  not the width. Each supply&apos;s bar is its AC watts as a
+                  share of its {SUPPLY_RATING_W} W rating, which Dell states
+                  for DC output.
+                </p>
               )}
               {state && (
                 <div className="poweron-desc">
@@ -392,7 +409,8 @@ export function App() {
                 faint outline is the chassis; outside it are the room&apos;s
                 air and one wall socket, which for a tower are part of the
                 design. The yellow lines are the two power cords, drawn solid
-                while a supply has AC. The dashed green lines are the air:
+                while a supply has AC; the bar at the right is the current the
+                socket gives. The dashed green lines are the air:
                 from the room, through the fan wall, back to the room. The
                 card slots stay dark because this build has nothing in them.
                 Sound figures and supply ratings are Dell&apos;s; watts and

@@ -62,6 +62,7 @@ comparison.
 
 Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
 Frontend build: `cd frontend && npm run build`
+Frontend unit tests: `cd frontend && npm test`
 
 ## Key invariants (backend/tests/)
 
@@ -72,6 +73,8 @@ Frontend build: `cd frontend && npm run build`
   no tolerance; liquid carries ≥85% whenever there is load.
 - **Flow before heat**: coolant flows strictly before the first watt of IT
   load; flow and load are both monotonic through the ramp.
+- **Coolant rise** (`tests/test_heat_ledger.py`): `riseK` stays between 9.5
+  and 10.5 K on every loaded step and is 0 before the first watt.
 - Per-branch leak/flow verification is the single longest stage (max
   `cycleCost`); the four IT bays always light together.
 
@@ -80,6 +83,27 @@ power-on pauses at "liquid before silicon", and this twin's verify phase is
 what it waits for. Wattages, flows, and timings are illustrative, anchored
 to Dell's OCP-2024 announcement and PowerCool material (see anatomy
 `sources`).
+
+## The heat ledger under the map
+
+The thermal page's map carries a strip that draws the heat balance (DCI-246).
+One ribbon drops from below the cold plates and one from below the rear door,
+and they land side by side on the IT load bar. All three use one scale
+(264 kW is 66 map units), so the widths add: 55 + 5, 137 + 13 and 240 + 24 kW.
+A mark on the bar shows the 85% the liquid must carry; it carries 91.7, 91.3
+and 90.9%. On `pump`, `verify` and `airdoor` the map's flow markers run at
+80 L/min and the strip says there is no heat yet.
+
+- `frontend/src/heatRibbons.ts` is the pure geometry, tested by `npm test`
+  against steps saved from the engine (`REGEN_FIXTURES=1` on
+  `backend/tests/test_heat_ledger.py` rewrites them).
+- `riseK` on each step is computed in `backend/app/looprise.py` as heat
+  reaching the coolant ÷ (flow × heat capacity), and reads 10.05, 10.05 and
+  10.08 K. The watts and flows are illustrative. The heat capacity is the
+  sourced table value below, at one illustrative temperature, so this is a
+  design-point rise and not a measurement.
+- The strip is not drawn on the branch-leak trace, where heat held in the
+  plates is a third term, or on the tour and anatomy pages.
 
 ## Coolant properties
 
@@ -96,10 +120,9 @@ opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
 - The coolant is of the PG25 class and this is Dow's 30 % table, the nearest
   one that was opened. No 25 % table was read, so the figures are Dow's
   typical PG30 values standing in for PG25, not a measurement of it.
-- This twin's steps carry typed flows and rises, so the table feeds one figure:
-  the "about 66 W per L/min for each kelvin" in the page copy
-  (`backend/app/pagecopy.py`) is computed from the table and no longer typed. It
-  still reads 66.
+- This twin's steps carry typed flows, so the table feeds two figures: each
+  step's computed `riseK`, and the "about 66 W per L/min for each kelvin" in
+  the page copy (`backend/app/pagecopy.py`), which is the same value rounded.
 - `python3 tools/fluid_audit.py --check` fails if a density or specific heat
   is typed into a backend again.
 

@@ -9,6 +9,8 @@ import type {
   ScenarioInfo,
   PlatformMap,
   UseCase,
+  WanProvision,
+  WanRequest,
 } from "./types";
 
 const BASE = "/api";
@@ -77,5 +79,16 @@ export async function fetchAvailability(
     body: JSON.stringify(req),
   });
   if (!r.ok) throw new Error(`availability ${r.status}`);
+  return r.json();
+}
+
+// Provisioning over a slow or failing WAN. A POST for the same reason.
+export async function fetchWan(req: WanRequest): Promise<WanProvision> {
+  const r = await apiFetch(`${BASE}/wan`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!r.ok) throw new Error(`wan ${r.status}`);
   return r.json();
 }

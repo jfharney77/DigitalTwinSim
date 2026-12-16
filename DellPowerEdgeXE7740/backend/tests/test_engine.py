@@ -17,6 +17,7 @@ from app.engine import (
     FAILED_PSU,
     GPU_FAN_WATTS,
     GPU_ZONE_PSUS,
+    GRID_A,
     LINE_HIGH,
     LINE_LOW,
     NIC_WATTS,
@@ -295,6 +296,24 @@ def test_supplies_are_zoned_two_and_six():
     assert len(GPU_ZONE_PSUS) == 6 and len(ALL_PSUS) == 8
     full = budget("dw", 8, 230)
     assert full.gpu_zone_psus_live == 6 and full.psus_live == 8
+
+
+def test_each_grids_watts_and_the_smaller_one_is_the_guarantee():
+    """DCI-241: the grid-loss bars. PSU 3 is on grid A, so grid A shrinks."""
+    for s in simulate():
+        a, b = s.gpu_zone_grid_a_watts, s.gpu_zone_grid_b_watts
+        assert min(a, b) == s.gpu_zone_guaranteed_watts, s.step
+        assert a + b == s.gpu_zone_capacity_watts, s.step
+        assert (a != b) == (s.phase in {"psufail", "refail"}), s.step
+    for phase in ("psufail", "refail"):
+        s = _by_phase()[phase]
+        assert (s.gpu_zone_grid_a_watts, s.gpu_zone_grid_b_watts) == (5800, 8700)
+
+
+def test_the_map_names_the_engines_grid_for_every_supply():
+    for population in ("dw", "sw"):
+        grids = {r.id: r.grid for r in anatomy_for(population).regions if r.grid}
+        assert grids == {p: "A" if p in GRID_A else "B" for p in ALL_PSUS}
 
 
 # --- against Dell's own matrix -------------------------------------------------

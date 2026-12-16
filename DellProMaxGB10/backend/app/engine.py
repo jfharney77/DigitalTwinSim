@@ -32,7 +32,7 @@ community runbook's measurements, which is calibration, not validation.
 from __future__ import annotations
 
 from .leveling import L
-from .models import PairState, PeerState
+from .models import PairState, PeerState, TokenSegment, TokenSegments, TokenStrip
 
 # Published figures.
 UNIT_MEMORY_GB = 128      # LPDDR5X per unit, shared by CPU and GPU
@@ -71,14 +71,28 @@ def fits(model_gb: float, units: int) -> bool:
     return model_gb + RESERVE_GB_PER_UNIT * units <= UNIT_MEMORY_GB * units
 
 
-def seconds_per_token(read_gb_per_unit: list[float], crossings: int) -> float:
-    """Time for one generated token, memory-bound: each unit reads its share
-    of the weights at its own memory's achieved bandwidth, one unit after
-    the other, and each cable crossing costs its bytes over the port rate
-    plus a fixed software overhead. Pure arithmetic."""
-    memory = sum(gb / (MEMORY_BW_GBPS * ACHIEVED_FRACTION) for gb in read_gb_per_unit)
+def token_segments(read_gb_per_unit: list[float], crossings: int) -> list[TokenSegment]:
+    """One token's time in order (DCI-266): each unit reads its share of the
+    weights at its own memory's achieved bandwidth, one unit after the other,
+    with a cable crossing after each unit. One or two units; a crossing costs
+    its bytes over the port rate plus a fixed software overhead."""
+    units = len(read_gb_per_unit)
+    if units not in (1, 2) or crossings not in (0, units):
+        raise ValueError("one or two units, with no crossing or one after each unit")
     wire = ACTIVATION_KB * 1e3 * 8 / (PORT_GBPS * 1e9)
-    return memory + crossings * (wire + CROSSING_OVERHEAD_S)
+    segments: list[TokenSegment] = []
+    for who, gb in zip(("a", "b"), read_gb_per_unit):
+        read_s = gb / (MEMORY_BW_GBPS * ACHIEVED_FRACTION)
+        segments.append(TokenSegment(who=who, ms=read_s * 1e3))
+        if crossings:
+            segments.append(TokenSegment(who="cable", ms=(wire + CROSSING_OVERHEAD_S) * 1e3))
+    return segments
+
+
+def seconds_per_token(read_gb_per_unit: list[float], crossings: int) -> float:
+    """Time for one generated token: the sum of ``token_segments``, so the
+    turn strip and the rate counter cannot disagree."""
+    return sum(s.ms for s in token_segments(read_gb_per_unit, crossings)) / 1e3
 
 
 def token_rate(read_gb_per_unit: list[float], crossings: int) -> float:
@@ -101,6 +115,31 @@ BIG_READ_GB = [6.0, 6.0]
 
 SINGLE_TPS = token_rate(SMALL_READ_GB, 0)
 PAIR_TPS = token_rate(BIG_READ_GB, CROSSINGS_PER_TOKEN)
+
+
+def _strip(model_gb: int, read_gb_per_unit: list[float], crossings: int) -> TokenStrip:
+    return TokenStrip(
+        model_gb=model_gb,
+        read_gb_per_unit=read_gb_per_unit,
+        segments=[
+            TokenSegment(who=s.who, ms=round(s.ms, 4))
+            for s in token_segments(read_gb_per_unit, crossings)
+        ],
+        token_ms=round(seconds_per_token(read_gb_per_unit, crossings) * 1e3, 4),
+        tokens_per_second=token_rate(read_gb_per_unit, crossings),
+    )
+
+
+def token_turns() -> TokenSegments:
+    """Both of the trace's token costs as strips: one box with the model that
+    fits, and the pair with the model that does not."""
+    return TokenSegments(
+        single=_strip(SMALL_GB, SMALL_READ_GB, 0),
+        pair=_strip(BIG_GB, BIG_READ_GB, CROSSINGS_PER_TOKEN),
+        unit_memory_gb=UNIT_MEMORY_GB,
+        reserve_gb_per_unit=RESERVE_GB_PER_UNIT,
+    )
+
 
 CABLE_KB_PER_TOKEN = ACTIVATION_KB * CROSSINGS_PER_TOKEN
 # Wire rate in decode: kilobytes per token, at the token rate, in Gb/s.

@@ -77,6 +77,26 @@
       }
     },
     {
+      "hash": "#alltoall",
+      "name": "alltoall",
+      "svg": true,
+      "visible": [
+        ".a2a-grid",
+        ".a2a-result",
+        ".a2a-slowest"
+      ],
+      "text": [
+        "Mixture-of-experts traffic on the mesh",
+        "7.32 ms",
+        "hypothetical switch"
+      ],
+      "play": {
+        "click": "button:text-is('Hot expert')",
+        "watch": ".a2a-result",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=7",
       "name": "step-7",
       "svg": true,

@@ -14,6 +14,22 @@ Trace endpoint: `GET /api/desk` (ten steps, eight phases: `off`, `plug`, `enumer
 
 Dell's guide (re-read on 2026-12-12 from the same mirror) says the RJ45 port needs a USB cable from a computer to the monitor. That the port follows the selected upstream remains the twin's reading. No reconnect or hold time is quoted for any calling application, the order of adapter, address and rejoin is the usual one, all timings are illustrative, and that the call survives the move to Wi-Fi is an assumption the page states. MAC address pass-through, which the guide describes and ties to BIOS and operating system, is not modelled.
 
+## The room's echo (DCI-255)
+
+The speakers and microphones share one bezel, so the room returns the call's own sound to the microphones. `GET /api/room` (`backend/app/room.py`, pure) sets three rooms against two echo-canceller filter lengths (tails), and the trace page draws the result in "The room's echo". A tour beat, `the-room-is-part-of-the-call`, sits on the `join` step. The `/api/desk` trace is unchanged.
+
+| Room (estimated absorption) | 60 dB fall | Down at 128 ms | Down at 256 ms | Filter for 30 dB | Taps at 16 kHz |
+|---|---|---|---|---|---|
+| Bare office, 4 x 3 x 2.7 m (0.10) | 0.844 s | 9.10 dB | 18.20 dB | 422 ms | 6,753 |
+| Furnished office, same size (0.25) | 0.338 s | 22.75 dB | 45.49 dB | 169 ms | 2,701 |
+| Small meeting room, 6 x 4 x 2.7 m (0.20) | 0.511 s | 15.02 dB | 30.03 dB | 256 ms | 4,091 |
+
+- **Invariants** (`test_room.py`): T60 is inverse in absorption; decay is linear in time and reaches 60 dB at T60; taps are tail times rate; below the target, decay plus `residualEchoDb` is 30 dB, and past it the residual is 0.
+- **Sourced:** Sabine's formula and its 0.161 constant (https://www.montana.edu/rmaher/eele217_fl19/lectures/lecture_12a.html), and that it overestimates in absorbent rooms (https://hyperphysics.gsu.edu/hbase/Acoustic/revmod.html).
+- **Estimates:** room sizes and mean absorption. Real absorption varies with frequency and surface.
+- **Illustrative, not Dell's:** the 128 and 256 ms tails, the 30 dB target and the 16 kHz rate. A web search on 2026-12-15 found no published tail or echo-reduction figure for this monitor, and none is claimed.
+- **Limits:** the decay at the tail is the best an ideal filter could do. Loudspeaker distortion, noise and the direct speaker-to-microphone path are not modelled. Eyring's formula, returned beside Sabine's as `eyringSeconds`, gives 0.801 s and 0.293 s for the two offices, 5% and 13% shorter; no room changes sides of the 256 ms tail. The meeting room clears the target there by only 0.03 dB.
+
 ## Invariants (all in `backend/tests/`)
 
 - Every enumerated device's host equals `usbHost`, on every step. The camera, microphones, speakers and Ethernet port are all present on one computer or on none; `devicesSplit` is 0 throughout (`test_every_device_is_on_the_usb_host_and_none_is_ever_split`).

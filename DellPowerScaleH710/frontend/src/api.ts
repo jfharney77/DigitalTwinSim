@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   ClusterAnatomy,
   NamespaceResponse,
+  PolicyBet,
   ScenarioInfo,
   UseCase,
 } from "./types";
@@ -38,6 +39,13 @@ export async function fetchNamespace(
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+// Numbers only, so it takes no reading level (DCI-235).
+export async function fetchPolicy(young: number, cold: number): Promise<PolicyBet> {
+  const r = await apiFetch(`${BASE}/policy?young=${young}&cold=${cold}`);
+  if (!r.ok) throw new Error(`policy ${r.status}`);
   return r.json();
 }
 

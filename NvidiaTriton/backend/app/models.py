@@ -207,6 +207,9 @@ class BatchResponse(CamelModel):
     viz: Viz | None = None
     settings: ModelSettings
     batches: list[BatchRecord]
+    # The same arrivals with batching off, one execution per request
+    # (DCI-281: the executions strip draws both lanes).
+    single_batches: list[BatchRecord] = []
     comparison: list[ComparisonRow]
     # The model configuration the trace runs, as text.
     config_text: str

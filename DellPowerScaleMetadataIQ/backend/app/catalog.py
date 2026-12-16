@@ -832,7 +832,10 @@ CATALOG: list[CatalogCategory] = [
                         "point, not a sizing rule for hundreds of millions of "
                         "documents. Running, securing and backing up this "
                         "host is the customer's job; it is not part of the "
-                        "cluster."
+                        "cluster. On a single host a replica has nowhere to go, "
+                        "because Elasticsearch never places one beside its "
+                        "primary, so a lost disk loses the index unless it was "
+                        "backed up elsewhere."
                     ),
                     novice=(
                         "Dell's paper runs Elasticsearch in a Docker container, a "
@@ -845,7 +848,10 @@ CATALOG: list[CatalogCategory] = [
                         "the machine. That is a starting point. It is not a rule for "
                         "sizing an index of hundreds of millions of documents. Running "
                         "this machine, securing it and backing it up is the customer's "
-                        "job. It is not part of the cluster."
+                        "job. It is not part of the cluster. The database will not keep "
+                        "a spare copy on the same machine as the original. With one "
+                        "machine there is no spare, so if its disk fails the index is "
+                        "gone unless a backup was kept somewhere else."
                     ),
                     expert=(
                         "Elasticsearch in Docker on a physical or virtual Linux host; "
@@ -853,7 +859,7 @@ CATALOG: list[CatalogCategory] = [
                         "Docker 25. Example index has 8 shards. The 20 GB disk "
                         "recommendation is a starting point, not sizing for hundreds "
                         "of millions of documents. The host is the customer's to run, "
-                        "secure and back up."
+                        "secure and back up. One node means no allocated replica."
                     ),
                 ),
             ),

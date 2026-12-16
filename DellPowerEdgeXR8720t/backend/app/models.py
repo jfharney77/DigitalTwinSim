@@ -73,6 +73,8 @@ _SCENARIO_ONLY = {
     "in_holdover", "inHoldover",
     "oscillator",
     "scenario",
+    # DCI-239: set only once the fronthaul links are up.
+    "fronthaul_peak_gbps", "fronthaulPeakGbps",
 }
 
 
@@ -181,6 +183,25 @@ class CellSiteState(_DropUnsetScenarioFields, CamelModel):
     in_holdover: bool | None = None
     # The oscillator preset: "ocxo" (the optional module) or "tcxo".
     oscillator: str | None = None
+    # What the radio links up at this step carry between them with every
+    # symbol full, Gb/s (DCI-239, app/fronthaul.py; an estimate). Absent
+    # until the links are up.
+    fronthaul_peak_gbps: float | None = Field(default=None, ge=0)
+
+
+class FronthaulCell(CamelModel):
+    bfp_bits: int
+    gbps: float
+    port_share_percent: float
+    ports: int
+
+
+class FronthaulRow(CamelModel):
+    """One radio size at each compression width (DCI-239)."""
+
+    label: str
+    streams: int
+    cells: list[FronthaulCell]
 
 
 class SiteArithmetic(CamelModel):
@@ -204,6 +225,16 @@ class SiteArithmetic(CamelModel):
     hcc_cores: int
     hcc_servers_per_site: int
     note: str
+    # What one fronthaul port carries for one radio (DCI-239).
+    carrier_mhz: int
+    streams_per_radio: int
+    bfp_bits: int
+    radio_peak_gbps: float
+    port_gbps: float
+    busiest_port_percent: float
+    fronthaul_rows: list[FronthaulRow]
+    fronthaul_note: str
+    fronthaul_sources: list[SourceLink]
 
 
 class CellSiteResponse(_DropUnsetScenarioFields, CamelModel):

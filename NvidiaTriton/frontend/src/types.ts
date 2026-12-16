@@ -155,6 +155,8 @@ export interface BatchResponse {
   viz?: Viz | null;
   settings: ModelSettings;
   batches: BatchRecord[];
+  // The same arrivals with batching off (DCI-281).
+  singleBatches: BatchRecord[];
   comparison: ComparisonRow[];
   configText: string;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).

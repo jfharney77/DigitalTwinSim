@@ -200,3 +200,35 @@ export interface AvailabilityRequest {
   sites: number;
   level: number;
 }
+
+export interface WanRequest {
+  imageGb: number;
+  upMin: number;
+  downMin: number;
+  level: number;
+}
+
+export interface WanRow {
+  linkMbps: number;
+  cleanMin: number;
+  resumeMin: number;
+  restartMin: number;
+  expectedOutages: number;
+}
+
+export interface WanProvision {
+  inputs: {
+    id: string;
+    label: string;
+    value: number;
+    unit: string;
+    basis: string;
+  }[];
+  totalGb: number;
+  traceProvisionS: number;
+  impliedLinkMbps: number;
+  linkUpFraction: number;
+  selected: WanRow;
+  rows: WanRow[];
+  lesson: string;
+}

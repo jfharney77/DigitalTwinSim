@@ -325,7 +325,7 @@ Read second-hand (search extracts or summaries only):
   NVIDIA's own editor's note carry the claim.
 - Implicator ("six minutes"). Not used.
 
-## Invariants (backend/tests, 114 tests)
+## Invariants (backend/tests)
 
 Trace (`test_engine.py`), phase order
 `kit → midplane → compute → frontbays → test → insert → fabric → run → fault → service → returned`:
@@ -470,6 +470,39 @@ Frontend unit tests: `cd NvidiaVeraRubinNVL72/frontend && npm test`
 keeps equal to what the engine emits (`REGEN_FIXTURES=1` rewrites it).
 
 Template: `DellPowerRack/`.
+
+### The mates as a wear budget (DCI-254, 15 December 2026)
+
+The trace counts 12 mating actions for 10 joins. `app/wear.py` asks which
+connector each was spent on, sets that against a rated cycle count, and turns
+a service habit into years. The panel under the assembly trace shows it, with
+a picker for reseats per bay per year.
+
+| Habit, per bay | Cycles a year | Years to 200 cycles |
+|---|---|---|
+| Replacements only (5% a year) | 0.05 | 3,980 |
+| One reseat a year | 1.05 | 189.5 |
+| Reseat monthly to troubleshoot | 12.05 | 16.5 |
+| Reseat weekly to troubleshoot | 52.05 | 3.8 |
+
+The years start from one cycle used, the mate made when the tray was built, so
+199 remain. A rating is a tested minimum: the years are budget spent, not a
+failure date. Alignment and contamination are not modelled.
+
+- **Counted:** cycles per connection, from each step's `matedConnections`.
+  They sum to `matesMadeTotal` on every step of the default trace, and only
+  the swapped bay's two joins end at 2. `cyclesUsedMax` is the most-used
+  internal join; a new assembly (`swap-assembly`) starts again from zero.
+- **Published:** the rack busbar's 50 cycles (MGX 1.2, section 6.8). It is the
+  lowest figure, and only pulling the whole tray spends it, so it does not
+  set the bay table.
+- **Estimated:** 200 cycles for the IO connector, for which MGX 1.2 gives no
+  figure; 5,000 for the liquid coupling, borrowed from OCP's UQD 2.0
+  specification because the MQD specification is still a pending
+  contribution; and the 5% replacement rate. The lower internal rating, the
+  IO connector's, sets the years.
+
+Tests: `backend/tests/test_wear.py`.
 
 ## Photos
 

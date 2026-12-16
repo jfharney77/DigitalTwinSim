@@ -4,7 +4,7 @@ no state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -13,9 +13,12 @@ from .anatomy import ANATOMY, STARTUP_INTRO, STARTUP_INTRO_TITLE
 from .catalog import CATALOG
 from .context import context_fit
 from .engine import HOST_A, HOST_B, ledger, simulate
+from .fleet import CACHE_GBPS, DEFAULT_HOSTS, HOST_LINK_GBPS, MAX_HOSTS, UPLINK_GBPS
+from .fleet import FleetInputs, fleet
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    FleetResponse,
     NoFitResponse,
     ProbeRequest,
     ProbeResponse,
@@ -109,6 +112,19 @@ def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
 def post_probe(body: ProbeRequest) -> ProbeResponse:
     """The ``probe-too-short`` trace at another budget or cache."""
     return leveled(probe_response(body), body.level)
+
+
+@app.get("/api/fleet", response_model=FleetResponse)
+def get_fleet(
+    level: int = Level,
+    hosts: int = Query(DEFAULT_HOSTS, ge=1, le=MAX_HOSTS),
+    hostLinkGbps: float = Query(HOST_LINK_GBPS, ge=0.01, le=10_000),
+    uplinkGbps: float = Query(UPLINK_GBPS, ge=0.01, le=10_000),
+    cacheGbps: float = Query(CACHE_GBPS, ge=0.01, le=10_000),
+) -> FleetResponse:
+    """Many hosts starting at once, with and without a shared cache (DCI-264)."""
+    inputs = FleetInputs(hosts, hostLinkGbps, uplinkGbps, cacheGbps)
+    return leveled(fleet(inputs), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

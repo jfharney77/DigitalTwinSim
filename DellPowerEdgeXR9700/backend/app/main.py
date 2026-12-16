@@ -16,7 +16,8 @@ from .coldstart import HEATER_W, coldstart
 from .engine import simulate, weather_replay
 from .leveling import leveled, leveled_all
 from .models import (BoxAnatomy, CatalogCategory, ColdStartResponse,
-                     PowerOnResponse, UseCase, WeatherResponse)
+                     PowerOnResponse, PumpStopResponse, UseCase, WeatherResponse)
+from .pumpstop import pump_stop
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -67,6 +68,15 @@ def get_coldstart(
     """The ``coldstart`` scenario: the preheat with a leak from the warmed
     mass to the shell, in W/K."""
     return leveled(coldstart(leak, ambient, heater), level)
+
+
+@app.get("/api/pumpstop", response_model=PumpStopResponse)
+def get_pumpstop(
+    phase: Literal["load", "hotday", "evening"] = "hotday",
+    level: int = Level,
+) -> PumpStopResponse:
+    """The ``pump-stop`` scenario: a step replayed with the loop stopped."""
+    return leveled(pump_stop(phase), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

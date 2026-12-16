@@ -233,7 +233,10 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
                         "together. Because it is out of the path, it could be "
                         "restarted in the middle of the read and the transfer would "
                         "not be interrupted. The speed is the speeds of the data "
-                        "servers added together, not the limit of one controller."
+                        "servers added together, not the limit of one controller. "
+                        "That holds because these files are big. If there were a "
+                        "billion small files, the question would be asked a billion "
+                        "times, and answering it would set the speed."
                     ),
                     standard=(
                         "Holding the layout, the client opens a stream to every data "
@@ -242,12 +245,15 @@ def build_tour(anatomy: PlatformAnatomy) -> Tour:
                         "at once. The metadata server is out of the path and could be "
                         "restarted mid-read without stopping the transfer, and "
                         "throughput is the sum of the servers streaming, not the "
-                        "ceiling of one controller."
+                        "ceiling of one controller. The client asks one question per "
+                        "file, so this holds for large files; with a billion small "
+                        "ones, opening them sets the pace."
                     ),
                     expert=(
                         "The client reads all four data servers in parallel from the "
                         "held layout. MDS is dark, off the path and restartable "
-                        "mid-read; throughput is the sum of the servers."
+                        "mid-read; throughput is the sum of the servers, until files "
+                        "are small enough that opens bound it."
                     ),
                 ),
             ),

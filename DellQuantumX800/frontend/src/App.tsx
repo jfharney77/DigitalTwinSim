@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAnatomy, fetchFabric, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
+import { CableLengthPage } from "./components/CableLengthPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { FabricView } from "./components/FabricView";
 import { FabricControls } from "./components/FabricControls";
@@ -18,13 +19,14 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "fabric" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "fabric" | "anatomy" | "components" | "usecases" | "cable" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
+  if (h.startsWith("#cable")) return "cable";
   if (h.startsWith("#tour")) return "tour";
   return "fabric";
 }
@@ -34,6 +36,7 @@ const PAGE_HASH: Record<Page, string> = {
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
+  cable: "cable",
   tour: "tour",
 };
 
@@ -298,6 +301,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "cable" ? "active" : ""}
+            onClick={() => setPage("cable")}
+          >
+            Cable length
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -316,6 +325,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "cable" && <CableLengthPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -538,7 +548,8 @@ export function App() {
                     ? "Nothing is ever dropped."
                     : "Red cross = dead. Red dashed box = a port not yet activated. A full buffer never drops anything; a broken cable loses what was on it."}{" "}
                   Per-link loads and credit levels are illustrative, not
-                  measured.
+                  measured. Longer cables hold more credit; the lengths and
+                  buffer size are estimates.
                 </p>
               )}
               {state && (

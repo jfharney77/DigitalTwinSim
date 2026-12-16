@@ -7,6 +7,7 @@ import { ClusterView } from "./components/ClusterView";
 import { NamespaceControls } from "./components/NamespaceControls";
 import { NamespaceCounters } from "./components/NamespaceCounters";
 import { CeilingSweep } from "./components/CeilingSweep";
+import { PolicyBetPanel } from "./components/PolicyBetPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -485,6 +486,7 @@ export function App() {
                 pools={pools}
                 constant={constants.find((c) => c.id === "mbps_per_core") ?? null}
               />
+              <PolicyBetPanel level={level} />
             </div>
           </div>
 

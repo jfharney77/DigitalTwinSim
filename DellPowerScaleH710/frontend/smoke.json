@@ -86,6 +86,26 @@
       }
     },
     {
+      "hash": "#phase=steady",
+      "name": "policy-bet",
+      "svg": true,
+      "visible": [
+        ".policy-bet .bet-chart",
+        ".policy-bet .bet-out"
+      ],
+      "text": [
+        "The policy is a bet on the read curve",
+        "Long tail: 40.9 h of extra waiting",
+        "Exponential: 3.2 h",
+        "About day 253"
+      ],
+      "play": {
+        "click": ".policy-bet .sweep-buttons button:not(.active) >> nth=0",
+        "watch": ".bet-out",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -160,6 +180,18 @@
       "text": [
         "Choosing between H710 and A310 for the same petabyte",
         "Build sheet"
+      ]
+    },
+    {
+      "hash": "#usecases/archive-threshold",
+      "name": "usecases-archive-threshold",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr"
+      ],
+      "text": [
+        "Should archive be 180 days or 90?",
+        "not within three years"
       ]
     },
     {

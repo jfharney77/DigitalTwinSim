@@ -166,6 +166,34 @@
   ]
  },
  {
+  "url": "https://www.etsi.org/deliver/etsi_ts/103800_103899/103859/12.00.01_60/ts_103859v120001p.pdf",
+  "label": "O-RAN fronthaul CUS-plane v12.01 (ETSI TS 103 859 V12.0.1)",
+  "publisher": "etsi.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-15",
+  "supports": [
+   "Table 8.3.3.15-1 and Annex D: block floating point carries a one-octet compression parameter (4 reserved bits, 4-bit exponent) per resource block (DCI-239)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/fronthaul.py"
+  ]
+ },
+ {
+  "url": "https://www.etsi.org/deliver/etsi_ts/138100_138199/13810101/17.05.00_60/ts_13810101v170500p.pdf",
+  "label": "3GPP TS 38.101-1 V17.5.0 (ETSI TS 138 101-1)",
+  "publisher": "etsi.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-15",
+  "supports": [
+   "Table 5.3.2-1, maximum resource blocks by channel bandwidth and subcarrier spacing; 273 at 100 MHz and 30 kHz (DCI-239)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/fronthaul.py"
+  ]
+ },
+ {
   "url": "https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2025-02/vran-xeon6-soc-p-cores-solution-brief-final.pdf",
   "label": null,
   "publisher": "intel.com",

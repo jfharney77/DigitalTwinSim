@@ -10,7 +10,9 @@ import { ArchitecturePage } from "./components/ArchitecturePage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { PlatformView } from "./components/PlatformView";
+import { ActorStrip } from "./components/ActorStrip";
 import { AvailabilityPanel } from "./components/AvailabilityPanel";
+import { WanPanel } from "./components/WanPanel";
 import { OnboardControls } from "./components/OnboardControls";
 import { OnboardCounters, elapsed } from "./components/OnboardCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -518,6 +520,14 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              <ActorStrip
+                trace={trace}
+                cursor={cursor}
+                onCursor={(i) => {
+                  stop();
+                  setCursor(i);
+                }}
+              />
               {comparison.length > 0 && (
                 <table className="scenario-compare">
                   <thead>
@@ -578,6 +588,7 @@ export function App() {
                   whole sequence.
                 </div>
               )}
+              <WanPanel />
               <AvailabilityPanel />
             </div>
           </div>

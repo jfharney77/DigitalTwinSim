@@ -338,6 +338,8 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                     f"{_w(psufail.gpu_zone_guaranteed_watts)}. If the other "
                     "feed failed too, the layer would be "
                     f"{_w(-psufail.gpu_zone_headroom_watts)} short of its "
+                    "budget. The two bars in the drawing show this: the bar "
+                    "for losing grid B stops before the line that marks the "
                     "budget. Which supply sits on which feed is this twin's "
                     "illustration; Dell does not say."
                 ),
@@ -348,7 +350,9 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                     f"{_w(psufail.gpu_zone_guaranteed_watts)} if the other "
                     "grid drops, a headroom of "
                     f"{_w(psufail.gpu_zone_headroom_watts)}. Grid redundancy "
-                    "is gone until the supply is replaced. The bay-to-grid "
+                    "is gone until the supply is replaced. In the grid-loss "
+                    "bars, the one for losing grid B stops short of the load "
+                    "line. The bay-to-grid "
                     "assignment is illustrative."
                 ),
                 expert=(
@@ -440,7 +444,9 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                 novice=(
                     "The server is shut down, the failed supply is replaced, "
                     "and the cage is filled the second way: sixteen thin "
-                    "cards, one in every slot. The box, its twelve fans and "
+                    "cards, one in every slot. In the grid-loss bars the load "
+                    "line moves left and both bars now pass it. The box, its "
+                    "twelve fans and "
                     "its eight power supplies are the same ones. Each thin "
                     f"card is allowed {swap.card_cap_watts} watts, which is "
                     "exactly what a slot supplies by itself. Sixteen of them "
@@ -454,7 +460,9 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                 ),
                 standard=(
                     "Powered down, PSU 3 replaced, the cage refitted: sixteen "
-                    "single-wide cards, one in every slot from 21 to 36. "
+                    "single-wide cards, one in every slot from 21 to 36. In "
+                    "the grid-loss bars the load line moves left, well inside "
+                    "both bars. "
                     f"Dell's limit is {swap.card_cap_watts} W per card, the "
                     "power a slot supplies by itself. The accelerator budget "
                     f"is {_w(swap.accel_watts)} where it was "

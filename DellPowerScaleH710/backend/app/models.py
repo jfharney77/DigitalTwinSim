@@ -297,3 +297,48 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the policy as a bet (DCI-235, curve.py) ---------------------------------
+
+
+class CurvePoint(CamelModel):
+    day: int
+    reads_per_day: float
+
+
+class ReadPoint(CurvePoint):
+    fitted: bool  # one of the two points both curves pass through
+
+
+class MoveRow(CamelModel):
+    """The cost of taking the file off flash on ``day``, to the horizon."""
+
+    day: int
+    reads_per_day: float
+    reads_left: float
+    wait_h710_hours: float
+    wait_a310_hours: float
+
+
+class ReadCurve(CamelModel):
+    kind: Literal["exponential", "longtail"]
+    name: str
+    scale_days: float
+    daily_until: float    # day the rate falls to one read a day
+    monthly_until: float  # ... and to one read in thirty days
+    archive_day: int | None  # about when the archive rule fires; None: never
+    wait_hours: float        # extra waiting under the whole policy
+    quiet_probability: float  # chance of the trace's own quiet stretch
+    moves: list[MoveRow]
+    points: list[CurvePoint]
+
+
+class PolicyBet(CamelModel):
+    young_days: int
+    cold_days: int
+    horizon_days: int
+    last_read_day: int
+    read_seconds: dict[str, float]
+    trace_points: list[ReadPoint]
+    curves: list[ReadCurve]

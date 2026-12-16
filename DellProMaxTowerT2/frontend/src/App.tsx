@@ -6,6 +6,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { TowerView } from "./components/TowerView";
 import { BudgetControls } from "./components/BudgetControls";
 import { BudgetCounters, FitMatrix } from "./components/BudgetCounters";
+import { EfficiencyStrip } from "./components/EfficiencyStrip";
 import { LevelControl } from "./components/LevelControl";
 import { EnergyPanel } from "./components/EnergyPanel";
 import { FlowLayer, FlowLegend, ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
@@ -14,7 +15,7 @@ import { useLevel } from "./level";
 import { TurboSection } from "./components/TurboSection";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { BudgetState, FitRow, TowerAnatomy, } from "./types";
+import type { BudgetState, EfficiencyPoint, FitRow, TowerAnatomy, } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -81,6 +82,7 @@ export function App() {
     null,
   );
   const [matrix, setMatrix] = useState<FitRow[]>([]);
+  const [curve, setCurve] = useState<EfficiencyPoint[]>([]);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -118,6 +120,7 @@ export function App() {
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setMatrix(po.matrix);
+        setCurve(po.efficiencyCurve ?? []);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -347,6 +350,7 @@ export function App() {
               {anatomy && (
                 <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
+              <EfficiencyStrip curve={curve} state={state} />
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}

@@ -8,6 +8,9 @@ import type { CableTraffic, Outage } from "./components/PairView";
 import { PairControls } from "./components/PairControls";
 import { PairCounters } from "./components/PairCounters";
 import { SplitChoice } from "./components/SplitChoice";
+import { MemoryBars } from "./components/MemoryBars";
+import { TurnStrip } from "./components/TurnStrip";
+import { barsShown, stripRow } from "./turnStrip";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -15,7 +18,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { PairState, PairAnatomy, ScenarioInfo } from "./types";
+import type { PairState, PairAnatomy, ScenarioInfo, TokenSegments } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -110,6 +113,7 @@ export function App() {
   const scenarioRef = useRef(scenario);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [assumptions, setAssumptions] = useState<string[]>([]);
+  const [turns, setTurns] = useState<TokenSegments | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -150,6 +154,7 @@ export function App() {
       .then(([an, po]) => {
         if (stale) return;
         setAssumptions(po.assumptions ?? []);
+        setTurns(po.tokenSegments ?? null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -183,6 +188,7 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  const litRow = state ? stripRow(state.phase) : null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -392,6 +398,10 @@ export function App() {
                   traffic={trafficOf(state)}
                   outage={outageOf(state)}
                 />
+              )}
+              {turns && litRow && <TurnStrip turns={turns} lit={litRow} />}
+              {turns && state && barsShown(state.phase) && (
+                <MemoryBars state={state} turns={turns} />
               )}
               {state && (
                 <div className="poweron-desc">

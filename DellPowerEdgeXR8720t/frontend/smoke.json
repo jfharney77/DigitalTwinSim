@@ -42,10 +42,14 @@
       "name": "step-8",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".fronthaul-panel table"
       ],
       "text": [
-        "Sectors on air"
+        "Sectors on air",
+        "128.7 Gb/s",
+        "29% of 25 GbE",
+        "28.60"
       ]
     },
     {
@@ -124,7 +128,8 @@
       "name": "usecases",
       "text": [
         "Build sheet",
-        "What you get"
+        "What you get",
+        "A massive-MIMO sector"
       ]
     },
     {

@@ -13,6 +13,15 @@ component-index:
     - python3 scripts/gen_docs.py --check
     - python3 scripts/gen_ci.py --check
 
+# Every import and registry entry resolves to a file in the commit (DCI-234).
+# The same check runs before a commit once `scripts/dev.sh --install-hooks` has
+# been run in a clone; this job is for the clones where it has not.
+tracked-imports:
+  stage: validate
+  image: python:3.12
+  script:
+    - python3 scripts/check_tracked_imports.py
+
 # One suite, sharded by component: every job runs `pytest <shard>` from the
 # repo root, so the root pytest.ini/conftest.py (and twinkit) are in play
 # exactly as they are for a bare `pytest`. The shard list is generated from
@@ -35,6 +44,7 @@ pytest:
           - CustomerSetup
           - Learn
           - scenarios
+          - scripts
           - Dell14S
           - Dell27Plus4K
           - DellAlienware

@@ -69,9 +69,15 @@ export function CatalogPage() {
                   <div className="cat-summary">{opt.summary}</div>
                   <p className="cat-details">{opt.details}</p>
                   {opt.id === "elasticsearch" && (
-                    <a className="sizing-link" href="#usecases/sizing">
-                      Size the index before the first build
-                    </a>
+                    <>
+                      <a className="sizing-link" href="#usecases/sizing">
+                        Size the index before the first build
+                      </a>
+                      <br />
+                      <a className="sizing-link" href="#scenario=index-lost">
+                        See what losing this host costs
+                      </a>
+                    </>
                   )}
                 </article>
               ))}

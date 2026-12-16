@@ -631,3 +631,58 @@ select:hover {
 .wiring-panel .mini {
   margin: 0 0 8px;
 }
+
+/* --- Grid-loss bars under the map (DCI-241) --- */
+.grid-loss {
+  margin: 12px 0;
+}
+.grid-loss figcaption {
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.grid-loss svg {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+}
+.grid-loss .mini {
+  margin: 6px 0 0;
+}
+
+/* --- Fan cube-law what-if (DCI-244) --- */
+.fan-whatif {
+  margin-top: 24px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fan-whatif p {
+  margin: 8px 0;
+}
+.fan-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 12px 0;
+}
+.fan-inputs .field {
+  flex: 1 1 220px;
+}
+.fan-table {
+  overflow-x: auto;
+}
+.fan-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.fan-table th,
+.fan-table td {
+  padding: 5px 12px 5px 0;
+  text-align: left;
+  font-weight: 400;
+}
+.fan-table thead th,
+.fan-table .fan-headroom {
+  font-weight: 600;
+}

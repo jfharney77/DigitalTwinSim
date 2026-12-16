@@ -13,6 +13,7 @@ import { useLevel } from "./level";
 import { setDockModel, useDockModel } from "./dock";
 import { DockPicker } from "./components/DockPicker";
 import { LaneTable } from "./components/LaneTable";
+import { BudgetKey } from "./components/CableBudgets";
 import { DriveBars } from "./components/DriveBars";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -366,8 +367,10 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  budgets={model === "sd25tb5" ? state : null}
                 />
               )}
+              {model === "sd25tb5" && state && <BudgetKey state={state} />}
               {state && (
                 <div className="day-desc">
                   <strong>{state.label}.</strong> {state.description}

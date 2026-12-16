@@ -31,9 +31,10 @@ Dell's blog says "double the ports and more than double the cores". The copy
 says so wherever the accelerator is discussed.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,reach,main}.py + tests/
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,reach,fronthaul,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{SledView,AnatomyPage,
-           CatalogPage,UseCasePage,CellSiteControls,CellSiteCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,CellSiteControls,CellSiteCounters,FronthaulPanel,
+           LevelControl}.tsx
            public/xr8720t-cell-site.svg (self-made schematic, credited)
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
@@ -172,11 +173,48 @@ counted again at the hub, which is an assumption.
 - **Seen in a search excerpt only:** Corning's SMF-28 Ultra group index
   (about 1.468), from which 4.9 us/km follows. corning.com refused the fetch.
 - **Estimates and assumptions:** the delay per switch (3 us default, 0.6 to
-  10 offered), three radios per aggregated 25 GbE link (no fronthaul bit rate
-  was calculated), the masts and distances.
+  10 offered), three radios per aggregated 25 GbE link (three 4-stream radios
+  come to 21.5 Gb/s in the DCI-239 estimate, which fits), the masts and distances.
 - **Not read:** O-RAN's fronthaul delay categories, IEEE 802.1CM.
 - **Not stated by Dell:** any maximum distance, or that the sled's ports
   terminate an aggregated fronthaul.
+
+## Bits per radio link (DCI-239)
+
+`backend/app/fronthaul.py` (pure) estimates what one 25 GbE port carries for
+one radio, on an O-RAN 7.2x split with block floating point (BFP)
+compression, so the one-port-per-radio rule is computed. One stream on a
+100 MHz carrier at 30 kHz is 273 blocks x (24 x bits + 8) bits x 28,000
+symbols a second, plus 4.4% framing: 1.79 Gb/s at 9 bits.
+
+| Radio | 9 bits | 8 bits | 7 bits |
+|---|---|---|---|
+| 4 streams | 7.15 Gb/s, 1 port | 6.38, 1 | 5.62, 1 |
+| 8 streams | 14.30, 1 | 12.77, 1 | 11.24, 1 |
+| 16 streams | 28.60, 2 | 25.54, 2 | 22.47, 1 |
+
+The twin's 4-stream radios fill 29% of a port, so the site is limited by ports
+and still needs 18 for fronthaul. `fronthaulPeakGbps` (128.7 for the site)
+appears on the steps with links up and is absent before. The use case
+`massive-mimo-sector` uses 16-stream radios: three sectors of three need 20
+ports at 9 bits or 11 at 7, one sled either way; three sectors of six need 38
+or 20, which is two sleds or one.
+
+- **Invariants** (`tests/test_fronthaul.py`): no port filled past 90%, and one
+  port fewer would be; the default site needs 18 fronthaul ports and one sled.
+- **Read:** the resource block table, 3GPP TS 38.101-1 V17.5.0 Table 5.3.2-1
+  (https://www.etsi.org/deliver/etsi_ts/138100_138199/13810101/17.05.00_60/ts_13810101v170500p.pdf);
+  one compression octet per block, O-RAN CUS-plane v12.01 Table 8.3.3.15-1
+  (https://www.etsi.org/deliver/etsi_ts/103800_103899/103859/12.00.01_60/ts_103859v120001p.pdf).
+  DCI-239 counted only the 4-bit exponent; the field is an octet with 4
+  reserved bits, so these figures are about 2% above the spec's.
+- **Assumptions:** the 4.4% overhead (frames of about 1,500 bytes), the 90%
+  ceiling, the carrier, streams and bit width of the site. The 16-stream radio
+  at 7 bits sits at 89.9% of a port, so its single port depends on the first
+  two.
+- **Left out:** control and synchronization traffic, the signal-quality cost
+  of fewer bits, and the extra cores more streams need. The rate is the peak in
+  the larger direction, whichever that is for the radio.
 
 ## What is sourced and what is not
 

@@ -1,6 +1,7 @@
 import { getLevel } from "./level";
 import type {
   CacheMode,
+  FleetResponse,
   ScenarioInfo,
   StartupResponse,
   CatalogCategory,
@@ -76,6 +77,15 @@ export async function fetchCatalog(): Promise<CatalogCategory[]> {
 export async function fetchUseCases(): Promise<UseCase[]> {
   const r = await apiFetch(url("/usecases"));
   if (!r.ok) throw new Error(`usecases ${r.status}`);
+  return r.json();
+}
+
+// Many hosts at once (DCI-264). The default link sends no parameter. The answer
+// carries every fleet size the slider offers.
+export async function fetchFleet(hostLinkGbps: number | null): Promise<FleetResponse> {
+  const extra = hostLinkGbps === null ? "" : `&hostLinkGbps=${hostLinkGbps}`;
+  const r = await apiFetch(url("/fleet") + extra);
+  if (!r.ok) throw new Error(`fleet ${r.status}`);
   return r.json();
 }
 

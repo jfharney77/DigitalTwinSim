@@ -242,3 +242,37 @@ export interface AgingResponse {
   summary: string;
   powerStrip: AgingPowerStrip;
 }
+
+// DCI-259: GET /api/office
+export interface OfficeDay {
+  theme: "light" | "dark";
+  askedNits: number;
+  peakNits: number;
+  limiterCeilingNits: number;
+  limiterActive: boolean;
+  averageNits: number;
+  emissionWatts: number;
+  panelWatts: number;
+  kwhPerYear: number;
+  nitHoursPerDay: number;
+  yearsToBudget: number;
+  patches: { label: string; fraction: number; nits: number }[];
+}
+
+export interface OfficeResponse {
+  title: string;
+  pageNits: number;
+  pagePercent: number;
+  hoursPerDay: number;
+  daysPerYear: number;
+  electronicsWatts: number;
+  wearBudgetNitHours: number;
+  light: OfficeDay;
+  dark: OfficeDay;
+  limitedLight: OfficeDay;
+  wattsSaved: number;
+  kwhSavedPerYear: number;
+  wearRatio: number;
+  agingRatio: number;
+  assumptions: string[];
+}

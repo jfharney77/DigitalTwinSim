@@ -120,3 +120,34 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// File size against throughput (DCI-269), from backend/app/smallfiles.py.
+export interface SmallFileRow {
+  label: string;
+  note: string;
+  fileBytes: number;
+  throughputBytesPerS: number;
+  share: number;
+  bound: "metadata" | "data";
+}
+
+export interface SmallFileEpoch {
+  files: number;
+  totalBytes: number;
+  openSeconds: number;
+  readSeconds: number;
+  epochSeconds: number;
+  bound: "metadata" | "data";
+}
+
+export interface SmallFilesResponse {
+  metaFilesPerS: number;
+  defaultMetaFilesPerS: number;
+  dataBytesPerS: number;
+  crossoverBytes: number;
+  crossovers: { metaFilesPerS: number; crossoverBytes: number }[];
+  rows: SmallFileRow[];
+  curve: { fileBytes: number; throughputBytesPerS: number }[];
+  loose: SmallFileEpoch;
+  packed: SmallFileEpoch;
+}

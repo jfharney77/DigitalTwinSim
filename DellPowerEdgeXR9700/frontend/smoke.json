@@ -4,7 +4,7 @@
       "hash": "",
       "name": "poweron",
       "svg": true,
-      "visible": [".phase", ".poweron-desc", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-viz", ".tw-hero-counter", "[data-flow-legend]"],
+      "visible": [".phase", ".poweron-desc", ".stairs", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-viz", ".tw-hero-counter", "[data-flow-legend]"],
       "text": ["Telemetry", "Mounted, sealed and dark at -40 °C"],
       "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
     },
@@ -12,7 +12,7 @@
       "hash": "#phase=load",
       "name": "phase-load",
       "svg": true,
-      "visible": [".phase"],
+      "visible": [".phase", ".stairs [data-step=loop]", ".stairs [data-step=headroom]"],
       "text": ["A working day: every watt leaves through the sealed shell"],
       "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
     },
@@ -20,8 +20,8 @@
       "hash": "#phase=hotday",
       "name": "phase-hotday",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["The hottest rated afternoon: 46 °C in full sun"]
+      "visible": [".phase", ".stairs [data-step=loop]", ".stairs [data-step=headroom]"],
+      "text": ["The hottest rated afternoon: 46 °C in full sun", "From the weather to the silicon", "pump 100%", "7.1 K"]
     },
     {
       "hash": "#step=7",
@@ -40,6 +40,18 @@
         "Paint, orientation and wind on the hot afternoon",
         "Processor 87.9 °C",
         "sunlight absorbed by the shell"
+      ],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+    },
+    {
+      "hash": "#scenario=pump-stop",
+      "name": "scenario-pump-stop",
+      "svg": true,
+      "visible": [".pumpstop-panel", ".pumpstop-curve", ".pumpstop-table", ".pump-stop-stat"],
+      "text": [
+        "If the pump stops",
+        "the processor reaches its limit in 16 to 78 seconds",
+        "the throttle engages at 16 s"
       ],
       "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
     },

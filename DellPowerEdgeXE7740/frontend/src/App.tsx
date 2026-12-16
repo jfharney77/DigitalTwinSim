@@ -6,6 +6,9 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { ChassisView } from "./components/ChassisView";
+import { GridLossStrip } from "./components/GridLossStrip";
+import { FanWhatIf } from "./components/FanWhatIf";
+import { supplyBars } from "./gridBars";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -14,7 +17,7 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { withPopulation } from "./types";
-import type { PowerOnState, ServerAnatomy } from "./types";
+import type { FanModel, PowerOnState, ServerAnatomy } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -89,6 +92,7 @@ export function App() {
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fanModel, setFanModel] = useState<FanModel | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
@@ -121,6 +125,7 @@ export function App() {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setFanModel(po.fanModel ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -210,6 +215,7 @@ export function App() {
     ? withPopulation(anatomy, state?.population ?? "dw")
     : null;
   const failed = new Set(state?.failedRegions ?? []);
+  const bars = fitted && state ? supplyBars(state, fitted.regions) : undefined;
   const selectedRegion =
     fitted?.regions.find((r) => r.id === regionId) ?? null;
 
@@ -290,6 +296,7 @@ export function App() {
                   anatomy={fitted}
                   active={stage.lit}
                   failed={failed}
+                  supplyBars={bars}
                   selected={regionId}
                   onSelect={(id) => {
                     setRegionId(id);
@@ -309,6 +316,7 @@ export function App() {
                       {fmtW(state.gpuZoneHeadroomWatts)}
                     </p>
                   )}
+                  {state && <GridLossStrip state={state} />}
                   {selectedRegion && (
                     <div>
                       <h2>{selectedRegion.label}</h2>
@@ -342,10 +350,12 @@ export function App() {
                   anatomy={fitted}
                   active={new Set(state?.activeRegions ?? [])}
                   failed={failed}
+                  supplyBars={bars}
                   selected={regionId}
                   onSelect={setRegionId}
                 />
               )}
+              {state && <GridLossStrip state={state} />}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
@@ -370,6 +380,7 @@ export function App() {
                 Click a block to pin what it is; the full map lives under
                 Inside the server.
               </div>
+              {fanModel && <FanWhatIf model={fanModel} />}
             </div>
           </div>
 

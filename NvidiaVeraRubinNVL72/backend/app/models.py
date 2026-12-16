@@ -233,6 +233,11 @@ class AssembleState(CamelModel):
     # mated one before the test, none after it, and the replacement's two
     # after the swap, because this trace has no re-test step.
     unverified_mates: list[str] = Field(default_factory=list)
+    # DCI-254: mating cycles spent on the most-used internal connector of the
+    # assembly, and the rated cycles it is set against (an estimate). Both are
+    # filled in by ``wear.with_wear`` from ``mated_connections``.
+    cycles_used_max: int = Field(default=0, ge=0)
+    cycles_rated: int = Field(default=0, ge=0)
     tray_tested: bool
     tray_in_rack: bool
     tray_serving: bool
@@ -310,6 +315,44 @@ class Arithmetic(CamelModel):
     cf_assembly_seconds: int
 
 
+class Rating(CamelModel):
+    """Rated mating cycles of one kind of connector (DCI-254)."""
+
+    id: Literal["io", "liquid", "edge"]
+    label: str
+    cycles: int = Field(gt=0)
+    basis: Literal["source", "estimate"]
+    note: str
+    # What the figure was read from; None for a bare estimate.
+    source: SourceLink | None = None
+
+
+class WearRow(CamelModel):
+    """One service habit, per bay slot."""
+
+    id: str
+    label: str
+    reseats_per_year: float = Field(ge=0)
+    cycles_per_year: float = Field(gt=0)
+    years_to_budget: float = Field(ge=0)
+    # Shown in the table; the rest are only choices in the picker.
+    in_table: bool
+
+
+class WearBudget(CamelModel):
+    """The assembly's mates as a cycle budget (``app/wear.py``)."""
+
+    ratings: list[Rating]
+    # The lower of the two internal ratings: one reseat spends both connectors.
+    cycles_rated: int
+    # Cycles already used by the mate made when the tray was built.
+    factory_cycles: int
+    # An estimate.
+    replacements_per_year: float
+    rows: list[WearRow]
+    note: str
+
+
 class AssembleResponse(CamelModel):
     trace: list[AssembleState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -320,6 +363,8 @@ class AssembleResponse(CamelModel):
     # the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # DCI-254: rated cycles against service habits.
+    wear: WearBudget | None = None
 
 
 class SeatCheckResponse(CamelModel):

@@ -478,3 +478,39 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class FleetPath(CamelModel):
+    """The last host of a fleet, by one way of getting the files (DCI-264)."""
+
+    download_s: float = Field(ge=0)
+    ready_s: float = Field(ge=0)
+    # What the registry sends to the whole site.
+    registry_gb: float = Field(ge=0)
+
+
+class FleetRow(CamelModel):
+    hosts: int = Field(ge=1)
+    direct: FleetPath
+    shared_cache: FleetPath
+
+
+class FleetResponse(CamelModel):
+    profile: str
+    profile_gb: float
+    host_link_gbps: float
+    host_link_choices: list[float]
+    uplink_gbps: float
+    cache_gbps: float
+    registry_client_gbps: float | None
+    fixed_s: float
+    load_s: float
+    # None when the shared cache never wins in the range searched.
+    crossover_hosts: int | None
+    selected: FleetRow
+    rows: list[FleetRow]
+    # Every fleet size the slider offers, so moving it asks for nothing.
+    sweep: list[FleetRow]
+    explanation: str
+    caution: str
+    basis: str

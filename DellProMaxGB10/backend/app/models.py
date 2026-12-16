@@ -159,6 +159,34 @@ class PairState(CamelModel):
     cycle_cost: int = 1
 
 
+class TokenSegment(CamelModel):
+    """One piece of one token's time (DCI-266)."""
+
+    # Unit 1, unit 2, or the cable between them.
+    who: Literal["a", "b", "cable"]
+    ms: float
+
+
+class TokenStrip(CamelModel):
+    """One generated token as segments that tile its time, in order."""
+
+    model_gb: int
+    read_gb_per_unit: list[float]
+    segments: list[TokenSegment]
+    token_ms: float
+    tokens_per_second: float
+
+
+class TokenSegments(CamelModel):
+    """The turn strip's two rows and the memory bars' two constants. Sits
+    beside the trace, so no step changes."""
+
+    single: TokenStrip
+    pair: TokenStrip
+    unit_memory_gb: int
+    reserve_gb_per_unit: int
+
+
 class PairResponse(CamelModel):
     trace: list[PairState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -168,6 +196,8 @@ class PairResponse(CamelModel):
     # (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # How one token's time is spent, for the turn strip (DCI-266).
+    token_segments: TokenSegments | None = None
 
 
 class PeerState(PairState):

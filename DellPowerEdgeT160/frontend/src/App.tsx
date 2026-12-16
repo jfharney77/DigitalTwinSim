@@ -11,6 +11,9 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { TowerView } from "./components/TowerView";
+import { DowntimeBand } from "./components/DowntimeBand";
+import { duration } from "./components/PowerCut";
+import { hoursPerCell } from "./exposedGlyphs";
 import { DayControls } from "./components/DayControls";
 import { YearCounters, hours } from "./components/YearCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -324,6 +327,11 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
 
+  // The map's downtime band (DCI-231) fills toward the end of this trace.
+  const yearDown = trace[trace.length - 1]?.downtimeHours ?? 0;
+  const clock = choice ? duration : hours;
+  const longestYear = Math.max(0, ...(tables?.builds ?? []).map((b) => b.downtimeHours));
+
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
 
@@ -410,6 +418,8 @@ export function App() {
                   }}
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
+                  exposed={state?.exposedRegions}
+                  failed={state?.failedRegions}
                 />
               )}
               aside={
@@ -457,6 +467,18 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  exposed={state?.exposedRegions}
+                  failed={state?.failedRegions}
+                  downtime={
+                    state && yearDown > 0
+                      ? {
+                          planned: state.plannedDowntimeHours,
+                          unplanned: state.unplannedDowntimeHours,
+                          total: yearDown,
+                          label: `Down so far: ${clock(state.unplannedDowntimeHours)} unplanned · ${clock(state.plannedDowntimeHours)} planned`,
+                        }
+                      : undefined
+                  }
                   overlay={
                     <FlowLayer
                       paths={anatomy.flowPaths}
@@ -490,7 +512,14 @@ export function App() {
                 slots, are things this build was bought without. The faint
                 outline is the chassis; outside it are the room&apos;s air and
                 one wall socket. The yellow line is the one power cord, drawn
-                solid while the supply has AC. The dashed green lines are the
+                solid while the supply has AC. A red ring marks each part
+                whose single failure stops the server, and the red number
+                counts them. A ring turns solid on the step where its part
+                fails. The band under the map fills as the server is down,
+                red for unplanned and grey for planned, with one cell for
+                each{" "}
+                {hoursPerCell(yearDown) === 1 ? "hour" : `${hoursPerCell(yearDown)} hours`}.
+                The dashed green lines are the
                 air, from the room and back to it, drawn while the fan turns.
                 Efficiency targets and ambient limits are Dell&apos;s; watts,
                 hours and days are illustrative. Click a block to pin what it
@@ -506,7 +535,8 @@ export function App() {
                   supply fault on day 200, the same drive fault on day 290,
                   the same 38 °C closet. The first row is the trace. No row
                   stays up through the supply fault, and no row reads less
-                  than two. Hours and kWh are illustrative.
+                  than two. The bars share one scale, red for unplanned hours
+                  and grey for planned. Hours and kWh are illustrative.
                 </p>
                 <table>
                   <thead>
@@ -535,7 +565,14 @@ export function App() {
                           {r.psuFaultDown ? "down" : "up"}, {hours(r.psuFaultHours)}
                         </td>
                         <td>{hours(r.driveFaultHours)}</td>
-                        <td>{hours(r.downtimeHours)}</td>
+                        <td>
+                          {hours(r.downtimeHours)}
+                          <DowntimeBand
+                            planned={r.plannedDowntimeHours}
+                            unplanned={r.unplannedDowntimeHours}
+                            total={longestYear}
+                          />
+                        </td>
                         <td>{r.yearKwh}</td>
                         <td>
                           {r.closetInSpec

@@ -43,6 +43,30 @@ diagram is the lesson.
   replacing a legacy parallel file system at an HPC centre, consolidating
   three storage silos.
 
+## Small files and the metadata ceiling (DCI-269)
+
+The metadata server leaves the path only for files big enough to pay for the
+question. `backend/app/smallfiles.py` states it as throughput = min(D, M x s):
+D is the data servers' sum, M the files opened per second (summed over however
+many metadata servers there are) and s the file size. The crossover is D / M.
+`GET /api/smallfiles?metaFilesPerS=` serves it, and the data-path page draws it
+at the `feed` step (`/#phase=feed`) with a slider for M.
+
+- At 500,000 opens a second the crossover is 12 MB, and 110 KB files get
+  55 GB/s, 0.92% of 6 TB/s.
+- A billion 110 KB samples take 2,000 s a pass as separate files (opening them
+  sets the pace) and 18.3 s packed into 429,688 files of 256 MB (the data
+  servers set it). Opens and reads overlap, so a pass takes the longer.
+- Invariants (`tests/test_smallfiles.py`): throughput is exactly the min, D is
+  read from the trace and not typed again, the tables above hold, and the
+  trace itself is unchanged.
+
+**Sourced:** D is Dell's claim of up to 6 TB/s a rack. **Illustrative:** M
+(1.5 million metadata operations a second at three a file) and the dataset. No
+Dell metadata rate is cited, and Dell's documents were not searched for one
+when this was built. The model leaves out layout caching and stripe placement;
+the panel says what each would change.
+
 ## Run
 
 ```

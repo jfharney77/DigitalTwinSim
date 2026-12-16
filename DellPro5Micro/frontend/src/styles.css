@@ -666,3 +666,8 @@ select:hover {
 .src-examples a {
   color: var(--dell-blue);
 }
+
+/* --- Supply and cable picker (DCI-249) --- */
+.supply-field {
+  max-width: 420px;
+}

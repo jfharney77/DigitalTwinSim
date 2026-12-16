@@ -97,6 +97,15 @@ export function PowerOnCounters({
         <span>margin to the limit</span>
         <span>{state ? temp(state.headroomC) : "—"}</span>
       </div>
+      {state?.pumpStopSeconds && (
+        <div className="stat pump-stop-stat">
+          <span>if the pump stopped now, time to the limit (assumed heat capacities)</span>
+          <span>
+            {Math.round(state.pumpStopSeconds[0])} to{" "}
+            {Math.round(state.pumpStopSeconds[1])} s
+          </span>
+        </div>
+      )}
       <div className="stat">
         <span>5G sectors on air</span>
         <span>{state ? `${state.sectorsOnAir} / 15` : "0 / 15"}</span>

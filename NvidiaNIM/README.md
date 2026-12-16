@@ -193,6 +193,43 @@ settings, which is what the slider and the cache picker use.
 `tests/test_probe.py` runs all 120 budgets against all three caches. The
 default trace and `no-profile-fits` are unchanged.
 
+## Many hosts at once (DCI-264)
+
+`backend/app/fleet.py`, served by `GET /api/fleet?hosts=&hostLinkGbps=&uplinkGbps=&cacheGbps=`
+and shown beside host A's download step. Every host starts together with an
+empty cache, and the time is for the last one to become ready.
+
+```
+direct        = P / min(link, uplink / N)
+shared cache  = P / min(uplink, cache) + P / min(link, cache / N)
+ready         = 4 s (proxy, detect, select) + download + 35 s (load)
+```
+
+| Hosts | 1 Gb/s, direct | 1 Gb/s, cache | 25 Gb/s, direct | 25 Gb/s, cache | Registry sends, direct |
+|---|---|---|---|---|---|
+| 1 | 279 s | 303 s | 63 s | 73 s | 30 GB |
+| 4 | 279 s | 303 s | 135 s | 87 s | 120 GB |
+| 8 | 279 s | 303 s | 231 s | 111 s | 240 GB |
+| 16 | 423 s | 303 s | 423 s | 159 s | 480 GB |
+| 32 | 807 s | 303 s | 807 s | 255 s | 960 GB |
+| 64 | 1,575 s | 447 s | 1,575 s | 447 s | 1,920 GB |
+
+The cache is faster from 12 hosts on 1 Gb/s links (11 is a tie) and from 2 on
+25 Gb/s links. With it the registry sends 30 GB whatever the fleet.
+
+**Invariants** (`tests/test_fleet.py`): one direct host is the trace's own
+279 s first start; the profile size and the fixed and load seconds come from
+the engine; registry traffic is N profiles direct and one with the cache; more
+hosts never finish sooner; a cache no faster than the uplink never wins.
+
+**Sourced:** that model files can be fetched before the service starts (the
+NIM Operator's NIMCache, and `download-to-cache` on the air-gap page, both
+already cited here). **Illustrative:** every rate, the even shares, and that
+hosts wait for the cache's copy to be complete. No per-client registry limit
+was found on the pages read. `FleetInputs.registry_client_gbps` holds one if
+it is ever published; it slows the cache's own pull too, so a cap moves the
+crossover later (31 hosts at 0.5 Gb/s), not earlier.
+
 ## How long a context fits (DCI-039)
 
 NVIDIA's "low memory" class means a profile fits "only with a shorter context

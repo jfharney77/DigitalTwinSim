@@ -65,6 +65,19 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/dgx/dgxvr-service-manual/dgxvr-service-manual.pdf",
+  "label": "NVIDIA DGX VR NVL72 Service Manual (October 7, 2026), section 1.1: customer-replaceable units; no midplane or manifold procedure",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Customer-replaceable units: E1.S NVMe cache drive, compute tray battery, NVLink Switch tray battery, PSU, power shelf management module; 'An authorized NVIDIA representative must replace components that aren't on this list.'"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
   "label": "NVIDIA press release — financial results for the third quarter of fiscal 2027 (November 17, 2026): Vera Rubin NVL72 'has shipped', racks running at named partners",
   "publisher": "nvidianews.nvidia.com",
@@ -146,11 +159,26 @@
    "tray-to-rack coolant join: UQD-08 insert in a float mechanism to a UQDB-08 socket on the rack manifold",
    "'IT busbar clip'; 5000 A busbar; max rack power 250 kW",
    "a second example tray (Figures 22, 23) uses coplanar connections and no midplane; not drawn",
-   "does not name Vera Rubin; 'specific module and IO board designs are not included'; no description of power distribution inside the tray"
+   "does not name Vera Rubin; 'specific module and IO board designs are not included'; no description of power distribution inside the tray",
+   "section 6.8: 'The busbar shall withstand 50 cycles of mating and un-mating with the specified IT connector'; no mating-cycle figure for the module IO connector; the MQD specification is listed as a pending OCP contribution (read 2026-12-15)"
   ],
   "citedIn": [
    "backend/app/anatomy.py",
-   "backend/app/scenarios.py"
+   "backend/app/scenarios.py",
+   "backend/app/wear.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/wp-content/uploads/2026/10/OCP-Design-Spec_UQD_v2.0.0.pdf",
+  "label": "Open Compute Project — Universal Quick Disconnect (UQD) Specification, version 2.0.0 (effective September 22, 2026): Table 6, 5,000 coupling cycles minimum for UQD and UQDB",
+  "publisher": "opencompute.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-15",
+  "supports": [
+   "Table 6: 'Coupling Cycles – Minimum: 5000' for UQD and UQDB sizes 02 to 08; note 3 says the figure considers high-cycle uses such as factory test equipment. It does not cover MQD couplings"
+  ],
+  "citedIn": [
+   "backend/app/wear.py"
   ]
  },
  {
@@ -224,19 +252,6 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
-  ]
- },
- {
-  "url": "https://docs.nvidia.com/dgx/dgxvr-service-manual/dgxvr-service-manual.pdf",
-  "label": "NVIDIA DGX VR NVL72 Service Manual (October 7, 2026), section 1.1: customer-replaceable units; no midplane or manifold procedure",
-  "publisher": "docs.nvidia.com",
-  "howRead": "opened",
-  "dateAccessed": "2026-12-12",
-  "supports": [
-   "Customer-replaceable units: E1.S NVMe cache drive, compute tray battery, NVLink Switch tray battery, PSU, power shelf management module; 'An authorized NVIDIA representative must replace components that aren't on this list.'"
-  ],
-  "citedIn": [
-   "backend/app/scenarios.py"
   ]
  }
 ]

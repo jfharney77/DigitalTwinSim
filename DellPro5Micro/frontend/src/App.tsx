@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchWorkday, fetchTour } from "./api";
+import { fetchAnatomy, fetchSupplies, fetchWorkday, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -10,12 +10,13 @@ import { DeskView } from "./components/DeskView";
 import { DayControls } from "./components/DayControls";
 import { PowerCounters } from "./components/PowerCounters";
 import { SourceGrid } from "./components/SourceGrid";
+import { SupplyPicker } from "./components/SupplyPicker";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { PowerState, DeskAnatomy, } from "./types";
+import type { PowerState, DeskAnatomy, SuppliesResponse } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -86,10 +87,19 @@ export function App() {
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
+  const [supplies, setSupplies] = useState<SuppliesResponse | null>(null);
+  const [suppliesError, setSuppliesError] = useState<string | null>(null);
+  const [supplyId, setSupplyId] = useState("barrel");
+  const supply = supplies?.supplies.find((s) => s.id === supplyId) ?? null;
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  useEffect(() => {
+    fetchSupplies()
+      .then(setSupplies)
+      .catch((e) => setSuppliesError(String(e)));
+  }, [level]);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -367,6 +377,14 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              <SupplyPicker
+                data={supplies}
+                error={suppliesError}
+                supplyId={supplyId}
+                cursor={cursor}
+                trace={trace}
+                onSupply={setSupplyId}
+              />
               <SourceGrid cursor={cursor} />
               <div className="mini an-hint">
                 Highlighted blocks are the parts drawing power at this step.
@@ -394,6 +412,7 @@ export function App() {
             />
             <PowerCounters
               state={state}
+              supply={supply}
               stepIndex={cursor}
               stepCount={trace.length}
             />

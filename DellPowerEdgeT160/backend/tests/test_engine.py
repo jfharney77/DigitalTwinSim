@@ -391,9 +391,12 @@ def test_the_labels_and_prose_quote_the_engines_own_numbers():
 
 def test_the_numeric_trace_is_pinned():
     """Everything the course or a lab may quote. If this moves, say which
-    numbers moved."""
+    numbers moved. The two region lists DCI-231 added are left out, so the
+    digest still proves that no earlier number moved."""
+    added = {"exposed_regions", "failed_regions"}
     rows = [
-        {k: v for k, v in s.model_dump().items() if k not in {"label", "description"}}
+        {k: v for k, v in s.model_dump().items()
+         if k not in {"label", "description"} | added}
         for s in simulate()
     ]
     digest = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()

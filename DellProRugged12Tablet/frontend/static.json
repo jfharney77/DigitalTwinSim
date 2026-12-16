@@ -1,0 +1,6 @@
+{
+  "params": {
+    "policy": ["screen-first", "clock-first"],
+    "direct": ["1000", "500"]
+  }
+}

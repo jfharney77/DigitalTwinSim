@@ -1,6 +1,6 @@
-import type { DayPhase, PowerState } from "../types";
+import type { DayPhase, PowerState, Supply } from "../types";
 
-const PHASE_LABEL: Record<DayPhase, string> = {
+export const PHASE_LABEL: Record<DayPhase, string> = {
   off: "unplugged",
   plug: "adapter connected, standby",
   boot: "booting",
@@ -15,15 +15,25 @@ function w(watts: number): string {
   return `${watts.toFixed(1)} W`;
 }
 
+function w2(watts: number): string {
+  return `${watts.toFixed(2)} W`;
+}
+
 export function PowerCounters({
   state,
+  supply,
   stepIndex,
   stepCount,
 }: {
   state: PowerState | null;
+  // The supply chosen in the picker. With the barrel adapter, or before the
+  // list arrives, every counter reads the trace itself.
+  supply: Supply | null;
   stepIndex: number;
   stepCount: number;
 }) {
+  const usbc = supply && supply.cableAmps !== null ? supply : null;
+  const on = usbc && state ? usbc.steps[state.step] : null;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
@@ -37,15 +47,21 @@ export function PowerCounters({
       </div>
       <div className="stat">
         <span>over budget</span>
-        <span className="hero">{state ? w(state.overBudgetWatts) : "0.0 W"}</span>
+        <span className="hero">{on ? w2(on.overWatts) : state ? w(state.overBudgetWatts) : "0.0 W"}</span>
       </div>
       <div className="stat">
         <span>internal power supplies</span>
         <span className="hero">{state ? state.internalPowerSupplies : 0}</span>
       </div>
       <div className="stat">
-        <span>adapter rating</span>
-        <span>{state ? w(state.adapterRatingWatts) : "—"}</span>
+        <span>{usbc ? "most the board can get" : "adapter rating"}</span>
+        <span>
+          {usbc
+            ? w2(usbc.boardMaxWatts)
+            : state
+              ? w(state.adapterRatingWatts)
+              : "—"}
+        </span>
       </div>
       <div className="stat">
         <span>system draw</span>
@@ -53,7 +69,7 @@ export function PowerCounters({
       </div>
       <div className="stat">
         <span>headroom</span>
-        <span>{state ? w(state.headroomWatts) : "—"}</span>
+        <span>{on ? w2(Math.max(0, on.headroomWatts)) : state ? w(state.headroomWatts) : "—"}</span>
       </div>
       <div className="stat">
         <span>processor package</span>
@@ -94,18 +110,36 @@ export function PowerCounters({
       <div className="stat">
         <span>from the wall · lost in the adapter</span>
         <span>
-          {state ? `${w(state.wallWatts)} · ${w(state.adapterLossWatts)}` : "—"}
+          {on
+            ? on.wallWatts !== null && on.adapterLossWatts !== null
+              ? `${w(on.wallWatts)} · ${w(on.adapterLossWatts)}`
+              : "not known on a short supply"
+            : state
+              ? `${w(state.wallWatts)} · ${w(state.adapterLossWatts)}`
+              : "—"}
         </span>
       </div>
+      {on && (
+        <div className="stat">
+          <span>lost in the cable</span>
+          <span>
+            {on.cableLossWatts !== null
+              ? w2(on.cableLossWatts)
+              : "not known on a short supply"}
+          </span>
+        </div>
+      )}
       {state && (
         <div className="mini runtime-sum">
           {state.packageWatts} + {state.memoryWatts} + {state.storageWatts} +{" "}
           {state.platformWatts} + {state.portsWatts} = {w(state.systemWatts)}{" "}
-          of {state.adapterRatingWatts.toFixed(0)} W
+          of {usbc ? w2(usbc.boardMaxWatts) : `${state.adapterRatingWatts.toFixed(0)} W`}
         </div>
       )}
       <div className="mini" style={{ marginTop: 8 }}>
-        Over budget reads zero on every step. It is computed, not fixed: the
+        {usbc &&
+          "These counters use the USB-C supply you chose, at 20 V. The trace, the charts and the performance figure stay on the 90 W barrel adapter. "}
+        On the barrel adapter, over budget reads zero on every step. It is computed, not fixed: the
         five columns are summed and compared with the adapter&rsquo;s rating,
         and a desktop-class processor in the same sum would read over.
         Internal power supplies is counted from the map. Performance is the

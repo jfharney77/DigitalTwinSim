@@ -5,6 +5,7 @@ import json
 import pathlib
 from typing import get_args
 
+from app.room import SOURCE_URLS
 from app.anatomy import ANATOMY, GUIDE_URL, STORE_URL
 from app.models import RegionKind
 
@@ -195,7 +196,7 @@ def test_no_photos_ship_and_both_documents_are_cited():
 def test_sources_json_records_how_each_document_was_read():
     entries = json.loads((TWIN / "sources.json").read_text())
     by_url = {e["url"]: e for e in entries}
-    assert set(by_url) == {s.url for s in ANATOMY.sources}
+    assert set(by_url) == {s.url for s in ANATOMY.sources} | set(SOURCE_URLS)
     for e in entries:
         assert e["howRead"] in {"opened", "summarised", "mirror"}, e["url"]
         assert e["dateAccessed"] and e["supports"], e["url"]

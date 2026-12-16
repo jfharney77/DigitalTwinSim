@@ -49,7 +49,8 @@ accounting from the other end of a USB-C cable. `PhysicsClient/` models
 burst-then-settle on laptops as an experiment.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,sources,usbc,
+           tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{DeskView,AnatomyPage,
            CatalogPage,UseCasePage,DayControls,PowerCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
@@ -61,7 +62,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Frontend typecheck/build: `cd frontend && npm run build`
 - Vite proxies `/api` → `http://localhost:8092` (override with `API_TARGET`).
   Trace endpoint is `GET /api/workday` returning `WorkdayResponse`; also
-  `/api/anatomy`, `/api/sources`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
+  `/api/anatomy`, `/api/sources`, `/api/supplies`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
   `/api/health`. Pages: `/` (a day on the adapter), `#anatomy`, `#components`,
   `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
   links.
@@ -88,6 +89,34 @@ source offers is not published and not modelled. The fits and misses rest on
 illustrative component watts. The monitor examples are
 `DellProP27Conferencing/` and `DellAlienwareOLED39/`, both 90 W; neither was
 tested with this machine.
+
+## The cable sets the USB-C budget (DCI-249)
+
+The grid above compares ratings at the source. `backend/app/usbc.py` adds the
+cable (`GET /api/supplies`, drawn as a supply picker above the grid). The
+picker's choice also drives the budget counters; the trace, the charts and the
+performance figure stay on the 90 W barrel adapter.
+
+A USB-C source offers more than 3 A only over a cable marked for 5 A. The board
+then gets `V x I - I^2 x R`. R is the most the USB Type-C specification allows:
+0.75 V round trip at rated current, so 0.15 ohm for a 5 A cable and 0.25 ohm for
+a 3 A cable.
+
+| Supply and cable | Board gets at 20 V / 19 V | Sustained, 70 W | Loaded, 85 W |
+|---|---|---|---|
+| 90 W barrel | 90 | 20 spare | 5 spare |
+| 100 W, 5 A cable | 96.25 / 91.25 | 26.25 / 21.25 spare | 11.25 / 6.25 spare |
+| 100 W, 3 A cable | 57.75 / 54.75 | 12.25 / 15.25 short | 27.25 / 30.25 short |
+| 90 W monitor, 5 A cable | 86.96 / 82.46 | 16.96 / 12.46 spare | 1.96 spare / 2.54 short |
+
+Sourced: the voltage drop limits and the marking rule
+([USB Type-C specification 2.0](https://www.usb.org/sites/default/files/USB%20Type-C%20Spec%20R2.0%20-%20August%202019.pdf),
+section 4.4.1 and table 3-1) and the adapter's 20 V, 5.00 A output (Dell's
+Setup and Specifications PDF, table 13). Estimates: the 19 V low end (5% under
+nominal, from memory of the USB Power Delivery specification, not confirmed)
+and the step loads. These are worst cases for a compliant cable; a good one
+loses less. The monitor ratings are inputs. The barrel adapter's own cable is
+not modelled. What the machine does on a short supply is unpublished.
 
 Phase order: `off → plug → boot → idle → burst → sustained → loaded → standby`.
 
@@ -128,7 +157,13 @@ and AST purity come from `twinkit.testing`):
 - The blower runs exactly when the processor works.
 - The sustained run is the unique longest stage.
 - Idle is at most a fifth of the budget.
-- The 100 W USB-C adapter changes headroom by 10 W and nothing else.
+- A 100 W USB-C supply changes nothing in the ledger but the limit. What that
+  limit is depends on the cable (`backend/tests/test_usbc.py`): on a 5 A cable at
+  its allowed worst the loaded step has 11.25 W spare at 20 V and 6.25 W at 19 V,
+  against 5 W on the barrel; on a 3 A cable it is 27.25 W short.
+- Source power is the inverse of board power, the shortfall never falls as cable
+  resistance rises, and the barrel row equals the trace.
+- A short supply reports the shortfall and no source, cable or wall watts.
 
 Geometry (`backend/tests/test_anatomy.py`):
 
@@ -143,7 +178,7 @@ Geometry (`backend/tests/test_anatomy.py`):
 - SO-DIMMs and M.2 slots come in identical pairs.
 - One expansion point (the option bay); no card-slot, GPU or PSU kind exists.
 
-Tour (`backend/tests/test_tour.py`): seven beats, 196 s, signature step
+Tour (`backend/tests/test_tour.py`): eight beats, 228 s, signature step
 `the-brick-is-the-budget`, pinned to the `loaded` trace step by label and by
 its numbers (85 W, 90 W, headroom 5 W, over budget 0).
 
@@ -189,7 +224,8 @@ adapter.
 
 **Sources that could not be opened:** Dell's Setup and Specifications page
 loaded only its table of contents (the specification tables were empty), and
-the PDF edition was not opened. Dell's product page and any Dell press release
+the PDF edition was opened only on 2026-12-15, for the power adapters
+and the rear Type-C port. Dell's product page and any Dell press release
 for this model were not found. Notebookcheck's launch article was seen in
 search results only. Dell-attributed figures therefore come through
 StorageReview, Liliputing and Notebookcheck.

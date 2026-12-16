@@ -108,12 +108,35 @@ export interface PairState {
   partialModelGb?: number;
 }
 
+export interface TokenSegment {
+  who: "a" | "b" | "cable";
+  ms: number;
+}
+
+export interface TokenStrip {
+  modelGb: number;
+  readGbPerUnit: number[];
+  segments: TokenSegment[];
+  tokenMs: number;
+  tokensPerSecond: number;
+}
+
+export interface TokenSegments {
+  single: TokenStrip;
+  pair: TokenStrip;
+  unitMemoryGb: number;
+  reserveGbPerUnit: number;
+}
+
 export interface PairResponse {
   trace: PairState[];
   viz?: Viz | null;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // One token's time on one box and on the pair (DCI-266); the pairing trace
+  // only.
+  tokenSegments?: TokenSegments | null;
   // The peer-lost scenario only.
   scenario?: string;
   assumptions?: string[];

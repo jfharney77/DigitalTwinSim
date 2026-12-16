@@ -170,6 +170,34 @@ cabled supply, so the same fault stops it; see `DellPowerEdgeT160/`
 `#tour/no-second-anything`. (This link lives here rather than in the step's
 prose because the trace prose is pinned by `tests/golden.json`.)
 
+## The socket ledger on the map (DCI-251)
+
+`frontend/src/socketLedger.ts` (pure) and `TowerView`'s optional `ledger` prop
+draw the AC ledger the trace already keeps. No engine field or served answer
+changed.
+
+| Step | Cord A W | Cord B W | Wall A | Headroom A | Share of 600 W, A and B |
+|---|---|---|---|---|---|
+| standby | 6 | 7 | 0.11 | 11.89 | 1.0 %, 1.2 % |
+| poweron | 88 | 88 | 1.47 | 10.53 | 14.7 %, 14.7 % |
+| post | 137 | 137 | 2.28 | 9.72 | 22.8 %, 22.8 % |
+| idle, settled | 77 | 77 | 1.28 | 10.72 | 12.8 %, 12.8 % |
+| work | 142 | 143 | 2.38 | 9.62 | 23.7 %, 23.8 % |
+| warm | 82 | 83 | 1.38 | 10.62 | 13.7 %, 13.8 % |
+| cordpull | 0 | 165 | 1.38 | 10.62 | 0 %, 27.5 % |
+
+Tested: the cords sum to the wall watts on every step; width rises with watts;
+the gauge never passes 12 A; at the cord pull cord A is empty, cord B gains
+exactly what A lost, and the gauge does not move. `test_socket_ledger.py` holds
+the four limits the drawing repeats (120 V, 12 A, 15 A, 600 W) equal to the
+engine's.
+
+Sourced: the 600 W rating (Dell). Illustrative: the watts, and so the amperes.
+Drawing choices: the square-root width scale, full width at 12 A x 120 V =
+1,440 W, and the share itself, which sets AC watts against a DC output rating
+and is neither an efficiency nor a load factor. The ledger is drawn on the
+office-day page only; the tour and Overview maps are unchanged.
+
 ## The office is the heat sink (TI-119)
 
 The trace writes the evening's 28 °C into its script. A second card computes a

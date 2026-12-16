@@ -60,6 +60,8 @@
       "svg": true,
       "visible": [
         ".link-bars svg",
+        ".lane-tube[data-lanes-down='3'][data-lanes-up='1']",
+        ".watt-bar[data-adapter='301.5']",
         ".link-bar[data-bar='down'][data-capacity='120']",
         ".link-bar[data-bar='up'][data-capacity='40']",
         ".phase"
@@ -68,6 +70,13 @@
         "at up to 23.5 Gb/s on this step",
         "Bandwidth Boost turns the link to 120 / 40"
       ]
+    },
+    {
+      "hash": "#step=11",
+      "name": "step-11",
+      "svg": true,
+      "visible": [".watt-bar[data-adapter='314.5']", ".port-stub", ".budget-key"],
+      "text": ["laptop 280 W", "ports 16.5 W", "dock 18 W", "to dock 109.8 of 120 Gb/s"]
     },
     {
       "hash": "#wd25",

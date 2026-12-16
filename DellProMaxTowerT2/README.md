@@ -34,7 +34,7 @@ GPU arrive as one package behind one fixed 1,600 W supply.
 ```
 backend/   app/{models,anatomy,engine,catalog,usecases,energy,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{TowerView,AnatomyPage,
-           CatalogPage,UseCasePage,BudgetControls,BudgetCounters,EnergyPanel,LevelControl}.tsx
+           CatalogPage,UseCasePage,BudgetControls,BudgetCounters,EnergyPanel,FitBars,EfficiencyStrip,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -43,7 +43,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
 - Frontend typecheck/build: `cd frontend && npm run build`
 - Vite proxies `/api` → `http://localhost:8061`. Trace endpoint is
-  `GET /api/budget` returning `BudgetResponse` (`trace` + `matrix`). Pages: `/`
+  `GET /api/budget` returning `BudgetResponse` (`trace` + `matrix` + `efficiencyCurve`). Pages: `/`
   (trace), `#anatomy`, `#components`, `#usecases`, `#tour`, `#tour/<stepId>`,
   plus `#phase=<name>` / `#step=N` deep links.
 
@@ -81,6 +81,19 @@ Key invariants (enforced in `backend/tests/`):
   consumer; the processor and the card are drawn in proportion to their peak
   watts (250 : 600); the card has two feeds, slot and cable, both between the
   rail and the card, the cable drawn wider.
+
+**The fit matrix as bars** (DCI-271): `FitBars` stacks each build's processor
+limit, card power and the 90 W allowance on one watt axis, with the supply's
+rating as a line. Four builds pass it (57, 580, 40 and 190 W over, hatched) and
+five have room (99, 18, 28, 110 and 560 W, outlined). The table is still there
+for screen readers. `EfficiencyStrip` under the map draws `efficiencyCurve`
+with a dot at the step's load: 74.3% at power-on, 78.9% at idle, 91.2% at the
+peak. On the idle step an outlined dot puts the same 85 W on a 360 W supply, at
+90.2%. Invariants, tested: the three segments sum to the row's peak, over is
+peak minus rating, and every step with a load sits on the served curve. Part
+limits and the 20%, 50% and 100% efficiency points are published; the 90 W
+allowance, the per-step watts and the dashed curve below 20% are this twin's
+estimates.
 
 **What spare headroom costs** (TI-017): a panel under the fit matrix, served by
 `GET /api/energy?cpu=&gpu=&idleHours=&loadHours=&days=` (`app/energy.py`;

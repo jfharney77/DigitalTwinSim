@@ -1,0 +1,122 @@
+[
+ {
+  "mediaH": 3.0,
+  "callH": 3.0,
+  "mediaShare": 0.375,
+  "callShare": 0.6,
+  "chargeUsed": 0.975,
+  "chargeLeft": 0.025,
+  "overflow": 0.0,
+  "fits": true,
+  "stop": null,
+  "quickChargesNeeded": 0
+ },
+ {
+  "mediaH": 2.0,
+  "callH": 5.0,
+  "mediaShare": 0.25,
+  "callShare": 1.0,
+  "chargeUsed": 1.25,
+  "chargeLeft": 0.0,
+  "overflow": 0.25,
+  "fits": false,
+  "stop": {
+   "index": 1,
+   "kind": "call",
+   "hoursIntoBlock": 3.75
+  },
+  "quickChargesNeeded": 2
+ },
+ {
+  "mediaH": 8.0,
+  "callH": 0.0,
+  "mediaShare": 1.0,
+  "callShare": 0.0,
+  "chargeUsed": 1.0,
+  "chargeLeft": 0.0,
+  "overflow": 0.0,
+  "fits": true,
+  "stop": null,
+  "quickChargesNeeded": 0
+ },
+ {
+  "mediaH": 0.0,
+  "callH": 5.0,
+  "mediaShare": 0.0,
+  "callShare": 1.0,
+  "chargeUsed": 1.0,
+  "chargeLeft": 0.0,
+  "overflow": 0.0,
+  "fits": true,
+  "stop": null,
+  "quickChargesNeeded": 0
+ },
+ {
+  "mediaH": 3.0,
+  "callH": 4.0,
+  "mediaShare": 0.375,
+  "callShare": 0.8,
+  "chargeUsed": 1.175,
+  "chargeLeft": 0.0,
+  "overflow": 0.175,
+  "fits": false,
+  "stop": {
+   "index": 1,
+   "kind": "call",
+   "hoursIntoBlock": 3.125
+  },
+  "quickChargesNeeded": 2
+ },
+ {
+  "mediaH": 0.0,
+  "callH": 0.0,
+  "mediaShare": 0.0,
+  "callShare": 0.0,
+  "chargeUsed": 0.0,
+  "chargeLeft": 1.0,
+  "overflow": 0.0,
+  "fits": true,
+  "stop": null,
+  "quickChargesNeeded": 0
+ },
+ {
+  "mediaH": 8.0,
+  "callH": 8.0,
+  "mediaShare": 1.0,
+  "callShare": 1.6,
+  "chargeUsed": 2.6,
+  "chargeLeft": 0.0,
+  "overflow": 1.6,
+  "fits": false,
+  "stop": {
+   "index": 1,
+   "kind": "call",
+   "hoursIntoBlock": 0.0
+  },
+  "quickChargesNeeded": 13
+ },
+ {
+  "mediaH": 1.25,
+  "callH": 2.5,
+  "mediaShare": 0.15625,
+  "callShare": 0.5,
+  "chargeUsed": 0.65625,
+  "chargeLeft": 0.34375,
+  "overflow": 0.0,
+  "fits": true,
+  "stop": null,
+  "quickChargesNeeded": 0
+ },
+ {
+  "mediaH": 6.0,
+  "callH": 1.25,
+  "mediaShare": 0.75,
+  "callShare": 0.25,
+  "chargeUsed": 1.0,
+  "chargeLeft": 0.0,
+  "overflow": 0.0,
+  "fits": true,
+  "stop": null,
+  "quickChargesNeeded": 0
+ }
+]

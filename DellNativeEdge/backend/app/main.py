@@ -9,7 +9,7 @@ from fastapi import HTTPException, Query
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
-from . import availability
+from . import availability, wan
 from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
@@ -24,6 +24,8 @@ from .models import (
     ScenarioResponse,
     UseCase,
     VoucherResponse,
+    WanProvision,
+    WanRequest,
 )
 from .scenarios import SCENARIOS, scenario_info, simulate_scenario
 from .tour import TOUR_RESPONSE
@@ -138,3 +140,39 @@ def post_availability(req: AvailabilityRequest) -> Availability:
         ),
         req.level,
     )
+
+
+@app.get("/api/wan", response_model=WanProvision)
+def get_wan(
+    level: int = Level,
+    endpoints: int = Query(wan.DEFAULTS.endpoints, ge=1, le=16),
+    imageGb: float = Query(wan.DEFAULTS.image_gb, ge=0.5, le=50),
+    linkMbps: float = Query(wan.DEFAULTS.link_mbps, ge=10, le=10_000),
+    upMin: float = Query(wan.DEFAULTS.up_min, ge=30, le=100_000),
+    downMin: float = Query(wan.DEFAULTS.down_min, ge=0, le=1_440),
+    reconnectS: float = Query(wan.DEFAULTS.reconnect_s, ge=0, le=600),
+    installS: float = Query(wan.DEFAULTS.install_s, ge=0, le=200),
+) -> WanProvision:
+    """The provision step over a slow or failing WAN (DCI-265). Additive: the
+    onboarding trace is untouched."""
+    return leveled(
+        wan.build(
+            WanRequest(
+                endpoints=endpoints,
+                image_gb=imageGb,
+                link_mbps=linkMbps,
+                up_min=upMin,
+                down_min=downMin,
+                reconnect_s=reconnectS,
+                install_s=installS,
+            )
+        ),
+        level,
+    )
+
+
+@app.post("/api/wan", response_model=WanProvision)
+def post_wan(req: WanRequest) -> WanProvision:
+    """The same model for the panel's sliders. A POST so the hosted build can
+    answer any slider position with this code."""
+    return leveled(wan.build(req), req.level)

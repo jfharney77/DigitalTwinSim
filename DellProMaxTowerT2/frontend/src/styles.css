@@ -632,6 +632,78 @@ select:hover {
   color: var(--dell-blue);
 }
 
+/* The fit matrix as bars, and the efficiency strip (DCI-271) */
+.fit-text {
+  fill: var(--dell-text);
+}
+.fit-over-text,
+.fit-over-line {
+  fill: var(--dell-error);
+}
+/* Part of each bar shows through, so the card is still visible past the line. */
+.fit-over-ground {
+  fill: var(--dell-surface);
+  fill-opacity: 0.6;
+}
+.fit-over {
+  stroke: var(--dell-error);
+  stroke-width: 0.8;
+}
+.fit-spare {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.8;
+}
+.fit-limit {
+  stroke: var(--dell-text);
+  stroke-width: 1.6;
+}
+.fit-tick {
+  stroke: var(--dell-muted);
+  stroke-width: 0.8;
+}
+.fit-key {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 12px;
+}
+.fit-key span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+}
+.fit-key .fit-key-over {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--dell-error) 0 2px,
+    var(--dell-surface) 2px 4px
+  );
+}
+.eff-strip {
+  margin: 12px 0;
+}
+.eff-strip svg {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+}
+.eff-line {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 1.6;
+}
+.eff-estimated {
+  stroke-dasharray: 4 3;
+}
+.eff-dot {
+  fill: var(--dell-blue);
+}
+
 /* What spare headroom costs */
 .energy-panel h3 {
   font-size: 12px;

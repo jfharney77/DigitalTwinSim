@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   DeskResponse,
   DeskAnatomy,
+  RoomResponse,
   ScenarioInfo,
   UseCase,
 } from "./types";
@@ -36,6 +37,12 @@ export async function fetchDesk(scenario: string | null = null): Promise<DeskRes
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchRoom(): Promise<RoomResponse> {
+  const r = await apiFetch(url("/room"));
+  if (!r.ok) throw new Error(`room ${r.status}`);
   return r.json();
 }
 

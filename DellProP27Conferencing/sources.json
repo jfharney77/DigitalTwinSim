@@ -44,5 +44,33 @@
    "README.md",
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.montana.edu/rmaher/eele217_fl19/lectures/lecture_12a.html",
+  "label": null,
+  "publisher": "montana.edu",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-15",
+  "supports": [
+   "Sabine's reverberation formula in metric units: T60 = 0.161 V / sum(S x a), V in cubic metres, S in square metres"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/room.py"
+  ]
+ },
+ {
+  "url": "https://hyperphysics.gsu.edu/hbase/Acoustic/revmod.html",
+  "label": null,
+  "publisher": "hyperphysics.gsu.edu",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-15",
+  "supports": [
+   "The Sabine formula tends to overestimate reverberation time in rooms with a high absorption coefficient"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/room.py"
+  ]
  }
 ]

@@ -709,3 +709,9 @@ select:hover {
   border-color: var(--dell-blue);
   color: var(--dell-on-blue);
 }
+
+/* The cable's two budgets on the map (DCI-276). */
+.lane-chevron { transform-box: fill-box; transform-origin: center; transition: transform 0.6s ease; }
+.budget-key-item { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
+.budget-key-item i { width: 10px; height: 10px; border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .lane-chevron { transition: none; } }

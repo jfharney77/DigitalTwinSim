@@ -690,3 +690,45 @@ select:hover {
   text-align: right;
   padding: 1px 4px;
 }
+
+/* DCI-259: an office day, light theme against dark */
+.office-panel {
+  margin-top: 28px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dell-text);
+}
+.office-panel h2 {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.office-panel h3 {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.office-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 12px 0 16px;
+}
+.office-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.office-monitor {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.office-track {
+  height: 8px;
+  margin: 2px 0 8px;
+}
+.office-track div {
+  height: 100%;
+  background: var(--dell-blue);
+}

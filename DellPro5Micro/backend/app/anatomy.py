@@ -641,7 +641,7 @@ ANATOMY = DeskAnatomy(
             url="https://www.dell.com/support/manuals/en-us/dell-pro-p5m1260-micro/dellpro5-micro-p5m1260_ss_a00",
         ),
         SourceLink(
-            label="Dell — Setup and Specifications, PDF edition (not opened)",
+            label="Dell — Setup and Specifications, PDF edition (90 W barrel and 100 W USB Type-C adapters, 20 V at 5 A)",
             url="https://dl.dell.com/content/manual28210416-dell-pro-5-micro-p5m1260-setup-and-specifications.pdf?language=en-us",
         ),
     ],

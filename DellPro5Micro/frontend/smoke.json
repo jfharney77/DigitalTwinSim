@@ -11,14 +11,17 @@
         ".tw-lf-flow",
         ".tw-ch-stack",
         ".flow-legend",
-        ".src table"
+        ".src table",
+        ".supply select",
+        ".supply table"
       ],
       "text": [
         "The same day on a USB-C monitor's power",
         "asks 20 W more than the source offers",
         "Telemetry",
         "Unplugged — a litre of laptop parts and no power supply",
-        "over budget"
+        "over budget",
+        "Choose the supply and the cable"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -99,6 +102,17 @@
         "watch": ".tour-caption",
         "times": 2
       }
+    },
+    {
+      "hash": "#tour/the-cable-is-part-of-the-brick",
+      "name": "tour-cable",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "On USB-C, the cable is part of the brick"
+      ]
     },
     {
       "hash": "#tour/the-brick-is-the-budget",

@@ -4,6 +4,7 @@ import type {
   CatalogCategory,
   IndexAnatomy,
   IndexResponse,
+  ScenarioInfo,
   SizingInputs,
   SizingPlan,
   UseCase,
@@ -26,8 +27,23 @@ export async function fetchAnatomy(): Promise<IndexAnatomy> {
   return r.json();
 }
 
-export async function fetchIndex(): Promise<IndexResponse> {
-  const r = await apiFetch(url("/index"));
+// The main trace, or an index-lost scenario from the same endpoint.
+export const DEFAULT_SCENARIO = "index-built";
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchIndex(
+  scenario: string = DEFAULT_SCENARIO,
+): Promise<IndexResponse> {
+  const r = await apiFetch(
+    scenario === DEFAULT_SCENARIO
+      ? url("/index")
+      : `${url("/index")}&scenario=${encodeURIComponent(scenario)}`,
+  );
   if (!r.ok) throw new Error(`index ${r.status}`);
   return r.json();
 }

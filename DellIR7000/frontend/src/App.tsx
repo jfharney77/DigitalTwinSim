@@ -6,6 +6,7 @@ import { PlateBar, ScenarioPicker } from "./components/LeakPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { HeatLedgerNote } from "./components/HeatLedger";
 import { RackView } from "./components/RackView";
 import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
 import { ThermalControls } from "./components/ThermalControls";
@@ -409,6 +410,9 @@ export function App() {
               {anatomy && (
                 <RackView
                   leak={leak}
+                  // The leak trace has a third term, heat held in the plates,
+                  // which these two ribbons cannot close; it has its own panel.
+                  ledger={leaking ? null : state}
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
@@ -426,6 +430,7 @@ export function App() {
               {anatomy && (
                 <FlowLegend paths={flowPaths} state={state} trace={trace} />
               )}
+              {state && !leaking && <HeatLedgerNote />}
               {state && <PlateBar state={state} />}
               {state && (
                 <div className="poweron-desc">

@@ -36,6 +36,18 @@ Seven steps, one file (`/ifs/research/survey-2026/pass-0417.h5`, 2 TB), clock in
 - **Assumed:** with tracking off, the recorded access time stays at the day of creation. No Dell page read says what it holds. One forum report says it showed the modify time; for this file, written once and never modified, that is the same day.
 - **Assumed:** the cluster accepts a SmartPools accessed-time rule while tracking is off. Dell's CLI guide says tracking must be enabled for SyncIQ last-access criteria; nothing read says the same or the opposite for SmartPools.
 
+## The policy as a bet on the read curve (DCI-235)
+
+`backend/app/curve.py` prices the policy's two thresholds. `GET /api/policy?curve=exponential|longtail&young=&cold=` serves it (omit `curve` for both), and the panel under the ceiling sweep draws it. The trace and `target_pool` are unchanged.
+
+Two curves pass through the trace's first two figures, 400 reads a day on day 0 and 12 on day 30: `400·e^(−t/8.56)` and `400 / (1 + t/0.928)`. A move costs the reads still to come times the extra seconds of a whole-file read on the slower pool (55.6 s on flash, 166.7 s on H710, 250 s on A310), over three years because the long tail's total has no limit.
+
+- Leaving flash on day 30 costs 3.2 h of extra waiting on the exponential and 40.9 h on the long tail.
+- The archive rule counts days since the last read, not age. On the exponential it fires about day 253 (about day 163 with a 90-day threshold): the end of the first window as likely as not to hold no read, with reads arriving independently. On the long tail it does not fire within three years.
+- **Neither curve predicts the trace's later steps.** The trace's file is last read on day 34 and then left alone for 180 days, which both curves make all but impossible, and the burst on day 400 is far above both. The panel says so.
+
+Everything here is illustrative: the two points come from this twin's invented timeline, the waits from its illustrative ceilings. Partial reads, caching and concurrency are left out.
+
 ## The model
 
 A sequential read striped across the `n` nodes of a pool is capped by the least of three ceilings:
@@ -85,6 +97,7 @@ The lesson rests on a ratio that is sourced (16 cores to 8 on identical drives),
 - Map: the namespace is the only region spanning every pool; the H710 and A310 columns are drawn identically in every row; the map's pools are the engine's.
 - Tour: the signature step `same-disks-half-the-processor` pins the `policy-a` trace step by label, and the question sits on the beat before it.
 - Trace, engine purity, determinism, leveling and viz checks from `twinkit`.
+- Read curves (`tests/test_curve.py`): both fits pass exactly through both points; the integrals match a numeric sum; from day 30 on the long tail never costs less than the exponential; the thresholds in `target_pool` are untouched.
 - The default trace is pinned by digest (`tests/test_trace_pin.py`).
 
 ## Sourced, illustrative, unpublished

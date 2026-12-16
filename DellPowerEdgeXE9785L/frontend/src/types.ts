@@ -171,3 +171,28 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// One mixture-of-experts all-to-all (DCI-270). Times are estimates; the
+// switch is a hypothetical one with the same bandwidth per GPU.
+export interface AllToAllCase {
+  skew: number;
+  megabytes: number[][];
+  meshMs: number;
+  switchMs: number;
+  ratio: number;
+}
+
+export interface AllToAllPattern {
+  id: string;
+  label: string;
+  explanation: string;
+  cases: AllToAllCase[];
+}
+
+export interface AllToAllResponse {
+  linkGbpsEachWay: number;
+  gpuGbpsEachWay: number;
+  gigabytesPerGpu: number;
+  patterns: AllToAllPattern[];
+  assumption: string;
+}

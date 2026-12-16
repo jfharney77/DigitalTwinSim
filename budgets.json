@@ -1249,12 +1249,12 @@
   },
   "NvidiaTriton": {
    "bundleGzipBytes": {
-    "current": 92872,
-    "ceiling": 111447
+    "current": 98786,
+    "ceiling": 118544
    },
    "traceBytes": {
-    "current": 19400,
-    "ceiling": 23280
+    "current": 25491,
+    "ceiling": 30590
    }
   },
   "NvidiaVeraRubinNVL72": {

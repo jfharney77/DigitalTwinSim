@@ -691,3 +691,9 @@ select:hover {
 .app.dell .room-heat-slider {
   color: var(--dell-text);
 }
+
+/* DCI-251: the cords carry their own watt labels, so the flow layer's
+   reduced-motion copy of the same figure is dropped on this map. */
+.an-card .ledger-flow .flowpath-rate {
+  display: none;
+}

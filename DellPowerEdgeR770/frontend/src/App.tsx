@@ -5,7 +5,9 @@ import {
   fetchPowerOn,
   fetchScenarios,
   fetchTour,
+  fetchTraining,
 } from "./api";
+import type { MemoryBuild } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -15,12 +17,14 @@ import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ScenarioPicker } from "./components/ScenarioPicker";
 import { CarriedTable } from "./components/CarriedTable";
+import { TrainingPanel } from "./components/TrainingPanel";
+import { TrustStrip } from "./components/TrustStrip";
 import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { NodeAnatomy, ScenarioInfo, TraceState } from "./types";
+import type { NodeAnatomy, PowerOnState, ScenarioInfo, TraceState, TrainingResponse } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -110,6 +114,9 @@ export function App() {
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
+  const [training, setTraining] = useState<TrainingResponse | null>(null);
+  // null until the reader picks one: the trace's own build.
+  const [build, setBuild] = useState<MemoryBuild | null>(null);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
@@ -124,6 +131,9 @@ export function App() {
   const hashApplied = useRef<string | null>(null);
   // The tour is pinned to the power-on trace whatever the picker says.
   const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
+  // So is the memory: the tour and the repairs play the default build.
+  const liveBuild =
+    page !== "tour" && scenario === DEFAULT_SCENARIO ? build : null;
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<TraceState[]>([]);
@@ -141,7 +151,7 @@ export function App() {
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
     let current = true;
-    Promise.all([fetchAnatomy(), fetchPowerOn(liveScenario)])
+    Promise.all([fetchAnatomy(), fetchPowerOn(liveScenario, liveBuild)])
       .then(([an, po]) => {
         if (!current) return;
         setError(null);
@@ -160,7 +170,13 @@ export function App() {
     return () => {
       current = false;
     };
-  }, [level, liveScenario]);
+  }, [level, liveScenario, liveBuild]);
+
+  useEffect(() => {
+    fetchTraining()
+      .then(setTraining)
+      .catch((e) => setError(String(e)));
+  }, []);
 
   useEffect(() => {
     fetchScenarios()
@@ -262,6 +278,12 @@ export function App() {
   }, [speed]);
 
   const repair = scenario !== DEFAULT_SCENARIO;
+  // The trust-gate strip draws the power-on trace only. Asked of the trace,
+  // not the picker, which changes before the new trace arrives.
+  const powerOnTrace =
+    trace.length > 0 && trace.every((s) => s.carried === undefined)
+      ? (trace as PowerOnState[])
+      : null;
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
 
@@ -361,6 +383,12 @@ export function App() {
                       {state.modulesIdentified}
                     </p>
                   )}
+                  {powerOnTrace && state?.phase === "verify" && (
+                    <p className="tour-trace">
+                      The green line on the timeline below the map is this
+                      moment. Every host watt is to the right of it.
+                    </p>
+                  )}
                   {selectedRegion && (
                     <div>
                       <h2>{selectedRegion.label}</h2>
@@ -370,6 +398,9 @@ export function App() {
                 </>
               }
             />
+          )}
+          {tour && powerOnTrace && state?.phase === "verify" && (
+            <TrustStrip trace={powerOnTrace} cursor={cursor} />
           )}
         </div>
       )}
@@ -405,6 +436,7 @@ export function App() {
                   fitted={new Set(state?.fittedRegions ?? [])}
                 />
               )}
+              {powerOnTrace && <TrustStrip trace={powerOnTrace} cursor={cursor} />}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
@@ -463,6 +495,22 @@ export function App() {
                   : undefined
               }
             />
+            {training && !repair && (
+              <TrainingPanel
+                training={training}
+                build={
+                  build ?? {
+                    dimms: training.defaultDimms,
+                    ranks: training.defaultRanks,
+                    warm: false,
+                  }
+                }
+                onChange={(b) => {
+                  stop();
+                  setBuild(b);
+                }}
+              />
+            )}
             <PowerOnCounters
               state={state}
               stepIndex={cursor}

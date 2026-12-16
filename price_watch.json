@@ -1,0 +1,244 @@
+{
+ "_comment": "Shelf, list, launch and subscription prices stated in twin copy (DCI-315). `stated` is the amount exactly as the files in `statedIn` (relative to the twin) print it. `checked` is when the price or its source was last read, taken from the twin's sources.json or README or from the spec; the seed entries were not re-read for this file. `recheckBy` is 90 days later for retail and subscription prices, 180 for list and launch prices. `drift` records a different price seen since, while the copy is uncorrected. When a price moves, correct the copy, set `stated` and `checked`, move `recheckBy`, remove `drift` and append the old price to `history`. A twin that states a price registers it here. scenarios/prices.json is illustrative and out of scope. See what is due: python3 scripts/price_watch.py.",
+ "entries": [
+  {
+   "twin": "DellAlienwareOLED39",
+   "product": "Alienware 39 5K OLED Gaming Monitor (AW3926QW)",
+   "kind": "retail",
+   "stated": "$1,099.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "sources.json"
+   ],
+   "seenAt": "outlet reports of the US launch (TFTCentral, Notebookcheck), late August 2026",
+   "url": "https://tftcentral.co.uk/news/alienwares-aw3926qw-available-to-buy-now-in-us-uk-and-european-pricing-also-confirmed",
+   "checked": "2026-12-14",
+   "recheckBy": "2027-03-14",
+   "drift": {
+    "seen": "$1,049.99",
+    "where": "dell.com US 4K monitor listing, as recorded in spec DCI-315",
+    "date": "2026-12-14"
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "note": "The catalog run that wrote DCI-315 read $1,049.99 on dell.com. The twin's copy still states the launch price."
+    }
+   ]
+  },
+  {
+   "twin": "DellProP27Conferencing",
+   "product": "Dell Pro P 27 USB-C Hub Conferencing Monitor (P2726DEB)",
+   "kind": "retail",
+   "stated": "$599.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "sources.json"
+   ],
+   "seenAt": "Dell US product page",
+   "checked": "2026-12-05",
+   "recheckBy": "2027-03-05",
+   "history": []
+  },
+  {
+   "twin": "DellUltraSharp52",
+   "product": "Dell UltraSharp 52 (U5226KW), with stand",
+   "kind": "launch",
+   "stated": "$2,899.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py"
+   ],
+   "seenAt": "reported at launch, January 2026 (the twin's source list gives TFTCentral)",
+   "url": "https://tftcentral.co.uk/news/dell-announce-the-ultrasharp-u5226kw-a-massive-52-ultrawide-monitor-with-6k-resolution",
+   "checked": "2026-12-12",
+   "recheckBy": "2027-06-10",
+   "history": []
+  },
+  {
+   "twin": "DellUltraSharp52",
+   "product": "Dell UltraSharp 52 (U5226KW), without stand",
+   "kind": "launch",
+   "stated": "$2,799.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py"
+   ],
+   "seenAt": "reported at launch, January 2026 (the twin's source list gives TFTCentral)",
+   "url": "https://tftcentral.co.uk/news/dell-announce-the-ultrasharp-u5226kw-a-massive-52-ultrawide-monitor-with-6k-resolution",
+   "checked": "2026-12-12",
+   "recheckBy": "2027-06-10",
+   "history": []
+  },
+  {
+   "twin": "NvidiaGSync",
+   "product": "G-SYNC Pulsar monitors, lowest US price",
+   "kind": "list",
+   "stated": "$599",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "sources.json"
+   ],
+   "seenAt": "NVIDIA announcement, January 2026",
+   "url": "https://www.nvidia.com/en-us/geforce/news/g-sync-pulsar-gaming-monitors-available-january-7-2026/",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-05-26",
+   "history": []
+  },
+  {
+   "twin": "NvidiaGSync",
+   "product": "ASUS ROG Strix Pulsar XG27AQNGV",
+   "kind": "retail",
+   "stated": "$650",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "sources.json"
+   ],
+   "seenAt": "TFTCentral review, 13 March 2026",
+   "url": "https://tftcentral.co.uk/reviews/asus-rog-strix-pulsar-xg27aqngv",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-02-25",
+   "history": []
+  },
+  {
+   "twin": "NvidiaGeForceNOW",
+   "product": "GeForce NOW Ultimate membership, a month",
+   "kind": "subscription",
+   "stated": "$19.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/catalog.py",
+    "sources.json"
+   ],
+   "seenAt": "NVIDIA blog, August 2025",
+   "url": "https://blogs.nvidia.com/blog/geforce-now-thursday-gamescom-2025",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-02-25",
+   "history": []
+  },
+  {
+   "twin": "NvidiaGeForceNOW",
+   "product": "GeForce NOW Performance membership, a month",
+   "kind": "subscription",
+   "stated": "$9.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/catalog.py",
+    "sources.json"
+   ],
+   "seenAt": "NVIDIA blog, August 2025",
+   "url": "https://blogs.nvidia.com/blog/geforce-now-thursday-gamescom-2025",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-02-25",
+   "history": []
+  },
+  {
+   "twin": "NvidiaGeForceNOW",
+   "product": "GeForce NOW 15 extra hours, Performance",
+   "kind": "subscription",
+   "stated": "$2.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py",
+    "sources.json"
+   ],
+   "seenAt": "NVIDIA blog, November 2024",
+   "url": "https://blogs.nvidia.com/blog/geforce-now-thursday-performance-membership/",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-02-25",
+   "history": []
+  },
+  {
+   "twin": "NvidiaGeForceNOW",
+   "product": "GeForce NOW 15 extra hours, Ultimate",
+   "kind": "subscription",
+   "stated": "$5.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py",
+    "sources.json"
+   ],
+   "seenAt": "NVIDIA blog, November 2024",
+   "url": "https://blogs.nvidia.com/blog/geforce-now-thursday-performance-membership/",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-02-25",
+   "history": []
+  },
+  {
+   "twin": "NvidiaJetsonAGXThor",
+   "product": "Jetson AGX Thor developer kit",
+   "kind": "list",
+   "stated": "$3,499",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/usecases.py",
+    "sources.json"
+   ],
+   "seenAt": "NVIDIA newsroom, 25 August 2025",
+   "url": "https://nvidianews.nvidia.com/news/nvidia-blackwell-powered-jetson-thor-now-available-accelerating-the-age-of-general-robotics",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-05-26",
+   "history": []
+  },
+  {
+   "twin": "NvidiaJetsonOrinNanoSuper",
+   "product": "Jetson Orin Nano Super developer kit",
+   "kind": "list",
+   "stated": "$399",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py",
+    "backend/app/engine.py",
+    "backend/app/usecases.py",
+    "sources.json"
+   ],
+   "seenAt": "CNX Software, 22 July 2026",
+   "url": "https://www.cnx-software.com/2026/07/22/nvidia-increases-the-price-of-jetson-modules-and-devkits-by-up-to-101/",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-05-26",
+   "history": []
+  },
+  {
+   "twin": "NvidiaJetsonOrinNanoSuper",
+   "product": "Jetson Orin Nano Super developer kit, launch price",
+   "kind": "launch",
+   "stated": "$249",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py",
+    "backend/app/engine.py",
+    "backend/app/usecases.py",
+    "sources.json"
+   ],
+   "seenAt": "NVIDIA blog, 17 December 2024",
+   "url": "https://blogs.nvidia.com/blog/jetson-generative-ai-supercomputer/",
+   "checked": "2026-11-27",
+   "recheckBy": "2027-05-26",
+   "history": []
+  },
+  {
+   "twin": "NvidiaGeForceRTX5090",
+   "product": "GeForce RTX 5090, original price",
+   "kind": "launch",
+   "stated": "$2,000",
+   "statedIn": [
+    "README.md"
+   ],
+   "seenAt": "Gamers Nexus review, as cited in the README",
+   "checked": "2026-11-25",
+   "recheckBy": "2027-05-24",
+   "history": []
+  }
+ ]
+}

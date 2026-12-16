@@ -61,7 +61,70 @@ budget, and Dell's iDRAC formula is not published), how far Dell's GPU power
 brake throttles, the CPU zone's DIMMs, drives, mid-tray fans and boards (no
 Dell figure, so the CPU zone counts only the processors' TDP and is not
 totalled), and any change in fan power between populations (Dell gives one
-fan figure).
+fan figure; the next section estimates it beside the budget).
+
+### What the fans might really draw (DCI-244, estimate)
+
+`backend/app/airflow.py` (pure) sits beside the nameplate ledger and never
+changes it:
+
+```
+k        = (card watts / 4,800) × (70 − 30) / (70 − inlet °C)     airflow, share of full
+fans     = 2,160 W × max(k, 0.3)³                                 no figure when k > 1
+headroom = 5,800 W − (cards + fans + 1,200 W)                     208 V, PSU 3 failed, a grid lost
+```
+
+| Build | Inlet | k | Fans | Zone load | Headroom |
+|---|---|---|---|---|---|
+| 8 × 600 W | 30 °C | 1.00 | 2,160 W | 8,160 W | −2,360 W |
+| 8 × 600 W | 25 °C | 0.89 | 1,517 W | 7,517 W | −1,717 W |
+| 8 × 600 W | 20 °C | 0.80 | 1,106 W | 7,106 W | −1,306 W |
+| 8 × 600 W | 35 °C | 1.14 | past the fans | | |
+| 16 × 75 W | 35 °C | 0.29, held at 0.30 | 58 W | 2,458 W | 3,342 W |
+| 8 × 455 W | 30 °C | 0.76 | 942 W | 5,782 W | 18 W |
+
+No inlet temperature rescues the 600 W cards: 4,800 + 1,200 = 6,000 W before
+any fan turns, against 5,800 W. A cap does, and the largest that fits at 30 °C
+is 456 W a card. The sliders on the budget page recompute the same closed form
+in `frontend/src/fanEstimate.ts` (both test suites pin these rows); the caps
+come from the backend's bisection.
+
+The 2,160 W, 200 W, 1,000 W and 30 °C are Dell's. The 70 °C air limit, the 30%
+airflow floor and the cube law with a fixed system curve are this twin's
+assumptions. The calibration makes k = 1 at 30 °C, so the model does not
+predict Dell's 30 °C limit for the H200 NVL. It also does not cover Gaudi 3:
+Dell allows 35 °C with eight of those at the same 600 W. With a 60 or 80 °C air
+limit the 25 °C fan figure moves to 1,360 or 1,623 W, the sixteen-card figure
+stays at 58 W, and the conclusions hold.
+
+Every trace step also carries `gpuFanWattsEstimate`,
+`gpuZoneLoadEstimateWatts` and `gpuZoneHeadroomEstimateWatts`, at that step's
+inlet limit.
+
+### The grid-loss bars (DCI-241)
+
+On the budget walk each GPU-zone supply carries a bar inside its bay: full
+height is 3,200 W, the notch and hatching mark the 300 W lost at 208 V, and a
+failed supply's bar is empty. Under the map two bars show what is left if grid
+A or grid B is lost, against one line for the GPU-zone load. The shorter bar
+is the guarantee, and the hatched gap is the headroom. Both grids' watts come
+from the engine (`gpuZoneGridAWatts`, `gpuZoneGridBWatts`); the layout numbers
+come from `frontend/src/gridBars.ts` (`npm test` checks all six rows).
+
+| Step | Lose grid A leaves | Lose grid B leaves | Load | Headroom |
+|---|---|---|---|---|
+| load | 9,600 W | 9,600 W | 8,160 W | 1,440 W |
+| derate | 8,700 W | 8,700 W | 8,160 W | 540 W |
+| psufail | 8,700 W | 5,800 W | 8,160 W | −2,360 W |
+| reload | 9,600 W | 9,600 W | 4,560 W | 5,040 W |
+| rederate | 8,700 W | 8,700 W | 4,560 W | 4,140 W |
+| refail | 8,700 W | 5,800 W | 4,560 W | 1,240 W |
+
+PSU 3 sits on grid A, so after it fails the loss that hurts is grid B's. The
+supply ratings are Dell's; the bay-to-grid placement is illustrative and the
+watts are nameplate budgets, not measurements. While the server is off the
+bays carry no bars and the pair below is labelled as ratings. The walk uses
+the A/B Grid policy only, so the other two policies are not drawn.
 
 ## Wiring: which cards are neighbours
 
@@ -101,10 +164,15 @@ been read. A StorageReview article reports one,
 - The double-wide accelerator cap (4,800 W) is four times the single-wide
   cap (1,200 W).
 - Headroom never rises when another supply fails, under every policy.
+- The smaller grid's watts are the guarantee and the two grids sum to the zone's
+  capacity on every step; they differ only on the two fail steps. The map and
+  the engine agree on every supply's grid.
 - The GPU-zone ledger closes on every step: cards + fans + baseboard + NICs
   = zone budget; the other components are Dell's three figures.
 - Both populations meet the same three events, and the same failure ends
   grid redundancy for the double-wide population only.
+- The fan estimate never exceeds Dell's 2,160 W while the fans can carry the
+  heat, rises with card watts and inlet, and leaves every nameplate field alone.
 - The inlet-air limit follows what is fitted (35 C empty or with L4, 30 C
   with H200 NVL), the server is dark while cards are fitted, and the refit
   is the longest step.

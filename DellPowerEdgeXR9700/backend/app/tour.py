@@ -392,7 +392,8 @@ def build_tour(anatomy: BoxAnatomy) -> Tour:
                     "hotter than the air, and the chip hotter than the "
                     "liquid. The pump is flat out. For a grey box in a "
                     "light breeze the chip is about seven degrees from "
-                    "its limit; in still air it would be over. Nothing "
+                    "its limit, and the sunshine alone took about three "
+                    "more; in still air it would be over. Nothing "
                     "has got in. The 46 °C rating is Dell's; the "
                     "temperatures inside are our estimate."
                 ),
@@ -403,7 +404,8 @@ def build_tour(anatomy: BoxAnatomy) -> Tour:
                     "top of the day: the shell above the air, then the "
                     "coolant, then the silicon. For a mid-gray box in a "
                     "1 m/s breeze the model puts the silicon about 7 °C "
-                    "under its limit with the pump at 100%. Still air "
+                    "under its limit with the pump at 100%; the sun alone "
+                    "takes about 3 °C of what was left. Still air "
                     "would cost more than the sunlight does and put it "
                     "over. These are clear-sky estimates; the rating is "
                     "Dell's."
@@ -415,6 +417,47 @@ def build_tour(anatomy: BoxAnatomy) -> Tour:
             ),
             camera=frame("soc", *_WAY_OUT),
             region_ids=["soc", *_WAY_OUT],
+            layer_reveal=_ELECTRONICS,
+            trace_cursor=6,
+            duration_ms=30_000,
+        ),
+        TourStep(
+            # DCI-240: the seconds are the hot step's pumpStopSeconds.
+            id="if-the-pump-stopped",
+            title="If the pump stopped now",
+            script=L(
+                novice=(
+                    "Suppose the pump stopped right now, on this hottest "
+                    "afternoon. There is no fan to take over, so the heat "
+                    "would stay beside the chip. By our estimate the chip "
+                    "would reach its limit in somewhere between 16 and 78 "
+                    "seconds, depending on how much of the still liquid "
+                    "helps soak up the heat. This evening the same box "
+                    "would have between about 40 seconds and 4 minutes. "
+                    "The chip's own protection would slow it down in "
+                    "time. Dell does not say what the box does when its "
+                    "pump fails, and the heat figures behind these times "
+                    "are our assumptions."
+                ),
+                standard=(
+                    "If the loop stopped now there would be no fan to fall "
+                    "back on. The model puts the silicon at its limit in "
+                    "16 to 78 seconds, the range set by how much of the "
+                    "still coolant warms with the plate. This evening it "
+                    "would take 39 to 255 seconds. The processor's own "
+                    "throttle holds the limit; a controller can only shed "
+                    "sectors in good order before that. Both heat "
+                    "capacities behind the range are assumptions, and "
+                    "Dell publishes nothing about pump redundancy."
+                ),
+                expert=(
+                    "Loop stopped: limit in 16 to 78 s here, 39 to 255 s "
+                    "this evening (assumed 400 to 3,600 J/K). The throttle "
+                    "holds it."
+                ),
+            ),
+            camera=frame("soc", *_WAY_OUT),
+            region_ids=["soc", "coldplate", "pump"],
             layer_reveal=_ELECTRONICS,
             trace_cursor=6,
             duration_ms=30_000,

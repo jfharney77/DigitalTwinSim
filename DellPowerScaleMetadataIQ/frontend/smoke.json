@@ -175,6 +175,31 @@
         "Fewest data nodes",
         "17"
       ]
+    },
+    {
+      "hash": "#scenario=index-lost&phase=fallback",
+      "name": "index-lost",
+      "svg": true,
+      "visible": [".scenario-pick select", ".host-risk", ".index-copies"],
+      "text": ["60 million directories", "60,000,000", "310 min"]
+    },
+    {
+      "hash": "#scenario=index-lost-restore",
+      "name": "index-lost-restore",
+      "svg": true,
+      "visible": [".scenario-pick select", ".host-risk"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".poweron-desc",
+        "times": 4
+      }
+    },
+    {
+      "hash": "#scenario=index-lost-replica&phase=fallback",
+      "name": "index-lost-replica",
+      "svg": true,
+      "visible": [".host-risk"],
+      "text": ["still walks nothing"]
     }
   ]
 }

@@ -617,3 +617,70 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* File size against throughput (DCI-269) */
+.smallfiles {
+  /* The page's own tokens: the plain ones are the dark die's colours, and
+     this chart sits on the page. */
+  --sf-accent: var(--dell-blue);
+  --sf-line: var(--dell-border);
+  --sf-dim: var(--txt-dim);
+  font-size: 14px;
+  margin: 20px 0;
+}
+.smallfiles h2 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+.smallfiles p {
+  line-height: 1.5;
+  max-width: 78ch;
+}
+.smallfiles svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+}
+.smallfiles svg text {
+  fill: currentColor;
+  font-size: 12px;
+}
+.sf-grid {
+  stroke: var(--sf-line);
+  stroke-width: 1;
+}
+.sf-cross {
+  stroke: var(--sf-dim);
+  stroke-dasharray: 4 4;
+}
+.sf-line {
+  fill: none;
+  stroke: var(--sf-accent);
+  stroke-width: 3;
+}
+.sf-dot {
+  fill: var(--sf-accent);
+}
+.sf-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.sf-control input {
+  width: 260px;
+}
+.sf-rate {
+  font-variant-numeric: tabular-nums;
+  min-width: 5.5em;
+}
+.smallfiles table {
+  border-collapse: collapse;
+  margin: 10px 0;
+}
+.smallfiles th,
+.smallfiles td {
+  text-align: left;
+  padding: 4px 18px 4px 0;
+}

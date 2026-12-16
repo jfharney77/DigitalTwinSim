@@ -131,6 +131,22 @@ export function CellSiteCounters({
         </span>
       </div>
       <div className="stat">
+        <span>radio links, full load (estimate)</span>
+        <span>
+          {state?.fronthaulPeakGbps != null
+            ? `${state.fronthaulPeakGbps.toFixed(1)} Gb/s`
+            : "0 Gb/s"}
+        </span>
+      </div>
+      <div className="stat">
+        <span>busiest radio port (estimate)</span>
+        <span>
+          {a && state?.fronthaulPeakGbps != null
+            ? `${Math.round(a.busiestPortPercent)}% of ${a.portGbps} GbE`
+            : "0%"}
+        </span>
+      </div>
+      <div className="stat">
         <span>layer 1</span>
         <span>{state ? (state.phyRunning ? "running" : "not started") : "—"}</span>
       </div>

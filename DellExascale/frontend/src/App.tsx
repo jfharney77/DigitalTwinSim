@@ -6,6 +6,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { PlatformView } from "./components/PlatformView";
 import { DataControls } from "./components/DataControls";
 import { DataCounters } from "./components/DataCounters";
+import SmallFilesPanel from "./components/SmallFilesPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -388,6 +389,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {state?.phase === "feed" && <SmallFilesPanel />}
               <TraceViz
                 viz={viz}
                 trace={trace}

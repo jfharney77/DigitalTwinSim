@@ -16,22 +16,13 @@ const PHASE_LABEL: Record<ThermalPhase, string> = {
   degraded: "three bays running",
 };
 
-// Illustrative PG25 coolant: about 1.02 kg/L x 3.9 kJ/kg·K, which is
-// ~66 W carried per L/min for each kelvin of rise. Both heat paths reject
-// into the one rack loop, so the rise is the whole IT load over the flow.
-const WATTS_PER_LPM_PER_K = 66.3;
-
 // A temperature *difference* of 1 K is a difference of 1 °C, so a reader who
 // has not met kelvin loses nothing: at the two plainest levels the same
 // number is shown in the degrees the rest of the page uses.
 function riseLabel(state: ThermalState, level: number): string {
   if (state.flowLpm === 0) return "—";
-  // Heat actually entering the loop: the IT load, except while a plate is
-  // storing heat or giving it back.
-  const into = state.liquidWatts + state.airWatts;
-  const k = into / (state.flowLpm * WATTS_PER_LPM_PER_K);
   const unit = level <= 2 ? "°C warmer" : "K";
-  return `~${Math.round(k)} ${unit}`;
+  return `~${Math.round(state.riseK)} ${unit}`;
 }
 
 function kw(w: number): string {

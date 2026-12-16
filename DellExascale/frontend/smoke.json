@@ -110,6 +110,26 @@
       "text": [
         "File data (read direction drawn)"
       ]
+    },
+    {
+      "hash": "#phase=feed",
+      "name": "smallfiles",
+      "svg": true,
+      "visible": [
+        ".smallfiles svg",
+        ".smallfiles table"
+      ],
+      "text": [
+        "Small files bring the metadata server back",
+        "55 GB/s",
+        "33 minutes",
+        "18.3 s"
+      ],
+      "play": {
+        "click": "button:text-is('Open files faster')",
+        "watch": ".sf-rate",
+        "times": 1
+      }
     }
   ]
 }

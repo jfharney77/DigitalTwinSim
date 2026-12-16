@@ -66,6 +66,7 @@ from .models import (
     SeatCheckState,
     SourceLink,
 )
+from .wear import with_wear
 
 DEFAULT_ID = "assemble"
 SCENARIO_ID = "module-not-seated"
@@ -291,7 +292,7 @@ def simulate_module_not_seated() -> list[SeatCheckState]:
     everything = ["midplane", *MODULE_IDS]
     short = [p for p in everything if p != UNSEATED]
     n = len(kept)
-    return kept + [
+    return with_wear(kept + [
         _state(
             step=n,
             phase="frontbays",
@@ -529,7 +530,7 @@ def simulate_module_not_seated() -> list[SeatCheckState]:
             checks_run=2,
             reseated=True,
         ),
-    ]
+    ])
 
 
 # === midplane-fault (TI-082) ===================================================
@@ -714,7 +715,7 @@ def simulate_midplane_fault() -> list[AssembleState]:
     t_repop = t_swap + PARTS * seat
     t_retest = t_repop + 1_800
     t_return = t_retest + 900
-    return [
+    return with_wear([
         _fault_state(
             step=0,
             phase="drain",
@@ -973,4 +974,4 @@ def simulate_midplane_fault() -> list[AssembleState]:
             serving=True,
             moves=2 * PARTS,
         ),
-    ]
+    ])

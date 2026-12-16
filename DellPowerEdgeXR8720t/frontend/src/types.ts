@@ -100,6 +100,8 @@ export interface CellSiteState {
   holdoverLeftS?: number;
   inHoldover?: boolean;
   oscillator?: string;
+  // DCI-239: all radio links at full load, an estimate; absent until they are up.
+  fronthaulPeakGbps?: number;
 }
 
 // The sum behind serversPerSite (backend/app/engine.py: site_arithmetic).
@@ -118,6 +120,20 @@ export interface SiteArithmetic {
   hccCores: number;
   hccServersPerSite: number;
   note: string;
+  // DCI-239: what one fronthaul port carries (backend/app/fronthaul.py).
+  carrierMhz: number;
+  streamsPerRadio: number;
+  bfpBits: number;
+  radioPeakGbps: number;
+  portGbps: number;
+  busiestPortPercent: number;
+  fronthaulRows: {
+    label: string;
+    streams: number;
+    cells: { bfpBits: number; gbps: number; portSharePercent: number; ports: number }[];
+  }[];
+  fronthaulNote: string;
+  fronthaulSources: SourceLink[];
 }
 
 export interface CellSiteResponse {

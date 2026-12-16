@@ -29,6 +29,7 @@ from .models import (
     ScenarioInfo,
     UseCase,
 )
+from .room import RoomResponse, room_response
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -77,6 +78,13 @@ def get_desk(level: int = Level, scenario: str | None = None) -> DeskResponse:
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The other ways the laptop can reach the network."""
     return leveled_all(scenario_infos(), level)
+
+
+@app.get("/api/room", response_model=RoomResponse)
+def get_room(level: int = Level) -> RoomResponse:
+    """How long three rooms ring, against two illustrative echo-canceller
+    tails (DCI-255). Not a statement about Dell's firmware."""
+    return leveled(room_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

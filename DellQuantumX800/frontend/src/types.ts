@@ -54,6 +54,36 @@ export interface FabricAnatomy {
   photo: Photo | null;
   // Where traffic travels on the map (backend twinkit.flow).
   flowPaths?: FlowPathData[];
+  // Estimated cable length between tiers (backend models.LinkClass).
+  linkClasses?: LinkClass[];
+}
+
+export interface LinkClass {
+  a: RegionKind;
+  b: RegionKind;
+  label: string;
+  lengthM: number;
+  basis: string;
+}
+
+export interface CreditLoopRow {
+  lengthM: number;
+  roundTripNs: number;
+  processingPercent: number;
+  inFlightKib: number;
+  heldShare: number;
+  ceilingPercent: number;
+}
+
+export interface CreditLoopResponse {
+  constants: {
+    label: string;
+    value: number;
+    unit: string;
+    basis: "sourced" | "physics" | "estimate";
+  }[];
+  rows: CreditLoopRow[];
+  note: string;
 }
 
 export type FabricPhase =

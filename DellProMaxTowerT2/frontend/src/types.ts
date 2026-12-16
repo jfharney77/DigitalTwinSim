@@ -113,10 +113,18 @@ export interface FitRow {
   fitted: boolean;
 }
 
+// One point of the supply's efficiency curve; estimated below 20% load.
+export interface EfficiencyPoint {
+  loadPercent: number;
+  efficiencyPercent: number;
+  estimated: boolean;
+}
+
 export interface BudgetResponse {
   trace: BudgetState[];
   viz?: Viz | null;
   matrix: FitRow[];
+  efficiencyCurve: EfficiencyPoint[];
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

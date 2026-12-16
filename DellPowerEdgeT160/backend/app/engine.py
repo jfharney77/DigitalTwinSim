@@ -294,6 +294,41 @@ def exposed_points(build: Build, *, mirror_degraded: bool = False) -> list[str]:
     return points
 
 
+#: The mirror member the script fails; the other one is then the single point.
+MIRROR_FAILED_DRIVE = 2
+
+
+def exposed_region_ids(
+    build: Build, *, mirror_degraded: bool = False,
+    failed_drive: int = MIRROR_FAILED_DRIVE,
+) -> list[str]:
+    """Where each of ``exposed_points`` sits on the map, in the same order
+    (DCI-231). The renderer rings these ids and never parses the names.
+
+    A lone boot drive is a 2.5-inch one, so it is the 2.5-inch cage; a
+    BOSS-N1 is a mirror itself and is never a single point.
+    """
+    survivor = 1 if failed_drive == 2 else 2
+    where = {
+        "power supply": PSU,
+        "processor": "cpu",
+        "boot drive": "cage-25",
+        "the surviving mirror drive": f"drive-{survivor}",
+        **{f"data drive {i}": f"drive-{i}" for i in range(1, build.data_drives + 1)},
+    }
+    return [where[name] for name in exposed_points(build, mirror_degraded=mirror_degraded)]
+
+
+def failed_region_ids(build: Build, phase: str) -> list[str]:
+    """The part that fails on this step, as a region id: empty on every
+    step but the two faults."""
+    if phase == "psufail":
+        return [PSU]
+    if phase == "drivefail":
+        return [f"drive-{MIRROR_FAILED_DRIVE if build.mirrored else 1}"]
+    return []
+
+
 # --- the year, as numbers, for any build -------------------------------------
 
 
@@ -397,6 +432,8 @@ def run(build: Build) -> list[dict]:
             server_state=state,
             exposed_single_points=len(exposed),
             exposed=exposed,
+            exposed_regions=exposed_region_ids(build, mirror_degraded=degraded),
+            failed_regions=failed_region_ids(build, row.phase),
             exposed_one_drive=one_drive,
             downtime_hours=unplanned + planned,
             unplanned_downtime_hours=unplanned,
@@ -470,6 +507,8 @@ def build_rows() -> list[BuildRow]:
             psu_fault_hours=after_psu,
             drive_fault_hours=total - after_psu,
             downtime_hours=total,
+            unplanned_downtime_hours=steps[-1]["unplanned_downtime_hours"],
+            planned_downtime_hours=steps[-1]["planned_downtime_hours"],
             year_kwh=year_kwh(build.psu, servers=2 if build.repair == "second-server" else 1),
             closet_headroom_c=by["closet"]["ambient_headroom_c"],
             closet_in_spec=by["closet"]["in_spec"],

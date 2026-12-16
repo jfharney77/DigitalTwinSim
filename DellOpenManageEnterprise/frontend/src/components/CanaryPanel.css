@@ -1,0 +1,24 @@
+/* What a canary can catch (CanaryPanel.tsx). Dell clean design: no dividers,
+   no highlighted text. Affected is a filled square, the canary an outline, so
+   neither relies on colour alone. */
+.canary-panel { margin-top: 24px; color: var(--dell-text); }
+.canary-panel h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.canary-panel h4 { margin: 16px 0 6px; font-size: 0.95rem; }
+.canary-lede { margin: 0 0 12px; color: var(--dell-muted); max-width: 72ch; }
+.canary-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 14px; align-items: flex-end; }
+.canary-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+.canary-result { font-size: 0.9rem; max-width: 80ch; }
+.canary-key { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 0.82rem; }
+.canary-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; border: 1px solid var(--dell-muted); }
+.canary-swatch.is-affected { background: rgba(217, 119, 6, 0.45); border-color: #d97706; }
+.canary-swatch.is-picked { border: 2px solid var(--dell-blue); }
+.canary-caption { margin: 8px 0 4px; font-size: 0.85rem; }
+.canary-grid { display: block; width: 100%; height: auto; }
+.canary-server { fill: var(--dell-surface); stroke: var(--dell-muted); stroke-width: 1; }
+.canary-server.is-affected { fill: rgba(217, 119, 6, 0.45); stroke: #d97706; }
+.canary-pick { fill: none; stroke: var(--dell-blue); stroke-width: 2.5; }
+.canary-letter { font-size: 10px; fill: var(--dell-text); }
+.canary-note { font-size: 0.8rem; color: var(--dell-muted); max-width: 80ch; margin: 6px 0; }
+.canary-table { border-collapse: collapse; font-size: 0.82rem; margin: 10px 0; }
+.canary-table th { text-align: left; font-weight: 600; color: var(--dell-muted); padding: 4px 16px 4px 0; }
+.canary-table td { padding: 4px 16px 4px 0; }

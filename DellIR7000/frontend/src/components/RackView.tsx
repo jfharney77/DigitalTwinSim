@@ -1,4 +1,5 @@
 import type { RackAnatomy, RackRegion, RegionKind } from "../types";
+import { HEAT_STRIP_HEIGHT, HeatLedger, type LedgerStep } from "./HeatLedger";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven loop floorplan renderer: draws whatever regions the backend
@@ -24,6 +25,7 @@ export function RackView({
   camera: tourCamera,
   regionLook,
   overlay,
+  ledger,
   leak,
 }: {
   anatomy: RackAnatomy;
@@ -39,6 +41,9 @@ export function RackView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
   overlay?: React.ReactNode;
+  // The step whose heat balance is drawn in a strip under the plant row
+  // (DCI-246). Left out (the tour, the anatomy page), the map keeps its size.
+  ledger?: LedgerStep | null;
   // Branch-leak trace only: the bay drawn red, and whether it is shut off.
   leak?: { bay: string; isolated: boolean } | null;
 }) {
@@ -63,14 +68,16 @@ export function RackView({
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: RackRegion) => r.x + MARGIN;
   const ry = (r: RackRegion) => r.y + MARGIN;
-  // The full view is W x (H + 4): the outline plus the orientation labels.
+  // The full view is W x (H + 4): the outline plus the orientation labels,
+  // and the heat strip's height when there is one.
+  const foot = 4 + (ledger ? HEAT_STRIP_HEIGHT : 0);
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
   const viewBox = camera
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
-        camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
+        camera.h + (2 * MARGIN + foot) * (camera.h / anatomy.height)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W} ${H + foot}`;
 
   return (
     <MapFrame map={a11yMap}>
@@ -189,6 +196,9 @@ export function RackView({
       >
         HEAT EXITS VIA FACILITY WATER
       </text>
+      {ledger && (
+        <HeatLedger step={ledger} anatomy={anatomy} margin={MARGIN} top={H + 4} />
+      )}
     </svg>
     </MapFrame>
   );

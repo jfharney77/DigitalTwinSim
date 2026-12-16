@@ -19,6 +19,7 @@ import { StackView } from "./components/StackView";
 import { StartupControls } from "./components/StartupControls";
 import { StartupCounters } from "./components/StartupCounters";
 import { ContextFitPanel } from "./components/ContextFitPanel";
+import { FleetPanel } from "./components/FleetPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -558,6 +559,11 @@ export function App() {
               ledger={ledger}
               contextFit={contextFit}
             />
+            {scenario === DEFAULT_SCENARIO &&
+              state?.phase === "download" &&
+              state.host === trace.find((s) => s.phase === "download")?.host && (
+                <FleetPanel />
+              )}
             {contextFit && (
               <ContextFitPanel
                 fit={contextFit}

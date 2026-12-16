@@ -428,6 +428,45 @@ def build_tour(anatomy: DeskAnatomy) -> Tour:
             trace_cursor=6,
             duration_ms=36_000,
         ),
+        # DCI-249: the numbers are app/usbc.py's; tests/test_usbc.py checks them.
+        TourStep(
+            id="the-cable-is-part-of-the-brick",
+            title="On USB-C, the cable is part of the brick",
+            script=L(
+                novice=(
+                    "There is another way to feed this computer: through "
+                    "the USB-C socket on the back, from a 100 watt adapter "
+                    "or a monitor. Then the cable matters too. An ordinary "
+                    "USB-C cable carries 3 amps, and the adapter will not "
+                    "push more through it, so 100 watts becomes 60 at most. "
+                    "The moment you are looking at needs 85. With an "
+                    "ordinary cable the supply would be about 27 watts "
+                    "short. With a cable made for 5 amps it fits, with "
+                    "about 11 watts spare. Nobody has published what the "
+                    "computer does when its supply is too small, so this "
+                    "tour only says how short it is."
+                ),
+                standard=(
+                    "The rear Type-C port can take the machine's power "
+                    "instead, and then the cable joins the budget. A USB-C "
+                    "source offers more than 3 A only over a cable marked "
+                    "for 5 A. On an ordinary cable a 100 W adapter stops at "
+                    "60 W, and this 85 W step is about 27 W short. On a 5 A "
+                    "cable at its allowed worst, the board gets about 96 W "
+                    "and has 11 W spare. What the machine does on a short "
+                    "supply is not published."
+                ),
+                expert=(
+                    "USB-C, 100 W source, 85 W load: 3 A cable 27 W short; "
+                    "5 A cable 11 W spare at worst-case IR drop, 20 V."
+                ),
+            ),
+            camera=whole_map(anatomy),
+            region_ids=["adapter", "dc-in"],
+            layer_reveal=_PARTS,
+            trace_cursor=6,
+            duration_ms=32_000,
+        ),
         TourStep(
             id="what-the-ceiling-bought",
             title="What the ceiling bought",

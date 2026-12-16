@@ -4,7 +4,9 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { BoxView } from "./components/BoxView";
+import { TemperatureStaircase } from "./components/TemperatureStaircase";
 import { ColdStartPanel } from "./components/ColdStartPanel";
+import { PumpStopPanel } from "./components/PumpStopPanel";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -57,7 +59,8 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const h = window.location.hash;
   // #scenario=weather opens on the step the weather panel replays.
-  if (h === "#scenario=weather") {
+  // #scenario=pump-stop opens there too: the panel starts from the hot step.
+  if (h === "#scenario=weather" || h === "#scenario=pump-stop") {
     const i = states.findIndex((s) => s.phase === "hotday");
     return i >= 0 ? i : null;
   }
@@ -101,6 +104,9 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
+  // Hover link between the map and the temperature staircase, both ways.
+  const [hoverRegion, setHoverRegion] = useState<string | null>(null);
+  const [stairRegion, setStairRegion] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
@@ -224,6 +230,16 @@ export function App() {
     const i = traceRef.current.findIndex((s) => s.phase === "preheat");
     if (i >= 0) setCursor(i);
   }, [stop]);
+
+  // Picking a day in the pump-stop panel jumps to the step it starts from.
+  const showPhase = useCallback(
+    (phase: string) => {
+      stop();
+      const i = traceRef.current.findIndex((s) => s.phase === phase);
+      if (i >= 0) setCursor(i);
+    },
+    [stop],
+  );
 
   // In-app hash changes (the use-case page's "Go deeper" buttons), the back
   // button, and a #step=/#phase= link typed into an open tab all change the
@@ -376,22 +392,35 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && (
-                <BoxView
-                  anatomy={anatomy}
-                  active={new Set(state?.activeRegions ?? [])}
-                  selected={regionId}
-                  onSelect={setRegionId}
-                  overlay={
-                    <FlowLayer
-                      paths={anatomy.flowPaths}
-                      state={state}
-                      trace={trace}
-                      offset={2.5}
+              <div className="box-and-stairs">
+                <div className="box-map">
+                  {anatomy && (
+                    <BoxView
+                      anatomy={anatomy}
+                      active={new Set(state?.activeRegions ?? [])}
+                      selected={stairRegion ?? regionId}
+                      onSelect={setRegionId}
+                      onHover={(id) => setHoverRegion(id)}
+                      overlay={
+                        <FlowLayer
+                          paths={anatomy.flowPaths}
+                          state={state}
+                          trace={trace}
+                          offset={2.5}
+                        />
+                      }
                     />
-                  }
-                />
-              )}
+                  )}
+                </div>
+                {state && (
+                  <TemperatureStaircase
+                    state={state}
+                    trace={trace}
+                    hoverRegion={hoverRegion}
+                    onHoverRegion={setStairRegion}
+                  />
+                )}
+              </div>
               {anatomy && (
                 <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
               )}
@@ -423,6 +452,7 @@ export function App() {
                 weather is the only place the heat can go. Click a block to
                 pin what it is; the full map lives under Inside the box.
               </div>
+              <PumpStopPanel onPhase={showPhase} />
               <ColdStartPanel onChange={showPreheat} />
               <WeatherPanel
                 choice={choice}

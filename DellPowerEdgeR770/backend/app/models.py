@@ -201,6 +201,25 @@ class ScenarioInfo(CamelModel):
     summary: str
 
 
+class TrainingCase(CamelModel):
+    """Memory training time for one build (``app/training.py``, DCI-260)."""
+
+    dimms: int
+    ranks_per_dimm: int
+    ranks_per_channel: int
+    full_seconds: int
+    saved_seconds: int  # saved results reused; needs unchanged memory
+
+
+class TrainingResponse(CamelModel):
+    basis: Literal["estimate"] = "estimate"
+    note: str
+    default_dimms: int
+    default_ranks: int
+    reboots_per_year: int
+    cases: list[TrainingCase]
+
+
 class RepairResponse(CamelModel):
     scenario: str
     trace: list[RepairState]

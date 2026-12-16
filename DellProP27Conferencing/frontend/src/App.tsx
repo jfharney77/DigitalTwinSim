@@ -3,6 +3,7 @@ import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { fetchAnatomy, fetchDesk, fetchScenarios, fetchTour } from "./api";
 import { NetworkPanel } from "./components/NetworkPanel";
+import { RoomPanel } from "./components/RoomPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -471,6 +472,7 @@ export function App() {
                 Click a block to pin what it is.
               </div>
             </div>
+            <RoomPanel />
           </div>
 
           <aside className="controls">

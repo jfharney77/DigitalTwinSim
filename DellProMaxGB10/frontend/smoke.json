@@ -28,10 +28,12 @@
       "name": "phase-split",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".memory-bars"
       ],
       "text": [
-        "The model is split across both boxes \u2014 half crosses the cable once"
+        "The model is split across both boxes \u2014 half crosses the cable once",
+        "71 GB of weights"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -44,10 +46,48 @@
       "name": "step-10",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".turn-strip"
       ],
       "text": [
-        "Decode \u2014 every token crosses the cable"
+        "Decode \u2014 every token crosses the cable",
+        "13.5 tokens/s",
+        "0.5 ms each way"
+      ]
+    },
+    {
+      "hash": "#phase=single",
+      "name": "turn-strip-single",
+      "svg": true,
+      "visible": [
+        ".turn-strip"
+      ],
+      "text": [
+        "54.6 tokens/s"
+      ]
+    },
+    {
+      "hash": "#phase=refused",
+      "name": "memory-bars-refused",
+      "svg": true,
+      "visible": [
+        ".memory-bars"
+      ],
+      "text": [
+        "141 GB asked for",
+        "21 GB over"
+      ]
+    },
+    {
+      "hash": "#step=8",
+      "name": "memory-bars-split",
+      "svg": true,
+      "visible": [
+        ".memory-bars"
+      ],
+      "text": [
+        "71 GB of weights, 49 GB free",
+        "70 GB of weights, 50 GB free"
       ]
     },
     {
