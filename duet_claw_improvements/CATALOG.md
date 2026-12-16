@@ -333,6 +333,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-358 | When SHARP pays and who gets it, in DellQuantumX800: an α–β–γ model of ring, recursive halving-doubling and in-network all-reduce turns the trace's flat 1,600 → 2,900 into a function of endpoints and message size (SHARP's edge is 2.0x on large buckets and 7 to 16x on 64 KiB ones at 512 to 4,096 endpoints), shows the twin's 1.81x fits only about 8 endpoints, and allocates the switches' limited aggregation trees by an exact search that beats "biggest job first" by 48 % in a three-job example (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-358-quantum-x800-allreduce-alpha-beta-and-sharp-allocation.md) |
 | DCI-359 | Which slot lets NvidiaConnectX8 reach 800 Gb/s: a PCIe Gen5 x16 link carries about 460 Gb/s of data, so the twin's 64 GB tensor takes about 1.11 s instead of 640 ms unless every link on the path is Gen6 x16 (about 890 Gb/s) or two Gen5 x16 links through the auxiliary connector (about 920 Gb/s) (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-359-connectx8-which-slot-reaches-800-gbps.md) |
 | DCI-360 | Open the tensor-core flash into a grid in the GPU twin: on each MMA step an R x C grid of multiply-accumulate cells where A's values march right and B's march down one cell a beat, so a 16 x 16 x 16 step takes 46 beats with the grid busy 34.8 % of them, and a double-buffered tile that streams four steps without refilling reaches 68.1 % (illustrative) | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-360-gpu-systolic-pe-grid-for-mma-steps.md) |
+| DCI-361 | Draw where iDRAC's 80 seconds go on DellIDRAC's BlockView: a boot ribbon under the block map with one segment per step as wide as its seconds and as tall as its watts (568 J to ready, the Lifecycle Controller step alone 25 s or 31 %), and the management NIC's address marked at 62 s, so the reader sees a plugged-in server cannot be reached for three quarters of iDRAC's boot | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-361-idrac-blockview-boot-ribbon.md) |
+| DCI-362 | Dell UltraSharp 49 Curved USB-C Hub Monitor (U4924DW) twin: one USB-C cable, two ways to spend its four pairs, so 5120 × 1440 at 60 Hz in 1.07 billion colours (about 13.9 Gb/s) takes all four DisplayPort lanes and leaves the hub, its 2.5 GbE port included, on USB 2.0 (about 0.3 Gb/s usable), while High Data Speed gives the hub its speed and the picture only room for 8-bit colour (about 11.1 Gb/s, 86 % of two lanes' 12.96) (estimates) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-362-ultrasharp-49-u4924dw-four-lanes-or-the-ethernet-port.md) |
+| DCI-363 | When DellPERC13's supercapacitor stops covering the save: a cell ageing model (capacitance fade and resistance growth whose pace doubles about every 6.8 °C and every 0.2 V) turns the twin's flat 70 % into a date, and charging only as high as the save needs keeps write-back on for about 15 years at a 40 °C pack, against 6.8 years charged to full voltage and 8.7 at the best fixed voltage, 2.45 V a cell (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-363-perc13-supercap-ageing-and-charge-voltage-policy.md) |
+| DCI-364 | Draw each pin's current on NvidiaGeForceRTX5090's CardView: six bars against the 9.2 A rating (7.82 A each when the contacts are even; 19.85 A on two and 1.80 A on four when they are not), each wire tinted by its I² heat (6.4 times the even share on the two hot wires, 2.2 times in total), and the card's one 46.92 A reading beside them, the same in both cases | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-364-rtx5090-cardview-pin-amps-and-wire-heat.md) |
+| DCI-365 | An exact-packing check for DellPowerEdgeR570: a pattern search shows first-fit decreasing is already optimal in all 36 scenarios (the inference fleet on 800 W needs 6 servers where the volume bound says 4, because one 380 W service fills each 650 W budget), so pin it as a test oracle and show the volume bound beside the count | Other | P2 | Proposed | S | 2026-12-16 | [spec](DCI-365-r570-exact-packing-oracle.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -390,10 +395,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 360 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 365 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 206
-Approved and 10 Proposed (DCI-351 to DCI-360, waiting on John). Nothing is
+Approved and 15 Proposed (DCI-351 to DCI-365, waiting on John). Nothing is
 Suspended or Declined.
 
 ## Next to build
@@ -721,6 +726,11 @@ built at once.
 - **DCI-358 (Proposed, needs John's approval):** look for NVIDIA's Q3400 latency and SHARP v4 aggregation limits, write `DellQuantumX800/docs/spec_collective.md` with Lemmas 1 and 2 and an independent `tools/collective_tables.py`, then `collective.py` with the table, the exact allocator beside greedy, and the derived SHARP ratio with its unit and (p, n) named.
 - **DCI-359 (Proposed, needs John's approval):** read the ConnectX-8 manual's PCIe and Auxiliary Card Kit pages and Dell's XE9780 and XE9680 guides, then `pcie.py` with 460 / 890 / 920 Gb/s and 1,111 ms at Gen5 x16 pinned and an optional `slot` query that leaves today's golden byte-identical.
 - **DCI-360 (Proposed, needs John's approval):** write `GPU/frontend/src/systolic.ts` with beats 22 / 46 / 94 / 78 and busy 36.4 / 34.8 / 68.1 / 82.1 % pinned, then `SystolicPanel` shown only on MMA steps, with the beat driven from `App.tsx`'s dwell and no engine change.
+- **DCI-361 (Proposed, needs John's approval):** write `DellIDRAC/frontend/src/bootRibbon.ts` with Vitest cases pinned to the bring-up trace (13 segments, widths 1 / 2 / 3 / 4 / 8 / 6 / 6 / 25 / 7 / 6 / 6 / 6 / 6 s, 568 J to ready, reachable at 62 s, ready at 80 s), then `BootRibbon` under the page's `BlockView` with the illustrative label.
+- **DCI-362 (Proposed, needs John's approval):** re-read the U4924DW page live and its User's Guide (USB-C Prioritization, timing table, colour depth, DSC), then `new_twin.py DellUltraSharp49 --template DellUltraSharp52` with `link.py` pinning 462.1 MHz, 11.09 / 13.86 Gb/s and 25.92 / 12.96 Gb/s.
+- **DCI-363 (Proposed, needs John's approval):** look for the H975i pack's cells, voltage and learn cycle and a real 2.7 V EDLC life curve, write `DellPERC13/docs/spec_pack_ageing.md` and an independent `tools/pack_tables.py`, then `pack.py` pinning 787 / 649 / 522 / 406 J, 2.13 V and the 40 °C row (6.8 / 8.5 / 7.6 / 15.4 years) with the golden trace unchanged.
+- **DCI-364 (Proposed, needs John's approval):** write `NvidiaGeForceRTX5090/frontend/src/pinGlyphs.ts` with Vitest cases (7.82 × 6; 19.85, 19.85, 1.80 × 4; tint 6.44; reading 46.92 A in both), then `PinCurrentPanel` and the wire tint in `CardView` behind an optional prop.
+- **DCI-365 (Proposed, needs John's approval):** add `tests/exact_packing.py` and `test_packing_optimal.py` to DellPowerEdgeR570 (FFD equals the optimum on all 36 scenarios; the 6, 6, 5, 4, 3, 2, 2, 2 counterexample gives 4 against 3), then the additive `volume_bound` on `Outcome`.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -728,6 +738,43 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+
+- **2026-12-16 08:00 ET slot, seventy-third batch (DCI-361 to DCI-365).**
+  Started from the channel because the scheduled 8:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. John's only message in the channel's
+  last 30 is his approval of all unbuilt items (applied in `8245d8f`); it
+  came before DCI-351 to DCI-365 existed, so those stay Proposed. DCI-106 is
+  still first to build. New, all Proposed: DCI-361 (Visual, DellIDRAC
+  `BlockView`; per-step seconds and watts read from `engine.py`'s literals,
+  energy and shares computed here; the head imports DCI-058's uncommitted
+  `memhistory.py`), DCI-362 (New product, UltraSharp 49 U4924DW, dell.com
+  US page read through a stored copy retrieved 2026-12-16: $1,499.99 with
+  Add to Cart, 5120 x 1440 at 60 Hz, 1.07 billion colours, USB-C DP 1.4
+  Alt Mode with 90 W, a 10 Gb/s data-only upstream port, 2.5G RJ45, KVM,
+  45 W operating; Dell KB 000131273 through a stored copy retrieved
+  2026-10-25 for "USB 2.0 or USB 3.0 with USB-C Prioritization set to High
+  Data Speed"; the KB 000210712 usage guide did not load; CVT-RB2 timing
+  and USB 2.0 throughput are estimates), DCI-363 (Intelligence, Deep
+  reasoning, DellPERC13 supercapacitor ageing and charge-voltage policy;
+  every table figure from a scratch prototype of the stated formulas with
+  estimated constants, which reproduce the twin's 800 J and 70 % to within
+  2 % and 4 points), DCI-364 (Visual, NvidiaGeForceRTX5090 `CardView`,
+  per-pin amps from the engine's `sharing_table()`, heat ratios derived)
+  and DCI-365 (Other, DellPowerEdgeR570; the twin's engine and presets run
+  unchanged in a scratch copy, an exact pattern search found FFD optimal in
+  all 36 scenarios). Considered and dropped: the Dell Pro Slim QCS1250
+  (dell.com US page read: $1,415.00 but "Sold Out", and the same 180 W
+  Bronze / 360 W Platinum supplies as DCI-257's Pro Tower), the Dell 75 4K
+  Interactive Touch Monitor P7524QT (dell.com US page says "Unavailable"),
+  a PowerEdge R570 "FFD wastes servers" item (it does not, which became
+  DCI-365), and a DellPowerEdgeM9825 warm-water item (DCI-204 covers its
+  limits). None of the five duplicates an existing item,
+  `TWIN_IMPROVEMENTS.md`, the improvement specs, the GPU twin's own specs or
+  `future_enhancements/`. 365 items: 53 Implemented, 91 In progress, 206
+  Approved, 15 Proposed.
 
 - **2026-12-16 04:00 ET slot, seventy-second batch (DCI-356 to DCI-360).**
   Started from the channel because the scheduled 4:45 AM run could not
