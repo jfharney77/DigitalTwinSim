@@ -6,12 +6,13 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { StackView } from "./components/StackView";
+import { WavePanel } from "./components/WavePanel";
 import { CloudControls } from "./components/CloudControls";
 import { CloudCounters } from "./components/CloudCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
-import type { CloudAnatomy, CloudState, } from "./types";
+import type { CloudAnatomy, CloudState, HostStrip } from "./types";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
@@ -84,6 +85,7 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
+  const [hostStrip, setHostStrip] = useState<HostStrip | null>(null);
   const [error, setError] = useState<string | null>(null);
   const level = useLevel();
   const [tour, setTour] = useState<TourResponse | null>(null);
@@ -366,12 +368,16 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  hostStrip={state?.phase === "switch" ? hostStrip : null}
                 />
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {state?.phase === "switch" && (
+                <WavePanel level={level} onStrip={setHostStrip} />
               )}
               <TraceViz
                 viz={viz}

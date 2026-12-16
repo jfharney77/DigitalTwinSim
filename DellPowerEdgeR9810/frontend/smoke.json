@@ -57,6 +57,24 @@
       }
     },
     {
+      "hash": "#phase=run",
+      "name": "yardstick",
+      "svg": true,
+      "visible": [
+        ".yardstick-panel svg"
+      ],
+      "text": [
+        "What the zero is worth depends on sharing",
+        "accesses that cross",
+        "Pinning can remove the private part and never the shared part."
+      ],
+      "play": {
+        "click": "button:text-is('Independent VMs')",
+        "watch": ".yardstick-readout",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=9",
       "name": "step-9",
       "svg": true,

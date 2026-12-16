@@ -7,6 +7,7 @@ import {
   fetchVerify,
 } from "./api";
 import { BlindWindowPanel } from "./components/BlindWindowPanel";
+import { ChallengePanel } from "./components/ChallengePanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -107,6 +108,8 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
+  // Regions the TI-089 panel asks the map to mark.
+  const [reach, setReach] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
@@ -375,6 +378,7 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  reach={reach}
                 />
               )}
               {state && (
@@ -403,6 +407,7 @@ export function App() {
                 locations are Dell&apos;s. Click a block to pin what it is;
                 the full tour lives under Guided tour.
               </div>
+              <ChallengePanel onReach={setReach} />
             </div>
           </div>
 

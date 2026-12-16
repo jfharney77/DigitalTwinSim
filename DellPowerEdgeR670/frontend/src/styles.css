@@ -623,3 +623,14 @@ select:hover {
 .svc-build { margin-top: 10px; }
 .svc-build h3 { font-size: 0.95rem; margin: 6px 0 2px; }
 .svc-action { margin: 0 0 4px; font-size: 0.85rem; }
+
+/* The data-placement switch above the lane map table. */
+.lane-placement {
+  margin-bottom: 12px;
+}
+.lane-placement button:disabled {
+  opacity: 0.45;
+}
+.lane-placement-result {
+  margin: 6px 0 0;
+}

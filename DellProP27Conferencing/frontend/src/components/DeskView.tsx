@@ -42,6 +42,27 @@ const EDGE_COLOR: Record<string, string> = {
   power: "#c98a4f",
 };
 
+// The wired network's route from the Ethernet adapter to each computer, as the
+// connectors (and, for the adapter itself, the hub) it runs over.
+const NETWORK_COLOR = "#7fd18b";
+const NETWORK_ROUTE: Record<string, string[]> = {
+  laptop: [
+    "usb-hub|ethernet", "kvm|usb-hub", "usbc-up|kvm",
+    "cable-usbc|usbc-up", "laptop|cable-usbc",
+  ],
+  desktop: [
+    "usb-hub|ethernet", "kvm|usb-hub", "usbb-up|kvm",
+    "cable-usbb|usbb-up", "desktop|cable-usbb",
+  ],
+};
+
+export interface NetworkDrawing {
+  // The computer the wired network reaches right now, if either.
+  owner: string | null;
+  // Text under a computer's box.
+  captions: Record<string, string>;
+}
+
 function connectors(anatomy: DeskAnatomy) {
   const byId = new Map(anatomy.regions.map((r) => [r.id, r]));
   const out: { a: DeskRegion; b: DeskRegion; path: string }[] = [];
@@ -93,6 +114,7 @@ export function DeskView({
   owners,
   regionText,
   tags,
+  network,
 }: {
   anatomy: DeskAnatomy;
   active?: Set<string>;
@@ -109,6 +131,8 @@ export function DeskView({
   owners?: Record<string, string>;
   regionText?: Record<string, string>;
   tags?: Record<string, string>;
+  // Scenario only: draws the wired network and names each computer's network.
+  network?: NetworkDrawing;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -184,6 +208,11 @@ export function DeskView({
         const p = ends(a, b);
         const ghost =
           regionLook && (regionLook(a.id).opacity < 0.5 || regionLook(b.id).opacity < 0.5);
+        const wired =
+          !!network?.owner &&
+          NETWORK_ROUTE[network.owner].some(
+            (k) => k === `${a.id}|${b.id}` || k === `${b.id}|${a.id}`,
+          );
         return (
           <line
             key={`${a.id}-${b.id}`}
@@ -192,9 +221,9 @@ export function DeskView({
             y1={p.y1 + MARGIN}
             x2={p.x2 + MARGIN}
             y2={p.y2 + MARGIN}
-            stroke={live ? EDGE_COLOR[path] : "#2a3648"}
-            strokeWidth={live ? 0.45 : 0.2}
-            strokeDasharray={live ? undefined : "0.8 0.6"}
+            stroke={wired ? NETWORK_COLOR : live ? EDGE_COLOR[path] : "#2a3648"}
+            strokeWidth={wired ? 0.8 : live ? 0.45 : 0.2}
+            strokeDasharray={live || wired ? undefined : "0.8 0.6"}
             opacity={ghost ? 0.25 : 1}
           />
         );
@@ -287,6 +316,22 @@ export function DeskView({
           </g>
         );
       })}
+      {network &&
+        anatomy.regions
+          .filter((r) => network.captions[r.id])
+          .map((r) => (
+            <text
+              key={`net-${r.id}`}
+              className="network-caption"
+              x={rx(r)}
+              y={ry(r) + r.h + 2.2}
+              fill={network.owner === r.id ? NETWORK_COLOR : "#8494aa"}
+              fontSize={1.5}
+              letterSpacing={0.1}
+            >
+              {network.captions[r.id]}
+            </text>
+          ))}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         TWO COMPUTERS, ONE DESK
       </text>

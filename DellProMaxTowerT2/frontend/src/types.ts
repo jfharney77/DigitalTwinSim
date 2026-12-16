@@ -153,3 +153,55 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// What spare supply headroom costs (GET /api/energy).
+export interface CurvePoint {
+  dcWatts: number;
+  efficiencyPercent: number;
+  efficiencyHighPercent: number;
+  certified: boolean;
+}
+
+export interface EnergyRow {
+  psuId: string;
+  psuName: string;
+  psuRatingWatts: number;
+  fits: boolean;
+  overBudgetWatts: number;
+  reference: boolean;
+  idleLoadPercent: number;
+  idleWallWatts: number | null;
+  loadWallWatts: number | null;
+  annualKwh: number | null;
+  idleDiffWatts: number | null;
+  loadDiffWatts: number | null;
+  annualDiffKwh: number | null;
+  largestCard: { id: string; name: string; boardWatts: number } | null;
+  curve: CurvePoint[];
+}
+
+export interface EnergyOption {
+  id: string;
+  name: string;
+  watts: number;
+}
+
+export interface EnergyResponse {
+  cpuId: string;
+  gpuId: string;
+  idleDcWatts: number;
+  loadDcWatts: number;
+  cpus: EnergyOption[];
+  gpus: EnergyOption[];
+  rows: EnergyRow[];
+  idleGap: {
+    smallPsuId: string;
+    largePsuId: string;
+    watts: number;
+    lowWatts: number;
+    highWatts: number;
+  } | null;
+  title: string;
+  intro: string;
+  notes: string;
+}

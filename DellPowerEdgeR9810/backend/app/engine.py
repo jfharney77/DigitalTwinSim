@@ -33,7 +33,15 @@ from fractions import Fraction
 from twinkit import numa
 
 from .leveling import L
-from .models import PlacementState, SncMode, SncResponse, SncState, SncWhatIf
+from .models import (
+    PlacementState,
+    SncMode,
+    SncResponse,
+    SncState,
+    SncWhatIf,
+    YardstickPreset,
+    YardstickResponse,
+)
 
 FANS = [f"fan-{i}" for i in range(1, 7)]
 DIMMS = ["dimm-a", "dimm-b", "dimm-c", "dimm-d"]
@@ -107,7 +115,10 @@ def migrate(running_on: list[int], sockets: int, every: int = MIGRATE_EVERY) -> 
 
 
 def cross_socket_accesses_m(
-    running_on: list[int], first_touched_on: list[int], sockets: int
+    running_on: list[int],
+    first_touched_on: list[int],
+    sockets: int,
+    shared_permille: int = SHARED_PERMILLE,
 ) -> int:
     """Memory accesses per second (millions) whose thread and page are on
     different sockets.
@@ -118,12 +129,12 @@ def cross_socket_accesses_m(
     on some other socket."""
     # The shares are ``twinkit.numa``'s spread rule (DCI-220), one thread
     # at a time: a thread that has moved finds its private memory far.
-    shared = Fraction(ACCESSES_PER_THREAD_M * SHARED_PERMILLE // 1000, ACCESSES_PER_THREAD_M)
+    shared = Fraction(shared_permille, 1000)
     total = 0
     for now, home in zip(running_on, first_touched_on):
         shares = numa.first_touch_shares(sockets, shared, migrated=int(now != home))
-        total += int(shares[numa.FAR] * ACCESSES_PER_THREAD_M)
-    return total
+        total += shares[numa.FAR] * ACCESSES_PER_THREAD_M
+    return int(total)
 
 
 def workload_ledger(sockets: int, *, running: bool, migrated: bool) -> tuple[int, int]:
@@ -950,11 +961,13 @@ def snc_off_latency(domains: int, far_percent: int = FAR_DOMAIN_PERCENT) -> floa
     return domain_latency(numa.interleaved_shares(domains)[numa.FAR], far_percent)
 
 
-def domain_cross_share(domains: int, migrated: Fraction) -> Fraction:
+def domain_cross_share(
+    domains: int, migrated: Fraction, shared_permille: int = SHARED_PERMILLE
+) -> Fraction:
     """The share of accesses that leave the thread's own domain when a share
     ``migrated`` of the threads has moved."""
     return numa.first_touch_shares(
-        domains, Fraction(SHARED_PERMILLE, 1000), migrated
+        domains, Fraction(shared_permille, 1000), migrated
     )[numa.FAR]
 
 
@@ -1071,6 +1084,123 @@ def snc() -> SncResponse:
                 "SNC modes to confirm; r_d illustrative. SNC on: x far, SNC off: "
                 "(k-1)/k far. Break-even at migration (k-1)/k. Uniform interleave "
                 "assumed; L3 effects ignored."
+            ),
+        ),
+    )
+
+
+# --- what the zero is worth (TI-115) -----------------------------------------
+# The two-socket yardstick with its two illustrative choices opened up: how
+# much of the data all the threads share, and how many threads have moved.
+
+#: Slider positions, in thousandths, for both the shared and migrated shares.
+YARDSTICK_PERMILLES = list(range(0, 1001, 50))
+#: Estimates, not measurements: (id, shared thousandths).
+PRESET_SHARED_PERMILLE = {"vms": 50, "mixed": 400, "buffer-pool": SHARED_PERMILLE}
+
+
+def yardstick(shared_permille: int, migrated_permille: int) -> tuple[Fraction, Fraction]:
+    """The share of accesses that cross a socket, on one socket and on
+    ``CF_SOCKETS`` sockets. On two that is ``s/2 + (1 - s) x m``; on one it
+    is zero whatever the workload."""
+    for value in (shared_permille, migrated_permille):
+        if not 0 <= value <= 1000:
+            raise ValueError(f"{value} is not between 0 and 1000 thousandths")
+    migrated = Fraction(migrated_permille, 1000)
+    one, two = (
+        Fraction(domain_cross_share(sockets, migrated, shared_permille))
+        for sockets in (SOCKETS, CF_SOCKETS)
+    )
+    return one, two
+
+
+def yardstick_presets() -> list[YardstickPreset]:
+    text = {
+        "vms": ("Independent VMs", L(
+            novice=(
+                "Many small virtual computers on one server, each minding its "
+                "own data. Very little is shared between them. An estimate."
+            ),
+            standard=(
+                "Virtual machines that each keep to their own memory; a little "
+                "is shared through the host. An estimate."
+            ),
+            expert="Near-private working sets. Estimate.",
+        )),
+        "mixed": ("Mixed", L(
+            novice=(
+                "Several kinds of program at once. Some read the same data and "
+                "some do not. This figure is an estimate."
+            ),
+            standard="Some services share data and some do not. An estimate.",
+            expert="Blended estate. Estimate.",
+        )),
+        "buffer-pool": ("Shared buffer pool", L(
+            novice=(
+                "A database whose workers all read one big shared store of "
+                "data held in memory. An estimate, and the one the trace uses."
+            ),
+            standard=(
+                "A database whose threads work out of one buffer pool. An "
+                "estimate, and the figure the trace uses."
+            ),
+            expert="Buffer-pool dominated; the trace's value. Estimate.",
+        )),
+    }
+    return [
+        YardstickPreset(
+            id=key,
+            label=text[key][0],
+            shared_percent=permille // 10,
+            summary=text[key][1],
+        )
+        for key, permille in PRESET_SHARED_PERMILLE.items()
+    ]
+
+
+def yardstick_response() -> YardstickResponse:
+    grid = [
+        [yardstick(s, m) for s in YARDSTICK_PERMILLES] for m in YARDSTICK_PERMILLES
+    ]
+    return YardstickResponse(
+        shared_percents=[s // 10 for s in YARDSTICK_PERMILLES],
+        migrated_percents=[m // 10 for m in YARDSTICK_PERMILLES],
+        one_socket_percent=[[float(100 * one) for one, _ in row] for row in grid],
+        two_socket_percent=[[float(100 * two) for _, two in row] for row in grid],
+        default_shared_percent=SHARED_PERMILLE // 10,
+        default_migrated_percent=MIGRATED_PERCENT,
+        presets=yardstick_presets(),
+        pinning=L(
+            novice=(
+                "Keeping each program's threads next to their own memory, "
+                "called pinning, can get rid of the crossings for data a "
+                "program keeps to itself. It can never get rid of the "
+                "crossings for data they all share."
+            ),
+            standard=(
+                "Pinning can remove the private part and never the shared part."
+            ),
+            expert="Pinning zeroes (1-s)m; s/2 remains.",
+        ),
+        note=L(
+            novice=(
+                "The chart counts how many reads travel to the other processor. "
+                "It does not say how much slower the server gets. The sharing "
+                "figures and the workload are made up for illustration. The "
+                "sum assumes shared data is spread evenly over both processors, "
+                "and it ignores the processor's own fast stores, called caches, "
+                "which would keep many shared reads from making the trip."
+            ),
+            standard=(
+                "This is the share of accesses that cross, not a slowdown: the "
+                "cost of a remote access is deliberately not quantified. Thread "
+                "count, access rate and the presets are illustrative. The model "
+                "spreads shared pages evenly over the sockets and ignores "
+                "caches, which keep many shared reads off the link."
+            ),
+            expert=(
+                "Cross share, not slowdown. Even shared-page spread, no caches. "
+                "Inputs illustrative."
             ),
         ),
     )

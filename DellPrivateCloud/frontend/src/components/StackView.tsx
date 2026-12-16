@@ -1,4 +1,4 @@
-import type { CloudAnatomy, CloudRegion, RegionKind } from "../types";
+import type { CloudAnatomy, CloudRegion, HostStrip, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven stack renderer: draws whatever regions the backend sends, so
@@ -34,6 +34,7 @@ export function StackView({
   onHover,
   camera: tourCamera,
   regionLook,
+  hostStrip,
 }: {
   anatomy: CloudAnatomy;
   active?: Set<string>;
@@ -46,6 +47,8 @@ export function StackView({
   // exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // The wave planner's hosts, drawn inside the compute pool at the switch.
+  hostStrip?: HostStrip | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -205,6 +208,11 @@ export function StackView({
           </g>
         );
       })}
+      {hostStrip &&
+        anatomy.regions
+          .filter((r) => r.kind === "compute")
+          .map((r) => <Hosts key="hosts" {...hostStrip} x={rx(r)} y={ry(r)} w={r.w} h={r.h} />)}
+
       {/* Orientation: what is decoupled from what. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         ONE CONTROL PLANE ↑
@@ -221,5 +229,34 @@ export function StackView({
       </text>
     </svg>
     </MapFrame>
+  );
+}
+
+// One cell per server, 16 to a row, filling the compute block under its label.
+// Colour and a letter both name the hypervisor, so neither has to carry it alone.
+function Hosts({ old, moved, fresh, x, y, w, h }: HostStrip & {
+  x: number; y: number; w: number; h: number;
+}) {
+  const total = old + moved + fresh;
+  const cols = 16;
+  const rows = Math.max(3, Math.ceil(total / cols));
+  const cw = (w - 2) / cols;
+  const ch = (h - 4.4) / rows;
+  return (
+    <g className="hoststrip" pointerEvents="none" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => {
+        const on = i < old ? "old" : i < old + moved ? "moved" : "fresh";
+        const cx = x + 1 + (i % cols) * cw;
+        const cy = y + 3.6 + Math.floor(i / cols) * ch;
+        return (
+          <g key={i} className={`host host-${on}`}>
+            <rect x={cx + 0.12} y={cy + 0.12} width={cw - 0.24} height={ch - 0.24} rx={0.2} />
+            <text x={cx + cw / 2} y={cy + ch / 2 + 0.36} textAnchor="middle" fontSize={1.05}>
+              {on === "old" ? "V" : "N"}
+            </text>
+          </g>
+        );
+      })}
+    </g>
   );
 }

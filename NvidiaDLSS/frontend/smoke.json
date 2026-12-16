@@ -47,8 +47,30 @@
       ],
       "text": [
         "The cost: input is read 59 times a second, not 236",
-        "59 Hz / 236 Hz"
+        "59 Hz / 236 Hz",
+        "The comparison you can act on is with generation off",
+        "Every frame generation setting, side by side",
+        "4X (this step)",
+        "6X shows 4 more frames a second than 4X and reads input 19 fewer times"
       ]
+    },
+    {
+      "hash": "#phase=upscale",
+      "name": "ladder-scene-picker",
+      "svg": true,
+      "visible": [
+        ".ladder table"
+      ],
+      "text": [
+        "Off (this step)",
+        "the card could render 73 at this setting",
+        "panel limit; 56 with no limit"
+      ],
+      "play": {
+        "click": "button:text-is('28 ms scene')",
+        "watch": ".ladder",
+        "times": 1
+      }
     },
     {
       "hash": "#phase=display",

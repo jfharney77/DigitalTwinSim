@@ -37,6 +37,28 @@
       "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
     },
     {
+      "hash": "#scenario=port-down",
+      "name": "port-down",
+      "svg": true,
+      "visible": [".phase", ".scenario-picker", ".repair-rows"],
+      "text": ["One port down", "Eight ports up, the job is exchanging data between servers"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#scenario=port-down&step=3",
+      "name": "port-down-rerouted",
+      "svg": true,
+      "visible": [".detour-path", ".region-down", ".link-down", ".repair-rows"],
+      "text": ["Fixed split: GPU 6's port carries two shares", "cross-server phase time (healthy = 1)", "7 of 8", "0 of 4"]
+    },
+    {
+      "hash": "#scenario=port-down&phase=resplit",
+      "name": "port-down-resplit",
+      "svg": true,
+      "visible": [".detour-path", ".region-down"],
+      "text": ["8/7 as long", "1.14"]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

@@ -219,5 +219,37 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/",
+  "label": "NVIDIA Technical Blog: NVIDIA Jetson Orin Nano Developer Kit gets a \"Super\" boost",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Llama 3.2 3B 27.7 and 43.07 tokens/s, original and Super",
+   "MAXN is selected with nvpmodel -m 2; no 25 W benchmark is given",
+   "memory 8 GB 128-bit LPDDR5, 102 GB/s (the post's text also says up from 65 GB/s, its table says 68)"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://yuvrajsingh.io/posts/jetson-nano-super-benchmark-non-reasoning/",
+  "label": "Yuvraj Singh: Tiny LLM Benchmark, Jetson Orin Nano Super 8GB (May 29, 2026; third party)",
+  "publisher": "yuvrajsingh.io",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "llama.cpp, Llama 3.2 1B Q4_K_M: 32.3 / 47.1 / 51.9 tokens/s at 15 W / 25 W / MAXN SUPER",
+   "llama.cpp, Gemma 3 1B Q4_K_M: 28.1 / 40.8 / 44.3 tokens/s",
+   "some sub-360M models run faster at 25 W than at MAXN SUPER",
+   "the post lists the 25 W GPU clock as about 820 MHz, not the 918 MHz of NVIDIA's table",
+   "no Llama 3.2 3B figure"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
  }
 ]

@@ -9,7 +9,8 @@ from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 _STORE = order(20, 2, "rc5", 2, 1)
-_AI = order(20, 2, "rc6", 2, 2)
+_AI = order(20, 2, "rc6", 2, 2, "aligned")
+_AI_STRIPED = order(20, 2, "rc6", 2, 2, "striped")
 _DB = order(16, 0, "rc5", 2, 1)
 
 USE_CASES: list[UseCase] = [
@@ -54,7 +55,7 @@ USE_CASES: list[UseCase] = [
     UseCase(
         id="two-nic-ai-data-node",
         title="A two-NIC AI data node",
-        summary="A second OCP card on the other processor: twice the network and nothing crosses.",
+        summary="A card on each processor, each serving its own drives: twice the network and nothing crosses.",
         narrative=[
             L(
                 novice=(
@@ -67,16 +68,19 @@ USE_CASES: list[UseCase] = [
             ),
             L(
                 novice=(
-                    f"Each card sends its own processor's drives' data, so "
-                    f"nothing crosses, and the node can send "
-                    f"{_AI.network_ceiling_gbps:.0f} gigabytes a second at most."
+                    f"The software has to make each card send its own "
+                    f"processor's drives' data. Then nothing crosses, and the "
+                    f"node can send {_AI.network_ceiling_gbps:.0f} gigabytes a "
+                    f"second at most. With the data spread over every drive, "
+                    f"{_AI_STRIPED.cross_socket_gbps:.0f} of those would cross."
                 ),
                 standard=(
                     f"{_AI.network_ceiling_gbps:.0f} GB/s of network, "
-                    f"{_AI.cross_socket_gbps:.0f} GB/s across UPI with socket-local "
-                    f"placement; {_AI.lanes_demand} of {_AI.lanes_supply} lanes."
+                    f"{_AI.cross_socket_gbps:.0f} GB/s across UPI with socket-aligned "
+                    f"placement ({_AI_STRIPED.cross_socket_gbps:.0f} GB/s if the data "
+                    f"is striped); {_AI.lanes_demand} of {_AI.lanes_supply} lanes."
                 ),
-                expert=f"{_AI.served_gbps:.0f} GB/s, 0 cross, {_AI.lanes_demand}/176 lanes.",
+                expert=f"{_AI.served_gbps:.0f} GB/s, 0 cross aligned ({_AI_STRIPED.cross_socket_gbps:.0f} striped), {_AI.lanes_demand}/176 lanes.",
             ),
         ],
         config=[
@@ -86,7 +90,8 @@ USE_CASES: list[UseCase] = [
         ],
         outcomes=[
             Stat(label="Network ceiling", value=f"{_AI.network_ceiling_gbps:.0f} GB/s"),
-            Stat(label="Crosses UPI", value=f"{_AI.cross_socket_gbps:.0f} GB/s"),
+            Stat(label="Crosses UPI, aligned", value=f"{_AI.cross_socket_gbps:.0f} GB/s"),
+            Stat(label="Crosses UPI, striped", value=f"{_AI_STRIPED.cross_socket_gbps:.0f} GB/s"),
         ],
     ),
     UseCase(

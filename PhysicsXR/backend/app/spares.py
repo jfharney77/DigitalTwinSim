@@ -38,7 +38,7 @@ from pydantic import Field
 from twinkit.models import CamelModel
 
 from .constants import value as C
-from .engine import effective_psu_w, fan_wall, simulate
+from .engine import effective_psu_w, fan_wall, on_a_full_battery, simulate
 from .models import Constant, Scenario, SimEvent, SimState
 
 Part = Literal["fan", "psu", "drive"]
@@ -463,6 +463,8 @@ def settled(scenario: Scenario, filter_months: float | None = None,
     if filter_months is not None:
         env = env.model_copy(update={"filter_months": filter_months})
     trace, _, summary = simulate(scenario.model_copy(update={
+        # Wear, not battery runtime: a DC build settles on a full supply.
+        "config": on_a_full_battery(scenario.config),
         "environment": env, "events": list(events or []), "warm_start": False,
         "duration_s": int(C("warm_start_settle_seconds")),
     }))
@@ -572,6 +574,19 @@ def psu_degraded(scenario: Scenario, base: Settled, short: Settled,
             modelled=True, shutdown=True, shutdown_reason=short.shutdown_reason,
             work_lost_pct=100.0, day_cost=round(costs.server_day_value, 2),
             text=f"With one supply out the server is dark ({short.shutdown_reason}).",
+        )
+    if scenario.config.feed == "dc48":
+        # The sag floor is AC arithmetic; a battery has no feed to sag.
+        extra = short.ac_power_w - base.ac_power_w
+        lost = max(0.0, short.work_lost_pct - base.work_lost_pct)
+        return Degraded(
+            modelled=True, extra_wall_w=round(extra, 1),
+            work_lost_pct=round(lost, 1),
+            day_cost=round(_day_cost(extra, lost, costs), 2),
+            text=(
+                f"With one supply out the other carries the load ({extra:+.1f} W "
+                "at its input), from the same battery and cable."
+            ),
         )
     psu_w = effective_psu_w(scenario.config)
     healthy = sag_floor_pct(base.ac_power_w, base.alive_psus, psu_w)

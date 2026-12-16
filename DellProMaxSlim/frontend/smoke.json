@@ -47,6 +47,25 @@
       }
     },
     {
+      "hash": "#supply=260",
+      "name": "supply-260",
+      "svg": true,
+      "visible": [
+        ".slim-supply",
+        ".tw-turbo svg"
+      ],
+      "text": [
+        "On the 260 W unit the label does bind",
+        "not on the US configurator",
+        "headroom under 260 W"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 7
+      }
+    },
+    {
       "hash": "#step=6",
       "name": "step-6",
       "svg": true,

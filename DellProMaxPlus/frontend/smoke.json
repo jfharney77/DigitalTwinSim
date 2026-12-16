@@ -58,8 +58,8 @@
       "hash": "#components",
       "name": "components",
       "svg": true,
-      "visible": [".cat-card", ".cat-index button"],
-      "text": ["Categories", "Discrete NPU card", "Host processor"],
+      "visible": [".cat-card", ".cat-index button", ".fit-table tbody tr"],
+      "text": ["Categories", "Discrete NPU card", "Host processor", "Does the model fit?", "67.5 GB, does not fit"],
       "play": { "click": ".cat-index button >> nth=2", "watch": ".cat-map .mini", "times": 1 }
     },
     {

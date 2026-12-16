@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  BufferResponse,
   CatalogCategory,
   FabricAnatomy,
   FabricResponse,
@@ -46,5 +47,12 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// Every mix of senders comes back at once; only the burst length is asked for.
+export async function fetchBuffer(burstMs: number): Promise<BufferResponse> {
+  const r = await apiFetch(url("/buffer", `&burst_ms=${burstMs}`));
+  if (!r.ok) throw new Error(`buffer ${r.status}`);
   return r.json();
 }

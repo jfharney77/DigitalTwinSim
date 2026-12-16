@@ -12,6 +12,11 @@ const PHASE_LABEL: Record<OnboardPhase, string> = {
   quarantine: "one device refused",
   replace: "failed unit swapped",
   recovered: "replacement trusted",
+  looking: "asking for an owner",
+  waiting: "one device waiting",
+  registered: "voucher loaded",
+  proving: "late device proving identity",
+  claimed: "late device claimed",
 };
 
 // One clock format for the header strip, the tour aside and this panel, so
@@ -41,7 +46,9 @@ export function OnboardCounters({
   stepCount: number;
 }) {
   // Failure-scenario traces carry per-device fields; the happy path does not.
-  const isFailure = state?.endpointTrust !== undefined;
+  const isVoucher = state?.centralActions !== undefined;
+  const isFailure = state?.endpointTrust !== undefined && !isVoucher;
+  const waiting = state?.waitingEndpoints?.length ?? 0;
   const quarantined = state?.failedEndpoints?.length ?? 0;
   const trusted = Object.values(state?.endpointTrust ?? {}).filter(Boolean)
     .length;
@@ -60,7 +67,30 @@ export function OnboardCounters({
         <span>operator actions</span>
         <span>{state ? state.operatorActions : 0}</span>
       </div>
-      {isFailure && state ? (
+      {isVoucher && state ? (
+        <>
+          <div className="stat">
+            <span>waiting for an owner</span>
+            <span>{waiting} / 4</span>
+          </div>
+          <div className="stat">
+            <span>{waiting > 0 ? "asking for (illustrative)" : "asked for (illustrative)"}</span>
+            <span>{elapsed(state.waitingSeconds ?? 0).replace("t+", "")}</span>
+          </div>
+          <div className="stat">
+            <span>devices trusted</span>
+            <span>{trusted} / 4</span>
+          </div>
+          <div className="stat">
+            <span>software delivered to</span>
+            <span>{state.deployedTo?.length ?? 0} / 4</span>
+          </div>
+          <div className="stat">
+            <span>central actions</span>
+            <span>{state.centralActions}</span>
+          </div>
+        </>
+      ) : isFailure && state ? (
         <>
           <div className={quarantined > 0 ? "stat stat-failed" : "stat"}>
             <span>quarantined</span>
@@ -97,6 +127,13 @@ export function OnboardCounters({
         <span>elapsed (typical)</span>
         <span>{state ? elapsed(state.elapsedSeconds) : "t+0 s"}</span>
       </div>
+      {isVoucher && (
+        <div className="mini" style={{ marginTop: 8 }}>
+          Central actions counts what head office had to do while this site was
+          being brought up. It is separate from operator actions, which stays
+          at 1. Nothing is quarantined and nothing goes back.
+        </div>
+      )}
       {isFailure && (
         <div className="mini" style={{ marginTop: 8 }}>
           Trust is counted per device here. Software is only ever delivered

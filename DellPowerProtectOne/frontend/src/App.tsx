@@ -10,6 +10,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { PlatformView } from "./components/PlatformView";
 import { PolicyControls } from "./components/PolicyControls";
 import { WindowPanel } from "./components/WindowPanel";
+import { RetentionStrip } from "./components/RetentionStrip";
 import { PolicyCounters } from "./components/PolicyCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -419,6 +420,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {state?.phase === "change" && <RetentionStrip level={level} />}
               {state?.phase === "update" && <WindowPanel level={level} />}
               <TraceViz
                 viz={viz}

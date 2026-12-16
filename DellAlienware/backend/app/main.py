@@ -22,7 +22,7 @@ from .diagnostics import (
     simulate_charge_diagnostics,
     walk_adapters,
 )
-from .engine import analyze, simulate
+from .engine import SESSION_MIN, analyze, hybrid_table, simulate
 from .labs import EXPLAINS, LABS, LABS_BY_ID, Explain, grade_scenario
 from .leveling import leveled, leveled_all
 from .models import (
@@ -136,7 +136,7 @@ def post_simulate(
             ),
             level,
         )
-    trace = simulate(profile, adapter, scenario)
+    trace = simulate(profile, adapter, scenario, session_min=SESSION_MIN)
     return leveled(
         SimulateResponse(
             profile=profile,
@@ -145,6 +145,7 @@ def post_simulate(
             summary=analyze(profile, adapter, scenario, trace),
             trace=trace,
             viz=viz_for(trace),
+            hybrid_table=hybrid_table(profile, scenario),
         ),
         level,
     )

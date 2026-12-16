@@ -41,11 +41,11 @@ from __future__ import annotations
 from .leveling import L
 from .models import InferenceState
 
-# A 109-billion-parameter model with weights quantized to roughly four bits
-# per parameter (Dell's brief: "up to 120B (with MXINT4)"). 61 GB is this
-# twin's arithmetic, not a published file size. This is the number that
-# decides whether the machine can run
-# the model at all, and it is a memory-capacity number, not a speed one.
+# A 109-billion-parameter model with weights stored at about 4.5 bits each
+# (fit.py: an assumption; 61 GB is 4.48 bits). 61 GB is this twin's estimate,
+# not a published file size. This is the number that decides whether the
+# machine can run the model at all, and it is a memory-capacity number, not a
+# speed one.
 MODEL_GB = 61
 
 # Phases in which tokens are actually being generated. During these, the

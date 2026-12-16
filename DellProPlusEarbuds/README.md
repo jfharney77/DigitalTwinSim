@@ -25,8 +25,14 @@ Each is a test in `backend/tests/`. The counts are computed by the engine's stat
 - **Arbitration is a function** (`arbitrate`): it never returns more than one host, a call outranks media whoever was first, and between equals the host already heard keeps the audio. The table on the page is computed by it.
 - **The uplink is open exactly while a call is answered.** The listening mode exists only while the earbuds are in the ears, and changing it moves no audio.
 - **The heavy path on the map is one path** from the heard host to the speakers, through exactly one radio path.
-- **No battery or codec figure is in the trace.**
+- **No battery figure is in the trace**, and no codec figure.
 - The shared trace, tour, leveling and viz invariants (`twinkit.testing`, `twinkit.viz`), a pinned digest of the default trace, and the tour question on the beat before the signature step.
+
+## The battery planner
+
+`backend/app/battery.py`, `GET /api/battery?media_h=&call_h=`, and the panel on the day page (`#battery`). Dell's 8 h playback and 5 h talk are one battery drained at two rates, both with ANC on, so a day uses `media_h/8 + call_h/5` of one earbud charge and an hour of calls costs 1.6 h of music. It is a separate sum: the trace and `GET /api/day` are unchanged.
+
+The twin's assumptions, shown with the result: drain is linear; a spell in the case gives back at most Dell's quick charge (5 minutes for 1 h of playback, 1/8 of a charge) however long it lasts; the case has charge; idle time costs nothing. Dell's figures are "up to", so results are upper bounds, and a real cell is not linear near empty and ages. The panel repeats the sum in `frontend/src/batteryPlan.ts` so the sliders work on the static site; `backend/tests/test_battery.py` and `npm test` hold the two together.
 
 ## What is sourced, what is the twin's, and what is not published
 
@@ -39,7 +45,7 @@ Read on 2026-12-05; `sources.json` marks each as opened. In detail: the User's G
 - The pinch controls: single pinch answers, double pinch ends, a two-second hold cycles ANC on, off and transparency, a double pinch on both earbuds is multi-device toggling.
 - Microsoft Teams Open Office and Zoom certification, with Dell's footnote; Adaptive ANC and Enhanced transparency; an AI-powered microphone that filters background noise; IP54; ear tips XS to L.
 - Dell Display and Peripheral Manager (Windows), the Dell Audio app, and the Dell Device Management Console.
-- Battery, shown in the catalog and the map's stats only: up to 8 h playback and 5 h talk for the earbuds alone. With the case Dell's two documents differ (32 h and 15 h in the guide, 33 h and 16.5 h on the product page), and the catalog says so.
+- Battery, shown in the catalog, the map's stats and the planner: up to 8 h playback and 5 h talk for the earbuds alone, both with ANC on; 5 minutes in the case for 1 h of playback. Dell's datasheet, read on 2026-12-12 from a reseller's copy, gives the same and under 2 h to a full charge. With the case Dell's two documents differ (32 h and 15 h in the guide, 33 h and 16.5 h on the product page), and the catalog says so.
 
 **The twin's own model, labelled as such wherever it appears:**
 
@@ -48,13 +54,13 @@ Read on 2026-12-05; `sources.json` marks each as opened. In detail: the User's G
 - That the receiver's link counts as one of the two simultaneous connections.
 - The hosts (laptop, phone, desk PC, two at home), the day, and every time on the clock are illustrative.
 
-**Not published on any page read, and not stated by the twin:** audio codecs, microphone count, full charge time, ANC attenuation, battery life with ANC off, the receiver's radio, what happens on a ninth pairing, what the multi-device toggling gesture does in detail, and launch date.
+**Not published on any page read, and not stated by the twin:** audio codecs, microphone count, ANC attenuation, battery life with ANC off, the receiver's radio, what happens on a ninth pairing, what the multi-device toggling gesture does in detail, and launch date.
 
 **Could not be read:** Dell's launch blog post now redirects to the blog index, and the datasheet PDF returned 403. The spec's claim from the blog that the noise model was trained on more than 500 million noise samples is therefore left out, as is the word "pre-paired".
 
 ## What the model does not capture
 
-No battery, no radio physics (range, interference, latency), no codec or audio quality, no switching time, no in-ear detection, and no fleet. The spec's phase list `active, switch, active` is spelled `media, switch, call, resume`, because a trace may not visit a phase twice.
+No battery in the trace, no radio physics (range, interference, latency), no codec or audio quality, no switching time, no in-ear detection, and no fleet. The spec's phase list `active, switch, active` is spelled `media, switch, call, resume`, because a trace may not visit a phase twice.
 
 ## Photographs
 

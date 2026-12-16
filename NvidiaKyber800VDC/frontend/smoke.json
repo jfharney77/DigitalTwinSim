@@ -260,6 +260,48 @@
         "316.5 kW",
         "8.54 MJ"
       ]
+    },
+    {
+      "hash": "#fault",
+      "name": "dc-fault",
+      "svg": true,
+      "visible": [
+        ".fault-chart-current svg",
+        ".fault-chart-volts svg",
+        ".fault-mark-sscb",
+        ".fault-selectivity"
+      ],
+      "text": [
+        "A short circuit on the 800 V bus",
+        "400 A/µs",
+        "3 of 3",
+        "53 A²s",
+        "Whose numbers these are"
+      ],
+      "play": {
+        "click": ".fault-ride button:nth-of-type(3)",
+        "watch": ".fault-racks-down",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#fault/sscb",
+      "name": "dc-fault-solid-state",
+      "svg": true,
+      "visible": [
+        ".fault-chart-current svg",
+        ".fault-verdict"
+      ],
+      "text": [
+        "0 of 3",
+        "branch opens alone",
+        "row opens too"
+      ],
+      "play": {
+        "click": ".fault-inductance button:nth-of-type(3)",
+        "watch": ".fault-slope",
+        "times": 1
+      }
     }
   ]
 }

@@ -67,6 +67,24 @@ export function unfilledRects(cells: Cell[]): { x: number; w: number }[] {
     .map((c) => ({ x: c.x + c.w * c.fill, w: c.w * (1 - c.fill) }));
 }
 
+/**
+ * The share of each cell that the power cap took: from what the instance
+ * delivers up to what it would have delivered at full clock.
+ */
+export function lostRects(
+  region: SmBlock,
+  delivered: number,
+  lost: number,
+  size: number,
+): { x: number; w: number }[] {
+  if (lost <= 0) return [];
+  const full = cellsFor(region, delivered + lost, size);
+  const got = cellsFor(region, delivered, size);
+  return full
+    .map((c, k) => ({ x: c.x + c.w * got[k].fill, w: c.w * (c.fill - got[k].fill) }))
+    .filter((r) => r.w > 1e-9);
+}
+
 export interface LaneWork {
   /** Instance phases, instance 1 first. */
   phases: readonly string[];
@@ -145,6 +163,7 @@ export function laneClause(
   cfDelivered: number,
   idleElsewhere: number,
   ownIdle: number,
+  lost = 0,
 ): string {
   const who = `instance ${idx}`;
   if (phase === "none") return `${who} not created`;
@@ -158,7 +177,8 @@ export function laneClause(
     return c;
   }
   let s = `${who} delivers ${delivered} of ${demand} asked`;
-  const queued = demand - delivered;
+  if (lost > 0) s += `; ${lost} lost to the GPU's power cap`;
+  const queued = demand - delivered - lost;
   if (queued > 0) {
     s += `; ${queued} queued`;
     if (idleElsewhere > 0) s += `; ${idleElsewhere} idle units elsewhere it cannot use`;
@@ -199,6 +219,9 @@ export interface LaneMarks {
   hatched: Rect[];
   /** Idle units the hatching shows; 0 when nothing is hatched. */
   idle: number;
+  /** Units the power cap took, and the cell parts that show them. */
+  lost: number;
+  lostCells: Rect[];
   /** A faulted or reset instance: its cells are empty and crossed. */
   crossed: boolean;
   /** The demand bar, drawn only while work is queued. */
@@ -225,10 +248,17 @@ const WALL_W = 0.5;
 export function wallMarks(
   sm: readonly (SmLane | null)[],
   bandRight: readonly number[],
-  work: Omit<LaneWork, "sizes"> & { cfDelivered: readonly number[] },
+  work: Omit<LaneWork, "sizes"> & {
+    cfDelivered: readonly number[];
+    /** The clock the GPU runs at, 0..1, and what that cost each lane. */
+    clockFactor?: number;
+    lost?: readonly number[];
+  },
 ): LaneMarks[] {
   const sizes = sm.map((r) => (r ? sizeOf(r) : 0));
-  const idle = idleUnits({ ...work, sizes });
+  // Capacity the lower clock took is not idle: nobody could be lent it.
+  const clock = work.clockFactor ?? 1;
+  const idle = idleUnits({ ...work, sizes: sizes.map((s) => s * clock) });
   const out: LaneMarks[] = [];
   sm.forEach((r, i) => {
     const phase = work.phases[i];
@@ -260,6 +290,8 @@ export function wallMarks(
       filled: crossed ? [] : filledRects(cells).map(row),
       hatched: idle[i] > 0 ? unfilledRects(cells).map(row) : [],
       idle: idle[i],
+      lost: work.lost?.[i] ?? 0,
+      lostCells: lostRects(r, delivered, work.lost?.[i] ?? 0, size).map(row),
       crossed,
       queue:
         // Only work that is running can queue behind the instance's edge.
@@ -292,7 +324,7 @@ export function wallSentence(marks: readonly LaneMarks[]): string {
   const idleAll = marks.reduce((n, m) => n + m.idle, 0);
   return marks
     .map((m) =>
-      laneClause(m.idx, m.phase, m.demand, m.delivered, m.cfDelivered, idleAll - m.idle, m.idle),
+      laneClause(m.idx, m.phase, m.demand, m.delivered, m.cfDelivered, idleAll - m.idle, m.idle, m.lost),
     )
     .join(". ");
 }

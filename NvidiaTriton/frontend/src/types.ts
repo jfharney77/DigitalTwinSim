@@ -385,3 +385,29 @@ export interface GenerateResponse {
   kv: KvRun[];
   strips: SlotStrip[];
 }
+
+// Inputs of different shapes (backend/app/shapes.py).
+export interface ShapeRow {
+  id: string;
+  name: string;
+  description: string;
+  paddedLength: number | null;
+  paddingFactor: number;
+  requestsServed: number;
+  requestsDropped: number;
+  executions: number;
+  meanBatch: number;
+  gpuUs: number;
+  p99Us: number;
+  batches: { lengths: number[]; reason: string }[];
+}
+
+export interface ShapesResponse {
+  title: string;
+  intro: string;
+  rule: string;
+  remedies: { name: string; text: string }[];
+  costNote: string;
+  shapeLengths: number[];
+  rows: ShapeRow[];
+}

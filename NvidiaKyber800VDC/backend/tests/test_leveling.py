@@ -10,6 +10,7 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
+from app.fault_presets import fault_response
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.scenarios import simulate_rectifier_trips
@@ -24,6 +25,9 @@ from app.leveling import (
     variant_for,
 )
 from app.models import PowerPathResponse
+
+# The fault page (TI-044) writes its prose per request.
+fault_response()
 
 # Registration happens at import time, but the engine builds its states in
 # the function body, so the trace has to be constructed once before the

@@ -9,6 +9,8 @@ import { ServerView } from "./components/ServerView";
 import { ServiceControls } from "./components/ServiceControls";
 import { ServiceCounters } from "./components/ServiceCounters";
 import { ChecksTable } from "./components/ChecksTable";
+import { PsuPage } from "./components/PsuPage";
+import { ScenarioPicker } from "./components/ScenarioPicker";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -42,6 +44,11 @@ const PAGE_HASH: Record<Page, string> = {
 function tourStepFromHash(): string | null {
   const m = window.location.hash.match(/^#tour\/([a-z0-9-]+)$/i);
   return m ? m[1] : null;
+}
+
+// #scenario=psu-fails[&step=N] shows the other repair on the service page.
+function scenarioFromHash(): string {
+  return /^#scenario=psu-fails(&|$)/.test(window.location.hash) ? "psu-fails" : "baseline";
 }
 
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
@@ -91,6 +98,7 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  const [scenario, setScenario] = useState(scenarioFromHash);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -184,6 +192,9 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const next = scenarioFromHash();
+      setScenario(next);
+      if (next !== "baseline") stop();
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -201,6 +212,17 @@ export function App() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
+
+  const picker = (
+    <ScenarioPicker
+      value={scenario}
+      onChange={(id) => {
+        stop();
+        setScenario(id);
+        window.location.hash = id === "baseline" ? "" : `scenario=${id}`;
+      }}
+    />
+  );
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -241,7 +263,7 @@ export function App() {
             Guided tour
           </button>
         </nav>
-        {page === "service" && (
+        {page === "service" && scenario === "baseline" && (
           <span className="sub">
             {state
               ? `${state.label} · hot-aisle entries ${state.rear.hotAisleEntries} rear-I/O, ${state.cold.hotAisleEntries} cold-aisle`
@@ -316,9 +338,14 @@ export function App() {
         </div>
       )}
 
-      {page === "service" && (
+      {page === "service" && scenario === "psu-fails" && (
+        <PsuPage anatomy={anatomy} picker={picker} />
+      )}
+
+      {page === "service" && scenario === "baseline" && (
         <>
           <div className="an-hero">
+            {picker}
             <h2>{intro?.title ?? ""}</h2>
             <p>{intro?.body ?? ""}</p>
             <button

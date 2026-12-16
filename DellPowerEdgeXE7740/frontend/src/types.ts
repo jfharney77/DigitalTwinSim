@@ -30,6 +30,29 @@ export interface ServerRegion {
   h: number;
   description: string;
   photo: Photo | null;
+  // The processor a slot (or the processor itself) is attached to.
+  processor: 0 | 1 | null;
+}
+
+export interface JobPlacement {
+  cards: number;
+  slots: number[];
+  samePairs: number;
+  crossPairs: number;
+  dellSlots: number[];
+  dellSamePairs: number;
+  dellCrossPairs: number;
+}
+
+export interface Wiring {
+  caption: string;
+  unknown: string;
+  populations: {
+    population: PopulationId;
+    samePairs: number;
+    crossPairs: number;
+    jobs: JobPlacement[];
+  }[];
 }
 
 export interface ZoneBox {
@@ -76,6 +99,7 @@ export interface ServerAnatomy {
   regions: ServerRegion[];
   zones: ZoneBox[];
   populations: Population[];
+  wiring: Wiring | null;
   stats: Stat[];
   sources: SourceLink[];
   overview: string;

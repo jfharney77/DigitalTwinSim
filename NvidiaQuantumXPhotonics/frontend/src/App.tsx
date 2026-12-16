@@ -7,10 +7,12 @@ import {
   fetchScenarios,
   fetchTour,
   fetchCounterfactual,
+  fetchDiagnosis,
 } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { DiagnosisPanel } from "./components/DiagnosisPanel";
 import { LightpathView } from "./components/LightpathView";
 import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
 import type { Counterfactual } from "./types";
@@ -21,7 +23,13 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Arithmetic, SwitchAnatomy, LightState, Scenario } from "./types";
+import type {
+  Arithmetic,
+  DiagnosisResponse,
+  SwitchAnatomy,
+  LightState,
+  Scenario,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -54,17 +62,38 @@ function tourStepFromHash(): string | null {
 }
 
 const HEALTHY = "healthy";
+// TI-067: the fault-finding scenario and the cause it starts with.
+const HUNT = "one-port-dark";
+const DEFAULT_CAUSE = "connector";
+
+// The hash that names a trace.
+function scenarioHash(scenario: string, cause: string): string {
+  if (scenario === HEALTHY) return "";
+  const c = scenario === HUNT && cause !== DEFAULT_CAUSE ? `&cause=${cause}` : "";
+  return `scenario=${scenario}${c}`;
+}
 
 // #step=N / #phase=<name> deep-links start playback at a chosen step, and
 // #scenario=<id> picks the trace. They compose with "&" in any order
 // (#scenario=laser-source-fails&phase=servicecall). All of them fall through
 // pageFromHash() and land on the default page.
-function simHash(): { scenario: string; step: number | null; phase: string | null } {
-  const out = { scenario: HEALTHY, step: null as number | null, phase: null as string | null };
+function simHash(): {
+  scenario: string;
+  cause: string;
+  step: number | null;
+  phase: string | null;
+} {
+  const out = {
+    scenario: HEALTHY,
+    cause: DEFAULT_CAUSE,
+    step: null as number | null,
+    phase: null as string | null,
+  };
   for (const part of window.location.hash.replace(/^#/, "").split("&")) {
-    const m = part.match(/^(scenario|step|phase)=([a-z0-9_-]+)$/i);
+    const m = part.match(/^(scenario|cause|step|phase)=([a-z0-9_-]+)$/i);
     if (!m) continue;
     if (m[1] === "scenario") out.scenario = m[2];
+    else if (m[1] === "cause") out.cause = m[2];
     else if (m[1] === "step" && /^\d+$/.test(m[2])) out.step = Number(m[2]);
     else if (m[1] === "phase") out.phase = m[2];
   }
@@ -93,6 +122,11 @@ export function App() {
   const [notice, setNotice] = useState<string | null>(null);
   const scenarioRef = useRef(scenario);
   scenarioRef.current = scenario;
+  const [cause, setCause] = useState<string>(() => simHash().cause);
+  const causeRef = useRef(cause);
+  causeRef.current = cause;
+  const [diagnosis, setDiagnosis] = useState<DiagnosisResponse | null>(null);
+  const hunting = scenario === HUNT;
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
@@ -100,7 +134,7 @@ export function App() {
     // that was playing: its link is put back in the address bar.
     const want =
       page === "fabric" && scenarioRef.current !== HEALTHY
-        ? `scenario=${scenarioRef.current}`
+        ? scenarioHash(scenarioRef.current, causeRef.current)
         : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
@@ -151,7 +185,9 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchLightpath(scenario), fetchScenarios()])
+    // Only the hunt takes a cause, and its default is sent as none.
+    const sent = scenario === HUNT && cause !== DEFAULT_CAUSE ? cause : "";
+    Promise.all([fetchAnatomy(), fetchLightpath(scenario, sent), fetchScenarios()])
       .then(([an, po, sc]) => {
         setAnatomy(an);
         setTrace(po.trace);
@@ -169,6 +205,11 @@ export function App() {
       .catch((e) => {
         // A scenario id the backend does not know (a mistyped deep link):
         // say so and fall back to the happy path.
+        if (sent && String(e).includes("404")) {
+          setNotice(`There is no cause called "${sent}". Showing the first one.`);
+          setCause(DEFAULT_CAUSE);
+          return;
+        }
         if (scenario !== HEALTHY && String(e).includes("404")) {
           setNotice(`There is no scenario called "${scenario}". Showing the happy path.`);
           setScenario(HEALTHY);
@@ -176,7 +217,14 @@ export function App() {
         }
         setError(String(e));
       });
-  }, [level, scenario]);
+  }, [level, scenario, cause]);
+
+  useEffect(() => {
+    if (!hunting) return;
+    fetchDiagnosis()
+      .then(setDiagnosis)
+      .catch((e) => setError(String(e)));
+  }, [level, hunting]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -247,16 +295,21 @@ export function App() {
       setPage(pageFromHash());
       // A scenario change resets the cursor and lets the fetch above apply
       // any #step=/#phase= that came with it.
-      const wanted = simHash().scenario;
+      const { scenario: wanted, cause: wantedCause } = simHash();
       const onSim = !/^#(anatomy|components|usecases|tour|compare)/.test(
         window.location.hash,
       );
-      if (onSim && wanted !== scenarioRef.current) {
+      if (
+        onSim &&
+        (wanted !== scenarioRef.current ||
+          (wanted === HUNT && wantedCause !== causeRef.current))
+      ) {
         stop();
         setNotice(null);
         setCursor(0);
         hashApplied.current = false;
         setScenario(wanted);
+        setCause(wantedCause);
         return;
       }
       const start = initialStepFromHash(traceRef.current);
@@ -279,7 +332,10 @@ export function App() {
   }, [page, scenario, stop]);
 
   const pickScenario = useCallback((id: string) => {
-    window.location.hash = id === HEALTHY ? "" : `scenario=${id}`;
+    window.location.hash = scenarioHash(id, DEFAULT_CAUSE);
+  }, []);
+  const pickCause = useCallback((id: string) => {
+    window.location.hash = scenarioHash(HUNT, id);
   }, []);
   const activeScenario = scenarios.find((s) => s.id === scenario) ?? null;
   const failing = scenario !== HEALTHY;
@@ -501,9 +557,14 @@ export function App() {
                       </a>
                     </span>
                   ))}
-                  . Timings, and what the ports do while the module is out,
-                  are this twin's reading.
+                  .{" "}
+                  {hunting
+                    ? "The procedure, the port drawn and the timings are this twin's reading."
+                    : "Timings, and what the ports do while the module is out, are this twin's reading."}
                 </div>
+              )}
+              {hunting && diagnosis && (
+                <DiagnosisPanel diagnosis={diagnosis} cause={cause} stepIndex={cursor} />
               )}
               <TraceViz
                 viz={viz}
@@ -514,7 +575,13 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              {failing ? (
+              {hunting ? (
+                <div className="mini an-hint">
+                  Highlighted blocks are where the technician is working, not
+                  where the fault is. The ASIC package and the liquid loop
+                  never light: nothing in this procedure opens the box.
+                </div>
+              ) : failing ? (
                 <div className="mini an-hint">
                   Highlighted blocks are the parts this step involves. In
                   this scenario they stay on the faceplate side of the map:
@@ -542,6 +609,9 @@ export function App() {
               scenarios={scenarios}
               scenario={scenario}
               onScenario={pickScenario}
+              causes={hunting ? (diagnosis?.causes ?? []) : []}
+              cause={cause}
+              onCause={pickCause}
               speed={speed}
               running={running}
               done={done}
@@ -560,6 +630,11 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
               failing={failing}
+              hunt={
+                hunting
+                  ? { verdict: diagnosis?.causes.find((c) => c.id === cause)?.verdict ?? "" }
+                  : undefined
+              }
               note={activeScenario?.telemetryNote ?? ""}
             />
             {selectedRegion && (

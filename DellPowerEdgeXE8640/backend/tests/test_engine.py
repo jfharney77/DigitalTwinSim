@@ -7,8 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.anatomy import ANATOMY
-from app.engine import (MAX_ALTITUDE_M, PSU_USABLE_W, SCENARIO_ID,
-                        inlet_limit_c, simulate)
+from app.engine import (AIR_DENSITY_KG_M3, MAX_ALTITUDE_M, PSU_USABLE_W,
+                        SCENARIO_ID, air_density, inlet_limit_c, simulate)
 from app.main import app as api
 from twinkit.testing import (TraceProfile, assert_deterministic,
                              assert_engine_is_pure, assert_trace_invariants)
@@ -54,10 +54,46 @@ def test_the_inlet_limit_falls_one_degree_per_300_m_above_900_m(metres, limit):
     assert all(s.inlet_limit_c == limit for s in simulate(altitude_m=metres))
 
 
-def test_altitude_moves_nothing_but_the_limit():
-    drop = {"inlet_limit_c", "altitude_m"}
+def test_altitude_moves_the_limit_and_the_air_but_no_watt():
+    drop = {"inlet_limit_c", "altitude_m", "airflow_cfm",
+            "air_rise_at_sea_level_flow_k"}
     assert ([s.model_dump(exclude=drop) for s in simulate(0)]
             == [s.model_dump(exclude=drop) for s in simulate(1500)])
+
+
+def test_air_density_follows_the_isa_pressure_formula():
+    assert air_density(0) == AIR_DENSITY_KG_M3
+    # ISA pressure at 3,048 m (10,000 ft) is about 69.7 kPa of 101.325.
+    assert air_density(3048) / air_density(0) == pytest.approx(0.688, abs=0.001)
+
+
+@pytest.mark.parametrize("scenario", RUNS)
+def test_at_3048_m_the_same_heat_needs_1_45_times_the_air(scenario):
+    low, high = simulate(0, scenario), simulate(MAX_ALTITUDE_M, scenario)
+    ratio = air_density(0) / air_density(MAX_ALTITUDE_M)
+    assert ratio == pytest.approx(1.45, abs=0.01)
+    for lo, hi in zip(low, high):
+        assert hi.air_watts == lo.air_watts, lo.label
+        # CFM is a whole number, so a few-watt step cannot hold two decimals.
+        assert abs(hi.airflow_cfm - lo.airflow_cfm * ratio) <= 1.3, lo.label
+        if lo.air_watts >= 500:
+            assert hi.airflow_cfm / lo.airflow_cfm == pytest.approx(1.45, abs=0.01)
+        if lo.air_watts:
+            assert lo.air_rise_at_sea_level_flow_k == 15.0
+            assert hi.air_rise_at_sea_level_flow_k == 21.8
+        else:
+            assert hi.air_rise_at_sea_level_flow_k == 0.0
+
+
+@pytest.mark.parametrize("scenario", RUNS)
+def test_the_air_volume_rises_with_altitude(scenario):
+    runs = [simulate(m, scenario) for m in range(0, MAX_ALTITUDE_M + 1, 254)]
+    for below, above in zip(runs, runs[1:]):
+        for a, b in zip(below, above):
+            assert b.air_watts == a.air_watts
+            assert b.airflow_cfm >= a.airflow_cfm
+            if a.air_watts >= 500:
+                assert b.airflow_cfm > a.airflow_cfm, a.label
 
 
 def test_full_load_figures():
@@ -68,7 +104,8 @@ def test_full_load_figures():
     assert full.gpu_watts == 4 * 700
     assert full.it_watts == 4850
     assert round(full.it_watts / full.psu_usable_watts, 2) == 0.58
-    assert 570 <= full.airflow_cfm <= 610
+    assert full.airflow_cfm == 593
+    assert simulate(MAX_ALTITUDE_M)[-1].airflow_cfm == 862
 
 
 def test_the_pumps_start_before_the_gpus_draw_power():

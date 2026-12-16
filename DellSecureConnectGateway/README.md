@@ -67,7 +67,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8086` (override with `API_TARGET`).
   Trace endpoint is `GET /api/support` returning `SupportResponse`; also
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
-  `/api/health`, `/api/coverage`, `/api/storm`. Pages: `/` (the fault's
+  `/api/health`, `/api/coverage`, `/api/storm`, `/api/scenarios`. Pages: `/` (the fault's
   life), `#anatomy`, `#components`, `#usecases`, `#tour`, `#tour/<stepId>`,
   `#scenario=alert-storm`, `#approval/<coverage>/<day-HHMM>[/<timeout>]`, and
   `#phase=<name>` / `#step=N` deep links.
@@ -214,6 +214,29 @@ No product photos ship. Tour signature step: `opened-from-the-inside`.
 ## Photos
 
 None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## A drive fails while the gateway restarts (`app/restart.py`, TI-052)
+
+`GET /api/support?scenario=drive-fails-during-gateway-restart&transport=trap|redfish&outage=<seconds>`,
+listed by `/api/scenarios`; UI `#scenario=drive-fails-during-gateway-restart&transport=...&outage=...`.
+`outage` is how long the gateway stays away after the drive fails (default 480).
+The usual trace is unchanged; the line about the two transports on its fault
+step comes from `/api/scenarios`, not from the trace.
+
+A trap is unacknowledged, so any outage loses it. A Redfish event is retried 3
+times, 30 s apart (Dell defaults), so 90 s is delivered and 91 s is lost. After a
+loss the twin shows the next monthly periodic collection and no case: Dell says
+analysing a collection can open one, not that it would for a lost alert. So the
+loss may turn out to be a delay.
+
+Estimates: a 10-minute restart with the drive failing 2 minutes in, each attempt
+failing at once, the event being dropped after the last retry, 15 days to the
+next collection. No Dell document found says iDRAC can send acknowledged SNMP
+informs, so there is no third transport. The retry defaults and the collection
+schedule were read through fetch summaries on 2026-12-12. A search summary of
+Dell KB 000190637 says alerts generated during an upgrade from SupportAssist
+Enterprise are not processed; the article itself returned 404 and nothing relies
+on it.
 
 ## The alert storm (`app/storm.py`, DCI-169)
 

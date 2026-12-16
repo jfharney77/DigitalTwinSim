@@ -4,7 +4,7 @@
   "label": "Intel — ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide, rev. 2.1a (ATX 3.1), November 2023: Table 3-6 sense-pin limits, 9.2 A per power pin, 75 W slot and 600 W connector, 7.0 A per 8-pin contact (opened 2026-11-25; reproduces PCIe CEM 5.1, which is not public and was not read)",
   "publisher": "cdrdv2-public.intel.com",
   "howRead": "opened",
-  "dateAccessed": "2026-12-11",
+  "dateAccessed": "2026-12-12",
   "supports": [
    "sense-pin table (Table 3-6)",
    "9.2 A per power pin",
@@ -13,11 +13,16 @@
    "supply configures the sense pins",
    "16 AWG on all twelve pins",
    "30 K rise at 9.2 A",
-   "contact resistance under 6 mOhm, within 50% of the group average"
+   "contact resistance under 6 mOhm, within 50% of the group average",
+   "Table 3-1: card excursion limits",
+   "Table 3-3: supply excursions (200% 100 us, 180% 1 ms, 160% 10 ms, 120% 100 ms)",
+   "sustained power is a 1 s average",
+   "55 A RMS over 1 s on the 600 W connector"
   ],
   "citedIn": [
    "backend/app/anatomy.py",
-   "backend/app/scenarios.py"
+   "backend/app/scenarios.py",
+   "backend/app/psu.py"
   ]
  },
  {
@@ -126,7 +131,8 @@
    "peaks up to 900 W at 10 µs resolution"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/psu.py"
   ]
  },
  {
@@ -210,6 +216,21 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.slashgear.com/1902896/rtx-5090-how-much-power-can-pull-nvidia-geforce-gpu",
+  "label": "SlashGear — Igor's Lab's RTX 5090 figures: 738 W for up to 10 ms, 901.1 W under 1 ms (opened 2026-12-12)",
+  "publisher": "slashgear.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "901.1 W under 1 ms",
+   "738 W for up to 10 ms"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py",
+   "backend/app/psu.py"
   ]
  }
 ]

@@ -69,6 +69,21 @@ function lanesOf(regions: ChassisRegion[]): Lane[] {
     });
 }
 
+// Where each sled's tag chip goes: in its bay, or between the two bays the
+// swap involves while a person holds it.
+function travellingSleds(tags: (string | null)[], inHand: string | null, lanes: Lane[]) {
+  const seated = lanes.flatMap((lane) => {
+    const tag = tags[lane.sled - 1];
+    return tag ? [{ tag, lane, held: false }] : [];
+  });
+  const between = lanes[lanes.length - 1];
+  return inHand && between
+    ? [...seated, { tag: inHand, lane: between, held: true }].sort((a, b) =>
+        a.tag.localeCompare(b.tag),
+      )
+    : seated.sort((a, b) => a.tag.localeCompare(b.tag));
+}
+
 export function ChassisView({
   anatomy,
   active,
@@ -78,10 +93,16 @@ export function ChassisView({
   camera: tourCamera,
   regionLook,
   slotStates,
+  sledTags,
+  sledInHand,
 }: {
   anatomy: ChassisAnatomy;
   // What each sled is doing, sled 1 first; omit on pages with no trace.
   slotStates?: SlotState[];
+  // Given by the test-by-swapping scenario: draw each sled's service tag where
+  // the sled is, so it is seen to travel while the profiles stay put.
+  sledTags?: (string | null)[];
+  sledInHand?: string | null;
   active?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -312,6 +333,36 @@ export function ChassisView({
               >
                 {SLED_TAG[p]}
               </text>
+            );
+          })}
+        </g>
+      )}
+      {sledTags && (
+        <g pointerEvents="none">
+          {travellingSleds(sledTags, sledInHand ?? null, lanes).map(({ tag, lane, held }) => {
+            const cpu = anatomy.regions.find((r) => r.id === `sled-s${lane.sled}`);
+            if (!cpu) return null;
+            // In hand: out in front of the bays, between lanes 3 and 4.
+            const x = held ? MARGIN + cpu.x - 1 : rx(cpu) + cpu.w / 2;
+            // Seated: between the sled's label above and its state below.
+            const y = held ? ry(lane) - 0.6 : ry(lane) + lane.h * 0.47;
+            return (
+              <g key={tag} className="sled-chip" style={{ transform: `translate(${x}px, ${y}px)` }}>
+                <rect
+                  x={-6.5}
+                  y={-1.7}
+                  width={13}
+                  height={3.2}
+                  rx={0.6}
+                  fill="#0d1420"
+                  stroke="var(--accent)"
+                  strokeWidth={0.3}
+                  strokeDasharray={held ? "0.9 0.6" : undefined}
+                />
+                <text y={0.6} textAnchor="middle" fontSize={1.7} fill="#dbe6f5">
+                  {held ? `${tag} in hand` : tag}
+                </text>
+              </g>
             );
           })}
         </g>

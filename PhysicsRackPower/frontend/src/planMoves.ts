@@ -1,7 +1,7 @@
 // DCI-069: what the planner panel asks for and how it names the answer, with
 // no DOM, so it can be checked under node (test/planMoves.test.ts). The plan
 // itself is computed by the backend's pure planner (POST /api/plan).
-import type { Phase, PlanRung, RackConfig, Scenario, SimEvent } from "./types";
+import type { Phase, PlanRung, RackConfig, Scenario, ShedPlan, SimEvent } from "./types";
 
 /**
  * The scenario as it stands at trace second `t`: every slot on the phase and
@@ -34,6 +34,28 @@ export function scenarioFromNow(scenario: Scenario, t: number): Scenario {
 /** The same layout with nothing scheduled: the plan for the watts drawn now. */
 export function withoutEvents(scenario: Scenario): Scenario {
   return { ...scenario, events: [] };
+}
+
+/** TI-046: the events that carry out a shed plan: re-plug, then pull. */
+export function shedEvents(shed: ShedPlan, t: number): SimEvent[] {
+  return [
+    ...shed.moves.map(([index, , to]) => ({
+      atS: t, action: "move-load" as const, index, phase: to,
+    })),
+    ...shed.removed.map((index) => ({
+      atS: t, action: "set-load" as const, index, value: 0,
+    })),
+  ];
+}
+
+export function describeShed(shed: ShedPlan, config: RackConfig): string {
+  const name = (i: number) => config.loads[i]?.label ?? `slot ${i + 1}`;
+  const off = shed.removed.length === 0
+    ? "no server has to leave the rack"
+    : `take ${shed.removed.map(name).join(", ")} off the rack`;
+  const moves = shed.moves.map((m) => describeMove(m, config));
+  const text = [off, ...moves].join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1) + ".";
 }
 
 /** move-load events that carry out a rung at trace second `t`. */

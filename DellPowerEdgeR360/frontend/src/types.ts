@@ -171,3 +171,48 @@ export interface UseCase {
   outcomes: Stat[];
   build: BuildRequest | null;
 }
+
+export interface LeverRow {
+  id: string;
+  label: string;
+  classId: string;
+  limitC: number;
+  itWatts: number;
+  uaWPerK: number;
+  hours: number | null;
+}
+
+export interface LeverHold {
+  classId: string;
+  limitC: number;
+  uaWPerK: number | null;
+  airflowLPerS: number | null;
+  airflowCfm: number | null;
+  message: string;
+}
+
+export interface LeverCurve {
+  hours: number[];
+  asBuiltC: number[];
+  yoursC: number[];
+}
+
+export interface LeversResponse {
+  refused: boolean;
+  itWatts: number;
+  uaWPerK: number;
+  wallsUaWPerK: number;
+  buildingC: number;
+  rows: LeverRow[];
+  holds: LeverHold[];
+  bestIds: string[];
+  swaps: string[];
+  matchUaWPerK: number | null;
+  matchAirflowLPerS: number | null;
+  curve: LeverCurve | null;
+  lead: string;
+  buildingNote: string;
+  securityNote: string;
+  nodeNote: string;
+  estimateNote: string;
+}

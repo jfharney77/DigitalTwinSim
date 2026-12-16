@@ -83,6 +83,23 @@ It is carried three ways:
   lists the presets so the hosted build snapshots each one. The power-path
   trace is unchanged.
 
+- **DC fault (TI-044):** the "DC fault" page (`#fault`, `#fault/<device>`)
+  shorts one rack's branch and compares a solid-state breaker, a fuse and an
+  MCCB, from `GET /api/fault?device=&inductanceUh=&ride=&row=` (`ride` is the
+  healthy racks' hold-up in ms; `row` is `delayed` or `solid-state`). The
+  model (`backend/app/fault.py`) is a series RLC with a diode clamp; the
+  familiar `(V/R)(1 - exp(-tR/L))` is kept as the stiff-bus upper bound.
+  - NVIDIA's (2026 white paper, read December 12, 2026): MCCB clearing up to
+    about 20 ms at the 125 A branch, needing feed redundancy or added hold-up;
+    solid-state breakers sub-millisecond; MCCBs first; current limiting wanted
+    at DC sources. The October 2025 paper shows a solid-state breaker on each
+    feeder busduct. Neither gives a loop impedance, bus capacitance, converter
+    minimum input or rack hold-up time.
+  - Estimates: every other constant, listed on the page.
+  - Not modelled: rectifier and converter current, arcs, interruption time, a
+    redundant feed. A first-order bound, not a protection study. NVIDIA has
+    published no protection design for Kyber.
+
 ## Trace
 
 Phases: `off → grid → rectify → protect → busway → rack → stepdown → load → steady`

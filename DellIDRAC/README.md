@@ -22,6 +22,7 @@ backend/   FastAPI + pure engine
     models.py    SubsystemMap, Block, BringUpState (pydantic; camelCase JSON)
     anatomy.py   the iDRAC9 block diagram (blocks in a normalized space)
     engine.py    pure simulate() -> BringUpState[]  (AC → ready controller)
+    powercap.py  pure host power-cap model (TI-050)
     catalog.py   license tiers + capabilities (Basic/Express/Enterprise/Datacenter)
     usecases.py  management scenarios (lights-out deploy, fleet, telemetry)
     main.py      FastAPI: /api/health, /api/anatomy, /api/bringup, /api/catalog, /api/usecases
@@ -204,6 +205,34 @@ post-package repair at the next reboot (Dell KB 000053203, DDR4 generation).
 Estimated: ten devices per codeword, device-correcting ECC, the growth rates,
 and the 0.1% threshold (a choice). The recommendation is the twin's model, not
 Dell's policy.
+
+## Power cap (TI-050)
+
+`/#powercap` shows what an iDRAC power cap can and cannot do. The host is a
+fixed 220 W (fans, memory, drives, network cards and board) plus processors
+that draw 60 W idle, 400 W flat out, and no less than 130 W at their slowest
+under heavy load. Delivered power is `min(demand, max(cap, floor))`, where the
+floor is `min(demand, 350 W)`, so a 300 W cap on 20 loaded servers promises
+6,000 W and draws 7,000 W. Performance is the square root of the share of
+processor watts delivered. A timeline shows the load step, the overshoot and
+the settling; a rack view sets servers x cap, the settled draw and servers x
+floor against a circuit.
+
+- API: `GET /api/powercap?cap=&load=&servers=&circuitW=&level=`, and a `POST`
+  with the same names (plus `level`) in the body, which the page uses so that
+  the hosted site can run the model in the browser. `frontend/static.json`
+  prebakes the default inputs.
+- Code: `app/powercap.py` (pure), `components/PowerCapPage.tsx`, tests in
+  `tests/test_powercap.py`. The catalog gains a Power control category.
+- The bring-up trace is unchanged, and breakers are PhysicsRackPower's subject.
+
+Sourced: power capping needs Enterprise or Datacenter (the User's Guide's
+licensed-features table and KB 000202926); it is enforced by adjusting
+performance; power may exceed the cap until the adjustment completes; a cap
+under the minimum recommended value may not hold. Estimated: every watt, the
+2 s reaction and 2 s settling, and the performance curve. The Dell pages read
+give no response time. Treating memory, drives, fans and network cards as
+outside the cap is the model's simplification.
 
 ## Photos
 

@@ -3,18 +3,20 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
-from fastapi import Query
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
-from . import staleness
+from . import canary, staleness
 from .anatomy import ANATOMY, BASELINE_INTRO, BASELINE_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import BASELINE_INFO, simulate
 from .leveling import leveled, leveled_all
 from .models import (
     BaselineResponse,
+    Canary,
+    CanaryRequest,
     CatalogCategory,
     ConsoleAnatomy,
     Plan,
@@ -118,3 +120,53 @@ def post_staleness(req: StalenessRequest) -> Staleness:
         ),
         req.level,
     )
+
+
+def _canary(req: CanaryRequest) -> Canary:
+    try:
+        result = canary.build(
+            fleet=req.fleet,
+            affected=req.affected,
+            size=req.size,
+            soak_days=req.soak_days,
+            mean_days_to_show=req.mean_days_to_show,
+            variants=req.variants,
+            draw=req.draw,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    return leveled(result, req.level)
+
+
+@app.get("/api/canary", response_model=Canary)
+def get_canary(
+    level: int = Level,
+    fleet: int = Query(canary.FLEET, ge=2, le=400),
+    affected: int = Query(canary.AFFECTED, ge=1, le=400),
+    size: int = Query(canary.SIZE, ge=1, le=400),
+    soakDays: float = Query(canary.SOAK_DAYS, ge=0, le=90),
+    meanDaysToShow: float = Query(canary.MEAN_DAYS_TO_SHOW, ge=0, le=365),
+    variants: int = Query(canary.VARIANTS, ge=2, le=8),
+    draw: int = Query(canary.DRAW, ge=1, le=1000),
+) -> Canary:
+    """What a canary group can catch (TI-051). Additive: the trace is
+    untouched."""
+    return _canary(
+        CanaryRequest(
+            fleet=fleet,
+            affected=affected,
+            size=size,
+            soak_days=soakDays,
+            mean_days_to_show=meanDaysToShow,
+            variants=variants,
+            draw=draw,
+            level=level,
+        )
+    )
+
+
+@app.post("/api/canary", response_model=Canary)
+def post_canary(req: CanaryRequest) -> Canary:
+    """The same model for the panel's controls. A POST so the hosted build can
+    answer any position with this code."""
+    return _canary(req)

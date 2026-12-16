@@ -2,6 +2,8 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   BandwidthResponse,
+  IngestResponse,
+  ReplicaNetwork,
   ScenarioInfo,
   ServerAnatomy,
   UseCase,
@@ -29,6 +31,17 @@ export async function fetchBandwidth(scenario?: string | null): Promise<Bandwidt
     scenario ? `${url("/bandwidth")}&scenario=${scenario}` : url("/bandwidth"),
   );
   if (!r.ok) throw new Error(`bandwidth ${r.status}`);
+  return r.json();
+}
+
+export async function fetchIngest(
+  copies: number,
+  network: ReplicaNetwork,
+): Promise<IngestResponse> {
+  const r = await apiFetch(
+    `${url("/bandwidth")}&scenario=ingest&copies=${copies}&network=${network}`,
+  );
+  if (!r.ok) throw new Error(`ingest ${r.status}`);
   return r.json();
 }
 

@@ -145,6 +145,38 @@ export interface WeatherResponse extends WeatherChoice {
   day: WeatherHour[];
 }
 
+export interface ColdStartChoice {
+  leak: number; // W/K from the warmed mass to the shell
+  ambient: number; // °C
+  heater: number; // W
+}
+
+export interface ColdStartPoint {
+  seconds: number;
+  temperatureC: number;
+  leakWatts: number;
+  storedJoules: number;
+  leakedJoules: number;
+  suppliedJoules: number;
+}
+
+export interface ColdStartResponse {
+  leakWPerK: number;
+  ambientC: number;
+  heaterWatts: number;
+  powerWatts: number;
+  thresholdC: number;
+  heatCapacityJPerK: number;
+  verdict: "lossless" | "reaches" | "never";
+  preheatSeconds: number | null;
+  losslessSeconds: number;
+  limitLeakWPerK: number | null;
+  settleC: number | null;
+  curve: ColdStartPoint[];
+  verdictText: string;
+  note: string;
+}
+
 export interface PowerOnResponse {
   trace: PowerOnState[];
   viz?: Viz | null;

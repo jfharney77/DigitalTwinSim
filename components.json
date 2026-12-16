@@ -514,7 +514,7 @@
       "directory": "DellPowerEdgeR670",
       "family": "server",
       "status": "built",
-      "description": "A 1U two-socket Xeon 6 server with up to twenty-two E3.S drives: every drive, slot and network card is wired to one processor's PCIe lanes, the drives can read about seven times what one network card sends, and a second card on the other socket stops the bytes crossing between them.",
+      "description": "A 1U two-socket Xeon 6 server with up to twenty-two E3.S drives: every drive, slot and network card is wired to one processor's PCIe lanes, the drives can read about seven times what one network card sends, and a second card on the other socket stops the bytes crossing only if each card serves its own socket's drives.",
       "backendPort": 8131,
       "frontendPort": 5304,
       "traceEndpoint": "/api/lanes",

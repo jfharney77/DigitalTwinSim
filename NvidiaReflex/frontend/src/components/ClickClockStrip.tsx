@@ -18,6 +18,9 @@ const fixed = (n: number) => n.toFixed(1);
 const short = (n: number) => (Number.isInteger(n) ? `${n}` : n.toFixed(1));
 
 function laneName(row: ModeRow): string {
+  if (row.id === "ceiling-off") return "Reflex off, V-SYNC on";
+  if (row.id === "ceiling-reflex") return "Reflex with its cap";
+  if (row.id === "ceiling-vsync-off") return "V-SYNC off, tears";
   if (row.mode === "off") return "Reflex off";
   if (row.mode === "driver-ultra") return "Driver setting only";
   return "Reflex on";
@@ -37,10 +40,12 @@ function gapLines(gap: GapBar, width: number): string[] {
 
 export function ClickClockStrip({
   lanes,
+  extra,
   rows,
   reached,
 }: {
   lanes: [ModeRow, ModeRow];
+  extra?: ModeRow;
   rows: ModeRow[];
   reached: ReadonlySet<string>;
 }) {
@@ -48,9 +53,11 @@ export function ClickClockStrip({
   const [top, off] = lanes;
   const max = axisMax(rows);
   const x = (ms: number) => PAD + (ms / max) * (WIDTH - 2 * PAD);
-  const saved = laneEnd(off) - laneEnd(top);
+  const saved = Math.round((laneEnd(off) - laneEnd(top)) * 100) / 100;
   const sleep = top.pacerSleepMs;
   const sample = top.spansMs.find((s) => s.stage === "sample");
+  // Room for the third lane, when there is one.
+  const more = extra ? 18 : 0;
 
   const lane = (row: ModeRow, y: number) => {
     const gap = gapBar(row, reached);
@@ -143,12 +150,13 @@ export function ClickClockStrip({
   return (
     <figure className="clock-strip">
       <h3>The click on one clock</h3>
-      <svg viewBox="0 0 100 49" role="img" aria-labelledby={`${id}-t ${id}-d`}>
+      <svg viewBox={`0 0 100 ${49 + more}`} role="img" aria-labelledby={`${id}-t ${id}-d`}>
         <title id={`${id}-t`}>The click on one clock</title>
         <desc id={`${id}-d`}>
           {laneName(top)} ends {fixed(laneEnd(top))} ms after the click; Reflex off ends{" "}
           {fixed(laneEnd(off))} ms after it. Stage times added would give {short(sumGhost(top))}{" "}
           and {short(sumGhost(off))} ms.
+          {extra ? ` ${laneName(extra)} ends ${fixed(laneEnd(extra))} ms after the click.` : ""}
         </desc>
         <defs>
           <pattern id={`${id}-hatch`} width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -180,16 +188,17 @@ export function ClickClockStrip({
           </g>
         )}
         {lane(off, 28)}
-        <line className="cs-axis" x1={x(0)} x2={x(max)} y1={40} y2={40} />
+        {extra && lane(extra, 46)}
+        <line className="cs-axis" x1={x(0)} x2={x(max)} y1={40 + more} y2={40 + more} />
         {Array.from({ length: Math.floor(max / 5) + 1 }, (_, i) => i * 5).map((t) => (
           <g key={t}>
-            <line className="cs-axis" x1={x(t)} x2={x(t)} y1={40} y2={41} />
-            <text className="cs-tick" x={x(t)} y={43.8} textAnchor="middle">
+            <line className="cs-axis" x1={x(t)} x2={x(t)} y1={40 + more} y2={41 + more} />
+            <text className="cs-tick" x={x(t)} y={43.8 + more} textAnchor="middle">
               {t}
             </text>
           </g>
         ))}
-        <text className="cs-tick" x={WIDTH / 2} y={47.6} textAnchor="middle">
+        <text className="cs-tick" x={WIDTH / 2} y={47.6 + more} textAnchor="middle">
           ms since the click
         </text>
       </svg>

@@ -166,6 +166,33 @@ is low memory (30 GB of weights fit, the 54 GB estimate does not).
   KV cache cannot hold the configured context), that the proxy stays up, the
   restart, and every gigabyte and second.
 
+## When it goes wrong: `probe-too-short`
+
+`GET /api/startup?scenario=probe-too-short` (UI: `#scenario=probe-too-short`)
+serves `backend/app/probe.py`, a pure trace on host B built from the engine's
+own timings. A startup probe of 30 failures at 10 s gives 300 s; host A's cold
+start is 279 s and host B's is 534 s. `POST /api/probe`
+(`failureThreshold` 1 to 120, `cache`, `level`) serves the same trace at other
+settings, which is what the slider and the cache picker use.
+
+- **This is an operator's override, not a NIM default.** The NIM Operator's
+  default is a 30 s delay and 120 failures at 10 s; the Helm page gives 120 at
+  30 s. Both pass.
+- **Cache inside the container:** every attempt fetches 37 GB from zero and
+  nothing is ever ready.
+- **Cache on a volume, download resumes (assumption):** ready on attempt 2,
+  238 s, after 23 GB more.
+- **Cache on a volume, download starts over (assumption):** never ready at
+  300 s. A download that finished before the kill is kept.
+- **Minimum failureThreshold** at 10 s periods: 28 for host A, 54 for host B.
+  A warm start needs 4 and 6.
+- Whether an interrupted NIM download resumes is not published. The link, file
+  sizes and load rate are illustrative, so the thresholds are too. Restart
+  back-off and `initialDelaySeconds` are not counted.
+
+`tests/test_probe.py` runs all 120 budgets against all three caches. The
+default trace and `no-profile-fits` are unchanged.
+
 ## How long a context fits (DCI-039)
 
 NVIDIA's "low memory" class means a profile fits "only with a shorter context

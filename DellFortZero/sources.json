@@ -12,6 +12,22 @@
   ]
  },
  {
+  "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf",
+  "label": "NIST SP 800-207, Zero Trust Architecture (August 2020), sections 2.1 and 5.2",
+  "publisher": "nvlpubs.nist.gov",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "authorization is enforced before access is allowed",
+   "an inaccessible policy engine or administrator can stop an enterprise",
+   "replicating the decision components lowers the risk and does not remove it"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2023~05~dell-technologies-project-fort-zero-to-transform-security.htm",
   "label": "Dell Technologies Project Fort Zero to transform security (May 2023)",
   "publisher": "dell.com",

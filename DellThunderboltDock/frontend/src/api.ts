@@ -4,6 +4,7 @@ import type {
   CatalogCategory,
   DockResponse,
   DockAnatomy,
+  DriveBudget,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -33,6 +34,12 @@ export async function fetchAnatomy(): Promise<DockAnatomy> {
 export async function fetchDock(): Promise<DockResponse> {
   const r = await apiFetch(dockUrl("/dock"));
   if (!r.ok) throw new Error(`dock ${r.status}`);
+  return r.json();
+}
+
+export async function fetchDriveBudget(): Promise<DriveBudget> {
+  const r = await apiFetch(url("/drive-budget"));
+  if (!r.ok) throw new Error(`drive-budget ${r.status}`);
   return r.json();
 }
 

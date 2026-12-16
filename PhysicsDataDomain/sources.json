@@ -12,6 +12,19 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-all-flash-appliance-with-commvault",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "DD9910F 544 TBu with Commvault and DD Boost: peak restore 51 TB/hr full, 50 TB/hr incremental and synthetic full, under ideal conditions"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-dd6410",
   "label": null,
   "publisher": "dell.com",
@@ -74,7 +87,8 @@
    "8 KB average segment; 4 MB container holding about 1K segments at 2:1 compression; 64-byte segment descriptor (section 4.2)",
    "Summary Vector m/n about 8 with k around 4 or 5 (section 4.1)",
    "Order of checks: segment cache, Summary Vector, on-disk index, then container metadata into the cache (section 4.4)",
-   "A random disk access may take 10 ms (section 1)"
+   "A random disk access may take 10 ms (section 1)",
+   "Read throughput on a 15-drive system: over 100 MB/s for one stream; four streams 211 MB/s at generation 0, 192, 165, then about 140 MB/s (section 5.3, text extracted 2026-12-12)"
   ],
   "citedIn": [
    "backend/app/anatomy.py",

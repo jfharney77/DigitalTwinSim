@@ -24,6 +24,24 @@
       }
     },
     {
+      "hash": "",
+      "name": "buffer-planner",
+      "svg": true,
+      "visible": [
+        ".buffer-planner",
+        ".buffer-verdict"
+      ],
+      "text": [
+        "Buffer planner: one burst into one port",
+        "not modelled"
+      ],
+      "play": {
+        "click": "button:text-is('11 servers and two uplinks')",
+        "watch": ".buffer-dropped",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=vlt",
       "name": "phase-vlt",
       "svg": true,

@@ -70,7 +70,10 @@ export type PowerOnPhase =
   | "gpuinit"
   | "fuse"
   | "fabric"
-  | "load";
+  | "load"
+  | "feed-lost"
+  | "capped"
+  | "feed-restored";
 
 export interface PowerOnState {
   step: number;
@@ -90,6 +93,29 @@ export interface PowerOnState {
   nicsUp: number;
   elapsedSeconds: number;
   cycleCost: number;
+}
+
+// A step of the feed-lost scenario (backend/app/feed.py).
+export interface FeedState extends PowerOnState {
+  feedsUp: number;
+  psusLive: number;
+  supplyCapacityWatts: number;
+  supplyOutputWatts: number;
+  shortfallWatts: number;
+  gpuWattsEach: number;
+}
+
+export interface FeedRack {
+  servers: number;
+  fullWatts: number;
+  cappedWatts: number;
+  cappedOutputWatts: number;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
 }
 
 // One IR5000 rack at Dell's 96 GPUs, as arithmetic on the full-load step.
@@ -114,6 +140,8 @@ export interface PowerOnResponse {
   // Leveled landing prose for the Power-on page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // Only on a feed-lost response.
+  feedRack?: FeedRack;
 }
 
 export interface CatalogOption {

@@ -73,6 +73,24 @@
       }
     },
     {
+      "hash": "#anatomy/wiring",
+      "name": "anatomy-wiring",
+      "svg": true,
+      "visible": [
+        ".wiring-panel",
+        ".wiring-layer"
+      ],
+      "text": [
+        "16 of 28 pairs cross",
+        "attached to different processors"
+      ],
+      "play": {
+        "click": "button:text-is('4-card job')",
+        "watch": ".wiring-counts",
+        "times": 1
+      }
+    },
+    {
       "hash": "#components",
       "name": "components",
       "text": [

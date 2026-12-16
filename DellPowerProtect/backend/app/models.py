@@ -199,6 +199,52 @@ class CleaningResponse(CamelModel):
     viz: Viz | None = None
 
 
+# --- Failure scenario: encrypted source data -------------------------------
+
+EncryptedPhase = Literal[
+    "attack",  # ransomware has encrypted part of the estate; the policy is on
+    "night",   # one night's backup lands
+    "full",    # the night does not fit; the operator pauses the policy
+    "held",    # the operator pauses the policy while there is still room
+]
+
+
+class EncryptedState(LifecycleState):
+    """One step of the encrypted-backups scenario. The ledger closes:
+
+    ``stored_tb == locked_tb + encrypted_tb + new_tb``
+    ``free_tb == capacity_tb - stored_tb``
+    """
+
+    phase: EncryptedPhase  # type: ignore[assignment]
+    capacity_tb: int       # usable capacity of the production appliance
+    free_tb: int
+    night: int             # nights of backup run since the attack
+    locked_tb: int         # pre-attack restore points under Retention Lock
+    encrypted_tb: int      # ciphertext written since the attack
+    new_tb: int            # ordinary new data written since the attack
+    ratio: float           # logical over stored
+    fills_on_night: int    # first night that would not fit, never pausing
+    policy_paused: bool = False
+    failed_regions: list[str] = Field(default_factory=list)
+    alerts: list[str] = Field(default_factory=list)
+
+
+class EncryptedResponse(CamelModel):
+    scenario: str
+    trace: list[EncryptedState]
+    viz: Viz | None = None
+
+
+class EncryptedRequest(CamelModel):
+    """The scenario's knobs. The defaults are the GET endpoint's trace."""
+
+    encrypted_share: float = Field(0.25, ge=0.05, le=1.0)
+    usable_tb: int = Field(100, ge=30, le=200)
+    nights: int = Field(3, ge=1, le=14)
+    re_encrypt: bool = False
+
+
 class ScenarioInfo(CamelModel):
     """One selectable trace on the lifecycle endpoint."""
 

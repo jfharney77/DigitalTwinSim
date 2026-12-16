@@ -45,6 +45,7 @@ from twinkit import fluids
 from . import hx
 from . import manifold as mf
 from . import ridethrough as rt
+from . import strainer as st
 from .constants import COOLANT, MANIFOLD_CONSTANTS, value as C
 from .models import (
     LogEntry,
@@ -57,6 +58,7 @@ DT = 1.0  # sim timestep, seconds — fixed; playback pacing is the frontend's
 
 AMBIENT_C = 24.0
 MAX_BANKS = 6
+MIN_FACILITY_L = 1.0  # litres of stored water below which there is none
 SUPPLY_RUNAWAY_C = 95.0
 ZERO_C = 0.0  # the datum for heat held in the facility water
 #: One kelvin: turns a temperature into the plain number of degrees the
@@ -101,16 +103,19 @@ def twin_pump_curve(k: int) -> mf.PumpSet:
     return mf.pump_set(r, design, C("pump_single_flow_lpm") / LPM, k)
 
 
-def pump_flow_lpm(pumps_alive: int, setpoint_lpm: float) -> tuple[float, float]:
+def pump_flow_lpm(pumps_alive: int, setpoint_lpm: float,
+                  reach: float = 1.0) -> tuple[float, float]:
     """(delivered flow L/min, per-pump speed fraction).
 
     Parallel pumps on a shared system curve add flow sublinearly:
     Q_max(k) = Q_single · k^0.65. The controller runs the pumps at
-    whatever speed hits the flow setpoint, clamped at 100%.
+    whatever speed hits the flow setpoint, clamped at 100%. ``reach`` is what a
+    clogged strainer leaves of that maximum (``strainer.flow_factor``).
     """
     if pumps_alive <= 0:
         return 0.0, 0.0
     q_max = C("pump_single_flow_lpm") * pumps_alive ** C("pump_parallel_exponent")
+    q_max = q_max * reach
     flow = min(setpoint_lpm, q_max)
     speed = flow / q_max
     return flow, speed
@@ -235,6 +240,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     cdu_pumps_dark = False
     fac_pumps_dark = False
     c_fac = facility_heat_capacity(env.facility_volume_l)
+    # Under a litre is no stored water. Without this a vanishing volume
+    # divides to an infinite facility temperature.
+    if env.facility_volume_l < MIN_FACILITY_L:
+        c_fac = 0.0 * c_fac
     rho_c_w = rho_w * cp_w    # kJ/(L·K)
     fac_c = float(env.facility_supply_c)   # mixed volume's temperature
     layers: list[list[float]] = []         # stratified: [litres, °C], outlet first
@@ -272,6 +281,15 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             q_bank = cfg.flow_setpoint_lpm / LPM * mf.LPM / n0
             orifices, _ = mf.orifices_for_equal_split(clean, q_bank)
             orifices = orifices + [0.0] * (MAX_BANKS - n0)
+
+    # The strainer (TI-045). Off: no line below that reads it changes a
+    # number, and the trace carries no pressure fields.
+    strainer_on = (scenario.strainer is not None
+                   or any(e.action == "set-strainer" for e in events))
+    clog = (float(scenario.strainer.multiplier)
+            if scenario.strainer is not None else 1.0)
+    due_logged = False
+    short_logged = False
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -428,6 +446,13 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                                 f"{new:g}× its clean resistance",
                     ))
                     branch_factor[ev.index] = new
+            elif ev.action == "set-strainer" and ev.value is not None:
+                new = st.clamp(ev.value)
+                log.append(LogEntry(
+                    t=t, severity="warning" if new > clog else "info",
+                    message=f"Strainer now has {new:g}× its clean resistance",
+                ))
+                clog = new
             if outage:
                 # Any change during the outage re-sizes a flat cap.
                 solve_flat = True
@@ -442,14 +467,39 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                                  branch_factor, orifices)
         if (pump_curve is not None and man_net is not None and pumps_alive > 0
                 and man_net.k_branch):
+            curve = pump_curve._replace(k=pumps_alive)
+            if strainer_on:
+                curve = curve._replace(k_feed=curve.k_feed * st.feed_factor(clog))
             q_lpm, speed = mf.curve_flow(
-                man_net, pump_curve._replace(k=pumps_alive),
+                man_net, curve,
                 cfg.flow_setpoint_lpm / LPM, man_start)
             flow = q_lpm * LPM
         elif pump_curve is not None and pumps_alive <= 0:
             flow, speed = 0.0 * LPM, 0.0
         else:
-            flow, speed = pump_flow_lpm(pumps_alive, cfg.flow_setpoint_lpm)
+            flow, speed = pump_flow_lpm(
+                pumps_alive, cfg.flow_setpoint_lpm,
+                st.flow_factor(clog, pumps_alive, sum(present))
+                if strainer_on else 1.0)
+        if strainer_on:
+            due = clog >= st.service_ratio()
+            if due and not due_logged:
+                log.append(LogEntry(
+                    t=t, severity="warning",
+                    message="Strainer drop over flow squared has reached "
+                            f"{st.service_ratio():g} times its clean value: "
+                            "due for service",
+                ))
+            due_logged = due
+            short = (pumps_alive > 0 and speed >= 1.0
+                     and flow < cfg.flow_setpoint_lpm - 0.5 * LPM)
+            if short and not short_logged:
+                log.append(LogEntry(
+                    t=t, severity="warning",
+                    message="Pumps at 100% speed: the flow can no longer be "
+                            "held at its setpoint",
+                ))
+            short_logged = short
         pump_kw = pumps_alive * C("pump_max_kw") * speed ** 3
 
         # --- Heat in ---------------------------------------------------------
@@ -973,8 +1023,20 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                               if online else None),
                 flow_spread_pct=round(spread, 2),
             )
+        gauges: dict = {}
+        if strainer_on:
+            strainer_kpa, hx_kpa, rack_kpa = st.drops(
+                flow / LPM, clog, n_present)
+            if man_split is not None:
+                rack_kpa = man_split.dp_kpa
+            gauges = dict(
+                strainer_dp_kpa=round(strainer_kpa * KPA, 2),
+                hx_dp_kpa=round(hx_kpa * KPA, 2),
+                pump_head_kpa=round((strainer_kpa + hx_kpa + rack_kpa) * KPA, 2),
+            )
         trace.append(SimState(
             **man_fields,
+            **gauges,
             t=t,
             it_load_kw=round(q_it, 2),
             heat_removed_kw=round(q_hx, 2),

@@ -83,12 +83,28 @@ export interface BootState {
   cableTotalW?: number | null;
   bundleCoreC?: number | null;
   cableNote?: string | null;
+  // Present only in the reload scenario.
+  devicesPowered?: number | null;
+  devicesUp?: number | null;
+  deviceDarkSeconds?: number | null;
+}
+
+export interface DeviceGroup {
+  kind: "ap" | "camera" | "phone" | "small";
+  label: string;
+  count: number;
+  bootSeconds: number;
+  darkSeconds: number;
 }
 
 export interface BootResponse {
   trace: BootState[];
   // Optional drawing declarations (backend/app/viz.py).
   viz?: Viz | null;
+  // The reload scenario only.
+  devices?: DeviceGroup[];
+  assumption?: string;
+  planner?: string;
 }
 
 export interface CatalogOption {

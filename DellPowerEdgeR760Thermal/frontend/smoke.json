@@ -246,6 +246,21 @@
         "watch": ".run-tools",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=capped-in-july",
+      "name": "power-cap",
+      "svg": true,
+      "visible": [
+        ".cap-budget .cap-bar span[data-segment='cpu']",
+        ".cap-toggle",
+        ".power-cap"
+      ],
+      "text": [
+        "Capped in July",
+        "what the cap is spent on",
+        "dashed: cap"
+      ]
     }
   ]
 }

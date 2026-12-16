@@ -10,6 +10,7 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
+from app import upgrade
 from app.anatomy import ANATOMY
 from app.engine import build_model, simulate
 from app.leveling import (
@@ -31,6 +32,12 @@ simulate()
 for _b in [DEFAULT_BUILD._replace(sockets=2, riser=2), DEFAULT_BUILD._replace(sockets=2, riser=4, chassis="24x25"),
            DEFAULT_BUILD._replace(ashrae="A3", psus=2, dimm_gb=32)]:
     simulate(_b)
+
+# The upgrade comparison registers its prose per starting configuration.
+upgrade.intro()
+upgrade.intro(DEFAULT_BUILD._replace(riser=0))
+upgrade.intro(DEFAULT_BUILD._replace(riser=4))
+upgrade.caveats()
 
 
 def test_levels_are_one_to_five():

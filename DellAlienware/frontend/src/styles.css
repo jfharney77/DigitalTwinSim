@@ -1062,3 +1062,21 @@ select:hover {
 .app.dell .hero-stat span:last-child {
   font-weight: 500;
 }
+
+/* Hybrid clock per adapter: spacing only, no rules between rows. */
+.hybrid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.hybrid-table th,
+.hybrid-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 3px 8px 3px 0;
+}
+.hybrid-table th {
+  color: var(--txt-dim);
+  font-weight: 600;
+}

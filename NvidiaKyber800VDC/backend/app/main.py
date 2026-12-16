@@ -258,3 +258,43 @@ def get_swing(level: int = Level, preset: str = DEFAULT_PRESET) -> SwingResponse
             detail=f"unknown preset {preset!r}; one of {', '.join(PRESET_IDS)}",
         )
     return leveled(swing_response(preset), level)
+
+
+# --- A short on the DC bus (TI-044) ------------------------------------------
+# Another separate route and model. app/fault.py and app/fault_presets.py are
+# pure.
+from fastapi import Query  # noqa: E402
+
+from .fault import BRANCH_DEVICES, LOOP_INDUCTANCE_UH, ROW_DEVICES  # noqa: E402
+from .fault_presets import (  # noqa: E402
+    DEFAULT_DEVICE,
+    DEFAULT_RIDE_MS,
+    DEFAULT_ROW,
+    MAX_INDUCTANCE_UH,
+    MAX_RIDE_MS,
+    MIN_INDUCTANCE_UH,
+    fault_response,
+)
+from .models import FaultResponse  # noqa: E402
+
+
+@app.get("/api/fault", response_model=FaultResponse)
+def get_fault(
+    level: int = Level,
+    device: str = DEFAULT_DEVICE,
+    inductanceUh: float = Query(
+        LOOP_INDUCTANCE_UH.value, ge=MIN_INDUCTANCE_UH, le=MAX_INDUCTANCE_UH
+    ),
+    ride: float = Query(DEFAULT_RIDE_MS, ge=0, le=MAX_RIDE_MS),
+    row: str = DEFAULT_ROW,
+) -> FaultResponse:
+    """A short on one rack's branch: current, let-through and sag for each
+    branch device, and whether the row device above it opens too. ``ride`` is
+    the neighbouring racks' hold-up time in milliseconds."""
+    for name, value, known in (("device", device, BRANCH_DEVICES), ("row device", row, ROW_DEVICES)):
+        if value not in known:
+            raise HTTPException(
+                status_code=404,
+                detail=f"unknown {name} {value!r}; one of {', '.join(known)}",
+            )
+    return leveled(fault_response(device, inductanceUh, ride, row), level)

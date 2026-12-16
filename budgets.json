@@ -369,12 +369,12 @@
   },
   "DellPowerEdgeR760xs": {
    "bundleGzipBytes": {
-    "current": 83748,
-    "ceiling": 100498
+    "current": 84344,
+    "ceiling": 101213
    },
    "traceBytes": {
-    "current": 29570,
-    "ceiling": 35484
+    "current": 42557,
+    "ceiling": 51069
    }
   },
   "DellPowerEdgeR7615": {
@@ -419,12 +419,12 @@
   },
   "DellPowerEdgeR7725": {
    "bundleGzipBytes": {
-    "current": 82003,
-    "ceiling": 98404
+    "current": 86623,
+    "ceiling": 103948
    },
    "traceBytes": {
-    "current": 12078,
-    "ceiling": 14494
+    "current": 16072,
+    "ceiling": 19287
    }
   },
   "DellPowerEdgeR7725xd": {
@@ -1309,12 +1309,12 @@
   },
   "PhysicsData": {
    "bundleGzipBytes": {
-    "current": 75744,
-    "ceiling": 90893
+    "current": 85726,
+    "ceiling": 102872
    },
    "traceBytes": {
-    "current": 306017,
-    "ceiling": 367221
+    "current": 375353,
+    "ceiling": 450424
    }
   },
   "PhysicsDataDomain": {
@@ -1369,12 +1369,12 @@
   },
   "PhysicsME5": {
    "bundleGzipBytes": {
-    "current": 73691,
-    "ceiling": 88430
+    "current": 83057,
+    "ceiling": 99669
    },
    "traceBytes": {
-    "current": 732727,
-    "ceiling": 879273
+    "current": 899194,
+    "ceiling": 1079033
    }
   },
   "PhysicsMX7000": {

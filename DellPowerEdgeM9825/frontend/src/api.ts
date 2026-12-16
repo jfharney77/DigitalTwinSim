@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   MarginResponse,
   MarginsPage,
+  PackingPage,
+  PackingResponse,
   PowerOnResponse,
   RackAnatomy,
   UseCase,
@@ -67,5 +69,22 @@ export async function fetchMarginsAt(body: {
     body: JSON.stringify(body),
   });
   if (!r.ok) throw new Error(`margins ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPacking(): Promise<PackingPage> {
+  const r = await apiFetch(url("/packing"));
+  if (!r.ok) throw new Error(`packing ${r.status}`);
+  return r.json();
+}
+
+// The slider: numbers only, so no reading level.
+export async function fetchPackingAt(busy: number): Promise<PackingResponse> {
+  const r = await apiFetch(`${BASE}/packing`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ busy }),
+  });
+  if (!r.ok) throw new Error(`packing ${r.status}`);
   return r.json();
 }

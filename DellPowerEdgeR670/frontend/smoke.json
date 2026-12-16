@@ -48,7 +48,30 @@
         "25 GB/s (50%)",
         "346.6 GB/s",
         "third-party"
-      ]
+      ],
+      "play": {
+        "click": "button:text-is('Local')",
+        "watch": ".lane-cross",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7-striped",
+      "svg": true,
+      "visible": [
+        ".lane-placement",
+        ".lane-cross"
+      ],
+      "text": [
+        "The same two cards, data striped: half still crosses",
+        "50 of 100 GB/s cross UPI."
+      ],
+      "play": {
+        "click": "button:text-is('Aligned')",
+        "watch": ".lane-cross",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",
@@ -56,7 +79,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell PowerEdge R670 · 1U two-socket server",
+        "Dell PowerEdge R670 \u00b7 1U two-socket server",
         "Sources"
       ]
     },

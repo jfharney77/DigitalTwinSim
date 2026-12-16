@@ -655,3 +655,29 @@ svg.ghost-swatch {
     stroke-opacity: 0.7;
   }
 }
+
+/* The midplane-fault comparison (TI-082). Spacing only: no rules or rows of
+   colour. It scrolls sideways rather than squeezing on a narrow screen. */
+.fault-compare {
+  margin: 14px 0;
+}
+.fault-compare h3 {
+  margin: 0 0 6px;
+}
+.fault-compare-scroll {
+  overflow-x: auto;
+}
+.fault-compare table {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: 0.85rem;
+}
+.fault-compare th,
+.fault-compare td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 14px 4px 0;
+}
+.fault-compare tbody th {
+  font-weight: 600;
+}

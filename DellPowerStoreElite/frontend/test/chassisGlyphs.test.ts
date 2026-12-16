@@ -77,34 +77,30 @@ test("the prior bay stays empty after cutover and is labelled repurposed", () =>
   for (const s of T.slice(0, 9)) assert.equal(bay(s, "prior").repurposed, false);
 });
 
-test("the host path goes to the prior ports through step 7 and the Elite's from step 8", () => {
-  for (const s of T.slice(0, 8)) {
-    const serving = hostArrows(s, A)!.arrows.filter((a) => a.mode === "serving");
-    assert.equal(serving.length, 1);
-    assert.equal(serving[0].target, "prior", `step ${s.step}`);
-    assert.deepEqual(serving[0].portIds, ["prior-io-a", "prior-io-b"]);
-  }
-  for (const s of T.slice(8)) {
-    const arrows = hostArrows(s, A)!.arrows;
-    assert.equal(arrows.length, 1, `step ${s.step}`);
-    assert.equal(arrows[0].mode, "serving");
-    assert.equal(arrows[0].target, "elite");
-    assert.deepEqual(arrows[0].portIds, ["elite-io-a", "elite-io-b"]);
-  }
-});
-
-test("the standby path to the Elite is drawn on the rebalance steps only", () => {
-  const standby = T.map((s) => hostArrows(s, A)!.arrows.filter((a) => a.mode === "standby"));
-  assert.deepEqual(standby.map((a) => a.length), [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0]);
-  assert.equal(standby[6][0].target, "elite");
-  assert.equal(standby[6][0].label, "mapped, standby");
-});
-
-test("the arrow carries the served figure", () => {
-  const labels = T.map((s) => hostArrows(s, A)!.arrows.find((a) => a.mode === "serving")!.label);
-  assert.deepEqual([...new Set(labels)], [
-    "250K IOPS", "230K IOPS", "245K IOPS", "760K IOPS", "780K IOPS",
+test("host paths follow the volumes: prior, then both, then the Elite", () => {
+  const serving = (i: number) =>
+    hostArrows(T[i], A)!.arrows.filter((a) => a.mode === "serving").map((a) => a.target);
+  for (let i = 0; i <= 5; i++) assert.deepEqual(serving(i), ["prior"], `step ${i}`);
+  assert.deepEqual(serving(6), ["prior", "elite"]);
+  for (let i = 7; i <= 10; i++) assert.deepEqual(serving(i), ["elite"], `step ${i}`);
+  assert.deepEqual(hostArrows(T[6], A)!.arrows.map((a) => a.label), [
+    "34 % of volumes", "66 % of volumes",
   ]);
+  for (const s of T) assert.equal(s.servedByElitePct, s.dataOnElitePct, `step ${s.step}`);
+});
+
+test("the standby path to the Elite is drawn before the first move only", () => {
+  const standby = T.map((s) => hostArrows(s, A)!.arrows.filter((a) => a.mode === "standby"));
+  assert.deepEqual(standby.map((a) => a.length), [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]);
+  assert.equal(standby[5][0].target, "elite");
+  assert.equal(standby[5][0].label, "mapped, standby");
+});
+
+test("a lone serving arrow carries the served figure", () => {
+  const labels = T.map((s) => hostArrows(s, A)!.arrows.filter((a) => a.mode === "serving"))
+    .filter((a) => a.length === 1)
+    .map((a) => a[0].label);
+  assert.deepEqual([...new Set(labels)], ["250K IOPS", "300K IOPS", "760K IOPS", "780K IOPS"]);
 });
 
 test("no host path or tab crosses a region, and heads touch the ports", () => {
@@ -138,11 +134,9 @@ test("no host path or tab crosses a region, and heads touch the ports", () => {
   }
 });
 
-test("floor fractions are 0.92 and 0.98 at steps 6 and 7, and the tick is never crossed", () => {
-  assert.equal(floorStrip(T[6].iopsThousands, BASE).fraction, 0.92);
-  assert.equal(floorStrip(T[7].iopsThousands, BASE).fraction, 0.98);
-  assert.equal(floorStrip(T[6].iopsThousands, BASE).pctLabel, "92 %");
-  assert.equal(floorStrip(T[7].iopsThousands, BASE).pctLabel, "98 %");
+test("part-way fractions are 1.13 and 1.2 at steps 6 and 7, and the tick is never crossed", () => {
+  assert.equal(floorStrip(T[6].iopsThousands, BASE).fraction, 283 / 250);
+  assert.equal(floorStrip(T[7].iopsThousands, BASE).fraction, 1.2);
   for (const s of T) {
     const f = floorStrip(s.iopsThousands, BASE);
     assert.equal(f.tick, 0.85);
@@ -153,10 +147,10 @@ test("floor fractions are 0.92 and 0.98 at steps 6 and 7, and the tick is never 
   assert.equal(floorStrip(200, 250).aboveFloor, false);
 });
 
-test("after cutover the strip overflows into ×3.0 and ×3.1", () => {
+test("above the baseline the strip overflows", () => {
   assert.deepEqual(
     T.map((s) => floorStrip(s.iopsThousands, BASE).overflow),
-    [null, null, null, null, null, null, null, null, "×3.0", "×3.0", "×3.1"],
+    [null, null, null, null, null, null, "×1.1", "×1.2", "×3.0", "×3.0", "×3.1"],
   );
   assert.equal(floorStrip(T[8].iopsThousands, BASE).fill, 1);
   assert.equal(floorStrip(T[8].iopsThousands, BASE).pctLabel, "100 %");
@@ -179,8 +173,9 @@ test("the strip sits in the clear band under the cluster network", () => {
 test("the readout says the three facts in words", () => {
   assert.match(readout(T[0], BASE), /^All of the estate's volumes are on the prior array\. Hosts are served through the prior array's ports\. Served IOPS is 100 % of the baseline, above the 85 % floor; downtime 0 s\.$/);
   assert.match(readout(T[6], BASE), /66 % of the estate's volumes are on the Elite and 34 % are still on the prior array/);
-  assert.match(readout(T[6], BASE), /the Elite's are mapped and standing by/);
-  assert.match(readout(T[6], BASE), /92 % of the baseline/);
+  assert.match(readout(T[5], BASE), /are now mapped to the Elite's as well/);
+  assert.match(readout(T[6], BASE), /66 % through the Elite's ports, 34 % through the prior array's/);
+  assert.match(readout(T[6], BASE), /×1\.1 the baseline/);
   assert.match(readout(T[8], BASE), /Hosts are served through the Elite's ports\. Served IOPS is ×3\.0 the baseline/);
   assert.match(readout(T[9], BASE), /repurposed; the migrated data did not go back/);
 });

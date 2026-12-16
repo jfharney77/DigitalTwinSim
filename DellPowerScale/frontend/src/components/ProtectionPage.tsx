@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchProtection } from "../api";
 import { useLevel } from "../level";
+import { FileSizeSection } from "./FileSizeSection";
 import type { ProtectionQuery, ProtectionResponse, ProtectionRow } from "../types";
 
 // The protection explorer (DCI-008). Every figure is the twin's model,
@@ -39,7 +40,7 @@ export function odds(p: number | null): string {
 }
 
 const SLIDERS: {
-  key: keyof ProtectionQuery;
+  key: Exclude<keyof ProtectionQuery, "fileKib" | "policy" | "mix">;
   label: string;
   min: number;
   max: number;
@@ -208,6 +209,7 @@ export function ProtectionPage() {
           </>
         )}
       </div>
+      <FileSizeSection pool={query} defaultPool={same(query, DEFAULT)} />
     </div>
   );
 }

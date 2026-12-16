@@ -128,6 +128,27 @@ class PoeBootState(BootState):
     cable_note: str | None = None
 
 
+class ReloadBootState(BootState):
+    """A step of the ``reload`` scenario (TI-058). ``elapsed_seconds`` counts
+    from the reload command."""
+
+    devices_powered: int | None = None
+    devices_up: int | None = None
+    #: How long the longest-waiting device has been dark so far.
+    device_dark_seconds: int | None = None
+
+
+class DeviceGroup(CamelModel):
+    """One kind of powered device on the switch, in the reload scenario."""
+
+    kind: Literal["ap", "camera", "phone", "small"]
+    label: str
+    count: int
+    boot_seconds: int
+    #: Time to PoE restored plus this device's own boot.
+    dark_seconds: int
+
+
 class BootScenario(CamelModel):
     id: str
     title: str
@@ -137,6 +158,14 @@ class BootScenario(CamelModel):
 class PoeBootResponse(CamelModel):
     trace: list[PoeBootState]
     viz: Viz | None = None
+
+
+class ReloadBootResponse(CamelModel):
+    trace: list[ReloadBootState]
+    viz: Viz | None = None
+    devices: list[DeviceGroup]
+    assumption: str
+    planner: str
 
 
 class BootResponse(CamelModel):

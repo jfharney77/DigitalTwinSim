@@ -154,6 +154,45 @@
       ]
     },
     {
+      "hash": "#scenario=flattened-handoff",
+      "name": "scenario-flattened",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note"
+      ],
+      "text": [
+        "The layered stage, with the review override on top",
+        "1 / 4",
+        "not written yet",
+        "opinions discarded by flattening"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=flattened-handoff&phase=update",
+      "name": "scenario-flattened-update",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-note",
+        ".flat-box"
+      ],
+      "text": [
+        "The robot is re-exported, and the flat file does not move",
+        "4 / 4",
+        "cell_flat.usda · no layers",
+        "0.5 m/s · 250 kg",
+        "262 kg",
+        "1.5 m/s from sim.usda"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

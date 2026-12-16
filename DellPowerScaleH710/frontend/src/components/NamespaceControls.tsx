@@ -16,6 +16,7 @@ export function NamespaceControls({
   onPause,
   onStep,
   onReset,
+  trackingOff = false,
 }: {
   speed: number;
   running: boolean;
@@ -26,6 +27,7 @@ export function NamespaceControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  trackingOff?: boolean;
 }) {
   return (
     <ControlPanel
@@ -41,10 +43,10 @@ export function NamespaceControls({
       note={
         <>
           The sequence is a fixed trace computed by the backend; Run only
-          plays it back. Step walks one event at a time. The stage that
-          dwells longest is the six months the file sits unread on the H710
-          pool. Nothing happens in it, and that is what the access-time rule
-          is waiting for.
+          plays it back. Step walks one event at a time.{" "}
+          {trackingOff
+            ? "The stage that dwells longest is the months the file is read every day on the H710 pool while the cluster records none of it."
+            : "The stage that dwells longest is the six months the file sits unread on the H710 pool. Nothing happens in it, and that is what the access-time rule is waiting for."}
         </>
       }
     />

@@ -489,3 +489,65 @@ export interface PowerResponse {
   steps: PowerStep[];
   power: PowerModel;
 }
+
+// An owner that keeps coming back (TI-054): GET/POST /api/thrash.
+export interface ThrashInput {
+  period: number;
+  ownerMinutes: number;
+  checkpoint: number;
+  restart: number;
+  minRuntime: number;
+  grace: number;
+}
+
+export type ThrashKind = "restart" | "saved" | "lost" | "open" | "write" | "owner";
+
+export interface ThrashSegment {
+  kind: ThrashKind;
+  start: number;
+  end: number;
+  window: number;
+  startClock: string;
+  gpusAllocated: number;
+}
+
+export interface ThrashSweepPoint {
+  minRuntime: number;
+  savedMinutesPerWindow: number;
+  savedGpuMinutes: number;
+  savedShare: number;
+  ownerWaitMinutes: number;
+}
+
+export interface ThrashResponse {
+  inputs: ThrashInput;
+  borrowerName: string;
+  borrowerGpus: number;
+  dayMinutes: number;
+  writeMinutes: number;
+  ownerWindowMinutes: number;
+  heldMinutes: number;
+  firstSaveMinutes: number;
+  savedMinutesPerWindow: number;
+  cycleMinutes: number;
+  ownerJobs: number;
+  ownerWaitMinutesPerJob: number;
+  ownerWaitMinutesTotal: number;
+  borrowerGpuMinutes: number;
+  ownerGpuMinutes: number;
+  savedGpuMinutes: number;
+  busyGpuMinutesThatSavedNothing: number;
+  restartGpuMinutes: number;
+  lostGpuMinutes: number;
+  writingGpuMinutes: number;
+  openGpuMinutes: number;
+  savedShare: number;
+  exitSaves: boolean;
+  intro: string;
+  verdict: string;
+  minRuntimeCaption: string;
+  graceCaption: string;
+  guarantee: string;
+  segments: ThrashSegment[];
+  sweep: ThrashSweepPoint[];
+}

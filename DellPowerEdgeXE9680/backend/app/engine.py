@@ -125,9 +125,11 @@ def simulate() -> list[PowerOnState]:
                     "one: it checks what hardware is present, watches "
                     "temperatures, and decides when the main processors may "
                     "start. Six supplies where an ordinary server has two is "
-                    "the first hint of what this box is: together they can "
-                    "deliver about eleven kilowatts, roughly what four homes "
-                    "draw at once."
+                    "the first hint of what this box is: it draws about eleven "
+                    "kilowatts when working flat out (an example figure), "
+                    "roughly what four homes draw at once. One spare supply is "
+                    "easy to afford. Losing three at once, as when one of two "
+                    "power lines fails, leaves too little for full speed."
                 ),
                 plain=(
                     "The six rear PSUs energize and put out standby power, and "
@@ -135,9 +137,11 @@ def simulate() -> list[PowerOnState]:
                     "controller, a small always-on computer that supervises the "
                     "big one — boots, inventories the hardware, and starts "
                     "watching temperatures. Six supplies instead of a normal "
-                    "server's two is the tell: together they can feed on the "
-                    "order of eleven kilowatts, most of it destined for the "
-                    "GPU tray."
+                    "server's two is the tell: the box draws on the order of "
+                    "eleven kilowatts, most of it destined for the GPU tray. "
+                    "Six 2,800 W supplies are rated for 16.8 kW together, but "
+                    "three of them only 8.4 kW, so losing one of two power "
+                    "feeds means the server has to draw less."
                 ),
                 standard=(
                     "The six power supplies at the rear energize and present "
@@ -147,19 +151,24 @@ def simulate() -> list[PowerOnState]:
                     "whole twin about it) boots, inventories the hardware, "
                     "and begins watching thermals. Nothing else is on yet. "
                     "Six PSUs where an ordinary PowerEdge carries two is the "
-                    "first tell of what this chassis is: together they can "
-                    "feed on the order of 11 kW, and nearly all of it is "
-                    "spoken for by the GPU tray."
+                    "first tell of what this chassis is: it draws on the "
+                    "order of 11 kW (illustrative), and nearly all of the "
+                    "growth ahead is the GPU tray. The six are rated for "
+                    "16.8 kW, but three give only 8.4 kW, so the server "
+                    "cannot lose a whole feed and keep drawing 11."
                 ),
                 technical=(
-                    "PSU bank (six supplies, N+N-capable) energizes; iDRAC "
-                    "boots on standby, inventories, starts thermal watch. No "
-                    "compute silicon on. The PSU count is sized for ~11 kW "
-                    "sustained, dominated by the HGX tray."
+                    "PSU bank (six 2,800 W supplies) energizes; iDRAC boots on "
+                    "standby, inventories, starts thermal watch. No compute "
+                    "silicon on. Sustained draw ~11 kW (illustrative), "
+                    "dominated by the HGX tray. Dell lists 5+1, or a 3+3 mode "
+                    "with reduced GPU performance once two or more supplies "
+                    "fail: 3 × 2,800 = 8.4 kW."
                 ),
                 expert=(
                     "PSUs up, iDRAC on standby, inventory + thermal watch. "
-                    "~11 kW envelope, HGX-dominated."
+                    "~11 kW against 8.4 kW on three supplies; 5+1, or 3+3 "
+                    "reduced."
                 ),
             ),
             active_regions=["psu-bank", "idrac"],

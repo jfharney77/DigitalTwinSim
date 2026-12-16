@@ -4,6 +4,7 @@ import type {
   Atlas,
   DieAnatomy,
   GpuProfile,
+  HostLinkEntry,
   LessonTour,
   LiveSessionInfo,
   LiveState,
@@ -42,6 +43,13 @@ export async function fetchDefaultProfile(): Promise<GpuProfile> {
 export async function fetchProfiles(): Promise<GpuProfile[]> {
   const r = await apiFetch(`${BASE}/profiles`);
   if (!r.ok) throw new Error(`profiles ${r.status}`);
+  return r.json();
+}
+
+// TI-001: which profiles can start a matmul with its operands on the host.
+export async function fetchHostLinks(): Promise<HostLinkEntry[]> {
+  const r = await apiFetch(`${BASE}/host-links`);
+  if (!r.ok) throw new Error(`host-links ${r.status}`);
   return r.json();
 }
 

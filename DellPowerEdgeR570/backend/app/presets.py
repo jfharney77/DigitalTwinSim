@@ -22,7 +22,15 @@ What is sourced and what is not (the README has the full table):
 
 from __future__ import annotations
 
-from .models import Fleet, PowerSupply, Processor, Scenario, ScenarioInfo, WorkloadGroup
+from .models import (
+    Fleet,
+    PowerSupply,
+    Processor,
+    Scenario,
+    ScenarioInfo,
+    SparePolicy,
+    WorkloadGroup,
+)
 
 #: Dell's manual, Table 24: maximum system capacity by core type, in GB.
 E_CORE_CEILING_GB = 1024
@@ -122,13 +130,19 @@ DEFAULT_PROCESSOR_ID = "e-core-144"
 DEFAULT_POWER_ID = "single-800"
 
 
-def scenario_id(fleet_id: str, processor_id: str, power_id: str) -> str:
-    return f"{fleet_id}--{processor_id}--{power_id}"
+def scenario_id(
+    fleet_id: str, processor_id: str, power_id: str, spare_policy: SparePolicy = "none"
+) -> str:
+    suffix = "--spare" if spare_policy == "n+1" else ""
+    return f"{fleet_id}--{processor_id}--{power_id}{suffix}"
 
 
-def build_scenario(fleet_id: str, processor_id: str, power_id: str) -> Scenario:
+def build_scenario(
+    fleet_id: str, processor_id: str, power_id: str, spare_policy: SparePolicy = "none"
+) -> Scenario:
     return Scenario(
-        id=scenario_id(fleet_id, processor_id, power_id),
+        id=scenario_id(fleet_id, processor_id, power_id, spare_policy),
+        spare_policy=spare_policy,
         fleet=FLEETS[fleet_id],
         processor=PROCESSORS[processor_id],
         power=POWER[power_id],
@@ -138,11 +152,16 @@ def build_scenario(fleet_id: str, processor_id: str, power_id: str) -> Scenario:
     )
 
 
-#: Every fleet on every processor under every power arrangement.
+#: Every fleet on every processor under every power arrangement, first with no
+#: spare and then again with one (the "--spare" ids).
 SCENARIOS: dict[str, Scenario] = {
     s.id: s
     for s in (
-        build_scenario(f, p, w) for f in FLEETS for p in PROCESSORS for w in POWER
+        build_scenario(f, p, w, spare)
+        for spare in ("none", "n+1")
+        for f in FLEETS
+        for p in PROCESSORS
+        for w in POWER
     )
 }
 
@@ -152,8 +171,11 @@ DEFAULT_SCENARIO = SCENARIOS[DEFAULT_SCENARIO_ID]
 SCENARIO_INFOS: list[ScenarioInfo] = [
     ScenarioInfo(
         id=s.id,
-        title=f"{s.fleet.name} on the {s.processor.name}",
-        summary=f"{s.fleet.summary} Power: {s.power.name}.",
+        title=f"{s.fleet.name} on the {s.processor.name}"
+        + (", with room to lose one server" if s.spare_policy == "n+1" else ""),
+        summary=f"{s.fleet.summary} Power: {s.power.name}."
+        + (" Spare policy: N+1." if s.spare_policy == "n+1" else ""),
+        spare_policy=s.spare_policy,
         fleet_id=s.fleet.id,
         fleet_name=s.fleet.name,
         processor_id=s.processor.id,

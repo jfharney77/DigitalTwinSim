@@ -4,14 +4,26 @@ engine — no state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, PAIR_INTRO, PAIR_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import simulate
+from .engine import PEER_LOST, simulate, simulate_peer_lost
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PairAnatomy, PairResponse, SplitChoiceResponse, UseCase
+from .models import (
+    CatalogCategory,
+    PairAnatomy,
+    PairResponse,
+    PeerLostResponse,
+    ScenarioInfo,
+    SplitChoiceResponse,
+    UseCase,
+)
+from .peer import ASSUMPTIONS, INTRO, INTRO_TITLE, SCENARIOS
+from .peer import VIZ as PEER_VIZ
 from .split import split_choice
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -28,8 +40,27 @@ def get_anatomy(level: int = Level) -> PairAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/pair", response_model=PairResponse)
-def get_pair(level: int = Level) -> PairResponse:
+@app.get("/api/pair", response_model=PairResponse | PeerLostResponse)
+def get_pair(
+    level: int = Level,
+    scenario: str = Query(""),
+) -> PairResponse | PeerLostResponse:
+    """The pairing trace. ``?scenario=peer-lost`` plays the loss of the second
+    unit instead (TI-012); without it the answer is unchanged."""
+    if scenario == PEER_LOST:
+        return leveled(
+            PeerLostResponse(
+                scenario=scenario,
+                trace=simulate_peer_lost(),
+                viz=PEER_VIZ,
+                intro_title=INTRO_TITLE,
+                intro=INTRO,
+                assumptions=ASSUMPTIONS,
+            ),
+            level,
+        )
+    if scenario:
+        raise HTTPException(404, f"unknown scenario {scenario!r}; see /api/scenarios")
     return leveled(
         PairResponse(
             trace=simulate(),
@@ -39,6 +70,12 @@ def get_pair(level: int = Level) -> PairResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The failure traces this twin can play."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/split", response_model=SplitChoiceResponse)

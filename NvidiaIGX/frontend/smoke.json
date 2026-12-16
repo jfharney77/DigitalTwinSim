@@ -28,10 +28,30 @@
       "text": [
         "Heartbeat window",
         "false stops a year",
-        "84 mm",
+        "484 mm",
         "3.15",
         "2 ms \u00d7 4 = 8 ms"
       ]
+    },
+    {
+      "hash": "#phase=safe",
+      "name": "torque-removed",
+      "svg": true,
+      "visible": [
+        ".machine-speed",
+        ".machine-panel .machine-standstill"
+      ],
+      "text": [
+        "Torque removed",
+        "moving, torque off",
+        "Machine after the stop",
+        "242 ms"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#phase=stop",
@@ -88,9 +108,9 @@
         ".region-hung >> nth=0"
       ],
       "text": [
-        "Machine stopped; the AI stack never noticed",
+        "Torque removed; the AI stack never noticed",
         "lapsed: safe stop",
-        "silent to safe state",
+        "silent to torque off",
         "40 ms"
       ],
       "play": {

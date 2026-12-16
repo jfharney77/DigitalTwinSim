@@ -278,6 +278,64 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=two-node",
+      "name": "scenario-two-node",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".vote-table",
+        ".scenario-note a"
+      ],
+      "text": [
+        "Two nodes and a witness, all reachable",
+        "3 of 3",
+        "Node A"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=two-node&phase=node-lost",
+      "name": "scenario-two-node-node-lost",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".region-failed",
+        ".stat-failed"
+      ],
+      "text": [
+        "Node A fails: every VM stops",
+        "1 of 3"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=two-node-node-first&phase=witness-lost",
+      "name": "scenario-two-node-control",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".region-failed"
+      ],
+      "text": [
+        "the VMs keep running",
+        "3 of 5"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     }
   ]
 }

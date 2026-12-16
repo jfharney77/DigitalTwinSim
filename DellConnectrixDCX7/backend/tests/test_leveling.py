@@ -9,6 +9,7 @@ from __future__ import annotations
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
+import app.zoning
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.anatomy import ANATOMY
 from app.engine import ZONE_LIST, simulate
@@ -28,6 +29,9 @@ from app.models import FabricResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+# The zoning planner registers its prose inside plan(), like the engine.
+for _style in app.zoning.STYLES:
+    app.zoning.plan(_style)
 
 
 def test_levels_are_one_to_five():

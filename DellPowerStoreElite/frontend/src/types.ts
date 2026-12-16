@@ -82,8 +82,9 @@ export interface JoinState {
   // Percent of the estate's volumes resident on the Elite. Illustrative: a
   // constant copy rate on the trace's clock, not a measured migration.
   dataOnElitePct: number;
-  // Whose front-end ports production hosts are served through.
-  servingFrontEnd: "prior" | "elite";
+  // Percent of the estate's volumes served through the Elite's ports. Each
+  // volume's host paths move with it, so it equals dataOnElitePct.
+  servedByElitePct: number;
   cycleCost: number;
 }
 

@@ -78,6 +78,10 @@ export interface DataState {
   layoutHeld: boolean;
   elapsedSeconds: number;
   cycleCost: number;
+  // Set on the checkpoint step only.
+  checkpointTb: number | null;
+  checkpointSeconds: number | null;
+  checkpointCompareGbps: number | null;
 }
 
 export interface DataResponse {

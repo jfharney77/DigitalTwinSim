@@ -621,3 +621,17 @@ select:hover {
     display: none;
   }
 }
+
+/* The memory ceiling against the GPU-clock line (RateRoof.tsx). */
+.rate-roof {
+  margin-top: 18px;
+  max-width: 640px;
+}
+.rate-roof h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.rate-roof .roof-caption {
+  font-size: 12px;
+  line-height: 1.6;
+}

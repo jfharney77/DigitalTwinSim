@@ -171,6 +171,60 @@ class PowerOnResponse(CamelModel):
     viz: Viz | None = None
 
 
+# The phases of the ``port-down`` failure scenario. ``ready`` is the default
+# trace's last phase; the rest exist only in the scenario.
+ScenarioPhase = Literal[
+    "ready",      # eight ports up, the job exchanging data between servers
+    "link-lost",  # GPU 5's port goes down
+    "aborted",    # the running job's communicator fails and is torn down
+    "rerouted",   # restarted: GPU 5's share rides NVLink to GPU 6's NIC
+    "resplit",    # the other case: the payload re-cut evenly over seven ports
+    "repaired",   # eight ports again
+]
+
+
+class ScenarioState(PowerOnState):
+    """A step of a failure scenario. The default trace carries none of the
+    extra fields."""
+
+    phase: ScenarioPhase
+    # The port that is down and the SuperNIC behind it, to be drawn grey.
+    dead_regions: list[str] = Field(default_factory=list)
+    # Region ids, in order, along each road a dead port's traffic now takes.
+    detour_paths: list[list[str]] = Field(default_factory=list)
+    # Load on the busiest live port, in healthy shares. None while the job's
+    # cross-server phase is not running.
+    shares_on_busiest_port: float | None = None
+    # Time of the cross-server phase over its healthy time: a bandwidth bound.
+    cross_time_factor: float | None = None
+
+
+class ScenarioInfo(CamelModel):
+    """One failure scenario of ``/api/poweron``."""
+
+    id: str
+    title: str
+    summary: str
+
+
+class RepairRow(CamelModel):
+    """What one kind of fault takes to repair."""
+
+    id: str
+    part: str
+    where: str
+    work: str
+
+
+class ScenarioPowerOnResponse(PowerOnResponse):
+    """A scenario's answer. Its own type so that leveling, which rebuilds a
+    model from its dump, keeps the scenario steps' extra fields."""
+
+    trace: list[ScenarioState]
+    repairs: list[RepairRow] = Field(default_factory=list)
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

@@ -169,3 +169,31 @@ export interface SlowDrainResponse {
   trace: CreditFabricState[];
   model: SlowDrainModel;
 }
+
+// The zoning planner (TI-056): GET /api/zoning.
+export interface ZoningRow {
+  style: string;
+  name: string;
+  zoneCount: number;
+  allowedPairs: number;
+  hostHostPairs: number;
+  hostPort: string;
+  hostFlapRecipients: number;
+  targetPort: string;
+  targetFlapRecipients: number;
+}
+
+export interface ZoningPlanResponse {
+  style: string;
+  name: string;
+  hosts: number;
+  targets: number;
+  zoneCount: number;
+  firstZone: { name: string; members: string[]; principal: string | null };
+  pairs: { total: number; hostTarget: number; hostHost: number; targetTarget: number };
+  recipients: Record<string, string[]>;
+  probeAllowed: boolean;
+  explanation: string;
+  notes: string[];
+  comparison: ZoningRow[];
+}

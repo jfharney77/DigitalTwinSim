@@ -14,6 +14,11 @@ matter what the picture shows, so its lit fraction is pinned at 1.0 —
 which is why dark mode saves real watts on one panel class and almost
 none on the other.
 
+A backlight also has a ceiling (TI-032): ``drive = min(requested,
+ceiling / (max × lit))``. An HDR peak is therefore a figure for a window of
+a given size. With local dimming off the model holds HDR at the SDR
+full-field level: the model's choice, not a documented firmware behaviour.
+
 Acoustics: this product's fan curve is a flat line at zero. There are no
 fans, no pumps, and nothing to spin — the M12 module's degenerate case,
 recorded here as a sentence rather than pretending to be a gauge.
@@ -62,11 +67,13 @@ CLASS_KEYS: dict[str, dict[str, str]] = {
     "edge-27": {
         "electronics": "edge_electronics_w", "backlight": "edge_backlight_max_w",
         "hdr": "hdr_boost_edge", "hub": "hub_max_w", "standby": "standby_w",
+        "ceiling": "edge_backlight_ceiling_w", "nits": "edge_hdr_peak_nits",
         "embodied": "embodied_edge_kg",
     },
     "miniled-32": {
         "electronics": "mini_electronics_w", "backlight": "mini_backlight_max_w",
         "hdr": "hdr_boost", "hub": "hub_max_w", "standby": "standby_w",
+        "ceiling": "mini_backlight_ceiling_w", "nits": "mini_hdr_peak_nits",
         "embodied": "embodied_mini_kg",
     },
     # Embodied carbon: Dell's PCF datasheets for these two SKUs could not be
@@ -77,11 +84,13 @@ CLASS_KEYS: dict[str, dict[str, str]] = {
         "electronics": "u40_electronics_w", "backlight": "u40_backlight_max_w",
         "hdr": "ipsblack_hdr_boost", "hub": "u40_hub_max_w",
         "standby": "u40_standby_w", "embodied": "embodied_mini_kg",
+        "ceiling": "u40_backlight_ceiling_w", "nits": "ipsblack_hdr_peak_nits",
     },
     "ipsblack-27als": {
         "electronics": "als_electronics_w", "backlight": "als_backlight_max_w",
         "hdr": "ipsblack_hdr_boost", "hub": "als_hub_max_w",
         "standby": "als_standby_w", "embodied": "embodied_edge_kg",
+        "ceiling": "als_backlight_ceiling_w", "nits": "ipsblack_hdr_peak_nits",
     },
 }
 
@@ -117,27 +126,63 @@ def downstream_total_w(cfg: DisplayConfig) -> float:
     return total
 
 
+def held_drive(model: str, requested: float, lit: float) -> float:
+    """The drive the backlight can deliver over ``lit`` of the field without
+    passing the class's ceiling."""
+    return min(requested, class_value(model, "ceiling")
+               / (class_value(model, "backlight") * lit))
+
+
+def hdr_drive(model: str, lit: float, dimming: bool) -> float:
+    """HDR drive achieved, as a multiple of the SDR full-field maximum."""
+    requested = class_value(model, "hdr")
+    if model == "miniled-32" and not dimming:
+        # The model's choice: with every zone lit there is no highlight to
+        # spend the overdrive on, so HDR is held at the SDR ceiling.
+        requested = min(requested, 1.0)
+    return held_drive(model, requested, lit)
+
+
+def hdr_limit(model: str, lit: float, dimming: bool) -> tuple[float, bool]:
+    """(peak nits achieved, whether that falls short of the class's peak).
+    Nits are taken as proportional to LED power: the model's assumption."""
+    boost = class_value(model, "hdr")
+    drive = hdr_drive(model, lit, dimming)
+    return class_value(model, "nits") * drive / boost, drive < boost - 1e-9
+
+
+def _driven_lit(model: str, content: ContentProfile, dimming: bool) -> float:
+    """Share of the backlight field actually driven."""
+    if model == "miniled-32" and dimming:
+        return max(C("zone_floor_fraction"), _lit_fraction(content))
+    # One global strip (or dimming off): the whole field is driven.
+    return 1.0
+
+
 def backlight_w(cfg: DisplayConfig, content: ContentProfile,
                 brightness_pct: float, dimming: bool) -> tuple[float, float]:
     """(backlight watts, effective lit fraction) for the current frame."""
     mini = cfg.model == "miniled-32"
-    max_w = class_value(cfg.model, "backlight")
-    content_lit = _lit_fraction(content)
-
-    if mini and dimming:
-        lit = max(C("zone_floor_fraction"), content_lit)
-    else:
-        # One global strip (or dimming off): the whole field is driven.
-        lit = 1.0
-
-    drive = brightness_pct / 100.0
+    lit = _driven_lit(cfg.model, content, dimming)
     if content == "hdr":
         # HDR overdrives whatever is lit, regardless of the SDR brightness
         # slider — highlights are mastered to the panel's peak.
-        drive = class_value(cfg.model, "hdr")
-        if not (mini and dimming):
-            lit = 1.0
-    return max_w * drive * lit, (content_lit if (mini and dimming) else 1.0)
+        drive = hdr_drive(cfg.model, lit, dimming)
+    else:
+        drive = held_drive(cfg.model, brightness_pct / 100.0, lit)
+    return (class_value(cfg.model, "backlight") * drive * lit,
+            (_lit_fraction(content) if (mini and dimming) else 1.0))
+
+
+def hdr_window(model: str, lit_pct: float, dimming: bool) -> tuple[float, float, bool]:
+    """(nits, backlight watts, limited) for an HDR window of ``lit_pct``
+    percent of the screen. An edge-lit strip lights the whole field whatever
+    the window's size."""
+    lit = (max(C("zone_floor_fraction"), lit_pct / 100.0)
+           if model == "miniled-32" and dimming else 1.0)
+    nits, limited = hdr_limit(model, lit, dimming)
+    watts = class_value(model, "backlight") * hdr_drive(model, lit, dimming) * lit
+    return nits, watts, limited
 
 
 def _electronics_w(cfg: DisplayConfig) -> float:
@@ -257,11 +302,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             mini_dimming = cfg.model == "miniled-32" and dimming
             lit = max(C("zone_floor_fraction"), content_lit) if mini_dimming else 1.0
             zones_lit = round(zones * lit) if cfg.model == "miniled-32" else 0
+            nits, limited = (hdr_limit(cfg.model, lit, dimming)
+                             if content == "hdr" else (0.0, False))
         else:
             electronics = bl = out = ds = hub_loss = dc = 0.0
             ac = class_value(cfg.model, "standby")
             lit = 0.0
             zones_lit = 0
+            nits, limited = 0.0, False
 
         cumulative_wh += ac * DT / 3600.0
         trace.append(SimState(
@@ -277,6 +325,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             ambient_lux=round(lux, 1) if als_on_wire else None,
             auto_brightness_pct=(round(drive_pct, 2)
                                  if als_on_wire and auto else None),
+            peak_nits=round(nits, 1) if limited else None,
+            limited=True if limited else None,
         ))
 
     # --- Lifetime carbon, from the steady on-state of this scenario --------

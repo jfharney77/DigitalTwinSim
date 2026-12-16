@@ -28,6 +28,7 @@ const CONTROL = "#4fa08a"; // management traffic
 const MISMATCH = "#e0624f"; // a link the manager has read and found miscabled
 const MATCH = "#6ab585"; // read, and where the blueprint says
 const TRAFFIC = "#c48ac4"; // carrying packets
+const FLAPPING = "#d9a441"; // a port going up and down
 
 const portNumber = (port: string) => Number(port.split("/")[1] ?? 1);
 
@@ -40,6 +41,7 @@ export function FabricView({
   camera: tourCamera,
   regionLook,
   links,
+  port,
 }: {
   anatomy: FabricAnatomy;
   active?: Set<string>;
@@ -55,6 +57,8 @@ export function FabricView({
   // Trace mode: the link table of the current step. Each cable is drawn
   // where it really is, and coloured by what the manager knows about it.
   links?: LinkState[];
+  // The hand-fix scenario: one link whose leaf port is flapping or shut.
+  port?: { link: string; state: "up" | "flapping" | "shut" };
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -203,7 +207,12 @@ export function FabricView({
     const leaf = byId.get(l.leaf);
     const spine = byId.get(l.cabledSpine);
     if (!leaf || !spine) return null;
-    const colour = l.carrying
+    const fault = port && port.link === l.id && port.state !== "up" ? port.state : null;
+    const colour = fault
+      ? fault === "flapping"
+        ? FLAPPING
+        : MISMATCH
+      : l.carrying
       ? TRAFFIC
       : l.status === "mismatch"
         ? MISMATCH
@@ -213,7 +222,7 @@ export function FabricView({
     return (
       <line
         key={`mesh-${l.id}`}
-        className={l.status === "mismatch" ? "link-mismatch" : "link"}
+        className={fault ? `link-${fault}` : l.status === "mismatch" ? "link-mismatch" : "link"}
         data-status={l.status}
         x1={leafPortX(leaf, l.leafPort)}
         y1={ry(leaf)}
@@ -221,7 +230,7 @@ export function FabricView({
         y2={ry(spine) + spine.h}
         stroke={colour}
         strokeWidth={l.carrying || l.status !== "unread" ? 0.45 : 0.25}
-        strokeDasharray={l.status === "mismatch" ? "1.2 0.9" : undefined}
+        strokeDasharray={l.status === "mismatch" || fault ? "1.2 0.9" : undefined}
       >
         <title>
           {`${l.leaf} ${l.leafPort}: blueprint ${l.blueprintSpine} ${l.blueprintPort}, ${

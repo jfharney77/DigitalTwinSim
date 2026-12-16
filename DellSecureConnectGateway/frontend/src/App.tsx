@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchSupport, fetchTour } from "./api";
+import {
+  RESTART_SCENARIO,
+  fetchAnatomy,
+  fetchScenarios,
+  fetchSupport,
+  fetchTour,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -15,7 +21,14 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ApprovalVariant, GatewayMap, SupportState } from "./types";
+import type {
+  ApprovalVariant,
+  GatewayMap,
+  RestartChoice,
+  RestartState,
+  ScenarioInfo,
+  SupportState,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -47,6 +60,18 @@ function variantFromHash(): ApprovalVariant | null {
     /^#approval\/(office|extended|rota)\/([a-z]{3}-\d{4})(?:\/(\d+))?$/,
   );
   return m ? { coverage: m[1], requestAt: m[2], timeout: m[3] ? Number(m[3]) : null } : null;
+}
+
+// #scenario=drive-fails-during-gateway-restart[&transport=trap|redfish][&outage=s]
+function restartFromHash(): RestartChoice | null {
+  const [head, ...rest] = window.location.hash.slice(1).split("&");
+  if (head !== `scenario=${RESTART_SCENARIO}`) return null;
+  const q = new URLSearchParams(rest.join("&"));
+  const outage = Number(q.get("outage") ?? 480);
+  return {
+    transport: q.get("transport") === "redfish" ? "redfish" : "trap",
+    outage: Number.isInteger(outage) && outage >= 1 && outage <= 86400 ? outage : 480,
+  };
 }
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -84,7 +109,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour|scenario=)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|scenario=alert-storm)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -107,6 +132,14 @@ export function App() {
   const [variant, setVariant] = useState<ApprovalVariant | null>(variantFromHash);
   // The tour narrates the usual telling, whatever is picked on the trace page.
   const played = page === "tour" ? null : variant;
+  const [restart, setRestart] = useState<RestartChoice | null>(restartFromHash);
+  const playedRestart = page === "tour" ? null : restart;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch((e) => setError(String(e)));
+  }, [level]);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -129,7 +162,7 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchSupport(played)])
+    Promise.all([fetchAnatomy(), fetchSupport(played, playedRestart)])
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
@@ -142,7 +175,7 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level, played]);
+  }, [level, played, playedRestart]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -157,6 +190,25 @@ export function App() {
   // A lapsed timeout gives a shorter trace, so the cursor may be past it.
   const state = trace[Math.min(cursor, trace.length - 1)] ?? null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
+  // Present only while the gateway-restart scenario is the trace on screen.
+  const restartState =
+    state && "alertsSent" in state ? (state as RestartState) : null;
+  const faultNote =
+    !restartState && state?.phase === "alert" ? (scenarios[0]?.faultStepNote ?? null) : null;
+
+  const chooseRestart = (r: RestartChoice | null) => {
+    stop();
+    setCursor(0);
+    setRestart(r);
+    if (r) setVariant(null);
+    window.history.replaceState(
+      null,
+      "",
+      r
+        ? `#scenario=${RESTART_SCENARIO}&transport=${r.transport}&outage=${r.outage}`
+        : window.location.pathname + window.location.search,
+    );
+  };
 
   const run = useCallback(() => {
     if (timer.current !== null || trace.length === 0) return;
@@ -200,6 +252,7 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "support") setRestart(restartFromHash());
       if (window.location.hash.startsWith("#approval/")) setVariant(variantFromHash());
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
@@ -365,12 +418,33 @@ export function App() {
                   activeFlows={new Set(state?.activeFlows ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  gatewayDown={restartState?.gatewayRestarting ?? false}
+                  alertLost={
+                    !!restartState &&
+                    restartState.alertsLost > 0 &&
+                    restartState.activeFlows.includes("alert-in")
+                  }
                 />
               )}
               {state && (
                 <div className="session-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {faultNote && (
+                <p className="mini fault-note">
+                  {faultNote}{" "}
+                  <a
+                    href={`#scenario=${RESTART_SCENARIO}&transport=trap&outage=480`}
+                    onClick={(e) => {
+                      // From the start, not from the fault step's cursor.
+                      e.preventDefault();
+                      chooseRestart({ transport: "trap", outage: 480 });
+                    }}
+                  >
+                    Play it with the gateway restarting
+                  </a>
+                </p>
               )}
               <TraceHeroCounters
                 specs={viz?.heroCounters}
@@ -386,15 +460,17 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <div className="mini an-hint">
-                Highlighted blocks are the parts doing work at this step, and
-                heavy arrows are the connections in use; each arrow points
-                from the side that opened it. Watch inbound connections from
-                Dell: it reads zero from the first heartbeat to the closed
-                case, including while a Dell engineer is working on the
-                server. The approval step is the cost of the design. Click a
-                block to pin what it is.
-              </div>
+              {!restartState && (
+                <div className="mini an-hint">
+                  Highlighted blocks are the parts doing work at this step, and
+                  heavy arrows are the connections in use; each arrow points
+                  from the side that opened it. Watch inbound connections from
+                  Dell: it reads zero from the first heartbeat to the closed
+                  case, including while a Dell engineer is working on the
+                  server. The approval step is the cost of the design. Click a
+                  block to pin what it is.
+                </div>
+              )}
             </div>
             <div className="an-card">
               <ApprovalTable />
@@ -415,6 +491,7 @@ export function App() {
               variant={variant}
               onVariant={(v) => {
                 stop();
+                setRestart(null);
                 setVariant(v);
                 window.history.replaceState(
                   null,
@@ -424,6 +501,8 @@ export function App() {
                     : window.location.pathname + window.location.search,
                 );
               }}
+              restart={restart}
+              onRestart={chooseRestart}
             />
             <SupportCounters
               state={state}

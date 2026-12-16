@@ -23,6 +23,8 @@ split is the twin's. Factory durations are not published.
 
 from __future__ import annotations
 
+from typing import Sequence
+
 from .anatomy import (
     CONNECTIONS,
     RACKS,
@@ -69,18 +71,28 @@ def connection_ledger(
     schedule: dict[str, list[Connection]],
     upto: str,
     location: dict[str, str] = LOCATION,
+    remade: Sequence[tuple[str, Connection]] = (),
 ) -> tuple[list[str], int, int, int]:
     """Walk ``schedule`` through phase ``upto`` and count.
 
     Returns ``(made_ids, at_factory, on_site, in_rack_on_site)``. A
     connection counts where the racks were when it was made. The last
     figure is the hero: internal connections made while the racks were at
-    the customer's site."""
+    the customer's site.
+
+    ``remade`` lists connections unmade and made again, each with the phase
+    it happened in. A remake is work, so it counts where the racks were and,
+    if internal, toward the hero figure; it is not a new connection, so it
+    adds nothing to ``made_ids``. The walk covers the phases of
+    ``location``, in order (a scenario passes its own)."""
     made: list[str] = []
     at_factory = on_site = in_rack_on_site = 0
-    for phase in PHASES:
-        for c in schedule.get(phase, []):
-            made.append(c.id)
+    for phase in location:
+        worked = [(c, True) for c in schedule.get(phase, [])]
+        worked += [(c, False) for p, c in remade if p == phase]
+        for c, new in worked:
+            if new:
+                made.append(c.id)
             if location[phase] == "site":
                 on_site += 1
                 if c.scope == "internal":

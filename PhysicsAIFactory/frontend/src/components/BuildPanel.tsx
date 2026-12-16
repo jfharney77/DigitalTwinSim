@@ -67,6 +67,72 @@ function SoftErrorRows({
   );
 }
 
+// TI-083: an unlimited free spare pool (the default), or a counted one.
+function SpareRows({
+  config, set,
+}: {
+  config: FactoryConfig;
+  set: (patch: Partial<FactoryConfig>) => void;
+}) {
+  const res = config.resilience;
+  const counted = res.spareGpus != null;
+  const unit = res.spareUnitGpus ?? 1;
+  const units = Math.floor((res.spareGpus ?? 0) / unit);
+  const repairH = res.repairH ?? 24;
+  const put = (patch: Partial<typeof res>) => set({ resilience: { ...res, ...patch } });
+  return (
+    <>
+      <div className="field cfg-row">
+        <span className="cfg-label">Spare GPUs</span>
+        <div className="btnrow spare-mode">
+          <button
+            className={counted ? "" : "active"}
+            aria-pressed={!counted}
+            onClick={() => put({ spareGpus: undefined, spareUnitGpus: undefined, repairH: undefined })}
+          >
+            Unlimited
+          </button>
+          <button
+            className={counted ? "active" : ""}
+            aria-pressed={counted}
+            onClick={() => { if (!counted) put({ spareGpus: 1 }); }}
+          >
+            Counted spares
+          </button>
+        </div>
+      </div>
+      {counted && (
+        <>
+          <Row label="Swap unit">
+            <select
+              value={unit}
+              onChange={(e) => put({ spareUnitGpus: +e.target.value, spareGpus: units * +e.target.value })}
+            >
+              <option value={1}>One GPU</option>
+              <option value={4}>A tray of 4 GPUs</option>
+              <option value={8}>A node of 8 GPUs</option>
+            </select>
+          </Row>
+          <Row label={`Spare units held · ${units} (${res.spareGpus} GPUs)`}>
+            <input
+              type="range" min={0} max={8} step={1}
+              value={units}
+              onChange={(e) => put({ spareGpus: +e.target.value * unit })}
+            />
+          </Row>
+          <Row label={`Repair time · ${repairH} h (estimate)`}>
+            <input
+              type="range" min={4} max={168} step={4}
+              value={repairH}
+              onChange={(e) => put({ repairH: +e.target.value })}
+            />
+          </Row>
+        </>
+      )}
+    </>
+  );
+}
+
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="field cfg-row">
@@ -217,6 +283,7 @@ export function BuildPanel({
           }
         />
       </Row>
+      <SpareRows config={config} set={set} />
       <SoftErrorRows config={config} set={set} />
       <Row label={`Energy · $${config.costs.usdPerKwh.toFixed(2)}/kWh`}>
         <input

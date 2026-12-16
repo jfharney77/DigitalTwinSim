@@ -57,9 +57,11 @@ export interface DetectAnatomy {
 
 export type DetectPhase =
   | "clean"
+  | "adminuse" // snapshot-flood only
   | "intrusion"
   | "encrypt"
   | "blind"
+  | "flood" // snapshot-flood only
   | "inspect"
   | "classify"
   | "verdict"
@@ -94,6 +96,9 @@ export interface DetectState {
   // intermittent scenario only (DCI-223); absent elsewhere.
   ruinedFiles?: number;
   fileEntropyBits?: number;
+  // snapshot-flood scenario only; absent elsewhere.
+  snapshotIntervalMinutes?: number;
+  lockedCopies?: number;
 }
 
 export interface ScanRow {
@@ -161,6 +166,7 @@ export interface DetectResponse {
   scenario: string;
   restore?: RestorePanelData;
   intermittent?: IntermittentPanelData;
+  locked?: boolean;
 }
 
 export interface ScenarioInfo {

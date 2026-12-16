@@ -10,13 +10,14 @@ from twinkit.tour import TourResponse
 from .anatomy import AGENT_INTRO, AGENT_INTRO_TITLE, ANATOMY
 from .capacity import capacity_response
 from .catalog import CATALOG
-from .engine import economics, simulate
+from .engine import economics, simulate, traversal_attempt
 from .leveling import leveled, leveled_all
 from .models import (
     AgentResponse,
     CapacityResponse,
     CatalogCategory,
     StackAnatomy,
+    TraversalAttempt,
     UseCase,
 )
 from .tour import TOUR_RESPONSE
@@ -47,6 +48,13 @@ def get_agent(level: int = Level) -> AgentResponse:
         ),
         level,
     )
+
+
+@app.get("/api/traversal", response_model=TraversalAttempt)
+def get_traversal(level: int = Level) -> TraversalAttempt:
+    """A planted instruction asks for a path that climbs out of an allowed
+    folder (TI-070). Not the trace, which is unchanged."""
+    return leveled(traversal_attempt(), level)
 
 
 @app.get("/api/capacity", response_model=CapacityResponse)

@@ -273,6 +273,26 @@ BUILDS: dict[str, Build] = {
     )
 }
 
+#: The build of the ``psu-fail`` scenario (TI-035): nothing in it stops below
+#: Edge2, so the supplies alone decide the ceiling. Kept out of ``BUILDS`` so
+#: the default answer does not change. The 6421N takes the standard (STD) heat
+#: sink at every class in both chassis (Tables 1 and 4); the BOSS-N1 is left
+#: out because the front tables do not list it.
+EDGE2 = Build(
+    "edge2",
+    "Edge2 build: Gold 6421N with the standard (STD) heat sink, 4 x 64 GB, a PSU pair, no drives, no GPU",
+    ("6421N", "rdimm-64", "psu-pair"),
+    "Nothing else stops below 55 °C, so the supplies decide. No BOSS-N1 boot module: "
+    "the front-accessed tables do not list it.",
+)
+SCENARIO_BUILDS: dict[str, Build] = {EDGE2.id: EDGE2}
+
+
+def with_one_supply(build: list[str] | tuple[str, ...]) -> tuple[str, ...]:
+    """The same parts with one power supply working instead of the pair."""
+    return tuple("psu-single" if p == "psu-pair" else p for p in build)
+
+
 DEFAULT_BUILD = "inference"
 DEFAULT_CHASSIS = "front"
 ALTITUDE_CASE_M = 1700

@@ -238,3 +238,36 @@ export interface CapPlan {
   };
   estimates: string[];
 }
+
+// GET /api/capacity (TI-126): usable rack cores against GB per core.
+export interface CapacityOption {
+  gb: number;
+  bandwidthGbps: number;
+  nodes: number;
+  coresAtMost: number;
+  fullUpTo: number;
+  crossoverGbPerCore: number | null;
+}
+
+export interface Capacity {
+  budgetWatts: number;
+  coresPerNode: number;
+  defaultGb: number;
+  graceNodeWatts: number;
+  title: string;
+  intro: string;
+  verdict: string;
+  roundingNote: string;
+  bandwidthNote: string;
+  options: CapacityOption[];
+  dimm: {
+    gb: number;
+    wattsPerAddedGb: number;
+    nodeWatts: number;
+    nodes: number;
+    coresAtMost: number;
+    fullUpTo: number;
+  };
+  rows: { gbPerCore: number; grace: number[]; dimm: number }[];
+  estimates: string[];
+}

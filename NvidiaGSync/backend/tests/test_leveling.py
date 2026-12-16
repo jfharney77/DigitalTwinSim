@@ -39,6 +39,11 @@ from app.scenarios import simulate_blur_cliff  # noqa: E402
 
 blur_model()
 simulate_blur_cliff()
+# The overdrive strip's copy (TI-028).
+from app.engine import ALL_FRAMES  # noqa: E402
+from app.overdrive import overdrive_model  # noqa: E402
+
+overdrive_model(ALL_FRAMES)
 
 
 def test_levels_are_one_to_five():

@@ -105,8 +105,11 @@ export function SliceControls({
         <div className="mini" style={{ marginTop: 8 }}>
           The sequence is a fixed trace computed by the backend; Run only
           plays it back. Step walks one event at a time, and the longest
-          stage (instance 2 working through a backlog its idle neighbours cannot
-          help with) stays on screen longer.
+          stage (
+          {scenarioId === "shared-power-cap"
+            ? "every instance running slower under one power cap"
+            : "instance 2 working through a backlog its idle neighbours cannot help with"}
+          ) stays on screen longer.
         </div>
       )}
     </div>

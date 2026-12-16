@@ -90,6 +90,30 @@ export interface PowerMode {
   gpuMaxMhz: number;
   memoryMaxMhz: number;
   regionId: string | null;
+  // The most tokens per second the row's memory clock allows the model.
+  ceilingTokS: number | null;
+}
+
+// One column of the two-roof chart (backend/app/engine.py rate_roof).
+export interface RateRow {
+  modeId: string;
+  name: string;
+  gpuMaxMhz: number;
+  memoryMaxMhz: number;
+  bandwidthGbS: number;
+  ceilingTokS: number;
+  ceilingSmallTokS: number;
+  gpuLineTokS: number;
+  measuredTokS: number | null;
+  memoryRuledTokS: number | null;
+}
+
+export interface RateRoof {
+  weightsGb: number;
+  smallerWeightsGb: number;
+  rows: RateRow[];
+  title: string;
+  caption: string;
 }
 
 export interface ModeState {
@@ -149,6 +173,8 @@ export interface PowerModeResponse {
   introTitle: string;
   intro: string;
   scenario: string;
+  // Healthy session only; null on the failure scenario.
+  rateRoof: RateRoof | null;
 }
 
 // One selectable trace (GET /api/scenarios), leveled like the step text.

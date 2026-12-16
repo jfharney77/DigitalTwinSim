@@ -39,14 +39,17 @@ default scenario.
 RAID write penalty (R10 vs R6, exactly 3× apart) · Rebuild a 20 TB drive
 (days, and why RAID 6 displaced RAID 5) · Second failure mid-rebuild
 (R6 shrugs, R5 dies) · Lose a controller (service survives; write cache
-falls to write-through) · Where all-flash hits the ceiling (the
+falls to write-through and write latency goes from 0.3 to 30.19 ms while read
+latency goes from 29.69 to 30.19 ms) · Where all-flash hits the ceiling (the
 bottleneck moves to the controllers) · A rebuild every drive works on
 (ADAPT against a hot spare) · Read cache, then failover (the cache
 empties and takes hours to refill).
 
 ## What we don't model
 
-Write caching beyond a flat controller overhead, the ME5's auto-tiering,
+Write coalescing and destage order in the write cache (it is one dirty level,
+see "Write cache" below), the ME5's auto-write-through triggers other than a
+lost controller, per-volume write policy, the ME5's auto-tiering,
 snapshots, thin provisioning,
 stripe geometry, SAS topology, multipathing, expansion shelves, and
 RAID 10's lucky second failures (the engine deliberately takes the
@@ -59,7 +62,42 @@ IOPS) — every constant carries units and a `source` field in
 `backend/app/constants.py`, and estimate-derived readouts are labeled in
 the UI. The ME5084 (5U84) sibling is mentioned, not modeled.
 
+## Write cache (TI-141)
+
+Read and write latency are separate. `latencyMs` is their mix by read share.
+
+- **Write-back** (two controllers alive): a write is acknowledged from
+  mirrored cache in `cache_ack_ms` (0.3 ms) while the cache has room. The
+  cache fills when host writes arrive faster than the drives can absorb them
+  (`engine.write_cache_step`, `cacheDirtyPct`). Once it is full, writes pay
+  the write-through time, and it drains when the load falls.
+- **Write-through** (one controller, after a failure or by build): every
+  write waits for the drives, two service times on RAID 5, 6 and ADAPT (read,
+  then write) and one on a mirror, plus the usual overheads.
+- The disk I/O ledger is unchanged: caching moves when the host is told, not
+  what the drives do. Served IOPS are unchanged too, so the cache never makes
+  a saturated array serve more, and no coalescing is claimed.
+- On a failover the survivor's pending writes are treated as flushed at once.
+
+Dell's pages, read on 2026-12-12: the Administrator's Guide says "When the
+ME5 system fails over to a single controller, the system switches to
+write-through caching mode"
+([Data protection during failover to a single controller](https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/data-protection-during-failover-to-a-single-controller?guid=guid-ce6513c1-b648-44d7-9f72-272e2106615f&lang=en-us));
+its caching page says write-back is on with both controllers running and
+write-through is the default in a single-controller system or after a
+controller failure
+([Using write-back or write-through caching](https://www.dell.com/support/manuals/en-us/powervault-me5012/me5_series_ag/using-write-back-or-write-through-caching?guid=guid-7a103043-f6b7-4cd0-967a-95ca47d2a2b8&lang=en-us));
+the CLI guide says the policy returns to each volume's setting when a trigger
+condition is fixed
+([controller-cache-parameters](https://www.dell.com/support/manuals/en-us/powervault-me5024/me5_series_cli/controller-cache-parameters?guid=guid-7bad15f0-935c-4592-a5eb-4b12904a5348&lang=en-us)).
+Estimates, none from Dell: the 0.3 ms acknowledgement, the 8 GB of room for
+unwritten data (`write_cache_gb`) and the rounds per write-through write.
+
 ## Graded labs
+
+The latency lines of `pay-the-write-tax` and `size-for-the-worst-day` grade
+peak **read** latency, which is the figure they measured before writes were
+timed separately, so their thresholds and scores are unchanged.
 
 Four labs (`#labs`, `#lab=<id>`) follow `docs/LAB_PATTERN.md`: a goal, the
 ordinary controls, and a pure grader (`backend/app/labs.py`, served by

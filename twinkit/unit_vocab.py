@@ -78,6 +78,7 @@ VOCAB: dict[str, str] = {
     "K": "K",
     "Pa": "Pa",
     "m²": "m^2",
+    "cd/m²": "cd/m^2",
     "kPa": "kPa",
     # Gauge or absolute, a bar is 100 kPa; the origin is the constant's to say.
     "bar": "kPa*100",
@@ -163,6 +164,7 @@ VOCAB: dict[str, str] = {
     "Gb/s of data per lane": "Gb/s",
     "Gb/s per lane on the wire": "Gb/s",
     "TB": "TB",
+    "GB": "GB",
     "TB/h": "TB/h",
     # --- logarithmic ------------------------------------------------------------------
     "dB": "dB",
@@ -177,6 +179,7 @@ VOCAB: dict[str, str] = {
     "fraction of TDP": "1",
     "fraction of TGP": "1",
     "fraction of XOFF": "1",
+    "fraction of a clear tray's equal share": "1",
     "fraction of a live lane's flow": "1",
     "fraction of a step": "1",
     "fraction of advertised capacity": "1",
@@ -203,6 +206,7 @@ VOCAB: dict[str, str] = {
     "multiple of the failure rate": "1",
     "flash writes per host write": "1",
     "disk I/Os per host read": "1",
+    "drive service times per host write": "1",
     "×": "1",
     "× PL1": "1",
     "× SDR backlight max": "1",

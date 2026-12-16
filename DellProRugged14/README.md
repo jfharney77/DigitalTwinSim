@@ -40,7 +40,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
   Trace endpoint is `GET /api/shift` returning `ShiftResponse`; also
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
   `/api/health`. Pages: `/` (the shift), `#anatomy`, `#components`,
-  `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N`
+  `#usecases`, `#pool`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N`
   deep links.
 
 Phase order: `seated → boot → work → handover → pull → insert → carry →
@@ -188,6 +188,29 @@ draw 17 W outdoors. That is an artefact worth knowing: this twin's illustrative
 -29 °C through the pack model in `twinkit/battery/cold.py`; derivations,
 assumptions and results are in [`spec_cold.md`](spec_cold.md). Every cell
 constant is an estimate. Dell rates the pack to discharge only down to -20 °C.
+
+## The spare pool (TI-023)
+
+`GET /api/pool` (or `POST` with the same inputs, which is what the hosted site
+runs in the browser), page `#pool`, model in `backend/app/pool.py`. A week of
+several laptops working several shifts: every pulled pack queues for a charger
+bay, charges, and goes back on the shelf. It takes the trace's stretches and
+handover rule; with fresh packs it pulls at 10% where the trace pulls at 9.6%
+and 9.2% (the trace checks at the end of a stretch).
+
+The default crew (3 laptops, 3 shifts, 1 bay, 10 packs) finds the shelf empty
+13 h after the first shift starts and has a laptop dark on day two. The crew
+uses 771 Wh a day and one bay delivers 630 Wh. At Dell's two-hour charge one
+bay carries 2.45 such laptops.
+
+- **Dell:** 53.5 Wh; express charging about two hours (owner's manual, read
+  2026-12-12); a Mobile Battery Charger exists for this laptop.
+- **Search excerpt only:** the charger has two slots that charge one after the
+  other, so the planner counts it as one bay. Its guide answered 403.
+- **Estimates:** constant power to 80% then a linear taper to a fifth of it.
+- **Illustrative:** the watts and shift, hence laptops per bay. Watts are inputs.
+- **Assumed:** laptops start together; three shifts are 8 h each (three traced
+  11 h shifts do not fit in a day); indoor charging; no wear model.
 
 Cross-references: `DellXPS14/` (a day on one fixed battery; this twin is what
 changes when the battery can be replaced mid-day), `DellAlienware/` (the

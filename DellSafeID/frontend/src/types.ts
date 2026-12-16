@@ -140,6 +140,56 @@ export interface SignInResponse {
   intro: string;
 }
 
+// The retirement planner (backend/app/retire.py).
+export type SourceState = "read" | "reading" | "excerpt";
+
+export interface RetireEffect {
+  holdingId: string;
+  state: SourceState;
+  basis: string;
+}
+
+export interface RetireAction {
+  id: string;
+  label: string;
+  summary: string;
+  removes: RetireEffect[];
+  leaves: string;
+  leavesState: SourceState;
+}
+
+export interface RetireKept {
+  holdingId: string;
+  removableBy: string[];
+  reason: string;
+  state: SourceState;
+}
+
+export interface RetireResponse {
+  actions: RetireAction[];
+  applied: string[];
+  start: Holding[];
+  remaining: Holding[];
+  kept: RetireKept[];
+  credentialBytesRemaining: number;
+  userCredentialBytes: number;
+  factoryKeyBytes: number;
+  sessionBytesRemaining: number;
+  credentialBytesOnHost: number;
+  implant: {
+    label: string;
+    regionId: string;
+    removableBy: string[];
+    note: string;
+    state: SourceState;
+    fixedVersions: string;
+  };
+  order: { actionId: string | null; title: string; why: string; state: SourceState }[];
+  intro: string;
+  orderNote: string;
+  sources: SourceLink[];
+}
+
 export interface CatalogOption {
   id: string;
   name: string;

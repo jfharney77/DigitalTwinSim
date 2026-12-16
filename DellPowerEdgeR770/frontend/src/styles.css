@@ -600,3 +600,41 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* Repair traces: the picker above the map and the table under it. */
+.scenario-picker {
+  margin-bottom: 12px;
+}
+.scenario-picker button.active {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.scenario-picker .mini {
+  margin: 6px 0 0;
+}
+.carried {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.carried h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.carried table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.carried th,
+.carried td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 12px 6px 0;
+}
+.carried a {
+  color: var(--dell-blue);
+}
+.carried .stays-unknown {
+  color: var(--dell-warning);
+}

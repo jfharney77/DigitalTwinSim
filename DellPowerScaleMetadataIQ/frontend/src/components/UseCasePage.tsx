@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchAnatomy, fetchCatalog, fetchUseCases } from "../api";
 import { useLevel } from "../level";
 import { IndexPathView } from "./IndexPathView";
+import { SizingPanel } from "./SizingPanel";
 import type {
   CatalogCategory,
   IndexAnatomy,
@@ -125,6 +126,7 @@ export function UseCasePage() {
             </table>
           </div>
         )}
+        <SizingPanel />
       </div>
 
       <aside className="controls">

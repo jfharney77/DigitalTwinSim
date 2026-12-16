@@ -16,9 +16,10 @@ export type RegionKind =
   | "gateway"
   | "desktop"
   | "host"
-  | "userdata";
+  | "userdata"
+  | "cloud";
 
-export type Zone = "endpoint" | "network" | "control" | "datacentre";
+export type Zone = "endpoint" | "network" | "control" | "datacentre" | "service";
 
 export interface Photo {
   url: string;
@@ -77,7 +78,11 @@ export type SessionPhase =
   | "drop"
   | "resume"
   | "powerloss"
-  | "empty";
+  | "empty"
+  // The call scenarios only.
+  | "invite"
+  | "call"
+  | "end";
 
 export type SessionStatus = "none" | "active" | "disconnected";
 
@@ -104,6 +109,37 @@ export interface SessionState {
   cycleCost: number;
   // The drop step only: which broker timer the outage falls within.
   dropBand: DropBand | null;
+  // Call steps only; absent otherwise.
+  cameraUplinkMbps?: number;
+  mediaDownMbps?: number;
+  linkMbps?: number;
+  mediaPath?: string[];
+  endpointCpuPct?: number;
+  desktopCpuCores?: number;
+}
+
+export type ScenarioId = "session" | "call-offloaded" | "call-not-offloaded";
+
+export interface ScenarioInfo {
+  id: ScenarioId;
+  name: string;
+  summary: string;
+}
+
+export interface CallTable {
+  cameraRawMbps: number;
+  displayVideoMbps: number;
+  basePowerW: number;
+  sustainedBudgetW: number;
+  budgetBox: string;
+  rows: {
+    id: ScenarioId;
+    name: string;
+    linkMbps: number;
+    desktopCpuCores: number;
+    endpointCpuPct: number;
+  }[];
+  note: string;
 }
 
 export interface SessionResponse {
@@ -114,6 +150,9 @@ export interface SessionResponse {
   intro: string;
   // Optional drawing declarations (backend/app/viz.py).
   viz?: Viz | null;
+  // Call scenarios only.
+  scenario?: ScenarioId;
+  callTable?: CallTable;
 }
 
 export interface CatalogOption {

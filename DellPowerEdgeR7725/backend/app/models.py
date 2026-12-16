@@ -217,6 +217,43 @@ class ScenarioInfo(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
 
 
+class CurveSample(CamelModel):
+    cxl_share_percent: float
+    ceiling_gbps: float
+
+
+class BandwidthMarker(CamelModel):
+    """One placement on the ceiling curve."""
+
+    id: Literal["spill", "tiered", "peak"]
+    label: str
+    cxl_share_percent: float
+    ceiling_gbps: float
+    mean_access_ns: int
+    limited_by: Literal["dimms", "cards", "both"]
+
+
+class BandwidthCurve(CamelModel):
+    """The bandwidth-limited view of the same two tiers: peak GB/s against
+    the share of traffic sent to CXL. Arithmetic ceilings, not measurements."""
+
+    dimm_gbps: float
+    cxl_gbps: float
+    combined_gbps: float
+    samples: list[CurveSample]
+    markers: list[BandwidthMarker]
+    # Linux weighted-interleave weights for nodes 0, 1 and 2 that ask for the
+    # peak's split, and the largest evenly scanned data set that can have it.
+    interleave_weights: list[int]
+    largest_scan_at_peak_gb: int
+    shape_note: str
+    latency_note: str
+    policy_note: str
+    scan_note: str
+    assumption_note: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class MemoryResponse(CamelModel):
     trace: list[MemoryState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -226,6 +263,8 @@ class MemoryResponse(CamelModel):
     # (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # Ceiling against CXL traffic share, for the trace page's bandwidth view.
+    bandwidth_curve: BandwidthCurve | None = None
     # Only on the drive-heat scenarios; see ``MemoryState.thermal``.
     thermal_summary: ThermalSummary | None = None
 

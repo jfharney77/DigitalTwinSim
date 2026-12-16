@@ -53,6 +53,10 @@ from .constants import PSU_EFFICIENCY_CURVE, value as C
 from .leveling import L
 from .models import (
     AisleSimState,
+    CappedAisleSimState,
+    CappedSimState,
+    CappedSpareAisleSimState,
+    CappedSpareSimState,
     Environment,
     LogEntry,
     Scenario,
@@ -147,6 +151,25 @@ def _gpu_power(cfg: ServerConfig, util: float, clamp: float) -> float:
             p = idle + (tdp - idle) * (util ** C("cpu_util_exponent"))
             total += count * p
     return total * clamp
+
+
+def _idle_powers(cfg: ServerConfig) -> tuple[float, float]:
+    """(CPU, GPU) watts at 0% utilization: what a power cap cannot take."""
+    cpu = cfg.sockets * C("cpu_idle_fraction") * float(cfg.cpu_tdp_w)
+    gpu = C("gpu_idle_fraction") * (
+        cfg.gpus_double_wide * C("gpu_dw_tdp")
+        + cfg.accels_single_wide * C("gpu_sw_tdp")
+    )
+    return cpu, gpu
+
+
+def _capped_power(p: float, cap_clamp: float, idle: float) -> float:
+    """One part's power under the cap's clamp (TI-104). The cap takes speed,
+    never the idle draw: the result stays at or above idle, or at ``p``
+    where ``p`` is already below it."""
+    if cap_clamp >= 1.0:
+        return p
+    return max(p * cap_clamp, min(p, idle))
 
 
 def _drive_power(cfg: ServerConfig, sto: float) -> float:
@@ -448,6 +471,15 @@ def _simulate(
     rpm_cmd = floor      # the controller's command; rpm chases it with a fan lag
     cpu_clamp = 1.0
     gpu_clamp = 1.0
+    # Power cap (TI-104): a third clamp on CPU and GPU power only.
+    cap_w = scenario.power_cap_w
+    capped_run = cap_w is not None or any(
+        e.action == "set-power-cap" for e in events)
+    idle_cpu_w, idle_gpu_w = _idle_powers(cfg)
+    cap_clamp = 1.0
+    cap_engaged = False
+    cap_unmet = False
+    cap_room_s = 0.0  # how long the wall has stayed well under the cap
     boost_left = C("cpu_boost_seconds")
     boosting = False
     board_rel = 0.0  # heat the unmetered parts are releasing, W
@@ -545,6 +577,16 @@ def _simulate(
                 env.blocked_intake_pct = int(ev.value)
                 log.append(LogEntry(t=t, severity="info",
                                     message=f"Intake blockage set to {ev.value:g}%"))
+            elif ev.action == "set-power-cap":
+                cap_w = ev.value if ev.value and ev.value > 0 else None
+                cap_unmet = False
+                cap_engaged = False
+                cap_room_s = 0.0
+                if cap_w is None:
+                    cap_clamp = 1.0
+                log.append(LogEntry(t=t, severity="info", message=(
+                    "Power cap removed" if cap_w is None else
+                    f"Power cap set to {cap_w:g} W at the wall")))
             elif ev.action == "set-supply-ratio" and ev.value is not None:
                 env.supply_ratio = ev.value
                 log.append(LogEntry(t=t, severity="info", message=(
@@ -617,6 +659,16 @@ def _simulate(
                     ),
                 ))
             gpu_w = _gpu_power(cfg, wl.gpu_pct / 100.0, gpu_clamp)
+            # The cap's clamp multiplies in after the thermal ones. Fans,
+            # drives, memory, cards and planar are never touched by it.
+            cpu_free_w, gpu_free_w = cpu_w, gpu_w
+            cpu_w = _capped_power(cpu_free_w, cap_clamp, idle_cpu_w)
+            gpu_w = _capped_power(gpu_free_w, cap_clamp, idle_gpu_w)
+            cpu_cap_factor = cpu_w / cpu_free_w if cpu_free_w > 0 else 1.0
+            gpu_cap_factor = gpu_w / gpu_free_w if gpu_free_w > 0 else 1.0
+            free_w = cpu_free_w + gpu_free_w
+            cap_held_pct = (
+                100 * (free_w - cpu_w - gpu_w) / free_w if free_w > 0 else 0.0)
             dimm_w = cfg.dimms * (
                 C("dimm_idle_w")
                 + (C("dimm_active_w") - C("dimm_idle_w")) * wl.mem_pct / 100.0
@@ -864,16 +916,60 @@ def _simulate(
                     message="Inlet air over limit — emergency power-off",
                 ))
 
+            # --- Power cap (TI-104), after the thermal clamps -------------
+            # Steps the clamp down while the wall is over the cap. It gives
+            # power back only once the wall has stayed a hysteresis band
+            # under the cap for a while, longer than the fan loop's ring, so
+            # the two controllers cannot keep each other moving. It acts on
+            # the next tick's CPU and GPU power.
+            cap_unmet_before, cap_unmet = cap_unmet, False
+            if cap_w is not None:
+                # The clamp value at which every part is down at idle.
+                lowest = min(
+                    min(free, idle) / free
+                    for free, idle in ((cpu_free_w, idle_cpu_w),
+                                       (gpu_free_w, idle_gpu_w))
+                    if free > 0
+                )
+                # Once it is holding something back it aims a guard band
+                # under the cap, so the fan loop's ripple stays below it. A
+                # run that never passes the cap itself is never touched.
+                aim_w = cap_w - (C("power_cap_guard_w") if cap_clamp < 1.0 else 0.0)
+                if ac < cap_w - C("power_cap_guard_w") - C("power_cap_hysteresis_w"):
+                    cap_room_s += DT
+                else:
+                    cap_room_s = 0
+                if ac > aim_w:
+                    if cap_clamp > lowest:
+                        if not cap_engaged:
+                            cap_engaged = True
+                            log.append(LogEntry(t=t, severity="warning", message=(
+                                f"Power cap: wall power passed {cap_w:g} W, so "
+                                f"the {'processors and GPUs are' if gpu_free_w > 0 else 'processors are'} "
+                                "being slowed (the fans are not)")))
+                        cap_clamp = max(lowest, cap_clamp - C("power_cap_step_down"))
+                    elif ac > cap_w:
+                        cap_unmet = True
+                        if not cap_unmet_before:
+                            log.append(LogEntry(t=t, severity="warning", message=(
+                                f"Power cap cannot be met: wall power is {ac:.0f} W, "
+                                f"{ac - cap_w:.0f} W over the {cap_w:g} W cap, with "
+                                "nothing left to take from processors and GPUs")))
+                elif cap_clamp < 1.0 and cap_room_s >= C("power_cap_release_s"):
+                    cap_clamp = min(1.0, cap_clamp + C("power_cap_step_up"))
+
             exhaust_prev = exhaust
             air_heat_prev = air_heat
             if aisle_mode:
                 key = (wl.cpu_pct, wl.mem_pct, wl.storage_pct, wl.gpu_pct,
-                       alive_fans, cpu_clamp, gpu_clamp, env.inlet_c,
+                       alive_fans, cpu_clamp * cpu_cap_factor,
+                       gpu_clamp * gpu_cap_factor, env.inlet_c,
                        env.supply_ratio, env.leak_area_m2, env.row_servers,
                        env.blocked_intake_pct, env.altitude_m)
                 if key not in stable_memo:
                     stable_memo[key] = aisle_stable_speeds(
-                        cfg, env, wl, alive_fans, cpu_clamp, gpu_clamp, floor)
+                        cfg, env, wl, alive_fans, cpu_clamp * cpu_cap_factor,
+                        gpu_clamp * gpu_cap_factor, floor)
                 bistable_now = len(stable_memo[key]) > 1
                 if bistable_now and not aisle_bistable:
                     speeds = ", ".join(f"{v:.0f}%" for v in stable_memo[key])
@@ -904,6 +1000,11 @@ def _simulate(
             exhaust_prev = inlet_eff
             air_heat_prev = 0.0
             aisle_bistable = False
+            cap_clamp = 1.0
+            cap_engaged = False
+            cap_unmet = False
+            cap_room_s = 0.0
+            cap_held_pct = 0.0
 
         cpu_throttling = cpu_clamp < 1.0
         if cpu_throttling or gpu_clamp < 1.0:
@@ -975,6 +1076,20 @@ def _simulate(
         else:
             extra = {}
             state_cls = SimState
+        if capped_run:
+            extra = dict(
+                extra,
+                power_cap_w=cap_w,
+                cap_clamp_pct=round(cap_held_pct, 1),
+                cap_headroom_w=None if cap_w is None else round(cap_w - ac, 1),
+                cap_unmet=cap_unmet,
+            )
+            state_cls = {
+                SimState: CappedSimState,
+                SpareSimState: CappedSpareSimState,
+                AisleSimState: CappedAisleSimState,
+                SpareAisleSimState: CappedSpareAisleSimState,
+            }[state_cls]
         trace.append(state_cls(
             **extra,
             t=t,

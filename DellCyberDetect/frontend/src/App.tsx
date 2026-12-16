@@ -60,6 +60,7 @@ function tourStepFromHash(): string | null {
 // #scenario=<id> picks the incident and composes with either:
 // #scenario=dwell-exceeds-retention&phase=verdict.
 const BASELINE = "baseline";
+const FLOOD = "snapshot-flood";
 
 function hashParams(): URLSearchParams {
   const h = window.location.hash.replace(/^#/, "");
@@ -69,6 +70,15 @@ function hashParams(): URLSearchParams {
 function scenarioFromHash(): string {
   const id = hashParams().get("scenario");
   return id && /^[a-z0-9-]+$/i.test(id) ? id : BASELINE;
+}
+
+function lockedFromHash(): boolean {
+  return hashParams().get("locked") === "true";
+}
+
+// The shareable hash for a failure scenario and its branch.
+function scenarioHash(id: string, locked: boolean): string {
+  return `scenario=${id}${id === FLOOD && locked ? "&locked=true" : ""}`;
 }
 
 function initialStepFromHash(states: { phase: string }[]): number | null {
@@ -135,7 +145,7 @@ export function App() {
     if (pageFromHash() !== page) {
       window.location.hash =
         page === "incident" && scenarioRef.current !== BASELINE
-          ? `scenario=${scenarioRef.current}`
+          ? scenarioHash(scenarioRef.current, lockedRef.current)
           : PAGE_HASH[page];
     }
     document.body.classList.add("dell-body");
@@ -148,6 +158,7 @@ export function App() {
   const [viz, setViz] = useState<Viz | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const [locked, setLocked] = useState(lockedFromHash);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -165,6 +176,8 @@ export function App() {
   const hashApplied = useRef(false);
   const scenarioRef = useRef(scenario);
   scenarioRef.current = scenario;
+  const lockedRef = useRef(locked);
+  lockedRef.current = locked;
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<DetectState[]>([]);
@@ -183,9 +196,10 @@ export function App() {
   // The guided tour narrates the baseline incident, so it always plays
   // against that trace whatever the incident page has selected.
   const activeScenario = page === "tour" ? BASELINE : scenario;
+  const activeLocked = activeScenario === FLOOD && locked;
   useEffect(() => {
     let stale = false;
-    Promise.all([fetchAnatomy(), fetchDetect(activeScenario), fetchScenarios()])
+    Promise.all([fetchAnatomy(), fetchDetect(activeScenario, activeLocked), fetchScenarios()])
       .then(([an, det, sc]) => {
         if (stale) return;
         setAnatomy(an);
@@ -206,7 +220,7 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [level, activeScenario]);
+  }, [level, activeScenario, activeLocked]);
 
   // The picker: a new incident starts from its first step. The hash is
   // rewritten in place so the link in the address bar is the one to share.
@@ -220,7 +234,21 @@ export function App() {
         "",
         id === BASELINE
           ? window.location.pathname + window.location.search
-          : `#scenario=${id}`,
+          : `#${scenarioHash(id, lockedRef.current)}`,
+      );
+    },
+    [stop],
+  );
+
+  // Both branches have the same steps, so the cursor stays where it is.
+  const chooseLocked = useCallback(
+    (next: boolean) => {
+      stop();
+      setLocked(next);
+      window.history.replaceState(
+        null,
+        "",
+        `#${scenarioHash(scenarioRef.current, next)}`,
       );
     },
     [stop],
@@ -283,13 +311,19 @@ export function App() {
       const nextPage = pageFromHash();
       setPage(nextPage);
       const next = scenarioFromHash();
-      if (nextPage === "incident" && next !== scenarioRef.current) {
+      const nextLocked = lockedFromHash();
+      if (
+        nextPage === "incident" &&
+        (next !== scenarioRef.current ||
+          (next === FLOOD && nextLocked !== lockedRef.current))
+      ) {
         // A different incident: reset, and let the fetch apply #phase=/#step=
         // against the trace it brings back.
         stop();
         setCursor(0);
         hashApplied.current = false;
         setScenario(next);
+        setLocked(nextLocked);
         return;
       }
       const start = initialStepFromHash(traceRef.current);
@@ -313,6 +347,13 @@ export function App() {
   const scenarioInfo = scenarios.find((x) => x.id === scenario) ?? null;
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
+  // Locked copies can push the number held past the slots the map draws.
+  const slots = (anatomy?.regions ?? []).filter((r) => r.kind === "snapshot")
+    .length;
+  const flood = state?.snapshotIntervalMinutes !== undefined;
+  const beyondRow = state
+    ? Math.max(0, state.snapshotsTaken - state.snapshotsExpired - slots)
+    : 0;
   const snapshotLabels = (anatomy?.regions ?? [])
     .filter((r) => r.kind === "snapshot")
     .sort((a, b) => a.x - b.x)
@@ -450,7 +491,10 @@ export function App() {
                 <TimelineView
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
-                  corruptedCount={state?.snapshotsCorrupted ?? 0}
+                  corruptedCount={Math.max(
+                    0,
+                    (state?.snapshotsCorrupted ?? 0) - (flood ? beyondRow : 0),
+                  )}
                   revealed={(state?.contentConfidencePercent ?? 0) > 0}
                   namedClean={state?.lastCleanSnapshot ?? -1}
                   failed={new Set(state?.failedRegions ?? [])}
@@ -466,6 +510,13 @@ export function App() {
                         )
                       : 0
                   }
+                  evictedCount={
+                    flood && state && state.snapshotsCorrupted > 0
+                      ? state.snapshotsExpired
+                      : 0
+                  }
+                  lockedCount={state?.lockedCopies ?? 0}
+                  beyondCount={flood ? beyondRow : 0}
                   selected={regionId}
                   onSelect={setRegionId}
                 />
@@ -490,7 +541,9 @@ export function App() {
               {scenarioInfo && scenarioInfo.id !== BASELINE && (
                 <div className="mini an-hint">
                   <strong>{scenarioInfo.name}.</strong> {scenarioInfo.summary}{" "}
-                  {scans
+                  {scenarioInfo.id === FLOOD
+                    ? "The count rule, the role needed to change it and the lock follow Dell documentation for PowerMax and PowerStore; that a locked copy is kept past the count is an assumption, and the intervals, hours and counts are illustrative."
+                    : scans
                     ? "The attack, the scan policies and every rate are modelled and estimated: Dell does not publish which files or blocks Cyber Detect reads."
                     : restore
                     ? "The count model, its rates and the prior are estimates: Dell and Index Engines do not publish how a copy is scored."
@@ -522,6 +575,8 @@ export function App() {
               scenarios={scenarios}
               scenario={scenario}
               onScenario={chooseScenario}
+              locked={locked}
+              onLocked={chooseLocked}
               speed={speed}
               running={running}
               done={done}

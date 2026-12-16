@@ -262,3 +262,42 @@ class WindowTable(CamelModel):
     trace_worst_case_h: float
     documented: dict[str, str]
     note: str
+
+
+# --- the design comparison (TI-089, app/challenge.py) ---------------------------
+
+class ChallengeOutcome(CamelModel):
+    """One attacker's answer under one design, as the cloud judged it."""
+
+    attacker: str
+    attacker_name: str
+    sent_digest: str
+    verdict: Literal["pass", "fail"]
+    differing_bytes: int
+    false_passes: int  # 1 when an altered image passed
+    verdicts_decided_on_host: int
+    why: str
+
+
+class ChallengeDesign(CamelModel):
+    id: str
+    name: str
+    summary: str
+    outcomes: list[ChallengeOutcome]
+    false_passes: int
+
+
+class ChallengeSource(CamelModel):
+    """One thing read about the product, and how it was read."""
+
+    text: str
+    how_read: str
+    url: str
+
+
+class ChallengeAnswer(CamelModel):
+    title: str
+    assumption: str
+    designs: list[ChallengeDesign]
+    sources: list[ChallengeSource]
+    reach_region_ids: list[str]

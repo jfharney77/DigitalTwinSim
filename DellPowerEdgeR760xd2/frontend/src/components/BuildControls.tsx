@@ -8,6 +8,9 @@ export function BuildControls({
   options,
   build,
   onBuild,
+  failFan,
+  canFail,
+  onFailFan,
   speed,
   running,
   done,
@@ -21,6 +24,9 @@ export function BuildControls({
   options: Options | null;
   build: BuildRequest;
   onBuild: (b: BuildRequest) => void;
+  failFan: boolean;
+  canFail: boolean;
+  onFailFan: (on: boolean) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -108,6 +114,9 @@ export function BuildControls({
               </option>
             ))}
           </select>
+        </label>
+        <label className="field check">
+          <input type="checkbox" checked={failFan} disabled={!canFail} onChange={(e) => onFailFan(e.target.checked)} /> Fail one fan
         </label>
       </div>
       <div className="an-panel">

@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://eepower.com/technical-articles/national-electrical-code-basics-sizing-and-protecting-branch-circuit-conductors/",
+  "label": "EEPower — National Electrical Code basics: branch circuits and the 125% continuous-load rule (80%)",
+  "publisher": "eepower.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "TI-013: NEC 210.20(A) 125% rule, equivalent to limiting a continuous load to 80% of the circuit rating (secondary source, not the code text)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
   "url": "https://hothardware.com/news/dell-pro-max-gb300-hands-on",
   "label": "HotHardware — Dell Pro Max GB300 hands-on (72-core Grace, ConnectX-8, 1,600 W, custom liquid loop)",
   "publisher": "hothardware.com",
@@ -31,6 +45,20 @@
   "howRead": "unrecorded",
   "dateAccessed": null,
   "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ca/shop/cty/pdp/spd/dell-pro-max-fct6263-desktop",
+  "label": "Dell — Dell Pro Max with GB300 (FCT6263) store page, Canada (US power cord C19, 125 V, 20 A)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "TI-013: the page lists the system power cord as C19 (US 125V, 20A); it states no maximum input current"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
@@ -76,9 +104,11 @@
   "url": "https://www.nvidia.com/en-us/products/workstations/dgx-station/",
   "label": "NVIDIA — DGX Station (GB300): 252 GB HBM3e, 496 GB LPDDR5X, NVLink-C2C 900 GB/s, 1,600 W",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "TI-013: \"1,600 W | 20A circuit required\" under Total System Power"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
@@ -88,9 +118,11 @@
   "url": "https://www.servethehome.com/nvidia-dgx-station-systems-available-at-last-gb300-gb200-workstations-for-your-desktop/",
   "label": "ServeTheHome — DGX Station systems available (HBM3e cut from 288 GB to 252 GB; 1.6 kW)",
   "publisher": "servethehome.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "TI-013: says DGX Station runs at up to 1.6 kW, \"the limit of what a North American 120v outlet can provide\"; the twin does not repeat this, since 1.6 kW is supply output"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"

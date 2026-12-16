@@ -22,6 +22,7 @@ import { GeneratePage } from "./components/GeneratePage";
 import { PipelineView } from "./components/PipelineView";
 import { BatchControls } from "./components/BatchControls";
 import { BatchCounters } from "./components/BatchCounters";
+import { ShapesPanel } from "./components/ShapesPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -714,6 +715,9 @@ export function App() {
                 compared. Click a block to pin what it is; the full map
                 lives under Inside the server.
               </div>
+              {page === "batch" && !labsOpen && scenario === DEFAULT_SCENARIO && (
+                <ShapesPanel />
+              )}
             </div>
           </div>
 

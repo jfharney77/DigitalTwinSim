@@ -78,7 +78,9 @@ export type ComposePhase =
   | "unmask"
   | "variant"
   | "unload"
-  | "deselect";
+  | "deselect"
+  // The flattened-handoff scenario's own step.
+  | "flatten";
 
 export interface Opinion {
   layer: string;
@@ -133,6 +135,12 @@ export interface ComposeState {
   payloadPrims?: string[];
   opinionsUnselected?: number;
   opinionsUnloaded?: number;
+  // Only on the flattened-handoff trace: the flat file's own readings.
+  flatFile?: string | null;
+  flatMaxSpeed?: number | null;
+  flatMassKg?: number | null;
+  flatValuesKept?: number;
+  opinionsDiscarded?: number;
 }
 
 export interface VariantSetState {

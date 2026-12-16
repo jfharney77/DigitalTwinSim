@@ -36,7 +36,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -214,6 +214,17 @@ class UseCase(CamelModel):
 # --- Protection explorer (DCI-008) --------------------------------------------
 
 
+PolicyId = Literal[
+    "+1n", "+2d:1n", "+2n", "+3d:1n", "+3d:1n1d", "+3n", "+4d:1n", "+4d:2n", "+4n"]
+
+
+class SizeClass(CamelModel):
+    """One class of a file mix: a file size and its share of the logical bytes."""
+
+    file_kib: int = Field(ge=1, le=1_048_576)
+    share_pct: float = Field(ge=0.0, le=100.0)
+
+
 class ProtectionQuery(CamelModel):
     """One node pool to price: the explorer's inputs. The defaults are the
     trace's final state: six nodes, 600 TB raw, 57% used."""
@@ -226,6 +237,20 @@ class ProtectionQuery(CamelModel):
     # them (protection.CONSTANTS carries their defaults and why).
     node_afr_pct: float = Field(2.0, ge=0.0, le=20.0)
     reprotect_mbps_per_drive: float = Field(5.0, ge=0.5, le=100.0)
+    # The file-size view (TI-134). All three are left off the wire when unset,
+    # so a query without them answers exactly as it did before they existed.
+    file_kib: int | None = Field(None, ge=1, le=1_048_576, exclude_if=lambda v: v is None)
+    policy: PolicyId | None = Field(None, exclude_if=lambda v: v is None)
+    mix: list[SizeClass] | None = Field(
+        None, min_length=2, max_length=3, exclude_if=lambda v: v is None)
+
+    @model_validator(mode="after")
+    def _file_view(self) -> "ProtectionQuery":
+        if self.file_kib is None and (self.policy is not None or self.mix is not None):
+            raise ValueError("policy and mix need fileKib")
+        if self.mix is not None and abs(sum(c.share_pct for c in self.mix) - 100.0) > 0.01:
+            raise ValueError("the mix's shares must add to 100")
+        return self
 
 
 class ProtectionConstant(CamelModel):
@@ -264,6 +289,69 @@ class ProtectionRow(CamelModel):
     dominant_text: str | None = None
 
 
+class FileTile(CamelModel):
+    """One 128 KiB stripe unit, or one mirror copy, of the drawn file."""
+
+    node: int
+    stripe: int
+    kind: Literal["copy", "data", "parity"]
+    blocks: int
+
+
+class SizePoint(CamelModel):
+    file_kib: int
+    efficiency_pct: float
+    mirrored: bool
+
+
+class PolicyAtSize(CamelModel):
+    id: str
+    copies: int
+    disk_kib: int | None = None
+    efficiency_pct: float | None = None
+
+
+class MixRow(CamelModel):
+    file_kib: int
+    share_pct: float
+    efficiency_pct: float
+
+
+class MixResult(CamelModel):
+    """A blend of size classes on the pool: logical TB the raw space holds."""
+
+    classes: list[MixRow]
+    efficiency_pct: float
+    usable_tb: float
+    large_file_efficiency_pct: float
+    large_file_usable_tb: float
+
+
+class FileAtSize(CamelModel):
+    """One file of one size on the pool, without small-file packing (TI-134).
+
+    ``why_not`` is set, and the footprint fields are empty, when the policy
+    cannot be built on this pool."""
+
+    file_kib: int
+    policy: str
+    why_not: str | None = None
+    mirrored: bool
+    copies: int
+    efficiency_at_size_pct: float | None = None
+    disk_kib: int | None = None
+    data_blocks: int
+    stripes: int = 0
+    stripes_drawn: int = 0
+    tiles: list[FileTile] = Field(default_factory=list)
+    curve: list[SizePoint] = Field(default_factory=list)
+    by_policy: list[PolicyAtSize] = Field(default_factory=list)
+    mix: MixResult | None = None
+    summary: str
+    note: str
+    packing_note: str
+
+
 class ProtectionResponse(CamelModel):
     scenario: ProtectionQuery
     intro: str
@@ -276,3 +364,4 @@ class ProtectionResponse(CamelModel):
     comparison: ProtectionRow
     constants: list[ProtectionConstant]
     caveat: str
+    at_size: FileAtSize | None = Field(None, exclude_if=lambda v: v is None)

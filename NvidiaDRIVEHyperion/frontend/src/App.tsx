@@ -3,6 +3,8 @@ import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import {
   DEFAULT_SCENARIO,
+  NO_RULE,
+  WRONG_SCENARIO,
   fetchAnatomy,
   fetchDrive,
   fetchScenarios,
@@ -20,7 +22,7 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { ScenarioInfo } from "./types";
-import type { DriveState, Stat, VehicleAnatomy } from "./types";
+import type { ArbitingRule, DriveState, Stat, VehicleAnatomy } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -52,17 +54,24 @@ function tourStepFromHash(): string | null {
 
 // The trace page's hash is a small key=value list:
 //   #step=N · #phase=<name> · #scenario=<id> · #scenario=<id>&phase=<name>
+//   #scenario=silent-wrong-answer&rule=<id>
 // All of them fall through pageFromHash() and land on the default page.
 function hashParams(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const part of window.location.hash.replace(/^#/, "").split("&")) {
-    const m = part.match(/^(step|phase|scenario)=([a-z0-9_-]+)$/i);
+    const m = part.match(/^(step|phase|scenario|rule)=([a-z0-9_-]+)$/i);
     if (m) out[m[1]] = m[2];
   }
   return out;
 }
 
-const SCENARIO_IDS = [DEFAULT_SCENARIO, "both-computers-fault"];
+const SCENARIO_IDS = [DEFAULT_SCENARIO, "both-computers-fault", WRONG_SCENARIO];
+const RULE_IDS = [NO_RULE, "self-check", "plausibility", "third-voter"];
+
+function ruleFromHash(): string {
+  const r = hashParams().rule;
+  return r && RULE_IDS.includes(r) ? r : NO_RULE;
+}
 
 function scenarioFromHash(): string {
   const s = hashParams().scenario;
@@ -88,6 +97,14 @@ export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const [rule, setRule] = useState<string>(ruleFromHash);
+  const [wrong, setWrong] = useState<{
+    rule: string;
+    rules: ArbitingRule[];
+    laneMarginMm: number;
+    laneEdgeMs: number;
+    wrongAccelMmS2: number;
+  } | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [scenarioInfo, setScenarioInfo] = useState<ScenarioInfo | null>(null);
   useEffect(() => {
@@ -138,6 +155,8 @@ export function App() {
   const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
   const scenarioRef = useRef(scenario);
   scenarioRef.current = scenario;
+  const ruleRef = useRef(rule);
+  ruleRef.current = rule;
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<DriveState[]>([]);
@@ -155,17 +174,29 @@ export function App() {
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
     let stale = false;
-    Promise.all([fetchAnatomy(), fetchDrive(liveScenario)])
+    Promise.all([fetchAnatomy(), fetchDrive(liveScenario, rule)])
       .then(([an, po]) => {
         if (stale) return;
         setScenarioInfo(po.scenario ?? null);
+        setWrong(
+          po.rules
+            ? {
+                rule: po.rule!,
+                rules: po.rules,
+                laneMarginMm: po.laneMarginMm!,
+                laneEdgeMs: po.laneEdgeMs!,
+                wrongAccelMmS2: po.wrongAccelMmS2!,
+              }
+            : null,
+        );
         traceRef.current = po.trace;
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setCounterfactuals(po.counterfactuals);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (appliedFor.current !== liveScenario) {
+        const key = `${liveScenario}/${rule}`;
+        if (appliedFor.current !== key) {
           const s = initialStepFromHash(po.trace);
           if (loadedOnce.current) {
             stop();
@@ -173,7 +204,7 @@ export function App() {
           } else if (s !== null) {
             setCursor(s);
           }
-          appliedFor.current = liveScenario;
+          appliedFor.current = key;
           loadedOnce.current = true;
         }
       })
@@ -181,7 +212,7 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [level, liveScenario, stop]);
+  }, [level, liveScenario, rule, stop]);
 
   useEffect(() => {
     fetchScenarios()
@@ -200,7 +231,19 @@ export function App() {
         : `#scenario=${id}`,
     );
     appliedFor.current = null;
+    setRule(NO_RULE);
     setScenario(id);
+  }, []);
+
+  // A different arbiting rule is a different trace too.
+  const chooseRule = useCallback((id: string) => {
+    window.history.replaceState(
+      null,
+      "",
+      `#scenario=${WRONG_SCENARIO}${id === NO_RULE ? "" : `&rule=${id}`}`,
+    );
+    appliedFor.current = null;
+    setRule(id);
   }, []);
 
   // The tour is fetched the first time its page opens, and again when the
@@ -261,11 +304,13 @@ export function App() {
       setPage(next);
       if (next !== "drive") return;
       const nextScenario = scenarioFromHash();
-      if (nextScenario !== scenarioRef.current) {
+      const nextRule = ruleFromHash();
+      if (nextScenario !== scenarioRef.current || nextRule !== ruleRef.current) {
         // A different trace: the fetch effect places the cursor once it
         // has the right steps to place it in.
         appliedFor.current = null;
         setScenario(nextScenario);
+        setRule(nextRule);
         return;
       }
       const start = initialStepFromHash(traceRef.current);
@@ -432,6 +477,19 @@ export function App() {
                   onSelect={setRegionId}
                   channelStates={state?.channelStates}
                   ledger={trace.length ? { trace, cursor: Math.min(cursor, trace.length - 1) } : undefined}
+                  setAside={state?.disagreeMs !== undefined && state.authority === "vehicle"}
+                  drift={
+                    wrong && state?.disagreeMs !== undefined
+                      ? {
+                          state,
+                          rule: wrong.rule,
+                          detectMs: wrong.rules.find((r) => r.id === wrong.rule)!.detectMs,
+                          laneMarginMm: wrong.laneMarginMm,
+                          laneEdgeMs: wrong.laneEdgeMs,
+                          accelMmS2: wrong.wrongAccelMmS2,
+                        }
+                      : undefined
+                  }
                 />
               )}
               {state && (
@@ -469,10 +527,9 @@ export function App() {
                 carries its own state. A channel's command path lights only
                 while that channel holds authority, so for most of the drive
                 the lower path is dark although the lower computer is busy.
-                When channel A faults, its computer is drawn dashed in red
-                and the two counters at the top of the telemetry stay at
-                zero. The command hold and the unused standby compute are
-                the numbers that do not. Click a block to pin what it is;
+                {scenario === WRONG_SCENARIO
+                  ? "A computer is drawn dashed in red only once a rule has named it; with no rule, neither ever is. The strip under the ledger shows how far the car has drifted towards the lane edge. Click"
+                  : "When channel A faults, its computer is drawn dashed in red and the two counters at the top of the telemetry stay at zero. The command hold and the unused standby compute are the numbers that do not. Click"} a block to pin what it is;
                 the full tour lives under Guided tour.
               </div>
             </div>
@@ -483,6 +540,9 @@ export function App() {
               scenarios={scenarios}
               scenarioId={scenario}
               onScenario={chooseScenario}
+              rules={wrong?.rules}
+              ruleId={rule}
+              onRule={chooseRule}
               speed={speed}
               running={running}
               done={done}

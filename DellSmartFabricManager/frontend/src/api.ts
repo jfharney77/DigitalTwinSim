@@ -1,6 +1,9 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  DriftPolicy,
+  DriftResponse,
+  ScenarioInfo,
   FabricAnatomy,
   IntentResponse,
   UseCase,
@@ -26,6 +29,23 @@ export async function fetchAnatomy(): Promise<FabricAnatomy> {
 export async function fetchIntent(): Promise<IntentResponse> {
   const r = await apiFetch(url("/intent"));
   if (!r.ok) throw new Error(`intent ${r.status}`);
+  return r.json();
+}
+
+export async function fetchDrift(
+  scenario: string,
+  policy: DriftPolicy,
+): Promise<DriftResponse> {
+  const r = await apiFetch(
+    `${url("/intent")}&scenario=${encodeURIComponent(scenario)}&policy=${policy}`,
+  );
+  if (!r.ok) throw new Error(`scenario ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

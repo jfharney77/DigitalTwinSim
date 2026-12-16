@@ -194,6 +194,52 @@ class Zone(CamelModel):
     members: list[str]
 
 
+class ZoningZone(CamelModel):
+    """A planned zone (TI-056). ``principal`` is set for a peer zone only."""
+
+    name: str
+    members: list[str]
+    principal: str | None = None
+
+
+class ZoningPairs(CamelModel):
+    """Unordered port pairs that may talk, split by what the two ends are."""
+
+    total: int
+    host_target: int
+    host_host: int
+    target_target: int
+
+
+class ZoningRow(CamelModel):
+    style: str
+    name: str
+    zone_count: int
+    allowed_pairs: int
+    host_host_pairs: int
+    host_port: str
+    host_flap_recipients: int
+    target_port: str
+    target_flap_recipients: int
+
+
+class ZoningPlanResponse(CamelModel):
+    style: str
+    name: str
+    hosts: int
+    targets: int
+    zone_count: int
+    first_zone: ZoningZone
+    pairs: ZoningPairs
+    # port -> the other ports notified when it changes state.
+    recipients: dict[str, list[str]]
+    # Whether the trace's refused probe (h3 to s1) would be permitted.
+    probe_allowed: bool
+    explanation: str
+    notes: list[str]
+    comparison: list[ZoningRow]
+
+
 class FabricResponse(CamelModel):
     trace: list[FabricState]
     zones: list[Zone]

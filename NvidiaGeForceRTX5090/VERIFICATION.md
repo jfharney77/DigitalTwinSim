@@ -45,3 +45,12 @@ claim stands), `corrected` (the source was read and the twin was changed),
   header and two footnotes. `frontend/smoke.json` needed no change: none of
   its text assertions quote a changed string.
 - `leveling.py` is untouched.
+
+## 2026-12-12 (supply scenarios, TI-029)
+
+| Source | URL read | What it settled |
+|---|---|---|
+| Intel ATX 3.1 guide, rev. 2.1a, sections 3.1 to 3.2 | https://cdrdv2-public.intel.com/336521/336521_Rev2p1a.pdf | Sustained power is the average in any 1 s window. Card excursions (total, over 75 W cards): 3x to 100 us, 4 - 0.2171 ln(T) to 1 s. Supply excursions (over 450 W with 12V-2x6): 200% 100 us, 180% 1 ms, 160% 10 ms, 120% 100 ms. 55 A RMS over 1 s at 600 W. |
+| SlashGear | https://www.slashgear.com/1902896/rtx-5090-how-much-power-can-pull-nvidia-geforce-gpu | 901.1 W under 1 ms and 738 W up to 10 ms, attributed to Igor's Lab. |
+| Igor's Lab, power page | not re-read: HTTP 403 | The 900 W figure rests on the 2026-11-25 reading. |
+| TechPowerUp's write-up of the same | not read: HTTP 403 | Nothing is taken from it. |

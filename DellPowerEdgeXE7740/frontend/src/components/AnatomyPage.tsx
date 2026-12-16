@@ -3,6 +3,7 @@ import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { ChassisView } from "./ChassisView";
 import { PopulationSwitch } from "./PopulationSwitch";
+import { WiringPanel } from "./WiringPanel";
 import { withPopulation } from "../types";
 import type { Photo, PopulationId, ServerAnatomy, RegionKind } from "../types";
 import { kindSwatches } from "@twinsim/twin-ui";
@@ -51,10 +52,18 @@ export function AnatomyPage() {
   const [population, setPopulation] = useState<PopulationId>("dw");
   const anatomy = served ? withPopulation(served, population) : null;
   const fitted = anatomy?.populations.find((p) => p.id === population) ?? null;
-  // Honor a /#anatomy/<regionId> deep link for the initial selection.
-  const [regionId, setRegionId] = useState<string | null>(
-    () => window.location.hash.split("/")[1] ?? null,
+  // Honor a /#anatomy/<regionId> deep link for the initial selection;
+  // /#anatomy/wiring opens with the wiring view on.
+  const [regionId, setRegionId] = useState<string | null>(() => {
+    const id = window.location.hash.split("/")[1];
+    return id && id !== "wiring" ? id : null;
+  });
+  const [wiringOn, setWiringOn] = useState(
+    () => window.location.hash === "#anatomy/wiring",
   );
+  // The last two cards picked, and the job size placed on the map.
+  const [pair, setPair] = useState<string[]>([]);
+  const [jobCards, setJobCards] = useState<number | null>(null);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(
     null,
   );
@@ -72,11 +81,29 @@ export function AnatomyPage() {
   }, [level]);
 
   useEffect(() => {
-    window.location.hash = regionId ? `anatomy/${regionId}` : "anatomy";
-  }, [regionId]);
+    window.location.hash = regionId
+      ? `anatomy/${regionId}`
+      : wiringOn
+        ? "anatomy/wiring"
+        : "anatomy";
+  }, [regionId, wiringOn]);
 
   const region = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const hovered = anatomy?.regions.find((r) => r.id === hover?.id) ?? null;
+  const wired =
+    anatomy?.wiring?.populations.find((p) => p.population === population) ??
+    null;
+  const job = wired?.jobs.find((j) => j.cards === jobCards) ?? null;
+
+  const select = (id: string | null) => {
+    setRegionId(id);
+    const picked = anatomy?.regions.find((r) => r.id === id);
+    if (wiringOn && picked?.kind === "gpu") {
+      setPair((now) =>
+        now.includes(picked.id) ? now : [...now, picked.id].slice(-2),
+      );
+    }
+  };
 
 
   return (
@@ -100,13 +127,38 @@ export function AnatomyPage() {
               onChange={(id) => {
                 setPopulation(id);
                 setRegionId(null);
+                setPair([]);
               }}
             />
+            {anatomy.wiring && wired && (
+              <WiringPanel
+                wiring={anatomy.wiring}
+                wired={wired}
+                regions={anatomy.regions}
+                on={wiringOn}
+                onToggle={() => {
+                  setWiringOn(!wiringOn);
+                  setPair([]);
+                  setJobCards(null);
+                }}
+                jobCards={jobCards}
+                onJob={setJobCards}
+                pair={pair}
+                onClearPair={() => setPair([])}
+                cageCards={fitted?.cardCount ?? 0}
+              />
+            )}
             <ChassisView
               anatomy={anatomy}
               selected={regionId}
-              onSelect={setRegionId}
+              onSelect={select}
               onHover={onHover}
+              active={
+                wiringOn && job
+                  ? new Set(job.slots.map((n) => `slot-${n}`))
+                  : undefined
+              }
+              wiring={wiringOn ? { pair } : undefined}
             />
             {fitted && (
               <div className="mini an-hint pop-facts">

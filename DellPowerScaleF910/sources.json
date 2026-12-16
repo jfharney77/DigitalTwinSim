@@ -84,5 +84,20 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Hybrid protection: suited to dense all-flash nodes such as the F910, where \"the probability of multiple drives failing surpasses that of an entire node failure\"",
+   "\"the recommended protection level is generally '+2d:1n', '+3d:1n1d', or '+4n:2d' depending on the cluster size.\"",
+   "Read in part, through a summarising fetch tool; no stripe-width table by node count was found in the text read"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
  }
 ]

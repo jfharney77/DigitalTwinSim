@@ -43,6 +43,18 @@ Read on 2026-12-10; `sources.json` records how.
 
 **Not published, and not claimed:** how this chassis shares power between the chips (the twin's three rules are labelled as its own), Dell's PL1/PL2 settings in this chassis, the cooling layout and fan count, and whether the 180 W adapter is sold with either RTX PRO card. Every 180 W scenario is labelled a what-if.
 
+## What the bigger adapter buys, in seconds (TI-014)
+
+`GET /api/value` and the panel beside the scenario picker turn the watts into extra time on the ten-minute render, against the same work and port load on 280 W. All figures are estimates: a chip's speed is taken as watts to a power between 1/3 (voltage and frequency scaling) and 1 (upper bound), and the unfinished work is done at the end, at the slower run's own rate.
+
+| Scenario | Job waiting on the processor | Job waiting on the card |
+|---|---|---|
+| `render-180` | 4 to 15 s | none |
+| `render-180-gpu-first` | none | 6 to 14 s |
+| `ports-loaded` | 6 to 20 s | 35 to 112 s |
+
+No measured performance-against-power curve was found for the Core Ultra 5 235 or the RTX PRO 4000 SFF (searched 2026-12-12). The conclusion holds only for sharing rules like the twin's, which leave sustained loads alone while the ledger has room.
+
 ## Deviations from the spec (DCI-077)
 
 - Heat is applied before the ledger: each chip's firmware caps it by temperature, and the ledger shares what is left. The processor's heat cap uses the card's demanded power, a conservative choice, so reported temperatures can sit a little under the limit when the rule cuts the card.

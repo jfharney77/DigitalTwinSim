@@ -171,3 +171,33 @@ export interface ScenarioInfo {
   oscillator?: string | null;
   sources: SourceLink[];
 }
+
+// TI-036: how far from its radios the sled may sit (backend/app/reach.py).
+export interface PoolRow {
+  sites: number;
+  portsNeeded: number;
+  coresNeeded: number;
+  sleds: number;
+  setBy: "ports" | "cores" | "both";
+}
+
+export interface ReachResponse {
+  title: string;
+  intro: string;
+  caveat: string;
+  poolingNote: string;
+  usPerKm: number;
+  budgets: { id: string; name: string; budgetUs: number; use: string }[];
+  defaultBudget: string;
+  usPerHop: number;
+  hopChoices: number[];
+  maxHops: number;
+  radiosPerLink: number;
+  reach: { budgetId: string; hops: number; usPerHop: number; maxKm: number }[];
+  masts: { name: string; km: number }[];
+  hubKm: number;
+  lineKm: number;
+  direct: PoolRow[];
+  aggregated: PoolRow[];
+  sources: { label: string; url: string }[];
+}

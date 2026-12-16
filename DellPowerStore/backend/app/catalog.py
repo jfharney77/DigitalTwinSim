@@ -286,6 +286,67 @@ CATALOG: list[CatalogCategory] = [
         ],
     ),
     CatalogCategory(
+        id="drive-tolerance",
+        name="Drive failure tolerance",
+        blurb=L(
+            standard=(
+                "How many drives the appliance can lose at once without losing "
+                "data. It is a setting, not a part, and it is chosen when the "
+                "appliance is initialized."
+            ),
+            novice=(
+                "A setting that decides how many broken drives the array can "
+                "cope with at the same moment. It is picked once, when the "
+                "array is first set up."
+            ),
+            expert="Single or double parity, fixed at initialization.",
+        ),
+        limits="One choice per appliance, made at initialization",
+        region_ids=["drive-bay"],
+        options=[
+            CatalogOption(
+                id="tolerance-single",
+                name="Single drive failure",
+                summary="One parity slice in each stripe.",
+                details=L(
+                    standard=(
+                        "Stripes of 4+1 below ten drives and 8+1 from ten. The "
+                        "pool survives one drive failure at a time in a "
+                        "resiliency set; the planner below shows the capacity "
+                        "it keeps."
+                    ),
+                    novice=(
+                        "The array keeps one extra piece of recovery "
+                        "information for every few pieces of data. If one drive "
+                        "breaks, nothing is lost. A second drive breaking before "
+                        "the repair finishes can lose data."
+                    ),
+                    expert="4+1, 8+1 from 10 drives; one concurrent failure per set.",
+                ),
+            ),
+            CatalogOption(
+                id="tolerance-double",
+                name="Double drive failure",
+                summary="Two parity slices in each stripe.",
+                details=L(
+                    standard=(
+                        "Stripes of 4+2, 8+2 or 16+2 by drive count. The pool "
+                        "survives two drive failures at once in a resiliency "
+                        "set, and at 19 drives or more it costs no usable "
+                        "capacity over single tolerance."
+                    ),
+                    novice=(
+                        "The array keeps two extra pieces of recovery "
+                        "information, so two drives can break at the same time "
+                        "without losing data. On a small array this leaves less "
+                        "room; from 19 drives it costs no room at all."
+                    ),
+                    expert="4+2, 8+2, 16+2; free against 8+1 from 19 drives.",
+                ),
+            ),
+        ],
+    ),
+    CatalogCategory(
         id="nvram",
         name="NVRAM write cache",
         blurb=(

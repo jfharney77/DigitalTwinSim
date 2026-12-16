@@ -160,6 +160,28 @@
       }
     },
     {
+      "hash": "#scenario=dusty-after-two-years",
+      "name": "scenario-dusty",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".dust-hatch",
+        ".dust-chart",
+        ".dust-cost",
+        ".dust-field input"
+      ],
+      "text": [
+        "A dusty laptop: louder, and slower",
+        "of airflow lost",
+        "against the same run with clean vents"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".thermal-grid > .thermal-col:nth-child(3)",
+        "times": 1
+      }
+    },
+    {
       "hash": "#brands",
       "name": "brands",
       "visible": [

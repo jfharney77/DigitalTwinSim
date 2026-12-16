@@ -26,7 +26,8 @@ from __future__ import annotations
 
 from .anatomy import ANATOMY
 from .leveling import L
-from .models import NodeAnatomy, PowerOnState
+from .models import NodeAnatomy, PowerOnState, ScenarioState
+from .scenarios import DEAD_GPU, PORT_DOWN, port_down_rows
 
 GPUS = ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8"]
 GPU_FANS = ["gpu-fans-a", "gpu-fans-b", "gpu-fans-c"]
@@ -81,8 +82,122 @@ def slots_on_gpu_fabric_paths(anatomy: NodeAnatomy) -> int:
     return len(used)
 
 
-def simulate() -> list[PowerOnState]:
-    """The server's journey from dark to eight GPUs on the fabric, as pure data."""
+def port_loads(dead: list[str], split: str) -> dict[str, float]:
+    """The cross-server payload each live port carries, in healthy shares
+    (one GPU's payload is one share), when the GPUs in ``dead`` have lost
+    their own port.
+
+    ``fixed``: each stranded share is handed whole to one other GPU's port,
+    the least loaded one, nearest after the dead GPU. ``even``: the whole
+    payload is cut afresh over the live ports."""
+    live = [g for g in GPUS if g not in dead]
+    if not live:
+        raise ValueError("no live port: the cross-server phase cannot run")
+    if split == "even":
+        return {g: len(GPUS) / len(live) for g in live}
+    if split != "fixed":
+        raise ValueError(f"unknown split {split!r}")
+    loads = {g: 1.0 for g in live}
+    for d in dead:
+        loads[neighbour_for(d, loads)] += 1.0
+    return loads
+
+
+def neighbour_for(dead_gpu: str, loads: dict[str, float]) -> str:
+    """The live GPU that takes a stranded share under the fixed split."""
+    at = GPUS.index(dead_gpu)
+    return min(
+        loads, key=lambda g: (loads[g], (GPUS.index(g) - at) % len(GPUS))
+    )
+
+
+def cross_time_factor(ports_up: int, split: str) -> float:
+    """Time of the cross-server phase with ``ports_up`` ports, over its time
+    with all eight: the load on the busiest port. A bandwidth bound only; it
+    ignores latency and the NVLink hop."""
+    if not 0 < ports_up <= len(GPUS):
+        raise ValueError(f"ports_up must be 1 to {len(GPUS)}, not {ports_up}")
+    return max(port_loads(GPUS[ports_up:], split).values())
+
+
+def detour_path(anatomy: NodeAnatomy, from_gpu: str, to_gpu: str) -> list[str]:
+    """The road a GPU's traffic takes through another GPU's port: over NVLink
+    to that GPU, then out along that GPU's own path. Raises if either GPU has
+    no NVLink wire to the switches."""
+    wired = {l.a: l.b for l in anatomy.links if l.kind == "nvlink"}
+    if from_gpu not in wired or wired.get(to_gpu) != wired[from_gpu]:
+        raise ValueError(f"no NVLink route from {from_gpu} to {to_gpu}")
+    return [from_gpu, wired[from_gpu], *fabric_path(anatomy, to_gpu)]
+
+
+def _simulate_port_down() -> list[ScenarioState]:
+    """GPU 5's port fails on a server that is doing its job. Everything not
+    about the ports is the default trace's last step, unchanged."""
+    ready = simulate()[-1]
+    kind = {r.id: r.kind for r in ANATOMY.regions}
+    states = []
+    for i, row in enumerate(port_down_rows()):
+        down = [DEAD_GPU] if row["down"] else []
+        live = [g for g in GPUS if g not in down]
+        paths = [fabric_path(ANATOMY, f"gpu-{g}") for g in live]
+        detours: list[list[str]] = []
+        shares = None
+        if row["split"] is not None:
+            loads = port_loads(down, row["split"])
+            shares = max(loads.values())
+            if row["split"] == "fixed":
+                takers = [neighbour_for(d, {g: 1.0 for g in live}) for d in down]
+            else:
+                takers = live if down else []
+            detours = [
+                detour_path(ANATOMY, f"gpu-{d}", f"gpu-{t}")
+                for d in down
+                for t in takers
+            ]
+        elif not down:
+            shares = 1.0
+        dead_regions = [f"{part}-{g}" for g in down for part in ("supernic", "port")]
+        states.append(
+            ScenarioState(
+                **ready.model_dump(
+                    exclude={
+                        "step", "phase", "label", "description",
+                        "active_regions", "gpu_fabric_ports_up",
+                        "pcie_slots_used_for_gpu_networking",
+                        "elapsed_seconds", "cycle_cost",
+                    }
+                ),
+                step=i,
+                phase=row["phase"],
+                label=row["label"],
+                description=row["description"],
+                active_regions=[
+                    r for r in ready.active_regions if r not in dead_regions
+                ],
+                gpu_fabric_ports_up=len(live),
+                pcie_slots_used_for_gpu_networking=len(
+                    {r for p in [*paths, *detours] for r in p if kind[r] == "slot"}
+                ),
+                elapsed_seconds=ready.elapsed_seconds + i,
+                cycle_cost=row.get("cost", 1),
+                dead_regions=dead_regions,
+                detour_paths=detours,
+                shares_on_busiest_port=shares,
+                cross_time_factor=shares,
+            )
+        )
+    return states
+
+
+def simulate(scenario: str | None = None) -> list[PowerOnState]:
+    """The server's journey from dark to eight GPUs on the fabric, as pure data.
+
+    ``scenario="port-down"`` plays one port failing on the running server
+    instead. An unknown id is a ``ValueError``."""
+    if scenario == PORT_DOWN:
+        return _simulate_port_down()
+    if scenario is not None:
+        raise ValueError(f"unknown scenario {scenario!r}")
     slots_used = slots_on_gpu_fabric_paths(ANATOMY)
     dark = dict(
         hbm_gb_online=0, gpus_in_domain=0, gpu_fabric_ports_up=0,

@@ -161,6 +161,20 @@
         "watch": ".compare-step >> visible=true",
         "times": 2
       }
+    },
+    {
+      "hash": "#usecases/sizing",
+      "name": "usecases-sizing",
+      "visible": [
+        ".sizing",
+        ".sizing-shards",
+        ".sizing input[type=range]"
+      ],
+      "text": [
+        "Size the index",
+        "Fewest data nodes",
+        "17"
+      ]
     }
   ]
 }

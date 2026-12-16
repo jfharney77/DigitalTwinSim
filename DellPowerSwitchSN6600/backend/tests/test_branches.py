@@ -135,7 +135,7 @@ def test_the_endpoints():
     assert len(starved[-1]["branchFlowLpm"]) == len(starved[-1]["branchRiseC"]) == 8
     assert client.get("/api/bringup?scenario=nope").status_code == 404
     ids = [s["id"] for s in client.get("/api/scenarios").json()]
-    assert ids == ["healthy", "starved-branch"]
+    assert ids == ["healthy", "starved-branch", "flow-lost"]
     for level in range(1, 6):
         leveled = client.get(f"/api/bringup?scenario=starved-branch&level={level}").json()["trace"]
         assert leveled[-1]["branchRiseC"][4] == 16.4

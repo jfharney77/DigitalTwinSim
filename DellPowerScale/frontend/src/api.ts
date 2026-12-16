@@ -65,3 +65,15 @@ export async function fetchProtection(
   if (!r.ok) throw new Error(`protection ${r.status}`);
   return r.json();
 }
+
+// The file-size view (TI-134). The default file on the default pool is a GET,
+// so the hosted site has it at every reading level; anything else is a POST.
+export async function fetchFileSize(
+  body: ProtectionQuery | null,
+  defaultKib: number,
+): Promise<ProtectionResponse> {
+  if (body) return fetchProtection(body);
+  const r = await apiFetch(`${url("/protection")}&file_kib=${defaultKib}`);
+  if (!r.ok) throw new Error(`protection ${r.status}`);
+  return r.json();
+}

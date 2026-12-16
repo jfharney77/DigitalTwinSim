@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   ClusterAnatomy,
   NamespaceResponse,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -23,9 +24,20 @@ export async function fetchAnatomy(): Promise<ClusterAnatomy> {
   return r.json();
 }
 
-export async function fetchNamespace(): Promise<NamespaceResponse> {
-  const r = await apiFetch(url("/namespace"));
+// No scenario means the default trace; a scenario id is one GET /api/scenarios
+// lists.
+export async function fetchNamespace(
+  scenario: string | null = null,
+): Promise<NamespaceResponse> {
+  const extra = scenario ? `&scenario=${encodeURIComponent(scenario)}` : "";
+  const r = await apiFetch(url("/namespace") + extra);
   if (!r.ok) throw new Error(`namespace ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

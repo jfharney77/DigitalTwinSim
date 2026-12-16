@@ -658,3 +658,57 @@ left as it was.
 - The gray link's key, the 4/3 spread and the three-way advice rule are
   modelling choices of this twin. No measured drain is behind them.
 
+
+## 5. Job placement: how much of a job crosses the spine (TI-068)
+
+Before: every gigabit of demand was carried on the leaf uplinks,
+`fair = demand / leaves / spines`. Oversubscription only bites on traffic
+that leaves its leaf, so an all-to-all workload can now name one job:
+`jobEndpoints` and `placement` (`packed`, the default, fills one leaf before
+the next; `spread` deals the endpoints as evenly as the count allows). Both
+are off the wire while unset, and nothing changes without them.
+
+With n of the job's J endpoints on a leaf, each sending at its line rate r to
+the J − 1 others,
+
+    remote share = 1 − (n − 1)/(J − 1) = (J − n)/(J − 1)
+    leaf uplink demand = n · r · (J − n)/(J − 1)
+
+The demand is J · r and the demand slider is ignored. A job larger than the
+fabric is clamped to it. On 4 leaves of 16 at 400 Gb/s with two 800 Gb/s
+uplinks a leaf:
+
+| Job | Packed, busiest leaf | Spread over 4 leaves |
+|---|---|---|
+| 16 endpoints | 0 Gb/s (0%) | 1,280 Gb/s a leaf (80%) |
+| 64 endpoints (the fabric) | 4,876 Gb/s (305%) | the same |
+
+The map's worst-link figure is capped at 200%, as before; the job readout
+gives the uncapped 305%.
+
+**Spreading and the busiest leaf.** The total that crosses the spine is
+(J² − Σn²)/(J − 1) · r, so the even spread is its maximum: spreading never
+lowers it. The busiest leaf is different. A 32-endpoint job packed on two full
+leaves sends 3,303 Gb/s up each; spread 8 to a leaf it sends 2,477.
+
+**Into the engine.** The busiest leaf's demand feeds the link math (under both
+placements leaf 0 is a busiest leaf, and it is where the worst link and the
+gray link are drawn). The mean link uses every leaf's demand. The hash model
+takes n · (J − n) flows per group unless `flowsPerEndpoint` is set, which for
+a job filling the fabric is the all-to-all default. Only crossing traffic is
+dropped, stalled or throttled when the hot link is past 100%, and a gray
+uplink taxes only its leaf's part of it.
+
+**Left out, or simplified.**
+
+- The figures are for uniform all-to-all. Ring and tree collectives have a
+  different remote share.
+- Rail-optimised wiring, which changes which peers count as local, is not
+  modelled.
+- The sender rate (the downlink's line rate) and the job sizes are
+  illustrative.
+- As elsewhere in this engine, the worst link's excess is applied to all the
+  traffic at risk, so an uneven job is throttled a little more than its
+  lighter leaves would be.
+- The latency and flow-completion proxies still describe a path over the
+  spine, also for a job that sits on one leaf.

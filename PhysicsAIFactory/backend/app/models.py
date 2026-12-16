@@ -80,6 +80,23 @@ class ResilienceBlock(CamelModel):
     checkpoint_interval_min: int = Field(60, ge=5, le=1440)
     restart_min: int = Field(15, ge=1, le=240)
     gpu_mtbf_h: float = Field(50000, ge=1000, le=1000000)
+    # TI-083. None: an unlimited, free spare pool (the model as it was).
+    spare_gpus: int | None = Field(None, ge=0, le=576)
+    spare_unit_gpus: int = Field(1, ge=1, le=72)   # GPUs one swap pulls
+    repair_h: int = Field(24, ge=1, le=720)        # read only with a spare count
+
+    @model_serializer(mode="wrap")
+    def _omit_default_spares(self, handler: SerializerFunctionWrapHandler):
+        # Left off the wire at the defaults so every answer that does not
+        # count spares stays byte-identical.
+        data = handler(self)
+        for keys, default in ((("spareGpus", "spare_gpus"), None),
+                              (("spareUnitGpus", "spare_unit_gpus"), 1),
+                              (("repairH", "repair_h"), 24)):
+            for k in keys:
+                if k in data and data[k] == default:
+                    del data[k]
+        return data
 
 
 class CostBlock(CamelModel):
@@ -236,6 +253,14 @@ class SimState(CamelModel):
     # Region id → 0–100 activity/health, for the factory diagram painting.
     region_status: dict[str, float]
     limiting_regions: list[str] = Field(default_factory=list)
+    # TI-083, with a spare count only (absent otherwise).
+    spares_free: int | None = None
+    gpus_in_repair: int | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_spares(self, handler: SerializerFunctionWrapHandler):
+        return _omit_none(handler(self), ("sparesFree", "gpusInRepair",
+                                          "spares_free", "gpus_in_repair"))
 
 
 class LogEntry(CamelModel):
@@ -257,11 +282,14 @@ class Summary(CamelModel):
     sdc_events: int | None = None
     sdc_detected: int | None = None
     sdc_escaped: int | None = None
+    # TI-083, with a spare count only: training hours spent short of GPUs.
+    spare_shortfall_h: int | None = None
 
     @model_serializer(mode="wrap")
     def _omit_sdc(self, handler: SerializerFunctionWrapHandler):
         return _omit_none(handler(self), ("sdcEvents", "sdcDetected", "sdcEscaped",
-                                          "sdc_events", "sdc_detected", "sdc_escaped"))
+                                          "sdc_events", "sdc_detected", "sdc_escaped",
+                                          "spareShortfallH", "spare_shortfall_h"))
 
 
 def _omit_none(data: dict, keys: tuple[str, ...]) -> dict:
@@ -300,16 +328,40 @@ class SoftErrorReport(CamelModel):
     note: str
 
 
+class SpareRow(CamelModel):
+    """One stocking level in the spares table (TI-083)."""
+
+    units: int                       # spare swap units held
+    gpus: int
+    p_short: float                   # Poisson: share of time short of a spare
+    run_shortfall_h: int             # this run's evenly spaced failures
+    run_usd_per_mtok: float | None
+    avg_usd_per_mtok: float | None   # Poisson average, job continues short
+    wait_usd_per_mtok: float | None  # Poisson average, job stops while short
+
+
+class SparesReport(CamelModel):
+    mean_in_repair: float            # swap units in repair, on average
+    unit_gpus: int
+    repair_h: int
+    chosen_gpus: int
+    rows: list[SpareRow]
+    best_units_continue: int | None
+    best_units_wait: int | None
+    about: str
+
+
 class SimResponse(CamelModel):
     validations: list[Validation]
     trace: list[SimState]
     log: list[LogEntry]
     summary: Summary
     soft_errors: SoftErrorReport | None = None
+    spares: SparesReport | None = None
 
     @model_serializer(mode="wrap")
     def _omit_soft(self, handler: SerializerFunctionWrapHandler):
-        return _omit_none(handler(self), ("softErrors", "soft_errors"))
+        return _omit_none(handler(self), ("softErrors", "soft_errors", "spares"))
 
 
 # --- Factory map (the block diagram) ----------------------------------------

@@ -106,6 +106,53 @@
       }
     },
     {
+      "hash": "#scenario=silent-wrong-answer&phase=disagree",
+      "name": "scenario-silent-wrong-answer",
+      "svg": true,
+      "visible": [
+        ".drift-strip",
+        ".drift-line",
+        ".rule-select"
+      ],
+      "text": [
+        "Two commands differ; neither side can prove the other wrong",
+        "if nothing acts: 894 ms",
+        "drift now: 40 mm"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=silent-wrong-answer&rule=third-voter&phase=mrm",
+      "name": "scenario-silent-wrong-answer-third-voter",
+      "svg": true,
+      "visible": [
+        ".drift-strip",
+        ".ghost-judge"
+      ],
+      "text": [
+        "B steers back to the lane, then stops the car",
+        "furthest: 57 mm",
+        "stays in the lane"
+      ]
+    },
+    {
+      "hash": "#scenario=silent-wrong-answer&phase=stopped",
+      "name": "scenario-silent-wrong-answer-no-rule",
+      "svg": true,
+      "visible": [
+        ".drift-strip"
+      ],
+      "text": [
+        "Stopped outside the lane, both computers running and unheeded",
+        "furthest: 1,290 mm",
+        "out of the lane"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

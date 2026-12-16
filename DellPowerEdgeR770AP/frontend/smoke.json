@@ -10,7 +10,9 @@
         ".tw-traceviz",
         ".tw-ch-line",
         ".bw-table",
-        ".bw-ghost"
+        ".bw-ghost",
+        ".roofline svg",
+        ".roofline-readout"
       ],
       "text": [
         "Telemetry",
@@ -19,7 +21,13 @@
         "not on Dell's spec sheet",
         "614.4 GB/s",
         "844.8 GB/s",
-        "B_CORE_GBPS"
+        "B_CORE_GBPS",
+        "At equal all-core clocks",
+        "AP socket / R770 socket = 1.50",
+        "R770 ridge 16.80",
+        "AP ridge 16.67",
+        "MRDIMM ridge 12.12",
+        "Estimates: clock 2.0 GHz"
       ],
       "play": {
         "click": "button:text-is('Step')",

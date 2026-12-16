@@ -220,6 +220,42 @@ class MarginsPage(CamelModel):
     notes: list[str]
 
 
+class PackingRow(CamelModel):
+    """One placement of the same work across the rack (TI-078, ``packing.py``)."""
+
+    id: Literal["spread", "packed-idle", "packed-off", "idle"]
+    label: str
+    nodes_on: int
+    nodes_off: int
+    it_watts: int
+    liquid_watts: int
+    air_watts: int
+    percent_of_full: float
+    coolant_rise_c: float = Field(alias="coolantRiseC")
+    cores_ready: int
+    # Minutes to get the powered-off cores back; 0 when nothing is off.
+    restore_minutes: int
+
+
+class PackingResponse(CamelModel):
+    busy: float
+    rows: list[PackingRow]
+    full_watts: int
+    idle_watts: int
+    idle_percent: float
+    # Packed-idle minus packed-off.
+    saving_watts: int
+
+
+class PackingRequest(CamelModel):
+    busy: float = Field(default=0.5, ge=0, le=1)
+
+
+class PackingPage(CamelModel):
+    current: PackingResponse
+    notes: list[str]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

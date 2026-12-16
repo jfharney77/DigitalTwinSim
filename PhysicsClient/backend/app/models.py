@@ -138,6 +138,19 @@ class Environment(CamelModel):
     # Background level of the room, dB(A) (DCI-064). None takes the
     # constants file's room_dba (20, a quiet office at night).
     room_dba: float | None = Field(None, ge=0, le=70)
+    # Dust on the vents and fins (TI-031), as the share of airflow it takes
+    # away at any fan speed. An illustrative dial: nothing here says how long
+    # a machine takes to reach a given figure. Left out of serialization at
+    # 0, so earlier bodies and digests are byte-identical.
+    dust_pct: float = Field(0, ge=0, le=60)
+
+    @model_serializer(mode="wrap")
+    def _omit_clean(self, handler):
+        data = handler(self)
+        if not self.dust_pct:
+            data.pop("dust_pct", None)
+            data.pop("dustPct", None)
+        return data
 
 
 EventAction = Literal[
@@ -148,6 +161,7 @@ EventAction = Literal[
     "set-on-lap",       # value: 1/0
     "set-mode",         # mode field
     "set-charger",      # value: watts
+    "clean-filter",     # vents and fins cleaned: dust goes to 0 (TI-031)
 ]
 
 
@@ -239,13 +253,20 @@ class SimState(CamelModel):
     # A built-in panel's watts (DCI-162); part of system_power_w. None, and
     # absent from the wire, on a machine whose panel is not modeled apart.
     panel_power_w: float | None = None
+    # Air moved, as a percentage of what the clean fans move at full speed
+    # (TI-031): fan speed times (1 - dust). Present only in a run that starts
+    # with dust, where it parts company with fan_rpm_pct.
+    airflow_pct: float | None = None
 
     @model_serializer(mode="wrap")
-    def _omit_absent_panel(self, handler):
+    def _omit_absent(self, handler):
         data = handler(self)
         if self.panel_power_w is None:
             data.pop("panel_power_w", None)
             data.pop("panelPowerW", None)
+        if self.airflow_pct is None:
+            data.pop("airflow_pct", None)
+            data.pop("airflowPct", None)
         return data
 
 
@@ -264,6 +285,22 @@ class Summary(CamelModel):
     throttle_seconds: int
     shutdown: bool
     shutdown_reason: str = ""
+    # What the dust cost (TI-031), against the same scenario run with clean
+    # vents, averaged over the last minute before cleaning (or of the run):
+    # how much louder the meter reads, and how many fewer watts reach CPU,
+    # GPU and NPU. None, and absent from the wire, in a run with no dust.
+    extra_noise_db: float | None = None
+    sustained_lost_w: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_clean(self, handler):
+        data = handler(self)
+        for name, alias in (("extra_noise_db", "extraNoiseDb"),
+                            ("sustained_lost_w", "sustainedLostW")):
+            if getattr(self, name) is None:
+                data.pop(name, None)
+                data.pop(alias, None)
+        return data
 
 
 class SimResponse(CamelModel):

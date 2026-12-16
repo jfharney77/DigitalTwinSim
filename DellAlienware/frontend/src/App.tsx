@@ -27,6 +27,7 @@ import type { Explain, Lab } from "./labs";
 import { useLevel } from "./level";
 import type {
   Anatomy,
+  HybridRow,
   LaptopProfile,
   PowerPhase,
   PowerState,
@@ -186,6 +187,7 @@ export function App() {
   const stopRef = useRef<() => void>(() => {});
   const [summary, setSummary] = useState<Summary | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
+  const [hybridTable, setHybridTable] = useState<HybridRow[]>([]);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -258,6 +260,7 @@ export function App() {
         if (cancelled) return;
         setTrace(resp.trace);
         setViz(resp.viz ?? null);
+        setHybridTable(resp.hybridTable ?? []);
         traceRef.current = resp.trace;
         setSummary(resp.summary);
         setTraceInfo(resp.traceScenario ?? null);
@@ -680,6 +683,8 @@ export function App() {
               heroLabel={failure ? traceInfo?.heroLabel ?? null : null}
               stepIndex={cursor}
               stepCount={trace.length}
+              hybridTable={hybridTable}
+              startBatteryPct={startBatteryPct}
             />
             <Legend failure={failure} />
           </aside>

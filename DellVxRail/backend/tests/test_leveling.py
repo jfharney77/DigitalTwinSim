@@ -30,6 +30,8 @@ from app.models import FirstRunResponse
 simulate()
 for _trace in __import__("app.maintenance", fromlist=["TRACES"]).TRACES.values():
     _trace()  # the maintenance scenarios register their prose the same way
+for _trace in __import__("app.twonode", fromlist=["TRACES"]).TRACES.values():
+    _trace()
 
 
 def test_levels_are_one_to_five():

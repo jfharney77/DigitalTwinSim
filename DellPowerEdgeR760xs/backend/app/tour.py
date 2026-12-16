@@ -39,7 +39,7 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
         return camera_around(anatomy, ids, pad=pad)
 
     t = simulate()
-    big, change1, swapped, gpu, nothing, boss, refused = t[0], t[1], t[2], t[4], t[6], t[8], t[10]
+    big, swapped, gpu, nothing, boss, refused = t[0], t[2], t[4], t[6], t[8], t[10]
     b1 = big.verdict.limit_c
     b2 = swapped.verdict.limit_c
 
@@ -71,19 +71,20 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                     f"A build for lots of storage: twelve big disks, rear drives, a boot card, "
                     f"250 W processors and 96 GB memory. The processors and the memory both "
                     f"stop at {b1} °C, so the room must stay at {b1}. Because two parts tie, "
-                    f"changing just one of them gains nothing."
+                    f"changing just one of them gains nothing. A different drive cage moves "
+                    f"both numbers at once, and changes which drives the server can hold."
                 ),
                 standard=(
                     f"12 x 3.5-inch + rear, 250 W, 96 GB, BOSS: the processor and the 96 GB "
                     f"DIMM both allow {b1} °C. A tie, so dropping the BOSS or the DIMM size "
-                    f"alone leaves {b1}; the twin's best single change is "
-                    f"{change1.verdict.best_change} ({change1.verdict.best_change_c} °C)."
+                    f"alone leaves {b1}. The cage moves both cells, so the twin's best "
+                    f"single change is a cage swap, and it costs the 3.5-inch drives."
                 ),
                 expert=f"12x35r: CPU {b1}, 96 GB {b1}, BOSS 35 -> {b1} °C; tie.",
             ),
             camera=frame("drives", "cpu1", "cpu2", "dimms1", "dimms2", "rear-drives"),
             region_ids=["cpu1", "cpu2", "dimms1", "dimms2"],
-            layer_reveal=1, trace_cursor=1, duration_ms=28_000,
+            layer_reveal=1, trace_cursor=0, duration_ms=28_000,
             question=TourQuestion(
                 prompt=L(
                     novice=(

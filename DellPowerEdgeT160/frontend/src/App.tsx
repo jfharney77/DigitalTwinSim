@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchOffice, fetchTour } from "./api";
+import {
+  fetchAnatomy,
+  fetchCut,
+  fetchOffice,
+  fetchScenarios,
+  fetchTour,
+} from "./api";
+import { CutTables, ScenarioPanel } from "./components/PowerCut";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -16,10 +23,18 @@ import type {
   AmbientRow,
   BuildRow,
   Constant,
+  CutChoice,
+  CutResponse,
+  CutRow,
+  CutSummary,
+  ScenarioInfo,
+  OfficeResponse,
   OfficeState,
   PsuRow,
   TowerAnatomy,
+  Restart,
 } from "./types";
+import { DEFAULT_CUT } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 function day(state: OfficeState): string {
@@ -53,16 +68,47 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+// #step=N · #phase=<name> · #scenario=power-cut[&cut=2&ups=100&restart=on]
+function hashParams(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.slice(1).split("&")) {
+    const m = part.match(/^(step|phase|scenario|cut|ups|restart)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+// null means the year. Values outside the offered choices fall back.
+function cutFromHash(): CutChoice | null {
+  const h = hashParams();
+  if (h.scenario !== "power-cut") return null;
+  const pick = (raw: string | undefined, offered: number[], fallback: number) =>
+    raw !== undefined && offered.includes(Number(raw)) ? Number(raw) : fallback;
+  return {
+    cut: pick(h.cut, [240, 2], DEFAULT_CUT.cut),
+    ups: pick(h.ups, [0, 100, 1000], DEFAULT_CUT.ups),
+    restart: (h.restart === "on" ? "on" : "last") as Restart,
+  };
+}
+
+function cutHash(c: CutChoice): string {
+  let h = "scenario=power-cut";
+  if (c.cut !== DEFAULT_CUT.cut) h += `&cut=${c.cut}`;
+  if (c.ups !== DEFAULT_CUT.ups) h += `&ups=${c.ups}`;
+  if (c.restart !== DEFAULT_CUT.restart) h += `&restart=${c.restart}`;
+  return h;
+}
+
+const cutKey = (c: CutChoice | null) => (c ? cutHash(c) : "");
+
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const { step, phase } = hashParams();
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -71,10 +117,24 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  // Which trace plays on the landing page; null is the year.
+  const [choice, setChoice] = useState<CutChoice | null>(cutFromHash);
+  const choiceRef = useRef(choice);
+  choiceRef.current = choice;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [cutData, setCutData] = useState<{
+    cut: CutSummary;
+    rows: CutRow[];
+    constants: Constant[];
+  } | null>(null);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
-    const want = PAGE_HASH[page];
+    // Coming back to the landing page keeps the chosen power cut in the URL.
+    const want =
+      page === "poweron" && choiceRef.current
+        ? cutHash(choiceRef.current)
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
@@ -109,7 +169,7 @@ export function App() {
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
   // Apply the #step=/#phase= deep-link only on the first load — a
   // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  const hashApplied = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<OfficeState[]>([]);
@@ -125,27 +185,62 @@ export function App() {
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
+  // The tour's cursor indexes the year, so it never sees the power cut.
+  const liveChoice = page === "tour" ? null : choice;
+  const liveKey = cutKey(liveChoice);
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchOffice()])
+    let stale = false;
+    const load: Promise<OfficeResponse | CutResponse> = liveChoice
+      ? fetchCut(liveChoice)
+      : fetchOffice();
+    Promise.all([fetchAnatomy(), load])
       .then(([an, po]) => {
+        if (stale) return;
+        setError(null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
-        setTables({
-          builds: po.builds,
-          supplies: po.supplies,
-          ambient: po.ambient,
-          constants: po.constants,
-        });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
-          const s = initialStepFromHash(po.trace);
-          if (s !== null) setCursor(s);
+        if ("cut" in po) {
+          setCutData({ cut: po.cut, rows: po.cutRows, constants: po.constants });
+        } else {
+          setCutData(null);
+          setTables({
+            builds: po.builds,
+            supplies: po.supplies,
+            ambient: po.ambient,
+            constants: po.constants,
+          });
+        }
+        // The tour holds its own cursor; leave it alone there.
+        if (hashApplied.current !== liveKey && page !== "tour") {
+          hashApplied.current = liveKey;
+          setCursor(initialStepFromHash(po.trace) ?? 0);
         }
       })
+      .catch((e) => !stale && setError(String(e)));
+    return () => {
+      stale = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, liveKey]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
       .catch((e) => setError(String(e)));
   }, [level]);
+
+  const pickCut = (next: CutChoice | null) => {
+    stop();
+    setChoice(next);
+    setCursor(0);
+    window.history.replaceState(
+      null,
+      "",
+      next ? `#${cutHash(next)}` : window.location.pathname + window.location.search,
+    );
+  };
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -202,6 +297,15 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "poweron") {
+        const next = cutFromHash();
+        if (cutKey(next) !== cutKey(choiceRef.current)) {
+          // A new trace; the fetch places the cursor.
+          stop();
+          setChoice(next);
+          return;
+        }
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -393,7 +497,8 @@ export function App() {
                 is; the full tour lives under Guided tour.
               </div>
             </div>
-            {tables && (
+            {cutData && <CutTables {...cutData} />}
+            {!choice && tables && (
               <div className="an-card uc-build office-tables" data-tables="builds">
                 <h3>The same year, six ways to buy and look after the box</h3>
                 <p className="mini">
@@ -571,7 +676,9 @@ export function App() {
           </div>
 
           <aside className="controls">
+            <ScenarioPanel scenarios={scenarios} choice={choice} onPick={pickCut} />
             <DayControls
+              cut={choice !== null}
               speed={speed}
               running={running}
               done={done}
@@ -588,6 +695,7 @@ export function App() {
               stepCount={trace.length}
               viz={viz}
               trace={trace}
+              cut={choice !== null}
             />
             {selectedRegion && (
               <section className="an-panel">

@@ -93,6 +93,9 @@ export function GpuView({
   demandUnits,
   deliveredUnits,
   cfDeliveredUnits,
+  clockFactor,
+  lostUnits,
+  powerShare,
 }: {
   anatomy: GpuAnatomy;
   // What each instance is doing, instance 1 first; omit on pages with no trace.
@@ -105,6 +108,11 @@ export function GpuView({
   demandUnits?: number[];
   deliveredUnits?: number[];
   cfDeliveredUnits?: number[];
+  // The shared-power-cap scenario only: the clock the GPU runs at, the units
+  // each instance lost to it, and the GPU's draw as a share of its cap.
+  clockFactor?: number;
+  lostUnits?: number[];
+  powerShare?: number;
   active?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -153,10 +161,16 @@ export function GpuView({
             demand: lanes.map((l) => demandUnits[l.idx - 1] ?? 0),
             delivered: lanes.map((l) => deliveredUnits[l.idx - 1] ?? 0),
             cfDelivered: lanes.map((l) => cfDeliveredUnits[l.idx - 1] ?? 0),
+            clockFactor,
+            lost: lostUnits && lanes.map((l) => lostUnits[l.idx - 1] ?? 0),
           },
         )
       : null;
   const phaseOf = (idx: number): InstancePhase | undefined => instancePhases?.[idx - 1];
+  const slowed = (idx: number) => (lostUnits?.[idx - 1] ?? 0) > 0;
+  const lostId = `${hatchId}-lost`;
+  const powerRegion =
+    powerShare === undefined ? null : anatomy.regions.find((r) => r.id === "power");
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
   const viewBox = camera
@@ -295,6 +309,25 @@ export function GpuView({
           </g>
         );
       })}
+      {/* The power strip filling to the GPU's one cap. */}
+      {powerRegion && powerShare !== undefined && (
+        <g pointerEvents="none" className="power-fill">
+          <rect
+            x={rx(powerRegion) + 0.5}
+            y={ry(powerRegion) + 0.5 + (powerRegion.h - 1) * (1 - powerShare)}
+            width={0.9}
+            height={(powerRegion.h - 1) * powerShare}
+            fill={powerShare >= 1 ? ERROR : "var(--accent)"}
+          />
+          <rect
+            x={rx(powerRegion) + 0.3}
+            y={ry(powerRegion) + 0.3}
+            width={1.3}
+            height={0.4}
+            fill="#e8eef7"
+          />
+        </g>
+      )}
       {/* The wall (DCI-131): what each instance's SM slices deliver, the idle
           capacity next door, the queue that stops at its own edge, and the
           same demand under time-slicing. Geometry is sliceCells.ts. */}
@@ -310,6 +343,16 @@ export function GpuView({
             >
               <rect width={0.9} height={0.9} fill={WALL_COLOURS.cellBack} />
               <rect width={0.28} height={0.9} fill={WALL_COLOURS.hatch} />
+            </pattern>
+            <pattern
+              id={lostId}
+              width={0.7}
+              height={0.7}
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(-45)"
+            >
+              <rect width={0.7} height={0.7} fill={WALL_COLOURS.cellBack} />
+              <rect width={0.35} height={0.7} fill={ERROR} />
             </pattern>
           </defs>
           {marks.map((m) => (
@@ -344,6 +387,17 @@ export function GpuView({
                   width={c.w}
                   height={c.h}
                   fill={WALL_COLOURS.delivered}
+                />
+              ))}
+              {m.lostCells.map((c, k) => (
+                <rect
+                  key={`l${k}`}
+                  className="slice-lost"
+                  x={c.x + MARGIN}
+                  y={c.y + MARGIN}
+                  width={c.w}
+                  height={c.h}
+                  fill={`url(#${lostId})`}
                 />
               ))}
               {m.cells.map((c, k) => (
@@ -458,7 +512,8 @@ export function GpuView({
           {lanes.map((l) => {
             const p = phaseOf(l.idx);
             if (!p) return null;
-            const bad = p === "faulted" || p === "reset" || p === "saturated";
+            const bad =
+              p === "faulted" || p === "reset" || p === "saturated" || slowed(l.idx);
             const mem = anatomy.regions.find((r) => r.id === `mem-i${l.idx}`);
             const tx = mem ? rx(mem) + mem.w / 2 : rx(l) + l.w / 2;
             return (
@@ -477,7 +532,7 @@ export function GpuView({
                 strokeLinejoin="round"
                 paintOrder="stroke"
               >
-                {INSTANCE_TAG[p]}
+                {slowed(l.idx) ? "power capped" : INSTANCE_TAG[p]}
               </text>
             );
           })}
@@ -503,13 +558,30 @@ export function GpuView({
 }
 
 // The legend for the wall's marks, beside the map on the trace page.
-export function WallLegend() {
+export function WallLegend({ power = false }: { power?: boolean }) {
   const id = `mig-hatch-key-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const box = { width: 22, height: 12, viewBox: "0 0 22 12", "aria-hidden": true } as const;
   return (
     <section className="wall-legend" aria-label="Work on the map">
       <h2>Work on the map</h2>
       <ul>
+        {power && (
+          <li>
+            <svg {...box}>
+              <defs>
+                <pattern id={`${id}-lost`} width={4} height={4} patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                  <rect width={4} height={4} fill={WALL_COLOURS.cellBack} />
+                  <rect width={2} height={4} fill={ERROR} />
+                </pattern>
+              </defs>
+              <rect x={1} y={2} width={20} height={8} fill={`url(#${id}-lost)`} stroke={WALL_COLOURS.cellLine} />
+            </svg>
+            <span>
+              <b>Lost to the power cap</b>
+              <em>work the instance would have done at full clock; the strip on the power block shows the GPU's draw against its one cap</em>
+            </span>
+          </li>
+        )}
         <li>
           <svg {...box}>
             <rect x={1} y={2} width={20} height={8} fill={WALL_COLOURS.cellBack} />

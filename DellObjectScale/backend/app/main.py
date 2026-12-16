@@ -13,7 +13,15 @@ from .engine import KEY, KEY_ROWS, QUESTION, simulate
 from .leveling import leveled, leveled_all
 from .rebalance import plan as rebalance_plan
 from .readtail import readtail
-from .models import CatalogCategory, ObjectAnatomy, ObjectResponse, ReadTailResponse, UseCase
+from .reclaim import reclaim_table
+from .models import (
+    CatalogCategory,
+    ObjectAnatomy,
+    ObjectResponse,
+    ReadTailResponse,
+    ReclaimResponse,
+    UseCase,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -59,6 +67,13 @@ def get_readtail() -> ReadTailResponse:
     if not _READTAIL:
         _READTAIL.append(readtail())
     return _READTAIL[0]
+
+
+@app.get("/api/reclaim", response_model=ReclaimResponse)
+def get_reclaim() -> ReclaimResponse:
+    """What deleting objects gives back (TI-130): every fraction, pattern and
+    threshold the use-case card offers. Carries no leveled prose."""
+    return reclaim_table()
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

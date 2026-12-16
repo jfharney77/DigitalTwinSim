@@ -5,6 +5,7 @@ import type {
   FabricResponse,
   SlowDrainResponse,
   UseCase,
+  ZoningPlanResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -53,5 +54,14 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchSlowDrain(scenario: "slow" | "stuck"): Promise<SlowDrainResponse> {
   const r = await apiFetch(`${BASE}/slowdrain?level=${getLevel()}&scenario=${scenario}`);
   if (!r.ok) throw new Error(`slowdrain ${r.status}`);
+  return r.json();
+}
+
+// The zoning planner (TI-056). The default style and size are left off the
+// query, and the one other size is the example static hosting snapshots.
+export async function fetchZoning(style: string, large: boolean): Promise<ZoningPlanResponse> {
+  const q = (style === "today" ? "" : `&style=${style}`) + (large ? "&hosts=64&targets=4" : "");
+  const r = await apiFetch(`${BASE}/zoning?level=${getLevel()}${q}`);
+  if (!r.ok) throw new Error(`zoning ${r.status}`);
   return r.json();
 }

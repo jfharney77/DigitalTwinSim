@@ -28,8 +28,10 @@ import type {
   PixelState,
   PipelineAnatomy,
   ModeRow,
+  LadderTable,
 } from "./types";
 import { FixedShareBars } from "./components/FixedShareBars";
+import { MultiplierLadder } from "./components/MultiplierLadder";
 import { FlowLayer, FlowLegend, Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -124,6 +126,7 @@ export function App() {
     null,
   );
   const [modes, setModes] = useState<ModeRow[]>([]);
+  const [ladder, setLadder] = useState<LadderTable | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -200,6 +203,7 @@ export function App() {
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setModes(po.modes);
+        setLadder(po.multipliers ?? null);
         if (appliedFor.current !== liveScenario) {
           const first = appliedFor.current === null;
           appliedFor.current = liveScenario;
@@ -474,6 +478,9 @@ export function App() {
               {state && (
                 <div className="day-desc">
                   <strong>{state.label}.</strong> {state.description}
+                  {ladder && state.phase === "latency" && (
+                    <p className="ladder-pointer">{ladder.pointer}</p>
+                  )}
                 </div>
               )}
               <TraceViz
@@ -485,6 +492,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {ladder && <MultiplierLadder table={ladder} state={state} />}
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step, and
                 a connector is drawn solid once both of its ends are. The

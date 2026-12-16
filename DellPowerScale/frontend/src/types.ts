@@ -123,7 +123,53 @@ export interface UseCase {
 
 // --- Protection explorer (DCI-008) -------------------------------------------
 
+export interface SizeClass {
+  fileKib: number;
+  sharePct: number;
+}
+
+export interface FileTile {
+  node: number;
+  stripe: number;
+  kind: "copy" | "data" | "parity";
+  blocks: number;
+}
+
+export interface FileAtSize {
+  fileKib: number;
+  policy: string;
+  whyNot: string | null;
+  mirrored: boolean;
+  copies: number;
+  efficiencyAtSizePct: number | null;
+  diskKib: number | null;
+  dataBlocks: number;
+  stripes: number;
+  stripesDrawn: number;
+  tiles: FileTile[];
+  curve: { fileKib: number; efficiencyPct: number; mirrored: boolean }[];
+  byPolicy: {
+    id: string;
+    copies: number;
+    diskKib: number | null;
+    efficiencyPct: number | null;
+  }[];
+  mix: {
+    classes: (SizeClass & { efficiencyPct: number })[];
+    efficiencyPct: number;
+    usableTb: number;
+    largeFileEfficiencyPct: number;
+    largeFileUsableTb: number;
+  } | null;
+  summary: string;
+  note: string;
+  packingNote: string;
+}
+
 export interface ProtectionQuery {
+  fileKib?: number;
+  policy?: string;
+  mix?: SizeClass[];
   nodes: number;
   drivesPerNode: number;
   driveTb: number;
@@ -173,4 +219,5 @@ export interface ProtectionResponse {
   comparison: ProtectionRow;
   constants: ProtectionConstant[];
   caveat: string;
+  atSize?: FileAtSize;
 }

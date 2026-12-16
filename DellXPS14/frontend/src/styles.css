@@ -657,3 +657,64 @@ select:hover {
   border-color: var(--accent);
   font-weight: 600;
 }
+
+/* The hot-bag night (TI-027). */
+.night-chart {
+  margin-top: 16px;
+  line-height: 1.5;
+  font-size: 12px;
+}
+.night-chart h2 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.night-chart > svg {
+  max-width: 760px;
+}
+.night-chart svg text {
+  fill: var(--dell-muted);
+  font-size: 11px;
+}
+.night-chart .axis {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.night-line {
+  fill: none;
+  stroke-width: 2;
+  stroke: var(--dell-muted);
+}
+.night-line.this {
+  stroke: var(--dell-blue);
+  stroke-width: 3.5;
+}
+.night-line.deep-100 {
+  stroke: var(--dell-text);
+}
+.night-line.guard {
+  stroke: var(--dell-text);
+}
+.night-chart table {
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+.night-chart th,
+.night-chart td {
+  text-align: left;
+  padding: 2px 14px 2px 0;
+}
+.night-chart tr.this {
+  font-weight: 600;
+}
+.night-chart svg.swatch {
+  width: 28px;
+  height: 8px;
+}
+.night-shares button {
+  flex: 1;
+  min-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  font-size: 12px;
+}

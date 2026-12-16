@@ -138,6 +138,36 @@ function GrayLink({
   );
 }
 
+// TI-068: which leaves hold the job. One box a leaf, at the leaf's end of its
+// uplinks: lit with the job's endpoint count, or empty.
+function JobLeaves({ counts }: { counts: number[] }) {
+  const slot = 84 / counts.length;
+  const w = Math.min(slot - 0.7, 7);
+  return (
+    <g className="job-leaves" style={{ pointerEvents: "none" }}>
+      {counts.map((n, i) => {
+        const cx = MARGIN + 8 + (i + 0.5) * slot;
+        const fill = n > 0 ? "#ffffff" : PANEL;
+        return (
+          <g key={i} className={n > 0 ? "job-leaf lit" : "job-leaf"} data-leaf={i} data-endpoints={n}>
+            <title>{`leaf ${i}: ${n} of the job's endpoints`}</title>
+            <rect
+              x={cx - w / 2} y={MARGIN + 25.6} width={w} height={3.2} rx={0.5}
+              fill={fill} stroke={n > 0 ? PANEL : "#8494aa"} strokeWidth={0.25}
+            />
+            <text
+              x={cx} y={MARGIN + 27.9} textAnchor="middle"
+              fill={inkFor(fill)} fontSize={1.8} fontWeight={700} fontFamily="monospace"
+            >
+              {n}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 // One tick per flow the hash put on the worst link, counted from its leaf
 // end, beside a bracket that ends at the fair share.
 function FlowTicks({ id, link, ecmp }: { id: string; link: Segment; ecmp: SimState["ecmp"] }) {
@@ -389,6 +419,7 @@ export function FabricView({
           </g>
         );
       })}
+      {state?.job && <JobLeaves counts={state.job.leafEndpoints} />}
       {state && (
         <g className="status-light" data-green={state.statusAllGreen}>
           <circle
@@ -420,6 +451,11 @@ export function FabricView({
         <text x={W - MARGIN} y={H + 6.6} textAnchor="end" fill="#8494aa" fontSize={1.7}>
           colored by load / fill · click a block
         </text>
+        {state?.job && (
+          <text className="job-legend" x={MARGIN} y={H + 12} fill="#8494aa" fontSize={1.7}>
+            boxes on the leaf tier = the job's endpoints on each leaf
+          </text>
+        )}
         {state && Object.keys(state.linkQueueMult ?? {}).length > 0 && (
           <text className="glyph-legend" x={MARGIN} y={H + 9.6} fill="#8494aa" fontSize={1.7}>
             bead = queue delay from load · hatch = frame loss

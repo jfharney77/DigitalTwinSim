@@ -29,13 +29,37 @@ the ledger can be read).
 from __future__ import annotations
 
 from .leveling import L
-from .models import ExpandState, Placement, PolicyMove, PoolState
+from .models import (
+    ExpandState,
+    NodeCountRow,
+    Placement,
+    PolicyMove,
+    PoolState,
+)
 
 # --- constants ---------------------------------------------------------------
 
 #: Dell: "A minimum of 3 nodes is required to create a new node pool for the
 #: F210, F710, and F910." (PowerScale All-Flash F210, F710 & F910, InfoHub.)
 MIN_NODES_PER_POOL = 3
+
+#: The widest pool this twin draws a +2d:1n stripe for. Up to here the stripe
+#: widens by two units a node (4+2 at three nodes, 6+2 at four); at nine it is
+#: 16+2, the widest OneFS lays out, and it stops. From a search summary of
+#: the OneFS 7.2.1 administration guide's overhead table: the page itself did
+#: not load, so this is an assumption to check, not a sourced figure. Beyond
+#: it the twin states no stripe and no gain from a further node.
+MAX_WIDENING_NODES = 9
+
+#: Parity units in one +2d:1n stripe. That this is the level these pools run
+#: is an assumption: it is the default, but Dell's best-practices article
+#: (https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices)
+#: says hybrid schemes suit dense all-flash nodes such as the F910, and no page
+#: read says what OneFS suggests for a pool of 24 x 15.36 TB nodes.
+STRIPE_PARITY_UNITS = 2
+
+#: The node counts the use-case table compares.
+TABLE_NODE_COUNTS = range(3, 7)
 
 #: Dell: "NVMe SSD drives" = "24" for the F910 (same article, spec table).
 F910_DRIVES = 24
@@ -95,13 +119,55 @@ def usable_fraction(nodes: int) -> float:
     return (nodes - 1) / nodes
 
 
+def stripe_units(nodes: int) -> tuple[int, int] | None:
+    """Data and parity units of one +2d:1n stripe on a pool of ``nodes``:
+    the same derivation as ``usable_fraction``, two units on every node, two
+    of them parity. ``None`` outside the range the derivation is drawn for.
+    """
+    if not MIN_NODES_PER_POOL <= nodes <= MAX_WIDENING_NODES:
+        return None
+    return 2 * nodes - STRIPE_PARITY_UNITS, STRIPE_PARITY_UNITS
+
+
+def pool_usable_tb(nodes: int, drives: int, drive_tb: float) -> float:
+    """Usable capacity of a provisioned pool of like nodes, upper bound."""
+    raw = round(nodes * node_raw_tb(drives, drive_tb), 2)
+    return round(raw * usable_fraction(nodes), 2)
+
+
+def next_node_usable_tb(nodes: int, drives: int, drive_tb: float) -> float | None:
+    """What one more node would add to a provisioned pool's usable space.
+    ``None`` when either pool size falls outside ``stripe_units``."""
+    if stripe_units(nodes) is None or stripe_units(nodes + 1) is None:
+        return None
+    return round(
+        pool_usable_tb(nodes + 1, drives, drive_tb)
+        - pool_usable_tb(nodes, drives, drive_tb),
+        2,
+    )
+
+
+def node_count_table() -> list[NodeCountRow]:
+    """Raw, usable and raw per usable TB for an F910 pool of three to six."""
+    rows = []
+    for n in TABLE_NODE_COUNTS:
+        raw = round(n * node_raw_tb(F910_DRIVES, F910_DRIVE_TB), 2)
+        usable = pool_usable_tb(n, F910_DRIVES, F910_DRIVE_TB)
+        rows.append(NodeCountRow(
+            nodes=n, raw_tb=raw, usable_tb=usable,
+            raw_per_usable=round(raw / usable, 2),
+        ))
+    return rows
+
+
 def _pool(pool_id: str, model: str, node_ids: list[str], drives: int,
           drive_tb: float, used_tb: int, hold: bool = False) -> PoolState:
     # ``hold`` is the instant between admission and provisioning, which the
     # trace draws as its own step; below the minimum the pool never forms.
     provisioned = len(node_ids) >= MIN_NODES_PER_POOL and not hold
     raw = round(len(node_ids) * node_raw_tb(drives, drive_tb), 2)
-    usable = round(raw * usable_fraction(len(node_ids)), 2) if provisioned else 0.0
+    usable = pool_usable_tb(len(node_ids), drives, drive_tb) if provisioned else 0.0
+    data, parity = (stripe_units(len(node_ids)) if provisioned else None) or (0, 0)
     return PoolState(
         id=pool_id,
         model=model,
@@ -114,6 +180,12 @@ def _pool(pool_id: str, model: str, node_ids: list[str], drives: int,
         usable_tb=usable,
         used_tb=used_tb,
         used_percent=round(100 * used_tb / usable, 1) if provisioned else 0.0,
+        stripe_data_units=data,
+        stripe_parity_units=parity,
+        next_node_usable_tb=(
+            next_node_usable_tb(len(node_ids), drives, drive_tb)
+            if provisioned else None
+        ),
     )
 
 

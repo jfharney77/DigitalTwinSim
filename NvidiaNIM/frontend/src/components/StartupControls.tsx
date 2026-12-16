@@ -74,7 +74,7 @@ export function StartupControls({
       </div>
       {scenarios.length > 1 && scenarioId !== scenarios[0].id ? (
         <div className="mini" style={{ marginTop: 8 }}>
-          This is the failure scenario: a second fixed trace computed by the
+          This is a failure scenario: a separate trace computed by the
           backend. Run only plays it back, and Step walks one step at a
           time. Choose the first entry under Scenario to return to the
           happy path.

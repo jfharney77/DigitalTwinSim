@@ -126,5 +126,50 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000021583/isilon-onefs-how-to-enable-access-time-tracking-atime",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Full access time tracking is supported but disabled by default",
+   "Settings efs.bam.atime_enabled and efs.bam.atime_grace_period (the Precision setting, default 86400000 ms, one day)",
+   "Enabling it applies going forward only",
+   "Says nothing about what access time holds while tracking is off, or about SmartPools"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://theblackperl.com/images/powerscale/pdfs/onefs9500cliadmin.pdf",
+  "label": null,
+  "publisher": "theblackperl.com (third-party copy of Dell's OneFS 9.5.0.0 CLI Administration Guide)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "By default a PowerScale cluster does not track when files are accessed",
+   "Access-time tracking must be enabled to configure SyncIQ last-access criteria (SyncIQ, not SmartPools)",
+   "Enabling access-time tracking may affect cluster performance",
+   "Says nothing about what a SmartPools accessed-time rule does while tracking is off"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/Isilon/emcopy-access-time-not-getting-copied/td-p/7014751",
+  "label": null,
+  "publisher": "dell.com community forum",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "One forum report: on a cluster with tracking disabled, access time showed the modify time (a migration case, not documentation)"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
  }
 ]

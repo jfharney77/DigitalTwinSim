@@ -70,6 +70,22 @@
       ]
     },
     {
+      "hash": "#scenario=power-cut",
+      "name": "scenario-power-cut",
+      "svg": true,
+      "visible": [".phase", ".scenario-panel", "[data-cut-row='with-ups']"],
+      "text": ["When the power goes", "A power cut", "outside the chassis: the socket", "stopped hard"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#scenario=power-cut&ups=100",
+      "name": "scenario-power-cut-ups",
+      "svg": true,
+      "visible": [".phase", "[data-cut-outcome='shut-down-cleanly']"],
+      "text": ["shut down cleanly"],
+      "play": { "click": "button:text-is('2 minutes')", "watch": "[data-cut-outcome]", "times": 1 }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

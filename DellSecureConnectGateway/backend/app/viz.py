@@ -53,3 +53,19 @@ CHARTS = [
 ]
 
 VIZ = Viz(hero_counters=HERO_COUNTERS, charts=CHARTS, timeline=TimelineSpec())
+
+# drive-fails-during-gateway-restart (restart.py).
+RESTART_VIZ = Viz(
+    hero_counters=HERO_COUNTERS[:1],
+    charts=[
+        ChartSpec(
+            fields=["alertsSent", "alertsReceived", "alertsLost"],
+            unit="alerts",
+            title="The drive alert",
+            labels=["sent", "received", "lost"],
+        ),
+        ChartSpec(fields=["outboundConnectionsOpen"], unit="connections", labels=["outbound connections open"]),
+        ChartSpec(fields=["minutesDegradedUnreported"], unit="min", labels=["degraded and unreported"]),
+    ],
+    timeline=TimelineSpec(),
+)

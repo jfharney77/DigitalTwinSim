@@ -663,3 +663,72 @@ select:hover {
 .tour-reduced .rack-gate g {
   transition: opacity 0.3s linear;
 }
+
+/* --- Power shelves and feeds (TI-080) --- */
+.feeds-panel {
+  margin-top: 16px;
+}
+.feeds-panel h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.feeds-panel p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.feeds-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 20px;
+}
+.feeds-panel .feeds-verdict {
+  font-size: 15px;
+  font-weight: 500;
+}
+.app.dell .stage .an-card.feeds-panel svg.feeds-preview {
+  max-width: 340px;
+  color: var(--dell-muted);
+}
+.feeds-shelf rect {
+  fill: var(--dell-blue);
+}
+.feeds-shelf.lost rect {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.4;
+  stroke-dasharray: 1.4 1;
+}
+.feeds-shelf rect.feeds-supply-lost {
+  fill: var(--dell-surface);
+  stroke: var(--dell-muted);
+  stroke-width: 0.4;
+}
+.feeds-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.feeds-table th,
+.feeds-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 16px 4px 0;
+  font-weight: 400;
+}
+.feeds-table thead th {
+  color: var(--dell-muted);
+}
+.feeds-table tr.chosen th,
+.feeds-table tr.chosen td {
+  font-weight: 700;
+}
+.feeds-panel .feeds-note {
+  color: var(--dell-muted);
+  font-size: 12px;
+}
+.feeds-note a {
+  display: block;
+  color: var(--dell-blue);
+}

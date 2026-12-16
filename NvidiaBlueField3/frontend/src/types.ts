@@ -216,3 +216,36 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// GET /api/slowpath: the slow-path planner (backend/app/slowpath.py).
+export interface SlowPathPoint {
+  packetsPerFlow: number;
+  newFlowsPerS: number;
+  coresNeeded: number;
+  deliveredGbps: number;
+  slowPathShare: number;
+  atLineRate: boolean;
+}
+
+export interface SlowPathData {
+  title: string;
+  explain: string;
+  forbiddenNote: string;
+  limits: string;
+  lineRateGbps: number;
+  dpuArmCores: number;
+  busyCores: number;
+  freeCores: number;
+  microsecondsPerNewFlow: number;
+  armFlowsPerS: number;
+  defaultFrameId: string;
+  defaultPacketsPerFlow: number;
+  frames: {
+    id: string;
+    label: string;
+    wireBytes: number;
+    packetsPerS: number;
+    breakEvenPackets: number;
+    points: SlowPathPoint[];
+  }[];
+}

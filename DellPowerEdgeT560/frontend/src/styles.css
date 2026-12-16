@@ -653,3 +653,41 @@ select:hover {
 .app.dell .heard-verdict {
   color: var(--dell-text);
 }
+
+/* TI-119: the office as a heat sink. */
+.room-heat-slider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.room-heat-slider input {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+.room-heat-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.room-heat-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.room-heat-key i {
+  display: inline-block;
+  width: 14px;
+  height: 4px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.room-heat-key i.dashed {
+  height: 0;
+  border-top: 2px dashed;
+}
+.app.dell .room-heat-slider {
+  color: var(--dell-text);
+}

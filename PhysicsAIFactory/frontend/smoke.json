@@ -26,6 +26,18 @@
       }
     },
     {
+      "hash": "",
+      "name": "spares",
+      "svg": true,
+      "visible": [".spare-mode button"],
+      "text": ["Spare GPUs", "Counted spares"],
+      "play": {
+        "click": "button:text-is('Counted spares')",
+        "watch": ".thermal-grid",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=stand-up",
       "name": "scenario-stand-up",
       "svg": true,

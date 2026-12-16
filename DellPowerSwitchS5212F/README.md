@@ -35,6 +35,30 @@ select on the trace page). It is a design choice, not Dell guidance.
   link; half of every server's bandwidth (25 Gb/s instead of 50) and no
   redundancy at all while switch B is out of the tray.
 
+## Non-blocking is not "never drops" (TI-059)
+
+1:1 is a statement about totals. One port can still be flooded, and then the
+switch drops. `GET /api/buffer` (the "Buffer planner" card on the trace page)
+takes one burst into one port: `fill_time_ms(ingress, egress, buffer_mb)` =
+buffer x 8 / (ingress - egress), infinite when ingress does not exceed egress.
+The one parameter is `burst_ms`; the answer holds every mix of senders into a
+server port (0-11 servers, 0-3 uplinks) or an uplink (0-12 servers, 0-2
+uplinks), and the page picks one. The burst lengths the page offers are listed
+in `frontend/static.json` too, so the hosted build answers each.
+
+| Into one 25 Gb/s server | Fill time, at most | 0.6 ms burst |
+|---|---|---|
+| 11 servers (the trace's burst) | 1.02 ms | fits |
+| one 100 Gb/s upstream sender | 3.41 ms | fits, drops past 3.4 ms |
+| two uplinks | 1.46 ms | fits |
+| 11 servers and two uplinks | 0.57 ms | 33.75 MB wanted, drops 1.75 MB |
+
+Every time is a ceiling: it gives the whole 32 MB to one port, and per-port
+and per-queue limits are not published here. Flow control and congestion
+marking are not modelled, nor is a TCP sender backing off. The upstream sender
+is the case of a storage or backup server that can deliver 100 Gb/s to one
+host.
+
 ## Run
 
 ```

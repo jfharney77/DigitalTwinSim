@@ -87,6 +87,31 @@ break-even are in [`spec_cap_or_count.md`](spec_cap_or_count.md), and
   twice this twin's 32 mW per GB/s. The twin keeps NVIDIA's 16 W per 500 GB/s
   and has not worked out which configuration the guide's rows describe.
 
+## Memory per core (TI-126)
+
+The rack result counts cores. A job that needs `g` GB a core can use only
+`min(144, floor(node GB / g))` of a node's cores, and a Grace node's GB is
+fixed at order. `#capacity` and `GET /api/capacity?dimmGb=&wPerGb=` draw usable
+rack cores against `g` for Grace 240, 480 and 960 GB and for the DIMM node
+(`backend/app/capacity.py`; the trace is untouched). In this model, with the
+DIMM node fitted with 960 GB at no extra watts:
+
+| Rack | Every core usable up to, GB a core | Falls behind the DIMM rack above |
+|---|---|---|
+| Grace 240 GB | 1.67 | 2.03 |
+| Grace 480 GB | 3.33 | 4.07 (480 / 118) |
+| Grace 960 GB | 6.67 (960 / 144) | never |
+
+- Cores per node are floored in exact fractions. 6.67 is the rounded figure:
+  at exactly 6.67 a 960 GB node runs 143 cores, not 144.
+- A DIMM node with no more memory than the Grace node never passes it: same
+  capacity a node, and fewer nodes.
+- Sourced (NVIDIA product page): the three sizes and their bandwidth.
+  Estimates: a Grace node draws the same watts at all three; 0 to 0.3 W for
+  each DIMM GB above 480. Illustrative: the DIMM module sizes. The DIMM node
+  is a yardstick, not a product, and the crossover inherits NVIDIA's one-fifth
+  memory power claim.
+
 ## Run
 
 ```

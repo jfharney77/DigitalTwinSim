@@ -104,6 +104,46 @@
       ]
     },
     {
+      "hash": "#retire",
+      "name": "retire",
+      "svg": true,
+      "text": [
+        "Retire the laptop",
+        "Still on the laptop",
+        "Suggested order",
+        "It is not Dell guidance"
+      ],
+      "play": {
+        "click": "input[data-action='tpm-clear']",
+        "watch": ".retire-kept",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#retire=reimage,erase",
+      "name": "retire-reimage-erase",
+      "svg": true,
+      "text": [
+        "Stored in ControlVault, which a reinstall",
+        "one-time-programmable memory",
+        "Held by the TPM until the TPM is cleared"
+      ]
+    },
+    {
+      "hash": "#retire=firmware,cv-clear,tpm-clear,erase,reimage",
+      "name": "retire-all",
+      "svg": true,
+      "text": [
+        "no listed action",
+        "factory device key bytes"
+      ],
+      "play": {
+        "click": "input[data-action='implanted']",
+        "watch": ".retire-kept",
+        "times": 1
+      }
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

@@ -92,6 +92,9 @@ Why reverse return (low-drop plates on thin headers: direct return starves
 the top bank, 36 L/min and 64.1 °C; reverse return moves the starved bank to
 the middle and halves the spread).
 
+One hides its fault (TI-045): Name the fault (`#scenario=which-fault`; a
+clogging strainer, a fouled exchanger or a failed pump, named on request).
+
 ## Companions in this repo
 
 - **`DellIR7000/`** (:8009/:5182) — the same loop's commissioning story
@@ -298,6 +301,35 @@ learned supply/return split) watch days of seeded load. A leak trips the
 low-pressure alarm first on a cold restart: shutting down contracts the
 coolant by 1.31 L. Every tank, alarm and sensor figure is an **estimate**
 (Dell publishes none). It is an ungraded bench, not a fourth graded lab.
+
+## The strainer and three gauges (TI-045)
+
+The CDU's 60 kPa internal drop at 340 L/min is split into a strainer (10 kPa
+clean) and the rest (50 kPa), both going as flow squared
+(`backend/app/strainer.py`). `set-strainer` multiplies the strainer's
+resistance 1 to 20 times. Flow control raises pump speed to hold the
+setpoint until the pumps reach 100%, then flow falls. The model is opt-in
+(`scenario.strainer`, or any `set-strainer` event): without it a trace is
+byte-identical to before.
+
+Which gauges move, from the standard build at 17 °C water:
+
+| Fault | Moves | Holds |
+|---|---|---|
+| Clogging strainer | strainer drop, pump head, pump speed (flow only once the pumps are flat out) | exchanger drop, valve, approach |
+| Fouled exchanger | facility valve; approach only once the valve is wide open | all drops, pump speed |
+| One failed pump | pump speed, pumps alive (at 340 L/min two pumps fall about 3% short, so every drop dips) | drops, at a setpoint two pumps can reach |
+
+The TI-045 spec had fouling raise the approach at once. It does not here: a
+throttled valve holds the supply, so the approach stays at supply minus
+facility water until the valve runs out of travel.
+
+Estimates and assumptions: all three pressures, the 2× service threshold,
+and the gauges themselves (Dell publishes no C7000 pressure
+instrumentation). Fouling is thermal only, so the exchanger's drop does not
+move when it fouls; a real coated plate pack would likely raise it. The one
+published figure read is another maker's: Lenovo's RM100 in-rack CDU guide
+raises "filter dirty" at 0.2 bar across its secondary filter by default.
 
 ## Graded labs
 

@@ -9,6 +9,7 @@ import { PackControls } from "./components/PackControls";
 import { PackCounters } from "./components/PackCounters";
 import { PackInputs } from "./components/PackInputs";
 import { ComparisonTable } from "./components/ComparisonTable";
+import { LossPanel } from "./components/LossPanel";
 import { LevelControl } from "./components/LevelControl";
 import { Legend, ThemeToggle, TourPlayer, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { TourResponse, Viz } from "@twinsim/twin-ui";
@@ -105,6 +106,8 @@ export function App() {
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The server the reader failed, and in which scenario.
+  const [failed, setFailed] = useState<{ scenario: string; server: number } | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
@@ -264,6 +267,11 @@ export function App() {
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const target =
     state && state.targetServer !== null ? state.targetServer : null;
+  // A server can be failed only once the fleet is packed.
+  const failable = state?.phase === "packed";
+  const scenarioId = pack?.scenario?.id ?? "";
+  const failedServer =
+    failable && failed?.scenario === scenarioId ? failed.server : null;
 
   return (
     <div className="app dell">
@@ -387,7 +395,26 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {state && <RackView state={state} />}
+              {state && (
+                <RackView
+                  state={state}
+                  failed={failedServer}
+                  onFail={
+                    failable
+                      ? (server) =>
+                          setFailed(
+                            server === failedServer ? null : { scenario: scenarioId, server },
+                          )
+                      : undefined
+                  }
+                />
+              )}
+              {failable && (
+                <LossPanel
+                  loss={pack?.losses?.find((l) => l.server === failedServer) ?? null}
+                  note={pack?.lossNote ?? ""}
+                />
+              )}
               <h3 className="pack-map-title">
                 {target !== null
                   ? `Inside server ${target}`

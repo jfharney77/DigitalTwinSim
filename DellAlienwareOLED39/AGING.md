@@ -41,6 +41,41 @@ The integrator (`aging.step`) is RK4 on D with each substep moving D by at
 most 1% of D*, cut exactly at D*, then exact after it. The tests hold it to
 the closed forms.
 
+## Power cut after each session (TI-008)
+
+Compensation needs the panel dark and still powered. If the power is cut
+after every session, this model never runs it: the drive stays at 1, the
+deficit is 1 − η from the first hour, dD/dt = k is constant, and the outline
+is visible at
+
+    D = (−ln(1 − c))^(1/β), after D / k hours.
+
+For the HUD zone at four hours a day:
+
+| | Visible | With the pixel-shift threshold |
+|---|---|---|
+| Compensation runs | 11.5 years | 12.7 years |
+| Never runs | 0.43 years (5.2 months) | 0.85 years (10.2 months) |
+
+That is 26.7 and 14.8 times sooner. With each estimate taken across its sweep
+range one at a time (c and the shift factor included), the smallest ratio is
+8.5, at c = 3% with pixel shift. Restoring mains before D* lets the cycle run:
+the deficit returns to 0 and D is unchanged. `GET /api/aging` serves this as
+`powerStrip` (the `power-strip` scenario: monthly steps, the two visible
+moments, a restore step, and both curves on one time axis).
+
+**It is an upper bound.** Dell's AW3926QW user's guide (read from a
+retailer's copy of the PDF, see `sources.json`) says pixel refresh can be
+started by hand, and starts automatically once accumulated usage exceeds
+4 hours, when the monitor goes into standby or is turned off with the power
+button; it takes about 7 to 9 minutes. It does not say what happens if power
+is cut before or during it, or whether it runs at the next power-on. A real
+monitor may well catch up later. That Dell's pixel refresh is the model's
+"compensation" is this twin's reading. The guide's safety instructions also
+say to unplug the monitor when it will be left unused for an extended period,
+which is not the nightly case. The warranty's wording on unplugging was not
+read.
+
 ## Parameters
 
 | Constant | Value | Swept | Source |

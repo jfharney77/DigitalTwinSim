@@ -666,3 +666,14 @@ select:hover {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.app.dell .scenario-picker,
+.app.dell .policy-picker {
+  width: 100%;
+}
+.app.dell .drift-table td:nth-child(2) {
+  font-family: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+.app.dell .fabric-table tbody tr.drift-row {
+  background: var(--dell-tint);
+}

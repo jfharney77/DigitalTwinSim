@@ -91,6 +91,33 @@ Key invariants (enforced in `backend/tests/`):
 - **Catalog and use cases agree with the engine** — the layout options are
   the engine's layouts and quote its sums; no use case runs a negative case.
 
+## Scenario: the clogged bottom filter
+
+`#scenario=clogged-bottom-filter` (`GET /api/airflow?scenario=…`,
+`GET /api/scenarios`, 404 on an unknown id; add `&phase=half` to open at a
+step). Five states at the session's peak load: clean, a quarter of the floor
+filter's flow lost, half lost, fans raised to 70%, cleaned. At half lost the
+floor bank gives 42 CFM against 84, the total is 246 against 288, the pressure
+4.2 Pa against 5.8 and the exhaust rise 5.5 K against 4.7; both zero counters
+stay zero. At 70% the total is 287 and the floor bank 49. The loss is a factor
+on that bank's flow (`bank_cfm(..., clog)`), a crude estimate: a real fan loses
+flow along its pressure curve. The other fans giving a little more as the
+pressure falls is not modelled, and no card temperature is computed. The tour
+and the fan-layout what-ifs stay on the normal session. Tests:
+`tests/test_clog.py`.
+
+Cleaning: Dell's maintenance video for this machine says "it's advised to
+clean the filters every quarter", and the owner's manual describes a BIOS
+reminder (Integrated Devices > Dust Filter Maintenance, 15 to 180 days,
+disabled by default). Both were read on 2026-12-12 through a fetch tool that
+returns a summary with short quotes. An earlier version of this twin said no
+interval was published.
+
+- Dell — Maintaining a fan filter (Area-51 video and transcript): three fan filters, compressed air and microfibre cloth, clean every quarter:
+  <https://www.dell.com/support/contents/en-us/videos/videoplayer/maintaining-a-fan-filter/6360773106112>
+- Dell — AAT2250 Owner's Manual: setting the Dust Filter Maintenance interval in the BIOS (15 to 180 days, disabled by default):
+  <https://www.dell.com/support/manuals/en-us/alienware-area-51-aat2250-gaming-desktop/alienware-area-51-r8-owners-manual/setting-the-dust-filter-maintenance-interval-in-the-bios?guid=guid-3a582550-aef6-4bcb-8526-06b49336a694&lang=en-us>
+
 Tour: eight beats, 248 s, signature step `every-fan-blows-in` (pinned to the
 `peak` trace step; the script's figures are checked against the engine).
 
@@ -122,12 +149,16 @@ Tour: eight beats, 248 s, signature step `every-fan-blows-in` (pinned to the
 - The twin's reading, said so in the copy: that the three filters sit one
   outside each fan bank; that the vented slot covers are a second passive
   exit; the supply's position in the drawing; the 162 W socket limit as AMD's
-  usual 1.35 × TDP for a 120 W AM5 part; a monthly look at the filters.
+  usual 1.35 × TDP for a 120 W AM5 part; in the clogged-filter scenario, the
+  25% and 50% flow losses, their being the same at every fan speed, and the
+  step up to 70% fan speed.
 - Unpublished: any Dell airflow, static-pressure or acoustic figure in
-  absolute units; fan curves and speeds; radiator capacity; a filter-cleaning
-  interval; a maximum card length.
+  absolute units; fan curves and speeds; radiator capacity; how much flow a
+  dirty filter takes away, or how long one takes to clog; a maximum card
+  length.
 - Not modelled: leakage paths upstream of the heat sources (bypass flow),
-  filter loading over time, thermal mass (the soak is one step, and the
+  filter loading over time (the scenario below sets a loss, it does not grow
+  one), thermal mass (the soak is one step, and the
   cooldown's exhaust rise is the steady-state figure), fan and system
   impedance curves, acoustics, altitude.
 - A discrepancy left visible: Dell says 80 L; Gizmodo's review says 85 L. The

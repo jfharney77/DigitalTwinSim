@@ -70,12 +70,15 @@
   "url": "https://www.dell.com/en-us/blog/reimagining-ai-discrete-npu-power-with-dell-pro-max/",
   "label": "Dell — Reimagining AI: discrete NPU power with Dell Pro Max",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Up to approximately 120 billion parameters; no MXINT4 wording on this page"
+  ],
   "citedIn": [
    "README.md",
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/fit.py"
   ]
  },
  {
@@ -148,6 +151,34 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://arxiv.org/abs/2310.10537",
+  "label": "Microscaling Data Formats for Deep Learning (arXiv 2310.10537)",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "The four concrete MX formats use a block of 32 with one 8-bit scale; MXINT4 is not one of them"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/fit.py"
+  ]
+ },
+ {
+  "url": "https://www.qualcomm.com/developer/blog/2024/01/qualcomm-cloud-ai-100-accelerates-large-language-model-inference-2x-using-microscaling-mx",
+  "label": "Qualcomm: Cloud AI 100 and Microscaling formats",
+  "publisher": "qualcomm.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "MXFP6 weight compression saves 61% of the size of the weights"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/fit.py"
   ]
  }
 ]

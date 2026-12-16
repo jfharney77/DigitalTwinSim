@@ -67,6 +67,30 @@ corrected above:
   an unspecified Triton version and (apparently) an A100.
 - Nothing was compiled or run against a real Triton server.
 
+## Inputs of different shapes (added 2026-12-12, TI-076)
+
+Fetched with `curl` and read as raw text.
+
+| Source | Outcome | URL actually read | What it settled |
+|---|---|---|---|
+| `dynamic_batch_scheduler.cc` (core, `main`) | confirmed | https://raw.githubusercontent.com/triton-inference-server/core/main/src/dynamic_batch_scheduler.cc | The head-of-queue rule, below. |
+| `scheduler_utils.cc` (core, `main`) | confirmed | https://raw.githubusercontent.com/triton-inference-server/core/main/src/scheduler_utils.cc | `RequiredEqualInputs::HasEqualInputs` compares the dims of each input that must be equal. |
+| Ragged batching | confirmed | https://raw.githubusercontent.com/triton-inference-server/server/main/docs/user_guide/ragged_batching.md | "By default, the requests can be dynamically batched only if each input has the same shape across the requests"; otherwise the client pads. `allow_ragged_batch` per input. ONNX Runtime, TensorFlow, PyTorch and TensorRT backends require ragged inputs as 1-dimensional tensors and concatenate them; batch inputs carry the offsets. |
+| `model_config.proto` | confirmed | https://raw.githubusercontent.com/triton-inference-server/common/main/protobuf/model_config.proto | `allow_ragged_batch`: default false, "two requests will only be batched if this tensor has the same shape in both requests". |
+
+**The head-of-queue rule.** `GetDynamicBatch` walks the queue with a cursor
+from its head. The first request of a new batch sets the required shapes. At
+the first request whose shapes differ it marks the payload saturated, sets
+`send_now` and stops, so the pending batch is sent without waiting for
+`max_queue_delay_microseconds`. The cursor does not skip past the mismatch, so
+nothing is reordered (one priority level). The enqueue path also wakes the
+batcher on every request when any input shape must be enforced. The twin's
+model matches this and needed no adjustment.
+
+Not verified: which custom or newer backends accept ragged input beyond the
+four the page names; no real server was run. The input lengths, the cost model
+and the padding factor are the twin's estimates.
+
 ## Failure scenario `queue-overflows` (added 2026-12-04)
 
 No source was fetched for this pass. The scenario rests on what the

@@ -1,5 +1,20 @@
 [
  {
+  "url": "https://manuals.plus/m/b641e2060a6a786d0b3b1006491eed2201c5b3aed74d1d89157e5fcf6c35ebea.pdf",
+  "label": "Dell PowerProtect Data Manager 19.22 Administrator Guide, February 2026 (copy of Dell's PDF on manuals.plus; Data Manager, not PowerProtect One)",
+  "publisher": "manuals.plus",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "saved policy changes mostly take effect immediately; says nothing on existing copies and retention",
+   "per-copy Edit Retention; locked copies extend only without the governance override"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/history.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/cty/sf/powerprotect-one",
   "label": "Dell — PowerProtect One product page (single control plane, open architecture; footnoted claims)",
   "publisher": "dell.com",
@@ -20,6 +35,20 @@
   "citedIn": [
    "README.md",
    "backend/app/window.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/enterprise-copy-data-management/pp-dm_19.15_ag/edit-the-retention-period-for-backup-copies?guid=guid-a3c67dff-7a70-4681-9606-de135053c70c&lang=en-us",
+  "label": "Dell, Data Manager 19.15: edit the retention period for backup copies (Data Manager, not PowerProtect One)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "retention of selected existing copies can be extended or shortened"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/history.py"
   ]
  },
  {

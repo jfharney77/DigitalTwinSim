@@ -76,15 +76,50 @@ XR8000's dust filter is an optional chassis bezel (otherwise Dell asks the
 cabinet to filter); its two PSUs live in the chassis and feed up to four
 sleds; and its AC supplies are 1400 W (1050 W at 100–120 V) and 1800 W
 (200–240 V only) — the 800 W and 1100 W units are −48 V DC. The sim keeps
-one sled, one AC feed, and PSU sizes as classes.
+one sled, one feed (AC or a battery), and PSU sizes as classes.
 
 **What we don't model:** CFD; per-core DVFS; cold starts (Dell's guide
 gives the CPU, chipset, and DIMMs 0 °C minimums and forbids a cold start
 below +5 °C without Heater Manager — the real reason the lower rating
 exists); condensation;
-corrosion; filter media chemistry; the −48 V DC telecom feed (the sag
-model is single-phase AC); acoustics. Correct relationships and orders
+corrosion; filter media chemistry; on the −48 V battery feed, temperature,
+hysteresis, supply restart and battery ageing; acoustics. Correct relationships and orders
 of magnitude, not a service manual.
+
+## The -48 V battery and the long cable (TI-042)
+
+`config.feed="dc48"` swaps the AC line for a battery behind a cable, with
+`cableOhm` (loop resistance, 0 to 1, default 0.2), `batteryAh` (default 100)
+and `batteryStartPct` (charge at t=0, default 100). The default `ac` answers
+are unchanged, and none of the new fields is sent for them.
+
+Each tick the supply takes constant power `P`, so its input voltage is the
+larger root `V = (V_batt + sqrt(V_batt^2 - 4PR)) / 2` and the current is
+`P / V`. Battery watts equal supply watts plus `I^2 R`. Three things end a
+run, each with its own log line: the supply's input reaches 40 V; the
+battery reaches 42 V and the site's disconnect opens; or `P > V_batt^2 / 4R`
+and the cable cannot deliver the load. The first two are measured at
+different places. At 800 W and 0.2 ohm the supply stops with the battery at
+44 V, and the charge between 44 and 42 V is never used.
+
+The guided scenario `long-cable` runs the cell-site build at full load on
+12% charge behind 0.3 ohm: the supply drops out near t+970 s with the battery
+at 44.4 V and about 6% of the charge stranded. At 0.15 ohm it lasts to about
+t+2450 s; at 0 the disconnect ends it near t+2680 s.
+
+What is Dell's: the XR8000's 800, 1100 and 1400 W DC supplies rated -48 to
+-60 V ([spec sheet, read from a reseller's copy](https://static1.squarespace.com/static/658db969e8a5d40ba59d6974/t/6591c22431959123a24a5f77/1736461474170/poweredge-xr8000-spec-sheet.pdf); the
+[technical guide](https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr8000-technical-guide.pdf) refused the request with HTTP 403). Everything else
+is an assumption: the 40 V dropout (Dell's is not in anything read; another
+maker's 800 W unit, the [Bel PET800-12-074xD](https://belfuse.com/resources/datasheets/powersolutions/ds-bps-pet800-12-074xd.pdf), operates from -40 to
+-72 V and turns off at -37 to -41 V), the 42 V disconnect setting, the
+discharge curve, the cable, and the AC efficiency curve reused for the DC
+supply. The dropout sits below Dell's rated range, so a real unit below 48 V
+is outside its rating. The supply is taken as latched off; a real one may
+restart and drop again. A line-sag event does nothing on this feed, the labs
+stay on AC, and the XR4000 and XR7620 run the same feed model with a warning
+that their supplies were not checked. The battery is deliberately simple:
+`PhysicsRackPower` models one in detail (DCI-093).
 
 ## PowerEdge XR7620: who sets the ceiling (DCI-107)
 

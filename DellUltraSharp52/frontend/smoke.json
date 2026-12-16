@@ -52,6 +52,26 @@
       ]
     },
     {
+      "hash": "#step=7",
+      "name": "seat",
+      "svg": true,
+      "visible": [
+        ".seat-view svg",
+        ".seat-regions"
+      ],
+      "text": [
+        "The panel from the seat",
+        "750 mm (estimate)",
+        "top left",
+        "Flat panel"
+      ],
+      "play": {
+        "click": "button:text-is('Flat panel')",
+        "watch": ".seat-readout",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=8",
       "name": "step-8",
       "svg": true,

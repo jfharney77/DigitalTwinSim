@@ -18,6 +18,7 @@ from .models import (
     GuidedScenario,
     Scenario,
     SimEvent,
+    Strainer,
     Workload,
     WorkloadPreset,
 )
@@ -854,6 +855,68 @@ GUIDED_SCENARIOS = [
                               branch_dp_kpa=10),
         ),
     ),
+    GuidedScenario(
+        id="which-fault",
+        title="Name the fault",
+        narration=[
+            L(
+                novice=(
+                    "Something goes wrong slowly in this run, and the page "
+                    "will not tell you what until you ask. It is one of "
+                    "three things. The strainer (a fine sieve the rack's "
+                    "liquid passes through) is filling with dirt, or the "
+                    "plates that pass heat to the building water are "
+                    "getting coated, or one of the pumps has stopped. All "
+                    "three can raise an alarm. Three small gauges under "
+                    "the drawing show how hard it is to push liquid "
+                    "through the sieve, through the rest of the box, and "
+                    "round the whole loop. Watch them, and the pump speed "
+                    "and the valve, and see which one moves first."
+                ),
+                standard=(
+                    "One fault is hidden in this run: a clogging strainer, "
+                    "a fouled exchanger or a failed pump. The event log is "
+                    "held back until you reveal it. The gauges under the "
+                    "drawing read the drop across the strainer, the drop "
+                    "across the rest of the CDU's coolant path and the "
+                    "head the pumps make; the instruments give pump speed, "
+                    "pumps alive, the facility valve and the approach. "
+                    "Name the fault from which gauge moved first, then "
+                    "from what moved later."
+                ),
+                expert=(
+                    "Hidden: strainer, fouling or pump. Read Δp_strainer, "
+                    "Δp_hx, head, speed, valve, approach; order of "
+                    "departure discriminates."
+                ),
+            ),
+        ],
+        question="Which fault is this: a clogging strainer, a fouled "
+                 "exchanger or a failed pump, and which gauge moved first?",
+        answer=(
+            "A clogging strainer. Its drop moved first, from 10 to 20 kPa "
+            "at t=120 with the flow unchanged, then 40, 60 and 80 kPa, "
+            "while the pumps sped up from 79% to 94% to hold 340 L/min and "
+            "the exchanger's drop, the approach and the valve stayed put. "
+            "At t=660 it reached 14 times its clean resistance: the pumps "
+            "hit 100%, the flow fell to 326 L/min and the strainer read "
+            "128 kPa. A fouled exchanger would have opened the valve with "
+            "the pumps steady; a failed pump would have shown two pumps "
+            "alive with the strainer's drop not rising. The pressures are "
+            "this model's estimates: Dell publishes no C7000 gauge."
+        ),
+        scenario=Scenario(
+            config=STANDARD, workload=FULL_TILT, environment=Environment(),
+            duration_s=900, strainer=Strainer(),
+            events=[
+                SimEvent(at_s=120, action="set-strainer", value=2),
+                SimEvent(at_s=240, action="set-strainer", value=4),
+                SimEvent(at_s=360, action="set-strainer", value=6),
+                SimEvent(at_s=480, action="set-strainer", value=8),
+                SimEvent(at_s=660, action="set-strainer", value=14),
+            ],
+        ),
+    ),
 ]
 
 # --- Explain-mode entries ------------------------------------------------------
@@ -863,6 +926,7 @@ EQ_LOOP = "ΔT = Q / (ṁ × cp)"
 EQ_PUMP = "Q_max(k) = Q₁ × k^0.65 · P_pump = k × P_max × speed³"
 EQ_CHIP = "T_chip = T_supply + ΔT/2 + q_bank × R_th(flow)"
 EQ_DEW = "T_supply ≥ max(setpoint, dew point + 2 K)"
+EQ_STRAINER = "Δp_strainer = m × 10 kPa × (flow / 340)² · head = Δp_strainer + Δp_exchanger + Δp_rack"
 
 EXPLAINS = [
     Explain(
@@ -1083,6 +1147,48 @@ EXPLAINS = [
                 "primary valve; dew+2 also enforced as an instant "
                 "clamp. With a_open ≈ 3 K the valve is throttled on "
                 "any facility water below target − a_open."
+            ),
+        ),
+    ),
+    Explain(
+        id="strainer",
+        title="Strainer and pressure drops",
+        equation=EQ_STRAINER,
+        inputs=["strainer clog", "flow", "pressure drop", "pump speed"],
+        explanation=L(
+            novice=(
+                "Pushing liquid through anything takes pressure, and the "
+                "pressure needed grows with the square of the flow: twice "
+                "the flow needs four times the push. A strainer that is "
+                "filling with dirt needs more push for the same flow, so "
+                "its gauge climbs while the other gauges stay where they "
+                "were. The pumps simply run faster to make up for it, so "
+                "the temperatures do not change at first. Only when the "
+                "pumps are already flat out does the flow drop. These "
+                "gauges are assumed for teaching: the maker of this unit "
+                "has not said it has them."
+            ),
+            standard=(
+                "Each element's drop goes as flow squared, so drop ÷ flow² "
+                "measures the element and not the operating point. The "
+                "CDU's 60 kPa at 340 L/min is split into a 10 kPa strainer "
+                "and 50 kPa for the exchanger's coolant side and piping; "
+                "the rack side adds its branches' drop, 50 kPa at 60 L/min "
+                "a bank, 64 kPa with five banks. A clog multiplies the "
+                "strainer's share by m. Flow control raises pump speed to "
+                "hold the setpoint until the pumps reach 100%, then flow "
+                "falls. Service is called at twice the clean drop ÷ flow². "
+                "Fouling in this model adds thermal resistance only, so "
+                "the exchanger's drop does not move when it fouls; a real "
+                "coated plate pack would likely raise it too. All three "
+                "pressures are estimates and the gauges are assumed: Dell "
+                "publishes none for the C7000."
+            ),
+            expert=(
+                "Δp_i = K_i·Q²; K_s = m·K_s0 (10 of 60 kPa inside the "
+                "CDU at 340). Q_max(k) derated by √((1+r/k²)/(1+x+r/k²)), "
+                "x = (m−1)·10/(60 + 50·(340/n/60)²), r = 3.8. Alarm at K_s/K_s0 ≥ 2. "
+                "Fouling is thermal only; gauges assumed."
             ),
         ),
     ),

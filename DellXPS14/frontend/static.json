@@ -1,5 +1,6 @@
 {
   "params": {
-    "machine": ["xps14", "xps13"]
+    "machine": ["xps14", "xps13"],
+    "deep_idle_share_pct": ["100", "90", "0"]
   }
 }

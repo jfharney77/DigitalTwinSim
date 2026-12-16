@@ -46,6 +46,8 @@ StorageMedia = Literal["e3s", "u2-nvme", "micron-7400-480", "micron-7400-960"]
 DriveType = Literal["ssd", "hdd"]
 ThermalConfig = Literal["standard", "extended"]
 Redundancy = Literal["1+0", "1+1"]
+# TI-042: the AC line, or a cell-site -48 V DC battery behind a cable.
+Feed = Literal["ac", "dc48"]
 
 # CPU TDP tiers per platform. XR8000 sleds (XR8610t/XR8620t) take one
 # 4th/5th Gen Xeon Scalable part; the XR8000 Technical Guide lists
@@ -102,13 +104,24 @@ class ServerConfig(CamelModel):
     # Left out of serialization while default, so earlier bodies and
     # digests are byte-identical.
     fan_controller: FanController = "integral"
+    # The feed (TI-042). "ac" is the line every earlier trace used; "dc48" is
+    # a -48 V battery behind a cable, and the three fields below apply to it
+    # alone. All four are left out of serialization on "ac".
+    feed: Feed = "ac"
+    cable_ohm: float = Field(0.2, ge=0, le=1.0)  # loop resistance, both legs
+    battery_ah: float = Field(100, ge=1, le=1000)
+    battery_start_pct: float = Field(100, ge=1, le=100)  # charge at t=0
 
     @model_serializer(mode="wrap")
-    def _omit_default_fan_controller(self, handler):
+    def _omit_defaults(self, handler):
         data = handler(self)
         if self.fan_controller == "integral":
             data.pop("fan_controller", None)
             data.pop("fanController", None)
+        if self.feed == "ac":
+            for key in ("feed", "cable_ohm", "cableOhm", "battery_ah",
+                        "batteryAh", "battery_start_pct", "batteryStartPct"):
+                data.pop(key, None)
         return data
 
 
@@ -240,6 +253,24 @@ class SimState(CamelModel):
     # Region id → temperature, for the chassis coloring. Keys must exist
     # in the anatomy (asserted in tests).
     region_temps: dict[str, float]
+    # -48 V battery feed only (TI-042); None, and absent on the wire, on AC.
+    # On a battery, ac_power_w is what the supply takes at its own input,
+    # input_current_a the cable current and input_v_pct the supply's input
+    # as % of 48 V.
+    input_voltage_v: float | None = None    # at the supply's terminals
+    battery_voltage_v: float | None = None  # at the battery, ahead of the cable
+    battery_pct: float | None = None        # charge left as the tick began
+    cable_loss_w: float | None = None       # I^2 R
+
+    @model_serializer(mode="wrap")
+    def _omit_battery_fields_on_ac(self, handler):
+        data = handler(self)
+        if self.battery_voltage_v is None:
+            for key in ("input_voltage_v", "inputVoltageV", "battery_voltage_v",
+                        "batteryVoltageV", "battery_pct", "batteryPct",
+                        "cable_loss_w", "cableLossW"):
+                data.pop(key, None)
+        return data
 
 
 class LogEntry(CamelModel):
@@ -263,6 +294,24 @@ class Summary(CamelModel):
     ceiling_part: str = ""
     ceiling_table: str = ""
     ceiling_note: str = ""
+    # -48 V battery feed only (TI-042), worked from the load of the last tick
+    # that ran; absent on AC. The battery voltage at which this load pulls the
+    # supply's input down to its minimum, the two thresholds, and the charge
+    # between that voltage and the disconnect's.
+    battery_dropout_v: float | None = None
+    disconnect_v: float | None = None
+    supply_min_v: float | None = None
+    stranded_pct: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_battery_fields_on_ac(self, handler):
+        data = handler(self)
+        if self.battery_dropout_v is None:
+            for key in ("battery_dropout_v", "batteryDropoutV", "disconnect_v",
+                        "disconnectV", "supply_min_v", "supplyMinV",
+                        "stranded_pct", "strandedPct"):
+                data.pop(key, None)
+        return data
 
 
 class SimResponse(CamelModel):

@@ -26,9 +26,17 @@ export async function fetchAnatomy(): Promise<LaptopAnatomy> {
   return r.json();
 }
 
-// The XPS 14 is the default and its URL carries no machine parameter.
-export async function fetchDay(machine: MachineId = "xps14"): Promise<DayResponse> {
-  const q = machine === "xps14" ? "" : `&machine=${machine}`;
+// The XPS 14 is the default and its URL carries no machine parameter. The
+// hot-bag night adds one, and its deep-idle share only when it is not the
+// stated 50%.
+export async function fetchDay(
+  machine: MachineId = "xps14",
+  hotBag = false,
+  deepShare = 50,
+): Promise<DayResponse> {
+  let q = machine === "xps14" ? "" : `&machine=${machine}`;
+  if (hotBag) q += "&scenario=hot-bag";
+  if (hotBag && deepShare !== 50) q += `&deep_idle_share_pct=${deepShare}`;
   const r = await apiFetch(url("/day") + q);
   if (!r.ok) throw new Error(`day ${r.status}`);
   return r.json();

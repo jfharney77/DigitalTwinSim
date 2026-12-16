@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+from .builds import BUILDS
+from .exchange import DEFAULT_GB, exchange_time
 from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
 
 def _item(category: str, option: str, qty: int, rationale: str) -> UseCaseItem:
     return UseCaseItem(category_id=category, option_id=option, qty=qty, rationale=rationale)
+
+
+def _seconds(build_id: str, algorithm: str) -> str:
+    return f"{exchange_time(BUILDS[build_id], DEFAULT_GB * 1e9, algorithm):.2f} s"
 
 
 USE_CASES: list[UseCase] = [
@@ -23,6 +29,9 @@ USE_CASES: list[UseCase] = [
             L(standard="Bridges join each riser's pair. Four of the six card pairs still cross between processors, so software that combines results within a riser first and then across keeps the slow path short.",
               novice="Connectors join each neighbouring pair of cards. Cards on opposite sides still talk through the two main processors, so well written software shares within a pair first.",
               expert="Hierarchical collectives: intra-riser first; 4/6 pairs still cross."),
+            L(standard="The order matters more than the bridge. A ring taken in slot order waits on its PCIe hops and runs no faster for the bridges; pair first, then across, takes under half as long at the links' peak rates.",
+              novice="How the cards take turns matters more than the connectors. Passing pieces round in a circle ignores them; sharing with the connected neighbour first makes the exchange less than half as long, at best.",
+              expert="Flat ring ignores the bridge; pair-first under half of ring at peak rates."),
         ],
         config=[
             _item("dw-risers", "dw-gpu", 4, "Four cards is the chassis maximum."),
@@ -31,7 +40,10 @@ USE_CASES: list[UseCase] = [
             _item("power", "psu-2800", 2, "One unit still carries the load."),
         ],
         outcomes=[Stat(label="Added to processor inlet", value="about 17 K (estimate)"),
-                  Stat(label="Card pairs crossing sockets", value="4 of 6")],
+                  Stat(label="Card pairs crossing sockets", value="4 of 6"),
+                  Stat(label=f"One {DEFAULT_GB:.0f} GB exchange, at best",
+                       value=f"{_seconds('dw4-bridge', 'pair-first')} pair-first, "
+                             f"{_seconds('dw4-bridge', 'ring')} ring")],
     ),
     UseCase(
         id="pair",
@@ -52,6 +64,9 @@ USE_CASES: list[UseCase] = [
             _item("processors", "cpu-225", 2, "The second socket still feeds rear networking."),
         ],
         outcomes=[Stat(label="Card pairs crossing sockets", value="0 of 1"),
+                  Stat(label=f"One {DEFAULT_GB:.0f} GB exchange, at best",
+                       value=f"{_seconds('dw2-bridge', 'ring')} bridged, "
+                             f"{_seconds('dw2', 'ring')} without"),
                   Stat(label="Added to processor inlet", value="about 8.5 K (estimate)")],
     ),
     UseCase(

@@ -10,11 +10,14 @@
         ".tw-traceviz .tw-tl",
         ".tw-traceviz .tw-viz",
         "[data-flow-legend]",
-        ".margin-panel .margin-bar"
+        ".margin-panel .margin-bar",
+        ".packing-panel .margin-table"
       ],
       "text": [
         "Which limit binds",
         "Binding limit: slots",
+        "What a partly used rack draws",
+        "saves 24,480 W",
         "Telemetry",
         "Racked and plumbed, dry and dark"
       ],

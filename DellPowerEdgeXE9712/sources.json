@@ -11,6 +11,32 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html",
+  "label": "NVIDIA DGX SuperPOD GB200 reference architecture: components (the shelf's six supplies are configured as N redundancy, up to 33 kW)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "power shelf count and redundancy (app/feeds.py)"
+  ],
+  "citedIn": [
+   "backend/app/feeds.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html",
+  "label": "NVIDIA DGX GB200 user guide: hardware (eight 33 kW power shelves of six 5.5 kW supplies, N+N redundancy, about 120 kW a rack)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "power shelf count and redundancy (app/feeds.py)"
+  ],
+  "citedIn": [
+   "backend/app/feeds.py"
+  ]
+ },
+ {
   "url": "https://docs.nvidia.com/mission-control/docs/nmc-software-installation-guide/2.3.1/integration-of-bms-with-bcm.html",
   "label": "NVIDIA Mission Control installation guide — building management system integration (fault table: tray BMC starts a shutdown timer; the BMS opens rack breakers and closes supply and return valves for rack-level leaks)",
   "publisher": "docs.nvidia.com",

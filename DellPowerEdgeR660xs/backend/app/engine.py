@@ -18,10 +18,20 @@ arithmetic (``rules.py``); nothing here is a thermal model.
 from __future__ import annotations
 
 from .leveling import L
-from .models import Build, BuildRequest, ClimbState, Counter, Finding
+from .models import (
+    Build,
+    BuildRequest,
+    ClimbState,
+    Counter,
+    Finding,
+    OrderableCell,
+    OrderableResponse,
+    OrderableRow,
+)
 from .rules import (
     CLASS_IDS,
     CONFIG_BY_ID,
+    CONFIGS,
     CROSSINGS,
     DEFAULT_BUILD,
     ENV,
@@ -29,6 +39,7 @@ from .rules import (
     ISM_THERMAL_URL,
     MATRIX,
     MAX_ALTITUDE_M,
+    TDPS,
     THERMAL,
     build_ceiling_c,
     check,
@@ -37,6 +48,7 @@ from .rules import (
     extended_rating_worth_c,
     fan_note,
     next_tdp,
+    orderable,
     part_id,
     table_max_c,
 )
@@ -289,3 +301,78 @@ def simulate(b: RuleBuild = DEFAULT_BUILD) -> list[ClimbState]:
         cost=2,
     ))
     return steps
+
+
+# The room grid's words. None of them names a room, an altitude or a count,
+# so one registration covers every request.
+_GRID_INTRO = L(
+    novice=(
+        "Start from your room instead of from the server. Set the warmest the room gets and how high "
+        "above sea level the building is. Each square is one server you could ask for: a front drive "
+        "layout and a processor wattage. A filled square is one Dell says may run there. This is a "
+        "temperature limit only, not whether Dell has it in stock or what it costs."
+    ),
+    standard=(
+        "Start from the room: its warmest temperature and the site's altitude. Each cell is one of "
+        "11 drive configurations at one of 8 processor base TDPs, lit if Dell's ambient limit for it "
+        "reaches the room. The limit is thermal only; it says nothing about stock or price."
+    ),
+    expert="11 configurations x 8 TDPs; lit where ceiling(h) >= room. Thermal limit only, not availability.",
+)
+_GRID_HOW = L(
+    novice=(
+        "A filled square shows how many degrees are left over. A striped square is too warm for that "
+        "server, and says the height above which it stopped being allowed; if it just says too warm, "
+        "the room is too warm for that server even at sea level. A cross-hatched square is a "
+        "combination Dell does not support at any temperature. Press a square to follow that server up "
+        "the mountain."
+    ),
+    standard=(
+        "Filled: the margin in °C. Striped: too warm, with the altitude above which the build dropped "
+        "out, or \"too warm\" if it is out even at sea level. Cross-hatched: marked * in Table 1. Activate "
+        "a cell to open that build's climb."
+    ),
+    expert="Filled: margin, °C. Striped: drop-out altitude. Cross-hatched: *. Cell opens #build.",
+)
+_GRID_READING = L(
+    novice=(
+        "Where a server may use more than one of Dell's temperature classes, this page takes whichever "
+        "gives the warmest limit at your height. That is this simulation's reading of the tables, not "
+        "a sentence from Dell."
+    ),
+    standard=(
+        "Each cell takes the best line over every class the build is allowed. That is this twin's "
+        "reading; taking the warmest class alone would give a lower ceiling above 3,000 m."
+    ),
+    expert="Ceiling = max over allowed classes (twin's reading, not Dell's words).",
+)
+_GRID_SOURCE = L(
+    novice=(
+        "Dell's temperature tables for this server were read only through a tool that summarised the "
+        "page, so check them against Dell's own page before relying on a square."
+    ),
+    standard=(
+        "The thermal restriction tables (Tables 1, 2 and 6 to 11) were read only through a summarising "
+        "reader: every cell here is summarised, not read by eye. The derating slopes are from the manual."
+    ),
+    expert="Thermal cells: summarised, not read by eye. Slopes: manual Tables 1 to 3.",
+)
+
+
+def orderable_model(room_c: float, altitude_m: int) -> OrderableResponse:
+    cells = orderable(room_c, altitude_m)
+    return OrderableResponse(
+        room_c=room_c, altitude_m=altitude_m,
+        count=sum(c.lit for c in cells), total=len(cells), supported=sum(c.supported for c in cells),
+        rows=[OrderableRow(id=c.id, label=c.label) for c in CONFIGS], tdps=list(TDPS),
+        cells=[OrderableCell(
+            config=c.config, config_label=CONFIG_BY_ID[c.config].label, tdp_watts=c.tdp, supported=c.supported,
+            ceiling_c=None if c.ceiling_c is None else round(c.ceiling_c, 2),
+            # "+ 0.0" turns a rounded -0.0 into 0.0.
+            margin_c=None if c.margin_c is None else round(c.margin_c, 2) + 0.0,
+            limit_class=c.limit_class, lit=c.lit, lit_up_to_m=c.lit_up_to_m,
+        ) for c in cells],
+        title="What your room leaves within Dell's ambient limit",
+        intro=_GRID_INTRO, how_to_read=_GRID_HOW, reading=_GRID_READING,
+        source_note=_GRID_SOURCE, source_url=ISM_THERMAL_URL,
+    )

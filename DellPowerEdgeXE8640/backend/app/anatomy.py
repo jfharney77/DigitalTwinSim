@@ -319,7 +319,7 @@ POWERON_INTRO = L(
     technical=(
         "Power-on to full load with a per-step heat ledger; scenario "
         "pump-out stops one pump, then a second. Altitude moves the inlet "
-        "limit."
+        "limit and the air volume needed."
     ),
-    expert="Power-on, heat ledger, pump-out. Altitude sets inlet limit.",
+    expert="Power-on, heat ledger, pump-out. Altitude: inlet limit, CFM.",
 )

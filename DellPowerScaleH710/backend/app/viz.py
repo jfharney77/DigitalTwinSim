@@ -57,3 +57,24 @@ VIZ = Viz(
         longest_reason="six months on the H710 pool with no read, until the access-time rule matches",
     ),
 )
+
+#: The ``atime-off`` scenario draws the same charts, plus the gap between what
+#: the cluster recorded and what happened.
+VIZ_ATIME_OFF = Viz(
+    hero_counters=HERO_COUNTERS,
+    ledgers=[],
+    charts=[
+        CHARTS[0],
+        ChartSpec(
+            fields=["recordedDaysSinceAccess", "trueDaysSinceAccess"],
+            unit="days",
+            title="Days since the last read: what the cluster recorded and what happened",
+            labels=["days since last read, recorded", "days since last read, true"],
+        ),
+        *CHARTS[1:],
+    ],
+    timeline=TimelineSpec(
+        longest_reason="months on the H710 pool, read every day, while the cluster records none of it",
+    ),
+)
+

@@ -35,6 +35,18 @@ power cords are counted: neither the article nor the product page says how
 the cold-aisle build's network cables run, so network cabling is outside the
 model for both builds.
 
+``simulate("psu-fails")`` is a second story: a power supply fails in a server
+already in service, and three policies replace it (rear-I/O; cold-aisle build
+walking round the back; cold-aisle build staying in front). Sourced (Dell
+HS5610 Installation and Service Manual, read 2026-12-12): the two supplies are
+at the rear of the chassis ("Rear view of the system"), a supply slides out of
+its bay after its cord is disconnected, and on power-redundant systems one may
+be replaced while the system is powered on ("Removing a power supply unit").
+Assumed, because neither the manual page nor the rail article says: that the
+rail's pass-through bracket leaves room to pull a supply from the hot aisle;
+and that both supplies are rated to carry the whole load alone. Downtime
+minutes are the twin's estimates.
+
 The one physics line is the energy balance of the air through the server,
 ``exhaust = inlet + P / (rho * c_p * Vdot)``.
 """
@@ -44,7 +56,15 @@ from __future__ import annotations
 from typing import NamedTuple
 
 from .leveling import L
-from .models import BuildState, ConfigCheck, EnergyBalance, ServiceState
+from .models import (
+    BuildState,
+    ConfigCheck,
+    EnergyBalance,
+    PolicyCost,
+    PsuSide,
+    PsuState,
+    ServiceState,
+)
 
 # --- Air (the twin's one physics line) ---------------------------------------
 RHO_AIR = 1.2          # kg/m^3, air near sea level and room temperature
@@ -64,6 +84,31 @@ PSU_COUNT = 2          # two PSU bays at the rear
 MIN_PLUG_CORDS = 4.0     # walk round, plug two cords in, check the LEDs
 MIN_UNPLUG_CORDS = 3.0   # walk round, unplug two cords
 MIN_PLUG_PSUS = 4.0      # Dell's step 3 in the cold-aisle build
+
+# --- Illustrative downtime minutes: power-off to back in service --------------
+# Used by the psu-fails scenario and the planner; the default trace does not
+# serve them.
+MIN_SHUT_DOWN = 3.0
+MIN_SLIDE_OUT = 3.0
+MIN_SWAP_DIMM = 7.0      # cover off, DIMM changed, cover on
+MIN_SLIDE_IN = 3.0
+MIN_POWER_ON = 5.0       # button press until it is back in service
+
+# The same kind of estimate for a live supply swap, spent in the hot aisle.
+MIN_WALK_AND_UNPLUG_ONE = 2.0
+MIN_PULL_PSU = 1.0
+MIN_FIT_PSU_AND_PLUG = 3.0
+MIN_SWAP_PSU_ON_BENCH = 4.0   # unplug the pigtail, change the supply, replug
+
+PSU_FAILS = "psu-fails"
+SCENARIO_IDS = ("baseline", PSU_FAILS)
+
+#: The three ways to replace a supply, and the planner's three rows.
+POLICIES = (
+    ("rear", "Rear-I/O build"),
+    ("walk", "Cold-aisle build, walk round the back"),
+    ("stay", "Cold-aisle build, stay in front"),
+)
 
 #: Dell's sentences the configuration checks quote.
 SRC_RAILS = "Dell InfoHub: Dell PowerEdge HS5610 cold aisle service blind mate rail kit"
@@ -158,6 +203,7 @@ class Act(NamedTuple):
     powered: bool
     position: str            # "racked" or "slid-out"
     dell: bool = False
+    down: float = 0.0        # minutes of downtime this step adds (not in the default wire)
 
 
 class Beat(NamedTuple):
@@ -321,8 +367,8 @@ def _story() -> list[Beat]:
                 ),
                 expert="Power down, both builds (rails: no hot-swap, no in-rack service). Exhaust = inlet.",
             ),
-            Act("Shut down from the front panel", "cold", 0, 0, False, "racked"),
-            Act("Shut down from the front panel", "cold", 0, 0, False, "racked"),
+            Act("Shut down from the front panel", "cold", 0, 0, False, "racked", down=MIN_SHUT_DOWN),
+            Act("Shut down from the front panel", "cold", 0, 0, False, "racked", down=MIN_SHUT_DOWN),
             ("cold-aisle",),
         ),
         Beat(
@@ -350,7 +396,7 @@ def _story() -> list[Beat]:
                 ),
                 expert="Rear-I/O: unplug 2 cords at the rear (entry 2). Cold-aisle: blind-mate parts on slide-out.",
             ),
-            Act("Walk to the hot aisle and unplug both power cords", "hot", MIN_UNPLUG_CORDS, PSU_COUNT, False, "racked"),
+            Act("Walk to the hot aisle and unplug both power cords", "hot", MIN_UNPLUG_CORDS, PSU_COUNT, False, "racked", down=MIN_UNPLUG_CORDS),
             Act("Nothing to unplug: power parts at the rail brackets as the chassis slides", "cold", 0, 0, False, "racked", dell=True),
             ("hot-aisle", "cold-aisle", "psu-1", "psu-2", "rail-bracket-1", "rail-bracket-2"),
         ),
@@ -373,8 +419,8 @@ def _story() -> list[Beat]:
                 ),
                 expert="Slide out (static rails, no on-rail service position), swap DIMM A1. Cold aisle, both.",
             ),
-            Act("Slide out to the bench and replace the DIMM", "cold", 0, 0, False, "slid-out"),
-            Act("Slide out to the bench and replace the DIMM", "cold", 0, 0, False, "slid-out", dell=True),
+            Act("Slide out to the bench and replace the DIMM", "cold", 0, 0, False, "slid-out", down=MIN_SLIDE_OUT + MIN_SWAP_DIMM),
+            Act("Slide out to the bench and replace the DIMM", "cold", 0, 0, False, "slid-out", dell=True, down=MIN_SLIDE_OUT + MIN_SWAP_DIMM),
             ("cold-aisle", "dimm-a1", "cpu-1"),
         ),
         Beat(
@@ -396,8 +442,8 @@ def _story() -> list[Beat]:
                 ),
                 expert="Slide in. Cold-aisle build blind-mates power on latching; rear-I/O cords still out.",
             ),
-            Act("Slide the server back in", "cold", 0, 0, False, "racked"),
-            Act("Stab the chassis back in; power blind-mates as the ears latch", "cold", 0, 0, False, "racked", dell=True),
+            Act("Slide the server back in", "cold", 0, 0, False, "racked", down=MIN_SLIDE_IN),
+            Act("Stab the chassis back in; power blind-mates as the ears latch", "cold", 0, 0, False, "racked", dell=True, down=MIN_SLIDE_IN),
             ("cold-aisle", "rail-bracket-1", "rail-bracket-2"),
         ),
         Beat(
@@ -431,7 +477,7 @@ def _story() -> list[Beat]:
                     "total 1 (Dell step 3)."
                 ),
             ),
-            Act("Walk to the hot aisle and plug both power cords back in", "hot", MIN_PLUG_CORDS, PSU_COUNT, False, "racked"),
+            Act("Walk to the hot aisle and plug both power cords back in", "hot", MIN_PLUG_CORDS, PSU_COUNT, False, "racked", down=MIN_PLUG_CORDS),
             Act("Nothing to plug: power came back through the rails", "cold", 0, 0, False, "racked", dell=True),
             ("hot-aisle", "cold-aisle", "psu-1", "psu-2", "rail-bracket-1", "rail-bracket-2"),
             4,
@@ -452,8 +498,8 @@ def _story() -> list[Beat]:
                 ),
                 expert="Power on, front. Exhaust 41.6 C.",
             ),
-            Act("Press the power button at the front", "cold", 0, 0, True, "racked"),
-            Act("Press the power button at the front", "cold", 0, 0, True, "racked"),
+            Act("Press the power button at the front", "cold", 0, 0, True, "racked", down=MIN_POWER_ON),
+            Act("Press the power button at the front", "cold", 0, 0, True, "racked", down=MIN_POWER_ON),
             ("cold-aisle", "cpu-1", "cpu-2", "dimm-a1"),
         ),
         Beat(
@@ -495,7 +541,16 @@ def _air(where: str, powered: bool) -> float:
     return 0.0
 
 
-def simulate() -> list[ServiceState]:
+def simulate(scenario: str | None = None) -> list[ServiceState] | list[PsuState]:
+    """The trace for ``scenario``; ``None`` (or "baseline") is the DIMM story."""
+    if scenario == PSU_FAILS:
+        return _simulate_psu()
+    if scenario not in (None, "baseline"):
+        raise KeyError(scenario)
+    return _simulate_dimm()
+
+
+def _simulate_dimm() -> list[ServiceState]:
     """The story, with running totals summed from each step's Act, so no
     count is written independently of the steps that make it."""
     totals = {"rear": [0, 0.0, 0, "cold"], "cold": [0, 0.0, 0, "cold"]}
@@ -541,3 +596,351 @@ def simulate() -> list[ServiceState]:
             )
         )
     return states
+
+
+# --- psu-fails: a power supply fails -----------------------------------------
+
+class PsuBeat(NamedTuple):
+    phase: str
+    label: str
+    description: str
+    rear: Act
+    walk: Act
+    stay: Act
+    regions: tuple[str, ...]
+    cycle_cost: int = 1
+
+
+def _psu_story() -> list[PsuBeat]:
+    """Seven steps. The rear-I/O build and the walk-round option do the same
+    thing with their hands, so they share one Act."""
+    def live(action: str, where: str, minutes: float, cords: int, dell: bool = False) -> tuple[Act, Act]:
+        a = Act(action, where, minutes, cords, True, "racked", dell)
+        return a, a
+
+    def stay(action: str, where: str, cords: int, powered: bool, position: str,
+             down: float, dell: bool = False) -> Act:
+        return Act(action, where, 0, cords, powered, position, dell, down)
+
+    supplies = ("psu-1", "psu-2")
+    brackets = ("rail-bracket-1", "rail-bracket-2")
+    return [
+        PsuBeat(
+            "running",
+            "A power supply fails",
+            L(
+                novice=(
+                    "The server has two power supplies, the boxes that turn "
+                    "mains electricity into what the server uses. One of them "
+                    "fails. The other carries the whole load, so the server "
+                    "keeps working and nobody using it notices. The failed one "
+                    "still has to be replaced. Both supplies are at the back of "
+                    "the server, which is the hot aisle side of the rack."
+                ),
+                plain=(
+                    "One of the two power supplies fails. The other takes the "
+                    "whole load and the server keeps running. The supplies are "
+                    "at the back of the server, on the hot aisle side, in both "
+                    "builds."
+                ),
+                standard=(
+                    "PSU 2 fails and PSU 1 carries the load; the server stays "
+                    "up. Both supplies sit at the rear of the chassis in both "
+                    "builds. The twin assumes each is rated to carry the whole "
+                    "server alone."
+                ),
+                technical=(
+                    "PSU 2 fault; redundancy lost, no outage. Rear-mounted "
+                    "PSU bays in both builds; 1+1 sizing assumed."
+                ),
+                expert="PSU 2 fault, 1+1 assumed. Rear bays.",
+            ),
+            *live("Alert read remotely", "away", 0, 0),
+            Act("Alert read remotely", "away", 0, 0, True, "racked"),
+            ("bmc", "psu-2"),
+        ),
+        PsuBeat(
+            "service",
+            "Two walk round the back, one shuts the server down",
+            L(
+                novice=(
+                    "Here the three choices part. In the ordinary build the "
+                    "technician walks into the hot aisle and pulls the power "
+                    "lead out of the failed supply, while the server keeps "
+                    "running. In the cold-aisle build one choice is to do "
+                    "exactly the same, walking round after all. The other is "
+                    "to stay in the cool aisle, and then the only way to reach "
+                    "the back of the server is to switch it off and pull the "
+                    "whole server out."
+                ),
+                plain=(
+                    "Rear-I/O: walk into the hot aisle and unplug the failed "
+                    "supply, server still running. Cold-aisle build: either do "
+                    "the same, or stay in front, which means shutting the "
+                    "server down so it can be pulled out."
+                ),
+                standard=(
+                    "The rear-I/O build and the walk-round option enter the hot "
+                    "aisle and disconnect the failed supply's cord; the server "
+                    "stays up. The stay-in-front option keeps out of the hot "
+                    "aisle by shutting the server down, because the supply can "
+                    "only be reached there once the chassis is out. Its "
+                    "downtime starts now."
+                ),
+                technical=(
+                    "Rear-I/O and walk-round: hot-aisle entry, disconnect PSU 2, "
+                    "host up. Stay-in-front: graceful shutdown; downtime clock "
+                    "starts."
+                ),
+                expert="Rear/walk: entry, unplug PSU 2, live. Stay: shutdown.",
+            ),
+            *live("Walk to the hot aisle and unplug the failed supply's cord", "hot",
+                  MIN_WALK_AND_UNPLUG_ONE, 1, True),
+            stay("Shut down from the front panel", "cold", 0, False, "racked", MIN_SHUT_DOWN),
+            ("hot-aisle", "cold-aisle", "psu-2"),
+            3,
+        ),
+        PsuBeat(
+            "service",
+            "Failed supply pulled live, or the whole server pulled out",
+            L(
+                novice=(
+                    "In the hot aisle the technician squeezes a catch and "
+                    "slides the failed supply out of its slot. Dell's manual "
+                    "allows this with the server running, one supply at a "
+                    "time. In the cool aisle, the other technician slides the "
+                    "switched-off server out of the front of the rack onto a "
+                    "bench; its power connection through the rails comes apart "
+                    "on the way."
+                ),
+                plain=(
+                    "Hot aisle: press the latch and slide the failed supply "
+                    "out, with the server running. Cold aisle: slide the whole "
+                    "switched-off server out to a bench."
+                ),
+                standard=(
+                    "Release latch, then the failed supply slides out of its "
+                    "bay with the server powered, as Dell's manual allows on a "
+                    "redundant pair. The stay-in-front chassis comes out of the "
+                    "front onto a bench and its power parts at the rail "
+                    "brackets."
+                ),
+                technical=(
+                    "PSU 2 withdrawn live (manual: one at a time when "
+                    "redundant). Stay-in-front: chassis to bench, blind-mate "
+                    "disengages."
+                ),
+                expert="PSU 2 out live. Stay: chassis to bench.",
+            ),
+            *live("Release the latch and slide the failed supply out of its bay", "hot",
+                  MIN_PULL_PSU, 0, True),
+            stay("Slide the server out to the bench; power parts at the rail brackets",
+                 "cold", 0, False, "slid-out", MIN_SLIDE_OUT, True),
+            ("hot-aisle", "cold-aisle", "psu-2", *brackets),
+        ),
+        PsuBeat(
+            "service",
+            "New supply fitted",
+            L(
+                novice=(
+                    "A new supply slides in and its power lead goes back. In "
+                    "the hot aisle this happens with the server still running. "
+                    "On the bench the server is off and out of the rack: the "
+                    "technician unplugs the short lead that travels with the "
+                    "server, swaps the supply at the back of the case, and "
+                    "plugs the lead into the new one."
+                ),
+                plain=(
+                    "Fit the new supply and reconnect it. The hot-aisle "
+                    "technicians do it live. The bench technician does it at "
+                    "the back of the switched-off server."
+                ),
+                standard=(
+                    "The new supply goes in and its cord is reconnected, live "
+                    "for the two hot-aisle options. On the bench the "
+                    "pre-fitted pigtail moves from the failed supply to the new "
+                    "one. Each option handles the cord twice."
+                ),
+                technical=(
+                    "Fit replacement, reconnect. Bench: move the pigtail from "
+                    "failed to new PSU. Two cord actions per option."
+                ),
+                expert="New PSU in; 2 cord actions each.",
+            ),
+            *live("Slide the new supply in and plug its cord back", "hot",
+                  MIN_FIT_PSU_AND_PLUG, 1, True),
+            stay("Unplug the pigtail, swap the supply at the back of the chassis, plug the new one",
+                 "cold", 2, False, "slid-out", MIN_SWAP_PSU_ON_BENCH),
+            ("hot-aisle", "cold-aisle", "psu-2"),
+        ),
+        PsuBeat(
+            "service",
+            "The bench server goes back in",
+            L(
+                novice=(
+                    "The two technicians who walked round are finished and "
+                    "leave the hot aisle. Their servers never stopped. The "
+                    "third technician slides the server back into the rack "
+                    "from the front, and power reconnects through the rails. "
+                    "It is still switched off."
+                ),
+                plain=(
+                    "The live swaps are done. The bench server slides back in "
+                    "and gets power through the rails, but is still switched "
+                    "off."
+                ),
+                standard=(
+                    "The live swaps are finished with no downtime. The "
+                    "stay-in-front chassis slides home and blind-mates power; "
+                    "it has not been switched on yet."
+                ),
+                technical="Live swaps complete. Stay-in-front: reseat, blind-mate, still off.",
+                expert="Stay: reseated, off.",
+            ),
+            *live("Leave the hot aisle", "away", 0, 0),
+            stay("Stab the chassis back in; power blind-mates as the ears latch",
+                 "cold", 0, False, "racked", MIN_SLIDE_IN, True),
+            ("cold-aisle", *supplies, *brackets),
+        ),
+        PsuBeat(
+            "restored",
+            "Powered on again from the front",
+            L(
+                novice=(
+                    "The third server is switched on and starts up. Only now "
+                    "is it working again. The time it was off is the price of "
+                    "not walking into the hot aisle. The other two servers "
+                    "were working the whole time."
+                ),
+                plain=(
+                    "The bench server is switched on. Its downtime ends here. "
+                    "The other two never stopped."
+                ),
+                standard=(
+                    "Stay-in-front powers on and its downtime ends. It never "
+                    "entered the hot aisle and paid for that with an outage; "
+                    "the other two options entered once and had none."
+                ),
+                technical="Stay-in-front boots; downtime closes. Others: zero downtime, one entry each.",
+                expert="Stay: boot. 0 entries, outage. Others: 1 entry, 0 min.",
+            ),
+            *live("Nothing to do: it never powered down", "away", 0, 0),
+            stay("Press the power button at the front", "cold", 0, True, "racked", MIN_POWER_ON),
+            ("cold-aisle", *supplies),
+        ),
+        PsuBeat(
+            "restored",
+            "Both supplies back",
+            L(
+                novice=(
+                    "All three servers have two working supplies again. For "
+                    "this repair the cold-aisle build has no advantage left: "
+                    "its owner either walks into the hot aisle once, just as "
+                    "for the ordinary server, or stays in front and has the "
+                    "server off for a while."
+                ),
+                plain=(
+                    "Redundancy is back. For a supply swap the cold-aisle "
+                    "build either walks round like the ordinary build or takes "
+                    "an outage."
+                ),
+                standard=(
+                    "Redundancy restored in all three. A power supply swap is "
+                    "where cold-aisle service costs: one hot-aisle entry, the "
+                    "same as rear-I/O, or zero entries and an outage that "
+                    "rear-I/O does not have."
+                ),
+                technical=(
+                    "1+1 restored. Cold-aisle build: parity with rear-I/O on "
+                    "entries, or an outage to avoid them."
+                ),
+                expert="1+1. Cold-aisle: 1 entry, or downtime.",
+            ),
+            *live("Leave the rack", "away", 0, 0),
+            Act("Leave the rack", "away", 0, 0, True, "racked"),
+            supplies,
+        ),
+    ]
+
+
+def _side(key: str, act: Act, totals: list) -> PsuSide:
+    """Add one Act to a policy's running totals [entries, hot minutes, cords,
+    where, downtime] and return that policy's side of the step."""
+    if act.where == "hot" and totals[3] != "hot":
+        totals[0] += 1
+    totals[1] += act.minutes
+    totals[2] += act.cords
+    totals[3] = act.where
+    totals[4] += act.down
+    return PsuSide(
+        build="rear-io" if key == "rear" else "cold-aisle",
+        action=act.action,
+        tech_location=act.where,  # type: ignore[arg-type]
+        hot_aisle_entries=totals[0],
+        hot_aisle_minutes=totals[1],
+        power_cords_touched=totals[2],
+        server_powered=act.powered,
+        server_position=act.position,  # type: ignore[arg-type]
+        exhaust_c=round(exhaust_c(act.powered), 2),
+        tech_air_c=_air(act.where, act.powered),
+        dell_documented=act.dell,
+        downtime_minutes=totals[4],
+    )
+
+
+def _simulate_psu() -> list[PsuState]:
+    totals = {key: [0, 0.0, 0, "cold", 0.0] for key, _ in POLICIES}
+    states: list[PsuState] = []
+    for i, beat in enumerate(_psu_story()):
+        sides = {key: _side(key, getattr(beat, key), totals[key]) for key, _ in POLICIES}
+        states.append(
+            PsuState(
+                step=i,
+                phase=beat.phase,  # type: ignore[arg-type]
+                label=beat.label,
+                description=beat.description,
+                active_regions=list(beat.regions),
+                inlet_c=INLET_C,
+                hot_aisle_floor_c=round(hot_aisle_floor_c(), 2),
+                rear_entries=sides["rear"].hot_aisle_entries,
+                walk_entries=sides["walk"].hot_aisle_entries,
+                stay_entries=sides["stay"].hot_aisle_entries,
+                rear_downtime=sides["rear"].downtime_minutes,
+                walk_downtime=sides["walk"].downtime_minutes,
+                stay_downtime=sides["stay"].downtime_minutes,
+                cycle_cost=beat.cycle_cost,
+                **sides,
+            )
+        )
+    return states
+
+
+# --- The planner -------------------------------------------------------------
+
+def _repair_cost(acts: list[Act]) -> tuple[int, float]:
+    """(hot-aisle entries, downtime minutes) of one repair's acts."""
+    entries, where = 0, "cold"
+    for act in acts:
+        if act.where == "hot" and where != "hot":
+            entries += 1
+        where = act.where
+    return entries, sum(act.down for act in acts)
+
+
+def policy_costs() -> list[PolicyCost]:
+    """What one DIMM fault and one PSU fault cost each policy, summed from the
+    two stories' acts. The DIMM repair is the default story's service and
+    restored steps (install day is not paid again); both cold-aisle options
+    repair a DIMM the same way."""
+    dimm = [b for b in _story() if b.phase in ("service", "restored")]
+    psu = _psu_story()
+    out = []
+    for key, name in POLICIES:
+        d_entries, d_down = _repair_cost([b.rear if key == "rear" else b.cold for b in dimm])
+        p_entries, p_down = _repair_cost([getattr(b, key) for b in psu])
+        out.append(PolicyCost(
+            id=key, name=name,
+            dimm_entries=d_entries, dimm_downtime_minutes=d_down,
+            psu_entries=p_entries, psu_downtime_minutes=p_down,
+        ))
+    return out

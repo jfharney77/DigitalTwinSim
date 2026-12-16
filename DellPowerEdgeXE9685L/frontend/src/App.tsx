@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchPowerOn, fetchTour } from "./api";
+import { BASELINE, fetchAnatomy, fetchPowerOn, fetchScenarios, fetchTour } from "./api";
+import { FeedOverlay } from "./components/FeedOverlay";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -16,7 +17,10 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type {
+  FeedRack,
+  FeedState,
   PowerOnState,
+  ScenarioInfo,
   RackArithmetic,
   ServerAnatomy,
 } from "./types";
@@ -49,16 +53,25 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #step=N, #phase=<name> and #scenario=<id> deep-links, alone or combined
+// (#scenario=feed-lost&step=2); all land on the default page.
+function hashParams(): URLSearchParams {
+  const h = window.location.hash.slice(1);
+  return /^(step|phase|scenario)=/.test(h) ? new URLSearchParams(h) : new URLSearchParams();
+}
+
+function scenarioFromHash(): string {
+  return hashParams().get("scenario") ?? BASELINE;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
-  if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+  const params = hashParams();
+  const step = params.get("step");
+  if (step !== null && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = params.get("phase");
+  if (phase !== null) {
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -67,6 +80,15 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  // The tour is always the power-on trace.
+  const activeScenario = page === "tour" ? BASELINE : scenario;
+  // Which scenario the trace on screen belongs to; null until it arrives.
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const [feedRack, setFeedRack] = useState<FeedRack | null>(null);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
@@ -75,7 +97,10 @@ export function App() {
     const onPage = want
       ? h.startsWith(`#${want}`)
       : !/^#(anatomy|components|usecases|tour)/.test(h);
-    if (!onPage) window.location.hash = want;
+    // Coming back to the landing page keeps the chosen scenario in the URL.
+    if (!onPage)
+      window.location.hash =
+        !want && scenarioRef.current !== BASELINE ? `scenario=${scenarioRef.current}` : want;
     document.body.classList.add("dell-body");
   }, [page]);
 
@@ -98,9 +123,9 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep-link only on the first load of a scenario's
+  // trace; a reading-level refetch must not yank the cursor back.
+  const hashApplied = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<PowerOnState[]>([]);
@@ -117,21 +142,34 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchPowerOn()])
-      .then(([an, po]) => {
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchPowerOn(activeScenario), fetchScenarios()])
+      .then(([an, po, sc]) => {
+        if (stale) return;
+        setError(null);
+        setScenarios(sc);
+        setLoaded(activeScenario);
+        setFeedRack(po.feedRack ?? null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setRack(po.rack);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        if (hashApplied.current !== activeScenario) {
+          hashApplied.current = activeScenario;
+          stop();
           const s = initialStepFromHash(po.trace);
-          if (s !== null) setCursor(s);
+          // The two traces differ in length, so an old cursor is clamped.
+          setCursor((c) => s ?? Math.min(c, po.trace.length - 1));
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => {
+        if (!stale) setError(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [level, activeScenario, stop]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -143,7 +181,22 @@ export function App() {
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
 
-  const state = trace[cursor] ?? null;
+  const chooseScenario = useCallback(
+    (id: string) => {
+      stop();
+      setCursor(0);
+      // Picking again starts at the top, not at an earlier deep link's step.
+      hashApplied.current = null;
+      window.history.replaceState(null, "", id === BASELINE ? "#" : `#scenario=${id}`);
+      setScenario(id);
+    },
+    [stop],
+  );
+
+  // A trace is shown only once it is the one asked for.
+  const shown = loaded === activeScenario ? trace : [];
+  const state = shown[cursor] ?? null;
+  const feedState = state && "psusLive" in state ? (state as FeedState) : null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -188,6 +241,7 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "poweron") setScenario(scenarioFromHash());
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -343,12 +397,17 @@ export function App() {
                   onSelect={setRegionId}
                   flowing={(state?.coolantLpm ?? 0) > 0}
                   overlay={
-                    <FlowLayer
-                      paths={anatomy.flowPaths}
-                      state={state}
-                      trace={trace}
-                      offset={2.5}
-                    />
+                    <>
+                      <FlowLayer
+                        paths={anatomy.flowPaths}
+                        state={state}
+                        trace={trace}
+                        offset={2.5}
+                      />
+                      {feedState && (
+                        <FeedOverlay anatomy={anatomy} state={feedState} offset={2.5} />
+                      )}
+                    </>
                   }
                 />
               )}
@@ -387,6 +446,24 @@ export function App() {
           </div>
 
           <aside className="controls">
+            {scenarios.length > 1 && (
+              <section className="an-panel scenario-picker">
+                <h2>Scenario</h2>
+                <div className="btnrow">
+                  {scenarios.map((sc) => (
+                    <button
+                      key={sc.id}
+                      className={sc.id === scenario ? "active primary" : ""}
+                      aria-pressed={sc.id === scenario}
+                      onClick={() => chooseScenario(sc.id)}
+                    >
+                      {sc.name}
+                    </button>
+                  ))}
+                </div>
+                <p className="mini">{scenarios.find((sc) => sc.id === scenario)?.summary}</p>
+              </section>
+            )}
             <PowerOnControls
               speed={speed}
               running={running}
@@ -401,6 +478,7 @@ export function App() {
             <PowerOnCounters
               state={state}
               rack={rack}
+              feedRack={feedState ? feedRack : null}
               stepIndex={cursor}
               stepCount={trace.length}
             />

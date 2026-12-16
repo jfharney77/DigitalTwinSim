@@ -55,6 +55,19 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerprotect-data-manager-virtual-machine-backup-and-recovery-1",
+  "label": "Dell white paper: PowerProtect Data Manager virtual machine backup and recovery (Changed Block Tracking)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A non-L0 backup of a CBT-enabled virtual machine reads only the changes since the last backup"
+  ],
+  "citedIn": [
+   "backend/app/encrypted.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/shop/ipovw/power-protect-dd3410",
   "label": "Dell PowerProtect Data Domain DD3410 product page (8 TB to 40 TB usable)",
   "publisher": "dell.com",
@@ -124,11 +137,27 @@
   "url": "https://www.dell.com/support/kbdoc/en-us/000054303/data-domain-how-to-resolve-issues-with-high-space-utilisation-or-a-lack-of-available-capacity-on-data-domain-restorers-ddrs",
   "label": "Dell KB 000054303: how to solve high space consumption on Data Domain",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A full active tier takes no new data, backups may fail and the file system can go read-only"
+  ],
   "citedIn": [
-   "backend/app/cleaning.py"
+   "backend/app/cleaning.py",
+   "backend/app/encrypted.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000064270/",
+  "label": "Dell KB 000064270: poor deduplication and compression ratios, including encrypted data",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Encrypted data deduplicates poorly: a small change rewrites the whole encrypted file; low ratios for precompressed or encrypted data"
+  ],
+  "citedIn": [
+   "backend/app/encrypted.py"
   ]
  },
  {

@@ -57,19 +57,22 @@ NVLINKS = _per_board("nvlink")
 NICS = _per_board("nic")
 
 
-def heat_ledger(per_board: dict[str, int]) -> tuple[int, int, int]:
+def heat_ledger(
+    per_board: dict[str, int], boards: int = BOARDS_PER_RACK
+) -> tuple[int, int, int]:
     """(it_watts, liquid_watts, air_watts) for one rack.
 
     ``per_board`` is one NVL4 board's electrical budget by component. The
-    electrical load is that budget times the rack's 36 boards. Heat is routed
+    electrical load is that budget times the boards drawing it (the rack's 36,
+    or 35 with one board out in ``scenarios.py``). Heat is routed
     by where each component sits: every heat-producing kind sits on its
     board's cold-plate branch (pinned in tests/test_anatomy.py), so all of
     it goes to liquid. The air term is the heat of components with no
     branch under them, and there are none."""
     on_branch = {"standby", "cpu", "gpu", "nic"}
-    it = sum(per_board.values()) * BOARDS_PER_RACK
-    liquid = sum(w for k, w in per_board.items() if k in on_branch) * BOARDS_PER_RACK
-    air = sum(w for k, w in per_board.items() if k not in on_branch) * BOARDS_PER_RACK
+    it = sum(per_board.values()) * boards
+    liquid = sum(w for k, w in per_board.items() if k in on_branch) * boards
+    air = sum(w for k, w in per_board.items() if k not in on_branch) * boards
     return it, liquid, air
 
 
@@ -94,8 +97,9 @@ def _state(
     cost: int = 1,
     fused: bool = False,
     fabric: bool = False,
+    boards: int = BOARDS_PER_RACK,
 ) -> PowerOnState:
-    it, liquid, air = heat_ledger(per_board)
+    it, liquid, air = heat_ledger(per_board, boards)
     return PowerOnState(
         step=step,
         phase=phase,
@@ -109,7 +113,7 @@ def _state(
         flow_lpm=flow_lpm,
         coolant_rise_c=coolant_rise_c(it, flow_lpm),
         gpus_in_domain=GPUS_PER_BOARD if fused else 0,
-        domains_fused=BOARDS_PER_RACK if fused else 0,
+        domains_fused=boards if fused else 0,
         fabric_up=fabric,
         elapsed_seconds=elapsed,
         cycle_cost=cost,

@@ -9,6 +9,7 @@ import { ServerView } from "./components/ServerView";
 import { BuildControls } from "./components/BuildControls";
 import { FindingsCard, VerdictPanel } from "./components/VerdictPanel";
 import { LevelControl } from "./components/LevelControl";
+import { UpgradePanel } from "./components/UpgradePanel";
 import { useLevel } from "./level";
 import { buildFromHash, buildHash, sameBuild } from "./buildHash";
 import { KIND_LABEL, TWIN } from "./twin";
@@ -348,6 +349,7 @@ export function App() {
               <div className="mini an-hint">{TWIN.hint}</div>
             </div>
             {build && <FindingsCard build={build} />}
+            <UpgradePanel />
           </div>
 
           <aside className="controls">

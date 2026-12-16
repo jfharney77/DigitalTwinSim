@@ -24,6 +24,7 @@ from __future__ import annotations
 from .leveling import L
 from .models import BootScenario, BootState, PoeBootState
 from .poe import LAST_RUN_M, MIX, MIX_AMBIENT_C, mix_share
+from .reload import RELOAD, reload_trace
 
 _FANS = [f"fan-{i}" for i in range(3)]
 
@@ -39,15 +40,26 @@ SCENARIOS = [
             "power reaches the devices and how much warms the cable."
         ),
     ),
+    BootScenario(
+        id=RELOAD,
+        title="A reload on a PoE switch",
+        summary=(
+            "A software reload for an upgrade, assuming the ports lose power: how "
+            "long each phone, camera and access point is gone."
+        ),
+    ),
 ]
 
 
 def simulate(scenario: str | None = None) -> list[BootState]:
     """The E3200's journey from AC plug-in to line-rate forwarding, as pure
     data. ``poe-plan`` keeps every step and adds, once PoE is up, where the
-    PoE watts go."""
+    PoE watts go. ``reload`` is its own trace: a running switch restarting
+    for an upgrade."""
     if scenario is None:
         return _boot()
+    if scenario == RELOAD:
+        return reload_trace(_boot())
     if scenario != POE_PLAN:
         raise KeyError(scenario)
     return _with_cable(_boot())

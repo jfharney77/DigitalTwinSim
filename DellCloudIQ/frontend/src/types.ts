@@ -219,3 +219,62 @@ export interface CapacityResponse {
   cusumNote: string;
   honesty: string;
 }
+
+// The false-alarm page (TI-049).
+export interface AlarmRequest {
+  systems: number;
+  metrics: number;
+  sigma: number;
+  persist: number;
+  rho: number;
+  cycle: number;
+  shift: number;
+  spike: number;
+}
+
+export interface AlarmPersistRow {
+  persist: number;
+  flagsPerDay: number;
+  alarmsPerDay: number;
+  shiftDelayMinutes: number;
+  spikeDelayMinutes: number;
+  oneSampleSpikeCaught: number | null;
+}
+
+export interface AlarmMarks {
+  outside: number[];
+  flagged: number[];
+}
+
+export interface AlarmResponse extends AlarmRequest {
+  intervalSeconds: number;
+  samplesPerDay: number;
+  tailProbability: number;
+  flagsPerDay: number;
+  alarmsPerDay: number;
+  persistRows: AlarmPersistRow[];
+  sigmaRows: { sigma: number; flagsPerDay: number; shiftDelayMinutes: number }[];
+  rhoRows: { rho: number; flagsPerDaySingle: number; flagsPerDay: number }[];
+  cycleCase: {
+    flatFlagsPerDay: number;
+    seasonalFlagsPerDay: number;
+    fittedHalfWidth: number;
+    fittedFlatFlagsPerDay: number;
+  } | null;
+  series: number[];
+  load: number[];
+  spikeSlot: number;
+  shiftSlot: number;
+  flatMarks: AlarmMarks;
+  seasonalMarks: AlarmMarks;
+  heading: string;
+  intro: string;
+  countNote: string;
+  persistNote: string;
+  rhoNote: string;
+  cycleNote: string;
+  delayNote: string;
+  honesty: string;
+  dellNote: string;
+  source: { label: string; url: string };
+}

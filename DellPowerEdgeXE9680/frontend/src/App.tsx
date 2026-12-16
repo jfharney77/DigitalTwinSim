@@ -10,6 +10,7 @@ import { IsoMap } from "./components/IsoMap";
 import { IsoSwitch, hasDepth, useIsoMode } from "@twinsim/twin-ui";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
+import { PsuPanel } from "./components/PsuPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -413,6 +414,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            <PsuPanel stepWatts={state?.powerWatts ?? 0} />
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

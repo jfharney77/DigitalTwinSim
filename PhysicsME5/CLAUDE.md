@@ -72,6 +72,11 @@ Key points beyond the R760Thermal pattern:
   convention). The engine tracks `members` / `missing` / `replaces`, so one
   failure can never be rebuilt twice: a fresh drive nobody is waiting for
   becomes a spare. `ArrayView` draws the lines and the caption under the map.
+- **Write cache (TI-141).** `engine.write_cache_step` is the pure dirty-level
+  rule. `SimState.read_latency_ms` / `write_latency_ms` / `write_cache_mode` /
+  `cache_dirty_pct`; `latency_ms` is the mix by read share. Write-back needs
+  two live controllers. It never changes served or backend I/O. Lab latency
+  lines grade peak read latency. Ack time, cache size and rounds are estimates.
 - **Durability (DCI-008).** `twinkit/durability.py` (lifted from
   `app/durability.py` on 2026-12-10, shared with DellPowerScale) is a pure Markov-chain
   solver (subtraction-free state elimination); `engine.durability_of(cfg)`

@@ -30,6 +30,25 @@ opens the page on another starting build. An unknown id is a 404.
 
 Tour signature step: `the-socket-owns-the-slots` (trace step 2).
 
+## What a two-processor order keeps: `GET /api/upgrade?from=9`
+
+`backend/app/upgrade.py` splits each Table 2 riser string into named parts and
+compares one configuration (default 9) with all fifteen two-processor rows:
+kept, added, left out, the card tables' double-wide and A2 maximums, rear
+storage, and the 12 DIMM sockets the second processor makes usable. An unknown
+config is a 404. The table under the trace shows the Config 9 comparison with a
+double-wide GPU filter.
+
+Only Config 2 keeps both R1B and R2A, and it takes no double-wide GPU. Config 4,
+where the trace ends, keeps R2A and leaves out R1B, as does every row with a
+double-wide maximum above zero.
+
+It is titled and worded as a comparison of factory orders, not an upgrade. The
+manual's riser page (re-read 2026-12-12) states nothing about changing risers in
+the field and lists no part numbers, so "kept" means the same name in Dell's
+Table 2. Kit contents, cables, heat sinks and fans were not read and none is
+counted.
+
 ## Invariants (pinned in `backend/tests/`)
 
 - Every rule is a `Rule` with its table, Dell's words, its URL and whether it

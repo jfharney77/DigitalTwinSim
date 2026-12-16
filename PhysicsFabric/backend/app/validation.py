@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from .constants import value as C
 from .ecmp import imbalance
-from .engine import flows_per_endpoint, oversub_ratio, poe_demand_w
+from .engine import (
+    flows_per_endpoint,
+    job_active,
+    leaf_uplink_demand,
+    oversub_ratio,
+    poe_demand_w,
+)
 from .models import Scenario, Validation
 
 
@@ -43,7 +49,20 @@ def validate(scenario: Scenario) -> list[Validation]:
     # Rule 2 — demand vs bisection.
     if p != "e3200":
         bisection = cfg.leaves * cfg.spines * cfg.uplink_gbps
-        if wl.demand_gbps > bisection:
+        if job_active(cfg, wl):
+            # TI-068: a placed job's demand is derived, and only the part
+            # that leaves its leaf has to fit.
+            crossing = sum(leaf_uplink_demand(cfg, wl))
+            out.append(Validation(
+                rule_id="bisection",
+                level="warning" if crossing > bisection else "ok",
+                message=(
+                    f"The job sends {crossing:.0f} Gb/s across the spine against "
+                    f"a {bisection} Gb/s bisection."
+                ),
+                source="MODEL.md section 5: job placement",
+            ))
+        elif wl.demand_gbps > bisection:
             out.append(Validation(
                 rule_id="bisection", level="warning",
                 message=(
@@ -104,6 +123,27 @@ def validate(scenario: Scenario) -> list[Validation]:
             message="Adaptive routing / RoCE / CPO are datacenter-fabric features, not campus ones.",
             source="spec 03",
         ))
+
+    if wl.job_endpoints is not None:
+        capacity = cfg.leaves * cfg.endpoints_per_leaf
+        if not job_active(cfg, wl):
+            out.append(Validation(
+                rule_id="job", level="warning",
+                message=(
+                    "Job size and placement apply to all-to-all traffic on a "
+                    "leaf/spine fabric only; here they change nothing."
+                ),
+                source="MODEL.md section 5: job placement",
+            ))
+        elif wl.job_endpoints > capacity:
+            out.append(Validation(
+                rule_id="job", level="warning",
+                message=(
+                    f"A job of {wl.job_endpoints} endpoints does not fit "
+                    f"{capacity}: modeled as {capacity}."
+                ),
+                source="MODEL.md section 5: job placement",
+            ))
 
     if cfg.selective_retransmit and p != "sn6000":
         out.append(Validation(

@@ -606,3 +606,10 @@ select:hover {
 .capacity-panel .field select { display: block; width: 100%; margin-top: 3px; }
 .capacity-panel .capacity-check { display: flex; gap: 6px; align-items: center; margin-top: 8px; min-height: 24px; }
 .capacity-panel .capacity-line { font-weight: 600; margin: 10px 0; }
+
+/* The planted traversal beside the refused step (TraversalPanel). Paths
+   wrap anywhere so a long one never widens the column. */
+.traversal-paths { margin: 0 0 8px; font-size: 12px; }
+.traversal-paths dt { margin-top: 6px; color: var(--dell-muted); }
+.traversal-paths dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.traversal-panel a { overflow-wrap: anywhere; }

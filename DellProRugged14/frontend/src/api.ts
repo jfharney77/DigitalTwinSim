@@ -5,6 +5,8 @@ import type {
   BuildShiftResponse,
   ColdShiftResponse,
   LaptopAnatomy,
+  PoolInputs,
+  PoolResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -58,5 +60,19 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+/** The spare pool. The default crew is a plain GET (the hosted site holds a
+ *  snapshot of it); any other crew is a POST of the same inputs. */
+export async function fetchPool(inputs: PoolInputs, isDefault: boolean): Promise<PoolResponse> {
+  const r = isDefault
+    ? await apiFetch(url("/pool"))
+    : await apiFetch(url("/pool"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(inputs),
+      });
+  if (!r.ok) throw new Error(`pool ${r.status}`);
   return r.json();
 }

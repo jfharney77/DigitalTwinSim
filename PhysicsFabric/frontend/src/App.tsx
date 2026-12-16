@@ -13,6 +13,7 @@ import {
   simulate,
 } from "./api";
 import { BuildPanel } from "./components/BuildPanel";
+import { jobActive, jobSize, withoutJob } from "./job";
 import { ProductGallery } from "./components/ProductGallery";
 import { FabricView } from "./components/FabricView";
 import { Instruments } from "./components/Instruments";
@@ -356,6 +357,11 @@ return () => {
   const selectedRegion = anatomy?.regions.find((r) => r.id === regionId) ?? null;
   const visibleLog = (result?.log ?? []).filter((e) => e.t <= (state?.t ?? 0));
   const dc = config.product !== "e3200";
+  // TI-068: with a job placed, the demand is the job's, not the slider's.
+  const job = jobActive(config, workload);
+  const demandShown = job
+    ? state?.job ? state.demandedGbps : jobSize(config, workload) * config.downlinkGbps
+    : workload.demandGbps;
 
   const pins = (result?.log ?? []).map((e) => ({
     i: e.t,
@@ -436,6 +442,8 @@ return () => {
             config={config}
             presets={configPresets}
             validations={result?.validations ?? []}
+            workload={workload}
+            onWorkload={setWorkload}
             onChange={(c) =>
               c.product !== config.product ? switchProduct(c.product) : setConfig(c)
             }
@@ -559,11 +567,11 @@ return () => {
                 </button>
               ))}
             </div>
-            <label className="field">
-              Demand {workload.demandGbps} Gb/s
+            <label className={job ? "field demand-field demand-derived" : "field demand-field"}>
+              Demand {demandShown} Gb/s{job ? " (set by the job)" : ""}
               <input
                 type="range" min={0} max={dc ? 80000 : 200} step={dc ? 500 : 4}
-                value={workload.demandGbps}
+                value={demandShown} disabled={job}
                 onChange={(e) =>
                   setWorkload({ ...workload, demandGbps: +e.target.value })
                 }
@@ -573,9 +581,13 @@ return () => {
               Pattern
               <select
                 value={workload.pattern}
-                onChange={(e) =>
-                  setWorkload({ ...workload, pattern: e.target.value as Pattern })
-                }
+                onChange={(e) => {
+                  const pattern = e.target.value as Pattern;
+                  setWorkload({
+                    ...(pattern === "alltoall" ? workload : withoutJob(workload)),
+                    pattern,
+                  });
+                }}
               >
                 <option value="uniform">Uniform</option>
                 <option value="incast">Incast</option>

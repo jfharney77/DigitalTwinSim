@@ -33,6 +33,31 @@
       ]
     },
     {
+      "hash": "",
+      "name": "materials",
+      "svg": true,
+      "visible": [
+        ".materials-table tbody tr[data-material='gold']"
+      ],
+      "text": [
+        "material by material",
+        "recovered by mass",
+        "72.8%"
+      ]
+    },
+    {
+      "hash": "#phase=recover",
+      "name": "materials-link",
+      "svg": true,
+      "visible": [
+        ".materials-link",
+        ".materials-table"
+      ],
+      "text": [
+        "See these kilograms by material"
+      ]
+    },
+    {
       "hash": "#phase=sort",
       "name": "deeplink-sort",
       "svg": true,

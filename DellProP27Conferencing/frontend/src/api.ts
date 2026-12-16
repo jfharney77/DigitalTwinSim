@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   DeskResponse,
   DeskAnatomy,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -23,9 +24,18 @@ export async function fetchAnatomy(): Promise<DeskAnatomy> {
   return r.json();
 }
 
-export async function fetchDesk(): Promise<DeskResponse> {
-  const r = await apiFetch(url("/desk"));
+// No scenario means the default trace; a scenario id is one GET /api/scenarios
+// lists.
+export async function fetchDesk(scenario: string | null = null): Promise<DeskResponse> {
+  const extra = scenario ? `&scenario=${encodeURIComponent(scenario)}` : "";
+  const r = await apiFetch(url("/desk") + extra);
   if (!r.ok) throw new Error(`desk ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

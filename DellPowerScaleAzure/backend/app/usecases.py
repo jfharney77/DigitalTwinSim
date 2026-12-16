@@ -14,6 +14,7 @@ season and give it back.
 
 from __future__ import annotations
 
+from .failback import DEFAULT_DAYS, EGRESS_USD_PER_GB, failback_rows
 from .leveling import L
 from .models import Stat, UseCase, UseCaseItem
 
@@ -263,6 +264,31 @@ USE_CASES: list[UseCase] = [
                     "backups cover that case; see the DellPowerProtect twin."
                 ),
             ),
+            L(
+                standard=(
+                    "Getting home is the part to plan for. Failing over moves "
+                    "nothing, but failing back moves whatever the failure "
+                    "destroyed. If the building was only unreachable, the "
+                    "changes made in Azure return in under two hours in the "
+                    "table below. If the cluster was lost, everything returns "
+                    "over the same link and takes more than a day, after a "
+                    "replacement has been bought."
+                ),
+                novice=(
+                    "Coming home deserves as much planning as leaving. Moving "
+                    "work to Azure sends nothing, because the files are "
+                    "already there. Moving back has to send whatever the "
+                    "company's site no longer has. If the building was only "
+                    "out of reach, that is just the new work, and in the table "
+                    "below it takes under two hours. If the storage computers "
+                    "were destroyed, it is every file, and that takes more "
+                    "than a day after new computers have arrived."
+                ),
+                expert=(
+                    "Failover moves no data; failback is incremental if the "
+                    "source survived and a full copy if it did not."
+                ),
+            ),
             "The cloud cluster costs money every hour whether or not "
             "disaster strikes. Standard disks and the lighter protection "
             "level keep that down, since the replica is rarely read.",
@@ -317,6 +343,32 @@ USE_CASES: list[UseCase] = [
             Stat(label="Shares and permissions after failover", value="The same"),
             Stat(label="Protection against ransomware", value="None from replication; a separate backup is required"),
         ],
+        failback=failback_rows(),
+        failback_note=L(
+            standard=(
+                f"For {DEFAULT_DAYS} days of work in Azure on the 108 TB example, "
+                "copied home at 8 Gb/s, a rate that assumes an ExpressRoute "
+                "circuit: the VPN in this build sheet would be slower. The "
+                f"charge assumes {EGRESS_USD_PER_GB} USD per GB, Microsoft's "
+                "metered ExpressRoute list price for Zone 1 read in December "
+                "2026; a VPN is billed at internet rates, which are higher. "
+                "The copy times are floors."
+            ),
+            novice=(
+                f"These figures suppose {DEFAULT_DAYS} days of work in Azure on "
+                "the 108 TB example, sent back at 8 gigabits a second. That "
+                "speed needs a private line to Azure. The tunnel over the "
+                "internet listed in this build sheet would be slower. The cost "
+                f"uses {EGRESS_USD_PER_GB} US dollars for each gigabyte leaving "
+                "Azure, Microsoft's published price for its private line in one "
+                "group of regions, as read in December 2026. Over the internet "
+                "tunnel the price is higher. Real copies may take longer."
+            ),
+            expert=(
+                f"{DEFAULT_DAYS} days, 8 Gb/s (ExpressRoute, not the VPN listed), "
+                f"{EGRESS_USD_PER_GB} USD/GB Zone 1 metered. Floors."
+            ),
+        ),
     ),
     UseCase(
         id="seasonal-burst",

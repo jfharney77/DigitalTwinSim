@@ -54,9 +54,67 @@ CONSTANTS: dict[str, Constant] = {
         "UP3221Q's 1000 cd/m² DisplayHDR 1000 peak (Dell product page) over "
         "an assumed ~400 cd/m² SDR working ceiling, as a "
         "luminance-proportional LED power ratio; the 400 is the model's "
-        "assumption, not a Dell figure",
+        "assumption. Dell's user's guide lists 350 cd/m² as the SDR typical "
+        "luminance (read 2026-12-12), which would put the ratio nearer 2.9",
         estimated=True,
         blurb="How far the lit zones overdrive during an HDR highlight.",
+    ),
+    # --- The backlight ceiling and the HDR window (TI-032) ---------------------
+    "mini_backlight_ceiling_w": Constant(
+        value=82.5, unit="W",
+        source="estimate — 60% of the 137.5 W a full white field at HDR peak "
+        "would ask for (55 W × 2.5). 60% is VESA's DisplayHDR 1000 "
+        "long-duration full-screen minimum (600 cd/m²) over its 1000 cd/m² "
+        "peak (CTS 1.2 summary, https://displayhdr.org/performance-criteria/, "
+        "read 2026-12-12). That is a certification floor, not this monitor's "
+        "limit: Dell states no sustained full-screen figure in its user's "
+        "guide, and its product page quotes a PetaPixel review saying 1000 "
+        "nits sustained",
+        estimated=True,
+        blurb="Most the mini-LED backlight is modelled to draw, however much "
+              "is asked of it.",
+    ),
+    "edge_backlight_ceiling_w": Constant(
+        value=33.35, unit="W",
+        source="estimate — set at the class's HDR request (29 W × 1.15), so "
+        "no edge-lit state is limited; Dell publishes no sustained figure",
+        estimated=True,
+        blurb="Backlight ceiling, edge-lit 27-inch class.",
+    ),
+    "u40_backlight_ceiling_w": Constant(
+        value=40.5232, unit="W",
+        source="estimate — set at the class's HDR request (30.4 W × 1.333), "
+        "so no state is limited; Dell publishes no sustained figure",
+        estimated=True,
+        blurb="Backlight ceiling, 40-inch 5K2K class.",
+    ),
+    "als_backlight_ceiling_w": Constant(
+        value=39.99, unit="W",
+        source="estimate — set at the class's HDR request (30 W × 1.333), so "
+        "no state is limited; Dell publishes no sustained figure",
+        estimated=True,
+        blurb="Backlight ceiling, 27-inch sensor class.",
+    ),
+    "mini_hdr_peak_nits": Constant(
+        value=1000, unit="cd/m²",
+        source="Dell UP3221Q user's guide — luminance output, HDR: 1000 cd/m² "
+        "typical (read 2026-12-12 in the copy at "
+        "https://inquirecontent2.ingrammicro.com/User-Manual/1066181795.pdf)",
+        estimated=False,
+        blurb="HDR peak luminance, mini-LED class.",
+    ),
+    "edge_hdr_peak_nits": Constant(
+        value=400, unit="cd/m²",
+        source="estimate — the DisplayHDR 400 tier this class is modelled as",
+        estimated=True,
+        blurb="HDR peak luminance, edge-lit 27-inch class.",
+    ),
+    "ipsblack_hdr_peak_nits": Constant(
+        value=600, unit="cd/m²",
+        source="Dell U4025QW and U2725QE product pages — 600 nit peak (read "
+        "2026-12-10)",
+        estimated=False,
+        blurb="HDR peak luminance, IPS Black classes.",
     ),
     "hdr_boost_edge": Constant(
         value=1.15, unit="× SDR backlight max",

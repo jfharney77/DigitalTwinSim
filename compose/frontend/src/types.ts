@@ -108,3 +108,13 @@ export type Constant = {
 };
 
 export type ConstantsResponse = { constants: Record<string, Constant> };
+
+/** TI-033: totals on the compute stage of the node-loss chain. */
+export interface NodeLossHours {
+  withFailure: number;
+  withoutFailure: number;
+  lost: number;
+  storageHours: number;
+  failedAtH: number;
+  pool: string;
+}

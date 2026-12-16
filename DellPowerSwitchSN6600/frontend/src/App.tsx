@@ -8,6 +8,7 @@ import { RackView } from "./components/RackView";
 import { BringUpControls } from "./components/BringUpControls";
 import { BringUpCounters } from "./components/BringUpCounters";
 import { LevelControl } from "./components/LevelControl";
+import { FlowLossContext, FlowLossHeadline, useFlowLoss } from "./components/FlowLossPanel";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -108,6 +109,7 @@ export function App() {
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const level = useLevel();
+  const flowLoss = useFlowLoss(scenario === "flow-lost");
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -401,9 +403,11 @@ export function App() {
                   <p>{scenarios.find((s) => s.id === scenario)?.summary}</p>
                 </div>
               )}
+              {scenario === "flow-lost" && <FlowLossHeadline {...flowLoss} />}
               {anatomy && (
                 <RackView
                   anatomy={anatomy}
+                  stopped={state?.secondsSinceFlowLost != null}
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
@@ -433,6 +437,7 @@ export function App() {
                   mixedRiseC={state.coolantRiseC}
                 />
               )}
+              {scenario === "flow-lost" && <FlowLossContext data={flowLoss.data} />}
               <TraceHeroCounters
                 specs={viz?.heroCounters}
                 trace={trace}

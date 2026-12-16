@@ -8,9 +8,16 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, PLACEMENT_INTRO, PLACEMENT_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import simulate, snc
+from .engine import simulate, snc, yardstick_response
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, NodeAnatomy, PlacementResponse, SncResponse, UseCase
+from .models import (
+    CatalogCategory,
+    NodeAnatomy,
+    PlacementResponse,
+    SncResponse,
+    UseCase,
+    YardstickResponse,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -44,6 +51,13 @@ def get_snc(level: int = Level) -> SncResponse:
     """Sub-NUMA clustering (DCI-219): the same trace with the socket split
     into 1, 2 or 4 memory domains, and the latency at every slider position."""
     return leveled(snc(), level)
+
+
+@app.get("/api/yardstick", response_model=YardstickResponse)
+def get_yardstick(level: int = Level) -> YardstickResponse:
+    """What the one-socket zero is worth (TI-115): the two-socket cross share
+    against how much data is shared and how many threads have moved."""
+    return leveled(yardstick_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

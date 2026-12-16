@@ -180,3 +180,35 @@ export interface UseCase {
   outcomes: Stat[];
   buildId: string;
 }
+
+export interface ExchangeHop {
+  fromSlot: number;
+  toSlot: number;
+  link: "bridge" | "pcie";
+  crossesSockets: boolean;
+  rateGbPerS: number;
+  gb: number;
+  seconds: number;
+  slowest: boolean;
+}
+
+export interface ExchangeAlgorithm {
+  id: "ring" | "pair-first";
+  label: string;
+  seconds: number;
+  hops: ExchangeHop[];
+}
+
+export interface ExchangeResponse {
+  buildId: string;
+  gb: number;
+  bridge: boolean;
+  cards: { slot: number; cpu: number }[];
+  pcieLink: string;
+  pcieGbPerS: number;
+  bridgeGbPerS: number;
+  explain: string;
+  algorithms: ExchangeAlgorithm[];
+  compare: { algorithm: ExchangeAlgorithm["id"]; bridge: boolean; seconds: number }[];
+  assumptions: string[];
+}

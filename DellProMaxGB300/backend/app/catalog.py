@@ -78,7 +78,8 @@ CATALOG: list[CatalogCategory] = [
                         "with 128 GB of memory shared by CPU and GPU. Same idea, "
                         "a sixth of the capacity: right for models up to a few "
                         "hundred billion parameters at 4-bit, and for developers "
-                        "who want the software stack without a 1.6 kW circuit."
+                        "who want the software stack without planning a 20 A "
+                        "circuit."
                     ),
                     novice=(
                         "The smaller relative. It uses NVIDIA's GB10 Grace "
@@ -88,13 +89,13 @@ CATALOG: list[CatalogCategory] = [
                         "of the memory. It suits AI models of up to a few hundred "
                         "billion parameters stored in 4 bits each. It also suits "
                         "developers who want the same software without needing a "
-                        "wall socket that can supply 1.6 kW."
+                        "20 amp circuit."
                     ),
                     expert=(
                         "GB10 superchip in a small desktop with 128 GB shared by "
                         "CPU and GPU: the same idea at a sixth of the capacity. "
                         "For models up to a few hundred billion parameters at "
-                        "4-bit, and for the software stack without a 1.6 kW "
+                        "4-bit, and for the software stack without a 20 A "
                         "circuit."
                     ),
                 ),
@@ -496,34 +497,39 @@ CATALOG: list[CatalogCategory] = [
         id="power",
         name="Power",
         blurb="The ceiling that decides what counts as deskside.",
-        limits="1,600 W supply; NVIDIA asks for a 20 A circuit.",
+        limits="1,600 W supply output; NVIDIA asks for a 20 A circuit.",
         region_ids=["psu"],
         options=[
             CatalogOption(
                 id="psu-1600",
                 name="1,600 W power supply",
-                summary="About the most a North American 120 V outlet sustains.",
+                summary="1,600 W delivered inside the case, about 1,740 W from the wall.",
                 details=L(
                     standard=(
-                        "A 1.6 kW supply. NVIDIA's DGX Station specification "
-                        "calls for a 20 A circuit. Plan the outlet before the "
-                        "delivery: an ordinary shared office circuit will not "
-                        "carry this machine at full load alongside anything "
-                        "else."
+                        "A 1.6 kW supply. That is its output; at that load it "
+                        "takes about 1,740 W from the wall (at an estimated 92% "
+                        "efficiency), more than the 1,440 W a 15 A, 120 V "
+                        "circuit carries continuously. NVIDIA's DGX Station "
+                        "specification calls for a 20 A circuit, good for "
+                        "1,920 W. Plan the outlet before the delivery, and "
+                        "count what else shares the breaker."
                     ),
                     novice=(
                         "The power supply is rated at 1.6 kW, which is a great "
-                        "deal for something beside a desk. NVIDIA's specification "
-                        "for this class of machine, DGX Station, calls for an "
-                        "electrical circuit rated at 20 amps. Sort out the wall "
-                        "socket before the machine is delivered. An ordinary "
-                        "office circuit that other equipment shares will not run "
-                        "this machine at full power alongside anything else."
+                        "deal for something beside a desk. That is what it "
+                        "hands to the parts inside; it takes more than that "
+                        "from the wall. NVIDIA's specification for this class "
+                        "of machine, DGX Station, calls for an electrical "
+                        "circuit rated at 20 amps, bigger than the common 15 "
+                        "amp kind in North America. Sort out the wall socket "
+                        "before the machine is delivered, and check what else "
+                        "is plugged into the same circuit."
                     ),
                     expert=(
-                        "1.6 kW. NVIDIA's DGX Station specification calls for a "
-                        "20 A circuit; a shared office circuit will not carry it "
-                        "at full load alongside anything else."
+                        "1.6 kW output, about 1,739 W from the wall at an "
+                        "estimated 92%: over a 15 A circuit's 1,440 W "
+                        "continuous. NVIDIA's DGX Station specification calls "
+                        "for 20 A (1,920 W); count what else shares it."
                     ),
                 ),
             ),

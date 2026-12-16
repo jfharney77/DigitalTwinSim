@@ -28,13 +28,13 @@ planned from the watts plugged into it, not the zero it carries while dark.
 
 from __future__ import annotations
 
-from itertools import product
+from itertools import combinations, product
 
 from twinkit.models import CamelModel
 
 from .constants import value as C
 from .engine import PHASES, neutral_current
-from .models import Phase, RackConfig, SimEvent
+from .models import Phase, PlanBase, RackConfig, SimEvent
 
 # Two plans whose figures differ by less than this are the same plan as far
 # as the ladder is concerned; the tie-breaks then decide. Far below the
@@ -51,7 +51,23 @@ class PlanRung(CamelModel):
     feasible: bool                          # every phase at or under the line
 
 
-class PlanResponse(CamelModel):
+class ShedPlan(CamelModel):
+    """TI-046: the fewest servers to take off the rack so that every phase of
+    either PDU, left alone, is at or under the continuous-load line."""
+
+    removed: list[int]                      # slot indexes
+    moves: list[tuple[int, Phase, Phase]]   # slots re-plugged to another phase
+    worst_failover_pct: float               # after carrying it out
+
+
+class FailoverPlan(CamelModel):
+    worst_failover_pct: float   # as it stands
+    line_pct: float
+    keeping_phases: ShedPlan    # remove only
+    replugging: ShedPlan        # remove, and re-plug phases as needed
+
+
+class PlanResponse(PlanBase):
     """The ladder with the figures the panel needs to explain it."""
 
     rungs: list[PlanRung]           # rungs[0] is the rack as it stands
@@ -62,6 +78,9 @@ class PlanResponse(CamelModel):
     line_w: float                   # W per phase at that line
     ceiling_w: float                # W, three phases at the line
     uses_peak: bool                 # True: a set-load event raised a slot
+    # Two PDUs only (TI-046): the ladder is empty, since it is a one-PDU
+    # search, and this answers instead.
+    failover: FailoverPlan | None = None
 
 
 def planning_watts(config: RackConfig, events: list[SimEvent]) -> list[float]:
@@ -152,14 +171,74 @@ def plan(config: RackConfig, events: list[SimEvent]) -> list[PlanRung]:
     return rungs
 
 
+def _worst_failover(
+    config: RackConfig, watts: list[float], phases: list[Phase | None],
+) -> float:
+    """The fullest breaker, % of rating, over both "only this PDU is left"
+    cases. A slot with phase None is off the rack."""
+    total = {(f, p): 0.0 for f in ("A", "B") for p in PHASES}
+    for load, w, p in zip(config.loads, watts, phases):
+        if p is None:
+            continue
+        for f in ("A", "B"):
+            if load.cords == 2 or load.feed == f:
+                total[(f, p)] += w
+    per_w = 100.0 / (C("phase_voltage_v") * C("power_factor") * config.breaker_amps)
+    return per_w * max(total.values())
+
+
+def _shed(config: RackConfig, watts: list[float], replug: bool) -> ShedPlan:
+    """Fewest removals; then fewest re-plugs, then the fewest watts removed,
+    then the lowest fullest breaker, then slot order. Removing everything
+    always qualifies, so there is always an answer."""
+    start = [ld.phase for ld in config.loads]
+    live = [i for i, w in enumerate(watts) if w > 0]
+    line = 100.0 * C("breaker_continuous_fraction")
+    for k in range(len(live) + 1):
+        best: tuple | None = None
+        for gone in combinations(live, k):
+            kept = [i for i in live if i not in gone]
+            choices = (product(PHASES, repeat=len(kept)) if replug
+                       else (tuple(start[i] for i in kept),))
+            for choice in choices:
+                phases: list[Phase | None] = list(start)
+                for i in gone:
+                    phases[i] = None
+                for i, p in zip(kept, choice):
+                    phases[i] = p
+                worst = _worst_failover(config, watts, phases)
+                if worst > line + TIE:
+                    continue
+                moves = [(i, start[i], p) for i, p in zip(kept, choice) if p != start[i]]
+                key = (len(moves), round(sum(watts[i] for i in gone), 3),
+                       round(worst, 6), list(gone), moves)
+                if best is None or key < best[0]:
+                    best = (key, list(gone), moves, worst)
+        if best is not None:
+            return ShedPlan(removed=best[1], moves=best[2],
+                            worst_failover_pct=round(best[3], 1))
+    raise AssertionError("an empty rack holds any line")  # pragma: no cover
+
+
+def failover_plan(config: RackConfig, watts: list[float]) -> FailoverPlan:
+    return FailoverPlan(
+        worst_failover_pct=round(_worst_failover(
+            config, watts, [ld.phase for ld in config.loads]), 1),
+        line_pct=round(100.0 * C("breaker_continuous_fraction"), 1),
+        keeping_phases=_shed(config, watts, replug=False),
+        replugging=_shed(config, watts, replug=True),
+    )
+
+
 def plan_response(config: RackConfig, events: list[SimEvent]) -> PlanResponse:
     watts = planning_watts(config, events)
-    rungs = plan(config, events)
+    rungs = [] if config.second_feed else plan(config, events)
     line_amps = C("breaker_continuous_fraction") * config.breaker_amps
     line_w = line_amps * C("phase_voltage_v") * C("power_factor")
     return PlanResponse(
         rungs=rungs,
         any_feasible=any(r.feasible for r in rungs),
+        failover=failover_plan(config, watts) if config.second_feed else None,
         planning_watts=[round(w, 1) for w in watts],
         peak_total_w=round(sum(watts), 1),
         line_amps=round(line_amps, 2),

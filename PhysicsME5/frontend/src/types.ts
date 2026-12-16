@@ -124,6 +124,10 @@ export interface SimState {
   cachePromoteMbps?: number;
   cacheReadKiops?: number;
   readLatencyMs?: number | null;
+  // The write cache (TI-141); null while the array is offline.
+  writeLatencyMs?: number | null;
+  writeCacheMode?: "write-back" | "write-through" | null;
+  cacheDirtyPct?: number;
 }
 
 export interface LogEntry {

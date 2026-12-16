@@ -10,6 +10,7 @@ export type StorageMedia = "e3s" | "u2-nvme" | "micron-7400-480" | "micron-7400-
 export type DriveType = "ssd" | "hdd";
 export type ThermalConfig = "standard" | "extended";
 export type Redundancy = "1+0" | "1+1";
+export type Feed = "ac" | "dc48";
 export type Dust = "clean" | "moderate" | "heavy";
 export type Vibration = "none" | "roadside" | "vehicle";
 
@@ -42,6 +43,11 @@ export interface ServerConfig {
   gpuModel: GpuModel;
   optics: Optics;
   storageMedia: StorageMedia;
+  // The feed (TI-042): absent means the AC line.
+  feed?: Feed;
+  cableOhm?: number;
+  batteryAh?: number;
+  batteryStartPct?: number;
 }
 
 export interface Workload {
@@ -139,6 +145,11 @@ export interface SimState {
   gpuPerfLostPct: number;
   storagePerfLostPct: number;
   regionTemps: Record<string, number>;
+  // -48 V battery feed only (TI-042).
+  inputVoltageV?: number;
+  batteryVoltageV?: number;
+  batteryPct?: number;
+  cableLossW?: number;
 }
 
 export interface LogEntry {
@@ -148,6 +159,11 @@ export interface LogEntry {
 }
 
 export interface Summary {
+  // -48 V battery feed only (TI-042).
+  batteryDropoutV?: number;
+  disconnectV?: number;
+  supplyMinV?: number;
+  strandedPct?: number;
   peakDcW: number;
   peakAcW: number;
   steadyDcW: number;

@@ -67,7 +67,11 @@ export type ThermalPhase =
   | "airdoor"
   | "load"
   | "balance"
-  | "steady";
+  | "steady"
+  | "leak"
+  | "respond"
+  | "isolate"
+  | "degraded";
 
 export interface ThermalState {
   step: number;
@@ -81,7 +85,22 @@ export interface ThermalState {
   flowLpm: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Present only on the branch-leak trace (backend/app/models.py LeakState).
+  storedWatts?: number;
+  bayPlateC?: number;
+  leakBay?: string | null;
+  isolatedBays?: string[];
+  coolantLostL?: number;
+  tripSeconds?: number | null;
 }
+
+export interface Scenario {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+export type LeakOrder = "power-first" | "valve-first";
 
 // The thermal page's own prose, resolved server-side at the reader's level.
 export interface PageCopy {

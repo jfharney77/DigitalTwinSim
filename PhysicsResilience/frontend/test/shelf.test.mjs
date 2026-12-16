@@ -99,6 +99,9 @@ test("the gate: drawn only with a vault, open only in the sync hour", () => {
   assert.equal(describeGate(1), "closed, opens in 1 hour");
   assert.equal(describeGate(0), "open for this hour's vault sync");
   assert.equal(describeGate(-1), "no vault behind it, so it never opens");
+  // A detector that has fired holds it shut through the sync hour.
+  assert.ok(!gateOpen(0, true));
+  assert.equal(describeGate(0, true), "closed, sync suspended after detection");
 });
 
 test("the ring is full just after a sync and empties to the next", () => {

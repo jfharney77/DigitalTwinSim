@@ -166,6 +166,32 @@ export interface UseCase {
   outcomes: Stat[];
 }
 
+// drive-fails-during-gateway-restart: the extra fields on each step.
+export interface RestartState extends SupportState {
+  alertsSent: number;
+  alertsReceived: number;
+  alertsLost: number;
+  minutesDegradedUnreported: number;
+  gatewayRestarting: boolean;
+}
+
+export type Transport = "trap" | "redfish";
+
+export interface RestartChoice {
+  transport: Transport;
+  outage: number;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  faultStepNote: string;
+  heroMetric: string;
+  basis: string;
+  sources: SourceLink[];
+}
+
 // The request the support page plays; null is the trace's usual telling.
 export interface ApprovalVariant {
   coverage: string;

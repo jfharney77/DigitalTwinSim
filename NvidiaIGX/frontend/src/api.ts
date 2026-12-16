@@ -5,6 +5,7 @@ import type {
   FrameResponse,
   HeartbeatInputs,
   HeartbeatResponse,
+  MachinesResponse,
   BoardAnatomy,
   UseCase,
 } from "./types";
@@ -80,6 +81,7 @@ const HEARTBEAT_DEFAULTS: HeartbeatInputs = {
   targetPerYear: 1,
   histogram: "",
   histogramHours: 1,
+  stoppingMs: 200,
 };
 const HEARTBEAT_PARAM: Record<keyof HeartbeatInputs, string> = {
   windowMode: "window_mode",
@@ -92,6 +94,7 @@ const HEARTBEAT_PARAM: Record<keyof HeartbeatInputs, string> = {
   targetPerYear: "target_per_year",
   histogram: "histogram",
   histogramHours: "histogram_hours",
+  stoppingMs: "stopping_ms",
 };
 
 export { HEARTBEAT_DEFAULTS };
@@ -105,5 +108,11 @@ export async function fetchHeartbeat(inputs: HeartbeatInputs): Promise<Heartbeat
   }
   const r = await apiFetch(url("/heartbeat") + extra);
   if (!r.ok) throw new Error(`heartbeat ${r.status}`);
+  return r.json();
+}
+
+export async function fetchMachines(): Promise<MachinesResponse> {
+  const r = await apiFetch(url("/machines"));
+  if (!r.ok) throw new Error(`machines ${r.status}`);
   return r.json();
 }

@@ -27,10 +27,12 @@ from .models import (
     CatalogCategory,
     CellSiteResponse,
     HoldoverResponse,
+    ReachResponse,
     ScenarioInfo,
     SledAnatomy,
     UseCase,
 )
+from .reach import reach_response
 from .scenarios import BASELINE, SCENARIOS, SOURCES, simulate_scenario
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -110,6 +112,12 @@ def get_holdover() -> HoldoverResponse:
         ),
         sources=SOURCES,
     )
+
+
+@app.get("/api/reach", response_model=ReachResponse)
+def get_reach(level: int = Level) -> ReachResponse:
+    """How far from its radios the sled may sit, and sleds at a hub (TI-036)."""
+    return leveled(reach_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

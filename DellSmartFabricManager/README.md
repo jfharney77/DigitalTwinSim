@@ -45,8 +45,9 @@ integrates with. `DellQuantumX800/`'s subnet manager is the InfiniBand
 relative: it programs the fabric and leaves the data path.
 `DellAutomationStudio/initial_spec.md` (unbuilt) is about drift between a
 running estate and its description, reconciled without editing the
-description; this twin stops at the first faithful build and does not take
-that idea.
+description; this twin does not take that idea. Its default trace stops at
+the first faithful build, and its one later scenario is narrower: see "The
+hand-fix scenario" below.
 
 ```
 backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
@@ -74,6 +75,44 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 Phase order, one step each:
 `racked → blueprint → intent → derive → discover → validate → recable →
 revalidate → deploy → fabric → operate`.
+
+## The hand-fix scenario (TI-053)
+
+`GET /api/intent?scenario=hand-fix-at-night&policy=overwrite|adopt|flag`
+(`overwrite` if no policy is named; `GET /api/scenarios` lists both traces;
+unknown ids are 404, a policy on the first build is 422). In the UI:
+`#scenario=hand-fix-at-night&policy=flag`, with `&step=N` or `&phase=`.
+
+`operating → flap → typed → read → decide → change → push → after`. Leaf 2's
+uplink to spine 1 flaps, an engineer shuts the port from the switch, the
+manager is asked to read the switch, a policy is applied, the time server is
+changed in the intent and pushed. `backend/app/drift.py` is pure and built on
+`derive_config`; its `DriftState` models are separate from `IntentState`, so
+the default trace's zero rules stay strict.
+
+| Policy | Basis | What the push does |
+|---|---|---|
+| `overwrite` | Dell: SFM configuration overrides switch-side changes to managed commands, `shutdown` among them, without warning (user guides 1.0.0, 1.4.1) | removes the typed line; the port flaps again |
+| `adopt` | design choice | the line is in the intent with an owner and a reason; the port stays shut |
+| `flag` | design choice | five switches move, leaf 2 is held; two revisions are live |
+
+The read step follows the 2.2.1 guide's "View switch configuration drift",
+where a person selects two local backups and views the difference. That page
+describes no automatic check or remediation. So `linesDriftKnown` (the last
+reading) lags `linesDrifted` (the switches) until someone asks. Not sourced:
+that the override happens at the next push, that a push re-sends the whole
+configuration, whether releases after 1.4.1 behave the same way, the flap,
+the port, the times and every line. The CLI-command pages and the drift page
+were read through a summarising fetch. The 1.0.0 page is
+<https://www.dell.com/support/manuals/en-ai/smartfabric-manager-for-sonic/sfm-100-user-guide-pub/sonic-cli-commands-managed-by-sfm?guid=guid-e7792c9b-33a0-4609-82e6-cecd473cbbed&lang=en-us>.
+
+This is not the `DellAutomationStudio` spec: one typed line on one switch, not
+reconciliation of a running estate.
+
+`tests/test_drift.py`: lines on a switch equal pushed plus typed at every
+step; known drift lags until the read; `overwrite` removes exactly the typed
+line; `adopt` makes a later derivation reproduce it; `flag` moves the other
+five and lists the held one; the default answer is unchanged.
 
 ## Invariants (`backend/tests/`)
 
@@ -198,9 +237,11 @@ per-switch deployment times.
   downloaded, but its text could not be extracted; nothing is cited from it.
 - The Business Wire copy of the November 17, 2025 press release returned
   403; HPCwire's copy was read instead.
-- The SFM user guide and release notes on Dell's support site were not
-  found by search, which is why the mechanism of cabling validation and the
-  current version number are stated as unknown.
+- The SFM user guide's cabling-validation pages and release notes have not
+  been read, which is why the mechanism of cabling validation and the current
+  version number are stated as unknown. (On 2026-12-12 a few user-guide pages
+  were found and read for the hand-fix scenario; see above.) The au spec
+  sheet PDF returned 403 that day.
 - The spec sheet PDF did not render through the fetch tool; its text was
   extracted from the file directly, so small transcription errors are
   possible. One translated edition reportedly gives SONiC 4.4, not 4.3, as

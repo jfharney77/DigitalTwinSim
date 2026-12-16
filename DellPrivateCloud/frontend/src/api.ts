@@ -8,6 +8,8 @@ import type {
   PlanInputs,
   PlanResponse,
   UseCase,
+  WaveInputs,
+  WaveResponse,
 } from "./types";
 
 const BASE = "/api";
@@ -64,5 +66,22 @@ export async function fetchPlan(inputs?: PlanInputs): Promise<PlanResponse> {
       : undefined,
   );
   if (!r.ok) throw new Error(`plan ${r.status}`);
+  return r.json();
+}
+
+// The wave planner. With no body it is the default plan; with one, the
+// reader's own figures.
+export async function fetchWaves(inputs?: WaveInputs): Promise<WaveResponse> {
+  const r = await apiFetch(
+    url("/waves"),
+    inputs
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(inputs),
+        }
+      : undefined,
+  );
+  if (!r.ok) throw new Error(`waves ${r.status}`);
   return r.json();
 }

@@ -633,3 +633,50 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+/* --- Retirement planner --- */
+.app.dell .retire-card {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.app.dell .retire-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.app.dell .retire-card h4 {
+  margin: 14px 0 4px;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.app.dell .retire-card p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.app.dell .retire-kept td:last-child,
+.app.dell .retire-kept th:last-child {
+  white-space: normal;
+}
+.app.dell .retire-kept td:first-child {
+  min-width: 140px;
+}
+.retire-check {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.retire-check + .btnrow {
+  margin-top: 8px;
+}
+.retire-step {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.retire-step p {
+  margin: 4px 0 0;
+}

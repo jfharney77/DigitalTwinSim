@@ -23,9 +23,9 @@ the hottest rated afternoon is the step with the least margin, and it is
 the longest stage in the trace.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,coldstart,weather,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{BoxView,AnatomyPage,
-           CatalogPage,UseCasePage,WeatherPanel,PowerOnControls,PowerOnCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,WeatherPanel,ColdStartPanel,PowerOnControls,PowerOnCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -65,7 +65,9 @@ Key invariants (enforced in `backend/tests/`):
 - **The host does not start cold** — the SoC is dark until the board
   reaches the start threshold; the heater runs only in `preheat`; heater
   and pump are never on together; the preheat's duration is heat capacity ×
-  rise ÷ power, recomputed in the test.
+  rise ÷ power, recomputed in the test. That duration is the
+  **lossless floor** (1,075 s): it takes no leak from the warmed mass to the
+  shell. See the section on the cold start below.
 - **The loop runs whenever the host draws power** — plate, pump, exchanger
   and outside air are lit on every step where the SoC is.
 - **The hot afternoon is the honest cost** — `hotday` holds the unique max
@@ -92,6 +94,19 @@ Key invariants (enforced in `backend/tests/`):
 - **The tour's signature step `sealed-against-the-weather`** pins the trace
   step labelled "A working day: every watt leaves through the sealed
   shell"; the beat after it pins the longest stage.
+
+## The cold start with a leak (TI-037)
+
+`GET /api/coldstart?leak=&ambient=&heater=` (`app/coldstart.py`, panel under
+the trace, `#scenario=coldstart`) treats the warmed mass as one node leaking
+to the shell through `G` W/K: `C dT/dt = P - G (T - T_air)`. With C = 3600
+J/K, P = 134 W and a 40 K rise the preheat is 1,075 s at G = 0, 1,636 s at 2,
+2,711 s at 3, and never ends at 3.35 W/K (P/rise) or more. The trace keeps
+G = 0. Dell publishes no heater power, warmed mass or internal resistance, so
+C, P and G are estimates (3600 J/K is about 4 kg of aluminium; a trade report
+puts the whole box at about 18 kg and names an "intelligent heater module").
+Dell rates the box to -40 °C, so the real leak is small enough. One node
+ignores the board warming faster than the plate and coolant.
 
 ## The sunlit afternoon (DCI-188)
 

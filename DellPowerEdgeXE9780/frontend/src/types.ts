@@ -70,6 +70,12 @@ export interface NodeAnatomy {
 }
 
 export type PowerOnPhase =
+  // The port-down scenario's own phases (it starts at "ready").
+  | "link-lost"
+  | "aborted"
+  | "rerouted"
+  | "resplit"
+  | "repaired"
   | "off"
   | "standby"
   | "post"
@@ -94,6 +100,24 @@ export interface PowerOnState {
   pcieSlotsUsedForGpuNetworking: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Only on the steps of a failure scenario.
+  deadRegions?: string[];
+  detourPaths?: string[][];
+  sharesOnBusiestPort?: number | null;
+  crossTimeFactor?: number | null;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+}
+
+export interface RepairRow {
+  id: string;
+  part: string;
+  where: string;
+  work: string;
 }
 
 export interface PowerOnResponse {
@@ -103,6 +127,9 @@ export interface PowerOnResponse {
   intro: string;
   // Optional drawing declarations (backend/app/viz.py).
   viz?: Viz | null;
+  // Only on a failure scenario.
+  repairs?: RepairRow[];
+  sources?: SourceLink[];
 }
 
 export interface CatalogOption {

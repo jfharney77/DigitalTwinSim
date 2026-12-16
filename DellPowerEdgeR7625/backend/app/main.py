@@ -4,7 +4,7 @@ narrated tour. All content is static data plus a pure engine: no state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -21,10 +21,26 @@ from .models import (
     Field_,
     Options,
     ServerAnatomy,
+    UpgradeResponse,
+    UpgradeRow,
     UseCase,
 )
-from .rules import CHASSIS, CLASS_IDS, CPUS, DIMM_SIZES_GB, GPU_LABEL, GPUS, PSU_COUNTS, RISER_CONFIGS, SOCKETS
+from .rules import (
+    CHASSIS,
+    CLASS_IDS,
+    CPUS,
+    DEFAULT_BUILD,
+    DIMM_SIZES_GB,
+    GPU_LABEL,
+    GPUS,
+    PSU_COUNTS,
+    RISER_BY_NUMBER,
+    RISER_CONFIGS,
+    RULES,
+    SOCKETS,
+)
 from .tour import TOUR_RESPONSE
+from .upgrade import caveats, dimm_sockets_added, intro, upgrade_from
 from .usecases import USE_CASES
 from .viz import viz_for
 
@@ -96,6 +112,31 @@ def post_build(req: BuildRequest, level: int = Level) -> BuildResponse:
     """The same trace with the build in the body; the page uses this for any
     build but the default, so the static build can answer it under Pyodide."""
     return _build(req, level)
+
+
+@app.get("/api/upgrade", response_model=UpgradeResponse)
+def get_upgrade(level: int = Level, from_: int = Query(DEFAULT_BUILD.riser, alias="from")) -> UpgradeResponse:
+    """What each two-processor riser set keeps, adds and leaves out of one
+    configuration (by default Config 9, Dell's starting order). Parts are
+    matched by their Table 2 names; an unknown config is a 404."""
+    if from_ not in RISER_BY_NUMBER:
+        raise HTTPException(status_code=404, detail="unknown riser configuration; see /api/options")
+    b = DEFAULT_BUILD._replace(riser=from_)
+    table2 = RULES["riser-cpus"]
+    return leveled(
+        UpgradeResponse(
+            from_config=from_,
+            from_risers=RISER_BY_NUMBER[from_].risers,
+            dimm_sockets_added=dimm_sockets_added(b),
+            intro=intro(b),
+            caveats=caveats(),
+            rows=[UpgradeRow(**{k: list(v) if isinstance(v, tuple) else v for k, v in r._asdict().items()})
+                  for r in upgrade_from(b)],
+            source=table2.source,
+            url=table2.url,
+        ),
+        level,
+    )
 
 
 @app.get("/api/options", response_model=Options)

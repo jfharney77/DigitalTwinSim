@@ -4,6 +4,8 @@ export function FabricControls({
   scenarios,
   scenario,
   onScenario,
+  watchdog,
+  onWatchdog,
   speed,
   running,
   done,
@@ -17,6 +19,9 @@ export function FabricControls({
   scenarios: Scenario[];
   scenario: string;
   onScenario: (id: string) => void;
+  // The pause storm's side control: the switches' PFC watchdog.
+  watchdog: boolean;
+  onWatchdog: (on: boolean) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -53,6 +58,16 @@ export function FabricControls({
             {s.summary}
           </div>
         ))}
+      {scenario === "pause-storm" && (
+        <label className="watchdog-toggle">
+          <input
+            type="checkbox"
+            checked={watchdog}
+            onChange={(e) => onWatchdog(e.target.checked)}
+          />
+          PFC watchdog on
+        </label>
+      )}
       <div className="btnrow tw-controls-bar">
         {running ? (
           <button className="primary" onClick={onPause}>

@@ -3,6 +3,7 @@ import type {
   Counterfactual,
   Scenario,
   CatalogCategory,
+  DataCapResponse,
   JitterResponse,
   StreamResponse,
   StackAnatomy,
@@ -70,5 +71,12 @@ export async function fetchCounterfactual(): Promise<Counterfactual> {
 export async function fetchJitter(path: string): Promise<JitterResponse> {
   const r = await apiFetch(url("/jitter") + `&path=${encodeURIComponent(path)}`);
   if (!r.ok) throw new Error(`jitter ${r.status}`);
+  return r.json();
+}
+
+// The default inputs only: the panel recomputes from the answer's rates.
+export async function fetchDataCap(): Promise<DataCapResponse> {
+  const r = await apiFetch(url("/datacap"));
+  if (!r.ok) throw new Error(`datacap ${r.status}`);
   return r.json();
 }

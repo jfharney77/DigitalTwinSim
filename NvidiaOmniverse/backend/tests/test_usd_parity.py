@@ -7,6 +7,8 @@ on 12 December 2026 against usd-core 26.11, where it passed.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 pytest.importorskip("pxr")
@@ -14,6 +16,8 @@ pytest.importorskip("pxr")
 from pxr import Sdf, Usd  # noqa: E402
 
 from app.engine import LAYOUT, ROOT, SIM, resolve, serialize, stage_prims, variant_selections  # noqa: E402
+from app.flatten import FLAT, flatten  # noqa: E402
+from app.flatten import states_on_disk as flatten_states  # noqa: E402
 from app.variants import states_on_disk  # noqa: E402
 
 from .random_stacks import ATTRS, random_disk  # noqa: E402
@@ -76,3 +80,46 @@ def test_random_stacks_read_the_same_in_openusd(tmp_path):
         muted = frozenset(x for x in (SIM, LAYOUT) if rng.random() < 0.2)
         unloaded = frozenset({ROBOT}) if rng.random() < 0.3 else frozenset()
         _compare(random_disk(seed), muted, unloaded, ATTRS, folder, seed)
+
+def _compare_flat(disk, muted, unloaded, folder, label):
+    """OpenUSD's ``Stage.Flatten()`` of the same files, against ``flatten``."""
+    stage, paths = _open(disk, folder)
+    for lid in muted:
+        stage.MuteLayer(Sdf.Layer.Find(paths[lid]).identifier)
+    for path in unloaded:
+        stage.Unload(path)
+    flat = stage.Flatten()
+    theirs = Usd.Stage.Open(flat)
+    ours = flatten(disk, ROOT, muted, unloaded)
+    assert {str(p.GetPath()) for p in theirs.TraverseAll()} == {s.path for s in ours.prims}, label
+    assert not flat.subLayerPaths, label
+    for spec in ours.prims:
+        prim = theirs.GetPrimAtPath(spec.path)
+        assert not prim.HasAuthoredReferences() and not prim.HasAuthoredPayloads(), label
+        assert not prim.GetVariantSets().GetNames(), label
+        got = {a.GetName(): a.Get() for a in prim.GetAuthoredAttributes()}
+        assert set(got) == {name for name, _ in spec.attrs}, (label, spec.path)
+        for name, value in spec.attrs:
+            assert got[name] == value, (label, spec.path, name)
+
+
+def test_flatten_matches_openusd_on_the_handoff(tmp_path):
+    step, disk, _, _, muted = flatten_states()[1]
+    # The main trace's files are kept in the flat reading form; OpenUSD needs
+    # them written as nested .usda.
+    layered = {
+        lid: replace(layer, usda_text=True) for lid, layer in disk.items() if lid != FLAT
+    }
+    _compare_flat(layered, muted, frozenset(), tmp_path, step["phase"])
+
+
+def test_flatten_matches_openusd_on_random_stacks(tmp_path):
+    import random
+
+    rng = random.Random(75)
+    for seed in range(200):
+        folder = tmp_path / str(seed)
+        folder.mkdir()
+        muted = frozenset(x for x in (SIM, LAYOUT) if rng.random() < 0.2)
+        unloaded = frozenset({ROBOT}) if rng.random() < 0.3 else frozenset()
+        _compare_flat(random_disk(seed), muted, unloaded, folder, seed)

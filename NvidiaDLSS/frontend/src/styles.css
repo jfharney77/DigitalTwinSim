@@ -627,3 +627,28 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+/* --- The multiplier ladder under the trace --- */
+.ladder {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.ladder h2 {
+  margin: 0 0 8px;
+}
+.ladder-scenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.app.dell .ladder-scenes button[aria-pressed="true"] {
+  background: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.app.dell .ladder tr.ladder-current td {
+  font-weight: 700;
+}
+.ladder-pointer {
+  margin: 8px 0 0;
+}

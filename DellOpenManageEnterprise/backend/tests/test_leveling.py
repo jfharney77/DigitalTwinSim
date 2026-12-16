@@ -7,6 +7,7 @@ this test file — if you change one, change them all.
 from __future__ import annotations
 
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
+import app.canary  # noqa: F401
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.staleness  # noqa: F401

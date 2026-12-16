@@ -700,3 +700,11 @@ label.field.cfg-row:has(select) .cfg-label { flex: none; }
 .balance-move { color: var(--dell-muted); overflow-wrap: anywhere; }
 .balance-note, .balance-stale { color: var(--dell-muted); }
 .balance-figures { margin: 4px 0 8px; }
+
+/* TI-083: the spares table. */
+.spare-mode { margin: 0; }
+.spares-table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.spares-table th, .spares-table td { padding: 2px 3px; text-align: right; vertical-align: bottom; }
+.spares-table th { font-weight: 600; }
+.spares-table th:first-child, .spares-table td:first-child { text-align: left; }
+.spares-table tr.spares-chosen td { font-weight: 700; }

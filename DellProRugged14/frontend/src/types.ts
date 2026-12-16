@@ -190,3 +190,64 @@ export interface ColdShiftResponse extends ShiftResponse {
   caveats: string[];
   provenance: BuildFact[];
 }
+
+// The spare pool (TI-023), GET or POST /api/pool.
+export interface PoolInputs {
+  laptops: number;
+  shifts: number;
+  bays: number;
+  packs: number;
+  chargeH: number;
+  outdoorW: number;
+  cabW: number;
+}
+
+export interface PoolPack {
+  id: number;
+  where: "laptop" | "shelf" | "queue" | "bay";
+  holder: number | null;
+  percent: number;
+}
+
+export interface PoolFrame {
+  hour: number;
+  onShift: boolean;
+  packs: PoolPack[];
+  darkLaptops: number[];
+}
+
+export interface PoolTracePull {
+  pack: string;
+  atSeconds: number;
+  whLeft: number;
+  socPercent: number;
+}
+
+export interface PoolResponse {
+  inputs: PoolInputs;
+  introTitle: string;
+  intro: string;
+  outcome: "steady" | "on_stock" | "short";
+  verdict: string;
+  assumptions: string[];
+  days: number;
+  shiftHours: number;
+  shiftWh: number;
+  dailyWh: number;
+  fullPacksPerDay: number;
+  bayWhPerDay: number;
+  laptopsPerBay: number;
+  bayBound: number;
+  baysNeededAtLeast: number;
+  minBays: number | null;
+  minPacks: number | null;
+  firstNoFullSeconds: number | null;
+  firstDarkSeconds: number | null;
+  swaps: number;
+  chargeSessions: number;
+  peakPacksChargingOrWaiting: number;
+  cyclesPerPackPerYear: number;
+  unservedWh: number;
+  tracePulls: PoolTracePull[];
+  frames: PoolFrame[];
+}

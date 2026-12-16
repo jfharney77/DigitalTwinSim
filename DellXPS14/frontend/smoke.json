@@ -61,6 +61,25 @@
       }
     },
     {
+      "hash": "#scenario=hot-bag",
+      "name": "hot-bag",
+      "svg": true,
+      "visible": [".phase", ".night-chart", ".night-left"],
+      "text": ["A night in a bag", "Night, hour 1: deep idle", "awake 94.4% of the night", "Lid closed on mains power"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=hot-bag&machine=xps13&deep=0",
+      "name": "hot-bag-xps13-flat",
+      "svg": true,
+      "visible": [".phase", ".night-chart"],
+      "text": ["Flat ", "hibernates after"]
+    },
+    {
       "hash": "#claims",
       "name": "claims",
       "visible": [".claim-ledger"],

@@ -301,7 +301,7 @@ CATALOG: list[CatalogCategory] = [
             "What Dell states about battery, and what the twin leaves out "
             "because no Dell page read for it gives a figure."
         ),
-        limits="The twin models no battery; nothing here feeds the trace",
+        limits="Nothing here feeds the trace; the day planner uses the battery figures",
         region_ids=["case"],
         options=[
             CatalogOption(
@@ -310,27 +310,30 @@ CATALOG: list[CatalogCategory] = [
                 summary="Up to 8 h playback and 5 h talk, earbuds alone.",
                 details=(
                     "Dell gives up to 8 hours of playback and 5 hours of "
-                    "talk for the earbuds alone, and 1 hour of playback from "
-                    "a 5 minute charge in the case. With the case, Dell's "
+                    "talk for the earbuds alone, both with ANC on, and 1 hour "
+                    "of playback from a 5 minute charge in the case. Dell's "
+                    "datasheet, read from a reseller's copy, gives under 2 "
+                    "hours to a full charge. With the case, Dell's "
                     "two documents differ: the User's Guide says up to 32 "
                     "hours of playback and 15 of talk, and the product page "
                     "says up to 33 and 16.5 with ANC on. The case charges by "
                     "USB-C or on a wireless charger. None of this is in the "
-                    "trace."
+                    "trace. The planner on the day page uses the 8 and 5 "
+                    "hours and the quick charge, and assumes linear drain."
                 ),
             ),
             CatalogOption(
                 id="not-published",
                 name="Not published",
-                summary="Codecs, microphone count, full charge time, ANC depth.",
+                summary="Codecs, microphone count, ANC depth.",
                 details=L(
                     novice=(
                         "Some things people often ask about earbuds are not "
                         "on any Dell page read for this twin: which audio "
                         "codecs they use (a codec is the method used to "
                         "squeeze sound into a radio link), how many "
-                        "microphones there are, how long a full charge "
-                        "takes, how much noise the cancelling removes, and "
+                        "microphones there are, how much noise the "
+                        "cancelling removes, and "
                         "which device wins when two connected devices both "
                         "play. The twin gives no number for any of them. "
                         "The last one it models with a rule of its own and "
@@ -338,7 +341,7 @@ CATALOG: list[CatalogCategory] = [
                     ),
                     standard=(
                         "Not found on any Dell page read for this twin: "
-                        "audio codecs, microphone count, full charge time, "
+                        "audio codecs, microphone count, "
                         "ANC attenuation, battery life with ANC off, the "
                         "receiver's radio, behaviour on a ninth pairing, "
                         "and the arbitration order between two connected "
@@ -346,7 +349,7 @@ CATALOG: list[CatalogCategory] = [
                         "modelled and labelled as the twin's."
                     ),
                     expert=(
-                        "Unpublished: codecs, mic count, charge time, ANC "
+                        "Unpublished: codecs, mic count, ANC "
                         "depth, receiver radio, ninth pairing, arbitration."
                     ),
                 ),

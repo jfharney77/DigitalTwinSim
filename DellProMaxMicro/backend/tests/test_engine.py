@@ -14,8 +14,11 @@ from app.engine import (
     SCENARIOS,
     cpu_heat_cap_w,
     internal_power_supplies,
+    job_seconds,
     share,
     simulate,
+    time_cost,
+    value_baseline,
 )
 from twinkit.testing import (
     TraceProfile,
@@ -145,3 +148,62 @@ def test_the_render_lasts_ten_minutes():
 def test_volume_is_computed_from_dell_dimensions():
     assert math.isclose(engine.VOLUME_L, 206 * 79.3 * 178 / 1e6)
     assert 2.90 < engine.VOLUME_L < 2.92
+
+
+# --- watts into seconds --------------------------------------------------------
+
+EXPONENTS = [1 / 3, 0.5, 0.75, 1.0]
+
+
+def cost(name, exponent):
+    return time_cost(TRACES[name], value_baseline(name), exponent)
+
+
+@pytest.mark.parametrize("name", list(SCENARIOS))
+def test_a_run_compared_with_itself_costs_nothing(name):
+    for e in EXPONENTS:
+        assert time_cost(TRACES[name], TRACES[name], e) == {"cpu": 0.0, "gpu": 0.0}
+
+
+def test_the_render_180_processor_cost_at_exponent_one():
+    burst = step("render-280", "burst").cpu_watts
+    got = cost("render-180", 1.0)
+    assert math.isclose(got["cpu"], (burst - 76.0) / 65.0 * 28)
+    assert round(got["cpu"], 1) == 15.3
+    assert got["gpu"] == 0, "a GPU job loses nothing under cpu-first"
+    assert round(cost("render-180", 1 / 3)["cpu"], 1) == 4.0
+    assert got["cpu"] / job_seconds(TRACES["render-180"]) < 0.03
+
+
+def test_gpu_first_moves_the_time_to_the_card():
+    got = cost("render-180-gpu-first", 1.0)
+    assert got["cpu"] == 0 and got["gpu"] > 0
+    both = cost("render-180-proportional", 1.0)
+    assert both["cpu"] > 0 and both["gpu"] > 0
+
+
+def test_ports_loaded_costs_the_card_for_the_whole_job():
+    """59 W for 70 W over all 600 s, made up afterwards at 59 W."""
+    for e in EXPONENTS:
+        assert math.isclose(cost("ports-loaded", e)["gpu"], 600 * ((70 / 59) ** e - 1))
+    assert (round(cost("ports-loaded", 1 / 3)["gpu"]), round(cost("ports-loaded", 1.0)["gpu"])) == (35, 112)
+
+
+def test_on_280w_the_loaded_ports_cost_the_card_nothing():
+    for s in value_baseline("ports-loaded"):
+        if s.phase in ("burst", "sustained"):
+            assert s.gpu_watts == 70.0
+
+
+@pytest.mark.parametrize("name", list(SCENARIOS))
+def test_cost_rises_with_the_exponent_and_is_never_negative(name):
+    for chip in ("cpu", "gpu"):
+        values = [cost(name, e)[chip] for e in EXPONENTS]
+        assert values[0] >= 0 and values == sorted(values)
+    if SCENARIOS[name]["adapter"] == 280.0:
+        assert cost(name, 1.0) == {"cpu": 0.0, "gpu": 0.0}
+
+
+def test_different_workloads_are_not_compared():
+    with pytest.raises(ValueError):
+        time_cost(TRACES["burst-only"], TRACES["render-280"], 1.0)

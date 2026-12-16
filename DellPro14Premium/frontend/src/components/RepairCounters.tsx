@@ -7,6 +7,7 @@ const PHASE_LABEL: Record<RepairPhase, string> = {
   connect: "IT connects out-of-band",
   poweron: "remote power-on",
   consent: "user consent",
+  unlock: "recovery key prompt",
   repair: "repair over KVM",
   reboot: "remote restart",
   handback: "handed back",
@@ -52,12 +53,14 @@ export function RepairCounters({
   stepCount,
   shipRoundTripDays,
   boxed,
+  keyless,
 }: {
   state: RepairState | null;
   stepIndex: number;
   stepCount: number;
   shipRoundTripDays: number;
   boxed: boolean;
+  keyless: boolean;
 }) {
   return (
     <div className="an-panel">
@@ -104,6 +107,22 @@ export function RepairCounters({
         <span>remote screen (KVM) open</span>
         <span>{state ? yesNo(state.kvmSessionOpen) : "—"}</span>
       </div>
+      {state?.driveLocked !== undefined && (
+        <>
+          <div className="stat">
+            <span>encrypted drive</span>
+            <span>{state.driveLocked ? "locked" : "unlocked"}</span>
+          </div>
+          <div className="stat">
+            <span>recovery key</span>
+            <span>
+              {state.recoveryKeySource === "none"
+                ? "none anywhere"
+                : "in the company directory"}
+            </span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>user actions so far</span>
         <span>{state ? state.userActions : 0}</span>
@@ -123,8 +142,10 @@ export function RepairCounters({
       {state && (
         <div className="mini runtime-sum">
           This stretch: {fmtMinutes(state.durationMinutes)} (illustrative).{" "}
-          {boxed
-            ? `The last stretch carries a round trip of about ${shipRoundTripDays} working days; the earlier minutes match the remote repair's so the two line up.`
+          {boxed || (keyless && state.devicesShipped > 0)
+            ? keyless
+              ? `The last stretch carries a round trip of about ${shipRoundTripDays} working days (illustrative).`
+              : `The last stretch carries a round trip of about ${shipRoundTripDays} working days; the earlier minutes match the remote repair's so the two line up.`
             : `The alternative is a round trip of about ${shipRoundTripDays} working days (illustrative).`}
         </div>
       )}
@@ -135,6 +156,8 @@ export function RepairCounters({
         nothing could reach. Out-of-band needs the charger when the host is
         off, and a Wi-Fi network the firmware knows. It does not work over
         the 5G modem.
+        {state?.driveLocked !== undefined &&
+          " On an encrypted drive, reaching the laptop is not enough: a step that needs the drive also needs its recovery key."}
       </div>
     </div>
   );

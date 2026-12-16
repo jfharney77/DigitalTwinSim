@@ -28,7 +28,12 @@ export async function fetchAnatomy(): Promise<CardAnatomy> {
 // The trace, or a failure scenario served from the same endpoint. The
 // default scenario sends no parameter, so that request is unchanged.
 export const DEFAULT_SCENARIO = "fully-seated";
-export const SCENARIO_IDS = [DEFAULT_SCENARIO, "half-seated-connector"];
+export const SCENARIO_IDS = [
+  DEFAULT_SCENARIO,
+  "half-seated-connector",
+  "psu-rides-through",
+  "psu-trip",
+];
 
 export async function fetchPower(
   scenario: string = DEFAULT_SCENARIO,

@@ -141,3 +141,22 @@ host, only for the hosts the twin plays: because the classes compare whole
 gigabytes with the cache rounded to 20, a 54 GB GPU is "compatible" at
 101,712 tokens, and a 31 to 34 GB GPU is "low memory" at 0 tokens. Both are
 pinned in `tests/test_context.py`. No number that existed before changed.
+
+## Failure scenario `probe-too-short` (TI-074, added 2026-12-12)
+
+| Claim | Outcome | Date | URL actually read | What it settles |
+|---|---|---|---|---|
+| NIM Operator default startup probe | confirmed in source | 2026-12-12 | https://github.com/NVIDIA/k8s-nim-operator/blob/4e061ef9486679611b706708e6c05fb35222591c/api/apps/v1alpha1/nimservice_types.go (file downloaded with the GitHub API) | `GetDefaultStartupProbe`: initialDelaySeconds 30, periodSeconds 10, failureThreshold 120, timeoutSeconds 1, successThreshold 1, GET `/v1/health/ready`. |
+| The same, as documented | confirmed | 2026-12-12 | https://docs.nvidia.com/nim/large-language-models/2.1.6/deployment/kubernetes-deployment/nim-operator-deployment.md (summarising fetch) | 120 failures at 10 s, "about 20 minutes". NIMCache pre-downloads model artifacts into persistent storage in a Job before the NIMService starts. |
+| nim-llm Helm chart default startup probe | confirmed from the docs page only | 2026-12-12 | https://docs.nvidia.com/nim/large-language-models/2.1.6/deployment/kubernetes-deployment/helm-k8s.md (summarising fetch) | periodSeconds 30, failureThreshold 120, about one hour plus the initial delay. The page states no initial delay figure. The chart's own values.yaml (NGC) was not opened. |
+| Startup budget is failureThreshold x periodSeconds; the container is killed and restarted per restartPolicy | confirmed | 2026-12-12 | https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/ | The page's own example is 30 x 10 = 300 s. |
+| An emptyDir outlives a container restart | confirmed | 2026-12-12 | https://kubernetes.io/docs/reference/storage/volume-types/ | So the scenario's lost cache is the container's own filesystem, not an emptyDir. |
+| Whether an interrupted NIM download resumes | not found | 2026-12-12 | https://docs.nvidia.com/nim/large-language-models/2.1.6/deployment/model-download.md (summarising fetch) | No statement on resume, partial files or retries. A web search found no official one. Both behaviours are offered and labelled assumptions. |
+
+NIM's defaults pass both of the twin's cold starts (279 s and 534 s), so the
+300 s budget is one an operator writes by overriding them, and the scenario
+says so. The budget in the twin leaves initialDelaySeconds out, and the
+restart back-off Kubernetes applies is not on the clock. The 1 Gb/s link, the
+30 and 60 GB profiles and the load rate are illustrative, so the thresholds
+(28 and 54 periods of 10 s) are too. Real weights are several files; the twin
+treats a profile as one download.

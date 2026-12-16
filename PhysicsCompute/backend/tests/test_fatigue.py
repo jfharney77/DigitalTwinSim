@@ -246,27 +246,27 @@ def test_checkpoint_scenarios_say_what_their_narration_says():
     assert round(s10.wear_ref_cycles_per_day) == 93
     liquid = ten.model_copy(update={"config": XE9712_FULL})
     trace_l, _, s_l = simulate(liquid)
-    assert round(fatigue_ledgers(liquid, trace_l)[0].max_range_k) == 26
-    assert round(max(s.gpu_temp_hot_c for s in trace_l)) == 62
-    assert round(s_l.wear_ref_cycles_per_day) == 12
-    assert round(s10.wear_ref_cycles_per_day / s_l.wear_ref_cycles_per_day, 1) == 7.6
+    assert round(fatigue_ledgers(liquid, trace_l)[0].max_range_k) == 24
+    assert round(max(s.gpu_temp_hot_c for s in trace_l)) == 56
+    assert round(s_l.wear_ref_cycles_per_day, 1) == 8.5
+    assert round(s10.wear_ref_cycles_per_day / s_l.wear_ref_cycles_per_day, 1) == 10.9
     snpb = _wear(ten.model_copy(update={"solder": "snpb"})) / _wear(liquid.model_copy(update={"solder": "snpb"}))
-    assert round(snpb, 1) == 4.1
+    assert round(snpb, 1) == 5.3
     s30 = simulate(thirty)[2]
     assert round(s30.wear_ref_cycles_per_day) == 34
     assert round(s10.wear_ref_cycles_per_day / s30.wear_ref_cycles_per_day, 1) == 2.7
 
 
 def test_air_against_liquid_on_the_same_checkpointed_job():
-    """Spec acceptance asked for 10x to 40x. The twin gives 7.6x (SAC)
-    because its liquid swing includes the loop: when all 72 GPUs pause the
-    return water cools too, so the GPU swings 26 K, not the 16 K of the cold
-    plate alone (MODEL.md 2.6). The parameter set moves the ratio."""
+    """Spec acceptance asked for 10x to 40x. With the trays fed in parallel
+    the twin gives 10.9x (SAC): a tray's GPU swings 24 K, most of it the cold
+    plate's and the rest the tray's own warming water (MODEL.md 2.6). The
+    parameter set moves the ratio."""
     ten = _guided("checkpoint-every-10-min")
     liquid = ten.model_copy(update={"config": XE9712_FULL})
     sac = _wear(ten) / _wear(liquid)
     snpb = _wear(ten.model_copy(update={"solder": "snpb"})) / _wear(liquid.model_copy(update={"solder": "snpb"}))
-    assert 5 < sac < 10
+    assert 10 < sac < 40
     assert snpb < sac - 1
 
 

@@ -700,3 +700,11 @@ select:hover {
 .inputs-silent { font-style: italic; }
 /* DCI-132: estimates badged where the sensor's numbers appear. */
 .badge-estimate { font-style: italic; }
+
+/* TI-032: the HDR window curve under the zone grid. */
+.hdr-window { margin: 0.5rem 0; max-width: 34rem; }
+.hdr-window figcaption { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+.hdr-window svg { display: block; width: 100%; height: auto; }
+.hdr-window text { font-size: 9px; fill: currentColor; }
+.hdr-window-curve { fill: none; stroke: #0076ce; stroke-width: 2; }
+.hdr-window-now { fill: currentColor; }

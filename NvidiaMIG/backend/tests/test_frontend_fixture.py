@@ -17,7 +17,7 @@ from pathlib import Path
 
 from app.anatomy import ANATOMY
 from app.engine import GPU_UNITS, SIZES, UNITS_PER_SLICE, simulate
-from app.scenarios import simulate_uncontained_error
+from app.scenarios import simulate_shared_power_cap, simulate_uncontained_error
 
 FIXTURE = (
     Path(__file__).resolve().parents[2]
@@ -34,9 +34,13 @@ FIELDS = (
 )
 
 
-def _trim(trace) -> list[dict]:
+#: Only the shared-power-cap steps have these.
+POWER_FIELDS = ("clock_factor", "lost_units")
+
+
+def _trim(trace, fields=FIELDS) -> list[dict]:
     return [
-        {k: v for k, v in s.model_dump(by_alias=True, include=set(FIELDS)).items()}
+        {k: v for k, v in s.model_dump(by_alias=True, include=set(fields)).items()}
         for s in trace
     ]
 
@@ -58,6 +62,7 @@ def build() -> dict:
         "bandRight": [lanes[k] for k in sorted(lanes)],
         "default": _trim(simulate()),
         "uncontained": _trim(simulate_uncontained_error()),
+        "power": _trim(simulate_shared_power_cap(), FIELDS + POWER_FIELDS),
     }
 
 

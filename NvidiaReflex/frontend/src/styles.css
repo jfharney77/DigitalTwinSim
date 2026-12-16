@@ -866,3 +866,12 @@ select:hover {
   width: 22px;
   height: 5px;
 }
+
+/* Refresh-ceiling scenario: the cap table under the map. */
+.ceiling-panel {
+  margin-top: 14px;
+}
+
+.ceiling-scroll {
+  overflow-x: auto;
+}

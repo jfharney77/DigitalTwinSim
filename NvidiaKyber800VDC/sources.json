@@ -25,22 +25,28 @@
   "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/7rj0u54stc41tk6s57dbs2p0qdte5874.pdf",
   "label": "NVIDIA white paper: 800 VDC Architecture, Industry Alignment and Execution (Huntington and Tu, 2026; linked from NVIDIA's August 11, 2026 post)",
   "publisher": "dam-cdn.nvd.orangelogic.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "DC fault protection: MCCB clearing up to about 20 ms at the 125 A branch; solid-state breakers sub-millisecond and long term; current limiting at DC sources"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/fault_presets.py"
   ]
  },
  {
   "url": "https://dam-cdn.nvd.orangelogic.com/AssetLink/qq0vy0u48xfr0c81i2m1781pwea64n8v.pdf",
   "label": "NVIDIA white paper: 800 VDC Architecture for Next-Generation AI Infrastructure (Huntington and Tu, October 2025)",
   "publisher": "dam-cdn.nvd.orangelogic.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A solid-state breaker on each feeder busduct; fuses on both inputs of the in-rack DC/DC (October 2025)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py",
+   "backend/app/fault_presets.py",
    "backend/app/scenarios.py"
   ]
  },

@@ -25,6 +25,14 @@ Trace endpoint: `GET /api/order` (9 steps). Also `/api/anatomy`, `/api/catalog`,
 
 Beside the trace the response carries `builds` (the four pinned builds in both chassis), `parts` (every part's own line in each chassis with its table), `regionLines` (the map's rings), `altitudeCase` and `openQuestions`. The map's chassis toggle redraws the same parts' lines for the other chassis; it does not change the order.
 
+## One supply fails (`#scenario=psu-fail`, TI-035)
+
+`GET /api/order?scenario=psu-fail` orders a fifth build, `edge2` (Gold 6421N with the standard heat sink, 4 x 64 GB, a PSU pair, no drives, no GPU, no BOSS-N1 because the front tables do not list it). Dell's matrix gives it 55 °C with two supplies and 50 °C with one, in both chassis. The cabinet warms to 52 °C, PSU 2 fails and the server stays up; `partsRunningAboveTheirLine` is 1, naming the supply configuration, until the cabinet is cooled to 50 °C. The supply is then replaced, the line returns to 55 °C and the cabinet goes back to 52 °C.
+
+The default answer is unchanged: `edge2`, `ceilingNowC`, `serverUp`, `failedSupply`, `partsAboveTheirLine` and `supplyRows` appear only under the scenario. `ceilingC` stays the line as ordered; `ceilingNowC` is the line with the supplies working on that step. `simulate(..., psu_state="fail")` runs for every build, and at 50 °C or below the failure changes no count (`tests/test_psu_fail.py`).
+
+Above the line means outside Dell's table, not a predicted failure. What iDRAC or firmware does there is unpublished and the twin claims nothing. The 52 °C is illustrative. Replacing the supply with the server running is an assumption: the XR5610 removal procedure was not read. The PSU rule was re-read on 2026-12-12, again through a summarising fetch and not cell by cell.
+
 ## The rules (`backend/app/rules.py`, on `twinkit.restrictions`)
 
 - `FRONT` and `REAR` are two `Matrix` values, one per chassis; every cell names its table (ISM Tables 1 to 6).
@@ -71,6 +79,6 @@ Beside the trace the response carries `builds` (the four pinned builds in both c
 - The spec's inference build ("the same plus two L4") would also carry the SAS SSDs, which hold the front chassis to 45 °C, making the orientation cost 5 °C with different parts binding. The twin pins that as `inference-sas` and pins the spec's 10 °C on an inference build with no front drives.
 - The spec cited Tables 37 to 42 of the Technical Guide; the cells here are from the manual's Tables 1 to 6 on Dell's web page.
 - No airflow arrows on the map: no page read states the airflow direction of either chassis (the PSU list has normal- and reverse-airflow units, which is all the twin says).
-- Trace endpoint is `GET /api/order` with the default order only. Other builds and chassis are answered in the response's `builds` and `parts` tables, and by `simulate(chassis, build_id, altitude_m)` in tests.
+- Trace endpoint is `GET /api/order` with the default order, plus `?scenario=psu-fail`. Other builds and chassis are answered in the response's `builds` and `parts` tables, and by `simulate(chassis, build_id, altitude_m)` in tests.
 
 No photographs: none are licensed.

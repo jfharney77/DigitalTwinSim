@@ -7,12 +7,28 @@ from __future__ import annotations
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
-from .anatomy import ANATOMY, POPULATE_INTRO, POPULATE_INTRO_TITLE
+from .anatomy import (
+    ANATOMY,
+    POPULATE_INTRO,
+    POPULATE_INTRO_TITLE,
+    ROOFLINE_ESTIMATE_NOTE,
+    ROOFLINE_TEXT,
+    ROOFLINE_TITLE,
+)
 from .catalog import CATALOG
 from .engine import simulate
-from .memory import ESTIMATE_VALUES, ESTIMATES, table
+from .memory import ESTIMATE_VALUES, ESTIMATES, ETA, TRIAD_FLOP_PER_BYTE, rooflines, table
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, EstimateRow, PopulateResponse, ServerAnatomy, TableRow, UseCase
+from .models import (
+    CatalogCategory,
+    EstimateRow,
+    PopulateResponse,
+    Roofline,
+    RoofLine,
+    ServerAnatomy,
+    TableRow,
+    UseCase,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -38,8 +54,20 @@ def get_memory(level: int = Level) -> PopulateResponse:
             estimates=_estimates(),
             intro_title=POPULATE_INTRO_TITLE,
             intro=POPULATE_INTRO,
+            roofline=_roofline(),
         ),
         level,
+    )
+
+
+def _roofline() -> Roofline:
+    return Roofline(
+        title=ROOFLINE_TITLE,
+        text=ROOFLINE_TEXT,
+        estimate_note=ROOFLINE_ESTIMATE_NOTE,
+        triad_flop_per_byte=round(TRIAD_FLOP_PER_BYTE, 4),
+        eta=ETA,
+        roofs=[RoofLine(**r._asdict()) for r in rooflines()],
     )
 
 

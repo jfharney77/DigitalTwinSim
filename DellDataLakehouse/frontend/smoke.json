@@ -41,6 +41,25 @@
       }
     },
     {
+      "hash": "#exchange",
+      "name": "exchange",
+      "svg": true,
+      "visible": [
+        ".xc-panel .xc-join table",
+        ".xc-stat"
+      ],
+      "text": [
+        "What the join moves between the 4 workers",
+        "52.59 GB",
+        "The join happens at the engine"
+      ],
+      "play": {
+        "click": ".xc-customers label:has-text('Broadcast')",
+        "watch": ".xc-between",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=pushdown",
       "name": "phase-pushdown",
       "svg": true,

@@ -26,11 +26,33 @@ scripts/dev.sh DellPowerEdgeR360        # backend :8127, frontend :5300
 `GET /api/options` lists every field and choice. Any build but the default is
 sent as `POST /api/closet` (the static build answers it under Pyodide);
 `#build=<cpu>/<slot>/<gpu>/<card>/<psus>/<psuType>/<outletV>/<altitudeM>/<slopes>`
-opens the page on a build. An unknown id is a 404. The four use cases are
-DCI-102's guided lessons: `the-closet-in-july`, `the-120-volt-outlet`,
-`the-ac-trips-at-noon`, `mile-high`.
+opens the page on a build. An unknown id is a 404. The first four use cases
+are DCI-102's guided lessons: `the-closet-in-july`, `the-120-volt-outlet`,
+`the-ac-trips-at-noon`, `mile-high`; the fifth, `keep-the-door-open`, is
+TI-096's.
 
 Tour signature step: `the-room-takes-the-parts` (trace step 1, the rules step).
+
+## What buys the closet time: `GET /api/levers` (and `POST`)
+
+The panel under the closet curve (TI-096). It takes the build fields plus
+`itWatts` (100 to 500 W left running) and `ua` (15 to 120 W/K) and answers the
+hours until the ceiling is passed for each lever alone: the refused parts
+swapped, load shed, ventilation; then both sliders together. It also gives the
+conductance that never crosses, `UA = P / (T_lim - T_building)`, and the air
+that supplies the excess over the walls, `(UA - 15) / (rho c_p)`. The trace
+does not use it.
+
+| Default build, 500 W | Result |
+|---|---|
+| As built, to 35 °C | 1.83 h |
+| Parts swapped, to 45 °C | 4.55 h |
+| Never past 35 °C | 45.5 W/K, about 25 L/s (53.5 CFM) |
+| Never past 45 °C | 23.8 W/K, about 7 L/s |
+| Ventilation alone matches the swap | 42.8 W/K |
+
+So ventilation buys more time than the part swap only above 42.8 W/K; a little
+air buys less than changing the parts.
 
 ## Invariants (pinned in `backend/tests/`)
 
@@ -44,6 +66,8 @@ Tour signature step: `the-room-takes-the-parts` (trace step 1, the rules step).
 - The 700 W Titanium is refused on 120 V and accepted on 230 V.
 - The closet's simulated crossing of every ceiling is within one 5-minute tick
   of the closed form `t = -(C/UA) ln(1 - (T_lim - T0)/(P/UA))`.
+- At the conductance the levers return, the ceiling is never crossed; 1%
+  below it, it is. Shedding load never shortens any time.
 - Headroom is the build's ceiling minus the closet on every step; the closet
   never cools and never passes where it settles.
 - Pure engine, rules and room (AST-checked), deterministic, every route pinned
@@ -69,6 +93,12 @@ Tour signature step: `the-room-takes-the-parts` (trace step 1, the rules step).
 500 W of IT, a 24 °C building, starting at 24 °C), DCI-102's worked example.
 Dell publishes no R360 draw. The lesson (which ceiling is crossed first, and
 how much later a higher class is crossed) holds for any load.
+
+**Assumed for the levers:** rho c_p of 1,206 J/(m3 K) (textbook dry air;
+density from Wikipedia, read 2026-12-12), scaled by standard-atmosphere
+pressure at altitude. The airflow is arithmetic, not ventilation guidance or a
+code requirement; no local guidance was read. The slider's 100 W floor is not
+the server's share, which nobody publishes.
 
 **Not read (HTTP 403 to automated readers):** the R360 Technical Guide Rev.
 A03 and the spec sheet. DCI-102 quotes the guide as giving A3 a slope of 1 °C

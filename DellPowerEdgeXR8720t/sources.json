@@ -36,6 +36,20 @@
   ]
  },
  {
+  "url": "https://csmedia.corning.com/media/worldwide/coc/documents/Fiber/product-information-sheets/PI-1424-AEN.pdf",
+  "label": "Corning SMF-28 Ultra product information",
+  "publisher": "csmedia.corning.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Effective group index 1.4676 at 1310 nm and 1.4682 at 1550 nm, hence about 4.9 us per km (TI-036); the sheet itself could not be fetched"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/reach.py"
+  ]
+ },
+ {
   "url": "https://intel.com/content/www/us/en/newsroom/news/intel-xeon-6-soc-enables-single-server-footprint.html",
   "label": null,
   "publisher": "intel.com",
@@ -77,6 +91,20 @@
   "supports": [],
   "citedIn": [
    "README.md"
+  ]
+ },
+ {
+  "url": "https://www.cpri.info/downloads/Requirements_for_the_eCPRI_Transport_Network_V1_2_2018_06_25.pdf",
+  "label": "Requirements for the eCPRI Transport Network V1.2 (2018-06-25), section 4.1 and Table 1A",
+  "publisher": "cpri.info",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Latency classes High25/100/200/500 are maximum one-way frame delays of 25/100/200/500 us, including fibre propagation and switching delay (TI-036)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/reach.py"
   ]
  },
  {
@@ -171,6 +199,20 @@
   "citedIn": [
    "backend/app/anatomy.py",
    "backend/app/holdover.py"
+  ]
+ },
+ {
+  "url": "https://www.slideshare.net/slideshow/low-latency-for-dci-and-mobile-applications/180675082",
+  "label": "ADVA: Low latency for DCI and mobile applications (2019)",
+  "publisher": "slideshare.net",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A few us per network element; 5 us per km of fibre; the estimate behind the twin's 3 us per switch (TI-036)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/reach.py"
   ]
  },
  {

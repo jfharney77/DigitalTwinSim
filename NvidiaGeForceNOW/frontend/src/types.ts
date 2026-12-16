@@ -259,3 +259,33 @@ export interface JitterResponse {
   trace: StreamState[];
   arithmetic: Arithmetic;
 }
+
+// GET /api/datacap (TI-073): the month's data by stream rung against a cap.
+export interface DataCapRung {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+  fps: number;
+  bitrateMbps: number;
+  gbPerHour: number;
+  monthGb: number;
+  totalGb: number;
+  hoursToCap: number;
+  fitsCap: boolean;
+  requiredMbps: number | null;
+  requiredGbPerHour: number | null;
+  requiredMonthGb: number | null;
+}
+
+export interface DataCapResponse {
+  hours: number;
+  capGb: number;
+  otherGb: number;
+  allowanceHours: number;
+  rolloverHours: number;
+  rows: DataCapRung[];
+  binding: string | null;
+  note: string;
+  sources: { label: string; url: string }[];
+}

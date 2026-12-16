@@ -170,7 +170,11 @@ class SimState(CamelModel):
     capacity_vms: int
     headroom_pct: float
     exposure: bool                    # a failure now would lose service
-    exposure_days_cum: int = 0        # days the exposure flag has stood so far
+    # Days exposed so far, per average site: whole days at one site; across
+    # sites a day counts for the share of sites exposed on it.
+    exposure_days_cum: int | float = 0
+    # Sites exposed today; present only when the fleet has more than one.
+    exposed_sites: int | None = None
     # Private Cloud: workload deployments charged to the ledger.
     workloads_deployed: int = 0
     deploy_hours_cum: float = 0.0
@@ -196,7 +200,7 @@ class SimState(CamelModel):
 
     @model_serializer(mode="wrap")
     def _omit_rollout_series(self, handler: SerializerFunctionWrapHandler):
-        return _omit_none(handler(self), _ROLLOUT_FIELDS)
+        return _omit_none(handler(self), _ROLLOUT_FIELDS + ("exposedSites", "exposed_sites"))
 
 
 class LogEntry(CamelModel):
@@ -211,7 +215,7 @@ class Summary(CamelModel):
     outage_minutes: float
     truck_rolls: int
     faults: int
-    exposure_days: int = 0
+    exposure_days: int | float = 0    # per average site
     workloads_deployed: int = 0
     deploy_hours: float = 0.0
     final_version_current_pct: float

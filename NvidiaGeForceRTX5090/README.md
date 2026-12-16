@@ -17,7 +17,9 @@ adapter) to say what the supply and cable are good for: 600, 450, 300 or 150 W, 
 
 The idea is carried three ways:
 
-- **Hero counter** `wattsDrawnAboveSensedLimit`, which exists to be 0. It is
+- **Hero counter** `wattsDrawnAboveSensedLimit`, shown as "sustained watts
+  above the sensed limit", which exists to be 0. The limit is a one-second
+  average. It is
   `max(0, connector − limit in force)`, constrained to 0 in the wire model
   and computed positive for a card that ignores a smaller sense code.
 - **Geometry**: one cable spans six identical 12 V pins and two shorter
@@ -137,7 +139,7 @@ table's uneven case is outside the guide's contact limit (under 6 mΩ); the
 - **"575 W" is NVIDIA's rating, not a ceiling reviewers observe.** Published
   whole-card averages run from about 560 W to a little over 600 W by
   workload, with millisecond excursions far higher. The trace plays NVIDIA's
-  figure and does not model excursions; the copy says so.
+  figure; the two supply scenarios below model one excursion.
 - **A smaller sense code is honoured in practice.** ComputerBase's tests of
   two partner cards on three of four 8-pin leads found a 450 W cap. That is
   not confirmed for the Founders Edition.
@@ -271,6 +273,29 @@ Looked at and declined (also under `declined` in `images.json`):
 
 - "Nvidia RTX 5080 5090 FE PCB.png": A frame from a CC BY YouTube review (licence reviewed on Commons) that shows cut-out pictures of the Founders Edition boards on a white card. Nothing on the page establishes that the board pictures inside the frame are the channel's own photographs and not NVIDIA press material, which the channel's licence could not cover.
 - "RTX 5090 - duża wydajność dużym kosztem (2160p 30fps VP9 LQ-96kbit AAC)-00.00.38.268.png": A frame of a Founders Edition card from a YouTube video said to be CC BY 3.0, but the file is still in Commons' 'License review needed' category: no reviewer has confirmed the video carried that licence. The same holds for the other frames from this video.
+
+## The peak on the supply: `psu-rides-through` and `psu-trip`
+
+`GET /api/power?scenario=psu-rides-through` or `psu-trip` (`app/psu.py`, pure)
+plays the trace to full power, then one `peak` step of 1,000 µs with the card
+at 900 W (888 W through the connector, 563 W as a one-second average), then
+`ride` or `trip`. The two differ only in the supply, both rated 950 W (the
+next 50 W step above the 925 W average): one follows Intel's excursion table
+(1,710 W for 1 ms), one is an assumed older unit that trips above 130%
+(1,235 W) and so switches off at 1,250 W, by 15 W. A 1,000 W older unit rides
+through on the same estimates. The response carries `psuTable`, five ratings
+against both kinds.
+
+- Sourced: the excursion tables and the one-second definition of sustained
+  power (Intel's ATX 3.1 guide, Tables 3-1 and 3-3, re-read 2026-12-12);
+  900 W (Igor's Lab, read 2026-11-25; the site answered 403 on 2026-12-12) and
+  the 901 W / 738 W bins (SlashGear, read 2026-12-12).
+- Estimated or assumed: 250 W processor, 100 W rest, their landing on the same
+  millisecond as the card's peak, the older unit and its 130% trip, the 1 ms
+  length, and that a compliant supply trips just outside its table (the guide
+  says what must be ridden through, not where a unit trips).
+- The sum is a bad case. SlashGear reports a reviewer's whole-system peak of
+  856 W.
 
 ## Failure scenario: `half-seated-connector`
 

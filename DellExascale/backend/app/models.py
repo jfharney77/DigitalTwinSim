@@ -132,8 +132,14 @@ class DataState(CamelModel):
     layout_held: bool = False
     # Illustrative wall-clock seconds since the job attached.
     elapsed_seconds: int
-    # UI dwell ticks; long stages (the checkpoint burst) get more.
+    # UI dwell ticks: how long the page holds the step on screen. Not seconds.
     cycle_cost: int = 1
+    # Set on the checkpoint step only. The state written, in decimal TB; the
+    # seconds the step lasts (the write rounded up, plus a commit allowance);
+    # and a much narrower write rate to compare against.
+    checkpoint_tb: float | None = None
+    checkpoint_seconds: int | None = None
+    checkpoint_compare_gbps: int | None = None
 
 
 class DataResponse(CamelModel):

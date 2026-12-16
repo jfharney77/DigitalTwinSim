@@ -43,6 +43,8 @@ FabricPhase = Literal[
     "pod",       # a Ports on Demand kit enables ports 9-16; the port lights
     "io2",       # seven hosts, two paths each
     "unitfail",  # switch A's power-and-fan unit fails: switch A stops
+    "hostdown",  # half-zoned scenario only: one host has no path at all
+    "zonefix",   # half-zoned scenario only: the missing zone is added on B
     "failover",  # multipathing carries every host on its fabric-B path
     "steady",    # the unit replaced, switch A back, two paths again
 ]
@@ -178,6 +180,42 @@ class FabricResponse(CamelModel):
     arithmetic: Arithmetic
     intro_title: str = ""
     intro: str = ""
+
+
+# One fabric's cell of the path check: a working path, a zoned path whose
+# switch is down, or nothing usable (no zone, or the port is not online).
+PathStatus = Literal["path", "switch-down", "none"]
+
+
+class PathCheck(CamelModel):
+    """One row of the path check table: one host, one cell per fabric."""
+
+    host: str
+    fabric_a: PathStatus
+    fabric_b: PathStatus
+
+
+class ScenarioState(FabricState):
+    """A step of a failure scenario: the trace step plus what each switch's
+    own zone database holds, whether or not that switch is running."""
+
+    zones_configured_a: int = Field(ge=0)
+    zones_configured_b: int = Field(ge=0)
+    path_checks: list[PathCheck]
+
+
+class ScenarioResponse(FabricResponse):
+    trace: list[ScenarioState]
+    scenario: str
+
+
+class ScenarioInfo(CamelModel):
+    """One scenario of ``/api/fabric``. The counts are read off its own run."""
+
+    id: str
+    title: str
+    summary: str
+    hosts_without_a_path_at_unit_failure: int = Field(ge=0)
 
 
 class CatalogOption(CamelModel):

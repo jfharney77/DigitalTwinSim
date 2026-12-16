@@ -72,6 +72,29 @@
       ]
     },
     {
+      "hash": "#upgrade",
+      "name": "upgrade",
+      "svg": true,
+      "visible": [
+        ".up-scatter",
+        ".up-drawing",
+        ".up-table"
+      ],
+      "text": [
+        "Upgrade the memory: keep the DIMMs or pull them",
+        "builds that hold at least 1,024 GB",
+        "16 × 64 GB",
+        "256.0 GB/s",
+        "12 × 96 GB",
+        "kept modules may have to move"
+      ],
+      "play": {
+        "click": "button:text-is('12 × 96 GB')",
+        "watch": ".up-chosen",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

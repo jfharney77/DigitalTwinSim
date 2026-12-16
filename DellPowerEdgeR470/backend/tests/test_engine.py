@@ -103,16 +103,85 @@ def test_headroom_is_limit_minus_tdp():
             assert v.headroom_w == 0
 
 
-def test_a_rule_that_refuses_always_has_a_table():
+def _sweep():
     for c in CPUS:
         for g in CAGES:
             for fan in ("std", "hpr-silver"):
                 for hs in ("extended", "remote"):
                     for amb in ("A2", "A3", "A4"):
-                        v = validate(Config(c.model, g.id, fan, hs, amb))
-                        assert v.table and v.reason
-                        if v.status == "not_supported":
-                            assert v.rule in {"heatsink", "fan", "ambient"}
+                        yield (c.model, g.id, fan, hs, amb)
+
+
+def test_a_rule_that_refuses_always_has_a_table():
+    for base in _sweep():
+        for dimm in (64, 128):
+            for gpu in (False, True):
+                for psus in (1, 2):
+                    v = validate(Config(*base, dimm, gpu, psus))
+                    assert v.table and v.reason
+                    if v.status == "not_supported":
+                        assert v.rule in {"heatsink", "fan", "ambient", "memory", "gpu", "psu"}
+                    if v.limit_w:
+                        assert v.headroom_w == v.limit_w - v.tdp_w
+                    else:
+                        assert v.headroom_w == 0
+
+
+# -- the warm-room conditions -------------------------------------------------
+
+@pytest.mark.parametrize("field, value, rule", [
+    ("dimm_gb", 128, "memory"), ("dimm_gb", 256, "memory"), ("gpu", True, "gpu"), ("psus", 1, "psu"),
+])
+@pytest.mark.parametrize("ambient", ["A3", "A4"])
+def test_each_warm_room_condition_refuses_and_names_its_rule(ambient, field, value, rule):
+    ok = Config("6505P", "e3s-8", ambient=ambient)
+    assert validate(ok).status == "supported"
+    v = validate(ok._replace(**{field: value}))
+    assert (v.status, v.rule, v.limit_w, v.headroom_w) == ("not_supported", rule, 0, 0)
+    assert v.table == f"R470 ISM, Thermal air restrictions: ASHRAE {ambient} (summarised read)"
+    assert v.conditions == []
+
+
+def test_the_processor_limit_is_named_before_the_conditions():
+    v = validate(Config("6730P", "e3s-8", "hpr-silver", ambient="A3", dimm_gb=256, gpu=True, psus=1))
+    assert v.rule == "ambient"
+
+
+def test_the_three_fields_change_no_verdict_at_35_c():
+    for base in _sweep():
+        if base[4] != "A2":
+            continue
+        a = validate(Config(*base))
+        for extra in ((256, False, 2), (64, True, 2), (64, False, 1), (256, True, 1)):
+            b = validate(Config(*base, *extra))
+            assert (a.status, a.rule, a.limit_w) == (b.status, b.rule, b.limit_w)
+            assert b.conditions == []
+
+
+def test_adding_a_condition_never_turns_a_refusal_into_support():
+    for base in _sweep():
+        if validate(Config(*base)).status != "supported":
+            for extra in ((128, False, 2), (64, True, 2), (64, False, 1)):
+                assert validate(Config(*base, *extra)).status != "supported"
+
+
+def test_no_warm_supported_reason_claims_every_rule_without_listing_them():
+    for base in _sweep():
+        v = validate(Config(*base))
+        if base[4] != "A2" and v.status == "supported":
+            assert len(v.conditions) == 3 and all(c in v.reason for c in v.conditions)
+            assert "read through a summary" in v.reason
+            assert ("BOSS-N1" in v.reason) == (base[4] == "A4")
+
+
+def test_a_gpu_at_35_c_is_not_said_to_be_judged():
+    assert "non-GPU" in validate(Config("6505P", "e3s-8", gpu=True)).reason
+
+
+@pytest.mark.parametrize("extra", [{"psus": 0}, {"psus": 3}, {"dimm_gb": 0}])
+def test_impossible_memory_or_supply_is_refused(extra):
+    with pytest.raises(ValueError):
+        validate(Config("6505P", "e3s-8", **extra))
 
 
 def test_hpr_and_remote_never_make_a_supported_build_worse():
@@ -150,7 +219,7 @@ def test_signature_step_only_the_cage_changes():
     assert (a.verdict.headroom_w, b.verdict.headroom_w) == (0, -25)
 
 
-PINNED = "d468c7cee93d37f654037cd1d7ffe01d34fd4f679bf59bd27e5b1d5caba6e901"
+PINNED = "46c0266d6fe2eb84fa61e91ba18aabbb0fad91b296066165e3a8e1f156b60efa"
 
 
 def test_pinned_digest():
@@ -160,3 +229,22 @@ def test_pinned_digest():
     if PINNED is None:
         print(digest)
     assert PINNED is None or digest == PINNED
+
+
+# -- the API ------------------------------------------------------------------
+
+def test_both_validate_routes_take_the_warm_room_fields():
+    from fastapi.testclient import TestClient
+
+    from app.main import app as api
+
+    client = TestClient(api)
+    got = client.get("/api/validate?cpu=6521P&ambient=A3&dimm_gb=256").json()
+    assert (got["status"], got["rule"]) == ("not_supported", "memory")
+    for body, rule in (({"gpu": True}, "gpu"), ({"psus": 1}, "psu"), ({"dimmGb": 128}, "memory")):
+        v = client.post("/api/validate", json={"cpu": "6521P", "ambient": "A3", **body}).json()
+        assert (v["status"], v["rule"]) == ("not_supported", rule)
+    assert client.post("/api/validate", json={"psus": 3}).status_code == 422
+    assert client.post("/api/validate", json={"ambient": "A9"}).status_code == 422
+    options = client.get("/api/options").json()
+    assert len(options["cpus"]) == 24 and len(options["cages"]) == 5 and 128 in options["dimmGb"]

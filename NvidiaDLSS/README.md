@@ -97,6 +97,32 @@ Phase order: `native → render → upscale → generate → pace → display �
 | 7 | cost | the cost: 737.5 + 61.95 + 195.88 + 4.67 ms, 1,054 MB | 59 | 236 | 1/16 | 59 Hz | 12.712 ms |
 | 8 | shift | heavier scene; Dynamic MFG shifts to 6X | 38 | 228 | 1/24 | 38 Hz | 21.93 ms |
 
+### The multiplier ladder
+
+`GET /api/pixels` also carries `multipliers` (`engine.ladder_table`), shown as a
+table under the trace with a picker over the four scene costs: every setting
+from off to 6X, Performance mode throughout, with
+`rendered = min(max_rendered_fps, 240 // m)`. The trace itself is unchanged.
+On the standard scene:
+
+| Setting | Input reads/s | Frames shown/s | Added wait |
+|---|---|---|---|
+| off | 73 | 73 | 0 |
+| 2X | 65 | 130 | 7.69 ms |
+| 3X | 62 | 186 | 10.75 ms |
+| 4X | 59 | 236 | 12.71 ms |
+| 5X | 48 | 240 | 16.67 ms |
+| 6X | 40 | 240 | 20.83 ms |
+
+5X shows 4 frames a second more than 4X for 11 fewer input reads; 6X the same
+4 for 19 fewer. **The `240 // m` limit is an assumption** (V-Sync or a frame
+limiter holding the output to 240). Neither NVIDIA guide read for it (frame
+generation 310.7.0, Streamline DLSS-G, 12 December 2026) says a fixed
+multiplier does that by itself. With no limit the card would render 56 at 5X
+and 54 at 6X, and the table says so on those rows. The added wait is the
+hold-back only, not click-to-photon latency. The ladder is not served with the
+fixed-share what-if, which changes the render model.
+
 A step authors only the scene, the render mode, the rendered frame rate, the
 multiplier and which stages are running. Pixel counts, the share, frame and
 slot counts, input rate, hold-back, GPU microseconds, the native

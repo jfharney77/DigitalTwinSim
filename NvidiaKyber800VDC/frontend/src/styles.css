@@ -860,3 +860,34 @@ select:hover {
   padding-left: 18px;
   max-width: 760px;
 }
+
+/* --- A short on the DC bus (TI-044). Reuses the power-swing page's rules. --- */
+.fault-page .swing-presets {
+  align-items: center;
+  margin: 8px 0 0;
+}
+.fault-page .swing-presets button.active {
+  background: var(--dell-blue);
+  color: var(--dell-surface);
+}
+.fault-constants td:last-child,
+.fault-constants th:last-child {
+  text-align: left;
+  padding-left: 24px;
+}
+.fault-choice-label {
+  font-size: 13px;
+  color: var(--dell-muted);
+  min-width: 110px;
+}
+.fault-page .swing-stats {
+  margin-top: 16px;
+}
+.fault-selectivity,
+.fault-constants {
+  max-width: 900px;
+}
+.fault-cell-on {
+  font-weight: 700;
+  color: var(--dell-blue);
+}

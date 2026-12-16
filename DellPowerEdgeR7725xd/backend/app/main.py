@@ -11,17 +11,27 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
+from .ingest import COPIES, NETWORKS
 from .leveling import leveled, leveled_all
-from .models import BandwidthResponse, CatalogCategory, ScenarioInfo, ServerAnatomy, UseCase
+from .models import (
+    BandwidthResponse,
+    CatalogCategory,
+    IngestResponse,
+    ScenarioInfo,
+    ServerAnatomy,
+    UseCase,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .views import (
     DEFAULT_SCENARIO,
+    INGEST_SCENARIO,
     INTRO,
     INTRO_TITLE,
     SCENARIO_MODES,
     SCENARIOS,
     THRESHOLD_NOTE,
+    ingest_response,
     lane_question,
     layouts,
     rebuilds,
@@ -40,10 +50,23 @@ def get_anatomy(level: int = Level) -> ServerAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/bandwidth", response_model=BandwidthResponse)
-def get_bandwidth(level: int = Level, scenario: str = DEFAULT_SCENARIO) -> BandwidthResponse:
+# response_model=None: the ``ingest`` scenario answers with its own shape, and
+# each answer is serialized as the model it is.
+@app.get("/api/bandwidth", response_model=None)
+def get_bandwidth(level: int = Level, scenario: str = DEFAULT_SCENARIO,
+                  copies: int = 2, network: str = "shared"
+                  ) -> BandwidthResponse | IngestResponse:
     """The bandwidth trace. ``?scenario=network-rebuild`` copies the lost data
-    back over the network instead of rebuilding it inside the node."""
+    back over the network instead of rebuilding it inside the node.
+    ``?scenario=ingest`` is the write path; ``copies`` (2 or 3) and ``network``
+    (``shared`` or ``separate`` replica network) apply to it alone."""
+    if scenario == INGEST_SCENARIO:
+        if copies not in COPIES or network not in NETWORKS:
+            raise HTTPException(
+                status_code=422,
+                detail=f"copies is one of {list(COPIES)}, network one of {list(NETWORKS)}",
+            )
+        return leveled(ingest_response(copies, network), level)
     mode = SCENARIO_MODES.get(scenario)
     if mode is None:
         raise HTTPException(

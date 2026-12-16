@@ -78,12 +78,54 @@ def test_one_psu_keeps_a_45_degree_build_at_35():
 def test_best_change_raises_the_limit_and_is_the_highest():
     for _, b in BUILDS:
         v = evaluate(b)
-        tried = [c.limit_c for c in v.changes if c.limit_c is not None]
+        tried = [c.limit_c for c in v.changes
+                 if c.limit_c is not None and not (c.bays_before and not c.bays_after)]
         if v.best_change:
             assert v.best_change_c == max(tried)
             assert v.limit_c is None or v.best_change_c > v.limit_c
         else:
             assert all(c <= v.limit_c for c in tried)
+
+
+def test_best_change_never_removes_the_drives_and_prefers_what_gives_up_least():
+    """Exhaustive over every build the twin can be asked about."""
+    for cpu, dimm, cfg, boss, gpus, psus in itertools.product(
+        [r.id for r in CPUS], [r.id for r in DIMMS], [c.id for c in CONFIGS], (False, True), (0, 1, 2), (1, 2)
+    ):
+        b = Build(cpu, dimm, cfg, boss, gpus, psus)
+        v = evaluate(b)
+        for c in v.changes:
+            if c.cage_swap:
+                assert f"{c.bays_before} bays before, {c.bays_after} after" in c.cost, (b, c)
+            else:
+                assert not c.cost and c.bays_before == c.bays_after and not c.loses_three_five, (b, c)
+        if not v.best_change:
+            assert v.best_change_cost == ""
+            continue
+        picked = next(c for c in v.changes if c.label == v.best_change)
+        assert not (picked.bays_before and not picked.bays_after), b
+        assert v.best_change_cost == picked.cost
+        assert bool(picked.cost) == picked.cage_swap
+        same = [c for c in v.changes if c.limit_c == v.best_change_c]
+        if any(not c.cage_swap for c in same):
+            assert not picked.cage_swap, b
+        else:  # fewest bays given up among the cage swaps that reach it
+            lost = [max(0, c.bays_before - c.bays_after) for c in same if c.bays_after or not c.bays_before]
+            assert max(0, picked.bays_before - picked.bays_after) == min(lost), b
+
+
+def test_the_storage_build_is_told_to_change_cage_and_what_it_costs():
+    v = evaluate(STORY["big-disks"])
+    assert (v.best_change, v.best_change_c) == ("the 16 x 2.5-inch SAS cage", 35)
+    assert v.best_change_cost == "14 bays before, 16 after; 3.5-inch is lost, so drive size and capacity change"
+    assert v.changes[-1].cost == "gives up every drive: 14 bays before, 0 after"
+    assert v.changes[-1].limit_c == 35 and v.drives_only_fix_c is None
+
+
+def test_a_fix_only_removal_reaches_is_named_and_not_recommended():
+    v = evaluate(Build(config="8x25"))
+    assert v.limit_c == 40 and v.best_change == "" and v.drives_only_fix_c == 45
+    assert v.changes[-1].limit_c == 45
 
 
 def test_limit_is_the_minimum_cell_capped_by_the_class():

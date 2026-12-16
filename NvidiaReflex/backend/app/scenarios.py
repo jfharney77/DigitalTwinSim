@@ -27,6 +27,7 @@ speeds and does not show it. Every millisecond is illustrative.
 
 from __future__ import annotations
 
+from .ceiling import CEILING_INFO
 from .engine import CPU_BOUND, STAGES, build_states, end_to_end, ledger
 from .leveling import L
 from .models import ClickState, ScenarioInfo, SourceLink
@@ -114,7 +115,7 @@ JITTER_INFO = ScenarioInfo(
     ),
 )
 
-SCENARIOS = [GPU_BOUND_INFO, SCENARIO, JITTER_INFO]
+SCENARIOS = [GPU_BOUND_INFO, SCENARIO, JITTER_INFO, CEILING_INFO]
 
 
 def _steps() -> list[dict]:

@@ -78,6 +78,8 @@ ACTIONS = {
     # aisle-mode one.
     "set-supply-ratio": {"value": like(Environment, "supply_ratio")},
     "set-leak-area": {"value": like(Environment, "leak_area_m2")},
+    # TI-104. 0 removes the cap.
+    "set-power-cap": {"value": st.one_of(st.just(0.0), st.floats(100, 3000))},
 }
 
 SCENARIOS = scenarios(
@@ -105,7 +107,10 @@ def check_every_tick(scenario: Scenario) -> None:
     # aisle mode's pressure (DCI-078), negative whenever the aisle is starved.
     aisle = scenario.environment.recirculation_mode == "aisle"
     assert_no_negatives(trace, clock="t",
-                        signed=("aisle_pressure_pa",) if aisle else ())
+                        signed=(("aisle_pressure_pa",) if aisle else ())
+                        # Cap minus wall watts: negative is the excess.
+                        + (("cap_headroom_w",)
+                           if hasattr(trace[0], "cap_headroom_w") else ()))
     if aisle:
         for s in trace:
             # Mass balance of the aisle, to the rounding of four figures.

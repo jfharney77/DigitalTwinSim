@@ -23,6 +23,20 @@
       "text": ["Telemetry", "SNR 10.3 becomes 29.3"]
     },
     {
+      "hash": "#scenario=sunset-50hz",
+      "name": "scenario-sunset-50hz",
+      "svg": true,
+      "visible": [".phase", ".anti-flicker-select"],
+      "text": ["exposure at its cap", "whole 10.00 ms periods", "active mode, anti-flicker off"]
+    },
+    {
+      "hash": "#scenario=lamp-on-50hz",
+      "name": "scenario-lamp-on-50hz",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["SNR 13.3, not 17.3"]
+    },
+    {
       "hash": "#step=7",
       "name": "step-7",
       "svg": true,

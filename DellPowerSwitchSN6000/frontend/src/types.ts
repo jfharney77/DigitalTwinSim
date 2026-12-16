@@ -75,7 +75,21 @@ export type FabricPhase =
   | "steer"
   | "drain"
   | "replace"
-  | "restored";
+  | "restored"
+  // The pause-storm scenario's own phases.
+  | "hang"
+  | "fill"
+  | "leafpause"
+  | "spinepause"
+  | "stopped"
+  | "watchdog"
+  | "isolated";
+
+export interface PausedLink {
+  link: string; // "<leaf id>:<spine or endpoint id>"
+  pausedBy: string;
+  hop: number;
+}
 
 export type LinkStatus = "up" | "admin-down" | "training";
 
@@ -110,6 +124,13 @@ export interface FabricState {
   linkState: "healthy" | "watch" | "drain" | null;
   retransmitsPerSec: number;
   collectiveMs: number;
+  // Pause-storm fields; left off the wire at their defaults.
+  pausedLinks?: PausedLink[];
+  victimEndpoints?: string[];
+  watchdogDropped?: number;
+  linksUp?: number | null;
+  isolatedPort?: string | null;
+  sinceHangMs?: number | null;
 }
 
 export interface FabricResponse {

@@ -330,9 +330,10 @@ export function App() {
               PowerStore Elite's signature move is not a boot sequence — it
               is a cluster join. An array a company already owns keeps
               serving while the new Elite appliance wakes beside it, joins
-              its cluster, links up over the cluster network, and drains the
-              volumes across live. Cutover is invisible, performance
-              triples (Dell's claim), and the old array takes a second job instead of a
+              its cluster, links up over the cluster network, and moves the
+              volumes across one at a time, each switching its hosts to the
+              Elite as it arrives. Once all have moved, performance triples
+              (Dell's claim), and the old array takes a second job instead of a
               skip. Play the trace and watch the downtime counter — it
               never leaves zero.
             </p>
@@ -380,10 +381,10 @@ export function App() {
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 The gauge in each drive bay is the share of the estate's
-                volumes held there, the line from the hosts tab ends at the
-                ports production I/O is using, and the bar under the cluster
+                volumes held there, each line from the hosts tab ends at
+                ports that are serving volumes, and the bar under the cluster
                 network is served IOPS against the starting baseline, which
-                the trace keeps above 85 % (the bar's extension after cutover
+                the trace keeps above 85 % (the bar's extension past the baseline
                 is not to scale).
                 The top band is the prior-generation array, the bottom band
                 is the Elite, and the thin strip between them is the

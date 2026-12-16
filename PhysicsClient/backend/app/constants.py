@@ -413,6 +413,18 @@ CONSTANTS: dict[str, Constant] = {
         estimated=True,
         blurb="FPS vs delivered-power nonlinearity.",
     ),
+    # --- Dust on the fins (TI-031) ----------------------------------------
+    "dust_budget_exponent": Constant(
+        value=0.8, unit="—",
+        source=(
+            "estimate — the Reynolds-number exponent of the Dittus-Boelter correlation "
+            "for turbulent flow in smooth tubes (Nu = 0.023 Re^0.8 Pr^n), "
+            "https://en.wikipedia.org/wiki/Nusselt_number, read 2026-12-12. A laptop's narrow "
+            "fin passages may run laminar, where the exponent is lower (0.5 on a flat plate)"
+        ),
+        estimated=True,
+        blurb="How the sustained thermal budget scales with the airflow dust leaves.",
+    ),
     # --- Protection -------------------------------------------------------
     "battery_shutdown_pct": Constant(
         value=2, unit="%", source="estimate — OS emergency hibernate point",

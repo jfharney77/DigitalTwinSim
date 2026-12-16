@@ -53,3 +53,40 @@ def local_rebuild_gbps(headroom_gbps: float, data_shards: int) -> float:
 def rebuild_time_h(capacity_tb: float, rate_gbps: float) -> float:
     """Hours to put back ``capacity_tb`` terabytes at ``rate_gbps``."""
     return capacity_tb * 1000 / rate_gbps / 3600
+
+
+# --- writes ------------------------------------------------------------------
+# A balanced cluster: every node takes the same client writes, so what one
+# node sends to its peers is what it receives from them. A network link is
+# full duplex, so each direction has the whole of ``wire`` to itself.
+
+
+def write_ceiling_gbps(wire: float, copies: int, shared_network: bool) -> float:
+    """Client writes a node can take, a second, when every byte is kept
+    ``copies`` times on different nodes. On one shared network each client byte
+    arrives at a node ``copies`` times (once from the client, or forwarded by a
+    peer). With a replica network of the same size, the client side carries
+    each byte once and the replica side ``copies - 1`` times."""
+    if copies < 1:
+        raise ValueError("copies must be at least 1")
+    if shared_network:
+        return wire / copies
+    return wire if copies <= 2 else wire / (copies - 1)
+
+
+def ec_write_ceiling_gbps(wire: float, k: int, m: int, shared_network: bool,
+                          client_splits: bool) -> float:
+    """The same for a ``k``+``m`` erasure code spread across nodes, and here
+    who splits the data matters. A client that sends each fragment to its own
+    node puts ``(k+m)/k`` bytes into the nodes per byte of data, on the client
+    network. A node that receives the whole write and then spreads the
+    fragments takes the byte once from the client and ``(k+m-1)/k`` more from
+    its peers."""
+    if k < 1 or m < 0:
+        raise ValueError("need k >= 1 and m >= 0")
+    if client_splits:
+        return wire * k / (k + m)
+    between_nodes = (k + m - 1) / k
+    if shared_network:
+        return wire / (1 + between_nodes)
+    return wire if between_nodes <= 1 else wire / between_nodes

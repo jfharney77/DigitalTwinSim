@@ -8,13 +8,18 @@
         ".phase",
         ".session-desc",
         ".ring-track",
-        ".ring-notch-label"
+        ".ring-notch-label",
+        ".datacap-panel",
+        ".datacap-row[data-rung='4k120'][data-month='1890'][data-fits='false']"
       ],
       "text": [
         "Telemetry",
         "Idle \u2014 a launcher on a device with no gaming GPU",
         "round trip, click to photon",
         "frames past deadline",
+        "The cap runs out at hour 63.5 of 100",
+        "NVIDIA asks for a 45 Mbit/s connection",
+        "illustrative bitrate",
         "One lap of the ring is 42.5 ms, the closed round trip"
       ],
       "play": {

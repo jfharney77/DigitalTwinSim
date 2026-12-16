@@ -10,9 +10,12 @@
         ".tw-traceviz",
         ".tw-lf-flow",
         ".tw-ch-stack",
-        ".flow-legend"
+        ".flow-legend",
+        ".src table"
       ],
       "text": [
+        "The same day on a USB-C monitor's power",
+        "asks 20 W more than the source offers",
         "Telemetry",
         "Unplugged — a litre of laptop parts and no power supply",
         "over budget"

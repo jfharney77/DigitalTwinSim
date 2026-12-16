@@ -1,5 +1,12 @@
 import { LIMITER_LABEL } from "./DiagnosticReadout";
-import type { ChargeStage, PowerState, Regime, Summary } from "../types";
+import { shortDuration } from "../duration";
+import type {
+  ChargeStage,
+  HybridRow,
+  PowerState,
+  Regime,
+  Summary,
+} from "../types";
 
 const CHARGE_STAGE_LABEL: Record<ChargeStage, string> = {
   idle: "idle (not charging)",
@@ -25,12 +32,16 @@ export function PowerCounters({
   heroLabel,
   stepIndex,
   stepCount,
+  hybridTable = [],
+  startBatteryPct,
 }: {
   state: PowerState | null;
   summary: Summary | null;
   heroLabel: string | null; // set on a failure trace
   stepIndex: number;
   stepCount: number;
+  hybridTable?: HybridRow[];
+  startBatteryPct: number;
 }) {
   return (
     <div className="an-panel">
@@ -71,6 +82,18 @@ export function PowerCounters({
         <span>battery level</span>
         <span>{state ? `${Math.round(state.batteryPct * 10) / 10}%` : "—"}</span>
       </div>
+      {state?.hybrid && state.minutesToFloor != null && (
+        <>
+          <div className="stat">
+            <span>pack drain</span>
+            <span>{Math.round(state.drainPctPerHour ?? 0)}% an hour</span>
+          </div>
+          <div className="stat">
+            <span>time to the 20% floor</span>
+            <span>{shortDuration(state.minutesToFloor)}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>charge stage</span>
         <span>{state ? CHARGE_STAGE_LABEL[state.chargeStage] : "—"}</span>
@@ -136,6 +159,43 @@ export function PowerCounters({
               ))}
             </ul>
           )}
+        </>
+      )}
+
+      {hybridTable.some((r) => r.batteryW > 0) && (
+        <>
+          <h2 style={{ marginTop: 16 }}>This workload on each adapter</h2>
+          <table className="hybrid-table">
+            <thead>
+              <tr>
+                <th>adapter</th>
+                <th>from the pack</th>
+                <th>{startBatteryPct}% to 20%</th>
+              </tr>
+            </thead>
+            <tbody>
+              {hybridTable.map((r) => (
+                <tr key={r.adapterId}>
+                  <td>{r.adapterName}</td>
+                  <td>
+                    {r.drainPctPerHour == null
+                      ? r.recognized
+                        ? "none"
+                        : "none (throttled)"
+                      : `${Math.round(r.batteryW)} W, ${Math.round(r.drainPctPerHour)}%/h`}
+                  </td>
+                  <td>
+                    {r.minutesToFloor == null ? "—" : shortDuration(r.minutesToFloor)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="mini">
+            Peak draw for the chosen thermal mode and workload, held steady from
+            your start level. Real firmware may trim GPU power before the pack
+            gets to 20%.
+          </div>
         </>
       )}
 

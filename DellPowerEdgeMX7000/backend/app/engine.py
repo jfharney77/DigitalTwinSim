@@ -166,6 +166,52 @@ def count_disturbed(
     )
 
 
+# --- what a moved sled does to the counts -----------------------------------
+#
+# Slot ``n``'s profile masks SAN volume ``n`` to slot ``n``'s WWPNs, so which
+# volume a sled boots follows from the addresses it presents, not from which
+# sled it is.
+
+
+def identity_owner(identities: list[str]) -> int | None:
+    """The slot whose profile these addresses came from, or None for a slot
+    with its links down and for a sled's own factory addresses."""
+    for slot in SLOTS:
+        if identities and identities == pool_identities(slot):
+            return slot
+    return None
+
+
+def volumes_served(states: list[str], identities: list[list[str]]) -> list[int]:
+    """The boot volumes (numbered by slot) with a booted sled on them, each
+    counted once. A sled still in self-test has not booted anything."""
+    served = {
+        identity_owner(ids)
+        for state, ids in zip(states, identities)
+        if state == "running"
+    }
+    return sorted(v for v in served if v is not None)
+
+
+def count_wearing_another_identity(
+    tags: list[str | None], identities: list[list[str]], home: dict[str, int],
+) -> int:
+    """Sleds presenting the addresses of a slot other than the one they
+    started in. ``home`` maps a service tag to that slot; a sled that was not
+    in the chassis at the start has no home and is not counted."""
+    return sum(
+        1
+        for tag, ids in zip(tags, identities)
+        if tag in home
+        and identity_owner(ids) is not None
+        and identity_owner(ids) != home[tag]
+    )
+
+
+#: The one scenario besides the replacement (``GET /api/scenarios``).
+TEST_BY_SWAPPING = "test-by-swapping"
+
+
 def regions_for(phase: str, states: list[str]) -> list[str]:
     """The regions a step lights. The chassis is powered throughout, so the
     management module, fans and supplies are always lit; every attached
@@ -791,7 +837,15 @@ def _script() -> list[dict]:
     ]
 
 
-def simulate() -> list[ReplaceState]:
+def simulate(scenario: str | None = None) -> list[ReplaceState]:
+    """The sled replacement; or, with ``scenario``, the troubleshooting move
+    in ``swap.py``. ``None`` is the replacement, unchanged."""
+    if scenario == TEST_BY_SWAPPING:
+        from .swap import simulate_swap  # swap.py imports this module
+
+        return simulate_swap()
+    if scenario is not None:
+        raise ValueError(f"unknown scenario {scenario!r}")
     known = {r.id for r in ANATOMY.regions}
     trace: list[ReplaceState] = []
     baseline: list[list[str]] | None = None

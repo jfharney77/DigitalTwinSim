@@ -5,6 +5,7 @@ import type {
   CatalogCategory,
   ContextResponse,
   DeviceAnatomy,
+  FitResponse,
   InferenceResponse,
   UseCase,
 } from "./types";
@@ -51,5 +52,11 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchContext(): Promise<ContextResponse> {
   const r = await apiFetch(url("/context"));
   if (!r.ok) throw new Error(`context ${r.status}`);
+  return r.json();
+}
+
+export async function fetchFit(): Promise<FitResponse> {
+  const r = await apiFetch(url("/fit"));
+  if (!r.ok) throw new Error(`fit ${r.status}`);
   return r.json();
 }

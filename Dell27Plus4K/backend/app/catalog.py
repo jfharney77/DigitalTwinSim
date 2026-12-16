@@ -64,6 +64,7 @@ FACTS: dict[str, Fact] = {
     "brightness_nits": _page(350, "350 nit"),
     "contrast": _page("1,500:1", "1,500:1"),
     "gamut": _guide("99% sRGB", "sRGB 99% (CIE 1931)", 13),
+    "input_color_format": _guide("RGB or YCbCr", "Input Color Format menu: RGB or YCbCr; no chroma sampling stated", 39),
     "speakers": _guide("2 x 5 W", "2 integrated 5 W speakers", 13),
     "vrr": _page("AMD FreeSync Premium", "AMD FreeSync Premium"),
     "usb": _page("none", "no USB-C and no USB hub"),

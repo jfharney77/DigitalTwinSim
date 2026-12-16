@@ -16,6 +16,7 @@ from .leveling import leveled, leveled_all
 from .models import (
     AssembleResponse,
     CatalogCategory,
+    MidplaneFaultResponse,
     ScenarioInfo,
     SeatCheckResponse,
     TrayAnatomy,
@@ -23,9 +24,14 @@ from .models import (
 )
 from .scenarios import (
     DEFAULT_ID,
+    MIDPLANE_ID,
+    MIDPLANE_SCENARIO,
     SCENARIO,
     SCENARIO_ID,
     SCENARIOS,
+    comparison,
+    comparison_note,
+    simulate_midplane_fault,
     simulate_module_not_seated,
 )
 from .tour import TOUR_RESPONSE
@@ -43,13 +49,17 @@ def get_anatomy(level: int = Level) -> TrayAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/assemble", response_model=AssembleResponse | SeatCheckResponse)
+@app.get(
+    "/api/assemble",
+    response_model=AssembleResponse | SeatCheckResponse | MidplaneFaultResponse,
+)
 def get_assemble(
     level: int = Level, scenario: str = DEFAULT_ID
-) -> AssembleResponse | SeatCheckResponse:
+) -> AssembleResponse | SeatCheckResponse | MidplaneFaultResponse:
     """The trace. With no ``scenario`` (or ``assemble``) this is the
     assembly and service exactly as before; ``?scenario=module-not-seated``
-    serves the failure trace, whose states carry the check's findings."""
+    serves the failure trace, whose states carry the check's findings, and
+    ``?scenario=midplane-fault`` the assembly swap with its comparison."""
     if scenario == DEFAULT_ID:
         return leveled(
             AssembleResponse(
@@ -73,6 +83,20 @@ def get_assemble(
             ),
             level,
         )
+    if scenario == MIDPLANE_ID:
+        return leveled(
+            MidplaneFaultResponse(
+                scenario=MIDPLANE_SCENARIO,
+                trace=simulate_midplane_fault(),
+                viz=VIZ,
+                arithmetic=arithmetic(),
+                intro_title=ASSEMBLE_INTRO_TITLE,
+                intro=ASSEMBLE_INTRO,
+                comparison=comparison(),
+                comparison_note=comparison_note(),
+            ),
+            level,
+        )
     raise HTTPException(
         status_code=404,
         detail=f"unknown scenario {scenario!r}; see /api/scenarios",
@@ -81,7 +105,7 @@ def get_assemble(
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
-    """The traces this twin can play: the assembly and its failure."""
+    """The traces this twin can play: the assembly and its two failures."""
     return leveled_all(SCENARIOS, level)
 
 

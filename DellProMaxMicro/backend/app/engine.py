@@ -26,6 +26,8 @@ on every step. ``internal_power_supplies`` is counted from the anatomy.
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 from .anatomy import ANATOMY
 from .constants import (
     ADAPTER_180_W,
@@ -392,6 +394,57 @@ def simulate(scenario: str = DEFAULT_SCENARIO) -> list[PowerState]:
         )
         elapsed += seconds
     return states
+
+
+# --- watts into seconds --------------------------------------------------------
+
+#: The phases that are the job. Idle and viewport time is not work to finish.
+JOB_PHASES = ("burst", "sustained")
+
+
+class Stretch(NamedTuple):
+    """The part of a step :func:`time_cost` reads; a ``PowerState`` has it too."""
+
+    phase: str
+    duration_seconds: int
+    cpu_watts: float
+    gpu_watts: float
+
+
+def value_baseline(scenario: str) -> list[Stretch]:
+    """The run ``scenario`` is compared with: the same work and the same port
+    load on the 280 W adapter."""
+    sc = SCENARIOS[scenario]
+    fixed = {"memory": MEMORY_W.value, "storage": STORAGE_W.value, "platform": PLATFORM_W.value, "ports": sc["ports"]}
+    out: list[Stretch] = []
+    for phase, seconds, cpu_d, gpu_d in WORKLOADS[sc["work"]]:
+        s = settle(cpu_d, gpu_d, fixed, ADAPTER_280_W.value, sc["rule"])
+        out.append(Stretch(phase, seconds, s["cpu"], s["gpu"]))
+    return out
+
+
+def time_cost(trace, baseline, exponent: float) -> dict[str, float]:
+    """Extra seconds ``trace`` needs to finish the job ``baseline`` finishes,
+    for a job bound to the processor (``cpu``) or to the card (``gpu``).
+
+    A chip's work rate is ``(watts / reference) ** exponent``; the reference
+    cancels. The work the baseline did and ``trace`` did not is finished at
+    the end, at the rate ``trace`` is running by then (its last job step)."""
+    if [(s.phase, s.duration_seconds) for s in trace] != [(s.phase, s.duration_seconds) for s in baseline]:
+        raise ValueError("only traces of the same workload are compared")
+    pairs = [(s, b) for s, b in zip(trace, baseline) if s.phase in JOB_PHASES]
+    out: dict[str, float] = {}
+    for chip, field in (("cpu", "cpu_watts"), ("gpu", "gpu_watts")):
+        shortfall = sum(
+            (getattr(b, field) ** exponent - getattr(s, field) ** exponent) * s.duration_seconds
+            for s, b in pairs
+        )
+        out[chip] = max(0.0, shortfall) / getattr(pairs[-1][0], field) ** exponent
+    return out
+
+
+def job_seconds(trace) -> int:
+    return sum(s.duration_seconds for s in trace if s.phase in JOB_PHASES)
 
 
 VOLUME_L = volume_l()

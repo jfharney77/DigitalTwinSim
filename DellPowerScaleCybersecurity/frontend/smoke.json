@@ -59,6 +59,38 @@
       ]
     },
     {
+      "hash": "#scenario=stolen-admin&phase=restore",
+      "name": "stolen-admin",
+      "svg": true,
+      "visible": [
+        ".admin-sources-panel",
+        ".tw-ledgerflow"
+      ],
+      "text": [
+        "Restored from the vault copy, which is older",
+        "24 h old",
+        "What this rests on"
+      ],
+      "play": {
+        "click": "button:text-is('Back')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=stolen-admin&mpa=on&phase=restore",
+      "name": "stolen-admin-mpa",
+      "svg": true,
+      "visible": [
+        ".admin-sources-panel"
+      ],
+      "text": [
+        "Restored from the snapshots, as in the base incident",
+        "snapshot delete request",
+        "6 h old"
+      ]
+    },
+    {
       "hash": "#slow",
       "name": "slow",
       "svg": true,
@@ -83,7 +115,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "PowerScale Cybersecurity Suite · the account is cut off, not the cluster",
+        "PowerScale Cybersecurity Suite \u00b7 the account is cut off, not the cluster",
         "Sources"
       ]
     },

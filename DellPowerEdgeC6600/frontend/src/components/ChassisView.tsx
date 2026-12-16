@@ -139,7 +139,14 @@ export function ChassisView({
             sledPhases.map((p, i) => `sled ${i + 1} ${SLED_TAG[p]}`).join(", ") +
             "."
           : ""
-      }${state ? ` ${setBy(state)}.` : ""}`}
+      }${state ? ` ${setBy(state)}.` : ""}${
+        state?.failedRegions?.length
+          ? ` Failed or out for repair: ${anatomy.regions
+              .filter((r) => state.failedRegions?.includes(r.id))
+              .map((r) => r.label)
+              .join(", ")}.`
+          : ""
+      }`}
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -185,7 +192,8 @@ export function ChassisView({
         const sled = sledOf(r.id);
         const sp = sled !== null ? phaseOf(sled) : undefined;
         const gone = sp === "removed";
-        const failed = sp === "failed" && !isActive;
+        const broken = state?.failedRegions?.includes(r.id) ?? false;
+        const failed = broken || (sp === "failed" && !isActive);
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
         const len = r.label.length || 1;
@@ -195,11 +203,14 @@ export function ChassisView({
         const showVLabel = !showLabel && !!r.label && r.w >= 2 && vSize >= 1.05;
         const fontSize = hSize;
         const stroke = isSel || isActive ? "var(--accent)" : failed ? ERROR : style.stroke;
+        const heavy = isSel || isActive || broken;
         return (
           <g
             key={r.id}
             {...a11yMap.region(r.id)}
-            className={isActive ? "an-region region-active" : "an-region"}
+            className={
+              isActive ? "an-region region-active" : broken ? "an-region region-failed" : "an-region"
+            }
             onClick={(e) => {
               e.stopPropagation();
               onSelect?.(isSel ? null : r.id);
@@ -225,7 +236,7 @@ export function ChassisView({
               rx={0.8}
               fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
               stroke={stroke}
-              strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              strokeWidth={heavy ? 0.5 : 0.25}
               strokeDasharray={failed || gone ? "1 0.7" : undefined}
             />
             {showVLabel && (

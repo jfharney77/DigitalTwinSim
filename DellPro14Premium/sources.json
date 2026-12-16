@@ -68,6 +68,36 @@
   ]
  },
  {
+  "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/",
+  "label": "Microsoft Learn — BitLocker device encryption",
+  "publisher": "learn.microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "joined devices: protection starts once the key is backed up"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/encrypted_steps.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview",
+  "label": "Microsoft Learn — BitLocker recovery overview",
+  "publisher": "learn.microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "48-digit recovery password",
+   "stored in Entra ID, AD DS, text file or print",
+   "Remove everything reset asks for the key with TPM+PIN or password protectors"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/encrypted_steps.py"
+  ]
+ },
+ {
   "url": "https://open-amt-cloud-toolkit.github.io/docs/2.6/Tutorials/createWiFiConfig",
   "label": "Open AMT Cloud Toolkit — Wi-Fi configuration (wired and wireless profiles; cellular not supported)",
   "publisher": "open-amt-cloud-toolkit.github.io",
@@ -76,6 +106,21 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://support.microsoft.com/en-us/windows/experience/backup-recovery/recovery-options-in-windows",
+  "label": "Microsoft Support — Recovery options in Windows",
+  "publisher": "support.microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "with BitLocker on, the recovery key is needed for most recovery options from WinRE",
+   "uninstalling updates is a WinRE option"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/encrypted_steps.py"
   ]
  },
  {
@@ -102,6 +147,20 @@
   "citedIn": [
    "README.md",
    "backend/app/models_catalog.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000124701/automatic-windows-device-encryption-bitlocker-on-dell-systems",
+  "label": "Dell — Automatic BitLocker Device Encryption for Dell Computers",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "BitLocker turns on when Windows is first set up; not encrypted from the factory"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/encrypted_steps.py"
   ]
  },
  {

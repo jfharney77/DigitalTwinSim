@@ -169,6 +169,37 @@ class EstimateRow(CamelModel):
     why: str
 
 
+class RoofLine(CamelModel):
+    """One socket's roofline (app/memory.py: rooflines())."""
+
+    id: str
+    label: str
+    cores: int
+    channels: int
+    mts: int
+    # ESTIMATE: the all-core clock the flat part uses.
+    clock_ghz: float
+    flop_per_cycle: int
+    # ESTIMATE-based: the flat part, GFLOP/s.
+    peak_gflops: float
+    # ESTIMATE-based: the slope, GB/s.
+    sustained_gbps: float
+    ridge_flop_per_byte: float
+    basis: str
+
+
+class Roofline(CamelModel):
+    """The chart under the trace: two roofs and the dashed counterfactual."""
+
+    title: str
+    text: str
+    estimate_note: str
+    triad_flop_per_byte: float
+    # ESTIMATE: the sustained share of peak bandwidth behind every slope.
+    eta: float
+    roofs: list[RoofLine]
+
+
 class PopulateResponse(CamelModel):
     trace: list[PopulateState]
     # Optional drawing declarations (twinkit.viz).
@@ -178,6 +209,8 @@ class PopulateResponse(CamelModel):
     # The trace page's landing prose, leveled (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # The two parallel roofs (TI-111); beside the table, not in the trace.
+    roofline: Roofline | None = None
 
 
 class CatalogOption(CamelModel):

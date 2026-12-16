@@ -10,11 +10,21 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, DAY_INTRO, DAY_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import CATEGORIES, acoustic_rows, listen, simulate, supply_rows
+from .engine import (
+    CATEGORIES,
+    ROOM_START_C,
+    UA_DEFAULT,
+    acoustic_rows,
+    listen,
+    room_heat,
+    simulate,
+    supply_rows,
+)
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     DayResponse,
+    HeatResponse,
     Listener,
     ListenerResponse,
     RoomId,
@@ -62,6 +72,18 @@ def get_listener(
     each step, carried through distance and an illustrative room. A separate
     route so that /api/office answers exactly as it did."""
     return listen(Listener(distance_m=distance_m, room=room, towers=towers))
+
+
+@app.get("/api/room", response_model=HeatResponse)
+def get_room(
+    watts: float | None = Query(None, ge=0, le=3000),
+    ua: float = Query(UA_DEFAULT, ge=5, le=500),
+    start: float = Query(ROOM_START_C, ge=10, le=35),
+    level: int = Level,
+) -> HeatResponse:
+    """The office with the air conditioning off (TI-119): where each build's
+    wall watts would take the room. ``watts`` defaults to the idle build."""
+    return leveled(room_heat(watts, ua, start), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

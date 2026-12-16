@@ -76,3 +76,12 @@ That is the screen-first answer. Clock-first holds 12 W and leaves the backlight
     τ = m·c / (h·A + 4·ε·σ·A·T_s³)
 
 With 1.31 kg (Dell) and 900 J/(kg·K) (estimate), τ is between 3.6 and 8 minutes across the stretches. Each stretch is at least 30 minutes, more than three time constants, so the shell is within 5% of the steady state by the end of it, and the trace reports that steady state.
+
+## The tilt at which the limit releases
+
+Nothing binds when the shell's capacity covers the full request. In the sun stretch:
+
+    sun allowed = 43.14 − 3 − 6.85 − 12 = 21.29 W
+    on the face = 21.29 / (0.8 · 0.062608) = 425 W/m²
+
+Sunlight on the face is `G·cos θ`, so the release angle is `arccos(425 / G)`: **64.8 degrees** for a 1,000 W/m² sun (where the trace's 500 W/m² is θ = 60 degrees) and **31.8 degrees** for a 500 W/m² sun met square-on. The engine finds it by bisection (`release_angle`). Diffuse sky light and ground reflection are left out.

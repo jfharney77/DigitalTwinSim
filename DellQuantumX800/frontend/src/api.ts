@@ -4,6 +4,7 @@ import type {
   CatalogCategory,
   FabricAnatomy,
   FabricResponse,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -23,8 +24,9 @@ export async function fetchAnatomy(): Promise<FabricAnatomy> {
   return r.json();
 }
 
-export async function fetchFabric(): Promise<FabricResponse> {
-  const r = await apiFetch(url("/fabric"));
+export async function fetchFabric(scenario?: string | null): Promise<FabricResponse> {
+  const extra = scenario ? `&scenario=${encodeURIComponent(scenario)}` : "";
+  const r = await apiFetch(url("/fabric") + extra);
   if (!r.ok) throw new Error(`fabric ${r.status}`);
   return r.json();
 }
@@ -44,5 +46,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }

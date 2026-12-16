@@ -48,7 +48,7 @@ JoinPhase = Literal[
     "join",       # Elite joins the existing cluster — generations become 2
     "mesh",       # the Ethernet cluster network links the appliances
     "rebalance",  # volumes migrate live across the mesh (the longest stage)
-    "cutover",    # Elite becomes the primary server — performance triples
+    "cutover",    # everything has moved: the workload limit lifts, performance triples
     "repurpose",  # the prior array takes a second role instead of a skip
     "elite",      # steady state on Elite, mixed-generation cluster intact
 ]
@@ -137,10 +137,18 @@ class JoinState(CamelModel):
             "illustrative clock, not a measured migration."
         ),
     )
-    # Which appliance's front-end ports the production hosts are served
-    # through. It changes once, at cutover, and never changes back: the prior
-    # array's ports lighting again in its second job is not hosts returning.
-    serving_front_end: Literal["prior", "elite"]
+    # Share of the estate's volumes served through the Elite's front-end
+    # ports, 0 to 100. A volume is served by the appliance that holds it and
+    # its host paths switch when its own migration ends, so this equals
+    # data_on_elite_pct on every step.
+    served_by_elite_pct: int = Field(
+        ge=0,
+        le=100,
+        description=(
+            "Percent of the estate's volumes served by the Elite. Equals "
+            "dataOnElitePct: host paths move volume by volume."
+        ),
+    )
     # UI dwell ticks; long stages (the live rebalance) get more.
     cycle_cost: int = 1
 

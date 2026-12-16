@@ -19,11 +19,13 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
+from .flatten import FLATTEN_ID, FLATTENED, simulate_flattened
 from .leveling import leveled, leveled_all
 from .models import (
     BrokenReferenceResponse,
     CatalogCategory,
     ComposeResponse,
+    FlattenResponse,
     ScenarioInfo,
     StageAnatomy,
     UseCase,
@@ -55,15 +57,21 @@ def get_anatomy(level: int = Level) -> StageAnatomy:
 
 @app.get(
     "/api/compose",
-    response_model=ComposeResponse | BrokenReferenceResponse | VariantsResponse,
+    response_model=(
+        ComposeResponse
+        | BrokenReferenceResponse
+        | VariantsResponse
+        | FlattenResponse
+    ),
 )
 def get_compose(
     level: int = Level, scenario: str = DEFAULT_ID
-) -> ComposeResponse | BrokenReferenceResponse | VariantsResponse:
+) -> ComposeResponse | BrokenReferenceResponse | VariantsResponse | FlattenResponse:
     """The trace. With no ``scenario`` (or ``compose``) this is the
     composition exactly as before; ``?scenario=broken-reference`` serves the
     failure trace, whose states carry three extra fields, and
-    ``?scenario=variants-and-payloads`` the variant-set and payload trace."""
+    ``?scenario=variants-and-payloads`` the variant-set and payload trace,
+    and ``?scenario=flattened-handoff`` the flattened copy beside the layers."""
     if scenario == DEFAULT_ID:
         return leveled(ComposeResponse(trace=simulate(), viz=VIZ), level)
     if scenario == SCENARIO_ID:
@@ -78,6 +86,11 @@ def get_compose(
             VariantsResponse(scenario=VARIANTS, trace=simulate_variants(), viz=VIZ),
             level,
         )
+    if scenario == FLATTEN_ID:
+        return leveled(
+            FlattenResponse(scenario=FLATTENED, trace=simulate_flattened(), viz=VIZ),
+            level,
+        )
     raise HTTPException(
         status_code=404,
         detail=f"unknown scenario {scenario!r}; see /api/scenarios",
@@ -86,9 +99,9 @@ def get_compose(
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
-    """The traces this twin can play: the composition, its failure, and the
-    variant sets and payloads."""
-    return leveled_all([*SCENARIOS, VARIANTS], level)
+    """The traces this twin can play: the composition, its failure, the
+    variant sets and payloads, and the flattened handoff."""
+    return leveled_all([*SCENARIOS, VARIANTS, FLATTENED], level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

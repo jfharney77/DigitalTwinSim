@@ -4,6 +4,8 @@ import { getLevel } from "./level";
 import type {
   AccessResponse,
   CatalogCategory,
+  OutageResponse,
+  ScenarioInfo,
   TtlInputs,
   TtlResponse,
   UseCase,
@@ -28,6 +30,26 @@ export async function fetchAnatomy(): Promise<ZeroTrustMap> {
 export async function fetchAccess(): Promise<AccessResponse> {
   const r = await apiFetch(url("/access"));
   if (!r.ok) throw new Error(`access ${r.status}`);
+  return r.json();
+}
+
+// The engine-down scenario and its two endings. The default trace above is
+// requested without either parameter.
+export async function fetchOutage(
+  scenario: string,
+  bypass: boolean,
+): Promise<OutageResponse> {
+  const ending = bypass ? "&bypass=true" : "";
+  const r = await apiFetch(
+    `${url("/access")}&scenario=${encodeURIComponent(scenario)}${ending}`,
+  );
+  if (!r.ok) throw new Error(`access ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

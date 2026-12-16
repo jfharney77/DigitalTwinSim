@@ -194,6 +194,14 @@ class SimState(CamelModel):
     ingest_gbps: float                  # novel physical bytes written per second
     logical_ingest_gbps: float          # the lowest ceiling
     backup_window_hours: float
+    # Restoring the whole of tonight's backup (TI-091). Modelled, not a Dell
+    # figure: GB/s of logical data, the hours for all of it, the disks' own
+    # ceiling before the DD Boost cap, and the logical MB one container read
+    # hands back. All 0 (disk ceiling None) before the first backup.
+    restore_gbps: float = 0.0
+    restore_hours: float = 0.0
+    restore_disk_gbps: float | None = None
+    restore_mb_per_read: float = 0.0
     # Region id → activity 0..1, keys pinned to the anatomy in tests.
     region_load: dict[str, float]
 
@@ -214,6 +222,7 @@ class Summary(CamelModel):
     capacity_notice_day: int = -1  # -1 if physical never left its trend
     final_capacity_used_pct: float
     peak_backup_window_hours: float = 0.0
+    worst_restore_hours: float = 0.0    # modelled (TI-091)
     # What the appliance's index RAM buys (DCI-053): the Summary Vector's
     # size and the number of containers the segment cache holds.
     summary_vector_gb: float = 0.0

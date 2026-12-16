@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   FabricAnatomy,
   FabricResponse,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -23,9 +24,18 @@ export async function fetchAnatomy(): Promise<FabricAnatomy> {
   return r.json();
 }
 
-export async function fetchFabric(): Promise<FabricResponse> {
-  const r = await apiFetch(url("/fabric"));
+// No scenario means the default trace; a scenario id is one GET /api/scenarios
+// lists.
+export async function fetchFabric(scenario: string | null = null): Promise<FabricResponse> {
+  const extra = scenario ? `&scenario=${encodeURIComponent(scenario)}` : "";
+  const r = await apiFetch(url("/fabric", extra));
   if (!r.ok) throw new Error(`fabric ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

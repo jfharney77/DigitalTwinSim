@@ -10,7 +10,7 @@ Built from spec `duet_claw_improvements/DCI-047`. Vocabulary follows `DellPowerS
 scripts/dev.sh DellPowerScaleH710        # backend :8123, frontend :5296
 ```
 
-Pages: the file trace (`/`), `#anatomy`, `#components`, `#usecases`, `#tour`. Deep links: `#phase=policy-a`, `#step=N`, `#tour/same-disks-half-the-processor`.
+Pages: the file trace (`/`), `#anatomy`, `#components`, `#usecases`, `#tour`. Deep links: `#phase=policy-a`, `#step=N`, `#tour/same-disks-half-the-processor`, `#scenario=atime-off` (with `&step=N` or `&phase=`).
 
 ## The trace
 
@@ -27,6 +27,14 @@ Seven steps, one file (`/ifs/research/survey-2026/pass-0417.h5`, 2 TB), clock in
 | `steady` | 401 | H710 | 12,000 | disk |
 
 `pathChanges` is 0 on every step and `movesDone` reaches 3. The response also carries `pools`, `policy`, `constants`, and `ceilingSweep` (each pool's binding ceiling as the per-core constant moves), so every number the UI shows comes from the backend.
+
+## The atime-off scenario (TI-137)
+
+`GET /api/namespace?scenario=atime-off`, `#scenario=atime-off`, or the "access time tracking: on / off" toggle on the trace page. The same file and policy on a cluster that does not record reads. The file is read 12 times a day throughout; each step carries `trueDaysSinceAccess` (0) and `recordedDaysSinceAccess` (the file's age). The job moves the busy file to the A310 pool on **day 180**, the first nightly run at which rule 2 matches (the TI-137 text said day 215, which is the default story's date, counted from a last read on day 34). The ceiling falls from 12,000 to 8,000 MB/s, bound by the processors, and every later run leaves it there. Path changes stay 0. `target_pool` is unchanged: given the true value it never returns `a310`.
+
+- **Sourced:** OneFS access time tracking is off by default; the settings are `efs.bam.atime_enabled` and `efs.bam.atime_grace_period` (default one day); enabling it applies going forward only (Dell KB 000021583).
+- **Assumed:** with tracking off, the recorded access time stays at the day of creation. No Dell page read says what it holds. One forum report says it showed the modify time; for this file, written once and never modified, that is the same day.
+- **Assumed:** the cluster accepts a SmartPools accessed-time rule while tracking is off. Dell's CLI guide says tracking must be enabled for SyncIQ last-access criteria; nothing read says the same or the opposite for SmartPools.
 
 ## The model
 

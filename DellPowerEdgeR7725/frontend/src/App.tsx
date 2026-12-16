@@ -4,6 +4,8 @@ import type { Viz } from "@twinsim/twin-ui";
 import { fetchAnatomy, fetchMemory, fetchScenarios, fetchTour } from "./api";
 import { ThermalPanel } from "./components/ThermalPanel";
 import type { FanPolicy } from "./components/ThermalPanel";
+import { BandwidthPanel, LimitSwitch } from "./components/BandwidthPanel";
+import type { Limit } from "./components/BandwidthPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -15,7 +17,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { MemoryState, ScenarioInfo, ServerAnatomy, ThermalSummary } from "./types";
+import type { BandwidthCurve, MemoryState, ScenarioInfo, ServerAnatomy, ThermalSummary } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -53,11 +55,19 @@ function scenarioFromHash(): string | null {
   return m && m[1] !== DEFAULT_SCENARIO ? m[1] : null;
 }
 
+// #limit=bandwidth opens the trace page's bandwidth view, optionally followed
+// by &step=N or &phase=<name>.
+function limitFromHash(): Limit {
+  return /[#&]limit=bandwidth(&|$)/.test(window.location.hash) ? "bandwidth" : "latency";
+}
+
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash.replace(/^#scenario=[a-z0-9-]+&/i, "#");
+  const h = window.location.hash
+    .replace(/^#scenario=[a-z0-9-]+&/i, "#")
+    .replace(/^#limit=[a-z]+&/i, "#");
   const step = h.match(/^#step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
   const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
@@ -101,6 +111,8 @@ export function App() {
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [thermal, setThermal] = useState<ThermalSummary | null>(null);
   const [policy, setPolicy] = useState<FanPolicy>("coolDrives");
+  const [limit, setLimit] = useState<Limit>(limitFromHash);
+  const [curve, setCurve] = useState<BandwidthCurve | null>(null);
   const level = useLevel();
 
   const timer = useRef<number | null>(null);
@@ -134,6 +146,7 @@ export function App() {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setCurve(po.bandwidthCurve ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -202,7 +215,10 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
-      if (pageFromHash() === "memory") setScenario(scenarioFromHash());
+      if (pageFromHash() === "memory") {
+        setScenario(scenarioFromHash());
+        setLimit(limitFromHash());
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -386,6 +402,10 @@ export function App() {
                     );
                   })}
                 </div>
+              )}
+              {curve && <LimitSwitch limit={limit} onLimit={setLimit} />}
+              {curve && limit === "bandwidth" && (
+                <BandwidthPanel curve={curve} phase={state?.phase ?? "off"} />
               )}
               {thermal && (
                 <ThermalPanel

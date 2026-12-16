@@ -67,6 +67,9 @@ export function ClickCounters({
   // The ledger's lines are the trace's own stages: everything between the
   // idle step and the Frame Warp epilogue.
   const lines = trace.filter((s) => s.phase !== "idle" && s.phase !== "warp");
+  // Under a display ceiling Reflex lowers the frame rate, so the usual notes
+  // ("the frame rate is the same") would be wrong.
+  const ceiling = modes.some((m) => m.bottleneck === "display-bound");
 
   return (
     <>
@@ -124,7 +127,10 @@ export function ClickCounters({
         <div className="mini" style={{ marginTop: 8 }}>
           Time in the render queue stays at zero with Reflex on. The second
           figure is the same frame loop run with Reflex off, not an authored
-          number. The frame rate is the same in both. The click's age is
+          number. {ceiling
+            ? "Here Reflex's cap makes the frame rate lower than with it off."
+            : "The frame rate is the same in both."}{" "}
+          The click's age is
           read off one clock. It is not the stage times added together:
           NVIDIA says the stages overlap. Every stage time and overlap amount
           is illustrative.
@@ -180,7 +186,10 @@ export function ClickCounters({
             Adding the stage times gives more, because some stages start
             before the one in front has finished. That stages overlap is
             NVIDIA's statement; how much they overlap here is the twin's
-            illustrative figure. The two columns agree until the hand-off.
+            illustrative figure.{" "}
+            {ceiling
+              ? "The columns part at the wait to be sampled, where the capped frame is a little longer."
+              : "The two columns agree until the hand-off."}
           </div>
         </div>
       )}

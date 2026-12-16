@@ -4,8 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { arrows, patternCaption, visibleSpan } from "../src/linkUse.ts";
-import type { TrafficPattern } from "../src/types.ts";
+import { JOB_COLOURS, arrows, linkJobs, patternCaption, visibleSpan } from "../src/linkUse.ts";
+import type { TenantSplit, TrafficPattern } from "../src/types.ts";
 import { fixture, loadRenderer } from "./renderNodeView.mjs";
 
 const anatomy = fixture("anatomy");
@@ -66,4 +66,23 @@ test("the caption is built from the pattern and the engine's two figures", () =>
   );
   assert.match(text("seven-rings"), /28 of 28 links, each GPU sends on 7 of 7 \(537\.6 of 537\.6/);
   assert.match(text("three-rings"), /24 of 28 links, each GPU sends on 6 of 7 \(460\.8 of/);
+});
+
+test("a split tints each job's links and fades the ones between jobs", () => {
+  const want: Record<string, number[]> = {
+    "8": [28],
+    "4+4": [6, 6],
+    "4+2+2": [6, 1, 1],
+    "2+2+2+2": [1, 1, 1, 1],
+  };
+  for (const s of fixture("splits") as TenantSplit[]) {
+    const svg = render({ anatomy, meshLive: true, linkJob: linkJobs(s, anatomy.links) });
+    const owned = want[s.label];
+    owned.forEach((links, i) => {
+      assert.equal(count(svg, `data-job="${i}"`), links, s.label);
+      assert.equal(count(svg, `stroke="${JOB_COLOURS[i]}"`), links, s.label);
+    });
+    assert.equal(count(svg, 'data-job="idle"'), 28 - owned.reduce((a, b) => a + b), s.label);
+    assert.equal(count(svg, 'class="arrowhead"'), 0, s.label);
+  }
 });

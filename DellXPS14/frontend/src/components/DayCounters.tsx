@@ -121,10 +121,13 @@ export function DayCounters({
       <div className="stat">
         <span>hours left at this draw</span>
         <span className="hero">
-          {state ? `${state.hoursRemaining.toFixed(1)} h` : "—"}
+          {state && state.systemWatts > 0 ? `${state.hoursRemaining.toFixed(1)} h` : "—"}
         </span>
       </div>
-      {state && (
+      {state && state.systemWatts === 0 && (
+        <div className="mini runtime-sum">The pack is empty and nothing is drawn.</div>
+      )}
+      {state && state.systemWatts > 0 && (
         <div className="mini runtime-sum">
           {state.batteryWhRemaining.toFixed(2)} Wh ÷ (
           {fmtW(state.packageWatts)} + {fmtW(state.platformWatts)}) ={" "}

@@ -9,6 +9,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { DeskView } from "./components/DeskView";
 import { DayControls } from "./components/DayControls";
 import { PowerCounters } from "./components/PowerCounters";
+import { SourceGrid } from "./components/SourceGrid";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -366,6 +367,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              <SourceGrid cursor={cursor} />
               <div className="mini an-hint">
                 Highlighted blocks are the parts drawing power at this step.
                 The dashed line follows the watts: from the wall, through the

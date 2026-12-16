@@ -59,6 +59,21 @@
       "text": ["SRDF write tax"]
     },
     {
+      "hash": "#scenario=one-thread-commit-log&h=2",
+      "name": "closed-loop-one-thread",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".knee-band .knee-little", ".knee-band .knee-curve", ".knee-band .knee-dot", ".field-outstanding", ".stat-closed"],
+      "text": ["1 in flight ÷ 1.065 ms = 939 IOPS", "Requests in flight 1", "latency against throughput, both log scales", "IOPS demand: not used"],
+      "play": { "click": "button:text-is('Run')", "watch": "header .sub", "times": 1 }
+    },
+    {
+      "hash": "#scenario=one-thread-commit-log&h=60",
+      "name": "closed-loop-64-bigger-array",
+      "svg": true,
+      "visible": [".knee-band .knee-little", ".knee-band .knee-dot"],
+      "text": ["64 in flight ÷", "IOPS completed"]
+    },
+    {
       "hash": "#scenario=scale-out-rebuild",
       "name": "scenario-scale-out-rebuild",
       "svg": true,

@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import {
   coreCells,
   departed,
+  drawnCores,
   oldLook,
   pipCells,
   ruler,
@@ -14,7 +15,7 @@ import {
   trayCells,
   wayBackLabel,
 } from "../src/nodeGlyphs.ts";
-import type { ConsolidateState, NodeRegion } from "../src/types.ts";
+import type { ConsolidateState, FaultState, NodeRegion } from "../src/types.ts";
 
 const trace = JSON.parse(
   readFileSync(new URL("./fixtures/trace.json", import.meta.url), "utf8"),
@@ -73,4 +74,15 @@ test("how each old server is drawn", () => {
 
 test("the ruler reads 26, 29, then 3 rack units", () => {
   assert.deepEqual([0, 1, 9].map((i) => ruler(trace[i].rackUnitsOccupied).height), [52, 58, 6]);
+});
+
+const fault = JSON.parse(
+  readFileSync(new URL("./fixtures/fault.json", import.meta.url), "utf8"),
+) as FaultState[];
+
+test("a fault trace draws only the opened server's cores, and no old row", () => {
+  assert.deepEqual(fault.map((s) => drawnCores(s).committed), [208, 208, 340, 340, 340]);
+  assert.ok(fault.every((s) => drawnCores(s).online === 512));
+  assert.ok(fault.every((s) => s.oldPerServer.every((_, i) => oldLook(s, i) === "pulled")));
+  assert.ok(fault.every((s) => trayCells(s.workloadsOnNew + s.workloadsDown).length === 104));
 });

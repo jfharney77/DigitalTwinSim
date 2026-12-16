@@ -67,7 +67,9 @@ COOLANT_TARGET_C = 45.0
 MIN_PUMP_FRACTION = 0.10
 #: The model will not start the SoC below this temperature, °C.
 COLD_BOOT_MIN_C = 0.0
-#: Heat capacity of the board, plate and coolant the heater warms, J/K.
+#: Heat capacity of the board, plate and coolant the heater warms, J/K: an
+#: estimate, about 4 kg of aluminium, not the whole box. The trace warms it
+#: with no leak to the shell; ``coldstart.py`` adds one.
 WARMED_MASS_J_PER_K = 3600.0
 #: Air-side constants for turning vented heat into an airflow figure.
 AIR_J_PER_M3_K = 1.2 * 1005.0
@@ -481,7 +483,9 @@ def simulate() -> list[PowerOnState]:
                     "harder now helps, by keeping the heater's warmth in. "
                     "A trade report says the XR9700 has a heater module; "
                     "the timing and the wattage here are our own "
-                    "illustration."
+                    "illustration. The time is also the best case, with "
+                    "no warmth escaping into the cold case; the cold-start "
+                    "panel below shows what a leak does to it."
                 ),
                 plain=(
                     "The heater module switches on and the board warms "
@@ -491,7 +495,9 @@ def simulate() -> list[PowerOnState]:
                     "undo the heater's work. With the coolant still, the "
                     "sealed enclosure keeps the warmth in. A heater "
                     "module is reported for the XR9700; its wattage, the "
-                    "threshold and the timing here are illustrative."
+                    "threshold and the timing here are illustrative. The "
+                    "time is the lossless floor; the cold-start panel adds a "
+                    "leak to the shell."
                 ),
                 standard=(
                     "The heater module switches on. The Mobile Network "
@@ -509,18 +515,23 @@ def simulate() -> list[PowerOnState]:
                     "So the ledger still reads zero at the exchanger and "
                     "books every watt as warming. The seal that makes a "
                     "hot day hard makes this step easier: there is no "
-                    "draught through the box to steal the heat."
+                    "draught through the box to steal the heat. The eighteen "
+                    "minutes is the lossless floor: it ignores what leaks "
+                    "from the warmed parts to the frozen shell, which the "
+                    "cold-start panel below the trace adds."
                 ),
                 technical=(
                     "Heater on (~120 W, illustrative), pump off. Lumped "
                     "mass (3.6 kJ/K, illustrative) from -40 to 0 °C: t = "
                     "C·ΔT/P ≈ 18 min. shellWatts == 0, warmingWatts == "
                     "insideWatts. Heater module reported (The Mobile "
-                    "Network); sequence and values modeled."
+                    "Network); sequence and values modeled. Lossless floor; "
+                    "see the cold-start panel for a leak to the shell."
                 ),
                 expert=(
                     "Preheat: ~120 W into 3.6 kJ/K, -40 to 0 °C in ~18 "
-                    "min. Pump off, nothing to the shell. Modeled."
+                    "min. Pump off, nothing to the shell. Modeled; lossless "
+                    "floor (cold-start panel adds G)."
                 ),
             ),
             active=["cable-seals", "power-conv", "idrac", "heater", "coldplate"],

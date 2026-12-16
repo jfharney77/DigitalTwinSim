@@ -14,10 +14,13 @@ from .catalog import CATALOG
 from .engine import simulate_scenario
 from .leveling import leveled, leveled_all
 from .memhistory import model as memfault_model
+from .powercap import powercap
 from .predictive import prognosis
 from .models import (
     BringUpResponse,
     CatalogCategory,
+    PowerCapRequest,
+    PowerCapResponse,
     ScenarioInfo,
     SubsystemMap,
     UseCase,
@@ -72,6 +75,28 @@ def get_bringup(
     return leveled(response, level).model_dump(
         mode="json", by_alias=True, exclude_none=True
     )
+
+
+# A power cap on the host (TI-050). GET takes the inputs as a query; the page
+# POSTs the same ones, because the hosted site can only answer arbitrary GET
+# queries from snapshots and runs a POST in the browser (docs/STATIC_HOSTING.md).
+@app.get("/api/powercap", response_model=PowerCapResponse)
+def get_powercap(
+    level: int = Level,
+    cap: int = Query(300, ge=100, le=2000),
+    load: int = Query(100, ge=0, le=100),
+    servers: int = Query(20, ge=1, le=200),
+    circuitW: int = Query(6600, ge=500, le=200000),  # noqa: N803 - the wire name
+) -> PowerCapResponse:
+    request = PowerCapRequest(
+        cap=cap, load=load, servers=servers, circuit_w=circuitW, level=level
+    )
+    return leveled(powercap(request), level)
+
+
+@app.post("/api/powercap", response_model=PowerCapResponse)
+def post_powercap(request: PowerCapRequest) -> PowerCapResponse:
+    return leveled(powercap(request), request.level)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

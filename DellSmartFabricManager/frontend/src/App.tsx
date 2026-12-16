@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchIntent, fetchTour } from "./api";
+import {
+  fetchAnatomy,
+  fetchDrift,
+  fetchIntent,
+  fetchScenarios,
+  fetchTour,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { FabricView } from "./components/FabricView";
-import { FabricTables } from "./components/FabricTables";
+import { DriftTables, FabricTables } from "./components/FabricTables";
 import { IntentControls } from "./components/IntentControls";
-import { IntentCounters } from "./components/IntentCounters";
+import { DriftCounters, IntentCounters } from "./components/IntentCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -15,10 +21,13 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type {
+  DriftPolicy,
+  DriftState,
   FabricAnatomy,
   IntentInfo,
   IntentState,
-  } from "./types";
+  ScenarioInfo,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -48,16 +57,35 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+const HEALTHY = "healthy";
+const HAND_FIX = "hand-fix-at-night";
+const POLICIES: DriftPolicy[] = ["overwrite", "adopt", "flag"];
+
+function hashParam(name: string): string | null {
+  const m = window.location.hash.match(
+    new RegExp(`(?:^#|&)${name}=([a-z0-9_-]+)(?:&|$)`, "i"),
+  );
+  return m ? m[1] : null;
+}
+
+// Which trace the hash asks for: #scenario=<id>&policy=<id>.
+function choiceFromHash(): { scenario: string; policy: DriftPolicy } {
+  const policy = hashParam("policy") as DriftPolicy | null;
+  return {
+    scenario: hashParam("scenario") ?? HEALTHY,
+    policy: policy && POLICIES.includes(policy) ? policy : "overwrite",
+  };
+}
+
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const step = hashParam("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = hashParam("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -85,6 +113,9 @@ export function App() {
     null,
   );
   const [cursor, setCursor] = useState(0);
+  const [choice, setChoice] = useState(choiceFromHash);
+  const [drift, setDrift] = useState<DriftState[]>([]);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -102,8 +133,12 @@ export function App() {
   const hashApplied = useRef(false);
   const speedRef = useRef(speed);
   speedRef.current = speed;
-  const traceRef = useRef<IntentState[]>([]);
-  traceRef.current = trace;
+  const scenario = choice.scenario === HAND_FIX ? HAND_FIX : HEALTHY;
+  const drifting = scenario === HAND_FIX;
+  // The trace playback walks: the first build, or the hand-fix scenario.
+  const steps: { phase: string; cycleCost: number }[] = drifting ? drift : trace;
+  const traceRef = useRef<{ phase: string }[]>([]);
+  traceRef.current = steps;
 
   const stop = useCallback(() => {
     if (timer.current !== null) {
@@ -123,7 +158,7 @@ export function App() {
         setViz(po.viz ?? null);
         setIntent(po.intent);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
+        if (!hashApplied.current && !window.location.hash.includes("scenario=")) {
           hashApplied.current = true;
           const s = initialStepFromHash(po.trace);
           if (s !== null) setCursor(s);
@@ -131,6 +166,33 @@ export function App() {
       })
       .catch((e) => setError(String(e)));
   }, [level]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // The hand-fix trace, fetched when the hash asks for it.
+  useEffect(() => {
+    if (!drifting) return;
+    fetchDrift(scenario, choice.policy)
+      .then((r) => {
+        setDrift(r.trace);
+        if (!hashApplied.current) {
+          hashApplied.current = true;
+          const s = initialStepFromHash(r.trace);
+          if (s !== null) setCursor(s);
+        }
+      })
+      .catch((e) => setError(String(e)));
+  }, [level, drifting, scenario, choice.policy]);
+
+  useEffect(() => {
+    if (choice.scenario !== HEALTHY && choice.scenario !== HAND_FIX) {
+      setError(`Unknown scenario "${choice.scenario}". Showing the first build.`);
+    }
+  }, [choice.scenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -142,12 +204,15 @@ export function App() {
       .catch((e) => setTourError(String(e)));
   }, [level, tourWanted]);
 
-  const state = trace[cursor] ?? null;
-  const done = cursor >= trace.length - 1 && trace.length > 0;
+  // The tour page always reads the first build (its hash names no scenario).
+  const state = trace[Math.min(cursor, trace.length - 1)] ?? null;
+  const driftState = drifting ? (drift[Math.min(cursor, drift.length - 1)] ?? null) : null;
+  const shown = drifting ? driftState : state;
+  const done = cursor >= steps.length - 1 && steps.length > 0;
 
   const run = useCallback(() => {
-    if (timer.current !== null || trace.length === 0) return;
-    setCursor((c) => (c >= trace.length - 1 ? 0 : c));
+    if (timer.current !== null || steps.length === 0) return;
+    setCursor((c) => (c >= steps.length - 1 ? 0 : c));
     setRunning(true);
     dwell.current = 0;
     const tick = () => {
@@ -159,22 +224,22 @@ export function App() {
       }
       setCursor((c) => {
         const next = c + 1;
-        if (next >= trace.length - 1) {
+        if (next >= steps.length - 1) {
           stop();
-          return trace.length - 1;
+          return steps.length - 1;
         }
-        dwell.current = Math.min(trace[next]?.cycleCost ?? 1, MAX_DWELL);
+        dwell.current = Math.min(steps[next]?.cycleCost ?? 1, MAX_DWELL);
         return next;
       });
     };
     const ms = Math.max(40, 600 / speedRef.current);
     timer.current = window.setInterval(tick, ms);
-  }, [trace, stop]);
+  }, [steps, stop]);
 
   const step = useCallback(() => {
     stop();
-    setCursor((c) => Math.min(c + 1, trace.length - 1));
-  }, [trace, stop]);
+    setCursor((c) => Math.min(c + 1, steps.length - 1));
+  }, [steps, stop]);
 
   const reset = useCallback(() => {
     stop();
@@ -187,6 +252,14 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      const next = choiceFromHash();
+      setChoice((prev) => {
+        if (prev.scenario !== next.scenario) {
+          stop();
+          setCursor(0);
+        }
+        return next;
+      });
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -208,12 +281,19 @@ export function App() {
   // The configuration derived for the selected switch, once the trace has
   // reached the step that derives it.
   const selectedConfig =
-    regionId && intent && state && state.configLinesDerived > 0
+    !drifting && regionId && intent && state && state.configLinesDerived > 0
       ? (intent.configs[regionId] ?? null)
       : null;
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
+
+  const chooseTrace = (id: string, policy: DriftPolicy) => {
+    stop();
+    setError(null);
+    window.location.hash = id === HEALTHY ? "" : `scenario=${id}&policy=${policy}`;
+  };
+  const scenarioInfo = scenarios.find((s) => s.id === scenario) ?? null;
 
   return (
     <div className="app dell">
@@ -253,7 +333,7 @@ export function App() {
         </nav>
         {page === "intent" && (
           <span className="sub">
-            {state ? state.label : "—"}
+            {shown ? shown.label : "—"}
           </span>
         )}
         <LevelControl />
@@ -331,8 +411,8 @@ export function App() {
       {page === "intent" && (
         <>
           <div className="an-hero">
-            <h2>{intro?.title ?? ""}</h2>
-            <p>{intro?.body ?? ""}</p>
+            <h2>{drifting ? (scenarioInfo?.name ?? "") : (intro?.title ?? "")}</h2>
+            <p>{drifting ? (scenarioInfo?.summary ?? "") : (intro?.body ?? "")}</p>
             <button
               className="primary poweron-tour-link"
               onClick={() => setPage("tour")}
@@ -346,27 +426,35 @@ export function App() {
               {anatomy && (
                 <FabricView
                   anatomy={anatomy}
-                  active={new Set(state?.activeRegions ?? [])}
+                  active={new Set(shown?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
-                  links={state?.links}
+                  links={shown?.links}
+                  port={
+                    driftState
+                      ? { link: driftState.portLink, state: driftState.portState }
+                      : undefined
+                  }
                 />
               )}
-              {state && (
+              {shown && (
                 <div className="poweron-desc">
-                  <strong>{state.label}.</strong> {state.description}
+                  <strong>{shown.label}.</strong> {shown.description}
                 </div>
               )}
-              {state && <FabricTables state={state} />}
-              <TraceViz
-                viz={viz}
-                trace={trace}
-                cursor={cursor}
-                onCursor={(i) => {
-                  stop();
-                  setCursor(i);
-                }}
-              />
+              {!drifting && state && <FabricTables state={state} />}
+              {driftState && <DriftTables state={driftState} />}
+              {!drifting && (
+                <TraceViz
+                  viz={viz}
+                  trace={trace}
+                  cursor={cursor}
+                  onCursor={(i) => {
+                    stop();
+                    setCursor(i);
+                  }}
+                />
+              )}
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step. The
                 column on the left is the manager; the dashed green lines are
@@ -379,6 +467,8 @@ export function App() {
                 look like any other, which is the operator's position too.
                 Click a switch to read the configuration derived for it; the
                 full map lives under The manager and the fabric.
+                {drifting &&
+                  " In this scenario the cable from leaf 2 to spine 1 is drawn amber while its port flaps and dashed red while the port is shut."}
               </div>
             </div>
           </div>
@@ -388,18 +478,43 @@ export function App() {
               speed={speed}
               running={running}
               done={done}
-              phaseLabel={state?.label ?? "—"}
+              phaseLabel={shown?.label ?? "—"}
+              scenarios={scenarios}
+              scenario={scenario}
+              policy={choice.policy}
+              onChoose={chooseTrace}
               onSpeed={setSpeed}
               onRun={run}
               onPause={stop}
               onStep={step}
               onReset={reset}
             />
-            <IntentCounters
-              state={state}
-              stepIndex={cursor}
-              stepCount={trace.length}
-            />
+            {drifting ? (
+              <DriftCounters
+                state={driftState}
+                stepIndex={Math.min(cursor, drift.length - 1)}
+                stepCount={drift.length}
+                note={scenarioInfo?.note ?? ""}
+              />
+            ) : (
+              <IntentCounters
+                state={state}
+                stepIndex={cursor}
+                stepCount={trace.length}
+              />
+            )}
+            {drifting && scenarioInfo && scenarioInfo.sources.length > 0 && (
+              <section className="an-panel">
+                <h2>Sources</h2>
+                {scenarioInfo.sources.map((src) => (
+                  <div className="mini" key={src.url}>
+                    <a href={src.url} target="_blank" rel="noreferrer">
+                      {src.label}
+                    </a>
+                  </div>
+                ))}
+              </section>
+            )}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

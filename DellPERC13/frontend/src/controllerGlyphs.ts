@@ -85,12 +85,22 @@ export function maxAcknowledged(trace: readonly WriteState[]): number {
 /**
  * How much of the cache-to-flash connector the save has covered, 0..1:
  * `savePercent` during the save, the whole connector while the finished image
- * sits in flash (dark, restore), nothing on any other phase.
+ * sits in flash (dark, deadcard, restore), nothing on any other phase.
  */
 export function saveStroke(s: WriteState): number {
   if (s.phase === "save") return clamp01(s.savePercent / 100);
-  if (s.phase === "dark" || s.phase === "restore") return 1;
+  if (s.phase === "dark" || s.phase === "restore" || s.phase === "deadcard") return 1;
   return 0;
+}
+
+/**
+ * What to write on the drives in the card-replaced scenario: the stripes the
+ * cut interrupted are unverified until the consistency check has run.
+ */
+export function parityNote(s: WriteState): string | null {
+  if (s.phase === "replace" || s.phase === "import") return "parity may disagree";
+  if (s.phase === "check") return "parity agrees again";
+  return null;
 }
 
 /** Whole joules, as the gauge prints them. */

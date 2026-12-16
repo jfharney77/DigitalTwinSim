@@ -7,6 +7,7 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { PathView } from "./components/PathView";
 import { CachePanel } from "./components/CachePanel";
+import { PciePanel } from "./components/PciePanel";
 import { TransferControls } from "./components/TransferControls";
 import { TransferCounters } from "./components/TransferCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -454,6 +455,7 @@ export function App() {
                 same map. Click a block to pin what it is; the full tour
                 lives under Guided tour.
               </div>
+              {!failing && <PciePanel />}
               {!failing && <CachePanel />}
             </div>
           </div>

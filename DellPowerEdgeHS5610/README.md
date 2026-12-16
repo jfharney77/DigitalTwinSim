@@ -30,6 +30,20 @@ Trace endpoint: `GET /api/service` (11 steps, both builds on every step). Also `
 
 Beside the trace the response carries `checks` (four configuration checks) and `balance` (the energy balance with its inputs).
 
+## A power supply fails (`?scenario=psu-fails`, TI-094)
+
+`GET /api/scenarios` lists `baseline` (the DIMM story above, byte-identical to no parameter) and `psu-fails`; an unknown id is a 404. In the UI: `#scenario=psu-fails`, optionally `&step=N`. Seven steps, three options:
+
+| Option | Hot-aisle entries | Downtime | Server |
+|---|---|---|---|
+| Rear-I/O build | 1 | 0 | powered throughout |
+| Cold-aisle build, walk round the back | 1 | 0 | powered throughout |
+| Cold-aisle build, stay in front | 0 | 18 min (estimate) | shut down, slid out to reach the rear supply |
+
+A planner under the map takes two rates the reader sets, DIMM faults and PSU faults per 100 servers per year (both start at 1, and are not data). It multiplies them by what one fault of each kind costs each option, summed from the two stories' steps. A DIMM fault costs 2 entries and 28 minutes (rear-I/O), or 0 and 21 (either cold-aisle option); a PSU fault costs 1 and 0, 1 and 0, or 0 and 18.
+
+Sourced: the two supplies are at the rear (manual, "Rear view of the system"); a supply slides out of its bay after its cord is disconnected, and on power-redundant systems one is replaced at a time with the system powered on (manual, "Removing a power supply unit"). **Assumed:** the rail's pass-through bracket leaves room to pull a supply from the hot aisle (neither that page nor the rail article says); each supply can carry the whole load (at 800 W the 700 W option cannot). All minutes are estimates.
+
 ## The model
 
 All of it is in `backend/app/engine.py`.
@@ -38,7 +52,7 @@ All of it is in `backend/app/engine.py`.
 - **Air.** `exhaust = inlet + P / (rho c_p Vdot)`, with rho c_p = 1.2 x 1005 = 1206 J/(m3 K). 800 W through 80 CFM (0.0378 m3/s) gives 800 / (1206 x 0.0378) = 17.6 K, so 24 C inlet leaves at 41.6 C. The hot aisle is drawn as *at least* that: neighbours add heat, recirculation is out of scope, and the neighbours keep running while this server is off.
 - **Configuration checks.** On the cold-aisle build a cable management arm is refused with Dell's sentence on SRBs and CMAs, and a rear cable without blind-mate with Dell's sentence "Any cables that do not come out the front need to have blind-mate functionality." Nothing refuses the rear-I/O build.
 
-What the model leaves out: network cabling (in both builds, because no source read says how the cold-aisle build's network cables run), PSU redundancy modes, recirculation, the walk itself, and any thermal limit.
+What the model leaves out: network cabling (in both builds, because no source read says how the cold-aisle build's network cables run), PSU redundancy modes (the psu-fails scenario assumes a redundant pair and models no mode), recirculation, the walk itself, and any thermal limit.
 
 ## Invariants (pytest)
 
@@ -57,6 +71,12 @@ The R760, R770, R570, R6715 and R6725 twins teach what is inside a server: power
 - Dell Open Server Manager documentation, https://www.dell.com/support/manuals/en-ca/open-server-manager/open_server_manager_2.0/url-support: "a Dell implementation of OpenBMC for PowerEdge servers".
 
 The fetch tool paraphrased long passages; only the quoted sentences above were returned verbatim.
+
+Read on 2026-12-12 for the psu-fails scenario, from the HS5610 Installation and Service Manual on dell.com: "Removing a power supply unit", "Rear view of the system" and "PSU specifications". The delltechnologies.com technical guide PDF returned HTTP 403 again.
+
+- https://www.dell.com/support/manuals/en-us/poweredge-hs5610/hs5610_ism_pub/removing-a-power-supply-unit?guid=guid-900662f7-1952-4a4b-8eb7-7c1e9ed29371&lang=en-us
+- https://www.dell.com/support/manuals/en-us/poweredge-hs5610/hs5610_ism_pub/rear-view-of-the-system?guid=guid-53c4c26d-ea2c-4cd4-9f7d-ae66ca4b2c22&lang=en-us
+- https://www.dell.com/support/manuals/en-us/poweredge-hs5610/hs5610_ism_pub/psu-specifications?guid=guid-837b8886-b54e-440e-9f3e-4b169f9a7d67&lang=en-us
 
 **Different from the spec, because the engine or the sources say otherwise:**
 

@@ -233,6 +233,34 @@
         "watch": "header",
         "times": 1
       }
+    },
+    {
+      "hash": "#capacity",
+      "name": "capacity",
+      "svg": true,
+      "visible": [
+        ".capplan-verdict",
+        ".capacity-chart"
+      ],
+      "text": [
+        "up to 4.07 GB a core",
+        "Grace 480 GB 4,752",
+        "DIMM rack 3,888"
+      ],
+      "play": {
+        "click": "button:text-is('480 GB')",
+        "watch": ".capplan-verdict",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#capacity&g=6&dimm=960&w=0.3",
+      "name": "capacity-heavy-job",
+      "svg": true,
+      "text": [
+        "DIMM rack 3,168",
+        "Grace 480 GB 2,640"
+      ]
     }
   ]
 }

@@ -71,7 +71,13 @@ export type PowerOnPhase =
   | "fuse"
   | "fabric"
   | "load"
-  | "steady";
+  | "steady"
+  // The board-leak scenario only.
+  | "leak"
+  | "boardoff"
+  | "service"
+  | "reverify"
+  | "rejoin";
 
 export interface PowerOnState {
   step: number;
@@ -91,6 +97,23 @@ export interface PowerOnState {
   fabricUp: boolean;
   elapsedSeconds: number;
   cycleCost: number;
+  // Sent by the failure scenario only.
+  gpusAvailable?: number;
+  failedRegions?: string[];
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+export interface Comparison {
+  text: string;
+  linkLabel: string;
+  directory: string;
+  port: number;
+  hash: string;
 }
 
 export interface PowerOnResponse {
@@ -99,6 +122,8 @@ export interface PowerOnResponse {
   // Leveled landing prose for the Power-on page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  comparison?: Comparison;
+  sources?: SourceLink[];
 }
 
 export interface CatalogOption {

@@ -91,6 +91,32 @@ and reach the tensor split's best aggregate with two loose crossings a token.
   each stream in the two-stream case reads its own experts. A tensor-split
   crossing moves its 16 kB at the community-measured 14 GB/s per port.
 
+## The second unit is lost (TI-012, `#scenario=peer-lost`)
+
+Two boxes make one node and also one failure domain. `GET /api/pair?scenario=peer-lost`
+(listed by `GET /api/scenarios`; any other id is a 404) starts from the trace's
+steady state: the second unit drops, the request fails, the unit boots, the
+link retrains, both halves are loaded again, and the pair is steady. A last
+step loses the unit again for good and serves the 60 GB model on the survivor.
+The default trace and its wire format are unchanged; the extra fields
+(`outageSeconds`, `tokensLost`, `unitsAbleToServe`, `partialModelGb`) are only
+on the scenario's steps.
+
+| Quantity | Value | From |
+|---|---|---|
+| Outage | 95 s | boot 38 + link 10 + split load 47, read off the trace's clock |
+| Tokens not produced | 1,282 | 95 s at 13.5 tokens/s |
+| Cable pulled only, no reboot | 57 s | link + load (stated in prose, not traced) |
+| Fallback | 20 s read, then 54.6 tokens/s | a different, smaller model |
+
+A switch would not help: it adds a path and no copy of the weights.
+
+**Assumed, not documented:** the serving software cannot continue without its
+peer and reloads both halves; a supervisor restarts it as soon as the link is
+up; detection time is not counted. NVIDIA's Spark Stacking page, read
+2026-12-12, says nothing about link loss, reboot or auto-restart. The claim
+that holds for any runtime is only that no half can serve alone.
+
 ## Invariants (enforced in `backend/tests/`)
 
 - **Zero switches** — `switchesBetweenUnits` is 0 on every step (the model

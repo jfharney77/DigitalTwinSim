@@ -7,6 +7,10 @@ function fmtG(g: number): string {
 
 function substituted(id: string, s: SimState): string {
   switch (id) {
+    case "placement":
+      return s.job
+        ? `busiest leaf: ${Math.max(...s.job.leafEndpoints)} of ${s.job.endpoints} endpoints, remote share ${s.job.remoteSharePct.toFixed(0)}% → ${Math.max(...s.job.leafUplinkGbps).toFixed(0)} Gb/s up, ${s.job.busiestUplinkPct.toFixed(0)}% of its uplinks`
+        : "";
     case "oversub":
       return `${s.oversubRatio.toFixed(2)} : 1`;
     case "queue-delay":
@@ -101,6 +105,29 @@ export function Instruments({
         </span>
       </div>
       <div className="stat"><span>mean link</span><span>{s ? `${s.meanLinkPct.toFixed(0)}%` : "—"}</span></div>
+      {s && s.job && (
+        <div className="job-readout">
+          <div className="stat">
+            <span>job</span>
+            <span>
+              {s.job.endpoints} endpoints {s.job.placement}, on{" "}
+              {s.job.leafEndpoints.filter((n) => n > 0).length} of {s.job.leafEndpoints.length} leaves
+            </span>
+          </div>
+          <div className="stat">
+            <span title="Offered by the leaf that sends the most up, before hash imbalance">busiest leaf sends up</span>
+            <span>
+              {Math.max(...s.job.leafUplinkGbps).toFixed(0)} Gb/s ·{" "}
+              {s.job.busiestUplinkPct.toFixed(0)}% of its uplinks
+            </span>
+          </div>
+          <div className="stat">
+            <span>crossing the spine</span>
+            <span>{s.job.crossingGbps.toFixed(0)} of {s.demandedGbps.toFixed(0)} Gb/s</span>
+          </div>
+          <Info id="placement" />
+        </div>
+      )}
       <Info id="ecmp" />
       <div className="stat"><span>oversubscription</span><span>{s ? `${s.oversubRatio.toFixed(2)}:1` : "—"}</span></div>
       <Info id="oversub" />

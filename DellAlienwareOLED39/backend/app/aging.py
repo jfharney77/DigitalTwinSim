@@ -24,6 +24,11 @@ exactly as L^(−n). τ_ref is calibrated so that T(300 nits, 40 °C) is the
 twin's own illustrative budget, 10,000 h: the new model agrees with the old
 ledger at that one point and nowhere else.
 
+* without compensation (TI-008: the monitor is never dark and powered long
+  enough for the cycle) the drive stays at 1, the deficit is 1 − η from the
+  first hour, and the outline is visible at D = (−ln(1 − c))^(1/β), after
+  D / k hours.
+
 Every parameter is an estimate; none is a Dell or LG Display figure. The
 copy leads with ratios, which do not depend on the calibration point.
 Left out: logo detection, dimming of static regions, longer refresh
@@ -111,6 +116,13 @@ def d_visible(p: AgingParams = DEFAULT, shift: bool = False) -> float:
     return math.log((1 + p.headroom) / (1 - c)) ** (1 / p.beta)
 
 
+def d_visible_uncompensated(p: AgingParams = DEFAULT, shift: bool = False) -> float:
+    """Damage at which 1 − η reaches the threshold, with compensation never
+    run."""
+    c = p.visible_deficit * (p.shift_threshold_factor if shift else 1.0)
+    return (-math.log1p(-c)) ** (1 / p.beta)
+
+
 def arrhenius(panel_c: float, p: AgingParams = DEFAULT) -> float:
     """Stress-rate multiplier against the reference temperature (>1 warmer)."""
     t = panel_c + 273.15
@@ -148,12 +160,19 @@ def _rate_coeff(nits: float, panel_c: float, p: AgingParams, tau: float) -> floa
     return arrhenius(panel_c, p) * (nits / p.l_ref_nits) ** p.n / tau
 
 
-def zone_age(damage: float, p: AgingParams = DEFAULT) -> ZoneAge:
+def zone_age(damage: float, p: AgingParams = DEFAULT, compensated: bool = True) -> ZoneAge:
+    """The zone at ``damage``. With ``compensated=False`` the drive stays at 1
+    and the whole loss shows; ``headroom_left`` is then what would be left if
+    compensation ran now, because it is the damage that claims the headroom."""
     eta = efficiency(damage, p)
     drive = min(1 / eta, 1 + p.headroom)
+    left = max(0.0, (1 + p.headroom - drive) / p.headroom)
+    if not compensated:
+        # expm1 keeps the deficit above zero for the smallest damage.
+        lost = -math.expm1(-(damage ** p.beta)) if damage > 0 else 0.0
+        return ZoneAge(damage, 1.0, eta, lost, left)
     # Compensation hides any loss until the drive is pinned.
     deficit = 0.0 if 1 / eta < 1 + p.headroom else max(0.0, 1 - drive * eta)
-    left = max(0.0, (1 + p.headroom - drive) / p.headroom)
     return ZoneAge(damage, drive, eta, deficit, left)
 
 
@@ -164,18 +183,22 @@ def step(
     panel_c: float,
     p: AgingParams = DEFAULT,
     tau: float | None = None,
+    compensated: bool = True,
 ) -> ZoneAge:
     """Advance one zone held at ``nits`` (the target) for ``hours``.
 
     While compensation has headroom, dD/dt = k·exp(n·D^β), integrated by RK4
     with each substep moving D by at most 1% of D*; the substep that crosses
     D* is cut at the crossing. After that the drive is pinned at 1 + h and
-    dD/dt = k·(1 + h)^n is constant, so D advances exactly."""
+    dD/dt = k·(1 + h)^n is constant, so D advances exactly. Without
+    compensation dD/dt = k throughout, also exact."""
     t = tau_ref(p) if tau is None else tau
     k = _rate_coeff(nits, panel_c, p, t)
     d = zone.damage
     if k == 0 or hours <= 0:
-        return zone_age(d, p)
+        return zone_age(d, p, compensated)
+    if not compensated:
+        return zone_age(d + k * hours, p, compensated)
     ds = d_limit(p)
     remaining = hours
 
@@ -222,6 +245,15 @@ def hours_to_visible(
     nits: float, panel_c: float | None = None, p: AgingParams = DEFAULT, shift: bool = False
 ) -> float:
     return life_hours(nits, panel_c, p) + post_limit_hours(nits, panel_c, p, shift)
+
+
+def uncompensated_hours_to_visible(
+    nits: float, panel_c: float | None = None, p: AgingParams = DEFAULT, shift: bool = False
+) -> float:
+    """Hours at ``nits`` until the outline shows if compensation never runs."""
+    tc = p.t_ref_c if panel_c is None else panel_c
+    k = _rate_coeff(nits, tc, p, tau_ref(p))
+    return d_visible_uncompensated(p, shift) / k
 
 
 def remaining_life_hours(

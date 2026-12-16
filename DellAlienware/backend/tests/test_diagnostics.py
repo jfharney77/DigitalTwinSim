@@ -293,6 +293,9 @@ def test_plug_in_trace_numbers_are_byte_identical_to_before():
                 for s in simulate(p, a, sc):
                     d = s.model_dump(by_alias=True)
                     d.pop("label"), d.pop("description")
+                    # The hybrid clock (TI-006) is new and derived; every
+                    # number that existed before it is still pinned.
+                    d.pop("drainPctPerHour"), d.pop("minutesToFloor")
                     h.update(json.dumps(d, sort_keys=True).encode())
     assert h.hexdigest() == PLUG_IN_DIGEST
 
@@ -314,7 +317,9 @@ def test_endpoint_without_the_param_is_the_plug_in_trace_byte_for_byte():
     data = plain.json()
     # ``viz`` is the optional drawing declaration (app/viz.py), added in
     # future_enhancements/52; the trace under it is pinned by PLUG_IN_DIGEST.
-    assert set(data) == {"profile", "scenario", "adapter", "summary", "trace", "viz"}
+    assert set(data) == {
+        "profile", "scenario", "adapter", "summary", "trace", "viz", "hybridTable",
+    }
     assert "chargeLimiter" not in data["trace"][0]
 
 

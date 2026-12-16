@@ -368,7 +368,7 @@ def test_the_scenario_endpoint_and_listing():
     assert body["trace"][3]["description"] != simulate_gray_link()[3].description
     assert client.get("/api/fabric?scenario=nope").status_code == 404
     listing = client.get("/api/scenarios").json()
-    assert [s["id"] for s in listing] == ["healthy", "gray-link"]
+    assert [s["id"] for s in listing] == ["healthy", "gray-link", "pause-storm"]
     assert listing[1]["sources"]
 
 

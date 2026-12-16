@@ -72,7 +72,8 @@ export type EventAction =
   | "set-recirculation"
   | "set-blocked-intake"
   | "set-supply-ratio"
-  | "set-leak-area";
+  | "set-leak-area"
+  | "set-power-cap";
 
 export interface SimEvent {
   atS: number;
@@ -88,6 +89,8 @@ export interface Scenario {
   environment: Environment;
   durationS: number;
   events: SimEvent[];
+  // A cap on wall watts (TI-104). Absent when there is none.
+  powerCapW?: number;
 }
 
 export type RuleLevel = "ok" | "warning" | "error";
@@ -133,6 +136,11 @@ export interface SimState {
   gpuThrottling: boolean;
   perfLostPct: number;
   regionTemps: Record<string, number>;
+  // Present only on a run with a power cap (TI-104).
+  powerCapW?: number | null;
+  capClampPct?: number;
+  capHeadroomW?: number | null;
+  capUnmet?: boolean;
   // Present only on a hot-spare build's trace: [PSU 1, PSU 2].
   spareAwake?: boolean;
   psuLoadsPct?: number[];

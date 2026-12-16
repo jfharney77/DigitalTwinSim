@@ -4,6 +4,7 @@ import type {
   ShiftResponse,
   LaptopAnatomy,
   ScenarioInfo,
+  Scenario,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -26,6 +27,17 @@ export async function fetchAnatomy(): Promise<LaptopAnatomy> {
 
 export async function fetchShift(scenario: string): Promise<ShiftResponse> {
   const r = await apiFetch(`${url("/call")}&scenario=${encodeURIComponent(scenario)}`);
+  if (!r.ok) throw new Error(`call ${r.status}`);
+  return r.json();
+}
+
+// A reader's own call: any scenario's inputs, edited.
+export async function postShift(inputs: Scenario): Promise<ShiftResponse> {
+  const r = await apiFetch(url("/call"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(inputs),
+  });
   if (!r.ok) throw new Error(`call ${r.status}`);
   return r.json();
 }

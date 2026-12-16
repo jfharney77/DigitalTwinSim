@@ -8,6 +8,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { ServerView } from "./components/ServerView";
 import { AirflowChart } from "./components/AirflowChart";
 import { CpuTable } from "./components/CpuTable";
+import { BuildCheck } from "./components/BuildCheck";
 import { RuleControls } from "./components/RuleControls";
 import { RuleCounters } from "./components/RuleCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -361,6 +362,7 @@ export function App() {
                 tour lives under Guided tour.
               </div>
             </div>
+            <BuildCheck />
             <CpuTable state={state} cpus={cpus} />
             <AirflowChart curves={airflow} />
           </div>

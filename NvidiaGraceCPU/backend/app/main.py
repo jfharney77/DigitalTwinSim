@@ -17,6 +17,13 @@ from .anatomy import (
     WATTS_INTRO,
     WATTS_INTRO_TITLE,
 )
+from .capacity import (
+    DIMM_BASE_GB,
+    DIMM_FITTED_GB,
+    WATTS_PER_ADDED_GB,
+    CapacityResponse,
+    capacity,
+)
 from .capplan import (
     ENERGY_PRICE,
     MEMORY_BOUND_M,
@@ -135,3 +142,14 @@ def get_capplan(
     rack budget, and whether more capped nodes beat fewer fast ones. The
     trace is not touched."""
     return leveled(cap_plan(overlap, m, nodeCost, energyPrice, slots), level)
+
+
+@app.get("/api/capacity", response_model=CapacityResponse)
+def get_capacity(
+    level: int = Level,
+    dimmGb: int = Query(DIMM_FITTED_GB, ge=DIMM_BASE_GB, le=5120),
+    wPerGb: float = Query(WATTS_PER_ADDED_GB, ge=0, le=1),
+) -> CapacityResponse:
+    """Usable rack cores against GB per core (TI-126): where Grace's fixed
+    capacity gives back its node advantage. The trace is not touched."""
+    return leveled(capacity(dimmGb, wPerGb), level)

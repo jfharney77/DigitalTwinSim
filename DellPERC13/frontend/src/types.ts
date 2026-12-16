@@ -72,7 +72,20 @@ export type WritePhase =
   | "dark"
   | "restore"
   | "flush"
-  | "consistent";
+  | "consistent"
+  // Failure scenarios only (backend/app/scenarios.py).
+  | "deadcard"
+  | "replace"
+  | "import"
+  | "check";
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+  writesOnDrives: number;
+  acknowledgedWritesLost: number;
+}
 
 export type CachePolicy = "write-through" | "write-back" | "off";
 export type ControllerSource = "server" | "pack" | "none";

@@ -114,6 +114,19 @@
   ]
  },
  {
+  "url": "https://vxworld.co.uk/2025/03/28/2-node-vsan-ha-testing-failure-scenarios-explained/",
+  "label": "vxworld: 2-Node vSAN HA testing, failure scenarios explained (28 Mar 2025, one lab's test)",
+  "publisher": "vxworld.co.uk",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "On vSAN 8, witness then data host makes data unavailable; data host then witness keeps VMs accessible after the recount"
+  ],
+  "citedIn": [
+   "backend/app/twonode.py"
+  ]
+ },
+ {
   "url": "https://wuchikin.wordpress.com/2023/06/13/vxrail-8-cluster-expansion/",
   "label": "VxRail 8 cluster expansion walkthrough (Victor Wu)",
   "publisher": "wuchikin.wordpress.com",
@@ -193,6 +206,19 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/manuals/en-us/vxrail-appliance-series/vxr_p_vd-4000z/configurations-and-features?guid=guid-46bf6d18-8d23-4248-86ae-49e6438ca417&lang=en-us",
+  "label": "Dell VxRail VD-4000z manual: configurations and features (the witness sled)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "One optional witness sled (VxRail VD-4000w) is supported in the chassis"
+  ],
+  "citedIn": [
+   "backend/app/twonode.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/manuals/en-us/vxrail-appliance-series/vxrail_planning_guide/configure-multicast-for-the-vxrail-internal-management-network?guid=guid-37401a04-6fdf-4b82-8b63-4aefc5395d5d&lang=en-us",
   "label": "VxRail Network Planning Guide: multicast for the internal management network",
   "publisher": "dell.com",
@@ -259,6 +285,35 @@
   ]
  },
  {
+  "url": "https://www.vmware.com/docs/vmw-vsan-2-node-cluster-guide",
+  "label": "VMware: vSAN 2-Node Cluster Guide (Adaptive Quorum Control)",
+  "publisher": "vmware.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Adaptive Quorum Control adjusts votes toward the site that has quorum, taking seconds to minutes",
+   "A later witness loss is then tolerated; a simultaneous double failure is not",
+   "Admission control at 50% of CPU and memory is recommended"
+  ],
+  "citedIn": [
+   "backend/app/twonode.py"
+  ]
+ },
+ {
+  "url": "https://www.vmware.com/docs/vsan-stretched-cluster-guide",
+  "label": "VMware: vSAN Stretched Cluster Guide (recount, HA restart needs quorum)",
+  "publisher": "vmware.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Votes are recounted after a site failure (vSAN 7.0 U3 and later)",
+   "HA cannot restart VMs until quorum is re-established"
+  ],
+  "citedIn": [
+   "backend/app/twonode.py"
+  ]
+ },
+ {
   "url": "https://www.yellow-bricks.com/2022/11/15/vsan-8-0-esa-introducing-adaptive-raid-5/",
   "label": "Duncan Epping, Yellow Bricks: vSAN 8.0 ESA, introducing adaptive RAID-5 (15 Nov 2022)",
   "publisher": "yellow-bricks.com",
@@ -283,6 +338,19 @@
   ],
   "citedIn": [
    "backend/app/maintenance.py"
+  ]
+ },
+ {
+  "url": "https://www.yellow-bricks.com/2025/03/21/vsan-component-vote-recalculation-with-witness-resilience-the-follow-up/",
+  "label": "Duncan Epping, Yellow Bricks: vSAN component vote recalculation with Witness Resilience, the follow up (21 Mar 2025)",
+  "publisher": "yellow-bricks.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "With the witness lost first, no recount happens; losing a data host then loses 2 of 3 votes"
+  ],
+  "citedIn": [
+   "backend/app/twonode.py"
   ]
  }
 ]

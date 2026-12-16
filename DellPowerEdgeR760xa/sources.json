@@ -128,5 +128,33 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://openzeka.com/wp-content/uploads/2023/12/PB-11133-001_v01.pdf",
+  "label": "NVIDIA H100 PCIe GPU product brief, PB-11133-001_v02, reseller mirror (NVLink bridge bandwidth, PCIe Gen5 x16)",
+  "publisher": "openzeka.com (mirror of an NVIDIA product brief)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Total maximum NVLink bandwidth 600 GB/s with three bridges; the overview text prints 900 GB/s",
+   "PCI Express Gen5 x16",
+   "a bridged pair should be under one processor"
+  ],
+  "citedIn": [
+   "backend/app/exchange.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/products/a2/",
+  "label": "NVIDIA A2 Tensor Core GPU (interconnect PCIe Gen4 x8)",
+  "publisher": "nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A2 interconnect PCIe Gen4 x8"
+  ],
+  "citedIn": [
+   "backend/app/exchange.py"
+  ]
  }
 ]

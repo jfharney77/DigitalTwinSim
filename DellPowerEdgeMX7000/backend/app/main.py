@@ -3,17 +3,27 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, REPLACE_INTRO, REPLACE_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import simulate
+from .engine import TEST_BY_SWAPPING, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, ReplaceResponse, ChassisAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    ChassisAnatomy,
+    ReplaceResponse,
+    ScenarioInfo,
+    SwapResponse,
+    UseCase,
+)
+from .swap import BASELINE, SCENARIOS, SWAP_INTRO, SWAP_INTRO_TITLE
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .viz import SWAP_VIZ, VIZ
 
 app = make_app(
     title="PowerEdge MX7000 Inside",
@@ -26,8 +36,25 @@ def get_anatomy(level: int = Level) -> ChassisAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/replace", response_model=ReplaceResponse)
-def get_replace(level: int = Level) -> ReplaceResponse:
+@app.get("/api/replace", response_model=ReplaceResponse | SwapResponse)
+def get_replace(
+    level: int = Level,
+    scenario: str | None = Query(None, description="A scenario id from /api/scenarios"),
+) -> ReplaceResponse | SwapResponse:
+    """The sled replacement; without ``?scenario=`` it is exactly that trace."""
+    if scenario == TEST_BY_SWAPPING:
+        return leveled(
+            SwapResponse(
+                viz=SWAP_VIZ, trace=simulate(scenario), scenario=scenario,
+                intro_title=SWAP_INTRO_TITLE, intro=SWAP_INTRO,
+            ),
+            level,
+        )
+    if scenario not in (None, BASELINE):
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
     return leveled(
         ReplaceResponse(
             viz=VIZ, trace=simulate(),
@@ -36,6 +63,12 @@ def get_replace(level: int = Level) -> ReplaceResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The selectable traces, the replacement first."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

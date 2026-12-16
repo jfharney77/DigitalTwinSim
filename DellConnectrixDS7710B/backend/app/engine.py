@@ -21,6 +21,9 @@ tests pin directly:
   two are zoned together. Multipathing keeps I/O flowing while it is >= 1.
 * ``outage(build, failed_switch)``: in-service hosts left with no path when
   one switch stops, for the one-switch, two-fabric and ISL builds.
+* ``paths_up(..., zones=...)``: the same, with zoning given as a set of
+  ``(host, switch)`` pairs, so a zone can exist on one fabric and not the
+  other (the ``half-zoned`` scenario, ``app/scenarios.py``).
 * ``pod_needed(devices)``: kits to apply, ``ceil(max(0, devices - 8) / 8)``,
   capped at 2.
 
@@ -120,21 +123,30 @@ def _port(device: str, switch: str) -> Port:
     return Port(switch=switch, n=PORT_OF[device], device=device)
 
 
-def paths_up(host: str, switches: tuple[Switch, ...], zoned: bool = True) -> int:
+#: Zoning as data: each ``(host, switch)`` pair is one zone, host port with its
+#: array port, in that switch's own zone database. ``None`` means every pair.
+Zones = frozenset[tuple[str, str]]
+
+
+def paths_up(
+    host: str, switches: tuple[Switch, ...], zoned: bool = True, zones: Zones | None = None,
+) -> int:
     """Online paths from ``host`` to its LUN: one per switch where both the
     host's port and its array's port are online, and zoned together."""
     if not zoned:
         return 0
     n = 0
     for sw in switches:
+        if zones is not None and (host, sw.id) not in zones:
+            continue
         if port_online(_port(host, sw.id), sw) and port_online(_port(LUN_ARRAY[host], sw.id), sw):
             n += 1
     return n
 
 
-def paths(host: str, switches: tuple[Switch, ...]) -> list[Path]:
+def paths(host: str, switches: tuple[Switch, ...], zones: Zones | None = None) -> list[Path]:
     return [Path(host=host, lun=f"lun-{host}", switch=sw.id) for sw in switches
-            if paths_up(host, (sw,)) == 1]
+            if paths_up(host, (sw,), zones=zones) == 1]
 
 
 def outage(build: str, failed_switch: str | None, hosts: int = len(HOSTS)) -> int:
@@ -196,6 +208,14 @@ ARITHMETIC = Arithmetic(
 )
 
 
+def _switches(up: tuple[str, ...], devices: int, kits: int) -> tuple[Switch, ...]:
+    return tuple(
+        Switch(id=s, fabric=FABRIC[s], ports_licensed=ports_licensed(kits),
+               ports_cabled=devices, unit_ok=s in up)
+        for s in SWITCHES
+    )
+
+
 def _counters(
     *,
     up: tuple[str, ...],
@@ -204,27 +224,32 @@ def _counters(
     logged_in: bool,
     zoned: bool,
     in_service: tuple[str, ...],
+    zones: Zones | None = None,
 ) -> dict:
     """Every counter of one step, from which switches are up, which devices
     are cabled, the kits applied, and how far the bring-up has got."""
     devices = len(cabled)
-    switches = tuple(
-        Switch(id=s, fabric=FABRIC[s], ports_licensed=ports_licensed(kits),
-               ports_cabled=devices, unit_ok=s in up)
-        for s in SWITCHES
-    )
+    switches = _switches(up, devices, kits)
 
     def online(sw: Switch) -> list[int]:
         if not logged_in:
             return []
         return sorted(PORT_OF[d] for d in cabled if port_online(_port(d, sw.id), sw))
 
-    per_host = [paths_up(h, switches, zoned) for h in in_service]
+    per_host = [paths_up(h, switches, zoned, zones) for h in in_service]
     waiting = sum(
         1 for h in cabled if h in HOSTS and h not in in_service
         and any(not port_licensed(_port(h, s.id), s) for s in switches)
     )
     on_a, on_b = online(switches[0]), online(switches[1])
+
+    def zone_count(switch: str, on: list[int]) -> int:
+        """Zones in force on a running switch: hosts whose port is online."""
+        if not zoned:
+            return 0
+        return sum(1 for h in cabled if h in HOSTS and PORT_OF[h] in on
+                   and (zones is None or (h, switch) in zones))
+
     return dict(
         switches_up=list(up),
         ports_licensed=ports_licensed(kits),
@@ -234,8 +259,8 @@ def _counters(
         online_ports_a=on_a,
         online_ports_b=on_b,
         logins=len(on_a) + len(on_b),
-        zones_a=sum(1 for h in cabled if h in HOSTS and PORT_OF[h] in on_a) if zoned else 0,
-        zones_b=sum(1 for h in cabled if h in HOSTS and PORT_OF[h] in on_b) if zoned else 0,
+        zones_a=zone_count(SWITCH_A, on_a),
+        zones_b=zone_count(SWITCH_B, on_b),
         hosts_in_service=len(in_service),
         hosts_waiting=waiting,
         paths_up=sum(per_host),

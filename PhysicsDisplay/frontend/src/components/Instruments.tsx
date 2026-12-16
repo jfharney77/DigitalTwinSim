@@ -34,6 +34,10 @@ export function Instruments({ state, summary, explains, explainOn }: {
         <>
           <Row label="Wall power" value={state.acPowerW.toFixed(1)} unit="W" accent />
           <Row label="Backlight" value={state.backlightW.toFixed(1)} unit="W" />
+          {state.peakNits != null && (
+            <Row label="HDR peak (backlight limited)"
+                 value={state.peakNits.toFixed(0)} unit="nits" />
+          )}
           <Row label="Electronics" value={state.electronicsW.toFixed(1)} unit="W" />
           <Row label="Hub → laptop" value={state.hubOutW.toFixed(0)} unit="W" />
           {state.downstreamW != null && (
@@ -101,6 +105,10 @@ export function Instruments({ state, summary, explains, explainOn }: {
               <div className="explain-live">
                 {e.id === "backlight-power" &&
                   `= ${state.backlightW.toFixed(1)} W at ${state.brightnessPct}% brightness, lit ${(state.litFraction * 100).toFixed(0)}%`}
+                {e.id === "hdr-window" &&
+                  (state.content !== "hdr" ? "no HDR content in this frame"
+                    : state.limited ? `= held at ${state.peakNits?.toFixed(0)} nits`
+                    : "= the class's full HDR peak")}
                 {e.id === "wall-power" &&
                   `= ${state.acPowerW.toFixed(1)} W from ${state.dcPowerW.toFixed(1)} W DC`}
                 {e.id === "heat" &&

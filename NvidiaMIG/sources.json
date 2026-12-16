@@ -93,7 +93,7 @@
   "label": "NVIDIA MIG User Guide: getting started (enabling MIG, placements listing, persistence, utilization reporting)",
   "publisher": "docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-12-05",
+  "dateAccessed": "2026-12-12",
   "supports": [
    "nvidia-smi -mig 1, mig -lgip, -lgipp, -cgi and -C commands",
    "Hopper and later: no GPU reset to enable MIG mode, mode not persistent across reboot",
@@ -105,7 +105,8 @@
    "A100-40GB example 1: nvidia-smi mig -cgi 19,14,5 (1g, 2g, 4g in that order) succeeds and -lgi lists the 1g at 6:1, the 2g at 4:2 and the 4g at 0:4",
    "A100-40GB example 2: -cgi 19,19,14,9 fails on the 3g with 'Insufficient Resources', described as a known issue with the APIs; -cgi 9,19,14,19 succeeds with the 3g at 4:4, the 2g at 2:2 and the 1g instances at 0:1 and 1:1",
    "no statement was found that nvidia-smi or the driver uses a lowest-position-first rule; the examples show it does not (re-read as raw page text on 2026-12-05)",
-   "re-read 2026-12-10 for DCI-134: the -lgipp placements listing is printed for the A100 only and none is shown for an H100; GPU instances and compute instances are destroyed by ID ('Once the GPU is in MIG mode, GIs and CIs can be configured dynamically'); the page states no idle condition for destroying an instance in words and gives no time for creating or destroying one"
+   "re-read 2026-12-10 for DCI-134: the -lgipp placements listing is printed for the A100 only and none is shown for an H100; GPU instances and compute instances are destroyed by ID ('Once the GPU is in MIG mode, GIs and CIs can be configured dynamically'); the page states no idle condition for destroying an instance in words and gives no time for creating or destroying one",
+   "re-read 2026-12-12: the nvidia-smi example for an H100 80GB HBM3 with MIG enabled shows one Pwr:Usage/Cap (141W / 700W) for the GPU; the MIG devices table lists no power; the MIG pages read say nothing about per-instance power or clocks"
   ],
   "citedIn": [
    "backend/app/anatomy.py",
@@ -186,6 +187,22 @@
   ],
   "citedIn": [
    "README.md"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/deploy/nvidia-smi/index.html",
+  "label": "NVIDIA nvidia-smi documentation (power limit set per GPU; software power capping lowers the clocks)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "-pl/--power-limit sets a maximum power limit for a GPU (scopes: GPU, module, GPU base)",
+   "SW Power Cap: 'SW Power Scaling algorithm is reducing the clocks below requested clocks because the GPU is consuming too much power'",
+   "does not say how a cap-driven clock reduction falls on MIG instances"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
   ]
  }
 ]

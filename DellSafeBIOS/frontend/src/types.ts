@@ -167,3 +167,31 @@ export interface WindowAnswer {
   documented: Record<string, string>;
   note: string;
 }
+
+// The design comparison (TI-089, backend/app/challenge.py).
+export interface ChallengeOutcome {
+  attacker: string;
+  attackerName: string;
+  sentDigest: string;
+  verdict: "pass" | "fail";
+  differingBytes: number;
+  falsePasses: number;
+  verdictsDecidedOnHost: number;
+  why: string;
+}
+
+export interface ChallengeDesign {
+  id: string;
+  name: string;
+  summary: string;
+  outcomes: ChallengeOutcome[];
+  falsePasses: number;
+}
+
+export interface ChallengeAnswer {
+  title: string;
+  assumption: string;
+  designs: ChallengeDesign[];
+  sources: { text: string; howRead: string; url: string }[];
+  reachRegionIds: string[];
+}

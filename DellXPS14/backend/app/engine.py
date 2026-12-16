@@ -22,6 +22,7 @@ minute spends what a quarter of an hour of idle does.
 
 from __future__ import annotations
 
+from . import night
 from .leveling import L
 from .machines import MACHINES
 from .models import DayState
@@ -675,40 +676,108 @@ def _xps13_steps() -> list[dict]:
     ]
 
 
-def simulate(machine: str = "xps14") -> list[DayState]:
+#: Failure scenarios this day can be played as.
+SCENARIOS = (night.SCENARIO_ID,)
+
+#: Regions lit in the night's stretches. No P-core, no fan.
+_NIGHT_REGIONS = {
+    "drips": ["pct", "lpddr5x", "ec", "battery"],
+    "awake": ["lp-island", "msc", "pct", "lpddr5x", "ec", "battery"],
+    "flat": ["battery"],
+}
+_NIGHT_LABEL = {
+    "drips": "Night, hour {}: deep idle",
+    "awake": "Night, hour {}: awake in the bag",
+    "flat": "Night, hour {}: the pack is empty",
+}
+
+
+def _state(i, elapsed, remaining, s) -> DayState:
+    system = s["package"] + s["platform"]
+    return DayState(
+        step=i,
+        phase=s["phase"],
+        label=s["label"],
+        description=s["description"],
+        active_regions=s["active_regions"],
+        p_cores_awake=s["p"],
+        e_cores_awake=s["e"],
+        lp_cores_awake=s["lp"],
+        foreground_cluster=s["fg"],
+        package_watts=s["package"],
+        platform_watts=s["platform"],
+        system_watts=round(system, 3),
+        battery_wh_remaining=round(max(remaining, 0.0), 3),
+        hours_remaining=round(max(remaining, 0.0) / system, 2) if system else 0.0,
+        elapsed_seconds=elapsed,
+        duration_seconds=s["duration"],
+        cycle_cost=s["cost"],
+        deep_idle_share_pct=s.get("deep_idle_share_pct"),
+    )
+
+
+def _night_steps(wh_at_lid_close: float, share: int, absent) -> list[dict]:
+    """The hot-bag night as stretches, in place of the single standby step."""
+    out = []
+    for n in night.run_night(wh_at_lid_close, share):
+        kind = n["kind"]
+        package, platform = night.watts(kind)
+        lp, fg = (4, "lp-island") if kind == "awake" else (0, "none")
+        out.append(dict(
+            phase="standby",
+            label=_NIGHT_LABEL[kind].format(n["hour"]),
+            description=night.step_text(kind),
+            active_regions=[r for r in _NIGHT_REGIONS[kind] if r not in absent],
+            p=0, e=0, lp=lp, fg=fg,
+            package=package, platform=platform, duration=n["seconds"],
+            cost=2 if kind == "awake" else 1,
+            deep_idle_share_pct=share,
+        ))
+    return out
+
+
+def simulate(
+    machine: str = "xps14",
+    scenario: str | None = None,
+    deep_idle_share_pct: int | None = None,
+) -> list[DayState]:
     """The laptop's day as pure data, with the battery ledger run over it.
 
     ``machine`` is a key of ``machines.MACHINES``; the default is the XPS 14
-    this twin was built on. An unknown id raises ``KeyError``.
+    this twin was built on. ``scenario="hot-bag"`` keeps the day up to the
+    lid closing and replaces the night (``night.py``);
+    ``deep_idle_share_pct`` applies to that night only. An unknown machine or
+    scenario raises ``KeyError``.
     """
     pack = MACHINES[machine]["battery_wh"][0]
     steps = _steps() if machine == "xps14" else _xps13_steps()
+    if scenario is not None and scenario not in SCENARIOS:
+        raise KeyError(scenario)
     states: list[DayState] = []
     remaining = pack
     elapsed = 0
-    for i, s in enumerate(steps):
-        system = s["package"] + s["platform"]
-        remaining -= system * s["duration"] / 3600.0
-        states.append(
-            DayState(
-                step=i,
-                phase=s["phase"],
-                label=s["label"],
-                description=s["description"],
-                active_regions=s["active_regions"],
-                p_cores_awake=s["p"],
-                e_cores_awake=s["e"],
-                lp_cores_awake=s["lp"],
-                foreground_cluster=s["fg"],
-                package_watts=s["package"],
-                platform_watts=s["platform"],
-                system_watts=round(system, 3),
-                battery_wh_remaining=round(remaining, 3),
-                hours_remaining=round(remaining / system, 2),
-                elapsed_seconds=elapsed,
-                duration_seconds=s["duration"],
-                cycle_cost=s["cost"],
-            )
-        )
-        elapsed += s["duration"]
+
+    def run(stretches) -> None:
+        nonlocal remaining, elapsed
+        for s in stretches:
+            remaining -= (s["package"] + s["platform"]) * s["duration"] / 3600.0
+            states.append(_state(len(states), elapsed, remaining, s))
+            elapsed += s["duration"]
+
+    if scenario is None:
+        run(steps)
+    else:
+        share = (night.DEFAULT_DEEP_IDLE_SHARE_PCT
+                 if deep_idle_share_pct is None else deep_idle_share_pct)
+        run(steps[:-1])
+        run(_night_steps(remaining, share,
+                         XPS13_ABSENT if machine == "xps13" else ()))
     return states
+
+
+def wh_at_lid_close(machine: str = "xps14") -> float:
+    """Charge left when the lid closes for the night, unrounded."""
+    steps = _steps() if machine == "xps14" else _xps13_steps()
+    return MACHINES[machine]["battery_wh"][0] - sum(
+        (s["package"] + s["platform"]) * s["duration"] / 3600.0 for s in steps[:-1]
+    )

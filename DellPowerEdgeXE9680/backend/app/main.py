@@ -14,7 +14,9 @@ from .catalog import CATALOG
 from .collective import compare
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import AllReduceResponse, CatalogCategory, PowerOnResponse, ServerAnatomy, UseCase
+from .models import (AllReduceResponse, CatalogCategory, PowerOnResponse, PsuResponse,
+                     ServerAnatomy, UseCase)
+from .psu import psu_table
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -41,6 +43,12 @@ def get_poweron(level: int = Level) -> PowerOnResponse:
         ),
         level,
     )
+
+
+@app.get("/api/psu", response_model=PsuResponse)
+def get_psu(level: int = Level) -> PsuResponse:
+    """The supplies against the draw (TI-122). The trace is untouched."""
+    return leveled(psu_table(), level)
 
 
 @app.get("/api/allreduce", response_model=AllReduceResponse)

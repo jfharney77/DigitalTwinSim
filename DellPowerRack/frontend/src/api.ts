@@ -5,6 +5,8 @@ import type {
   Factory,
   FactoryRequest,
   RackAnatomy,
+  ScenarioInfo,
+  ScenarioResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -27,6 +29,18 @@ export async function fetchAnatomy(): Promise<RackAnatomy> {
 
 export async function fetchDelivery(): Promise<DeliveryResponse> {
   const r = await apiFetch(url("/delivery"));
+  if (!r.ok) throw new Error(`delivery ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenario(id: string): Promise<ScenarioResponse> {
+  const r = await apiFetch(`${url("/delivery")}&scenario=${encodeURIComponent(id)}`);
   if (!r.ok) throw new Error(`delivery ${r.status}`);
   return r.json();
 }

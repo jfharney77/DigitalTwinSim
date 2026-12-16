@@ -7,6 +7,7 @@ import { StackView } from "./components/StackView";
 import { CapacityPanel } from "./components/CapacityPanel";
 import { TaskControls } from "./components/TaskControls";
 import { TaskCounters } from "./components/TaskCounters";
+import { TraversalPanel } from "./components/TraversalPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -390,6 +391,7 @@ export function App() {
               stepCount={trace.length}
               economics={economics}
             />
+            {state?.phase === "refused" && <TraversalPanel />}
             <CapacityPanel />
             {selectedRegion && (
               <section className="an-panel">

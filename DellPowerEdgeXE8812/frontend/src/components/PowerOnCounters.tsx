@@ -11,6 +11,11 @@ const PHASE_LABEL: Record<PowerOnPhase, string> = {
   fabric: "SuperNICs training",
   load: "ramping to full load",
   steady: "steady full load",
+  leak: "leak sensor tripped",
+  boardoff: "one board powered off",
+  service: "tray out for service",
+  reverify: "re-checking one branch",
+  rejoin: "board rejoined",
 };
 
 function fmtWatts(w: number): string {
@@ -69,6 +74,12 @@ export function PowerOnCounters({
         <span>NVL4 domains fused</span>
         <span>{state ? `${state.domainsFused} / 36` : "0 / 36"}</span>
       </div>
+      {state?.gpusAvailable !== undefined && (
+        <div className="stat">
+          <span>GPUs in service</span>
+          <span>{state.gpusAvailable} / 144</span>
+        </div>
+      )}
       <div className="stat">
         <span>scale-out fabric</span>
         <span>{state?.fabricUp ? "up" : "down"}</span>

@@ -5,6 +5,7 @@ import {
   LEAF_B,
   bondsPerDrawn,
   capacityBar,
+  linkMarks,
   memberPips,
   restoreClock,
   versionBadges,
@@ -20,6 +21,7 @@ const FILLED = "#6ab585"; // the forwarding cable's green
 const HOLLOW = "#8494aa";
 const TEXT = "#c3d0e0";
 const PLATE = "#0d1420";
+const FAILED = "#e06c6c";
 const RING = 2.4; // delay-restore ring radius, map units
 
 export function FabricGlyphs({
@@ -84,9 +86,46 @@ export function FabricGlyphs({
   const interconnect = byId.get("vlti");
   const last = bonds[bonds.length - 1];
   const circumference = 2 * Math.PI * RING;
+  const marks = linkMarks(state);
+  const heartbeat = byId.get("heartbeat");
+
+  // A failed link: the block outlined and struck through, with "down" below.
+  const failed = (r: FabricRegion) =>
+    on(
+      r.id,
+      `down-${r.id}`,
+      <g className="link-down" data-link={r.id}>
+        <rect x={x(r)} y={y(r)} width={r.w} height={r.h} rx={0.8} fill="none" stroke={FAILED} strokeWidth={0.5} strokeDasharray="1.2 0.8" />
+        <line x1={x(r)} y1={y(r) + r.h} x2={x(r) + r.w} y2={y(r)} stroke={FAILED} strokeWidth={0.4} />
+        <rect x={x(r) + r.w / 2 - 3} y={y(r) + r.h + 0.3} width={6} height={2.4} rx={0.4} fill={PLATE} />
+        <text x={x(r) + r.w / 2} y={y(r) + r.h + 2.1} textAnchor="middle" fill={FAILED} fontSize={1.7}>
+          down
+        </text>
+      </g>,
+    );
+
+  const leafTag = (id: string, className: string, text: string) => {
+    const leaf = byId.get(id);
+    if (!leaf) return null;
+    return on(
+      id,
+      `${className}-${id}`,
+      <g className={className} data-leaf={id}>
+        <rect x={x(leaf) + 2} y={y(leaf) + 8} width={17} height={3.2} rx={0.6} fill={PLATE} stroke={FAILED} strokeWidth={0.25} />
+        <text x={x(leaf) + 10.5} y={y(leaf) + 10.3} textAnchor="middle" fill={TEXT} fontSize={1.7}>
+          {text}
+        </text>
+      </g>,
+    );
+  };
 
   return (
     <g className="upgrade-glyphs" pointerEvents="none">
+      {marks.vltiDown && interconnect && failed(interconnect)}
+      {marks.heartbeatDown && heartbeat && failed(heartbeat)}
+      {!clock && marks.shut.map((id) => leafTag(id, "ports-shut", "server ports shut"))}
+      {marks.dualPrimary.map((id) => leafTag(id, "claims-primary", "acting primary"))}
+
       {bonds.map((b) =>
         on(
           b.id,

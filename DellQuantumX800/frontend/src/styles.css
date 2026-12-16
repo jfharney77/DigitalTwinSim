@@ -670,3 +670,17 @@ select:hover {
 .credit-legend {
   margin: 8px 0 0;
 }
+
+/* --- Healthy trace or a failure scenario (TI-064) --- */
+.scenario-bar {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 16px 32px 0;
+}
+
+.scenario-bar p {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+}

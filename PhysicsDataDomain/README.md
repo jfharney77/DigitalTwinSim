@@ -82,6 +82,12 @@ The derivations are in [`MODEL.md`](MODEL.md). In short:
   at DD Boost (dedupe) and again at the chunker (compression), with the
   factors written underneath; old versions peel off inside the store and
   cleaning's reclaimed bytes leave it.
+- **Restore** (TI-091, modelled): tonight's backup is read back one
+  container at a time, a seek plus a 4 MiB transfer on every data drive,
+  and capped at the DD Boost maximum. The logical data one load returns is
+  the chunk size over containers per chunk, taken over the whole image, so
+  restores slow as the chain ages: a DD3410 with a 20 TB full at 3 % change
+  goes from about 2.8 GB/s (2.0 h) to about 1.1 GB/s (5.0 h) by day 90.
 - **Licensed capacity** (DD6410 only): the store is full at the licence,
   the installed disks set how far a key can raise it, and a shelf raises
   that ceiling when it arrives.
@@ -96,6 +102,12 @@ The derivations are in [`MODEL.md`](MODEL.md). In short:
   encryption; unique equals novel at entropy 100 with no encryption.
 - Ingest is the lowest ceiling that exists that day, and the trace names it.
 - The engine's miss rate is the closed form `m_∞` on a constant-rate run.
+- At a constant change rate the restore hours never fall from day 2 on; a
+  re-baseline returns the restore speed to the first full's.
+- On the DD9910F every shipped scenario and preset restores at the appliance
+  ceiling. That is not true of every input: incompressible data (entropy
+  100) changing 1 to 3 % a day falls under 1 % short of it after 119 to 268
+  days.
 - At 3 %/day and 90-day retention the disk ceiling falls by at least 1.5 ×
   from day 2 to day 91 on every hard-drive appliance, and so does the
   backup window wherever the disks bind on both days.
@@ -129,7 +141,24 @@ The derivations are in [`MODEL.md`](MODEL.md). In short:
 No real hashing, chunk boundaries, or container layout — chunk novelty is
 computed **analytically** from change rate, entropy, and encryption state
 (an approximation of chunk liveness, not a hash-level simulation). No
-replication, Cloud Tier, restore paths, MTrees, or Retention Lock. The
+replication, Cloud Tier, MTrees, or Retention Lock.
+
+**Restore figures are modelled, not Dell's.** The model loads each container
+once, keeps every data drive busy, and caps the result at the DD Boost
+ingest maximum. It leaves out read-ahead, restore caches and cleaning's
+copy-forward, which would make a real restore faster, and stream count,
+network, client and RAID overhead, which would make it slower, so it is not
+a bound in either direction. It differs widely from published figures: a
+Dell and Commvault test of the DD9910F reports restores of up to 51 TB/hr
+under ideal conditions
+(<https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-domain-all-flash-appliance-with-commvault>,
+read 2026-12-12), against the model's 130 TB/hr. FAST 2008 measured read
+throughput on a 15-drive system of its day: over 100 MB/s for one stream,
+and for four streams 211 MB/s on the first generation falling to about
+140 MB/s on later ones. That supports the direction, a restore that slows as
+generations accumulate, and none of the magnitudes here. The read rates and
+the seek time are estimates. The
+
 "appliance ingest time" instrument is novel-data arithmetic on the appliance
 side only: the clients' read-and-fingerprint time over every logical byte
 (DD Boost moves that cost, it does not delete it) is not modelled, so it is

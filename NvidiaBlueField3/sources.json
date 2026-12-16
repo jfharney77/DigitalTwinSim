@@ -196,5 +196,18 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://docs.nvidia.com/doca/sdk/virtual-switch-on-bluefield.pdf",
+  "label": "Virtual Switch on BlueField (NVIDIA DOCA documentation, PDF)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "PDF text extracted locally. Connection tracking offload: 'only established connections can be offloaded. TCP should have already finished the handshake, UDP should have gotten the reply.'"
+  ],
+  "citedIn": [
+   "backend/app/slowpath.py"
+  ]
  }
 ]

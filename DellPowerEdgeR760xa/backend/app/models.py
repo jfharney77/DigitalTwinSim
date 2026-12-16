@@ -139,6 +139,52 @@ class PowerOnResponse(CamelModel):
     assumptions: list[str] = Field(default_factory=list)
 
 
+class ExchangeCard(CamelModel):
+    slot: int
+    cpu: int
+
+
+class ExchangeHop(CamelModel):
+    """One link used by an exchange, and what one card sends over it, one way."""
+
+    from_slot: int
+    to_slot: int
+    link: Literal["bridge", "pcie"]
+    crosses_sockets: bool
+    rate_gb_per_s: float
+    gb: float
+    seconds: float
+    slowest: bool
+
+
+class ExchangeAlgorithm(CamelModel):
+    id: Literal["ring", "pair-first"]
+    label: str
+    seconds: float
+    hops: list[ExchangeHop]
+
+
+class ExchangeTime(CamelModel):
+    algorithm: Literal["ring", "pair-first"]
+    bridge: bool
+    seconds: float
+
+
+class ExchangeResponse(CamelModel):
+    build_id: str
+    gb: float
+    bridge: bool
+    cards: list[ExchangeCard]
+    pcie_link: str
+    pcie_gb_per_s: float
+    bridge_gb_per_s: float
+    explain: str
+    algorithms: list[ExchangeAlgorithm]
+    # The same exchange with the bridge taken off and put on.
+    compare: list[ExchangeTime]
+    assumptions: list[str]
+
+
 class ClassLimit(CamelModel):
     """What Dell's tables say about one build at one ASHRAE class."""
 

@@ -3,11 +3,16 @@
   "url": "https://i.dell.com/sites/csdocuments/Product_Docs/en/dell_emc_poweredge_mx7000_technical_guide.pdf",
   "label": null,
   "publisher": "i.dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "All empty slots must be populated with blanks (Sled, IOM, EC, PSU) for proper cooling; no airflow figure is given",
+   "The sled air flow is controlled by the rear 80 mm fans"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/validation.py",
+   "backend/app/constants.py"
   ]
  },
  {
@@ -19,6 +24,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/1498779/Dell-Emc-Poweredge-Mx7000.html?page=26",
+  "label": "Dell EMC PowerEdge MX7000 Installation and Service Manual (third-party mirror)",
+  "publisher": "www.manualslib.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Caution: install a sled blank in all empty bays; operating without one results in overheating"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  }
 ]

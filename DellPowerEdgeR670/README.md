@@ -1,6 +1,6 @@
 # DellPowerEdgeR670
 
-A twin of Dell's 1U two-socket Intel Xeon 6 rack server, about its **PCIe lane budget**. Every NVMe drive, riser slot and OCP card is wired to one processor's lanes, so an order decides which processor each device rides, whether each processor has the lanes for its share, and how much of a remote read has to cross between the processors. The trace builds one order (22 E3.S drives, Riser Config 5, two processors) to a lane map, runs a read through one network card, and then adds a second card on the other processor with Riser Config 6.
+A twin of Dell's 1U two-socket Intel Xeon 6 rack server, about its **PCIe lane budget**. Every NVMe drive, riser slot and OCP card is wired to one processor's lanes, so an order decides which processor each device rides, whether each processor has the lanes for its share, and how much of a remote read has to cross between the processors. The trace builds one order (22 E3.S drives, Riser Config 5, two processors) to a lane map, runs a read through one network card, adds a second card on the other processor with Riser Config 6, and then stripes the data over every drive on that same hardware. A second card stops the crossing only if each card serves its own processor's drives.
 
 Spec: `duet_claw_improvements/DCI-067-poweredge-r670-lane-budget-twin.md`.
 
@@ -10,7 +10,7 @@ Spec: `duet_claw_improvements/DCI-067-poweredge-r670-lane-budget-twin.md`.
 scripts/dev.sh DellPowerEdgeR670        # backend :8131, frontend :5304
 ```
 
-Trace endpoint: `GET /api/lanes` (8 steps). Also `GET /api/order?front=20&rear=2&riser=rc5&sockets=2&nics=1` (any order on the same model; `sockets=1` lists the devices that would go dark), `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, prose with `?level=1..5`. The tour's signature step is `half-the-bytes-cross` (`#tour/half-the-bytes-cross`); the beat before it, `it-fits`, asks the reader to predict the share that crosses.
+Trace endpoint: `GET /api/lanes` (9 steps). Also `GET /api/order?front=20&rear=2&riser=rc5&sockets=2&nics=1&placement=striped` (any order on the same model; `sockets=1` lists the devices that would go dark; `placement` is `striped`, `aligned` or `local`, 404 if unknown, 422 for `local` with two cards), `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, prose with `?level=1..5`. The tour's signature step is `half-the-bytes-cross` (`#tour/half-the-bytes-cross`); the beat before it, `it-fits`, asks the reader to predict the share that crosses.
 
 ## The trace
 
@@ -22,8 +22,9 @@ Trace endpoint: `GET /api/lanes` (8 steps). Also `GET /api/order?front=20&rear=2
 | 3 | map-lanes | the lane map | 136 / 176 | 76, 60 | |
 | 4 | verdict | buildable | 136 / 176 | 76, 60 | |
 | 5 | run-read | one OCP card on processor 0 | 136 / 176 | 76, 60 | 346.6 GB/s drives, 50 GB/s served, 25 GB/s (50%) across UPI |
-| 6 | add-second-nic | Riser Config 6, a card on each processor | 152 / 176 | 76, 76 | 100 GB/s served, 0 across UPI |
-| 7 | done | | 152 / 176 | 76, 76 | |
+| 6 | add-second-nic | Riser Config 6, a card on each processor, each serving its own drives | 152 / 176 | 76, 76 | 100 GB/s served, 0 across UPI |
+| 7 | stripe-both | the same hardware, data striped | 152 / 176 | 76, 76 | 100 GB/s served, 50 GB/s (50%) across UPI |
+| 8 | done | shows the aligned case | 152 / 176 | 76, 76 | 100 GB/s served, 0 across UPI |
 
 ## The model
 
@@ -31,13 +32,14 @@ All of it is in `backend/app/engine.py` (`devices`, `loads`, `buildable`, `flow`
 
 - **Lanes.** Demand on a processor is the sum of the lanes of the devices wired to it. An order is buildable when every fitted processor's demand is at most its 88 lanes and no device rides a processor that is not fitted. With one processor, the devices on processor 1 are listed by name as dark.
 - **Link ceiling.** A PCIe 5.0 lane runs 32 GT/s with 128b/130b encoding, so x4 carries 32 x 4 x 128/130 / 8 = 15.754 GB/s each way; 22 drives, 346.6 GB/s. The spec wrote 346.5 from a rounded 15.75; the engine keeps the exact figure.
-- **Read.** A remote read spread evenly over the drives is served at the lesser of the drives' link ceiling and the cards' line rate. A card serves the drives on its own processor; bytes from a processor with no card cross UPI.
+- **Read.** A remote read is served at no more than the cards' line rate and the link ceiling of the drives taking part. Crossing = served x the sum over cards of (the card's share of requests x the share of a request's drives on the other processor).
+- **Placement.** `striped`: every read touches every drive and requests land on any card; with an even drive split half the bytes cross, with one card or two. `aligned`: each card serves only its own processor's drives; nothing crosses. `local`: the data is kept beside the only card; nothing crosses and the other processor's drives take no part (`idleDrives`). With one card, `aligned` and `local` are the same case. What a network stack must do to achieve `aligned` (steering each request to the near port) is not modelled.
 
 What it does not capture: real drive speeds (below the link ceiling), protocol overhead, PCIe switches, memory bandwidth, UPI capacity, the front-I/O riser configurations, 2.5-inch chassis, and any measured throughput.
 
 ## Invariants (pytest)
 
-`backend/tests/test_engine.py`: per-socket lane conservation (the per-socket demands sum to the order's); a buildable order never exceeds 88 lanes on any processor and has no dark devices, over every drive count, riser and socket count; the worked lane sums (136, 152, 76 and 60); the one-socket what-if names its dark devices; drives keep `socket=None` with an `unpublished` basis while slots carry a `third-party` one; the drive ceiling is the sum of link ceilings and the served rate is the lesser ceiling; the crossing share is one half with one card and zero with one per processor; impossible orders are refused. Plus trace invariants, determinism, engine purity and a pinned digest. `test_tour.py` pins the signature step to the run-read trace step by label and checks its script quotes that step's numbers.
+`backend/tests/test_engine.py`: per-socket lane conservation (the per-socket demands sum to the order's); a buildable order never exceeds 88 lanes on any processor and has no dark devices, over every drive count, riser and socket count; the worked lane sums (136, 152, 76 and 60); the one-socket what-if names its dark devices; drives keep `socket=None` with an `unpublished` basis while slots carry a `third-party` one; the drive ceiling is the sum of link ceilings and the served rate is the lesser ceiling; striped crosses one half with one card and with two; aligned and local cross nothing; local lists the idle drives; crossing never exceeds served; no sentence says a second card alone stops the crossing; impossible orders are refused. Plus trace invariants, determinism, engine purity and a pinned digest. `test_tour.py` pins the signature step to the run-read trace step by label and checks its script quotes that step's numbers.
 
 ## How it differs from the other Xeon 6 and 1U twins
 

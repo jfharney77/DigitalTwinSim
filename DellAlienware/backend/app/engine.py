@@ -27,6 +27,7 @@ from .leveling import L
 from .models import (
     AdapterOption,
     ChargeStage,
+    HybridRow,
     LaptopProfile,
     PowerState,
     Scenario,
@@ -70,6 +71,74 @@ CC_EXPRESS_W = 90.0
 CC_STANDARD_W = 60.0
 HOLD_BAND_PCT = 94.0  # above this, charging holds off (anti-cycling band)
 HYBRID_FLOOR_PCT = 20.0  # below this, hybrid disables and the system throttles
+# How long a session the served trace looks ahead for the floor (illustrative).
+SESSION_MIN = 120.0
+
+
+def hybrid_clock(
+    profile: LaptopProfile, battery_w: float, pct: float
+) -> tuple[float | None, float | None]:
+    """(percent of the pack per hour, minutes from ``pct`` to the floor).
+
+    Both None when the pack is not supplying anything. Assumes a constant draw
+    and the pack's rated Wh: no voltage sag, no firmware trimming the GPU early.
+    """
+    if battery_w <= 0:
+        return None, None
+    per_hour = battery_w / profile.battery.wh * 100.0
+    minutes = max(0.0, pct - HYBRID_FLOOR_PCT) / per_hour * 60.0
+    return round(per_hour, 1), round(minutes, 1)
+
+
+def whole(value: float) -> int:
+    """Half-up rounding, as the frontend's Math.round, so both say one number."""
+    return int(value + 0.5)
+
+
+def duration_text(minutes: float) -> str:
+    """A countdown as a reader would say it."""
+    if minutes < 1:
+        return "under a minute"
+    if minutes < 120:
+        n = round(minutes)
+        return f"about {n} minute{'' if n == 1 else 's'}"
+    return f"about {minutes / 60.0:.1f} hours"
+
+
+def full_demand(
+    profile: LaptopProfile, adapter: AdapterOption, scenario: Scenario
+) -> tuple[float, float]:
+    """(CPU W, GPU W) the scenario asks for once the workload is at full."""
+    cap_cpu = profile.cpu_max_w * THERMAL_CAP[scenario.thermal_mode]
+    cap_gpu = profile.gpu_tgp_w * THERMAL_CAP[scenario.thermal_mode]
+    if not adapter.recognized:
+        cap_cpu = min(cap_cpu, THROTTLED_CPU_W)
+        cap_gpu = min(cap_gpu, THROTTLED_GPU_W)
+    frac_cpu, frac_gpu = WORKLOAD_FRAC[scenario.workload]
+    return max(CPU_IDLE_FLOOR_W, cap_cpu * frac_cpu), cap_gpu * frac_gpu
+
+
+def hybrid_table(profile: LaptopProfile, scenario: Scenario) -> list[HybridRow]:
+    """The clock for each of the machine's adapters, from the start level."""
+    rows = []
+    for adapter in profile.adapters:
+        cpu_w, gpu_w = full_demand(profile, adapter, scenario)
+        system = round(profile.idle_w + cpu_w + gpu_w, 1)
+        battery_w = round(max(0.0, system - adapter.watts), 1)
+        per_hour, minutes = hybrid_clock(
+            profile, battery_w, scenario.start_battery_pct
+        )
+        rows.append(
+            HybridRow(
+                adapter_id=adapter.id,
+                adapter_name=adapter.name,
+                recognized=adapter.recognized,
+                battery_w=battery_w,
+                drain_pct_per_hour=per_hour,
+                minutes_to_floor=minutes,
+            )
+        )
+    return rows
 
 
 def _cc_rate(profile: LaptopProfile, adapter: AdapterOption) -> float:
@@ -79,9 +148,17 @@ def _cc_rate(profile: LaptopProfile, adapter: AdapterOption) -> float:
 
 
 def simulate(
-    profile: LaptopProfile, adapter: AdapterOption, scenario: Scenario
+    profile: LaptopProfile,
+    adapter: AdapterOption,
+    scenario: Scenario,
+    session_min: float | None = None,
 ) -> list[PowerState]:
-    """The laptop's journey from unplugged to steady state, as pure data."""
+    """The laptop's journey from unplugged to steady state, as pure data.
+
+    With ``session_min``, a run still on hybrid power at steady state gains one
+    more state, the throttled one at the floor, if the pack would get there
+    within that many minutes. Without it the trace ends at steady state.
+    """
     states: list[PowerState] = []
     pct = float(scenario.start_battery_pct)
     mode = scenario.thermal_mode
@@ -113,6 +190,11 @@ def simulate(
         charge_w = round(charge_w, 1)
         battery_w = round(battery_w, 1)
         ac_w = round(system_w + charge_w - battery_w, 1)
+        per_hour, minutes = (
+            hybrid_clock(profile, battery_w, round(pct, 1))
+            if hybrid
+            else (None, None)
+        )
         states.append(
             PowerState(
                 cycle=len(states),
@@ -133,6 +215,8 @@ def simulate(
                 hybrid=hybrid,
                 stalled=stalled,
                 cycle_cost=cycle_cost,
+                drain_pct_per_hour=per_hour,
+                minutes_to_floor=minutes,
             )
         )
 
@@ -880,14 +964,7 @@ def simulate(
     )
 
     # ---- load + steady ---------------------------------------------------
-    cap_cpu = profile.cpu_max_w * THERMAL_CAP[mode]
-    cap_gpu = profile.gpu_tgp_w * THERMAL_CAP[mode]
-    if not recognized:
-        cap_cpu = min(cap_cpu, THROTTLED_CPU_W)
-        cap_gpu = min(cap_gpu, THROTTLED_GPU_W)
-    frac_cpu, frac_gpu = WORKLOAD_FRAC[scenario.workload]
-    cpu_full = max(CPU_IDLE_FLOOR_W, cap_cpu * frac_cpu)
-    gpu_full = cap_gpu * frac_gpu
+    cpu_full, gpu_full = full_demand(profile, adapter, scenario)
     rest_w = profile.idle_w  # display, RAM, SSD, WLAN, lighting
 
     def run_state(cpu_w: float, gpu_w: float) -> dict:
@@ -1000,25 +1077,59 @@ def simulate(
     peak = run_state(cpu_full, gpu_full)
     if peak["hybrid"]:
         peak_stage, peak_label = "s9-hybrid", "Hybrid power — battery supplements"
+        per_hour, minutes = hybrid_clock(
+            profile, round(peak["battery_w"], 1), round(pct, 1)
+        )
+        left = (
+            "the pack is already at the 20% floor"
+            if minutes == 0
+            else f"at that rate the pack goes from {pct:.0f}% to the 20% floor "
+            f"in {duration_text(minutes)}"
+        )
+        load_note, load_note_novice = {
+            "fullLoad": (
+                " That is with CPU and GPU both at their limits, a synthetic "
+                "load; games sit lower.",
+                " This is a stress test that runs both chips flat out. "
+                "Ordinary games ask for less.",
+            ),
+            "gaming": (
+                " The twin's gaming load holds the GPU at its limit and the "
+                "CPU at part of its own.",
+                " The game here keeps the graphics chip flat out and the "
+                "processor partly busy.",
+            ),
+        }.get(scenario.workload, ("", ""))
         peak_desc = (
             f"Combined demand ({peak['system_w']:.0f} W) exceeds the "
             f"{budget:.0f} W adapter, so instead of throttling, the "
-            "battery discharges in parallel with the wall — by design. "
-            "Windows shows the battery slowly draining while plugged in, "
-            "up to ~5% per hour under sustained load. Below ~20% charge, "
-            "hybrid power disables and the system throttles to protect "
-            "the pack."
+            "battery discharges in parallel with the wall, by design. The "
+            f"pack is giving {peak['battery_w']:.0f} W, which on a "
+            f"{profile.battery.wh:g} Wh pack is about {whole(per_hour)}% an "
+            f"hour: {left}.{load_note} At 20% hybrid power disables and the "
+            "system throttles to protect the pack. Dell's support article on "
+            "hybrid power, written for older Alienware models, speaks of up "
+            "to 5% an hour; the rate here comes from this run's own watts."
         )
         peak_novice = (
-            f"Everything running flat out asks for {peak['system_w']:.0f} "
+            f"Everything running together asks for {peak['system_w']:.0f} "
             f"watts, more than the {budget:.0f} watts the adapter can give. "
             "Rather than slow the chips down, the laptop lets the battery "
             "supply the difference alongside the wall socket. Dell calls "
-            "this hybrid power, and it is intended behaviour. Windows shows "
-            "the battery slowly draining even though the laptop is plugged "
-            "in, by up to about 5% an hour under a long heavy load. Below "
-            "about 20% charge the laptop stops doing this and slows the "
-            "chips down instead, to protect the battery."
+            "this hybrid power, and it is intended behaviour. The battery "
+            f"is giving {peak['battery_w']:.0f} watts, which is about "
+            f"{whole(per_hour)}% of its charge every hour: "
+            + (
+                "it is already down at 20%."
+                if minutes == 0
+                else f"from {pct:.0f}% it would reach 20% in "
+                f"{duration_text(minutes)}."
+            )
+            + load_note_novice
+            + " At 20% the laptop stops doing this and slows the chips down "
+            "instead, to protect the battery. Dell's help article about "
+            "older Alienware laptops mentions up to 5% an hour; the figure "
+            "here is worked out from this laptop's own watts."
         )
         peak_active = load_regions + ["battery", "charger"]
     else:
@@ -1074,21 +1185,34 @@ def simulate(
 
     steady = run_state(cpu_full, gpu_full)
     if steady["hybrid"]:
+        per_hour, minutes = hybrid_clock(
+            profile, round(steady["battery_w"], 1), round(pct, 1)
+        )
+        remaining = (
+            "nothing is left above the 20% floor"
+            if minutes == 0
+            else f"{duration_text(minutes)} from {pct:.0f}% to the 20% floor"
+        )
         steady_desc = (
-            "Thermal and electrical equilibrium — with the battery still "
-            "making up the difference between demand and the adapter. The "
-            "drain plateaus inside the 94–100% no-recharge band on long "
-            "runs; for a multi-day job, the fix is adapter headroom (the "
-            "360 W brick), not settings."
+            "Thermal and electrical equilibrium, with the battery still "
+            "making up the difference between demand and the adapter: "
+            f"{steady['battery_w']:.0f} W, about {whole(per_hour)}% of the pack "
+            f"an hour, and {remaining}. For a long job the fix is adapter "
+            "headroom or a lower thermal mode."
         )
         steady_novice = (
             "Heat and power have settled, with the battery still making up "
-            "the gap between what the laptop wants and what the adapter "
-            "can give. On long runs the battery level drifts down and "
-            "levels off a little below full, because the laptop does not "
-            "start recharging until the level falls below about 94%. For a "
-            "job that runs for days, the fix is a bigger adapter (the 360 "
-            "watt brick), not a change of settings."
+            "the gap between what the laptop wants and what the adapter can "
+            f"give. It is giving {steady['battery_w']:.0f} watts, about "
+            f"{whole(per_hour)}% of its charge every hour, so "
+            + (
+                "it has nothing left above 20%."
+                if minutes == 0
+                else f"it has {duration_text(minutes)} before it is down to "
+                "20%."
+            )
+            + " For a long job, use a more powerful adapter or a gentler "
+            "cooling setting."
         )
     elif not recognized:
         steady_desc = (
@@ -1133,6 +1257,44 @@ def simulate(
         **steady,
     )
 
+    # ---- the floor, if a session of this length would reach it -----------
+    floor_in = states[-1].minutes_to_floor
+    if session_min is not None and floor_in is not None and floor_in <= session_min:
+        pct = min(pct, HYBRID_FLOOR_PCT)
+        floored = run_state(cpu_full, gpu_full)
+        after = (
+            "With the pack already at the floor"
+            if floor_in == 0
+            else f"After {duration_text(floor_in)} more at this load"
+        )
+        emit(
+            phase="steady",
+            stage_id="s11-hybrid-floor",
+            label="Pack at 20%: the chips slow down",
+            description=L(
+                standard=(
+                    f"{after}, the pack is at {pct:.0f}% and hybrid power is "
+                    "off. The EC cuts CPU and GPU to what the "
+                    f"{budget:.0f} W adapter can carry: {floored['cpu_w']:.0f} "
+                    f"W and {floored['gpu_w']:.0f} W. The pack neither drains "
+                    "nor charges. The time assumes a constant draw; real "
+                    "firmware may trim the GPU earlier."
+                ),
+                novice=(
+                    f"{after}, the battery is down to {pct:.0f}% and the "
+                    "laptop stops borrowing from it. It slows the processor "
+                    f"to {floored['cpu_w']:.0f} watts and the graphics chip "
+                    f"to {floored['gpu_w']:.0f} watts, so that the "
+                    f"{budget:.0f} watt adapter can cover everything by "
+                    "itself. The battery now stays where it is. The timing is "
+                    "an estimate; a real laptop may start slowing down sooner."
+                ),
+            ),
+            active=load_regions + ["battery", "charger"],
+            cycle_cost=2,
+            **floored,
+        )
+
     return states
 
 
@@ -1161,6 +1323,8 @@ def analyze(
             pct_per_min = cc_w / profile.battery.wh * 100.0 / 60.0
             minutes_to_80 = round((80.0 - start) / pct_per_min, 1)
 
+    last_hybrid = next((s for s in reversed(trace) if s.hybrid), None)
+
     notes: list[str] = []
     if adapter.recognized:
         notes.append(
@@ -1176,8 +1340,14 @@ def analyze(
     if hybrid_used:
         notes.append(
             f"Hybrid power engaged: battery supplemented up to "
-            f"{peak_hybrid_w:.0f} W beyond the adapter — expect the pack "
-            "to drain slowly while plugged in."
+            f"{peak_hybrid_w:.0f} W beyond the adapter. "
+            + (
+                "The pack is at the 20% floor."
+                if last_hybrid.minutes_to_floor == 0
+                else f"At the last hybrid step the pack loses about {whole(last_hybrid.drain_pct_per_hour)}% "
+                "an hour while plugged in, "
+                f"{duration_text(last_hybrid.minutes_to_floor)} from the 20% floor."
+            )
         )
     elif adapter.recognized and peak_system_w < adapter.watts:
         notes.append(
@@ -1199,5 +1369,7 @@ def analyze(
         end_battery_pct=trace[-1].battery_pct,
         regime=regime,
         minutes_to_80_pct=minutes_to_80,
+        drain_pct_per_hour=last_hybrid.drain_pct_per_hour if last_hybrid else None,
+        minutes_to_floor=last_hybrid.minutes_to_floor if last_hybrid else None,
         notes=notes,
     )

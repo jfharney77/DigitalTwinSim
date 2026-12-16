@@ -4,57 +4,156 @@
       "hash": "",
       "name": "bandwidth",
       "svg": true,
-      "visible": [".phase", ".poweron-desc", ".tw-traceviz", ".tw-ch-line", ".ledger"],
-      "text": ["Telemetry", "Twenty-four drives, idle", "176 lanes asked, up to 128 offered"],
-      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-ch-line",
+        ".ledger"
+      ],
+      "text": [
+        "Telemetry",
+        "Twenty-four drives, idle",
+        "176 lanes asked, up to 128 offered"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
     },
     {
       "hash": "#phase=saturate",
       "name": "saturate",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["The wire is full and the drives are not", "100 of 100 GB/s"],
-      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The wire is full and the drives are not",
+        "100 of 100 GB/s"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#scenario=network-rebuild&phase=rebuild",
       "name": "network-rebuild",
       "svg": true,
-      "visible": [".ledger"],
-      "text": ["Rebuild over the network", "75 of"],
-      "play": { "click": "button:text-is('Rebuild inside the box')", "watch": ".poweron-desc", "times": 1 }
+      "visible": [
+        ".ledger"
+      ],
+      "text": [
+        "Rebuild over the network",
+        "75 of"
+      ],
+      "play": {
+        "click": "button:text-is('Rebuild inside the box')",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=ingest&phase=wire-full",
+      "name": "ingest",
+      "svg": true,
+      "visible": [
+        ".ledger",
+        ".write-controls"
+      ],
+      "text": [
+        "The wire is full at half the read rate",
+        "Writes at 50 GB/s, reads at 100 GB/s",
+        "100 of 100 GB/s"
+      ],
+      "play": {
+        "click": "button:text-is('3 copies')",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=ingest&copies=2&network=separate&phase=wire-full",
+      "name": "ingest-separate",
+      "svg": true,
+      "visible": [
+        ".ledger"
+      ],
+      "text": [
+        "The write ceiling with a replica network",
+        "Writes at 100 GB/s, reads at 100 GB/s",
+        "Replica net in"
+      ],
+      "play": {
+        "click": "button:text-is('One shared network')",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
     },
     {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
-      "text": ["Overview", "Dell PowerEdge R7725xd · 2U storage server", "Sources"]
+      "text": [
+        "Overview",
+        "Dell PowerEdge R7725xd \u00b7 2U storage server",
+        "Sources"
+      ]
     },
     {
       "hash": "#components",
       "name": "components",
-      "text": ["Categories", "Front drives", "Where it lives"]
+      "text": [
+        "Categories",
+        "Front drives",
+        "Where it lives"
+      ]
     },
     {
       "hash": "#usecases",
       "name": "usecases",
-      "text": ["Build sheet", "What you get"]
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
     },
     {
       "hash": "#tour",
       "name": "tour",
       "svg": true,
-      "visible": [".tour-caption"],
-      "text": ["The drives outrun the wire", "A server made to hold data"],
-      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The drives outrun the wire",
+        "A server made to hold data"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
     },
     {
       "hash": "#tour/drives-outrun-the-wire",
       "name": "tour-signature",
       "svg": true,
-      "visible": [".tour-caption", ".tour-step-current"],
-      "text": ["The wire is full and the drives are not", "The drives outrun the wire"],
-      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The wire is full and the drives are not",
+        "The drives outrun the wire"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
     }
   ]
 }

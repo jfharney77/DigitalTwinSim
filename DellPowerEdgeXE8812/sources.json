@@ -13,6 +13,20 @@
   ]
  },
  {
+  "url": "https://datacentrenews.uk/story/dell-unveils-poweredge-xe8812-for-ai-hpc-workloads",
+  "label": "DataCentreNews: Dell unveils PowerEdge XE8812",
+  "publisher": "DataCentreNews UK",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "board-leak scenario: Dell's management tools provide leak detection across rack-scale deployments."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/",
   "label": "NVIDIA technical blog — Inside the NVIDIA Vera Rubin platform (Vera 88 cores, Rubin 288 GB HBM4, NVLink-C2C, ConnectX-9)",
   "publisher": "developer.nvidia.com",
@@ -22,6 +36,34 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/dgx/dgxvr-service-manual/compute-battery-replacement.html",
+  "label": "NVIDIA DGX VR NVL72 service manual: compute tray removal",
+  "publisher": "NVIDIA",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "board-leak scenario: NVIDIA's procedure for its own NVL72 rack powers off all compute trays before one is removed, so live removal on the XE8812 is labelled the twin's reading."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/infra-controller/documentation/operations-day-2/leak-detection-handling",
+  "label": "NVIDIA Infrastructure Controller: leak detection handling",
+  "publisher": "NVIDIA",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "board-leak scenario: the default policy powers off a leaking tray (NVIDIA rack-scale systems, not the XE8812); the page describes no per-tray coolant isolation and no repair procedure."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/scenarios.py"
   ]
  },
  {

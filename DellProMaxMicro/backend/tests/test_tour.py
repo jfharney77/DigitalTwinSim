@@ -8,7 +8,8 @@ from fastapi.testclient import TestClient
 
 import app.tour
 from app.anatomy import ANATOMY
-from app.engine import simulate
+from app.constants import TIME_EXPONENT_HIGH, TIME_EXPONENT_LOW
+from app.engine import simulate, time_cost, value_baseline
 from app.leveling import LEVELS, registry
 from app.main import app as api
 from app.tour import SIGNATURE_STEP_ID, TOUR_RESPONSE, build_tour, layer_map
@@ -52,6 +53,13 @@ def test_the_signature_script_quotes_the_engine():
     assert f"{s180.over_budget_watts:.1f} W" in script
     assert f"{s180.cpu_given_back_watts:.1f} W" in script
     assert gpu_first.gpu_given_back_watts == s180.cpu_given_back_watts
+
+
+def test_the_signature_script_quotes_the_time_cost():
+    trace, baseline = simulate("render-180"), value_baseline("render-180")
+    low = time_cost(trace, baseline, TIME_EXPONENT_LOW.value)["cpu"]
+    high = time_cost(trace, baseline, TIME_EXPONENT_HIGH.value)["cpu"]
+    assert f"{low:.0f} to {high:.0f} s " in STEPS[SIGNATURE_STEP_ID].script
 
 
 def test_the_signature_step_frames_the_brick_and_both_chips():

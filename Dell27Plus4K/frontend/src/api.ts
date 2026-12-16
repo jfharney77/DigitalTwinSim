@@ -1,6 +1,7 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  ChromaResponse,
   LinkResponse,
   LinkAnatomy,
   UseCase,
@@ -26,6 +27,12 @@ export async function fetchAnatomy(): Promise<LinkAnatomy> {
 export async function fetchLink(): Promise<LinkResponse> {
   const r = await apiFetch(url("/link"));
   if (!r.ok) throw new Error(`link ${r.status}`);
+  return r.json();
+}
+
+export async function fetchChroma(): Promise<ChromaResponse> {
+  const r = await apiFetch(url("/chroma"));
+  if (!r.ok) throw new Error(`chroma ${r.status}`);
   return r.json();
 }
 

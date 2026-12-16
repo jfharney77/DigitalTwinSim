@@ -322,56 +322,63 @@ GUIDED_SCENARIOS = [
             L(
                 novice=(
                     "Storage arrays have two controller computers so "
-                    "that one can fail without the servers noticing. At "
-                    "minute 120 one of them dies, and the other takes "
-                    "over its work. Service continues — that is the "
-                    "headline — but look closer: the survivor now "
-                    "answers for everything, so the array can handle "
-                    "only half as many requests per second as the pair "
-                    "could, and the write cache can no longer keep a "
-                    "safety copy on its dead partner, which is what the "
-                    "map means by write-through. Latency — the wait per "
-                    "request — ticks up. The spinning drives were "
-                    "already the slow part, and they were never asking "
-                    "for anything near that halved limit, so it costs "
-                    "no served requests here; try the all-flash "
-                    "scenario to see it bite. Redundancy works, and it "
-                    "is never free."
+                    "that one can fail without the servers noticing. "
+                    "While both work, a save is answered as soon as it "
+                    "sits in one controller's memory (the write cache) "
+                    "with a copy in the other's: about 0.3 ms, long "
+                    "before any drive has it. That is called write-back. "
+                    "At minute 120 one controller dies and the other "
+                    "takes over. Service continues, but the survivor has "
+                    "no partner to copy into, so it now answers a save "
+                    "only once the drives have it (write-through). The "
+                    "wait for a save jumps from 0.3 ms to about 30 ms. "
+                    "The wait for a read barely moves, 29.7 to 30.2 ms. "
+                    "The survivor can also handle only half as many "
+                    "requests per second as the pair, but spinning drives "
+                    "never get near that, so no requests are lost here; "
+                    "the all-flash scenario shows it bite. The 0.3 ms is "
+                    "the twin's own estimate."
                 ),
                 standard=(
-                    "A controller drops at t+120 under an OLTP load. "
-                    "Service survives — the active-active pair is why — "
-                    "but the survivor owns all volumes (front-end "
-                    "ceiling halves, latency pays a flat failover cost) "
-                    "and, with no partner to mirror into, write cache "
-                    "falls to write-through. On spindles the drives "
-                    "bind long before either ceiling, so served IOPS "
-                    "holds; the halved ceiling is the all-flash "
+                    "A controller drops at t+120 under an OLTP load on "
+                    "RAID 10. Service survives, because the pair is "
+                    "active-active. Before the failure a write is "
+                    "acknowledged from mirrored cache (write-back, about "
+                    "0.3 ms, an estimate). The survivor has no partner to "
+                    "mirror into, so it writes through: each write waits "
+                    "for the drives, and write latency goes from 0.3 ms "
+                    "to 30.19 ms. Read latency moves only by the failover "
+                    "cost, 29.69 to 30.19 ms. The disk I/Os are the same "
+                    "before and after; what changed is when the host is "
+                    "told. The front-end ceiling also halves, but on "
+                    "spindles the drives bind long before it, so served "
+                    "IOPS holds; the halved ceiling is the all-flash "
                     "scenario's lesson."
                 ),
                 expert=(
-                    "Ctrl out at t+120. Service holds; FE cap halves "
-                    "(disk-bound here, so IOPS holds); cache → "
-                    "write-through; flat failover latency."
+                    "Ctrl out at t+120. Write-back → write-through: write "
+                    "latency 0.3 → 30.19 ms (mirror, one disk round); read "
+                    "29.69 → 30.19 (failover term). Backend I/O unchanged. "
+                    "FE cap halves (disk-bound, IOPS holds). Ack time is "
+                    "an estimate."
                 ),
             ),
         ],
         question=L(
             novice=(
                 "When the controller died at minute 120, what happened "
-                "to the waiting time per request and to the number of "
-                "requests served? The survivor can now handle only half "
-                "as many requests as the pair could — why did that not "
-                "cost the array any of them?"
+                "to the wait for a read, the wait for a save, and the "
+                "number of requests served? Why did saves slow down so "
+                "much more than reads?"
             ),
             standard=(
-                "What did latency and served IOPS do at the failover — "
-                "and why did the halved front-end ceiling not cost any "
-                "IOPS here?"
+                "At the failover, why did write latency rise so much more "
+                "than read latency, and why did the halved front-end "
+                "ceiling not cost any IOPS here?"
             ),
             expert=(
-                "Latency and served IOPS at t+120: what moved, and why "
-                "is fe_cap/2 not the binding constraint?"
+                "Read vs write latency at t+120: which moved, by what, "
+                "and why is fe_cap/2 not binding?"
             ),
         ),
         scenario=Scenario(
@@ -765,7 +772,7 @@ EXPLAINS = [
         id="latency-knee",
         title="Latency and the queue knee",
         equation="latency ≈ service_time ÷ (1 − utilization) + overheads",
-        inputs=["offered load", "disk utilization", "latency", "saturation"],
+        inputs=["offered load", "disk utilization", "read latency", "saturation"],
         explanation=L(
             novice=(
                 "A drive that is half busy answers almost as fast as an "
@@ -788,6 +795,40 @@ EXPLAINS = [
             expert=(
                 "M/M/1 shape: R = S/(1−ρ), capped at ρ=0.95. Add "
                 "degraded + failover terms. Plan for the knee."
+            ),
+        ),
+    ),
+    Explain(
+        id="write-cache",
+        title="Write-back and write-through",
+        equation="write latency = cache ack (write-back, room in cache) or rounds × disk(ρ) + overheads (write-through, or cache full)",
+        inputs=["controllers", "write load", "what the drives can absorb", "cache fill", "write latency"],
+        explanation=L(
+            novice=(
+                "With two controllers, a save is answered as soon as two "
+                "memories hold it, one in each controller. The drives get it "
+                "afterwards. If saves keep arriving faster than the drives "
+                "can take them, that memory fills up, and then every save "
+                "has to wait for the drives. With only one controller there "
+                "is no second memory, so saves always wait. The drives do "
+                "the same work in every case. The sizes and times here are "
+                "estimates."
+            ),
+            standard=(
+                "Write-back acknowledges from mirrored cache while the cache "
+                "has room. The cache fills when host writes outrun what the "
+                "drives can absorb, and a full cache makes each write wait "
+                "for the drives. Write-through, which is what a single "
+                "controller does by default, waits for the drives every "
+                "time: two rounds on parity RAID (read, then write), one on "
+                "a mirror. Backend disk I/O is the same either way, and the "
+                "model claims no write coalescing. Cache room, "
+                "acknowledgement time and round counts are estimates."
+            ),
+            expert=(
+                "WB: ack 0.3 ms while dirty < 8 GB; dirty integrates arrivals "
+                "minus drain. WT: R·S/(1−ρ), R = 2 parity, 1 mirror. No "
+                "coalescing; backend identity unchanged. All estimates."
             ),
         ),
     ),

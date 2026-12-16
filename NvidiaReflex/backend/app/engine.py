@@ -246,6 +246,7 @@ def ledger(
     submit: float = SUBMIT_MS,
     driver: float = DRIVER_MS,
     gpu: float = GPU_MS,
+    consumer: float | None = None,
 ) -> dict:
     """The click's stages for one mode: each stage's duration under its own
     name, and each stage's start and end on one clock (ms since the click)
@@ -254,8 +255,13 @@ def ledger(
 
     The durations do not add up to the click's latency, because three pairs
     of neighbours overlap. ``end_to_end`` reads the clock; ``stage_sum`` is
-    the naive sum."""
-    t = frame_timing(mode, cpu_span(sim, submit, driver), gpu)
+    the naive sum.
+
+    ``consumer`` is how long whatever takes frames is busy with each one, when
+    that is longer than the GPU's own ``gpu`` ms: a display's refresh period or
+    a frame cap's (``ceiling.py``). The render stage still lasts ``gpu``."""
+    taken_every = gpu if consumer is None else max(gpu, consumer)
+    t = frame_timing(mode, cpu_span(sim, submit, driver), taken_every)
     row: dict = {
         "peripheral": PERIPHERAL_MS,
         # An average click lands half-way between two input samples, and the

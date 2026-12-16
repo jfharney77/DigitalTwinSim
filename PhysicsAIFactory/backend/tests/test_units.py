@@ -19,7 +19,7 @@ import pytest
 
 import app
 import app.engine
-from app.models import Scenario
+from app.models import FactoryConfig, ResilienceBlock, Scenario
 from app.presets import GUIDED_SCENARIOS
 from twinkit.units import Q, TwinUnits, UnitError, check_engine, q
 
@@ -75,6 +75,7 @@ SPEC = TwinUnits(
     },
     unitless_fields={
         "pue", "avg_pue", "gpus_installed", "gpus_online", "failures_cum",
+        "spares_free", "gpus_in_repair",   # counts of GPUs (TI-083)
         # A ratio to full clock (DCI-084).
         "clock_fraction",
     },
@@ -105,7 +106,13 @@ def scenarios() -> list[tuple[str, Scenario]]:
     procurement, installation and bring-up (112 h on the default build), so
     60 ticks would never reach the training path. All five run in about
     3 s."""
-    return [("default", Scenario())] + [(g.id, g.scenario) for g in GUIDED_SCENARIOS]
+    # TI-083: a counted spare pool, short of spares and not, so its path is
+    # walked in quantity mode too.
+    spares = [(f"spares-{k}", Scenario(config=FactoryConfig(
+        resilience=ResilienceBlock(spare_gpus=k, repair_h=100, gpu_mtbf_h=5000))))
+        for k in (0, 3)]
+    return ([("default", Scenario())] + spares
+            + [(g.id, g.scenario) for g in GUIDED_SCENARIOS])
 
 
 @pytest.mark.parametrize("label,scenario", scenarios(), ids=[s[0] for s in scenarios()])

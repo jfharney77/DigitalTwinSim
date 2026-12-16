@@ -1,5 +1,5 @@
 import type { LinkUse, NodeAnatomy, NodeRegion, RegionKind } from "../types";
-import { arrows } from "../linkUse";
+import { JOB_COLOURS, arrows } from "../linkUse";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven node floorplan renderer: draws whatever regions the backend
@@ -28,6 +28,7 @@ export function NodeView({
   regionLook,
   meshLive,
   linkUse,
+  linkJob,
 }: {
   anatomy: NodeAnatomy;
   // True once the trace has trained the 28 links: the mesh draws bright.
@@ -36,6 +37,9 @@ export function NodeView({
   // mesh draws as one state; with it, unused links fade and used ones carry an
   // arrowhead per direction.
   linkUse?: Map<string, LinkUse>;
+  // A node split between jobs: the job index owning each link. Owned links
+  // take their job's colour; links that cross jobs go faint.
+  linkJob?: Map<string, number>;
   active?: Set<string>;
   selected?: string | null;
   onSelect?: (id: string | null) => void;
@@ -104,6 +108,8 @@ export function NodeView({
           if (!a || !b) return null;
           const look = regionLook?.(l.a);
           const use = linkUse?.get(l.id);
+          const job = linkJob?.get(l.id);
+          const owned = job !== undefined;
           return (
             <line
               key={l.id}
@@ -112,9 +118,12 @@ export function NodeView({
               x2={rx(b) + b.w / 2}
               y2={ry(b) + b.h / 2}
               data-used={linkUse ? !!use : undefined}
-              stroke={meshLive ? "var(--accent)" : "#3a4a5e"}
-              strokeOpacity={linkUse ? (use ? 1 : 0.2) : meshLive ? 0.75 : 0.45}
-              strokeWidth={use ? 0.45 : meshLive ? 0.32 : 0.18}
+              data-job={linkJob ? (job ?? "idle") : undefined}
+              stroke={owned ? JOB_COLOURS[job] : meshLive ? "var(--accent)" : "#3a4a5e"}
+              strokeOpacity={
+                linkJob ? (owned ? 1 : 0.12) : linkUse ? (use ? 1 : 0.2) : meshLive ? 0.75 : 0.45
+              }
+              strokeWidth={owned ? 0.6 : use ? 0.45 : meshLive ? 0.32 : 0.18}
               strokeDasharray={meshLive ? undefined : "0.8 0.8"}
               style={look ? { opacity: look.opacity } : undefined}
             />

@@ -29,7 +29,7 @@ limit most.
 unknown id is a 404): its limit, every part at that limit, the ASHRAE class
 it can claim, the extended-ambient exclusions it meets, Table 4's fans, the
 90 % fan cap of a 3.5-inch cage, the heat sink, and each single change with
-the limit it would give.
+the limit it would give and, for a cage swap, the drive bays before and after.
 
 ## Invariants (pinned in `backend/tests/`)
 
@@ -46,7 +46,11 @@ the limit it would give.
 - Every Table 3 row, every configuration and every named number carries a
   source string, and the matrix passes `assert_matrix_sourced`.
 - The fan cap is 90 % in all three 3.5-inch columns and 100 % elsewhere.
-- The best single change raises the limit and is the highest of those tried.
+- The best single change raises the limit and is the highest of those that
+  keep a drive bay. It never removes every bay (checked over every build). At
+  the same limit a change that leaves the drives alone wins over a cage swap,
+  then the swap that gives up fewest bays. A limit only removing the backplane
+  reaches is named (`drivesOnlyFixC`) and not recommended.
 - The signature tour beat points at the `cage-swapped` verdict; the tour's
   one question comes on the beat before it.
 - Engine and tour are pure (AST-checked); the trace is deterministic.
@@ -87,8 +91,11 @@ the limit it would give.
 - That the A2 counts as a "PCIe card above 25 W" for the A3/A4 exclusion is
   the twin's reading (its slot class is 75 W; the card's draw was not read).
 - The ASHRAE class a build claims (A2 whenever an exclusion applies) and the
-  "what to change" ranking (highest limit, ties to the first change tried)
-  are the twin's.
+  "what to change" ranking (highest limit, then least given up) are the
+  twin's.
+- Drive bay counts are read off the cage labels. The rear drive module's label
+  gives none; the twin assumes the product page's "up to 2 x 2.5-inch" are both
+  fitted (14 bays with 12 x 3.5-inch). Capacity per bay is not claimed.
 - The block map's placement is a logical drawing; trace times are
   illustrative.
 

@@ -73,3 +73,18 @@ is not charged. The arithmetic is in `backend/app/collective.py`; the two
 bandwidths are `NVLINK_GBPS_BIDIR` and `NIC_GBITS` in `engine.py`, which the
 copy formats, so the sentences and the numbers cannot drift. The power-on
 trace is unchanged.
+
+## Supplies against the draw (TI-122)
+
+`backend/app/psu.py` holds `psu_ledger(live, watts_each, load)`, served as
+`GET /api/psu` and drawn beside the power-on trace. Six 2,800 W supplies are not
+N+N at this load: three give 8,400 W against the trace's 11,000 W.
+
+- **Sourced:** 2,800 W and 3,200 W (US and Canada) Titanium supplies; 5+1 at
+  full performance, or 3+3 with reduced performance (Technical Guide Rev. A07,
+  read from a third-party mirror); GPU power brake at two or more failures in
+  the PSU-redundant policy (service manual).
+- **Illustrative:** the 11 kW draw. Dell's integration article says about
+  11.5 kW for the H100 build, which four supplies (11,200 W) do not cover.
+- **Estimate:** the non-GPU watts (11,000 less 8 x 700) and the 375 W per GPU
+  that follows from it. Neither is a Dell setting.

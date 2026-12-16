@@ -4,6 +4,8 @@ pure engine: no state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -11,18 +13,29 @@ from .anatomy import ANATOMY, OPEN_QUESTIONS, ORDER_INTRO, ORDER_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import PART_REGIONS, simulate
 from .leveling import leveled, leveled_all
-from .models import BuildRow, CatalogCategory, OrderResponse, PartLine, RegionLine, ServerAnatomy, UseCase
+from .models import (
+    BuildRow,
+    CatalogCategory,
+    OrderResponse,
+    PartLine,
+    RegionLine,
+    ScenarioInfo,
+    ServerAnatomy,
+    UseCase,
+)
 from .rules import (
     ALTITUDE_CASE_M,
     BUILDS,
     DEFAULT_BUILD,
     MATRICES,
     PARTS,
+    SCENARIO_BUILDS,
     ceiling,
     orientation_cost,
     part_ceiling,
     site_ceiling,
 )
+from .scenarios import BASELINE, INTRO, INTRO_TITLE, PSU_FAIL, SCENARIO_VIZ, SCENARIOS, supply_rows
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -39,7 +52,7 @@ def _table(part: str, chassis: str) -> str:
 
 
 def part_lines(build_id: str = DEFAULT_BUILD) -> list[PartLine]:
-    mine = set(BUILDS[build_id].parts)
+    mine = set({**BUILDS, **SCENARIO_BUILDS}[build_id].parts)
     return [
         PartLine(
             part_id=p.id, name=p.name, kind=p.kind, region_ids=PART_REGIONS[p.kind],
@@ -65,9 +78,9 @@ def region_lines(build_id: str = DEFAULT_BUILD) -> list[RegionLine]:
     return [RegionLine(region_id=r, front_c=f, rear_c=b) for r, (f, b) in out.items()]
 
 
-def build_rows() -> list[BuildRow]:
+def build_rows(extra: tuple = ()) -> list[BuildRow]:
     rows = []
-    for b in BUILDS.values():
+    for b in (*extra, *BUILDS.values()):
         f, r = ceiling(b.parts, "front"), ceiling(b.parts, "rear")
         rows.append(BuildRow(
             id=b.id, name=b.name, parts=list(b.parts), front_c=f.limit_c, rear_c=r.limit_c,
@@ -96,8 +109,31 @@ def get_anatomy(level: int = Level) -> ServerAnatomy:
 
 
 @app.get("/api/order", response_model=OrderResponse)
-def get_order(level: int = Level) -> OrderResponse:
-    """The default order: the inference build, front accessed, at sea level."""
+def get_order(level: int = Level, scenario: str = Query(BASELINE)) -> OrderResponse:
+    """The default order (the inference build, front accessed, at sea level),
+    or with ``?scenario=psu-fail`` the edge2 build losing a supply."""
+    if scenario == PSU_FAIL:
+        edge2 = SCENARIO_BUILDS["edge2"]
+        return leveled(
+            OrderResponse(
+                build_id=edge2.id,
+                build_name=edge2.name,
+                trace=simulate(build_id=edge2.id, psu_state="fail"),
+                viz=SCENARIO_VIZ,
+                parts=part_lines(edge2.id),
+                builds=build_rows((edge2,)),
+                region_lines=region_lines(edge2.id),
+                altitude_case=altitude_case(),
+                open_questions=OPEN_QUESTIONS,
+                intro_title=INTRO_TITLE,
+                intro=INTRO,
+                scenario=PSU_FAIL,
+                supply_rows=supply_rows(),
+            ),
+            level,
+        )
+    if scenario != BASELINE:
+        raise HTTPException(404, f"unknown scenario {scenario!r}")
     return leveled(
         OrderResponse(
             build_id=DEFAULT_BUILD,
@@ -114,6 +150,11 @@ def get_order(level: int = Level) -> OrderResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

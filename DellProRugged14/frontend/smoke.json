@@ -113,6 +113,25 @@
       }
     },
     {
+      "hash": "#pool",
+      "name": "pool",
+      "svg": true,
+      "visible": [
+        ".pool-shelf"
+      ],
+      "text": [
+        "Who charges the spares",
+        "First empty shelf: day 1, 13 h 01 min",
+        "First laptop goes dark: day 2",
+        "Where the figures come from"
+      ],
+      "play": {
+        "click": "button:text-is('Go to the first empty shelf')",
+        "watch": ".pool-hour",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

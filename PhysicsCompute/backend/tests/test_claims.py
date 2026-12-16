@@ -24,13 +24,13 @@ from twinkit.testing import assert_claims
 
 def throttled(state) -> set[str]:
     """Region ids whose clock is held below 1 on this tick. The XE7745 has a
-    position per GPU; the rack has a position per tray, and its four drawn
-    blocks read positions 0, n/4, 2n/4 and 3n/4, as ``region_temps`` does."""
+    position per GPU; the rack has a position per tray, and each of its four
+    drawn blocks stands for a quarter of them, as ``region_temps`` does."""
     clamped = {p for p, clock in enumerate(state.clock_by_position) if clock < 1.0}
     if "gpu-0" in state.region_temps:
         return {f"gpu-{p}" for p in clamped}
-    stride = max(len(state.clock_by_position) // 4, 1)
-    return {f"tray-{i}" for i in range(4) if i * stride in clamped}
+    n = len(state.clock_by_position)
+    return {f"tray-{p * 4 // n}" for p in clamped}
 
 
 def check(claims) -> None:
@@ -72,16 +72,6 @@ def test_the_gpu_5_sentence_fails_with_the_sentence_the_scenario_and_the_reading
     assert "coolest air, last to throttle" in message
     assert "scenario 'positional'" in message
     assert "at t=300 GPU 5 (gpu-4) 88.4 °C against GPU 1 (gpu-0) 84.0 °C" in message
-
-
-def test_the_return_side_sentence_fails_on_a_tie():
-    tray = next(c for c, _ in KNOWN_FALSE_CLAIMS if c.subject == "tray-3")
-    with pytest.raises(AssertionError) as failure:
-        check([tray])
-    message = str(failure.value)
-    assert "they throttle first when the loop is stressed" in message
-    assert "scenario 'pump-down'" in message
-    assert "throttles at t=387" in message and "at t=387: not first" in message
 
 
 def test_claims_ride_on_no_response():

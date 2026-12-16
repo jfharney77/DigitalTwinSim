@@ -239,6 +239,48 @@ class IncidentResponse(CamelModel):
     slow: SlowReport | None = None
 
 
+# The stolen-administrator variant (TI-088, ``admin.py``). Subclasses, so the
+# base and slow answers keep exactly the fields they had.
+AdminPhase = Literal[
+    "steady", "intrusion", "delete-snapshots", "encrypt", "signal", "lockout",
+    "triage", "restore",
+]
+
+
+class AdminState(IncidentState):
+    phase: AdminPhase
+    # Where a clean copy can still come from at this step.
+    restore_sources: list[Literal["scheduled-snapshot", "protective-snapshots", "vault"]]
+    # The attacker's request to delete the scheduled snapshot.
+    snapshot_delete: Literal["not-tried", "pending", "rejected", "done"]
+    # Administrator rights revoked (the share deny alone does not do this).
+    account_disabled: bool
+    files_restored_from_vault: int = Field(ge=0)
+    # Age of the oldest copy the restore used; 0 before the restore.
+    recovery_point_age_hours: int = Field(ge=0)
+
+
+class AdminSummary(CamelModel):
+    # Files the scheduled snapshot would supply if no protective one survived.
+    scheduled_holds_all: int
+    assumptions: list[str]
+    sources: list[SourceLink]
+
+
+class AdminIncidentResponse(IncidentResponse):
+    trace: list[AdminState]
+    scenario: str
+    mpa: Literal["off", "on"]
+    vault_age_hours: int
+    admin: AdminSummary
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

@@ -3,7 +3,7 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
-from fastapi import Query
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -19,8 +19,11 @@ from .models import (
     Factory,
     FactoryRequest,
     RackAnatomy,
+    ScenarioInfo,
+    ScenarioResponse,
     UseCase,
 )
+from .scenarios import DEFAULT, SCENARIOS, SCENARIO_RESPONSES
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -36,8 +39,21 @@ def get_anatomy(level: int = Level) -> RackAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/delivery", response_model=DeliveryResponse)
-def get_delivery(level: int = Level) -> DeliveryResponse:
+@app.get("/api/delivery", response_model=DeliveryResponse | ScenarioResponse)
+def get_delivery(
+    level: int = Level,
+    scenario: str = Query(DEFAULT, description="A scenario id from /api/scenarios"),
+) -> DeliveryResponse | ScenarioResponse:
+    """The delivery; without ``?scenario=`` it is the trace where every rack
+    passes its recheck."""
+    if scenario != DEFAULT:
+        produce = SCENARIO_RESPONSES.get(scenario)
+        if produce is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+            )
+        return leveled(produce(), level)
     return leveled(
         DeliveryResponse(
             trace=simulate(),
@@ -47,6 +63,12 @@ def get_delivery(level: int = Level) -> DeliveryResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The selectable traces, the clean delivery first."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -127,6 +127,24 @@ The guided tour narrates the happy path only. Its steps drive the shared
 playback cursor by index, so opening the tour switches the sim back to the
 happy-path trace.
 
+## Scenario: the device arrives before its voucher
+
+`GET /api/onboard?scenario=voucher-missing`, or `/#scenario=voucher-missing`
+(`backend/app/voucher.py`, tests in `backend/tests/test_voucher_missing.py`).
+One of the four ownership vouchers was never loaded. The device asks the
+rendezvous server for its owner, gets an error and retries. The other three
+onboard on the usual clock. Head office loads the voucher and the fourth
+attests and joins where it stands. Operator actions stays at 1, central actions
+rises to 1, nothing is quarantined or returned. The page adds a rendezvous block
+to the map and a two-row comparison with the attestation failure.
+
+Sourced: the FDO exchanges (register, look up, verify), the error when nobody
+has registered, the retry, the 120 s ± 30 s fallback delay, Dell's public
+rendezvous server (KB 000319166), the voucher upload preceding onboarding, and
+Dell's token-based voucher fetch with a 2025 fault in it (KB 000333293).
+Illustrative: the missed voucher and every timing. Not published: what the
+console shows for the unclaimed device and the retry delay Dell sets.
+
 ## Availability: two nodes and a witness (DCI-210)
 
 `GET` and `POST /api/availability` (`backend/app/availability.py`, pure;

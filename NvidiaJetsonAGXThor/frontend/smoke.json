@@ -130,6 +130,29 @@
       }
     },
     {
+      "hash": "#sharing",
+      "name": "sharing",
+      "svg": true,
+      "visible": [
+        ".sharing",
+        ".share-svg",
+        ".share-bar.k-late"
+      ],
+      "text": [
+        "A second model beside the policy",
+        "The largest share that fits is 7.2%",
+        "Missed by 43 µs",
+        "Missed by 1 µs",
+        "60.1 ms of GPU time per 100 ms",
+        "cannot be computed"
+      ],
+      "play": {
+        "click": ".share-choices button:text-is('h = 1')",
+        "watch": ".sharing",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -145,7 +168,8 @@
       "text": [
         "Categories",
         "The model in the loop",
-        "Where it lives"
+        "Where it lives",
+        "See how much GPU time it may take"
       ]
     },
     {

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchLink, fetchTour } from "./api";
+import { fetchAnatomy, fetchChroma, fetchLink, fetchTour } from "./api";
+import { ChromaPanel } from "./components/ChromaPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,7 +14,12 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { LinkState, LinkAnatomy, LinkResponse } from "./types";
+import type {
+  ChromaResponse,
+  LinkState,
+  LinkAnatomy,
+  LinkResponse,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -79,6 +85,7 @@ export function App() {
     null,
   );
   const [tables, setTables] = useState<LinkResponse | null>(null);
+  const [chroma, setChroma] = useState<ChromaResponse | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -124,6 +131,13 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // The 4:2:2 panel is leveled prose beside fixed pixels.
+  useEffect(() => {
+    fetchChroma()
+      .then(setChroma)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -381,6 +395,7 @@ export function App() {
               timings={tables?.timings ?? []}
               frlRates={tables?.frlRates ?? []}
               maxClock={tables?.maxClock8bitMhz ?? 0}
+              afterModes={chroma && <ChromaPanel data={chroma} />}
             />
             {selectedRegion && (
               <section className="an-panel">

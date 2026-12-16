@@ -613,6 +613,12 @@ select:hover {
   gap: 4px;
   font-size: 13px;
 }
+.run-air {
+  font-size: 13px;
+  max-width: 48ch;
+  margin: 0;
+  align-self: flex-end;
+}
 .run-basis {
   font-size: 13px;
   max-width: 80ch;

@@ -144,6 +144,19 @@
   ]
  },
  {
+  "url": "https://pubs.lenovo.com/hdc_rackcabinet/rm100_user_guide.pdf",
+  "label": null,
+  "publisher": "Lenovo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Comparison beside strainer_service_ratio (TI-045): the Neptune DWC RM100 in-rack CDU Operating & Maintenance Guide measures a secondary filter differential between pressure sensors PS1 and PS2 and raises 'Secondary Filter Dirty' above 0.2 bar by default (setting P504, range 0.2 to 1.0 bar). Text extracted from the PDF by script; another maker's smaller CDU, not the C7000."
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://www.ashrae.org/file%20library/technical%20resources/bookstore/emergence-and-expansion-of-liquid-cooling-in-mainstream-data-centers_wp.pdf",
   "label": null,
   "publisher": "ashrae.org",

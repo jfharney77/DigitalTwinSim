@@ -310,3 +310,66 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the viewer (TI-026): backend/app/viewing.py ------------------------------
+
+
+class EdgeView(CamelModel):
+    """The outermost column as the eye sees it."""
+
+    x_mm: float
+    z_mm: float
+    azimuth_deg: float
+    range_mm: float
+    incidence_deg: float
+    width_ratio: float
+    height_ratio: float
+
+
+class RegionView(CamelModel):
+    """One region's apparent character size, relative to the panel's centre."""
+
+    label: str
+    first_column_px: int
+    last_column_px: int
+    mean_width_ratio: float
+    mean_height_ratio: float
+    worst_width_ratio: float
+    worst_height_ratio: float
+    from_x_mm: float
+    from_z_mm: float
+    to_x_mm: float
+    to_z_mm: float
+
+
+class LayoutView(CamelModel):
+    layout: str
+    regions: list[RegionView]
+
+
+class ScreenView(CamelModel):
+    radius_mm: float | None
+    field_deg: float
+    edge: EdgeView
+    #: The panel from above, as (across, towards the viewer) points.
+    outline: list[list[float]]
+    layouts: list[LayoutView]
+
+
+class SeatView(CamelModel):
+    distance_mm: float
+    screen: ScreenView
+    flat: ScreenView | None
+
+
+class ViewingResponse(CamelModel):
+    monitor: str
+    default_distance_mm: int
+    width_mm: float
+    radius_is_assumed: bool
+    intro: str
+    shape_note: str
+    assumption: str
+    seat: SeatView
+    seats: list[SeatView]

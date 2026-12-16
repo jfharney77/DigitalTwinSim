@@ -28,7 +28,10 @@
         ".phase"
       ],
       "text": [
-        "checkpoint burst"
+        "checkpoint burst",
+        "storage write",
+        "12 TB / 4.5 TB/s = 2.7 s",
+        "12 TB / 0.5 TB/s = 24 s"
       ]
     },
     {

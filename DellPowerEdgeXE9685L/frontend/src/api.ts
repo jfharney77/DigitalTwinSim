@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   PowerOnResponse,
+  ScenarioInfo,
   ServerAnatomy,
   SweepResponse,
   UseCase,
@@ -24,9 +25,19 @@ export async function fetchAnatomy(): Promise<ServerAnatomy> {
   return r.json();
 }
 
-export async function fetchPowerOn(): Promise<PowerOnResponse> {
-  const r = await apiFetch(url("/poweron"));
+export const BASELINE = "power-on";
+
+// The power-on is requested without ?scenario=, exactly as before.
+export async function fetchPowerOn(scenario: string = BASELINE): Promise<PowerOnResponse> {
+  const q = scenario === BASELINE ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/poweron") + q);
   if (!r.ok) throw new Error(`poweron ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

@@ -4,6 +4,7 @@ import type {
   CatalogCategory,
   FabricAnatomy,
   FabricResponse,
+  ReliabilityResponse,
   ThermalResponse,
   UseCase,
 } from "./types";
@@ -59,5 +60,12 @@ export async function fetchCounterfactual(): Promise<Counterfactual> {
 export async function fetchThermal(): Promise<ThermalResponse> {
   const r = await apiFetch(`${BASE}/thermal`);
   if (!r.ok) throw new Error(`thermal ${r.status}`);
+  return r.json();
+}
+
+// TI-063: part counts read as failures. Its prose is leveled.
+export async function fetchReliability(): Promise<ReliabilityResponse> {
+  const r = await apiFetch(url("/reliability"));
+  if (!r.ok) throw new Error(`reliability ${r.status}`);
   return r.json();
 }

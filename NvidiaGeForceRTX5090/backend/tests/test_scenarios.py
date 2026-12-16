@@ -36,14 +36,16 @@ from twinkit.testing import (
 PROFILE = TraceProfile(phases=PHASE_ORDER, anatomy=ANATOMY, region_fields=("failed_regions",))
 client = TestClient(api)
 
-# sha256 of the happy-path trace as served, per reading level, taken before
-# the scenario was added (json.dumps, sort_keys, ensure_ascii=False).
+# sha256 of the happy-path trace as served, per reading level (json.dumps,
+# sort_keys, ensure_ascii=False). Re-pinned for TI-029, which changed words
+# only ("sustained" wherever the zero is claimed); the numbers are pinned
+# separately in test_psu.py.
 HAPPY_DIGESTS = {
-    1: "a5ada9ccfecabb8fbddaff914fff09bab6a20c1b00543e8d478b70058abec0d3",
-    2: "4f233bca1720d5185ee8f7f8b5fbbf875f115c49b9a56522c1fff73ac879d3db",
-    3: "123800316caca9ec3754b89a85bfeb06540a1a2b916aef9fa76817914aac8624",
-    4: "9e9e2a714e3090d7decaaaed4c8428507f1e523518e24a0cb0d8d517e963fc8d",
-    5: "9cb98083d2c16b6d24f96ac21c298c9940405cde667a3d5df1fc1cca7578e9bf",
+    1: "b519dfbe6d9e3631c54b7813792d70912ecb5b88f462d1919e07467dec0dd50f",
+    2: "08c4c3ab7b44f4ff4f945a42a541f0f100995d05b3acda411cc1760717978cc9",
+    3: "93d297c565c4ab1c28d0cbd0e1919eb58a25b107954386523d5f70988d5983e8",
+    4: "346dc213492709c5b670278da7b9e09e0cf5b19a63691556ef76192b725e81c4",
+    5: "a8e9a77f50d4e42d3e146d1f871d411cdac0e0947999982fa612195adc9617f8",
 }
 
 
@@ -75,7 +77,8 @@ def test_naming_the_default_scenario_changes_nothing():
 
 def test_scenarios_are_listed_and_served():
     listed = client.get("/api/scenarios").json()
-    assert [s["id"] for s in listed] == [DEFAULT_ID, SCENARIO_ID]
+    assert [s["id"] for s in listed] == [
+        DEFAULT_ID, SCENARIO_ID, "psu-rides-through", "psu-trip"]
     assert [s.id for s in SCENARIOS] == [DEFAULT_ID, SCENARIO_ID]
     body = client.get(f"/api/power?scenario={SCENARIO_ID}").json()
     assert body["scenario"]["id"] == SCENARIO_ID

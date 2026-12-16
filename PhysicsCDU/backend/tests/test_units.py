@@ -31,6 +31,8 @@ _EVENT_VALUE = {
     "utility-loss": "s",
     # The manifold: a branch-resistance multiplier, a pure number.
     "set-branch-fouling": None,
+    # The strainer (TI-045): a resistance multiplier too.
+    "set-strainer": None,
 }
 
 SPEC = TwinUnits(
@@ -43,6 +45,7 @@ SPEC = TwinUnits(
         "AMBIENT_C": "°C",
         "SUPPLY_RUNAWAY_C": "°C",
         "ZERO_C": "°C",
+        "MIN_FACILITY_L": "L",
         # The coolant table is indexed by a plain number of degrees.
         "KELVIN": "K",
         "COOLANT_LO_C": "°C",
@@ -73,6 +76,10 @@ SPEC = TwinUnits(
         "bank_chip_c": "°C",
         "manifold_hydraulic_w": "W",
         "flow_spread_pct": "%",
+        # The strainer's gauges (TI-045).
+        "strainer_dp_kpa": "kPa",
+        "hx_dp_kpa": "kPa",
+        "pump_head_kpa": "kPa",
     },
     unitless_fields={"hx_ntu", "hx_effectiveness", "manifold_epsilon",
                      "worst_bank", "hottest_bank"},
@@ -95,6 +102,15 @@ EXTRA = [
     ("ride-through-mixed", _ride_through("mixed", "hold-target")),
     ("ride-through-stratified", _ride_through("stratified", "hold-target")),
     ("ride-through-mixed-flat-cap", _ride_through("mixed", "flat-cap")),
+    # The strainer with the manifold, and without it. (Not the pump-curve
+    # closure: its calibration does not run in quantity mode.)
+    ("strainer-manifold", Scenario.model_validate({
+        "strainer": {"multiplier": 12}, "manifold": {},
+        "durationS": 60,
+        "events": [{"atS": 30, "action": "set-strainer", "value": 20}]})),
+    ("strainer-flow", Scenario.model_validate({
+        "durationS": 60,
+        "events": [{"atS": 30, "action": "set-strainer", "value": 14}]})),
 ]
 
 

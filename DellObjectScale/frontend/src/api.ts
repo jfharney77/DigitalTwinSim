@@ -5,6 +5,7 @@ import type {
   ObjectAnatomy,
   ObjectResponse,
   ReadTailResponse,
+  ReclaimResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -59,5 +60,12 @@ export async function fetchCounterfactual(): Promise<Counterfactual> {
 export async function fetchReadTail(): Promise<ReadTailResponse> {
   const r = await apiFetch(`${BASE}/readtail`);
   if (!r.ok) throw new Error(`readtail ${r.status}`);
+  return r.json();
+}
+
+// TI-130: what deleting objects gives back. Carries no leveled prose.
+export async function fetchReclaim(): Promise<ReclaimResponse> {
+  const r = await apiFetch(`${BASE}/reclaim`);
+  if (!r.ok) throw new Error(`reclaim ${r.status}`);
   return r.json();
 }

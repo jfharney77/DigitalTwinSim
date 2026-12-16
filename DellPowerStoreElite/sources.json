@@ -36,9 +36,16 @@
   "url": "https://www.delltechnologies.com/asset/en-us/products/storage/industry-market/h18157-dell-powerstore-clustering-high-availability.pdf",
   "label": "Dell white paper H18157 — PowerStore clustering and high availability (cluster networks)",
   "publisher": "delltechnologies.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Sec. 2.7.1: \"when volumes or volume groups are created, they are only placed on a single appliance and do not span multiple appliances in the cluster.\"",
+   "Sec. 2.7.3: \"After the data transfer is complete, the host will switch paths automatically to the destination appliance and the migration job is complete.\"",
+   "Sec. 2.7.3, before a migration: \"Ensure that the host has connectivity to the source and destination appliances with iSCSI or FC protocol.\"",
+   "Table 1, Cutting_Over: \"A final portion of the copy is performed in this state, and the ownership of the storage resource is transferred to the new appliance.\"",
+   "Finding (TI-140): each volume migration ends in its own path switch. That one appliance does not forward I/O for a volume held by another is an inference from the sentences above; the paper does not say it in those words. Nothing read says whether Elite's announced rebalance differs from this migration.",
+   "How read: Dell URL returned HTTP 403 on 2026-12-12. Text read from a third-party copy of the paper (manuals.plus mirror of usermanual.wiki), a revision dated 9/21/2020; not compared with a later revision."
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

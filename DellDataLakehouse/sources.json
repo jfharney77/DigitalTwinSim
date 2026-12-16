@@ -48,11 +48,35 @@
   "url": "https://trino.io/docs/current/admin/dynamic-filtering.html",
   "label": "Trino documentation — dynamic filtering",
   "publisher": "trino.io",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/admin/properties-general.html",
+  "label": "Trino documentation — general properties (join-distribution-type)",
+  "publisher": "trino.io",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/exchange.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/admin/properties-resource-management.html",
+  "label": "Trino documentation — resource management properties (query.max-memory-per-node)",
+  "publisher": "trino.io",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/exchange.py"
   ]
  },
  {
@@ -77,6 +101,18 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/optimizer/cost-based-optimizations.html",
+  "label": "Trino documentation — cost-based optimizations (join distribution, 100MB broadcast cap)",
+  "publisher": "trino.io",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/exchange.py"
   ]
  },
  {

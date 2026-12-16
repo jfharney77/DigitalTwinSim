@@ -694,6 +694,18 @@ select:hover {
 .app.dell .vcell-mine {
   border: 2px solid var(--dell-text);
 }
+/* Where Dell's two tables disagree: the corner takes a second colour. */
+.app.dell .vcell-split {
+  background: linear-gradient(
+    225deg,
+    var(--dell-warning) 0 9px,
+    var(--dell-surface) 9px
+  );
+}
+.verdict-conflict {
+  color: var(--dell-text);
+  margin: 6px 0 8px;
+}
 @media (max-width: 480px) {
   .verdict-grid th[scope="row"] {
     max-width: 120px;

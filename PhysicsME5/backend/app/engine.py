@@ -23,7 +23,9 @@ to be able to show you all of it.
 
 Deliberate simplifications, stated honestly: one disk group (plus global
 spares), averaged reconstruct-on-read cost, an M/M/1-shaped latency knee,
-no write cache modeling beyond the controllers' flat overhead (the SSD
+a write cache that is one dirty level with no coalescing (TI-141: two
+controllers acknowledge writes from mirrored cache until it fills, one
+controller writes through; disk I/Os are the same either way) (the SSD
 read cache of DCI-094 is ``readcache.py``: Che's approximation over a Zipf
 read popularity, opt-in by ``read_cache_tb``), and
 RAID 10's second failure always hits the degraded mirror — the unlucky
@@ -302,6 +304,33 @@ def rebuild_read_set(
     return [members[partner]]
 
 
+def write_cache_step(
+    dirty_bytes: float, capacity_bytes: float, net_bytes_per_s: float,
+    seconds: float,
+) -> tuple[float, float]:
+    """One tick of the write cache's dirty level (TI-141).
+
+    ``net_bytes_per_s`` is host writes arriving minus what the drives can
+    absorb. Returns the level at the end of the tick and the share of the
+    tick for which the cache was full, which is the share of writes that had
+    to wait for the drives."""
+    if net_bytes_per_s < 0:
+        return max(0.0, dirty_bytes + net_bytes_per_s * seconds), 0.0
+    if net_bytes_per_s == 0:
+        return dirty_bytes, 1.0 if dirty_bytes >= capacity_bytes else 0.0
+    added = net_bytes_per_s * seconds
+    over = dirty_bytes + added - capacity_bytes
+    if over <= 0:
+        return dirty_bytes + added, 0.0
+    return capacity_bytes, min(1.0, over / added)
+
+
+def write_rounds(raid_level: str) -> float:
+    """Drive service times one write-through write waits for."""
+    mirrored = raid_level in ("1", "10")
+    return C("write_rounds_mirror" if mirrored else "write_rounds_parity")
+
+
 def read_cache_active(cfg: ArrayConfig) -> bool:
     """The engine models a read cache whenever one is asked for on a spinning
     pool. Dell does not allow one beside a flash tier, so an SSD pool's
@@ -421,6 +450,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     adapt_waiting: list[int] = []
     # When the read cache was last emptied (None: warm from the start).
     cache_flushed_at: int | None = None
+    # Write cache (TI-141): host data acknowledged but not yet on the drives.
+    dirty_bytes = 0.0
+    dirty_cap = C("write_cache_gb") * 1e9
 
     def uncovered() -> list[int]:
         """Missing positions that no rebuild, running or queued, will fill."""
@@ -732,25 +764,51 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # controllers' front end (the all-flash lesson).
             fe_util = (served / fe_cap) if fe_cap > 0 else 1.0
             lat_util = max(util, min(fe_util, 1.0))
-            latency = (
-                base_lat / (1.0 - min(lat_util, C("util_knee_cap")))
-                + C("ctrl_overhead_ms")
+            disk_lat = base_lat / (1.0 - min(lat_util, C("util_knee_cap")))
+            extras = (
+                C("ctrl_overhead_ms")
                 + (C("failover_latency_ms") if ctrl_alive < cfg.controllers else 0.0)
                 + (C("degraded_latency_ms") if degraded else 0.0)
             )
-            read_latency: float | None = None
             if cache is not None:
-                # A hit is answered by the SSDs; a miss and every write pay
-                # the spindles' queue. Same extras as before on both.
-                disk_lat = base_lat / (1.0 - min(lat_util, C("util_knee_cap")))
-                extras = latency - disk_lat
-                read_latency = min(
-                    extras + hit * C("ssd_latency_ms") + (1.0 - hit) * disk_lat,
-                    C("latency_cap_ms"),
+                # A read hit is answered by the SSDs; a miss pays the
+                # spindles' queue.
+                read_latency = extras + hit * C("ssd_latency_ms") \
+                    + (1.0 - hit) * disk_lat
+            else:
+                read_latency = extras + disk_lat
+            read_latency = min(read_latency, C("latency_cap_ms"))
+
+            # Writes (TI-141). Write-through pays the drives, round by round.
+            # Write-back, which needs a partner to mirror into, answers from
+            # cache until the cache is full. The disk I/Os are the same
+            # either way: only the moment the host is told moves.
+            through = min(
+                extras + write_rounds(cfg.raid_level) * disk_lat,
+                C("latency_cap_ms"),
+            )
+            if ctrl_alive < 2:
+                cache_mode = "write-through"
+                # The survivor's flush of what was pending is treated as done.
+                dirty_bytes = 0.0
+                write_latency = through
+            else:
+                cache_mode = "write-back"
+                # What the drives could absorb, in host writes per second:
+                # what they are served, plus any budget left unused.
+                if demand_ops > host_budget:
+                    drain = writes * disk_scale
+                else:
+                    drain = served_w + max(0.0, host_budget - backend_ops) / wp
+                dirty_bytes, full_share = write_cache_step(
+                    dirty_bytes, dirty_cap,
+                    (writes * fe_scale - drain) * wl.block_kb * 1024.0,
+                    tick * 60.0,
                 )
-                latency = extras + rf * hit * C("ssd_latency_ms") \
-                    + (1.0 - rf * hit) * disk_lat
-            latency = min(latency, C("latency_cap_ms"))
+                write_latency = (
+                    (1.0 - full_share) * C("cache_ack_ms") + full_share * through
+                )
+            latency = rf * read_latency + (1.0 - rf) * write_latency
             throughput_mbps = served * wl.block_kb / 1024.0  # IOPS × KB → MB/s
 
             # Rebuild progress: slower on a busy array.
@@ -829,6 +887,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             served_r = served_w = served = 0.0
             cache_reads = 0.0
             read_latency = None
+            write_latency = None
+            cache_mode = None
+            dirty_bytes = 0.0
             backend_ops = 0.0
             read_cost = 1.0
             util = 0.0
@@ -927,6 +988,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             read_latency_ms=(
                 round(read_latency, 2) if read_latency is not None else None
             ),
+            write_latency_ms=(
+                round(write_latency, 2) if write_latency is not None else None
+            ),
+            write_cache_mode=cache_mode,
+            cache_dirty_pct=round(100.0 * dirty_bytes / dirty_cap, 1),
         ))
 
     last = trace[-1]

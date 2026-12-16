@@ -27,7 +27,7 @@ def _strings(value):
 
 
 @pytest.mark.parametrize("level", [1, 2, 3, 4, 5])
-@pytest.mark.parametrize("path", ["/api/anatomy", "/api/poweron", "/api/catalog", "/api/usecases", "/api/tour"])
+@pytest.mark.parametrize("path", ["/api/anatomy", "/api/poweron", "/api/catalog", "/api/feeds", "/api/usecases", "/api/tour"])
 def test_served_prose_has_no_markdown_markers(path, level):
     body = client.get(path, params={"level": level}).json()
     offenders = [s for s in _strings(body) if MARKUP.search(s)]

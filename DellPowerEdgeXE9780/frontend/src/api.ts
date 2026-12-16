@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   PowerOnResponse,
   NodeAnatomy,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -23,9 +24,16 @@ export async function fetchAnatomy(): Promise<NodeAnatomy> {
   return r.json();
 }
 
-export async function fetchPowerOn(): Promise<PowerOnResponse> {
-  const r = await apiFetch(url("/poweron"));
+export async function fetchPowerOn(scenario: string | null = null): Promise<PowerOnResponse> {
+  const extra = scenario ? `&scenario=${encodeURIComponent(scenario)}` : "";
+  const r = await apiFetch(url("/poweron") + extra);
   if (!r.ok) throw new Error(`poweron ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

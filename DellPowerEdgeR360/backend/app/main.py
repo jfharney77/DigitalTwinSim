@@ -4,7 +4,7 @@ tour. All content is static data plus a pure engine: no state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -19,10 +19,13 @@ from .models import (
     Choice,
     ClosetResponse,
     Field_,
+    LeversRequest,
+    LeversResponse,
     Options,
     ServerAnatomy,
     UseCase,
 )
+from .room import levers
 from .rules import CARD_LABEL, CARDS, CPUS, OUTLETS, PSU_COUNTS, PSU_LABEL, PSU_TYPES, SLOT_LABEL, SLOTS
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -100,6 +103,43 @@ def post_closet(req: BuildRequest, level: int = Level) -> ClosetResponse:
     """The same trace with the build in the body; the page uses this for any
     build but the default, so the static build can answer it under Pyodide."""
     return _closet(req, level)
+
+
+def _levers(req: LeversRequest, level: int) -> LeversResponse:
+    try:
+        b = to_rules(req)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="unknown build; see /api/options") from None
+    return leveled(levers(b, req.it_watts, req.ua), level)
+
+
+@app.get("/api/levers", response_model=LeversResponse)
+def get_levers(
+    level: int = Level,
+    cpu: str = "6377P",
+    slot: str = "boss",
+    gpu: str = "no",
+    card: str = "none",
+    psus: int = 2,
+    psuType: str = "600-platinum",  # noqa: N803 (the wire name)
+    outletV: int = 120,  # noqa: N803
+    altitudeM: int = 0,  # noqa: N803
+    slopes: str = "manual",
+    itWatts: float = Query(500, ge=100, le=500),  # noqa: N803
+    ua: float = Query(15, ge=15, le=120),
+) -> LeversResponse:
+    """What buys the build time once the closet's cooling stops: the parts
+    swapped, load shed to ``itWatts``, or the room losing ``ua`` W/K."""
+    req = LeversRequest(cpu=cpu, slot=slot, gpu=gpu, card=card, psus=psus, psu_type=psuType,
+                        outlet_v=outletV, altitude_m=altitudeM, slopes=slopes, it_watts=itWatts, ua=ua)
+    return _levers(req, level)
+
+
+@app.post("/api/levers", response_model=LeversResponse)
+def post_levers(req: LeversRequest, level: int = Level) -> LeversResponse:
+    """The same answer with the build in the body, which the static build can
+    compute under Pyodide."""
+    return _levers(req, level)
 
 
 @app.get("/api/options", response_model=Options)

@@ -56,7 +56,16 @@ export interface FabricAnatomy {
   photo: Photo | null;
 }
 
+export type FailurePhase =
+  | "fault"
+  | "detect"
+  | "holddown"
+  | "split"
+  | "drift"
+  | "recover";
+
 export type FabricPhase =
+  | FailurePhase
   | "off"
   | "boot"
   | "pair"
@@ -90,6 +99,11 @@ export interface FabricState {
   capacityPercent: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Only the failure traces (#scenario=) carry these.
+  vltiUp?: boolean;
+  heartbeatUp?: boolean;
+  pairConsistent?: boolean;
+  leavesClaimingPrimary?: number;
 }
 
 export interface Arithmetic {
@@ -107,7 +121,27 @@ export interface Arithmetic {
   heartbeatSeconds: number;
 }
 
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  basis: string;
+  sources: SourceLink[];
+}
+
+export interface BuildChoice {
+  scenarioId: string;
+  label: string;
+  outcome: string;
+  leavesClaimingPrimary: number;
+  capacityPercent: number;
+  bondsDown: number;
+  pairConsistent: boolean;
+}
+
 export interface FabricResponse {
+  scenario?: ScenarioInfo;
+  builds?: BuildChoice[];
   trace: FabricState[];
   viz?: Viz | null;
   arithmetic: Arithmetic;

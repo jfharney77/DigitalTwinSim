@@ -42,6 +42,43 @@ The twin is deliberately not a claim that the chip cannot be broken:
   all of it, which is the point: it measures where the secret is, not whether
   the chip is honest.
 
+## Retiring the laptop
+
+`#retire` (`GET /api/retire?actions=firmware,cv-clear,tpm-clear,erase,reimage&level=`)
+applies the usual handover actions to the holdings left at the last step of the
+trace. `backend/app/retire.py` is pure: an action is a set of (holding, region)
+pairs it removes, and the bytes left are summed by the engine's own functions.
+The trace is untouched. `#retire=reimage,erase` starts with those ticked.
+
+A removal is counted only where something supports it, and each one is marked
+`read`, `reading` (the twin's inference) or `excerpt` (an assumption).
+
+| Action | Counted as removing | How well supported |
+|---|---|---|
+| Reinstall Windows, erase the drive | the handle and the in-memory token | reading |
+| Clear the TPM | the Windows Hello key | read: Microsoft |
+| Clear ControlVault | the fingerprint template | assumption: Dell SLN286324 seen only as a search excerpt |
+| Update ControlVault firmware | the in-memory token (restart) | reading |
+
+- A reinstall and a drive erase leave the template, the device keys and the
+  Hello key. That the template survives is the twin's reading of Dell (article
+  000370873: ControlVault is isolated from Windows and the storage drive) and
+  Talos (altered firmware can survive a reinstall).
+- No action removes the chip's device keys: Talos places them in
+  one-time-programmable memory. That such memory cannot be rewritten is the
+  twin's reading of the term.
+- **No action is counted as removing an implant.** The brief had a firmware
+  update remove it; Talos writes that "an implant could ignore new firmware
+  updates". The implant is shown only when the reader supposes one, and is not
+  in any byte total.
+- The suggested order is the twin's, not Dell guidance. One step is sourced:
+  Microsoft says to clear the TPM from the operating system, so it precedes the
+  erase.
+- Not confirmed: the current way to clear ControlVault on a Dell Pro model,
+  whether a firmware update erases stored objects (counted as not), and how
+  Windows stores the Hello key blob. Check the first before relying on the
+  template row.
+
 ## Where research changed the brief
 
 - **The suggested "yes/no or a signed assertion" became "a result".** Talos
@@ -110,9 +147,9 @@ cd DellSafeID/frontend && npm run build
 
 Trace endpoint: `GET /api/signin` (`SignInResponse`: the trace, the design
 comparison rows, and the host's illustrative memory and drive sizes). Also
-`/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
+`/api/retire`, `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
 `/api/health`. Pages: `/` (one sign-in), `#anatomy`, `#components`,
-`#usecases`, `#tour` and `#tour/<stepId>`; `#phase=<name>` and `#step=N` deep
+`#usecases`, `#retire`, `#tour` and `#tour/<stepId>`; `#phase=<name>` and `#step=N` deep
 links.
 
 ## Sourced, illustrative, unpublished

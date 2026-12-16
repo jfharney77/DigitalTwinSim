@@ -6,7 +6,10 @@ the configuration's ambient limit, to the build's cells of Table 3, through
 ambient exclusions as A3/A4 refusals). It names every part that ties at the
 limit, the fans Table 4 asks for, the 90 % fan cap of a 3.5-inch chassis, the
 heat sink, and then tries each single change and reports the one that raises
-the limit most. That ranking is the twin's, not Dell's.
+the limit most. Ties go to whatever gives up least: a change that leaves the
+drives alone beats a cage swap, a cage swap that keeps more bays beats one
+that keeps fewer, and removing every drive bay is listed but never
+recommended. That ranking is the twin's, not Dell's.
 
 ``simulate()`` walks six builds, one verdict and one "what to change" step
 each. No FastAPI, no IO, no clock, no randomness (AST-checked).
@@ -62,26 +65,65 @@ def _lower_cpu(cpu: str) -> str | None:
     return max(lower, key=lambda r: CPU_WATTS[r.id]).id if lower else None
 
 
+def _bays_lost(build: Build, config: str) -> tuple[int, bool]:
+    """(bays given up, 3.5-inch given up) by swapping the build's cage for ``config``."""
+    old, new = CONFIG_BY_ID[build.config], CONFIG_BY_ID[config]
+    return max(0, old.bays - new.bays), old.bays35 > 0 and new.bays35 == 0
+
+
+def _removes_every_drive(build: Build, after: Build) -> bool:
+    return CONFIG_BY_ID[build.config].bays > 0 and CONFIG_BY_ID[after.config].bays == 0
+
+
 def changes(build: Build) -> list[tuple[str, Build]]:
-    """Every single change the twin tries, in a fixed order: drop the BOSS,
-    drop the GPU, the next lower processor, 64 GB DIMMs for 96 GB, a second
-    PSU, and each other drive cage."""
+    """Every single change the twin tries, least given up first: drop the BOSS,
+    64 GB DIMMs for 96 GB, a second PSU, the next lower processor, drop the
+    GPU, then each other drive cage by bays kept (3.5-inch kept breaks a tie,
+    then Table 3's column order), with "no backplane" last."""
     out: list[tuple[str, Build]] = []
     if build.boss:
         out.append(("drop the BOSS card", build._replace(boss=False)))
-    if build.gpus:
-        out.append(("drop the GPU", build._replace(gpus=0)))
-    lower = _lower_cpu(build.cpu)
-    if lower:
-        out.append((f"a {CPU_WATTS[lower]} W processor ({lower})", build._replace(cpu=lower)))
     if build.dimm.startswith("96"):
         out.append(("64 GB DIMMs instead of 96 GB", build._replace(dimm="64-5200")))
     if build.psus == 1:
         out.append(("a second PSU", build._replace(psus=2)))
-    for cfg in CONFIGS:
-        if cfg.id != build.config:
-            out.append((f"the {cfg.label[0].lower() + cfg.label[1:]} cage", build._replace(config=cfg.id)))
+    lower = _lower_cpu(build.cpu)
+    if lower:
+        out.append((f"a {CPU_WATTS[lower]} W processor ({lower})", build._replace(cpu=lower)))
+    if build.gpus:
+        out.append(("drop the GPU", build._replace(gpus=0)))
+    cages = [c for c in CONFIGS if c.id != build.config]
+    cages.sort(key=lambda c: (c.bays == 0, _bays_lost(build, c.id)))  # stable: ties keep column order
+    for cfg in cages:
+        out.append((f"the {cfg.label[0].lower() + cfg.label[1:]} cage", build._replace(config=cfg.id)))
     return out
+
+
+def _cost(build: Build, after: Build) -> str:
+    """What a cage swap gives up, in bays and drive size; "" for any other change."""
+    if after.config == build.config:
+        return ""
+    old, new = CONFIG_BY_ID[build.config], CONFIG_BY_ID[after.config]
+    count = f"{old.bays} bays before, {new.bays} after"
+    if _removes_every_drive(build, after):
+        return f"gives up every drive: {count}"
+    lost, loses35 = _bays_lost(build, after.config)
+    if loses35:
+        return f"{count}; 3.5-inch is lost, so drive size and capacity change"
+    if lost:
+        return f"{count}; {lost} bays are given up"
+    if old.bays35 == 0 and new.bays35 > 0 and old.bays > 0:
+        return f"{count}; the drive size changes to 3.5-inch"
+    return count
+
+
+def _change(build: Build, label: str, after: Build, limit: int | None) -> Change:
+    old, new = CONFIG_BY_ID[build.config], CONFIG_BY_ID[after.config]
+    return Change(
+        label=label, build=BuildRequest(**after._asdict()), limit_c=limit,
+        cage_swap=after.config != build.config, bays_before=old.bays, bays_after=new.bays,
+        loses_three_five=_bays_lost(build, after.config)[1], cost=_cost(build, after),
+    )
 
 
 def evaluate(build: Build) -> RoomVerdict:
@@ -110,10 +152,17 @@ def evaluate(build: Build) -> RoomVerdict:
     if limit is not None and not limiting:
         limiting = [EXCLUSIONS[e] for e in excl]
     tried = [(label, b, limit_of(b)) for label, b in changes(build)]
-    best_label, best_c = "", None
-    for label, _b, c in tried:
-        if c is not None and (limit is None or c > limit) and (best_c is None or c > best_c):
-            best_label, best_c = label, c
+    best_label, best_c, best_cost = "", None, ""
+    drives_only = None
+    for label, b, c in tried:
+        if c is None or (limit is not None and c <= limit):
+            continue
+        if _removes_every_drive(build, b):
+            drives_only = c  # listed, never recommended
+        elif best_c is None or c > best_c:
+            best_label, best_c, best_cost = label, c, _cost(build, b)
+    if drives_only is not None and best_c is not None and drives_only <= best_c:
+        drives_only = None
     zone1, rest = fans(build.config, build.boss, build.gpus)
     return RoomVerdict(
         build=BuildRequest(**build._asdict()), limit_c=limit, ashrae_class=ashrae, cells=cells,
@@ -123,8 +172,9 @@ def evaluate(build: Build) -> RoomVerdict:
         refused_by=refused[0].label if refused else "",
         fan_zone1=zone1, fans_2_6=rest, fan_cap_pct=fan_cap_pct(build.config),
         heat_sink=heat_sink(build.cpu, build.config),
-        changes=[Change(label=lb, build=BuildRequest(**b._asdict()), limit_c=c) for lb, b, c in tried],
-        best_change=best_label, best_change_c=best_c,
+        changes=[_change(build, lb, b, c) for lb, b, c in tried],
+        best_change=best_label, best_change_c=best_c, best_change_cost=best_cost,
+        drives_only_fix_c=drives_only,
     )
 
 
@@ -252,20 +302,42 @@ _TEXT = {
 
 
 def _change_text(v: RoomVerdict) -> str:
+    has_drives = CONFIG_BY_ID[v.build.config].bays > 0
+    removal = ""
+    if v.drives_only_fix_c is not None:
+        removal = (
+            f" Removing the backplane would reach {v.drives_only_fix_c} °C, but it gives up "
+            f"every drive, so the twin does not recommend it."
+        )
     if v.best_change:
         before = "not allowed" if v.limit_c is None else f"{v.limit_c} °C"
+        cost = f" What it costs: {v.best_change_cost}." if v.best_change_cost else ""
+        keep = " among those that keep a drive bay" if has_drives else ""
         return L(
             novice=(
                 f"The twin tries one change at a time: drop a part, pick a smaller one, or "
-                f"swap the drive cage. The change that helps most here is {v.best_change}: "
+                f"swap the drive cage. The change that helps most here{keep} is {v.best_change}: "
                 f"it moves the limit from {before} to {v.best_change_c} °C. Changing a part "
-                f"that is not at the bottom of the list does nothing."
+                f"that is not at the bottom of the list does nothing.{cost}{removal}"
             ),
             standard=(
-                f"One change at a time: {v.best_change} raises the limit most, from "
-                f"{before} to {v.best_change_c} °C. (The ranking is the twin's, not Dell's.)"
+                f"One change at a time: {v.best_change} raises the limit most{keep}, from "
+                f"{before} to {v.best_change_c} °C.{cost}{removal} (The ranking is the twin's, "
+                f"not Dell's.)"
             ),
-            expert=f"Best single change: {v.best_change}, {before} -> {v.best_change_c} °C.",
+            expert=(
+                f"Best single change: {v.best_change}, {before} -> {v.best_change_c} °C."
+                f"{cost}{removal}"
+            ),
+        )
+    if removal:
+        return L(
+            novice=(
+                f"The twin tries one change at a time, and none that keeps a drive raises the "
+                f"limit.{removal}"
+            ),
+            standard=f"No single change that keeps a drive bay raises the limit.{removal}",
+            expert=f"No drive-keeping change helps.{removal}",
         )
     return L(
         novice=(

@@ -16,16 +16,20 @@ Routes: `/api/office` (the trace and tables), `/api/anatomy`, `/api/catalog`, `/
 - The 700 W supply is refused at 120 V.
 - The socket ledger closes: supply maximum input plus headroom is 12 A.
 - Every step names the tables it reads.
+- Margins to the category lines are arithmetic on the declared means. K v is only added: no figure reads a unit as quieter than declared, and category and rooms ruled out use the mean.
 
 ## Sourced, illustrative, unpublished
 
 Sourced, from the Technical Guide Rev. A03 (April 2024, mirrored copy read 2026-12-11; see `sources.json`): the category limits, the sound figures of the tested builds, the categories of the GPU build, the supplies and their input currents, slots, memory, the thermal restrictions and derating.
+
+K v: Table 25 prints 0.4 B beside every figure. Its meaning is from ISO 9296:2017 3.3.6 (sample pages) and ECMA-109 11th edition, read 2026-12-12: a statistical adder for verification, not an uncertainty. Mean plus K v is the upper limit below which 93.5% of a batch is expected to lie, drawn as a one-sided whisker.
 
 Not from Rev. A03:
 
 - The "Volume Plus" row (4.7 / 4.8 bels) comes from the DCI-197 record of Rev. A06, which was not re-read. Its parts are shown as "not read" and no trace step uses it.
 - The 12 A continuous limit is 80% of a 15 A breaker, North American practice.
 - The capped build's idle figure is taken as unchanged; Table 26 gives operating only.
+- Table 26 prints no K v for the capped 5.9 B; 0.4 B is assumed and drawn dashed. The Volume Plus row has no K v and no whisker.
 
 Arithmetic on Dell's figures: the category of every build without the card, and the sound power ratios (10 to the power of the difference in bels).
 

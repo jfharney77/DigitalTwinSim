@@ -182,35 +182,39 @@ GUIDED_SCENARIOS = [
                     "in year two and a half, the battery fades at "
                     "three and a half, the memory falls short at four "
                     "and a half. This design opens with a screwdriver, "
-                    "so each crisis costs a small part, and at "
-                    "handoff it is refurbished for a second owner. "
-                    "Rerun the sealed preset: each crisis becomes a "
-                    "whole new machine, the e-waste scale climbs, and "
-                    "the only honest scoreboard — carbon per useful "
-                    "year — roughly doubles. The glue was a design "
-                    "decision; so was everything that followed from "
-                    "it."
+                    "so each crisis costs a small part. At handoff it "
+                    "has an 80 in 100 chance of a second owner, and "
+                    "the animation shows that likelier story. The "
+                    "scoreboard, expected carbon per useful year, "
+                    "averages both stories. Rerun the sealed preset: "
+                    "each crisis becomes a whole new machine, only 35 "
+                    "in 100 find a second owner, the e-waste scale "
+                    "climbs, and the scoreboard more than triples. The "
+                    "glue was a design decision; so was everything "
+                    "that followed from it."
                 ),
                 standard=(
                     "Spec 08's core A/B: the same scheduled events "
                     "resolve as parts (6–12 kgCO2e each) or as whole "
                     "devices (~280 kgCO2e embodied, again), and "
-                    "refurb success — a function of the disassembly "
-                    "score — decides whether the carbon amortizes "
-                    "over a second life. The tests pin the ordering: "
-                    "sealed consumes ≥2 devices and lands materially "
-                    "higher on carbon per useful-year. The ledger "
+                    "refurb success — a function of the design choices "
+                    "— is the probability that the carbon amortizes "
+                    "over a second life. The headline weighs both "
+                    "outcomes by it; the animation draws one. The "
+                    "tests pin the ordering: sealed consumes ≥2 "
+                    "devices and lands materially higher on carbon per "
+                    "useful-year. The ledger "
                     "closes every tick; the figures are labeled "
                     "estimates pointing at Dell's PCF reports."
                 ),
                 expert=(
-                    "Events → part|device; refurb = f(minutes). "
-                    "Sealed: ≥2 devices, ~2× kg/useful-yr "
-                    "(pinned). Ledger closes; PCF calibrates."
+                    "Events → part|device; refurb = p(choices). "
+                    "Sealed: ≥2 devices, >3× E[kg]/E[useful-yr]. "
+                    "Ledger closes; PCF calibrates."
                 ),
             ),
         ],
-        question="What is each design's carbon per useful-year, and how many devices did eight years consume?",
+        question="What is each design's expected carbon per useful-year, and how many devices did eight years consume?",
         scenario=Scenario(config=SERVICEABLE, duration_d=2920),
     ),
     GuidedScenario(
@@ -396,13 +400,17 @@ EXPLAINS = [
     Explain(
         id="carbon-ledger",
         title="The carbon ledger",
-        equation="total = Σ embodied + Σ use;  headline = total ÷ useful-years",
-        inputs=["embodied", "use phase", "useful years", "kg per useful-year"],
+        equation="total = Σ embodied + Σ use;  headline = E[total] ÷ E[useful-years]",
+        inputs=["embodied", "use phase", "useful years", "second-life odds", "expected kg per useful-year"],
         explanation=L(
             novice=(
                 "Two columns: what it cost to make everything you "
                 "ended up buying, and what it cost to run it. Divide "
-                "by the years of service you actually got. That last "
+                "by the years of service you got. Whether a laptop "
+                "gets a second owner is a matter of chance, so the "
+                "headline averages: out of many laptops like this one, "
+                "all their carbon divided by all their useful years. "
+                "That "
                 "division is the honest part — a device that died "
                 "young makes its manufacturing carbon expensive per "
                 "year no matter how efficient it was."
@@ -411,14 +419,16 @@ EXPLAINS = [
                 "The closing identity (asserted every tick): total = "
                 "cumulative embodied (device + parts + replacement "
                 "cascades) + cumulative use (kWh × grid). The "
-                "headline divides by useful years, which is what "
-                "second lives buy and early shredding forfeits — "
-                "the only metric on which sealed and serviceable "
-                "designs can be compared without cheating."
+                "headline is (p·C_second + (1−p)·C_recycled) over "
+                "(p·Y_second + (1−p)·Y_recycled), with p the "
+                "refurbishment odds: the fleet's carbon over its "
+                "years of service, which is what second lives buy "
+                "and early shredding forfeits."
             ),
             expert=(
-                "Σᴱ + Σᵁ, closed per tick; ÷ useful-years. Longevity "
-                "is a denominator play; the metric can't be gamed."
+                "Σᴱ + Σᵁ, closed per tick; headline E[C]/E[Y] over "
+                "the hand-off, p = refurb odds. Ratio of "
+                "expectations, not the mean ratio."
             ),
         ),
     ),

@@ -54,9 +54,11 @@ RegionKind = Literal[
 # put the reader: inside an incident that nothing has noticed yet.
 DetectPhase = Literal[
     "clean",      # normal operations; snapshots on schedule
+    "adminuse",   # snapshot-flood only: a stolen storage credential
     "intrusion",  # the attacker is inside, doing nothing visible
     "encrypt",    # corruption begins, deliberately shaped to look ordinary
     "blind",      # metadata and behaviour detection see nothing at all
+    "flood",      # snapshot-flood only: new copies push the old ones out
     "inspect",    # content inspection reads the actual bytes in each snapshot
     "classify",   # the trained model scores every snapshot
     "verdict",    # the deliverable: the last provably clean copy, by name
@@ -128,6 +130,10 @@ _RESTORE_ONLY = {
     "ruined_files", "ruinedFiles",
     "file_entropy_bits", "fileEntropyBits",
     "intermittent",
+    # snapshot-flood scenario only (app/scenario_flood.py).
+    "snapshot_interval_minutes", "snapshotIntervalMinutes",
+    "locked_copies", "lockedCopies",
+    "locked",
 }
 
 
@@ -223,6 +229,11 @@ class DetectState(_DropUnsetRestoreFields, CamelModel):
     ruined_files: int | None = None
     # Whole-file byte entropy of an attacked file, bits per byte.
     file_entropy_bits: float | None = None
+    # --- snapshot-flood scenario only (app/scenario_flood.py).
+    # The interval the snapshot schedule is set to at this step.
+    snapshot_interval_minutes: int | None = None
+    # Copies locked until an expiry date; set only in the locked branch.
+    locked_copies: int | None = None
 
 
 class AdviceRow(CamelModel):
@@ -327,6 +338,8 @@ class DetectResponse(_DropUnsetRestoreFields, CamelModel):
     restore: RestorePanel | None = None
     # The scan-policy panel, intermittent scenario only (DCI-223).
     intermittent: IntermittentPanel | None = None
+    # Whether the clean copies are locked; snapshot-flood scenario only.
+    locked: bool | None = None
 
 
 class ScenarioInfo(CamelModel):

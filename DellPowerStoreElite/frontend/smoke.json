@@ -40,15 +40,15 @@
         ".bay-gauge-prior .bay-fill",
         ".bay-gauge-elite[data-pct='66'] .bay-fill",
         ".host-arrow-serving.host-arrow-prior .host-arrow-label",
-        ".host-arrow-standby.host-arrow-elite .host-arrow-label",
+        ".host-arrow-serving.host-arrow-elite .host-arrow-label",
         ".floor-strip-tick"
       ],
       "text": [
         "7 / 11",
         "Volumes rebalance live",
         "66 % of the estate's volumes are on the Elite",
-        "the Elite's are mapped and standing by",
-        "92 % of the baseline, above the 85 % floor"
+        "66 % through the Elite's ports, 34 % through the prior array's",
+        "Served IOPS is ×1.1 the baseline"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -64,7 +64,8 @@
         ".phase",
         ".bay-gauge-prior[data-pct='100'] .bay-fill",
         ".bay-gauge-elite[data-pct='0'] .bay-track",
-        ".host-arrow-serving.host-arrow-prior .host-arrow-label"
+        ".host-arrow-serving.host-arrow-prior .host-arrow-label",
+        ".host-arrow-standby.host-arrow-elite .host-arrow-label"
       ],
       "text": [
         "6 / 11",

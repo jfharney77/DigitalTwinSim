@@ -3,6 +3,7 @@ import type {
   Counterfactual,
   CatalogCategory,
   UpdateWindowResponse,
+  HistoryResponse,
   PlatformAnatomy,
   PolicyResponse,
   UseCase,
@@ -60,5 +61,11 @@ export async function fetchUpdateWindow(overlapMin: number): Promise<UpdateWindo
   const extra = overlapMin === 0 ? "" : `&overlap_min=${overlapMin}`;
   const r = await apiFetch(url("/update-window") + extra);
   if (!r.ok) throw new Error(`update-window ${r.status}`);
+  return r.json();
+}
+
+export async function fetchHistory(): Promise<HistoryResponse> {
+  const r = await apiFetch(url("/history"));
+  if (!r.ok) throw new Error(`history ${r.status}`);
   return r.json();
 }

@@ -117,6 +117,29 @@ export interface EstimateRow {
   why: string;
 }
 
+export interface RoofLine {
+  id: string;
+  label: string;
+  cores: number;
+  channels: number;
+  mts: number;
+  clockGhz: number;
+  flopPerCycle: number;
+  peakGflops: number;
+  sustainedGbps: number;
+  ridgeFlopPerByte: number;
+  basis: "twin" | "sourced" | "counterfactual";
+}
+
+export interface Roofline {
+  title: string;
+  text: string;
+  estimateNote: string;
+  triadFlopPerByte: number;
+  eta: number;
+  roofs: RoofLine[];
+}
+
 export interface PopulateResponse {
   trace: PopulateState[];
   viz?: Viz | null;
@@ -124,6 +147,7 @@ export interface PopulateResponse {
   estimates: EstimateRow[];
   introTitle: string;
   intro: string;
+  roofline?: Roofline | null;
 }
 
 export interface CatalogOption {

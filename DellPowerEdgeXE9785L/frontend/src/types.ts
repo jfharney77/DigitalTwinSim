@@ -109,8 +109,30 @@ export interface TrafficPattern {
   uses: LinkUse[];
 }
 
+// One job's share of a node split between several, and the whole split.
+export interface TenantJob {
+  gpus: string[];
+  size: number;
+  linksPerGpu: number;
+  gpuGbps: number; // both directions added
+  share: number;
+  switchedShare: number;
+}
+
+export interface TenantSplit {
+  id: string;
+  label: string;
+  jobs: TenantJob[];
+  linksOwned: number;
+  linksIdle: number;
+  caption: string;
+}
+
 export interface PowerOnResponse {
   patterns: TrafficPattern[];
+  tenantSplits: TenantSplit[];
+  tenantAssumption: string;
+  switchedGbps: number;
   trace: PowerOnState[];
   viz?: Viz | null;
   // Leveled landing prose for the Power-on page (backend/app/anatomy.py).

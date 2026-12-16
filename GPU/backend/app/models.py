@@ -13,7 +13,10 @@ from pydantic import Field, field_validator, model_serializer, model_validator
 
 from twinkit.models import CamelModel
 
-Phase = Literal["idle", "load", "compute", "writeback", "exchange", "done"]  # spec_27
+# spec_27 added "exchange"; TI-001 "upload" and "download" (the host link).
+Phase = Literal[
+    "idle", "upload", "load", "compute", "writeback", "download", "exchange", "done"
+]
 CoreState = Literal["idle", "loading", "computing", "wrote", "mma"]  # spec_23
 DType = Literal["fp32", "fp16", "bf16", "int8", "fp8", "fp4"]  # spec_04 + 23
 Regime = Literal["memory", "compute"]
@@ -112,6 +115,54 @@ class Link(CamelModel):
 
     label: str
     bytes_per_cycle: int = Field(ge=1)
+
+
+class HostLink(CamelModel):
+    """TI-001: the link between the die's memory and the host's. Kept in
+    profiles.HOST_LINKS, not on GpuProfile, so no earlier response changes.
+    The sim scales bandwidth.bytes_per_cycle by ratio_to_memory; the GB/s
+    figures are what the ratio is made of, with their provenance in source."""
+
+    label: str
+    ratio_to_memory: float = Field(gt=0, le=1)  # link GB/s over memory GB/s
+    link_gb_s: float = Field(gt=0, alias="linkGbS")  # one direction
+    memory_gb_s: float = Field(gt=0, alias="memoryGbS")
+    # Peak FP32 multiply-accumulates, 10^12/s, when a vendor figure exists:
+    # it places the crossover in real units. None = no single figure.
+    fp32_tmacs: float | None = None
+    source: str
+
+
+class HostLinkEntry(HostLink):
+    """TI-001: one row of GET /api/host-links."""
+
+    profile: str
+
+
+class HostTransfer(CamelModel):
+    """TI-001 read-out (Summary.host): what a matmul costs when its operands
+    start on the host. The trace is the first multiply, which carries B up;
+    the per-multiply figures share B's copy over reuse_count multiplies."""
+
+    label: str
+    source: str
+    bytes_per_cycle: float  # the link's rate in the sim's units
+    up_bytes: int  # A and B, first multiply
+    down_bytes: int  # C
+    upload_cycles: int
+    download_cycles: int
+    link_cycles: int  # upload + download: the first multiply's
+    serial_total_cycles: int  # link_cycles + serial_cycles
+    pipelined_total_cycles: int  # link_cycles + pipelined_cycles
+    reuse_count: int
+    bytes_per_multiply: float  # A up + C down + B up / reuse_count
+    link_cycles_per_multiply: float
+    intensity: float  # MACs per byte over the link, per multiply
+    ridge_point: float  # effective MACs per cycle / link bytes per cycle
+    regime: Literal["link", "device"]  # intensity below the link ridge or not
+    crossover_n: float  # square N where link cycles = compute cycles (sim units)
+    # The same crossover from the vendor's GB/s and TMAC/s; FP32 scalar only.
+    crossover_n_real: float | None
 
 
 class TensorSpec(CamelModel):
@@ -324,6 +375,12 @@ class Workload(CamelModel):
     wear: bool = False
     design_life_years: float = Field(default=5.0, gt=0.0, le=50.0)
 
+    # TI-001: where A and B start. "host" adds an upload step before the first
+    # load and a download step after the last writeback. reuse_count is how
+    # many multiplies share one copy of B (read only when operands="host").
+    operands: Literal["resident", "host"] = "resident"
+    reuse_count: int = Field(default=1, ge=1, le=1000)
+
     @field_validator("m", "k_dim")
     @classmethod
     def _dim_zero_or_in_range(cls, v: int) -> int:
@@ -351,6 +408,14 @@ class Workload(CamelModel):
             # DCI-118: one die's ladder; two dies' interleaved states would
             # read as edges between different dies.
             raise ValueError("the droop model prices one die's power edges (gpus 1)")
+        if self.operands == "host" and (
+            self.kind != "matmul" or self.gpus != 1 or self.thermal
+        ):
+            # TI-001: one offload of one kernel on one die. The thermal run
+            # repeats the kernel back to back, which assumes resident data.
+            raise ValueError(
+                "operands on the host: a single matmul on one die, without thermal mode"
+            )
         if self.wear and not self.thermal:
             raise ValueError("the wear ledger integrates the thermal run: set thermal")
         if self.kind == "llm_decode" and self.speculative_k and (
@@ -398,6 +463,7 @@ class Workload(CamelModel):
 _LEAN_WORKLOAD = (
     ("pdn", False), ("pdnRampNs", 0.0), ("pdnStretch", "off"),
     ("wear", False), ("designLifeYears", 5.0),
+    ("operands", "resident"), ("reuseCount", 1), ("reuse_count", 1),
     ("pdn_ramp_ns", 0.0), ("pdn_stretch", "off"), ("design_life_years", 5.0),
 )
 
@@ -951,6 +1017,8 @@ class Summary(CamelModel):
     thermal: ThermalInfo | None = None
     # DCI-118: the trace's power edges on the die's ladder. None unless pdn.
     pdn: PdnInfo | None = None
+    # TI-001: the host link. None unless operands="host".
+    host: HostTransfer | None = None
 
     @model_serializer(mode="wrap")
     def _lean_wire(self, handler):
@@ -977,6 +1045,8 @@ class Summary(CamelModel):
             data.pop("thermal", None)
         if self.pdn is None:
             data.pop("pdn", None)
+        if self.host is None:
+            data.pop("host", None)
         return data
 
 

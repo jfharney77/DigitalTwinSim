@@ -1,5 +1,8 @@
 {
  "params": {
-  "scenario": ["slow", "stuck"]
+  "scenario": ["slow", "stuck"],
+  "style": ["one-zone", "single-initiator", "single-initiator-single-target", "peer"],
+  "hosts": ["64"],
+  "targets": ["4"]
  }
 }

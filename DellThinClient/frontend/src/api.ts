@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   DropsResponse,
   Mount,
+  ScenarioId,
+  ScenarioInfo,
   ThermalResponse,
   SessionResponse,
   StackAnatomy,
@@ -26,9 +28,17 @@ export async function fetchAnatomy(): Promise<StackAnatomy> {
   return r.json();
 }
 
-export async function fetchSession(): Promise<SessionResponse> {
-  const r = await apiFetch(url("/session"));
+export async function fetchSession(scenario: ScenarioId): Promise<SessionResponse> {
+  // The recorded session is asked for without the parameter, as before.
+  const extra = scenario === "session" ? "" : `&scenario=${scenario}`;
+  const r = await apiFetch(url("/session") + extra);
   if (!r.ok) throw new Error(`session ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

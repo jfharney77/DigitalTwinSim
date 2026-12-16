@@ -97,6 +97,30 @@
       }
     },
     {
+      "hash": "#scenario=outage",
+      "name": "scenario-outage",
+      "svg": true,
+      "visible": [".fo-intro", ".poweron-desc", ".tw-traceviz"],
+      "text": ["The data centre drops off the network", "1 / 7", "who can write", "nobody"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=cluster-lost&phase=reverse_sync",
+      "name": "scenario-cluster-lost",
+      "svg": true,
+      "visible": [".fo-intro", ".poweron-desc"],
+      "text": ["Everything is copied home", "5 / 7", "114.48 TB", "2,862 USD"],
+      "play": {
+        "click": "button:text-is('1 day in Azure')",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
@@ -183,6 +207,8 @@
       ],
       "text": [
         "A disaster-recovery site without a second building",
+        "Failing over, and getting home",
+        "31.8 h",
         "Build sheet"
       ]
     },

@@ -5,6 +5,7 @@ import type {
   BuildInfo,
   CatalogCategory,
   ChassisAnatomy,
+  ExchangeResponse,
   LimitsResponse,
   PowerOnResponse,
   UseCase,
@@ -25,6 +26,7 @@ async function get<T>(path: string, params: Record<string, string | number> = {}
 
 export const fetchAnatomy = (build: string) => get<ChassisAnatomy>("/anatomy", { build });
 export const fetchPowerOn = (build: string) => get<PowerOnResponse>("/poweron", { build });
+export const fetchExchange = (build: string) => get<ExchangeResponse>("/exchange", { build });
 export const fetchBuilds = () => get<BuildInfo[]>("/builds", {}, false);
 export const fetchLimits = (altitudeM: number, cpuTdpW: number, dimm: string) =>
   get<LimitsResponse>("/limits", { altitudeM, cpuTdpW, dimm }, false);

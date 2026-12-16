@@ -25,12 +25,16 @@ from app.leveling import (
     variant_for,
 )
 from app.models import BootResponse
+from app.reload import assumption, device_groups, planner
 
 # Registration happens at import time, but the engine builds its states in
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
 simulate("poe-plan")
+simulate("reload")
+planner(device_groups())
+assumption()
 
 
 def test_levels_are_one_to_five():

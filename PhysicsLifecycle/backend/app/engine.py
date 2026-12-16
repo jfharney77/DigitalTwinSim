@@ -20,11 +20,13 @@ from __future__ import annotations
 from .breakeven import best_refresh, breakeven_saving, use_carbon_per_year
 from .constants import CONSTANTS, value as C
 from .models import (
+    LifeBranch,
     LifecycleConfig,
     LogEntry,
     RefreshPoint,
     Replacement,
     Scenario,
+    SecondLife,
     SimState,
     Summary,
 )
@@ -55,6 +57,27 @@ def refurb_success(cfg: LifecycleConfig) -> float:
         cfg.battery_replaceable, cfg.ram_socketed, cfg.ports_modular,
     ]) * C("refurb_modular_bonus")
     return min(0.95, C("refurb_base_success") + bonus)
+
+
+def takes_second_life(cfg: LifecycleConfig) -> bool:
+    """The branch the trace draws: forced by the config, else the likelier
+    one (ties go to the second life)."""
+    if cfg.second_life_outcome == "likely":
+        return refurb_success(cfg) >= 0.5
+    return cfg.second_life_outcome == "yes"
+
+
+def expected_ratio(
+    p: float, carbon_yes: float, years_yes: float,
+    carbon_no: float, years_no: float,
+) -> tuple[float, float, float]:
+    """(expected carbon, expected useful years, their ratio) for a hand-off
+    that goes to a second owner with probability ``p``. A ratio of
+    expectations, the fleet's total carbon over its total years of service,
+    not the expectation of each device's ratio (MODEL.md)."""
+    carbon = p * carbon_yes + (1.0 - p) * carbon_no
+    years = p * years_yes + (1.0 - p) * years_no
+    return carbon, years, carbon / years
 
 
 def embodied_per_device(cfg: LifecycleConfig, base_kg: float | None = None) -> float:
@@ -120,7 +143,12 @@ def refresh_points(cfg: LifecycleConfig, horizon_years: int) -> list[RefreshPoin
     return [RefreshPoint(years=t, kg=round(kg, 1), devices=n) for t, kg, n in curve]
 
 
-def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
+def _path(
+    scenario: Scenario, second: bool
+) -> tuple[list[SimState], list[LogEntry], float, float, float]:
+    """One run, with the hand-off decided by ``second``. Returns the trace,
+    the log, the lowest coverage, and the final carbon and useful years
+    before rounding."""
     cfg = scenario.config
     events = sorted(scenario.events, key=lambda e: e.at_d)
     p = cfg.product
@@ -313,13 +341,16 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             first_owner_end = cfg.first_owner_years * 365
             if "handoff" not in life_events_done and t >= first_owner_end:
                 life_events_done.add("handoff")
-                if refurb_success(cfg) >= 0.5:
+                # A forced branch that goes against the odds says so.
+                against = second != (refurb_success(cfg) >= 0.5)
+                if second:
                     second_life = True
                     log.append(LogEntry(
                         t_d=t, severity="info",
                         message=(
                             "First owner done — refurbished for a second "
-                            f"life (success odds {100 * refurb_success(cfg):.0f}%)"
+                            f"life (success odds {100 * refurb_success(cfg):.0f}%"
+                            + (", the outcome chosen to draw)" if against else ")")
                         ),
                     ))
                 else:
@@ -328,6 +359,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     log.append(LogEntry(
                         t_d=t, severity="warning",
                         message=(
+                            "First owner done — recycled, the outcome chosen "
+                            f"to draw (refurb odds "
+                            f"{100 * refurb_success(cfg):.0f}%)"
+                            if against else
                             "First owner done — refurb uneconomic for this "
                             f"design ({100 * refurb_success(cfg):.0f}% odds); "
                             "recycled"
@@ -382,6 +417,48 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             region_load=region_load,
         ))
 
+    return trace, log, min_coverage, total_carbon, useful_years
+
+
+def _branch(path) -> tuple[LifeBranch, float, float]:
+    trace, _log, _coverage, carbon, years = path
+    return LifeBranch(
+        total_carbon_kg=round(carbon, 1),
+        useful_years=round(years, 2),
+        carbon_per_useful_year=round(carbon / years, 1),
+        alive_days=sum(1 for s in trace if s.device_alive),
+    ), carbon, years
+
+
+def second_life(scenario: Scenario, drawn) -> tuple[SecondLife, float, float]:
+    """Both hand-off branches weighted by the refurbishment odds: the
+    summary block, the expected useful years and the expected ratio. The
+    branch already drawn is reused; only the other one is run."""
+    cfg = scenario.config
+    took = takes_second_life(cfg)
+    other = _path(scenario, not took)
+    yes, c_yes, y_yes = _branch(drawn if took else other)
+    no, c_no, y_no = _branch(other if took else drawn)
+    p = refurb_success(cfg)
+    carbon, years, ratio = expected_ratio(p, c_yes, y_yes, c_no, y_no)
+    return SecondLife(
+        odds=round(p, 2),
+        path="yes" if took else "no",
+        handoff_reached=scenario.duration_d >= cfg.first_owner_years * 365,
+        refurbished=yes,
+        recycled=no,
+        expected_total_carbon_kg=round(carbon, 1),
+    ), round(years, 2), round(ratio, 1)
+
+
+def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
+    cfg = scenario.config
+    telecom = cfg.product == "telecomblocks"
+    drawn = _path(scenario, takes_second_life(cfg))
+    trace, log, min_coverage = drawn[:3]
+    hand_off, years, ratio = (
+        (None, None, None) if telecom else second_life(scenario, drawn)
+    )
     last = trace[-1]
     # The refresh horizon is the run's length in whole years, at least one.
     horizon = max(1, scenario.duration_d // 365)
@@ -402,5 +479,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         ),
         refresh_curve=[] if telecom else refresh_points(cfg, horizon),
         replacement=keep_or_replace,
+        expected_carbon_per_useful_year=ratio,
+        expected_useful_years=years,
+        second_life=hand_off,
     )
     return trace, log, summary

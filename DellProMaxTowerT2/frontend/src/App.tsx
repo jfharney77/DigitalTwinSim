@@ -7,6 +7,7 @@ import { TowerView } from "./components/TowerView";
 import { BudgetControls } from "./components/BudgetControls";
 import { BudgetCounters, FitMatrix } from "./components/BudgetCounters";
 import { LevelControl } from "./components/LevelControl";
+import { EnergyPanel } from "./components/EnergyPanel";
 import { FlowLayer, FlowLegend, ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -393,6 +394,7 @@ export function App() {
               stepCount={trace.length}
             />
             <FitMatrix rows={matrix} />
+            <EnergyPanel level={level} />
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

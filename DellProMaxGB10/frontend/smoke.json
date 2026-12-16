@@ -51,6 +51,48 @@
       ]
     },
     {
+      "hash": "#scenario=peer-lost",
+      "name": "peer-lost",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-panel select",
+        ".assumptions"
+      ],
+      "text": [
+        "Steady \u2014 both boxes generating",
+        "tokens not produced",
+        "What this assumes"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=peer-lost&step=2",
+      "name": "peer-lost-failed",
+      "svg": true,
+      "visible": [
+        ".half-model"
+      ],
+      "text": [
+        "The request fails \u2014 no half can serve alone",
+        "UNIT 2 \u00b7 DOWN",
+        "link down"
+      ]
+    },
+    {
+      "hash": "#scenario=peer-lost&phase=fallback",
+      "name": "peer-lost-fallback",
+      "svg": true,
+      "text": [
+        "serve the 60 GB model on this box"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

@@ -82,6 +82,36 @@ the trace step labelled "Switch A's power-and-fan unit fails, and switch A
 stops". The question on the beat before it asks how many of the seven hosts
 lose their storage.
 
+## When it goes wrong: zoned on one fabric only
+
+`#scenario=half-zoned` (`GET /api/fabric?scenario=half-zoned`, listed by
+`GET /api/scenarios`, 404 for any other id). Host 7 arrives and its zone is
+entered on fabric A and missed on fabric B. Phases: `off → boot → login →
+zoning → io → grow → pod → io2 → unitfail → hostdown → zonefix → failover →
+steady` (13 steps; the first six are the default trace's own).
+
+| Step | Hosts without a path | Fewest paths per LUN | Zones configured, A / B |
+|---|---|---|---|
+| `pod`, `io2` | 0 | 1 | 7 / 6 |
+| `unitfail`, `hostdown` | 1 | 0 | 7 / 6 |
+| `zonefix`, `failover` | 0 | 1 | 7 / 7 |
+| `steady` | 0 | 2 | 7 / 7 |
+
+The page adds a path check table, one row per host and one column per fabric,
+from `scenarios.path_checks`: `path`, `switch down` (zoned, switch not
+running) or `no path`. From `pod` to `hostdown` its one `no path` cell is
+(host-7, fabric B). Zoning is a set of `(host, switch)` pairs
+(`engine.paths_up(..., zones=...)`); the default trace passes none, meaning
+every pair. `zonesA` / `zonesB` count zones in force on a running switch (0
+on a stopped one, as in the default trace); `zonesConfiguredA` / `B` count
+each switch's zone database and exist only in the scenario.
+
+A missed cable or an array that does not present the LUN on fabric B would
+leave the same hole; only the zone is modelled. The mistake and its timings
+are illustrative, and no multipath message is named, since how a single-path
+LUN is reported depends on the host OS. The guided tour plays the default
+trace only.
+
 ## Sourced, read as, illustrative
 
 **Sourced** (Dell's US DS-7710B product page, read 2026-12-10 through

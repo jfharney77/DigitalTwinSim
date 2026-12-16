@@ -2,6 +2,7 @@
 // models in backend/app/models.py (snake_case → camelCase).
 
 export type Phase = "A" | "B" | "C";
+export type Feed = "A" | "B"; // the two PDUs, not the phases
 export type Chemistry = "vrla" | "lithium";
 
 export const BREAKER_AMP_TIERS = [16, 20, 30, 32];
@@ -12,6 +13,9 @@ export interface RackLoad {
   label: string;
   powerW: number;
   phase: Phase;
+  // TI-046, read only with secondFeed. Absent means 2 cords / PDU A.
+  cords?: 1 | 2;
+  feed?: Feed;
 }
 
 export interface RackConfig {
@@ -27,6 +31,7 @@ export interface RackConfig {
   breakerModel?: "i2t" | "thermal";
   breakerPreloadPct?: number | null;
   generator?: Record<string, number> | null;
+  secondFeed?: boolean; // TI-046: PDU B beside PDU A; the UPS backs A only
 }
 
 export interface Environment {
@@ -38,7 +43,9 @@ export type EventAction =
   | "utility-restore"
   | "move-load"
   | "set-load"
-  | "self-test";
+  | "self-test"
+  | "fail-feed"
+  | "restore-feed";
 
 export interface SimEvent {
   atS: number;
@@ -46,6 +53,7 @@ export interface SimEvent {
   index?: number | null;
   value?: number | null;
   phase?: Phase | null;
+  feed?: Feed | null;
 }
 
 export interface Scenario {
@@ -62,6 +70,18 @@ export interface Validation {
   level: RuleLevel;
   message: string;
   source: string;
+}
+
+// TI-046: one PDU's three breakers on one tick.
+export interface FeedState {
+  energised: boolean;
+  inputW: number;
+  phaseW: Record<Phase, number>;
+  phaseAmps: Record<Phase, number>;
+  phasePct: Record<Phase, number>;
+  trippedPhases: Phase[];
+  neutralAmps: number;
+  failoverPct: Record<Phase, number>; // if the other PDU died now
 }
 
 export interface SimState {
@@ -112,6 +132,8 @@ export interface SimState {
   tripEtaS?: Record<Phase, number | null>;
   meanAmps60s?: Record<Phase, number>;
   rmsAmps60s?: Record<Phase, number>;
+  // TI-046: present only with two PDUs.
+  feeds?: Record<Feed, FeedState>;
 }
 
 export interface LogEntry {
@@ -203,6 +225,20 @@ export interface ConstantsResponse {
   constants: Record<string, ConstantInfo>;
 }
 
+// TI-046: how few servers must leave a two-PDU rack.
+export interface ShedPlan {
+  removed: number[];
+  moves: [number, Phase, Phase][];
+  worstFailoverPct: number;
+}
+
+export interface FailoverPlan {
+  worstFailoverPct: number;
+  linePct: number;
+  keepingPhases: ShedPlan;
+  replugging: ShedPlan;
+}
+
 // DCI-069: the phase-balance planner's answer (backend/app/planner.py).
 export interface PlanRung {
   moves: [number, Phase, Phase][]; // slot index, from, to
@@ -220,4 +256,5 @@ export interface PlanResponse {
   lineW: number;
   ceilingW: number;
   usesPeak: boolean;
+  failover?: FailoverPlan; // two PDUs: rungs is then empty
 }

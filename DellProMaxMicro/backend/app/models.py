@@ -154,6 +154,34 @@ class RenderResponse(CamelModel):
     intro: str = ""
 
 
+class TimeRange(CamelModel):
+    """Extra seconds, at the low and high power-to-speed exponent."""
+
+    low_seconds: float = Field(ge=0)
+    high_seconds: float = Field(ge=0)
+
+
+class ValueRow(CamelModel):
+    scenario: str
+    title: str
+    adapter_watts: float
+    ports_watts: float
+    job_seconds: int
+    processor_job: TimeRange
+    card_job: TimeRange
+
+
+class ValueResponse(CamelModel):
+    """What the 280 W adapter buys, in seconds. Every figure is an estimate."""
+
+    estimated: bool = True
+    baseline_adapter_watts: float
+    exponent_low: float
+    exponent_high: float
+    rows: list[ValueRow]
+    note: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

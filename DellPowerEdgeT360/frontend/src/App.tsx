@@ -6,6 +6,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { TowerView } from "./components/TowerView";
 import { DayControls } from "./components/DayControls";
 import { DayCounters } from "./components/DayCounters";
+import { CategoryLines } from "./components/CategoryLines";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
@@ -88,6 +89,7 @@ export function App() {
     builds: BuildRow[];
     supplies: SupplyRow[];
     conflicts: string[];
+    marginCaption: string;
   } | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -132,6 +134,7 @@ export function App() {
           builds: po.builds,
           supplies: po.supplies,
           conflicts: po.conflicts,
+          marginCaption: po.marginCaption,
         });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -416,6 +419,9 @@ export function App() {
                     .join("; ")}
                   .
                 </p>
+                <h3>How close each build sits to a line</h3>
+                <p className="mini">{tables.marginCaption}</p>
+                <CategoryLines builds={tables.builds} categories={tables.categories} />
                 <h3>What the office socket can feed</h3>
                 <table>
                   <thead>

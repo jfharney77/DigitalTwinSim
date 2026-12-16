@@ -43,6 +43,7 @@ from .mlp import MATMULS_PER_STEP, analyze_mlp, simulate_mlp
 from .models import (
     CamelModel,
     GpuProfile,
+    HostLinkEntry,
     MoeRequest,
     MoeResponse,
     PdnLadder,
@@ -57,7 +58,14 @@ from .models import (
     Workload,
 )
 from .wearout import plan
-from .profiles import DEFAULT_PROFILE, DEVICE_MATCHES, PDN, PDN_SOURCES, PROFILES
+from .profiles import (
+    DEFAULT_PROFILE,
+    DEVICE_MATCHES,
+    HOST_LINKS,
+    PDN,
+    PDN_SOURCES,
+    PROFILES,
+)
 from .pdn import analyze_pdn, pdn_view, stage_infos
 
 
@@ -511,6 +519,15 @@ def post_simulate(req: SimulateRequest) -> SimulateResponse:
     return resp.model_copy(update={"summary": resp.summary.model_copy(update={"pdn": pdn})})
 
 
+@app.get("/api/host-links", response_model=list[HostLinkEntry])
+def get_host_links() -> list[HostLinkEntry]:
+    """TI-001: which profiles can start a matmul with its operands on the host."""
+    return [
+        HostLinkEntry(profile=name, **link.model_dump())
+        for name, link in HOST_LINKS.items()
+    ]
+
+
 @app.get("/api/pdn/ladders", response_model=list[PdnLadder])
 def get_pdn_ladders() -> list[PdnLadder]:
     """DCI-118: which profiles carry a power-delivery ladder (all illustrative)."""
@@ -715,6 +732,12 @@ def _simulate(req: SimulateRequest) -> SimulateResponse:
             llm=info,
         )
 
+    if workload.operands == "host" and profile.name not in HOST_LINKS:
+        raise HTTPException(
+            status_code=422,
+            detail=(f"{profile.name} has no host link figures: pick "
+                    + " or ".join(HOST_LINKS)),
+        )
     if workload.thermal and profile.thermal is None:
         raise HTTPException(
             status_code=422, detail=f"{profile.name} has no thermal model"

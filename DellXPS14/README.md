@@ -37,8 +37,9 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8053` (override with `API_TARGET`).
   Trace endpoint is `GET /api/day` returning `DayResponse`; also
   `/api/anatomy`, `/api/claims`, `/api/machines`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
-  `/api/health`. Pages: `/` (the day), `#anatomy`, `#components`, `#usecases`,
-  `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep links.
+  `/api/scenarios`, `/api/health`. Pages: `/` (the day), `#anatomy`, `#components`, `#usecases`,
+  `#tour`, `#tour/<stepId>`, `#scenario=hot-bag`, and `#phase=<name>` /
+  `#step=N` deep links.
 
 Phase order: `lid → boot → idle → call → burst → settle → standby`.
 
@@ -92,6 +93,42 @@ handshake, budget, charge ramp — this twin is the other half, on battery),
 `PhysicsClient/` (client-device physics: PL2 → PL1 burst-then-fade and battery
 arithmetic as an interactive simulator), `DellProMaxPlus/` (another client
 twin, whose discrete NPU is the opposite choice to this integrated one).
+
+## A night in a bag
+
+`GET /api/day?scenario=hot-bag` (`#scenario=hot-bag`, composable with
+`machine=`) keeps the day up to the lid closing and splits the eight hours
+into hourly stretches of deep idle (0.15 W) and stretches awake (8 W, the
+island running a task). `deep_idle_share_pct` (default 50; `#deep=` in the UI)
+sets the split, and is left off every other answer. It is what happens when
+Windows' guard is off or does not fire, not the normal night.
+
+| XPS 14, 60.5 Wh when the lid closes | Wh left in the morning |
+|---|---|
+| 100% deep idle (the default day) | 59.3 |
+| 90% deep idle | 53.0 |
+| 50% deep idle (the scenario's stated share) | 27.9 |
+| 0% deep idle | flat after about 7.6 h |
+
+The pack empties exactly by morning when the laptop is awake
+(R / 8 h - 0.15) / (8 - 0.15) of the night: 94.4% on the XPS 14 and 66.8% on
+the XPS 13. So "flat by morning" at 8 W needs a machine that almost never
+sleeps; at half and half it spends more than half of what was left.
+
+Two other lines come from the same function (`night.run_night`): the drain
+guard (hibernate after 5% of the pack, not before 15 minutes, battery only)
+and the same night on mains.
+
+Assumptions, not read from Dell: the 8 W, the awake share, hibernate as 0 W,
+the 5% taken as a share of the full pack. The 5% is Microsoft's last
+documented default; a November 2026 Microsoft post says Windows 11 24H2 and
+later replace the fixed setting with an adaptive policy, with no figure read.
+There is no temperature model.
+
+- https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/adaptive-hibernate (read 2026-12-12)
+- https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/modern-standby-wake-sources (read 2026-12-12)
+- https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/optimizing-modern-standby (read 2026-12-12)
+- https://techcommunity.microsoft.com/blog/windowsosplatform/a-dynamic-approach-to-sleep/4572688 (read 2026-12-12)
 
 ## What the claims say
 

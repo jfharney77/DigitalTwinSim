@@ -52,6 +52,37 @@
       ]
     },
     {
+      "hash": "#scenario=half-zoned&phase=io2",
+      "name": "half-zoned-looks-fine",
+      "svg": true,
+      "visible": [
+        ".path-check td.path-none",
+        ".scenario-panel"
+      ],
+      "text": [
+        "Zoned on one fabric only",
+        "Seven hosts run I/O, and everything looks right",
+        "Path check"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=half-zoned&phase=unitfail",
+      "name": "half-zoned-host-down",
+      "svg": true,
+      "visible": [
+        ".path-check td.path-none",
+        ".path-check td.path-switch-down"
+      ],
+      "text": [
+        "Switch A's power-and-fan unit fails, and host 7 loses its storage"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

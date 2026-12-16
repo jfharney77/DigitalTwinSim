@@ -327,6 +327,77 @@ class ChunkingResponse(CamelModel):
     sources: list[SourceLink]
 
 
+class SharingBlock(CamelModel):
+    """One bar on the two-tick timeline (TI-040)."""
+
+    lane: Literal["policy", "second"]
+    # policy lane: "stage" or "call"; second lane: "alone", "shared" or
+    # "blocking".
+    kind: Literal["stage", "call", "alone", "shared", "blocking"]
+    start_us: int
+    end_us: int
+    # Past the first tick's deadline.
+    late: bool = False
+
+
+class SharingSchedule(CamelModel):
+    """One way of giving a second model the GPU."""
+
+    id: Literal["time-slice", "run-to-completion", "chunked"]
+    setting: str
+    call_us: int
+    # What the call waits for before it starts.
+    wait_us: int
+    work_us: int
+    missed: bool
+    missed_deadlines: int
+    over_us: int
+    # The next three are filled for the chunked schedule only.
+    horizon: int | None = None
+    runs_dry: bool = False
+    free_gpu_us: int | None = None
+    longest_gap_us: int | None = None
+    blocks: list[SharingBlock]
+
+
+class PartitionRow(CamelModel):
+    """Multi-Instance GPU: shown, not computed."""
+
+    label: str
+    computable: bool
+    text: str
+
+
+class SharingResponse(CamelModel):
+    """``GET /api/sharing`` (TI-040): a second model beside the policy."""
+
+    period_us: int
+    window_us: int
+    work_us: int
+    slack_us: int
+    call_us: int
+    break_even_share_permille: int
+    max_kernel_us: int
+    max_share_permille: int
+    max_kernel_input_us: int
+    max_horizon: int
+    time_slice: SharingSchedule
+    run_to_completion: SharingSchedule
+    chunked: SharingSchedule
+    share_choices: list[SharingSchedule]
+    kernel_choices: list[SharingSchedule]
+    horizon_choices: list[SharingSchedule]
+    partition: PartitionRow
+    intro: str
+    assumption: str
+    limits: str
+    scheduling: str
+    time_slice_note: str
+    run_to_completion_note: str
+    chunked_note: str
+    sources: list[SourceLink]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

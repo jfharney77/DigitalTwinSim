@@ -87,6 +87,38 @@ Tour: nine beats, 256 s, signature step `no-second-anything`, pinned to the
 trace step labelled "The power supply fails: there is no second one, and the
 server is down". The question sits on the closet beat before it.
 
+## The power cut (TI-117)
+
+`GET /api/office?scenario=power-cut` (`#scenario=power-cut` on the landing
+page) fails the mains under the traced build. `backend/app/powercut.py` is
+pure. Query parameters: `cut` (minutes, default 240), `ups` (usable Wh,
+default 0, which is no UPS) and `restart` (`last` or `on`, the BIOS AC Power
+Recovery setting). `GET /api/scenarios` lists the choices the page offers;
+`frontend/static.json` prebakes them for the hosted build.
+
+Phases: `working -> cut -> (onbattery -> cleanshutdown | dead) ->
+powerreturns -> recovered`. The outcome is `rode-through`,
+`shut-down-cleanly` or `stopped-hard`. Every build is also run through a
+2 minute and a 4 hour cut, with one more row for the traced build behind a
+100 Wh UPS. The hero counter does not change: it counts parts of the server,
+and the page says the socket is outside the chassis.
+
+- A UPS rides through a cut that ends before the shutdown has to start
+  (runtime less shutdown time), not merely before the battery is empty.
+- With AC Power Recovery at Last, a server that was shut down cleanly stays
+  off when the mains returns until somebody starts it.
+- **Read from Dell:** the host does not power on for at least 90 s after AC
+  is applied (T160 manual, System Security). Last as the default is from
+  Dell's iDRAC9 guide read for the R650xs; the T160 page lists no default, so
+  it is marked as an assumption.
+- **Assumed:** UPS efficiency and energy, shutdown and boot times, the wait
+  for someone to press the button, and that the UPS drops its outlet after a
+  shutdown. No UPS model or price is named. A battery ages and no runtime
+  curve is modelled.
+- **Unknown:** what S160 does to the mirror after a hard stop. No Dell
+  document read describes it (the S160 guide PDF returned 403), so the array
+  reads "mirror state unknown".
+
 ## What is sourced, what is illustrative, what is unpublished
 
 **Sourced** from Dell's PowerEdge T160 Technical Guide, Rev. A03 (read as a

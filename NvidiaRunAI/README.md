@@ -352,6 +352,50 @@ duty. `app/dvfs.py` is a copy of PhysicsAIFactory's helpers, checked equal by
 a test. Caps are instantaneous here; real capping takes tens of
 milliseconds.
 
+## An owner that keeps coming back (TI-054)
+
+`GET /api/thrash?period=&ownerMinutes=&checkpoint=&restart=&minRuntime=&grace=&level=`
+(and `POST /api/thrash` with the same fields, which the hosted build runs in
+the browser) asks what the borrowing sweep keeps when its GPUs are taken
+again and again. The panel is under the trace (`#thrash=on`, with `&tp=`,
+`&to=`, `&tk=`, `&tr=`, `&tm=`, `&tg=`). `GET /api/schedule` is untouched.
+`app/thrash.py` is pure and in whole minutes.
+
+The owner's next job arrives `period - ownerMinutes` after its last one ends.
+One window of `x` minutes keeps `k * floor((x - R) / k)` minutes of work.
+
+| period 30, owner 10, restart 2 | kept per window | GPU-minutes kept, 07:00 to 20:00 |
+|---|---|---|
+| saves every 30 | 0 of 20 | 0 of 4,160 held |
+| saves every 15 | 15 of 20 | 3,120 |
+
+- With no grace, nothing is saved exactly when `x < R + k`, where
+  `x = max(period - ownerMinutes, minRuntime)`. The GPUs read as allocated
+  throughout; `busyGpuMinutesThatSavedNothing` counts them.
+- **A minimum runtime never lowers the work kept per window or the owner's
+  wait per job, but it can lower the share of the day kept.** The kept work
+  moves in steps of `k`, so minutes past the last save are thrown away and
+  push the next window later: at `k = 15`, a minimum of 25 minutes keeps a
+  smaller share of the day than 20. The spec asked for a share that never
+  falls; that is not so, and a test pins the counterexample.
+- **Grace to save on exit** is off by default. It keeps the work since the
+  restart only if it covers the 2-minute write; a shorter one delays the
+  owner and saves nothing extra.
+- A strictly periodic owner is a worst case. The quota still holds: every
+  owner job gets its GPUs, after at most the delay configured.
+
+Assumed, not sourced: every duration; a minimum runtime counted from when the
+borrower gets its GPUs, restart included; an eviction that takes no time
+beyond the grace (the day above uses one minute); a periodic save that takes
+no time and counts if it lands on the minute of the reclaim; a training script
+that saves on the exit signal. Read on 2026-12-12:
+[KAI Scheduler's Queue API](https://pkg.go.dev/github.com/kai-scheduler/KAI-scheduler/pkg/apis/scheduling/v2)
+(`reclaimMinRuntime`),
+[Run:ai 2.23 release notes](https://run-ai-docs.nvidia.com/self-hosted/2.23/getting-started/whats-new/whats-new-2-23)
+(node-pool minimum guaranteed runtime) and
+[Run:ai's checkpointing page](https://docs.nvidia.com/run-ai/self-hosted/v3.0/documentation/workloads-in-nvidia-run-ai/using-training/checkpointing-preemptible-workloads)
+(grace period 30 s by default, 5 minutes at most).
+
 ## Where research changed the brief
 
 - **Reclaim, not preemption.** The brief said "the borrower's

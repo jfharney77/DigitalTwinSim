@@ -105,6 +105,11 @@ export interface CategoryLimit {
   meaning: string;
 }
 
+export interface ModeMarginRow {
+  underCeiling: number;
+  overQuieter: number | null;
+}
+
 export interface BuildRow {
   id: string;
   name: string;
@@ -121,6 +126,15 @@ export interface BuildRow {
   category: number;
   roomsRuledOut: number;
   basis: string;
+  idleMargin: ModeMarginRow;
+  operatingMargin: ModeMarginRow;
+  near: boolean;
+  // K v (ISO 9296): added to the mean only. null where none was read.
+  idleKvBels: number | null;
+  operatingKvBels: number | null;
+  kvBasis: string;
+  upperCategory: number | null;
+  marginNote: string;
 }
 
 export interface SupplyRow {
@@ -142,6 +156,7 @@ export interface TowerResponse {
   builds: BuildRow[];
   supplies: SupplyRow[];
   conflicts: string[];
+  marginCaption: string;
   viz?: Viz | null;
 }
 

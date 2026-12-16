@@ -143,7 +143,9 @@ def build_tour(anatomy: DeskAnatomy) -> Tour:
                     "heat, not power, because the card's warm air reaches its cooler. On the "
                     "small 180-watt brick it is different. The same moment asks 35.5 watts "
                     "too many, and a rule has to choose: under processor-first the processor "
-                    "gives back 35.5 watts, because a 70-watt card has no sprint to give."
+                    "gives back 35.5 watts, because a 70-watt card has no sprint to give. In time "
+                    "that is small: an estimated 4 to 15 extra seconds in ten minutes for a job "
+                    "waiting on the processor."
                 ),
                 standard=(
                     "The render starts: processor at its PL2 window, card at 70 W. On 280 W the "
@@ -151,11 +153,12 @@ def build_tour(anatomy: DeskAnatomy) -> Tour:
                     "air: the processor holds 111.5 W of its 121 W. On the 180 W what-if the "
                     "same moment asks 35.5 W beyond the rating. Under cpu-first the processor "
                     "gives back 35.5 W; under gpu-first the card does. The sharing rule is the "
-                    "twin's assumption, not Dell's published behaviour."
+                    "twin's assumption, not Dell's published behaviour. In render time the cpu-first "
+                    "cut is an estimated 4 to 15 s of processor work in 600 s."
                 ),
                 expert=(
                     "Burst: 280 W ledger 215.5 W, CPU heat-capped 111.5 W. 180 W: over 35.5 W; "
-                    "cpu-first CPU gives 35.5 W, gpu-first the card."
+                    "cpu-first CPU gives 35.5 W, gpu-first the card. Cost est. 4–15 s in 600."
                 ),
             ),
             camera=frame("adapter", "cpu", "gpu", "dc-in"),

@@ -190,3 +190,45 @@ worked out from credits"). Changing the nominal trace is left to the owner.
   search excerpts, not opened), a 2.5 µs zero-credit tick, demand-proportional
   interleave (assumption A1), backplane VCs keyed by destination and the VC
   arbiter (this twin's reading).
+
+## Zoning planner (TI-056)
+
+The fabric page counts why zones are cut small. A zone is also a notification
+list: when a port changes state, the ports zoned with it are sent a registered
+state change notification (RSCN). `GET /api/zoning?style=&hosts=&targets=`
+(pure module `backend/app/zoning.py`) gives, for a style, the port pairs that
+may talk and the ports notified by each port's flap; "Flap this port" rings
+them on the map. The trace and `GET /api/fabric` are unchanged.
+
+| Style, at this trace's 3 hosts and 2 array ports | Pairs | host to host | h3 flap | s2 flap |
+|---|---|---|---|---|
+| This trace's three zones | 3 | 0 | 1 | 2 |
+| One zone for everything | 10 | 3 | 4 | 4 |
+| One host per zone, with every array port | 7 | 0 | 2 | 4 |
+| One host and one array port per zone | 6 | 0 | 2 | 3 |
+| One peer zone per array port | 6 | 0 | 2 | 3 |
+
+At 64 hosts and 4 array ports (an example): one zone allows 2,278 pairs and
+each flap notifies 67 ports; one peer zone per array port allows 256 pairs in
+4 zones (one host and one port per zone takes 256 zones for the same pairs), a
+host flap notifies 4 and an array port flap 64. One host per zone with every
+array port allows 262, because the array ports then share zones too.
+
+A peer zone is modelled with a principal field: members talk to the principal
+and not to each other. The planner's styles give every host every array port,
+so the trace's refused probe (h3 to s1) is permitted under all of them.
+
+Limits: the counts cover port state changes within zones, assume every port
+registered for notifications, and leave out fabric-wide notifications. A
+recipient is not an outage and no pause duration is modelled. No zone-database
+size limit is quoted.
+
+Sources: the peer zone rule and the RSCN comparison between zoning styles are
+from Broadcom's Fabric OS 9.2.x
+[Peer Zoning](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885.html)
+and
+[comparison](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885/v26773654.html)
+pages (read through a summarising fetch). That unaffected nodes receive no RSCN
+is from an older Brocade
+[zoning white paper](https://community.hpe.com/hpeb/attachments/hpeb/itrc-248/37355/1/326763.pdf);
+no current Fabric OS statement of the delivery scope was found.

@@ -16,6 +16,13 @@ E-core part and by cores on the 86-core P-core part. The trace ends with
 feed A lost: Dell's US default build has one 800 W supply, so the fleet goes
 dark; the 1+1 build stays up.
 
+It also asks what happens when one server dies. First fit fills servers to
+their limits, so the four that hold the memory-heavy fleet cannot take over for
+any one of them: surviving a single loss takes five (E-core) or four (86-core
+P-core). The `--spare` scenarios keep that extra server, and on the packed step
+you can click a server to fail it. This is a check of capacity, not of
+downtime: a dead server's workloads restart elsewhere, they do not migrate.
+
 The packing is **illustrative first-fit decreasing**, not a buyer's sizing
 tool. The server's limits are Dell's; the workloads, their wattages and the
 empty-server draw are invented and labelled so on every page.
@@ -32,8 +39,9 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Tests: `python3 -m pytest -q -p no:cacheprovider DellPowerEdgeR570` from the repo root.
 - Build: `cd frontend && npm run build`. Browser: `scripts/smoke.sh DellPowerEdgeR570`.
 - Endpoints: `GET /api/pack?scenario=<id>` (trace, viz, the scenario, its
-  outcome and the same fleet on every processor), `/api/scenarios` (36:
-  three fleets x four processors x three power builds; unknown id is a 404),
+  outcome, the same fleet on every processor and each server's loss),
+  `/api/scenarios` (72: three fleets x four processors x three power builds,
+  each with and without an N+1 spare; unknown id is a 404),
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`. Every content
   endpoint takes `?level=1..5`.
 - Pages: `/` (sizing trace), `#anatomy`, `#components`, `#usecases`,
@@ -76,6 +84,14 @@ and ends with 4 servers, all opened after the first by memory, 336 cores and
   the same rating pack identically and differ only in the fault. The default
   800 W supply cannot feed three 350 W cards; with 1500 W supplies the three
   positions bind instead.
+- **Losing one server** (`survive_one`): each server's workloads are first-fit
+  onto the others. In every `--spare` scenario all of them find room, and one
+  server fewer leaves some homeless. `serversForNPlusOne` is the packed count
+  or one more. First fit is not optimal: a brute-force test on small fleets
+  shows its "placed" answers are sound and its server count is never below the
+  true minimum. Both new inputs (`spare_policy`, `host_reserve_gb`) default to
+  changing nothing; no host reserve value is assumed anywhere, and no page
+  or endpoint sets one.
 - **The fault**: losing feed A takes every 1+0 server dark and every placed
   workload offline, and changes nothing on a 1+1 build.
 - Determinism, engine purity (AST-checked; `presets.py` too), trace

@@ -1,4 +1,5 @@
-import type { BoardAnatomy, BoardRegion, RegionKind } from "../types";
+import type { BoardAnatomy, BoardRegion, MachineMotion, RegionKind } from "../types";
+import { speedPath } from "./SpeedCurve";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven block-map renderer: draws whatever regions and links the
@@ -60,6 +61,7 @@ export function BoardView({
   onHover,
   camera: tourCamera,
   regionLook,
+  motion,
 }: {
   anatomy: BoardAnatomy;
   active?: Set<string>;
@@ -74,6 +76,9 @@ export function BoardView({
   // map draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Set once torque has been removed: the machine region draws its speed
+  // falling from that instant.
+  motion?: MachineMotion | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -408,6 +413,29 @@ export function BoardView({
                 {r.label}
               </text>
             )}
+            {motion && r.kind === "actuator" && (() => {
+              const c = speedPath(motion, rx(r) + 1, ry(r) + r.h - 4.6, r.w - 2, 3.4);
+              return (
+                <g className="machine-speed" pointerEvents="none">
+                  <text x={rx(r) + r.w / 2} y={ry(r) + 2.2} textAnchor="middle" fill={textFill} fontSize={1.25}>
+                    torque off {motion.torqueRemovedMs} ms
+                  </text>
+                  <text x={rx(r) + r.w / 2} y={ry(r) + 4} textAnchor="middle" fill={textFill} fontSize={1.25}>
+                    at rest {motion.standstillMs} ms
+                  </text>
+                  <line
+                    x1={c.px(motion.torqueRemovedMs)}
+                    x2={c.px(motion.torqueRemovedMs)}
+                    y1={ry(r) + r.h - 5}
+                    y2={ry(r) + r.h - 1.2}
+                    stroke={textFill}
+                    strokeWidth={0.14}
+                    strokeDasharray="0.5 0.4"
+                  />
+                  <polyline points={c.points} fill="none" stroke={textFill} strokeWidth={0.3} />
+                </g>
+              );
+            })()}
             {dead && (
               <text
                 x={rx(r) + r.w / 2}

@@ -604,7 +604,9 @@ INTRO = Intro(
             gloss=(
                 "Everything is still running, but the data has lost "
                 "its spare copy, so one more failure would lose data. "
-                "Exposure days counts the days spent in that state."
+                "Exposure days counts the days spent in that state. "
+                "With more than one site it is per average site: a day "
+                "with one of 50 sites exposed counts 1/50."
             ),
         ),
         GlossaryTerm(
@@ -671,7 +673,7 @@ EXPLAINS = [
     Explain(
         id="n-plus-one",
         title="N+1 headroom",
-        equation="fault → failover iff (survivors ≥ 1 node) ∧ (capacity ≥ demand) ∧ (down ≤ FTT)",
+        equation="fault → failover iff, at the struck site, (survivors ≥ 1 node) ∧ (capacity ≥ demand) ∧ (down ≤ FTT)",
         inputs=["nodes", "demand", "headroom", "fault", "outage or failover"],
         explanation=L(
             novice=(
@@ -681,7 +683,9 @@ EXPLAINS = [
                 "becomes hours of outage while someone repairs "
                 "hardware. The N+1 rule — always own one node more "
                 "than you need — is the whole difference between "
-                "those two mornings."
+                "those two mornings. The spare has to be at the same "
+                "site: a spare server in one shop cannot run another "
+                "shop's workloads."
             ),
             standard=(
                 "The branch every fault takes: with headroom, "
@@ -690,19 +694,21 @@ EXPLAINS = [
                 "truck. The exposure flag marks the subtler state — "
                 "service restored but protection not (the 3-node "
                 "trap), the same window PhysicsStorage draws around "
-                "rebuilds."
+                "rebuilds. Every fault strikes one site, and headroom "
+                "is that site's alone; spare nodes elsewhere do not "
+                "count."
             ),
             expert=(
                 "2 / 240 / 1440 min by headroom class; exposure = "
                 "served-but-unprotected. Storage's window, fleet "
-                "edition."
+                "edition. Judged per struck site; no cross-site pooling."
             ),
         ),
     ),
     Explain(
         id="availability",
         title="Availability arithmetic",
-        equation="availability = 1 − outage-minutes / (site-days × 1440)",
+        equation="availability = 1 − outage-minutes per site / (days × 1440)",
         inputs=["outage minutes", "fleet size", "availability %"],
         explanation=L(
             novice=(
@@ -710,10 +716,14 @@ EXPLAINS = [
                 "four-hour outage across a year of one site is 99.95%. "
                 "Every design choice in this app — spares, gates, HA "
                 "pairs — is ultimately a bet about which outage "
-                "minutes never happen."
+                "minutes never happen. With many sites, the minutes "
+                "are the average site's: four hours at one shop out "
+                "of 500 adds about half a minute."
             ),
             standard=(
-                "Cumulative outage minutes over fleet-minutes. The "
+                "Outage minutes of the average site over the elapsed "
+                "minutes: a site that is down counts its 1/sites "
+                "share. The "
                 "instructive part is attribution: this app's minutes "
                 "come from named branches (no-headroom faults, "
                 "truck-roll days, ungated changes, capacity "
@@ -721,7 +731,7 @@ EXPLAINS = [
                 "into decisions rather than luck."
             ),
             expert=(
-                "1 − Σmin/fleet-min, every term attributable to a "
+                "1 − Σ(site-min/sites)/elapsed min, every term attributable to a "
                 "config choice. Nines are decisions, not weather."
             ),
         ),

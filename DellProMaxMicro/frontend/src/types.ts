@@ -149,3 +149,27 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+export interface TimeRange {
+  lowSeconds: number;
+  highSeconds: number;
+}
+
+export interface ValueRow {
+  scenario: string;
+  title: string;
+  adapterWatts: number;
+  portsWatts: number;
+  jobSeconds: number;
+  processorJob: TimeRange;
+  cardJob: TimeRange;
+}
+
+export interface ValueResponse {
+  estimated: boolean;
+  baselineAdapterWatts: number;
+  exponentLow: number;
+  exponentHigh: number;
+  rows: ValueRow[];
+  note: string;
+}

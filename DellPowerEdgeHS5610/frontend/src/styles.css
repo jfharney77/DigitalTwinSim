@@ -623,3 +623,9 @@ select:hover {
 .svc-build { margin-top: 10px; }
 .svc-build h3 { font-size: 0.95rem; margin: 6px 0 2px; }
 .svc-action { margin: 0 0 4px; font-size: 0.85rem; }
+
+/* Which repair the service page shows, and the reader's fault rates. */
+.svc-scenario { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.svc-planner { overflow-x: auto; }
+.svc-rates { display: flex; flex-wrap: wrap; gap: 16px; }
+.svc-rates input { width: 6em; font: inherit; }

@@ -629,3 +629,75 @@ select:hover {
 .app.dell .formula {
   margin-top: 6px;
 }
+
+/* The buffer planner under the trace card: one burst into one port. */
+.buffer-planner {
+  margin-top: 16px;
+}
+.buffer-planner h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.buffer-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.buffer-fields label.field {
+  min-width: 160px;
+}
+.buffer-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 16px 0 8px;
+}
+.buffer-results div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.buffer-results dt {
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.buffer-results dd {
+  margin: 0;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.buffer-scroll {
+  overflow-x: auto;
+}
+.buffer-planner table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.buffer-planner th,
+.buffer-planner td {
+  text-align: right;
+  padding: 4px 8px;
+}
+.buffer-planner th {
+  font-weight: 500;
+  color: var(--dell-muted);
+}
+.buffer-planner th:first-child,
+.buffer-planner td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.buffer-planner td button {
+  text-align: left;
+  padding: 5px 10px;
+}
+.buffer-planner .buffer-notes {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--dell-muted);
+}

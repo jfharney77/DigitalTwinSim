@@ -9,7 +9,18 @@ from fastapi.testclient import TestClient
 from app import aging
 from app.engine import ZONES, HUD_ZONE, simulate
 from app.main import app
-from app.years import HOURS_PER_YEAR, aging_response, hud_dates, years_of_hud
+from app.years import (
+    HOURS_PER_MONTH,
+    HOURS_PER_YEAR,
+    aging_response,
+    hud_dates,
+    power_curve,
+    power_strip,
+    sooner_ratio_min,
+    sooner_ratios,
+    uncompensated_dates,
+    years_of_hud,
+)
 from twinkit.testing import assert_engine_is_pure
 
 
@@ -139,3 +150,97 @@ def test_aging_modules_are_pure():
 
     assert_engine_is_pure(aging)
     assert_engine_is_pure(years)
+
+
+# --- TI-008: the power cut after each session -------------------------------
+
+
+@pytest.mark.parametrize("damage", [1e-30, 1e-12, 1e-6, 0.001, 0.0376, 1.0])
+def test_uncompensated_deficit_is_above_zero_for_any_damage(damage):
+    z = aging.zone_age(damage, compensated=False)
+    assert z.deficit > 0
+    assert z.drive == 1
+    assert aging.zone_age(0.0, compensated=False).deficit == 0
+
+
+def test_integrator_and_closed_form_agree_on_the_uncompensated_date():
+    p = aging.DEFAULT
+    for shift, c in [(False, 0.02), (True, 0.03)]:
+        # Walk in days until the deficit passes the threshold.
+        z, hours = aging.zone_age(0.0, compensated=False), 0.0
+        while z.deficit < c:
+            z = aging.step(z, 250, 4, 40, compensated=False)
+            hours += 4
+        assert hours == pytest.approx(
+            aging.uncompensated_hours_to_visible(250, 40, p, shift), rel=0.01
+        )
+
+
+def test_the_spec_table():
+    on, off = hud_dates(), uncompensated_dates()
+    assert off["visible_h"] / HOURS_PER_YEAR == pytest.approx(0.43, abs=0.005)
+    assert off["visible_shift_h"] / HOURS_PER_YEAR == pytest.approx(0.85, abs=0.005)
+    assert on["visible_h"] / HOURS_PER_YEAR == pytest.approx(11.5, abs=0.05)
+    assert on["visible_shift_h"] / HOURS_PER_YEAR == pytest.approx(12.7, abs=0.05)
+
+
+def test_restoring_compensation_removes_the_outline_and_keeps_the_damage():
+    worn = aging.step(aging.zone_age(0.0), 250, 12 * HOURS_PER_MONTH, 40, compensated=False)
+    assert worn.damage < aging.d_limit() and worn.deficit > 0.02
+    back = aging.step(worn, 250, 0, 40, compensated=True)
+    assert back.deficit == 0
+    assert back.damage == worn.damage
+    assert back.drive > 1
+
+
+@pytest.mark.parametrize(
+    "name", ["beta", "n", "headroom", "ea_ev", "visible_deficit", "shift_threshold_factor"]
+)
+def test_uncompensated_is_earlier_across_every_sweep_range(name):
+    prm = aging.PARAMS[name]
+    for v in (prm.low, prm.value, prm.high):
+        plain, shifted = sooner_ratios(aging.with_params(**{name: v}))
+        assert plain > 1 and shifted > 1
+
+
+def test_the_copy_quotes_the_computed_ratios():
+    plain, shifted = sooner_ratios()
+    assert (round(plain, 1), round(shifted, 1)) == (26.7, 14.8)
+    assert plain > 10 and shifted > 10
+    assert round(sooner_ratio_min(), 1) == 8.5
+
+
+def test_power_strip_scenario():
+    steps = power_strip()
+    months = [s for s in steps if s.event == "month"]
+    assert [round(s.months) for s in months] == list(range(1, 13))
+    assert [s.step for s in steps] == list(range(len(steps)))
+    seen = next(s for s in steps if s.event == "visible")
+    assert seen.months == pytest.approx(5.2, abs=0.05)
+    assert not any(s.visible_burn_in for s in steps[: seen.step])
+    assert seen.visible_burn_in and seen.zone_drive[HUD_ZONE] == 1
+    last, before = steps[-1], steps[-2]
+    assert last.event == "restored" and last.compensated
+    assert not any(s.compensated for s in steps[:-1])
+    assert last.zone_damage == before.zone_damage
+    assert set(last.zone_deficit.values()) == {0.0}
+    assert not last.visible_burn_in and before.visible_burn_in
+
+
+def test_power_curve_is_one_time_axis_both_ways():
+    curve = power_curve()
+    years = [c.years for c in curve]
+    assert years == sorted(years) and years[0] == 0 and years[-1] == 13
+    for c in curve:
+        assert c.deficit_uncompensated >= c.deficit_compensated
+
+
+def test_power_strip_copy_is_leveled_and_conditional():
+    client = TestClient(app)
+    texts = []
+    for level in (1, 3, 5):
+        strip = client.get(f"/api/aging?level={level}").json()["powerStrip"]
+        assert "never" in strip["title"]
+        texts.append((strip["summary"], strip["dellBehaviour"]))
+    assert len(set(texts)) == 3
+    assert "estimate" in texts[1][0].lower() and "upper bound" in texts[1][0]

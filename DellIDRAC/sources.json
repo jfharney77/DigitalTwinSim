@@ -179,6 +179,19 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000202926/poweredge-power-settings",
+  "label": "Dell KB 000202926: PowerEdge power settings",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Power Cap Policy is an iDRAC Enterprise or Datacenter licensed feature"
+  ],
+  "citedIn": [
+   "backend/app/powercap.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/kbdoc/en-us/000213056/steps-to-roll-back-idrac9-firmware-via-idrac9-gui",
   "label": "Dell KB 000213056: rolling back iDRAC9 firmware (no server reboot required)",
   "publisher": "dell.com",
@@ -256,6 +269,21 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/manuals/en-us/oth-r240/idrac9_7.xx_ug/viewing-and-configuring-power-cap-policy?guid=guid-8b420aae-ecdb-4d50-9cc9-13ac6669afd5&lang=en-us",
+  "label": "Dell iDRAC9 User's Guide (7.xx): viewing and configuring power cap policy",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "performance is dynamically adjusted to keep consumption close to the threshold",
+   "consumption may momentarily exceed the threshold until performance adjustments are completed",
+   "a cap under the minimum recommended threshold may not be maintained"
+  ],
+  "citedIn": [
+   "backend/app/powercap.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/manuals/en-us/oth-r760xl/idrac_telemetry_reference_guide_pub",
   "label": "Dell iDRAC Telemetry Reference Guide: telemetry requires an iDRAC Datacenter license; lists the Fan Sensor and PSU Metrics reports",
   "publisher": "dell.com",
@@ -279,6 +307,19 @@
   ],
   "citedIn": [
    "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t140/idrac9_4.00.00.00_ug_new/licensed-features-in-idrac9?guid=guid-e8a767a7-3648-48d7-945a-a700da1d5c96&lang=en-us",
+  "label": "Dell iDRAC9 User's Guide (4.x): licensed features in iDRAC9",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "licensed-features table: power capping is not in Basic, Express or Express for Blades; it is in Enterprise and Datacenter"
+  ],
+  "citedIn": [
+   "backend/app/powercap.py"
   ]
  }
 ]

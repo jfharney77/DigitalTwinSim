@@ -63,8 +63,12 @@ export function PowerOnCounters({
         <span>{state ? `${state.pumpsRunning} of 4 (assumed)` : "—"}</span>
       </div>
       <div className="stat">
-        <span>airflow (estimate)</span>
-        <span>{state ? `${state.airflowCfm} CFM` : "—"}</span>
+        <span>air volume needed (estimate)</span>
+        <span>{state ? `${state.airflowCfm} CFM at ${state.altitudeM} m` : "—"}</span>
+      </div>
+      <div className="stat">
+        <span>rise at sea-level airflow</span>
+        <span>{state ? `${state.airRiseAtSeaLevelFlowK.toFixed(1)} K` : "—"}</span>
       </div>
       <div className="stat">
         <span>inlet limit</span>
@@ -77,7 +81,8 @@ export function PowerOnCounters({
       <div className="mini" style={{ marginTop: 8 }}>
         Air watts equal server watts on every step, and facility water stays
         at zero. The GPU, processor and supply figures are Dell's; the other
-        watts, the airflow and the pump count are estimates.
+        watts, the airflow and the pump count are estimates. Higher sites have
+        thinner air, so the same heat needs a larger volume of it.
       </div>
     </div>
   );

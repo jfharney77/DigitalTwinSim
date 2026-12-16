@@ -91,7 +91,9 @@ def check_every_tick(scenario: Scenario) -> None:
     idle_w = C("gpu_idle_fraction") * peak_w
     of = C("other_it_fraction")
     capex_musd_per_h = (
-        cfg.compute.racks * cfg.costs.capex_musd_per_rack
+        (cfg.compute.racks
+         + (cfg.resilience.spare_gpus or 0) / cfg.compute.gpus_per_rack)
+        * cfg.costs.capex_musd_per_rack
         / (cfg.costs.amortization_years * 8760.0)
     )
 
@@ -125,8 +127,15 @@ def check_every_tick(scenario: Scenario) -> None:
         assert s.mw_budget == cfg.facility.mw_budget
 
         # GPU power lies between every online GPU idling and every one flat out.
-        assert s.gpu_mw >= s.gpus_online * idle_w / 1e6 - HALF - 1e-9, f"t_h={at}: GPUs below idle draw"
-        assert s.gpu_mw <= s.gpus_online * peak_w / 1e6 + HALF + 1e-9, f"t_h={at}: GPUs above peak draw"
+        # Free spares (TI-083) idle beside the online GPUs once racks are in.
+        spare_mw = 0.0
+        if s.spares_free is not None:
+            assert (s.gpus_online + s.gpus_in_repair + s.spares_free
+                    == s.gpus_installed + cfg.resilience.spare_gpus), f"t_h={at}: spare units"
+            if s.phase in ("bringup", "train"):
+                spare_mw = s.spares_free * idle_w / 1e6
+        assert s.gpu_mw >= s.gpus_online * idle_w / 1e6 + spare_mw - HALF - 1e-9, f"t_h={at}: GPUs below idle draw"
+        assert s.gpu_mw <= s.gpus_online * peak_w / 1e6 + spare_mw + HALF + 1e-9, f"t_h={at}: GPUs above peak draw"
         assert_close(
             s.fabric_mw, s.gpus_online * C("fabric_kw_per_gpu") / 1000.0,
             HALF + 1e-9, "fabric MW vs online GPUs", at=at,

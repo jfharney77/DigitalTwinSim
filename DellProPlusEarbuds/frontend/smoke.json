@@ -25,6 +25,25 @@
       }
     },
     {
+      "hash": "#battery",
+      "name": "battery",
+      "visible": [
+        ".battery-panel",
+        ".battery-bar"
+      ],
+      "text": [
+        "One battery, two ratings",
+        "1 h of calls = 1.6 h of music",
+        "0.975 of one charge",
+        "twin's assumption"
+      ],
+      "play": {
+        "click": "button:text-is('Meeting-heavy')",
+        "watch": ".battery-total",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=switch",
       "name": "phase-switch",
       "svg": true,

@@ -665,3 +665,8 @@ select:hover {
   color: var(--dell-muted);
   font-size: 13px;
 }
+
+/* The fault step's line about the two alert transports. */
+.fault-note a {
+  color: var(--accent);
+}

@@ -172,6 +172,7 @@ EventAction = Literal[
     "set-blocked-intake",  # value = %
     "set-supply-ratio",   # value = fraction of the row's free-air flow (aisle mode)
     "set-leak-area",      # value = m² (aisle mode)
+    "set-power-cap",      # value = wall watts; absent or 0 removes the cap
 ]
 
 
@@ -192,6 +193,20 @@ class Scenario(CamelModel):
     environment: Environment = Environment()
     duration_s: int = Field(600, ge=10, le=7200)
     events: list[SimEvent] = Field(default_factory=list)
+    # TI-104. A cap on wall (AC) watts, met by slowing processors and GPUs.
+    # None: no cap, and the key is left off the wire.
+    power_cap_w: float | None = Field(None, ge=100, le=5000)
+
+    @model_serializer(mode="wrap")
+    def _omit_unset_cap(self, handler):
+        """A scenario with no cap serializes exactly as it did before the
+        cap existed, so every guided scenario, lab start and prebaked body
+        that predates TI-104 is byte-identical."""
+        data = handler(self)
+        if self.power_cap_w is None:
+            for key in ("power_cap_w", "powerCapW"):
+                data.pop(key, None)
+        return data
 
 
 # --- Validation rules (spec §6) -------------------------------------------
@@ -295,6 +310,35 @@ class SpareAisleSimState(SpareSimState, AisleSimState):
     """Hot spare and the aisle together: both sets of fields."""
 
 
+class CappedSimState(SimState):
+    """A tick of a run that has a power cap, set on the scenario or by a
+    ``set-power-cap`` event (TI-104). A run without one never emits these
+    fields, so its trace is byte-for-byte what it was before the cap."""
+
+    # The wall-watt cap in force; None on ticks before or after it.
+    power_cap_w: float | None
+    # Share of the processor and GPU power (after thermal throttling) that
+    # the cap is holding back, percent. Fans, drives and memory are never
+    # held back.
+    cap_clamp_pct: float
+    # Cap minus wall watts: negative is the excess over the cap.
+    cap_headroom_w: float | None
+    # Over the cap with processors and GPUs already down at idle power.
+    cap_unmet: bool
+
+
+class CappedSpareSimState(SpareSimState, CappedSimState):
+    """A power cap and hot spare together."""
+
+
+class CappedAisleSimState(AisleSimState, CappedSimState):
+    """A power cap and the aisle together."""
+
+
+class CappedSpareAisleSimState(SpareAisleSimState, CappedSimState):
+    """A power cap, hot spare and the aisle together."""
+
+
 class LogEntry(CamelModel):
     t: int
     severity: Literal["info", "warning", "critical"]
@@ -315,7 +359,11 @@ class SimResponse(CamelModel):
     validations: list[Validation]
     # Hot-spare ticks first: a union is serialized by the instance's own
     # type, so a SpareSimState keeps its extra fields on the wire.
-    trace: list[SpareAisleSimState | SpareSimState | AisleSimState | SimState]
+    trace: list[
+        CappedSpareAisleSimState | CappedSpareSimState | CappedAisleSimState
+        | CappedSimState
+        | SpareAisleSimState | SpareSimState | AisleSimState | SimState
+    ]
     log: list[LogEntry]
     summary: Summary
 

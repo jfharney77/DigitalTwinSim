@@ -120,6 +120,49 @@ export interface UseCase {
   outcomes: Stat[];
 }
 
+// The wave planner for the hypervisor switch (backend/app/waves.py).
+export interface WaveInputs {
+  utilisation: number;
+  ceiling: number;
+  shareMoving: number;
+  daysPerWave: number;
+}
+
+export interface Wave {
+  wave: number;
+  bought: number;
+  reinstalled: number;
+  oldHosts: number;
+  newHosts: number;
+  drainUtilisation: number | null;
+  endDay: number;
+}
+
+export interface WaveResponse {
+  inputs: WaveInputs;
+  hosts: number;
+  freeHosts: number;
+  targetHosts: number;
+  canStart: boolean;
+  hostsToBuy: number;
+  waves: Wave[];
+  totalDays: number;
+  extraCopyTb: number;
+  poolTb: number;
+  poolFreeTb: number;
+  verdict: string;
+  explanation: string;
+  assumptions: { label: string; value: string; basis: "twin" | "estimate" | "dell" }[];
+  notes: string[];
+}
+
+// The host strip drawn inside the compute pool: one cell per server.
+export interface HostStrip {
+  old: number; // still on VMware
+  moved: number; // on Nutanix from earlier waves
+  fresh: number; // joined Nutanix in the wave shown
+}
+
 // The five-year growth planner (backend/app/planner.py).
 export interface PlanInputs {
   coresGrowth: number;

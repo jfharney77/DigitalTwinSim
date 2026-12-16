@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchCompare } from "../api";
 import { useLevel } from "../level";
+import { MixPanel } from "./MixPanel";
 import type { ComparedClaim, CompareResponse } from "../types";
 
 // Dell's six battery claims as average watts, grouped by laptop, each with the
@@ -84,6 +85,7 @@ export function ComparePage() {
               </section>
             ))}
           </div>
+          <MixPanel />
           <section className="an-card">
             <h3>Streaming against productivity</h3>
             {data.ratios.map((r) => (

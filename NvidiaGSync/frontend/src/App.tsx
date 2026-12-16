@@ -18,6 +18,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { BlurStrip } from "./components/BlurStrip";
+import { OverdriveStrip } from "./components/OverdriveStrip";
 import { ChainView } from "./components/ChainView";
 import { FrameControls } from "./components/FrameControls";
 import { FrameCounters, Lanes } from "./components/FrameCounters";
@@ -579,6 +580,7 @@ export function App() {
                 }}
               />
               {state && <BlurStrip state={state} trace={trace} />}
+              {state && !labRun && <OverdriveStrip state={state} scenario={scenario} />}
               <div className="mini an-hint">
                 The map reads left to right: computer, cable, monitor. Lit
                 blocks are carrying this step&apos;s frames. The block marked

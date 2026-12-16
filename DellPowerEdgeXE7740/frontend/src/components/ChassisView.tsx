@@ -1,4 +1,5 @@
 import type { ServerAnatomy, ServerRegion, RegionKind } from "../types";
+import { PROCESSOR_COLOR, WiringLayer } from "./WiringLayer";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven chassis floorplan renderer: draws whatever regions the backend
@@ -27,6 +28,7 @@ export function ChassisView({
   onHover,
   camera: tourCamera,
   regionLook,
+  wiring,
 }: {
   anatomy: ServerAnatomy;
   active?: Set<string>;
@@ -41,6 +43,9 @@ export function ChassisView({
   // floorplan draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // The wiring view: tint by processor and draw the trunks, lighting the
+  // path of each card named in `pair`. Absent, nothing is added.
+  wiring?: { pair: string[] };
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -166,6 +171,38 @@ export function ChassisView({
               strokeWidth={isSel || isActive || isFailed ? 0.5 : 0.25}
               strokeDasharray={isFailed ? "1 0.7" : undefined}
             />
+            {wiring && r.processor != null && (
+              // An outline and a solid foot in the processor's colour, so the
+              // region's own label keeps its contrast.
+              <g aria-hidden="true">
+                <rect
+                  x={rx(r)}
+                  y={ry(r)}
+                  width={r.w}
+                  height={r.h}
+                  rx={0.8}
+                  fill="none"
+                  stroke={PROCESSOR_COLOR[r.processor]}
+                  strokeWidth={wiring.pair.includes(r.id) ? 0.9 : 0.35}
+                />
+                <rect
+                  x={rx(r) + 0.3}
+                  y={ry(r) + r.h - 2.5}
+                  width={r.w - 0.6}
+                  height={2.2}
+                  fill={PROCESSOR_COLOR[r.processor]}
+                />
+                <text
+                  x={rx(r) + r.w / 2}
+                  y={ry(r) + r.h - 0.85}
+                  textAnchor="middle"
+                  fill="#0d1420"
+                  fontSize={1.6}
+                >
+                  P{r.processor}
+                </text>
+              </g>
+            )}
             {isFailed && (
               <text
                 x={rx(r) + r.w / 2}
@@ -206,6 +243,9 @@ export function ChassisView({
           </g>
         );
       })}
+      {wiring && (
+        <WiringLayer regions={anatomy.regions} pair={wiring.pair} margin={MARGIN} />
+      )}
       {/* Orientation: each zone is drawn top-down, front at the top. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         Two views from above, front of the server at the top

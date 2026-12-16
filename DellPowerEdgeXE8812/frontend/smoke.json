@@ -66,6 +66,28 @@
       ]
     },
     {
+      "hash": "#scenario=board-leak&phase=boardoff",
+      "name": "board-leak",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-picker",
+        ".scenario-comparison",
+        ".region-failed"
+      ],
+      "text": [
+        "The board is powered off: four GPUs gone, 35 domains carry on",
+        "35 of 36 NVL4 domains in service",
+        "140 / 144",
+        "XE9712 coolant fault"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

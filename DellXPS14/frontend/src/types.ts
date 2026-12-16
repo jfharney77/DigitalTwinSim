@@ -94,6 +94,39 @@ export interface DayState {
   elapsedSeconds: number;
   durationSeconds: number;
   cycleCost: number;
+  // Only on the hot-bag night's stretches.
+  deepIdleSharePct?: number;
+}
+
+// The hot-bag night (backend/app/night.py).
+export interface NightLine {
+  id: string;
+  label: string;
+  note: string;
+  points: { tHours: number; wh: number }[];
+  whLeft: number;
+  whSpent: number;
+  stoppedAfterSeconds: number | null;
+  stoppedBecause: "flat" | "hibernate" | null;
+}
+
+export interface NightSummary {
+  scenario: string;
+  title: string;
+  summary: string;
+  deepIdleSharePct: number;
+  nightSeconds: number;
+  awakeWatts: number;
+  dripsWatts: number;
+  whAtLidClose: number;
+  breakevenAwakeSharePct: number | null;
+  guardBudgetWh: number;
+  guardBudgetPercent: number;
+  lines: NightLine[];
+  thisNight: NightLine;
+  counterfactuals: NightLine[];
+  assumptions: string[];
+  sources: { label: string; url: string }[];
 }
 
 export interface DayResponse {
@@ -104,6 +137,7 @@ export interface DayResponse {
   // Leveled landing prose for the day page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  night?: NightSummary;
 }
 
 export interface CatalogOption {

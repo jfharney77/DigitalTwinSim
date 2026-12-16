@@ -68,6 +68,10 @@ export type DrivePhase =
   | "handover"
   | "mrm"
   | "stopped"
+  // The silent-wrong-answer scenario's own phases.
+  | "wrong-output"
+  | "disagree"
+  | "decide"
   // The both-computers-fault scenario's own phases.
   | "second-fault"
   | "fallback";
@@ -83,6 +87,12 @@ export interface DriveState {
   // Failure scenario only: the ledger's fifth column and the stop it paid for.
   authorityMsVehicle?: number;
   fallbackStopMetres?: number;
+  // Silent-wrong-answer scenario only: sideways distance, and who is talking.
+  commandErrorMm?: number;
+  disagreeMs?: number;
+  peakOffsetMm?: number;
+  heartbeats?: boolean[];
+  faultLocated?: boolean;
   step: number;
   phase: DrivePhase;
   label: string;
@@ -115,6 +125,12 @@ export interface DriveState {
 export interface DriveResponse {
   // Present only on a failure scenario's response.
   scenario?: ScenarioInfo;
+  // Present only on the silent-wrong-answer response.
+  rule?: string;
+  rules?: ArbitingRule[];
+  laneMarginMm?: number;
+  laneEdgeMs?: number;
+  wrongAccelMmS2?: number;
   trace: DriveState[];
   viz?: Viz | null;
   // Leveled landing prose (backend/app/anatomy.py).
@@ -165,4 +181,14 @@ export interface ScenarioInfo {
   whatHolds: string;
   basis: string;
   sources: SourceLink[];
+}
+
+// One way of deciding which of two disagreeing computers to believe.
+export interface ArbitingRule {
+  id: string;
+  name: string;
+  detectMs: number;
+  how: string;
+  cannotCatch: string;
+  locates: boolean;
 }

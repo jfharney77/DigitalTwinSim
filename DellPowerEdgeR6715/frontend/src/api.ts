@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   PopulateResponse,
   ServerAnatomy,
+  UpgradeNotes,
+  UpgradePlan,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -44,5 +46,19 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// Every allowed build from one starting build; the page filters by its target
+// slider. Numbers only, so no level (and static hosting can snapshot it).
+export async function fetchUpgrades(count: number, dimm: number): Promise<UpgradePlan> {
+  const r = await apiFetch(`${BASE}/upgrades?count=${count}&dimm=${dimm}`);
+  if (!r.ok) throw new Error(`upgrades ${r.status}`);
+  return r.json();
+}
+
+export async function fetchUpgradeNotes(): Promise<UpgradeNotes> {
+  const r = await apiFetch(url("/upgrade-notes"));
+  if (!r.ok) throw new Error(`upgrade notes ${r.status}`);
   return r.json();
 }

@@ -157,14 +157,17 @@ def q_from_table(detector: str, post_share: float, large_share: float) -> float:
     sees only large-magnitude flips; replay sees everything."""
     pre_small = (1.0 - post_share) * (1.0 - large_share)
     if detector == "replica-hash":
-        return post_share
-    if detector == "loss-spike":
-        return large_share
-    if detector == "both":
-        return 1.0 - pre_small
-    if detector == "replay":
-        return 1.0
-    raise ValueError(f"unknown detector {detector!r}")
+        q = post_share
+    elif detector == "loss-spike":
+        q = large_share
+    elif detector == "both":
+        q = 1.0 - pre_small
+    elif detector == "replay":
+        q = 1.0
+    else:
+        raise ValueError(f"unknown detector {detector!r}")
+    # A share this small is no detector at all, and 1/q would overflow.
+    return q if q > 1e-9 else 0.0
 
 
 def escape_prob(q: float, windows: int) -> float:

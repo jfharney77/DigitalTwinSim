@@ -12,8 +12,9 @@
       "hash": "#phase=sun",
       "name": "phase-sun",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["Into the sun: the screen keeps its brightness, the processor gives", "skin temperature"]
+      "visible": [".phase", ".sun-tilt .sun-svg", ".sun-slider input"],
+      "text": ["Into the sun: the screen keeps its brightness, the processor gives", "skin temperature", "Turn it out of the sun", "releases 65°"],
+      "play": {"click": "button:text-is('Tilt 5° away')", "watch": ".sun-readout", "times": 2}
     },
     {
       "hash": "#scenario=clock-first",

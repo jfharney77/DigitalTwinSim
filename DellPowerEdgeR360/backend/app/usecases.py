@@ -1,4 +1,5 @@
-"""Four closets an R360 is bought for, as data: DCI-102's four lessons.
+"""Five closets an R360 is bought for, as data: DCI-102's four lessons and
+TI-096's fifth, on letting the heat out.
 
 Each is a representative scenario, not a Dell customer. Every verdict and
 outcome is read from the engine for the build the use case names
@@ -11,6 +12,7 @@ from __future__ import annotations
 from .engine import build_model, simulate, to_rules
 from .leveling import L
 from .models import BuildRequest, Stat, UseCase, UseCaseItem
+from .room import levers
 
 #: use case id -> the build, as the page's option values.
 BUILDS: dict[str, dict[str, str]] = {
@@ -18,6 +20,7 @@ BUILDS: dict[str, dict[str, str]] = {
     "the-120-volt-outlet": {"cpu": "6357P", "slot": "riser", "psuType": "700-titanium"},
     "the-ac-trips-at-noon": {"cpu": "6357P", "slot": "riser"},
     "mile-high": {"cpu": "6357P", "slot": "riser", "altitudeM": "1609"},
+    "keep-the-door-open": {},
 }
 
 
@@ -45,6 +48,22 @@ def _outcomes(case_id: str) -> list[Stat]:
         Stat(label="Closet after eight hours", value=f"{trace[-1].closet_c:.1f} °C"),
     ]
     return out
+
+
+def _door_outcomes() -> list[Stat]:
+    lv = levers(to_rules(request("keep-the-door-open")))
+    rows = {r.id: r for r in lv.rows}
+    built, swap = rows["as-built"], rows["swap"]
+    hold, hold_swap = lv.holds
+    return [
+        Stat(label="As built (illustrative closet)", value=f"{built.hours:.2f} h to {built.limit_c:g} °C"),
+        Stat(label="With the parts swapped", value=f"{swap.hours:.2f} h to {swap.limit_c:g} °C"),
+        Stat(label=f"Never past {hold.limit_c:g} °C",
+             value=f"{hold.ua_w_per_k:.1f} W/K, about {hold.airflow_l_per_s:.0f} L/s of building air"),
+        Stat(label=f"Never past {hold_swap.limit_c:g} °C, parts swapped",
+             value=f"{hold_swap.ua_w_per_k:.1f} W/K, about {hold_swap.airflow_l_per_s:.0f} L/s"),
+        Stat(label="Ventilation alone matches the swap at", value=f"{lv.match_ua_w_per_k:.0f} W/K"),
+    ]
 
 
 def _item(cat: str, opt: str, why: str) -> UseCaseItem:
@@ -189,5 +208,47 @@ USE_CASES: list[UseCase] = [
         ],
         outcomes=_outcomes("mile-high"),
         build=_wire("mile-high"),
+    ),
+    UseCase(
+        id="keep-the-door-open",
+        title="Keep the door open",
+        summary="The July build again, with the lever the order form does not have: letting the heat out.",
+        narrative=[
+            L(
+                novice=(
+                    "Same shop, same cupboard, same server. Changing two parts would give the server "
+                    "more hours after the air conditioner stops, but the room would still get too warm "
+                    "in the end. If enough building air can move through the cupboard, the room never "
+                    "gets past the server's limit at all. A small push of air is not enough: it buys "
+                    "less time than changing the parts."
+                ),
+                standard=(
+                    "Swapping parts raises the ceiling and buys hours; the closet still ends far above "
+                    "it. Ventilation changes where the closet ends up. Above a conductance the closed "
+                    "form gives, the ceiling is never crossed. Below the break-even figure, though, the "
+                    "part swap buys more time than the fan does."
+                ),
+                expert="UA >= P/(T_lim - T_b) never crosses; below break-even UA the swap wins.",
+            ),
+            L(
+                novice=(
+                    "This only works while the rest of the building is cool. And a closet door is "
+                    "locked for a reason: fit a fan to do this rather than leaving the door open. Use "
+                    "the sliders under the closet curve on the first page."
+                ),
+                standard=(
+                    "It assumes the building stays at 24 °C. The door is a security control, so a "
+                    "fitted exhaust fan is the durable form. The sliders are under the closet curve."
+                ),
+                expert="Needs T_b = 24 °C. Exhaust fan, not a propped door.",
+            ),
+        ],
+        config=[
+            _item("processor", "cpu-6377p", "Unchanged: the July build."),
+            _item("slot", "slot-boss", "Unchanged: mirrored boot."),
+            _item("psu", "psu-600-platinum", "Two, on the closet's 120 V outlet."),
+        ],
+        outcomes=_door_outcomes(),
+        build=_wire("keep-the-door-open"),
     ),
 ]

@@ -37,6 +37,24 @@
       }
     },
     {
+      "hash": "#phase=change",
+      "name": "change-retention",
+      "svg": true,
+      "visible": [
+        ".rs-panel .rs-strip"
+      ],
+      "text": [
+        "History on the shelf after the retention edit",
+        "Day 0 after the edit: 30 copies, the oldest 30 days old.",
+        "are first on the shelf on day 60 after the edit"
+      ],
+      "play": {
+        "click": "button:text-is('Also extend copies already written')",
+        "watch": ".rs-reading",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=update",
       "name": "update-window",
       "svg": true,

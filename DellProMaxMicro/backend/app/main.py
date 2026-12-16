@@ -11,9 +11,19 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, INTRO, INTRO_TITLE
 from .catalog import CATALOG
-from .engine import DEFAULT_SCENARIO, SCENARIOS, VOLUME_L, simulate
+from .constants import ADAPTER_280_W, TIME_EXPONENT_HIGH, TIME_EXPONENT_LOW
+from .engine import DEFAULT_SCENARIO, SCENARIOS, VOLUME_L, job_seconds, simulate, time_cost, value_baseline
 from .leveling import L, leveled, leveled_all
-from .models import CatalogCategory, DeskAnatomy, RenderResponse, ScenarioInfo, UseCase
+from .models import (
+    CatalogCategory,
+    DeskAnatomy,
+    RenderResponse,
+    ScenarioInfo,
+    TimeRange,
+    UseCase,
+    ValueResponse,
+    ValueRow,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -91,6 +101,53 @@ def get_render(level: int = Level, scenario: str = DEFAULT_SCENARIO) -> RenderRe
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     return leveled_all(SCENARIO_INFO, level)
+
+
+VALUE_NOTE = L(
+    novice=(
+        "These are estimates. Nobody has published how much faster these two chips run for "
+        "each extra watt, so each figure is a range. They also rest on the twin's own rule "
+        "for sharing power, which is not Dell's published behaviour."
+    ),
+    standard=(
+        "Estimates. A chip's speed is taken as its watts to a power between 1/3 and 1, because "
+        "no measured curve was read for either chip, and the sharing rules are the twin's own. "
+        "Each run is compared with the same work and port load on 280 W."
+    ),
+    expert="Estimate: rate ~ W^e, e in [1/3, 1]; baseline 280 W, same work and ports; twin's sharing rules.",
+)
+
+
+def value_response() -> ValueResponse:
+    rows = []
+    for info in SCENARIO_INFO:
+        trace, baseline = simulate(info.id), value_baseline(info.id)
+        low = time_cost(trace, baseline, TIME_EXPONENT_LOW.value)
+        high = time_cost(trace, baseline, TIME_EXPONENT_HIGH.value)
+        rows.append(
+            ValueRow(
+                scenario=info.id,
+                title=info.title,
+                adapter_watts=SCENARIOS[info.id]["adapter"],
+                ports_watts=SCENARIOS[info.id]["ports"],
+                job_seconds=job_seconds(trace),
+                processor_job=TimeRange(low_seconds=low["cpu"], high_seconds=high["cpu"]),
+                card_job=TimeRange(low_seconds=low["gpu"], high_seconds=high["gpu"]),
+            )
+        )
+    return ValueResponse(
+        baseline_adapter_watts=ADAPTER_280_W.value,
+        exponent_low=TIME_EXPONENT_LOW.value,
+        exponent_high=TIME_EXPONENT_HIGH.value,
+        rows=rows,
+        note=VALUE_NOTE,
+    )
+
+
+@app.get("/api/value", response_model=ValueResponse)
+def get_value(level: int = Level) -> ValueResponse:
+    """Extra seconds each scenario needs against the same run on 280 W."""
+    return leveled(value_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

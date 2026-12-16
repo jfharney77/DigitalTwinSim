@@ -598,6 +598,14 @@ select:hover {
   color: var(--dell-blue);
 }
 
+.watchdog-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
 /* Tour sidebar counters: the rows the narration tells the viewer to watch. */
 .tour-counters {
   display: grid;

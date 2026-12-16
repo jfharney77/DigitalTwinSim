@@ -141,7 +141,7 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
                     TourChoice(correct=True, text=L(
                         novice=(
                             "None of it. Both sides add up to 300 gigabits, "
-                            "so the switch is not the bottleneck"
+                            "so the uplinks are not the bottleneck"
                         ),
                         standard="None: 300 down, 300 up, 1:1",
                         expert="None, 1.0",
@@ -190,9 +190,12 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
                     "server ports at 25 gigabits per second is 300. Three "
                     "upward ports at 100 is 300. So everything the twelve "
                     "servers can send at once can leave the room, and the "
-                    "switch is never the bottleneck. That is what 1:1 "
+                    "uplinks are never the bottleneck, as long as the "
+                    "traffic spreads across all three. That is what 1:1 "
                     "means, and the twin works it out from the port counts "
-                    "rather than taking it on trust. One catch: the two "
+                    "rather than taking it on trust. It is a sum about "
+                    "totals: a single port can still be flooded and lose "
+                    "data. One catch: the two "
                     "switches are not a pair yet, so each server can only "
                     "use one of its two cables."
                 ),
@@ -201,7 +204,9 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
                     "25 = 300 Gb/s down, 3 x 100 = 300 Gb/s up, "
                     "oversubscription 300 / 300 = 1:1, computed from the "
                     "port counts, never typed. A small switch can be "
-                    "non-blocking. Without a pair each server's bond "
+                    "non-blocking: with traffic spread across them, the "
+                    "uplinks are never the bottleneck. One port can still "
+                    "fill and drop. Without a pair each server's bond "
                     "aggregates to one partner, so it runs on one 25 GbE "
                     "link."
                 ),

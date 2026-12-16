@@ -203,3 +203,39 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The stolen-administrator variant (TI-088, backend/app/admin.py).
+export type AdminPhase =
+  | "steady"
+  | "intrusion"
+  | "delete-snapshots"
+  | "encrypt"
+  | "signal"
+  | "lockout"
+  | "triage"
+  | "restore";
+
+export type MpaSetting = "off" | "on";
+
+export type RestoreSource = "scheduled-snapshot" | "protective-snapshots" | "vault";
+
+export interface AdminState extends Omit<IncidentState, "phase"> {
+  phase: AdminPhase;
+  restoreSources: RestoreSource[];
+  snapshotDelete: "not-tried" | "pending" | "rejected" | "done";
+  accountDisabled: boolean;
+  filesRestoredFromVault: number;
+  recoveryPointAgeHours: number;
+}
+
+export interface AdminResponse extends Omit<IncidentResponse, "trace" | "timing" | "slow"> {
+  trace: AdminState[];
+  scenario: string;
+  mpa: MpaSetting;
+  vaultAgeHours: number;
+  admin: {
+    scheduledHoldsAll: number;
+    assumptions: string[];
+    sources: SourceLink[];
+  };
+}

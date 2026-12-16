@@ -62,6 +62,12 @@ PowerOnPhase = Literal[
     "fabric",   # SuperNICs train onto the scale-out fabric
     "load",     # a job ramps the rack to full load
     "steady",   # steady state: the heat balance still holds, and still no air
+    # The board-leak scenario only (app/scenarios.py).
+    "leak",      # a leak sensor trips on one drawn board
+    "boardoff",  # that board's power is cut: four GPUs gone, 35 domains left
+    "service",   # its tray is unseated (the twin's reading)
+    "reverify",  # its branch is leak and flow checked before power
+    "rejoin",    # the board is back: 36 domains again
 ]
 
 
@@ -149,6 +155,32 @@ class PowerOnState(CamelModel):
     elapsed_seconds: int
     # UI dwell ticks; the long stage (per-branch verification) gets the most.
     cycle_cost: int = 1
+    # The two fields below belong to the failure scenario. They are left off
+    # the wire when unset, so the default trace serialises exactly as before.
+    # GPUs powered and in service across the rack.
+    gpus_available: int | None = Field(
+        default=None, ge=0, le=144, exclude_if=lambda v: v is None
+    )
+    # Regions out of service at this step, drawn as failed.
+    failed_regions: list[str] = Field(default_factory=list, exclude_if=lambda v: not v)
+
+
+class ScenarioInfo(CamelModel):
+    """A trace ``GET /api/poweron?scenario=<id>`` can serve."""
+
+    id: str
+    name: str
+    summary: str
+
+
+class Comparison(CamelModel):
+    """The same kind of fault on another twin, stated with a link to it."""
+
+    text: str
+    link_label: str
+    directory: str
+    port: int
+    hash: str
 
 
 class PowerOnResponse(CamelModel):
@@ -160,6 +192,9 @@ class PowerOnResponse(CamelModel):
     # text in the app (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+    # Failure scenarios only; left off the default answer.
+    comparison: Comparison | None = Field(default=None, exclude_if=lambda v: v is None)
+    sources: list[SourceLink] = Field(default_factory=list, exclude_if=lambda v: not v)
 
 
 class CatalogOption(CamelModel):

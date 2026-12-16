@@ -54,7 +54,7 @@ beat. The developer's 41 ms trace is still selectable as the
 [`trace_decision.json`](trace_decision.json) and `VERIFICATION.md`.
 
 ```
-backend/   app/{models,anatomy,engine,chunking,scenarios,developer,catalog,usecases,leveling,tour,viz,main}.py + tests/
+backend/   app/{models,anatomy,engine,chunking,sharing,scenarios,developer,catalog,usecases,leveling,tour,viz,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{BoardView,AnatomyPage,
            CatalogPage,UseCasePage,LoopControls,LoopCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
@@ -68,8 +68,8 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
   Trace endpoint is `GET /api/loop` returning `LoopResponse` (the trace plus an
   `arithmetic` block with the sums and the power-cap table); also
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
-  `/api/chunking`, `/api/health`. Pages: `/` (the cycle), `#anatomy`, `#components`,
-  `#usecases`, `#chunking`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N`.
+  `/api/chunking`, `/api/sharing`, `/api/health`. Pages: `/` (the cycle), `#anatomy`, `#components`,
+  `#usecases`, `#chunking`, `#sharing`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N`.
 
 Phase order: `tick → sense → ingest → reason → act → check → actuate → slack`.
 
@@ -108,6 +108,31 @@ estimates are in [`spec_chunking.md`](spec_chunking.md);
   any h up to 38; with the 16 actions of the timed LIBERO checkpoint, up to 14.
 - Average power is 44.05 W + 57.49 W / h at 39.9 ms: 101.5 W at h = 1, 72.8 at
   h = 2. 90W and 70W do not run at h = 1 and do at h = 2.
+
+## A second model beside the policy (TI-040)
+
+The catalog's second model fits in 128 GB, but the loop has 3,100 µs of slack.
+`GET /api/sharing?share=&kernelMs=&horizon=`, shown under the map (`#sharing`),
+draws two ticks under three schedules. The trace is unchanged.
+`python3 tools/thor_sharing_tables.py` works the figures independently.
+
+| Schedule | Input | Result |
+|---|---|---|
+| Time-slice | `share` s, permille of the GPU during the call | call = 39.9 ms / (1 − s); the largest s that fits is 72 permille (7.2%) |
+| Run to completion | `kernelMs`, the length of an uninterruptible kernel | worst case the call waits it; 3,100 µs fits, 3,101 µs misses |
+| Chunked | `horizon` h, NVIDIA's execution horizon | GPU time with no policy call per 100 ms: 20.2 ms at h = 1, 60.1 ms at h = 2 |
+| Multi-Instance GPU | none | cannot be computed: no published policy time on a slice |
+
+**Assumption:** all 39.9 ms of NVIDIA's call is GPU-bound. The 7.2% belongs to
+this build (N1.7 mixed NVFP4, MAXN, 20 Hz) and is not a product limit; a real
+scheduler divides time less cleanly, so it is a lower bound on harm. Kernel
+lengths are the reader's estimates.
+
+**What NVIDIA states (read December 12, 2026):** compute preemption in the
+developer kit guide's sample deviceQuery output; MPS and green contexts in
+CUDA 13.0 for Thor, with some MPS features unsupported on Tegra; MIG on Thor
+from JetPack 7.2, as instances of 12 and 8 streaming multiprocessors. No
+time-slice length or preemption latency was found.
 
 ## Invariants (enforced in `backend/tests/`)
 

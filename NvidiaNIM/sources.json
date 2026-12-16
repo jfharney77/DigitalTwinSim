@@ -89,6 +89,33 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/deployment/kubernetes-deployment/helm-k8s.html",
+  "label": "NVIDIA: NIM for LLMs and VLMs 2.1.6, Helm and Kubernetes",
+  "publisher": "docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "The nim-llm chart's startup probe defaults are periodSeconds 30 and failureThreshold 120"
+  ],
+  "citedIn": [
+   "backend/app/probe.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/deployment/kubernetes-deployment/nim-operator-deployment.html",
+  "label": "NVIDIA: NIM for LLMs and VLMs 2.1.6, NIM Operator Deployment",
+  "publisher": "docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "The operator's default startup probe is 120 failures at 10 s",
+   "NIMCache downloads model artifacts before the NIMService starts"
+  ],
+  "citedIn": [
+   "backend/app/probe.py"
+  ]
+ },
+ {
   "url": "https://docs.nvidia.com/nim/large-language-models/2.1.6/deployment/model-download.html",
   "label": "NVIDIA — NIM for LLMs and VLMs 2.1.6: Model Download (sources, NIM_CACHE_PATH, download-to-cache, create-model-store, checksum verification)",
   "publisher": "docs.nvidia.com",
@@ -179,6 +206,45 @@
    "backend/app/anatomy.py",
    "backend/app/context.py",
    "backend/app/nofit.py"
+  ]
+ },
+ {
+  "url": "https://github.com/NVIDIA/k8s-nim-operator/blob/4e061ef9486679611b706708e6c05fb35222591c/api/apps/v1alpha1/nimservice_types.go",
+  "label": "NVIDIA k8s-nim-operator source: GetDefaultStartupProbe",
+  "publisher": "github.com/NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "initialDelaySeconds 30, periodSeconds 10, failureThreshold 120"
+  ],
+  "citedIn": [
+   "backend/app/probe.py"
+  ]
+ },
+ {
+  "url": "https://kubernetes.io/docs/reference/storage/volume-types/",
+  "label": "Kubernetes: Volume types",
+  "publisher": "kubernetes.io",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Data in an emptyDir volume is safe across container crashes"
+  ],
+  "citedIn": [
+   "backend/app/probe.py"
+  ]
+ },
+ {
+  "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+  "label": "Kubernetes: Configure Liveness, Readiness and Startup Probes",
+  "publisher": "kubernetes.io",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A startup probe allows failureThreshold x periodSeconds, then the container is killed and restarted per restartPolicy; 30 x 10 = 300 s is the page's example"
+  ],
+  "citedIn": [
+   "backend/app/probe.py"
   ]
  },
  {

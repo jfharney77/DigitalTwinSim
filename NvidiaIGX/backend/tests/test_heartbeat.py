@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.engine import STOP_LATENCY_MS, STOP_LEDGER, simulate
 from app.heartbeat import (
+    DEFAULT_STOPPING_MS,
     EMPIRICAL,
     INDEPENDENT,
     PAUSES,
@@ -39,8 +40,12 @@ def test_the_module_is_as_pure_as_the_engine():
     assert_engine_is_pure(module, also_ban=("random",))
 
 
-def test_today_s_ledger_is_42_ms_and_84_mm():
+def test_today_s_ledger_is_42_ms_to_torque_off_and_484_mm_to_standstill():
     assert stop_latency_ms(30) == STOP_LATENCY_MS == 42
+    assert DEFAULT_STOPPING_MS == 200
+    today = heartbeat_response().today
+    assert (today.stop_latency_ms, today.standstill_ms, today.distance_mm) == (42, 242, 484)
+    # A machine already at rest gives the ledger's own distance.
     assert safety_distance_mm(42) == 84
     assert detect_ms(10, 3) == (20, 30)
 
@@ -49,16 +54,16 @@ def test_each_millisecond_of_window_is_two_millimetres():
     assert safety_distance_mm(stop_latency_ms(31)) - safety_distance_mm(stop_latency_ms(30)) == 2
 
 
-# label -> (period, beats, window, stop latency, K*T)
+# label -> (period, beats, window, stop latency, K*T to standstill)
 ROWS = {
-    "Independent, q = 0.001, periods of 5 ms and up": (5, 4, 20, 32, 64),
-    "Independent, q = 0.001, period kept at 10 ms": (10, 4, 40, 52, 104),
-    "Independent, q = 0.0001, periods of 5 ms and up": (5, 3, 15, 27, 54),
-    "Pauses once a second, mean 2 ms": (5, 7, 35, 47, 94),
-    "Pauses once a second, mean 3 ms": (2, 26, 52, 64, 128),
+    "Independent, q = 0.001, periods of 5 ms and up": (5, 4, 20, 32, 464),
+    "Independent, q = 0.001, period kept at 10 ms": (10, 4, 40, 52, 504),
+    "Independent, q = 0.0001, periods of 5 ms and up": (5, 3, 15, 27, 454),
+    "Pauses once a second, mean 2 ms": (5, 7, 35, 47, 494),
+    "Pauses once a second, mean 3 ms": (2, 26, 52, 64, 528),
     # With 2 ms periods allowed the planner beats the spec's 5 ms rows.
-    "Independent, q = 0.001": (2, 4, 8, 20, 40),
-    "Independent, q = 0.0001": (2, 3, 6, 18, 36),
+    "Independent, q = 0.001": (2, 4, 8, 20, 440),
+    "Independent, q = 0.0001": (2, 3, 6, 18, 436),
 }
 
 
@@ -147,3 +152,16 @@ def test_the_route_answers_and_refuses_bad_input():
     assert client.get("/api/heartbeat?histogram=nonsense").status_code == 422
     assert client.get("/api/heartbeat?window_mode=sometimes").status_code == 422
     assert math.isfinite(client.get("/api/heartbeat?q=0.5").json()["chosen"]["falseStopsPerYear"])
+
+
+def test_stopping_time_moves_the_distance_and_never_the_chosen_window():
+    for model in (INDEPENDENT, PAUSES, EMPIRICAL):
+        at_rest = heartbeat_response(model=model, stopping_ms=0)
+        braking = heartbeat_response(model=model, stopping_ms=500)
+        key = lambda e: (e.period_ms, e.beats, e.window_ms, e.stop_latency_ms)
+        assert [key(e) for e in at_rest.plan] == [key(e) for e in braking.plan]
+        assert [key(r.pick) for r in at_rest.table] == [key(r.pick) for r in braking.table]
+        assert braking.chosen.distance_mm - at_rest.chosen.distance_mm == 1_000
+    client = TestClient(app)
+    assert client.get("/api/heartbeat?stopping_ms=0").json()["today"]["distanceMm"] == 84
+    assert client.get("/api/heartbeat?stopping_ms=-1").status_code == 422

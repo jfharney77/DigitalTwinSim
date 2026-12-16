@@ -242,3 +242,34 @@ class LeverRequest(CamelModel):
     second_life_years: float = Field(default=3, ge=0, le=8)
     feedstock_yield: float = Field(default=0.543, ge=0, le=1)
     level: int = Field(default=3, ge=1, le=5)
+
+
+class MaterialRow(CamelModel):
+    """One material of the cohort (TI-047). Grams are exact integers and
+    ``reused + reclaimed + lost == input``."""
+
+    id: str
+    label: str
+    input_grams: int
+    reused_grams: int
+    reclaimed_grams: int
+    lost_grams: int
+    yield_percent: float  # of the reclaimed stream only
+    recovery_percent: float  # reused and reclaimed, of the input
+    critical: bool
+    mass_basis: str  # "estimate" or a source URL
+    yield_basis: str  # "estimate" or a source URL
+
+
+class MaterialLedger(CamelModel):
+    cohort_grams: int
+    reused_grams: int
+    reclaimed_grams: int
+    lost_grams: int
+    mass_rate_percent: float
+    lowest_critical_id: str
+    lowest_critical_percent: float
+    rows: list[MaterialRow]
+    notes: list[str]
+    source_label: str
+    source_url: str

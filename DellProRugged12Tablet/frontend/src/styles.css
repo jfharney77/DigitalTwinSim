@@ -600,3 +600,107 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- Turn it out of the sun (trace page, sun step) --------------------- */
+.sun-tilt {
+  margin: 16px 0;
+  max-width: 660px;
+}
+.sun-tilt h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.sun-tilt p {
+  margin: 6px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dell-text);
+}
+.sun-tilt .sun-note {
+  color: var(--dell-muted);
+  font-size: 13px;
+}
+.sun-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.app.dell .sun-row button[aria-pressed="true"] {
+  background: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.sun-svg {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.sun-svg text {
+  font-size: 13px;
+  fill: var(--dell-text);
+}
+.sun-svg .sun-muted {
+  fill: var(--dell-muted);
+}
+.sun-ray {
+  stroke: #c98700;
+  stroke-width: 2;
+}
+.sun-ray.missed {
+  opacity: 0.35;
+  stroke-dasharray: 5 5;
+}
+.sun-tablet {
+  stroke: var(--dell-text);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.sun-guide {
+  stroke: var(--dell-muted);
+  stroke-width: 1.5;
+  fill: none;
+}
+.sun-release {
+  stroke: var(--dell-blue);
+  stroke-width: 4;
+}
+.sun-handle {
+  fill: var(--dell-blue);
+}
+.sun-flow-sun {
+  stroke: #c98700;
+  fill: #c98700;
+}
+.sun-flow-cpu {
+  stroke: var(--dell-blue);
+  fill: var(--dell-blue);
+}
+.sun-flow-screen {
+  stroke: #6e6e6e;
+  fill: #6e6e6e;
+}
+.sun-slider {
+  position: relative;
+  padding-bottom: 20px;
+}
+.sun-slider input {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+.sun-tick {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--dell-blue);
+  white-space: nowrap;
+}
+.sun-tick::before {
+  content: "\25B2  ";
+}
+.sun-tilt .sun-over {
+  font-weight: 700;
+}

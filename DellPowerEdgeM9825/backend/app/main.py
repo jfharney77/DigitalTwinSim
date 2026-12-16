@@ -3,6 +3,8 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from fastapi import Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -11,11 +13,15 @@ from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
 from .margins import NOTES, limit_rows, shelf_loss_rows, socket_sweep
+from .packing import NOTES as PACKING_NOTES, packing
 from .models import (
     CatalogCategory,
     MarginRequest,
     MarginResponse,
     MarginsPage,
+    PackingPage,
+    PackingRequest,
+    PackingResponse,
     PowerOnResponse,
     RackAnatomy,
     UseCase,
@@ -67,6 +73,22 @@ def get_margins(level: int = Level) -> MarginsPage:
 def post_margins(request: MarginRequest) -> MarginResponse:
     """The same rows at the reader's slider settings. Numbers only."""
     return limit_rows(request.socket_watts, request.flow_lpm, request.shelves_on)
+
+
+@app.get("/api/packing", response_model=PackingPage)
+def get_packing(
+    busy: float = Query(0.5, ge=0, le=1), level: int = Level
+) -> PackingPage:
+    """What the rack draws with this share of it busy, spread, packed or packed
+    with the rest off (``packing.py``)."""
+    return leveled(PackingPage(current=packing(busy), notes=PACKING_NOTES), level)
+
+
+@app.post("/api/packing", response_model=PackingResponse)
+def post_packing(request: PackingRequest) -> PackingResponse:
+    """The same rows at the reader's slider setting. Numbers only; a POST so
+    that a static build can answer any setting with the real code."""
+    return packing(request.busy)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

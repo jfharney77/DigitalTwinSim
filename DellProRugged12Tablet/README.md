@@ -6,6 +6,15 @@ The one idea: **a device sealed against dust and water jets sheds every watt thr
 
 Family: client. Trace endpoint: `GET /api/shift` (`?scenario=screen-first` is the default, `?scenario=clock-first` the other policy; `GET /api/scenarios` lists both). Tour signature step: `the-sun-takes-a-share`. The physics is worked by hand in [`MODEL.md`](MODEL.md).
 
+## Turn it out of the sun
+
+On the trace page's sun stretch a side view lets the reader tilt the tablet (drag, slider with 5-degree arrow keys, or buttons). `GET /api/sun?angle=0..80&policy=&direct=` re-settles that stretch with `direct x cos(angle)` W/m² on the face; `GET /api/shift` is unchanged.
+
+- In clear sun (1,000 W/m², the default) the trace's 500 W/m² is the face **60 degrees** off square-on. Both floors hold the shell from about 52 degrees; the skin limit releases at about **65 degrees**, 5 more than the trace holds it. Square-on the shell is 53.6 °C, reported as over the limit.
+- With a 500 W/m² sun met square-on (the trace's figure read the other way) the release is at about **32 degrees**. The trace fixes only the watts on the face, so which of the two readings applies depends on the sun, and the UI offers both.
+
+Only direct sun is modelled. Sky light and ground reflection do not fall with the cosine, so the real release angle is larger. Lux and face absorptance are held fixed against tilt; real glass reflects more at grazing incidence (so it would absorb less there) and tilting changes the glare. The slider stops at 80 degrees. The absorptance, sun strength, convection and 48 °C limit are estimates, so the angles are too.
+
 ## Start it
 
 ```bash
@@ -25,6 +34,7 @@ Each is a test in `backend/tests/`, recomputed from the trace's own numbers.
 - **In direct sun the skin binds under both policies**, the sun puts tens of watts on the face (more than the processor asks for), and the two policies give up different things: screen-first keeps a readable screen and cuts watts (never below Intel's 8 W minimum assured power), clock-first keeps the watts and the screen is no longer readable. Both spend the same shell budget.
 - **The hero number is recomputed**: processor watts in the sun equal what the shell sheds at the skin limit less the sun, the platform and the backlight.
 - **The junction never binds** on the default workload; the die is the shell plus 2 K/W times the processor's watts.
+- **The tilt:** the release angle is found by bisection (31.8 degrees at 500 W/m², 64.8 at 1,000); there nothing is given up under either policy; cos 60 at 1,000 equals 0 degrees at 500; tilting away never heats the shell.
 - **`MODEL.md`'s hand-computed steady state** (shade: 16.19 W gives 30.07 °C) matches the engine to 0.1 °C.
 - **Every constant names a source**, and the ones not marked estimated name dell.com, intel.com, CODATA or a computation.
 - The shared trace, tour, leveling and viz invariants, and a pinned digest of every route.
@@ -47,7 +57,7 @@ Read on 2026-12-10; `sources.json` records how each page was read.
 
 - The spec assumed the cooling might be fanless. ServeTheHome reports a sealed blower, so the twin keeps the surface-budget model and folds the blower into the effective convection coefficient; it does not model an external air channel, because no source describes one.
 - The spec named the directory `DellProRugged12Tablet`; kept.
-- The sun is 500 W/m² on the face as held, not the ~1,000 W/m² of square-on clear sun: at 1,000 W/m² and 35 °C the twin's shell is past the 48 °C limit from sunlight alone, before anything is switched on. That is a real finding about sealed devices in full sun, kept out of the default trace because no policy can answer it.
+- The sun is 500 W/m² on the face as held, not the ~1,000 W/m² of square-on clear sun: at 1,000 W/m² and 35 °C the twin's shell is past the 48 °C limit from sunlight alone, before anything is switched on. That is a real finding about sealed devices in full sun, kept out of the default trace because no policy can answer it (the tilt control shows it).
 - No labs or Explain entries yet; scenarios are the two policies.
 - The secondary battery is in the default shift (71.2 Wh): its capacity is on Dell's page and its hot-swap in both reviews.
 

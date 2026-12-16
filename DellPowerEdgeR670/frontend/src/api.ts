@@ -2,6 +2,8 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   LaneResponse,
+  LaneState,
+  Placement,
   ServerAnatomy,
   UseCase,
 } from "./types";
@@ -26,6 +28,20 @@ export async function fetchAnatomy(): Promise<ServerAnatomy> {
 export async function fetchLanes(): Promise<LaneResponse> {
   const r = await apiFetch(url("/lanes"));
   if (!r.ok) throw new Error(`lanes ${r.status}`);
+  return r.json();
+}
+
+// The same hardware under another data placement: numbers only, no prose.
+// Drive counts and processors are left at the order's defaults (20 + 2, two).
+export async function fetchPlacement(
+  riser: "rc5" | "rc6",
+  nics: number,
+  placement: Placement,
+): Promise<LaneState> {
+  const r = await apiFetch(
+    `${BASE}/order?riser=${riser}&nics=${nics}&placement=${placement}`,
+  );
+  if (!r.ok) throw new Error(`order ${r.status}`);
   return r.json();
 }
 

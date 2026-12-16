@@ -58,6 +58,25 @@
       }
     },
     {
+      "hash": "#pattern=split-4-4",
+      "name": "split-4-4",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".split-caption",
+        ".split-table"
+      ],
+      "text": [
+        "12 of 28 links carry a job, 16 idle",
+        "460.8 GB/s"
+      ],
+      "play": {
+        "click": "button:text-is('2+2+2+2')",
+        "watch": ".split-caption",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=7",
       "name": "step-7",
       "svg": true,

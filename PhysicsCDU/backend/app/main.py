@@ -20,6 +20,7 @@ from .constants import (
     ECONOMIZER_CONSTANTS,
     INVENTORY_CONSTANTS,
     MANIFOLD_CONSTANTS,
+    STRAINER_CONSTANTS,
 )
 from .engine import simulate
 from .labs import LABS, LABS_BY_ID, grade_scenario
@@ -153,6 +154,12 @@ def get_manifold() -> dict[str, object]:
             "threePumpsPowerLaw": round(3 ** C("pump_parallel_exponent"), 3),
         },
     }
+
+
+@app.get("/api/strainer")
+def get_strainer() -> dict[str, object]:
+    """The strainer model's constants (TI-045), each with its source."""
+    return {"constants": _dump(STRAINER_CONSTANTS)}
 
 
 @app.get("/api/economizer/stations")

@@ -9,7 +9,9 @@ import {
   KNEE_SAMPLES,
   ceilingGhostK,
   clampBinds,
+  fmtIops,
   ghostCurve,
+  littleLine,
   kneeAxes,
   kneeCaption,
   kneeCurve,
@@ -200,4 +202,31 @@ test("a tail factor scales the curve, so a p99 curve can share the band", () => 
   const tail = kneeCurve(s, 1000, KNEE_SAMPLES, 3);
   assert.equal(mean.length, tail.length);
   mean.forEach((p, i) => near(tail[i].ms, p.ms * 3, 1e-12));
+});
+
+test("closed loop: the line N / latency passes through the dot, on a log x axis", () => {
+  const trace = FX["one-thread-commit-log"];
+  const axes = kneeAxes(trace)!;
+  assert.ok(axes.xMinK! > 0 && axes.xMinK! < trace[0].iopsDemandK);
+  for (const s of [trace[0], trace[30]]) {
+    const line = littleLine(s, axes);
+    assert.ok(line.length > 1);
+    for (const p of line) near(p.dK * p.ms, s.littlesN!, 1e-6);
+    // The dot satisfies both the line and the curve.
+    near(s.iopsDemandK * s.latencyMs, s.littlesN!, 1e-3);
+    near(kneeLatency(kneeParams(s), s.iopsDemandK), s.latencyMs, 1e-4);
+  }
+  // One request a time sits well inside the axis, not on its left edge.
+  assert.ok(kneeX(trace[0].iopsDemandK, axes, 0, 100) > 5);
+  assert.equal(
+    kneeCaption(trace[0]),
+    "0.065 ms × 1/(1 − 0.00) + 1 ms = 1.065 ms · 1 in flight ÷ 1.065 ms = 939 IOPS",
+  );
+  assert.equal(fmtIops(60.03), "60k IOPS");
+});
+
+test("open loop: linear x, no Little line", () => {
+  const axes = kneeAxes(FAILOVER)!;
+  assert.equal(axes.xMinK, undefined);
+  assert.deepEqual(littleLine(FAILOVER[0], axes), []);
 });

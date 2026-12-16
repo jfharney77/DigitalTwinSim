@@ -10,6 +10,7 @@ import {
   cellsFor,
   ghostBar,
   idleUnits,
+  lostRects,
   queueBar,
   sizeOf,
   unfilledRects,
@@ -26,6 +27,8 @@ interface Step {
   deliveredUnits: number[];
   cfDeliveredUnits: number[];
   idleCapacityStrandedPercent: number;
+  clockFactor?: number;
+  lostUnits?: number[];
 }
 
 const FX = JSON.parse(
@@ -38,6 +41,7 @@ const FX = JSON.parse(
   bandRight: number[];
   default: Step[];
   uncontained: Step[];
+  power: Step[];
 };
 
 const SM = FX.smBlocks;
@@ -52,6 +56,8 @@ const marksOf = (s: Step): LaneMarks[] =>
     demand: s.demandUnits,
     delivered: s.deliveredUnits,
     cfDelivered: s.cfDeliveredUnits,
+    clockFactor: s.clockFactor,
+    lost: s.lostUnits,
   });
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -251,4 +257,26 @@ test("the aria sentence carries the spec's clause for instance 2", () => {
     wallSentence(marksOf(step("running"))),
     "instance 1 delivers 122 of 122 asked. instance 2 delivers 150 of 150 asked. instance 3 delivers 140 of 140 asked. instance 4 delivers 28 of 28 asked",
   );
+});
+
+test("the power cap: each lane's lost share is drawn, and none of it counts as idle", () => {
+  const s = step("capped", FX.power);
+  const marks = marksOf(s);
+  marks.forEach((m, i) => {
+    near(units(i, sum(m.lostCells.map((c) => c.w))), s.lostUnits![i]);
+    // Delivered plus lost is the instance's whole size here, with no gap.
+    near(units(i, sum(m.filled.map((c) => c.w)) + sum(m.lostCells.map((c) => c.w))), FX.sizes[i]);
+    assert.deepEqual(m.hatched, []);
+    assert.equal(m.queue, null);
+  });
+  const said = wallSentence(marks);
+  assert.ok(said.includes("instance 4 delivers 87.5 of 100 asked; 12.5 lost to the GPU's power cap"), said);
+  assert.ok(!said.includes("queued") && !said.includes("idle"), said);
+});
+
+test("nothing is lost on any step where the clock is full", () => {
+  for (const s of [...FX.default, ...FX.uncontained, ...FX.power.filter((x) => x.clockFactor === 1)]) {
+    for (const m of marksOf(s)) assert.deepEqual(m.lostCells, []);
+  }
+  assert.deepEqual(lostRects(SM[0], 200, 0, 200), []);
 });

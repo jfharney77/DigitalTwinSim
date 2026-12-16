@@ -220,3 +220,22 @@ sampled times.
 
 The clock strip draws the spans each mode row now carries (`spansMs`). The
 trace and every figure in it are unchanged.
+
+## Display ceiling scenario (TI-030), read 2026-12-12
+
+NVIDIA, "How To Reduce Lag: A Guide To Better System Latency" (Seth Schneider,
+October 1, 2020),
+https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide/,
+fetched with curl and read as text:
+
+> For G-SYNC gamers who don't want to tear, keeping VSYNC ON while using
+> NVIDIA Reflex or NVIDIA Ultra Low Latency Mode, will automatically cap the
+> framerate below the refresh rate, preventing VSYNC backpressure, eliminating
+> tearing, and keeping latency low if you become GPU bound below the refresh
+> rate of your display. Do note, however, that this method will result in
+> slightly higher latency than just letting your FPS run uncapped with NVIDIA
+> Reflex enabled.
+
+The guide gives no cap value. 224 at 240 Hz and the formula behind it are
+community figures, seen only in secondary search results, and are labelled an
+estimate on the page.

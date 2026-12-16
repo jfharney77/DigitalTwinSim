@@ -117,6 +117,12 @@ CONSTANTS: dict[str, Constant] = {
         estimated=True,
         blurb="Coolant flow one tray wants at full power.",
     ),
+    "restricted_flow_fraction": Constant(
+        value=0.2, unit="fraction of a clear tray's equal share",
+        source="estimate — how much flow a pinched quick disconnect or fouled cold plate still passes",
+        estimated=True,
+        blurb="Flow a restricted tray still gets; the other trays share the rest.",
+    ),
     "coolant_tau": Constant(
         value=60, unit="s", source="estimate — loop water volume / flow",
         estimated=True,

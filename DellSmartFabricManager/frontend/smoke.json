@@ -123,6 +123,38 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=hand-fix-at-night&policy=flag&step=6",
+      "name": "hand-fix-flag-push",
+      "svg": true,
+      "visible": [
+        ".drift-table",
+        ".drift-row",
+        ".link-shut",
+        ".policy-picker"
+      ],
+      "text": [
+        "Five switches are pushed; leaf 2 is held",
+        "held back by the flag"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=hand-fix-at-night&policy=overwrite&phase=push",
+      "name": "hand-fix-overwrite-push",
+      "svg": true,
+      "visible": [
+        ".drift-table"
+      ],
+      "text": [
+        "The push removes the typed line",
+        "removed by the push"
+      ]
     }
   ]
 }

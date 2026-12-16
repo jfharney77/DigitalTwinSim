@@ -546,7 +546,9 @@ export function App() {
           <div className="mini footnote">
             What we don't model: real hashing or chunk boundaries (novelty
             is closed-form from change rate and entropy), compression-region
-            layout, replication, Cloud Tier, or restore paths. Ingest follows
+            layout, replication or Cloud Tier. Restore hours are modelled,
+            not Dell's: one read per container, no read-ahead or
+            defragmentation, and no network or client limit. Ingest follows
             the published Summary Vector and locality-cache design (FAST
             2008) with no cleaning defragmentation, so it is an upper bound on
             fragmentation; Data Domain's real cache and prefetch policies are

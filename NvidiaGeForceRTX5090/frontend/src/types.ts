@@ -71,7 +71,10 @@ export type PowerPhase =
   | "ramp"
   | "full"
   | "sustained"
-  | "done";
+  | "done"
+  | "peak"
+  | "trip"
+  | "ride";
 
 export interface PowerState {
   step: number;
@@ -81,6 +84,15 @@ export interface PowerState {
   cardPowersOn?: boolean;
   demandWatts?: number;
   ignoredAboveLimitWatts?: number;
+  // Supply scenarios only (psu-rides-through, psu-trip).
+  systemWatts?: number | null;
+  supplyAllowedWatts?: number | null;
+  peakDurationMicros?: number;
+  connectorSustainedWatts?: number;
+  connectorRmsAmps?: number;
+  instantWattsAboveLimit?: number;
+  supplyTripped?: boolean;
+  restartNeeded?: boolean;
   phase: PowerPhase;
   label: string;
   description: string;
@@ -141,6 +153,27 @@ export interface SharingRow {
   visibleToTheCard: boolean;
 }
 
+export interface PsuSupply {
+  id: string;
+  name: string;
+  ratedWatts: number;
+  allowedAtPeakWatts: number;
+  overCurrentWatts: number;
+  basis: string;
+}
+
+// One supply rating against the 1 ms peak (backend/app/psu.py).
+export interface PsuRow {
+  ratedWatts: number;
+  averageOverRating: boolean;
+  atxAllowedWatts: number;
+  atxTrips: boolean;
+  olderAllowedWatts: number;
+  olderTrips: boolean;
+  olderTripsOnLongPeak: boolean;
+  fitted: boolean;
+}
+
 // One trace the twin can play (GET /api/scenarios).
 export interface ScenarioInfo {
   id: string;
@@ -159,6 +192,10 @@ export interface PowerResponse {
   viz?: Viz | null;
   senseTable: SenseRow[];
   sharing: SharingRow[];
+  // Present only on a supply scenario's response.
+  supply?: PsuSupply;
+  psuTable?: PsuRow[];
+  psuNote?: string;
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

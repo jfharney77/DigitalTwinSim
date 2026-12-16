@@ -23,6 +23,14 @@
       "text": ["Fallback: 120 Hz at 8 bits, with 0.4% to spare", "25.82 Gb/s"]
     },
     {
+      "hash": "#chroma",
+      "name": "chroma",
+      "svg": true,
+      "visible": [".chroma-received", ".chroma-link"],
+      "text": ["What 4:2:2 costs", "Sunset gradient", "82 per inch"],
+      "play": { "click": "button:text-is('Sunset gradient')", "watch": ".chroma-takeaway", "times": 1 }
+    },
+    {
       "hash": "#step=9",
       "name": "hdmi",
       "svg": true,

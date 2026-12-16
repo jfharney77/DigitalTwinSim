@@ -16,6 +16,7 @@ from pathlib import Path
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.readtail import readtail
+from app.reclaim import reclaim_table
 from app.rebalance import plan
 
 FIXTURE = (
@@ -41,7 +42,9 @@ def build() -> dict:
             # DCI-124: the rebalance chart's rows and curves.
             "rebalance": plan().model_dump(by_alias=True),
             # DCI-138: the read-tail panel's grid.
-            "readtail": readtail().model_dump(by_alias=True)}
+            "readtail": readtail().model_dump(by_alias=True),
+            # TI-130: the reclaim card's rows.
+            "reclaim": reclaim_table().model_dump(by_alias=True)}
 
 
 def _text(data: dict) -> str:

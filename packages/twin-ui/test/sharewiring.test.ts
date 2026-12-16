@@ -29,7 +29,7 @@ test("there are seventeen scenario apps, each mounting the tools and the hook", 
     const src = readFileSync(new URL(`${app}/frontend/src/App.tsx`, REPO), "utf8");
     assert.match(src, /import \{ RunTools, useSharedRun \} from "@twinsim\/twin-ui";/, app);
     assert.ok(src.includes(`twin="${app}"`), `${app}: RunTools twin name`);
-    assert.match(src, /scenario=\{scenario\}\s+trace=\{trace\}\s+cursor=\{cursor\}/, app);
+    assert.match(src, /scenario=\{scenario\}\s+trace=\{(trace|csvTrace)\}\s+cursor=\{cursor\}/, app);
     assert.match(src, /validate: simulate,/, `${app}: a link must go through the app's own simulate`);
   }
 });

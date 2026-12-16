@@ -600,3 +600,33 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* What the bigger adapter buys: extra seconds per run, on one shared scale.
+   Solid to the low estimate, pale on to the high one. */
+.value-row {
+  margin-top: 12px;
+}
+.value-title {
+  font-size: 13px;
+}
+.value-current .value-title {
+  font-weight: 700;
+}
+.value-track {
+  position: relative;
+  height: 6px;
+  margin: 3px 0 6px;
+  border-radius: 3px;
+  background: var(--dell-track);
+}
+.value-track span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 3px;
+  background: var(--dell-blue);
+}
+.value-track .value-high {
+  opacity: 0.4;
+}

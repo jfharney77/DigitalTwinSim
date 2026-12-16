@@ -132,5 +132,18 @@
   "citedIn": [
    "backend/app/margins.py"
   ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/dell/iDRAC-Redfish-Scripting/master/Redfish%20Python/GetSetPowerStateREDFISH.py",
+  "label": "Dell iDRAC-Redfish-Scripting: GetSetPowerStateREDFISH.py",
+  "publisher": "github.com/dell",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "The script uses the Redfish API to change a server's power state, posting ResetType to /redfish/v1/Systems/System.Embedded.1/Actions/ComputerSystem.Reset. It is about PowerEdge iDRAC generally and does not name the M9825."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
  }
 ]

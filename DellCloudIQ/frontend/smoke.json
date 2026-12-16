@@ -106,6 +106,39 @@
       }
     },
     {
+      "hash": "#alarms",
+      "name": "alarms",
+      "svg": true,
+      "visible": [
+        ".al-chart",
+        ".al-persist",
+        ".al-rho"
+      ],
+      "text": [
+        "What a plain threshold would flag",
+        "1,440,000 healthy samples a day",
+        "Dell does not publish"
+      ]
+    },
+    {
+      "hash": "#alarms/daily-cycle",
+      "name": "alarms-daily-cycle",
+      "svg": true,
+      "visible": [
+        ".al-chart",
+        ".al-cycle table"
+      ],
+      "text": [
+        "Flat, width from the noise",
+        "Follows the cycle"
+      ],
+      "play": {
+        "click": "button:text-is('Baseline that follows the cycle')",
+        "watch": ".al-marks",
+        "times": 1
+      }
+    },
+    {
       "hash": "#architecture",
       "name": "architecture",
       "svg": true,

@@ -1,5 +1,16 @@
 [
  {
+  "url": "https://developer.nvidia.com/blog/nvidia-contributes-nvidia-gb200-nvl72-designs-to-open-compute-project",
+  "label": null,
+  "publisher": "developer.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://developer.nvidia.com/blog/nvidia-gb200-nvl72-delivers-trillion-parameter-llm-training-and-real-time-inference/",
   "label": null,
   "publisher": "developer.nvidia.com",

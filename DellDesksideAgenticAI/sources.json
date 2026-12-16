@@ -72,6 +72,20 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/openshell/how-it-works/policies/schema.md",
+  "label": "NVIDIA OpenShell: policy schema (filesystem policy and Landlock)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "policy paths must be absolute without '..'; unlisted paths are inaccessible; Landlock enforces the rules; best_effort runs without them on failure and logs a high-severity finding"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/engine.py"
+  ]
+ },
+ {
   "url": "https://docs.nvidia.com/openshell/latest/",
   "label": "NVIDIA — OpenShell documentation (sandboxed agent runtime, declarative YAML policy, which policy domains change at runtime)",
   "publisher": "docs.nvidia.com",

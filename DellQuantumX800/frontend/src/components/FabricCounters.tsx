@@ -12,6 +12,14 @@ const PHASE_LABEL: Record<FabricPhase, string> = {
   sharp: "SHARP — switches computing",
   burst: "incast — senders waiting",
   steady: "steady state",
+  "sm-lost": "manager lost, traffic unchanged",
+  "link-down": "spine link down",
+  "local-repair": "switches repairing locally",
+  "port-waiting": "port waiting for a manager",
+  takeover: "standby taking over",
+  sweep: "new master sweeping",
+  repaired: "routes repaired",
+  stalled: "job hung, no manager",
 };
 
 export function FabricCounters({
@@ -67,6 +75,36 @@ export function FabricCounters({
         <span>sent without credit</span>
         <span>{state ? state.packetsSentWithoutCredit : 0}</span>
       </div>
+      {state?.managerUp !== undefined && (
+        <div data-failure-stats="">
+          <div className="stat">
+            <span>first manager</span>
+            <span>{state.managerUp ? "running" : "dead"}</span>
+          </div>
+          <div className="stat">
+            <span>standby manager</span>
+            <span>
+              {!state.standbyUp
+                ? "not installed"
+                : ["takeover", "sweep", "repaired"].includes(state.phase)
+                  ? "acting master"
+                  : "waiting"}
+            </span>
+          </div>
+          <div className="stat">
+            <span>flows stranded</span>
+            <span>{state.flowsStranded} of 12</span>
+          </div>
+          <div className="stat">
+            <span>flows detoured by switches</span>
+            <span>{state.flowsDetoured}</span>
+          </div>
+          <div className="stat">
+            <span>dead links</span>
+            <span>{state.deadLinks?.length ?? 0}</span>
+          </div>
+        </div>
+      )}
       <div className="stat">
         <span>elapsed (illustrative)</span>
         <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>

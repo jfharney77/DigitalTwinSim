@@ -65,6 +65,9 @@ export function RooflineChart({
     maxMultiplier: Math.max(1, ...multipliers),
     tilePoints: summary.tilePoints ?? null,
     tokenIntensities: decode ? decode.intensities : null,
+    link: summary.host
+      ? { bytesPerCycle: summary.host.bytesPerCycle, intensity: summary.host.intensity }
+      : null,
   };
   const f = frame(input);
   const roof = computeRoof(input);
@@ -102,6 +105,11 @@ export function RooflineChart({
 
   const xTicks = log2Ticks(f.xMin, f.xMax, 5);
   const yTicks = log2Ticks(f.yMin, f.yMax, 4);
+  // TI-001: the second sloped roof and the whole offload's dot on it.
+  const host = summary.host ?? null;
+  const hostP = host ? Math.min(roof, host.bytesPerCycle * host.intensity) : 0;
+  const hostX = host ? xPx(f, host.intensity) : 0;
+  const hostY = host ? yPx(f, hostP) : 0;
   const regimeWord = dotRegime === "memory" ? "memory-bound" : "compute-bound";
   const where =
     part === "slope" ? "on the sloped memory roof" : "on the flat compute roof";
@@ -126,6 +134,12 @@ export function RooflineChart({
       ? ` Other tile sizes: ${groups
           .map((g) => `${g.label} at ${g.intensity.toFixed(2)}`)
           .join(", ")}.`
+      : "") +
+    (host
+      ? ` A second sloped roof is the host link. With the operands on the host ` +
+        `the offload sits at ${host.intensity.toFixed(2)} MACs per link byte, ` +
+        `${host.regime === "link" ? "bound by the link" : "bound by the die"}; ` +
+        `the link roof meets the compute roof at ${host.ridgePoint.toFixed(1)}.`
       : "");
 
   // Labels sit under the roof, to the right of a dot on the slope and centred
@@ -203,6 +217,27 @@ export function RooflineChart({
             >
               scalar roof
             </text>
+          )}
+
+          {host && (
+            <>
+              <polyline
+                className="rf-link-roof"
+                points={roofPoints(f, host.bytesPerCycle, roof)}
+                data-ridge={host.ridgePoint}
+              />
+              <g className="rf-host-dot" data-i={host.intensity} data-regime={host.regime}>
+                <circle cx={hostX} cy={hostY} r={5} />
+              </g>
+              <text
+                className="rf-dot-label"
+                x={Math.min(hostX + 7, PLOT.right - 2)}
+                y={hostY + 11}
+                textAnchor="start"
+              >
+                with host
+              </text>
+            </>
           )}
 
           {/* the ridge: a tick through the bend, labelled above it */}
@@ -293,7 +328,10 @@ export function RooflineChart({
         {dotI.toFixed(2)} MACs per byte, {where}. The roof allows{" "}
         {fmt(dotP)} of {fmt(roof)} MACs per cycle there.
         {decode ? " The square marks the whole run." : ""}
-        {tensor ? " Dashed line: the scalar roof." : ""}
+        {tensor ? " Dashed grey line: the scalar roof." : ""}
+        {host
+          ? ` Dotted line: the host link. The whole offload has ${host.intensity.toFixed(2)} MACs per link byte.`
+          : ""}
       </figcaption>
     </figure>
   );

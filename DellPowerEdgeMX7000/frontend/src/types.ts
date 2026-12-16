@@ -68,7 +68,15 @@ export type ReplacePhase =
   | "deploy"
   | "fabric"
   | "boot"
-  | "steady";
+  | "steady"
+  // Scenario test-by-swapping only.
+  | "borrowed"
+  | "moved"
+  | "tested"
+  | "returned"
+  | "redeploy"
+  | "restored"
+  | "replacing";
 
 // What the sled in one slot is doing; each slot has its own value per step.
 export type SlotState =
@@ -103,6 +111,17 @@ export interface ReplaceState {
   fabricLogins: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Present only on the test-by-swapping trace.
+  sledInHand?: string | null;
+  volumesServed?: number[];
+  workloadsRunning?: number;
+  sledsWearingAnotherIdentity?: number;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
 }
 
 export interface ReplaceResponse {

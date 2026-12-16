@@ -440,6 +440,29 @@ CONSTANTS: dict[str, Constant] = {
               "constant power means rising current — why brownouts bite "
               "at load and pass unnoticed at idle.",
     ),
+    # --- The -48 V battery feed (TI-042) ----------------------------------
+    "dc_nominal_v": Constant(
+        value=48, unit="V",
+        source="Dell PowerEdge XR8000 spec sheet: 800, 1100 and 1400 W DC "
+               "supplies rated -48 to -60 V (read from a reseller's copy; "
+               "dell.com refused the download)",
+        estimated=False,
+        blurb="Nominal voltage of the cell site's DC bus.",
+    ),
+    "dc_psu_min_v": Constant(
+        value=40, unit="V",
+        source="estimate — assumed dropout; Dell's is not in anything read. "
+               "Another maker's 800 W unit (Bel PET800-12-074xD) lists "
+               "-40 to -72 V in operation and turn-off at -37 to -41 V",
+        estimated=True,
+        blurb="Supply input voltage at or below which the DC supply drops out.",
+    ),
+    "dc_disconnect_v": Constant(
+        value=42, unit="V",
+        source="estimate — a low-voltage disconnect setting; sites choose it",
+        estimated=True,
+        blurb="Battery voltage at which the site's low-voltage disconnect opens.",
+    ),
     "brownout_deep_cutoff_pct": Constant(
         value=60, unit="% of nominal",
         source="estimate — below wide-input ride-through", estimated=True,
@@ -487,3 +510,13 @@ PSU_CURVE_SOURCE = "estimate — Titanium-class approximation"
 def value(name: str) -> float:
     """Shorthand the engine uses; keeps call sites terse."""
     return CONSTANTS[name].value
+
+# TI-042: battery voltage against charge left, (%, V), at the battery's own
+# terminals. An estimate with the flat middle and steep end of a 48 V string.
+# It ignores current, temperature and age; PhysicsRackPower models a battery
+# in detail (DCI-093) and this deliberately does not.
+BATTERY_DISCHARGE_CURVE: list[tuple[float, float]] = [
+    (0, 40.0), (2, 42.0), (5, 43.5), (10, 45.0), (20, 46.5), (30, 47.5),
+    (50, 49.0), (80, 50.0), (100, 51.0),
+]
+BATTERY_CURVE_SOURCE = "estimate — simple 48 V discharge curve, load-independent"

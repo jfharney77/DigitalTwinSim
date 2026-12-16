@@ -17,6 +17,8 @@ average of package power with time constant tau) and the heatsink temperature
 * ``(Tj_max - T_h) / R_jc`` (``thermal``: the junction held at its limit; the
   die's own time constant is milliseconds against the heatsink's minutes),
 * rail amps x volts x regulator efficiency (``rail``),
+* what the power supply's total leaves the package, when a box passes it
+  (``supply``; off by default),
 
 and the sample names which one binds. Both states are advanced with their
 exact exponential solution for a power held over the step.
@@ -58,11 +60,11 @@ __all__ = [
 
 #: Which limiter set the watts. ``demand`` means none did: the work asked for
 #: less than every limit.
-Binding = Literal["demand", "turbo", "budget", "thermal", "rail"]
+Binding = Literal["demand", "turbo", "budget", "thermal", "rail", "supply"]
 
 #: When two limits are equal the earlier name wins, so a box with PL1 = PL2
 #: reads "turbo" and never "budget".
-_PRIORITY: tuple[Binding, ...] = ("demand", "turbo", "rail", "budget", "thermal")
+_PRIORITY: tuple[Binding, ...] = ("demand", "turbo", "rail", "supply", "budget", "thermal")
 
 
 class TurboParams(CamelModel):
@@ -176,8 +178,11 @@ def cooler_watts(box: BoxThermal) -> float:
     return max(0.0, (box.tj_max_c - box.inlet_c) / (box.r_jc_k_per_w + box.r_ha_k_per_w))
 
 
-def sustained_watts(params: TurboParams, box: BoxThermal, rail: Rail | None = None) -> float:
+def sustained_watts(params: TurboParams, box: BoxThermal, rail: Rail | None = None,
+                    supply_w: float | None = None) -> float:
     limits = [params.pl1_w, params.pl2_w, cooler_watts(box)]
+    if supply_w is not None:
+        limits.append(supply_w)
     if rail is not None:
         limits.append(rail.cap_w)
     return min(limits)
@@ -217,6 +222,7 @@ def simulate_turbo(
     rail: Rail | None = None,
     start_average_w: float | None = None,
     start_heatsink_c: float | None = None,
+    supply_w: float | None = None,
 ) -> list[TurboSample]:
     """One sample every ``dt`` from 0 to ``duration_s``. Each sample is the
     state at that instant and the power drawn over the step that follows."""
@@ -232,6 +238,7 @@ def simulate_turbo(
             "demand": _demand_at(demand, t),
             "turbo": params.pl2_w,
             "rail": rail_cap,
+            "supply": math.inf if supply_w is None else supply_w,
             "budget": params.pl1_w if average >= params.pl1_w - 1e-9 else params.pl2_w,
             "thermal": max(0.0, (box.tj_max_c - heatsink) / box.r_jc_k_per_w),
         }
@@ -307,11 +314,12 @@ def run_profile(
     every_s: int = 2,
     dt: float = 0.05,
     demand: Demand = None,
+    supply_w: float | None = None,
 ) -> TurboProfile:
     """Simulate one run from idle (all-core unless ``demand`` says otherwise)
     and thin it for a chart. ``changes``
     keeps the exact instants at which the binding limiter moved."""
-    samples = simulate_turbo(params, box, demand, dt, duration_s=duration_s, rail=rail)
+    samples = simulate_turbo(params, box, demand, dt, duration_s=duration_s, rail=rail, supply_w=supply_w)
     changes = [samples[0]] + [b for a, b in zip(samples, samples[1:]) if a.binding != b.binding]
     stride = int(round(every_s / dt))
     keep = {i for i in range(0, len(samples), stride)}
@@ -320,7 +328,7 @@ def run_profile(
     return TurboProfile(
         id=id, label=label, note=note, pl1_w=params.pl1_w, pl2_w=params.pl2_w,
         rail_cap_w=None if rail is None else round(rail.cap_w, 1),
-        sustained_w=round(sustained_watts(params, box, rail), 1),
+        sustained_w=round(sustained_watts(params, box, rail, supply_w), 1),
         changes=[_rounded(c) for c in changes],
         samples=[_rounded(s) for s in thinned],
         parameters=parameters,

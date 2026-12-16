@@ -51,6 +51,20 @@
       ]
     },
     {
+      "hash": "#build=6521P/e3s-8/std/extended/A3/64/0/2",
+      "name": "build-warm-supported",
+      "svg": true,
+      "visible": [".rule-check"],
+      "text": ["including A3's conditions", "0 W to spare under 225 W"]
+    },
+    {
+      "hash": "#build=6521P/e3s-8/std/extended/A3/256/0/2",
+      "name": "build-warm-memory",
+      "svg": true,
+      "visible": [".rule-check"],
+      "text": ["This build has 256 GB RDIMMs", "not supported"]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

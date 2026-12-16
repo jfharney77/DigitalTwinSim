@@ -3,6 +3,8 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -10,9 +12,17 @@ from .anatomy import ANATOMY, PAIR_INTRO, PAIR_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import ARITHMETIC, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, FabricAnatomy, FabricResponse, UseCase
+from .models import (
+    CatalogCategory,
+    FabricAnatomy,
+    FabricResponse,
+    PairScenarioResponse,
+    ScenarioInfo,
+    UseCase,
+)
+from .scenarios import SCENARIOS, SIMULATE, UPGRADE_ID, build_choices
 from .tour import TOUR_RESPONSE
-from .viz import VIZ
+from .viz import SCENARIO_VIZ, VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -26,18 +36,47 @@ def get_anatomy(level: int = Level) -> FabricAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/pair", response_model=FabricResponse)
-def get_pair(level: int = Level) -> FabricResponse:
-    return leveled(
-        FabricResponse(
-            trace=simulate(),
-            viz=VIZ,
-            arithmetic=ARITHMETIC,
-            intro_title=PAIR_INTRO_TITLE,
-            intro=PAIR_INTRO,
-        ),
-        level,
+@app.get("/api/pair", response_model=FabricResponse | PairScenarioResponse)
+def get_pair(
+    level: int = Level, scenario: str = UPGRADE_ID
+) -> FabricResponse | PairScenarioResponse:
+    """The trace. With no ``scenario`` (or ``upgrade``) this is the upgrade
+    trace exactly as before; the failure traces carry the extra link fields."""
+    if scenario == UPGRADE_ID:
+        return leveled(
+            FabricResponse(
+                trace=simulate(),
+                viz=VIZ,
+                arithmetic=ARITHMETIC,
+                intro_title=PAIR_INTRO_TITLE,
+                intro=PAIR_INTRO,
+            ),
+            level,
+        )
+    if scenario in SIMULATE:
+        info = next(s for s in SCENARIOS if s.id == scenario)
+        return leveled(
+            PairScenarioResponse(
+                scenario=info,
+                trace=SIMULATE[scenario](),
+                viz=SCENARIO_VIZ,
+                arithmetic=ARITHMETIC,
+                intro_title=info.name,
+                intro=info.summary,
+                builds=build_choices(),
+            ),
+            level,
+        )
+    raise HTTPException(
+        status_code=404,
+        detail=f"unknown scenario {scenario!r}; see /api/scenarios",
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play: the upgrade and the two failures."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

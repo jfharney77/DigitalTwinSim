@@ -134,7 +134,7 @@ export function DayCounters({
             ? ` The limit of ${pairingLimit} paired devices is Dell's figure.`
             : ""}{" "}
           Which host wins is this twin's own rule, because Dell does not
-          publish one. Times are illustrative, and the twin models no battery.
+          publish one. Times are illustrative, and the trace models no battery.
         </div>
       </div>
       {arbitration.length > 0 && (

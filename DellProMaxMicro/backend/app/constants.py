@@ -64,6 +64,15 @@ R_GPU_K_PER_W = Constant(0.8, "K/W", "estimate", True)
 GPU_LIMIT_C = Constant(87.0, "°C", "estimate; a typical GPU slowdown temperature", True)
 
 
+# --- Turning watts into seconds -------------------------------------------------
+#: A chip's work rate is taken as (watts / reference) ** exponent. The low end
+#: is voltage and frequency scaling (power about the cube of speed); the high
+#: end, speed proportional to watts, is an upper bound. A measured curve for
+#: either chip would replace both.
+TIME_EXPONENT_LOW = Constant(1.0 / 3.0, "1", "estimate; cube-law voltage and frequency scaling, no measured curve read for either chip", True)
+TIME_EXPONENT_HIGH = Constant(1.0, "1", "estimate; upper bound, speed proportional to watts", True)
+
+
 def volume_l() -> float:
     """206 x 79.3 x 178 mm in litres."""
     return HEIGHT_MM.value * WIDTH_MM.value * DEPTH_MM.value / 1e6

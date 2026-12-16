@@ -92,6 +92,22 @@ Hand checks in the tests: interleaved `40 x 3 / 0.75 = 160`; NUMA-aware `40 x 3 
 
 Not captured: the real link topology (the model assumes an equal path between every pair), coherency traffic on the links, the gap between a bus rate and measured bandwidth, latency rising under load, sub-NUMA clustering, and any access pattern that is not uniform over the remote sockets. `simulate()` takes no scenario input; the pure functions take the socket count, shared fraction, ratio and capacities as arguments and are tested over their range.
 
+## Memory mirroring is not offered (TI-114, not built)
+
+`twin_improvements_2026-12/TI-114` asked for a planner showing full memory mirroring halving 16 TB to 8 TB, so that the 12 TB database no longer fits. Its first step says to stop if this server does not offer mirroring. Read on 2026-12-12, it does not, so there is no `protection.py`, no `/api/protection` route and no card, and the trace is unchanged.
+
+- The manual's [memory settings page](https://www.dell.com/support/manuals/en-us/poweredge-r960/per960_ism_pub/memory-settings?guid=guid-a00c86b4-1194-430a-8de6-0d5f19118c1f&lang=en-us) describes three values of Memory Operating Mode: Optimizer Mode, Dell Fault Resilient Mode and Dell NUMA Fault Resilient Mode. The word "mirror" does not appear on it. The page was read through a fetch tool that summarises.
+- A reseller-hosted [copy of Dell's Technical Guide](https://cdn.shopify.com/s/files/1/0248/8539/5502/files/Dell_PowerEdge_R960_Technical_Guide.pdf) was searched as text for "mirror", "fault resilient" and "operating mode". Its memory chapter lists DIMM types and speeds and names no protection mode.
+- A generic Dell [article on BIOS memory modes](https://www.dell.com/support/kbdoc/en-us/000138771/poweredge-how-to-configure-the-memory-in-the-bios) is reported by a search summary to list a Mirror Mode among PowerEdge modes. The article itself returned HTTP 404, and nothing ties that list to the R960.
+
+What the settings page does offer is different from mirroring, and none of the halving arithmetic applies to it:
+
+- **Dell FRM and NUMA FRM** set aside a percentage of installed memory, chosen by the user, as a zone that select hypervisors use. The guidelines page limits it to eight or sixteen DIMMs per processor.
+- **ADDDC** maps out failing DRAMs. It applies to x4 DIMMs only and is on by default.
+- **DIMM Self Healing (PPR) on Uncorrectable Memory Error** is on by default.
+
+No page read here says which errors the server survives in any mode, so the twin makes no such claim. The same settings page says Node Interleaving is disabled and unsupported with four processors. That is a BIOS setting, not the database's page placement that the trace's `interleaved` steps compare.
+
 ## Not done
 
 - No photographs: none are licensed.

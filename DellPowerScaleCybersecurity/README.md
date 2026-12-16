@@ -70,6 +70,34 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
   `detector`); `POST /api/slow` recomputes the thresholds for an edited owner.
   Page `#slow`. Frontend unit tests: `npm test`.
 
+## The stolen administrator (TI-088)
+
+`GET /api/incident?scenario=stolen-admin&mpa=off|on` (page
+`#scenario=stolen-admin`, `&mpa=on`, `&phase=<name>`; `GET /api/scenarios`
+lists it) replays the fast attack by an account that can manage snapshots:
+`steady→intrusion→delete-snapshots→encrypt→signal→lockout→triage→restore`
+(`backend/app/admin.py`, pinned by `tests/test_admin.py`).
+
+| | MPA off (default) | MPA on |
+|---|---|---|
+| scheduled snapshot (6 h) | deleted before the first encrypted file | delete held for a second person |
+| protective snapshots | deleted after the share deny | survive (assumption below) |
+| restore | 640 from the vault copy (24 h old, estimate) | 480 scheduled + 160 protective, as the base |
+
+Read: Dell Info Hub, *Dell PowerScale OneFS: Secure Snapshots*. MPA guards
+deleting a snapshot **before its expiry date**; a snapshot without an expiry
+is deleted with no approval; in 9.12 secure snapshots come only from a
+schedule with an expiry, so the detector's on-demand protective snapshots are
+**not** covered; a SnapshotIQ lock can be removed without MPA.
+
+Assumed: no detector event for a snapshot delete; the stolen account is a
+named administrator that also reaches two shares; with MPA on, a second
+administrator sees the held request and disables the account before the
+script returns. Without that last one the protective snapshots could be
+deleted and all 640 would come from the scheduled snapshot
+(`admin.scheduledHoldsAll`). `vaultAgeHours` (6 to 168) changes the estimate.
+The default and slow-attacker answers are unchanged.
+
 ## Where the research changed the brief
 
 The brief offered two candidate ideas. This twin builds (a), per-account

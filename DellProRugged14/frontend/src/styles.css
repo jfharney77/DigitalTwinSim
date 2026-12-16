@@ -629,3 +629,81 @@ select:hover {
 .setup-notes tr.played td {
   font-weight: 700;
 }
+
+/* --- The spare pool (TI-023) --- */
+.pool-page {
+  grid-column: 1 / -1;
+  overflow: auto;
+}
+.app.dell .pool-page {
+  grid-row: 2 / -1;
+}
+.pool-grid {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .pool-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pool-inputs,
+.pool-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pool-scrub {
+  margin: 12px 0;
+}
+.pool-shelf {
+  max-width: 640px;
+  font-size: 10px;
+}
+.pool-shelf text {
+  fill: currentColor;
+}
+.pool-shelf .pool-row-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.pool-pack,
+.pool-slot {
+  fill: none;
+  stroke: currentColor;
+}
+.pool-slot {
+  stroke-dasharray: 4 3;
+  opacity: 0.6;
+}
+.pool-slot.dark {
+  stroke: var(--warn, #b3261e);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+.pool-fill {
+  fill: var(--accent);
+  opacity: 0.55;
+}
+.pool-fill.full {
+  opacity: 1;
+}
+.pool-verdict.pool-short {
+  border-left: 4px solid var(--dell-error);
+}
+.pool-table {
+  border-collapse: collapse;
+}
+.pool-table th,
+.pool-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 16px 4px 0;
+}
+.pool-table th {
+  font-weight: 600;
+}

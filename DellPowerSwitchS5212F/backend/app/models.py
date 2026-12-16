@@ -180,6 +180,44 @@ class FabricResponse(CamelModel):
     intro: str = ""
 
 
+class BufferPlan(CamelModel):
+    """One burst into one port. ``fill_time_ms`` is None when the buffer
+    never fills; every other time is an upper bound."""
+
+    receiver: str
+    servers: int
+    uplinks: int
+    burst_ms: float
+    ingress_gbps: int
+    egress_gbps: int
+    fill_time_ms: float | None
+    wanted_mb: float
+    parked_mb: float
+    dropped_mb: float
+    #: "never", "fits" or "drops": which of the response's verdicts applies.
+    outcome: str
+
+
+class BufferExample(CamelModel):
+    label: str
+    plan: BufferPlan
+
+
+class BufferVerdicts(CamelModel):
+    never: str
+    fits: str
+    drops: str
+
+
+class BufferResponse(CamelModel):
+    burst_ms: float
+    buffer_mb: int
+    plans: list[BufferPlan]
+    examples: list[BufferExample]
+    verdicts: BufferVerdicts
+    notes: list[str]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

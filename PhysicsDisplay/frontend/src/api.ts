@@ -6,6 +6,7 @@ import type {
   InputsResponse,
   Explain,
   GuidedScenario,
+  HdrWindow,
   ModelPreset,
   PanelMap,
   Scenario,
@@ -23,6 +24,12 @@ function url(path: string): string {
 export async function fetchAnatomy(): Promise<PanelMap> {
   const r = await apiFetch(url("/anatomy"));
   if (!r.ok) throw new Error(`anatomy ${r.status}`);
+  return r.json();
+}
+
+export async function fetchHdrWindow(): Promise<HdrWindow> {
+  const r = await apiFetch(url("/hdr-window"));
+  if (!r.ok) throw new Error(`hdr-window ${r.status}`);
   return r.json();
 }
 

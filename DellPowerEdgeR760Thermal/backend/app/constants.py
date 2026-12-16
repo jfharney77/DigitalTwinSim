@@ -365,6 +365,52 @@ CONSTANTS: dict[str, Constant] = {
         estimated=False,
         blurb="Load on each active PSU below which one goes back to sleep.",
     ),
+    "power_cap_step_down": Constant(
+        value=0.02, unit="fraction",
+        source=(
+            "estimate — how much of the processor and GPU power the cap takes "
+            "off each second while the wall is over it; Dell publishes no "
+            "response time for iDRAC power capping"
+        ),
+        estimated=True,
+        blurb="Power cap: clamp step down per second while over the cap.",
+    ),
+    "power_cap_step_up": Constant(
+        value=0.002, unit="fraction",
+        source="estimate — this model's recovery step; no published figure",
+        estimated=True,
+        blurb="Power cap: clamp step back up per second when there is room.",
+    ),
+    "power_cap_hysteresis_w": Constant(
+        value=20.0, unit="W",
+        source=(
+            "estimate — chosen larger than the wall watts one step up can add "
+            "(under 17 W in any build), so the clamp cannot hunt; not a Dell "
+            "figure"
+        ),
+        estimated=True,
+        blurb="Power cap: wall watts of room needed before power is given back.",
+    ),
+    "power_cap_release_s": Constant(
+        value=30.0, unit="s",
+        source=(
+            "estimate — longer than the fan loop's ring (about 20 s here), so "
+            "the cap and the fan controller cannot hunt against each other; "
+            "not a Dell figure"
+        ),
+        estimated=True,
+        blurb="Power cap: seconds of room needed before power is given back.",
+    ),
+    "power_cap_guard_w": Constant(
+        value=15.0, unit="W",
+        source=(
+            "estimate — how far under the cap the clamp aims once it is "
+            "holding something back, so the fan loop's ripple stays below the "
+            "cap; not a Dell figure"
+        ),
+        estimated=True,
+        blurb="Power cap: wall watts aimed under the cap while capping.",
+    ),
     "psu_sleep_w": Constant(
         value=0.0, unit="W",
         source=(

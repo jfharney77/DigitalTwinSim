@@ -1,7 +1,8 @@
 """Pure rule-check engine for the Dell PowerEdge R470.
 
 ``validate(cfg)`` says whether Dell's thermal tables support a configuration
-(processor, front cage, fan, heat sink, ambient) and names the rule that
+(processor, front cage, fan, heat sink, ambient, and for warm rooms the
+RDIMM size, GPU or DPU and power supply count) and names the rule that
 decides. ``simulate()`` walks a fixed sequence of configurations through it.
 Same purity rule as every twin: no FastAPI, no IO, no timers, no randomness.
 
@@ -20,7 +21,9 @@ The rules, in a fixed order (the first that refuses decides):
    fans and the build has standard fans -> not supported.
 4. ``ambient``: at A3 or A4, a processor above the air-restriction page's
    limit for the cage -> not supported.
-5. ``tables-disagree``: Table 3 says standard fans suffice, but a note under
+5. ``memory``, ``gpu``, ``psu``: at A3 or A4, the same page refuses an RDIMM
+   of 128 GB or more, a GPU or DPU, and a single power supply, in that order.
+6. ``tables-disagree``: Table 3 says standard fans suffice, but a note under
    Table 4 puts this cage's standard-fan ceiling below the processor's TDP
    (6731P, 245 W, behind ten 2.5-inch drives) -> unknown, both named.
 
@@ -48,8 +51,16 @@ from .matrix import (
     NOTE_E3S,
     NOTE_HSK,
     NOTE_SFF10,
+    NOTE_WARM_DIMM,
+    NOTE_WARM_GPU,
+    NOTE_WARM_PSU,
     T2,
     T3,
+    T_AIR_A3,
+    T_AIR_A4,
+    WARM_CONDITIONS,
+    WARM_NOT_ASKED,
+    WARM_RDIMM_REFUSED_GB,
     CPUS,
     in_table,
 )
@@ -65,6 +76,9 @@ class Config(NamedTuple):
     fan: str = "std"
     heatsink: str = "extended"
     ambient: str = "A2"
+    dimm_gb: int = 64       # capacity of each RDIMM
+    gpu: bool = False       # a GPU or DPU fitted
+    psus: int = 2
 
 
 def _note_for(cage_id: str) -> str:
@@ -74,15 +88,30 @@ def _note_for(cage_id: str) -> str:
 def validate(cfg: Config) -> Verdict:
     if cfg.cpu not in CPU or cfg.cage not in CAGE or cfg.fan not in FANS or cfg.heatsink not in HEATSINKS:
         raise ValueError(f"not a configuration Dell offers: {cfg}")
+    if cfg.dimm_gb <= 0 or cfg.psus not in (1, 2):
+        raise ValueError(f"not a memory size or power supply count: {cfg}")
     cpu, cage = CPU[cfg.cpu], CAGE[cfg.cage]
     tdp = cpu.tdp_w
 
-    def out(status: str, rule: str, reason: str, table: str, limit: int | None) -> Verdict:
+    def out(status: str, rule: str, reason: str, table: str, limit: int | None,
+            conditions: tuple[str, ...] = ()) -> Verdict:
         return Verdict(
             status=status, rule=rule, reason=reason, table=table,
             limit_w=limit or 0, headroom_w=(limit - tdp) if limit else 0,
-            tdp_w=tdp,
+            tdp_w=tdp, conditions=list(conditions),
         )
+
+    def supported(rule: str, table: str, limit: int | None) -> Verdict:
+        reason = "Every rule read is met."
+        if cfg.ambient == "A2":
+            if cfg.gpu:
+                reason += (" That does not judge the GPU or DPU: Table 3 is the non-GPU table"
+                           " and no 35 °C GPU rule was read.")
+            return out("supported", rule, reason, table, limit)
+        reason = (f"Every rule read is met, including {cfg.ambient}'s conditions: "
+                  f"{', '.join(WARM_CONDITIONS)}. Not asked here, though Dell's warm-room page "
+                  f"(read through a summary) also lists them: {WARM_NOT_ASKED[cfg.ambient]}.")
+        return out("supported", rule, reason, table, limit, WARM_CONDITIONS)
 
     if not in_table(cfg.cpu):
         return out("unknown", "not-listed",
@@ -99,6 +128,20 @@ def validate(cfg: Config) -> Verdict:
     if bv.verdict == NOT_SUPPORTED:
         limit = cage.a3_max_w if cfg.ambient == "A3" else cage.a4_max_w
         return out("not_supported", "ambient", f"{cfg.ambient}: {bv.note}.", bv.table, limit)
+    if cfg.ambient != "A2":
+        air = T_AIR_A3 if cfg.ambient == "A3" else T_AIR_A4
+
+        def refuse(rule: str, line: str, has: str) -> Verdict:
+            return out("not_supported", rule,
+                       f"{cfg.ambient}: Dell's warm-room page says \"{line}\" This build has {has}.",
+                       air, None)
+
+        if cfg.dimm_gb >= WARM_RDIMM_REFUSED_GB:
+            return refuse("memory", NOTE_WARM_DIMM, f"{cfg.dimm_gb} GB RDIMMs")
+        if cfg.gpu:
+            return refuse("gpu", NOTE_WARM_GPU, "a GPU or DPU")
+        if cfg.psus < 2:
+            return refuse("psu", NOTE_WARM_PSU, "one PSU")
     if a2 == STD and cfg.fan == "std" and cage.note_std_fan_w and tdp > cage.note_std_fan_w:
         return out("unknown", "tables-disagree",
                    f"Table 3 lists standard fans for the {cfg.cpu} here, but Dell's note says: "
@@ -113,8 +156,8 @@ def validate(cfg: Config) -> Verdict:
         limits.append((cage.note_std_fan_w, "fan", T3))
     if limits:
         limit, rule, table = min(limits)
-        return out("supported", rule, "Every rule read is met.", table, limit)
-    return out("supported", "none", "Every rule read is met.", T3, None)
+        return supported(rule, table, limit)
+    return supported("none", T3, None)
 
 
 class Beat(NamedTuple):

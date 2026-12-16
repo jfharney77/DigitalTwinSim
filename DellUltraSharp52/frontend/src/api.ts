@@ -6,6 +6,7 @@ import type {
   MonitorId,
   MonitorInfo,
   UseCase,
+  ViewingResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -39,6 +40,13 @@ export async function fetchAnatomy(monitor: MonitorId = "u5226kw"): Promise<Desk
 export async function fetchDesk(monitor: MonitorId = "u5226kw"): Promise<DeskResponse> {
   const r = await apiFetch(monitorUrl("/desk", monitor));
   if (!r.ok) throw new Error(`desk ${r.status}`);
+  return r.json();
+}
+
+// One request carries every slider stop, so moving the seat needs no server.
+export async function fetchViewing(monitor: MonitorId = "u5226kw"): Promise<ViewingResponse> {
+  const r = await apiFetch(monitorUrl("/viewing", monitor));
+  if (!r.ok) throw new Error(`viewing ${r.status}`);
   return r.json();
 }
 

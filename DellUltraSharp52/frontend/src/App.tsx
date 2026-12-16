@@ -8,6 +8,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { DeskView } from "./components/DeskView";
 import { DeskControls } from "./components/DeskControls";
 import { DeskCounters } from "./components/DeskCounters";
+import { SeatView } from "./components/SeatView";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -411,6 +412,11 @@ export function App() {
                 without ever growing. Click a block to pin what it is.
               </div>
             </div>
+            <SeatView
+              monitor={monitor}
+              layout={state?.layout ?? "none"}
+              level={level}
+            />
           </div>
 
           <aside className="controls">

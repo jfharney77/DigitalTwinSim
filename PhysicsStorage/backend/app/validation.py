@@ -45,7 +45,17 @@ def validate(scenario: Scenario) -> list[Validation]:
 
     # Rule 2 — demand vs capacity: warn, then let the knee demonstrate it.
     cap = iops_capacity_k(cfg, cfg.units, wl.block_kb)
-    if wl.iops_demand_k > cap:
+    closed = wl.outstanding > 0
+    if closed:
+        out.append(Validation(
+            rule_id="capacity", level="ok",
+            message=(
+                f"{wl.outstanding} requests outstanding set the load; the "
+                f"IOPS demand dial is not used. Ceiling ≈ {cap:.0f}k IOPS."
+            ),
+            source="Little's law, closedloop.py",
+        ))
+    elif wl.iops_demand_k > cap:
         out.append(Validation(
             rule_id="capacity", level="warning",
             message=(
@@ -100,7 +110,8 @@ def validate(scenario: Scenario) -> list[Validation]:
         ))
 
     # Rule 5 — HDD under a transactional load.
-    if cfg.drive_class == "hdd" and wl.block_kb <= 16 and wl.iops_demand_k > 50:
+    if (cfg.drive_class == "hdd" and wl.block_kb <= 16
+            and wl.iops_demand_k > 50 and not closed):
         out.append(Validation(
             rule_id="hdd-oltp", level="warning",
             message=(

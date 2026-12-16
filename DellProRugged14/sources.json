@@ -111,11 +111,14 @@
   "label": "Dell — Pro Rugged 14 RB14250 owner's manual, battery (11.4 V, 0.265 kg, charge 0 to 50 C, discharge -20 to 70 C)",
   "publisher": "dell.com",
   "howRead": "summarised",
-  "dateAccessed": "2026-12-11",
-  "supports": [],
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "express charging takes about two hours (spare-pool planner)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py",
-   "backend/app/builds.py"
+   "backend/app/builds.py",
+   "backend/app/pool.py"
   ]
  },
  {
@@ -174,6 +177,32 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/product-details/en-us/product/dell-pro-rb14250-rugged-laptop/resources/manuals",
+  "label": "Dell — Pro Rugged 14 RB14250 manuals list (lists the Mobile Battery Charger user's guide)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "a Dell Mobile Battery Charger exists for the Pro Rugged 13 and 14"
+  ],
+  "citedIn": [
+   "backend/app/pool.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/content/manual83564028-dell-mobile-battery-charger-for-dell-pro-rugged-13-14-user-s-guide.pdf?language=en-us",
+  "label": "Dell — Mobile Battery Charger for Dell Pro Rugged 13/14 user's guide (answered 403; two slots charging in turn comes from search excerpts)",
+  "publisher": "dl.dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [
+   "two slots, charged one after the other (search excerpt only)"
+  ],
+  "citedIn": [
+   "backend/app/pool.py"
   ]
  }
 ]

@@ -1,6 +1,6 @@
 """The narrated tour of the Dell PowerEdge R670: pure data.
 
-``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: nine beats over
+``build_tour(anatomy)`` returns a :class:`twinkit.tour.Tour`: ten beats over
 the block map, pinned to the lane-budget trace. The frontend player owns the
 clock; nothing here knows about time, IO or the web (AST-checked in
 ``tests/test_tour.py``).
@@ -8,7 +8,8 @@ clock; nothing here knows about time, IO or the web (AST-checked in
 The signature beat is ``half-the-bytes-cross``: the read runs, the network
 card is the ceiling, and half of what it serves crosses UPI because the card
 sits on one processor and half the drives on the other. The beat before it
-asks the reader to predict that share.
+asks the reader to predict that share. The two beats after it add a second
+card: the crossing stops only when each card serves its own drives.
 
 Layers (region id -> layer):
 
@@ -206,18 +207,20 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
             question=TourQuestion(
                 prompt=L(
                     novice=(
-                        "Next the server sends data from all 22 drives out "
-                        "through its one network card, which sits on "
-                        "processor 0. Half the drives are on processor 1. "
+                        "Next the server sends data out through its one "
+                        "network card, which sits on processor 0. Every file "
+                        "is spread over all 22 drives, and half of them are "
+                        "on processor 1. "
                         "What share of the bytes the card sends has to cross "
                         "between the processors first?"
                     ),
                     standard=(
-                        "A remote read runs through the one OCP card, on "
-                        "processor 0, with the drives split 11 and 11. What "
-                        "share of the served bytes crosses UPI?"
+                        "A remote read, striped over all drives, runs through "
+                        "the one OCP card on processor 0, with the drives "
+                        "split 11 and 11. What share of the served bytes "
+                        "crosses UPI?"
                     ),
-                    expert="One NIC on CPU0, drives 11/11: UPI share of served bytes?",
+                    expert="Striped, one NIC on CPU0, drives 11/11: UPI share of served bytes?",
                 ),
                 choices=[
                     TourChoice(text=L(
@@ -241,13 +244,16 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
                         "Half. The card is wired to processor 0, so the data "
                         "from the eleven drives on processor 1 has to cross "
                         "the link between the processors on its way out: 25 "
-                        "of the 50 gigabytes a second."
+                        "of the 50 gigabytes a second. That is because the "
+                        "data is spread over every drive; where it is kept "
+                        "decides the share."
                     ),
                     standard=(
                         "Half: the processor-1 drives' bytes cross UPI to "
-                        "reach the card on processor 0, 25 of 50 GB/s."
+                        "reach the card on processor 0, 25 of 50 GB/s. It "
+                        "follows from striping; placement decides the share."
                     ),
-                    expert="50%: 25 of 50 GB/s crosses.",
+                    expert="50%: 25 of 50 GB/s crosses, because the read is striped.",
                 ),
             ),
         ),
@@ -256,24 +262,28 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
             title="Half the bytes cross between the processors",
             script=L(
                 novice=(
-                    "The read runs. The drives together could send at most "
+                    "The read runs, with every file spread over all 22 "
+                    "drives. The drives together could send at most "
                     "346.6 gigabytes a second over their lanes; the twin's "
                     "example network card sends at most 50. So the network "
                     "is the ceiling, about a seventh of what the drives can "
                     "read. And because the card is on processor 0, every "
                     "byte from the drives on processor 1 crosses the link "
                     "between the processors: 25 gigabytes a second, half of "
-                    "everything served."
+                    "everything served. Had the data been kept on processor "
+                    "0's drives, none would cross."
                 ),
                 standard=(
-                    "A remote read through one OCP card. Drive-side ceiling "
+                    "A remote read, striped over all drives, through one "
+                    "OCP card. Drive-side ceiling "
                     "346.6 GB/s; network ceiling 50 GB/s for an illustrative "
                     "2 x 200 GbE card, so the box serves at most 50, about "
                     "one seventh. The card rides processor 0, so the "
                     "processor-1 drives' bytes cross UPI: 25 GB/s, half of "
-                    "every served byte."
+                    "every served byte. Data kept on processor 0's drives "
+                    "would cross nothing."
                 ),
-                expert="346.6 vs 50 GB/s (6.9x). 25 GB/s, 50% of served, crosses UPI.",
+                expert="Striped: 346.6 vs 50 GB/s (6.9x). 25 GB/s, 50% of served, crosses UPI.",
             ),
             camera=whole_map(anatomy),
             region_ids=["ocp-a", "upi", "cpu-0", "cpu-1", *drives],
@@ -283,23 +293,24 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
         ),
         TourStep(
             id="a-card-on-each-processor",
-            title="A card on each processor",
+            title="A second card, each serving its own drives",
             script=L(
                 novice=(
                     "Dell's other riser, Riser Config 6, adds a second "
                     "network slot, which the seller's table puts on "
-                    "processor 1. With a card on each processor, each sends "
-                    "its own drives' data and nothing crosses. The network "
-                    "ceiling doubles to 100, and the order now asks for 152 "
-                    "lanes, 76 on each processor."
+                    "processor 1. The software then has to make each card "
+                    "send only the data on its own processor's drives. "
+                    "Arranged like that, nothing crosses. The network ceiling "
+                    "doubles to 100, and the order now asks for 152 lanes, "
+                    "76 on each processor."
                 ),
                 standard=(
                     "Riser Config 6 adds a second OCP slot on processor 1 "
-                    "(third-party). A card on each socket with socket-local "
-                    "placement: 0 GB/s crosses UPI, the network ceiling is "
-                    "100 GB/s, and demand is 152 of 176 lanes, 76 each."
+                    "(third-party). With each card serving its own socket's "
+                    "drives, 0 GB/s crosses UPI, the network ceiling is 100 "
+                    "GB/s, and demand is 152 of 176 lanes, 76 each."
                 ),
-                expert="RC6: NIC per socket, 0% cross, 100 GB/s, 152/176 (76/76).",
+                expert="RC6: NIC per socket, aligned: 0% cross, 100 GB/s, 152/176 (76/76).",
             ),
             camera=whole_map(anatomy),
             region_ids=["ocp-a", "ocp-b", "cpu-0", "cpu-1"],
@@ -308,29 +319,56 @@ def build_tour(anatomy: ServerAnatomy) -> Tour:
             duration_ms=28_000,
         ),
         TourStep(
+            id="same-cards-data-striped",
+            title="Same two cards, data striped",
+            script=L(
+                novice=(
+                    "Keep both cards and spread every file over all 22 "
+                    "drives again, with requests arriving at either card. "
+                    "Whichever card gets a request, half of it sits on the "
+                    "other processor's drives. So 50 of the 100 gigabytes a "
+                    "second cross between the processors: half, as with one "
+                    "card. The second card needs the data arranged for it."
+                ),
+                standard=(
+                    "The same hardware with the data striped over every "
+                    "drive: each card pulls half of every request from the "
+                    "other socket, so 50 of 100 GB/s cross UPI, the same 50% "
+                    "as with one card. UPI's own capacity is not modelled."
+                ),
+                expert="Striped, 2 NICs: 50 of 100 GB/s cross, 50% as with one.",
+            ),
+            camera=whole_map(anatomy),
+            region_ids=["ocp-a", "ocp-b", "upi", "cpu-0", "cpu-1", *drives],
+            layer_reveal=_BOARD,
+            trace_cursor=7,
+            duration_ms=28_000,
+        ),
+        TourStep(
             id="the-order-decides",
-            title="The order decides",
+            title="The order and the placement decide",
             script=L(
                 novice=(
                     "So choosing the parts also chooses the wiring: which "
-                    "processor each part hangs off, whether the lanes add "
-                    "up, and how much data crosses between processors. The "
-                    "slot widths and lane counts are Dell's and Intel's. The "
-                    "slot wiring is a third party's copy. The drive wiring "
-                    "and the card speed are the twin's guesses."
+                    "processor each part hangs off, and whether the lanes "
+                    "add up. How much data crosses between processors also "
+                    "depends on where the data is kept. The slot widths and "
+                    "lane counts are Dell's and Intel's. The slot wiring is "
+                    "a third party's copy. The drive wiring and the card "
+                    "speed are the twin's guesses."
                 ),
                 standard=(
-                    "The order fixes the lane map and the UPI traffic. Slot "
-                    "widths and 88 lanes are Dell's and Intel's; slot wiring "
-                    "is third-party; drive lanes, drive placement and the "
-                    "NIC rate are the twin's."
+                    "The order fixes the lane map; data placement fixes the "
+                    "UPI traffic. Slot widths and 88 lanes are Dell's and "
+                    "Intel's; slot wiring is third-party; drive lanes, drive "
+                    "placement and the NIC rate are the twin's."
                 ),
                 expert="Sourced: widths, 88 lanes. Third-party: slot wiring. Assumed: drives, NIC.",
             ),
             camera=whole_map(anatomy),
             region_ids=[],
             layer_reveal=_CHASSIS,
-            trace_cursor=7,
+            trace_cursor=8,
             duration_ms=22_000,
         ),
     ]

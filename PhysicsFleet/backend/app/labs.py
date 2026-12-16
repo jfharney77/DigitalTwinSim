@@ -47,8 +47,8 @@ from .validation import validate
 
 # The equations, exactly as the Explain entries display them.
 EQ_HOURS = "Σ actions × cost(action, ops_mode);  capacity = 16 h/day, excess backlogs"
-EQ_N1 = "fault → failover iff (survivors ≥ 1 node) ∧ (capacity ≥ demand) ∧ (down ≤ FTT)"
-EQ_AVAIL = "availability = 1 − outage-minutes / (site-days × 1440)"
+EQ_N1 = "fault → failover iff, at the struck site, (survivors ≥ 1 node) ∧ (capacity ≥ demand) ∧ (down ≤ FTT)"
+EQ_AVAIL = "availability = 1 − outage-minutes per site / (days × 1440)"
 EQ_APEX = "bill = base + 1.5 × overage;  vs capex = capacity × amortized rate"
 
 NO_FAULT_D = 9999.0   # "first fault day" when no fault ever landed
@@ -75,15 +75,24 @@ def measure(
     bill_sum = 0.0
     prev_faults = 0
     served_last = 0.0
+    failover_min = 0.0     # what the faults cost if each were a failover
     for s in trace:
         ceiling = float(s.capacity_vms)
         if apex:
             ceiling = min(ceiling, buffer_cap)
+        # Across sites, spare slots elsewhere do not count: what is running is
+        # what each site could host.
+        ceiling = min(ceiling, float(s.vms_running))
         served = min(float(s.vms_running), ceiling)
         served_sum += served
         served_last = served
         if s.vms_demand > ceiling:
             short_days += 1
+        # Outage minutes are per average site, so a failover is 1/sites too.
+        failover_min += (
+            C("ha_failover_minutes") * (s.faults_cum - prev_faults)
+            / max(s.sites_deployed, 1)
+        )
         landed = s.faults_cum > prev_faults
         if landed:
             fault_days.append(s.t_d)
@@ -96,7 +105,9 @@ def measure(
 
     demands = [float(s.vms_demand) for s in trace]
     mean_demand = sum(demands) / n
-    hard_outage = summary.outage_minutes - C("ha_failover_minutes") * summary.faults
+    # Both rounded as the engine rounds its total, so failovers alone cancel.
+    digits = 1 if trace[-1].sites_deployed == 1 else 3
+    hard_outage = round(summary.outage_minutes - round(failover_min, digits), 2)
     return {
         "durationD": float(trace[-1].t_d),
         "workVms": round(served_sum / n, 1),
@@ -185,22 +196,28 @@ def _no_hard_outage() -> Criterion:
         explain_id="availability", equation=EQ_AVAIL,
         why=L(
             standard=(
-                "Every fault costs 2 minutes when survivors can restart its "
-                "VMs. Anything above that — 240 minutes for a fault with no "
-                "headroom, 120 for a capacity shortfall — is an outage a "
-                "design choice caused. This line is outage minutes minus "
-                "2 × faults, and it must be zero."
+                "A fault costs 2 minutes when the other nodes at its own "
+                "site can restart its VMs. Anything above that (240 minutes "
+                "for a fault with no headroom at that site, 120 for a "
+                "capacity shortfall) is an outage a design choice caused. "
+                "Outage minutes are per average site, so across many sites "
+                "each figure counts 1/sites. This line is outage minutes "
+                "minus what the same faults would cost as failovers, and it "
+                "must be zero."
             ),
             novice=(
-                "When a server dies, its VMs restart on the other servers in "
-                "about 2 minutes — if the others have room. That small "
-                "hiccup is allowed. What is not allowed is the big outage: "
-                "240 minutes when a server dies and there is nowhere for its "
-                "VMs to go, or 120 minutes when demand simply outgrows the "
-                "fleet. This line takes all outage minutes, subtracts "
-                "2 minutes per fault, and needs the answer to be zero."
+                "When a server dies, its VMs restart on the other servers at "
+                "the same site in about 2 minutes, if those have room. A "
+                "spare server at another site is no help. That small hiccup "
+                "is allowed. What is not allowed is the big outage: 240 "
+                "minutes when a server dies and there is nowhere at its site "
+                "for its VMs to go, or 120 minutes when demand simply "
+                "outgrows the fleet. With many sites the screen shows "
+                "minutes for the average site, so one site's outage looks "
+                "small, but this line still catches it: it needs every "
+                "fault to have cost only the 2-minute hiccup."
             ),
-            expert="outage − 2 min × faults ≤ 0: failovers only, no 240s or 120s.",
+            expert="outage − (2 min × faults ÷ sites) ≤ 0: failovers only, no 240s or 120s.",
         ),
     )
 
@@ -421,7 +438,7 @@ HEADROOM = Lab(
 _TEAM_START = Scenario(
     config=FleetConfig(product="nativeedge", sites=80, nodes_per_site=2,
                        ops_mode="manual", two_node_ha=True, site_class="factory"),
-    workload=Workload(vms_per_site=15, growth_pct_month=0, vm_size_capacity=10),
+    workload=Workload(vms_per_site=15, growth_pct_month=0, vm_size_capacity=15),
     duration_d=180,
 )
 
@@ -458,7 +475,7 @@ TWO_PERSON_CEILING = Lab(
               novice="Averaged over all 180 days, at least 88% of servers must be on the latest software. Each monthly update drops the number to zero, and it climbs back as the team works through the patching.",
               expert="mean(version current) ≥ 88%."),
             L(standard="No outage beyond 2-minute failovers, no truck rolls, demand never above capacity.",
-              novice="Only 2-minute hiccups when servers fail — no big outages, nobody driving out to a site that went dark — and never more VMs wanted than the healthy servers can hold.",
+              novice="Only 2-minute hiccups when servers fail, at whichever site they fail: no big outages, nobody driving out to a site that went dark, and never more VMs wanted at a site than its healthy servers can hold.",
               expert="hard outage 0, truck rolls 0, short days 0."),
             L(standard="A 180-day run and no configuration errors.",
               novice="Keep the 180-day run, and no red errors in the Configuration rules panel.",
@@ -527,7 +544,7 @@ TWO_PERSON_CEILING = Lab(
     ],
     objective=Objective(
         label="VMs served, averaged over the run", metric="workVms",
-        direction="maximize", par=6950, worst=1200, unit="VMs",
+        direction="maximize", par=5520, worst=1200, unit="VMs",
         explain_id="admin-hours", equation=EQ_HOURS,
     ),
     hints=[
@@ -537,9 +554,9 @@ TWO_PERSON_CEILING = Lab(
         L(standard="Automated ops makes patching 0.2 h a node and passes at once. But automation has the same ceiling ten times further out: push sites × nodes up and find where mean currency falls to 88%.",
           novice="Switch Ops mode to automated: patching drops to 0.2 hours a server and the lab passes. Now grow the fleet. Automation does not remove the 16-hour limit, it just moves it ten times further away. Keep adding sites and nodes and watch the average currency fall toward 88%.",
           expert="Automated = 10× further ceiling, not no ceiling. Find nodes at 88%."),
-        L(standard="The ceiling is about 736 nodes — 368 two-node sites. Then fill them: each node hosts 10 VMs, so a site holds 20, but leave headroom for the node that is down — 19 VMs a site — or the first fault is a 240-minute outage. Keep two nodes a site: a single-node site waits for a truck.",
-          novice="The limit is about 736 servers — 368 sites of two. Then fill them with VMs: each server holds 10, so a site holds 20. Do not fill them completely. 19 VMs a site leaves room so that when a server dies its VMs have somewhere to go; otherwise the first failure is a 240-minute outage. And keep two servers at every site: with only one, a failure means a day's wait for a truck.",
-          expert="~736 nodes (368 × 2), 19 VMs/site: currency-bound, then N+1-bound; 1-node sites roll trucks."),
+        L(standard="The ceiling is about 736 nodes, 368 two-node sites. Then fill them, site by site: a node holds 15 VMs, so keep 15 on each two-node site, what the survivor can take. A spare node at another site cannot help, and one more VM a site makes each fault there a 240-minute outage. Keep at least two nodes a site: a single-node site waits for a truck.",
+          novice="The limit is about 736 servers, which is 368 sites of two. Then fill them with VMs. Each server holds 15, so put 15 VMs on each two-server site: if one server dies, the other can take them all. A spare server at another site is no help. Put 16 on a site and its first failure is a 240-minute outage. Keep at least two servers at every site: with only one, a failure means a day's wait for a truck.",
+          expert="~736 nodes (368 × 2), 15 VMs/site: currency-bound, then per-site N+1; 1-node sites roll trucks."),
     ],
     start=_TEAM_START.model_dump(by_alias=True),
 )
@@ -704,7 +721,7 @@ REFERENCE_SOLUTIONS: dict[str, Scenario] = {
     ),
     "two-person-ceiling": Scenario(
         config=_AUTO_736,
-        workload=Workload(vms_per_site=19, growth_pct_month=0),
+        workload=Workload(vms_per_site=15, growth_pct_month=0, vm_size_capacity=15),
         duration_d=180,
     ),
     "commit-to-the-trough": Scenario(
@@ -770,9 +787,14 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
         "overfill the nodes": Scenario(
             config=_AUTO_736,
             workload=Workload(vms_per_site=40, growth_pct_month=0), duration_d=180),
+        "count the spare at other sites": Scenario(
+            config=_AUTO_736,
+            workload=Workload(vms_per_site=29, growth_pct_month=0, vm_size_capacity=15),
+            duration_d=180),
         "no headroom": Scenario(
             config=_AUTO_736,
-            workload=Workload(vms_per_site=20, growth_pct_month=0), duration_d=180),
+            workload=Workload(vms_per_site=16, growth_pct_month=0, vm_size_capacity=15),
+            duration_d=180),
         "single-node edge sites": Scenario(
             config=FleetConfig(product="nativeedge", sites=730, nodes_per_site=1,
                                ops_mode="automated", two_node_ha=False),

@@ -71,6 +71,14 @@ slows from 22 tokens/s as the cache is read with the active weights: 21.1 at
 is unchanged. All of this is estimated from the model's shape; nothing was
 measured on the card.
 
+## Does the model fit? (`GET /api/fit`)
+
+A table on the components page (`backend/app/fit.py`, pure): 4, 4.25, 4.5,
+6.25 (MXFP6) and 16 bits a weight, the size of a 109B and a 120B model at
+each, and the largest model that leaves 0.5 GB for the runtime and 1.61 GB of
+cache for 8,192 tokens (110B at 4.5 bits, 116.5B at 4.25). The cache uses the
+109B model's shape. The trace and `/api/context` are unchanged.
+
 ## Run
 
 ```
@@ -129,6 +137,12 @@ the other twins.
   Dell's FP16 claim is about the *arithmetic*, not the storage —
   the twin says so explicitly rather than blurring the two, because only the
   storage decision is what makes the model fit.
+- That arithmetic does not reach 120B. 61 GB for 109B is 4.48 bits a weight,
+  and at 4.5 bits 120B is 67.5 GB; at 4.25 bits it is 63.75 GB, inside the
+  0.5 GB runtime reserve. The twin says 120B is Dell's figure. 4.5 is an
+  assumption: MXINT4 is not one of the four OCP Microscaling formats and no
+  published layout for it was found (12 December 2026). See "Does the model
+  fit?" below.
 - Corrected in the September 2026 fact-check: the 64 GB is 2 × 32 GB (one bank
   per NPU, presented to the host as two devices), still drawn as one block
   because a large model is sharded across both; host memory is DDR5 on a
@@ -154,6 +168,8 @@ the other twins.
 - [Hugging Face Transformers: Llama 4 text configuration](https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/llama4/configuration_llama4.py)
 - [Qualcomm efficient-transformers: export code](https://raw.githubusercontent.com/quic/efficient-transformers/main/QEfficient/transformers/models/modeling_auto.py)
 - [Qualcomm efficient-transformers: Llama 4 modeling](https://raw.githubusercontent.com/quic/efficient-transformers/main/QEfficient/transformers/models/llama4/modeling_llama4.py)
+- [Microscaling Data Formats for Deep Learning (arXiv 2310.10537)](https://arxiv.org/abs/2310.10537)
+- [Qualcomm: Cloud AI 100 and Microscaling formats](https://www.qualcomm.com/developer/blog/2024/01/qualcomm-cloud-ai-100-accelerates-large-language-model-inference-2x-using-microscaling-mx)
 - [Qualcomm Cloud AI SDK — architecture](https://quic.github.io/cloud-ai-sdk-pages/latest/Getting-Started/Architecture/)
 - [Serving LLMs on Cloud AI 100 Ultra vs NVIDIA GPUs (arXiv 2507.00418)](https://arxiv.org/abs/2507.00418)
 

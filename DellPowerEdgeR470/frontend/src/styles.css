@@ -628,3 +628,8 @@ select:hover {
 .rule-verdict { font-weight: 600; }
 .rule-airflow svg { max-width: 420px; color: var(--dell-text); }
 .rule-airflow-legend { margin: 6px 0; padding-left: 18px; }
+.rule-check h3 { margin: 0 0 8px; font-weight: 500; }
+.rule-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.rule-check-grid select { width: 100%; min-width: 0; }
+.rule-check-off { opacity: 0.5; }
+.rule-check-answer { font-size: 13px; line-height: 1.6; margin: 8px 0 0; }

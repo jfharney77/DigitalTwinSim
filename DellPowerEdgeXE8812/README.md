@@ -19,7 +19,7 @@ lesson is the deliberately small NVLink domain: each board fuses four GPUs
 fabric by design, the opposite bet from `DellPowerEdgeXE9712/`'s NVL72.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,scenarios,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{RackView,AnatomyPage,
            CatalogPage,UseCasePage,PowerOnControls,PowerOnCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
@@ -100,6 +100,29 @@ term deleted), `PhysicsCDU/` (the coolant plant), `DellPowerEdgeXE9712/`
 box whose fans light the moment its GPUs wake), `DellQuantumX800/` (the
 fabric at Doudna), `DellIDRAC/` (the controller that gates power on flow),
 and `DellExascale/` (where the data lives).
+
+## Failure scenario: one board leaks (TI-079)
+
+`#scenario=board-leak` (`GET /api/poweron?scenario=board-leak`,
+`backend/app/scenarios.py`) plays the bring-up to steady, then `leak`,
+`boardoff`, `service`, `reverify`, `rejoin`. While the board is out: 140 GPUs,
+35 domains of four, 291,550 W (35 x 8,330), all of it into liquid. A job
+written for all 144 GPUs restarts from its checkpoint on 140 or waits. The
+price of the small domain is stated on the last step: jobs needing more than
+four GPUs' memory in one domain are what an NVL72 rack is for.
+
+- Sourced: Dell's rack-level leak detection ([DataCentreNews](https://datacentrenews.uk/story/dell-unveils-poweredge-xe8812-for-ai-hpc-workloads));
+  powering off a leaking tray as the default in NVIDIA's Infrastructure
+  Controller ([leak handling](https://docs.nvidia.com/infra-controller/documentation/operations-day-2/leak-detection-handling)),
+  which is about NVIDIA's rack-scale systems, not this one.
+- **The twin's reading:** that one tray can come out with the other boards
+  running. Dell has published no service procedure, and NVIDIA's manual for its
+  own DGX Vera Rubin NVL72 [powers off all compute trays](https://docs.nvidia.com/dgx/dgxvr-service-manual/compute-battery-replacement.html)
+  before removing one.
+- Assumed: one board per tray, rack flow held at design with one branch closed,
+  all timings. No per-tray coolant shut-off and no scheduler behaviour is claimed.
+- `gpusAvailable` and `failedRegions` are left off the wire when unset, so the
+  default trace serialises as before.
 
 ## Coolant properties
 

@@ -5,6 +5,7 @@ import type {
   PlacementResponse,
   SncResponse,
   UseCase,
+  YardstickResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -33,6 +34,12 @@ export async function fetchPlacement(): Promise<PlacementResponse> {
 export async function fetchSnc(): Promise<SncResponse> {
   const r = await apiFetch(url("/snc"));
   if (!r.ok) throw new Error(`snc ${r.status}`);
+  return r.json();
+}
+
+export async function fetchYardstick(): Promise<YardstickResponse> {
+  const r = await apiFetch(url("/yardstick"));
+  if (!r.ok) throw new Error(`yardstick ${r.status}`);
   return r.json();
 }
 

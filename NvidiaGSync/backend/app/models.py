@@ -254,6 +254,46 @@ class BlurModel(CamelModel):
     limits: str
 
 
+class OverdriveFrame(CamelModel):
+    """One frame's pixel step under one overdrive policy (app/overdrive.py)."""
+
+    index: int
+    # Scan start to the next scan start: how long the drive really acts.
+    hold_ms: float
+    # The hold the drive was chosen for; None with overdrive off.
+    expected_hold_ms: float | None
+    # Drive value as a fraction of the panel's range, after clipping.
+    drive: float
+    clipped: bool
+    # Signed, percent of the step: positive overshot, negative fell short.
+    error_percent: float
+
+
+class OverdrivePolicyRun(CamelModel):
+    policy: Literal["off", "fixed", "variable"]
+    label: str
+    # The error of largest size over the run, keeping its sign.
+    worst_percent: float
+    worst_frame: int | None
+    # Every frame that another scan follows (all but the last).
+    frames: list[OverdriveFrame]
+
+
+class OverdriveModel(CamelModel):
+    """``GET /api/overdrive``: what the overdrive strip draws."""
+
+    tau_ms: float
+    transition: Literal["mid", "full"]
+    start_level: float
+    target_level: float
+    tuned_hold_ms: float
+    policies: list[OverdrivePolicyRun]
+    title: str
+    note: str
+    limits: str
+    sources: list[SourceLink]
+
+
 class FramesResponse(CamelModel):
     trace: list[FramesState]
     # Optional drawing declarations (twinkit.viz): which trace fields the

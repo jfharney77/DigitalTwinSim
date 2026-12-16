@@ -22,7 +22,15 @@ from .coverage import (
 )
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, GatewayMap, SupportResponse, UseCase
+from .models import (
+    CatalogCategory,
+    GatewayMap,
+    RestartResponse,
+    ScenarioInfo,
+    SupportResponse,
+    UseCase,
+)
+from . import restart
 from .storm import StormResponse, storm_response
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -39,7 +47,7 @@ def get_anatomy(level: int = Level) -> GatewayMap:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/support", response_model=SupportResponse)
+@app.get("/api/support", response_model=SupportResponse | RestartResponse)
 def get_support(
     level: int = Level,
     # Named as the query is spelled: twinkit.static_dispatch ignores aliases.
@@ -48,10 +56,37 @@ def get_support(
     # Optional[int], not int | None: twinkit.static_dispatch (golden digests,
     # static hosting) only unwraps the typing.Union spelling.
     timeout: Optional[int] = Query(None, ge=1, le=10080),
-) -> SupportResponse:
+    scenario: Optional[str] = None,
+    transport: Optional[str] = None,
+    outage: Optional[int] = Query(None, ge=1, le=restart.MAX_OUTAGE_S),
+) -> SupportResponse | RestartResponse:
     """The fault's life. With none of the three optional parameters it is the
     trace as it has always been; with any of them, the approval's wait follows
     when the request arrives and who can answer (``coverage.py``)."""
+    if scenario is not None:
+        if scenario != restart.SCENARIO_ID:
+            raise HTTPException(404, f"unknown scenario {scenario!r}; see /api/scenarios")
+        if (requestAt, coverage, timeout) != (None, None, None):
+            raise HTTPException(422, "the approval parameters do not apply to a scenario")
+        transport = transport or restart.DEFAULT_TRANSPORT
+        if transport not in restart.TRANSPORTS:
+            raise HTTPException(404, f"unknown transport {transport!r}")
+        outage = restart.DEFAULT_OUTAGE_S if outage is None else outage
+        return leveled(
+            RestartResponse(
+                scenario=scenario,
+                transport=transport,
+                outage_seconds=outage,
+                retry_window_seconds=restart.RETRY_WINDOW_S,
+                trace=restart.simulate_restart(transport, outage),
+                viz=restart.VIZ,
+                intro_title=restart.INTRO_TITLE,
+                intro=restart.INTRO,
+            ),
+            level,
+        )
+    if transport is not None or outage is not None:
+        raise HTTPException(422, "transport and outage need ?scenario=")
     if requestAt is None and coverage is None and timeout is None:
         trace = simulate()
     else:
@@ -73,6 +108,12 @@ def get_support(
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The failure traces ``/api/support?scenario=`` serves."""
+    return leveled_all(restart.SCENARIOS, level)
 
 
 @app.get("/api/coverage", response_model=CoverageResponse)

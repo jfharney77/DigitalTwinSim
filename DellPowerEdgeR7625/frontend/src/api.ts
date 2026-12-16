@@ -1,5 +1,5 @@
 import { getLevel } from "./level";
-import type { BuildRequest, CatalogCategory, Options, ServerAnatomy, TraceResponse, UseCase } from "./types";
+import type { BuildRequest, CatalogCategory, Options, ServerAnatomy, TraceResponse, UpgradeResponse, UseCase } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { TWIN } from "./twin";
@@ -54,5 +54,12 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// Dell's starting configuration (Config 9) against every two-processor one.
+export async function fetchUpgrade(): Promise<UpgradeResponse> {
+  const r = await apiFetch(url("/upgrade"));
+  if (!r.ok) throw new Error(`upgrade ${r.status}`);
   return r.json();
 }

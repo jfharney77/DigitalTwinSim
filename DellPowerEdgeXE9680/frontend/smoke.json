@@ -12,7 +12,10 @@
       ],
       "text": [
         "Telemetry",
-        "Racked and cabled, dark"
+        "Racked and cabled, dark",
+        "Supplies against the draw",
+        "8,400 W",
+        "16,800 W"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -44,7 +47,9 @@
         ".phase"
       ],
       "text": [
-        "Burn-in passed"
+        "Burn-in passed",
+        "short 2,600 W",
+        "one feed lost"
       ]
     },
     {

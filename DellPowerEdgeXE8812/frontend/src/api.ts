@@ -3,12 +3,16 @@ import type {
   CatalogCategory,
   PowerOnResponse,
   RackAnatomy,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 
 const BASE = "/api";
+
+// The default trace is requested without ?scenario=.
+export const NOMINAL = "nominal";
 
 // Every request carries the reader's current level. The backend
 // resolves the prose server-side and returns plain strings, so the
@@ -23,9 +27,16 @@ export async function fetchAnatomy(): Promise<RackAnatomy> {
   return r.json();
 }
 
-export async function fetchPowerOn(): Promise<PowerOnResponse> {
-  const r = await apiFetch(url("/poweron"));
+export async function fetchPowerOn(scenario: string = NOMINAL): Promise<PowerOnResponse> {
+  const q = scenario === NOMINAL ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/poweron") + q);
   if (!r.ok) throw new Error(`poweron ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

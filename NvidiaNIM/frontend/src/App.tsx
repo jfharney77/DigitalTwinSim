@@ -3,11 +3,15 @@ import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import {
   DEFAULT_SCENARIO,
+  PROBE_DEFAULTS,
+  PROBE_SCENARIO,
   fetchAnatomy,
   fetchStartup,
   fetchScenarios,
   fetchTour,
 } from "./api";
+import type { ProbeSettings } from "./api";
+import { ProbePanel } from "./components/ProbePanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -24,6 +28,7 @@ import type { ScenarioInfo } from "./types";
 import type {
   ContextFit,
   Ledger,
+  ProbeReadout,
   StackAnatomy,
   StartupState,
   RegionKind,
@@ -69,7 +74,7 @@ function hashParams(): Record<string, string> {
   return out;
 }
 
-const SCENARIO_IDS = [DEFAULT_SCENARIO, "no-profile-fits"];
+const SCENARIO_IDS = [DEFAULT_SCENARIO, "no-profile-fits", PROBE_SCENARIO];
 
 function scenarioFromHash(): string {
   const s = hashParams().scenario;
@@ -123,6 +128,8 @@ export function App() {
   );
   const [ledger, setLedger] = useState<Ledger | null>(null);
   const [contextFit, setContextFit] = useState<ContextFit | null>(null);
+  const [probe, setProbe] = useState<ProbeReadout | null>(null);
+  const [probeSettings, setProbeSettings] = useState<ProbeSettings>(PROBE_DEFAULTS);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(6);
@@ -163,7 +170,7 @@ export function App() {
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
     let stale = false;
-    Promise.all([fetchAnatomy(), fetchStartup(liveScenario)])
+    Promise.all([fetchAnatomy(), fetchStartup(liveScenario, probeSettings)])
       .then(([an, po]) => {
         if (stale) return;
         setScenarioInfo(po.scenario ?? null);
@@ -174,6 +181,9 @@ export function App() {
         setIntro({ title: po.introTitle, body: po.intro });
         setLedger(po.ledger ?? null);
         setContextFit(po.contextFit ?? null);
+        setProbe(po.probe ?? null);
+        // Another budget can give a shorter trace.
+        setCursor((c) => Math.min(c, po.trace.length - 1));
         if (appliedFor.current !== liveScenario) {
           const s = initialStepFromHash(po.trace);
           if (loadedOnce.current) {
@@ -190,7 +200,7 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [level, liveScenario, stop]);
+  }, [level, liveScenario, probeSettings, stop]);
 
   useEffect(() => {
     fetchScenarios()
@@ -211,6 +221,15 @@ export function App() {
     appliedFor.current = null;
     setScenario(id);
   }, []);
+
+  // A new probe setting is a new trace: playback stops.
+  const changeProbe = useCallback(
+    (next: Partial<ProbeSettings>) => {
+      stop();
+      setProbeSettings((s) => ({ ...s, ...next }));
+    },
+    [stop],
+  );
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -486,6 +505,11 @@ export function App() {
                 }}
               />
               <div className="mini an-hint">
+                {scenario === PROBE_SCENARIO
+                  ? "Highlighted blocks are the parts doing work when the step ends. Watch bytes downloaded on restart: every attempt after the first adds what it had to fetch. The host's cache stays dark when the cache is inside the container. Click a block to pin what it is."
+                  : null}
+                {scenario === PROBE_SCENARIO ? null : (
+                  <>
                 Highlighted blocks are the parts doing work at this step.
                 Watch application code changes and bytes downloaded on
                 restart: both read zero from docker run to the last request,
@@ -495,6 +519,8 @@ export function App() {
                 appears on the first start of each host and never on the
                 restart. The download step is the cost of the design. Click
                 a block to pin what it is.
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -514,6 +540,15 @@ export function App() {
               onStep={step}
               onReset={reset}
             />
+            {probe && scenario === PROBE_SCENARIO && (
+              <ProbePanel
+                probe={probe}
+                threshold={probeSettings.failureThreshold}
+                cache={probeSettings.cache}
+                onThreshold={(failureThreshold) => changeProbe({ failureThreshold })}
+                onCache={(cache) => changeProbe({ cache })}
+              />
+            )}
             <StartupCounters
               viz={viz}
               trace={trace}

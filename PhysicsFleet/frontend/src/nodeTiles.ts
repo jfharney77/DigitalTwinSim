@@ -17,7 +17,11 @@ export interface TileInput {
   driftCount: number;
   updating: boolean;
   exposure: boolean;
+  /** Average per site when the fleet has more than one. */
   exposureDaysCum: number;
+  sitesDeployed?: number;
+  /** Sites exposed today; present only for more than one site. */
+  exposedSites?: number | null;
 }
 
 export interface Tile {
@@ -42,7 +46,7 @@ export interface NodeTiles {
   dotted: number;
   driftOverflow: number;
   /** Present exactly when the state's `exposure` flag is true. */
-  exposure: { days: number } | null;
+  exposure: { days: number; exposedSites?: number; sites?: number } | null;
 }
 
 export const MAX_TILES = 48;
@@ -91,7 +95,10 @@ export function nodeTiles(state: TileInput, maxTiles: number = MAX_TILES): NodeT
     striped,
     dotted,
     driftOverflow,
-    exposure: state.exposure ? { days: state.exposureDaysCum } : null,
+    exposure: !state.exposure ? null
+      : state.exposedSites != null
+        ? { days: state.exposureDaysCum, exposedSites: state.exposedSites, sites: state.sitesDeployed }
+        : { days: state.exposureDaysCum },
   };
 }
 
@@ -132,6 +139,11 @@ export const EXPOSURE_LABEL = "one more failure loses service";
 export const ORDER_CAPTION =
   "tiles ordered for reading; the twin counts nodes, it does not track each one";
 
-export function exposureText(days: number): string {
-  return `${EXPOSURE_LABEL} · ${days} exposure day${days === 1 ? "" : "s"} so far`;
+/** At one site the count is whole days. Across sites it is the average
+ * site's, and the label says how many sites are exposed now. */
+export function exposureText(days: number, exposedSites?: number, sites?: number): string {
+  if (exposedSites == null || sites == null) {
+    return `${EXPOSURE_LABEL} · ${days} exposure day${days === 1 ? "" : "s"} so far`;
+  }
+  return `${EXPOSURE_LABEL} at ${exposedSites} of ${sites} sites · ${days.toFixed(2)} exposure days per site so far`;
 }

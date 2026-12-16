@@ -68,6 +68,26 @@
       ]
     },
     {
+      "hash": "#zoning/one-zone/host-h3",
+      "name": "zoning-planner",
+      "svg": true,
+      "visible": [
+        ".zoning-panel",
+        ".zoning-table",
+        ".flap-ring",
+        ".flap-source"
+      ],
+      "text": [
+        "Zoning planner: who may talk, and who hears a flap",
+        "A flap on h3 notifies 4 ports"
+      ],
+      "play": {
+        "click": "text=64 hosts, 4 array ports (an example)",
+        "watch": ".zoning-table",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

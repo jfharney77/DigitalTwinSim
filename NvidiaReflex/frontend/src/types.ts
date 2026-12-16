@@ -117,7 +117,7 @@ export interface ClickState {
 export interface ModeRow {
   id: string;
   label: string;
-  bottleneck: "gpu-bound" | "cpu-bound";
+  bottleneck: "gpu-bound" | "cpu-bound" | "display-bound";
   mode: "off" | "driver-ultra" | "reflex";
   // Clock span of the CPU side, and the (larger) sum of its stage times.
   cpuMs: number;
@@ -172,6 +172,27 @@ export interface JitterStudy {
   modelNote: string;
 }
 
+export interface CapRow {
+  refreshHz: number;
+  capFps: number;
+  vsyncFps: number;
+  reflexFps: number;
+  framesGivenUp: number;
+  waitRemovedMs: number;
+  savedMs: number;
+}
+
+export interface CeilingStudy {
+  refreshHz: number;
+  refreshPeriodMs: number;
+  capFps: number;
+  capRule: string;
+  rows: CapRow[];
+  summary: string;
+  modelNote: string;
+  rangeNote: string;
+}
+
 // One trace the twin can play (GET /api/scenarios).
 export interface ScenarioInfo {
   id: string;
@@ -188,6 +209,8 @@ export interface ClickResponse {
   scenario?: ScenarioInfo;
   // Present only on ?scenario=jitter.
   jitter?: JitterStudy;
+  // Present only on ?scenario=refresh-ceiling.
+  ceiling?: CeilingStudy;
   trace: ClickState[];
   viz?: Viz | null;
   // Click to photons as an interval on one clock, not a sum of stage times.

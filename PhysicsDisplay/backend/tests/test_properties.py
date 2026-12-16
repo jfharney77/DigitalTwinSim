@@ -121,6 +121,12 @@ def check_every_tick(scenario: Scenario) -> None:
             assert s.ac_power_w > s.dc_power_w, f"t={s.t}: no conversion loss"
             assert s.electronics_w > 0, f"t={s.t}: the electronics floor is gone"
             assert s.backlight_w <= max_bl + HALF, f"t={s.t}: backlight {s.backlight_w} W"
+            # TI-032: and never past the class's ceiling.
+            ceiling = class_value(cfg.model, "ceiling")
+            assert s.backlight_w <= ceiling + HALF, f"t={s.t}: {s.backlight_w} W > ceiling"
+            assert (s.peak_nits is None) == (s.limited is None), f"t={s.t}"
+            if s.limited:
+                assert s.content == "hdr" and s.peak_nits < class_value(cfg.model, "nits")
             # The backlight is max watts x drive x lit fraction, so with the
             # field fully lit and SDR content it is exactly the slider.
             if s.content != "hdr" and s.lit_fraction == 1.0 and s.auto_brightness_pct is not None:

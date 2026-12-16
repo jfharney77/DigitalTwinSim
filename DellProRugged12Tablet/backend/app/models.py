@@ -154,6 +154,54 @@ class ShiftResponse(CamelModel):
     intro: str = ""
 
 
+SunLimit = Literal["none", "skin", "junction", "over-limit"]
+
+
+class SunReading(CamelModel):
+    """The sun stretch settled with the face at one angle to the sun."""
+
+    angle_deg: float
+    irradiance_wm2: float
+    solar_w: float
+    cpu_w: float
+    backlight_w: float
+    platform_w: float
+    heat_in_w: float
+    nits_wanted: float
+    nits_given: float
+    acr: float
+    readable: bool
+    shell_c: float
+    limit: SunLimit
+    over_limit: bool
+
+
+class SunZones(CamelModel):
+    """One caption for each state a reading can be in."""
+
+    over: str
+    skin: str
+    free: str
+
+
+class SunResponse(CamelModel):
+    policy: Policy
+    direct_wm2: float
+    skin_limit_c: float
+    #: Where the skin limit stops binding, and from where the two floors can
+    #: hold it. Both are found by bisection; 0 means at every angle.
+    release_angle_deg: float | None
+    floors_angle_deg: float | None
+    #: The angle that puts the trace's 500 W/m² on the face.
+    as_held_angle_deg: float | None
+    #: The angle asked for, and every whole degree from 0 to 80.
+    reading: SunReading
+    sweep: list[SunReading]
+    summary: str
+    zones: SunZones
+    note: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

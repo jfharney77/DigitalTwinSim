@@ -73,6 +73,20 @@
   ]
  },
  {
+  "url": "https://www.engineeringtoolbox.com/air-properties-d_156.html",
+  "label": "The Engineering ToolBox: Air, Thermophysical Properties",
+  "publisher": "engineeringtoolbox.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Air density 1.205 kg/m3 at 20 °C",
+   "Specific heat of air 1.006 kJ/(kg K), printed for 0 °C"
+  ],
+  "citedIn": [
+   "backend/app/thermal.py"
+  ]
+ },
+ {
   "url": "https://www.engineeringtoolbox.com/sound-propagation-indoor-d_72.html",
   "label": null,
   "publisher": "engineeringtoolbox.com",

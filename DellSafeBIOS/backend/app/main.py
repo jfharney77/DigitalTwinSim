@@ -10,10 +10,12 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, VERIFY_INTRO, VERIFY_INTRO_TITLE
 from .catalog import CATALOG
+from .challenge import compare_challenges
 from .engine import CHECK_INTERVAL_MINUTES
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    ChallengeAnswer,
     ScenarioInfo,
     TrustMap,
     UseCase,
@@ -70,6 +72,17 @@ def get_verify(level: int = Level, scenario: str = Query(BASELINE)) -> VerifyRes
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/challenge", response_model=ChallengeAnswer)
+def get_challenge(level: int = Level, challenge: str | None = Query(None)) -> ChallengeAnswer:
+    """Three ways the check could ask for a measurement, against an attacker
+    who can answer for the agent (TI-089). A threat model, not a trace."""
+    try:
+        answer = compare_challenges(challenge)
+    except KeyError:
+        raise HTTPException(404, f"unknown challenge {challenge!r}") from None
+    return leveled(answer, level)
 
 
 _WINDOW_NOTE = (

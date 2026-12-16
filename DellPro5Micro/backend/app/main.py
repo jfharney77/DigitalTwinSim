@@ -10,7 +10,14 @@ from .anatomy import ANATOMY, DAY_INTRO, DAY_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import ADAPTER_RATING_W, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, WorkdayResponse, DeskAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    DeskAnatomy,
+    SourcesResponse,
+    UseCase,
+    WorkdayResponse,
+)
+from .sources import sources_response
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -38,6 +45,12 @@ def get_workday(level: int = Level) -> WorkdayResponse:
         ),
         level,
     )
+
+
+@app.get("/api/sources", response_model=SourcesResponse)
+def get_sources(level: int = Level) -> SourcesResponse:
+    """The same day against each USB-C source rating. The trace is unchanged."""
+    return leveled(sources_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

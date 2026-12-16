@@ -239,6 +239,49 @@ class ModeRow(CamelModel):
     basis: str
 
 
+class LadderRow(CamelModel):
+    """One frame-generation setting on one scene, Performance mode, with the
+    output held to the panel's refresh rate (an assumption, see
+    ``engine.multiplier_ladder``)."""
+
+    multiplier: int = camel("multiplier", ge=1, le=6)
+    # Frames the game renders, and so input reads, a second.
+    rendered_fps: int = camel("renderedFps", ge=0)
+    # What the card could render at this setting with nothing holding it back.
+    card_fps: int = camel("cardFps", ge=0)
+    # True where the panel, not the GPU, sets the rendered rate.
+    panel_limited: bool = camel("panelLimited")
+    frames_shown: int = camel("framesShown", ge=0)
+    # The hold-back of interpolation. Not click-to-photon latency.
+    added_wait_ms: float = camel("addedWaitMs", ge=0)
+    # Against the row above (0 for the first row).
+    frames_added: int = camel("framesAdded")
+    reads_lost: int = camel("readsLost")
+    # True where the frame generation time is the twin's extension of
+    # NVIDIA's 2X and 4X figures.
+    cost_estimated: bool = camel("costEstimated")
+
+
+class SceneLadder(CamelModel):
+    """The ladder for one of the twin's illustrative scenes."""
+
+    scene: str
+    # Render time of one 1080p frame (illustrative).
+    render_ms: float = camel("renderMs")
+    # Native 4K frame rate: matches ``cfNativeFps`` of a step in this scene.
+    native_fps: float = camel("nativeFps")
+    rows: list[LadderRow]
+    note: str
+
+
+class LadderTable(CamelModel):
+    title: str
+    # One sentence shown beside the latency step.
+    pointer: str
+    basis: str
+    scenes: list[SceneLadder]
+
+
 class ScenarioInfo(CamelModel):
     """One trace this twin can play: the happy path or a failure."""
 
@@ -289,6 +332,8 @@ class PixelsResponse(CamelModel):
     panel_hz: int
     panel_pixels_per_second: int
     modes: list[ModeRow]
+    # Every frame-generation setting side by side (``engine.ladder_table``).
+    multipliers: LadderTable | None = None
     intro_title: str = ""
     intro: str = ""
 

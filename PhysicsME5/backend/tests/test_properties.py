@@ -250,9 +250,21 @@ def check_every_tick(scenario: Scenario) -> None:
         # With a read cache, a hit is answered at the SSD's service time.
         if s.online and s.drives_serving > 0:
             floor = base_lat if s.cache_hit_ratio == 0 else C("ssd_latency_ms")
-            assert floor + C("ctrl_overhead_ms") - 0.006 <= s.latency_ms, (
-                f"t={t}: latency {s.latency_ms} ms below the drive's own"
+            # TI-141: a read pays at least the drive; a write pays at least
+            # the cache acknowledgement, and the drive when it writes through.
+            assert floor + C("ctrl_overhead_ms") - 0.006 <= s.read_latency_ms, (
+                f"t={t}: read latency {s.read_latency_ms} ms below the drive's own"
             )
+            if s.write_cache_mode == "write-back":
+                assert s.controllers_alive == 2, f"t={t}: write-back with one controller"
+                assert C("cache_ack_ms") - 0.006 <= s.write_latency_ms
+            else:
+                assert base_lat + C("ctrl_overhead_ms") - 0.006 <= s.write_latency_ms, (
+                    f"t={t}: write-through faster than the drive"
+                )
+            assert min(s.read_latency_ms, s.write_latency_ms) - 0.011 <= s.latency_ms \
+                <= max(s.read_latency_ms, s.write_latency_ms) + 0.011, f"t={t}: mix"
+            assert 0 <= s.cache_dirty_pct <= 100, f"t={t}: dirty level"
         assert 0 <= s.cache_hit_ratio <= 1 and 0 <= s.cache_warm_pct <= 100, f"t={t}: cache"
         assert s.latency_ms <= C("latency_cap_ms"), f"t={t}: latency above the cap"
 

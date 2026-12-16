@@ -10,6 +10,7 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
+import app.scenarios  # noqa: F401
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (
@@ -32,6 +33,9 @@ for _b in BUILDS:
     for _c in CHASSIS:
         if ceiling(BUILDS[_b].parts, _c).limit_c is not None:
             simulate(_c, _b)
+            simulate(_c, _b, psu_state="fail")
+for _c in CHASSIS:
+    simulate(_c, "edge2", psu_state="fail")
 
 
 def test_levels_are_one_to_five():

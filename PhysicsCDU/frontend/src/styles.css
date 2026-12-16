@@ -606,3 +606,7 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .leak-gauge { width: 240px; max-width: 100%; height: auto; }
 .leak-row .leak-table { flex: 1; min-width: 280px; }
 .leak-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; vertical-align: middle; }
+
+/* TI-045: the hidden-fault prompt and the pressure-gauge switch. */
+.fault-prompt p { margin: 8px 0; }
+.strainer-toggle { display: block; margin-top: 8px; }

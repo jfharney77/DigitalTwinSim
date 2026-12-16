@@ -142,6 +142,16 @@ def test_neutral_matches_the_phasor_sum_on_every_tick_of_every_scenario():
     for name, scenario in every_scenario().items():
         trace, _log, _summary = simulate(scenario)
         for s in trace:
+            if s.feeds is not None:
+                # TI-046: two PDUs, two neutrals. Each is its own phasor sum
+                # and the headline figure is the larger.
+                for f in s.feeds.values():
+                    own = phasor_sum(*(f.phase_w[p] / VOLTS_PF for p in "ABC"))
+                    assert abs(f.neutral_amps - own) <= PHASOR_TOL_A, name
+                assert s.neutral_amps == max(
+                    f.neutral_amps for f in s.feeds.values()), name
+                ticks += 1
+                continue
             from_watts = phasor_sum(
                 s.phase_a_w / VOLTS_PF, s.phase_b_w / VOLTS_PF, s.phase_c_w / VOLTS_PF,
             )
@@ -193,6 +203,9 @@ def test_a_tripped_phase_counts_as_zero_amps():
 # serialized trace with that one key removed, the log and the summary.
 
 PINNED_SHA256 = {
+    # TI-046: two PDUs, pinned when the scenario was added.
+    "guided:the-second-feed-is-not-spare":
+        "09b27c3786943c28664dc64b55d403835725b9b9cd2483740651273ecf9b4d1f",
     # DCI-088 / 093 / 113 added these three guided scenarios; their traces
     # carry the opt-in fields too, which the digest pins with the rest.
     "guided:pulsing-gpus":

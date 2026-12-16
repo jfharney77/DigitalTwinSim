@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -38,9 +38,30 @@ OrderPhase = Literal[
     "power-on",  # fed from the -48 V DC plant, both supplies online
     "warm",      # the cabinet warms toward the build's line
     "filter",    # the bezel's pressure sensor asks for a filter change
+    "psu-failed",  # scenario psu-fail only: one supply stops
+    "cooled",      # scenario psu-fail only: the cabinet brought down to the line
+    "replaced",    # scenario psu-fail only: the pair is whole again
 ]
 
 Chassis = Literal["front", "rear"]
+
+
+#: Fields only the ``psu-fail`` scenario sets. Left out of the answer when
+#: unset, so the default order is byte-for-byte what it was (TI-035).
+_SCENARIO_ONLY = {
+    "server_up", "serverUp", "ceiling_now_c", "ceilingNowC", "failed_supply", "failedSupply",
+    "parts_above_their_line", "partsAboveTheirLine", "scenario", "supply_rows", "supplyRows",
+}
+
+
+class _DropUnsetScenarioFields:
+    @model_serializer(mode="wrap")
+    def _drop_unset(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if isinstance(data, dict):
+            for key in [k for k in data if k in _SCENARIO_ONLY and data[k] is None]:
+                del data[key]
+        return data
 
 
 class Photo(CamelModel):
@@ -119,7 +140,7 @@ class BuildRow(CamelModel):
     why: str
 
 
-class OrderState(CamelModel):
+class OrderState(_DropUnsetScenarioFields, CamelModel):
     """One step of the trace, as pure data."""
 
     step: int
@@ -151,6 +172,30 @@ class OrderState(CamelModel):
     # The front-accessed bezel's pressure sensor; false in the rear chassis.
     filter_change_due: bool
     cycle_cost: int = 1
+    # Scenario psu-fail only. ceiling_c stays the ordered build's line;
+    # ceiling_now_c is the line with the supplies working on this step.
+    server_up: bool | None = None
+    ceiling_now_c: float | None = None
+    failed_supply: str | None = None          # map region id of the dead bay
+    parts_above_their_line: list[str] | None = None
+
+
+class SupplyRow(CamelModel):
+    """One build's ceiling with two supplies working and with one."""
+
+    build_id: str
+    name: str
+    chassis: str
+    two_supplies_c: float | None
+    one_supply_c: float | None
+
+
+class ScenarioInfo(CamelModel):
+    """One selectable trace for ``GET /api/order?scenario=``."""
+
+    id: str
+    name: str
+    summary: str
 
 
 class RegionLine(CamelModel):
@@ -161,7 +206,7 @@ class RegionLine(CamelModel):
     rear_c: float | None
 
 
-class OrderResponse(CamelModel):
+class OrderResponse(_DropUnsetScenarioFields, CamelModel):
     build_id: str
     build_name: str
     trace: list[OrderState]
@@ -173,6 +218,9 @@ class OrderResponse(CamelModel):
     open_questions: list[str] = Field(default_factory=list)
     intro_title: str = ""
     intro: str = ""
+    # Scenario psu-fail only.
+    scenario: str | None = None
+    supply_rows: list[SupplyRow] | None = None
 
 
 class CatalogOption(CamelModel):

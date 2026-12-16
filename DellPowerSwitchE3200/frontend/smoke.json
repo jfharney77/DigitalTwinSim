@@ -143,6 +143,14 @@
       "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
     },
     {
+      "hash": "#scenario=reload",
+      "name": "boot-reload",
+      "svg": true,
+      "visible": [".reload-planner", ".reload-assumption", ".device-strip .device-dark"],
+      "text": ["3 / 13", "Reload: PoE off", "53.5 device-minutes", "devices working"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 6}
+    },
+    {
       "hash": "#poe",
       "name": "poe-planner",
       "svg": true,

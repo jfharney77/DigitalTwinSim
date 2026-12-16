@@ -149,7 +149,9 @@ ANATOMY = ServerAnatomy(
             "for its share. It also decides where data travels. If a drive "
             "is on one processor and the network card on the other, every "
             "byte read from that drive has to cross between the processors "
-            "on its way out. This twin follows one order and one read and "
+            "on its way out. A second network card on the other processor "
+            "stops that only if each card sends the data from its own "
+            "processor's drives. This twin follows one order and one read and "
             "shows the sums. Some of the wiring Dell does not publish, and "
             "the twin says where it had to guess."
         ),
@@ -164,8 +166,10 @@ ANATOMY = ServerAnatomy(
             "and the network card sit on different processors. The trace "
             "builds an order to 136 of 176 lanes, then runs a read: 22 "
             "drives can read 346.6 GB/s against an illustrative 50 GB/s "
-            "card, and half of what is served crosses UPI until a second "
-            "card sits on the other processor. Honest limits: Dell's manual "
+            "card, and half of what is served crosses UPI. A second card on "
+            "the other processor leaves that share at half while the data is "
+            "striped over every drive; it reaches zero only when each card "
+            "serves its own processor's drives. Honest limits: Dell's manual "
             "and guides could not be read, so slot wiring is a third "
             "party's copy of Dell's table, and drive lanes, drive placement "
             "and the card's rate are the twin's assumptions."
@@ -173,8 +177,8 @@ ANATOMY = ServerAnatomy(
         expert=(
             "R670: 1U 2S Xeon 6, 88 Gen5 lanes/socket. 22 E3.S (x4 assumed) "
             "+ RC5 = 136/176 lanes; RC6 = 152/176. Remote read: 346.6 GB/s "
-            "drive ceiling vs 50 GB/s NIC; 50% crosses UPI with one NIC, 0% "
-            "with one per socket."
+            "drive ceiling vs 50 GB/s NIC; striped data crosses UPI at 50% "
+            "with one NIC or two, aligned or local placement at 0%."
         ),
     ),
     regions=[
@@ -199,8 +203,8 @@ ANATOMY = ServerAnatomy(
               f"OCP 3.0 slot, \"1x8/x16\" in Dell's riser names, fitted at x16. Processor 0 (third-party). The twin's card: 2 x 200 GbE, {NIC_GBPS:.0f} GB/s, illustrative.",
               "OCP A: x8/x16, CPU0 (third-party). NIC 50 GB/s illustrative.", kind="network"),
         _slot("ocp-b", "OCP B (RC6)", 62, 13,
-              "A second network card slot that only Riser Config 6 adds. The seller's table puts it on processor 1, so a card here serves the drives on processor 1 directly.",
-              "Second OCP 3.0 slot, x16, Riser Config 6 only. Processor 1 (third-party). With a card here a socket-local read crosses nothing.",
+              "A second network card slot that only Riser Config 6 adds. The seller's table puts it on processor 1, so a card here can send the drives on processor 1 without crossing, if the software hands it those requests.",
+              "Second OCP 3.0 slot, x16, Riser Config 6 only. Processor 1 (third-party). A read crosses nothing only when each card serves its own processor's drives.",
               "OCP B: x16, RC6 only, CPU1 (third-party).", kind="network"),
         ServerRegion(
             id="idrac", kind="management", label="iDRAC", x=77, y=2, w=8, h=9,

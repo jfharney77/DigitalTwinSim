@@ -14,13 +14,18 @@
         ".tw-hero-counter",
         "[data-flow-legend]",
         ".flowpath-layer",
-        ".tw-turbo svg"
+        ".tw-turbo svg",
+        ".energy-panel svg.energy-curves",
+        ".energy-panel .energy-kwh"
       ],
       "text": [
         "Telemetry",
         "Under the desk, switched off",
         "The same sum, other builds",
-        "How long the processor's 250 W lasts"
+        "How long the processor's 250 W lasts",
+        "What spare headroom costs",
+        "(smallest that fits)",
+        "if left idle all year"
       ],
       "play": {
         "click": "button:text-is('Step')",

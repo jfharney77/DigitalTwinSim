@@ -11,6 +11,24 @@ through the box and names the part that sets the fans. With 28 disks at
 scripts/dev.sh DellPowerEdgeR760xd2        # backend :8125, frontend :5298
 ```
 
+## A failed fan: `?fail=1`
+
+"Fail one fan" on the page (`#fail=1`, or `&fail=1` after a `#build=` link)
+adds two steps after the fans settle, `fan-fails` and `fans-resettle`, and a
+`fanFailure` block on the summary: each protected part's margin, the warmest
+room that still holds every part (found by bisection), and the two-fans-out
+case. Any other `fail` value is a 404. In the default build at 35 °C the fans
+go to 100 % and a rear disk is 1.2 K over 60 °C, which is inside the model's
+error: no margin left. Two fans out puts it 7.4 K over. Without the rear module
+five fans settle at 55 %. The one-fan-out room limit is 33 °C with the module.
+
+This is the twin's airflow, not a Dell limit. The running fans' share scales
+both the mass flow and the velocity through the box; the dead fan neither
+blocks nor back-flows and no disk is starved more than another, so the result
+is optimistic. Dell's cooling fan page says "up to 6 standard (STD)
+hot-swappable cooling fans"; the pages read for this twin say nothing about
+running with a failed one. The full manual's fan section was not found.
+
 ## The trace: `GET /api/airflow` (and `POST /api/airflow`)
 
 Eight steps for a build the tables allow, two for one they refuse:

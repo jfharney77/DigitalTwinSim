@@ -17,12 +17,14 @@ from .engine import (
     simulate,
 )
 from .docks import DSC_RATIO, WD25, stream_budget_gbps
+from .drive import drive_budget
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     DockAnatomy,
     DockModel,
     DockResponse,
+    DriveBudget,
     UseCase,
     Wd25Response,
 )
@@ -85,6 +87,13 @@ def get_dock(level: int = Level, model: DockModel = "sd25tb5") -> DockResponse:
         ),
         level,
     )
+
+
+@app.get("/api/drive-budget", response_model=DriveBudget)
+def get_drive_budget(level: int = Level) -> DriveBudget:
+    """What the Thunderbolt dock's link leaves for an external drive (TI-025).
+    A route of its own, so the plug-in trace's answer does not change."""
+    return leveled(drive_budget(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -16,6 +16,13 @@ One tick = one sim-hour. The shared Archetype-B physics:
 Product personalities are parameterizations, not separate engines —
 which is the spec's argument for building them in one app.
 
+* **Closed loop** (optional, ``Workload.outstanding > 0``): demand is not a
+  dial. The application keeps N requests in flight, and each tick's demand is
+  the throughput X that solves ``X = N / R(X)`` with this engine's own
+  latency ``R`` (``closedloop.py``), unclamped, so X stays under the ceiling.
+  Write bursts and checkpoint stampedes multiply open-loop demand and so do
+  nothing here.
+
 * **The tail** (optional, ``Scenario.queue_tail = "pk"``): p99 is read off
   the same queue instead of being 3 × the mean. The service-time variability
   c² is one estimated constant per product, or the scenario's dial; at c² = 1
@@ -30,6 +37,7 @@ which is the spec's argument for building them in one app.
 
 from __future__ import annotations
 
+from .closedloop import solve_k
 from .constants import (
     PROTECTION_OVERHEAD,
     PROTECTION_SURVIVES,
@@ -290,7 +298,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 burst_until_h = t + 6
                 log.append(LogEntry(
                     t_h=t, severity="warning",
-                    message=f"Write burst — write demand ×{ev.value:g} for 6 h",
+                    message=(
+                        f"Write burst — write demand ×{ev.value:g} for 6 h"
+                        if wl.outstanding == 0 else
+                        "Write burst has no effect: the outstanding requests "
+                        "set the load, not a demand"
+                    ),
                 ))
 
         # --- Demand this hour ---------------------------------------------
@@ -302,6 +315,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         demand_k = wl.iops_demand_k * (
             wl.read_pct / 100.0 + write_frac * mult
         )
+        # Closed loop: the demand is solved for below, once the ceiling and
+        # this hour's latency terms are known. Nothing to multiply.
+        closed = wl.outstanding > 0
+        if closed:
+            mult = 1.0
+            demand_k = 0.0
 
         # Flash: this hour's fill sets this hour's write cost. The fill is
         # previewed with the same arithmetic the ledger below uses, so the
@@ -341,12 +360,31 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         elif online:
             cap_k = iops_capacity_k(cfg, units, wl.block_kb) * frontend_factor
         if online:
-            rho = demand_k / cap_k if cap_k > 0 else 2.0
-            rho_c = min(rho, C("rho_clamp"))
             hit = wl.working_set_fit_pct / 100.0
             service = hit * C("cache_hit_lat_ms") + (1 - hit) * media_latency_ms(cfg)
             if p == "objectscale":
                 service += 2.0  # object stack: ms-class floor, and that's fine
+            rebuild_factor = 1.0
+            if rebuild_gb_left > 0 or t <= rebalance_until_h:
+                rebuild_factor = C("rebuild_latency_penalty")
+            srdf_ms = 0.0
+            srdf_hold_ms = 0.0   # what one write waits; srdf_ms is its mean over the mix
+            if p == "powermax" and cfg.srdf == "sync":
+                srdf_hold_ms = cfg.distance_km * C("srdf_ms_per_km") * 2.0
+                srdf_ms = cfg.distance_km * C("srdf_ms_per_km") * 2.0 * write_frac
+            # With nothing to serve (cap 0) there is no loop to solve.
+            solved = closed and cap_k > 0
+            if solved:
+                def latency_at(u: float) -> float:
+                    q = (pk_queue_factor(u, scv) if pk_tail and scv != 1.0
+                         else 1.0 / (1.0 - u))
+                    return service * q * rebuild_factor + srdf_ms + blip_ms
+
+                demand_k = solve_k(wl.outstanding, cap_k, latency_at)
+            rho = demand_k / cap_k if cap_k > 0 else 2.0
+            # The clamp keeps an over-demanded open loop finite. A closed loop
+            # cannot pass the ceiling, so it reads the curve as it is.
+            rho_c = rho if solved else min(rho, C("rho_clamp"))
             if pk_tail and scv != 1.0:
                 # Pollaczek-Khinchine mean; equal to the line below at c² = 1.
                 queue_factor = pk_queue_factor(max(rho_c, 0.0), scv)
@@ -354,15 +392,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             else:
                 queue_factor = 1.0 / (1.0 - rho_c)
                 lat = service / (1.0 - rho_c)
-            rebuild_factor = 1.0
-            if rebuild_gb_left > 0 or t <= rebalance_until_h:
-                rebuild_factor = C("rebuild_latency_penalty")
-                lat *= C("rebuild_latency_penalty")
-            srdf_ms = 0.0
-            srdf_hold_ms = 0.0   # what one write waits; srdf_ms is its mean over the mix
+            if rebuild_factor != 1.0:
+                lat *= rebuild_factor
             if p == "powermax" and cfg.srdf == "sync":
-                srdf_hold_ms = cfg.distance_km * C("srdf_ms_per_km") * 2.0
-                srdf_ms = cfg.distance_km * C("srdf_ms_per_km") * 2.0 * write_frac
                 lat += srdf_ms
             lat += blip_ms
             # The milliseconds that are added, not multiplied (DCI-086).
@@ -564,6 +596,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 "clients": round(min(100.0, gpu_idle), 1),
             }
 
+        # One thread against a long link completes under 1k IOPS: the closed
+        # loop keeps six places so Little's law survives the rounding.
+        iops_dp, ms_dp, gbs_dp = (6, 6, 4) if closed else (1, 3, 2)
+        in_flight = closed and online and cap_k > 0
+
         state = SimState(
             t_h=t,
             online=online,
@@ -576,11 +613,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             reduction_ratio=wl.reduction_ratio,
             capacity_alert=alert,  # type: ignore[arg-type]
             iops_capacity_k=round(cap_k, 1),
-            iops_delivered_k=round(delivered_k, 1),
-            iops_demand_k=round(demand_k, 1),
-            throughput_gbs=round(throughput, 2),
-            latency_ms=round(lat, 3),
-            p99_ms=round(p99, 3),
+            iops_delivered_k=round(delivered_k, iops_dp),
+            iops_demand_k=round(demand_k, iops_dp),
+            throughput_gbs=round(throughput, gbs_dp),
+            latency_ms=round(lat, ms_dp),
+            p99_ms=round(p99, ms_dp),
             utilization_pct=round(util_pct, 1),
             cache_hit_pct=round(100 * hit, 1),
             saturated=saturated,
@@ -619,6 +656,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             rebuild_factor=rebuild_factor,
             added_ms=round(added_ms, 6),
             rho_clamp=C("rho_clamp") if online else 0.0,
+            littles_n=round(delivered_k * lat, 6) if in_flight else None,
+            past_clamp=in_flight and rho > C("rho_clamp"),
         )
         trace.append(state)
 

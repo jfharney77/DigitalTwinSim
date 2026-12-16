@@ -54,7 +54,7 @@ ClickPhase = Literal[
 ]
 
 Mode = Literal["off", "driver-ultra", "reflex"]
-Bottleneck = Literal["gpu-bound", "cpu-bound"]
+Bottleneck = Literal["gpu-bound", "cpu-bound", "display-bound"]
 
 
 class Photo(CamelModel):
@@ -292,6 +292,41 @@ class JitterClickResponse(ScenarioClickResponse):
     """``?scenario=jitter``: the exact-times click plus the jitter study."""
 
     jitter: JitterStudy
+
+
+class CapRow(CamelModel):
+    """One refresh rate on the ceiling scenario's machine: V-SYNC on with no
+    pacing against Reflex and its cap."""
+
+    refresh_hz: int = camel("refreshHz")
+    cap_fps: int = camel("capFps")
+    vsync_fps: float = camel("vsyncFps")
+    reflex_fps: float = camel("reflexFps")
+    frames_given_up: float = camel("framesGivenUp")
+    # Back pressure plus queue wait without pacing; 0 with the cap.
+    wait_removed_ms: float = camel("waitRemovedMs", ge=0)
+    # Click to photons, unpaced less capped. Negative when the machine never
+    # reaches the display's ceiling, so there was no wait to remove.
+    saved_ms: float = camel("savedMs")
+
+
+class CeilingStudy(CamelModel):
+    """``?scenario=refresh-ceiling``: the display as the thing that is full."""
+
+    refresh_hz: int = camel("refreshHz")
+    refresh_period_ms: float = camel("refreshPeriodMs")
+    cap_fps: int = camel("capFps")
+    cap_rule: str = camel("capRule")
+    rows: list[CapRow]
+    summary: str
+    model_note: str = camel("modelNote")
+    range_note: str = camel("rangeNote")
+
+
+class CeilingClickResponse(ScenarioClickResponse):
+    """``?scenario=refresh-ceiling``: the capped click plus the cap table."""
+
+    ceiling: CeilingStudy
 
 
 class CatalogOption(CamelModel):

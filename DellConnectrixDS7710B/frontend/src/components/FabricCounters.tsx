@@ -10,6 +10,8 @@ const PHASE_LABEL: Record<FabricPhase, string> = {
   pod: "Ports on Demand kit applied",
   io2: "seven hosts on two paths",
   unitfail: "switch A's unit failed",
+  hostdown: "one host down",
+  zonefix: "zone added on fabric B",
   failover: "every host on fabric B",
   steady: "repaired, two paths",
 };
@@ -76,6 +78,12 @@ export function FabricCounters({
         <span>zones, A / B</span>
         <span>{state ? `${state.zonesA} / ${state.zonesB}` : "—"}</span>
       </div>
+      {state?.zonesConfiguredA !== undefined && (
+        <div className="stat">
+          <span>zones configured, A / B</span>
+          <span>{`${state.zonesConfiguredA} / ${state.zonesConfiguredB}`}</span>
+        </div>
+      )}
       <table className="cmp-table">
         <thead>
           <tr>
@@ -114,7 +122,8 @@ export function FabricCounters({
         <span>elapsed (illustrative)</span>
         <span>{state ? fmtElapsed(state.elapsedSeconds) : "t+0s"}</span>
       </div>
-      {arithmetic && (
+      {/* The build table assumes both fabrics are configured. */}
+      {arithmetic && state?.pathChecks === undefined && (
         <table className="cmp-table builds-table">
           <thead>
             <tr>
@@ -141,7 +150,7 @@ export function FabricCounters({
           {arithmetic.kitPorts}), at most 2. A port is online when it is cabled,
           licensed and its switch's power-and-fan unit is up; a host's paths
           are the switches where its port and its array's port are both
-          online.
+          online and zoned together.
         </div>
       )}
       <div className="mini" style={{ marginTop: 8 }}>

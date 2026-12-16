@@ -648,3 +648,11 @@ select:hover {
   border-color: var(--dell-blue);
   color: var(--dell-on-blue);
 }
+
+/* --- The smaller supply's two tables --- */
+.slim-supply {
+  margin-top: 16px;
+}
+.slim-supply .fit-table {
+  margin-top: 8px;
+}

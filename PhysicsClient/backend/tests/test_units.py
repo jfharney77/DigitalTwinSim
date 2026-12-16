@@ -29,7 +29,7 @@ SPEC = TwinUnits(
     scenario_units={
         "SimEvent.value": lambda ev: _EVENT_VALUE.get(ev.action),
     },
-    module_units={"engine": {"DT": "s", "CPU_FLOOR_W": "W"}},
+    module_units={"engine": {"DT": "s", "CPU_FLOOR_W": "W", "DUST_WINDOW_S": "s"}},
     # ``ram_w_per_16gb`` is written "W" but is watts per 16 GB populated; the
     # engine's ``ram_gb / 16.0`` counts 16 GB modules.
     constant_units={"ram_w_per_16gb": "W/(16 GB)"},

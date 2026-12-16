@@ -151,6 +151,23 @@ opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
 - `python3 tools/fluid_audit.py --check` fails if a density or specific heat
   is typed into a backend again.
 
+## A partly used rack (TI-078)
+
+`GET /api/packing?busy=0.5` (and `POST /api/packing`, which the slider on the
+bring-up page uses) compares three placements of the same work: spread over
+every node, packed with the rest booted and idle, and packed with the rest off.
+A booted, idle rack draws 51,120 W, 47.3 % of its 108,000 W full load. At half
+load the first two draw 79,560 W and the third 55,080 W. Packing fills whole
+nodes and leaves at most one partly busy, so the three always do the same work.
+Restore time is the trace's own, shelves on to network up (15 minutes).
+
+Two assumptions: node power is linear between idle and full load, which real
+hardware is not; and an emptied sled can be powered off and on by software.
+Dell's [iDRAC Redfish scripts](https://raw.githubusercontent.com/dell/iDRAC-Redfish-Scripting/master/Redfish%20Python/GetSetPowerStateREDFISH.py)
+change a PowerEdge server's power state (opened 2026-12-12 through a summary);
+nothing read confirms it for the M9825. Every wattage is this twin's estimate
+(`backend/app/packing.py`).
+
 ## Margins (DCI-204)
 
 `GET /api/margins` and the panel on the bring-up page report all three limits

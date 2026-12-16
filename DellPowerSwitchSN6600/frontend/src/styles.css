@@ -705,3 +705,27 @@ select:hover {
   font-size: 13px;
   color: var(--dell-muted);
 }
+
+/* Loss of flow (TI-062): the headline time and its two controls. */
+.app.dell .flow-loss {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dell-text);
+  margin-bottom: 16px;
+}
+.app.dell .flow-loss h2 {
+  font-size: 24px;
+  margin: 8px 0;
+}
+.app.dell .flow-loss h3 {
+  font-size: 15px;
+  margin: 12px 0 4px;
+}
+.app.dell .flow-loss-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.app.dell .flow-loss-source {
+  margin-right: 14px;
+}

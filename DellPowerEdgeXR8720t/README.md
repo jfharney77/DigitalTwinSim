@@ -31,7 +31,7 @@ Dell's blog says "double the ports and more than double the cores". The copy
 says so wherever the accelerator is discussed.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,reach,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{SledView,AnatomyPage,
            CatalogPage,UseCasePage,CellSiteControls,CellSiteCounters,LevelControl}.tsx
            public/xr8720t-cell-site.svg (self-made schematic, credited)
@@ -46,7 +46,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8065`. Trace endpoint is
   `GET /api/cellsite` returning `CellSiteResponse` (the trace plus an
   `arithmetic` block with the sum behind `serversPerSite`). Pages: `/`
-  (trace), `#anatomy`, `#components`, `#usecases`, `#tour`,
+  (trace), `#reach`, `#anatomy`, `#components`, `#usecases`, `#tour`,
   `#tour/<stepId>`, plus `#phase=<name>` / `#step=N` deep links.
 
 Phases: `off → power → boot → timing → fronthaul → layer1 → onair` (nine
@@ -144,6 +144,39 @@ step of all three traces.
   from the model, not a Microchip or Dell figure.
 - The counterfactual is a second scenario on the same step grid, not the
   `twinkit/compare.py` map swap: the hardware drawn is the same sled.
+
+## Distance to the radios (TI-036)
+
+`#reach` and `GET /api/reach` (pure module `backend/app/reach.py`): the sled
+can sit at a hub serving several masts only if the fibre route fits a one-way
+fronthaul delay budget. `max_km = (budget - switches x us_per_switch) / 4.9`.
+At 100 us with no switch that is 20.4 km. A mast beyond it is reported
+unservable; sleds do not fix distance. The bring-up trace is unchanged and
+still counts one server.
+
+| Masts served | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Sleds, direct fibre (20 ports a site) | 1 | 2 | 3 | 4 | 5 | 5 |
+| Sleds, aggregation switch (8 ports a site) | 1 | 2 | 3 | 3 | 4 | 5 |
+
+On direct fibre the ports set the count; behind a switch the cores do. The
+counts are `servers_needed` of the summed demand, so they let one site's
+radios split across two sleds. Kept whole, a sled holds one site (54 of 72
+cores) and the hub needs one sled a site. Each site's two transport ports are
+counted again at the hub, which is an assumption.
+
+- **Read:** the eCPRI Transport Network Requirements V1.2 (2018-06-25),
+  Table 1A: High25 / High100 / High200 / High500 are 25 / 100 / 200 / 500 us
+  maximum one-way frame delay, fibre propagation and switching included.
+  ADVA's 2019 talk for "a few us per network element" and 5 us/km.
+- **Seen in a search excerpt only:** Corning's SMF-28 Ultra group index
+  (about 1.468), from which 4.9 us/km follows. corning.com refused the fetch.
+- **Estimates and assumptions:** the delay per switch (3 us default, 0.6 to
+  10 offered), three radios per aggregated 25 GbE link (no fronthaul bit rate
+  was calculated), the masts and distances.
+- **Not read:** O-RAN's fronthaul delay categories, IEEE 802.1CM.
+- **Not stated by Dell:** any maximum distance, or that the sled's ports
+  terminate an aggregated fronthaul.
 
 ## What is sourced and what is not
 

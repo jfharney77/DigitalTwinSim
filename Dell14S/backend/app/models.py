@@ -145,6 +145,51 @@ class CompareResponse(CamelModel):
     not_published: list[str]
 
 
+class MixRow(CamelModel):
+    """One workload on one machine and screen. ``hours`` is Dell's claim where
+    ``basis`` is "dell-claim", else 70 Wh over the estimated watts."""
+
+    workload: str
+    hours: float
+    watts: float
+    basis: Basis
+    processor: str
+    tested_on: str
+
+
+class MixScreen(CamelModel):
+    """"Dell's figures only" (``panel`` None) or one "my screen" choice, with
+    the equal-thirds answer already worked."""
+
+    id: str
+    label: str
+    panel: str | None = None
+    nits: int
+    rows: list[MixRow]
+    equal_thirds_watts: float
+    equal_thirds_hours: float
+    mean_of_hours: float
+
+
+class MixMachine(CamelModel):
+    machine: str
+    name: str
+    screens: list[MixScreen]
+
+
+class MixResponse(CamelModel):
+    battery_wh: float
+    # The first line of the panel: a mix describes no shipped unit.
+    lead: str
+    mean_note: str
+    need_note: str
+    dell_note: str
+    screen_note: str
+    test_note: str
+    default_need_hours: int
+    machines: list[MixMachine]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

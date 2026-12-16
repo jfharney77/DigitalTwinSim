@@ -32,6 +32,7 @@
    "2.5-inch NVMe SSD to 35 °C in both chassis; SAS SSD to 45 °C; rear BOSS-N1 M.2 drives to 35 °C",
    "Rear accessed: 70 °C optics to 35 °C, 85 °C optics to 45 °C; OCP cards to 35 °C; non-Dell OCP and PCIe cards not supported",
    "Dual PSU in redundant mode is required while ambient > 50 °C",
+   "Re-read 2026-12-12 (summarising fetch), front and rear commodity tables: with a single PSU not supported above 50 °C ambient",
    "Operating -5 to 55 °C; minimum cold boot 5 °C; hot-swap fans not supported"
   ],
   "citedIn": [

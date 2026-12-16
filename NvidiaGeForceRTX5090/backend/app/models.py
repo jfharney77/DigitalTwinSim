@@ -13,7 +13,8 @@ GB202 die). The one idea is **one connector carries the whole card**: a
 single 16-pin 12V-2x6 connector delivers almost all of the card's 575 W,
 and two of its small sideband pins, SENSE0 and SENSE1, tell the card how
 much the cable and supply are good for before the card draws it. The hero
-counter ``wattsDrawnAboveSensedLimit`` exists to be zero. The honest half
+counter ``wattsDrawnAboveSensedLimit``, a sustained (1 s average) figure,
+exists to be zero. The honest half
 is the second counter, ``pinsMonitoredIndividually``, which is also zero
 on the Founders Edition, and there zero is a limitation: the sense pins
 bound the total, and nothing on this card measures how the total is shared
@@ -61,6 +62,9 @@ PowerPhase = Literal[
     "full",       # 575 W: the card's whole rated power, under the limit
     "sustained",  # hours at full power: the six pins carry it all the while
     "done",       # the load ends; the limit is what it was
+    "peak",
+    "trip",
+    "ride",
 ]
 
 
@@ -143,7 +147,9 @@ class PowerState(CamelModel):
     rest_watts: int
     # The limit in force minus what the connector carries.
     headroom_watts: int
-    # Connector draw above the limit in force. Exists to be zero.
+    # Sustained (1 s average) connector draw above the limit in force. Exists
+    # to be zero. Outside the supply scenarios the draw is steady, so the
+    # instant and the average are the same number.
     watts_drawn_above_sensed_limit: int = Field(ge=0, le=0)
     # The connector's current, and what each of the six 12 V pins carries IF
     # the current divides evenly. The card cannot confirm that it does.
@@ -259,6 +265,58 @@ class ScenarioPowerResponse(PowerResponse):
 
     scenario: ScenarioInfo
     trace: list[HalfSeatedState]  # type: ignore[assignment]
+
+
+class PsuState(PowerState):
+    """One step of a supply scenario (``psu.py``). On the peak step
+    ``connector_watts`` is instantaneous and the limit, the headroom and the
+    hero counter are read against ``connector_sustained_watts``."""
+
+    supply_id: str
+    # What the supply is asked for, and what it may give for this long. None
+    # before full load, where the rest of the PC is not estimated.
+    system_watts: int | None
+    supply_allowed_watts: int | None
+    peak_duration_micros: int = Field(ge=0)
+    # Average over any 1 s window holding this step, and RMS current likewise.
+    connector_sustained_watts: int = Field(ge=0)
+    connector_rms_amps: float
+    instant_watts_above_limit: int = Field(ge=0)
+    supply_tripped: bool
+    restart_needed: bool
+    failed_regions: list[str] = Field(default_factory=list)
+
+
+class PsuSupply(CamelModel):
+    id: str
+    name: str
+    rated_watts: int
+    allowed_at_peak_watts: int
+    over_current_watts: int
+    basis: str
+
+
+class PsuRow(CamelModel):
+    """One supply rating against the 1 ms peak, for both kinds."""
+
+    rated_watts: int
+    average_over_rating: bool
+    atx_allowed_watts: int
+    atx_trips: bool
+    older_allowed_watts: int
+    older_trips: bool
+    older_trips_on_long_peak: bool
+    fitted: bool
+
+
+class PsuPowerResponse(PowerResponse):
+    """``GET /api/power?scenario=psu-trip|psu-rides-through``."""
+
+    scenario: ScenarioInfo
+    trace: list[PsuState]  # type: ignore[assignment]
+    supply: PsuSupply
+    psu_table: list[PsuRow]
+    psu_note: str
 
 
 class CatalogOption(CamelModel):

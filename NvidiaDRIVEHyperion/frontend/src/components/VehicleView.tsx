@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { AuthorityLedger, BAND } from "./AuthorityLedger";
+import { DRIFT_BAND, DriftStrip } from "./DriftStrip";
+import type { Drift } from "./DriftStrip";
 import type {
   ChannelState,
   DriveState,
@@ -94,6 +96,8 @@ export function VehicleView({
   regionLook,
   channelStates,
   ledger,
+  drift,
+  setAside,
 }: {
   anatomy: VehicleAnatomy;
   // What each channel is doing, A first; omit on pages with no trace.
@@ -113,6 +117,11 @@ export function VehicleView({
   // The trace and the cursor: draws the authority ledger in a band under the
   // map. Without it (and in the tour) the map draws exactly as before.
   ledger?: { trace: DriveState[]; cursor: number };
+  // The silent-wrong-answer scenario only: the drift against the lane edge,
+  // under the ledger.
+  drift?: Drift;
+  // Both channels running and neither obeyed (the no-rule wrong answer).
+  setAside?: boolean;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -143,12 +152,13 @@ export function VehicleView({
   // reproduces the default viewBox exactly and a tween never jumps.
   // With the ledger the box is taller, at rest and zoomed alike, so the map
   // does not change height when the reader zooms.
-  const grow = ledger ? (H + 4 + BAND) / (H + 4) : 1;
+  const below = (ledger ? BAND : 0) + (drift ? DRIFT_BAND : 0);
+  const grow = (H + 4 + below) / (H + 4);
   const viewBox = camera
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
         (camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)) * grow
       }`
-    : `0 0 ${W} ${H + 4 + (ledger ? BAND : 0)}`;
+    : `0 0 ${W} ${H + 4 + below}`;
   const laneB = lanes.find((l) => l.channel === "b");
 
   return (
@@ -160,7 +170,7 @@ export function VehicleView({
         channelStates
           ? " Channels: " +
             channelStates
-              .map((p, i) => `channel ${i === 0 ? "A" : "B"} ${CHANNEL_TAG[p].toLowerCase()}`)
+              .map((p, i) => `channel ${i === 0 ? "A" : "B"} ${setAside ? "set aside" : CHANNEL_TAG[p].toLowerCase()}`)
               .join(", ") +
             "."
           : ""
@@ -320,7 +330,7 @@ export function VehicleView({
                 strokeLinejoin="round"
                 paintOrder="stroke"
               >
-                {CHANNEL_TAG[p]}
+                {setAside ? "set aside" : CHANNEL_TAG[p]}
               </text>
             );
           })}
@@ -340,6 +350,26 @@ export function VehicleView({
       >
         THE VEHICLE: steering and brakes, not NVIDIA's
       </text>
+      {/* A judge Hyperion's material does not name: a ghost, not a region. */}
+      {drift?.rule === "third-voter" && (
+        <g className="ghost-judge" pointerEvents="none">
+          <rect
+            x={26.4 + MARGIN}
+            y={23.2 + MARGIN}
+            width={9.6}
+            height={3.6}
+            rx={0.8}
+            fill="none"
+            stroke="#8fa3bf"
+            strokeWidth={0.25}
+            strokeDasharray="0.8 0.6"
+          />
+          <text x={31.2 + MARGIN} y={25.5 + MARGIN} textAnchor="middle" fontSize={1.3} fill="#a3b1c6">
+            3rd judge
+          </text>
+        </g>
+      )}
+      {drift && <DriftStrip {...drift} width={W} top={H + 4 + (ledger ? BAND : 0)} />}
       {ledger && (
         <AuthorityLedger
           {...ledger}

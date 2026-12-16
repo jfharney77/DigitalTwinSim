@@ -19,6 +19,17 @@ long exposure's share of it). Past that it raises gain, which multiplies
 signal and noise alike, so SNR is set by light, frame rate and pixels per
 output pixel and nothing else.
 
+With Anti Flicker on, mains-driven lamps pulse at twice the mains frequency f,
+so auto exposure only uses whole flicker periods:
+
+    P     = 1 / (2 f)                        10 ms at 50 Hz, 8.33 ms at 60 Hz
+    t_exp = floor(min(wanted, limit) / P) * P
+
+If that minimum is under one period (bright light, or a frame limit shorter
+than the period) no whole period fits: the exposure is left as it was and the
+state says banding cannot be avoided. The floor therefore never lengthens an
+exposure, and SNR with the setting on is never higher than without.
+
 Pure: no IO, no clock, no randomness (AST-checked in ``tests/test_engine.py``).
 """
 
@@ -65,20 +76,52 @@ def exposure_limit_s(mode: str, hdr: bool = False) -> float:
     return frame * C.HDR_LONG_SHARE.value if hdr else frame
 
 
-def expose(scene_lux: float, mode: str, hdr: bool = False) -> dict[str, float | bool]:
-    """One frame at ``scene_lux`` in ``mode``: exposure, gain, electrons, SNR."""
+def flicker_period_s(anti_flicker: str) -> float | None:
+    """The period lamps pulse at for this setting; ``None`` when it is off."""
+    return None if anti_flicker == "off" else 1.0 / (2 * float(anti_flicker))
+
+
+def whole_periods_s(t_s: float, period_s: float) -> float:
+    """``t_s`` cut down to a whole number of periods (``t_s`` itself when it
+    already is one, to the last bit)."""
+    whole = math.floor(t_s / period_s + 1e-9) * period_s
+    return t_s if abs(whole - t_s) < 1e-12 else whole
+
+
+def exposure_cap_s(mode: str, hdr: bool = False, period_s: float | None = None) -> float:
+    """The longest exposure auto exposure may use: the frame limit, or with
+    Anti Flicker on the whole periods that fit inside it (the frame limit
+    again if not even one does)."""
+    limit = exposure_limit_s(mode, hdr)
+    if period_s is None or limit < period_s * (1 - 1e-9):
+        return limit
+    return whole_periods_s(limit, period_s)
+
+
+def expose(
+    scene_lux: float, mode: str, hdr: bool = False, period_s: float | None = None
+) -> dict[str, float | bool]:
+    """One frame at ``scene_lux`` in ``mode``: exposure, gain, electrons, SNR.
+    ``period_s`` is the flicker period when Anti Flicker is on."""
     b = bin_factor(mode)
     sensor_lux = scene_lux * OPTICS
     per_pixel_rate = sensor_lux * E_PER_LUX_S  # e- per sensor pixel per second
     limit = exposure_limit_s(mode, hdr)
     wanted = C.AE_TARGET_E.value / per_pixel_rate if per_pixel_rate > 0 else math.inf
-    t = min(wanted, limit)
+    t = free = min(wanted, limit)
+    banding = False
+    if period_s is not None:
+        if free < period_s * (1 - 1e-9):
+            banding = True
+        else:
+            t = whole_periods_s(free, period_s)
+        limit = exposure_cap_s(mode, hdr, period_s)
     limited = wanted >= limit
     per_pixel = per_pixel_rate * t
     n = per_pixel * b
     read_var = b * C.READ_NOISE_E.value ** 2
     snr = n / math.sqrt(n + read_var) if n > 0 else 0.0
-    gain_db = 20 * math.log10(C.AE_TARGET_E.value / per_pixel) if limited and per_pixel > 0 else 0.0
+    gain_db = 20 * math.log10(C.AE_TARGET_E.value / per_pixel) if (limited or t < free) and per_pixel > 0 else 0.0
     return {
         "sensor_lux": sensor_lux,
         "exposure_s": t,
@@ -89,15 +132,18 @@ def expose(scene_lux: float, mode: str, hdr: bool = False) -> dict[str, float | 
         "shot": math.sqrt(n),
         "read": math.sqrt(read_var),
         "snr": snr,
+        "banding": banding,
     }
 
 
-def lux_for_snr(target: float, mode: str, hdr: bool = False) -> float:
-    """Scene lux at which ``mode`` reaches ``target`` SNR, exposure at its limit."""
+def lux_for_snr(
+    target: float, mode: str, hdr: bool = False, period_s: float | None = None
+) -> float:
+    """Scene lux at which ``mode`` reaches ``target`` SNR, exposure at its cap."""
     b = bin_factor(mode)
     r2 = b * C.READ_NOISE_E.value ** 2
     n = (target ** 2 + math.sqrt(target ** 4 + 4 * target ** 2 * r2)) / 2
-    per_lux = OPTICS * E_PER_LUX_S * exposure_limit_s(mode, hdr) * b
+    per_lux = OPTICS * E_PER_LUX_S * exposure_cap_s(mode, hdr, period_s) * b
     return n / per_lux
 
 
@@ -145,13 +191,17 @@ _REGIONS = {
     "end": ["sensor", "isp", "usb", "host"],
 }
 
-#: The four scenarios served by ``GET /api/call``. Each changes nothing before
-#: minute 30, so the first half is the same call in all four.
+#: The scenarios served by ``GET /api/call``. Each changes nothing before
+#: minute 30, so the first half is the same call in all of the first four. The
+#: two ``-50hz`` ones are two of those calls with Anti Flicker set to 50 Hz
+#: from the first minute.
 SCENARIOS: dict[str, Scenario] = {
     "sunset-2160p60": Scenario(),
     "switch-1080p30": Scenario(switches=[ModeSwitch(minute=30, mode="1080p30")]),
     "lamp-on": Scenario(lamp_on_minute=30),
     "hdr-on": Scenario(hdr_on_minute=30),
+    "sunset-50hz": Scenario(anti_flicker="50"),
+    "lamp-on-50hz": Scenario(lamp_on_minute=30, anti_flicker="50"),
 }
 DEFAULT_SCENARIO = "sunset-2160p60"
 
@@ -205,6 +255,48 @@ def _describe(minute: int, phase: str, s: dict, event: str, notable: bool) -> tu
     return label, desc
 
 
+def _describe_flicker(phase: str, s: dict, event: str, notable: str) -> str:
+    """The minute's prose with Anti Flicker on."""
+    m, lux, snr, hz = s["mode"], s["scene_lux"], s["snr"], s["hz"]
+    e, exp_ms, frame_ms = s["electrons"], s["exposure_ms"], s["frame_ms"]
+    period, off = s["period_ms"], s["snr_off"]
+    if s["banding"]:
+        how = (f"{m} exposes for {exp_ms:.1f} ms of a {frame_ms:.1f} ms frame, shorter than one "
+               f"{period:.2f} ms flicker period, so banding cannot be avoided")
+        short = f"t {exp_ms:.1f} ms < {period:.2f} ms period, banding"
+    else:
+        count = round(exp_ms / period)
+        how = (f"{m} exposes for {exp_ms:.1f} ms of a {frame_ms:.1f} ms frame, "
+               f"{count} whole flicker period{'s' if count != 1 else ''} of {period:.2f} ms")
+        short = f"t {exp_ms:.1f} ms = {count} x {period:.2f} ms"
+    standard = (
+        f"Anti-flicker {hz} Hz: {lux:.0f} lux on the face; {how}. It collects {e:.0f} electrons "
+        f"per output pixel, SNR {snr:.1f}; with the setting off, {off:.1f}."
+    )
+    gain = s["gain_db"] > 0.05
+    if gain:
+        standard += (f" Auto exposure adds {s['gain_db']:.1f} dB of gain, so the picture stays "
+                     "as bright and the shortfall shows as noise, not darkness.")
+    if not (notable or event or phase in ("join", "end")):
+        return standard
+    return L(
+        standard=standard,
+        novice=(
+            f"The camera is told that the room lights pulse with {hz} Hz mains power. To avoid "
+            f"stripes it lets light in only for whole pulses of {period:.1f} thousandths of a "
+            f"second. Here each frame collects light for {exp_ms:.1f} thousandths, and {lux:.0f} lux "
+            f"reaches the face. The clarity score is {snr:.1f}; with the setting off it would be "
+            f"{off:.1f}."
+            + (" The frame is too short to hold one whole pulse, so stripes can still appear."
+               if s["banding"] else "")
+            + (" The camera turns the brightness up to make up for it, so you see grain rather "
+               "than a darker picture." if gain else "")
+        ),
+        expert=f"AF {hz} Hz, {lux:.0f} lx, {m}: {short}, n {e:.0f} e-, SNR {snr:.1f} (off {off:.1f})"
+        + (f", +{s['gain_db']:.1f} dB." if gain else "."),
+    )
+
+
 def simulate_scenario(sc: Scenario) -> list[CallState]:
     """The reader's call, minute by minute."""
     last = sc.call_minutes
@@ -212,13 +304,14 @@ def simulate_scenario(sc: Scenario) -> list[CallState]:
     min_snr = math.inf
     crossed20 = crossed10 = False
     prev_mode = sc.mode
+    period = flicker_period_s(sc.anti_flicker)
     for minute in range(0, last + 1):
         mode = _mode_at(sc, minute)
         lamp = sc.lamp_on_minute is not None and minute >= sc.lamp_on_minute
         hdr = sc.hdr_on_minute is not None and minute >= sc.hdr_on_minute
         room = room_lux(minute)
         scene = room + (C.LAMP_LUX.value if lamp else 0.0)
-        f = expose(scene, mode, hdr)
+        f = expose(scene, mode, hdr, period)
         snr = f["snr"]
         min_snr = min(min_snr, snr)
         phase = phase_of(minute, last)
@@ -230,9 +323,12 @@ def simulate_scenario(sc: Scenario) -> list[CallState]:
         elif minute > 0 and hdr and sc.hdr_on_minute == minute:
             event = "DOL-HDR goes on"
         notable = ""
+        # With Anti Flicker on, the cap can sit below the frame limit.
+        flicker_capped = f["limit_s"] < exposure_limit_s(mode, hdr)
+        cap_label = "Anti-flicker caps the light" if flicker_capped else "The frame time caps the light"
         if not crossed20 and snr < 20:
             crossed20 = True
-            notable = "The frame time caps the light"
+            notable = cap_label
         elif not crossed10 and snr < 10:
             crossed10 = True
             notable = "Below SNR 10: more noise than detail"
@@ -242,12 +338,25 @@ def simulate_scenario(sc: Scenario) -> list[CallState]:
             "limited": f["limited"], "gain_db": f["gain_db"],
         }
         label, desc = _describe(minute, phase, s, event, notable)
+        flicker: dict = {}
+        if period is not None:
+            snr_off = expose(scene, mode, hdr)["snr"]
+            desc = _describe_flicker(phase, {
+                **s, "hz": sc.anti_flicker, "frame_ms": 1000.0 / fps(mode),
+                "period_ms": period * 1000, "snr_off": snr_off, "banding": f["banding"],
+            }, event, notable)
+            flicker = {
+                "anti_flicker": sc.anti_flicker,
+                "flicker_period_ms": period * 1000,
+                "banding": f["banding"],
+                "snr_flicker_off": snr_off,
+            }
         regions = list(_REGIONS[phase])
         if lamp and "lamp" not in regions:
             regions.append("lamp")
         height, rate = MODE_SPEC[mode]
         width = height * 16 // 9
-        curves = {m: expose(scene, m, hdr)["snr"] for m in ("2160p60", "2160p30", "1080p30", "720p30")}
+        curves = {m: expose(scene, m, hdr, period)["snr"] for m in ("2160p60", "2160p30", "1080p30", "720p30")}
         states.append(CallState(
             step=minute,
             phase=phase,
@@ -280,7 +389,8 @@ def simulate_scenario(sc: Scenario) -> list[CallState]:
             min_snr_so_far=min_snr,
             output_megapixels=width * height / 1e6,
             elapsed_seconds=minute * 60,
-            cycle_cost=6 if notable == "The frame time caps the light" else (3 if (notable or event) else 1),
+            cycle_cost=6 if notable == cap_label else (3 if (notable or event) else 1),
+            **flicker,
         ))
         prev_mode = mode
     return states

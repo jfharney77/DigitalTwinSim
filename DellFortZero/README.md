@@ -78,6 +78,29 @@ at every renewal the spread grows with the square root of `k` and takes far
 longer. `python -m tests.check_ttl` (not collected) checks the closed forms by
 simulation; its largest error was 0.16%.
 
+## When the policy engine goes down
+
+`GET /api/access?scenario=engine-down` (`backend/app/scenarios.py`; page link
+`/#scenario=engine-down`, `GET /api/scenarios` lists it). Six sessions hold
+300 s leases issued 50 s apart. The engine stops: nothing new is issued, the
+leases run out one by one (half gone at 150 s) and at 300 s nobody reaches
+anything, with `implicitTrustGrants` still 0. Two endings: wait, and the
+engine returns at 900 s and decides all six again; or `&bypass=true`, a
+standing allow rule that admits the six on position alone, then the intruder's
+host too (7 implicit grants), and stays in place after the engine is back.
+The page also computes what two engines buy, `1-(1-a)^2` if their failures
+are independent, and what a longer lifetime does: fewer sessions cut off by a
+short outage, longer exposure of a stolen grant.
+
+Failing closed is this twin's reading of zero trust. No published description
+of Fort Zero's behaviour on engine failure, or of its redundancy, was found.
+NIST SP 800-207 section 5.2 was read: it says an inaccessible policy engine or
+administrator could stop an entire enterprise and that replication lowers the
+risk without removing it. The DoD reference architecture was not read (the
+download was refused). Assumed: the cohort, issue spacing, renewal at expiry,
+no decision cache at enforcement points, a 15 minute outage and 0.999
+availability per engine.
+
 ## Run
 
 ```
@@ -155,6 +178,7 @@ the other twins.
 - [Dell achieves US DoD validation for zero-trust solution (April 2025)](https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2025~04~dell-technologies-achieves-us-department-of-defense-validation-for-zero-trust-solution.htm)
 - [Dell — Zero Trust](https://www.dell.com/en-us/lp/dt/security-zero-trust)
 - [Dell Technologies Project Fort Zero to transform security (May 2023)](https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2023~05~dell-technologies-project-fort-zero-to-transform-security.htm)
+- [NIST SP 800-207, Zero Trust Architecture (August 2020), sections 2.1 and 5.2](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf)
 - [US DoD Zero Trust Strategy (pillars; Target and Advanced levels)](https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf)
 
 ## Photos

@@ -60,7 +60,11 @@ def test_lane_beats_quote_the_trace():
     assert "76" in STEPS["it-fits"].script and "60" in STEPS["it-fits"].script
     two = trace[STEPS["a-card-on-each-processor"].trace_cursor]
     assert f"{two.lanes_demand}" in STEPS["a-card-on-each-processor"].script
-    assert two.cross_socket_gbps == 0
+    assert two.cross_socket_gbps == 0 and two.placement == "aligned"
+    striped = trace[STEPS["same-cards-data-striped"].trace_cursor]
+    assert striped.placement == "striped" and striped.phase == "stripe-both"
+    script = STEPS["same-cards-data-striped"].script
+    assert f"{striped.cross_socket_gbps:.0f} of {striped.served_gbps:.0f}" in script
 
 
 def test_exterior_first_and_closed_at_the_end():
@@ -128,6 +132,11 @@ def test_lanes_and_order_endpoints():
     assert numbers(body) == numbers(client.get("/api/lanes?level=5").json())
     one = client.get("/api/order?sockets=1").json()
     assert one["buildable"] is False and "slot-1" in one["darkDevices"]
-    assert client.get("/api/order?riser=rc6&nics=2").json()["crossSocketGbps"] == 0
+    assert client.get("/api/order?riser=rc6&nics=2").json()["crossSocketGbps"] == 50
+    assert client.get("/api/order?riser=rc6&nics=2&placement=aligned").json()["crossSocketGbps"] == 0
+    local = client.get("/api/order?placement=local").json()
+    assert local["crossSocketGbps"] == 0 and len(local["idleDrives"]) == 11
+    assert client.get("/api/order?riser=rc6&nics=2&placement=local").status_code == 422
+    assert client.get("/api/order?placement=nope").status_code == 404
     assert client.get("/api/order?riser=rc9").status_code == 404
     assert client.get("/api/order?riser=rc5&nics=2").status_code == 422

@@ -1,7 +1,7 @@
 // The pure half of TurboPanel: split a turbo run into stretches that share one
 // binding limiter, so each can be stroked in its own colour.
 
-export type TurboBinding = "demand" | "turbo" | "budget" | "thermal" | "rail";
+export type TurboBinding = "demand" | "turbo" | "budget" | "thermal" | "rail" | "supply";
 
 export interface TurboSample {
   seconds: number;
@@ -23,6 +23,7 @@ export const BINDING_LABEL: Record<TurboBinding, string> = {
   budget: "the turbo budget (PL1)",
   thermal: "the heatsink",
   rail: "the supply rail",
+  supply: "the power supply's total",
 };
 
 /**

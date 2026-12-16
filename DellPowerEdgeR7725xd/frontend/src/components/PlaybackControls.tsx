@@ -8,6 +8,7 @@ export function PlaybackControls({
   onPause,
   onStep,
   onReset,
+  longest = "The rebuild",
 }: {
   speed: number;
   running: boolean;
@@ -18,6 +19,8 @@ export function PlaybackControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  // What the longest stage of this trace is called.
+  longest?: string;
 }) {
   return (
     <div className="an-panel">
@@ -51,7 +54,7 @@ export function PlaybackControls({
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         The trace is a fixed sequence computed by the backend; Run
-        only plays it back. Step walks one event at a time. The rebuild
+        only plays it back. Step walks one event at a time. {longest}{" "}
         stays on screen longest.
       </div>
     </div>

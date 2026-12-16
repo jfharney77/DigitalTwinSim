@@ -1,6 +1,7 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  RackFitResponse,
   SeatsResponse,
   SessionResponse,
   StackAnatomy,
@@ -59,5 +60,13 @@ export async function fetchTurbo(inlet: string): Promise<TurboData> {
 export async function fetchSeats(): Promise<SeatsResponse> {
   const r = await apiFetch(url("/seats"));
   if (!r.ok) throw new Error(`seats ${r.status}`);
+  return r.json();
+}
+
+// How many of these one rack carries (TI-021). One answer holds every choice
+// the page offers.
+export async function fetchRackFit(): Promise<RackFitResponse> {
+  const r = await apiFetch(url("/rackfit"));
+  if (!r.ok) throw new Error(`rackfit ${r.status}`);
   return r.json();
 }

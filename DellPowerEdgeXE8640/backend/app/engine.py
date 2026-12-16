@@ -16,6 +16,10 @@ What is Dell's and what is not. Dell's: 4 x 700 W H100 SXM, processors up to
 water, 35 °C inlet derated 1 °C per 300 m above 900 m, and what the server
 does when a loop pump fails or a leak is detected. **Every other watt, the
 pump count, the air rise and every timing is an illustrative estimate.**
+
+Air pressure falls with altitude by the ISA tropospheric barometric formula,
+so at the same inlet temperature the air is thinner and the same heat needs
+more volume of it. The twin reports that volume, not fan power.
 """
 
 from __future__ import annotations
@@ -43,9 +47,15 @@ MAX_ALTITUDE_M = 3048
 PUMP_COUNT = 4
 PUMP_W = 20
 AIR_RISE_K = 15.0
+#: Density of the inlet air at sea level.
 AIR_DENSITY_KG_M3 = 1.15
 AIR_CP_J_PER_KG_K = 1005.0
 M3S_TO_CFM = 2118.88
+
+# --- ISA troposphere (standard atmosphere, not an estimate) -----------------
+#: Temperature lapse rate over sea-level temperature, per metre.
+ISA_LAPSE_PER_M = 2.25577e-5
+ISA_PRESSURE_EXPONENT = 5.2559
 
 GPUS = ["g1", "g2", "g3", "g4"]
 GPU_REGIONS = [f"gpu-{g}" for g in GPUS]
@@ -83,10 +93,27 @@ def heat_ledger(budget: dict[str, int]) -> tuple[int, int, int, int, int]:
     return liquid + direct + facility, liquid, direct, liquid + direct, facility
 
 
-def airflow_cfm(air_watts: int) -> int:
-    """Air needed to carry ``air_watts`` at the illustrative rise."""
-    m3s = air_watts / (AIR_DENSITY_KG_M3 * AIR_CP_J_PER_KG_K * AIR_RISE_K)
+def air_density(altitude_m: int) -> float:
+    """Inlet air density, kg/m3: the sea-level figure scaled by ISA pressure.
+
+    The inlet temperature is held the same at every altitude, so density
+    follows pressure alone: p/p0 = (1 - 2.25577e-5 h) ^ 5.2559."""
+    ratio = (1 - ISA_LAPSE_PER_M * altitude_m) ** ISA_PRESSURE_EXPONENT
+    return AIR_DENSITY_KG_M3 * ratio
+
+
+def airflow_cfm(air_watts: int, altitude_m: int = 0) -> int:
+    """Volume of air needed to carry ``air_watts`` at the illustrative rise."""
+    m3s = air_watts / (air_density(altitude_m) * AIR_CP_J_PER_KG_K * AIR_RISE_K)
     return round(m3s * M3S_TO_CFM)
+
+
+def air_rise_at_sea_level_flow_k(air_watts: int, altitude_m: int = 0) -> float:
+    """Temperature rise if the fans moved only the volume that would carry
+    ``air_watts`` at sea level. With no heat there is no air and no rise."""
+    if not air_watts:
+        return 0.0
+    return round(AIR_RISE_K * AIR_DENSITY_KG_M3 / air_density(altitude_m), 1)
 
 
 def _budget(*, gpu: int = 0, cpu: int = 0, memory: int = 0, fans: int = 0,
@@ -152,7 +179,8 @@ def _state(step: int, phase: str, label: str, description: str,
         psu_usable_watts=PSU_USABLE_W,
         psu_headroom_watts=PSU_USABLE_W - it,
         pumps_running=sum(1 for p in PUMP_REGIONS if budget.get(p, 0) > 0),
-        airflow_cfm=airflow_cfm(air),
+        airflow_cfm=airflow_cfm(air, altitude_m),
+        air_rise_at_sea_level_flow_k=air_rise_at_sea_level_flow_k(air, altitude_m),
         inlet_limit_c=inlet_limit_c(altitude_m),
         altitude_m=altitude_m,
         elapsed_seconds=elapsed,
@@ -166,7 +194,8 @@ _REAR = ["psu-bank", "idrac"]
 
 def simulate(altitude_m: int = 0, scenario: str | None = None) -> list[PowerOnState]:
     """Dark to full load. ``scenario="pump-out"`` then stops a loop pump, and
-    a second one. ``altitude_m`` moves only the inlet limit."""
+    a second one. ``altitude_m`` lowers the inlet limit and raises the volume of air needed;
+    no watt moves."""
     a = altitude_m
     trace = [
         _state(0, "off", "Racked, cabled, and dark", L(
@@ -380,14 +409,17 @@ def simulate(altitude_m: int = 0, scenario: str | None = None) -> list[PowerOnSt
                 "bought as liquid-cooled puts its whole load into the hot "
                 "aisle. What the liquid buys is the ability to get 700 W off "
                 "each GPU inside 4U, not a smaller bill for the room. At an "
-                "estimated 15 K rise that is roughly 590 CFM of air. The "
+                "estimated 15 K rise that is roughly 590 CFM of air at sea "
+                "level; higher up the air is thinner and the same heat "
+                "needs more of it. The "
                 "supplies are at about 58% of their 3+1 capacity. Only the "
                 "GPU, processor and supply figures are Dell's."
             ),
             technical=(
                 "~4,850 W (GPU 2,800 and CPU 700 at TDP; 1,350 W estimated). "
                 "airWatts == itWatts, liquidLoopWatts == gpuWatts, "
-                "facilityWaterWatts == 0. ~590 CFM at 15 K (estimate); 58% "
+                "facilityWaterWatts == 0. ~590 CFM at 15 K at sea level "
+                "(estimate; scales with 1/density); 58% "
                 "of 8,400 W."
             ),
             expert="4.85 kW in, 4.85 kW out as air; 2.8 via liquid; no water.",

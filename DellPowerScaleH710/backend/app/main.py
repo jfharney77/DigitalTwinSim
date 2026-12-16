@@ -4,17 +4,34 @@ state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY
 from .catalog import CATALOG
-from .engine import CONSTANTS, POLICY, ceiling_sweep, pools, simulate
+from .engine import (
+    CONSTANTS,
+    POLICY,
+    SCENARIO_ATIME_OFF,
+    ceiling_sweep,
+    pools,
+    scenario_infos,
+    simulate,
+)
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, ClusterAnatomy, NamespaceResponse, UseCase
+from .models import (
+    AccessTimeResponse,
+    CatalogCategory,
+    ClusterAnatomy,
+    NamespaceResponse,
+    ScenarioInfo,
+    UseCase,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .viz import VIZ, VIZ_ATIME_OFF
 
 app = make_app(
     title="Dell PowerScale H710 and A310",
@@ -27,12 +44,23 @@ def get_anatomy(level: int = Level) -> ClusterAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/namespace", response_model=NamespaceResponse)
-def get_namespace(level: int = Level) -> NamespaceResponse:
+# No response_model: it would cut the scenario's two extra fields off the
+# AccessTimeResponse it returns.
+@app.get("/api/namespace", response_model=None)
+def get_namespace(level: int = Level, scenario: str | None = None) -> NamespaceResponse:
+    """The file trace. ``?scenario=<id>`` plays a what-if instead (ids from
+    ``/api/scenarios``)."""
+    if scenario is not None and scenario != SCENARIO_ATIME_OFF:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
+    tracking = scenario is None
+    response = NamespaceResponse if tracking else AccessTimeResponse
     return leveled(
-        NamespaceResponse(
-            viz=VIZ,
-            trace=simulate(),
+        response(
+            viz=VIZ if tracking else VIZ_ATIME_OFF,
+            trace=simulate(access_time_tracking=tracking),
             pools=pools(),
             policy=POLICY,
             constants=list(CONSTANTS.values()),
@@ -40,6 +68,11 @@ def get_namespace(level: int = Level) -> NamespaceResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    return leveled_all(scenario_infos(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

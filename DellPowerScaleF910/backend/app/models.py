@@ -133,6 +133,22 @@ class PoolState(CamelModel):
     used_tb: int
     # Share of this pool's usable space in use; 0 while unprovisioned.
     used_percent: float
+    # One +2d:1n stripe across the pool, two units per node; 0 and 0 while
+    # unprovisioned. The twin's derivation, as ``usable_fraction``.
+    stripe_data_units: int = 0
+    stripe_parity_units: int = 0
+    # Usable TB one more like node would add (upper bound); null while
+    # unprovisioned, and past the widest stripe the twin draws.
+    next_node_usable_tb: float | None = None
+
+
+class NodeCountRow(CamelModel):
+    """One pool size of F910 nodes, for comparing what each usable TB costs."""
+
+    nodes: int
+    raw_tb: float
+    usable_tb: float
+    raw_per_usable: float
 
 
 class Placement(CamelModel):
@@ -242,3 +258,7 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+    # Raw and usable by pool size, with what the figures leave out; empty on
+    # a use case that does not compare pool sizes.
+    node_table: list[NodeCountRow] = Field(default_factory=list)
+    node_table_note: str = ""

@@ -233,5 +233,44 @@
   "citedIn": [
    "README.md"
   ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5084/me5_series_ag/data-protection-during-failover-to-a-single-controller?guid=guid-ce6513c1-b648-44d7-9f72-272e2106615f&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "on failover to a single controller the system switches to write-through caching"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5012/me5_series_ag/using-write-back-or-write-through-caching?guid=guid-7a103043-f6b7-4cd0-967a-95ca47d2a2b8&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "write-back with both controllers running; write-through by default on a single controller or after a controller failure"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/powervault-me5024/me5_series_cli/controller-cache-parameters?guid=guid-7bad15f0-935c-4592-a5eb-4b12904a5348&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "write-back is the normal state; the policy returns when an auto-write-through condition is fixed"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
  }
 ]

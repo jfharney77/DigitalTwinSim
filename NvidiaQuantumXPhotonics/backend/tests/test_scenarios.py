@@ -35,6 +35,7 @@ from app.scenarios import (
     HEALTHY_PHASES,
     LASER_SOURCE_FAILS,
     LASER_SOURCE_FAILS_PHASES,
+    ONE_PORT_DARK,
     SCENARIOS,
     SLOT_EMPTY_LIMIT_MINUTES,
     T_FAULT,
@@ -266,13 +267,13 @@ def test_the_trace_ends_as_it_began(trace):
 
 def test_scenarios_endpoint_lists_the_happy_path_first():
     listed = client.get("/api/scenarios").json()
-    assert [s["id"] for s in listed] == [HEALTHY, LASER_SOURCE_FAILS]
+    assert [s["id"] for s in listed] == [HEALTHY, LASER_SOURCE_FAILS, ONE_PORT_DARK]
     failure = listed[1]
     assert failure["phases"] == LASER_SOURCE_FAILS_PHASES
     assert failure["sources"], "a failure scenario must cite its sources"
     for src in failure["sources"]:
         assert src["url"].startswith("https://networking-docs.nvidia.com/")
-    assert len(SCENARIOS) == 2
+    assert len(SCENARIOS) == 3
 
 
 def test_the_scenario_trace_is_served(trace):

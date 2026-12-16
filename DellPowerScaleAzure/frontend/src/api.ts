@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   ClusterAnatomy,
   ExtendResponse,
+  FailoverResponse,
+  ScenarioInfo,
   ScheduleResponse,
   UseCase,
 } from "./types";
@@ -27,6 +29,21 @@ export async function fetchAnatomy(): Promise<ClusterAnatomy> {
 export async function fetchExtend(): Promise<ExtendResponse> {
   const r = await apiFetch(url("/extend"));
   if (!r.ok) throw new Error(`extend ${r.status}`);
+  return r.json();
+}
+
+export const DEFAULT_DAYS = 3;
+
+export async function fetchFailover(scenario: string, days: number): Promise<FailoverResponse> {
+  const extra = days === DEFAULT_DAYS ? "" : `&days=${days}`;
+  const r = await apiFetch(`${url("/extend")}&scenario=${encodeURIComponent(scenario)}${extra}`);
+  if (!r.ok) throw new Error(`scenario ${scenario}: ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

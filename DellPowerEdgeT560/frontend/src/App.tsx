@@ -8,6 +8,7 @@ import { DayControls } from "./components/DayControls";
 import { DayCounters } from "./components/DayCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ListenerCard } from "./components/ListenerCard";
+import { RoomHeatCard } from "./components/RoomHeatCard";
 import { FlowLayer, FlowLegend, ThemeToggle, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -400,6 +401,7 @@ export function App() {
               </div>
             </div>
             {trace.length > 0 && <ListenerCard stepIndex={cursor} />}
+            {trace.length > 0 && <RoomHeatCard />}
             {tables && (
               <div className="an-card uc-build office-tables">
                 <h3>The same server, by Dell&apos;s acoustics table</h3>

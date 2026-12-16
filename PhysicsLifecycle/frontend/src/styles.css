@@ -631,9 +631,14 @@ select:hover {
 .cfg-label { flex-basis: 84px; }
 
 /* Keep or replace (DCI-055): the carbon break-even and the refresh table. */
-.replace-panel p { font-size: 12px; line-height: 1.5; color: var(--dell-text); margin: 0 0 8px; }
+.replace-panel p,
+.expected-panel p { font-size: 12px; line-height: 1.5; color: var(--dell-text); margin: 0 0 8px; }
+.expected-panel p.expected-figure { font-size: 28px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.expected-panel .expected-figure span { font-size: 13px; font-weight: 400; color: var(--dell-muted); }
+.expected-panel td { font-variant-numeric: tabular-nums; padding-right: 6px; }
 .replace-panel .replace-verdict { font-size: 14px; font-weight: 500; }
-.replace-panel .replace-note { color: var(--dell-muted); }
+.replace-panel .replace-note,
+.expected-panel .replace-note { color: var(--dell-muted); }
 .replace-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 4px 0 8px; }
 .replace-table caption { text-align: left; color: var(--dell-text); font-weight: 500; padding-bottom: 4px; }
 .replace-table th { text-align: left; font-weight: 400; color: var(--dell-muted); padding: 2px 6px 2px 0; white-space: nowrap; }

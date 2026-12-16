@@ -1,6 +1,7 @@
 import type {
   Chemistry,
   ConfigPreset,
+  Feed,
   Phase,
   RackConfig,
   Validation,
@@ -20,12 +21,14 @@ export function ConfigPanel({
   validations,
   onChange,
   onPreset,
+  allowSecondFeed = true,
 }: {
   config: RackConfig;
   presets: ConfigPreset[];
   validations: Validation[];
   onChange: (c: RackConfig) => void;
   onPreset: (p: ConfigPreset) => void;
+  allowSecondFeed?: boolean; // the labs are one-PDU problems
 }) {
   const setLoad = (i: number, patch: Partial<RackConfig["loads"][number]>) => {
     const loads = config.loads.map((ld, j) => (j === i ? { ...ld, ...patch } : ld));
@@ -85,6 +88,41 @@ export function ConfigPanel({
           ))}
         </select>
       </label>
+
+      {allowSecondFeed && (
+        <>
+          <label className="second-feed mini">
+            <input
+              type="checkbox"
+              checked={config.secondFeed ?? false}
+              onChange={(e) => onChange({ ...config, secondFeed: e.target.checked })}
+            />
+            Second PDU (B). The UPS backs PDU A only.
+          </label>
+          {config.secondFeed && (
+            <div className="cord-list">
+              {config.loads.map((ld, i) => (
+                <label className="cord-row mini" key={i}>
+                  <span>{ld.label}</span>
+                  <select
+                    aria-label={`${ld.label}: power cords`}
+                    value={(ld.cords ?? 2) === 2 ? "2" : ld.feed ?? "A"}
+                    onChange={(e) =>
+                      setLoad(i, e.target.value === "2"
+                        ? { cords: 2, feed: "A" }
+                        : { cords: 1, feed: e.target.value as Feed })
+                    }
+                  >
+                    <option value="2">2 cords, A and B</option>
+                    <option value="A">1 cord, PDU A</option>
+                    <option value="B">1 cord, PDU B</option>
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
+        </>
+      )}
 
       <div className="mini" style={{ margin: "6px 0 2px" }}>UPS battery</div>
       <label className="field">

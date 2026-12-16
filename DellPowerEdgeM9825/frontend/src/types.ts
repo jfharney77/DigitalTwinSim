@@ -179,3 +179,32 @@ export interface MarginsPage {
   shelfLoss: ShelfLossRow[];
   notes: string[];
 }
+
+// What a partly used rack draws (backend/app/packing.py).
+export interface PackingRow {
+  id: "spread" | "packed-idle" | "packed-off";
+  label: string;
+  nodesOn: number;
+  nodesOff: number;
+  itWatts: number;
+  liquidWatts: number;
+  airWatts: number;
+  percentOfFull: number;
+  coolantRiseC: number;
+  coresReady: number;
+  restoreMinutes: number;
+}
+
+export interface PackingResponse {
+  busy: number;
+  rows: PackingRow[];
+  fullWatts: number;
+  idleWatts: number;
+  idlePercent: number;
+  savingWatts: number;
+}
+
+export interface PackingPage {
+  current: PackingResponse;
+  notes: string[];
+}

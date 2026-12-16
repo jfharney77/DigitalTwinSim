@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
@@ -344,3 +344,83 @@ class ColdTables(CamelModel):
     cooling: list[ColdCooling]
     warming: list[ColdWarming]
     sensitivity: list[ColdSensitivityRow]
+
+
+# --- The spare pool (TI-023) ----------------------------------------------------
+
+
+class PoolRequest(CamelModel):
+    """A crew and its charging arrangement. ``packs`` counts every pack owned,
+    the two in each laptop included. A bay charges one pack at a time."""
+
+    laptops: int = Field(3, ge=1, le=12)
+    shifts: int = Field(3, ge=1, le=3)
+    bays: int = Field(1, ge=1, le=8)
+    packs: int = Field(10, ge=2, le=60)
+    # Empty to full, hours. Dell: express charge in about two.
+    charge_h: float = Field(2.0, ge=1.0, le=6.0)
+    outdoor_w: float = Field(17.0, ge=4.0, le=40.0)
+    cab_w: float = Field(8.5, ge=4.0, le=40.0)
+
+    @model_validator(mode="after")
+    def _every_laptop_is_filled(self) -> "PoolRequest":
+        if self.packs < 2 * self.laptops:
+            raise ValueError("packs must be at least two for every laptop")
+        return self
+
+
+class PoolPack(CamelModel):
+    id: int
+    where: Literal["laptop", "shelf", "queue", "bay"]
+    # Laptop number or bay number, where that applies.
+    holder: int | None = None
+    percent: int
+
+
+class PoolFrame(CamelModel):
+    hour: int
+    on_shift: bool
+    packs: list[PoolPack]
+    dark_laptops: list[int]
+
+
+class PoolTracePull(CamelModel):
+    """A pack the one-shift trace pulled, as the pool receives it."""
+
+    pack: str
+    at_seconds: int
+    wh_left: float
+    soc_percent: float
+
+
+class PoolResponse(CamelModel):
+    inputs: PoolRequest
+    intro_title: str
+    intro: str
+    outcome: Literal["steady", "on_stock", "short"]
+    verdict: str
+    assumptions: list[str]
+    days: int
+    shift_hours: float
+    shift_wh: float
+    daily_wh: float
+    full_packs_per_day: float
+    bay_wh_per_day: float
+    laptops_per_bay: float
+    bay_bound: float
+    bays_needed_at_least: int
+    min_bays: int | None
+    min_packs: int | None
+    first_no_full_seconds: int | None
+    first_dark_seconds: int | None
+    swaps: int
+    charge_sessions: int
+    peak_packs_charging_or_waiting: int
+    cycles_per_pack_per_year: float
+    stored_start_wh: float
+    stored_end_wh: float
+    charged_wh: float
+    drawn_wh: float
+    unserved_wh: float
+    trace_pulls: list[PoolTracePull]
+    frames: list[PoolFrame]

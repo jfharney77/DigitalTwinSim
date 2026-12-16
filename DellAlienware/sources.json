@@ -72,9 +72,12 @@
   "url": "https://www.dell.com/support/kbdoc/en-us/000143915/alienware-15-r3-15-r4-17-r4-17-r5-m15-m17-performance-issue-or-battery-drain-while-ac-adapter-is-connected",
   "label": "Dell KB — battery drain on AC is hybrid power by design",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Older Alienware models may show 5% of battery discharge per hour under extreme heavy loading with the adapter connected",
+   "Hybrid power is disabled below 20% battery capacity, and the system throttles under heavy load"
+  ],
   "citedIn": [
    "backend/app/anatomy.py",
    "backend/app/diagnostics.py",

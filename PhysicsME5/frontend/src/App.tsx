@@ -467,8 +467,9 @@ export function App() {
             </div>
           </div>
           <div className="mini footnote">
-            What we don't model: write caching beyond a flat controller
-            overhead, auto-tiering, snapshots, thin provisioning, stripe geometry, disk-group size
+            What we don't model: write coalescing (the write cache is one
+            fill level, and its size and acknowledgement time are
+            estimates), auto-tiering, snapshots, thin provisioning, stripe geometry, disk-group size
             limits (the sim builds one group from every drive, where a real
             ME5 caps a RAID 6 group at 10 drives and a RAID 10 group at 16
             and would split 24 drives into several groups, each paying its

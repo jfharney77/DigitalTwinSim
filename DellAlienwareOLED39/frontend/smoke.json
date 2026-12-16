@@ -45,6 +45,20 @@
       }
     },
     {
+      "hash": "#step=4",
+      "name": "aging-power-cut",
+      "svg": true,
+      "visible": [
+        ".aging-panel",
+        "input[aria-label='Power cut after each session']"
+      ],
+      "play": {
+        "click": "input[aria-label='Power cut after each session']",
+        "watch": ".aging-step",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=dark",
       "name": "phase-dark",
       "svg": true,

@@ -120,5 +120,18 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/vplex/single-roundtrip-for-remote-transfers/647f2991f4ccf8a8dee4f37d",
+  "label": "Single roundtrip for remote transfers (Dell community)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "SiRT (Single RoundTrip) on SRDF/S, introduced in Enginuity 5772, 'eliminates the transfer-ready IO by locally acknowledging the transfer-ready IO' on Fibre Channel (old, Enginuity-era; current PowerMax behaviour not confirmed) — why one round trip per sync write is stated as an assumption"
+  ],
+  "citedIn": [
+   "backend/app/closedloop.py"
+  ]
  }
 ]

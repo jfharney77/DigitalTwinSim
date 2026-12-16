@@ -621,3 +621,20 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- Failure scenario (TI-124) --- */
+.scenario-picker { margin-bottom: 10px; }
+.scenario-picker button.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.repair-rows { margin: 12px 0; }
+.repair-rows h3 { margin: 0 0 8px; font-size: 15px; }
+.repair-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(140px, 1fr) minmax(200px, 2fr);
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+@media (max-width: 700px) {
+  .repair-row { grid-template-columns: 1fr; gap: 2px; }
+}

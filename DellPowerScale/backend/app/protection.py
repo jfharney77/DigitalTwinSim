@@ -15,6 +15,8 @@ predict with high accuracy".
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 from twinkit.durability import (
     cluster_durability,
     group_durability,
@@ -22,7 +24,19 @@ from twinkit.durability import (
 )
 
 from .leveling import L
-from .models import ProtectionConstant, ProtectionQuery, ProtectionResponse, ProtectionRow
+from .models import (
+    FileAtSize,
+    FileTile,
+    MixResult,
+    MixRow,
+    PolicyAtSize,
+    ProtectionConstant,
+    ProtectionQuery,
+    ProtectionResponse,
+    ProtectionRow,
+    SizeClass,
+    SizePoint,
+)
 
 HA_PAPER_URL = "https://www.dell.com/en-us/infohub/articles/high-availability-and-data-protection-with-dell-powerscale-scale-out-nas"  # noqa: E501
 HA_PAPER = (
@@ -160,6 +174,232 @@ CAVEAT = (
 )
 
 
+# --- File size (TI-134) --------------------------------------------------
+#
+# Sources and what is left out: MODEL.md, "File size".
+
+BLOCK_BYTES = 8 * 1024        # Dell: "The OneFS file system block size is 8 KB."
+UNIT_BLOCKS = 16              # Dell: 16 blocks, 128 KB, per stripe unit
+MIRROR_UPTO_BYTES = 128 * 1024
+#: 1 KiB to 1 GiB in powers of two.
+CURVE_KIB: tuple[int, ...] = tuple(2 ** i for i in range(21))
+#: The mix the page opens on: the twin's illustration, not a measured one.
+DEFAULT_MIX: tuple[tuple[int, float], ...] = ((4, 10.0), (64, 20.0), (1_048_576, 70.0))
+
+
+class Footprint(NamedTuple):
+    """What one file costs on disk, with no packing and no metadata."""
+
+    logical_bytes: int
+    disk_bytes: int
+    data_blocks: int
+    mirrored: bool
+    copies: int             # mirrors kept when mirrored: failures tolerated + 1
+    width: int              # data units in a full stripe
+    parity: int             # parity units in a stripe
+    stripes: int            # 0 when mirrored
+
+    @property
+    def efficiency(self) -> float:
+        return self.logical_bytes / self.disk_bytes
+
+
+def _policy(policy: str) -> tuple[int, int, int | None]:
+    for pid, u, m, limit, _ in POLICIES:
+        if pid == policy:
+            return u, m, limit
+    raise ValueError(f"unknown policy {policy!r}")
+
+
+def mirror_copies(policy: str) -> int:
+    """One more copy than the drive failures the policy tolerates. That is
+    ``m + 1`` everywhere except +3d:1n1d, which tolerates three drives."""
+    _, m, limit = _policy(policy)
+    return (m if limit is None else limit) + 1
+
+
+def file_footprint(size_bytes: int, policy: str, nodes: int) -> Footprint:
+    """One file of ``size_bytes`` under ``policy`` on ``nodes`` nodes.
+
+    At or below 128 KiB the blocks are mirrored. Above it the file is cut into
+    128 KiB stripe units, ``width`` to a stripe, and each stripe carries ``m``
+    parity units as long as its longest data unit (so a short last stripe
+    carries its own, shorter or not, parity). Raises ValueError when the
+    pool is too narrow for the policy.
+    """
+    if size_bytes <= 0:
+        raise ValueError("a file needs at least one byte")
+    u, m, _ = _policy(policy)
+    width = min(u * nodes - m, int(C("max_data_units")))
+    if width <= m:
+        raise ValueError(f"{policy} needs more than {nodes} nodes")
+    blocks = -(-size_bytes // BLOCK_BYTES)
+    copies = mirror_copies(policy)
+    if size_bytes <= MIRROR_UPTO_BYTES:
+        return Footprint(size_bytes, copies * blocks * BLOCK_BYTES, blocks,
+                         True, copies, width, m, 0)
+    units = -(-blocks // UNIT_BLOCKS)
+    stripes = -(-units // width)
+    # Every stripe but possibly a lone trailing fragment starts with a full
+    # unit, so its parity units are full too.
+    last_first = blocks - (stripes - 1) * width * UNIT_BLOCKS
+    parity_blocks = m * ((stripes - 1) * UNIT_BLOCKS + min(last_first, UNIT_BLOCKS))
+    return Footprint(size_bytes, (blocks + parity_blocks) * BLOCK_BYTES, blocks,
+                     False, copies, width, m, stripes)
+
+
+def _tiles(f: Footprint, nodes: int) -> tuple[list[FileTile], int]:
+    """The pieces to draw: every mirror, or the first and last stripe. Which
+    node holds which piece is illustrative."""
+    if f.mirrored:
+        return [FileTile(node=i % nodes, stripe=0, kind="copy", blocks=f.data_blocks)
+                for i in range(f.copies)], 0
+    drawn = sorted({0, f.stripes - 1})
+    tiles: list[FileTile] = []
+    for s in drawn:
+        left = f.data_blocks - s * f.width * UNIT_BLOCKS
+        data = []
+        while left > 0 and len(data) < f.width:
+            data.append(min(left, UNIT_BLOCKS))
+            left -= UNIT_BLOCKS
+        pieces = [("data", b) for b in data] + [("parity", data[0])] * f.parity
+        tiles += [FileTile(node=j % nodes, stripe=s, kind=kind, blocks=b)
+                  for j, (kind, b) in enumerate(pieces)]
+    return tiles, len(drawn)
+
+
+def _size_words(kib: int) -> str:
+    for unit, size in (("GiB", 1_048_576), ("MiB", 1024)):
+        if kib >= size:
+            return f"{kib / size:,.2f}".rstrip("0").rstrip(".") + f" {unit}"
+    return f"{kib} KiB"
+
+
+def _mix(q: ProtectionQuery, policy: str, raw_tb: float) -> MixResult:
+    classes = q.mix or [SizeClass(file_kib=k, share_pct=p) for k, p in DEFAULT_MIX]
+    rows = [MixRow(file_kib=c.file_kib, share_pct=c.share_pct,
+                   efficiency_pct=100.0 * file_footprint(
+                       c.file_kib * 1024, policy, q.nodes).efficiency)
+            for c in classes]
+    # Shares are of logical bytes, so the raw space each class needs adds up.
+    raw_per_logical = sum(r.share_pct / r.efficiency_pct for r in rows)
+    u, m, _ = _policy(policy)
+    width = min(u * q.nodes - m, int(C("max_data_units")))
+    large = width / (width + m)
+    return MixResult(
+        classes=rows, efficiency_pct=100.0 / raw_per_logical,
+        usable_tb=raw_tb / raw_per_logical,
+        large_file_efficiency_pct=100.0 * large, large_file_usable_tb=raw_tb * large,
+    )
+
+
+SMALL_NOTE = L(
+    standard=(
+        "OneFS does not erasure code a file of 128 KiB or less: it mirrors the "
+        "file's 8 KiB blocks, so a policy that survives two drive failures "
+        "keeps three copies. A larger file is cut into 128 KiB stripe units "
+        "and each stripe gets its own parity, so the share of space that holds "
+        "data climbs with size towards the stripe figure in the table. The "
+        "two ends follow Dell's rules. The sizes between them are this twin's "
+        "arithmetic, not a measurement."
+    ),
+    novice=(
+        "A large file is split into pieces and protected with a few spare "
+        "pieces, which costs little extra space. A small file is too short to "
+        "split that way. At 128 KiB or less (KiB means 1,024 bytes), PowerScale "
+        "simply keeps whole copies of it, three of them if the cluster must "
+        "survive two broken drives. It also stores files in fixed blocks of "
+        "8 KiB, so a 4 KiB file still takes a whole block in each copy. A "
+        "cluster full of small files therefore holds far less than its large "
+        "file figure suggests. The very small and very large ends follow "
+        "Dell's rules; the sizes in between are this page's own estimate."
+    ),
+    expert=(
+        "<=128 KiB: (tolerance + 1)x mirror of 8 KiB blocks. Above: 128 KiB "
+        "stripe units, parity per stripe sized to its longest unit. Mid-curve "
+        "is modelled, not measured; placement is schematic."
+    ),
+)
+
+PACKING_NOTE = L(
+    standard=(
+        "These figures are without small-file packing, and without metadata or "
+        "data reduction. OneFS has a Small File Storage Efficiency feature, off "
+        "until enabled, that packs small files into shared containers protected "
+        "by parity instead of mirrors. Dell says files of 150 KB to 300 KB "
+        "typically use about 50% of their space, against 80% or better when "
+        "packed. OneFS 9.3 and later can also keep a very small file inside its "
+        "inode, the file's own index record, on node pools with 8 KB inodes. "
+        "Neither is priced here: Dell gives no rule for every size, so read "
+        "these as the case where neither applies."
+    ),
+    novice=(
+        "PowerScale has two ways to waste less space on small files, and these "
+        "figures leave both out. One, which has to be switched on, gathers many "
+        "small files into one shared box and protects the box like a large "
+        "file. Dell says files of 150 KB to 300 KB typically use about half "
+        "their space without it and 80% or more with it. The other, in newer "
+        "software, can tuck a very small file into the record the system "
+        "already keeps about that file. So treat the small-file figures here "
+        "as what happens when neither one helps."
+    ),
+    expert=(
+        "No SFSE (opt-in, shadow-store FEC containers; Dell: 150-300 KB at "
+        "about 50% unpacked, 80%+ packed), no inode inlining (OneFS 9.3+, 8 KB "
+        "inode pools), no metadata, no inline reduction. Unpriced."
+    ),
+)
+
+
+def at_size(q: ProtectionQuery, raw_tb: float) -> FileAtSize:
+    """The file-size view for ``q.file_kib``, which must be set."""
+    assert q.file_kib is not None
+    policy = q.policy or DEFAULT_POLICY
+    blocks = -(-q.file_kib * 1024 // BLOCK_BYTES)
+    copies = mirror_copies(policy)
+    by_policy: list[PolicyAtSize] = []
+    why_not: str | None = None
+    for pid, u, m, limit, _ in POLICIES:
+        _, why = _layout(q, u, m, limit)
+        if pid == policy:
+            why_not = why
+        if why is not None:
+            by_policy.append(PolicyAtSize(id=pid, copies=mirror_copies(pid)))
+            continue
+        f = file_footprint(q.file_kib * 1024, pid, q.nodes)
+        by_policy.append(PolicyAtSize(
+            id=pid, copies=f.copies, disk_kib=f.disk_bytes // 1024,
+            efficiency_pct=100.0 * f.efficiency))
+    base = dict(
+        file_kib=q.file_kib, policy=policy, mirrored=q.file_kib * 1024 <= MIRROR_UPTO_BYTES,
+        copies=copies, data_blocks=blocks, by_policy=by_policy,
+        note=SMALL_NOTE, packing_note=PACKING_NOTE,
+    )
+    size = _size_words(q.file_kib)
+    if why_not is not None:
+        return FileAtSize(**base, why_not=why_not,
+                          summary=f"{policy} cannot be built on this pool: {why_not}.")
+    f = file_footprint(q.file_kib * 1024, policy, q.nodes)
+    tiles, drawn = _tiles(f, q.nodes)
+    disk_kib = f.disk_bytes // 1024
+    how = (f"mirrored {f.copies} times" if f.mirrored else
+           f"in {f.stripes:,} stripe{'s' if f.stripes != 1 else ''}, "
+           f"{f.parity} parity unit{'s' if f.parity != 1 else ''} each")
+    curve = []
+    for kib in CURVE_KIB:
+        c = file_footprint(kib * 1024, policy, q.nodes)
+        curve.append(SizePoint(file_kib=kib, efficiency_pct=100.0 * c.efficiency,
+                               mirrored=c.mirrored))
+    return FileAtSize(
+        **base,
+        efficiency_at_size_pct=100.0 * f.efficiency,
+        disk_kib=disk_kib, stripes=f.stripes, stripes_drawn=drawn, tiles=tiles,
+        curve=curve, mix=_mix(q, policy, raw_tb),
+        summary=(f"A {size} file under {policy} takes {_size_words(disk_kib)} on disk, "
+                 f"{how}: {100.0 * f.efficiency:.0f}% of that space is the file."),
+    )
+
+
 def _layout(q: ProtectionQuery, u: int, m: int, limit: int | None) -> tuple[int, str | None]:
     """The stripe's data width on this pool, and why it cannot be built if not."""
     data = min(u * q.nodes - m, int(C("max_data_units")))
@@ -281,5 +521,6 @@ def explore(q: ProtectionQuery) -> ProtectionResponse:
         drive_repair_hours=drive_h, node_repair_hours=node_h,
         raid_repair_hours=raid_h, rows=rows, comparison=comparison,
         constants=list(CONSTANTS.values()), caveat=CAVEAT,
+        at_size=None if q.file_kib is None else at_size(q, raw),
     )
 

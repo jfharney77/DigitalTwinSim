@@ -8,6 +8,7 @@ from app.anatomy import ANATOMY
 from app.engine import (
     CATEGORIES,
     CONTINUOUS_AMPS,
+    KV_BELS,
     build_rows,
     card_needs_fan,
     card_verdict,
@@ -18,7 +19,12 @@ from app.engine import (
     supply_rows,
 )
 from app.matrix import MATRIX
-from twinkit.acoustic_categories import CATEGORY_LIMITS, category_for_pair
+from twinkit.acoustic_categories import (
+    CATEGORY_LIMITS,
+    category_for_pair,
+    margins,
+    upper_limit_category,
+)
 from twinkit.restrictions import NOT_SUPPORTED, build_verdict
 from twinkit.testing import (
     TraceProfile,
@@ -142,3 +148,56 @@ def test_the_card_is_refused_under_a3_and_a4(cls):
 def test_the_matrix_is_sourced_and_derates():
     assert_matrix_sourced(MATRIX)
     assert_derate(MATRIX, [("A2", 1500, 33.0), ("A3", 1600, 36.0), ("A4", 1150, 43.0)])
+
+
+# --- how close each build sits to a line (TI-118) ----------------------------
+
+def test_the_capped_card_is_a_tenth_over_general_use():
+    row = ROWS["gpu-capped"]
+    assert row.category == 4
+    assert row.operating_margin.over_quieter == 0.1
+    assert row.near
+    # Mean plus K v stays inside category 4: the adder cannot take it back to 3.
+    assert row.upper_category == 4
+    assert "assumed" in row.kv_basis
+    assert row.margin_note == (
+        "0.1 B over category 3's operating line; its upper limit is still category 4"
+    )
+
+
+def test_the_quietest_build_is_clear_of_the_lines():
+    row = ROWS["quietest"]
+    assert (row.idle_margin.under_ceiling, row.operating_margin.under_ceiling) == (1.1, 1.2)
+    assert row.idle_margin.over_quieter is None and row.operating_margin.over_quieter is None
+    assert not row.near and row.upper_category == 1
+
+
+def test_the_builds_whose_upper_limit_crosses_a_line():
+    assert ROWS["max-storage"].operating_margin.under_ceiling == 0.3
+    assert ROWS["max-storage"].margin_note == "could read as category 2 on a given unit"
+    assert ROWS["gpu"].operating_margin.over_quieter == 0.4
+    assert ROWS["gpu"].upper_category == 6
+    assert ROWS["gpu"].margin_note == "could be louder than category 5 allows on a given unit"
+    assert {b for b, r in ROWS.items() if r.upper_category and r.upper_category > r.category} == {
+        "max-storage", "gpu",
+    }
+
+
+def test_kv_only_adds_and_is_only_used_where_there_is_one():
+    for bid, row in ROWS.items():
+        assert row.idle_kv_bels == row.operating_kv_bels
+        assert row.operating_kv_bels == (None if bid == "volume-plus" else KV_BELS)
+        if row.upper_category is not None:
+            assert row.upper_category >= row.category
+    assert ROWS["volume-plus"].upper_category is None
+
+
+def test_margins_at_and_beyond_the_lines():
+    assert margins(4.7, 4.8).near and margins(4.7, 4.8).idle.under_ceiling == 0.0
+    # Exactly K v over a line is near; a hair more is not.
+    assert margins(5.0, 7.5).near
+    assert not margins(4.2, 4.5, near_bels=0.4).near
+    assert margins(4.3, 4.5, near_bels=0.4).near
+    loud = margins(8.0, 8.0)
+    assert loud.category == 6 and loud.idle.under_ceiling == -0.5 and loud.idle.over_quieter == 0.5
+    assert upper_limit_category(4.7, 5.0, 0.0) == 1 and upper_limit_category(4.7, 5.0, 0.1) == 2

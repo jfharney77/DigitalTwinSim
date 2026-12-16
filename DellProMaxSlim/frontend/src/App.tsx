@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchAnatomy, fetchBudget, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { TowerView } from "./components/TowerView";
 import { BudgetControls } from "./components/BudgetControls";
-import { BudgetCounters, BuildMatrix } from "./components/BudgetCounters";
+import { BudgetCounters, BuildMatrix, SmallSupplyPanel } from "./components/BudgetCounters";
 import { LevelControl } from "./components/LevelControl";
 import { FlowLayer, FlowLegend, ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
@@ -13,7 +13,16 @@ import { useLevel } from "./level";
 import { TurboSection } from "./components/TurboSection";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { BudgetState, BuildRow, BuildSummary, CoolerSetting, RailSetting, TowerAnatomy } from "./types";
+import type {
+  BudgetState,
+  BuildRow,
+  BuildSummary,
+  CoolerSetting,
+  RailSetting,
+  SupplySetting,
+  SupplyUnit,
+  TowerAnatomy,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -58,6 +67,11 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
   return null;
 }
 
+// /#supply=260 opens the budget page on the manual's smaller unit.
+function supplyFromHash(): SupplySetting {
+  return window.location.hash === "#supply=260" ? "260" : "360";
+}
+
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
@@ -84,6 +98,8 @@ export function App() {
   // The two settings the trace is run under.
   const [cooler, setCooler] = useState<CoolerSetting>("125");
   const [rail, setRail] = useState<RailSetting>("one-rail");
+  const [supply, setSupply] = useState<SupplySetting>(supplyFromHash);
+  const [supplyUnit, setSupplyUnit] = useState<SupplyUnit | undefined>(undefined);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -115,13 +131,14 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchBudget(cooler, rail)])
+    Promise.all([fetchAnatomy(), fetchBudget(cooler, rail, supply)])
       .then(([an, po]) => {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setMatrix(po.matrix);
         setSummary(po.summary);
+        setSupplyUnit(po.supplyUnit);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -130,7 +147,7 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level, cooler, rail]);
+  }, [level, cooler, rail, supply]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -148,6 +165,7 @@ export function App() {
     if (page !== "tour") return;
     setCooler("125");
     setRail("one-rail");
+    setSupply("360");
   }, [page]);
 
   const state = trace[cursor] ?? null;
@@ -195,6 +213,7 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (window.location.hash === "#supply=260") setSupply("260");
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -213,8 +232,22 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
 
+  // The map is drawn for the 360 W unit; another unit renames its own blocks.
+  const shown = useMemo(
+    () =>
+      anatomy && supplyUnit
+        ? {
+            ...anatomy,
+            regions: anatomy.regions.map((r) => ({
+              ...r,
+              ...supplyUnit.regions.find((o) => o.id === r.id),
+            })),
+          }
+        : anatomy,
+    [anatomy, supplyUnit],
+  );
   const selectedRegion =
-    anatomy?.regions.find((r) => r.id === regionId) ?? null;
+    shown?.regions.find((r) => r.id === regionId) ?? null;
 
   return (
     <div className="app dell">
@@ -365,18 +398,39 @@ export function App() {
                     </button>
                   ))}
                 </div>
+                <div role="group" aria-label="Power supply">
+                  {([["360", "360 W supply"], ["260", "260 W supply"]] as const).map(([id, text]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={supply === id ? "active" : ""}
+                      aria-pressed={supply === id}
+                      onClick={() => {
+                        setSupply(id);
+                        window.history.replaceState(
+                          null,
+                          "",
+                          id === "260" ? "#supply=260" : window.location.pathname + window.location.search,
+                        );
+                      }}
+                    >
+                      {text}
+                    </button>
+                  ))}
+                </div>
               </div>
+              {supplyUnit && <p className="mini">{supplyUnit.name}: not on the US configurator.</p>}
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && (
+              {shown && (
                 <TowerView
-                  anatomy={anatomy}
+                  anatomy={shown}
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
                   load={state ? state.dcWatts / state.psuRatingWatts : 0}
                   overlay={
                     <FlowLayer
-                      paths={anatomy.flowPaths}
+                      paths={shown.flowPaths}
                       state={state}
                       trace={trace}
                       offset={2.5}
@@ -402,14 +456,16 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <TurboSection level={level} />
-              <BuildMatrix rows={matrix} summary={summary} />
+              {supplyUnit && <SmallSupplyPanel unit={supplyUnit} />}
+              <TurboSection level={level} supply={supply} />
+              <BuildMatrix rows={matrix} summary={summary} supplyUnit={supplyUnit} />
               <div className="mini an-hint">
                 Highlighted blocks are the parts drawing power at this step.
-                The bar inside the supply is the DC load against 360 W. The
-                two settings above change what holds the processor: the
-                cooler decides the watts after hours, and the rail feed,
-                which Dell does not publish, decides the burst. Click a block
+                The bar inside the supply is the DC load against {supplyUnit?.ratingWatts ?? 360} W. The
+                settings above change what holds the processor. On the 360 W
+                unit the cooler decides the watts after hours and the rail
+                feed, which Dell does not publish, decides the burst; on the
+                260 W unit the total decides first. Click a block
                 to pin what it is; the full walk is under Guided tour.
               </div>
             </div>
@@ -431,6 +487,7 @@ export function App() {
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              supplyUnit={supplyUnit}
             />
             {selectedRegion && (
               <section className="an-panel">
@@ -441,7 +498,7 @@ export function App() {
             {anatomy && (
               <section className="an-panel">
                 <Legend
-                  regions={anatomy?.regions ?? []}
+                  regions={shown?.regions ?? []}
                   kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
                 />
               </section>

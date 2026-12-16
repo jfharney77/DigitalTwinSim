@@ -38,6 +38,25 @@
       ]
     },
     {
+      "hash": "",
+      "name": "canary",
+      "svg": true,
+      "visible": [
+        ".canary-grid",
+        ".canary-table tbody tr[data-size='14']"
+      ],
+      "text": [
+        "What would a canary catch?",
+        "One server of each variant",
+        "12%"
+      ],
+      "play": {
+        "click": "button:text-is('Another draw')",
+        "watch": ".canary-caption",
+        "times": 2
+      }
+    },
+    {
       "hash": "#phase=stage",
       "name": "phase-stage",
       "svg": true,

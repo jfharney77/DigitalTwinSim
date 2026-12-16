@@ -36,8 +36,12 @@ LanePhase = Literal[
     "verdict",
     "run-read",
     "add-second-nic",
+    "stripe-both",
     "done",
 ]
+
+# Where the data of a remote read sits relative to the cards (engine.PLACEMENTS).
+Placement = Literal["striped", "aligned", "local"]
 
 class Photo(CamelModel):
     """An image of the part; ``credit`` must always be rendered by the UI."""
@@ -143,6 +147,9 @@ class LaneState(CamelModel):
     cross_socket_gbps: float
     cross_socket_percent: float
     drive_to_network_ratio: float
+    placement: Placement | None = None   # None until a read runs
+    # Drives that take no part in the read under this placement.
+    idle_drives: list[str] = Field(default_factory=list)
     cycle_cost: int = 1
 
 

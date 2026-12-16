@@ -24,6 +24,20 @@
   ]
  },
  {
+  "url": "https://networking-docs.nvidia.com/sn6000hw/fru-replacements",
+  "label": "NVIDIA SN6000 manual: fan unit replacement",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "SN6600 air-cooled: 4+1 fan module redundancy; do not leave a slot unpopulated for more than 60 seconds."
+  ],
+  "citedIn": [
+   "backend/app/flowloss.py",
+   "README.md"
+  ]
+ },
+ {
   "url": "https://networking-docs.nvidia.com/sn6000hw/introduction",
   "label": "NVIDIA Spectrum-6 SN6000 hardware user manual — Introduction (SN6600-LD: fully liquid-cooled, RHS cages, busbar; PSUs and fan units N/A)",
   "publisher": "networking-docs.nvidia.com",
@@ -49,22 +63,42 @@
   "url": "https://networking-docs.nvidia.com/sn6000hw/liquid-cooling-specifications",
   "label": "NVIDIA SN6000 hardware user manual — Liquid cooling specifications (PG25, UQD8 v2, 5.7 lpm, 16.5 psi, 340 ml, 17–45 °C)",
   "publisher": "networking-docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "SN6600-LD: total coolant volume 340 ml, 5.7 lpm per system, supply 17-45 °C. No loss-of-flow behaviour stated."
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/flowloss.py"
   ]
  },
  {
   "url": "https://networking-docs.nvidia.com/sn6000hw/specifications",
   "label": "NVIDIA SN6000 hardware user manual — Specifications (size, weight, typical power, 48 VDC, MGX rack)",
   "publisher": "networking-docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "SN6600 (air): 5 fans, N+1 redundant."
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/flowloss.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sn6000hw/thermal-threshold-definitions",
+  "label": "NVIDIA SN6000 manual: thermal threshold definitions",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "ASIC bands: normal to 99 °C; warning 100-109 °C, performance may degrade; 110-119 °C firmware-driven ASIC shutdown; 120 °C and above hardware-driven shutdown (page dated November 4, 2026)."
+  ],
+  "citedIn": [
+   "backend/app/flowloss.py",
+   "README.md"
   ]
  },
  {

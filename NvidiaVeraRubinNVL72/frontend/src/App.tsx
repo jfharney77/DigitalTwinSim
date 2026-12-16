@@ -17,12 +17,13 @@ import { IsoMap } from "./components/IsoMap";
 import { IsoSwitch, hasDepth, useIsoMode } from "@twinsim/twin-ui";
 import { AssembleControls } from "./components/AssembleControls";
 import { AssembleCounters } from "./components/AssembleCounters";
+import { FaultComparison } from "./components/FaultComparison";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Arithmetic, AssembleState, TrayAnatomy } from "./types";
+import type { Arithmetic, AssembleState, FaultRow, TrayAnatomy } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -66,7 +67,7 @@ function hashParams(): Record<string, string> {
   return out;
 }
 
-const SCENARIO_IDS = [DEFAULT_SCENARIO, "module-not-seated"];
+const SCENARIO_IDS = [DEFAULT_SCENARIO, "module-not-seated", "midplane-fault"];
 
 function scenarioFromHash(): string {
   const s = hashParams().scenario;
@@ -114,6 +115,9 @@ export function App() {
   const [trace, setTrace] = useState<AssembleState[]>([]);
   const [viz, setViz] = useState<Viz | null>(null);
   const [arithmetic, setArithmetic] = useState<Arithmetic | null>(null);
+  const [comparison, setComparison] = useState<{ rows: FaultRow[]; note?: string } | null>(
+    null,
+  );
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -164,6 +168,9 @@ export function App() {
         setViz(po.viz ?? null);
         setArithmetic(po.arithmetic ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
+        setComparison(
+          po.comparison ? { rows: po.comparison, note: po.comparisonNote } : null,
+        );
         if (appliedFor.current !== liveScenario) {
           // Once per scenario: a reading-level refetch must not yank the
           // cursor back, but a new scenario is a new trace and starts from
@@ -464,6 +471,9 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {comparison && (
+                <FaultComparison rows={comparison.rows} note={comparison.note} />
+              )}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -525,6 +535,7 @@ export function App() {
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              assemblyFault={comparison !== null}
             />
             {selectedRegion && (
               <section className="an-panel">

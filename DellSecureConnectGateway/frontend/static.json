@@ -2,6 +2,8 @@
   "params": {
     "coverage": ["office", "extended", "rota"],
     "requestAt": ["tue-1750", "fri-1900", "sun-0300"],
-    "timeout": ["60", "1440"]
+    "timeout": ["60", "1440"],
+    "transport": ["trap", "redfish"],
+    "outage": ["60", "90", "91", "480"]
   }
 }

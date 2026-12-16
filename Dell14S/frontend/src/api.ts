@@ -5,6 +5,7 @@ import type {
   CompareResponse,
   DayResponse,
   LaptopAnatomy,
+  MixResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -37,6 +38,12 @@ export async function fetchDay(config: Config = DEFAULT_CONFIG): Promise<DayResp
 export async function fetchCompare(): Promise<CompareResponse> {
   const r = await apiFetch(url("/claims"));
   if (!r.ok) throw new Error(`claims ${r.status}`);
+  return r.json();
+}
+
+export async function fetchMix(): Promise<MixResponse> {
+  const r = await apiFetch(url("/mix"));
+  if (!r.ok) throw new Error(`mix ${r.status}`);
   return r.json();
 }
 

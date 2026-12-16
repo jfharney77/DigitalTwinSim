@@ -161,3 +161,28 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// GET /api/buffer: one burst into one port. fillTimeMs is null when the
+// buffer never fills.
+export interface BufferPlan {
+  receiver: "server" | "uplink";
+  servers: number;
+  uplinks: number;
+  burstMs: number;
+  ingressGbps: number;
+  egressGbps: number;
+  fillTimeMs: number | null;
+  wantedMb: number;
+  parkedMb: number;
+  droppedMb: number;
+  outcome: "never" | "fits" | "drops";
+}
+
+export interface BufferResponse {
+  burstMs: number;
+  plans: BufferPlan[];
+  examples: { label: string; plan: BufferPlan }[];
+  bufferMb: number;
+  verdicts: Record<BufferPlan["outcome"], string>;
+  notes: string[];
+}

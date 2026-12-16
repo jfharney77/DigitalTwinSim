@@ -192,6 +192,62 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=manager-lost&phase=link-down",
+      "name": "scenario-link-down",
+      "svg": true,
+      "visible": [
+        ".phase",
+        "[data-failure-stats]",
+        "[data-dead-link]",
+        "[data-dead-manager]",
+        "[data-scenario-summary]"
+      ],
+      "text": [
+        "A spine link fails",
+        "3 / 8",
+        "3 of 12"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=manager-lost&step=7",
+      "name": "scenario-repaired",
+      "svg": true,
+      "visible": [
+        ".phase",
+        "[data-dead-link]"
+      ],
+      "text": [
+        "Routes repaired",
+        "8 / 8",
+        "acting master"
+      ],
+      "play": {
+        "click": ".scenario-bar input[type=checkbox]",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=manager-lost-no-standby&phase=stalled",
+      "name": "scenario-no-standby",
+      "svg": true,
+      "visible": [
+        ".phase",
+        "[data-inactive-port]"
+      ],
+      "text": [
+        "No standby",
+        "6 / 6",
+        "6 of 12",
+        "not installed"
+      ]
     }
   ]
 }

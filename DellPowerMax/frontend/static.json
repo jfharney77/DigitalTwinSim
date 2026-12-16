@@ -1,1 +1,1 @@
-{"params": {"ageYears": ["0", "1", "2", "3", "5", "7"], "cabinetC": ["25", "35"]}}
+{"params": {"ageYears": ["0", "1", "2", "3", "5", "7"], "cabinetC": ["25", "35"], "failure": ["link", "preferred-site", "other-site"], "arbiter": ["bias", "witness"]}}

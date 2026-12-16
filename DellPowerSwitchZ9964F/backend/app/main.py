@@ -10,7 +10,15 @@ from .anatomy import ANATOMY, FABRIC_INTRO, FABRIC_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import ARITHMETIC, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, FabricAnatomy, FabricResponse, ThermalResponse, UseCase
+from .models import (
+    CatalogCategory,
+    FabricAnatomy,
+    FabricResponse,
+    ReliabilityResponse,
+    ThermalResponse,
+    UseCase,
+)
+from .reliability import RELIABILITY
 from .thermal import thermal
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -49,6 +57,13 @@ def get_thermal() -> ThermalResponse:
     temperature and airflow direction (DCI-158). Served apart from
     /api/fabric so the trace response keeps its size."""
     return _THERMAL
+
+
+@app.get("/api/reliability", response_model=ReliabilityResponse)
+def get_reliability(level: int = Level) -> ReliabilityResponse:
+    """The fabric's part counts read as failures and blast radii (TI-063).
+    Served apart from /api/fabric so the trace stays as it was."""
+    return leveled(RELIABILITY, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

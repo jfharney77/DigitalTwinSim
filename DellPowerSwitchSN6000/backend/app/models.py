@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.flow import FlowPath
 from twinkit.models import CamelModel
@@ -62,6 +62,15 @@ FabricPhase = Literal[
     "drain",       # the operator shuts the port down on purpose (admin-down)
     "replace",     # the optic is swapped and the link retrains
     "restored",    # eight clean uplinks again
+    # --- the pause-storm scenario (app/scenarios.py), TI-061. It starts at
+    # "steady" and ends at "restored" (or at "stopped" with the watchdog off).
+    "hang",        # one NIC stops taking data and sends only pause
+    "fill",        # the queue for that port fills
+    "leafpause",   # its leaf pauses the spines
+    "spinepause",  # the spines pause the other leaves
+    "stopped",     # every drawn link is paused; nothing moves
+    "watchdog",    # the switch discards the hung port's packets
+    "isolated",    # that one port stays cut off; the rest carries on
 ]
 
 # What the switch reports for the sick link's operational state. "up" on the
@@ -119,6 +128,24 @@ class FabricAnatomy(CamelModel):
     # field says how much (future_enhancements/11). Optional: empty draws
     # the map exactly as before.
     flow_paths: list[FlowPath] = Field(default_factory=list)
+
+
+class PausedLink(CamelModel):
+    """One drawn link held by pause. ``paused_by`` is the end that sent the
+    pause (the other end may not transmit); ``hop`` counts the spread outward
+    from the hung NIC, so 0 is the first link to stop."""
+
+    link: str       # "<leaf id>:<spine or endpoint id>"
+    paused_by: str  # a region id
+    hop: int
+
+
+# Pause-storm fields. They are left off the wire at their defaults, so the
+# healthy and gray-link answers are byte for byte what they were.
+_STORM_FIELDS = (
+    "paused_links", "victim_endpoints", "watchdog_dropped", "links_up",
+    "isolated_port", "since_hang_ms",
+)
 
 
 class FabricState(CamelModel):
@@ -201,6 +228,32 @@ class FabricState(CamelModel):
     # All-reduce completion time in milliseconds — the number the training
     # team actually feels. 0 when no collective is being timed.
     collective_ms: int = 0
+
+    # --- Pause-storm fields (TI-061); see _STORM_FIELDS above.
+    # Drawn links held by pause, in the order they paused.
+    paused_links: list[PausedLink] = Field(default_factory=list)
+    # Endpoint racks with traffic NOT addressed to the hung NIC that pause has
+    # stopped, sending or receiving.
+    victim_endpoints: list[str] = Field(default_factory=list)
+    # Packets the PFC watchdog discarded. They are also in dropped_packets.
+    watchdog_dropped: int = 0
+    # Drawn links reporting up, of 12. None outside the pause storm.
+    links_up: int | None = None
+    # The one port the watchdog has cut off, as "<leaf id>:<endpoint id>".
+    isolated_port: str | None = None
+    # Milliseconds since the NIC hung; elapsed_seconds is too coarse for it.
+    since_hang_ms: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_idle_storm_fields(self, handler):
+        data = handler(self)
+        for name in _STORM_FIELDS:
+            default = type(self).model_fields[name].get_default(call_default_factory=True)
+            if getattr(self, name) == default:
+                head, *rest = name.split("_")
+                data.pop(name, None)
+                data.pop(head + "".join(w.title() for w in rest), None)
+        return data
 
 
 class FabricResponse(CamelModel):

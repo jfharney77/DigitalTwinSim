@@ -23,7 +23,19 @@ Trace endpoint: `GET /api/memory` (23 steps). Also `/api/anatomy`, `/api/catalog
 | 6 to 21 | scale | 8 to 128 cores in eights; flat from 48 cores | 614.4 | 96.0 to 491.52 |
 | 22 | mrdimm-ghost | dashed counterfactual: MRDIMM 8,800, 844.8 GB/s a socket, 6.60 a core | 614.4 (unchanged) | 491.52 (unchanged) |
 
-Beside the trace the response carries `table` (the per-socket and per-core table) and `estimates`.
+Beside the trace the response carries `table` (the per-socket and per-core table), `estimates` and `roofline`.
+
+## The two parallel roofs
+
+Under the trace a log-log chart draws one socket's roofline for the R770, the R770AP and, dashed, the AP with MRDIMM 8800. At equal all-core clocks the AP socket is about 1.5 times the R770 socket at every arithmetic intensity: 1.50 on the slope (12 channels against 8) and 1.49 on the flat (128 cores against 86).
+
+| Roof | Flat, GFLOP/s | Slope, GB/s | Ridge, FLOP/byte |
+|---|---|---|---|
+| R770 | 5,504 | 327.68 | 16.80 |
+| R770AP | 8,192 | 491.52 | 16.67 |
+| R770AP with MRDIMM 8800 (not sold by Dell) | 8,192 | 675.84 | 12.12 |
+
+One slider moves the intensity and reads out "AP socket / R770 socket"; a second moves the R770's clock from 1.5 to 3.0 GHz as a what-if (at 3.0 GHz the flat roofs meet, 0.99). Applying the 2.0 GHz estimate to the R770's 86-core part is an assumption: that part's AVX-512 clock was not read. The efficiency cancels in the ratio; the clock does not. A roofline says nothing about latency or traffic between sockets. The roofs come from `memory.rooflines()`; the drawing arithmetic is `frontend/src/rooflineMath.ts` (`npm test`).
 
 ## The model (`backend/app/memory.py`)
 
@@ -43,6 +55,7 @@ What the model does not capture: latency, NUMA effects between the sockets, the 
 ## Invariants (pytest)
 
 - `test_memory.py`: the table above, exactly; the MRDIMM row is a counterfactual that cites Intel and says Dell's page lists RDIMM only; 1.5 times a socket and 1.008 times a core; 24 x 128 GB = 3 TB and a larger module is refused; delivered never exceeds eta x peak, never falls with cores and is flat past the knee; the triad is below the ridge; every estimate is flagged in the module and listed here; module purity.
+- `test_roofline.py`: ridges 16.80, 16.67 and 12.12; the AP/R770 ratio stays between 1.48 and 1.51 from 0.01 to 100 FLOP/byte; the copy is leveled; the frontend's fixture equals the served roofline.
 - `test_engine.py`: trace invariants, determinism and purity; `dimmsPerChannel` is 0 or 1 everywhere and 1 with `channelsPopulated` 24 and 3 TB at full population; the trained step's 614.4, 1,228.8, 4.80, 4.76 and 1.008; the ghost step changes no build counter and is the only counterfactual; delivered is flat from 48 to 128 cores; the ceiling grows with every channel filled; prose quotes only its step's numbers; the R770 figures still match the R770 twin's text.
 - `test_anatomy.py`: 24 equal slots with equal gaps (no pairs), each socket flanked by its own twelve; stats carry the ceiling and the MRDIMM omission.
 - `test_tour.py`: the signature step's `trace_cursor` is the `train` step by label, and its script quotes that step's numbers; the question's correct choice is the per-core figure.

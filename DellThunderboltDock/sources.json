@@ -29,11 +29,29 @@
   "url": "https://intel.com/content/dam/www/central-libraries/us/en/documents/2023-09/thunderbolt-5-technology-brief.pdf",
   "label": "Intel — Thunderbolt 5 technology brief (80 Gb/s, 120 Gb/s Bandwidth Boost, 64 Gb/s PCIe, up to 240 W)",
   "publisher": "intel.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "80 Gb/s each way; Bandwidth Boost 120 Gb/s transmit and 40 Gb/s receive",
+   "PCIe: 64 Gbps (Figure 2, PC data requirements), the drive ceiling's PCIe limit (TI-025)"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/drive.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/usb4-design-details-and-general-requirements",
+  "label": null,
+  "publisher": "learn.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "DisplayPort tunnel bandwidth is reserved from the adapters' capabilities; at most 90 percent of a USB4 link is explicitly allocated (not modelled)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/drive.py"
   ]
  },
  {

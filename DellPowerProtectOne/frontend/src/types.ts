@@ -191,3 +191,38 @@ export interface UpdateWindowResponse {
   note: string;
   source: { label: string; url: string };
 }
+
+export interface HistoryBand {
+  rule: "old" | "new";
+  fromAge: number;
+  toAge: number;
+  writtenDays: number;
+  keptDays: number;
+}
+
+export interface HistoryDay {
+  day: number;
+  count: number;
+  oldestAge: number;
+  bands: HistoryBand[];
+}
+
+export interface HistoryPlan {
+  id: string;
+  label: string;
+  oldDays: number;
+  newDays: number;
+  extendExisting: boolean;
+  metDay: number | null;
+  caption: string;
+  days: HistoryDay[];
+}
+
+export interface HistoryResponse {
+  requiredDays: number;
+  horizon: number;
+  stepSentence: string;
+  plans: HistoryPlan[];
+  note: string;
+  sources: { label: string; url: string }[];
+}

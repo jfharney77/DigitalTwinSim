@@ -45,6 +45,8 @@ SPEC = TwinUnits(
         "lifetime_kg": "kgCO2e",
         # Energy a year: on-hours and standby hours are per year.
         "annual_kwh": "kWh/year",
+        # TI-032: luminance.
+        "peak_nits": "cd/m^2",
     },
     unitless_fields={"lit_fraction", "zones_lit"},
 )

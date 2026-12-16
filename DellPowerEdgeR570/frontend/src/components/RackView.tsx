@@ -6,6 +6,7 @@ import type { OpenedBy, PackState, ServerState } from "../types";
 // accelerator positions and watts. Every number drawn is a field of the
 // trace step; nothing here knows a limit of its own.
 
+const LOST = "#e5534b";
 const COLS = 2;
 const TILE_W = 48;
 const TILE_H = 25;
@@ -18,6 +19,7 @@ const OPENED: Record<OpenedBy, string> = {
   memory: "opened by memory",
   accelerators: "opened by accelerator positions",
   power: "opened by power",
+  spare: "spare",
 };
 
 interface Bar {
@@ -52,7 +54,17 @@ function describe(state: PackState): string {
   return `${state.servers.length} R570 servers. ${parts.join(" ")}`;
 }
 
-export function RackView({ state }: { state: PackState }) {
+export function RackView({
+  state,
+  failed = null,
+  onFail,
+}: {
+  state: PackState;
+  // The server the reader has failed, if any.
+  failed?: number | null;
+  // Present when tiles can be clicked to fail a server.
+  onFail?: (server: number) => void;
+}) {
   const n = state.servers.length;
   const rows = Math.max(1, Math.ceil(n / COLS));
   const W = PAD * 2 + COLS * TILE_W + (COLS - 1) * GAP;
@@ -64,7 +76,7 @@ export function RackView({ state }: { state: PackState }) {
     <svg
       className="rack-view"
       viewBox={`0 0 ${W} ${H}`}
-      role="img"
+      role={onFail ? "group" : "img"}
       aria-label={describe(state)}
     >
       <rect x={0.2} y={0.2} width={W - 0.4} height={H - 0.4} rx={1} fill="#0d1420" stroke="#1f2935" strokeWidth={0.3} />
@@ -78,7 +90,24 @@ export function RackView({ state }: { state: PackState }) {
         const y = PAD + Math.floor(i / COLS) * (TILE_H + GAP);
         const isTarget = state.targetServer === s.index;
         return (
-          <g key={s.index} className="rack-tile" opacity={s.powered ? 1 : 0.45}>
+          <g
+            key={s.index}
+            className={onFail ? "rack-tile rack-tile-failable" : "rack-tile"}
+            opacity={s.powered && failed !== s.index ? 1 : 0.45}
+            {...(onFail && {
+              role: "button",
+              tabIndex: 0,
+              "aria-pressed": failed === s.index,
+              "aria-label": `Fail server ${s.index}`,
+              onClick: () => onFail(s.index),
+              onKeyDown: (e: React.KeyboardEvent) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onFail(s.index);
+                }
+              },
+            })}
+          >
             <rect
               x={x}
               y={y}
@@ -86,14 +115,14 @@ export function RackView({ state }: { state: PackState }) {
               height={TILE_H}
               rx={0.8}
               fill={s.powered ? "#101a2a" : "#0a0f17"}
-              stroke={isTarget ? "var(--accent)" : "#3a4a6b"}
-              strokeWidth={isTarget ? 0.5 : 0.25}
+              stroke={failed === s.index ? LOST : isTarget ? "var(--accent)" : "#3a4a6b"}
+              strokeWidth={failed === s.index || isTarget ? 0.5 : 0.25}
             />
             <text x={x + 1.5} y={y + 3.4} fill="#e6edf5" fontSize={2.3}>
               R570 · {s.index}
             </text>
             <text x={x + TILE_W - 1.5} y={y + 3.4} textAnchor="end" fill="#8fa0b5" fontSize={1.9}>
-              {s.powered ? OPENED[s.openedBy] : "no power"}
+              {failed === s.index ? "failed" : s.powered ? OPENED[s.openedBy] : "no power"}
             </text>
             {bars(s).map((b, k) => {
               const by = y + 6 + k * 4.6;

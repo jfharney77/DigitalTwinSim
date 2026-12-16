@@ -81,6 +81,25 @@ temperatures are illustrative. Read it with `DellIR7000/` (the same loop from
 the plumbing side, whose verify phase is the check that fails here) and
 `PhysicsCDU/` (what the CDU does when a branch closes or load falls away).
 
+## Power shelves and feeds (TI-080)
+
+`GET /api/feeds` (`backend/app/feeds.py`, pure) and a panel on the power-on page
+work out what a lost supply, shelf or feed leaves of the shelves' output against
+the trace's 120 kW. At 33 kW a shelf: 4 shelves carry the load, 4 survive a lost
+supply (5,500 W), 5 a lost shelf, and 8 (four a feed) a lost feed; six split
+three and three keep 99 kW, 82.5 % of the load. Query parameters: `shelves`,
+`split_a`, `failure` (`none`, `supply`, `shelf`, `feed`), `load_watts`,
+`shelf_watts`, `supplies_per_shelf`. `feed` loses the feed with more shelves.
+
+- Sourced: 33 kW and six 5,500 W supplies a shelf (Dell spec sheet); eight
+  shelves, N+N (NVIDIA DGX GB200 user guide); the supplies are N redundant
+  inside a shelf, so 33 kW holds no spare (NVIDIA DGX SuperPOD reference
+  architecture).
+- Assumed: a shelf takes one feed; surviving shelves add ideally on one busbar.
+  Dell's shelf count for the IR9048 build was not found, so eight is NVIDIA's.
+- Illustrative: the 120 kW load. Not modelled: how the rack sheds load. The
+  power-on trace is unchanged.
+
 ## The gate, drawn on the rack map (DCI-146)
 
 The power-on map draws three layers from numbers every trace step already

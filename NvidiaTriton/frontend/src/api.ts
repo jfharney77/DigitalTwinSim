@@ -5,6 +5,7 @@ import type {
   CatalogCategory,
   FrontierResponse,
   GenerateResponse,
+  ShapesResponse,
   BatchResponse,
   PipelineAnatomy,
   RunResponse,
@@ -92,6 +93,13 @@ export async function runBatch(scenario: Scenario): Promise<RunResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`batch ${r.status}`);
+  return r.json();
+}
+
+// Inputs of different shapes: the panel under the comparison rows (TI-076).
+export async function fetchShapes(): Promise<ShapesResponse> {
+  const r = await apiFetch(url("/shapes"));
+  if (!r.ok) throw new Error(`shapes ${r.status}`);
   return r.json();
 }
 

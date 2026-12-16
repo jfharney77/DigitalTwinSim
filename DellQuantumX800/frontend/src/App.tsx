@@ -1,7 +1,7 @@
 import { FlowLayer, FlowLegend, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchFabric, fetchTour } from "./api";
+import { fetchAnatomy, fetchFabric, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,7 +13,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
-import type { FabricAnatomy, FabricState, } from "./types";
+import type { FabricAnatomy, FabricState, ScenarioInfo } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -43,11 +43,31 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+// #scenario=<id> plays a failure instead, alone or with &step=N / &phase=.
+function scenarioFromHash(): string | null {
+  const m = window.location.hash.match(/^#scenario=([a-z0-9-]+)/i);
+  return m ? m[1] : null;
+}
+
+// What the map draws for a failure scenario's step; undefined on the healthy
+// trace, which draws as before.
+function failureOf(state: FabricState | null) {
+  if (!state || state.managerUp === undefined) return undefined;
+  const acting = ["takeover", "sweep", "repaired"].includes(state.phase);
+  return {
+    master: state.managerUp ? "manager" : acting ? "manager-standby" : null,
+    deadManagers: state.managerUp ? [] : ["manager"],
+    absent: state.standbyUp ? [] : ["manager-standby"],
+    deadLinks: state.deadLinks ?? [],
+    inactivePorts: state.inactivePorts ?? [],
+  };
+}
+
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
+  const h = window.location.hash.replace(/^#scenario=[a-z0-9-]+&?/i, "#");
   const step = h.match(/^#step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
   const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
@@ -65,7 +85,10 @@ export function App() {
     // Only overwrite the hash for top-level switches; pages may append their
     // own deep-link segments (e.g. #anatomy/<regionId>), and the fabric page
     // keeps #step=/#phase= links.
-    const want = PAGE_HASH[page];
+    const want =
+      page === "fabric" && scenarioRef.current
+        ? `scenario=${scenarioRef.current}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
@@ -87,12 +110,19 @@ export function App() {
   const tourStart = useRef<string | null>(tourStepFromHash());
   const [tourKey, setTourKey] = useState(0);
   const level = useLevel();
+  // Which trace plays on the fabric page; null is the healthy one.
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  // The tour's cursor indexes the healthy trace, so it never sees a scenario.
+  const liveScenario = page === "tour" ? null : scenario;
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep-link once per scenario: a reading-level
+  // refetch must not yank the cursor back, but a new scenario is a new trace.
+  const hashApplied = useRef<string | null | undefined>(undefined);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<FabricState[]>([]);
@@ -109,19 +139,25 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchFabric()])
-      .then(([an, fb]) => {
+    let cancelled = false;
+    Promise.all([fetchAnatomy(), fetchFabric(liveScenario), fetchScenarios()])
+      .then(([an, fb, sc]) => {
+        if (cancelled) return;
         setAnatomy(an);
         setTrace(fb.trace);
         setViz(fb.viz ?? null);
-        if (!hashApplied.current) {
-          hashApplied.current = true;
-          const s = initialStepFromHash(fb.trace);
-          if (s !== null) setCursor(s);
+        setScenarios(sc);
+        setError(null);
+        if (liveScenario === scenarioRef.current && hashApplied.current !== liveScenario) {
+          hashApplied.current = liveScenario;
+          setCursor(initialStepFromHash(fb.trace) ?? 0);
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => !cancelled && setError(String(e)));
+    return () => {
+      cancelled = true;
+    };
+  }, [level, liveScenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -185,6 +221,13 @@ export function App() {
         tourStart.current = beat;
         setTourKey((k) => k + 1);
       }
+      const next = scenarioFromHash();
+      if (pageFromHash() === "fabric" && next !== scenarioRef.current) {
+        // A new scenario is a new trace; the fetch places the cursor.
+        stop();
+        setScenario(next);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -202,6 +245,25 @@ export function App() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
+
+  const chooseScenario = (id: string | null) => {
+    stop();
+    setCursor(0);
+    hashApplied.current = undefined;
+    setScenario(id);
+    window.history.replaceState(
+      null,
+      "",
+      id ? `#scenario=${id}` : window.location.pathname + window.location.search,
+    );
+  };
+  const chosen = scenarios.find((s) => s.id === scenario) ?? null;
+  const failure = failureOf(state);
+  // A dead link carries no flow markers. Path ids are "<leaf>-<spine>".
+  const deadPaths = new Set(
+    (state?.deadLinks ?? []).map((id) => id.split(">").reverse().join("-")),
+  );
+  const flowPaths = anatomy?.flowPaths?.filter((f) => !deadPaths.has(f.id));
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -407,6 +469,43 @@ export function App() {
               Guided tour
             </button>
           </div>
+          <div className="scenario-bar btnrow" role="group" aria-label="Trace">
+            <button
+              className={scenario === null ? "primary" : ""}
+              aria-pressed={scenario === null}
+              onClick={() => chooseScenario(null)}
+            >
+              Healthy fabric
+            </button>
+            <button
+              className={scenario !== null ? "primary" : ""}
+              aria-pressed={scenario !== null}
+              onClick={() => chooseScenario("manager-lost")}
+            >
+              The manager dies
+            </button>
+            {scenario !== null && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={scenario === "manager-lost"}
+                  onChange={(e) =>
+                    chooseScenario(
+                      e.target.checked ? "manager-lost" : "manager-lost-no-standby",
+                    )
+                  }
+                />{" "}
+                Standby manager installed
+              </label>
+            )}
+            {chosen && (
+              <p className="mini" data-scenario-summary="">
+                {chosen.summary} Times, rates and the twelve flows are
+                illustrative. The twin shows the fabric, not the job's
+                collective library, which would likely time out and abort.
+              </p>
+            )}
+          </div>
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
@@ -417,9 +516,10 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   links={state?.linkStates}
+                  failure={failure}
                   overlay={
                     <FlowLayer
-                      paths={anatomy.flowPaths}
+                      paths={flowPaths}
                       state={state}
                       trace={trace}
                       offset={2.5}
@@ -428,13 +528,17 @@ export function App() {
                 />
               )}
               {anatomy && (
-                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
+                <FlowLegend paths={flowPaths} state={state} trace={trace} />
               )}
               {trace.some((s) => (s.linkStates?.length ?? 0) > 0) && (
                 <p className="mini credit-legend" data-credit-legend="">
                   Bar = free credits at the receiver. Dashed = sender waiting
-                  for a credit. Nothing is ever dropped. Per-link loads and
-                  credit levels are illustrative, not measured.
+                  for a credit.{" "}
+                  {scenario === null
+                    ? "Nothing is ever dropped."
+                    : "Red cross = dead. Red dashed box = a port not yet activated. A full buffer never drops anything; a broken cable loses what was on it."}{" "}
+                  Per-link loads and credit levels are illustrative, not
+                  measured.
                 </p>
               )}
               {state && (
@@ -451,7 +555,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              <div className="mini an-hint">
+              <div className="mini an-hint" hidden={scenario !== null}>
                 {level <= 2 ? (
                   <>
                     Highlighted blocks are the parts doing work at this

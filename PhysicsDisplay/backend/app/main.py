@@ -10,11 +10,13 @@ from .anatomy import ANATOMY
 from .als import MID_CURVE, als_brightness
 from .constants import CONSTANTS
 from .engine import ALS_CLASSES, simulate
+from .hdr import HDR_WINDOW
 from .link import InputsResponse, inputs_for
 from .leveling import leveled, leveled_all
 from .models import (
     Explain,
     GuidedScenario,
+    HdrWindow,
     ModelPreset,
     PanelMap,
     Scenario,
@@ -88,6 +90,13 @@ def get_als() -> dict[str, object]:
             for lux in (0, 50, 100, 300, 500, 1000, 2000)
         ],
     }
+
+
+@app.get("/api/hdr-window", response_model=HdrWindow)
+def get_hdr_window(level: int = Level) -> HdrWindow:
+    """TI-032: achievable HDR luminance against the share of the screen lit,
+    2 to 100 percent, per panel class."""
+    return leveled(HDR_WINDOW, level)
 
 
 def _run(scenario: Scenario) -> SimResponse:

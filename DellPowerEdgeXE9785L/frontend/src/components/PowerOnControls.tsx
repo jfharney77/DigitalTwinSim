@@ -1,4 +1,4 @@
-import type { TrafficPattern } from "../types";
+import type { TenantSplit, TrafficPattern } from "../types";
 
 export function PowerOnControls({
   speed,
@@ -14,6 +14,7 @@ export function PowerOnControls({
   patternId,
   meshed,
   onPattern,
+  splits,
 }: {
   speed: number;
   running: boolean;
@@ -29,6 +30,8 @@ export function PowerOnControls({
   // The 28 links are trained at this step; before that no pattern can run.
   meshed: boolean;
   onPattern: (id: string | null) => void;
+  // Shares the selection with the patterns: the map draws one at a time.
+  splits: TenantSplit[];
 }) {
   return (
     <div className="an-panel">
@@ -87,6 +90,26 @@ export function PowerOnControls({
         {meshed
           ? "Pick a pattern to see which links it uses; pick it again to clear."
           : "Not available yet: the links train at the mesh step."}
+      </div>
+      <h2 style={{ marginTop: 14 }}>Jobs sharing the node</h2>
+      <div className="btnrow split-picker" role="group" aria-label="Job sizes in GPUs">
+        {splits.map((s) => {
+          const on = meshed && s.id === patternId;
+          return (
+            <button
+              key={s.id}
+              className={on ? "primary" : ""}
+              aria-pressed={on}
+              disabled={!meshed}
+              onClick={() => onPattern(on ? null : s.id)}
+            >
+              {s.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mini" style={{ marginTop: 6 }}>
+        GPUs per job. Each job's links take its colour; links between jobs fade.
       </div>
     </div>
   );

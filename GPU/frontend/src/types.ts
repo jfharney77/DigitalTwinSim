@@ -6,6 +6,8 @@ export type Phase =
   | "compute"
   | "writeback"
   | "exchange" // spec_27: the all-gather over the die-to-die link
+  | "upload" // TI-001: A and B crossing the host link
+  | "download" // TI-001: C crossing back
   | "done";
 export type CoreState = "idle" | "loading" | "computing" | "wrote" | "mma"; // spec_23
 export type DType = "fp32" | "fp16" | "bf16" | "int8" | "fp8" | "fp4"; // spec_04 + 23
@@ -196,9 +198,45 @@ export interface Workload {
   pdn?: boolean;
   pdnRampNs?: number;
   pdnStretch?: "off" | "naive" | "hysteresis";
+  // TI-001: "host" adds the upload and download steps (matmul, one die).
+  operands?: "resident" | "host";
+  reuseCount?: number; // multiplies sharing one copy of B (1 to 1000)
   // DCI-133: the silicon wear-out ledger over the thermal run.
   wear?: boolean;
   designLifeYears?: number;
+}
+
+/** TI-001: one row of GET /api/host-links. */
+export interface HostLinkEntry {
+  profile: string;
+  label: string;
+  ratioToMemory: number;
+  linkGbS: number;
+  memoryGbS: number;
+  fp32Tmacs: number | null;
+  source: string;
+}
+
+/** TI-001: Summary.host, present only when the operands start on the host. */
+export interface HostTransfer {
+  label: string;
+  source: string;
+  bytesPerCycle: number;
+  upBytes: number;
+  downBytes: number;
+  uploadCycles: number;
+  downloadCycles: number;
+  linkCycles: number;
+  serialTotalCycles: number;
+  pipelinedTotalCycles: number;
+  reuseCount: number;
+  bytesPerMultiply: number;
+  linkCyclesPerMultiply: number;
+  intensity: number;
+  ridgePoint: number;
+  regime: "link" | "device";
+  crossoverN: number;
+  crossoverNReal: number | null;
 }
 
 export interface SimState {
@@ -399,6 +437,7 @@ export interface Summary {
   speculative?: SpecInfo | null; // DCI-045
   thermal?: ThermalInfo | null; // DCI-001
   pdn?: PdnInfo | null; // DCI-118
+  host?: HostTransfer | null; // TI-001
 }
 
 // DCI-118: the power-delivery ladder (every constant illustrative).

@@ -1,4 +1,11 @@
-import type { BudgetPhase, BudgetState, BuildRow, BuildSummary, CpuBinding } from "../types";
+import type {
+  BudgetPhase,
+  BudgetState,
+  BuildRow,
+  BuildSummary,
+  CpuBinding,
+  SupplyUnit,
+} from "../types";
 
 const PHASE_LABEL: Record<BudgetPhase, string> = {
   off: "off — plugged in",
@@ -17,7 +24,7 @@ const BINDING_LABEL: Record<CpuBinding, string> = {
   none: "nothing, the work asks for less",
   turbo: "Intel's turbo limit",
   rail: "one 18 A rail",
-  total: "the 360 W total",
+  total: "the supply's total",
   cooler: "the cooler",
   base: "base power",
 };
@@ -26,11 +33,15 @@ export function BudgetCounters({
   state,
   stepIndex,
   stepCount,
+  supplyUnit,
 }: {
   state: BudgetState | null;
   stepIndex: number;
   stepCount: number;
+  supplyUnit?: SupplyUnit;
 }) {
+  const rating = supplyUnit?.ratingWatts ?? 360;
+  const amps12vb = supplyUnit?.rails["12VB"] ?? 18;
   const w = (n: number | undefined) => `${(n ?? 0).toLocaleString("en-US")} W`;
   return (
     <div className="an-panel">
@@ -45,10 +56,16 @@ export function BudgetCounters({
       </div>
       <div className="stat">
         <span>processor held by</span>
-        <span>{state ? BINDING_LABEL[state.cpuBinding] : "—"}</span>
+        <span>
+          {!state
+            ? "—"
+            : state.cpuBinding === "total"
+              ? `the ${rating} W total`
+              : BINDING_LABEL[state.cpuBinding]}
+        </span>
       </div>
       <div className="stat">
-        <span>headroom under 360 W</span>
+        <span>headroom under {rating} W</span>
         <span>{w(state?.headroomWatts)}</span>
       </div>
       <div className="stat">
@@ -61,7 +78,7 @@ export function BudgetCounters({
       </div>
       <div className="stat">
         <span>current on 12VB from the processor</span>
-        <span>{state ? `${state.secondRailAmps} of 18 A` : "—"}</span>
+        <span>{state ? `${state.secondRailAmps} of ${amps12vb} A` : "—"}</span>
       </div>
       <div className="stat">
         <span>processor</span>
@@ -108,11 +125,24 @@ export function BudgetCounters({
 }
 
 // Each processor on each cooler with the 70 W card.
-export function BuildMatrix({ rows, summary }: { rows: BuildRow[]; summary: BuildSummary | null }) {
+export function BuildMatrix({
+  rows,
+  summary,
+  supplyUnit,
+}: {
+  rows: BuildRow[];
+  summary: BuildSummary | null;
+  supplyUnit?: SupplyUnit;
+}) {
   if (rows.length === 0 || !summary) return null;
   return (
     <div className="an-panel">
       <h2>Every build on offer</h2>
+      {supplyUnit && (
+        <p className="mini">
+          Checked against the {supplyUnit.name} unit, which is not on the US configurator.
+        </p>
+      )}
       <p className="mini">
         {summary.offered} combinations of processor, cooler and card:{" "}
         {summary.unsupported} ask the slot for more than it gives,{" "}
@@ -149,6 +179,51 @@ export function BuildMatrix({ rows, summary }: { rows: BuildRow[]; summary: Buil
         estimate with nothing capped. The marked row is the build the trace
         plays.
       </div>
+    </div>
+  );
+}
+
+// Only when the 260 W unit is selected: how much the result leans on the one
+// estimate, and what each card would leave the processor.
+export function SmallSupplyPanel({ unit }: { unit: SupplyUnit }) {
+  return (
+    <div className="an-panel slim-supply">
+      <h2>On the {unit.name} unit</h2>
+      <p className="mini">{unit.note}</p>
+      <table className="fit-table">
+        <thead>
+          <tr>
+            <th>Everything else</th>
+            <th>Processor, 70 W card</th>
+          </tr>
+        </thead>
+        <tbody>
+          {unit.allowance.map((a) => (
+            <tr key={a.restWatts} className={a.assumed ? "fit-row fit-fitted" : "fit-row"}>
+              <td>{a.restWatts} W{a.assumed ? " (the estimate the trace uses)" : ""}</td>
+              <td>{a.cpuWatts} W</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <table className="fit-table">
+        <thead>
+          <tr>
+            <th>Card, with 90 W for the rest</th>
+            <th>Card power</th>
+            <th>Processor burst</th>
+          </tr>
+        </thead>
+        <tbody>
+          {unit.cards.map((c) => (
+            <tr key={c.gpuId} className="fit-row">
+              <td>{c.gpuName}</td>
+              <td>{c.gpuWatts} W</td>
+              <td>{c.cpuWatts} W</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

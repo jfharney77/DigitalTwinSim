@@ -153,3 +153,25 @@ export interface UseCase {
   outcomes: Stat[];
   build: BuildRequest | null;
 }
+
+export interface UpgradeRow {
+  config: number;
+  risers: string;
+  kept: string[];
+  added: string[];
+  discarded: string[];
+  dwMax: number;
+  a2Max: number;
+  rear: boolean;
+}
+
+export interface UpgradeResponse {
+  fromConfig: number;
+  fromRisers: string;
+  dimmSocketsAdded: number;
+  intro: string;
+  caveats: string[];
+  rows: UpgradeRow[];
+  source: string;
+  url: string;
+}

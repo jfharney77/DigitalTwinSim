@@ -747,3 +747,40 @@ select:hover {
   display: block;
   color: var(--dell-blue);
 }
+
+/* TI-069: the join-traffic panel. */
+.xc-panel {
+  margin-top: 16px;
+  font-size: 12px;
+}
+.xc-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.xc-panel h4 {
+  font-size: 12px;
+  margin: 14px 0 4px;
+}
+.app.dell .xc-panel select {
+  width: auto;
+}
+.xc-totals {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.xc-panel table {
+  border-collapse: collapse;
+}
+.xc-panel th,
+.xc-panel td {
+  text-align: left;
+  padding: 3px 18px 3px 0;
+}
+.app.dell .xc-panel tr.xc-used td {
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.app.dell .xc-panel a {
+  display: block;
+  color: var(--dell-blue);
+}

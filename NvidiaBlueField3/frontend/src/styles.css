@@ -644,3 +644,49 @@ select:hover {
 .app.dell .scenario-reading a {
   color: var(--dell-blue);
 }
+
+/* --- Slow-path planner, beside the offload steps --- */
+.slowpath {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.slowpath h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.slowpath-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.slowpath-inputs .field {
+  flex: 1 1 220px;
+}
+.slowpath-gauge {
+  margin-top: 12px;
+  height: 10px;
+  border: 1px solid var(--dell-border);
+  border-radius: 5px;
+  background: var(--dell-surface);
+  overflow: hidden;
+}
+.slowpath-gauge span {
+  display: block;
+  height: 100%;
+  /* a sliver stays visible when the share is tiny */
+  min-width: 2px;
+  background: var(--dell-blue);
+}
+.slowpath-gauge span.over {
+  background: var(--dell-text);
+}
+.slowpath-readout {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 16px;
+}
+.slowpath-readout dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

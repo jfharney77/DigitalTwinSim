@@ -84,6 +84,7 @@ export type RepairPhase =
   | "connect"
   | "poweron"
   | "consent"
+  | "unlock"
   | "repair"
   | "reboot"
   | "handback";
@@ -112,6 +113,15 @@ export interface RepairState {
   elapsedMinutes: number;
   durationMinutes: number;
   cycleCost: number;
+  // Present only on the encrypted-drive scenarios.
+  driveLocked?: boolean;
+  recoveryKeySource?: "directory" | "user-printout" | "none";
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
 }
 
 export interface RepairResponse {
@@ -195,6 +205,7 @@ export interface FleetRequest {
   scriptAc: number;
   deadlineH: number | null;
   repairMinutes: number | null;
+  keyEscrowed: number;
 }
 
 export interface FleetRow {
@@ -203,6 +214,7 @@ export interface FleetRow {
   ac: number;
   reachableShare: number;
   reachable: number;
+  reachableNoKey: number;
   rescued: number;
   shipped: number;
   rounds: number;

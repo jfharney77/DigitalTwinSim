@@ -627,3 +627,49 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+/* --- What 4:2:2 costs (TI-005) --- */
+.app.dell .chroma {
+  scroll-margin-top: 16px;
+}
+.app.dell .chroma-text {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.app.dell .chroma-takeaway {
+  margin-top: 8px;
+}
+.app.dell .chroma-picks {
+  margin-bottom: 8px;
+}
+.app.dell .chroma-picks button {
+  padding: 4px 8px;
+  font-weight: 400;
+}
+.app.dell .chroma-picks button.active {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.app.dell .chroma-grid {
+  margin: 4px 0 10px;
+}
+.app.dell .chroma-inset {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+.app.dell .chroma-inset svg {
+  flex: none;
+}
+.app.dell .chroma-toggle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.app.dell .chroma-link {
+  color: var(--dell-blue);
+}

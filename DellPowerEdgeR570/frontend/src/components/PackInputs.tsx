@@ -27,9 +27,14 @@ export function PackInputs({
   onChoose: (id: string) => void;
 }) {
   if (!scenario) return null;
-  const pick = (fleetId: string, processorId: string, powerId: string) => {
+  const spare = scenario.sparePolicy ?? "none";
+  const pick = (fleetId: string, processorId: string, powerId: string, sparePolicy = spare) => {
     const hit = scenarios.find(
-      (s) => s.fleetId === fleetId && s.processorId === processorId && s.powerId === powerId,
+      (s) =>
+        s.fleetId === fleetId &&
+        s.processorId === processorId &&
+        s.powerId === powerId &&
+        (s.sparePolicy ?? "none") === sparePolicy,
     );
     if (hit) onChoose(hit.id);
   };
@@ -72,6 +77,13 @@ export function PackInputs({
               {c.name}
             </option>
           ))}
+        </select>
+      </label>
+      <label className="field">
+        Spare capacity
+        <select value={spare} onChange={(e) => pick(f, p, w, e.target.value as "none" | "n+1")}>
+          <option value="none">None</option>
+          <option value="n+1">Survive the loss of one server (N+1)</option>
         </select>
       </label>
 

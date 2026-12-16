@@ -12,6 +12,8 @@ from .anatomy import ANATOMY, QUERY_INTRO, QUERY_INTRO_TITLE
 from .catalog import CATALOG
 from .compaction import DEFAULT_LOAD, CompactionResponse, TableLoad, answer
 from .engine import LEDGER, SQL, simulate
+from .exchange import MEMORY_LIMIT_GB, ExchangeResponse, Plan
+from .exchange import answer as exchange_answer
 from .leveling import L, leveled, leveled_all
 from .models import CatalogCategory, LakehouseAnatomy, QueryResponse, UseCase
 from .tour import TOUR_RESPONSE
@@ -110,3 +112,15 @@ def get_compaction(
     load = TableLoad(files_per_h=files_per_h, hot_share=hot_share,
                      compaction_cost_s=compaction_cost_s)
     return leveled(answer(load, interval_h, note=COMPACTION_NOTE), level)
+
+
+@app.get("/api/exchange", response_model=ExchangeResponse)
+def get_exchange(
+    level: int = Level,
+    customers: Plan | None = Query(None),
+    returns: Plan | None = Query(None),
+    limit_gb: float = Query(MEMORY_LIMIT_GB, ge=0.1, le=512),
+) -> ExchangeResponse:
+    """TI-069, opt-in: what the two joins move between workers."""
+    asked = {k: v for k, v in (("customers", customers), ("returns", returns)) if v}
+    return leveled(exchange_answer(asked, limit_gb), level)

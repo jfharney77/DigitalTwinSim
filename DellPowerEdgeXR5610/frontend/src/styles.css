@@ -644,3 +644,8 @@ select:hover {
 .xr-in-build th {
   font-weight: 700;
 }
+
+/* TI-035: the scenario buttons wrap inside the narrow control column. */
+.scenario-picker .btnrow {
+  flex-wrap: wrap;
+}

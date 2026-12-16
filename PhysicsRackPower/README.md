@@ -153,11 +153,62 @@ labs are open, because it would answer the phase-balance lab. The guided
 scenario `plan-the-moves` walks the lopsided rack from 8.87 A to 3.55 A to
 0.44 A.
 
-**Limits.** A real move of a single-corded server is a power cycle; the twin
-has no dual cords. The planner reads no breaker state: a phase that has already
+**Limits.** A real move of a single-corded server is a power cycle; this
+ladder is for one PDU (two PDUs are below). The planner reads no breaker state: a phase that has already
 tripped is planned from the watts plugged into it. It minimises the fundamental
 neutral current only (see "Neutral current" for what that leaves out). Scripted
 `move-load` events later in a scenario still fire after a plan is applied.
+
+## Two PDUs: the second feed is not spare (TI-046)
+
+`RackConfig.secondFeed` adds PDU B beside PDU A, each with three phase
+breakers of the same rating ("PDU A/B" are the two strips; A, B, C are still
+the phases). It is off by default and every existing answer is unchanged.
+
+- Each load has `cords: 2` (default: half on each PDU, same phase letter) or
+  `cords: 1` with a `feed`. When one PDU's supply or phase breaker is gone, a
+  two-cord load moves whole to the other; a one-cord load goes dark with its PDU.
+- **The UPS backs PDU A only.** PDU B runs on the utility, so a utility failure
+  also takes B and the battery gets every two-cord load. A kinetic-model
+  generator that has taken the full load re-energises B (an assumption).
+- Events `fail-feed` and `restore-feed` (with `feed`) lose a PDU downstream of
+  the UPS. A tripped breaker stays tripped through a restore.
+- Each tick carries `feeds.A` and `feeds.B`: watts, amps, percent, tripped
+  phases, neutral and `failoverPct`, what each phase would carry if the other
+  PDU died now. The top-level phase watts and amps are both PDUs' together; the
+  phase percent is the higher breaker's; neutral, harmonic and thermal-breaker
+  readouts are the worse PDU's.
+- A `failover` rule warns above 80%. With two-cord loads that is 40% per PDU.
+- `/api/plan` answers a two-PDU rack with the fewest servers to take off so that
+  either PDU can be lost, once keeping phases and once allowing re-plugging.
+  The neutral ladder is not offered there.
+- The graded labs ignore the second PDU, which would otherwise halve every
+  reading.
+
+Worked case, guided scenario `the-second-feed-is-not-spare`: four two-cord
+1,127 W servers on phase A are 2,254 W (10.0 A, 62.5% of 16 A) on each PDU.
+PDU B fails at t = 60 s, PDU A carries 4,508 W (125%), and the i2t
+accumulator, 1.25² − 1 = 0.5625 a second, trips it at t = 166 s. A round
+2,300 W per PDU would be 63.8% at the twin's 0.98 power factor, 127.5% after
+the failure, and a trip after 95 s.
+
+**What is assumed.** Two supplies share the load evenly. Dell servers can be
+set to hot spare, where one supply sleeps and the other carries almost all of
+the load ([Dell, "PowerEdge: Power Settings"](https://www.dell.com/support/kbdoc/en-us/000202926/poweredge-power-settings);
+[a Dell owner's manual, "Hot spare feature"](https://www.manualslib.com/manual/2733760/Dell-7cx5t.html?page=82)).
+The twin models hot spare off, which the first says to choose for an even
+split. The iDRAC User's Guide itself was not read, and no default setting is
+claimed. Efficiency differences between the two modes are not modelled.
+
+**The 80% rule.** NEC 210.20(A) sizes a breaker at no less than the
+non-continuous load plus 125% of the continuous load (three hours or more), so
+a continuous load is at most 80% of the rating, unless the assembly is listed
+for 100% ([IAEI Magazine](https://iaeimagazine.org/magazine/2016/may2016/100-vs-80-choosing-the-right-ocpd-solution/),
+secondary; the NEC itself was not read). It is a US code, applied here as a
+planning line to a 230 V feed.
+
+**Lab candidate, not built.** "Lose either PDU": eight two-cord servers, both
+PDUs, no server removed; keep every survivor under 80%.
 
 ## The battery truth gap, drawn
 

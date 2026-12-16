@@ -14,11 +14,14 @@
   "url": "https://fidoalliance.org/specs/FDO/FIDO-Device-Onboard-PS-v1.1-20220419/FIDO-Device-Onboard-PS-v1.1-20220419.html",
   "label": "FIDO Device Onboard spec v1.1 (TO2): the device verifies the ownership voucher's signature chain and the owner's proof of the owner key — the check runs both ways",
   "publisher": "fidoalliance.org",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "TO0 registration with the rendezvous server; TO1 error RESOURCE_NOT_FOUND (006) when no record for the GUID; device retries; default delay 120 s +/- 30 s when no RVDelaysec"
+  ],
   "citedIn": [
-   "backend/app/scenarios.py"
+   "backend/app/scenarios.py",
+   "backend/app/voucher.py"
   ]
  },
  {
@@ -101,6 +104,32 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000319166/dell-nativeedge-how-to-verify-connectivity-to-dell-public-rendezvous-server",
+  "label": "Dell KB 000319166: connectivity to the Dell public rendezvous server",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Dell runs a public rendezvous server that an onboarding endpoint looks up"
+  ],
+  "citedIn": [
+   "backend/app/voucher.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000333293/dell-nativeedge-upload-token-with-cannot-decode-token-error",
+  "label": "Dell KB 000333293: access token fault and manual voucher upload",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "access token pulls vouchers from Digital Locker; a 2025 fault broke tokens; air-gapped voucher upload was the workaround"
+  ],
+  "citedIn": [
+   "backend/app/voucher.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/kbdoc/en-us/000457924/dell-nativeedge-manual-witness-node-installation",
   "label": "Dell KB 000457924: manual witness node installation",
   "publisher": "dell.com",
@@ -141,12 +170,15 @@
   "url": "https://www.dell.com/support/manuals/en-us/native-edge-or-solutions/nativeedge-orchestrator-ug/secure-device-onboard-with-fdo?guid=guid-b41dfbd8-b3b3-46e4-9ccc-5ff29d366545&lang=en-us",
   "label": "Secure device onboard with FDO (NativeEdge Orchestrator User's Guide)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "voucher uploaded and serial listed in the estate before onboarding; local or global rendezvous (voucher-upload sub-pages not read)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py",
-   "backend/app/scenarios.py"
+   "backend/app/scenarios.py",
+   "backend/app/voucher.py"
   ]
  },
  {

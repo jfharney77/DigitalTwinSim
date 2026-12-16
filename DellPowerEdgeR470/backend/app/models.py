@@ -81,12 +81,39 @@ class Verdict(CamelModel):
     """Dell's answer for one configuration, and the rule that decided."""
 
     status: Literal["supported", "not_supported", "unknown"]
-    rule: str          # not-listed | heatsink | fan | ambient | tables-disagree | none
+    # not-listed | heatsink | fan | ambient | memory | gpu | psu | tables-disagree | none
+    rule: str
     reason: str
     table: str         # the table or note the deciding rule was read from
     limit_w: int       # the binding processor limit, W; 0 when none applies
     headroom_w: int    # limit - TDP; negative when over; 0 when no limit
     tdp_w: int
+    # The warm-room conditions a supported A3/A4 verdict was checked against.
+    conditions: list[str] = Field(default_factory=list)
+
+
+class BuildRequest(CamelModel):
+    """One build to check; the ids are those ``GET /api/options`` lists."""
+
+    cpu: str = "6505P"
+    cage: str = "e3s-8"
+    fan: str = "std"
+    heatsink: str = "extended"
+    ambient: str = "A2"
+    dimm_gb: int = 64
+    gpu: bool = False
+    psus: int = 2
+
+
+class Option(CamelModel):
+    id: str
+    label: str
+
+
+class Options(CamelModel):
+    cpus: list[Option]
+    cages: list[Option]
+    dimm_gb: list[int]
 
 
 class RuleState(CamelModel):

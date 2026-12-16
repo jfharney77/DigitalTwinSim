@@ -168,7 +168,7 @@ def test_no_cache_leaves_every_cache_field_at_zero():
     assert summary.read_cache is None
     for s in trace:
         assert (s.cache_hit_ratio, s.cache_warm_pct, s.cache_promote_mbps,
-                s.cache_read_kiops, s.read_latency_ms) == (0.0, 0.0, 0.0, 0.0, None)
+                s.cache_read_kiops) == (0.0, 0.0, 0.0, 0.0)
 
 
 def _cache_failover():

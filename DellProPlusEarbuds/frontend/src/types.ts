@@ -175,3 +175,30 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+export interface BatteryPreset {
+  id: string;
+  label: string;
+  mediaH: number;
+  callH: number;
+  chargeUsed: number;
+}
+
+// GET /api/battery: only the fields the panel reads.
+export interface BatteryResponse {
+  mediaH: number;
+  callH: number;
+  mediaRatedH: number;
+  callRatedH: number;
+  musicHoursPerCallHour: number;
+  quickChargeMinutes: number;
+  quickChargeMediaH: number;
+  presets: BatteryPreset[];
+  title: string;
+  intro: string;
+  assumption: string;
+  ancNote: string;
+  caseNote: string;
+  fitsText: string;
+  doesNotFitText: string;
+}

@@ -42,6 +42,9 @@ export function TimelineView({
   labels,
   noCleanCopy = false,
   removedCount = 0,
+  evictedCount = 0,
+  lockedCount = 0,
+  beyondCount = 0,
   onSelect,
   onHover,
   camera: tourCamera,
@@ -68,6 +71,12 @@ export function TimelineView({
   // Failure scenarios: how many of the oldest drawn slots hold no copy any
   // more (exported for forensics and removed). Drawn as empty slots.
   removedCount?: number;
+  // snapshot-flood: clean copies recycled off the old end; how many of the
+  // drawn copies are locked; and copies held beyond the drawn row, all newer
+  // than it and all of encrypted data.
+  evictedCount?: number;
+  lockedCount?: number;
+  beyondCount?: number;
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the photo tooltip; null on leave.
   onHover?: (id: string | null, cx: number, cy: number) => void;
@@ -164,9 +173,58 @@ export function TimelineView({
             fontSize={1.5}
             letterSpacing={0.2}
           >
-            NEWEST
+            {beyondCount > 0 && lockedCount > 0 ? "NEWEST LOCKED" : "NEWEST"}
           </text>
         </g>
+      )}
+
+      {/* Recycled copies leave at the left of the row. */}
+      {evictedCount > 0 && snaps.length > 0 && (
+        <g>
+          {[1, 2, 3].map((n) => (
+            <rect
+              key={n}
+              x={rx(snaps[0]) - n * 1.1}
+              y={ry(snaps[0]) + n * 0.6}
+              width={0.6}
+              height={snaps[0].h - n * 1.2}
+              fill="none"
+              stroke="#8494aa"
+              strokeWidth={0.15}
+              strokeDasharray="0.6 0.6"
+              opacity={1 - n * 0.25}
+            />
+          ))}
+          <text
+            x={rx(snaps[0])}
+            y={ry(snaps[0]) - 1.2}
+            fill="#c3cede"
+            fontSize={1.5}
+          >
+            {`← ${evictedCount} clean ${evictedCount === 1 ? "copy" : "copies"} pushed off`}
+          </text>
+        </g>
+      )}
+
+      {beyondCount > 0 && snaps.length > 0 && (
+        <text
+          x={
+            (rx(snaps[0]) +
+              rx(snaps[snaps.length - 1]) +
+              snaps[snaps.length - 1].w) /
+            2
+          }
+          y={axisY + 2.0}
+          textAnchor="middle"
+          fill={revealed ? "#d98b8b" : "#c3cede"}
+          fontSize={1.5}
+        >
+          {`+${beyondCount} newer ${beyondCount === 1 ? "copy" : "copies"} held beside these${
+            // Only the flood's copies are ever this many; the one checked
+            // copy taken after recovery is clean.
+            revealed && beyondCount > 1 ? ", all encrypted" : ""
+          }`}
+        </text>
       )}
 
       {/* The verdict: a marker on the timeline, which is the whole output. */}
@@ -337,6 +395,17 @@ export function TimelineView({
                 letterSpacing={0.1}
               >
                 removed
+              </text>
+            )}
+            {snapIdx >= 0 && snapIdx < lockedCount && !corrupt && (
+              <text
+                x={rx(r) + r.w / 2}
+                y={ry(r) + r.h - 1.6}
+                textAnchor="middle"
+                fill={textFill}
+                fontSize={1.5}
+              >
+                locked
               </text>
             )}
             {corrupt && (

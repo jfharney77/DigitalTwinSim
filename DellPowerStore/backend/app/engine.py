@@ -507,7 +507,10 @@ def simulate() -> list[PowerOnState]:
                     "worked out again. The spare space is spread out the same way. When "
                     "a drive fails, every remaining drive helps rebuild it at once, "
                     "instead of one spare drive becoming the bottleneck. The PowerFlex "
-                    "twin takes the same idea further, across whole servers."
+                    "twin takes the same idea further, across whole servers. One thing "
+                    "is chosen now, while the array is being set up: whether it "
+                    "must survive one broken drive or two. Changing that later "
+                    "means erasing the array."
                 ),
                 plain=(
                     "The dynamic resiliency engine — PowerStore's replacement for fixed "
@@ -515,7 +518,9 @@ def simulate() -> list[PowerOnState]:
                     "slices, and redundancy is spread across all drives with spare "
                     "capacity distributed the same way. When a drive fails, every "
                     "remaining drive contributes to the rebuild in parallel, instead of "
-                    "one hot spare becoming the bottleneck."
+                    "one hot spare becoming the bottleneck. One choice is made here, at "
+                    "initialization: survive one drive failure or two. Changing it "
+                    "later means wiping the appliance."
                 ),
                 standard=(
                     "The dynamic resiliency engine — PowerStore's replacement for fixed "
@@ -523,7 +528,9 @@ def simulate() -> list[PowerOnState]:
                     "slices, and redundancy (parity) is spread across all drives with "
                     "spare capacity distributed the same way. When a drive fails, every "
                     "remaining drive contributes to the rebuild in parallel, instead of "
-                    "one hot-spare becoming the bottleneck."
+                    "one hot-spare becoming the bottleneck. Initialization also fixes "
+                    "the drive failure tolerance, one failure or two; changing it "
+                    "later means wiping the appliance."
                 ),
                 technical=(
                     "Dynamic resiliency engine assembles the pool in place of fixed "
@@ -531,12 +538,13 @@ def simulate() -> list[PowerOnState]:
                     "of them, and spare capacity is distributed rather than dedicated. "
                     "Rebuild is many-to-many — every surviving drive contributes — "
                     "which is the same instinct the PowerFlex twin applies at node "
-                    "granularity."
+                    "granularity. Drive failure tolerance, single or double, is set at "
+                    "this point and is not changed without reinitializing."
                 ),
                 expert=(
                     "Distributed-parity pool, no fixed RAID groups, distributed spare. "
                     "Many-to-many rebuild — PowerFlex's instinct at drive rather than "
-                    "node granularity."
+                    "node granularity. Tolerance (1 or 2) fixed at initialization."
                 ),
             ),
             active_regions=["drive-bay"] + _CPUS,

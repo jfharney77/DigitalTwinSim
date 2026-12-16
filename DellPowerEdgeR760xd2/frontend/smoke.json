@@ -38,6 +38,21 @@
       "text": ["set by the NVIDIA A2 GPU"]
     },
     {
+      "hash": "#fail=1",
+      "name": "fan-failed",
+      "svg": true,
+      "visible": [".fan-failure-marks", ".fan-dead", ".part-over", ".fan-panel"],
+      "text": ["No margin left", "one fan out: over a limit at full speed", "Rear module fitted: with one fan out", "up to a 33 °C room"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#build=125/cfg1-4x35/0/none/64/none/2/35&fail=1",
+      "name": "fan-failed-no-rear",
+      "svg": true,
+      "visible": [".fan-panel"],
+      "text": ["Absorbed: five fans settle"]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

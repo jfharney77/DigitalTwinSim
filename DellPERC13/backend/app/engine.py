@@ -1118,13 +1118,16 @@ def _steps() -> list[dict]:
     ]
 
 
-def _run(pack_capacity_j: float, honour_pack: bool) -> list[WriteState]:
+def _run(
+    pack_capacity_j: float, honour_pack: bool, steps: list[dict] | None = None
+) -> list[WriteState]:
     """Apply the script's operations under the two rules.
 
     ``pack_capacity_j`` is the usable energy of the pack fitted (0 for a
     missing or failed pack). ``honour_pack`` is the controller's own rule,
     that write-back needs a charged pack; switching it off models write-back
-    forced on regardless.
+    forced on regardless. ``steps`` is the script to run; the default is the
+    trace's own (``_steps()``), and ``scenarios.py`` passes its own.
     """
     threshold = arm_threshold_joules()
     need = save_joules()
@@ -1144,7 +1147,7 @@ def _run(pack_capacity_j: float, honour_pack: bool) -> list[WriteState]:
             return "write-back"
         return "write-through"
 
-    for i, s in enumerate(_steps()):
+    for i, s in enumerate(_steps() if steps is None else steps):
         ops = s["ops"]
         duration = s["duration"]
         latency = None
@@ -1162,6 +1165,19 @@ def _run(pack_capacity_j: float, honour_pack: bool) -> list[WriteState]:
             pending = 0
             power = False
             source = "pack" if pack > 0 else "none"
+
+        if ops.get("dead_card"):
+            # The server has power and the controller does not start. What
+            # its flash holds stays on that card.
+            power, source = True, "none"
+
+        if ops.get("replace_card"):
+            # A different card is fitted and its flash is empty. Whatever
+            # only the old card's flash held is out of the array's reach.
+            power, source = True, "server"
+            save_done = 0.0
+            lost += flash
+            flash = 0
 
         if "charge_to" in ops and source == "server":
             want = ops["charge_to"]

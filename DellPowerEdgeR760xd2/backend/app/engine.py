@@ -28,6 +28,12 @@ an open chassis at full speed; R_disk and R_hs grow as x falls (exponent 0.8).
 The controller picks the lowest duty, not below the floor, at which every
 protected part is under its limit, and names the part that needed it.
 
+A failed fan (``fans_alive`` below six, TI-106) removes its share of the air:
+m_cp and x both scale by ``fans_alive / 6``. The dead fan is assumed neither
+to block nor to back-flow, and the loss is spread evenly over the box, so the
+result is optimistic for the disks behind that fan. It is the twin's airflow,
+not a Dell statement about running with a failed fan.
+
 Sourced: the 24 front and middle bays and the rear options, up to six
 standard fans, every rule (rules.py), the drive's 10 W maximum workload, its
 6 W idle draw and its 60 °C maximum sustained temperature (Oracle's 22 TB
@@ -49,11 +55,12 @@ from typing import NamedTuple
 from twinkit.restrictions import build_ceiling, build_verdict
 
 from .leveling import L
-from .models import AirflowState, BuildSummary, RuleLine
+from .models import AirflowState, BuildSummary, FanFailure, PartMargin, RuleLine
 from .rules import (
     CONFIG_BY_ID,
     MAX_TDP_W,
     RESTRICTIONS,
+    ROOMS_C,
     Build,
     check,
     class_for_room,
@@ -90,6 +97,13 @@ FAN_FLOOR = 0.30             # the controller's minimum duty
 CPU_TARGET_C = 86.0          # processor case target (calibrated, not a datasheet Tcase)
 FLOW_EXPONENT = 0.8
 BISECT_STEPS = 40
+MIN_FANS_ALIVE = 4           # the twin follows at most two failed fans
+#: An excess no bigger than this is inside the error of an estimated airflow,
+#: and is worded as "no margin left" rather than as a disk that will fail.
+MODEL_ERROR_K = 2.0
+FAN_SPEC_QUOTE = (
+    "The PowerEdge R760xd2 system supports up to 6 standard (STD) hot-swappable cooling fans."
+)
 
 DEFAULT = Build()
 
@@ -124,9 +138,9 @@ def zone_rise(n_drives: int, drive_w: float, m_cp: float) -> float:
     return n_drives * drive_w / m_cp
 
 
-def m_cp_for(duty: float, flow_fraction: float = 1.0) -> float:
-    """W/K for six fans at ``duty`` with the build's flow fraction."""
-    return FANS * FAN_CFM * duty * flow_fraction * W_PER_K_PER_CFM
+def m_cp_for(duty: float, flow_fraction: float = 1.0, fans_alive: int = FANS) -> float:
+    """W/K for the running fans at ``duty`` with the build's flow fraction."""
+    return fans_alive * FAN_CFM * duty * flow_fraction * W_PER_K_PER_CFM
 
 
 def rear_kind(build: Build) -> str:
@@ -147,11 +161,12 @@ def heat_sink_k_per_w(x: float) -> float:
     return HS_BASE_K_PER_W + HS_CONV_K_PER_W / x ** FLOW_EXPONENT
 
 
-def zones(build: Build, duty: float) -> Zones:
-    """The steady air path for ``build`` at one fan duty (0 to 1)."""
+def zones(build: Build, duty: float, fans_alive: int = FANS) -> Zones:
+    """The steady air path for ``build`` at one fan duty (0 to 1), with
+    ``fans_alive`` of the six fans running."""
     f = flow_fraction(build)
-    x = f * duty
-    m_cp = m_cp_for(duty, f)
+    x = f * duty * (fans_alive / FANS)
+    m_cp = m_cp_for(duty, f, fans_alive)
     room = float(build.room_c)
     front_w = FRONT_DRIVES * HDD_BUSY_W
     middle_w = MIDDLE_DRIVES * HDD_BUSY_W
@@ -177,7 +192,7 @@ def zones(build: Build, duty: float) -> Zones:
     system_w = front_w + middle_w + cpu_w + other_w + rear_w
     exhaust = rear_air + rear_w / m_cp
     return Zones(
-        duty, f, FANS * FAN_CFM * duty * f, m_cp, front_air, middle_air, cpu_inlet, cpu_case,
+        duty, f, fans_alive * FAN_CFM * duty * f, m_cp, front_air, middle_air, cpu_inlet, cpu_case,
         rear_air, exhaust, front_air + disk_self, middle_air + disk_self, rear_disk, rear_limit,
         front_w, middle_w, cpu_w, other_w, rear_w, system_w,
     )
@@ -202,30 +217,232 @@ def _worst(z: Zones) -> tuple[str, float]:
     return part, m[part]
 
 
-def settle(build: Build) -> tuple[float, str]:
+def settle(build: Build, fans_alive: int = FANS) -> tuple[float, str]:
     """The controller's steady duty and the part that sets it.
 
     The lowest duty in [FAN_FLOOR, 1] at which every protected part is under
     its limit. "floor" when the floor already holds them; "over-limit" when
     even full speed does not (the duty is then 1)."""
-    part, over = _worst(zones(build, 1.0))
+    part, over = _worst(zones(build, 1.0, fans_alive))
     if over > 0:
         return 1.0, "over-limit"
-    part, over = _worst(zones(build, FAN_FLOOR))
+    part, over = _worst(zones(build, FAN_FLOOR, fans_alive))
     if over <= 0:
         return FAN_FLOOR, "floor"
     lo, hi = FAN_FLOOR, 1.0
     for _ in range(BISECT_STEPS):
         mid = (lo + hi) / 2
-        if _worst(zones(build, mid))[1] > 0:
+        if _worst(zones(build, mid, fans_alive))[1] > 0:
             lo = mid
         else:
             hi = mid
-    return hi, _worst(zones(build, hi))[0]
+    return hi, _worst(zones(build, hi, fans_alive))[0]
 
 
-def judge(build: Build) -> BuildSummary:
-    """Dell's tables on one build in its room, then the twin's airflow."""
+def room_limit_c(build: Build, fans_alive: int) -> int | None:
+    """The warmest whole-degree room at which every protected part is under
+    its limit at full speed with ``fans_alive`` fans, by bisection over the
+    room temperature. None when no room down to 0 °C would do."""
+    def holds(room: int) -> bool:
+        return _worst(zones(build._replace(room_c=room), 1.0, fans_alive))[1] <= 0
+
+    lo, hi = 0, 100  # every disk is over its 60 °C limit in a 100 °C room
+    if not holds(lo):
+        return None
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if holds(mid):
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+PART_NAME = {
+    "cpu": "processor case", "front-disk": "front-row disk",
+    "middle-disk": "middle-row disk", "rear-disk": "rear disk",
+}
+
+
+def part_margins(z: Zones) -> list[PartMargin]:
+    """Each protected part's temperature, limit and margin (positive = in hand)."""
+    temps = {"cpu": (z.cpu_case, CPU_TARGET_C), "front-disk": (z.front_disk, HDD_LIMIT_C),
+             "middle-disk": (z.middle_disk, HDD_LIMIT_C), "rear-disk": (z.rear_disk, z.rear_limit)}
+    return [PartMargin(part=k, name=PART_NAME[k], temp_c=round(t, 1), limit_c=limit,
+                       margin_k=round(limit - t, 1))
+            for k, (t, limit) in temps.items() if t is not None and limit is not None]
+
+
+def _room_words(limit: int | None) -> str:
+    top = max(ROOMS_C)
+    if limit is None:
+        return "in no room"
+    if limit >= top:
+        return f"in every room the twin offers (up to {top} °C)"
+    return f"up to a {limit} °C room"
+
+
+NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+
+
+def _fans(n: int) -> str:
+    return f"{NUMBER_WORDS[n]} fan{'s' if n != 1 else ''}"
+
+
+def _cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def fan_failure(build: Build, fans_alive: int, ceiling_c: float | None) -> FanFailure:
+    """What the twin's air says with ``fans_alive`` of the six fans running."""
+    duty, setter = settle(build, fans_alive)
+    z = zones(build, duty, fans_alive)
+    part, over = _worst(z)
+    out = FANS - fans_alive
+    limit = room_limit_c(build, fans_alive)
+    no_rear = room_limit_c(build._replace(rear=False), fans_alive) if build.rear else None
+    z4 = zones(build, 1.0, MIN_FANS_ALIVE)
+    part4, over4 = _worst(z4)
+    name = PART_NAME[part]
+    pct = f"{100 * duty:.0f} %"
+    # What the same part would have in hand with the running fans flat out.
+    headroom = -margins(zones(build, 1.0, fans_alive))[part]
+
+    if setter == "over-limit" and over <= MODEL_ERROR_K:
+        verdict = L(
+            novice=(
+                f"With {_fans(out)} stopped and the others flat out, the {name} is "
+                f"{over:.1f} degrees over its limit. That is a very small amount for an "
+                f"estimate, so read it as: there is no spare cooling left."
+            ),
+            plain=(
+                f"{_cap(_fans(out))} out, the rest at full speed: the {name} is "
+                f"{over:.1f} K over. Read that as no spare cooling left."
+            ),
+            standard=(
+                f"No margin left: at full speed the {name} is {over:.1f} K over its limit, "
+                f"which is inside this estimated model's error."
+            ),
+            technical=(
+                f"Over-limit at 100 %: {name} +{over:.1f} K, within the "
+                f"{MODEL_ERROR_K:g} K read as zero margin."
+            ),
+            expert=f"No margin: {name} +{over:.1f} K at 100 %.",
+        )
+    elif setter == "over-limit":
+        verdict = L(
+            novice=(
+                f"With {_fans(out)} stopped and the others flat out, the {name} is still "
+                f"{over:.1f} degrees hotter than it is allowed to be."
+            ),
+            plain=(
+                f"{_cap(_fans(out))} out, the rest at full speed: the {name} is "
+                f"{over:.1f} K too hot."
+            ),
+            standard=f"Over the limit: at full speed the {name} is {over:.1f} K over in the twin's air.",
+            technical=f"Over-limit at 100 %: {name} +{over:.1f} K, well outside model error.",
+            expert=f"Over: {name} +{over:.1f} K at 100 %.",
+        )
+    else:
+        verdict = L(
+            novice=(
+                f"With {_fans(out)} stopped, the other fans speed up to {pct} and every "
+                f"part stays cool enough. The part they are working for is the {name}."
+            ),
+            plain=(
+                f"{_cap(_fans(out))} out: the rest settle at {pct} and every part "
+                f"stays under its limit. The {name} sets that speed."
+            ),
+            standard=(
+                f"Absorbed: {_fans(fans_alive)} settle at {pct} with every protected part "
+                f"under its limit. The {name} sets that speed and would have "
+                f"{headroom:.1f} K in hand at full speed."
+            ),
+            technical=(
+                f"Settles {pct} on {fans_alive} fans; binding {name}, {headroom:.1f} K in "
+                f"hand at 100 %."
+            ),
+            expert=f"{pct} on {fans_alive}; {name}, {headroom:.1f} K spare.",
+        )
+
+    fitted = "rear module fitted" if build.rear else "no rear module"
+    lead = f"{fitted.capitalize()}: with {_fans(out)} out, the twin's air holds every part {_room_words(limit)}."
+    other = f" Without the rear module, {_room_words(no_rear)}." if build.rear else ""
+    tables = (f" Dell's tables set their own ceiling for this build, {ceiling_c:g} °C."
+              if ceiling_c is not None else "")
+    planner = L(
+        novice=(
+            f"For planning: this server, {fitted}, with {_fans(out)} stopped, stays cool "
+            f"enough {_room_words(limit)}, according to the twin's simple model of the air."
+            f"{other}{tables}"
+        ),
+        plain=f"Planning figure ({fitted}, {_fans(out)} out): cool enough {_room_words(limit)}.{other}{tables}",
+        standard=lead + other + tables,
+        technical=(
+            f"Room limit at 100 % duty, {fans_alive}/{FANS} fans, {fitted}: {_room_words(limit)}."
+            f"{other}{tables}"
+        ),
+        expert=(
+            f"Fan-out room limit: {_room_words(limit)}"
+            + (f"; no rear module {_room_words(no_rear)}" if build.rear else "") + "."
+        ),
+    )
+    note = L(
+        novice=(
+            "These numbers come from the twin's own estimate of the airflow. They are not "
+            "Dell's promise about a broken fan. A real broken fan leaves the disks right "
+            "behind it with even less air than this, so the truth is likely a bit worse."
+        ),
+        plain=(
+            "The twin's estimate, not a Dell limit. A real dead fan starves the disks "
+            "behind it more than this shows."
+        ),
+        standard=(
+            "The twin's airflow, not a Dell limit. The lost air is spread evenly and the dead "
+            "fan neither blocks nor back-flows, so the result is optimistic for the disks "
+            "behind it."
+        ),
+        technical=(
+            "Lumped flow estimate, not a Dell limit: flow scales with running fans, no "
+            "blockage or back-flow, no per-zone starvation; optimistic."
+        ),
+        expert="Estimate, not a Dell limit; lumped flow, optimistic.",
+    )
+    dell = L(
+        novice=(
+            f"What Dell's page about the fans says: \u201c{FAN_SPEC_QUOTE}\u201d The Dell "
+            f"pages read for this twin do not say how long the server may run with one broken."
+        ),
+        standard=(
+            f"Dell's cooling fan specifications: \u201c{FAN_SPEC_QUOTE}\u201d The Dell pages "
+            f"read for this twin state no fan redundancy and no time a system may run with "
+            f"a failed fan."
+        ),
+        expert=(
+            f"ISM fan specs: \u201c{FAN_SPEC_QUOTE}\u201d No redundancy or run-time statement "
+            f"in the pages read."
+        ),
+    )
+    return FanFailure(
+        fans_alive=fans_alive, sets_fans=setter, fan_duty_pct=round(100 * duty, 1),
+        binding_part=part, margins=part_margins(z), verdict=verdict, planner=planner,
+        room_limit_c=limit, room_limit_no_rear_c=no_rear,
+        two_out_part=part4, two_out_temp_c=next(m.temp_c for m in part_margins(z4) if m.part == part4),
+        two_out_margin_k=round(-over4, 1), two_out_room_limit_c=room_limit_c(build, MIN_FANS_ALIVE),
+        note=note, dell_note=dell,
+    )
+
+
+def _check_fans(fans_alive: int) -> None:
+    if not MIN_FANS_ALIVE <= fans_alive <= FANS:
+        raise ValueError(f"fans_alive must be {MIN_FANS_ALIVE} to {FANS}, not {fans_alive}")
+
+
+def judge(build: Build, fans_alive: int = FANS) -> BuildSummary:
+    """Dell's tables on one build in its room, then the twin's airflow. With
+    ``fans_alive`` below six the summary also carries the fan-failure answer;
+    every other field stays the healthy one."""
+    _check_fans(fans_alive)
     build = check(build)
     parts = parts_of(build)
     cls = class_for_room(build.room_c)
@@ -264,6 +481,8 @@ def judge(build: Build) -> BuildSummary:
         lines=lines, refused=refused, reason=reason,
         sets_fans=setter, fan_duty_pct=round(100 * duty, 1),
         over_limit=setter == "over-limit",
+        fan_failure=None if refused or fans_alive == FANS else fan_failure(
+            build, fans_alive, None if ceiling.refused else round(ceiling.sea_level_c, 1)),
     )
 
 
@@ -390,7 +609,96 @@ def _rules_step(build: Build, s: BuildSummary) -> AirflowState:
     return _state(1, "rules", label, desc, regions or ["cpu1", "cpu2"], build, None, 0, "", 60)
 
 
-def _run_steps(build: Build, s: BuildSummary) -> list[AirflowState]:
+def _fan_steps(build: Build, duty: float, fans_alive: int) -> list[AirflowState]:
+    """The two steps after the healthy fans settle: a fan stops, then the
+    controller settles again on the fans that are left."""
+    out = FANS - fans_alive
+    held = zones(build, duty, fans_alive)
+    part, over = _worst(held)
+    name = PART_NAME[part]
+    pct = f"{100 * duty:.0f} %"
+    state = f"{over:.1f} K over its limit" if over > 0 else f"{-over:.1f} K under its limit"
+    lost = f"{100 * out / FANS:.0f} %"
+    stopped = f"{_cap(_fans(out))} stop{'s' if out == 1 else ''}"
+    steps = [_state(
+        7, "fan-fails", f"{stopped}: {NUMBER_WORDS[fans_alive]} are left, still at {pct}",
+        L(
+            novice=(
+                f"Now {_fans(out)} breaks. The other {NUMBER_WORDS[fans_alive]} are still turning at the "
+                f"same speed as before, so {lost} of the air is gone. If nothing else "
+                f"changed, the {name} would end up {state}. This is the twin's estimate."
+            ),
+            plain=(
+                f"{stopped}. At the old speed, {lost} less air moves, and the {name} would "
+                f"end up {state} (the twin's estimate)."
+            ),
+            standard=(
+                f"{stopped}. Held at {pct}, the air through the box falls to "
+                f"{held.cfm:.0f} CFM ({held.m_cp:.1f} W/K) and the {name} heads to {state}. "
+                f"These are the settled temperatures at that speed, not a time history, in "
+                f"the twin's airflow and not a Dell limit."
+            ),
+            technical=(
+                f"{_fans(out)} failed, duty held {pct}: {held.cfm:.0f} CFM, {held.m_cp:.1f} W/K; "
+                f"steady-state {name} {state}. Twin estimate."
+            ),
+            expert=f"{fans_alive}/{FANS} at {pct}: {name} {state} (estimate).",
+        ),
+        ["fans"], build, held, 4, "", 660,
+    )]
+
+    duty_after, setter = settle(build, fans_alive)
+    z = zones(build, duty_after, fans_alive)
+    part, over = _worst(z)
+    name = PART_NAME[part]
+    pct = f"{100 * duty_after:.0f} %"
+    lit = {"cpu": ["cpu1", "cpu2"], "front-disk": ["drives-front"],
+           "middle-disk": ["drives-mid"], "rear-disk": ["drives-rear"]}[part]
+    if setter == "over-limit":
+        label = (f"No margin left: the {name} is {over:.1f} K over at full speed"
+                 if over <= MODEL_ERROR_K else f"Full speed is not enough: the {name} is {over:.1f} K over")
+        desc = L(
+            novice=(
+                f"The {NUMBER_WORDS[fans_alive]} fans that are left go as fast as they can. The {name} is "
+                f"still {over:.1f} degrees over its limit. In the twin's simple model, this "
+                f"server has no spare fan for this build in this room."
+            ),
+            plain=(
+                f"The remaining fans run flat out and the {name} is still {over:.1f} K over "
+                f"(the twin's estimate)."
+            ),
+            standard=(
+                f"The controller takes the {NUMBER_WORDS[fans_alive]} running fans to 100 % and the {name} "
+                f"is still {over:.1f} K over its limit: in the twin's airflow this build has "
+                f"no fan to spare in a {build.room_c} °C room."
+            ),
+            technical=(
+                f"100 % on {fans_alive} fans: {name} +{over:.1f} K at {z.m_cp:.1f} W/K, "
+                f"{build.room_c} °C inlet. Twin estimate."
+            ),
+            expert=f"100 %, {name} +{over:.1f} K (estimate).",
+        )
+    else:
+        label = f"{_cap(_fans(fans_alive))} settle at {pct}: every part holds"
+        desc = L(
+            novice=(
+                f"The {NUMBER_WORDS[fans_alive]} fans that are left speed up to {pct}, and every part is "
+                f"cool enough again. In the twin's simple model this server has a fan to spare."
+            ),
+            plain=f"The remaining fans settle at {pct} and every part stays under its limit.",
+            standard=(
+                f"The controller settles the {NUMBER_WORDS[fans_alive]} running fans at {pct} with every "
+                f"protected part under its limit; the {name} sets that speed, in the twin's "
+                f"airflow."
+            ),
+            technical=f"{fans_alive} fans settle {pct}; binding {name}. Twin estimate.",
+            expert=f"{pct} on {fans_alive}; holds.",
+        )
+    steps.append(_state(8, "fans-resettle", label, desc, lit + ["fans"], build, z, 4, setter, 720, cost=3))
+    return steps
+
+
+def _run_steps(build: Build, s: BuildSummary, fans_alive: int = FANS) -> list[AirflowState]:
     duty, setter = settle(build)
     z = zones(build, duty)
     pct = f"{100 * duty:.0f} %"
@@ -564,8 +872,14 @@ def _run_steps(build: Build, s: BuildSummary) -> list[AirflowState]:
         )
     steps.append(_state(6, "fans-settle", label, desc, lit + ["fans"] if "fans" not in lit else lit,
                         build, z, 4, setter, 600, cost=3))
+    number, at = 7, 660
+    if fans_alive < FANS:
+        steps += _fan_steps(build, duty, fans_alive)
+        duty, setter = settle(build, fans_alive)
+        z = zones(build, duty, fans_alive)
+        number, at = 9, 780
     steps.append(_state(
-        7, "exhaust", f"Heat in equals heat out: {z.system_w:.0f} W leave at {z.exhaust:.1f} °C",
+        number, "exhaust", f"Heat in equals heat out: {z.system_w:.0f} W leave at {z.exhaust:.1f} °C",
         L(
             novice=(
                 f"All the heat the server makes, {z.system_w:.0f} watts, leaves in the "
@@ -581,7 +895,7 @@ def _run_steps(build: Build, s: BuildSummary) -> list[AirflowState]:
             ),
             expert=f"Exhaust = inlet + {z.system_w:.0f} W / {z.m_cp:.1f} W/K = {z.exhaust:.1f} °C.",
         ),
-        ["psus", "fans"], build, z, 5, setter, 660,
+        ["psus", "fans"], build, z, 5, setter, at,
     ))
     return steps
 
@@ -591,10 +905,11 @@ def _disk_room(z: Zones) -> float:
     return -max(v for k, v in m.items() if k != "cpu")
 
 
-def simulate(build: Build = DEFAULT) -> list[AirflowState]:
-    """One build in one room, as pure data. A refused build ends at the rules step."""
-    s = judge(build)
+def simulate(build: Build = DEFAULT, fans_alive: int = FANS) -> list[AirflowState]:
+    """One build in one room, as pure data. A refused build ends at the rules
+    step. With ``fans_alive`` below six, a fan stops after the fans settle."""
+    s = judge(build, fans_alive)
     steps = [_build_step(build, s), _rules_step(build, s)]
     if not s.refused:
-        steps += _run_steps(build, s)
+        steps += _run_steps(build, s, fans_alive)
     return steps

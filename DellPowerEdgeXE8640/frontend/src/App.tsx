@@ -379,6 +379,14 @@ export function App() {
                   ))}
                 </select>
               </label>
+              {state && state.airWatts > 0 && (
+                <p className="run-air">
+                  At {state.altitudeM.toLocaleString("en-US")} m this step needs{" "}
+                  {state.airflowCfm.toLocaleString("en-US")} CFM of air for a 15 K
+                  rise (estimate). Moving only the sea-level volume, the air would
+                  rise {state.airRiseAtSeaLevelFlowK.toFixed(1)} K.
+                </p>
+              )}
             </div>
             {scenarios
               .filter((sc) => sc.id === scenario && sc.id !== DEFAULT_SCENARIO)

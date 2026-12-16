@@ -1,6 +1,9 @@
 import { getLevel } from "./level";
 import type {
+  BuildRequest,
   CatalogCategory,
+  Options,
+  Verdict,
   RuleResponse,
   ServerAnatomy,
   UseCase,
@@ -26,6 +29,23 @@ export async function fetchAnatomy(): Promise<ServerAnatomy> {
 export async function fetchRules(): Promise<RuleResponse> {
   const r = await apiFetch(url("/rules"));
   if (!r.ok) throw new Error(`rules ${r.status}`);
+  return r.json();
+}
+
+export async function fetchOptions(): Promise<Options> {
+  const r = await apiFetch(`${BASE}/options`);
+  if (!r.ok) throw new Error(`options ${r.status}`);
+  return r.json();
+}
+
+// POST, so the hosted build answers it with the real engine in the browser.
+export async function fetchVerdict(build: BuildRequest): Promise<Verdict> {
+  const r = await apiFetch(`${BASE}/validate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(build),
+  });
+  if (!r.ok) throw new Error(`validate ${r.status}`);
   return r.json();
 }
 

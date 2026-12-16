@@ -2,6 +2,8 @@ import type { ConstantInfo, Explain, ServerConfig, SimState } from "../types";
 import { marginText, type Margin } from "../margin";
 import type { HotSpareReadout } from "../hotSpare";
 import type { AisleReadout } from "../aisle";
+import { capBudget } from "../powerCap";
+import { CapBar } from "./CapBar";
 
 type Constants = Record<string, ConstantInfo> | null;
 
@@ -30,6 +32,10 @@ function substitutedPlain(id: string, s: SimState): string {
       return `${s.fanPowerW.toFixed(1)} watts for ${s.aliveFans} fans running at ${s.fanRpmPct.toFixed(0)}% of full speed`;
     case "wall-power":
       return `${fmtW(s.acPowerW)} drawn from the wall to deliver ${fmtW(s.dcPowerW)} to the parts — the difference is what the power supplies lose converting it`;
+    case "power-cap":
+      return s.powerCapW == null
+        ? "no limit is set"
+        : `a limit of ${s.powerCapW} watts, ${s.acPowerW.toFixed(0)} watts drawn, of which ${s.fanPowerW.toFixed(0)} go to the fans; processors and graphics cards held back by ${(s.capClampPct ?? 0).toFixed(0)}%`;
     case "recirculation":
       return `the server is breathing ${s.inletEffectiveC.toFixed(1)} °C air while its own exhaust is ${s.exhaustC.toFixed(1)} °C`;
     case "fan-loop":
@@ -80,6 +86,10 @@ function substituted(id: string, s: SimState, cfg: ServerConfig, k: Constants): 
           ? ` + ${cfg.psuSleepW} W for the sleeping supply`
           : ""
       }`;
+    case "power-cap":
+      return s.powerCapW == null
+        ? "no cap set"
+        : `${(s.capHeadroomW ?? 0).toFixed(0)} W = ${s.powerCapW} W − ${s.acPowerW.toFixed(0)} W · fans ${s.fanPowerW.toFixed(0)} W · CPU/GPU held ${(s.capClampPct ?? 0).toFixed(1)}%`;
     case "recirculation":
       return `inlet_eff = ${s.inletEffectiveC.toFixed(1)} °C (exhaust ${s.exhaustC.toFixed(1)} °C)`;
     case "fan-loop": {
@@ -150,6 +160,7 @@ export function Instruments({
   // words: the symbolic line is the last thing a newcomer needs, not the
   // first. The equation itself is leveled by the backend.
   const plain = level <= 2;
+  const budget = capBudget(s);
   const Info = ({ id }: { id: string }) => {
     const e = ex(id);
     if (!explainOn || !e || !s) return null;
@@ -187,6 +198,17 @@ export function Instruments({
       <div className="stat"><span>total DC power</span><span>{s ? fmtW(s.dcPowerW) : "—"}</span></div>
       <div className="stat"><span>wall (AC) power</span><span>{s ? fmtW(s.acPowerW) : "—"}</span></div>
       <Info id="wall-power" />
+      {budget && (
+        <>
+          <CapBar budget={budget} plain={plain} />
+          {s?.capUnmet && (
+            <div className="mini rule-error">
+              The cap cannot be met: {budget.overW.toFixed(0)} W over, with processors and GPUs at idle power.
+            </div>
+          )}
+          <Info id="power-cap" />
+        </>
+      )}
       <div className="stat">
         <span>PSU efficiency · load</span>
         <span>{s ? `${(s.psuEfficiency * 100).toFixed(1)}% · ${s.psuLoadPct.toFixed(0)}%` : "—"}</span>
@@ -223,6 +245,8 @@ export function Instruments({
             ? plain ? " · sprinting" : " · turbo boost"
             : s?.cpuThrottling
               ? plain ? " · slowed to stay cool" : " · throttled"
+              : s?.capClampPct
+                ? plain ? " · slowed by the limit" : " · held by the cap"
               : s?.poweredOn
                 ? plain ? " · steady power" : " · rated"
                 : ""}

@@ -8,6 +8,7 @@ const PHASE_LABEL: Record<LanePhase, string> = {
   verdict: "does it fit",
   "run-read": "a remote read",
   "add-second-nic": "a second network card",
+  "stripe-both": "two cards, data striped",
   done: "summary",
 };
 
@@ -56,6 +57,10 @@ export function LaneCounters({
       <div className="stat">
         <span>buildable</span>
         <span className="lane-flag">{state ? (state.socketsFitted === 0 ? "not yet" : state.buildable ? "yes" : "no") : ""}</span>
+      </div>
+      <div className="stat">
+        <span>data placement</span>
+        <span>{running ? state.placement : "not running"}</span>
       </div>
       <div className="stat">
         <span>drive-side ceiling</span>

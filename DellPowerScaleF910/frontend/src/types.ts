@@ -91,6 +91,16 @@ export interface PoolState {
   usableTb: number;
   usedTb: number;
   usedPercent: number;
+  stripeDataUnits: number;
+  stripeParityUnits: number;
+  nextNodeUsableTb: number | null;
+}
+
+export interface NodeCountRow {
+  nodes: number;
+  rawTb: number;
+  usableTb: number;
+  rawPerUsable: number;
 }
 
 export interface Placement {
@@ -179,4 +189,6 @@ export interface UseCase {
   narrative: string[];
   config: UseCaseItem[];
   outcomes: Stat[];
+  nodeTable: NodeCountRow[];
+  nodeTableNote: string;
 }

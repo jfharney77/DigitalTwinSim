@@ -3,6 +3,8 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -10,7 +12,14 @@ from .anatomy import ANATOMY, POWERON_INTRO, POWERON_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PowerOnResponse, RackAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    PowerOnResponse,
+    RackAnatomy,
+    ScenarioInfo,
+    UseCase,
+)
+from .scenarios import BOARD_LEAK, NOMINAL, SCENARIOS, board_leak_response
 from .tour import TOUR_RESPONSE
 from .viz import VIZ
 from .usecases import USE_CASES
@@ -27,7 +36,13 @@ def get_anatomy(level: int = Level) -> RackAnatomy:
 
 
 @app.get("/api/poweron", response_model=PowerOnResponse)
-def get_poweron(level: int = Level) -> PowerOnResponse:
+def get_poweron(level: int = Level, scenario: str = Query(NOMINAL)) -> PowerOnResponse:
+    """The bring-up, or with ``?scenario=board-leak`` the same bring-up followed
+    by one board leaking, coming out and returning."""
+    if scenario == BOARD_LEAK:
+        return leveled(board_leak_response(), level)
+    if scenario != NOMINAL:
+        raise HTTPException(404, f"unknown scenario {scenario!r}")
     return leveled(
         PowerOnResponse(
             trace=simulate(),
@@ -37,6 +52,11 @@ def get_poweron(level: int = Level) -> PowerOnResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

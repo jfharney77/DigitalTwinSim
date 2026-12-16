@@ -306,5 +306,71 @@
   "citedIn": [
    "backend/app/chunking.py"
   ]
+ },
+ {
+  "url": "https://docs.nvidia.com/jetson/agx-thor-devkit/user-guide/latest/setup_cuda.html",
+  "label": "Jetson AGX Thor Developer Kit user guide, CUDA setup (sample deviceQuery output). Raw page text, December 12, 2026.",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "deviceQuery sample output for NVIDIA Thor: Device supports Compute Preemption: Yes"
+  ],
+  "citedIn": [
+   "backend/app/sharing.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/?p=105324",
+  "label": "NVIDIA developer blog, September 2, 2025: CUDA Toolkit 13.0 for Jetson Thor. Raw page text, December 12, 2026.",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Multi-Process Service lets multiple processes share the GPU concurrently",
+   "Green contexts pre-assign streaming multiprocessors to a context"
+  ],
+  "citedIn": [
+   "backend/app/sharing.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/deploy/mps/latest/when-to-use-mps.html",
+  "label": "NVIDIA Multi-Process Service documentation, When to Use MPS. Raw page text, December 12, 2026.",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "MPS client termination, CUDA IPC and cooperative launches are not supported with MPS on Tegra platforms"
+  ],
+  "citedIn": [
+   "backend/app/sharing.py"
+  ]
+ },
+ {
+  "url": "https://developer.nvidia.com/blog/deploy-agentic-ready-ai-at-the-edge-with-memory-efficiency-in-nvidia-jetpack-7-2",
+  "label": "NVIDIA developer blog, June 1, 2026: JetPack 7.2 (MIG on Jetson Thor). Raw page text, December 12, 2026.",
+  "publisher": "developer.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "MIG partitions the Thor GPU into two isolated instances: 12 SMs (1,536 CUDA cores) and 8 SMs (1,024 CUDA cores)"
+  ],
+  "citedIn": [
+   "backend/app/sharing.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/jetson/archives/r39.2/DeveloperGuide/SD/MiG.html",
+  "label": "Jetson Linux Developer Guide 39.2, Multi-Instance GPU. Raw page text, December 12, 2026.",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Jetson Linux supports MIG; procedure for creating two GPU instances on Jetson Thor"
+  ],
+  "citedIn": [
+   "backend/app/sharing.py"
+  ]
  }
 ]

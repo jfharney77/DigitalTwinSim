@@ -116,6 +116,39 @@ export interface WorkdayResponse {
   intro: string;
 }
 
+export interface SourceStep {
+  step: number;
+  phase: DayPhase;
+  label: string;
+  systemWatts: number;
+  headroomWatts: number;
+  overWatts: number;
+  portsAllowedWatts: number;
+}
+
+export interface SourceColumn {
+  sourceWatts: number;
+  acceptance: "dell-names-it" | "unpublished";
+  acceptanceNote: string;
+  steps: SourceStep[];
+}
+
+export interface MonitorExample {
+  name: string;
+  sourceWatts: number;
+  basis: string;
+  directory: string;
+  devPort: number;
+}
+
+export interface SourcesResponse {
+  title: string;
+  intro: string;
+  caveat: string;
+  sources: SourceColumn[];
+  examples: MonitorExample[];
+}
+
 export interface CatalogOption {
   id: string;
   name: string;

@@ -381,7 +381,8 @@ def test_pk_at_scv_1_p99_is_ln100_times_the_queue_part(label: str, scenario: Sce
             assert s.p99_ms == pytest.approx(4.605 * s.latency_ms, abs=0.0035), (label, s.t_h)
         else:
             assert s.p99_ms >= LN100 * queue_part - 0.0006, (label, s.t_h)
-    if label != "sync-distance":
+    # Both run sync SRDF at a distance for every hour.
+    if label not in ("sync-distance", "one-thread-commit-log"):
         assert plain > 0
 
 

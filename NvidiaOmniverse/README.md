@@ -168,6 +168,38 @@ is not a requirement of this backend, so it is skipped without it; run on
 from the OpenUSD glossary and the AOUSD Core Specification 1.1.0 are quoted
 beside the tests in `tests/test_variants.py`.
 
+## Scenario: `flattened-handoff`
+
+`GET /api/compose?scenario=flattened-handoff` (`backend/app/flatten.py`,
+`#scenario=flattened-handoff`). `flatten(disk, root, muted)` writes every prim
+on the composed stage, at the values the stage reads, into one layer with no
+sublayers, references, payloads or variant sets. The scenario hands that file
+off and repeats the trace's last two moves against both.
+
+| Step | Phase | Layered speed / mass | Flat file speed / mass | Opinions discarded |
+|---|---|---|---|---|
+| 0 | resolve (the main trace's state) | 0.5 m/s, 250 kg | not written | 0 |
+| 1 | flatten | 0.5 m/s, 250 kg | 0.5 m/s, 250 kg | 4 |
+| 2 | mute | 1.5 m/s, 250 kg | 0.5 m/s, 250 kg | 4 |
+| 3 | update | 1.5 m/s, 262 kg | 0.5 m/s, 250 kg | 4 |
+
+`opinionsDiscarded` is the opinions authored about the composed prims minus
+the values the flat file keeps. The last step says when flattening is the
+right choice: a frozen delivery. `tests/test_flatten.py` checks that the flat
+copy agrees with the stage on 400 random stacks, and `test_usd_parity.py`
+compares it with OpenUSD's `Stage.Flatten()` (passed on 12 December 2026 with
+usd-core 26.11; skipped where the package is absent).
+
+**Sourced:** what `Flatten` returns, that it removes most composition metadata
+and keeps only selected variants (OpenUSD `UsdStage` API, read as downloaded
+page text on 12 December 2026); that USD Composer offers "Save Flattened As"
+(https://docs-prod.omniverse.nvidia.com/composer/latest/menu_file.html).
+**Tried, not documented on that page:** muted layers and unloaded payloads are
+not carried (usd-core 26.11). **Not modelled or not checked:** inherits,
+specializes, instancing and time samples; how other Omniverse applications
+expose flattening; what Composer's command does with materials or meshes.
+**Illustrative:** the file name `cell_flat.usda`, who runs it, the times.
+
 ## Run
 
 ```

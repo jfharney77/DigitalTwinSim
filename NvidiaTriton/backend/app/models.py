@@ -177,7 +177,8 @@ class BatchRecord(CamelModel):
     exec_us: int
     # How long the oldest request in the batch had been queued at dispatch.
     oldest_wait_us: int
-    # Why the batch left when it did: "delay", "full" or "instance-free".
+    # Why the batch left when it did: "delay", "full" or "instance-free",
+    # or "shape" in a run with mixed input shapes (the next request differed).
     reason: str
 
 
@@ -526,3 +527,50 @@ class GenerateResponse(CamelModel):
     open_loop: list[GenerateRun]
     kv: list[KvRun]
     strips: list[SlotStrip]
+
+
+# --- inputs of different shapes (app/shapes.py) --------------------------------
+
+
+class ShapeBatch(CamelModel):
+    """One execution: the input lengths, in tokens, of the requests in it."""
+
+    lengths: list[int]
+    reason: str
+
+
+class ShapeRow(CamelModel):
+    """One traffic mix over the trace's own arrivals."""
+
+    id: str
+    name: str
+    description: str
+    # The length every input is padded to, or None where nothing is padded.
+    padded_length: int | None = None
+    padding_factor: float
+    requests_served: int
+    # Hero counter carried over: requests in none of the ledger's places.
+    requests_dropped: int = Field(ge=0, le=0)
+    executions: int
+    mean_batch: float
+    gpu_us: int
+    p99_us: int
+    batches: list[ShapeBatch]
+
+
+class Remedy(CamelModel):
+    name: str
+    text: str
+
+
+class ShapesResponse(CamelModel):
+    """``GET /api/shapes``: the four mixes, the rule, and what to do."""
+
+    title: str
+    intro: str
+    rule: str
+    remedies: list[Remedy]
+    cost_note: str
+    # The input lengths the mixes draw from, in tokens, shortest first.
+    shape_lengths: list[int]
+    rows: list[ShapeRow]

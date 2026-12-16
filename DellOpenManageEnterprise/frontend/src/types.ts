@@ -251,3 +251,57 @@ export interface StalenessRequest {
   hours: number;
   level: number;
 }
+
+export interface CanarySize {
+  size: number;
+  contains: number;
+  detection: number;
+}
+
+export interface CanaryCell {
+  affected: boolean;
+  inCanary: boolean;
+  variant: number | null;
+  inVariantCanary: boolean;
+}
+
+export interface Canary {
+  fleet: number;
+  affected: number;
+  size: number;
+  soakDays: number;
+  meanDaysToShow: number;
+  contains: number;
+  shows: number;
+  detection: number;
+  detectionIndependent: number;
+  serversAfterCanary: number;
+  affectedExposedIfMissed: number;
+  daysAdded: number;
+  table: CanarySize[];
+  byVariant: {
+    variants: number;
+    randomContains: number;
+    randomDetection: number;
+    stratifiedContains: number;
+    stratifiedDetection: number;
+  } | null;
+  cells: CanaryCell[];
+  placementNote: string;
+  soakNote: string;
+  timingNote: string;
+  procedureNote: string;
+  variantNote: string;
+  exampleNote: string;
+}
+
+export interface CanaryRequest {
+  fleet: number;
+  affected: number;
+  size: number;
+  soakDays: number;
+  meanDaysToShow: number;
+  variants: number;
+  draw: number;
+  level: number;
+}

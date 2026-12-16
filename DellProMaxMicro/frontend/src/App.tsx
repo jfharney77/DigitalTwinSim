@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchScenarios, fetchShift, fetchTour } from "./api";
+import { fetchAnatomy, fetchScenarios, fetchShift, fetchTour, fetchValue } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { PowerMapView } from "./components/PowerMapView";
 import { ShiftControls } from "./components/ShiftControls";
 import { ShiftCounters } from "./components/ShiftCounters";
+import { ValuePanel } from "./components/ValuePanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -13,7 +14,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { LaptopAnatomy, ScenarioInfo, ShiftState } from "./types";
+import type { LaptopAnatomy, ScenarioInfo, ShiftState, ValueResponse } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -87,6 +88,7 @@ export function App() {
   const [ratingW, setRatingW] = useState(280);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [value, setValue] = useState<ValueResponse | null>(null);
   const [cursor, setCursor] = useState(0);
   const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
@@ -138,6 +140,12 @@ export function App() {
   useEffect(() => {
     fetchScenarios()
       .then(setScenarios)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  useEffect(() => {
+    fetchValue()
+      .then(setValue)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -423,6 +431,7 @@ export function App() {
                 {scenarios.find((sc) => sc.id === scenario)?.summary ?? ""}
               </p>
             </section>
+            {value && <ValuePanel value={value} scenario={scenario} />}
             <ShiftCounters
               state={state}
               stepIndex={cursor}

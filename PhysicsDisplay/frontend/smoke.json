@@ -100,10 +100,13 @@
         ".scenario-list button.active",
         ".scenario-narration",
         ".scenario-question",
-        ".monitor-view"
+        ".monitor-view",
+        ".hdr-window .hdr-window-curve"
       ],
       "text": [
         "The HDR burst",
+        "HDR peak by window size",
+        "estimate: backlight ceiling",
         "Wall power"
       ],
       "play": {

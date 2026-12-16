@@ -629,3 +629,28 @@ select:hover {
 .jitter-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-variant-numeric: tabular-nums; }
 .jitter-table th, .jitter-table td { text-align: left; padding: 2px 4px; font-weight: normal; }
 .jitter-table th { color: var(--muted, inherit); }
+
+/* The month's data against a cap (TI-073). */
+.datacap-panel .field { margin-bottom: 8px; }
+.datacap-panel input[type="number"] { width: 100%; }
+.datacap-panel p { margin: 8px 0 0; font-size: 11px; line-height: 1.5; }
+.datacap-row { margin-top: 10px; font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.datacap-bar {
+  position: relative;
+  display: flex;
+  height: 10px;
+  margin: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+.datacap-bar .datacap-play { background: var(--accent); }
+.datacap-bar .datacap-other-use { background: var(--txt-dim); }
+.datacap-bar .datacap-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -2px;
+  background: var(--txt);
+}
+.datacap-panel a { color: inherit; }

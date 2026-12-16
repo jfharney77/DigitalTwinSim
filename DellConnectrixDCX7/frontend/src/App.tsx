@@ -7,6 +7,8 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { FabricView } from "./components/FabricView";
 import { SlowDrainPanel } from "./components/SlowDrainPanel";
+import { ZoningPanel } from "./components/ZoningPanel";
+import type { Flap } from "./components/ZoningPanel";
 import { FabricControls } from "./components/FabricControls";
 import { FabricCounters } from "./components/FabricCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -85,6 +87,8 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
+  // The port the zoning planner flaps, ringed on the fabric page's map.
+  const [flap, setFlap] = useState<Flap | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
@@ -340,6 +344,7 @@ export function App() {
                   zones={zones}
                   blockedPath={state?.blockedPath}
                   stalled={new Set(state?.stalledRegions ?? [])}
+                  flap={flap}
                   overlay={
                     <FlowLayer
                       paths={anatomy.flowPaths}
@@ -359,6 +364,7 @@ export function App() {
                 </div>
               )}
               <SlowDrainPanel state={state} />
+              <ZoningPanel onFlap={setFlap} />
               <TraceViz
                 viz={viz}
                 trace={trace}

@@ -8,7 +8,9 @@ function substituted(id: string, s: SimState): string {
     case "n-plus-one":
       return `${s.nodesHealthy}/${s.nodesTotal} healthy · headroom ${s.headroomPct.toFixed(0)}%`;
     case "availability":
-      return `${s.availabilityPct.toFixed(3)}% (${s.outageMinutesCum.toFixed(0)} outage-min)`;
+      return s.sitesDeployed > 1
+        ? `${s.availabilityPct.toFixed(3)}% (${s.outageMinutesCum.toFixed(2)} outage-min per site)`
+        : `${s.availabilityPct.toFixed(3)}% (${s.outageMinutesCum.toFixed(0)} outage-min)`;
     case "apex-econ":
       return `$${s.costPerVmHourAsvc.toFixed(3)} asvc vs $${s.costPerVmHourCapex.toFixed(3)} owned /VM-h`;
     default:
@@ -62,7 +64,9 @@ export function Instruments({
       )}
       {s?.exposure && (
         <div className="mini rule-error">
-          ⚠ EXPOSURE — served but unprotected; a second failure loses data
+          {s.exposedSites == null
+            ? "⚠ EXPOSURE — served but unprotected; a second failure loses data"
+            : `⚠ EXPOSURE at ${s.exposedSites} of ${s.sitesDeployed} sites — served but unprotected; a second failure at the same site loses data`}
         </div>
       )}
       {s?.updating && (
@@ -77,7 +81,10 @@ export function Instruments({
       <div className="stat"><span>sites · nodes</span><span>{s ? `${s.sitesDeployed} · ${s.nodesHealthy}/${s.nodesTotal}` : "—"}</span></div>
       <div className="stat"><span>VMs running / demand</span><span>{s ? `${s.vmsRunning} / ${s.vmsDemand}` : "—"}</span></div>
       <div className="stat"><span>headroom</span><span>{s ? `${s.headroomPct.toFixed(0)}%` : "—"}</span></div>
-      <div className="stat"><span>exposure days</span><span>{s ? s.exposureDaysCum : "—"}</span></div>
+      <div className="stat">
+        <span>{s && s.sitesDeployed > 1 ? "exposure days per site" : "exposure days"}</span>
+        <span>{s ? (s.sitesDeployed > 1 ? s.exposureDaysCum.toFixed(2) : s.exposureDaysCum) : "—"}</span>
+      </div>
       <Info id="n-plus-one" />
       {product === "privatecloud" && (
         <div className="stat">
@@ -88,6 +95,9 @@ export function Instruments({
       <div className="stat"><span>version currency</span><span>{s ? `${s.versionCurrentPct.toFixed(0)}%` : "—"}</span></div>
       <div className="stat"><span>drift</span><span>{s ? s.driftCount : "—"}</span></div>
       <div className="stat"><span>availability</span><span>{s ? `${s.availabilityPct.toFixed(3)}%` : "—"}</span></div>
+      {s && s.sitesDeployed > 1 && (
+        <div className="stat"><span>outage minutes per site</span><span>{s.outageMinutesCum.toFixed(2)}</span></div>
+      )}
       <div className="stat"><span>faults · trucks</span><span>{s ? `${s.faultsCum} · ${s.truckRolls}` : "—"}</span></div>
       <Info id="availability" />
       {product === "apex" && (

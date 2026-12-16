@@ -65,6 +65,14 @@ LightPhase = Literal[
     "seat",        # the replacement module is seated
     "relit",       # the eight links retrain
     "restored",    # 144 ports up; the chassis was never opened
+    # The one-port-dark scenario's phases (TI-067). Which of them a branch
+    # reaches depends on the cause.
+    "porterror",   # one port stops; the switch says which
+    "clean",       # clean and reseat the connector at the faceplate
+    "movefibre",   # trade fibres with a working port
+    "loopback",    # a loop plug says which side of it the fault is on
+    "moduleswap",  # NVIDIA service replaces the laser module, as a test
+    "verdict",     # the part is named, or cannot be separated further
 ]
 
 
@@ -383,3 +391,33 @@ class ResiliencyResponse(CamelModel):
     hours_per_year: int
     fit_hours: int
     sources: list[SourceRead] = Field(default_factory=list)
+
+
+# --- fault finding from the dark-port count (app/diagnosis.py, TI-067) --------
+
+
+class DecisionRow(CamelModel):
+    ports_down: int = Field(ge=1)
+    candidates: list[str]
+    first_action: str
+    field_repair: str
+
+
+class DiagnosisCause(CamelModel):
+    """One true cause the reader can pick, with both builds' sequences."""
+
+    id: str
+    label: str
+    verdict: str
+    part_replaced: str
+    steps: list[str]
+    pluggable_steps: list[str]
+
+
+class DiagnosisResponse(CamelModel):
+    title: str
+    summary: str
+    table: list[DecisionRow]
+    causes: list[DiagnosisCause]
+    notes: list[str]
+    sources: list[SourceLink] = Field(default_factory=list)

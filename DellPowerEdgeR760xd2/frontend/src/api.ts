@@ -28,14 +28,16 @@ export async function fetchAnatomy(): Promise<ServerAnatomy> {
 // The default build is a GET, so the hosted static build answers it from a
 // snapshot. Any other build is a POST with the build in the body: the static
 // build answers that with the engine itself (docs/STATIC_HOSTING.md).
-export async function fetchAirflow(build: BuildRequest | null): Promise<AirflowResponse> {
+// fail adds ?fail=1: one of the six fans stops after the fans settle.
+export async function fetchAirflow(build: BuildRequest | null, fail = false): Promise<AirflowResponse> {
+  const path = url("/airflow") + (fail ? "&fail=1" : "");
   const r = build
-    ? await apiFetch(url("/airflow"), {
+    ? await apiFetch(path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(build),
       })
-    : await apiFetch(url("/airflow"));
+    : await apiFetch(path);
   if (!r.ok) throw new Error(`airflow ${r.status}`);
   return r.json();
 }

@@ -41,6 +41,10 @@ export function Instruments({
   plan?: RestorePlan | null;
 }) {
   const s = state;
+  // Copies exist and not one of them is clean: the age would only be the
+  // hour of the run, so say there is none.
+  const noCleanCopy = !!s && s.repoCopiesIntact + s.vaultCopiesIntact === 0
+    && s.repoShelf.length + s.vaultShelf.length > 0;
   const ex = (id: string) => explains.find((e) => e.id === id);
 
   const Info = ({ id }: { id: string }) => {
@@ -63,7 +67,7 @@ export function Instruments({
         <div className="gauge-row">
           <Gauge label="newest clean copy age" unit="h" value={s.lastCleanPointAgeH} min={0} max={336}
             bands={[{ to: 24, color: "#7fbf5a" }, { to: 72, color: "#e8c33d" }, { to: 336, color: "#c8281e" }]}
-            ticks={[24]} format={(v) => (v >= 48 ? `${(v / 24).toFixed(1)}d` : `${v.toFixed(0)}h`)} />
+            ticks={[24]} format={(v) => (noCleanCopy ? "—" : v >= 48 ? `${(v / 24).toFixed(1)}d` : `${v.toFixed(0)}h`)} />
           <Gauge label={s.restoreFailed ? "RTO · no intact copy" : "RTO"} unit="h"
             value={s.restoreFailed ? 0 : s.rtoHours} min={0} max={150}
             bands={[{ to: 24, color: "#7fbf5a" }, { to: 72, color: "#e8c33d" }, { to: 150, color: "#c8281e" }]}
@@ -97,8 +101,8 @@ export function Instruments({
           <div className="stat"><span>clean · corrupted</span><span>{s ? `${s.cleanTb.toFixed(0)} · ${s.corruptedTb.toFixed(1)} TB` : "—"}</span></div>
           <div className="stat">
             <span>newest clean copy age (live)</span>
-            <span className={s && s.lastCleanPointAgeH > 48 ? "fan-overhead" : undefined}>
-              {s ? fmtH(s.lastCleanPointAgeH) : "—"}
+            <span className={s && (noCleanCopy || s.lastCleanPointAgeH > 48) ? "fan-overhead" : undefined}>
+              {s ? (noCleanCopy ? "no clean copy" : fmtH(s.lastCleanPointAgeH)) : "—"}
             </span>
           </div>
           <div className="stat">

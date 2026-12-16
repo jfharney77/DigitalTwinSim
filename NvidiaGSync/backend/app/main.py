@@ -4,15 +4,19 @@ state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from typing import Literal
+
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, FRAMES_INTRO, FRAMES_INTRO_TITLE
 from .blur import blur_model
+from .overdrive import TAU_MS, TAU_MS_MAX, TAU_MS_MIN, overdrive_model
 from .catalog import CATALOG
 from .engine import (
+    ALL_FRAMES,
     HOLD_TICKS,
     MAX_REFRESH_HZ,
     MIN_REFRESH_HZ,
@@ -30,6 +34,7 @@ from .models import (
     ChainAnatomy,
     FixedRefreshRow,
     FramesResponse,
+    OverdriveModel,
     ScenarioFramesResponse,
     ScenarioInfo,
     UseCase,
@@ -139,6 +144,30 @@ def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
 def get_blur(level: int = Level) -> BlurModel:
     """The persistence-blur strip's formula, speed and limits."""
     return leveled(blur_model(), level)
+
+
+@app.get("/api/overdrive", response_model=OverdriveModel)
+def get_overdrive(
+    level: int = Level,
+    scenario: str = DEFAULT_ID,
+    policy: Literal["off", "fixed", "variable"] | None = None,
+    tau_ms: float = Query(TAU_MS, ge=TAU_MS_MIN, le=TAU_MS_MAX),
+    transition: Literal["mid", "full"] = "mid",
+) -> OverdriveModel:
+    """Pixel error at the next scan, over a trace's own frames. All three
+    policies unless ``policy`` names one."""
+    if scenario == DEFAULT_ID:
+        frames = ALL_FRAMES
+    elif scenario == SCENARIO_ID:
+        frames = SCENARIO_FRAMES
+    elif scenario == BLUR_CLIFF_ID:
+        frames = [d for _, batch in BLUR_CLIFF_FRAMES for d in batch]
+    else:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
+    return leveled(overdrive_model(frames, tau_ms, transition, policy), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchScenarios, fetchShift, fetchTour } from "./api";
+import { fetchAnatomy, fetchScenarios, fetchShift, fetchTour, postShift } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -10,7 +10,7 @@ import { LabPanel } from "./components/LabPanel";
 import { LabControls } from "./components/LabControls";
 import { fetchExplain, fetchLabs, labFromHash } from "./labs";
 import type { Lab } from "./labs";
-import type { Explain, Scenario } from "./types";
+import type { AntiFlicker, Explain, Scenario } from "./types";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -98,6 +98,10 @@ export function App() {
   const [labScenario, setLabScenario] = useState<Scenario | null>(null);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  // The reader's anti-flicker pick for the shown call; null is the
+  // scenario's own. `servedFlicker` is what the loaded trace was run with.
+  const [flickerPick, setFlickerPick] = useState<AntiFlicker | null>(null);
+  const [servedFlicker, setServedFlicker] = useState<AntiFlicker>("off");
   const [cursor, setCursor] = useState(0);
   const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
@@ -130,8 +134,16 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchShift(scenario)])
+    // The guided tour is pinned to the served call, so a pick is not applied there.
+    const pick = page === "tour" ? null : flickerPick;
+    const call = fetchShift(scenario).then((served) =>
+      pick === null || pick === (served.inputs.antiFlicker ?? "off")
+        ? served
+        : postShift({ ...served.inputs, antiFlicker: pick }),
+    );
+    Promise.all([fetchAnatomy(), call])
       .then(([an, po]) => {
+        setServedFlicker(po.inputs.antiFlicker ?? "off");
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -143,7 +155,7 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level, scenario]);
+  }, [level, scenario, flickerPick, page === "tour"]);
 
   useEffect(() => {
     fetchScenarios()
@@ -440,7 +452,8 @@ export function App() {
                 once it is at the frame time, gain brightens the noise with the
                 signal and SNR only falls with the light. The top chart draws
                 every mode's SNR at the same lux, so you can see what a switch
-                would buy. Sensor figures are illustrative; Dell does not
+                would buy
+                {state?.antiFlicker ? ", and a fifth curve with anti-flicker off" : ""}. Sensor figures are illustrative; Dell does not
                 publish them.
               </div>
             </div>
@@ -452,6 +465,7 @@ export function App() {
               running={running}
               done={done}
               phaseLabel={state?.label ?? "—"}
+              antiFlicker={Boolean(state?.antiFlicker)}
               onSpeed={setSpeed}
               onRun={run}
               onPause={stop}
@@ -467,6 +481,7 @@ export function App() {
                   value={scenario}
                   onChange={(e) => {
                     stop();
+                    setFlickerPick(null);
                     setScenario(e.target.value);
                     window.history.replaceState(null, "", `#scenario=${e.target.value}`);
                   }}
@@ -480,6 +495,28 @@ export function App() {
               </label>
               <p className="mini">
                 {scenarios.find((sc) => sc.id === scenario)?.summary ?? ""}
+              </p>
+              <label className="field">
+                Anti-flicker
+                <select
+                  className="anti-flicker-select"
+                  value={flickerPick ?? servedFlicker}
+                  onChange={(e) => {
+                    stop();
+                    setFlickerPick(e.target.value as AntiFlicker);
+                  }}
+                >
+                  <option value="off">off</option>
+                  <option value="50">50 Hz mains</option>
+                  <option value="60">60 Hz mains</option>
+                </select>
+              </label>
+              <p className="mini">
+                Lamps on mains power can pulse at twice the mains frequency, and
+                the setting avoids stripes by exposing for whole pulses. Daylight
+                does not pulse, but the setting applies to the whole call. Dell's
+                user's guide names the 50 Hz / 60 Hz toggle; its default (off
+                here) and its effect on exposure are the twin's assumptions.
               </p>
             </section>
             <ShiftCounters

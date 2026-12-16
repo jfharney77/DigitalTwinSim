@@ -11,6 +11,12 @@ const PHASE_LABEL: Record<FabricPhase, string> = {
   rejoin: "rejoined, ports held down",
   restore: "ports restored",
   steady: "steady",
+  fault: "a link between the leaves fails",
+  detect: "heartbeat checked",
+  holddown: "secondary holding its ports down",
+  split: "split brain",
+  drift: "tables drifting apart",
+  recover: "interconnect repaired",
 };
 
 const LEAF_NAME: Record<string, string> = { "leaf-a": "leaf A", "leaf-b": "leaf B" };
@@ -27,11 +33,14 @@ export function FabricCounters({
   arithmetic,
   stepIndex,
   stepCount,
+  failure = false,
 }: {
   state: FabricState | null;
   arithmetic: Arithmetic | null;
   stepIndex: number;
   stepCount: number;
+  // A failure trace: the two links between the leaves are shown.
+  failure?: boolean;
 }) {
   const bonded = !!state && state.bondsUp + state.bondsDown > 0;
   const servers = arithmetic?.servers ?? 48;
@@ -56,8 +65,30 @@ export function FabricCounters({
       </div>
       <div className="stat">
         <span>primary</span>
-        <span>{state?.primaryLeaf ? LEAF_NAME[state.primaryLeaf] : "—"}</span>
+        <span>
+          {state?.leavesClaimingPrimary === 2
+            ? "both claim it"
+            : state?.primaryLeaf
+              ? LEAF_NAME[state.primaryLeaf]
+              : "—"}
+        </span>
       </div>
+      {failure && state && (
+        <>
+          <div className="stat">
+            <span>interconnect</span>
+            <span>{state.vltiUp === false ? "down" : "up"}</span>
+          </div>
+          <div className="stat">
+            <span>heartbeat</span>
+            <span>{state.heartbeatUp === false ? "down" : "answering"}</span>
+          </div>
+          <div className="stat">
+            <span>tables in step</span>
+            <span>{state.pairConsistent === false ? "no" : "yes"}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>OS versions in the pair</span>
         <span>{state ? state.versionsInDomain : 0}</span>
@@ -118,7 +149,9 @@ export function FabricCounters({
         Every count is computed from which leaves are forwarding, not typed
         in. A bond is down only when it has no member left; the "one switch"
         column is the same rack with every server on a single top-of-rack
-        switch that is the one being upgraded. Port counts and the{" "}
+        switch{failure
+          ? ", which has no second switch to lose touch with"
+          : " that is the one being upgraded"}. Port counts and the{" "}
         {arithmetic ? arithmetic.switchFabricGbps / 1000 : 16} Tb/s fabric are
         Dell's; the {arithmetic?.delayRestoreSeconds ?? 90} s delay-restore
         and {arithmetic?.heartbeatSeconds ?? 30} s heartbeat are OS10

@@ -93,7 +93,7 @@ the 28 V/5 A profile.
 - `POST /api/simulate` takes a Scenario (panel config + lifecycle
   assumptions + timed events); `GET /api/simulate` runs the default.
   Other endpoints: `/api/anatomy`, `/api/constants`, `/api/presets/models`,
-  `/api/scenarios`, `/api/explain`, `/api/levels`, `/api/health`.
+  `/api/scenarios`, `/api/explain`, `/api/hdr-window`, `/api/levels`, `/api/health`.
 
 ## Architecture
 
@@ -122,6 +122,21 @@ the engine models neither. Nothing is random on either side of the wire;
 `npm test` in `frontend/` checks the counts and that a zone lit at one
 count stays lit at the next.
 
+## The HDR peak is a window figure
+
+The backlight has a ceiling: `drive = min(requested, ceiling / (max × lit))`.
+On the mini-LED class the ceiling is 82.5 W, so 1000 nits holds up to a 60%
+window and a full white field gets 600. **The ceiling is an estimate**: it is
+VESA's DisplayHDR 1000 long-duration floor (600 cd/m²) over the 1000 cd/m²
+peak. Dell's user's guide states no sustained full-screen figure, and Dell's
+product page quotes a PetaPixel review saying 1000 nits sustained; if that is
+right, this monitor has no roll-off. With local dimming off the model holds
+HDR at the SDR level (400 nits, 55 W), which is its own choice. The edge-lit
+ceilings sit at each class's HDR request and never bite. `GET /api/hdr-window`
+serves the curve drawn under the zone grid; a trace carries `peakNits` and
+`limited` only while the backlight is held below the peak. Luminance is taken
+as proportional to LED power.
+
 ## What we don't model
 
 Panel aging and LED lumen depreciation, Auto Color Temp (white point, not
@@ -134,7 +149,9 @@ logistics beyond the PCF end-of-life figure. Backlight maxima are
 estimates sized against Dell's published figures (U2723QE 25.9 W on-mode,
 220 W max, 0.3 W standby; UP3221Q 68.3 W on-mode, 380 W max) — the model's
 ~38 W full-brightness figure for the 27-inch class is its own estimate, as
-is the ~400 cd/m² SDR ceiling behind the HDR boost. Embodied carbon uses
+is the ~400 cd/m² SDR ceiling behind the HDR boost (the user's guide lists
+350 typical). Flash versus long-duration luminance is not modelled: the
+ceiling applies on every tick, with no thermal time constant. Embodied carbon uses
 the nearest published PCF class as a proxy, not a per-SKU figure: the
 S2722QC (27-inch 4K) and the P3424WE (a 34-inch curved ultrawide standing
 in for the 32-inch mini-LED, which has no published PCF). Both classes are
@@ -146,6 +163,8 @@ derive from estimates are badged in the UI.
 
 - Dell U2723QE product page (25.9 W on-mode, 220 W max, 0.3 W standby,
   90 W USB-C PD)
+- VESA DisplayHDR performance criteria, CTS 1.2 summary (the 600 cd/m²
+  long-duration floor behind the ceiling estimate)
 - Dell UP3221Q product page (2,000 mini-LED zones, DisplayHDR 1000) and
   user's guide (68.3 W on-mode, 380 W max)
 - Dell U4025QW product page (US, read 2026-12-10): 39.50 W operating,

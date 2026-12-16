@@ -10,10 +10,11 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, STREAM_INTRO, STREAM_INTRO_TITLE
 from .catalog import CATALOG
+from .datacap import ALLOWANCE_HOURS, DEFAULT_CAP_GB, DEFAULT_OTHER_GB, datacap_response
 from .engine import arithmetic
 from .jitter import PATHS, jitter_response
 from .leveling import leveled, leveled_all
-from .models import JitterResponse
+from .models import DataCapResponse, JitterResponse
 from .models import CatalogCategory, Scenario, StackAnatomy, StreamResponse, UseCase
 from .scenarios import HEALTHY, SCENARIOS, TRACES
 from .tour import TOUR_RESPONSE
@@ -73,6 +74,18 @@ def get_jitter(
             detail=f"unknown path {path!r}; one of {', '.join(PATHS)}",
         )
     return leveled(jitter_response(path), level)
+
+
+@app.get("/api/datacap", response_model=DataCapResponse)
+def get_datacap(
+    level: int = Level,
+    hours: float = Query(ALLOWANCE_HOURS, ge=0, le=744, description="Hours played in the month"),
+    capGb: float = Query(DEFAULT_CAP_GB, ge=0, le=1_000_000, description="The connection's monthly data cap"),
+    otherGb: float = Query(DEFAULT_OTHER_GB, ge=0, le=1_000_000, description="The household's other use"),
+) -> DataCapResponse:
+    """The month's data by stream rung against a cap (TI-073). Bitrates are
+    illustrative; the cap is the reader's input."""
+    return leveled(datacap_response(hours, capGb, otherGb), level)
 
 
 @app.get("/api/scenarios", response_model=list[Scenario])

@@ -63,6 +63,8 @@ export type AirflowPhase =
   | "processors"
   | "rear-module"
   | "fans-settle"
+  | "fan-fails"
+  | "fans-resettle"
   | "exhaust";
 
 export type Setter =
@@ -81,6 +83,33 @@ export interface RuleLine {
   note: string;
   table: string;
   refused: boolean;
+}
+
+export interface PartMargin {
+  part: "cpu" | "front-disk" | "middle-disk" | "rear-disk";
+  name: string;
+  tempC: number;
+  limitC: number;
+  marginK: number; // limit minus temperature; negative = over
+}
+
+// The twin's airflow with a failed fan: an estimate, not a Dell limit.
+export interface FanFailure {
+  fansAlive: number;
+  setsFans: Setter;
+  fanDutyPct: number;
+  bindingPart: PartMargin["part"];
+  margins: PartMargin[];
+  verdict: string;
+  planner: string;
+  roomLimitC: number | null;
+  roomLimitNoRearC: number | null;
+  twoOutPart: PartMargin["part"];
+  twoOutTempC: number;
+  twoOutMarginK: number;
+  twoOutRoomLimitC: number | null;
+  note: string;
+  dellNote: string;
 }
 
 export interface BuildSummary {
@@ -108,6 +137,7 @@ export interface BuildSummary {
   setsFans: Setter;
   fanDutyPct: number;
   overLimit: boolean;
+  fanFailure?: FanFailure; // only with ?fail=1
 }
 
 export interface AirflowState {

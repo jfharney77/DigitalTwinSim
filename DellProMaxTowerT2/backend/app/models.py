@@ -212,3 +212,77 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class CurvePoint(CamelModel):
+    """One point of a supply's efficiency curve. ``certified`` is false below
+    20% load, where ``efficiency_high_percent`` is the other edge of the band."""
+
+    dc_watts: float
+    efficiency_percent: float
+    efficiency_high_percent: float
+    certified: bool
+
+
+class EnergyCard(CamelModel):
+    id: str
+    name: str
+    board_watts: int
+
+
+class EnergyRow(CamelModel):
+    """One supply under one build and one day. The wall, energy and difference
+    fields are null when the supply does not fit the build."""
+
+    psu_id: str
+    psu_name: str
+    psu_rating_watts: int
+    fits: bool
+    over_budget_watts: int
+    reference: bool  # the smallest supply that fits this build
+    idle_load_percent: float
+    idle_wall_watts: float | None
+    load_wall_watts: float | None
+    annual_kwh: float | None
+    # This supply minus the reference one; negative means it uses less.
+    idle_diff_watts: float | None
+    load_diff_watts: float | None
+    annual_diff_kwh: float | None
+    largest_card: EnergyCard | None
+    curve: list[CurvePoint]
+
+
+class IdleGap(CamelModel):
+    """The largest supply against the reference one, at idle. ``watts`` is on
+    the estimated curve; low and high are the two edges of the band."""
+
+    small_psu_id: str
+    large_psu_id: str
+    watts: float
+    low_watts: float
+    high_watts: float
+    idle_hours_kwh: float  # over the chosen idle hours in a year
+    all_year_kwh: float    # idle for all 8,760 hours
+
+
+class EnergyOption(CamelModel):
+    id: str
+    name: str
+    watts: int
+
+
+class EnergyResponse(CamelModel):
+    cpu_id: str
+    gpu_id: str
+    idle_dc_watts: int
+    load_dc_watts: int
+    idle_hours: float
+    load_hours: float
+    days: int
+    cpus: list[EnergyOption]
+    gpus: list[EnergyOption]
+    rows: list[EnergyRow]
+    idle_gap: IdleGap | None  # null when only the largest supply fits
+    title: str
+    intro: str
+    notes: str

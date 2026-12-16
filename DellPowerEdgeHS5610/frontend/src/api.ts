@@ -1,6 +1,8 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  PsuResponse,
+  ScenarioInfo,
   ServiceResponse,
   ServerAnatomy,
   UseCase,
@@ -26,6 +28,18 @@ export async function fetchAnatomy(): Promise<ServerAnatomy> {
 export async function fetchService(): Promise<ServiceResponse> {
   const r = await apiFetch(url("/service"));
   if (!r.ok) throw new Error(`service ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPsuService(): Promise<PsuResponse> {
+  const r = await apiFetch(`${url("/service")}&scenario=psu-fails`);
+  if (!r.ok) throw new Error(`service ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

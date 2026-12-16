@@ -5,6 +5,7 @@ import type {
   LaptopAnatomy,
   ScenarioInfo,
   UseCase,
+  ValueResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -33,6 +34,12 @@ export async function fetchShift(scenario: string): Promise<ShiftResponse> {
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchValue(): Promise<ValueResponse> {
+  const r = await apiFetch(url("/value"));
+  if (!r.ok) throw new Error(`value ${r.status}`);
   return r.json();
 }
 

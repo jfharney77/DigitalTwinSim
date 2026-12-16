@@ -11,6 +11,19 @@
   ]
  },
  {
+  "url": "https://blog.viavisolutions.com/?p=1466",
+  "label": "VIAVI Solutions blog, When a speck of dust looms as large as an iceberg (connector contamination called the single greatest cause of fibre-related failure; a vendor of inspection tools)",
+  "publisher": "blog.viavisolutions.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "VIAVI says connector contamination is the single greatest cause of fibre-related failure, citing unnamed studies"
+  ],
+  "citedIn": [
+   "backend/app/diagnosis.py"
+  ]
+ },
+ {
   "url": "https://developer.nvidia.com/blog/a-new-era-in-data-center-networking-with-nvidia-silicon-photonics-based-network-switching/",
   "label": "NVIDIA Technical Blog, Mar 27, 2025 — A New Era in Data Center Networking with NVIDIA Silicon Photonics-based Network Switching (14–16 in against half an inch)",
   "publisher": "developer.nvidia.com",
@@ -81,6 +94,33 @@
   ]
  },
  {
+  "url": "https://networking-docs.nvidia.com/mftswum/4.37.0/mlxlink-utility",
+  "label": "NVIDIA Firmware Tools documentation, mlxlink utility",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "physical counters and BER, loopback modes including an external loopback connector",
+   "not specific to the Q3450-LD"
+  ],
+  "citedIn": [
+   "backend/app/diagnosis.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/nvosinfinibandum/25.03.1014/link-diagnostic-commands",
+  "label": "NVIDIA NVOS user manual for InfiniBand switches, Link Diagnostic Commands",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "nv show interface link diagnostics reports a status code per interface"
+  ],
+  "citedIn": [
+   "backend/app/diagnosis.py"
+  ]
+ },
+ {
   "url": "https://networking-docs.nvidia.com/sn6000hw/ordering-information",
   "label": "NVIDIA Spectrum-6 SN6000 Switch Systems Hardware User Manual, Nov 2026 (SN6810-LD and SN6800-LD ordering numbers, MMC-16 ports, QSFP112 ports)",
   "publisher": "networking-docs.nvidia.com",
@@ -100,6 +140,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/xdrswitcheshw/1.6/cable-installation",
+  "label": "NVIDIA XDR switch manual v1.6, Cable Installation (Q3450 MPO connectors)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "144 MPO connectors on the Q3450 front panel and 144 XDR ports",
+   "the same paragraph says each connector supports two ports and numbers them to the 72nd connector, which does not agree with 144 ports on 144 connectors"
+  ],
+  "citedIn": [
+   "backend/app/diagnosis.py"
   ]
  },
  {
@@ -138,6 +192,19 @@
   ]
  },
  {
+  "url": "https://networking-docs.nvidia.com/xdrswitcheshw/1.6/led-notifications",
+  "label": "NVIDIA XDR switch manual v1.6, LED Notifications",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "port LED states for a link that is down or has a problem"
+  ],
+  "citedIn": [
+   "backend/app/diagnosis.py"
+  ]
+ },
+ {
   "url": "https://nvidianews.nvidia.com/news/nvidia-spectrum-x-co-packaged-optics-networking-switches-ai-factories",
   "label": "NVIDIA newsroom, Mar 18, 2025 — NVIDIA Announces Spectrum-X Photonics, Co-Packaged Optics Networking Switches",
   "publisher": "nvidianews.nvidia.com",
@@ -160,6 +227,19 @@
   ],
   "citedIn": [
    "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.cisco.com/c/en/us/support/docs/optical/synchronous-digital-hierarchy-sdh/51834-cleanfiber2.html",
+  "label": "Cisco, Inspection and Cleaning Procedures for Fiber-Optic Connections",
+  "publisher": "cisco.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "any contamination in a fibre connection can cause failure of the component or the whole system"
+  ],
+  "citedIn": [
+   "backend/app/diagnosis.py"
   ]
  },
  {

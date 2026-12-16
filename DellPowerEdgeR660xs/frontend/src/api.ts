@@ -1,5 +1,14 @@
 import { getLevel } from "./level";
-import type { BuildRequest, CatalogCategory, Options, ServerAnatomy, TraceResponse, UseCase } from "./types";
+import type {
+  BuildRequest,
+  CatalogCategory,
+  Options,
+  OrderableResponse,
+  ServerAnatomy,
+  TraceResponse,
+  UseCase,
+} from "./types";
+import { DEFAULT_ROOM, type Room } from "./roomHash";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { TWIN } from "./twin";
@@ -30,6 +39,20 @@ export async function fetchTrace(build: BuildRequest | null): Promise<TraceRespo
       })
     : await apiFetch(url(TWIN.trace));
   if (!r.ok) throw new Error(`trace ${r.status}`);
+  return r.json();
+}
+
+// The default room is a GET (a snapshot when hosted); any other is a POST.
+export async function fetchOrderable(room: Room): Promise<OrderableResponse> {
+  const isDefault = room.room === DEFAULT_ROOM.room && room.altitude === DEFAULT_ROOM.altitude;
+  const r = isDefault
+    ? await apiFetch(url("/orderable"))
+    : await apiFetch(url("/orderable"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(room),
+      });
+  if (!r.ok) throw new Error(`orderable ${r.status}`);
   return r.json();
 }
 

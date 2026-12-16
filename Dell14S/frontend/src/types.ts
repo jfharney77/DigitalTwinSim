@@ -120,6 +120,40 @@ export interface CompareResponse {
   notPublished: string[];
 }
 
+export type MixWorkload = "productivity" | "streaming" | "video";
+
+export interface MixRow {
+  workload: MixWorkload;
+  hours: number;
+  watts: number;
+  basis: "dell-claim" | "borrowed" | "estimate";
+  processor: string;
+  testedOn: string;
+}
+
+export interface MixScreen {
+  id: string;
+  label: string;
+  panel: string | null;
+  nits: number;
+  rows: MixRow[];
+  equalThirdsWatts: number;
+  equalThirdsHours: number;
+  meanOfHours: number;
+}
+
+export interface MixResponse {
+  batteryWh: number;
+  lead: string;
+  meanNote: string;
+  needNote: string;
+  dellNote: string;
+  screenNote: string;
+  testNote: string;
+  defaultNeedHours: number;
+  machines: { machine: string; name: string; screens: MixScreen[] }[];
+}
+
 export interface CatalogOption {
   id: string;
   name: string;

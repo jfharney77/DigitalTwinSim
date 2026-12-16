@@ -116,6 +116,9 @@
       ],
       "text": [
         "A controller drops at t+120",
+        "read latency",
+        "write latency",
+        "write-back · 0% full",
         "k asked"
       ],
       "play": {

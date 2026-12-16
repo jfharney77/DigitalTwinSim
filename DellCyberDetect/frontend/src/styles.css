@@ -735,3 +735,12 @@ select:hover {
 .scan-panel .sp-p {
   min-width: 5.5em;
 }
+
+/* snapshot-flood's second branch. */
+.lock-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}

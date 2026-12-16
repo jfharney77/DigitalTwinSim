@@ -59,11 +59,48 @@ The costs are in the trace, not hidden:
   network link, the index, asking, and what the index replaces and does not.
 - **Use cases** (`/#usecases`) — cold data across three sites, a usage report
   by owner and group, and choosing what to move before a migration or an AI
-  project.
+  project. Below the build sheet, **Size the index** (`/#usecases/sizing`,
+  `GET` or `POST /api/sizing`).
 - **Guided tour** (`/#tour`, `/#tour/<stepId>`) — nine beats; the signature
   step is `question-never-walks`.
 
 Deep links: `#phase=<name>` and `#step=N` open the trace at that point.
+
+## Sizing the index
+
+`backend/app/sizing.py` (pure) turns a document count into disk, primary
+shards and the fewest data nodes. **The outputs are estimates, not a Dell
+recommendation.** Decimal units: 1 GB = 1e9 bytes.
+
+    primary = documents x bytes per document
+    disk    = primary x (1 + replicas) / (1 - headroom)
+    shards  = ceil(primary / target shard size)
+
+| Input | Default | Unit | Basis |
+|---|---|---|---|
+| Documents | 1,610,000,000 | documents | the engine's cluster list, one per entry (illustrative clusters) |
+| Bytes per indexed document | 500 (200 to 1,500) | bytes of primary index | **assumed**, unmeasured, the weakest number here |
+| Replicas | 1 (0 or 1) | copies besides the primary | assumed; also Elasticsearch's default |
+| Target shard size | 50 (10 to 50) | GB | Elastic's shard sizing guidance, top of its range |
+| Disk headroom | 25 (0 to 90) | percent left free | **assumed** |
+
+Fixed figures: 200 million documents per shard (Elastic's guidance), a hard
+limit of 2,147,483,519 documents per shard (Elastic, Lucene's limit), 8 shards
+and 20 GB (Dell's paper: an example setting and a "20+GB is recommended").
+
+At the defaults: 805 GB primary; 101 GB and 201 million documents per shard on
+8 shards, over both of Elastic's limits; 17 shards at 50 GB (9 would satisfy
+the document limit alone); about 2.1 TB of disk; two data nodes at least; one
+shard alone would be 75% of the hard limit. 20 GB would allow about 12 bytes a
+document. The 310-minute rebuild assumes the index host keeps up, which the
+planner does not model. Nor does it model memory or processors.
+
+Changing the shard count copies the index: a split (the new count a multiple
+of the old) or a reindex. Dell's CLI synopsis lists `--nshards` with no
+description; this twin does not claim what changing it does on a cluster.
+
+The default plan is a `GET`; a moved slider sends a `POST`, so the hosted
+static site can answer it with the same `sizing.py` in the browser.
 
 ## Run
 
@@ -170,6 +207,10 @@ overhead; every duration and therefore every index age; one change in five
 being a new entry; 2.3 million matching files and the 0.9 s response; the
 exact syntax of the question (field names are Dell's).
 
+**Assumed by the sizing planner** (see "Sizing the index"): 500 bytes a
+document, one replica, 25% headroom. No Dell sizing figure was found for
+MetadataIQ documents or hosts.
+
 **Unpublished by Dell, and said so:** throughput of the changelist job or the
 transfer; index sizing, document limits and query performance; a maximum
 number of clusters per index; a minimum schedule interval; any freshness
@@ -208,7 +249,20 @@ Opened and read:
   MetadataIQ" (H04497, updated for OneFS 9.15) —
   https://www.dell.com/en-us/infohub/articles/data-indexing-and-discovery-with-powerscale-onefs-metadataiq
 
+Elastic, read for the sizing planner (through a summarising fetch,
+2026-12-12):
+
+- Size your shards —
+  https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards
+- Split index API —
+  https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-split
+- Index settings —
+  https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules
+
 Read only as search-result excerpts:
+
+- Elastic, red or yellow cluster health (replica placement) —
+  https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status
 
 - Dell KB 000337012, SnapshotDelete performance on OneFS 9.10 —
   https://www.dell.com/support/kbdoc/en-bb/000337012/powerscale-onefs-9-10-rare-performance-issues-while-running-snapshotdelete-job

@@ -11,11 +11,13 @@ from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .context import CONTEXT_RESPONSE
 from .engine import simulate
+from .fit import FIT_RESPONSE
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     ContextResponse,
     DeviceAnatomy,
+    FitResponse,
     InferenceResponse,
     UseCase,
 )
@@ -43,6 +45,12 @@ def get_inference(level: int = Level) -> InferenceResponse:
 def get_context(level: int = Level) -> ContextResponse:
     """How much context fits beside the weights (DCI-164). Not the trace."""
     return leveled(CONTEXT_RESPONSE, level)
+
+
+@app.get("/api/fit", response_model=FitResponse)
+def get_fit(level: int = Level) -> FitResponse:
+    """Size per weight against the card's 64 GB (TI-015). Not the trace."""
+    return leveled(FIT_RESPONSE, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

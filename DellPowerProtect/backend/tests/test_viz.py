@@ -33,8 +33,14 @@ def test_the_cleaning_scenario_draws_its_capacity_ledger():
     assert len(ledger["rows"]) == 5
 
 
+def test_the_encrypted_scenario_draws_its_stored_ledger():
+    response = _response("?scenario=encrypted-nightly")
+    assert_viz(response)
+    assert len(response["viz"]["ledgers"][0]["rows"]) == 3
+
+
 def test_the_declaration_carries_no_numbers_of_its_own():
-    for query in ("", f"?scenario={SCENARIO_ID}"):
+    for query in ("", f"?scenario={SCENARIO_ID}", "?scenario=encrypted-nightly"):
         viz = _response(query)["viz"]
         for ledger in viz["ledgers"]:
             for group in ("rows", "totals"):

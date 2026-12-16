@@ -130,6 +130,62 @@ class ServiceState(CamelModel):
     cycle_cost: int = 1
 
 
+# --- The psu-fails scenario (a second response; the default one is untouched) --
+
+class PsuSide(BuildState):
+    """One policy's side of a power-supply step."""
+
+    downtime_minutes: float     # power-off to back in service so far (illustrative)
+
+
+class PsuState(CamelModel):
+    step: int
+    phase: ServicePhase
+    label: str
+    description: str
+    active_regions: list[str]
+    rear: PsuSide
+    walk: PsuSide               # cold-aisle build, walks round the back
+    stay: PsuSide               # cold-aisle build, stays in front
+    inlet_c: float
+    hot_aisle_floor_c: float
+    # Flat copies for the shared charts.
+    rear_entries: int
+    walk_entries: int
+    stay_entries: int
+    rear_downtime: float
+    walk_downtime: float
+    stay_downtime: float
+    cycle_cost: int = 1
+
+
+class PolicyCost(CamelModel):
+    """What one fault of each kind costs a policy."""
+
+    id: Literal["rear", "walk", "stay"]
+    name: str
+    dimm_entries: int
+    dimm_downtime_minutes: float
+    psu_entries: int
+    psu_downtime_minutes: float
+
+
+class PsuResponse(CamelModel):
+    scenario: Literal["psu-fails"]
+    trace: list[PsuState]
+    viz: Viz | None = None
+    policies: list[PolicyCost]
+    assumptions: list[str]
+    intro_title: str
+    intro: str
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
+
+
 class ConfigCheck(CamelModel):
     """A configuration asked for, and Dell's answer with its reason."""
 

@@ -34,6 +34,23 @@ export interface Workload {
   collectivePct: number;
   senders?: number;
   flowsPerEndpoint?: number | null;
+  // TI-068: one all-to-all job and where it sits. Absent means the demand
+  // slider drives a fabric-wide load.
+  jobEndpoints?: number | null;
+  placement?: Placement | null;
+}
+
+export type Placement = "packed" | "spread";
+
+export interface JobState {
+  endpoints: number;
+  placement: Placement;
+  sendGbps: number;
+  leafEndpoints: number[];
+  leafUplinkGbps: number[];
+  crossingGbps: number;
+  remoteSharePct: number;
+  busiestUplinkPct: number;
 }
 
 export type EventAction =
@@ -109,6 +126,7 @@ export interface SimState {
   episode?: CongestionEpisode | null;
   ecmp?: EcmpState | null;
   pfc?: PfcReadout | null;
+  job?: JobState | null;
 }
 
 export interface DrainAdvice {

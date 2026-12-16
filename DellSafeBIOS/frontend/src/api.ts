@@ -1,6 +1,7 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  ChallengeAnswer,
   VerifyResponse,
   ScenarioInfo,
   WindowAnswer,
@@ -75,5 +76,12 @@ export async function fetchWindow(body: {
     body: JSON.stringify(body),
   });
   if (!r.ok) throw new Error(`window ${r.status}`);
+  return r.json();
+}
+
+// The design comparison (TI-089).
+export async function fetchChallenge(): Promise<ChallengeAnswer> {
+  const r = await apiFetch(url("/challenge"));
+  if (!r.ok) throw new Error(`challenge ${r.status}`);
   return r.json();
 }

@@ -11,6 +11,7 @@ import {
   ledgerSegments,
   maxAcknowledged,
   packGauge,
+  parityNote,
   saveStroke,
 } from "../src/controllerGlyphs.ts";
 import type { EnergyBudget, WriteState } from "../src/types.ts";
@@ -103,6 +104,16 @@ test("the save stroke is half at step 8, whole at step 9, and stays through dark
       s.phase === "save" ? s.savePercent / 100 : s.phase === "dark" || s.phase === "restore" ? 1 : 0;
     near(saveStroke(s), want);
   }
+});
+
+test("the failure phases: the image stays in flash on the dead card, and parity is noted", () => {
+  // Frames the default trace never has, built from its dark frame.
+  const at = (phase: WriteState["phase"]) => ({ ...trace[10], phase });
+  near(saveStroke(at("deadcard")), 1);
+  for (const p of ["replace", "import", "check"] as const) near(saveStroke(at(p)), 0);
+  assert.equal(parityNote(at("import")), "parity may disagree");
+  assert.equal(parityNote(at("check")), "parity agrees again");
+  for (const s of trace) assert.equal(parityNote(s), null);
 });
 
 test("a zero scale or an empty budget draws nothing and does not divide by zero", () => {

@@ -154,6 +154,44 @@ class PowerOnResponse(CamelModel):
     scenario: ScenarioId = "nominal"
 
 
+FeedFailure = Literal["none", "supply", "shelf", "feed"]
+
+
+class FeedResult(CamelModel):
+    """What the shelves still deliver after one failure (feeds.py)."""
+
+    failure: FeedFailure
+    usable_watts: int
+    shortfall_watts: int
+    shed_share: float  # 0..1 of the load
+    lost_feed: Literal["A", "B"] | None = None
+
+
+class FeedMinimum(CamelModel):
+    failure: FeedFailure
+    shelves: int  # fewest, split evenly, that shed nothing
+
+
+class FeedConfig(CamelModel):
+    shelves: int
+    split_a: int
+    results: list[FeedResult]
+
+
+class FeedsResponse(CamelModel):
+    load_watts: int
+    shelf_watts: int
+    supplies_per_shelf: int
+    shelves: int
+    split_a: int
+    result: FeedResult
+    minimums: list[FeedMinimum]
+    grid: list[FeedConfig]
+    intro: str
+    assumptions: list[str]
+    sources: list[SourceLink]
+
+
 class ScenarioInfo(CamelModel):
     """One selectable trace. ``sources`` carry the product documentation the
     failure behaviour is modelled on; ``hero`` names the number to watch."""

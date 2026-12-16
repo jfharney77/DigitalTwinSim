@@ -337,3 +337,101 @@ export interface SwingResponse {
   provenance: { basis: "nvidia" | "twin" | "illustrative"; title: string; text: string }[];
   limits: string[];
 }
+
+// --- A short on the DC bus (TI-044) ----------------------------------------
+export interface FaultSample {
+  t: number;
+  currentAmps: number;
+  stiffBusAmps: number;
+  busVolts: number;
+  rowVolts: number;
+}
+
+export interface FaultDevice {
+  id: string;
+  label: string;
+  tripSeconds: number;
+  peakAmps: number;
+  ampsAtTrip: number;
+  letThrough: number;
+  busVolts: number;
+  rowVolts: number;
+  estimate: boolean;
+  note: string;
+}
+
+export interface FaultRowDevice {
+  id: string;
+  label: string;
+  tripSeconds: number;
+}
+
+export interface FaultSelectivity {
+  device: string;
+  row: string;
+  selective: boolean;
+}
+
+export interface FaultOutcome {
+  device: string;
+  row: string;
+  rideMs: number;
+  clearSeconds: number;
+  clearedBy: "branch" | "row";
+  selective: boolean;
+  peakAmps: number;
+  letThrough: number;
+  busVolts: number;
+  rowVolts: number;
+  belowMinimumMs: number;
+  racksDown: number;
+  summary: string;
+}
+
+export interface FaultConstant {
+  label: string;
+  value: number;
+  unit: string;
+  estimate: boolean;
+  source: string;
+}
+
+export interface FaultProvenance {
+  basis: "nvidia" | "computed" | "illustrative";
+  title: string;
+  text: string;
+}
+
+export interface FaultResponse {
+  device: string;
+  row: string;
+  rideMs: number;
+  inductanceUh: number;
+  inductanceChoicesUh: number[];
+  rideChoicesMs: number[];
+  busVolts: number;
+  minVolts: number;
+  slopeAmpsPerUs: number;
+  cfSlopeAmpsPerUs: number;
+  cfBusVolts: number;
+  prospectiveAmps: number;
+  peakAmps: number;
+  peakSeconds: number;
+  busEmptySeconds: number;
+  storedJoules: number;
+  neighbourRacks: number;
+  samples: FaultSample[];
+  devices: FaultDevice[];
+  rowDevices: FaultRowDevice[];
+  selectivity: FaultSelectivity[];
+  outcomes: FaultOutcome[];
+  selected: FaultOutcome;
+  constants: FaultConstant[];
+  introTitle: string;
+  intro: string;
+  captionCurrent: string;
+  captionVoltage: string;
+  selectivityNote: string;
+  provenance: FaultProvenance[];
+  limits: string[];
+}

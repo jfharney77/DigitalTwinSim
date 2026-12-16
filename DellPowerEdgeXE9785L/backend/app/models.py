@@ -171,6 +171,31 @@ class TrafficPattern(CamelModel):
     uses: list[LinkUse]
 
 
+class TenantJob(CamelModel):
+    """One job's share of a node split between several (``patterns.tenant_split``)."""
+
+    gpus: list[str]  # anatomy region ids
+    size: int = Field(ge=1, le=8)
+    links_per_gpu: int = Field(ge=0, le=7)  # size - 1
+    # That many links at AMD's per-link rate, GB/s, both directions added.
+    gpu_gbps: float = Field(ge=0)
+    share: float = Field(ge=0, le=1)  # of this GPU's own seven links
+    # The same job on the XE9680's switched board (NVIDIA H100/H200): a
+    # different GPU and vendor, so compare the shares, not the GB/s.
+    switched_share: float = Field(ge=0, le=1)
+
+
+class TenantSplit(CamelModel):
+    """The eight GPUs handed out as jobs of given sizes, and what each owns."""
+
+    id: str  # "split-4-4"
+    label: str  # "4+4"
+    jobs: list[TenantJob]
+    links_owned: int = Field(ge=0, le=28)
+    links_idle: int = Field(ge=0, le=28)
+    caption: str  # leveled
+
+
 class PowerOnResponse(CamelModel):
     trace: list[PowerOnState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -183,6 +208,11 @@ class PowerOnResponse(CamelModel):
     # Traffic patterns the map can draw on the trained mesh. Not part of the
     # trace: they are what the wiring allows, not what a step does.
     patterns: list[TrafficPattern] = Field(default_factory=list)
+    # The node shared between jobs, drawn on the same mesh.
+    tenant_splits: list[TenantSplit] = Field(default_factory=list)
+    tenant_assumption: str = ""  # leveled: what the splits take as given
+    # One switched-board GPU's fabric, GB/s both directions (XE9680, NVIDIA).
+    switched_gbps: float = 0.0
 
 
 class CatalogOption(CamelModel):

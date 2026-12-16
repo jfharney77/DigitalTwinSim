@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchQuery, fetchTour, fetchCounterfactual, fetchCompaction } from "./api";
+import { fetchAnatomy, fetchQuery, fetchTour, fetchCounterfactual, fetchCompaction, fetchExchange } from "./api";
 import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
 import type { Counterfactual } from "./types";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
@@ -11,6 +11,8 @@ import { QueryPathView } from "./components/QueryPathView";
 import { QueryControls } from "./components/QueryControls";
 import { CompactionPanel } from "./components/CompactionPanel";
 import type { CompactionInputs } from "./components/CompactionPanel";
+import { ExchangePanel } from "./components/ExchangePanel";
+import type { ExchangeInputs } from "./components/ExchangePanel";
 import { QueryCounters } from "./components/QueryCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -22,6 +24,7 @@ import type {
   QueryState,
   SourceLedger,
   CompactionResponse,
+  ExchangeResponse,
 } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
@@ -59,6 +62,10 @@ function tourStepFromHash(): string | null {
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const h = window.location.hash;
+  if (h === "#exchange") {
+    const i = states.findIndex((s) => s.phase === "join");
+    return i >= 0 ? i : null;
+  }
   const step = h.match(/^#step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
   const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
@@ -188,6 +195,22 @@ export function App() {
     };
   }, [smallFiles, inputs, level]);
 
+  // TI-069: what the joins move between workers, off until asked for (#exchange).
+  const [exchangeOpen, setExchangeOpen] = useState(() => window.location.hash === "#exchange");
+  const [exchange, setExchange] = useState<ExchangeResponse | null>(null);
+  const [plans, setPlans] = useState<ExchangeInputs>({});
+  useEffect(() => {
+    if (!exchangeOpen) return;
+    let live = true;
+    // Untouched inputs send no parameters, so a static snapshot answers them.
+    fetchExchange(plans)
+      .then((d) => live && setExchange(d))
+      .catch((e) => live && setError(String(e)));
+    return () => {
+      live = false;
+    };
+  }, [exchangeOpen, plans, level]);
+
   const state = trace[cursor] ?? null;
   // What is lit in the other design's pane: what the trace lights, plus each
   // promoted part whose litWith regions are lit, minus the parts that design
@@ -242,6 +265,7 @@ export function App() {
     const onHash = () => {
       setPage(pageFromHash());
       setSmallFiles(window.location.hash === "#small-files");
+      setExchangeOpen(window.location.hash === "#exchange");
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -396,9 +420,21 @@ export function App() {
               onClick={() => {
                 window.location.hash = smallFiles ? "" : "small-files";
                 setSmallFiles(!smallFiles);
+                setExchangeOpen(false);
               }}
             >
               {smallFiles ? "Hide small files" : "Small files in the lake table"}
+            </button>{" "}
+            <button
+              className="poweron-tour-link"
+              aria-pressed={exchangeOpen}
+              onClick={() => {
+                window.location.hash = exchangeOpen ? "" : "exchange";
+                setExchangeOpen(!exchangeOpen);
+                setSmallFiles(false);
+              }}
+            >
+              {exchangeOpen ? "Hide join traffic" : "What the join moves"}
             </button>
           </div>
           <div className="stage">
@@ -465,6 +501,9 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {exchangeOpen && exchange && (
+                <ExchangePanel data={exchange} inputs={plans} onInputs={setPlans} />
+              )}
               {smallFiles && compaction && (
                 <CompactionPanel data={compaction} inputs={inputs} onInputs={setInputs} />
               )}
@@ -511,6 +550,13 @@ export function App() {
               state={state}
               ledger={ledger}
               lakeNote={smallFiles ? compaction?.ledgerNote : undefined}
+              betweenWorkersGb={
+                exchangeOpen && exchange && state
+                  ? ["join", "result", "done"].includes(state.phase)
+                    ? exchange.movedBetweenWorkersGb
+                    : 0
+                  : undefined
+              }
               stepIndex={cursor}
               stepCount={trace.length}
             />

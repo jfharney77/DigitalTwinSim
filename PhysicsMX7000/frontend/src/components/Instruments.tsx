@@ -38,6 +38,7 @@ export function Instruments({
   explains,
   explainOn,
   sledKinds,
+  openBays,
   selectedSlot,
   onSelectSlot,
   summary,
@@ -53,6 +54,8 @@ export function Instruments({
   explains: Explain[];
   explainOn: boolean;
   sledKinds: ("compute" | "storage" | "empty")[];
+  /** Empty bays with no blank, at the cursor. */
+  openBays: Set<number>;
   selectedSlot: number;
   onSelectSlot: (slot: number) => void;
 }) {
@@ -110,7 +113,7 @@ export function Instruments({
           >
             <span>
               sled {i + 1}
-              {kind === "storage" ? " · storage" : kind === "empty" ? " · empty bay" : ""}
+              {kind === "storage" ? " · storage" : kind === "empty" ? (openBays.has(i) ? " · open bay" : " · blank") : ""}
               {s && s.hottestSlot === i + 1 ? " · hottest" : ""}
             </span>
             <span>
@@ -204,6 +207,9 @@ export function Instruments({
       <Info id="redundancy" />
       <div className="stat"><span>fabric + mgmt</span><span>{s ? fmtW(s.fabricPowerW + s.mgmtPowerW) : "—"}</span></div>
       <div className="stat"><span>airflow</span><span>{s ? `${s.airflowCfm.toFixed(0)} CFM` : "—"}</span></div>
+      {!!s?.bypassPct && (
+        <div className="stat"><span>lost through open bays (estimate)</span><span>{s.bypassPct.toFixed(1)} %</span></div>
+      )}
       <div className="stat"><span>exhaust</span><span>{s ? `${s.exhaustC.toFixed(1)} °C` : "—"}</span></div>
       <div className="stat"><span>ΔT intake→exhaust</span><span>{s ? `${s.deltaTC.toFixed(1)} °C` : "—"}</span></div>
       <Info id="heat-balance" />

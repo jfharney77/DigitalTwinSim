@@ -162,6 +162,31 @@ more than 0.05 W). `cd frontend && npm test` runs `node --test` over
 `frontend/test/fixtures/kit.json` is saved from the backend, and
 `backend/tests/test_frontend_fixture.py` fails when it is stale.
 
+## The memory ceiling beside the line (TI-041)
+
+A token needs the weights read from memory, so the rate is bounded by
+bandwidth divided by bytes per token (`engine.token_ceiling`). Bandwidth is
+the row's memory clock on the module's 128-bit LPDDR5 (68 and 102 GB/s,
+NVIDIA's figures). `GET /api/powermode` carries `ceilingTokS` on each mode row
+and, on the healthy session, a `rateRoof` block that the trace page draws
+(`RateRoof.tsx`). The trace itself is unchanged.
+
+| Row | Ceiling, 2.0 GB | Ceiling, 1.6 GB | GPU-clock line | NVIDIA's figure |
+|---|---|---|---|---|
+| 15 W | 34.1 | 42.7 | 27.7 | 27.7 (original configuration) |
+| 25 W | 51.2 | 64.0 | 39.2 | none |
+| MAXN SUPER | 51.2 | 64.0 | 43.1 | 43.1 |
+
+No Llama 3.2 3B figure at 25 W was found (searched 2026-12-12), so the line
+stays. Two methods give 39.2 (GPU clock) and about 43 (memory clock). The one
+measurement read that bears on it is a third party's, on other models: with
+llama.cpp, two 4-bit 1B models ran about 9% and 8% slower at 25 W than at MAXN
+SUPER, which is what the line predicts and the memory-ruled estimate does not.
+Some models under 360M parameters ran no slower at 25 W. That post lists the
+25 W GPU clock as about 820 MHz where NVIDIA's table says 918, so it settles
+nothing. Reading all the weights once per token is an approximation, and the
+81% and 84% efficiencies are derived here, not published.
+
 ## When it goes wrong: `model-does-not-fit`
 
 `GET /api/powermode?scenario=model-does-not-fit` (listed by

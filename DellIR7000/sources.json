@@ -88,5 +88,33 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/ja-jp/products/servers/technical-support/smart-cooling-spec-sheet.pdf",
+  "label": "Dell smart cooling spec sheet (Leak Sense)",
+  "publisher": "delltechnologies.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Server-level leak detection on PowerEdge DLC servers: iDRAC can be set to power a server down on a leak. Seen only as a search excerpt; the file returned HTTP 403. Says nothing about the order of power and branch valves."
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py",
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.techtarget.com/searchdatacenter/news/366643254/Dell-AI-Factory-gets-rack-scale-infrastructure-refresh",
+  "label": "TechTarget: Dell AI Factory rack-scale refresh",
+  "publisher": "techtarget.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "A Dell quote that the Integrated Rack Controller and OpenManage respond to power, thermal or hardware issues by isolating faulty components and shutting down impacted nodes. Not specific to leaks and gives no order."
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py",
+   "README.md"
+  ]
  }
 ]

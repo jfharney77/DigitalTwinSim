@@ -29,6 +29,8 @@ def steady_facility_mw(scenario: Scenario) -> float:
         * fabric_efficiency(cfg.fabric.type, cfg.fabric.oversubscription)
     )
     gpu_mw = n * (idle_w + (peak_w - idle_w) * u) / 1e6
+    # Free spares idle beside the cluster (TI-083); none are counted by default.
+    gpu_mw += (cfg.resilience.spare_gpus or 0) * idle_w / 1e6
     fabric_mw = n * C("fabric_kw_per_gpu") / 1000.0
     storage_mw = cfg.data.storage_gbps * C("storage_w_per_gbps") / 1e6
     it = (gpu_mw + fabric_mw + storage_mw) * (1.0 + C("other_it_fraction"))
@@ -105,6 +107,18 @@ def validate(scenario: Scenario) -> list[Validation]:
                 f"{demand:.0f} GB/s appetite."
             ),
             source="throughput coupling: util = min(1, supply/demand) (engine-enforced)",
+        ))
+
+    # A spare count that is not whole swap units strands the remainder.
+    res = cfg.resilience
+    if res.spare_gpus is not None and res.spare_gpus % res.spare_unit_gpus:
+        out.append(Validation(
+            rule_id="spares", level="warning",
+            message=(
+                f"{res.spare_gpus} spare GPUs in swap units of {res.spare_unit_gpus}: "
+                f"{res.spare_gpus % res.spare_unit_gpus} of them can never be swapped in."
+            ),
+            source="a swap moves a whole unit (engine-enforced)",
         ))
 
     # Rule 3 — checkpoint interval vs the Young/Daly optimum.

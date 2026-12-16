@@ -645,3 +645,41 @@ select:hover {
 .scenario-picker .btnrow {
   flex-wrap: wrap;
 }
+
+/* TI-089: the design comparison under the map. */
+.challenge-panel {
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.challenge-panel h2 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+.challenge-panel h3 {
+  font-size: 13px;
+  margin: 10px 0 4px;
+}
+.challenge-panel .ch-reach {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.challenge-panel .ch-designs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+.challenge-panel .ch-outcome p {
+  margin: 4px 0;
+}
+.challenge-panel .ch-verdict {
+  font-weight: 600;
+}
+.challenge-panel .ch-false {
+  text-transform: uppercase;
+}
+.challenge-panel .ch-sources {
+  padding-left: 16px;
+}

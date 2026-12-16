@@ -21,12 +21,14 @@ from .models import (
     CatalogCategory,
     ChassisAnatomy,
     PoeBootResponse,
+    ReloadBootResponse,
     UseCase,
 )
 from .poe import EXPLAINS, Explain, PoePage, PoeReport, PoeRequest, poe_page, report
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .reload import RELOAD, assumption, device_groups, planner
+from .viz import RELOAD_VIZ, VIZ
 
 app = make_app(
     title="PowerSwitch E3200-ON Inside",
@@ -42,11 +44,19 @@ def get_anatomy(level: int = Level) -> ChassisAnatomy:
 # No response_model: the scenario's steps carry extra fields that the declared
 # BootResponse would drop. Without a scenario the answer is unchanged.
 @app.get("/api/boot", response_model=None)
-def get_boot(level: int = Level, scenario: str | None = None) -> BootResponse | PoeBootResponse:
+def get_boot(
+    level: int = Level, scenario: str | None = None
+) -> BootResponse | PoeBootResponse | ReloadBootResponse:
     if scenario is None:
         return leveled(BootResponse(viz=VIZ, trace=simulate()), level)
     if scenario not in {s.id for s in SCENARIOS}:
         raise HTTPException(404, f"unknown scenario {scenario!r}")
+    if scenario == RELOAD:
+        groups = device_groups()
+        return leveled(ReloadBootResponse(
+            viz=RELOAD_VIZ, trace=simulate(scenario), devices=groups,
+            assumption=assumption(), planner=planner(groups),
+        ), level)
     return leveled(PoeBootResponse(viz=VIZ, trace=simulate(scenario)), level)
 
 

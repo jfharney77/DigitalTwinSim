@@ -72,6 +72,22 @@
       }
     },
     {
+      "hash": "#scenario=vlti-down&phase=holddown",
+      "name": "scenario-vlti-down",
+      "svg": true,
+      "visible": [".phase", ".link-down", ".ports-shut", ".build-choice.active"],
+      "text": ["Leaf B shuts its server ports on purpose", "Where does the heartbeat run?"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 2 }
+    },
+    {
+      "hash": "#scenario=split-brain&phase=split",
+      "name": "scenario-split-brain",
+      "svg": true,
+      "visible": [".phase", ".link-down", ".claims-primary", ".build-choice.active"],
+      "text": ["both act as primary", "both claim it"],
+      "play": { "click": "button.build-choice:not(.active)", "watch": ".phase", "times": 1 }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

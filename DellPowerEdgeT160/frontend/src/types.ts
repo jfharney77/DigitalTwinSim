@@ -76,10 +76,18 @@ export type YearPhase =
   | "drivefail"
   | "driveswap"
   | "rebuild"
-  | "yearend";
+  | "yearend"
+  // The power-cut scenario.
+  | "working"
+  | "cut"
+  | "onbattery"
+  | "cleanshutdown"
+  | "dead"
+  | "powerreturns"
+  | "recovered";
 
 export type ServerState = "off" | "standby" | "running" | "down";
-export type ArrayState = "none" | "optimal" | "degraded" | "rebuilding" | "failed";
+export type ArrayState = "none" | "optimal" | "degraded" | "rebuilding" | "failed" | "unknown";
 export type Outage = "none" | "unplanned" | "planned";
 
 export interface OfficeState {
@@ -209,6 +217,54 @@ export interface OfficeResponse {
   // Optional drawing declarations (backend/app/viz.py).
   viz?: Viz | null;
 }
+
+export type CutOutcome = "rode-through" | "shut-down-cleanly" | "stopped-hard";
+export type Restart = "last" | "on";
+
+export interface CutSummary {
+  cutMinutes: number;
+  upsWh: number;
+  restart: Restart;
+  wallWatts: number;
+  rideMinutes: number;
+  outcome: CutOutcome;
+  downtimeMinutes: number;
+}
+
+export interface CutRow {
+  id: string;
+  name: string;
+  upsWh: number;
+  shortOutcome: CutOutcome;
+  shortDowntimeHours: number;
+  longOutcome: CutOutcome;
+  longDowntimeHours: number;
+}
+
+// GET /api/office?scenario=power-cut
+export interface CutResponse extends OfficeResponse {
+  scenario: string;
+  cut: CutSummary;
+  cutRows: CutRow[];
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+  cutMinutesChoices: number[];
+  upsWhChoices: number[];
+  restartChoices: Restart[];
+}
+
+// The reader's choice. The defaults are the backend's.
+export interface CutChoice {
+  cut: number;
+  ups: number;
+  restart: Restart;
+}
+
+export const DEFAULT_CUT: CutChoice = { cut: 240, ups: 0, restart: "last" };
 
 export interface CatalogOption {
   id: string;

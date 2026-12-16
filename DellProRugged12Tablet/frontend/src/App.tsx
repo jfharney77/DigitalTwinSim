@@ -6,6 +6,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { PowerMapView } from "./components/PowerMapView";
 import { ShiftControls } from "./components/ShiftControls";
 import { ShiftCounters } from "./components/ShiftCounters";
+import { SunTilt } from "./components/SunTilt";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -368,6 +369,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {state?.phase === "sun" && <SunTilt policy={scenario} />}
               <TraceViz
                 viz={viz}
                 trace={trace}

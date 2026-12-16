@@ -2,6 +2,8 @@ import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
+  AlarmRequest,
+  AlarmResponse,
   CapacityResponse,
   CapacitySeriesId,
   CatalogCategory,
@@ -83,5 +85,33 @@ export async function fetchCapacity(
           body: JSON.stringify({ series, leadDays, alpha }),
         });
   if (!r.ok) throw new Error(`capacity ${r.status}`);
+  return r.json();
+}
+
+// The false-alarm page (TI-049). The default fleet and rule are a GET, so the
+// hosted build has them ready; other values go to the engine.
+export const DEFAULT_ALARMS: AlarmRequest = {
+  systems: 500,
+  metrics: 10,
+  sigma: 3,
+  persist: 3,
+  rho: 0,
+  cycle: 0,
+  shift: 2,
+  spike: 5,
+};
+
+export async function fetchAlarms(request: AlarmRequest): Promise<AlarmResponse> {
+  const isDefault = (Object.keys(DEFAULT_ALARMS) as (keyof AlarmRequest)[]).every(
+    (k) => request[k] === DEFAULT_ALARMS[k],
+  );
+  const r = isDefault
+    ? await apiFetch(url("/alarms"))
+    : await apiFetch(url("/alarms/check"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      });
+  if (!r.ok) throw new Error(`alarms ${r.status}`);
   return r.json();
 }

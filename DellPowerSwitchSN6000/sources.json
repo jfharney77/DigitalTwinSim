@@ -77,6 +77,34 @@
   ]
  },
  {
+  "url": "https://docs.nvidia.com/networking-ethernet-software/cumulus-linux/Layer-1-and-Switch-Ports/Quality-of-Service/",
+  "label": "NVIDIA Cumulus Linux — Quality of Service, PFC watchdog (enabled per interface; 100 ms polls, 3 intervals)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "watchdog polled every 100 ms, mitigates after 3 intervals, restores after 2",
+   "enabled per interface"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://github.com/sonic-net/SONiC/wiki/PFC-Watchdog-Design",
+  "label": "SONiC — PFC Watchdog design (drop and ignore pause; off by default)",
+  "publisher": "github.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "drop action discards queued and later packets and received pauses",
+   "detection disabled by default"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/blog/dell-technologies-world-2026-enterprise-ai-announcements-this-week/",
   "label": "Dell Technologies World 2026 announcements",
   "publisher": "dell.com",
@@ -118,6 +146,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/rdma_sigcomm2016.pdf",
+  "label": "Guo et al., RDMA over Commodity Ethernet at Scale, SIGCOMM 2016, section 4.3 (a NIC pause storm that stops a network, and the switch watchdog against it)",
+  "publisher": "microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "pause-storm spread order",
+   "switch watchdog discards the NIC's lossless packets"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
   ]
  },
  {

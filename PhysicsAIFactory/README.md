@@ -125,6 +125,28 @@ see corruption that lands before the all-reduce; the panel says so when
 `q = 0`. Every per-structure number is illustrative. Guided scenario:
 `soft-errors-denver`. Not done: the graded lab "Move the factory to Denver".
 
+## Spares (TI-083)
+
+By default the spare pool is unlimited, free and unpowered: a failed GPU is
+back after the restart. "Counted spares" (`resilience.spareGpus`, with
+`spareUnitGpus` for a 1, 4 or 8 GPU swap unit and `repairH`, default 24 h)
+makes each hardware failure, and each `fail-gpus` event, pull whole units for
+repair. A free unit takes its place at once; with none the job carries on with
+fewer GPUs until the repair lands. That is an assumption: a synchronous job may
+not be able to run at any GPU count. Every tick, online + in repair + free
+spares equals installed + spares. Spares add capex and, once the racks are in,
+idle power that counts against the facility budget. A soft-error crash is a
+restart and pulls nothing.
+
+The "How many spares" table (`backend/app/spares.py`) shows 0 to 4 spare
+units. "This run" is the engine's evenly spaced failures, which rarely
+overlap. The other columns are Poisson arithmetic (mean units in repair
+`n R / M`; 0.276 at the defaults, so short of a spare 24.2%, 3.2% and 0.3% of
+the time with 0, 1 and 2). At the default build over 480 h the cheapest token
+is at no spare if the job runs short, and at 3 spares if the job stops while
+short. The MTBF and repair time are estimates; no vendor spare ratio is
+claimed.
+
 ## What we don't model
 
 Parallelism strategy, network topology below one efficiency number,

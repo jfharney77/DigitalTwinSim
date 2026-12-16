@@ -5,15 +5,18 @@ from __future__ import annotations
 
 from typing import Literal
 
+from fastapi import Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, POWERON_INTRO, POWERON_INTRO_TITLE, WEATHER_NOTE
 from .catalog import CATALOG
+from .coldstart import HEATER_W, coldstart
 from .engine import simulate, weather_replay
 from .leveling import leveled, leveled_all
-from .models import (BoxAnatomy, CatalogCategory, PowerOnResponse, UseCase,
-                     WeatherResponse)
+from .models import (BoxAnatomy, CatalogCategory, ColdStartResponse,
+                     PowerOnResponse, UseCase, WeatherResponse)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -52,6 +55,18 @@ def get_weather(
     """The ``weather`` scenario: the hot step replayed with the installer's
     levers moved. Numbers only, so it takes no reading level."""
     return weather_replay(paint, orientation, wind)
+
+
+@app.get("/api/coldstart", response_model=ColdStartResponse)
+def get_coldstart(
+    leak: float = Query(0.0, ge=0, le=20),
+    ambient: float = Query(-40.0, ge=-40, le=0),
+    heater: int = Query(HEATER_W, ge=0, le=300),
+    level: int = Level,
+) -> ColdStartResponse:
+    """The ``coldstart`` scenario: the preheat with a leak from the warmed
+    mass to the shell, in W/K."""
+    return leveled(coldstart(leak, ambient, heater), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

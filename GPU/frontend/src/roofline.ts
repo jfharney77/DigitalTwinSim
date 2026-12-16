@@ -29,6 +29,8 @@ export interface RooflineInput {
   tilePoints?: RooflinePointLike[] | null;
   /** Per-token intensities for llm_decode's decode accounting. */
   tokenIntensities?: number[] | null;
+  /** TI-001: the host link's roof and the whole offload's intensity. */
+  link?: { bytesPerCycle: number; intensity: number } | null;
 }
 
 export interface Frame {
@@ -71,15 +73,26 @@ export function frame(input: RooflineInput): Frame {
   const xs = [input.intensity, scalarRidge];
   for (const p of input.tilePoints ?? []) xs.push(p.arithmeticIntensity);
   for (const v of input.tokenIntensities ?? []) xs.push(v);
+  if (input.link) {
+    // TI-001: both ends of the link's sloped roof and the offload's dot.
+    xs.push(input.link.intensity, input.scalarMacsPerCycle / input.link.bytesPerCycle);
+  }
   const positive = xs.filter((v) => v > 0 && Number.isFinite(v));
   const lo = Math.min(...positive);
   const hi = Math.max(...positive);
   const xMin = lo / 2;
-  const xMax = Math.max(4 * scalarRidge * input.maxMultiplier, 2 * hi);
+  const linkRidge = input.link
+    ? input.scalarMacsPerCycle / input.link.bytesPerCycle
+    : 0;
+  const xMax = Math.max(
+    4 * scalarRidge * input.maxMultiplier,
+    2 * linkRidge * input.maxMultiplier,
+    2 * hi,
+  );
   return {
     xMin,
     xMax,
-    yMin: input.bytesPerCycle * xMin,
+    yMin: (input.link?.bytesPerCycle ?? input.bytesPerCycle) * xMin,
     yMax: 2 * input.scalarMacsPerCycle * input.maxMultiplier,
   };
 }

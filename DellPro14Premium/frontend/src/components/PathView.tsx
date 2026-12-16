@@ -69,6 +69,7 @@ export function PathView({
   camera: tourCamera,
   regionLook,
   pathId,
+  driveLocked,
 }: {
   anatomy: LaptopAnatomy;
   active?: Set<string>;
@@ -82,6 +83,8 @@ export function PathView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // The management path in use at this step (an id in anatomy.paths).
   pathId?: string | null;
+  // Set by the encrypted-drive scenarios; marks the SSD with a padlock.
+  driveLocked?: boolean;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -247,6 +250,39 @@ export function PathView({
           </g>
         );
       })}
+      {driveLocked !== undefined &&
+        anatomy.regions
+          .filter((r) => r.kind === "storage")
+          .map((r) => (
+            <g
+              key={r.id}
+              className="drive-lock"
+              data-locked={driveLocked}
+              transform={`translate(${rx(r) + r.w / 2} ${ry(r) + r.h - 3})`}
+              pointerEvents="none"
+              stroke={driveLocked ? "#ffc266" : "#5fe0a0"}
+              strokeWidth={0.45}
+              fill="none"
+            >
+              <title>{driveLocked ? "Drive locked" : "Drive unlocked"}</title>
+              {/* An open shackle leaves its right leg out of the body. */}
+              <path
+                d={
+                  driveLocked
+                    ? "M -0.8 0 V -0.9 A 0.8 0.8 0 0 1 0.8 -0.9 V 0"
+                    : "M -0.8 0 V -1.4 A 0.8 0.8 0 0 1 0.8 -1.4 V -0.9"
+                }
+              />
+              <rect
+                x={-1.4}
+                y={0}
+                width={2.8}
+                height={2}
+                rx={0.3}
+                fill={driveLocked ? "#ffc266" : "none"}
+              />
+            </g>
+          ))}
       {path && pts.length > 1 && (
         <g className="mgmt-path" pointerEvents="none">
           <polyline

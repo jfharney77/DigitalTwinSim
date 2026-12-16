@@ -76,6 +76,12 @@ def test_pi_never_hunts_more_and_costs_no_more_fan_energy(g, mode):
         # costs 8 % more of a 2 W blower's energy (114 against 106 J).
         assert e1 <= 1.09 * e0
         assert trace[-1].fan_rpm_pct == base[-1].fan_rpm_pct
+    elif mode == "pi" and g.id == "dusty-after-two-years":
+        # TI-031: the dusty fan has further to climb, and the PI gets there
+        # in the burst instead of after it: 3.2 % more fan energy, no
+        # throttle seconds against 11, the same resting speed.
+        assert e1 <= 1.04 * e0
+        assert trace[-1].fan_rpm_pct == base[-1].fan_rpm_pct
     else:
         assert e1 <= 1.03 * e0 + 1e-9
     # On the 18-inch run the scheduled PI's path leaves the skin clamp on

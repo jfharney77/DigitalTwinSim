@@ -161,8 +161,8 @@ export function App() {
     setRunning(true);
     dwell.current = 0;
     const tick = () => {
-      // Linger on long stages (the checkpoint burst) so their real-world
-      // cost is visible.
+      // Linger on the stages with more dwell ticks (the checkpoint burst
+      // most). Screen time only; elapsedSeconds carries the seconds.
       if (dwell.current > 1) {
         dwell.current -= 1;
         return;

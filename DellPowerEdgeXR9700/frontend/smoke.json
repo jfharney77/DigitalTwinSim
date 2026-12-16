@@ -44,6 +44,18 @@
       "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
     },
     {
+      "hash": "#scenario=coldstart",
+      "name": "scenario-coldstart",
+      "svg": true,
+      "visible": [".coldstart-panel", ".coldstart-curve"],
+      "text": [
+        "A leak from the warmed parts to the shell",
+        "Preheat takes 17 min 55 s",
+        "The heater module switches on"
+      ],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

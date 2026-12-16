@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchReplace, fetchTour } from "./api";
+import {
+  BASELINE,
+  SWAP,
+  fetchAnatomy,
+  fetchReplace,
+  fetchScenarios,
+  fetchTour,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -13,7 +20,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ReplaceState, ChassisAnatomy, } from "./types";
+import type { ReplaceState, ChassisAnatomy, ScenarioInfo } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -43,16 +50,25 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #step=N, #phase=<name> and #scenario=<id> deep-links, alone or combined
+// (#scenario=test-by-swapping&step=7); they land on the default page.
+function hashParams(): URLSearchParams {
+  const h = window.location.hash.slice(1);
+  return /^(step|phase|scenario)=/.test(h) ? new URLSearchParams(h) : new URLSearchParams();
+}
+
+function scenarioFromHash(): string {
+  return hashParams().get("scenario") ?? BASELINE;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const params = hashParams();
+  const step = params.get("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = params.get("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -61,6 +77,14 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  // The guided tour narrates the replacement, whatever is selected.
+  const activeScenario = page === "tour" ? BASELINE : scenario;
+  // Which scenario the trace on screen belongs to; null until it arrives.
+  const [loaded, setLoaded] = useState<string | null>(null);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
@@ -69,7 +93,11 @@ export function App() {
     const onPage = want
       ? h.startsWith(`#${want}`)
       : !/^#(anatomy|components|usecases|tour)/.test(h);
-    if (!onPage) window.location.hash = want;
+    if (!onPage) {
+      // Coming back to the landing page keeps the chosen scenario in the URL.
+      window.location.hash =
+        !want && scenarioRef.current !== BASELINE ? `scenario=${scenarioRef.current}` : want;
+    }
     document.body.classList.add("dell-body");
   }, [page]);
 
@@ -91,9 +119,9 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep-link only on the first load of a scenario's
+  // trace — a reading-level refetch must not yank the cursor back.
+  const hashApplied = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<ReplaceState[]>([]);
@@ -110,20 +138,40 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchReplace()])
-      .then(([an, po]) => {
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchReplace(activeScenario), fetchScenarios()])
+      .then(([an, po, sc]) => {
+        if (stale) return;
+        setScenarios(sc);
+        setLoaded(activeScenario);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        setError(null);
+        if (hashApplied.current !== activeScenario) {
+          const first = hashApplied.current === null;
+          hashApplied.current = activeScenario;
           const s = initialStepFromHash(po.trace);
           if (s !== null) setCursor(s);
+          else if (!first) setCursor((c) => Math.min(c, po.trace.length - 1));
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => !stale && setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [level, activeScenario]);
+
+  const chooseScenario = useCallback(
+    (id: string) => {
+      stop();
+      setCursor(0);
+      setScenario(id);
+      window.history.replaceState(null, "", id === BASELINE ? "#" : `#scenario=${id}`);
+    },
+    [stop],
+  );
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -180,6 +228,7 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "poweron") setScenario(scenarioFromHash());
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -197,6 +246,8 @@ export function App() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
+
+  const swapping = loaded === SWAP;
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -334,6 +385,8 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   slotStates={state?.slotStates}
+                  sledTags={swapping ? state?.sledTags : undefined}
+                  sledInHand={swapping ? state?.sledInHand : undefined}
                 />
               )}
               {state && (
@@ -356,7 +409,9 @@ export function App() {
                 sled's mezzanine cards. The profile at the left of a lane
                 stays lit even when the bay beside it is empty, because the
                 slot holds it. When the sled in slot 3 faults its lane is
-                outlined in red, and the other three lanes do not change.
+                outlined in red{swapping
+                  ? ". The service tag drawn in a bay is the sled itself: it moves between bays while the profiles stay still."
+                  : ", and the other three lanes do not change."}{" "}
                 The tall strips are the I/O modules: the cards meet Fabrics
                 A and B directly, and Fabric C across the main distribution
                 board. Click a block to pin what it is; the full tour lives
@@ -366,6 +421,24 @@ export function App() {
           </div>
 
           <aside className="controls">
+            {scenarios.length > 1 && (
+              <section className="an-panel scenario-picker">
+                <h2>Scenario</h2>
+                <div className="btnrow">
+                  {scenarios.map((sc) => (
+                    <button
+                      key={sc.id}
+                      className={sc.id === scenario ? "active primary" : ""}
+                      aria-pressed={sc.id === scenario}
+                      onClick={() => chooseScenario(sc.id)}
+                    >
+                      {sc.title}
+                    </button>
+                  ))}
+                </div>
+                <p className="mini">{scenarios.find((sc) => sc.id === scenario)?.summary}</p>
+              </section>
+            )}
             <ReplaceControls
               speed={speed}
               running={running}

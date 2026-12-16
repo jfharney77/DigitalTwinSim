@@ -3,7 +3,15 @@ formulas the one idea rests on, pinned directly."""
 
 from __future__ import annotations
 
+import json
+import math
+import pathlib
+import re
+
 import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app as api
 
 from app.anatomy import ANATOMY
 from app.engine import (
@@ -18,6 +26,9 @@ from app.engine import (
     SWITCHES,
     arithmetic,
     burst_absorb_ms,
+    fill_time_ms,
+    max_senders,
+    plan_buffer,
     down_gbps,
     live_links,
     oversubscription,
@@ -222,3 +233,79 @@ def test_lit_regions_agree_with_the_switch_states():
 def test_elapsed_time_is_monotonic():
     ts = [s.elapsed_seconds for s in simulate()]
     assert ts == sorted(ts) and ts[0] == 0
+
+
+# --- the buffer planner (TI-059) ------------------------------------------
+
+def test_fill_time_matches_the_same_speed_incast():
+    assert fill_time_ms(275, 25, 32) == burst_absorb_ms(11, 25, 32)
+
+
+@pytest.mark.parametrize("ingress", [0, 24, 25])
+def test_ingress_at_or_below_egress_never_fills(ingress):
+    assert fill_time_ms(ingress, 25, 32) == math.inf
+
+
+@pytest.mark.parametrize("burst_ms", [0, 0.6, 1000])
+def test_a_matched_port_never_drops(burst_ms):
+    for servers, uplinks, receiver in ((1, 0, "server"), (4, 0, "uplink"), (0, 1, "uplink")):
+        plan = plan_buffer(servers, uplinks, receiver, burst_ms)
+        assert plan.fill_time_ms is None
+        assert plan.wanted_mb == plan.parked_mb == plan.dropped_mb == 0
+
+
+@pytest.mark.parametrize("servers, uplinks, fill, wanted, dropped", [
+    (11, 0, 1.02, 18.75, 0),
+    (0, 1, 3.41, 5.62, 0),
+    (0, 2, 1.46, 13.12, 0),
+    (11, 2, 0.57, 33.75, 1.75),
+])
+def test_the_four_mixes_into_one_server_port(servers, uplinks, fill, wanted, dropped):
+    plan = plan_buffer(servers, uplinks, "server", 0.6)
+    assert round(plan.fill_time_ms, 2) == fill
+    assert plan.wanted_mb == pytest.approx(wanted, abs=0.01)
+    assert plan.dropped_mb == dropped
+
+
+def test_one_fast_sender_drops_after_its_fill_time():
+    assert plan_buffer(0, 1, "server", 3.4).dropped_mb == 0
+    assert plan_buffer(0, 1, "server", 3.5).dropped_mb > 0
+
+
+def test_dropped_is_the_excess_over_the_buffer():
+    for receiver in ("server", "uplink"):
+        most_servers, most_uplinks = max_senders(receiver)
+        for servers in range(most_servers + 1):
+            for uplinks in range(most_uplinks + 1):
+                for t in (0.1, 0.6, 5.0):
+                    plan = plan_buffer(servers, uplinks, receiver, t)
+                    excess = plan.ingress_gbps - plan.egress_gbps
+                    assert plan.dropped_mb == pytest.approx(
+                        max(0, excess * t / 8 - 32), abs=0.006)
+                    assert plan.parked_mb + plan.dropped_mb == pytest.approx(
+                        plan.wanted_mb, abs=0.011)
+
+
+def test_buffer_route_serves_every_mix_the_switch_has_ports_for():
+    client = TestClient(api)
+    body = client.get("/api/buffer").json()
+    assert body["burstMs"] == 0.6
+    keys = {(p["receiver"], p["servers"], p["uplinks"]) for p in body["plans"]}
+    assert len(keys) == len(body["plans"]) == 12 * 4 + 13 * 3
+    assert ("server", 12, 0) not in keys and ("uplink", 0, 3) not in keys
+    assert [e["plan"]["fillTimeMs"] for e in body["examples"]] == [1.024, 3.413, 1.463, 0.569]
+    assert body["examples"][-1]["plan"]["droppedMb"] == 1.75
+    assert body["examples"][-1]["plan"]["outcome"] == "drops"
+    assert "ceiling" in body["notes"][0] and "not modelled" in body["notes"][1]
+    longer = client.get("/api/buffer?burst_ms=5").json()
+    assert longer["examples"][1]["plan"]["outcome"] == "drops"
+    assert client.get("/api/buffer?burst_ms=-1").status_code == 422
+
+
+def test_every_offered_burst_length_has_a_static_snapshot():
+    """The page's burst choices are what the hosted build can answer."""
+    root = pathlib.Path(__file__).resolve().parents[2] / "frontend"
+    params = json.loads((root / "static.json").read_text())["params"]
+    page = (root / "src" / "components" / "BufferPlanner.tsx").read_text()
+    offered = re.search(r"BURSTS_MS = \[([^\]]*)\]", page).group(1)
+    assert [v.strip() for v in offered.split(",")] == params["burst_ms"]

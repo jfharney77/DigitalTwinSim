@@ -8,10 +8,11 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, INTRO, INTRO_TITLE
 from .catalog import CATALOG
+from .chroma import CHROMA
 from .engine import frl_table, max_clock_8bit_mhz, mode_table, simulate, timing_table
 from .leveling import leveled, leveled_all
 from .linkfit import DP14_HBR3_GBPS
-from .models import CatalogCategory, LinkAnatomy, LinkResponse, UseCase
+from .models import CatalogCategory, ChromaResponse, LinkAnatomy, LinkResponse, UseCase
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -40,6 +41,11 @@ def get_link(level: int = Level) -> LinkResponse:
         ),
         level,
     )
+
+
+@app.get("/api/chroma", response_model=ChromaResponse)
+def get_chroma(level: int = Level) -> ChromaResponse:
+    return leveled(CHROMA, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

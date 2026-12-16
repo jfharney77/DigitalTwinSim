@@ -5,6 +5,7 @@ import type {
   DrainTable,
   FirstRunResponse,
   ScenarioInfo,
+  TwoNodeRow,
   UseCase,
 } from "./types";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -53,6 +54,12 @@ export async function fetchScenarios(): Promise<ScenarioInfo[]> {
 export async function fetchDrainTable(): Promise<DrainTable> {
   const r = await apiFetch(url("/drainline"));
   if (!r.ok) throw new Error(`drainline ${r.status}`);
+  return r.json();
+}
+
+export async function fetchTwoNodeTable(): Promise<{ rows: TwoNodeRow[] }> {
+  const r = await apiFetch(url("/twonode"));
+  if (!r.ok) throw new Error(`twonode ${r.status}`);
   return r.json();
 }
 

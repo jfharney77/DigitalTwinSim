@@ -8,6 +8,12 @@ scripts/dev.sh DellProP27Conferencing        # backend :8118, frontend :5291
 
 Trace endpoint: `GET /api/desk` (ten steps, eight phases: `off`, `plug`, `enumerate`, `join`, `shutter`, `kvm`, `return`, `end`). Tour signature step: `call-follows-the-switch`.
 
+## The laptop's network (TI-018)
+
+`GET /api/desk` assumes the laptop also has Wi-Fi, so the switch costs the call its three devices and the call stays up. `GET /api/desk?scenario=wired-only` (listed by `GET /api/scenarios`, `#scenario=wired-only` in the UI) plays the same desk with the monitor's Ethernet port as the laptop's only network: twelve steps, the call drops at the switch ("network left with the hub"), and after switching back it takes an address, a reconnect or rejoin, and a reselection. Each scenario step adds `laptopNetwork`, `networkPath` and `callState`; the answer carries a two-row comparison of both settings. The default answer carries none of these.
+
+Dell's guide (re-read on 2026-12-12 from the same mirror) says the RJ45 port needs a USB cable from a computer to the monitor. That the port follows the selected upstream remains the twin's reading. No reconnect or hold time is quoted for any calling application, the order of adapter, address and rejoin is the usual one, all timings are illustrative, and that the call survives the move to Wi-Fi is an assumption the page states. MAC address pass-through, which the guide describes and ties to BIOS and operating system, is not modelled.
+
 ## Invariants (all in `backend/tests/`)
 
 - Every enumerated device's host equals `usbHost`, on every step. The camera, microphones, speakers and Ethernet port are all present on one computer or on none; `devicesSplit` is 0 throughout (`test_every_device_is_on_the_usb_host_and_none_is_ever_split`).
@@ -19,6 +25,7 @@ Trace endpoint: `GET /api/desk` (ten steps, eight phases: `off`, `plug`, `enumer
 - `pdWattsToLaptop <= 90`, and is 0 when the laptop is unplugged. Power delivery does not change at the switch.
 - Downstream draw never exceeds the ports' published ceilings (34 W). The engine refuses any step past a published ceiling.
 - On the map, every conferencing device has exactly one neighbour (the hub), the hub's only way to a computer is the switch, and power delivery is wired to the USB-C port and the power supply only.
+- In `wired-only`, whenever `usbHost` is not the laptop there is no network and no active call, and a call is never up without a network (`test_network.py`).
 - The default trace is pinned by digest (`test_trace_pin.py`).
 - Every catalog option names the document its facts were read from.
 

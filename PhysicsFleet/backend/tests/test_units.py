@@ -52,7 +52,7 @@ SPEC = TwinUnits(
         ("t + (2 if automated else 14)", 2, "day"),
         ("t + (2 if automated else 14)", 14, "day"),
         # ``repair_d = 1`` (one day) meets the clock on the next line.
-        ("repairs_due += [t + repair_d]", 1, "day"),
+        ("repairs_due += [(site, t + repair_d)]", 1, "day"),
         ("total_min = (t + 1)", 1, "day"),
         ("outage_min += 120.0", 120.0, "min"),
         ("outage_min += 60.0", 60.0, "min"),

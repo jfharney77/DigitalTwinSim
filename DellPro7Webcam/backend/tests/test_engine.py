@@ -128,8 +128,10 @@ def test_gain_and_hdr_add_no_photons():
 
 
 def test_the_first_half_is_the_same_call_in_every_scenario():
-    base = [s.model_dump() for s in TRACES["sunset-2160p60"][:30]]
+    """Per anti-flicker setting, which is on or off for the whole call."""
     for name, trace in TRACES.items():
+        ref = "sunset-50hz" if SCENARIOS[name].anti_flicker == "50" else "sunset-2160p60"
+        base = [s.model_dump() for s in TRACES[ref][:30]]
         mine = [s.model_dump() for s in trace[:30]]
         assert [(m["snr"], m["mode"]) for m in mine] == [(b["snr"], b["mode"]) for b in base], name
 

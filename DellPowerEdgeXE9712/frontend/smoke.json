@@ -25,6 +25,27 @@
       }
     },
     {
+      "hash": "",
+      "name": "poweron-feeds",
+      "svg": true,
+      "visible": [
+        ".feeds-panel",
+        ".feeds-preview .feeds-shelf.lost",
+        ".feeds-table"
+      ],
+      "text": [
+        "A side",
+        "B side",
+        "Feed A lost. 132 kW usable",
+        "Nothing to shed."
+      ],
+      "play": {
+        "click": "button:text-is('One supply')",
+        "watch": ".feeds-verdict",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=coolant",
       "name": "poweron-phase-coolant",
       "svg": true,

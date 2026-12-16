@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   ConsoleAnatomy,
   BaselineResponse,
+  Canary,
+  CanaryRequest,
   Plan,
   PlanRequest,
   Staleness,
@@ -72,5 +74,16 @@ export async function fetchStaleness(req: StalenessRequest): Promise<Staleness> 
     body: JSON.stringify(req),
   });
   if (!r.ok) throw new Error(`staleness ${r.status}`);
+  return r.json();
+}
+
+// What a canary can catch. A POST for the same reason as the two above.
+export async function fetchCanary(req: CanaryRequest): Promise<Canary> {
+  const r = await apiFetch(`${BASE}/canary`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!r.ok) throw new Error(`canary ${r.status}`);
   return r.json();
 }

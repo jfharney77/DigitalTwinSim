@@ -20,6 +20,7 @@ from .models import (
     UseCase,
 )
 from . import restore as restore_model
+from .scenario_flood import SNAPSHOT_FLOOD, simulate_snapshot_flood
 from .scenario_intermittent import INTERMITTENT, intermittent_panel, intermittent_tables
 from .scenarios import BASELINE, SCENARIOS, SLOW_START, restore_panel, simulate_scenario
 from .tour import TOUR_RESPONSE
@@ -41,6 +42,7 @@ def get_anatomy(level: int = Level) -> DetectAnatomy:
 def get_detect(
     level: int = Level,
     scenario: str = Query(BASELINE),
+    locked: bool = Query(False),
 ) -> DetectResponse:
     # ?scenario= selects a failure trace; without it this is the original
     # incident, unchanged. GET /api/scenarios lists the ids.
@@ -48,6 +50,11 @@ def get_detect(
         trace = simulate_scenario(scenario)
     except KeyError:
         raise HTTPException(404, f"unknown scenario {scenario!r}") from None
+    # ?locked=true is snapshot-flood's second branch; other scenarios ignore it.
+    lock = None
+    if scenario == SNAPSHOT_FLOOD:
+        lock = locked
+        trace = simulate_snapshot_flood(locked)
     # slow-start runs the "posterior" verdict model (DCI-153) and carries the
     # restore-point panel; every other scenario is the "fixed" model and its
     # answer is unchanged.
@@ -58,7 +65,8 @@ def get_detect(
     viz = VIZ_INTERMITTENT if scenario == INTERMITTENT else VIZ
     return leveled(
         DetectResponse(
-            trace=trace, scenario=scenario, viz=viz, restore=panel, intermittent=scans
+            trace=trace, scenario=scenario, viz=viz, restore=panel, intermittent=scans,
+            locked=lock,
         ),
         level,
     )

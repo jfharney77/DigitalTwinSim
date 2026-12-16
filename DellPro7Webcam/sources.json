@@ -31,5 +31,19 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://cdn.iceshop.nl/objects/mmo_148400045_1783011706_5326_3731819.pdf",
+  "label": "Dell Pro 7 Webcam 4K WB726 User's Guide, Rev. A00, April 2026 (reseller's copy)",
+  "publisher": "cdn.iceshop.nl",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "DDPM > Color and Image has an Anti Flicker toggle and a 50Hz / 60Hz choice, for flickering from LED or fluorescent light",
+   "Not stated: the setting's default, mains-frequency detection, any effect on exposure"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
  }
 ]

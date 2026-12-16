@@ -463,11 +463,13 @@ ANATOMY = ServerAnatomy(
                 L(
                     standard=(
                         "The power supply bank: six hot-swappable 2,800 W Titanium "
-                        "supplies where an ordinary server carries two, feeding on "
-                        "the order of 11 kW at full load (illustrative). The count buys redundancy as well as "
-                        "capacity — supplies can fail or be swapped with the box "
-                        "under load. One 6U server drawing what a whole rack of "
-                        "ordinary servers draws is the arithmetic behind every "
+                        "supplies where an ordinary server carries two, for a box "
+                        "that draws on the order of 11 kW at full load "
+                        "(illustrative). One supply can be spare or swapped under "
+                        "load. A whole feed of three cannot be: three give 8.4 kW, "
+                        "so Dell's 3+3 mode runs with reduced GPU performance "
+                        "after that loss. One 6U server drawing what a whole rack "
+                        "of ordinary servers draws is the arithmetic behind every "
                         "AI-datacenter power story."
                     ),
                     novice=(
@@ -475,10 +477,11 @@ ANATOMY = ServerAnatomy(
                         "electricity from the building into the kind the server uses. "
                         "An ordinary server has two. This one has six, each rated at "
                         "2,800 watts and at Titanium, the top efficiency grade. "
-                        "Together they feed something like 11 kilowatts when the server "
-                        "is working flat out, an illustrative figure. Having six gives "
-                        "spare capacity as well as enough power, so a supply can fail, "
-                        "or be pulled out and replaced, while the server is busy. One "
+                        "The server draws something like 11 kilowatts when it is "
+                        "working flat out, an illustrative figure. One supply can "
+                        "fail, or be pulled out and replaced, while the server is "
+                        "busy. Three at once is different: the three left give only "
+                        "8.4 kilowatts, so the server runs at reduced speed. One "
                         "server six rack units tall uses about as much electricity as a "
                         "whole rack of ordinary servers. That piece of arithmetic sits "
                         "behind every news story about how much power AI data centers "
@@ -486,9 +489,9 @@ ANATOMY = ServerAnatomy(
                     ),
                     expert=(
                         "Six hot-swap 2,800 W Titanium supplies against the usual two, "
-                        "feeding on the order of 11 kW at full load (illustrative). "
-                        "Capacity plus redundancy under load. One 6U box draws what a "
-                        "rack of ordinary servers draws."
+                        "for ~11 kW at full load (illustrative). 5+1 keeps full "
+                        "performance; 3+3 is reduced, since three give 8.4 kW. One "
+                        "6U box draws what a rack of ordinary servers draws."
                     ),
                 )
             ),

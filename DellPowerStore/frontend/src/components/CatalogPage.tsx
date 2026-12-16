@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchAnatomy, fetchCatalog } from "../api";
 import { useLevel } from "../level";
 import { ChassisView } from "./ChassisView";
+import { ResiliencyPlanner } from "./ResiliencyPlanner";
 import type { CatalogCategory, ChassisAnatomy } from "../types";
 
 // The build-to-order menu: every category is a physical slot in the enclosure
@@ -66,6 +67,7 @@ export function CatalogPage() {
                 </article>
               ))}
             </div>
+            {cat.id === "drive-tolerance" && <ResiliencyPlanner />}
           </section>
         ))}
       </div>

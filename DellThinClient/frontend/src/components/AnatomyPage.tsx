@@ -36,6 +36,7 @@ export const KIND_LABEL: Record<RegionKind, string> = {
   desktop: "virtual desktop",
   host: "host servers",
   userdata: "profile and files",
+  cloud: "meeting service",
 };
 
 // Swatches for the legend: the shared palette, by kind family, as in StackView.
@@ -54,6 +55,7 @@ export const KIND_SWATCH = kindSwatches<RegionKind>([
   "desktop",
   "host",
   "userdata",
+  "cloud",
 ]);
 
 export function AnatomyPage() {

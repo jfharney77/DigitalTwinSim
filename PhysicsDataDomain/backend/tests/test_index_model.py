@@ -15,6 +15,7 @@ from app.index_model import (
     miss_rate_finite,
     miss_rate_inf,
     miss_rate_single,
+    restore_ceiling,
     segment_miss_rate,
 )
 from twinkit.testing import assert_engine_is_pure
@@ -239,3 +240,36 @@ def test_ceilings_pick_the_lowest_and_name_it():
         reads_per_chunk=0.01, seq_write_bytes_per_s=1e9,
         novel_physical_per_logical=0.5, cpu_bytes_per_s=5e9, **kw)
     assert disk == pytest.approx(819.2e6) and limit == "disk" and rate == disk
+
+
+# --- Restore (TI-091) --------------------------------------------------------
+
+#: A DD3410 as estimated: 12 drives, 10 ms a seek, 200 MB/s, 4 MiB containers.
+DD3410 = dict(
+    chunk_bytes=8192.0, container_bytes=4 * 1024 * 1024, data_drives=12,
+    random_iops=100.0, seq_read_bytes_per_s=200e6, cpu_bytes_per_s=20.7e12 / 3600,
+)
+
+
+def test_restore_matches_the_hand_calculation():
+    # 870 chunks a container (512 x 1.7) on the first full.
+    loads, per_load, disk, rate = restore_ceiling(1 / 870.4, **DD3410)
+    assert loads == pytest.approx(12 / (0.010 + 4 * 1024 * 1024 / 200e6))
+    assert loads == pytest.approx(387, abs=1)
+    assert per_load == pytest.approx(870.4 * 8192)
+    assert rate == disk == pytest.approx(2.76e9, rel=0.01)
+
+
+def test_restore_halves_when_each_load_returns_half_as_much():
+    fresh = restore_ceiling(1 / 800, **DD3410)[3]
+    assert restore_ceiling(1 / 400, **DD3410)[3] == pytest.approx(fresh / 2)
+
+
+def test_restore_is_capped_by_the_appliance():
+    many = {**DD3410, "data_drives": 1000}
+    _loads, _per, disk, rate = restore_ceiling(1 / 870, **many)
+    assert disk > rate == many["cpu_bytes_per_s"]
+
+
+def test_restore_of_nothing_has_no_disk_ceiling():
+    assert restore_ceiling(0.0, **DD3410)[2] is None

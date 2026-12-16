@@ -522,3 +522,107 @@ class SwingResponse(CamelModel):
     samples: list[SwingSample]
     provenance: list[SwingProvenance]
     limits: list[str]
+
+
+# --- A short on the DC bus (TI-044) ------------------------------------------
+
+
+class FaultSample(CamelModel):
+    t: float
+    current_amps: float
+    stiff_bus_amps: float
+    bus_volts: float
+    row_volts: float
+
+
+class FaultDevice(CamelModel):
+    """One branch device clearing on its own, with nothing above it."""
+
+    id: str
+    label: str
+    trip_seconds: float
+    peak_amps: float
+    amps_at_trip: float
+    let_through: float
+    bus_volts: float
+    row_volts: float
+    estimate: bool
+    note: str
+
+
+class FaultRowDevice(CamelModel):
+    id: str
+    label: str
+    trip_seconds: float
+
+
+class FaultSelectivity(CamelModel):
+    device: str
+    row: str
+    selective: bool
+
+
+class FaultOutcome(CamelModel):
+    """A branch device, a row device and the neighbours' hold-up, together."""
+
+    device: str
+    row: str
+    ride_ms: float
+    clear_seconds: float
+    cleared_by: Literal["branch", "row"]
+    selective: bool
+    peak_amps: float
+    let_through: float
+    bus_volts: float
+    row_volts: float
+    below_minimum_ms: float
+    racks_down: int
+    summary: str
+
+
+class FaultConstant(CamelModel):
+    label: str
+    value: float
+    unit: str
+    estimate: bool
+    source: str
+
+
+class FaultProvenance(CamelModel):
+    basis: Literal["nvidia", "computed", "illustrative"]
+    title: str
+    text: str
+
+
+class FaultResponse(CamelModel):
+    device: str
+    row: str
+    ride_ms: float
+    inductance_uh: float
+    inductance_choices_uh: list[float]
+    ride_choices_ms: list[float]
+    bus_volts: int
+    min_volts: float
+    slope_amps_per_us: float
+    cf_slope_amps_per_us: float
+    cf_bus_volts: int
+    prospective_amps: float
+    peak_amps: float
+    peak_seconds: float
+    bus_empty_seconds: float
+    stored_joules: float
+    neighbour_racks: int
+    samples: list[FaultSample]
+    devices: list[FaultDevice]
+    row_devices: list[FaultRowDevice]
+    selectivity: list[FaultSelectivity]
+    outcomes: list[FaultOutcome]
+    selected: FaultOutcome
+    constants: list[FaultConstant]
+    intro_title: str
+    intro: str
+    caption_current: str
+    caption_voltage: str
+    selectivity_note: str
+    provenance: list[FaultProvenance]
+    limits: list[str]

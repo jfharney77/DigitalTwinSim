@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchBandwidth, fetchScenarios, fetchTour } from "./api";
+import { fetchAnatomy, fetchBandwidth, fetchIngest, fetchScenarios, fetchTour } from "./api";
 import { LedgerPanel } from "./components/LedgerPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
@@ -14,7 +14,16 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { BandwidthResponse, BandwidthState, ScenarioInfo, ServerAnatomy } from "./types";
+import type {
+  BandwidthResponse,
+  BandwidthState,
+  IngestResponse,
+  IngestState,
+  ReplicaNetwork,
+  ScenarioInfo,
+  ServerAnatomy,
+} from "./types";
+import { IngestCounters, IngestPanel } from "./components/IngestPanel";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -45,6 +54,18 @@ function tourStepFromHash(): string | null {
 }
 
 const DEFAULT_SCENARIO = "local-rebuild";
+const INGEST_SCENARIO = "ingest";
+
+// The write path's two controls, from #scenario=ingest&copies=3&network=separate.
+function copiesFromHash(): number {
+  return /[#&]copies=3(&|$)/.test(window.location.hash) ? 3 : 2;
+}
+function networkFromHash(): ReplicaNetwork {
+  return /[#&]network=separate(&|$)/.test(window.location.hash) ? "separate" : "shared";
+}
+function ingestHash(copies: number, network: ReplicaNetwork): string {
+  return `#scenario=${INGEST_SCENARIO}&copies=${copies}&network=${network}`;
+}
 
 // #scenario=<id>, optionally followed by &step=N or &phase=<name>.
 function scenarioFromHash(): string | null {
@@ -56,7 +77,9 @@ function scenarioFromHash(): string | null {
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash.replace(/^#scenario=[a-z0-9-]+&/i, "#");
+  const h = window.location.hash
+    .replace(/^#scenario=[a-z0-9-]+&/i, "#")
+    .replace(/(copies|network)=[a-z0-9]+&/gi, "");
   const step = h.match(/^#step=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
   const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
@@ -83,20 +106,27 @@ export function App() {
   }, [page]);
 
   const [anatomy, setAnatomy] = useState<ServerAnatomy | null>(null);
-  const [trace, setTrace] = useState<BandwidthState[]>([]);
-  const [ledger, setLedger] = useState<BandwidthResponse | null>(null);
+  const [response, setResponse] = useState<BandwidthResponse | IngestResponse | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [viz, setViz] = useState<Viz | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [copies, setCopies] = useState<number>(copiesFromHash);
+  const [network, setNetwork] = useState<ReplicaNetwork>(networkFromHash);
   const level = useLevel();
+  // The tour narrates the read trace, so it never plays the write path's.
+  const wanted = page === "tour" && scenario === INGEST_SCENARIO ? null : scenario;
+  // What was loaded decides what is drawn: a request in flight keeps the old one.
+  const ingest = response && "kind" in response ? response : null;
+  const ledger = response && !("kind" in response) ? response : null;
+  const trace: (BandwidthState | IngestState)[] = response?.trace ?? [];
+  const viz: Viz | null = response?.viz ?? null;
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -105,7 +135,7 @@ export function App() {
   const hashApplied = useRef(false);
   const speedRef = useRef(speed);
   speedRef.current = speed;
-  const traceRef = useRef<BandwidthState[]>([]);
+  const traceRef = useRef<(BandwidthState | IngestState)[]>([]);
   traceRef.current = trace;
 
   const stop = useCallback(() => {
@@ -120,15 +150,17 @@ export function App() {
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
     let current = true; // a slower, older answer must not overwrite a newer one
-    Promise.all([fetchAnatomy(), fetchBandwidth(scenario), fetchScenarios()])
+    const answer: Promise<BandwidthResponse | IngestResponse> =
+      wanted === INGEST_SCENARIO ? fetchIngest(copies, network) : fetchBandwidth(wanted);
+    Promise.all([fetchAnatomy(), answer, fetchScenarios()])
       .then(([an, po, sc]) => {
         if (!current) return;
         setScenarios(sc);
-        setLedger(po);
+        setResponse(po);
         setError(null);
         setAnatomy(an);
-        setTrace(po.trace);
-        setViz(po.viz ?? null);
+        // The write path is shorter than the read trace.
+        setCursor((c) => Math.min(c, po.trace.length - 1));
         if (!hashApplied.current) {
           hashApplied.current = true;
           const s = initialStepFromHash(po.trace);
@@ -139,7 +171,7 @@ export function App() {
     return () => {
       current = false;
     };
-  }, [level, scenario]);
+  }, [level, wanted, copies, network]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -196,7 +228,11 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
-      if (pageFromHash() === "bandwidth") setScenario(scenarioFromHash());
+      if (pageFromHash() === "bandwidth") {
+        setScenario(scenarioFromHash());
+        setCopies(copiesFromHash());
+        setNetwork(networkFromHash());
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -214,6 +250,16 @@ export function App() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
+
+  const readState = state && "driveSideGbps" in state ? state : null;
+  const writeState = state && "clientWriteGbps" in state ? state : null;
+
+  const chooseWrite = (c: number, n: ReplicaNetwork) => {
+    stop();
+    setCopies(c);
+    setNetwork(n);
+    window.history.replaceState(null, "", ingestHash(c, n));
+  };
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -306,11 +352,11 @@ export function App() {
               )}
               aside={
                 <>
-                  {state && (
+                  {readState && (
                     <p className="tour-trace">
-                      Trace: <strong>{state.label}</strong> · drives could read{" "}
-                      {state.driveSideGbps} GB/s · on the wire {state.wireGbps} GB/s ·
-                      ratio {state.driveToWireRatio.toFixed(2)}
+                      Trace: <strong>{readState.label}</strong> · drives could read{" "}
+                      {readState.driveSideGbps} GB/s · on the wire {readState.wireGbps} GB/s ·
+                      ratio {readState.driveToWireRatio.toFixed(2)}
                     </p>
                   )}
                   {selectedRegion && (
@@ -329,8 +375,8 @@ export function App() {
       {page === "bandwidth" && (
         <>
           <div className="an-hero">
-            <h2>{ledger?.introTitle ?? ""}</h2>
-            <p>{ledger?.intro ?? ""}</p>
+            <h2>{response?.introTitle ?? ""}</h2>
+            <p>{response?.intro ?? ""}</p>
             <button
               className="primary poweron-tour-link"
               onClick={() => setPage("tour")}
@@ -348,6 +394,7 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   failed={new Set(state?.failedRegions ?? [])}
+                  flows={writeState ?? undefined}
                 />
               )}
               {scenarios.length > 1 && (
@@ -366,7 +413,11 @@ export function App() {
                           window.history.replaceState(
                             null,
                             "",
-                            id ? `#scenario=${id}` : window.location.pathname,
+                            id === INGEST_SCENARIO
+                              ? ingestHash(copies, network)
+                              : id
+                                ? `#scenario=${id}`
+                                : window.location.pathname,
                           );
                         }}
                       >
@@ -376,12 +427,41 @@ export function App() {
                   })}
                 </div>
               )}
+              {scenario === INGEST_SCENARIO && (
+                <div className="write-controls">
+                  <div className="scenario-picker" role="group" aria-label="Copies kept">
+                    {[2, 3].map((c) => (
+                      <button
+                        key={c}
+                        className={copies === c ? "active" : ""}
+                        aria-pressed={copies === c}
+                        onClick={() => chooseWrite(c, network)}
+                      >
+                        {c} copies
+                      </button>
+                    ))}
+                  </div>
+                  <div className="scenario-picker" role="group" aria-label="Replica network">
+                    {(["shared", "separate"] as const).map((n) => (
+                      <button
+                        key={n}
+                        className={network === n ? "active" : ""}
+                        aria-pressed={network === n}
+                        onClick={() => chooseWrite(copies, n)}
+                      >
+                        {n === "shared" ? "One shared network" : "Separate replica network"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
-              {ledger && <LedgerPanel ledger={ledger} state={state} />}
+              {ledger && <LedgerPanel ledger={ledger} state={readState} />}
+              {ingest && <IngestPanel ingest={ingest} state={writeState} />}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -393,7 +473,7 @@ export function App() {
               />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step; a
-                dashed outline is the failed drive. The dashed lines from the
+                dashed outline is the failed drive.{ingest && " The arrows on the network cards are data going into the server (down) and out of it (up)."} The dashed lines from the
                 drives to the processors are a question, not wiring: see the
                 lane count below the map. Click a block to pin what it is.
               </div>
@@ -411,12 +491,17 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              longest={ingest ? "The full wire" : undefined}
             />
-            <BandwidthCounters
-              state={state}
-              stepIndex={cursor}
-              stepCount={trace.length}
-            />
+            {ingest ? (
+              <IngestCounters state={writeState} stepIndex={cursor} stepCount={trace.length} />
+            ) : (
+              <BandwidthCounters
+                state={readState}
+                stepIndex={cursor}
+                stepCount={trace.length}
+              />
+            )}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

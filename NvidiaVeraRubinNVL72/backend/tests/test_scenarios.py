@@ -206,7 +206,7 @@ def test_the_endpoint_serves_the_scenario_lists_it_and_404s_an_unknown_id():
     client = TestClient(app)
     assert [s["id"] for s in client.get("/api/scenarios").json()] == [
         s.id for s in SCENARIOS
-    ] == ["assemble", SCENARIO_ID]
+    ] == ["assemble", SCENARIO_ID, "midplane-fault"]
     body = client.get(f"/api/assemble?scenario={SCENARIO_ID}").json()
     assert body["scenario"]["id"] == SCENARIO_ID
     assert [s["phase"] for s in body["trace"]] == PHASE_ORDER

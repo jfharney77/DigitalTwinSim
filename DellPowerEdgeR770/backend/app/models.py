@@ -150,6 +150,65 @@ class PowerOnResponse(CamelModel):
     intro: str = ""
 
 
+# Repair traces (app/scenarios.py): a failed board is swapped. A separate
+# phase list and state, so the power-on trace carries no new field.
+RepairPhase = Literal[
+    "fault",         # a board has failed
+    "standby-only",  # AC present, main rails off, the server cannot run
+    "pull",          # AC removed, the failed board comes out
+    "fit",           # the replacement goes in, still unpowered
+    "scm",           # AC back: iDRAC10 boots on the DC-SCM
+    "verify",        # host firmware is verified before the host gets power
+    "inventory",     # iDRAC10 identifies the modules
+    "restore",       # Easy Restore prompts (DC-SCM replacement only)
+    "os",            # operating system back
+]
+
+# Where an item is after the repair.
+StaysWith = Literal[
+    "server",     # still there, nothing to do
+    "restored",   # comes back from the backup flash when Easy Restore is run
+    "old-board",  # goes out with the board that was removed
+    "unknown",    # nothing this twin read says
+]
+
+
+class Carried(CamelModel):
+    """One thing an operator cares about, and where it is after the repair."""
+
+    item: str
+    stays_with: StaysWith
+    basis: Literal["sourced", "unknown"]
+    note: str
+    source: str | None = None  # the URL, for every sourced row
+    source_label: str | None = None
+
+
+class RepairState(PowerOnState):
+    """A step of a repair: the power-on fields plus the parts in motion."""
+
+    phase: RepairPhase
+    ac_present: bool
+    failed_regions: list[str] = Field(default_factory=list)
+    removed_regions: list[str] = Field(default_factory=list)
+    fitted_regions: list[str] = Field(default_factory=list)
+    carried: list[Carried]
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
+
+
+class RepairResponse(CamelModel):
+    scenario: str
+    trace: list[RepairState]
+    viz: Viz | None = None
+    intro_title: str = ""
+    intro: str = ""
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

@@ -68,7 +68,13 @@ export type OnboardPhase =
   // failure scenarios only
   | "quarantine"
   | "replace"
-  | "recovered";
+  | "recovered"
+  // voucher-missing only
+  | "looking"
+  | "waiting"
+  | "registered"
+  | "proving"
+  | "claimed";
 
 export interface OnboardState {
   step: number;
@@ -87,6 +93,17 @@ export interface OnboardState {
   failedEndpoints?: string[];
   deployedTo?: string[];
   recoveryActions?: number;
+  // Present only on the voucher-missing trace (backend VoucherState).
+  waitingEndpoints?: string[];
+  centralActions?: number;
+  waitingSeconds?: number;
+}
+
+export interface ComparisonRow {
+  case: string;
+  wrong: string;
+  acts: string;
+  goesBack: string;
 }
 
 export interface ScenarioInfo {
@@ -103,6 +120,9 @@ export interface OnboardResponse {
   scenario?: ScenarioInfo;
   trace: OnboardState[];
   viz?: Viz | null;
+  // Scenario-only map blocks and the two-failure comparison.
+  extraRegions?: PlatformRegion[];
+  comparison?: ComparisonRow[];
 }
 
 export interface CatalogOption {

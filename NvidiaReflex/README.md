@@ -54,6 +54,32 @@ what a safety margin on the sleep costs in latency and in idle GPU
 strip draws the chosen setting and Reflex off as two lanes on one axis; pick
 the setting in the "Same click, other settings" table.
 
+## The display ceiling (`#scenario=refresh-ceiling`, TI-030)
+
+A GPU fast enough to fill a 240 Hz G-SYNC display with V-SYNC on: CPU span
+3 ms, GPU 3 ms. The frame loop is run with `max(gpu, period)` as the time
+between frames being taken (`backend/app/ceiling.py`).
+
+| Lane | Frames a second | Back pressure + queue | Click to photons |
+|---|---|---|---|
+| V-SYNC on, Reflex off | 240 | 1.17 + 4.17 ms | 18.42 ms |
+| V-SYNC on, Reflex with its cap | 224 | 0 | 12.73 ms |
+| V-SYNC off, Reflex on (tears) | 333.3 | 0 | 12.0 ms |
+
+Unlike the default trace, Reflex lowers the frame rate here. The page also
+carries a table for 144, 165, 240 and 360 Hz and links the G-SYNC twin's cap
+lab. At 360 Hz this machine never fills the display, so the cap costs frames
+and saves nothing.
+
+- **Sourced** (NVIDIA's system latency guide, 2020): with G-SYNC, V-SYNC plus
+  Reflex caps the frame rate below the refresh rate and prevents V-SYNC back
+  pressure; running uncapped with Reflex is slightly lower in latency.
+- **Estimate**: the cap itself, `r - r*r/3600` rounded (138, 157, 224, 324).
+  It is a community formula; NVIDIA publishes none.
+- **Illustrative and the twin's model**: every stage time, and one frame
+  waiting for the display, placed ahead of the GPU. A deeper swap chain would
+  make the saving larger.
+
 ## The model: intervals, not a sum
 
 - Each stage has a duration and a span `(start, end)` in milliseconds since

@@ -103,6 +103,12 @@ CPU_WANTED_W = Constant(12.0, "W", "illustrative workload", True)
 PLATFORM_W = Constant(3.0, "W", "illustrative", True)
 
 
+#: Clear sun arriving square-on to a surface, for the tilt control. The trace's
+#: 500 W/m² as held is this sun met at 60 degrees, or a sun half as strong met
+#: square-on; the engine cannot tell the two apart.
+DIRECT_SUN_WM2 = Constant(1000.0, "W/m²", "estimate; clear-sky direct irradiance, to be settled by a pyranometer on the day", True)
+
+
 def box_area_m2() -> float:
     """All six faces of the box."""
     d, w, h = DEPTH_M.value, WIDTH_M.value, HEIGHT_M.value

@@ -293,6 +293,32 @@ in a thousand is m · ln 1000, rounded up to whole frames.
 - The tour gained a beat at the `steady` step, `ping-is-the-mean`: "Ping is
   the mean, the buffer pays for the tail".
 
+## The month's data against a cap (TI-073)
+
+`backend/app/datacap.py` (pure) turns each stream rung into gigabytes:
+`bitrate * 3600 / 8 / 1e9` an hour, times the hours played.
+
+| Rung | Bitrate (illustrative) | GB an hour | 100 hours |
+|---|---|---|---|
+| 4K at 120 fps | 42 Mbit/s | 18.9 | 1,890 GB |
+| 1080p at 120 fps | 18 Mbit/s | 8.1 | 810 GB |
+| 720p at 60 fps | 12 Mbit/s | 5.4 | 540 GB |
+
+- `GET /api/datacap?hours=100&capGb=1200&otherGb=0&level=` serves the rows,
+  the best rung that fits the cap (`binding`, null if none does) and the
+  hour each rung reaches it. 4K on a 1,200 GB cap runs out after 63.49 hours.
+- The panel under the telemetry on the stream page has hours and cap sliders
+  and an other-household-use input. It fetches the default answer and
+  recomputes in the browser (`frontend/src/datacap.ts`), so the sliders also
+  work on the hosted site. `GET /api/stream` is unchanged.
+- **NVIDIA's:** the 45 Mbit/s connection for 4K at 120 fps (20.25 GB an hour
+  if the stream used all of it) and 15 Mbit/s for 720p at 60 fps; 100 hours a
+  month with up to 15 rolled over (FAQ; both pages re-read with a fetch tool
+  on 2026-12-12. The memberships page's readable text did not mention the
+  allowance).
+- **Estimates:** the three bitrates. A real encoder's rate varies with the
+  game. The 1,200 GB cap is only a default input and names no provider.
+
 ## Cross-references
 
 - `DellProPrecision7R1/` and `DellThinClient/` — the same bargain (only

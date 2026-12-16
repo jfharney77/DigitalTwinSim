@@ -82,7 +82,9 @@ export function FirstRunControls({
         {phaseLabel}
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        {current && current.id !== "node-add-mismatch" && current.id !== "first-run"
+        {current && current.id.startsWith("two-node")
+          ? "This is a fixed trace computed by the backend; Run only plays it back. Step walks one event at a time."
+          : current && current.id !== "node-add-mismatch" && current.id !== "first-run"
           ? "This is a fixed trace computed by the backend; Run only plays it back. Step walks one event at a time, and the stages that take hours on a real cluster (the evacuation, the service, the rebalance) dwell on screen longer."
           : isFailure
           ? "The node add is a fixed trace computed by the backend; Run only plays it back. Step walks one event at a time, and the longer real-world stages (the re-image, the vSAN rebalance) dwell on screen longer."

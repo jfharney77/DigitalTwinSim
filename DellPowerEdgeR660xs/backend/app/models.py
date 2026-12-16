@@ -157,6 +157,48 @@ class BuildRequest(CamelModel):
     altitude_m: int = 0
 
 
+class OrderableRequest(CamelModel):
+    """The body of ``POST /api/orderable``: the warmest the room gets, and the
+    site's altitude."""
+
+    room: float = Field(35, ge=5, le=50)
+    altitude: int = Field(1600, ge=0, le=3048)
+
+
+class OrderableCell(CamelModel):
+    config: str
+    config_label: str
+    tdp_watts: int
+    supported: bool
+    ceiling_c: float | None
+    margin_c: float | None
+    limit_class: str
+    lit: bool
+    lit_up_to_m: int | None
+
+
+class OrderableRow(CamelModel):
+    id: str
+    label: str
+
+
+class OrderableResponse(CamelModel):
+    room_c: float
+    altitude_m: int
+    count: int        # cells whose ceiling reaches the room
+    total: int        # cells in the grid
+    supported: int    # cells Table 1 does not mark "*"
+    rows: list[OrderableRow]
+    tdps: list[int]
+    cells: list[OrderableCell]
+    title: str
+    intro: str
+    how_to_read: str
+    reading: str      # whose rule picks the ceiling
+    source_note: str  # how the cells were read
+    source_url: str
+
+
 class Choice(CamelModel):
     id: str
     label: str

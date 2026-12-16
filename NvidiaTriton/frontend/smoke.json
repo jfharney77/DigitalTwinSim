@@ -6,11 +6,16 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".shapes-panel .shape-lane[data-row='alternating']",
+        ".shapes-table"
       ],
       "text": [
         "Telemetry",
-        "Server up, no requests yet"
+        "Server up, no requests yet",
+        "Inputs of different shapes",
+        "Two shapes, alternating",
+        "allow_ragged_batch"
       ],
       "play": {
         "click": "button:text-is('Step')",

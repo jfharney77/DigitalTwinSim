@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   ChassisAnatomy,
+  MetroStudy,
   PowerOnResponse,
   ScenarioInfo,
   SpsStudy,
@@ -47,6 +48,15 @@ export async function fetchScenarios(): Promise<ScenarioInfo[]> {
 export async function fetchSps(): Promise<SpsStudy> {
   const r = await apiFetch(url("/sps"));
   if (!r.ok) throw new Error(`sps ${r.status}`);
+  return r.json();
+}
+
+export async function fetchMetro(
+  failure: string,
+  arbiter: string,
+): Promise<MetroStudy> {
+  const r = await apiFetch(`${url("/metro")}&failure=${failure}&arbiter=${arbiter}`);
+  if (!r.ok) throw new Error(`metro ${r.status}`);
   return r.json();
 }
 

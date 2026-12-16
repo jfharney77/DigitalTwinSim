@@ -62,6 +62,7 @@ export interface Environment {
   pluggedIn: boolean;
   startChargePct: number;
   roomDba?: number | null;       // background level; omitted = the model's 20 dB(A)
+  dustPct?: number;              // airflow lost to dust (TI-031); omitted = 0
 }
 
 export type EventAction =
@@ -71,7 +72,8 @@ export type EventAction =
   | "set-ambient"
   | "set-on-lap"
   | "set-mode"
-  | "set-charger";
+  | "set-charger"
+  | "clean-filter";
 
 export interface SimEvent {
   atS: number;
@@ -135,6 +137,7 @@ export interface SimState {
   activeEngine: InferenceEngine | null;
   regionTemps: Record<string, number>;
   panelPowerW?: number;          // only where a panel is modeled apart
+  airflowPct?: number;           // only in a run that starts with dust
 }
 
 export interface LogEntry {
@@ -152,6 +155,8 @@ export interface Summary {
   throttleSeconds: number;
   shutdown: boolean;
   shutdownReason: string;
+  extraNoiseDb?: number;         // only in a run with dust (TI-031)
+  sustainedLostW?: number;
 }
 
 export interface SimResponse {

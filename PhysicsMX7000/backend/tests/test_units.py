@@ -23,6 +23,8 @@ _EVENT_VALUE = {
     "set-inlet": "°C",
     # ``reassign-storage`` carries a slot number.
     "reassign-storage": None,
+    # ``pull-sled`` carries a yes/no: is a blank fitted.
+    "pull-sled": None,
 }
 
 SPEC = TwinUnits(

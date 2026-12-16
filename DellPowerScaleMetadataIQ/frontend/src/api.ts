@@ -4,6 +4,8 @@ import type {
   CatalogCategory,
   IndexAnatomy,
   IndexResponse,
+  SizingInputs,
+  SizingPlan,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -51,5 +53,20 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchCounterfactual(): Promise<Counterfactual> {
   const r = await apiFetch(url("/counterfactual"));
   if (!r.ok) throw new Error(`counterfactual ${r.status}`);
+  return r.json();
+}
+
+// No inputs: the plan at its defaults (a plain GET, which the hosted site
+// answers from a snapshot). With inputs: a POST, answered by the same
+// sizing.py in the backend or, on the hosted site, in the browser.
+export async function fetchSizing(inputs?: SizingInputs): Promise<SizingPlan> {
+  const r = inputs
+    ? await apiFetch(url("/sizing"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(inputs),
+      })
+    : await apiFetch(url("/sizing"));
+  if (!r.ok) throw new Error(`sizing ${r.status}`);
   return r.json();
 }

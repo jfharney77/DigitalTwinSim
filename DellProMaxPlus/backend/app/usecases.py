@@ -168,7 +168,7 @@ USE_CASES: list[UseCase] = [
             UseCaseItem(
                 category_id="toolchain", option_id="quantization", qty=1,
                 rationale=(
-                    "Four-bit (MXINT4) weights are what make 109B parameters fit — "
+                    "Four-bit (MXINT4) weights, about 4.5 bits each in this twin's estimate, are what make 109B parameters fit — "
                     "so the accuracy cost has to be measured on the actual "
                     "task, not assumed from a benchmark."
                 ),

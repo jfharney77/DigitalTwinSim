@@ -140,7 +140,33 @@ export interface ScenarioInfo {
   sources: SourceLink[];
 }
 
+export interface BandwidthMarker {
+  id: "spill" | "tiered" | "peak";
+  label: string;
+  cxlSharePercent: number;
+  ceilingGbps: number;
+  meanAccessNs: number;
+  limitedBy: "dimms" | "cards" | "both";
+}
+
+export interface BandwidthCurve {
+  dimmGbps: number;
+  cxlGbps: number;
+  combinedGbps: number;
+  samples: { cxlSharePercent: number; ceilingGbps: number }[];
+  markers: BandwidthMarker[];
+  interleaveWeights: number[];
+  largestScanAtPeakGb: number;
+  shapeNote: string;
+  latencyNote: string;
+  policyNote: string;
+  scanNote: string;
+  assumptionNote: string;
+  sources: SourceLink[];
+}
+
 export interface MemoryResponse {
+  bandwidthCurve?: BandwidthCurve | null;
   thermalSummary?: ThermalSummary | null;
   trace: MemoryState[];
   viz?: Viz | null;

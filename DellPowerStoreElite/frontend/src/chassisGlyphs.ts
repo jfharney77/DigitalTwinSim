@@ -1,9 +1,9 @@
 // DCI-160: where the data lives and which door the hosts use, as layout.
 // Three layers ChassisView draws over the cluster map from one trace step:
 // a gauge in each drive bay for the share of the estate's volumes resident
-// there, the host path to the front-end ports in service (and the standby
-// path to the Elite's during the rebalance), and a strip under the cluster
-// network for served IOPS against the trace's floor. Pure: state and anatomy
+// there, the host paths to the front-end ports that serve those volumes (two
+// while the volumes are split across the appliances), and a strip under the
+// cluster network for served IOPS against the trace's floor. Pure: state and anatomy
 // in, plain data out, in the anatomy's own units (ChassisView adds its
 // margin).
 //
@@ -20,7 +20,7 @@ export const FLOOR_FRACTION = 0.85;
 // Only the fields the layers read, so a saved step needs nothing else.
 export type GlyphState = Pick<
   JoinState,
-  "phase" | "iopsThousands" | "downtimeSeconds" | "dataOnElitePct" | "servingFrontEnd"
+  "phase" | "iopsThousands" | "downtimeSeconds" | "dataOnElitePct" | "servedByElitePct"
 >;
 export type GlyphRegion = Pick<ChassisRegion, "id" | "x" | "y" | "w" | "h">;
 export type GlyphAnatomy = { regions: GlyphRegion[] };
@@ -56,7 +56,7 @@ export type BayGlyph = {
   /** "data 34 %", drawn in the gap between the two appliances. */
   caption: string;
   captionAt: { x: number; y: number };
-  /** The prior bay after cutover: lit again for its second job, still empty
+  /** The prior bay after the move: lit again for its second job, still empty
    *  of the migrated estate. Drawn as a separate label beside the caption. */
   repurposed: boolean;
   repurposedAt: { x: number; y: number };
@@ -110,8 +110,8 @@ export function bayFills(state: GlyphState, anatomy: GlyphAnatomy): BayGlyph[] {
 
 export type HostArrow = {
   target: Side;
-  /** serving: production I/O uses these ports. standby: mapped and
-   *  multipathed, carrying nothing yet. */
+  /** serving: production I/O uses these ports. standby: hosts are mapped to
+   *  them and no volume is behind them yet. */
   mode: "serving" | "standby";
   /** The ports the arrow ends at. */
   portIds: [string, string];
@@ -174,12 +174,13 @@ function arrowTo(
   };
 }
 
-/** The hosts tab at the map's left edge, and the path to the ports in
- *  service. During the rebalance a second, standby path reaches the Elite's
- *  ports: hosts are mapped and multipathed to it before the first volume
- *  moves, and carry nothing over it until cutover. After cutover there is one
- *  path, to the Elite; the prior ports lighting for the second job is not a
- *  host path. */
+/** The hosts tab at the map's left edge, and the paths to the ports that
+ *  serve volumes. A volume is served by the appliance that holds it, so while
+ *  the volumes are split there are two serving paths, each labelled with its
+ *  share. On the step that brings up the cluster network the Elite's path is
+ *  drawn standing by: hosts are mapped to both appliances before the first
+ *  volume moves. The prior ports lighting for the second job is not a host
+ *  path. */
 export function hostArrows(state: GlyphState, anatomy: GlyphAnatomy): HostGlyph | null {
   const prior = find(anatomy, "prior-bay");
   const elite = find(anatomy, "elite-bay");
@@ -193,20 +194,24 @@ export function hostArrows(state: GlyphState, anatomy: GlyphAnatomy): HostGlyph 
     h: TAB_H,
   };
   const served = `${state.iopsThousands}K IOPS`;
+  const onElite = state.servedByElitePct;
   const arrows: (HostArrow | null)[] = [];
-  if (state.servingFrontEnd === "prior") {
+  if (onElite <= 0) {
     arrows.push(arrowTo("prior", "serving", served, tab, anatomy));
-    if (state.phase === "rebalance") {
+    if (state.phase === "mesh") {
       arrows.push(arrowTo("elite", "standby", "mapped, standby", tab, anatomy));
     }
-  } else {
+  } else if (onElite >= 100) {
     arrows.push(arrowTo("elite", "serving", served, tab, anatomy));
+  } else {
+    arrows.push(arrowTo("prior", "serving", `${100 - onElite} % of volumes`, tab, anatomy));
+    arrows.push(arrowTo("elite", "serving", `${onElite} % of volumes`, tab, anatomy));
   }
   return { tab, arrows: arrows.filter((x): x is HostArrow => x !== null) };
 }
 
 export type FloorStrip = {
-  /** Served IOPS over the baseline: 0.92 at the sag, 3.04 after cutover. */
+  /** Served IOPS over the baseline: 1.13 part-way, 3.04 once released. */
   fraction: number;
   /** The part of the 0-to-baseline bar that is filled, 0 to 1. */
   fill: number;
@@ -278,12 +283,15 @@ export function readout(state: GlyphState, base: number): string {
       : onElite === 100
         ? "All of the estate's volumes are on the Elite"
         : `${onElite} % of the estate's volumes are on the Elite and ${100 - onElite} % are still on the prior array`;
+  const onPrior = 100 - state.servedByElitePct;
   const door =
-    state.servingFrontEnd === "elite"
+    state.servedByElitePct >= 100
       ? "Hosts are served through the Elite's ports"
-      : state.phase === "rebalance"
-        ? "Hosts are still served through the prior array's ports; the Elite's are mapped and standing by"
-        : "Hosts are served through the prior array's ports";
+      : state.servedByElitePct > 0
+        ? `Hosts reach each volume on the appliance that holds it: ${state.servedByElitePct} % through the Elite's ports, ${onPrior} % through the prior array's`
+        : state.phase === "mesh"
+          ? "Hosts are served through the prior array's ports and are now mapped to the Elite's as well"
+          : "Hosts are served through the prior array's ports";
   const served = strip.overflow
     ? `Served IOPS is ${strip.overflow} the baseline`
     : `Served IOPS is ${strip.pctLabel} of the baseline, above the ${Math.round(strip.tick * 100)} % floor`;

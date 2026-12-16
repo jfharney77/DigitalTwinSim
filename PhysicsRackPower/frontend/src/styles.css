@@ -704,6 +704,22 @@ select:hover {
   margin: 4px 0 6px;
 }
 
+/* TI-046: two PDU columns, each bar with a ghost for the failover load. */
+.feed-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.feed-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.feed-title { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.feed-col .strip-title { flex-wrap: wrap; gap: 0 6px; }
+.feed-col .phase-bar { position: relative; }
+.phase-ghost { position: absolute; top: 0; bottom: 0; background: var(--dell-blue); opacity: 0.35; }
+.phase-ghost.over { background: var(--dell-error); opacity: 0.5; }
+.failover-pct.over { font-weight: 600; }
+.second-feed { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+.cord-list { display: flex; flex-direction: column; gap: 3px; }
+.cord-row { display: flex; align-items: center; gap: 8px; }
+.cord-row span { flex: 0 0 64px; white-space: nowrap; }
+.cord-row select { flex: 1; min-width: 0; }
+.plan-shed { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+
 /* DCI-069: the phase-balance planner's ladder. */
 .plan-summary {
   font-size: 12px;

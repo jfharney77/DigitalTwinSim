@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -38,6 +38,8 @@ AirflowPhase = Literal[
     "processors",  # the processors sit in the drives' wake
     "rear-module", # the rear drives breathe the processors' exhaust
     "fans-settle", # the controller settles: which part sets the fans
+    "fan-fails",   # only with a failed fan: one stops, the rest hold their speed
+    "fans-resettle",  # only with a failed fan: the rest settle again
     "exhaust",     # heat in equals heat out
 ]
 
@@ -103,6 +105,37 @@ class RuleLine(CamelModel):
     refused: bool
 
 
+class PartMargin(CamelModel):
+    part: str          # "cpu", "front-disk", "middle-disk", "rear-disk"
+    name: str
+    temp_c: float
+    limit_c: float
+    margin_k: float    # limit minus temperature; negative = over
+
+
+class FanFailure(CamelModel):
+    """The twin's airflow answer with a failed fan. An estimate, not a Dell limit."""
+
+    fans_alive: int
+    sets_fans: Setter
+    fan_duty_pct: float
+    binding_part: str
+    margins: list[PartMargin]
+    verdict: str
+    planner: str
+    # Warmest whole-degree room that holds every part, with and without the
+    # rear module (the second is None when none is fitted).
+    room_limit_c: int | None
+    room_limit_no_rear_c: int | None
+    # The same build with two fans out, at full speed.
+    two_out_part: str
+    two_out_temp_c: float
+    two_out_margin_k: float
+    two_out_room_limit_c: int | None
+    note: str
+    dell_note: str
+
+
 class BuildSummary(CamelModel):
     """The build the trace follows and the rules' answer for it."""
 
@@ -135,6 +168,18 @@ class BuildSummary(CamelModel):
     # True when the twin's air cannot hold every part under its limit even
     # at full fan speed (the rules may still allow the build).
     over_limit: bool
+    # Present only when a failed fan was asked for.
+    fan_failure: FanFailure | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_failure(self, handler):
+        """With no failed fan the key is left out, so the default answer is
+        unchanged."""
+        data = handler(self)
+        for key in ("fanFailure", "fan_failure"):
+            if key in data and data[key] is None:
+                del data[key]
+        return data
 
 
 class AirflowState(CamelModel):

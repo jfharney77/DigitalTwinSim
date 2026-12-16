@@ -87,6 +87,37 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=branch-leak&phase=respond",
+      "name": "leak-power-first",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".plate-bar"
+      ],
+      "text": [
+        "Bay 3 powered off",
+        "Cut power first"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=branch-leak&order=valve-first&phase=isolate",
+      "name": "leak-valve-first",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".plate-bar"
+      ],
+      "text": [
+        "trays trip on temperature",
+        "80 °C"
+      ]
     }
   ]
 }

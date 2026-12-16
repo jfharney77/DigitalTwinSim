@@ -158,6 +158,41 @@ class LinkResponse(CamelModel):
     intro: str = ""
 
 
+class ChromaStrip(CamelModel):
+    """A small test strip as sent and as rebuilt from 4:2:2 (TI-005)."""
+
+    id: str
+    label: str
+    width: int
+    height: int
+    #: Row-major "#rrggbb" pixels.
+    source: list[str]
+    received: list[str]
+    #: Largest channel difference of each pixel, codes out of 255.
+    error: list[int]
+    max_error: int = camel("maxError")
+    changed_pixels: int = camel("changedPixels")
+    max_luma_shift_unclipped: float = camel("maxLumaShiftUnclipped")
+    max_luma_shift_clipped: float = camel("maxLumaShiftClipped")
+    #: Text for a screen reader.
+    description: str
+    takeaway: str
+
+
+class ChromaResponse(CamelModel):
+    strips: list[ChromaStrip]
+    luma_width: int = camel("lumaWidth")
+    luma_height: int = camel("lumaHeight")
+    chroma_width: int = camel("chromaWidth")
+    chroma_height: int = camel("chromaHeight")
+    luma_ppi: int = camel("lumaPpi")
+    chroma_ppi_horizontal: int = camel("chromaPpiHorizontal")
+    summary: str
+    offered: str
+    method: str
+    display_note: str = camel("displayNote")
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

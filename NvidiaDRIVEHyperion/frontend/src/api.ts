@@ -27,15 +27,23 @@ export async function fetchAnatomy(): Promise<VehicleAnatomy> {
 // The trace this twin plays by default, and the id the backend lists it under.
 export const DEFAULT_SCENARIO = "drive";
 
+// The scenario that takes an arbiting rule, and the rule when none is chosen.
+export const WRONG_SCENARIO = "silent-wrong-answer";
+export const NO_RULE = "none";
+
 // The trace, or the failure scenario served from the same endpoint. The
 // default scenario sends no parameter, so that request is unchanged.
 export async function fetchDrive(
   scenario: string = DEFAULT_SCENARIO,
+  rule: string = NO_RULE,
 ): Promise<DriveResponse> {
   const extra =
-    scenario === DEFAULT_SCENARIO
+    (scenario === DEFAULT_SCENARIO
       ? ""
-      : `&scenario=${encodeURIComponent(scenario)}`;
+      : `&scenario=${encodeURIComponent(scenario)}`) +
+    (scenario === WRONG_SCENARIO && rule !== NO_RULE
+      ? `&rule=${encodeURIComponent(rule)}`
+      : "");
   const r = await apiFetch(url("/drive") + extra);
   if (!r.ok) throw new Error(`drive ${r.status}`);
   return r.json();

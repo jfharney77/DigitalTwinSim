@@ -127,6 +127,37 @@ runs, the dynamic run's `batches`, the three-row `comparison`, and the
   with nothing where the batcher would be; clients, frontend and GPU span
   both lanes; the model repository and metrics lie below the lanes.
 
+## Inputs of different shapes
+
+The trace's 68 requests are identical, the best case for batching. A panel
+under the trace (`GET /api/shapes`, `backend/app/shapes.py`, tests in
+`backend/tests/test_shapes.py`) runs the same arrivals with a variable-length
+input. `run_schedule` takes an optional shape per request: a batch is the run
+of equal-shape requests at the head of the queue, up to `max_batch_size`, a
+queued request of another shape sends it at once, and nothing is reordered.
+With `shapes=None` or one shape the schedule is the trace's, unchanged.
+
+| Mix | Executions | GPU time | p99 latency |
+|---|---|---|---|
+| One shape (64 tokens) | 19 | 72 ms | 12 ms |
+| 64 and 128 alternating | 68 | 170 ms | 72.5 ms |
+| 32/64/96/128 at random (seed 7) | 56 | 146 ms | 54.5 ms |
+| The same, padded to 128 (x1.68) | 14 | 85.1 ms | 17.4 ms |
+
+- **Sourced:** the same-shape rule and `allow_ragged_batch` ([Triton's ragged
+  batching page](https://github.com/triton-inference-server/server/blob/main/docs/user_guide/ragged_batching.md)
+  and `model_config.proto`); that a mismatch sends the pending
+  batch without waiting and that the batcher does not reorder
+  (`GetDynamicBatch`); that the ONNX Runtime, TensorFlow, PyTorch and TensorRT
+  backends take ragged inputs as concatenated 1-D tensors.
+- **This twin's estimates:** the lengths and mixes; a per-request cost that
+  does not depend on length when nothing is padded; padding cost as padded
+  length over mean length sent, applied to the per-request part only. The
+  padded row runs fewer, larger batches than one shape because the slower
+  server leaves more requests queued.
+- Bucketing into separate models and ragged batching are described, not
+  simulated.
+
 ## When it goes wrong: `queue-overflows`
 
 `GET /api/batch?scenario=queue-overflows` (UI: `#scenario=queue-overflows`,

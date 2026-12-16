@@ -10,6 +10,7 @@ from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, MEMORY_INTRO, MEMORY_INTRO_TITLE
+from .bandwidth import BANDWIDTH_CURVE
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
@@ -46,6 +47,7 @@ def get_memory(level: int = Level, scenario: str = DEFAULT_SCENARIO) -> MemoryRe
             viz=VIZ,
             intro_title=MEMORY_INTRO_TITLE,
             intro=MEMORY_INTRO,
+            bandwidth_curve=BANDWIDTH_CURVE,
             thermal_summary=None if ambient is None else thermal_summary(ambient),
         ),
         level,

@@ -24,6 +24,11 @@ export interface AirMark {
   c: number | null;
 }
 
+export interface FanMarks {
+  fansOut: number;
+  over: { id: string; by: number }[];
+}
+
 const STRIP = 8; // the band under the map for the air path and orientation
 
 export function ServerView({
@@ -36,6 +41,7 @@ export function ServerView({
   regionLook,
   absent,
   air,
+  fanMarks,
 }: {
   anatomy: ServerAnatomy;
   active?: Set<string>;
@@ -52,6 +58,9 @@ export function ServerView({
   absent?: Set<string>;
   // The air path's temperatures at this step; omitted draws no path.
   air?: AirMark[];
+  // With a failed fan: how many to grey, and the parts over their limit at
+  // this step (hatched and written). Omitted draws the map as before.
+  fanMarks?: FanMarks;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -181,6 +190,7 @@ export function ServerView({
         );
       })}
       {air && airPath(anatomy, air, H)}
+      {fanMarks && failedFans(anatomy, fanMarks)}
       <text x={MARGIN} y={H + 6.6} fill="#8a9bb2" fontSize={1.6} letterSpacing={0.3}>
         LEFT: the front, where room air comes in
       </text>
@@ -189,6 +199,56 @@ export function ServerView({
       </text>
     </svg>
     </MapFrame>
+  );
+}
+
+// Six fans inside the fan block, the stopped ones grey and crossed; each part
+// over its limit is hatched and says by how much.
+function failedFans(anatomy: ServerAnatomy, marks: FanMarks) {
+  const fans = anatomy.regions.find((r) => r.id === "fans");
+  return (
+    <g className="fan-failure-marks" pointerEvents="none">
+      <defs>
+        <pattern id="over-hatch" width={1.6} height={1.6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1={0} y1={0} x2={0} y2={1.6} stroke="#ffb454" strokeWidth={0.35} />
+        </pattern>
+      </defs>
+      {fans &&
+        [0, 1, 2, 3, 4, 5].map((i) => {
+          const cx = fans.x + MARGIN + fans.w / 2;
+          const cy = fans.y + MARGIN + 6 + i * ((fans.h - 9) / 5);
+          const dead = i >= 6 - marks.fansOut;
+          return (
+            <g key={i} className={dead ? "fan-dead" : "fan-live"}>
+              <circle cx={cx} cy={cy} r={2} fill={dead ? "#5b6472" : "#0d1420"} stroke={dead ? "#a7b0bd" : "#7fb2e5"} strokeWidth={0.3} />
+              {dead ? (
+                <path d={`M ${cx - 1.4} ${cy - 1.4} L ${cx + 1.4} ${cy + 1.4} M ${cx + 1.4} ${cy - 1.4} L ${cx - 1.4} ${cy + 1.4}`} stroke="#ffffff" strokeWidth={0.4} />
+              ) : (
+                <path d={`M ${cx - 1.3} ${cy} L ${cx + 1.3} ${cy} M ${cx} ${cy - 1.3} L ${cx} ${cy + 1.3}`} stroke="#7fb2e5" strokeWidth={0.3} />
+              )}
+            </g>
+          );
+        })}
+      {marks.over.map((o) => {
+        const r = anatomy.regions.find((x) => x.id === o.id);
+        if (!r) return null;
+        const x = r.x + MARGIN;
+        const y = r.y + MARGIN;
+        const boxH = 4.6;
+        return (
+          <g key={o.id} className="part-over">
+            <rect x={x} y={y} width={r.w} height={r.h} rx={0.8} fill="url(#over-hatch)" stroke="#ffb454" strokeWidth={0.6} />
+            <rect x={x + 0.6} y={y + r.h - boxH - 0.6} width={r.w - 1.2} height={boxH} rx={0.5} fill="#0d1420" />
+            <text x={x + r.w / 2} y={y + r.h - 3.2} textAnchor="middle" fill="#ffd9a0" fontSize={1.5}>
+              over limit
+            </text>
+            <text x={x + r.w / 2} y={y + r.h - 1.4} textAnchor="middle" fill="#ffd9a0" fontSize={1.5}>
+              by {o.by} K
+            </text>
+          </g>
+        );
+      })}
+    </g>
   );
 }
 

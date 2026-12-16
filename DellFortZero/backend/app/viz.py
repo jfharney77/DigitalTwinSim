@@ -19,3 +19,14 @@ CHARTS = [
 ]
 
 VIZ = Viz(charts=CHARTS, timeline=TimelineSpec())
+
+#: The engine-down scenario's charts (app/scenarios.py).
+OUTAGE_VIZ = Viz(
+    charts=[
+        ChartSpec(fields=["sessionsLive"], unit="sessions", labels=["sessions with a live grant"]),
+        ChartSpec(fields=["implicitTrustGrants"], unit="grants", labels=["implicit trust grants"]),
+        ChartSpec(fields=["engineGrantsIssued"], unit="grants", labels=["grants the engine has issued"]),
+        ChartSpec(fields=["trustTtlSeconds"], unit="s", labels=["longest grant remaining"]),
+    ],
+    timeline=TimelineSpec(),
+)

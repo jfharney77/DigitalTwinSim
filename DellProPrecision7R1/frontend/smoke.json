@@ -84,6 +84,20 @@
       ]
     },
     {
+      "hash": "#rack",
+      "name": "rack",
+      "svg": true,
+      "visible": [
+        ".rack-column",
+        ".rackfit-answer"
+      ],
+      "text": [
+        "How many of these one rack carries",
+        "15 machines",
+        "Power is the limit"
+      ]
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

@@ -73,8 +73,8 @@ USE_CASES: list[UseCase] = [
                         "puts the bytes in GPU memory without a host-CPU bounce. "
                         "For checkpoints the same striping runs in reverse: "
                         "thousands of writers landing simultaneously across all "
-                        "servers, which is why the checkpoint pause is minutes "
-                        "instead of an hour."
+                        "servers, which is why the storage write of a "
+                        "checkpoint takes seconds rather than minutes."
                     ),
                     novice=(
                         "Lightning suits this because the job reads in exactly the way "
@@ -91,7 +91,8 @@ USE_CASES: list[UseCase] = [
                         "without first passing through the main processor. For "
                         "checkpoints the same thing happens in reverse: thousands of "
                         "writers send their pieces to all the servers at once. That is "
-                        "why the pause to save progress takes minutes and not an hour."
+                        "why writing the saved progress to storage takes seconds and "
+                        "not minutes."
                     ),
                     expert=(
                         "Clients fetch a layout once and pull stripes from every data "
@@ -99,7 +100,7 @@ USE_CASES: list[UseCase] = [
                         "servers (up to 6 TB/s per rack, Dell's claim) and metadata "
                         "never bottlenecks as clients scale. GPUDirect avoids the "
                         "host-CPU bounce. Checkpoints run the same striping in reverse,"
-                        " so the pause is minutes, not an hour."
+                        " so the storage write takes seconds, not minutes."
                     ),
                 )
             ),

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchPlacement, fetchSnc, fetchTour } from "./api";
+import {
+  fetchAnatomy,
+  fetchPlacement,
+  fetchSnc,
+  fetchTour,
+  fetchYardstick,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -7,7 +13,8 @@ import { NodeView } from "./components/NodeView";
 import { PlacementControls } from "./components/PlacementControls";
 import { PlacementCounters } from "./components/PlacementCounters";
 import { SncControl } from "./components/SncControl";
-import type { SncModeId, SncResponse } from "./types";
+import { YardstickPanel } from "./components/YardstickPanel";
+import type { SncModeId, SncResponse, YardstickResponse } from "./types";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -93,6 +100,7 @@ export function App() {
   // Sub-NUMA clustering: a setting beside the trace, off unless chosen.
   const [snc, setSnc] = useState<SncResponse | null>(null);
   const [sncMode, setSncMode] = useState<SncModeId>("off");
+  const [yardstick, setYardstick] = useState<YardstickResponse | null>(null);
   // The tour's what-if beat shows the split; no other beat does.
   const [tourStep, setTourStep] = useState<string | null>(tourStart.current);
 
@@ -135,6 +143,12 @@ export function App() {
   useEffect(() => {
     fetchSnc()
       .then(setSnc)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  useEffect(() => {
+    fetchYardstick()
+      .then(setYardstick)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -381,6 +395,7 @@ export function App() {
                 tour lives under Guided tour.
               </div>
             </div>
+            {yardstick && <YardstickPanel data={yardstick} />}
           </div>
 
           <aside className="controls">

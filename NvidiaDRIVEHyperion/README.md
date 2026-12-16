@@ -116,6 +116,34 @@ command hold, before its commands are accepted, channel B faults too.
   maker's brake controller, the deceleration and the distances are this
   twin's illustration, and the UI says so.
 
+## When it goes wrong: `silent-wrong-answer`
+
+`GET /api/drive?scenario=silent-wrong-answer[&rule=self-check|plausibility|third-voter]`
+(UI: `#scenario=silent-wrong-answer&rule=...`), a third pure trace in
+`backend/app/wrongoutput.py`. Channel A keeps sending well-formed wrong
+steering commands with its heartbeat good. Two voters can see that they
+disagree and cannot say which is wrong. `rule` omitted (or `none`) means no
+arbitration; an unknown rule, or a rule on another scenario, is a 404.
+
+| Rule | Decides at | Furthest from the path | Cannot catch |
+|---|---|---|---|
+| none | never; both dropped at 200 ms | 1,290 mm, out of the lane | never locates the fault |
+| self-check | 80 ms | 20 mm | a fault that takes the monitor with it |
+| third voter (a ghost, not a named part) | 150 ms | 57 mm | an error two of three share |
+| plausibility (250 mm envelope) | 500 ms | 540 mm | errors inside the envelope |
+
+- Drift while the wrong command is obeyed is a t^2 / 2 (2 m/s^2): it would use
+  the 800 mm beside a 1.9 m car in a 3.5 m lane at 894 ms.
+- The furthest point is more than the drift at the decision, because the car
+  still carries sideways speed: a t^2 if a computer steers back at the same
+  2 m/s^2, and much more for a brake controller that cannot see the road.
+- Both hero counters stay 0: a good computer is aboard on every step.
+- Every time, distance, width and acceleration is an estimate. NVIDIA's safety
+  report mentions "checks supported by a diverse modular stack" and publishes
+  no way of deciding between two computers. The twin compares designs; it does
+  not claim Hyperion cannot do this. A constant wrong acceleration is the
+  simplest error shape; a real fault may be intermittent.
+
 ## Where research changed the brief
 
 - **"Fail-operational" is NVIDIA's word after all (corrected November 2026).** The first build said no NVIDIA page used it. The verification pass found it in NVIDIA's September 10, 2026 blog post, and found "minimal-risk condition" and "fallback strategy" in the NVIDIA Autonomous Vehicles Safety Report. The copy now says so. "Minimal-risk manoeuvre" (the stop itself) is still the regulators' term; NVIDIA's is "minimal risk condition".

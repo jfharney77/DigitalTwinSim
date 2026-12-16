@@ -149,7 +149,8 @@
    "does not name Vera Rubin; 'specific module and IO board designs are not included'; no description of power distribution inside the tray"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/scenarios.py"
   ]
  },
  {
@@ -223,6 +224,19 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.nvidia.com/dgx/dgxvr-service-manual/dgxvr-service-manual.pdf",
+  "label": "NVIDIA DGX VR NVL72 Service Manual (October 7, 2026), section 1.1: customer-replaceable units; no midplane or manifold procedure",
+  "publisher": "docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Customer-replaceable units: E1.S NVMe cache drive, compute tray battery, NVLink Switch tray battery, PSU, power shelf management module; 'An authorized NVIDIA representative must replace components that aren't on this list.'"
+  ],
+  "citedIn": [
+   "backend/app/scenarios.py"
   ]
  }
 ]

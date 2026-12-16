@@ -861,4 +861,56 @@ CATALOG: list[CatalogCategory] = [
             ),
         ],
     ),
+    CatalogCategory(
+        id="management",
+        name="Management and handover",
+        blurb=L(
+            standard=(
+                "Keeping a secret off the host also keeps it away from the "
+                "things that clean the host. A laptop changing hands needs its "
+                "security chips dealt with separately."
+            ),
+            novice=(
+                "The same design that keeps a fingerprint away from Windows "
+                "also keeps it away from the usual ways of cleaning Windows. "
+                "Before a laptop is passed on, its two security chips have to "
+                "be dealt with as separate jobs."
+            ),
+            expert=(
+                "Off-host secrets survive host cleaning; handle both security "
+                "chips separately at retirement."
+            ),
+        ),
+        limits="The twin's planner, not a Dell procedure",
+        region_ids=["secure-store", "tpm", "host-drive"],
+        options=[
+            CatalogOption(
+                id="retirement-planner",
+                name="Retirement planner",
+                summary="Tick the actions and see what the laptop still carries.",
+                details=L(
+                    standard=(
+                        "The Retire the laptop page applies a reimage, a drive "
+                        "erase, a TPM clear, a ControlVault clear and a firmware "
+                        "update to what the trace leaves behind, and marks how "
+                        "well each removal is sourced. A reimage and a drive "
+                        "erase alone leave the template and the keys."
+                    ),
+                    novice=(
+                        "The page called Retire the laptop lets you tick five "
+                        "clean-up jobs and see what is still on the machine "
+                        "afterwards. It also says how sure it is about each "
+                        "one. Reinstalling Windows and wiping the drive are not "
+                        "enough: the stored fingerprint and the secret keys "
+                        "are still there."
+                    ),
+                    expert=(
+                        "Five actions over the final ledger, each with its "
+                        "source state. Reimage plus erase leaves template and "
+                        "keys."
+                    ),
+                ),
+            ),
+        ],
+    ),
 ]

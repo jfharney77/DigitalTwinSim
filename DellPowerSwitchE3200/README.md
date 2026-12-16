@@ -70,6 +70,10 @@ cd frontend && npm run build                                 # typecheck / build
   bundle or the current allocation turn down. Derivation, sources and estimates
   in [`spec_poe.md`](spec_poe.md). The boot page's `#scenario=poe-plan` shows
   where the trace's PoE watts go.
+- **Reload** (`#scenario=reload`) — a software reload for an upgrade: each
+  phone, camera and access point is dark for the time to PoE restored plus its
+  own boot. It assumes PoE drops on reload (nothing read says either way; no
+  "PoE held" branch is built), and every time is illustrative.
 - **Lab** (`#lab=where-90-watts-go`) — full power to 48 access points through a
   hot ceiling.
 - **Use cases** — Wi-Fi 6E/7 campus edge, enterprise PoE access floor, fiber

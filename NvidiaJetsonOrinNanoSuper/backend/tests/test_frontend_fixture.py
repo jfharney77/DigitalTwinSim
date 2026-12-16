@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 
 from app.anatomy import ANATOMY
-from app.engine import MODES
+from app.engine import mode_table
 from app.scenarios import TRACES
 
 FIXTURE = (
@@ -46,7 +46,7 @@ def _trace(scenario: str) -> list[dict]:
 
 def build() -> dict:
     return {
-        "modes": [m.model_dump(by_alias=True) for m in MODES],
+        "modes": [m.model_dump(by_alias=True) for m in mode_table()],
         "healthy": _trace("healthy"),
         "modelDoesNotFit": _trace("model-does-not-fit"),
         "anatomy": {

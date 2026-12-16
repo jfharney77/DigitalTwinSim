@@ -610,3 +610,11 @@ def test_the_scripts_own_simulation_agrees_with_the_closed_forms():
 
 def test_ridethrough_module_is_pure():
     assert_engine_is_pure(rt)
+
+
+def test_a_vanishing_facility_volume_is_no_stored_water():
+    """Hypothesis found this: 2e-313 L divided to an infinite temperature."""
+    trace, _, _ = simulate(Scenario.model_validate({
+        "environment": {"facilityVolumeL": 2.2250738585e-313}, "durationS": 10,
+        "events": [{"atS": 0, "action": "chiller-trip", "value": 30}]}))
+    assert all(s.fac_supply_c < 100 and s.facility_water_c is None for s in trace)

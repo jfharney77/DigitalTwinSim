@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   ShiftResponse,
+  SunResponse,
   LaptopAnatomy,
   ScenarioInfo,
   UseCase,
@@ -27,6 +28,12 @@ export async function fetchAnatomy(): Promise<LaptopAnatomy> {
 export async function fetchShift(scenario: string): Promise<ShiftResponse> {
   const r = await apiFetch(`${url("/shift")}&scenario=${encodeURIComponent(scenario)}`);
   if (!r.ok) throw new Error(`shift ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSun(policy: string, direct: number): Promise<SunResponse> {
+  const r = await apiFetch(`${url("/sun")}&policy=${encodeURIComponent(policy)}&direct=${direct}`);
+  if (!r.ok) throw new Error(`sun ${r.status}`);
   return r.json();
 }
 

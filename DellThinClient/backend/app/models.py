@@ -21,7 +21,7 @@ counted on the far side of the network link.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field
 
@@ -47,11 +47,13 @@ RegionKind = Literal[
     "desktop",   # the virtual desktop itself
     "host",      # the servers the desktops run on
     "userdata",  # profile and file storage: where the work is kept
+    # Outside both
+    "cloud",     # the meeting service a video call is exchanged with
 ]
 
 # Which side of the link a region is on. The renderer outlines each zone from
 # this field, so the boundary the twin is about is data.
-Zone = Literal["endpoint", "network", "control", "datacentre"]
+Zone = Literal["endpoint", "network", "control", "datacentre", "service"]
 
 # A session's life, in order. Phases never regress.
 SessionPhase = Literal[
@@ -65,6 +67,10 @@ SessionPhase = Literal[
     "resume",     # the link returns: the same session, as it was left
     "powerloss",  # the plug is pulled mid-sentence
     "empty",      # afterwards: the device holds what it held at the start
+    # The call scenarios only (app/calls.py), after "connect".
+    "invite",     # a meeting is joined; the plugin answers, or does not
+    "call",       # camera and microphone live
+    "end",        # the call is over
 ]
 
 # Which of the broker's timers a link drop outlasts (drops.py).
@@ -72,6 +78,12 @@ DropBand = Literal["hold", "auto", "signin", "lost"]
 
 # The desktop session as the datacentre sees it.
 SessionStatus = Literal["none", "active", "disconnected"]
+
+
+def _unset() -> Any:
+    """An optional field that is left off the wire when it has no value, so the
+    recorded session serialises exactly as it did before calls existed."""
+    return Field(default=None, exclude_if=lambda v: v is None)
 
 
 class Photo(CamelModel):
@@ -166,6 +178,45 @@ class SessionState(CamelModel):
     # On the drop step only: which of the broker's timers this outage falls
     # within (drops.classify under the worked policy). None elsewhere.
     drop_band: DropBand | None = None
+    # Call steps only. The camera's compressed stream up the link.
+    camera_uplink_mbps: float | None = _unset()
+    # Call media arriving straight from the meeting service (0 when the call
+    # comes back inside the display stream instead).
+    media_down_mbps: float | None = _unset()
+    # Everything on the user's link: camera, direct media, pixels and input.
+    link_mbps: float | None = _unset()
+    # Region ids the call's media passes through, in order.
+    media_path: list[str] | None = _unset()
+    endpoint_cpu_pct: float | None = _unset()
+    desktop_cpu_cores: float | None = _unset()
+
+
+class ScenarioInfo(CamelModel):
+    """One selectable trace."""
+
+    id: str
+    name: str
+    summary: str
+
+
+class CallRow(CamelModel):
+    id: str
+    name: str
+    link_mbps: float
+    desktop_cpu_cores: float
+    endpoint_cpu_pct: float
+
+
+class CallTable(CamelModel):
+    """The two ways a call can run, side by side (call_panel.py)."""
+
+    camera_raw_mbps: float
+    display_video_mbps: float
+    base_power_w: float
+    sustained_budget_w: float
+    budget_box: str
+    rows: list[CallRow]
+    note: str
 
 
 class SessionResponse(CamelModel):
@@ -177,6 +228,9 @@ class SessionResponse(CamelModel):
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Names fields; holds no numbers.
     viz: Viz | None = None
+    # Set on the call scenarios only.
+    scenario: str | None = _unset()
+    call_table: CallTable | None = _unset()
 
 
 # --- link drops against the broker's timers (DCI-184) --------------------------

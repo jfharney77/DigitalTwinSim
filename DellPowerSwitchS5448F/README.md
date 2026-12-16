@@ -57,8 +57,9 @@ cables.
 ## Layout
 
 ```
-backend/app/   models, anatomy, engine, catalog, usecases, leveling, tour, main
-backend/tests/ test_anatomy, test_catalog, test_engine, test_leveling, test_tour
+backend/app/   models, anatomy, engine, scenarios, catalog, usecases, leveling, tour, main
+backend/tests/ test_anatomy, test_catalog, test_engine, test_leveling, test_tour,
+               test_scenarios
 frontend/src/  api.ts, types.ts, level.ts, App.tsx,
                components/{FabricView,AnatomyPage,CatalogPage,UseCasePage,
                FabricControls,FabricCounters,LevelControl}.tsx
@@ -118,6 +119,37 @@ hardware.
 
 Tour: nine beats, 250 s, signature step `no-bond-goes-down`, pinned to the
 trace step labelled "Leaf B reloads; every bond drops to one member".
+
+## When the link between the leaves fails
+
+`GET /api/pair?scenario=vlti-down` and `?scenario=split-brain`, listed by
+`GET /api/scenarios` (404 for an unknown id), opened in the UI with
+`#scenario=<id>` (optionally `&phase=<name>`). The engine of both is
+`backend/app/scenarios.py`; the default upgrade trace is unchanged.
+
+| Scenario | What fails | Outcome at the settled step |
+|---|---|---|
+| `vlti-down` | interconnect; heartbeat alive | secondary shuts its server ports: one primary, 50%, 0 bonds down |
+| `split-brain` | interconnect and heartbeat | two primaries, 100%, 0 bonds down, `pairConsistent` false |
+
+50% is the safe state and 100% the broken one. The design lesson, shown as a
+two-option build choice: run the heartbeat on a path that cannot fail with the
+interconnect. Failure states add `vltiUp`, `heartbeatUp`, `pairConsistent` and
+`leavesClaimingPrimary`. Recovery restores the interconnect first and ends on
+the healthy trace's counters.
+
+How it was read (all OS10; SONiC MC-LAG may differ and is not modelled):
+
+- Dell KB 000317732 does **not** describe what happens to the ports when the
+  VLTi or the heartbeat fails; it says only that heartbeats handle VLTi failure.
+- Secondary shutting its VLT ports, and delay-restore after a VLTi flap: Dell's
+  OS10 10.5.0 user guide, through search excerpts only.
+- Both links down, both nodes primary: a 2015 blog quoting an older Dell
+  Networking VLT reference guide. **Not confirmed for OS10.**
+- Assumed: which leaf yields when a split brain heals (leaf B).
+- Not modelled: orphan ports, role preemption, any traffic-loss figure.
+  Elapsed times are illustrative apart from the 30 s heartbeat and 90 s
+  delay-restore.
 
 ## Sourced, illustrative, unpublished
 

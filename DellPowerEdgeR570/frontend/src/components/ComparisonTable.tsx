@@ -9,6 +9,7 @@ const BINDING: Record<OpenedBy, string> = {
   memory: "memory",
   accelerators: "accelerator positions",
   power: "power budget",
+  spare: "nothing",
 };
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -36,6 +37,8 @@ export function ComparisonTable({
               <th scope="col">Runs out of</th>
               <th scope="col">Cores stranded</th>
               <th scope="col">Memory stranded</th>
+              <th scope="col">To survive one</th>
+              <th scope="col">Homeless if the worst one fails</th>
               <th scope="col">Trace</th>
             </tr>
           </thead>
@@ -50,6 +53,8 @@ export function ComparisonTable({
                   <td>{r.binding ? BINDING[r.binding] : "nothing: one server holds it"}</td>
                   <td>{fmt(r.strandedCores)}</td>
                   <td>{fmt(r.strandedMemoryGb)} GB</td>
+                  <td>{r.serversForNPlusOne} servers</td>
+                  <td>{r.homelessOnWorstLoss}</td>
                   <td>
                     {shown ? (
                       "shown above"
@@ -67,7 +72,9 @@ export function ComparisonTable({
         Computed by the same engine with only the processor changed. The
         memory ceiling follows the core type, as Dell&apos;s manual lists it.
         The engine counts one vCPU per physical core and takes no account of
-        how fast a core is.
+        how fast a core is. &quot;To survive one&quot; is the fewest servers,
+        by this method, at which the workloads of any one failed server find
+        room on the others: a capacity check, not a downtime figure.
       </p>
     </div>
   );

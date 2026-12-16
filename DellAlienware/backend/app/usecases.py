@@ -8,8 +8,31 @@ anatomy.py; enforced by tests/test_catalog.py).
 
 from __future__ import annotations
 
+from .catalog import M18_R2
+from .engine import analyze, duration_text, simulate, whole
 from .leveling import L
-from .models import SourceLink, UseCase, UseCaseStep
+from .models import Scenario, SourceLink, UseCase, UseCaseStep
+
+
+def _burn(workload: str):
+    """The m18 on its 280 W adapter, flat out from 80%: what the step quotes."""
+    adapter = M18_R2.adapters[0]
+    scenario = Scenario(
+        profile_id=M18_R2.id, adapter_id=adapter.id, start_battery_pct=80,
+        thermal_mode="fullSpeed", workload=workload,
+    )
+    return analyze(M18_R2, adapter, scenario, simulate(M18_R2, adapter, scenario))
+
+
+_GAME = _burn("gaming")
+_FULL = _burn("fullLoad")
+_GAME_W, _FULL_W = f"{_GAME.peak_hybrid_w:.0f}", f"{_FULL.peak_hybrid_w:.0f}"
+_GAME_RATE = f"{whole(_GAME.drain_pct_per_hour)}"
+_FULL_RATE = f"{whole(_FULL.drain_pct_per_hour)}"
+# From exactly 80%, not from wherever the trace's own drawing left the pack.
+_FULL_TIME = duration_text(
+    (80 - 20) / (_FULL.peak_hybrid_w / M18_R2.battery.wh * 100) * 60
+)
 
 SUSTAINED_GPU = UseCase(
     id="sustained-gpu",
@@ -204,40 +227,52 @@ SUSTAINED_GPU = UseCase(
             body=(
                 L(
                     standard=(
-                        "During an hours-long CPU+GPU burn, Windows may show the "
-                        "battery slowly discharging on AC. This is hybrid power, "
-                        "by design: peak demand above the adapter's budget is "
-                        "served from the battery — up to about 5% per hour — "
-                        "inside the 94–100% band where the charger deliberately "
-                        "does not top back up. It only becomes a problem if the "
-                        "pack approaches 20%, where hybrid power disables and "
-                        "clocks drop instead. For multi-day unattended runs, "
-                        "adapter headroom (360 W over 280 W) is the fix."
+                        "During an hours-long burn, Windows may show the "
+                        "battery discharging on AC. This is hybrid power, by "
+                        "design: demand above the adapter's budget is served "
+                        "from the battery. How fast depends on how far over "
+                        "budget the machine is. In this twin's m18 on the 280 "
+                        f"W adapter, gaming in Full Speed takes {_GAME_W} W "
+                        f"from the pack, about {_GAME_RATE}% an hour. CPU and "
+                        "GPU both at their limits, a synthetic load that games "
+                        f"sit below, takes {_FULL_W} W, about {_FULL_RATE}% an "
+                        f"hour: {_FULL_TIME} from 80% to the 20% floor, where "
+                        "hybrid power disables and clocks drop instead. Dell's "
+                        "support article, written for older Alienware models, "
+                        "says they \"may show 5% of battery discharge/hr\"; "
+                        "that is Dell's figure, and the twin's watts are "
+                        "illustrative. For multi-day unattended runs, adapter "
+                        "headroom (360 W over 280 W) is the fix."
                     ),
                     novice=(
                         "During a job that keeps the processor and the graphics "
-                        "chip busy for hours, Windows may show the battery slowly "
-                        "going down even though the laptop is plugged in. Nothing "
-                        "is broken. This is what Dell calls hybrid power, and it "
-                        "is designed in. When the laptop wants more power than "
-                        "the adapter can give, the battery supplies the "
-                        "difference, at up to about 5% of its charge per hour. "
-                        "This happens while the battery is between 94% and 100% "
-                        "full, a range in which the charger deliberately does not "
-                        "top it back up. It only becomes a problem if the battery "
-                        "gets down towards 20%. At that point the laptop stops "
-                        "drawing on the battery and slows the chips down. If the "
-                        "laptop is going to run unattended for days, the fix is "
-                        "an adapter with more to spare: the 360 watt one in place "
-                        "of the 280."
+                        "chip busy for hours, Windows may show the battery "
+                        "going down even though the laptop is plugged in. "
+                        "Nothing is broken. This is what Dell calls hybrid "
+                        "power, and it is designed in. When the laptop wants "
+                        "more power than the adapter can give, the battery "
+                        "supplies the difference. How quickly it empties "
+                        "depends on how big that difference is. In this model, "
+                        "with the 280 watt adapter, a demanding game takes "
+                        f"about {_GAME_RATE}% of the battery an hour. A stress "
+                        "test that runs both chips flat out takes about "
+                        f"{_FULL_RATE}% an hour, so from 80% full it has "
+                        f"{_FULL_TIME} before reaching 20%. At that point the "
+                        "laptop stops drawing on the battery and slows the "
+                        "chips down. Dell's help article about older Alienware "
+                        "laptops speaks of 5% an hour; the figures here are "
+                        "estimates worked out from this model's own watts. If "
+                        "the laptop is going to run unattended for days, the "
+                        "fix is an adapter with more to spare: the 360 watt "
+                        "one in place of the 280."
                     ),
                     expert=(
-                        "Slow discharge on AC during a long CPU+GPU burn is "
-                        "hybrid power: demand above the adapter budget comes from "
-                        "the pack, up to about 5% per hour, inside the 94–100% "
-                        "no-top-up band. Near 20% hybrid power disables and "
-                        "clocks drop. For multi-day runs the fix is adapter "
-                        "headroom (360 W over 280 W)."
+                        "Discharge on AC under load is hybrid power. m18, 280 "
+                        f"W, Full Speed: gaming {_GAME_W} W from the pack "
+                        f"(~{_GAME_RATE}%/h); synthetic CPU+GPU {_FULL_W} W "
+                        f"(~{_FULL_RATE}%/h, {_FULL_TIME} from 80% to the 20% "
+                        "floor, then throttle). Dell's KB for older models "
+                        "quotes 5%/h. Multi-day runs need the 360 W adapter."
                     ),
                 )
             ),
@@ -281,7 +316,7 @@ SUSTAINED_GPU = UseCase(
     outcome=(
         "The machine sustains its full 175 W GPU budget on wall power with "
         "a verified adapter, the battery ages slowly under the AC-use "
-        "charge policy, and the small plugged-in drain during peaks is "
+        "charge policy, and the plugged-in drain during peaks is "
         "understood as designed behavior rather than a defect."
     ),
     sources=[

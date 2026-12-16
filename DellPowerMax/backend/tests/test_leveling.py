@@ -10,6 +10,7 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401
+import app.metro  # noqa: F401
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (
@@ -28,6 +29,10 @@ from app.models import PowerOnResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+# metro.py builds its prose per request, so build every case once too.
+for _f in app.metro.FAILURES:
+    for _a in app.metro.ARBITERS:
+        app.metro.study(_f, _a)
 
 
 def test_levels_are_one_to_five():

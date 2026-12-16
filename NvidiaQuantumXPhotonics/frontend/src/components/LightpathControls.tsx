@@ -4,6 +4,9 @@ export function LightpathControls({
   scenarios,
   scenario,
   onScenario,
+  causes,
+  cause,
+  onCause,
   speed,
   running,
   done,
@@ -17,6 +20,10 @@ export function LightpathControls({
   scenarios: Scenario[];
   scenario: string;
   onScenario: (id: string) => void;
+  // The one-port-dark scenario's true causes; empty elsewhere.
+  causes: { id: string; label: string }[];
+  cause: string;
+  onCause: (id: string) => void;
   speed: number;
   running: boolean;
   done: boolean;
@@ -41,6 +48,18 @@ export function LightpathControls({
             {scenarios.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {causes.length > 0 && (
+        <label className="field" style={{ marginBottom: 10 }}>
+          True cause, hidden from the procedure
+          <select className="cause-picker" value={cause} onChange={(e) => onCause(e.target.value)}>
+            {causes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
               </option>
             ))}
           </select>

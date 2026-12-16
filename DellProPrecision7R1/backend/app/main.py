@@ -15,7 +15,15 @@ from .anatomy import ANATOMY, SESSION_INTRO, SESSION_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import PSU_WATTS, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, SeatsResponse, SessionResponse, StackAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    RackFitResponse,
+    SeatsResponse,
+    SessionResponse,
+    StackAnatomy,
+    UseCase,
+)
+from .rackfit import DEFAULT_BUDGET_KW, RACK_U, fit, rackfit_response
 from .seats import seats_response
 from .tour import TOUR_RESPONSE
 from .turbo import turbo_response
@@ -56,6 +64,29 @@ def get_seats(
     """How many seats a link carries (DCI-225). ``cap`` is the link in Mbit/s
     and ``eps`` the accepted chance of running short; either adds ``chosen``."""
     return leveled(seats_response(cap, eps), level)
+
+
+@app.get("/api/rackfit", response_model=RackFitResponse)
+def get_rackfit(
+    rack: int | None = Query(None, ge=1, le=60),
+    budget: float | None = Query(None, ge=0.5, le=100),
+    share: float | None = Query(None, ge=0, le=1),
+    redundancy: Literal["single", "ab"] | None = Query(None),
+    watts: float | None = Query(None, ge=50, le=800),
+    level: int = Level,
+) -> RackFitResponse:
+    """How many machines one rack carries (TI-021). Any of the choices adds
+    ``chosen``; ``watts`` replaces the twin's illustrative draw per machine."""
+    chosen = None
+    if any(v is not None for v in (rack, budget, share, redundancy, watts)):
+        chosen = fit(
+            RACK_U if rack is None else rack,
+            DEFAULT_BUDGET_KW if budget is None else budget,
+            1.0 if share is None else share,
+            redundancy or "single",
+            watts,
+        )
+    return leveled(rackfit_response(chosen), level)
 
 
 @app.get("/api/turbo", response_model=TurboResponse)

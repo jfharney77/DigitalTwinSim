@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchProfiles, simulate } from "./api";
+import { fetchHostLinks, fetchProfiles, simulate } from "./api";
 import { AnatomyPage } from "./components/AnatomyPage";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { LivePage } from "./components/LivePage";
@@ -28,6 +28,7 @@ import type {
   DType,
   Execution,
   GpuProfile,
+  HostLinkEntry,
   LlmInfo,
   MlpInfo,
   MlpOp,
@@ -82,6 +83,10 @@ function phaseLabel(
       const tile = s.tileRow != null ? ` · C-tile (${s.tileRow},${s.tileCol})` : "";
       return `${die}${op}results flushing out${tile}`;
     }
+    case "upload":
+      return "A and B crossing the host link into device memory · every lane waits";
+    case "download":
+      return "C crossing the host link back to the host · every lane waits";
     case "exchange":
       // spec_27: the seam left visible — each die all-gathers the other's
       // half of C over the link.
@@ -164,6 +169,12 @@ export function App() {
         doubleBuffer: true, dtype: "fp32", execution: "cuda", gpus: 1,
         profileName: "RTX-4060-Laptop", thermal: true, thermalSeconds: 300,
         ambientC: null, l2Blocks: 0, smemLayout: "row", tileOrder: "row" };
+    // TI-001: #host-link opens an H100 matmul whose operands start on the host.
+    if (window.location.hash === "#host-link")
+      return { ...stored, kind: "matmul", n: 8, m: 0, k: 0, tileSize: 4,
+        doubleBuffer: false, dtype: "fp32", execution: "cuda", gpus: 1,
+        profileName: "H100-SXM", thermal: false, l2Blocks: 0, smemLayout: "row",
+        tileOrder: "row", operands: "host", reuseCount: 1 };
     // DCI-133: #wear opens the H100 thermal run priced in years of life.
     if (window.location.hash === "#wear")
       return { ...stored, kind: "matmul", n: 16, m: 0, k: 0, tileSize: 8,
@@ -213,6 +224,15 @@ export function App() {
   const [pdnProfile, setPdnProfile] = useState<string | null>(saved.pdnProfile ?? null);
   // DCI-133: price the thermal run in years of silicon life.
   const [wear, setWear] = useState<boolean>(saved.wear ?? false);
+  // TI-001: where A and B start, and how many multiplies share one B.
+  const [operandsAt, setOperandsAt] = useState<"resident" | "host">(
+    saved.operands ?? "resident",
+  );
+  const [reuseCount, setReuseCount] = useState<number>(saved.reuseCount ?? 1);
+  const [hostLinks, setHostLinks] = useState<HostLinkEntry[]>([]);
+  useEffect(() => {
+    fetchHostLinks().then(setHostLinks).catch((e) => setError(String(e)));
+  }, []);
   const speculating =
     kind === "llm_decode" && !prefill && attention === "unfused" && specK > 0;
   const [llm, setLlm] = useState<LlmInfo | null>(null);
@@ -259,13 +279,14 @@ export function App() {
         blockSize, speed, kvLen, prefill, execution, gpus, smemLayout,
         l2Blocks, tileOrder, groupRows, pipeline, microbatches, attention,
         specK, draftNoise, thermal, thermalSeconds, ambientC,
+        operands: operandsAt, reuseCount,
         // spec_30: the selected die survives too — and "simulate this die"
         // on the anatomy page writes this key before navigating here.
         profileName: profile?.name,
         trail: trailPref ?? undefined, // dropped from the JSON until chosen
       }),
     );
-  }, [n, mDim, kDim, kind, steps, tileSize, dtype, doubleBuffer, blockSize, speed, kvLen, prefill, execution, gpus, smemLayout, l2Blocks, tileOrder, groupRows, pipeline, microbatches, attention, specK, draftNoise, thermal, thermalSeconds, ambientC, profile, trailPref]);
+  }, [n, mDim, kDim, kind, steps, tileSize, dtype, doubleBuffer, blockSize, speed, kvLen, prefill, execution, gpus, smemLayout, l2Blocks, tileOrder, groupRows, pipeline, microbatches, attention, specK, draftNoise, thermal, thermalSeconds, ambientC, profile, trailPref, operandsAt, reuseCount]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [trace, setTrace] = useState<SimState[]>([]);
   const [operands, setOperands] = useState<{ a: number[][]; b: number[][] }>({
@@ -396,6 +417,12 @@ export function App() {
             ...(wear ? { wear: true } : {}), // DCI-133
           }
         : {}),
+      // TI-001: only sent when on, for a die with host link figures. Thermal
+      // mode repeats the kernel on resident data, so it wins.
+      ...(operandsAt === "host" && kind === "matmul" && gpus === 1 && !thermal &&
+      hostLinks.some((l) => l.profile === profile.name)
+        ? { operands: "host" as const, reuseCount }
+        : {}),
       // DCI-118: only sent when on, for the die whose ladder the strip showed.
       ...(pdnProfile === profile.name && gpus === 1 ? { pdn: true } : {}),
     })
@@ -409,7 +436,7 @@ export function App() {
         setLlm(res.llm ?? null);
       })
       .catch((e) => setError(String(e)));
-  }, [profile, n, mDim, kDim, kind, steps, tileSize, dtype, doubleBuffer, blockSize, kvLen, prefill, execution, gpus, smemLayout, l2Blocks, tileOrder, groupRows, pipeline, microbatches, attention, speculating, specK, draftNoise, thermal, thermalSeconds, ambientC, wear, pdnProfile, stop]);
+  }, [profile, n, mDim, kDim, kind, steps, tileSize, dtype, doubleBuffer, blockSize, kvLen, prefill, execution, gpus, smemLayout, l2Blocks, tileOrder, groupRows, pipeline, microbatches, attention, speculating, specK, draftNoise, thermal, thermalSeconds, ambientC, wear, pdnProfile, operandsAt, reuseCount, hostLinks, stop]);
 
   const state = trace[cursor] ?? null;
   const done = state?.phase === "done";
@@ -675,12 +702,18 @@ export function App() {
         {page === "sim" && (
           <>
             {summary && (
-              <span className={`badge badge-${summary.regime}`}>
-                {summary.regime === "memory" ? "Memory-bound" : "Compute-bound"}
-              </span>
+              summary.host?.regime === "link" ? (
+                <span className="badge badge-memory">Link-bound</span>
+              ) : (
+                <span className={`badge badge-${summary.regime}`}>
+                  {summary.regime === "memory" ? "Memory-bound" : "Compute-bound"}
+                </span>
+              )
             )}
             <span className="sub">
-              {state?.stalled ? "waiting on HBM · " : ""}cycle {state?.cycle ?? 0}
+              {state?.phase === "upload" || state?.phase === "download"
+                ? "waiting on the host link · "
+                : state?.stalled ? "waiting on HBM · " : ""}cycle {state?.cycle ?? 0}
             </span>
           </>
         )}
@@ -730,7 +763,14 @@ export function App() {
       <div className="stage">
         <div className="an-card" id="sim-stage">
         {error && <div className="mini an-error">{error}</div>}
-        {profile && !scaleup && <DieView profile={profile} state={state} heat={heat0} />}
+        {profile && !scaleup && (
+          <DieView
+            profile={profile}
+            state={state}
+            heat={heat0}
+            hostLink={summary?.host?.label ?? null}
+          />
+        )}
         {profile && scaleup && (
           <>
             <div className="scaleup-row">
@@ -898,6 +938,11 @@ export function App() {
           microbatches={microbatches}
           onMicrobatches={setMicrobatches}
           hasLink={!!profile?.link}
+          operandsAt={operandsAt}
+          onOperandsAt={setOperandsAt}
+          reuseCount={reuseCount}
+          onReuseCount={setReuseCount}
+          hostLink={hostLinks.find((l) => l.profile === profile?.name) ?? null}
           onSpeed={setSpeed}
           onRun={run}
           onStep={step}

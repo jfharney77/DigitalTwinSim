@@ -128,6 +128,38 @@ CONSTANTS: dict[str, Constant] = {
         blurb="Added latency while one controller carries both ports' "
               "traffic after a failover.",
     ),
+    # --- Write cache (TI-141) --------------------------------------------------
+    "cache_ack_ms": Constant(
+        value=0.3, unit="ms",
+        source="estimate: Dell publishes no write acknowledgement time for "
+               "the ME5",
+        estimated=True,
+        blurb="How long a write-back write waits: into one controller's "
+              "cache, copied to the partner's, answered. No drive is involved.",
+    ),
+    "write_cache_gb": Constant(
+        value=8, unit="GB",
+        source="estimate: the room this model gives not-yet-written data; "
+               "no Dell figure for the ME5's write-cache share was read",
+        estimated=True,
+        blurb="How much written data the controllers can hold before it must "
+              "reach the drives. When it is full, writes wait for the drives.",
+    ),
+    "write_rounds_parity": Constant(
+        value=2, unit="drive service times per host write",
+        source="estimate: a RAID 5, 6 or ADAPT small write reads old data and "
+               "parity, then writes the new, one round after the other",
+        estimated=True,
+        blurb="Rounds of drive work a write-through write waits for on a "
+              "parity level: read, then write.",
+    ),
+    "write_rounds_mirror": Constant(
+        value=1, unit="drive service times per host write",
+        source="estimate: both mirror copies are written at the same time",
+        estimated=True,
+        blurb="Rounds of drive work a write-through write waits for on a "
+              "mirror: both copies at once.",
+    ),
     # --- Queueing ------------------------------------------------------------
     "util_knee_cap": Constant(
         value=0.95, unit="fraction",

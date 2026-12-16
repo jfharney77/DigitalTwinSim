@@ -29,3 +29,15 @@ VIZ = Viz(
         longest_reason="The minute the 4K60 picture drops below SNR 20, because the frame time caps the light, is the one the twin exists to show.",
     ),
 )
+
+#: With Anti Flicker on, the SNR chart gains a fifth curve beside the four
+#: modes: the active mode at the same light with the setting off.
+VIZ_ANTI_FLICKER = VIZ.model_copy(update={"charts": [
+    CHARTS[0].model_copy(update={
+        "fields": [*CHARTS[0].fields, "snrFlickerOff"],
+        "labels": [*CHARTS[0].labels, "active mode, anti-flicker off"],
+    }),
+    *CHARTS[1:],
+], "timeline": TimelineSpec(
+    longest_reason="The first minute below SNR 20 stays on screen longest: with anti-flicker on, the exposure cap is a whole number of flicker periods, or the frame time where those coincide.",
+)})

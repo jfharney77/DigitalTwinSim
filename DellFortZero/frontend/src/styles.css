@@ -621,3 +621,10 @@ select:hover {
 .ttl th:first-child, .ttl td:first-child { text-align: left; }
 .ttl-chosen td { font-weight: 700; }
 .ttl .mini { color: var(--dell-muted); }
+
+.session-edges { margin-top: 8px; }
+.outage-notes h3 { font-size: 13px; margin: 14px 0 4px; }
+.outage-notes p { margin: 0; line-height: 1.55; }
+.scenario-panel button[aria-pressed="true"] { border: 2px solid var(--accent); font-weight: 700; }
+.scenario-panel .btnrow { flex-wrap: wrap; }
+.scenario-panel h2 + .btnrow + h2 { margin-top: 14px; }

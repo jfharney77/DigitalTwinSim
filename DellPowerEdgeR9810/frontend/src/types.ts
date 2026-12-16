@@ -188,3 +188,25 @@ export interface SncResponse {
   migratedPercent: number;
   note: string;
 }
+
+// --- what the zero is worth (GET /api/yardstick, TI-115) -------------------
+
+export interface YardstickPreset {
+  id: string;
+  label: string;
+  sharedPercent: number;
+  summary: string;
+}
+
+export interface YardstickResponse {
+  sharedPercents: number[];
+  migratedPercents: number[];
+  // Both grids are [migrated share][shared share].
+  oneSocketPercent: number[][];
+  twoSocketPercent: number[][];
+  defaultSharedPercent: number;
+  defaultMigratedPercent: number;
+  presets: YardstickPreset[];
+  pinning: string;
+  note: string;
+}

@@ -39,7 +39,8 @@
   "howRead": "summarised",
   "dateAccessed": "2026-12-10",
   "supports": [
-   "Up to 6 hot-swappable STD fans"
+   "Up to 6 hot-swappable STD fans",
+   "Verbatim: 'supports up to 6 standard (STD) hot-swappable cooling fans'. Read again 2026-12-12: no statement on fan redundancy or on running with a failed fan"
   ],
   "citedIn": [
    "backend/app/rules.py"

@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 
 from app.anatomy import ANATOMY
-from app.engine import FANS, LAYOUTS, REAR_FAN_CFM, VENT_K, layouts, simulate, vent_split
+from app.engine import FANS, LAYOUTS, REAR_FAN_CFM, VENT_K, layouts, simulate, simulate_clog, vent_split
 
 FIXTURES = Path(__file__).resolve().parents[2] / "frontend" / "src" / "fixtures"
 
@@ -26,6 +26,7 @@ def build() -> dict:
         "anatomy.json": ANATOMY.model_dump(by_alias=True),
         "trace.json": [s.model_dump(by_alias=True) for s in simulate()],
         "layouts.json": [r.model_dump(by_alias=True) for r in rows],
+        "clog.json": [s.model_dump(by_alias=True) for s in simulate_clog()],
         # What the layout rows do not carry: each bank's full-speed flow, the
         # direction each layout turns it, and the vent split at full speed.
         "fans.json": {

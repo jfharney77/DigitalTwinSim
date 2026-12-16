@@ -208,6 +208,27 @@
       ]
     },
     {
+      "hash": "#powercap",
+      "name": "powercap",
+      "svg": true,
+      "visible": [
+        ".pc-timeline",
+        ".pc-rack",
+        ".pc-verdict"
+      ],
+      "text": [
+        "A cap is a request with a floor",
+        "Cap not met",
+        "Enterprise or Datacenter",
+        "A cap is not circuit protection"
+      ],
+      "play": {
+        "click": "button:text-is('400 W')",
+        "watch": ".pc-met",
+        "times": 1
+      }
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

@@ -28,3 +28,13 @@ TIMELINE = TimelineSpec(
 )
 
 VIZ = Viz(charts=CHARTS, timeline=TIMELINE)
+
+#: The ``dimm-fails`` trace: capacity and channels only. Bandwidth is not
+#: charted because an unbalanced build has no published figure.
+POPULATION_VIZ = Viz(
+    charts=[
+        ChartSpec(fields=["memoryGb"], unit="GB", labels=["memory in use"]),
+        ChartSpec(fields=["channelsPopulated"], labels=["channels populated"]),
+    ],
+    timeline=TimelineSpec(longest_reason="The restart without the failed module is the longest step shown here (the times are illustrative)."),
+)

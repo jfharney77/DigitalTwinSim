@@ -13,8 +13,16 @@ from .anatomy import ANATOMY, TENANT_INTRO, TENANT_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import DPU_ARM_CORES, HOST_CORES, mode_rows
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, DpuAnatomy, Scenario, TenantResponse, UseCase
+from .models import (
+    CatalogCategory,
+    DpuAnatomy,
+    Scenario,
+    SlowPathResponse,
+    TenantResponse,
+    UseCase,
+)
 from .scenarios import HEALTHY, SCENARIOS, TRACES, mode_rows_for
+from .slowpath import response as slowpath_response
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -56,6 +64,13 @@ def get_tenant(
         ),
         level,
     )
+
+
+@app.get("/api/slowpath", response_model=SlowPathResponse)
+def get_slowpath(level: int = Level) -> SlowPathResponse:
+    """How long a connection must be for the free Arm cores to keep the link
+    full: every slider position, computed by ``app/slowpath.py``."""
+    return leveled(slowpath_response(), level)
 
 
 @app.get("/api/scenarios", response_model=list[Scenario])

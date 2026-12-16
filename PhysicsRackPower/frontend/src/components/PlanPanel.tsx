@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchPlan } from "../api";
 import {
   describeMove,
+  describeShed,
+  shedEvents,
   ladderSummary,
   rungEvents,
   rungTitle,
@@ -10,7 +12,15 @@ import {
   scriptedMovesAhead,
   withoutEvents,
 } from "../planMoves";
-import type { PlanResponse, PlanRung, RackConfig, Scenario, SimEvent } from "../types";
+import type {
+  FailoverPlan,
+  PlanResponse,
+  PlanRung,
+  RackConfig,
+  Scenario,
+  ShedPlan,
+  SimEvent,
+} from "../types";
 
 // DCI-069: the phase-balance planner. The backend tries every way of
 // plugging the eight slots into the three feeds and returns the best layout
@@ -77,6 +87,54 @@ function Ladder({
   );
 }
 
+// TI-046: with two PDUs the question is what has to change for either one to
+// be lost. No ladder: the neutral search is a one-PDU search.
+function Failover({
+  plan,
+  config,
+  onApply,
+}: {
+  plan: FailoverPlan;
+  config: RackConfig;
+  onApply: (shed: ShedPlan) => void;
+}) {
+  const safe = plan.worstFailoverPct <= plan.linePct;
+  const options: [string, ShedPlan][] = [
+    ["Keeping every server on its phase", plan.keepingPhases],
+    ["Re-plugging phases too", plan.replugging],
+  ];
+  return (
+    <>
+      <p className="plan-summary">
+        Lose a PDU now and the fullest breaker left carries{" "}
+        {plan.worstFailoverPct.toFixed(0)}% of its rating.
+        {safe && ` That is within the ${plan.linePct.toFixed(0)}% line: nothing to do.`}
+      </p>
+      {!safe &&
+        options.map(([title, shed], i) => (
+          <div className="plan-shed" key={title} data-option={i}>
+            <div className="plan-rung-title">{title}</div>
+            <div className="mini">{describeShed(shed, config)}</div>
+            <div className="plan-rung-moves">
+              <span className="mini">
+                worst case after: {shed.worstFailoverPct.toFixed(0)}%
+              </span>
+              <button className="plan-apply" onClick={() => onApply(shed)}>
+                Apply
+              </button>
+            </div>
+          </div>
+        ))}
+      <div className="mini plan-notes">
+        The fewest servers to take off so that, with either PDU gone, every
+        breaker left is at or under {plan.linePct.toFixed(0)}%. Peak watts over
+        the rest of the scenario; cords and each single cord's PDU stay as they
+        are.
+      </div>
+    </>
+  );
+}
+
 export function PlanPanel({
   scenario,
   t,
@@ -125,7 +183,14 @@ export function PlanPanel({
       <h2>Plan the moves</h2>
       {error && <div className="mini an-error">{error}</div>}
       {!plan && !error && <div className="mini">Planning…</div>}
-      {plan && (
+      {plan?.failover && (
+        <Failover
+          plan={plan.failover}
+          config={fromNow.config}
+          onApply={(shed) => onApply(shedEvents(shed, t))}
+        />
+      )}
+      {plan && !plan.failover && (
         <>
           <p className="plan-summary">{ladderSummary(plan.rungs)}</p>
           {!plan.anyFeasible && (
@@ -163,7 +228,7 @@ export function PlanPanel({
               : "The plan uses each slot's peak watts over the rest of the scenario. "}
             Amps come from watts at a power factor of 0.98, which is an
             estimate. A move is a power cycle unless the server has a second
-            cord on another phase; this model has no dual cords.
+            cord; this plan is for one PDU, so every server has one cord.
             {ahead > 0 &&
               ` This scenario still has ${ahead} scripted ${ahead === 1 ? "move" : "moves"} ahead, which will fire after any plan applied here.`}
           </div>

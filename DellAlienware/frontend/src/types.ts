@@ -43,6 +43,17 @@ export interface LaptopProfile {
 
 // --- Simulation ---
 
+// The hybrid-power clock for one adapter at the chosen mode and workload,
+// counted from the start battery level.
+export interface HybridRow {
+  adapterId: string;
+  adapterName: string;
+  recognized: boolean;
+  batteryW: number; // 0 when the adapter covers the load
+  drainPctPerHour: number | null;
+  minutesToFloor: number | null;
+}
+
 export type ThermalMode = "quiet" | "balanced" | "performance" | "fullSpeed";
 export type WorkloadKind = "idle" | "gaming" | "fullLoad";
 
@@ -99,6 +110,9 @@ export interface PowerState {
   hybrid: boolean; // true while battery supplements adapter
   stalled: boolean; // true on long stages the UI should dwell on
   cycleCost: number; // dwell weight, >=1
+  // The hybrid-power clock; null when not hybrid, absent on the failure walk.
+  drainPctPerHour?: number | null;
+  minutesToFloor?: number | null;
   // Present only on the charging-diagnostics trace: what the owner can read
   // off the machine, and the single reason the charge is below the full rate.
   chargeLimiter?: ChargeLimiter;
@@ -153,6 +167,8 @@ export interface Summary {
   endBatteryPct: number;
   regime: Regime;
   minutesTo80Pct: number | null; // illustrative ExpressCharge estimate
+  drainPctPerHour?: number | null; // last hybrid state of the trace
+  minutesToFloor?: number | null;
   notes: string[];
 }
 
@@ -165,6 +181,7 @@ export interface SimulateResponse {
   traceScenario?: TraceScenario; // only on a failure trace
   // Optional drawing declarations (backend/app/viz.py); plug-in trace only.
   viz?: Viz | null;
+  hybridTable?: HybridRow[]; // empty on the failure walk
 }
 
 // --- Anatomy ---

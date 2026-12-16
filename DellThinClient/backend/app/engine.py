@@ -27,6 +27,7 @@ Rates, sizes and timings are illustrative.
 
 from __future__ import annotations
 
+from .calls import NOT_OFFLOADED, OFFLOADED, call_steps
 from .drops import WORKED, classify
 from .leveling import L
 from .models import SessionState
@@ -37,7 +38,18 @@ ROUTES: dict[str, str] = {
     "recovery": "datacentre",   # the application's autosave of unsaved work
     "profile": "datacentre",    # settings loaded and updated at sign-in
     "frame": "volatile",        # the picture on screen, in the device's RAM
+    "camera-frame": "volatile",  # a raw frame on its way to the encoder
 }
+
+#: The recorded session, and the two ways a video call can run (app/calls.py).
+DEFAULT_SCENARIO = "session"
+SCENARIO_IDS = (DEFAULT_SCENARIO, OFFLOADED, NOT_OFFLOADED)
+
+#: Trace fields only a call step sets; absent from the wire otherwise.
+CALL_FIELDS = (
+    "camera_uplink_mbps", "media_down_mbps", "link_mbps", "media_path",
+    "endpoint_cpu_pct", "desktop_cpu_cores",
+)
 
 #: A write of a kind the ledger has no route for is kept where an ordinary
 #: PC keeps everything: on the device's own storage.
@@ -833,7 +845,19 @@ def _steps() -> list[dict]:
     ]
 
 
-def simulate() -> list[SessionState]:
+def scenario_steps(scenario: str) -> list[dict]:
+    """The moments of one scenario. A call shares the recorded session up to
+    and including ``connect``. Unknown ids raise ``KeyError``."""
+    if scenario not in SCENARIO_IDS:
+        raise KeyError(scenario)
+    steps = _steps()
+    if scenario == DEFAULT_SCENARIO:
+        return steps
+    upto = next(i for i, s in enumerate(steps) if s["phase"] == "connect") + 1
+    return steps[:upto] + call_steps(scenario, FRAME_MB)
+
+
+def simulate(scenario: str = DEFAULT_SCENARIO) -> list[SessionState]:
     """The session as pure data, with the data ledger run over it."""
     states: list[SessionState] = []
     on_device = 0.0
@@ -841,7 +865,7 @@ def simulate() -> list[SessionState]:
     files = 0
     unsaved = 0
     paused = 0
-    for i, s in enumerate(_steps()):
+    for i, s in enumerate(scenario_steps(scenario)):
         ledger = data_ledger(s["writes"])
         on_device += ledger["device"]
         in_datacentre += ledger["datacentre"]
@@ -866,7 +890,7 @@ def simulate() -> list[SessionState]:
                 unsaved_keystrokes_held=unsaved,
                 device_config_kb=DEVICE_CONFIG_KB,
                 # Volatile memory holds this step's frame and nothing older.
-                frames_in_ram_mb=ledger["volatile"],
+                frames_in_ram_mb=round(ledger["volatile"], 3),
                 pixels_down_mbps=s["pixels"],
                 input_up_kbps=s["input"],
                 round_trip_ms=s["rtt"],
@@ -874,6 +898,7 @@ def simulate() -> list[SessionState]:
                 cycle_cost=s["cost"],
                 # The drop step alone is classified, by the seconds it adds.
                 drop_band=classify(s["paused"], WORKED) if s["phase"] == "drop" else None,
+                **{name: s[name] for name in CALL_FIELDS if name in s},
             )
         )
     return states

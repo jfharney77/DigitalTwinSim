@@ -670,3 +670,26 @@ select:hover {
   display: block;
   color: var(--dell-blue);
 }
+
+/* TI-135: the failover picker and its inputs. */
+.fo-picker {
+  margin-bottom: 14px;
+}
+.fo-intro p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fo-price {
+  font-size: 12px;
+  align-self: center;
+}
+.fo-price input {
+  width: 80px;
+  font: inherit;
+}
+.uc-failback table td {
+  vertical-align: top;
+}
+.app.dell .uc-failback a {
+  color: var(--dell-blue);
+}

@@ -3,20 +3,22 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
-from fastapi import Query
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, SESSION_INTRO, SESSION_INTRO_TITLE
+from .call_panel import INTRO, INTRO_TITLE, SCENARIOS, table as call_table
 from .catalog import CATALOG
 from .drops_panel import DROPS
-from .engine import DEVICE_CONFIG_KB, simulate
+from .engine import DEFAULT_SCENARIO, DEVICE_CONFIG_KB, simulate
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     DropsResponse,
     Mount,
+    ScenarioInfo,
     SessionResponse,
     StackAnatomy,
     ThermalResponse,
@@ -39,17 +41,35 @@ def get_anatomy(level: int = Level) -> StackAnatomy:
 
 
 @app.get("/api/session", response_model=SessionResponse)
-def get_session(level: int = Level) -> SessionResponse:
+def get_session(
+    level: int = Level,
+    scenario: str = Query(DEFAULT_SCENARIO),
+) -> SessionResponse:
+    """The trace. ``?scenario=call-offloaded`` or ``call-not-offloaded`` plays a
+    video call after ``connect``; without it this is the recorded session."""
+    try:
+        trace = simulate(scenario)
+    except KeyError:
+        raise HTTPException(404, f"unknown scenario {scenario!r}; see /api/scenarios") from None
+    calling = scenario != DEFAULT_SCENARIO
     return leveled(
         SessionResponse(
-            trace=simulate(),
+            trace=trace,
             viz=VIZ,
             device_config_kb=DEVICE_CONFIG_KB,
-            intro_title=SESSION_INTRO_TITLE,
-            intro=SESSION_INTRO,
+            intro_title=INTRO_TITLE if calling else SESSION_INTRO_TITLE,
+            intro=INTRO if calling else SESSION_INTRO,
+            scenario=scenario if calling else None,
+            call_table=call_table() if calling else None,
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

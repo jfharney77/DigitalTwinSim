@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchScenarios, fetchTenant, fetchTour } from "./api";
+import { fetchAnatomy, fetchScenarios, fetchSlowPath, fetchTenant, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -10,11 +10,12 @@ import { attemptsSoFar } from "./attemptGlyphs";
 import { TenantControls } from "./components/TenantControls";
 import { TenantCounters } from "./components/TenantCounters";
 import { LevelControl } from "./components/LevelControl";
+import { SlowPathPanel } from "./components/SlowPathPanel";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { DpuAnatomy, ModeRow, Scenario, TenantState } from "./types";
+import type { DpuAnatomy, ModeRow, Scenario, SlowPathData, TenantState } from "./types";
 import { FlowLayer, FlowLegend, Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -96,6 +97,7 @@ export function App() {
   );
   const [modes, setModes] = useState<ModeRow[]>([]);
   const [armTotal, setArmTotal] = useState(16);
+  const [slowPath, setSlowPath] = useState<SlowPathData | null>(null);
   // Which trace is playing: the happy path or the failure scenario. The hash
   // is the source of truth (the picker only rewrites it), so a scenario is
   // always a link somebody can share.
@@ -162,6 +164,13 @@ export function App() {
         setError(String(e));
       });
   }, [level, scenario]);
+
+  // The slow-path planner does not depend on the scenario.
+  useEffect(() => {
+    fetchSlowPath()
+      .then(setSlowPath)
+      .catch((e) => setError(String(e)));
+  }, [level]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -437,6 +446,10 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {slowPath &&
+                (state?.phase === "firstpacket" || state?.phase === "fastpath") && (
+                  <SlowPathPanel data={slowPath} />
+                )}
               <TraceViz
                 viz={viz}
                 trace={trace}

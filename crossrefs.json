@@ -31,7 +31,7 @@
   "feeds": 35,
   "argues with": 82,
   "completes": 37,
-  "mentions": 398
+  "mentions": 403
  },
  "nodes": [
   {
@@ -66,9 +66,9 @@
    "frontendPort": 5176,
    "description": "A gaming laptop's AC power path: adapter handshake, budget, charge, hybrid supplement.",
    "x": 2280,
-   "y": 390,
+   "y": 324,
    "column": 9,
-   "row": 15
+   "row": 12
   },
   {
    "id": "DellAlienwareArea51",
@@ -78,9 +78,9 @@
    "frontendPort": 5263,
    "description": "A full-tower gaming desktop whose seven fans all blow in: the case is pressurised, heated air leaves through fanless rear vents, and intake equals exhaust on every step.",
    "x": 2280,
-   "y": 302,
+   "y": 258,
    "column": 9,
-   "row": 11
+   "row": 9
   },
   {
    "id": "DellAlienwareOLED39",
@@ -90,9 +90,9 @@
    "frontendPort": 5244,
    "description": "An OLED monitor's session: every pixel is its own light, black costs nothing, and each pixel wears with the light it has emitted.",
    "x": 2280,
-   "y": 500,
+   "y": 478,
    "column": 9,
-   "row": 20
+   "row": 19
   },
   {
    "id": "DellCircularDesign",
@@ -114,9 +114,9 @@
    "frontendPort": 5180,
    "description": "AIOps observability: the life of one batch of telemetry becoming an insight.",
    "x": 1780,
-   "y": 104,
+   "y": 126,
    "column": 7,
-   "row": 2
+   "row": 3
   },
   {
    "id": "DellConnectrixDCX7",
@@ -246,9 +246,9 @@
    "frontendPort": 5187,
    "description": "Zero-touch edge onboarding: one human action, and it never increments again.",
    "x": 2530,
-   "y": 126,
+   "y": 170,
    "column": 10,
-   "row": 3
+   "row": 5
   },
   {
    "id": "DellObjectScale",
@@ -388,7 +388,7 @@
    "family": "server",
    "status": "built",
    "frontendPort": 5304,
-   "description": "A 1U two-socket Xeon 6 server with up to twenty-two E3.S drives: every drive, slot and network card is wired to one processor's PCIe lanes, the drives can read about seven times what one network card sends, and a second card on the other socket stops the bytes crossing between them.",
+   "description": "A 1U two-socket Xeon 6 server with up to twenty-two E3.S drives: every drive, slot and network card is wired to one processor's PCIe lanes, the drives can read about seven times what one network card sends, and a second card on the other socket stops the bytes crossing only if each card serves its own socket's drives.",
    "x": 280,
    "y": 632,
    "column": 1,
@@ -666,9 +666,9 @@
    "frontendPort": 5201,
    "description": "Eight HGX GPUs fused by NVSwitch — and the NVLink domain stops at the chassis wall.",
    "x": 280,
-   "y": 192,
+   "y": 170,
    "column": 1,
-   "row": 6
+   "row": 5
   },
   {
    "id": "DellPowerEdgeXE9685L",
@@ -714,9 +714,9 @@
    "frontendPort": 5223,
    "description": "Eight AMD GPUs wired pair by pair, 28 links and no switch — and 2.3 TB of HBM in one box.",
    "x": 280,
-   "y": 170,
+   "y": 192,
    "column": 1,
-   "row": 5
+   "row": 6
   },
   {
    "id": "DellPowerEdgeXR5610",
@@ -738,9 +738,9 @@
    "frontendPort": 5238,
    "description": "A Cloud RAN distributed unit in one sled: the accelerator is in the processor, the fronthaul ports are on its face, and no sector goes on air before the clock locks.",
    "x": 2530,
-   "y": 170,
+   "y": 126,
    "column": 10,
-   "row": 5
+   "row": 3
   },
   {
    "id": "DellPowerEdgeXR9700",
@@ -786,9 +786,9 @@
    "frontendPort": 5183,
    "description": "Backup, dedupe, and an air gap the attack cannot cross.",
    "x": 2030,
-   "y": 104,
+   "y": 82,
    "column": 8,
-   "row": 2
+   "row": 1
   },
   {
    "id": "DellPowerProtectOne",
@@ -846,9 +846,9 @@
    "frontendPort": 5258,
    "description": "One ransomware incident on a live scale-out NAS: the stolen account is denied on every share while everyone else keeps working, and the files it encrypted before the lock are counted.",
    "x": 2030,
-   "y": 126,
+   "y": 104,
    "column": 8,
-   "row": 3
+   "row": 2
   },
   {
    "id": "DellPowerScaleF910",
@@ -906,9 +906,9 @@
    "frontendPort": 5220,
    "description": "A next-generation appliance joining a live cluster: modernization with zero downtime.",
    "x": 780,
-   "y": 126,
+   "y": 104,
    "column": 3,
-   "row": 3
+   "row": 2
   },
   {
    "id": "DellPowerSwitchE3200",
@@ -954,9 +954,9 @@
    "frontendPort": 5185,
    "description": "A leaf/spine Ethernet AI fabric proving losslessness under congestion.",
    "x": 1030,
-   "y": 214,
+   "y": 236,
    "column": 4,
-   "row": 7
+   "row": 8
   },
   {
    "id": "DellPowerSwitchSN6600",
@@ -966,9 +966,9 @@
    "frontendPort": 5254,
    "description": "A rack of eight fanless switches on the coolant loop: the pipes are flooded and checked before the busbar goes live, links come up last, and every watt leaves in liquid.",
    "x": 1030,
-   "y": 82,
+   "y": 104,
    "column": 4,
-   "row": 1
+   "row": 2
   },
   {
    "id": "DellPowerSwitchZ9964F",
@@ -1002,9 +1002,9 @@
    "frontendPort": 5264,
    "description": "A commercial laptop repaired where it sits: Windows will not boot, and IT reaches the management engine over home Wi-Fi to power it on, see the screen below the OS and fix it — on AC and known Wi-Fi only, never over the 5G modem.",
    "x": 2280,
-   "y": 346,
+   "y": 302,
    "column": 9,
-   "row": 13
+   "row": 11
   },
   {
    "id": "DellPro5Micro",
@@ -1014,9 +1014,9 @@
    "frontendPort": 5265,
    "description": "A litre-sized desktop built from laptop parts: the power supply is a brick outside the box, its 90 W rating is the budget for everything including the USB ports, and one blower holds sustained work to 95% of burst.",
    "x": 2280,
-   "y": 280,
+   "y": 434,
    "column": 9,
-   "row": 10
+   "row": 17
   },
   {
    "id": "DellPro7Webcam",
@@ -1062,9 +1062,9 @@
    "frontendPort": 5306,
    "description": "A three-litre workstation with a 70 W card and a desktop processor on one external adapter: on the 280 W adapter both chips get what they ask, and on the 180 W option the twin's sharing rule takes back the processor's burst to keep the card fed.",
    "x": 2280,
-   "y": 258,
+   "y": 390,
    "column": 9,
-   "row": 9
+   "row": 15
   },
   {
    "id": "DellProMaxPlus",
@@ -1134,9 +1134,9 @@
    "frontendPort": 5266,
    "description": "A mobile workstation's memory upgrade: the LPDDR5X is on a screwed-down LPCAMM2 module beside the processor, so the module comes out and the mainboard stays.",
    "x": 2280,
-   "y": 324,
+   "y": 280,
    "column": 9,
-   "row": 12
+   "row": 10
   },
   {
    "id": "DellProPrecision7R1",
@@ -1170,9 +1170,9 @@
    "frontendPort": 5243,
    "description": "A rugged laptop's shift on hot-swapped batteries: either pack can be pulled while the other carries the load, and the machine never turns off.",
    "x": 2280,
-   "y": 434,
+   "y": 346,
    "column": 9,
-   "row": 17
+   "row": 13
   },
   {
    "id": "DellQuantumX800",
@@ -1194,9 +1194,9 @@
    "frontendPort": 5260,
    "description": "A PC's firmware checked from outside the PC: the device measures its BIOS, Dell's cloud holds the reference and decides, and a tampered image that reports itself healthy still fails.",
    "x": 2030,
-   "y": 236,
+   "y": 258,
    "column": 8,
-   "row": 8
+   "row": 9
   },
   {
    "id": "DellSafeID",
@@ -1206,9 +1206,9 @@
    "frontendPort": 5261,
    "description": "A fingerprint sign-in on a PC with a separate security chip: the template is stored and matched off the host, the operating system gets only an answer, and malware that owns the host finds no credential.",
    "x": 2030,
-   "y": 258,
+   "y": 236,
    "column": 8,
-   "row": 9
+   "row": 8
   },
   {
    "id": "DellSecureConnectGateway",
@@ -1242,9 +1242,9 @@
    "frontendPort": null,
    "description": "Spec only: telecom infrastructure blocks.",
    "x": 1030,
-   "y": 104,
+   "y": 82,
    "column": 4,
-   "row": 2
+   "row": 1
   },
   {
    "id": "DellThinClient",
@@ -1266,9 +1266,9 @@
    "frontendPort": 5233,
    "description": "A Thunderbolt 5 dock's single plug-in: one cable, and the handshake on it decides whether the laptop gets 100, 240 or 300 W.",
    "x": 2280,
-   "y": 478,
+   "y": 500,
    "column": 9,
-   "row": 19
+   "row": 20
   },
   {
    "id": "DellUltraSharp52",
@@ -1338,9 +1338,9 @@
    "frontendPort": 5273,
    "description": "A network adapter's one transfer between two GPU servers: the kernel pins the memory and builds the connection, then steps aside, and 64 GB goes from GPU memory to GPU memory with no copy through host RAM and no system call per message.",
    "x": 1030,
-   "y": 236,
+   "y": 214,
    "column": 4,
-   "row": 8
+   "row": 7
   },
   {
    "id": "NvidiaDLSS",
@@ -1362,9 +1362,9 @@
    "frontendPort": 5270,
    "description": "A driverless car's two computers on one drive: the one in charge faults at 90 km/h, the other was already computing and takes over after a 120 ms hold, and it stops the car instead of finishing the trip.",
    "x": 2530,
-   "y": 236,
+   "y": 214,
    "column": 10,
-   "row": 8
+   "row": 7
   },
   {
    "id": "NvidiaGSync",
@@ -1422,9 +1422,9 @@
    "frontendPort": 5271,
    "description": "An industrial and medical edge computer follows one video frame from camera to display, then its AI stack hangs: a safety island on the same chip and a separate safety microcontroller stop the machine anyway, at the price of a heartbeat timeout.",
    "x": 2530,
-   "y": 214,
+   "y": 236,
    "column": 10,
-   "row": 7
+   "row": 8
   },
   {
    "id": "NvidiaJetsonAGXThor",
@@ -1482,9 +1482,9 @@
    "frontendPort": 5283,
    "description": "One model's container from `docker run` to ready on two hosts: the image carries a manifest and no weights, picks a profile after it sees the GPUs, downloads it once into a host cache, and the application's request never changes.",
    "x": 1530,
-   "y": 126,
+   "y": 104,
    "column": 6,
-   "row": 3
+   "row": 2
   },
   {
    "id": "NvidiaOmniverse",
@@ -1542,9 +1542,9 @@
    "frontendPort": 5284,
    "description": "One arrival sequence served two ways from one model: the dynamic batcher holds a request up to 2 ms so several run as one batch, nothing is dropped and no request is held past the delay, and a lone request pays the wait for nothing.",
    "x": 1530,
-   "y": 148,
+   "y": 126,
    "column": 6,
-   "row": 4
+   "row": 3
   },
   {
    "id": "NvidiaVeraRubinNVL72",
@@ -1662,9 +1662,9 @@
    "frontendPort": 5208,
    "description": "Fleet operations on a daily tick: admin hours, branch recovery, consumption crossover.",
    "x": 1530,
-   "y": 104,
+   "y": 148,
    "column": 6,
-   "row": 2
+   "row": 4
   },
   {
    "id": "PhysicsLifecycle",
@@ -1722,9 +1722,9 @@
    "frontendPort": 5209,
    "description": "Attack timelines: blast radius, decision time, and the air gap holding.",
    "x": 2030,
-   "y": 82,
+   "y": 126,
    "column": 8,
-   "row": 1
+   "row": 3
   },
   {
    "id": "PhysicsStorage",
@@ -1734,9 +1734,9 @@
    "frontendPort": 5206,
    "description": "Capacity and performance physics: the queueing knee and the rebuild inversion.",
    "x": 780,
-   "y": 104,
+   "y": 126,
    "column": 3,
-   "row": 2
+   "row": 3
   },
   {
    "id": "PhysicsXR",
@@ -1758,9 +1758,9 @@
    "frontendPort": null,
    "description": "Archived spec: the AI data platform pipeline.",
    "x": 1780,
-   "y": 126,
+   "y": 104,
    "column": 7,
-   "row": 3
+   "row": 2
   },
   {
    "id": "archive/DellAPEX",
@@ -2075,6 +2075,14 @@
    "asserted": false,
    "sentence": "The airflow, cubic fan power, heat balance and power-supply efficiency curve are copied from ``DellPowerEdgeR760Thermal/backend/app/`` (``engine.py``: ``psu_efficiency``, ``_airflow_kgps``, the ``fan_w`` and ``front_out`` lines of ``simulate``; ``constants.py``: the values named below).",
    "source": "DellIDRAC/backend/app/prognostics.py"
+  },
+  {
+   "from": "DellIDRAC",
+   "to": "PhysicsRackPower",
+   "relation": "mentions",
+   "asserted": false,
+   "sentence": "The catalog gains a Power control category. - The bring-up trace is unchanged, and breakers are PhysicsRackPower's subject.",
+   "source": "DellIDRAC/README.md"
   },
   {
    "from": "DellNativeEdge",
@@ -3982,6 +3990,14 @@
   },
   {
    "from": "DellPro5Micro",
+   "to": "DellAlienwareOLED39",
+   "relation": "mentions",
+   "asserted": false,
+   "sentence": "The monitor examples are `DellProP27Conferencing/` and `DellAlienwareOLED39/`, both 90 W; neither was tested with this machine.",
+   "source": "DellPro5Micro/README.md"
+  },
+  {
+   "from": "DellPro5Micro",
    "to": "DellIDRAC",
    "relation": "mentions",
    "asserted": false,
@@ -4002,6 +4018,14 @@
    "relation": "argues with",
    "asserted": false,
    "sentence": "Related twins: `DellProMaxTowerT2/` is the opposite case (the supply is inside the case and its rating decides the graphics card; here there is no card slot to decide about).",
+   "source": "DellPro5Micro/README.md"
+  },
+  {
+   "from": "DellPro5Micro",
+   "to": "DellProP27Conferencing",
+   "relation": "mentions",
+   "asserted": false,
+   "sentence": "The monitor examples are `DellProP27Conferencing/` and `DellAlienwareOLED39/`, both 90 W; neither was tested with this machine.",
    "source": "DellPro5Micro/README.md"
   },
   {
@@ -4275,6 +4299,14 @@
    "asserted": false,
    "sentence": "This is the opposite choice from this repo's DellProMaxTowerT2 twin, where the supply, the GPU and the noise are all under the desk, and it is the other end of the DellThinClient twin's session.",
    "source": "DellProPrecision7R1/backend/app/engine.py"
+  },
+  {
+   "from": "DellProPrecision7R1",
+   "to": "PhysicsRackPower",
+   "relation": "mentions",
+   "asserted": false,
+   "sentence": "Phase balance and breaker curves belong to `PhysicsRackPower/`.",
+   "source": "DellProPrecision7R1/README.md"
   },
   {
    "from": "DellProRugged14",
@@ -6155,6 +6187,14 @@
    "asserted": true,
    "sentence": "Coupling c7: A hostile edge site becomes admin hours. One engine's trace becomes the other's scenario, with an identity asserted across the seam.",
    "source": "compose/catalog.py"
+  },
+  {
+   "from": "PhysicsXR",
+   "to": "PhysicsRackPower",
+   "relation": "mentions",
+   "asserted": false,
+   "sentence": "The battery is deliberately simple: `PhysicsRackPower` models one in detail (DCI-093).",
+   "source": "PhysicsXR/README.md"
   },
   {
    "from": "compose",

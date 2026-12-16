@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   Counterfactual,
   CatalogCategory,
+  DiagnosisResponse,
   SwitchAnatomy,
   LightpathResponse,
   ResiliencyResponse,
@@ -28,8 +29,14 @@ export async function fetchAnatomy(): Promise<SwitchAnatomy> {
 
 // The happy path is requested with no scenario parameter, so its URL is what
 // it was before scenarios existed.
-export async function fetchLightpath(scenario = "healthy"): Promise<LightpathResponse> {
-  const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+// `cause` is the one-port-dark scenario's; the default cause sends none.
+export async function fetchLightpath(
+  scenario = "healthy",
+  cause = "",
+): Promise<LightpathResponse> {
+  const q =
+    (scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`) +
+    (cause ? `&cause=${encodeURIComponent(cause)}` : "");
   const r = await apiFetch(url("/lightpath") + q);
   if (!r.ok) throw new Error(`lightpath ${r.status}`);
   return r.json();
@@ -38,6 +45,12 @@ export async function fetchLightpath(scenario = "healthy"): Promise<LightpathRes
 export async function fetchScenarios(): Promise<Scenario[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+export async function fetchDiagnosis(): Promise<DiagnosisResponse> {
+  const r = await apiFetch(url("/diagnosis"));
+  if (!r.ok) throw new Error(`diagnosis ${r.status}`);
   return r.json();
 }
 

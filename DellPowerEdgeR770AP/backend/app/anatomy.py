@@ -21,8 +21,10 @@ from __future__ import annotations
 from .engine import R770_GBPS_PER_CORE, SOCKET_LETTERS, slot_id
 from .leveling import L
 from .memory import (
+    AVX_CLOCK_GHZ,
     CHANNELS_PER_SOCKET,
     CORES_PER_SOCKET,
+    ETA,
     MAX_CAPACITY_GB,
     MRDIMM_MTS,
     RDIMM_MTS,
@@ -30,10 +32,12 @@ from .memory import (
     TRACE_DIMM_GB,
     peak_gbps,
     per_core,
+    rooflines,
 )
 from .models import ServerAnatomy, ServerRegion, SourceLink, Stat
 
-__all__ = ["ANATOMY", "POPULATE_INTRO", "POPULATE_INTRO_TITLE", "SLOT_W", "SLOT_GAP", "SOCKET_X"]
+__all__ = ["ANATOMY", "POPULATE_INTRO", "POPULATE_INTRO_TITLE",
+           "ROOFLINE_TITLE", "ROOFLINE_TEXT", "ROOFLINE_ESTIMATE_NOTE", "SLOT_W", "SLOT_GAP", "SOCKET_X"]
 
 WIDTH = 112.0
 HEIGHT = 60.0
@@ -280,4 +284,68 @@ POPULATE_INTRO = L(
         f"0 to 24 DIMMs at 1DPC, train at 6,400 ({_PEAK} GB/s/socket, "
         f"{_PER_CORE:.2f}/core), triad 1 to 128 cores (knee ~41, est.), MRDIMM ghost."
     ),
+)
+
+
+# The roofline chart's copy (TI-111). Every number comes from app/memory.py.
+_ROOFS = {r.id: r for r in rooflines()}
+_AP, _R770 = _ROOFS["r770ap"], _ROOFS["r770"]
+_SLOPE_X = f"{_AP.sustained_gbps / _R770.sustained_gbps:.2f}"
+_FLAT_X = f"{_AP.peak_gflops / _R770.peak_gflops:.2f}"
+_RIDGE_AP = f"{_AP.ridge_flop_per_byte:.2f}"
+_RIDGE_R770 = f"{_R770.ridge_flop_per_byte:.2f}"
+_RIDGE_MR = f"{_ROOFS['mrdimm'].ridge_flop_per_byte:.2f}"
+
+ROOFLINE_TITLE = L(
+    novice="At the same clock speed, about one and a half times an R770 processor at every kind of job",
+    standard="At equal all-core clocks, about 1.5 times an R770 socket for every kind of work",
+    expert="Equal clocks: parallel roofs, ridge unmoved",
+)
+
+ROOFLINE_TEXT = L(
+    novice=(
+        "The chart shows the most one processor can do, for jobs that range "
+        "from mostly fetching data (left) to mostly calculating (right). The "
+        "sloped part of each line is the limit set by memory, and the flat "
+        "part is the limit set by the cores. This processor has more paths to "
+        f"memory, which lifts the slope {_SLOPE_X} times over the R770's, and "
+        f"more cores, which lift the flat part {_FLAT_X} times. Both grew "
+        "together, so the two lines run side by side. It would be a mistake "
+        "to think this server is only for jobs that wait on memory: it is a "
+        "bigger processor with the same mix, so the same work needs fewer "
+        "processors. The chart is a simple model and leaves out things such "
+        "as the delay in reaching memory."
+    ),
+    standard=(
+        "Each roof is the most one socket can do at a given arithmetic "
+        "intensity (FLOP per byte moved): bandwidth on the slope, arithmetic "
+        "on the flat. Twelve channels against eight raise the slope "
+        f"{_SLOPE_X} times; 128 cores against 86 raise the flat {_FLAT_X} "
+        "times. Both grew together, so the ridge where slope turns to flat "
+        f"stays put: {_RIDGE_R770} FLOP/byte on the R770, {_RIDGE_AP} on the "
+        "AP. The AP is not a specialist for memory-bound work. It is a bigger "
+        "socket with the same balance, so the same work takes fewer sockets. "
+        f"Only MRDIMM would move the ridge, to {_RIDGE_MR}, and Dell's R770AP "
+        "page does not list it. A roofline leaves out latency and traffic "
+        "between sockets."
+    ),
+    expert=(
+        f"Slope {_SLOPE_X}x, flat {_FLAT_X}x; ridge {_RIDGE_R770} to {_RIDGE_AP}. "
+        f"MRDIMM ghost: {_RIDGE_MR}."
+    ),
+)
+
+ROOFLINE_ESTIMATE_NOTE = L(
+    novice=(
+        f"Two inputs are our estimates, not published figures: a clock of "
+        f"{AVX_CLOCK_GHZ:.1f} GHz on every core of both processors, and memory "
+        f"delivering {ETA:.0%} of its arithmetic peak."
+    ),
+    standard=(
+        f"Estimates: {AVX_CLOCK_GHZ:.1f} GHz all-core AVX-512 clock, applied to "
+        f"the R770's 86-core part as well as the AP's, and {ETA:.0%} of peak "
+        "bandwidth sustained. The efficiency cancels in the ratio; the clock "
+        "does not."
+    ),
+    expert=f"Est.: {AVX_CLOCK_GHZ:.1f} GHz both parts; eta {ETA:g} (cancels).",
 )

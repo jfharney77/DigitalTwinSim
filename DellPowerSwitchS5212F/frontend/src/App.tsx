@@ -6,6 +6,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { FabricView } from "./components/FabricView";
 import { FabricControls } from "./components/FabricControls";
 import { FabricCounters } from "./components/FabricCounters";
+import { BufferPlanner } from "./components/BufferPlanner";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
@@ -364,6 +365,7 @@ export function App() {
                 tray.
               </div>
             </div>
+            <BufferPlanner />
           </div>
 
           <aside className="controls">

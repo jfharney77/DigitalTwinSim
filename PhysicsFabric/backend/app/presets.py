@@ -191,6 +191,65 @@ GUIDED_SCENARIOS = [
         ),
     ),
     GuidedScenario(
+        id="placement",
+        title="Where the job lands",
+        narration=[
+            L(
+                novice=(
+                    "A leaf is the switch your machines plug into. Two "
+                    "machines on the same leaf talk through it and go no "
+                    "further; two on different leaves must go up to a spine "
+                    "switch and back down. Here 16 machines work on one job "
+                    "and each sends to all the others at full speed. At "
+                    "first the job scheduler has put all 16 on one leaf: the "
+                    "wires up to the spine carry nothing at all. At five "
+                    "minutes the same job is dealt out, four machines to "
+                    "each of the four leaves. Now 12 of each machine's 15 "
+                    "partners are somewhere else, and every leaf's two wires "
+                    "up are 80% full. Nothing is paused and nothing is lost "
+                    "yet. The job, the machines and the switches are the "
+                    "same; only the seating changed. Then press Reset and "
+                    "raise the job size to 64, the whole fabric: the wires "
+                    "are asked for about three times what they can carry, "
+                    "and seating no longer makes any difference."
+                ),
+                standard=(
+                    "A 16-endpoint all-to-all job at 400 Gb/s a sender on 4 "
+                    "leaves of 16, two 800 Gb/s uplinks each. Packed on one "
+                    "leaf, every peer is local and every uplink reads 0%. At "
+                    "t=300 s the same job is spread 4 to a leaf: each "
+                    "endpoint's remote share is 12 of 15 peers, each leaf "
+                    "sends 1,280 Gb/s up into 1,600, and the uplinks read "
+                    "about 80%, 5,120 Gb/s crossing the spine in all. PFC "
+                    "does not pause: the fabric is loaded and not yet over. "
+                    "Press Reset and set the job to 64 and each leaf is "
+                    "asked for 4,876 Gb/s, about 305%, packed or spread. The "
+                    "figures are for uniform all-to-all traffic; ring and "
+                    "tree collectives send less off the leaf, and "
+                    "rail-optimised wiring, which changes which peers are "
+                    "local, is not modeled. Sender rate and job sizes are "
+                    "illustrative."
+                ),
+                expert=(
+                    "Remote share = (J − n)/(J − 1). J = 16, 400G senders: "
+                    "n = 16 gives 0 up; n = 4 gives 0.8, 1,280 Gb/s a leaf on "
+                    "2 × 800G. J = 64: 48/63, 4,876 Gb/s a leaf, placement "
+                    "moot. Uniform all-to-all only; no rails."
+                ),
+            ),
+        ],
+        question="What do the uplinks read with the job packed and with it spread, and did anything pause?",
+        scenario=Scenario(
+            config=SN6000_ADAPTIVE.model_copy(update={"spines": 2, "leaves": 4}),
+            workload=Workload(pattern="alltoall", job_endpoints=16, placement="packed"),
+            duration_s=600,
+            events=[SimEvent(
+                at_s=300, action="set-workload",
+                workload=Workload(pattern="alltoall", job_endpoints=16, placement="spread"),
+            )],
+        ),
+    ),
+    GuidedScenario(
         id="lossless-vs-drop",
         title="Lossless under incast",
         narration=[
@@ -574,6 +633,36 @@ EXPLAINS = [
             expert=(
                 "Σdown/Σup per leaf. Campus: statistical multiplexing "
                 "forgives 10:1. All-to-all: forgives nothing → 1:1."
+            ),
+        ),
+    ),
+    Explain(
+        id="placement",
+        title="Job placement",
+        equation="leaf uplink demand = n × send rate × (J − n)/(J − 1), n of the job's J endpoints on the leaf",
+        inputs=["job size", "placement", "remote share", "uplink demand", "worst link"],
+        explanation=L(
+            novice=(
+                "Only traffic that leaves a leaf switch uses the wires up to "
+                "the spine. A machine sending evenly to all its partners "
+                "sends up only the part addressed to partners on other "
+                "leaves. Put the whole job on one leaf and that part is "
+                "nothing; deal it across the leaves and it is most of it."
+            ),
+            standard=(
+                "For an all-to-all job each endpoint's remote share is "
+                "1 − (same-leaf peers)/(job − 1), and a leaf's uplinks carry "
+                "that share of what its endpoints send. The busiest leaf "
+                "sets the worst link. Spreading never lowers the total that "
+                "crosses the spine, though it can lower the busiest leaf's "
+                "load when a packed job fills a few leaves completely. Ring "
+                "and tree collectives have a different remote share, and "
+                "rail-optimised wiring is not modeled."
+            ),
+            expert=(
+                "n(J − n)/(J − 1) × rate per leaf; total (J² − Σn²)/(J − 1) "
+                "× rate, so even spread maximizes it. Busiest leaf is not "
+                "monotone in spreading."
             ),
         ),
     ),

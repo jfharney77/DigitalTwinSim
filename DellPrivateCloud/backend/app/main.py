@@ -23,6 +23,7 @@ from .planner import GrowthPlan, PlanResponse, plan
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
+from .waves import WaveInputs, WaveResponse, plan_waves
 
 app = make_app(
     title="Dell Private Cloud Inside",
@@ -70,3 +71,15 @@ def get_plan() -> PlanResponse:
 def post_plan(inputs: GrowthPlan) -> PlanResponse:
     """The same planner with the reader's own growth rates and bay headroom."""
     return plan(inputs)
+
+
+@app.get("/api/waves", response_model=WaveResponse)
+def get_waves(level: int = Level) -> WaveResponse:
+    """The host-by-host wave plan for the hypervisor switch, at the defaults."""
+    return leveled(plan_waves(WaveInputs()), level)
+
+
+@app.post("/api/waves", response_model=WaveResponse)
+def post_waves(inputs: WaveInputs, level: int = Level) -> WaveResponse:
+    """The same plan with the reader's own load, ceiling, share and wave length."""
+    return leveled(plan_waves(inputs), level)

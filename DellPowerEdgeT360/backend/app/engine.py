@@ -22,16 +22,30 @@ build, where Dell states the category itself (Table 26).
 
 The 12 A continuous limit of a 15 A circuit is North American wiring
 practice, not a Dell figure.
+
+Table 25 prints K v, 0.4 B, beside every sound figure. What it means is read
+from ISO 9296:2017, 3.3.6 (publisher's sample pages) and ECMA-109, 11th
+edition, both read 2026-12-12: a statistical adder for verification, added to
+the mean only, and not an uncertainty.
+https://cdn.standards.iteh.ai/samples/32303/8ea201c50df44f6fb43136fc6ab198ff/ISO-9296-2017.pdf
+https://ecma-international.org/wp-content/uploads/ECMA-109_11th_edition_june_2025.pdf
 """
 
 from __future__ import annotations
 
-from twinkit.acoustic_categories import CATEGORY_LIMITS, category_for_pair
+from twinkit.acoustic_categories import (
+    CATEGORY_LIMITS,
+    ModeMargin,
+    Margins,
+    category_for_pair,
+    margins,
+    upper_limit_category,
+)
 from twinkit.restrictions import build_verdict
 
 from .leveling import L
 from .matrix import MATRIX
-from .models import BuildRow, CategoryLimit, SupplyRow, TowerState
+from .models import BuildRow, CategoryLimit, ModeMarginRow, SupplyRow, TowerState
 
 # --- the categories, the shared copy ----------------------------------------
 
@@ -90,16 +104,86 @@ _BUILDS: dict[str, tuple] = {
 }
 
 
+# --- K v, the adder printed beside each figure (Table 25) --------------------
+
+KV_BELS = 0.4
+
+_KV_PRINTED = "K v 0.4 B as printed in Table 25"
+_KV_ASSUMED = (
+    "Table 26 prints no K v for the 5.9 B capped figure; 0.4 B is assumed, "
+    "as Table 25 prints for every build"
+)
+_KV_UNREAD = "no K v read for this build, so no upper limit is drawn"
+
+
+def _kv(build: str) -> tuple[float | None, str]:
+    if build == "volume-plus":
+        return None, _KV_UNREAD
+    if build == "gpu-capped":
+        return KV_BELS, _KV_ASSUMED
+    return KV_BELS, _KV_PRINTED
+
+
+def margin_note(category: int, upper: int | None, m: Margins) -> str:
+    """The chart's label for one build."""
+    if upper is None:
+        return "no K v read, so no upper limit is drawn"
+    if upper > len(CATEGORY_LIMITS):
+        return f"could be louder than category {len(CATEGORY_LIMITS)} allows on a given unit"
+    if upper > category:
+        return f"could read as category {upper} on a given unit"
+    over = m.operating.over_quieter
+    if over is not None and 0 < over <= KV_BELS:
+        return (
+            f"{over:g} B over category {category - 1}'s operating line; "
+            f"its upper limit is still category {category}"
+        )
+    if m.near:
+        return f"near a line; its upper limit is still category {category}"
+    return f"clear of the lines; its upper limit is still category {category}"
+
+
+MARGIN_CAPTION = L(
+    novice=(
+        "Each dot is the sound figure Dell publishes for a build: an average over many machines. "
+        "Each upright line is the loudest a machine may be and still count as that kind of room. "
+        "The short tail runs from the dot to a higher figure that nearly all machines (93.5 in "
+        "100) are expected to stay under. It only points to the louder side. So a dot just left of "
+        "a line can have a tail that crosses it. The counter of rooms ruled out still uses the dot."
+    ),
+    standard=(
+        "Dots are Dell's declared mean sound power. Each whisker adds K v, 0.4 B, to reach the "
+        "statistical upper limit of ISO 9296: 93.5% of units are expected to lie below it. K v is "
+        "not an uncertainty and is never subtracted. The five ticks in each panel are that mode's "
+        "category ceilings. Category and rooms ruled out are still read from the declared mean."
+    ),
+    expert=(
+        "Dot: L WA,m. Whisker: to L WA,c = L WA,m + K v (ISO 9296:2017, 3.2.8, 3.3.6), one-sided. "
+        "Ticks: category ceilings per mode. Verdicts use the mean."
+    ),
+)
+
+
+def _margin_row(m: ModeMargin) -> ModeMarginRow:
+    return ModeMarginRow(under_ceiling=m.under_ceiling, over_quieter=m.over_quieter)
+
+
 def build_rows() -> list[BuildRow]:
     rows = []
     for bid, (name, cpu, mem, drives, supply, cards, idle, op, idle_dba, op_dba, hot, basis) in _BUILDS.items():
         category = category_for_pair(idle, op)
+        kv, kv_basis = _kv(bid)
+        upper = None if kv is None else upper_limit_category(idle, op, kv)
+        m = margins(idle, op, KV_BELS)
         rows.append(
             BuildRow(
                 id=bid, name=name, processor=cpu, memory=mem, drives=drives, supply=supply,
                 cards=cards, idle_bels=idle, operating_bels=op, idle_dba=idle_dba,
                 operating_dba=op_dba, hot_max_bels=hot, category=category,
                 rooms_ruled_out=rooms_ruled_out(category), basis=basis,
+                idle_margin=_margin_row(m.idle), operating_margin=_margin_row(m.operating),
+                near=m.near, idle_kv_bels=kv, operating_kv_bels=kv, kv_basis=kv_basis,
+                upper_category=upper, margin_note=margin_note(category, upper, m),
             )
         )
     return rows
@@ -158,7 +242,7 @@ CONFLICTS: list[str] = [
     L(standard="Rev. A03 lists Xeon E-2400 and Pentium G7400 processors. A later Xeon 6300 naming was reported from Rev. A06 and is not confirmed here."),
     L(standard="Fans: Rev. A03's comparison table says up to two cabled fans, so neither is drawn as hot-swap."),
     L(standard="Table 46's note asks for the card fan and shroud 'if BOSS or A2 GPU or a PCIe card >25 W and Broadcom 10 G NIC is installed'; how the last clause binds is ambiguous. For the A2 it is not."),
-    L(standard="Sound figures are declared means at 23 to 25 °C with a stated uncertainty of 0.4 bels. At 35 °C and maximum loading Dell prints 7.1 to 7.5 bels for every build, which the two-mode category rule does not look at."),
+    L(standard="Sound figures are declared means, measured at 25 °C, with K v of 0.4 bels printed beside each. ISO 9296 calls K v a statistical adder for verification, not an uncertainty: it is added to the mean, never subtracted. At 35 °C and maximum loading Dell prints 7.1 to 7.5 bels for every build, which the two-mode category rule does not look at."),
 ]
 
 

@@ -21,6 +21,9 @@ What the model exists to teach — sharing:
   is slots 4–6, and slots populate in the order 1, 4, 2, 5, 3, 6 so the
   two grids stay even. (Dell's own name for the N+1 policy is "PSU
   redundancy"; one-feed wiring for it is this model's simplification.)
+* **A bay is part of the air path.** Every filled or blanked bay takes the
+  same share of the wall's air; a bay left open passes more
+  (``slot_shares``), and what goes through the hole cools nothing.
 * **Composability**: a storage sled has no workload of its own — its
   drive activity follows the compute sled that owns it, and reassignment
   is a timed event, not a recable.
@@ -74,13 +77,29 @@ def fan_loop(cfg: ChassisConfig) -> FanLoop:
     )
 
 
+def is_open_bay(sled: SledConfig) -> bool:
+    """An empty bay with no blank in it."""
+    return sled.kind == "empty" and not sled.blank
+
+
+def slot_shares(sleds: list[SledConfig], open_conductance: float) -> list[float]:
+    """Each bay's share of the fan wall's air. A filled or blanked bay has
+    conductance 1 and an open one ``open_conductance``; the shares sum to 1,
+    and the open bays' shares are the bypass. With nothing open every bay
+    takes exactly 1/8."""
+    g = [open_conductance if is_open_bay(s) else 1.0 for s in sleds]
+    total = sum(g)
+    return [x / total for x in g]
+
+
 def steady_sled_c(inlet_c: float, sled_w: float, rise_c: float,
-                  alive_fans: int, rpm: float) -> float:
+                  alive_fans: int, rpm: float,
+                  share: float = 1.0 / SLED_COUNT) -> float:
     """A sled's steady temperature at a held fan speed: the tick's slot air
     temperature plus the sled's own rise, with rpm free (DCI-098)."""
     cfm = C("fan_cfm") * alive_fans * (rpm / 100.0)
     m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * C("air_density")
-    m_slot = m_dot / SLED_COUNT
+    m_slot = m_dot * share
     return inlet_c + sled_w / (m_slot * C("air_cp")) + rise_c
 
 def psu_efficiency(load_fraction: float) -> float:
@@ -153,6 +172,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     while len(loads) < SLED_COUNT:
         loads.append(SledLoad())
     events = sorted(scenario.events, key=lambda e: e.at_s)
+    pulled: dict[int, SledConfig] = {}  # sleds taken out by ``pull-sled``
 
     cp = C("air_cp")
     floor = C("fan_floor_pct")
@@ -274,6 +294,37 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         t=t, severity="info",
                         message=f"Storage sled {i + 1} reassigned to compute sled {int(ev.value)} — no recabling, a config action",
                     ))
+            elif ev.action == "pull-sled" and ev.index is not None:
+                i = ev.index
+                if 0 <= i < SLED_COUNT:
+                    blank = ev.value == 1
+                    message = ""
+                    if sleds[i].kind != "empty":
+                        pulled[i] = sleds[i]
+                        clamps[i] = 1.0
+                        t_sled[i] = env.inlet_c  # the hot metal left with it
+                        message = (
+                            f"Sled {i + 1} pulled and a blank fitted in its bay"
+                            if blank else
+                            f"Sled {i + 1} pulled with no blank — the open bay takes air the other sleds needed"
+                        )
+                    elif sleds[i].blank != blank:
+                        message = (
+                            f"Blank fitted in bay {i + 1}" if blank else
+                            f"Blank removed from bay {i + 1} — the bay is open"
+                        )
+                    sleds[i] = SledConfig(kind="empty", blank=blank)
+                    if message:
+                        log.append(LogEntry(
+                            t=t, severity="info" if blank else "warning",
+                            message=message,
+                        ))
+            elif ev.action == "insert-sled" and ev.index is not None:
+                i = ev.index
+                if i in pulled:
+                    sleds[i] = pulled.pop(i)
+                    log.append(LogEntry(t=t, severity="info",
+                                        message=f"Sled {i + 1} is back in its bay"))
 
         alive_psus = alive_psu_count()
         if powered_on and alive_psus == 0:
@@ -351,19 +402,19 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # --- Airflow & sled temperatures ------------------------------
             cfm = C("fan_cfm") * alive_fans * (rpm / 100.0)
             m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * C("air_density")
-            m_slot = m_dot / SLED_COUNT
+            shares_by_slot = slot_shares(sleds, C("open_bay_conductance"))
 
             # Fan bill: each sled's standalone need on this tick, from the
             # same steady-state terms the temperature loop below uses.
-            m_slot_full = (
+            m_dot_full = (
                 C("fan_cfm") * alive_fans * C("cfm_to_m3s") * C("air_density")
-                / SLED_COUNT
             )
             needs: list[float | None] = [None] * SLED_COUNT
             rises = [0.0] * SLED_COUNT
             taus = [C("sled_tau")] * SLED_COUNT
 
             for i, sled in enumerate(sleds):
+                m_slot = m_dot * shares_by_slot[i]
                 if sled.kind == "compute":
                     air = env.inlet_c + sled_w[i] / (m_slot * cp)
                     # Junction rise from per-socket CPU power alone.
@@ -389,7 +440,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 needs[i] = standalone_need(
                     sled.kind, sled_w[i], rise, env.inlet_c,
                     target_c=C("sled_target_c"), air_cp=cp,
-                    slot_mass_flow_full=m_slot_full, floor_pct=floor,
+                    slot_mass_flow_full=m_dot_full * shares_by_slot[i],
+                    floor_pct=floor,
                 )
                 t_sled[i] += (t_ss - t_sled[i]) * DT / tau
 
@@ -420,7 +472,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             elif hottest >= 0:
                 def ss(u: float, _i: int = hottest) -> float:
                     return steady_sled_c(env.inlet_c, sled_w[_i], rises[_i],
-                                         alive_fans, u)
+                                         alive_fans, u, shares_by_slot[_i])
 
                 g_hat = 0.0
                 if loop.mode == "pi":
@@ -496,6 +548,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             bill_ws[i] += bill[i] * DT
             bill_by_power_ws[i] += bill_by_power[i] * DT
 
+        bypass = 0.0
+        if powered_on:
+            bypass = sum(
+                (x for s, x in zip(sleds, shares_by_slot) if is_open_bay(s)), 0.0,
+            )
+
         # Region temperatures for the chassis coloring (ids from anatomy.py).
         region_temps: dict[str, float] = {}
         for i in range(SLED_COUNT):
@@ -549,6 +607,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             ],
             sled_fan_bill_w=[round(b, 3) for b in bill],
             sled_fan_bill_by_power_w=[round(b, 3) for b in bill_by_power],
+            bypass_pct=round(100 * bypass, 1),
         ))
 
     last = trace[-1]

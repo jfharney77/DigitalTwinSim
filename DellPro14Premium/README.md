@@ -81,6 +81,45 @@ transcribes the 15 configuration cards of Dell's US product page as read on
 - Memory: the manuals give 200U two SODIMM slots of DDR5 and 200V memory on
   package, not upgradeable. The map is still the Premium's.
 
+## Encrypted drive (TI-009)
+
+Reaching the laptop is half the repair. `GET /api/repair?scenario=<id>`
+(`GET /api/scenarios`, 404 for an unknown id, `#scenario=<id>` in the UI, a
+picker on the repair page) plays the Premium's repair with BitLocker on. The
+plain repair is the default, is unchanged, and does not model encryption.
+
+- `escrowed-key`: an added `unlock` step. WinRE asks for the recovery key,
+  IT reads it from the directory and types it over KVM. 0 shipped, three
+  minutes longer.
+- `no-escrowed-key`: the same prompt with nothing to type. The laptop is
+  still reachable out-of-band and one is shipped. The trace says shipping
+  does not recover the files.
+
+States carry `driveLocked` and `recoveryKeySource` only in these two traces
+(`"user-printout"` is in the type; no trace uses it). `check_script` refuses
+any script that removes an update from a locked drive. The fleet page has an
+escrow slider (`keyEscrowed`, default 1.0): rescued = reachable x escrow,
+before the deadline cap; 90% gives 826 and 1,309 of 2,000. The share is
+assumed independent of reachability, and the 37-minute rescue leaves out the
+time to type the key.
+
+**Assumptions.** TPM protector. Microsoft Support says the key is needed for
+"most" WinRE recovery options and lists uninstalling updates among them; that
+this one asks is the twin's reading. Microsoft Learn says a joined device
+using device encryption starts protection only after backing the key up, so
+"no key" is a management failure, not the normal state. A wipe by "Remove
+everything" may be possible without the key on a TPM-only drive; Learn only
+says when it does ask, and the twin does not play it. Dell's general article
+says BitLocker turns on when Windows is first set up; nothing model-specific
+was read. Escrow share and minutes are illustrative.
+
+Read 2026-12-12:
+
+- <https://support.microsoft.com/en-us/windows/experience/backup-recovery/recovery-options-in-windows>
+- <https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview>
+- <https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/>
+- <https://www.dell.com/support/kbdoc/en-us/000124701/automatic-windows-device-encryption-bitlocker-on-dell-systems>
+
 ## The fleet page (DCI-194)
 
 `backend/app/fleet.py` scales the story. The share of boot-looped laptops

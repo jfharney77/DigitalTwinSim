@@ -626,3 +626,71 @@ select:hover {
   position: absolute;
   transform: translateX(-50%);
 }
+
+/* What the zero is worth (TI-115). */
+.yardstick-panel {
+  margin-top: 16px;
+}
+.yardstick-panel h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.yardstick-pinning {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.yardstick-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.yardstick-readout {
+  margin: 10px 0;
+  font-size: 12px;
+}
+.yardstick-panel svg {
+  max-width: 640px;
+  margin-bottom: 8px;
+}
+.yardstick-panel svg text {
+  fill: var(--dell-text);
+  font-size: 11px;
+}
+.yardstick-panel polyline {
+  fill: none;
+  stroke-width: 2.5;
+}
+.yardstick-moved polyline {
+  stroke: var(--dell-blue);
+  stroke-dasharray: 7 4;
+}
+.yardstick-pinned polyline {
+  stroke: var(--dell-muted);
+}
+.yardstick-one polyline {
+  stroke: var(--dell-text);
+}
+.yardstick-moved circle {
+  fill: var(--dell-blue);
+}
+.yardstick-pinned circle {
+  fill: var(--dell-muted);
+}
+.yardstick-one circle {
+  fill: var(--dell-text);
+}
+.yardstick-key {
+  display: inline-block;
+  width: 18px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border-top: 3px solid var(--dell-text);
+}
+.yardstick-key.yardstick-moved {
+  border-top: 3px dashed var(--dell-blue);
+}
+.yardstick-key.yardstick-pinned {
+  border-color: var(--dell-muted);
+}

@@ -206,3 +206,38 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# Where a model's weights run: the card's memory, system memory, or neither.
+FitVerdict = Literal["gpu", "system", "pages"]
+
+
+class FitCell(CamelModel):
+    """One model size on one module size (TI-020)."""
+
+    memory_gb: int
+    where: FitVerdict
+    #: A ceiling. ``None`` on the card, whose bandwidth is not computed.
+    tokens_per_second: float | None
+    #: True where the figure leans on the SSD estimate.
+    estimate: bool
+
+
+class FitRow(CamelModel):
+    model_gb: float
+    same_size_as_working_set: bool
+    cells: list[FitCell]
+
+
+class FitResponse(CamelModel):
+    title: str
+    intro: str
+    note: str
+    memory_speed_mtps: int = camel("memorySpeedMtps")
+    bus_width_bits: int
+    peak_gbps: float
+    soldered_peer_gbps: float
+    os_reserved_gb: int
+    ssd_read_gbps: float
+    gpu_gb: int
+    rows: list[FitRow]

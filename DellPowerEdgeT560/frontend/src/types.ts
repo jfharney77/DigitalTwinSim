@@ -252,3 +252,43 @@ export interface ListenerResponse {
   notes: string[];
   sources: SourceLink[];
 }
+
+// TI-119: GET /api/room, the office with the air conditioning off.
+export interface HeatBuild {
+  id: string;
+  name: string;
+  basis: string;
+  watts: number;
+  steadyC: number;
+  riseK: number;
+  hoursToWarm: number | null;
+  hoursToLimit: number | null;
+  requiredUa: number | null;
+  overLimit: boolean;
+  timesQuiet: number;
+  tempsC: number[];
+}
+
+export interface HeatResponse {
+  watts: number;
+  ua: number;
+  startC: number;
+  limitC: number;
+  warmC: number;
+  airVolumeM3: number;
+  airCapacityKjK: number;
+  furnitureMultiplier: number;
+  capacityKjK: number;
+  timeConstantHours: number;
+  uaLow: number;
+  uaHigh: number;
+  hours: number[];
+  selected: string;
+  builds: HeatBuild[];
+  tracedRoomC: number;
+  tracedUa: number | null;
+  title: string;
+  intro: string;
+  notes: string[];
+  sources: { label: string; url: string }[];
+}

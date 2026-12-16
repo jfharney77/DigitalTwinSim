@@ -298,3 +298,54 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- Power cap (TI-050), mirrors backend models.py ---------------------------
+
+export interface PowerCapInputs {
+  cap: number;
+  load: number;
+  servers: number;
+  circuitW: number;
+}
+
+export interface PowerCapPart {
+  id: string;
+  name: string;
+  watts: number;
+  cappable: boolean;
+}
+
+export interface PowerCapResponse {
+  request: PowerCapInputs & { level: number };
+  server: {
+    uncappedW: number;
+    floorW: number;
+    hardwareFloorW: number;
+    deliveredW: number;
+    capMet: boolean;
+    performancePct: number;
+    parts: PowerCapPart[];
+  };
+  rack: {
+    budgetW: number;
+    deliveredW: number;
+    floorSumW: number;
+    uncappedW: number;
+    circuitW: number;
+    budgetBelowFloor: boolean;
+    budgetFitsCircuit: boolean;
+    drawFitsCircuit: boolean;
+    peakFitsCircuit: boolean;
+    serversByCap: number;
+    serversByDraw: number;
+  };
+  timeline: { second: number; watts: number; phase: string }[];
+  intro: string;
+  verdict: string;
+  rackVerdict: string;
+  breakerNote: string;
+  timelineNote: string;
+  license: string;
+  basis: string;
+  sources: { label: string; url: string }[];
+}

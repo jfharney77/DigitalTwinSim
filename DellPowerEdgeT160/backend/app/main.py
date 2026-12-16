@@ -3,6 +3,10 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from typing import Literal
+
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -17,10 +21,30 @@ from .engine import (
     simulate,
 )
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, OfficeResponse, TowerAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    CutResponse,
+    OfficeResponse,
+    ScenarioInfo,
+    TowerAnatomy,
+    UseCase,
+)
+from .powercut import (
+    CUT_CONSTANTS,
+    DEFAULT_CUT_MINUTES,
+    DEFAULT_RESTART,
+    DEFAULT_UPS_WH,
+    SCENARIO_ID,
+    cut_rows,
+    intro,
+    intro_title,
+    scenario_infos,
+    simulate_cut,
+    summary,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .viz import CUT_VIZ, VIZ
 
 app = make_app(
     title="Dell PowerEdge T160",
@@ -33,24 +57,58 @@ def get_anatomy(level: int = Level) -> TowerAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/office", response_model=OfficeResponse)
-def get_office(level: int = Level) -> OfficeResponse:
+@app.get("/api/office", response_model=None)
+def get_office(
+    level: int = Level,
+    scenario: str | None = None,
+    cut: int = Query(DEFAULT_CUT_MINUTES, ge=1, le=1440),
+    ups: int = Query(DEFAULT_UPS_WH, ge=0, le=5000),
+    restart: Literal["last", "on"] = DEFAULT_RESTART,
+) -> OfficeResponse:
     """The year's trace for the traced build, with the tables that run the
-    same year on other builds."""
+    same year on other builds. ``?scenario=power-cut`` plays a mains failure
+    instead: ``cut`` is its length in minutes, ``ups`` the usable energy of a
+    UPS in Wh (0 is none), ``restart`` the BIOS AC Power Recovery setting."""
+    if scenario is None:
+        return leveled(
+            OfficeResponse(
+                trace=simulate(),
+                intro_title=OFFICE_INTRO_TITLE,
+                intro=OFFICE_INTRO,
+                build=TRACED_BUILD,
+                builds=build_rows(),
+                supplies=psu_rows(),
+                ambient=ambient_rows(),
+                constants=CONSTANTS,
+                viz=VIZ,
+            ),
+            level,
+        )
+    if scenario != SCENARIO_ID:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
     return leveled(
-        OfficeResponse(
-            trace=simulate(),
-            intro_title=OFFICE_INTRO_TITLE,
-            intro=OFFICE_INTRO,
+        CutResponse(
+            scenario=scenario,
+            trace=simulate_cut(cut, ups, restart),
+            intro_title=intro_title(),
+            intro=intro(),
             build=TRACED_BUILD,
-            builds=build_rows(),
-            supplies=psu_rows(),
-            ambient=ambient_rows(),
-            constants=CONSTANTS,
-            viz=VIZ,
+            constants=CUT_CONSTANTS,
+            viz=CUT_VIZ,
+            cut=summary(cut, ups, restart),
+            cut_rows=cut_rows(restart),
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """What can go wrong outside the chassis."""
+    return leveled_all(scenario_infos(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

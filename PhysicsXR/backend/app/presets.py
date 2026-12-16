@@ -511,6 +511,61 @@ GUIDED_SCENARIOS = [
             warm_start=True,
         ),
     ),
+    GuidedScenario(
+        id="long-cable",
+        title="The long cable",
+        narration=[
+            L(
+                novice=(
+                    "This cell site is running on its backup battery, a "
+                    "48-volt one, and the battery is nearly used up. A long "
+                    "thin cable joins the battery to the server, and a cable "
+                    "eats some of the voltage on the way. The server still "
+                    "wants the same power, so as the battery weakens it "
+                    "pulls more current, which makes the cable eat even "
+                    "more. After about sixteen minutes the voltage reaching "
+                    "the server falls to 40 volts and its power supply "
+                    "gives up. The battery itself still reads 44 volts, so "
+                    "the switch meant to protect it, set at 42 volts, has "
+                    "not moved. The energy between those two numbers is "
+                    "still in the battery and the server cannot use it."
+                ),
+                standard=(
+                    "The cell-site build at full load on a -48 V battery "
+                    "with 12% of its charge left, behind a 0.3 ohm cable "
+                    "loop. The supply draws constant power, so its current "
+                    "rises as the voltage falls, and the cable's drop rises "
+                    "with it. Near t+970 s the supply's input reaches 40 V "
+                    "and it drops out while the battery still reads 44.4 V. "
+                    "The site's disconnect, set at 42 V, never acts, and "
+                    "about 6% of the battery is stranded. The thresholds "
+                    "are measured at two different places, and the cable "
+                    "is the difference. The 40 V dropout, the 42 V setting, "
+                    "the cable and the discharge curve are estimates."
+                ),
+                expert=(
+                    "dc48, 0.3 ohm, 12% charge, full load: V_psu = (V + "
+                    "sqrt(V² − 4PR))/2 hits 40 V with V_batt 44.4 V; the "
+                    "42 V LVD never opens. All limits estimated."
+                ),
+            ),
+        ],
+        question=(
+            "Set the cable to 0.15 ohm and run it again, then to 0. How much "
+            "longer does the sled stay up each time, and which of the two "
+            "thresholds ends the run?"
+        ),
+        scenario=Scenario(
+            config=CELL_SITE.model_copy(update={
+                "feed": "dc48", "cable_ohm": 0.3, "battery_ah": 100,
+                "battery_start_pct": 12,
+            }),
+            workload=FULL,
+            environment=Environment(inlet_c=30),
+            duration_s=2700,
+            warm_start=True,
+        ),
+    ),
 ]
 
 # --- Explain-mode entries ---------------------------------------------------
@@ -765,6 +820,44 @@ EXPLAINS = [
                 "I = P/V vs per-PSU input limit; trip after sustained "
                 "seconds. Ride-through is load-dependent; deep sag "
                 "< 60% is an immediate dropout. Limits estimated."
+            ),
+        ),
+    ),
+    Explain(
+        id="battery-feed",
+        title="The battery and the cable",
+        equation="V_psu = (V_batt + √(V_batt² − 4PR)) / 2 · I = P / V_psu · cable loss = I²R",
+        inputs=["battery charge", "battery voltage", "cable resistance", "supply power", "supply input voltage", "current"],
+        explanation=L(
+            novice=(
+                "A cable is not free. Whatever current flows through it, "
+                "some voltage is lost on the way, and more current loses "
+                "more. The server wants a fixed amount of power, so when "
+                "the battery's voltage falls it takes more current, and "
+                "the loss in the cable grows. The power supply stops when "
+                "the voltage at its own end is too low. The switch that "
+                "protects the battery watches the battery's end. With a "
+                "long cable the supply stops first, and the last of the "
+                "charge is left behind. The limits used here are our "
+                "guesses, not Dell's figures."
+            ),
+            standard=(
+                "A constant-power load behind resistance R solves V² − "
+                "V_batt·V + P·R = 0; the supply sits on the larger root, "
+                "and past P = V_batt²/4R there is no root and nothing is "
+                "delivered. Battery watts equal supply watts plus I²R on "
+                "every tick. The supply drops out at 40 V at its own "
+                "terminals, which is V_batt = 40 + P·R/40 at the battery; "
+                "the disconnect opens at 42 V at the battery. Whenever the "
+                "first figure is above the second, the charge between "
+                "them is stranded. Both limits, the cable and the curve "
+                "are estimates, and the supply is taken as latched off: a "
+                "real one may restart and drop again."
+            ),
+            expert=(
+                "Larger root of V² − V_b·V + PR; dropout at V_b = 40 + "
+                "PR/40 against a 42 V LVD. No hysteresis, temperature or "
+                "restart modelled; limits estimated."
             ),
         ),
     ),

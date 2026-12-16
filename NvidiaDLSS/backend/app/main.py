@@ -18,6 +18,7 @@ from .engine import (
     PANEL_HZ,
     PANEL_PIXELS_PER_SECOND,
     fixed_share_table,
+    ladder_table,
     mode_table,
     simulate,
 )
@@ -43,6 +44,9 @@ from .scenarios import (
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
+
+#: Built once at import, like the tour: pure data.
+LADDER_TABLE = ladder_table()
 
 app = make_app(
     title="NVIDIA DLSS Inside",
@@ -84,6 +88,9 @@ def get_pixels(
             panel_hz=PANEL_HZ,
             panel_pixels_per_second=PANEL_PIXELS_PER_SECOND,
             modes=mode_table(),
+            # The ladder assumes the linear render model, so it is not served
+            # beside the fixed-share what-if, which changes it.
+            multipliers=None if scenario == FIXED_SHARE_ID else LADDER_TABLE,
             intro_title=PIXELS_INTRO_TITLE,
             intro=PIXELS_INTRO,
         ),

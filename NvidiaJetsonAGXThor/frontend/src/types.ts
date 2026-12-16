@@ -209,6 +209,59 @@ export interface ScenarioInfo {
   sources: SourceLink[];
 }
 
+// A second model beside the policy (TI-040): GET /api/sharing.
+export interface SharingBlock {
+  lane: "policy" | "second";
+  kind: "stage" | "call" | "alone" | "shared" | "blocking";
+  startUs: number;
+  endUs: number;
+  late: boolean;
+}
+
+export interface SharingSchedule {
+  id: "time-slice" | "run-to-completion" | "chunked";
+  setting: string;
+  callUs: number;
+  waitUs: number;
+  workUs: number;
+  missed: boolean;
+  missedDeadlines: number;
+  overUs: number;
+  horizon: number | null;
+  runsDry: boolean;
+  freeGpuUs: number | null;
+  longestGapUs: number | null;
+  blocks: SharingBlock[];
+}
+
+export interface SharingResponse {
+  periodUs: number;
+  windowUs: number;
+  workUs: number;
+  slackUs: number;
+  callUs: number;
+  breakEvenSharePermille: number;
+  maxKernelUs: number;
+  maxSharePermille: number;
+  maxKernelInputUs: number;
+  maxHorizon: number;
+  timeSlice: SharingSchedule;
+  runToCompletion: SharingSchedule;
+  chunked: SharingSchedule;
+  shareChoices: SharingSchedule[];
+  kernelChoices: SharingSchedule[];
+  horizonChoices: SharingSchedule[];
+  partition: { label: string; computable: boolean; text: string };
+  intro: string;
+  assumption: string;
+  limits: string;
+  scheduling: string;
+  timeSliceNote: string;
+  runToCompletionNote: string;
+  chunkedNote: string;
+  sources: SourceLink[];
+}
+
 export interface CatalogOption {
   id: string;
   name: string;

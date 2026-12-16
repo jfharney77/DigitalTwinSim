@@ -116,6 +116,37 @@
       ]
     },
     {
+      "hash": "#scenario=loose-in-transit&phase=verify-fails",
+      "name": "scenario-verify-fails",
+      "svg": true,
+      "visible": [
+        ".factory-thread-failed",
+        ".held-rack",
+        ".failed-region",
+        ".scenario-clocks"
+      ],
+      "text": [
+        "On site: one link inside the compute rack fails the recheck",
+        "14 h, 7.5 h over",
+        "in-rack work on site: 0"
+      ]
+    },
+    {
+      "hash": "#scenario=loose-in-transit&phase=online",
+      "name": "scenario-online",
+      "svg": true,
+      "visible": [
+        ".factory-thread-remade",
+        ".scenario-clocks"
+      ],
+      "text": [
+        "Online: all three racks, one cable reseated on site",
+        "20 made at factory · 3 on site · 1 remade",
+        "in-rack work on site: 1",
+        "9 h, 2.5 h over"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

@@ -522,3 +522,42 @@ modules that blind-mate for signals and liquid. It has not published how trays a
 tested, whether a missing module blocks power sequencing, or any time used
 here; no primary source for a blind-mate interlock was found. The UI copy says
 so on the scenario note and in the steps.
+
+## Failure scenario: `midplane-fault` (TI-082)
+
+`GET /api/assemble?scenario=midplane-fault` (UI: `#scenario=midplane-fault`)
+is the dear repair: the manifold and midplane assembly itself fails. The
+response also carries `comparison` (the bay fault and the assembly fault, each
+under both designs) and `comparisonNote`, drawn as a table under the map.
+
+| Step | Phase | Parts seated | Mates made so far | Unverified | Hands-on |
+|---|---|---|---|---|---|
+| 0 | drain | 6 | 10 | 0 | 0 s |
+| 1 | remove | 6 | 10 | 0 | 0 s |
+| 2 | strip | 1 | 10 | 0 | 100 s |
+| 3 | swap-assembly | 0 | 10 | 0 | 120 s |
+| 4 | repopulate | 6 | 20 | 10 | 240 s |
+| 5 | retest (max dwell) | 6 | 20 | 0 | 240 s |
+| 6 | return | 6 | 20 | 0 | 240 s |
+
+| Fault | Tray | Hands-on | Joins disturbed | Liquid joins | Spare |
+|---|---|---|---|---|---|
+| Front bay module | midplane | 40 s | 2 blind mates | 1 | the bay module |
+| Front bay module | cabled | 980 s | 2 cables, 2 hoses | 1 | the bay module |
+| Signal path between modules | midplane | 240 s | 10 blind mates | 5 | the whole assembly |
+| Signal path between modules | cabled | 280 s | 1 cable | 0 | one cable |
+
+The result is mixed: by these constants the assembly swap takes slightly fewer
+hands-on seconds than the one cable, but disturbs ten joins against one.
+
+**Assumptions, all the twin's.** The assembly is one field-replaceable unit
+(if the manifold and the midplane are replaced separately, the scenario
+overstates the cost); every module comes out first; lifting the assembly out
+is one move; the joins between it and the chassis are not in the ledger and
+are not counted; the cabled tray's version of the fault is one cable reachable
+without moving a module; every time is illustrative. MGX 1.2 section 5.5 lists
+"a manifold and midplane assembly" and gives no service procedure. NVIDIA's
+[DGX VR NVL72 Service Manual](https://docs.nvidia.com/dgx/dgxvr-service-manual/dgxvr-service-manual.pdf)
+(7 October 2026, read 12 December 2026) has no midplane or manifold procedure:
+the assembly is not among its customer-replaceable units, and it says an
+authorized NVIDIA representative replaces anything not listed.

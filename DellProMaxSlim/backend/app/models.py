@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.flow import FlowPath
@@ -148,6 +148,43 @@ class BuildSummary(CamelModel):
     open: int
 
 
+class AllowanceRow(CamelModel):
+    """The fitted build's processor watts at one "everything else" figure."""
+
+    rest_watts: float
+    cpu_watts: float
+    cpu_binding: CpuBinding
+    assumed: bool = False   # the figure the trace uses
+
+
+class CardCeiling(CamelModel):
+    gpu_id: str
+    gpu_name: str
+    gpu_watts: int
+    cpu_watts: float
+
+
+class RegionOverride(CamelModel):
+    """What a block on the map reads when another supply is fitted."""
+
+    id: str
+    label: str
+    description: str
+
+
+class SupplyUnit(CamelModel):
+    """The supply under study when it is not the drawn build's 360 W unit."""
+
+    id: str
+    name: str
+    rating_watts: int
+    rails: dict[str, int]
+    note: str
+    allowance: list[AllowanceRow]
+    cards: list[CardCeiling]
+    regions: list[RegionOverride]
+
+
 class BudgetResponse(CamelModel):
     trace: list[BudgetState]
     viz: Viz | None = None
@@ -158,6 +195,16 @@ class BudgetResponse(CamelModel):
     summary: BuildSummary | None = None
     intro_title: str = ""
     intro: str = ""
+    supply_unit: SupplyUnit | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_default_supply(self, handler):
+        # The 360 W answer carries no trace of the supply setting at all.
+        data = handler(self)
+        if self.supply_unit is None:
+            data.pop("supplyUnit", None)
+            data.pop("supply_unit", None)
+        return data
 
 
 class CatalogOption(CamelModel):

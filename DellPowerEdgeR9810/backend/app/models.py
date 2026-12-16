@@ -230,6 +230,32 @@ class SncResponse(CamelModel):
     note: str
 
 
+# --- what the zero is worth (TI-115) -----------------------------------------
+
+
+class YardstickPreset(CamelModel):
+    id: str
+    label: str
+    # An estimate of the fraction of accesses going to shared data.
+    shared_percent: int = Field(ge=0, le=100)
+    summary: str
+
+
+class YardstickResponse(CamelModel):
+    """Cross-socket share at every slider position, so the browser does no
+    sums. Both grids are indexed [migrated share][shared share]."""
+
+    shared_percents: list[int]
+    migrated_percents: list[int]
+    one_socket_percent: list[list[float]]
+    two_socket_percent: list[list[float]]
+    default_shared_percent: int
+    default_migrated_percent: int
+    presets: list[YardstickPreset]
+    pinning: str
+    note: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

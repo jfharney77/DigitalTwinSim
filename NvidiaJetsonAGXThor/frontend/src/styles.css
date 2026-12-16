@@ -684,3 +684,99 @@ select:hover {
 .chunk-sources a {
   display: block;
 }
+
+/* --- A second model beside the policy (TI-040) --- */
+.sharing {
+  margin-top: 20px;
+}
+.sharing h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.sharing h3 {
+  margin: 18px 0 4px;
+  font-size: 13px;
+}
+.sharing p {
+  line-height: 1.6;
+  font-size: 13px;
+}
+.sharing p.mini {
+  font-size: 11px;
+}
+.share-choices {
+  margin: 8px 0;
+}
+.share-own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.share-own input {
+  width: 80px;
+  font: inherit;
+  color: var(--dell-text);
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+.share-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.share-label {
+  font-size: 13px;
+  fill: var(--dell-text);
+}
+.share-track {
+  fill: var(--dell-track);
+}
+.share-bar.k-call,
+.share-swatch.k-call {
+  fill: var(--dell-blue);
+  background: var(--dell-blue);
+}
+.share-bar.k-stage,
+.share-swatch.k-stage {
+  fill: var(--dell-muted);
+  background: var(--dell-muted);
+}
+.share-bar.k-alone,
+.share-bar.k-blocking,
+.share-swatch.k-alone {
+  fill: var(--dell-warning);
+  background: var(--dell-warning);
+}
+.share-bar.k-shared,
+.share-swatch.k-shared {
+  fill: var(--dell-warning);
+  background: var(--dell-warning);
+  opacity: 0.45;
+}
+.share-bar.k-late,
+.share-swatch.k-late {
+  fill: var(--dell-error);
+  background: var(--dell-error);
+}
+.share-deadline {
+  stroke: var(--dell-text);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+.share-verdict {
+  margin: 4px 0 0;
+}
+.share-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 4px 0 12px;
+}
+.share-swatch:first-child {
+  margin-left: 0;
+}

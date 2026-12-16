@@ -9,7 +9,7 @@ from fastapi import Query
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
-from . import engine, levers
+from . import engine, levers, materials
 from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
@@ -19,6 +19,7 @@ from .models import (
     LeverRequest,
     Levers,
     LifecycleMap,
+    MaterialLedger,
     MaterialResponse,
     UseCase,
 )
@@ -55,6 +56,13 @@ def get_usecases(level: int = Level) -> list[UseCase]:
 @app.get("/api/tour", response_model=TourResponse)
 def get_tour(level: int = Level) -> TourResponse:
     return leveled(TOUR_RESPONSE, level)
+
+
+@app.get("/api/materials", response_model=MaterialLedger)
+def get_materials(level: int = Level) -> MaterialLedger:
+    """The trace's 10,000 kg split by material (TI-047). Additive: the trace
+    is untouched."""
+    return leveled(materials.build(), level)
 
 
 def _levers(repaired: float, second: float, yield_: float, level: int) -> Levers:

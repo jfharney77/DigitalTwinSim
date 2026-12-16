@@ -182,3 +182,29 @@ The guided tour stays on the healthy trace.
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## Failure scenario: the pause storm
+
+`GET /api/fabric?scenario=pause-storm` (`#scenario=pause-storm`). One NIC in
+rack 2 hangs and sends PFC pause without end. Pause spreads endpoint to leaf,
+leaf to spine, spine to leaf, then leaf to rack, until all 12 drawn links are
+held: 0 Tb/s, every link up, `droppedPackets` 0. The PFC watchdog (300 ms:
+100 ms polls, 3 intervals) discards the hung port's packets, ignores its
+pauses and cuts off that one port. `&watchdog=off` ends the trace stopped.
+
+Invariants (`tests/test_pause_storm.py`): the spread is computed from the map's
+adjacency and the traffic matrix `FLOWS`, never typed per step; racks 3 and 4
+never send to the hung NIC and are stopped anyway; drops appear only when the
+watchdog fires; the job that owns the hung NIC stays stalled until it is reset,
+so throughput after the watchdog is job B's alone (15 of 29 Tb/s). The new
+state fields are left off the wire at their defaults, so the healthy and
+gray-link answers are unchanged.
+
+- Sourced: the spread order and the watchdog's action (Guo et al., SIGCOMM
+  2016, section 4.3, on a 2016 network of other switches); Cumulus Linux's
+  watchdog timers and per-interface enable; SONiC's drop behaviour and
+  off-by-default design.
+- Illustrative: the two jobs and their rates, spread times, the 8 MB queue,
+  late discards, the 840 s restart.
+- Unpublished or not read: the watchdog's default and timers on Spectrum-6 as
+  Dell ships it.

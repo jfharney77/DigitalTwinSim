@@ -208,6 +208,47 @@
       "text": [
         "Three ceilings, and the lowest one wins"
       ]
+    },
+    {
+      "hash": "#scenario=atime-off",
+      "name": "atime-off",
+      "svg": true,
+      "visible": [
+        ".atime-toggle",
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Access time tracking is off, so a busy file looks cold",
+        "The same file is written; access time tracking is off",
+        "days since last read, recorded",
+        "1 / 7"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=atime-off&phase=policy-a",
+      "name": "atime-off-policy-a",
+      "svg": true,
+      "visible": [
+        ".atime-toggle",
+        ".recorded-days"
+      ],
+      "text": [
+        "5 / 7",
+        "The job moves a busy file to the A310 pool",
+        "8,000 MB/s",
+        "the processors"
+      ],
+      "play": {
+        "click": ".atime-toggle button:text-is('on')",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
     }
   ]
 }

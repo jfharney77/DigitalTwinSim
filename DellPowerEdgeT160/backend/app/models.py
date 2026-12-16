@@ -65,10 +65,20 @@ YearPhase = Literal[
     "driveswap",    # a planned shutdown to change the cabled drive
     "rebuild",      # the mirror rebuilds onto the new drive
     "yearend",      # the year's ledger
+    # The power-cut scenario (powercut.py), not part of the year.
+    "working",      # office hours, the moment before
+    "cut",          # the mains fails
+    "onbattery",    # a UPS battery carries the server
+    "cleanshutdown",# the UPS has the server shut down in order
+    "dead",         # no power, no server
+    "powerreturns", # the mains is back
+    "recovered",    # services back
 ]
 
 ServerState = Literal["off", "standby", "running", "down"]
-ArrayState = Literal["none", "optimal", "degraded", "rebuilding", "failed"]
+# "unknown": after a hard stop, where no Dell document read for this twin
+# says what S160 leaves behind.
+ArrayState = Literal["none", "optimal", "degraded", "rebuilding", "failed", "unknown"]
 Outage = Literal["none", "unplanned", "planned"]
 
 PsuId = Literal["300W", "500W"]
@@ -290,6 +300,48 @@ class OfficeResponse(CamelModel):
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Names fields; holds no numbers.
     viz: Viz | None = None
+
+
+class CutSummary(CamelModel):
+    """The chosen power cut and how it ended."""
+
+    cut_minutes: int
+    ups_wh: int
+    restart: str
+    wall_watts: int
+    ride_minutes: float
+    outcome: str
+    downtime_minutes: float
+
+
+class CutRow(CamelModel):
+    """One build through the two cut lengths."""
+
+    id: str
+    name: str
+    ups_wh: int
+    short_outcome: str
+    short_downtime_hours: float
+    long_outcome: str
+    long_downtime_hours: float
+
+
+class CutResponse(OfficeResponse):
+    """``/api/office?scenario=power-cut``. A subclass so the default answer
+    keeps exactly the keys it had."""
+
+    scenario: str
+    cut: CutSummary
+    cut_rows: list[CutRow] = Field(default_factory=list)
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    title: str
+    summary: str
+    cut_minutes_choices: list[int]
+    ups_wh_choices: list[int]
+    restart_choices: list[str]
 
 
 class CatalogOption(CamelModel):

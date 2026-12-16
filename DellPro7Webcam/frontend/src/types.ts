@@ -96,7 +96,14 @@ export interface ShiftState {
   outputMegapixels: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Present only when anti-flicker is on.
+  antiFlicker?: AntiFlicker;
+  flickerPeriodMs?: number;
+  banding?: boolean;
+  snrFlickerOff?: number;
 }
+
+export type AntiFlicker = "off" | "50" | "60";
 
 export interface ModeSwitch {
   minute: number;
@@ -109,6 +116,7 @@ export interface Scenario {
   lampOnMinute: number | null;
   hdrOnMinute: number | null;
   callMinutes: number;
+  antiFlicker?: AntiFlicker; // left off the wire when off
 }
 
 export interface FrameRow {

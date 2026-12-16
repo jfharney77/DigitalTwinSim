@@ -11,7 +11,18 @@ needs 32.27 Gb/s, so it gets 120 Hz at 8 bits (25.82) or 60 Hz at 10 bits
 
 Backend 8145, frontend 5318 (`scripts/dev.sh Dell27Plus4K`). `GET /api/link`
 is the trace and its tables; `#phase=<name>`, `#step=N`, `#anatomy`,
-`#components`, `#usecases`, `#tour`.
+`#components`, `#usecases`, `#tour`, `#chroma`.
+
+## What 4:2:2 costs (TI-005)
+
+`GET /api/chroma` and the panel under the mode table (`#chroma`): three 24 x 9
+strips sent through BT.709 with each horizontal pair sharing one colour sample
+(`backend/app/chroma.py`). Red one-pixel text on blue is off by up to 145 of
+255, black on white not at all, a smooth gradient by 1. Brightness stays
+3840 x 2160 (163 per inch); colour drops to 1920 x 2160 (about 82 across).
+Pair averaging, full range and 10-bit rounding are this twin's assumptions.
+The guide's Input Color Format menu (p. 39) offers RGB or YCbCr and does not
+say which sampling either input accepts at 120 Hz.
 
 ## Invariants (`backend/tests/`)
 
@@ -39,6 +50,9 @@ page shows this table. A monitor's EDID, read on a real unit, would settle it.
   p. 16.
 - Dell's US product page, as quoted in DCI-227 (read 2026-12-11 by the spec's
   author, not re-read here): price, brightness, contrast, 25.20 W and 400 mW.
+
+- ITU-R BT.709-6, item 3, for the luma and colour-difference coefficients,
+  read 2026-12-12.
 
 A page at manuals.plus titled as this monitor's manual was read and **not
 used**: it is not Dell's document and it gives a 0.03 ms response time.

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchAirflow, fetchTour } from "./api";
+import { fetchAnatomy, fetchAirflow, fetchScenarios, fetchTour, SESSION } from "./api";
+import { ScenarioPicker, SymptomTable } from "./components/ClogPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -12,7 +13,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { AirflowState, LayoutRow, TowerAnatomy, } from "./types";
+import type { AirflowState, LayoutRow, Scenario, SymptomRow, TowerAnatomy } from "./types";
 import { layoutBalance } from "./airGlyphs";
 import { Legend } from "@twinsim/twin-ui";
 
@@ -53,16 +54,22 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #step=N / #phase=<name> deep-links start playback at a chosen step, and
+// #scenario=<id> picks the trace (the two combine: #scenario=<id>&phase=half);
+// all fall through pageFromHash() and land on the default page.
+function hashPart(key: "scenario" | "step" | "phase"): string | null {
+  const m = window.location.hash.match(new RegExp(`(?:^#|&)${key}=([a-z0-9_-]+)`, "i"));
+  return m ? m[1] : null;
+}
+const scenarioFromHash = () => hashPart("scenario") ?? SESSION;
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const step = hashPart("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = hashPart("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -102,12 +109,18 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  const [scenario, setScenario] = useState(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [symptoms, setSymptoms] = useState<SymptomRow[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+  // The tour's beats are pinned to the session trace, whatever was picked.
+  const traceScenario = page === "tour" ? SESSION : scenario;
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Which scenario's trace is loaded: the #step=/#phase= deep-link applies when
+  // a different one arrives, so a reading-level refetch keeps the cursor.
+  const loaded = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<AirflowState[]>([]);
@@ -121,24 +134,43 @@ export function App() {
     setRunning(false);
   }, []);
 
-  // The trace is pure data from the backend engine; fetch it once and play
-  // it back here — the clock lives in the frontend, never in the engine.
+  // The trace is pure data from the backend engine; fetch it once per scenario
+  // and play it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchAirflow()])
-      .then(([an, po]) => {
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchAirflow(traceScenario), fetchScenarios()])
+      .then(([an, po, list]) => {
+        if (stale) return;
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setLayoutRows(po.layouts);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
+        setSymptoms(po.symptoms ?? []);
+        setScenarios(list);
+        if (loaded.current !== traceScenario) {
+          stop();
+          setPicked(null);
+          // On first load, and in the tour (which drives the cursor itself),
+          // only an explicit deep link moves it.
           const s = initialStepFromHash(po.trace);
           if (s !== null) setCursor(s);
+          else if (loaded.current !== null && !window.location.hash.startsWith("#tour")) setCursor(0);
+          loaded.current = traceScenario;
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => {
+        if (stale) return;
+        // A scenario id the backend does not know (a mistyped deep link).
+        if (traceScenario !== SESSION && String(e).includes("404")) {
+          setNotice(`There is no scenario called "${traceScenario}". Showing the normal session.`);
+          setScenario(SESSION);
+        } else setError(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [level, traceScenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -200,7 +232,10 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
-      const start = initialStepFromHash(traceRef.current);
+      const wanted = scenarioFromHash();
+      setScenario(wanted);
+      // Another scenario: the fetch applies the step once its trace is here.
+      const start = wanted === loaded.current ? initialStepFromHash(traceRef.current) : null;
       if (start !== null) {
         stop();
         setCursor(start);
@@ -220,6 +255,12 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
+
+  const clogging = traceScenario !== SESSION;
+  const pickScenario = (id: string) => {
+    setNotice(null);
+    window.location.hash = id === SESSION ? "" : `scenario=${id}`;
+  };
 
   const pickedRow = layoutRows.find((r) => r.id === picked) ?? null;
   // What the map draws: the picked layout's full-speed balance, or this step.
@@ -277,7 +318,7 @@ export function App() {
         </nav>
         {page === "airflow" && (
           <span className="sub">
-            {state ? `${state.label} · t+${state.elapsedSeconds}s` : "—"}
+            {state ? (clogging ? state.label : `${state.label} · t+${state.elapsedSeconds}s`) : "—"}
           </span>
         )}
         <LevelControl />
@@ -362,7 +403,8 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && layoutRows.length > 0 && (
+              {notice && <div className="mini an-error">{notice}</div>}
+              {!clogging && anatomy && layoutRows.length > 0 && (
                 <div className="btnrow layout-chips" role="group" aria-label="Fan layout">
                   <span className="mini">At full speed:</span>
                   {layoutRows.map((r) => (
@@ -400,6 +442,7 @@ export function App() {
                   pressurePa={air?.pa}
                   unfilteredCfm={air?.unfiltered}
                   layout={air?.layout}
+                  clogged={pickedRow ? undefined : state?.filterLostPercent}
                   overlay={
                     pickedRow ? undefined : (
                       <FlowLayer
@@ -420,6 +463,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {clogging && <SymptomTable rows={symptoms} />}
               <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
               <TraceViz
                 viz={viz}
@@ -448,6 +492,7 @@ export function App() {
           </div>
 
           <aside className="controls">
+            <ScenarioPicker scenarios={scenarios} scenario={scenario} onPick={pickScenario} />
             <AirflowControls
               speed={speed}
               running={running}
@@ -458,13 +503,15 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              scenario={clogging}
             />
             <AirflowCounters
               state={state}
               stepIndex={cursor}
               stepCount={trace.length}
+              scenario={clogging}
             />
-            <LayoutTable rows={layoutRows} />
+            {!clogging && <LayoutTable rows={layoutRows} />}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

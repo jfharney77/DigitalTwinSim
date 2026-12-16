@@ -34,7 +34,8 @@ from __future__ import annotations
 
 from .anatomy import ANATOMY
 from .leveling import L
-from .models import PLANT_KINDS, PowerOnState
+from .models import PLANT_KINDS, PowerOnState, ScenarioState
+from .scenarios import SCENARIO_ROWS
 
 SLEDS = [1, 2, 3, 4]
 #: The sled the story fails, pulls and replaces.
@@ -173,6 +174,11 @@ def count_disturbed(
         for i in range(len(after_phases))
         if before_phases[i] == after_phases[i] and before_watts[i] != after_watts[i]
     )
+
+
+def count_down(phases: list[str]) -> int:
+    """Sleds that are not running an operating system."""
+    return sum(1 for p in phases if p != "os")
 
 
 #: The authored part of the trace: phase, the four sled phases, the clock,
@@ -798,14 +804,22 @@ def _script() -> list[dict]:
     ]
 
 
-def simulate() -> list[PowerOnState]:
-    """The enclosure's story as pure data; every number is derived."""
+def simulate(scenario: str | None = None) -> list[PowerOnState]:
+    """The enclosure's story as pure data; every number is derived.
+
+    With no ``scenario`` this is the default story. A scenario id (see
+    ``scenarios.SCENARIO_ROWS``; ``KeyError`` for any other) plays a failure
+    instead, as ``ScenarioState`` steps that also say what has failed and
+    count the servers one repair stops."""
+    rows = _script() if scenario is None else SCENARIO_ROWS[scenario]()
     shared = count_shared_beyond_plant(ANATOMY.regions)
     trace: list[PowerOnState] = []
     disturbed = 0
+    repair: str | None = None
+    down = 0
     prev_phases: list[str] | None = None
     prev_watts: list[int] | None = None
-    for step, row in enumerate(_script()):
+    for step, row in enumerate(rows):
         phases = row["sleds"]
         watts = [sled_watts(s, p) for s, p in zip(SLEDS, phases)]
         fan = fan_percent_for(watts)
@@ -815,32 +829,44 @@ def simulate() -> list[PowerOnState]:
         powered = any(p not in ("off", "removed") for p in phases)
         requests = fan_requests_for(watts)
         winner = fan_winner_of(requests)
-        trace.append(
-            PowerOnState(
-                step=step,
-                phase=row["phase"],
-                label=row["label"],
-                description=row["description"],
-                active_regions=regions_for(phases),
-                sled_phases=phases,
-                sled_watts=watts,
-                plant_watts=plant,
-                power_watts=sum(watts) + plant,
-                fan_percent=fan,
-                fan_requests=requests,
-                fan_watts=fan_watts_for(fan),
-                supply_watts=PSU_WATTS,
-                fan_winner=winner,
-                fan_watts_without_winner=fan_watts_without(requests, winner),
-                supply_load_percent=supply_load_percent_for(sum(watts) + plant),
-                psus_online=2 if powered else 0,
-                bmcs_up=sum(1 for p in phases if p not in ("off", "removed")),
-                sleds_in_os=sum(1 for p in phases if p == "os"),
-                shared_beyond_plant=shared,
-                neighbours_disturbed=disturbed,
-                elapsed_seconds=row["elapsed"],
-                cycle_cost=row.get("cost", 1),
-            )
+        failed = row.get("failed", [])
+        fields = dict(
+            step=step,
+            phase=row["phase"],
+            label=row["label"],
+            description=row["description"],
+            active_regions=[r for r in regions_for(phases) if r not in failed],
+            sled_phases=phases,
+            sled_watts=watts,
+            plant_watts=plant,
+            power_watts=sum(watts) + plant,
+            fan_percent=fan,
+            fan_requests=requests,
+            fan_watts=fan_watts_for(fan),
+            supply_watts=PSU_WATTS,
+            fan_winner=winner,
+            fan_watts_without_winner=fan_watts_without(requests, winner),
+            supply_load_percent=supply_load_percent_for(sum(watts) + plant),
+            psus_online=row.get("psus", 2 if powered else 0),
+            bmcs_up=sum(1 for p in phases if p not in ("off", "removed")),
+            sleds_in_os=sum(1 for p in phases if p == "os"),
+            shared_beyond_plant=shared,
+            neighbours_disturbed=disturbed,
+            elapsed_seconds=row["elapsed"],
+            cycle_cost=row.get("cost", 1),
         )
+        if scenario is None:
+            trace.append(PowerOnState(**fields))
+        else:
+            # The most sleds out of service at once since this repair began.
+            if row["repair"] != repair:
+                repair, down = row["repair"], 0
+            if repair is not None:
+                down = max(down, count_down(phases))
+            trace.append(ScenarioState(
+                **fields,
+                failed_regions=failed,
+                servers_down_for_one_repair=down,
+            ))
         prev_phases, prev_watts = phases, watts
     return trace

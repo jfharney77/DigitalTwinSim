@@ -87,6 +87,7 @@ export interface PowerOnState {
   psuHeadroomWatts: number;
   pumpsRunning: number;
   airflowCfm: number;
+  airRiseAtSeaLevelFlowK: number;
   inletLimitC: number;
   altitudeM: number;
   elapsedSeconds: number;

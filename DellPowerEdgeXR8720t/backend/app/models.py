@@ -309,3 +309,66 @@ class HoldoverResponse(CamelModel):
     oscillators: list[OscillatorInfo]
     note: str
     sources: list[SourceLink] = Field(default_factory=list)
+
+
+class BudgetClass(CamelModel):
+    """One fronthaul delay class (TI-036, app/reach.py)."""
+
+    id: str
+    name: str
+    budget_us: int
+    use: str
+
+
+class ReachCell(CamelModel):
+    budget_id: str
+    hops: int
+    us_per_hop: float
+    max_km: float
+
+
+class ReachMast(CamelModel):
+    name: str
+    km: float
+
+
+class Placement(CamelModel):
+    """Masts one hub serves; ``served``/``unservable`` index the input."""
+
+    max_km: float
+    served: list[int]
+    unservable: list[int]
+    sleds: int
+
+
+class PoolRow(CamelModel):
+    sites: int
+    ports_needed: int
+    cores_needed: int
+    sleds: int
+    # "ports", "cores" or "both": which quotient sets the count.
+    set_by: str
+
+
+class ReachResponse(CamelModel):
+    title: str
+    intro: str
+    caveat: str
+    pooling_note: str
+    us_per_km: float
+    budgets: list[BudgetClass]
+    default_budget: str
+    us_per_hop: float
+    hop_choices: list[float]
+    max_hops: int
+    radios_per_link: int
+    # Every class x hop count x per-hop choice, so the page does no delay math.
+    reach: list[ReachCell]
+    masts: list[ReachMast]
+    hub_km: float
+    line_km: float
+    # The default hub, class High100, direct fibre.
+    placement: Placement
+    direct: list[PoolRow]
+    aggregated: list[PoolRow]
+    sources: list[SourceLink]

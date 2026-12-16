@@ -80,5 +80,49 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-indices-split",
+  "label": "Elastic — Split index API: a multiple of the source shard count, source read-only",
+  "publisher": "elastic.co",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards",
+  "label": "Elastic — Size your shards: 10 to 50 GB, below 200 million documents, the 2,147,483,519 limit, reindex or split to change the count",
+  "publisher": "elastic.co",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules",
+  "label": "Elastic — Index settings: number_of_shards is static, number_of_replicas defaults to 1",
+  "publisher": "elastic.co",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.elastic.co/docs/troubleshoot/elasticsearch/red-yellow-cluster-status",
+  "label": "Elastic — Red or yellow cluster health: a replica is not placed on its primary's node (read as a search excerpt)",
+  "publisher": "elastic.co",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
  }
 ]

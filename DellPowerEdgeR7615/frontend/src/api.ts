@@ -5,6 +5,8 @@ import type {
   BuildRequest,
   BuildVerdict,
   Options,
+  PopulationResponse,
+  ScenarioInfo,
   ServerAnatomy,
   UseCase,
 } from "./types";
@@ -32,6 +34,22 @@ export async function fetchAnatomy(): Promise<ServerAnatomy> {
 export async function fetchAssemble(): Promise<AssembleResponse> {
   const r = await apiFetch(url("/assemble"));
   if (!r.ok) throw new Error(`assemble ${r.status}`);
+  return r.json();
+}
+
+// The failure scenario is served from the same endpoint. The story sends no
+// parameter, so its request is unchanged.
+export const STORY_SCENARIO = "label-and-gpus";
+
+export async function fetchPopulation(scenario: string): Promise<PopulationResponse> {
+  const r = await apiFetch(`${url("/assemble")}&scenario=${encodeURIComponent(scenario)}`);
+  if (!r.ok) throw new Error(`assemble ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

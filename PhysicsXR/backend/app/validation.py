@@ -166,6 +166,9 @@ def _xr7620_rules(scenario: Scenario) -> list[Validation]:
                 f"On this model's 120 V feed a {cfg.psu_capacity_w} W supply "
                 f"delivers {effective_psu_w(cfg):.0f} W. The 1800 W unit needs "
                 "200 to 240 V and is not offered here."
+                if cfg.feed == "ac" else
+                f"On the battery feed a {cfg.psu_capacity_w} W supply is taken "
+                "at its rating, with no low-line derate."
             ),
             source=XR7620_SOURCE.format(table="PSU specifications"),
         ))
@@ -336,6 +339,24 @@ def validate(scenario: Scenario) -> list[Validation]:
             rule_id="psu", level="ok",
             message=f"Worst-case draw ≈ {max_dc:.0f} W fits the PSU budget of {budget} W.",
             source="modeled worst-case draw",
+        ))
+
+    # The -48 V battery feed (TI-042): what is Dell's and what is assumed.
+    if cfg.feed == "dc48":
+        listed = cfg.platform == "xr8000"
+        out.append(Validation(
+            rule_id="dc-feed", level="ok" if listed else "warning",
+            message=(
+                "Dell lists 800, 1100 and 1400 W -48 V DC supplies for the "
+                "XR8000. The dropout voltage, the battery curve, the cable "
+                "and the disconnect setting are assumptions."
+                if listed else
+                f"The twin has not checked a -48 V supply for the "
+                f"{cfg.platform.upper()}. The run uses the XR8000's battery "
+                "feed model, and every electrical limit in it is an assumption."
+            ),
+            source="Dell XR8000 spec sheet, -48 to -60 V DC options (read "
+                   "from a reseller's copy); limits are estimates",
         ))
 
     # Rule 7 — altitude derating advisory.

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchOrder, fetchTour } from "./api";
+import { BASELINE, fetchAnatomy, fetchOrder, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -14,7 +14,15 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { BuildRow, OrderState, PartLine, RegionLine, ServerAnatomy } from "./types";
+import type {
+  BuildRow,
+  OrderState,
+  PartLine,
+  RegionLine,
+  ScenarioInfo,
+  ServerAnatomy,
+  SupplyRow,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -44,16 +52,27 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+// The order page's hash is a list of key=value pairs: #step=N, #phase=<name>,
+// #scenario=<id>, and combinations such as #scenario=psu-fail&step=7.
+function hashParams(): URLSearchParams {
+  const h = window.location.hash.replace(/^#/, "");
+  return /^(step|phase|scenario)=/.test(h) ? new URLSearchParams(h) : new URLSearchParams();
+}
+
+function scenarioFromHash(): string {
+  return hashParams().get("scenario") ?? BASELINE;
+}
+
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const p = hashParams();
+  const step = p.get("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = p.get("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -96,6 +115,11 @@ export function App() {
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const [supplyRows, setSupplyRows] = useState<SupplyRow[]>([]);
+  // The tour narrates the default order, so it always plays that trace.
+  const activeScenario = page === "tour" ? BASELINE : scenario;
   const level = useLevel();
 
   const timer = useRef<number | null>(null);
@@ -119,9 +143,11 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchOrder()])
-      .then(([an, po]) => {
+    Promise.all([fetchAnatomy(), fetchOrder(activeScenario), fetchScenarios()])
+      .then(([an, po, sc]) => {
         setAnatomy(an);
+        setScenarios(sc);
+        setSupplyRows(po.supplyRows ?? []);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setBuilds(po.builds ?? []);
@@ -137,7 +163,7 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, activeScenario]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -189,12 +215,25 @@ export function App() {
     setCursor(0);
   }, [stop]);
 
+  const chooseScenario = useCallback(
+    (id: string) => {
+      stop();
+      hashApplied.current = true;
+      setScenario(id);
+      setCursor(0);
+      setMapChassis(null);
+      window.history.replaceState(null, "", id === BASELINE ? "#" : `#scenario=${id}`);
+    },
+    [stop],
+  );
+
   // In-app hash changes (the use-case page's "Go deeper" buttons), the back
   // button, and a #step=/#phase= link typed into an open tab all change the
   // hash without remounting the app.
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "populate") setScenario(scenarioFromHash());
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -255,7 +294,7 @@ export function App() {
         {page === "populate" && (
           <span className="sub">
             {state
-              ? `${state.label} · line ${state.chassisChosen ? `${state.ceilingC} °C` : "not set"} · ${state.partsRunningAboveTheirLine} over`
+              ? `${state.label} · line ${state.chassisChosen ? `${state.ceilingNowC ?? state.ceilingC} °C` : "not set"} · ${state.partsRunningAboveTheirLine} over`
               : ""}
           </span>
         )}
@@ -351,8 +390,17 @@ export function App() {
                     onSelect={setRegionId}
                     chassis={shownChassis}
                     lines={Object.fromEntries(
-                      regionLines.map((l) => [l.regionId, shownChassis === "front" ? l.frontC : l.rearC]),
+                      regionLines.map((l) => [
+                        l.regionId,
+                        // With a supply out, the surviving bay is ringed
+                        // with the line in force.
+                        state?.failedSupply && l.regionId.startsWith("psu-")
+                          ? state.ceilingNowC ?? null
+                          : shownChassis === "front" ? l.frontC : l.rearC,
+                      ]),
                     )}
+                    failed={state?.failedSupply}
+                    ceilingNow={state?.ceilingNowC}
                   />
                   <div className="xr-toggle" role="group" aria-label="Chassis drawn on the map">
                     <span className="mini">Lines drawn for:</span>
@@ -392,7 +440,7 @@ export function App() {
                 what it is; the full tour lives under Guided tour.
               </div>
             </div>
-            <BuildTable builds={builds} parts={parts} altitudeCase={altitudeCase} openQuestions={openQuestions} />
+            <BuildTable supplyRows={supplyRows} builds={builds} parts={parts} altitudeCase={altitudeCase} openQuestions={openQuestions} />
           </div>
 
           <aside className="controls">
@@ -407,6 +455,24 @@ export function App() {
               onStep={step}
               onReset={reset}
             />
+            {scenarios.length > 1 && (
+              <section className="an-panel scenario-picker">
+                <h2>Scenario</h2>
+                <div className="btnrow">
+                  {scenarios.map((sc) => (
+                    <button
+                      key={sc.id}
+                      className={sc.id === scenario ? "active primary" : ""}
+                      aria-pressed={sc.id === scenario}
+                      onClick={() => chooseScenario(sc.id)}
+                    >
+                      {sc.name}
+                    </button>
+                  ))}
+                </div>
+                <p className="mini">{scenarios.find((sc) => sc.id === scenario)?.summary}</p>
+              </section>
+            )}
             <OrderCounters
               state={state}
               stepIndex={cursor}

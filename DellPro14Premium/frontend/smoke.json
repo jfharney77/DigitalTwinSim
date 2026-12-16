@@ -38,6 +38,22 @@
       ]
     },
     {
+      "hash": "#scenario=escrowed-key",
+      "name": "drive-key-held",
+      "svg": true,
+      "visible": [".phase", ".drive-picker", ".drive-lock"],
+      "text": ["An encrypted drive, and IT has the key", "encrypted drive"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 7 }
+    },
+    {
+      "hash": "#scenario=no-escrowed-key",
+      "name": "drive-no-key",
+      "svg": true,
+      "visible": [".phase", ".drive-picker", ".drive-lock"],
+      "text": ["Reachable, and still not repairable", "none anywhere"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 7 }
+    },
+    {
       "hash": "#build=pb14250_so_56",
       "name": "build-no-vpro",
       "svg": true,

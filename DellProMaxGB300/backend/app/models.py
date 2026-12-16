@@ -117,8 +117,12 @@ class InferenceState(CamelModel):
     description: str
     # Region ids lit at this step.
     active_regions: list[str]
-    # Whole-machine draw in watts; the supply is rated 1,600 W.
+    # Whole-machine DC load in watts, what the supply delivers; its rating,
+    # 1,600 W, is an output rating. Illustrative.
     power_watts: int
+    # What the wall delivers for it, ``power_watts`` over the supply's
+    # estimated efficiency (app/circuits.py); 0 when off.
+    wall_watts: int = 0
     # Memory the GPU can address with ordinary loads: 0 until firmware has
     # trained both pools and the C2C link, then 748 (496 + 252).
     coherent_memory_gb: int
@@ -152,6 +156,40 @@ class InferenceResponse(CamelModel):
     # (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+
+
+class CircuitCheck(CamelModel):
+    """One load against one circuit (TI-013, ``app/circuits.py``)."""
+
+    id: str
+    label: str
+    volts: int
+    breaker_amps: int
+    breaker_watts: int
+    continuous_watts: int
+    wall_watts: int
+    amps: float
+    margin_w: int
+    fits: bool
+
+
+class CircuitLoad(CamelModel):
+    id: str
+    label: str
+    dc_watts: int
+    wall_watts: int
+    circuits: list[CircuitCheck]
+
+
+class CircuitResponse(CamelModel):
+    """``GET /api/circuits``: supply output against what a circuit carries."""
+
+    title: str
+    efficiency: float
+    continuous_fraction: float
+    loads: list[CircuitLoad]
+    summary: str
+    note: str
 
 
 class CatalogOption(CamelModel):

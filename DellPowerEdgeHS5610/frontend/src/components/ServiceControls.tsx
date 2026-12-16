@@ -8,6 +8,7 @@ export function ServiceControls({
   onPause,
   onStep,
   onReset,
+  note,
 }: {
   speed: number;
   running: boolean;
@@ -18,6 +19,7 @@ export function ServiceControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  note?: string;
 }) {
   return (
     <div className="an-panel">
@@ -50,9 +52,8 @@ export function ServiceControls({
         {phaseLabel}
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        The trace is a fixed sequence of steps computed by the backend;
-        Run only plays it back. Step walks one step at a time, both builds
-        at once. The step where power comes back stays on screen longest.
+        {note ??
+          "The trace is a fixed sequence of steps computed by the backend; Run only plays it back. Step walks one step at a time, both builds at once. The step where power comes back stays on screen longest."}
       </div>
     </div>
   );

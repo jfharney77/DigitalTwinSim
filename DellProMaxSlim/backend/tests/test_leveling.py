@@ -11,7 +11,8 @@ import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.anatomy import ANATOMY
-from app.engine import simulate
+from app.engine import simulate, supply_unit
+from app.turbo import turbo_response
 from app.leveling import (
     DEFAULT_LEVEL,
     LEVELS,
@@ -28,6 +29,10 @@ from app.models import BudgetResponse
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+# The 260 W unit's prose is built only when that unit is asked for.
+simulate(supply="260")
+supply_unit("260")
+turbo_response("260")
 
 
 def test_levels_are_one_to_five():

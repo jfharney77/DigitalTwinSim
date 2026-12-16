@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  BatteryResponse,
   CatalogCategory,
   DayResponse,
   EarbudAnatomy,
@@ -44,5 +45,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchBattery(): Promise<BatteryResponse> {
+  const r = await apiFetch(url("/battery"));
+  if (!r.ok) throw new Error(`battery ${r.status}`);
   return r.json();
 }

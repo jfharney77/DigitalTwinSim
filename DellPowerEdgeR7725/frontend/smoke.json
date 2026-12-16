@@ -126,6 +126,28 @@
         "watch": ".thermal-figures",
         "times": 1
       }
+    },
+    {
+      "hash": "#limit=bandwidth&phase=spill",
+      "name": "bandwidth",
+      "svg": true,
+      "visible": [
+        ".bandwidth-panel",
+        ".bw-line",
+        ".bw-current"
+      ],
+      "text": [
+        "What is the program limited by?",
+        "After the spill: 768",
+        "Both memories full: 1,357",
+        "After tiering: 1,260",
+        "weighted interleave"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     }
   ]
 }

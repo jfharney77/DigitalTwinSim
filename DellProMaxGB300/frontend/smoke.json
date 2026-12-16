@@ -23,6 +23,25 @@
       }
     },
     {
+      "hash": "#step=5",
+      "name": "circuits",
+      "svg": true,
+      "visible": [
+        ".circuit-panel .circuit-bar",
+        ".circuit-table"
+      ],
+      "text": [
+        "What the wall has to deliver",
+        "over by 136 W",
+        "1,576 W"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".circuit-panel",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=7",
       "name": "placement",
       "svg": true,

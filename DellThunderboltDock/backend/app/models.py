@@ -270,3 +270,36 @@ class Wd25Response(DockResponse):
     stream_budget_gbps: float = camel("streamBudgetGbps", default=0.0)
     dsc_ratio: float = camel("dscRatio", default=3.0)
     notes: list[str] = Field(default_factory=list)
+
+
+class ScreenPreview(CamelModel):
+    """The link with a chosen number of 4K 120 Hz screens lit (TI-025)."""
+
+    screens: int
+    link_mode: Literal["symmetric", "boost"]
+    link_down_gbps: float
+    link_up_gbps: float
+    display_gbps: float
+    usb_gbps: float
+    ethernet_gbps: float
+    ceiling_gbps: float
+
+
+class StepCeiling(CamelModel):
+    step: int
+    ceiling_gbps: float
+    down_free_gbps: float
+    up_free_gbps: float
+
+
+class DriveBudget(CamelModel):
+    """``GET /api/drive-budget``: what is left for an external drive."""
+
+    pcie_limit_gbps: float
+    stream_gbps: float
+    screens: list[ScreenPreview]
+    steps: list[StepCeiling]
+    order_note: str
+    stream_note: str
+    reserve_note: str
+    price_note: str

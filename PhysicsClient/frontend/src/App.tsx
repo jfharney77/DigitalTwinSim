@@ -26,6 +26,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { Timeline, bandsWhere } from "./components/Timeline";
 import { useLevel } from "./level";
+import { dustAt, dustCostPhrase } from "./dust";
 import { powerGlyphs, traceDomain } from "./powerGlyphs";
 import type {
   ConfigPreset,
@@ -238,6 +239,14 @@ return () => window.removeEventListener("hashchange", onHash);
     }, 500);
     return () => clearInterval(id);
   }, [running, speed, trace.length]);
+
+  // Dust still on the fins at the cursor (TI-031).
+  const dustNow = dustAt(environment.dustPct ?? 0, events, state?.t ?? 0);
+  const setDust = (pct: number) => {
+    const { dustPct: _old, ...rest } = environment;
+    setEnvironment(pct > 0 ? { ...rest, dustPct: pct } : rest);
+    dropEvents("clean-filter");
+  };
 
   // The workload in force at the cursor: the dials' setting until a timed
   // set-workload event overrules it. The panel shows this, so it never
@@ -570,6 +579,7 @@ return () => window.removeEventListener("hashchange", onHash);
                 underlay={underlay}
                 xray={underlay ? xray : "schematic"}
                 power={power}
+                dustPct={dustNow}
                 capMode={ran?.config.skinCapMode ?? "surface"}
               />
               {underlay && (
@@ -733,6 +743,32 @@ return () => window.removeEventListener("hashchange", onHash);
                 <option value={35}>Open office in use, 35 dB(A)</option>
               </select>
             </label>
+            <label className="field dust-field">
+              Dust on vents and fins: {environment.dustPct ?? 0}% of airflow lost
+              <input
+                type="range" min={0} max={60} value={environment.dustPct ?? 0}
+                aria-label="Share of airflow lost to dust"
+                onChange={(e) => setDust(+e.target.value)}
+              />
+            </label>
+            {(environment.dustPct ?? 0) > 0 && (
+              <>
+                <div className="btnrow">
+                  <button disabled={dustNow === 0} onClick={() => nowEvent({ action: "clean-filter" })}>
+                    Clean vents now
+                  </button>
+                </div>
+                {result?.summary.extraNoiseDb != null && result.summary.sustainedLostW != null && (
+                  <div className="mini dust-cost">
+                    {dustCostPhrase(
+                      result.summary.extraNoiseDb,
+                      result.summary.sustainedLostW,
+                      !!ran?.events.some((e) => e.action === "clean-filter"),
+                    )}
+                  </div>
+                )}
+              </>
+            )}
             {config.formFactor === "laptop" && (
               <div className="btnrow">
                 <button onClick={() => nowEvent({ action: "set-on-lap", value: 1 })}>

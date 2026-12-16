@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
@@ -56,6 +56,7 @@ RepairPhase = Literal[
     "connect",   # IT reaches the firmware through its outbound tunnel
     "poweron",   # remote power-on, steered into the recovery environment
     "consent",   # the user reads a six-digit code off the screen
+    "unlock",    # encrypted-drive scenarios: WinRE asks for the recovery key
     "repair",    # remote screen and keyboard, below the operating system
     "reboot",    # remote reset; Windows boots
     "handback",  # session closed and logged; in-band management resumes
@@ -63,6 +64,7 @@ RepairPhase = Literal[
 
 HostState = Literal["running", "boot-failed", "off", "recovery", "booting"]
 Channel = Literal["none", "in-band", "out-of-band"]
+RecoveryKeySource = Literal["directory", "user-printout", "none"]
 
 
 class Photo(CamelModel):
@@ -162,6 +164,25 @@ class RepairState(CamelModel):
     duration_minutes: float = Field(gt=0)
     # UI dwell ticks; the repair itself gets most.
     cycle_cost: int = 1
+    # Set only by the encrypted-drive scenarios, and left off the wire
+    # otherwise: the plain repair does not model the drive's encryption.
+    drive_locked: bool | None = None
+    recovery_key_source: RecoveryKeySource | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unmodelled(self, handler):
+        data = handler(self)
+        if self.drive_locked is None:
+            for name in ("drive_locked", "driveLocked",
+                         "recovery_key_source", "recoveryKeySource"):
+                data.pop(name, None)
+        return data
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    title: str
+    summary: str
 
 
 class RepairResponse(CamelModel):
@@ -269,6 +290,9 @@ class FleetRequest(CamelModel):
     deadline_h: float | None = Field(None, gt=0, le=400)
     # Technician minutes spent in the repair step; None keeps the trace's.
     repair_minutes: float | None = Field(None, ge=0, le=240)
+    # The share of encrypted laptops whose BitLocker recovery key IT holds.
+    # 1.0 reproduces the plan that does not ask.
+    key_escrowed: float = Field(1.0, ge=0, le=1)
 
 
 class FleetRow(CamelModel):
@@ -277,6 +301,8 @@ class FleetRow(CamelModel):
     ac: float
     reachable_share: float
     reachable: int
+    # Reachable, but encrypted with a key nobody holds.
+    reachable_no_key: int
     rescued: int
     shipped: int
     rounds: int

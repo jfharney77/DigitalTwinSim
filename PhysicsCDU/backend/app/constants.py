@@ -463,6 +463,42 @@ MANIFOLD_CONSTANTS: dict[str, Constant] = {
 }
 
 
+# --- The strainer (TI-045) -------------------------------------------------------
+# Served by /api/strainer, kept out of CONSTANTS so that /api/constants
+# answers as before. Read only when a scenario models the strainer.
+
+_LENOVO_RM100 = "https://pubs.lenovo.com/hdc_rackcabinet/rm100_user_guide.pdf"
+
+STRAINER_CONSTANTS: dict[str, Constant] = {
+    "strainer_clean_dp_kpa": Constant(
+        value=10, unit="kPa",
+        source="estimate: a clean strainer's share of manifold_feed_dp_kpa "
+               "(60 kPa for the CDU's whole internal path) at 340 L/min. The "
+               "rest, 50 kPa, is the exchanger's coolant side and the piping. "
+               "No C7000 figure is published",
+        estimated=True,
+        blurb="Pressure drop across a clean strainer at the design flow.",
+    ),
+    "strainer_service_ratio": Constant(
+        value=2.0, unit="—",
+        source="estimate: service is called when the strainer's drop over "
+               "flow squared has doubled from clean, which at the design "
+               "flow is 20 kPa. The one published figure read is another "
+               "maker's: Lenovo's Neptune DWC RM100 in-rack CDU Operating & "
+               "Maintenance Guide measures a secondary filter differential "
+               "between two pressure sensors and raises 'filter dirty' above "
+               "0.2 bar (20 kPa) by default, settable 0.2 to 1.0 bar "
+               f"({_LENOVO_RM100}; text extracted from the PDF). The RM100 is "
+               "a much smaller unit (flow setpoint up to 130 L/min) and its "
+               "threshold is a fixed differential, not a ratio. Dell "
+               "publishes nothing for the C7000",
+        estimated=True,
+        blurb="Strainer drop over flow squared, against clean, that calls "
+              "for service.",
+    ),
+}
+
+
 # --- Free-cooling hours (DCI-079) -----------------------------------------------
 # Served by /api/economizer/stations, kept out of CONSTANTS for the same
 # reason as the manifold's. Read only when a scenario asks for the year view.

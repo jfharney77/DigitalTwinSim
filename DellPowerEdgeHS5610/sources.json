@@ -67,5 +67,46 @@
   "citedIn": [
    "README.md"
   ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-hs5610/hs5610_ism_pub/removing-a-power-supply-unit?guid=guid-900662f7-1952-4a4b-8eb7-7c1e9ed29371&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Prerequisite: disconnect the power cable from the outlet and from the PSU being removed",
+   "The system needs one PSU; on power-redundant systems remove and replace only one PSU at a time while powered on",
+   "Press the release latch and slide the PSU out of the PSU bay"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-hs5610/hs5610_ism_pub/rear-view-of-the-system?guid=guid-53c4c26d-ea2c-4cd4-9f7d-ae66ca4b2c22&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "The rear view lists Power supply unit (PSU 1) and Power supply unit (PSU 2)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-hs5610/hs5610_ism_pub/psu-specifications?guid=guid-837b8886-b54e-440e-9f3e-4b169f9a7d67&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "The system supports up to two AC or DC power supply units"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
  }
 ]

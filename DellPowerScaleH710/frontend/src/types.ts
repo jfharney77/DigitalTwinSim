@@ -149,6 +149,19 @@ export interface FileState {
   a310UsedTb: number;
   usedTb: number;
   clusterRawTb: number;
+  // Only on the atime-off scenario's steps.
+  recordedDaysSinceAccess?: number;
+  trueDaysSinceAccess?: number;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+  finalPool: NodeKind;
+  finalReadMbps: number;
+  trackingOnPool: NodeKind;
+  trackingOnReadMbps: number;
 }
 
 export interface NamespaceResponse {

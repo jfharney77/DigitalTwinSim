@@ -20,6 +20,7 @@ from .models import (
     ScenarioInfo,
     UseCase,
     VehicleAnatomy,
+    WrongOutputResponse,
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -30,7 +31,8 @@ from .doublefault import (
     SCENARIOS,
     simulate_double_fault,
 )
-from .viz import DOUBLE_FAULT_VIZ, VIZ
+from . import wrongoutput
+from .viz import DOUBLE_FAULT_VIZ, VIZ, WRONG_OUTPUT_VIZ
 
 app = make_app(
     title="NVIDIA DRIVE Hyperion Inside",
@@ -63,12 +65,43 @@ def double_fault_response() -> DoubleFaultResponse:
     )
 
 
-@app.get("/api/drive", response_model=DriveResponse | DoubleFaultResponse)
+def wrong_output_response(rule: str) -> WrongOutputResponse:
+    return WrongOutputResponse(
+        scenario=wrongoutput.SCENARIO,
+        trace=wrongoutput.simulate_wrong_output(rule),
+        viz=WRONG_OUTPUT_VIZ,
+        intro_title=DRIVE_INTRO_TITLE,
+        intro=DRIVE_INTRO,
+        rule=rule,
+        rules=list(wrongoutput.RULES.values()),
+        lane_margin_mm=wrongoutput.LANE_MARGIN_MM,
+        lane_edge_ms=wrongoutput.lane_edge_ms(),
+        wrong_accel_mm_s2=wrongoutput.WRONG_ACCEL_MM_S2,
+    )
+
+
+@app.get(
+    "/api/drive",
+    response_model=DriveResponse | DoubleFaultResponse | WrongOutputResponse,
+)
 def get_drive(
-    level: int = Level, scenario: str = DEFAULT.id
-) -> DriveResponse | DoubleFaultResponse:
+    level: int = Level, scenario: str = DEFAULT.id, rule: str | None = None
+) -> DriveResponse | DoubleFaultResponse | WrongOutputResponse:
     """The trace. With no ``scenario`` this is the happy path exactly as
-    before; ``?scenario=both-computers-fault`` serves the failure trace."""
+    before; ``?scenario=both-computers-fault`` serves the failure trace, and
+    ``?scenario=silent-wrong-answer`` the wrong-answer trace, whose arbiting
+    rule is ``rule`` (none when omitted). ``rule`` belongs to that scenario
+    only."""
+    if scenario == wrongoutput.SCENARIO_ID:
+        chosen = wrongoutput.NO_RULE if rule is None else rule
+        if chosen not in wrongoutput.RULES:
+            raise HTTPException(status_code=404, detail=f"unknown rule {rule!r}")
+        return leveled(wrong_output_response(chosen), level)
+    if rule is not None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"rule applies only to scenario {wrongoutput.SCENARIO_ID!r}",
+        )
     if scenario == DEFAULT.id:
         return leveled(drive_response(), level)
     if scenario == SCENARIO_ID:
@@ -82,7 +115,7 @@ def get_drive(
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The traces this twin can play: the happy path and its failure."""
-    return leveled_all(SCENARIOS, level)
+    return leveled_all([*SCENARIOS, wrongoutput.SCENARIO], level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

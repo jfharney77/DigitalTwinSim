@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchFabric, fetchTour } from "./api";
+import { fetchAnatomy, fetchFabric, fetchScenarios, fetchTour } from "./api";
+import { ScenarioPanel } from "./components/ScenarioPanel";
+import { PathCheckTable } from "./components/PathCheckTable";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -12,7 +14,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Arithmetic, FabricAnatomy, FabricState, } from "./types";
+import type { Arithmetic, FabricAnatomy, FabricState, ScenarioInfo } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -42,16 +44,29 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
+// #step=N · #phase=<name> · #scenario=<id> · #scenario=<id>&step=N
+function hashParams(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.slice(1).split("&")) {
+    const m = part.match(/^(step|phase|scenario)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+// null means the default trace.
+function scenarioFromHash(): string | null {
+  return hashParams().scenario ?? null;
+}
+
 // #step=N / #phase=<name> deep-links start playback at a chosen step; both
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const { step, phase } = hashParams();
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -60,10 +75,19 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  // Which trace plays on the fabric page (#scenario=<id>); null is the default.
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
-    const want = PAGE_HASH[page];
+    // Coming back to the fabric page keeps the chosen scenario in the URL.
+    const want =
+      page === "fabric" && scenarioRef.current
+        ? `scenario=${scenarioRef.current}`
+        : PAGE_HASH[page];
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
@@ -91,9 +115,9 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep-link once per trace: a reading-level
+  // refetch must not yank the cursor back, but a new scenario is a new trace.
+  const hashApplied = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<FabricState[]>([]);
@@ -109,22 +133,49 @@ export function App() {
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
+  // The tour's cursor indexes the default trace, so it never sees a scenario.
+  const liveScenario = page === "tour" ? null : scenario;
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchFabric()])
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchFabric(liveScenario)])
       .then(([an, po]) => {
+        if (stale) return;
+        setError(null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setArithmetic(po.arithmetic);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
-          const s = initialStepFromHash(po.trace);
-          if (s !== null) setCursor(s);
+        const key = liveScenario ?? "";
+        // The tour holds its own cursor; leave it alone there.
+        if (hashApplied.current !== key && page !== "tour") {
+          hashApplied.current = key;
+          setCursor(initialStepFromHash(po.trace) ?? 0);
         }
       })
+      .catch((e) => !stale && setError(String(e)));
+    return () => {
+      stale = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, liveScenario]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
       .catch((e) => setError(String(e)));
   }, [level]);
+
+  const pickScenario = (id: string | null) => {
+    stop();
+    setScenario(id);
+    setCursor(0);
+    window.history.replaceState(
+      null,
+      "",
+      id ? `#scenario=${id}` : window.location.pathname + window.location.search,
+    );
+  };
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -181,6 +232,15 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "fabric") {
+        const next = scenarioFromHash();
+        if (next !== scenarioRef.current) {
+          // A new scenario is a new trace; the fetch places the cursor.
+          stop();
+          setScenario(next);
+          return;
+        }
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -341,6 +401,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {state?.pathChecks && <PathCheckTable rows={state.pathChecks} />}
               <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
               <TraceViz
                 viz={viz}
@@ -356,10 +417,12 @@ export function App() {
                 Blue cables are fabric A, gold cables fabric B; a dashed
                 cable ends on a port that is offline. On each switch the
                 first eight port cells are the base licence, the rest sit
-                behind Ports on Demand; a lit cell is a port online. Watch
-                hosts without a path stay at zero while one switch with two
-                cables per host would lose all seven. Click a block to pin
-                what it is; the full map lives under Inside the SAN.
+                behind Ports on Demand; a lit cell is a port online.{" "}
+                {scenario
+                  ? "A lit port does not mean the host is zoned: watch the fewest paths per LUN and the path check."
+                  : "Watch hosts without a path stay at zero while one switch with two cables per host would lose all seven."}{" "}
+                Click a block to pin what it is; the full map lives under
+                Inside the SAN.
               </div>
             </div>
           </div>
@@ -375,6 +438,11 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+            />
+            <ScenarioPanel
+              scenarios={scenarios}
+              current={scenario}
+              onPick={pickScenario}
             />
             <FabricCounters
               state={state}

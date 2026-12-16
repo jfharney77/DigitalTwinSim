@@ -251,3 +251,59 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# The battery planner (``app/battery.py``). Separate from the trace: no field
+# above carries a charge.
+
+BlockKind = Literal["media", "call", "idle", "case"]
+
+
+class BatteryBlockResult(CamelModel):
+    kind: BlockKind
+    hours: float
+    charge_after: float = camel("chargeAfter", ge=0, le=1)
+
+
+class BatteryStop(CamelModel):
+    """The first block in which the earbuds stop."""
+
+    index: int
+    kind: BlockKind
+    hours_into_block: float = camel("hoursIntoBlock", ge=0)
+
+
+class BatteryPreset(CamelModel):
+    id: str
+    label: str
+    media_h: float = camel("mediaH", ge=0)
+    call_h: float = camel("callH", ge=0)
+    charge_used: float = camel("chargeUsed", ge=0)
+
+
+class BatteryResponse(CamelModel):
+    media_h: float = camel("mediaH", ge=0)
+    call_h: float = camel("callH", ge=0)
+    media_rated_h: float = camel("mediaRatedH")
+    call_rated_h: float = camel("callRatedH")
+    music_hours_per_call_hour: float = camel("musicHoursPerCallHour")
+    quick_charge_minutes: float = camel("quickChargeMinutes")
+    quick_charge_media_h: float = camel("quickChargeMediaH")
+    # Shares of one full earbud charge.
+    media_share: float = camel("mediaShare", ge=0)
+    call_share: float = camel("callShare", ge=0)
+    charge_used: float = camel("chargeUsed", ge=0)
+    charge_left: float = camel("chargeLeft", ge=0, le=1)
+    overflow: float = Field(ge=0)
+    fits: bool
+    blocks: list[BatteryBlockResult]
+    stop: BatteryStop | None = None
+    quick_charges_needed: int = camel("quickChargesNeeded", ge=0)
+    presets: list[BatteryPreset]
+    title: str
+    intro: str
+    assumption: str
+    anc_note: str = camel("ancNote")
+    case_note: str = camel("caseNote")
+    fits_text: str = camel("fitsText")
+    does_not_fit_text: str = camel("doesNotFitText")

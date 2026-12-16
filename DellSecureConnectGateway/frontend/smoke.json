@@ -132,6 +132,30 @@
       }
     },
     {
+      "hash": "#scenario=drive-fails-during-gateway-restart&transport=trap&outage=480",
+      "name": "restart-trap",
+      "svg": true,
+      "visible": [".phase", ".restart-transport", ".restart-outage"],
+      "text": ["Watching — heartbeats go out, nothing comes in", "drive alerts sent · received · lost"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 4
+      }
+    },
+    {
+      "hash": "#scenario=drive-fails-during-gateway-restart&transport=redfish&outage=90",
+      "name": "restart-redfish",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["drive alerts sent · received · lost"],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
       "hash": "#approval/office/fri-1900",
       "name": "approval-friday",
       "svg": true,

@@ -20,9 +20,13 @@ from app.engine import (
     build_row,
     build_summary,
     burst,
+    efficiency,
     rail_amps,
     rail_cap_w,
     simulate,
+    supply_unit,
+    sustained,
+    total_cap_w,
     unsupported_count,
 )
 from app.models import BudgetState
@@ -138,8 +142,6 @@ def test_open_builds_say_why():
 
 
 def test_a_non_k_part_is_held_at_its_base_power():
-    from app.engine import sustained
-
     assert sustained(CPUS["ultra9-285"], COOLERS["125"], "one-rail", 70, 90) == (65, "base")
     assert burst(CPUS["ultra9-285"], "one-rail", 70, 90) == (182, "turbo")
 
@@ -168,3 +170,86 @@ def test_the_endpoint_takes_both_settings():
     assert body["summary"] == {"offered": 90, "unsupported": 0, "open": build_summary().open}
     assert len(body["matrix"]) == 18
     assert client.get("/api/budget?cooler=240").status_code == 422
+
+
+# --- the manual's 260 W unit (TI-016) ----------------------------------------
+
+
+def test_on_260_no_step_passes_the_rating_and_no_rail_passes_its_limit():
+    for cooler, rail in SETTINGS:
+        for s in simulate(cooler, rail, "260"):
+            assert s.psu_rating_watts == 260
+            assert s.dc_watts <= 260 and s.over_budget_watts == 0
+            assert s.headroom_watts == pytest.approx(260 - s.dc_watts)
+            assert s.primary_rail_amps <= 18 and s.second_rail_amps <= 16
+            assert "rail-12vc" not in s.active_regions
+        assert_trace_invariants(simulate(cooler, rail, "260"), PROFILE)
+
+
+@pytest.mark.parametrize("cpu_id", CPUS)
+@pytest.mark.parametrize("gpu_id", GPUS)
+def test_on_260_every_offered_processor_and_card_fits(cpu_id, gpu_id):
+    cpu, gpu = CPUS[cpu_id], GPUS[gpu_id]
+    for cooler, rail in SETTINGS:
+        held, _ = sustained(cpu, COOLERS[cooler], rail, gpu.board_w, REST_W, "260")
+        # The 235A has no turbo figure; the total ceiling stands in for it.
+        fast = (total_cap_w(gpu.board_w, REST_W, "260") if cpu.turbo_w is None
+                else burst(cpu, rail, gpu.board_w, REST_W, "260")[0])
+        for watts in (held, fast):
+            assert watts + gpu.board_w + REST_W <= 260
+            assert max(rail_amps(watts, rail)) <= 18
+
+
+def test_the_285k_on_260_is_held_at_100_watts_by_the_total():
+    for phase in ("peak", "sustained"):
+        s = next(x for x in simulate("125", "one-rail", "260") if x.phase == phase)
+        assert (s.cpu_watts, s.cpu_binding, s.dc_watts) == (100, "total", 260)
+    assert rail_cap_w("one-rail", "260") == pytest.approx(194.4)
+    assert rail_cap_w("two-rail", "260") == pytest.approx(345.6)
+
+
+def test_on_260_a_65_watt_part_keeps_base_power_and_loses_turbo():
+    cpu = CPUS["ultra9-285"]
+    assert burst(cpu, "one-rail", 70, REST_W, "260") == (100, "total")
+    assert sustained(cpu, COOLERS["125"], "one-rail", 70, REST_W, "260") == (65, "base")
+
+
+def test_on_260_the_card_table_and_the_allowance_sweep():
+    unit = supply_unit("260")
+    assert supply_unit("360") is None
+    assert {c.gpu_watts: c.cpu_watts for c in unit.cards} == {50: 120, 55: 115, 70: 100}
+    assert [(a.rest_watts, a.cpu_watts, a.assumed) for a in unit.allowance] == [
+        (70, 120, False), (90, 100, True), (110, 80, False)]
+    assert "not on the US configurator" in unit.note
+
+
+def test_on_260_the_matrix_names_the_total():
+    rows = all_builds("260")
+    assert len(rows) == 90 and unsupported_count(rows) == 0
+    row = build_row("ultra9-285k", "125", "rtx-pro-4000-sff", "260")
+    assert "the peak sum passes 260 W unless the processor is capped" in row.open_reasons
+    assert row.sustained_cpu_watts == 100
+
+
+def test_the_bronze_curve_is_the_certified_points():
+    for load, eta in ((0.2, 0.82), (0.5, 0.85), (1.0, 0.82)):
+        assert efficiency(load, "260") == pytest.approx(eta)
+    assert efficiency(0.5) == pytest.approx(0.92)
+
+
+def test_the_supply_setting_leaves_the_360_answers_alone():
+    from fastapi.testclient import TestClient
+
+    from app.main import app as api
+
+    client = TestClient(api)
+    for path in ("/api/budget?cooler=125&rail=one-rail", "/api/turbo?level=3"):
+        joiner = "&" if "?" in path else "?"
+        assert client.get(path).content == client.get(f"{path}{joiner}supply=360").content
+    assert "supplyUnit" not in client.get("/api/budget").json()
+    small = client.get("/api/budget?supply=260").json()
+    assert small["supplyUnit"]["ratingWatts"] == 260
+    assert "260 W rating" in str(small["viz"]) and "360 W" not in str(small["viz"])
+    for level in (1, 5):
+        assert client.get(f"/api/budget?supply=260&level={level}").status_code == 200
+    assert client.get("/api/budget?supply=500").status_code == 422

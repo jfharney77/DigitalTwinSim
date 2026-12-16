@@ -4,6 +4,7 @@ import type {
   RackAnatomy,
   BringUpResponse,
   BranchesResponse,
+  FlowLossResponse,
   Scenario,
   UseCase,
 } from "./types";
@@ -60,5 +61,11 @@ export async function fetchScenarios(): Promise<Scenario[]> {
 export async function fetchBranches(): Promise<BranchesResponse> {
   const r = await apiFetch(url("/branches"));
   if (!r.ok) throw new Error(`branches ${r.status}`);
+  return r.json();
+}
+
+export async function fetchFlowLoss(): Promise<FlowLossResponse> {
+  const r = await apiFetch(url("/flow-loss"));
+  if (!r.ok) throw new Error(`flow-loss ${r.status}`);
   return r.json();
 }

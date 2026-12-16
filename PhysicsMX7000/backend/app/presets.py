@@ -395,6 +395,64 @@ GUIDED_SCENARIOS = [
     ),
 ]
 
+GUIDED_SCENARIOS.append(
+    GuidedScenario(
+        id="pulled-without-a-blank",
+        title="A sled pulled, no blank",
+        narration=[
+            L(
+                novice=(
+                    "Eight sleds (the slide-in servers) are working flat "
+                    "out. Five minutes in, someone pulls sled 4 and leaves "
+                    "its slot open. You might expect the fans to relax, "
+                    "because there is one less server to cool. Watch them "
+                    "speed up. The fans pull air through every slot they "
+                    "can, and an empty slot is the easiest way through, so "
+                    "much of the air now goes through the hole and cools "
+                    "nothing. The seven remaining sleds each get less, "
+                    "warm up, and the fans work harder to win it back. Fan "
+                    "electricity grows with the cube of fan speed, so a "
+                    "little more speed costs a lot more power. At ten "
+                    "minutes a blank (a plain filler panel) goes into the "
+                    "slot and the fans settle back. How much air escapes "
+                    "through an open slot is this simulator's estimate: "
+                    "Dell says to fit the blank but publishes no figure."
+                ),
+                standard=(
+                    "Eight dual-250 W sleds at 100%. At t=300 s sled 4 is "
+                    "pulled and no blank goes in. Total sled power drops by "
+                    "an eighth, yet fan speed and fan power rise: the open "
+                    "bay passes more air than a filled one, so each of the "
+                    "seven sleds left now gets 1/9.5 of the wall's flow "
+                    "where it had 1/8. Holding the same sled temperature "
+                    "takes 1.19 times the fan speed, and fan power goes as "
+                    "the cube. At t=600 s the blank is fitted and the fans "
+                    "come back down. The open bay's extra conductance is an "
+                    "estimate; Dell requires the blank and gives no airflow "
+                    "figure."
+                ),
+                expert=(
+                    "8×(2×250 W) at full load; pull bay 4 unblanked at "
+                    "t=300. Open-bay g=2.5 (estimate): share 1/8 → 1/9.5, "
+                    "rpm ×1.1875 at constant sled T, fan W ×1.67 while off "
+                    "both rails. Blank at t=600 restores it."
+                ),
+            ),
+        ],
+        question="Sled power fell at t=300 s. What did the fan power do, and what brought it back?",
+        scenario=Scenario(
+            config=FAN_BILL_CHASSIS,
+            workload=_all(SledLoad(cpu_pct=100, mem_pct=50, storage_pct=20)),
+            environment=Environment(),
+            duration_s=900,
+            events=[
+                SimEvent(at_s=300, action="pull-sled", index=3, value=0),
+                SimEvent(at_s=600, action="pull-sled", index=3, value=1),
+            ],
+        ),
+    )
+)
+
 # --- Explain-mode entries -------------------------------------------------------
 
 EXPLAINS = [

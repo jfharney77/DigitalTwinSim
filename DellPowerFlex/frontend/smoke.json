@@ -82,6 +82,36 @@
       }
     },
     {
+      "hash": "#scenario=second-node&fill=90&step=10",
+      "name": "second-node-90",
+      "svg": true,
+      "visible": [".cap-bar", ".cap-table", ".flow-legend"],
+      "text": [
+        "A second node, a week later",
+        "No room left: protection stays at 78%",
+        "78% \u2014 degraded",
+        "Second copies missing: 0.5 of a node's worth.",
+        "11 / 11"
+      ],
+      "play": { "click": "button:text-is('70% of usable')", "watch": ".cap-missing", "times": 1 }
+    },
+    {
+      "hash": "#scenario=second-node&fill=70&phase=failure",
+      "name": "second-node-70",
+      "svg": true,
+      "visible": [".cap-bar"],
+      "text": ["A node dies", "6 / 11"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#step=7",
+      "name": "pool-second-node-pointer",
+      "svg": true,
+      "visible": [".scn-pointer a"],
+      "text": ["8 / 9", "What a second loss does to a fuller pool"],
+      "play": { "click": ".scn-pointer a", "watch": ".an-hero h2", "times": 1 }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

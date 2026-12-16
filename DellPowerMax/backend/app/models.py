@@ -180,6 +180,63 @@ class UseCase(CamelModel):
     outcomes: list[Stat] = Field(default_factory=list)
 
 
+MetroArrayState = Literal["serving", "stopped", "destroyed"]
+
+
+class MetroStep(CamelModel):
+    """One moment of an SRDF/Metro failure (metro.py). ``preferred`` is the
+    R1 side. Write counts are illustrative."""
+
+    step: int
+    label: str
+    description: str
+    # On the decision step, what the arbiter does about it; else empty.
+    ruling: str
+    preferred: MetroArrayState
+    other: MetroArrayState
+    preferred_serving: bool
+    other_serving: bool
+    # "lost" means the link went with a destroyed site.
+    link: Literal["up", "cut", "lost"]
+    writes_acked: int
+    writes_only_on_preferred: int
+    writes_only_on_other: int
+    acked_writes_divergent: int
+    rpo_writes_lost: int
+    service: Literal["up", "stopped"]
+
+
+class MetroChoice(CamelModel):
+    id: str
+    name: str
+
+
+class MetroOutcome(CamelModel):
+    failure: str
+    arbiter: str
+    preferred: MetroArrayState
+    other: MetroArrayState
+    service: Literal["up", "stopped"]
+
+
+class MetroStudy(CamelModel):
+    """Everything the SRDF/Metro failure panel draws."""
+
+    failure: str
+    arbiter: str
+    failures: list[MetroChoice]
+    arbiters: list[MetroChoice]
+    intro: str
+    steps: list[MetroStep]
+    counterfactual: list[MetroStep]
+    counterfactual_note: str
+    outcomes: list[MetroOutcome]
+    counters_note: str
+    witness_note: str
+    left_out: list[str]
+    sources: list[SourceLink]
+
+
 class ScenarioInfo(CamelModel):
     id: str
     name: str

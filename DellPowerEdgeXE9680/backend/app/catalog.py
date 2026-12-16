@@ -674,8 +674,8 @@ CATALOG: list[CatalogCategory] = [
             ),
             novice=(
                 "This server has six power supplies where an ordinary server "
-                "has two. Together they deliver about 11 kilowatts to each "
-                "server."
+                "has two. They supply the roughly 11 kilowatts that each "
+                "server draws."
             ),
             expert=(
                 "Six PSUs, ~11 kW per box."
@@ -687,14 +687,15 @@ CATALOG: list[CatalogCategory] = [
             CatalogOption(
                 id="psu-2800",
                 name="6× 2,800 W hot-swap PSUs",
-                summary="Capacity plus redundancy for a server that draws like a rack.",
+                summary="Six supplies, one of them spare, for a server that draws like a rack.",
                 details=(
                     L(
                         standard=(
                             "Six 2,800 W Titanium supplies feed the chassis's "
-                            "full-load draw (on the order of 11 kW, illustrative) "
-                            "with headroom to lose units and keep "
-                            "running, hot-swappable from the rear. The arithmetic "
+                            "full-load draw (on the order of 11 kW, illustrative), "
+                            "hot-swappable from the rear. Five carry that with "
+                            "one spare at full performance; three give 8.4 kW, so "
+                            "a lost feed means reduced performance. The arithmetic "
                             "deserves saying plainly: one XE9680 draws roughly what "
                             "an entire rack of ordinary 1U servers draws, so power "
                             "delivery and heat rejection — not floor space — are "
@@ -707,9 +708,10 @@ CATALOG: list[CatalogCategory] = [
                             "Six power supplies, each rated at 2,800 watts and at the top "
                             "efficiency grade, Titanium, feed the server when it is working "
                             "flat out. That is something like 11 kilowatts, an illustrative "
-                            "figure. There is enough to spare that some supplies can fail "
-                            "and the server keeps running, and a supply can be pulled out "
-                            "from the back and replaced without switching anything off. The "
+                            "figure. One supply can fail and the server keeps running at full "
+                            "speed, and a supply can be pulled out from the back and replaced "
+                            "without switching anything off. Three supplies alone give only "
+                            "8.4 kilowatts, so if three are lost the server must slow down. The "
                             "arithmetic is worth saying plainly. One of these servers uses "
                             "about as much electricity as a whole rack of ordinary one-unit "
                             "servers. So the number of them a building can hold is limited "
@@ -721,8 +723,8 @@ CATALOG: list[CatalogCategory] = [
                         ),
                         expert=(
                             "Six 2,800 W Titanium supplies for a full-load draw on the "
-                            "order of 11 kW (illustrative), with headroom to lose units; "
-                            "rear hot-swap. One XE9680 draws about what a rack of 1U "
+                            "order of 11 kW (illustrative): 5+1 at full performance, 3+3 "
+                            "reduced; rear hot-swap. One XE9680 draws about what a rack of 1U "
                             "servers draws, so power delivery and heat rejection, not floor "
                             "space, set the limit. Times roughly 12,500 at Colossus."
                         ),

@@ -9,6 +9,13 @@
       "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
     },
     {
+      "hash": "",
+      "name": "upgrade",
+      "visible": [".upgrade", ".upgrade-table", ".upgrade-keeps-all"],
+      "text": ["what stays from Riser Config 9", "not an upgrade procedure", "Showing 15 of 15"],
+      "play": {"click": "button:text-is('At least 1')", "watch": ".upgrade-count", "times": 1}
+    },
+    {
       "hash": "#phase=second-socket",
       "name": "phase-second-socket",
       "svg": true,

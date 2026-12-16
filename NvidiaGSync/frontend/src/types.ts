@@ -275,3 +275,34 @@ export interface BlurModel {
   note: string;
   limits: string;
 }
+
+// GET /api/overdrive: what the overdrive strip is drawing.
+export interface OverdriveFrame {
+  index: number;
+  holdMs: number;
+  expectedHoldMs: number | null;
+  drive: number;
+  clipped: boolean;
+  errorPercent: number;
+}
+
+export interface OverdrivePolicyRun {
+  policy: "off" | "fixed" | "variable";
+  label: string;
+  worstPercent: number;
+  worstFrame: number | null;
+  frames: OverdriveFrame[];
+}
+
+export interface OverdriveModel {
+  tauMs: number;
+  transition: "mid" | "full";
+  startLevel: number;
+  targetLevel: number;
+  tunedHoldMs: number;
+  policies: OverdrivePolicyRun[];
+  title: string;
+  note: string;
+  limits: string;
+  sources: { label: string; url: string }[];
+}

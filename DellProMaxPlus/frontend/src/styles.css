@@ -590,3 +590,10 @@ select:hover {
 .context-panel .context-toggle { border: 0; padding: 0; margin: 8px 0 0; font-size: 13px; }
 .context-panel .context-toggle label { display: flex; gap: 6px; align-items: center; min-height: 24px; }
 .context-panel .context-refusal { color: var(--dell-error); font-weight: 600; margin: 8px 0; }
+
+/* TI-015: size per weight against the card's memory. */
+.fit-scroll { overflow-x: auto; }
+.fit-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.fit-table th, .fit-table td { text-align: left; padding: 6px 10px 6px 0; vertical-align: top; }
+.fit-table tr.fit-used th, .fit-table tr.fit-used td { font-weight: 700; }
+.fit-verdict { max-width: 80ch; }

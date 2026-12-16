@@ -12,18 +12,23 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .cleaning import DEFAULT_SCENARIO_ID, SCENARIO_ID, SCENARIOS, simulate_cleaning
+from .encrypted import SCENARIO as ENCRYPTED_SCENARIO
+from .encrypted import SCENARIO_ID as ENCRYPTED_ID
+from .encrypted import simulate_encrypted
 from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     CleaningResponse,
+    EncryptedRequest,
+    EncryptedResponse,
     LifecycleResponse,
     ScenarioInfo,
     SiteAnatomy,
     UseCase,
 )
 from .tour import TOUR_RESPONSE
-from .viz import CLEANING_VIZ, VIZ
+from .viz import CLEANING_VIZ, ENCRYPTED_VIZ, VIZ
 from .usecases import USE_CASES
 
 app = make_app(
@@ -37,15 +42,33 @@ def get_anatomy(level: int = Level) -> SiteAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/lifecycle", response_model=LifecycleResponse | CleaningResponse)
+def _encrypted(request: EncryptedRequest) -> EncryptedResponse:
+    return EncryptedResponse(
+        scenario=ENCRYPTED_ID,
+        trace=simulate_encrypted(
+            share=request.encrypted_share,
+            usable_tb=request.usable_tb,
+            nights=request.nights,
+            re_encrypt=request.re_encrypt,
+        ),
+        viz=ENCRYPTED_VIZ,
+    )
+
+
+@app.get(
+    "/api/lifecycle",
+    response_model=LifecycleResponse | CleaningResponse | EncryptedResponse,
+)
 def get_lifecycle(
     level: int = Level,
     scenario: str = Query(DEFAULT_SCENARIO_ID),
-) -> LifecycleResponse | CleaningResponse:
+) -> LifecycleResponse | CleaningResponse | EncryptedResponse:
     """The trace. Without ``scenario`` (or with the default id) this is the
     happy path, byte-for-byte what it was before scenarios existed;
     ``?scenario=cleaning-gc`` serves the failure trace, whose states extend
-    ``LifecycleState`` with a capacity ledger."""
+    ``LifecycleState`` with a capacity ledger. ``?scenario=encrypted-nightly``
+    serves that scenario at its default parameters; POST
+    ``/api/lifecycle/encrypted`` takes others."""
     if scenario == DEFAULT_SCENARIO_ID:
         return leveled(LifecycleResponse(trace=simulate(), viz=VIZ), level)
     if scenario == SCENARIO_ID:
@@ -55,13 +78,20 @@ def get_lifecycle(
             ),
             level,
         )
+    if scenario == ENCRYPTED_ID:
+        return leveled(_encrypted(EncryptedRequest()), level)
     raise HTTPException(status_code=404, detail=f"unknown scenario {scenario!r}")
+
+
+@app.post("/api/lifecycle/encrypted", response_model=EncryptedResponse)
+def post_encrypted(request: EncryptedRequest, level: int = Level) -> EncryptedResponse:
+    return leveled(_encrypted(request), level)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The traces ``/api/lifecycle`` can serve, with the failure's sources."""
-    return leveled_all(SCENARIOS, level)
+    return leveled_all([*SCENARIOS, ENCRYPTED_SCENARIO], level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -109,6 +109,25 @@
       }
     },
     {
+      "hash": "#path",
+      "name": "path",
+      "svg": true,
+      "visible": [
+        ".pcie-path",
+        ".pcie-table"
+      ],
+      "text": [
+        "The slot sets the rate",
+        "504.1 Gb/s",
+        "1016 ms"
+      ],
+      "play": {
+        "click": "button:text-is('Gen6 everywhere')",
+        "watch": ".pcie-result",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

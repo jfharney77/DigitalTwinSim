@@ -164,3 +164,46 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+export interface UpgradeOption {
+  id: string;
+  count: number;
+  dimmGb: number;
+  capacityGb: number;
+  kept: number;
+  bought: number;
+  pulled: number;
+  moved: number;
+  busMts: number;
+  bandwidthGbps: number;
+  bandwidthChangePercent: number;
+  needsHprFans: boolean;
+  keptSlots: number[];
+  movedSlots: number[];
+  newSlots: number[];
+}
+
+export interface UpgradePlan {
+  start: {
+    count: number;
+    dimmGb: number;
+    capacityGb: number;
+    busMts: number;
+    bandwidthGbps: number;
+    needsHprFans: boolean;
+    slots: number[];
+  };
+  targetGb: number;
+  options: UpgradeOption[];
+  sentence: string;
+  counts: number[];
+  sizesGb: number[];
+}
+
+export interface UpgradeNotes {
+  introTitle: string;
+  intro: string;
+  bandwidthNote: string;
+  movingNote: string;
+  readingNote: string;
+}

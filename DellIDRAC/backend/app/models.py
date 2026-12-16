@@ -405,3 +405,69 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- Power cap (TI-050) ------------------------------------------------------
+# A host power model beside the bring-up, not part of it: no BringUpState
+# carries any of this.
+
+
+class PowerCapRequest(CamelModel):
+    cap: int = Field(300, ge=100, le=2000)  # watts per server
+    load: int = Field(100, ge=0, le=100)  # CPU load after the step, percent
+    servers: int = Field(20, ge=1, le=200)
+    circuit_w: int = Field(6600, ge=500, le=200000)  # usable watts on the circuit
+    level: int = Field(3, ge=1, le=5)
+
+
+class PowerCapPart(CamelModel):
+    id: str
+    name: str
+    watts: int
+    cappable: bool
+
+
+class PowerCapServer(CamelModel):
+    uncapped_w: int  # demand at this load with no cap
+    floor_w: int  # the lowest this server can be driven at this load
+    hardware_floor_w: int  # the lowest under heavy load
+    delivered_w: int  # settled draw under the cap
+    cap_met: bool
+    performance_pct: float  # of uncapped performance at this load
+    parts: list[PowerCapPart]
+
+
+class PowerCapPoint(CamelModel):
+    second: int
+    watts: int
+    phase: str  # idle | overshoot | settling | capped | uncapped
+
+
+class PowerCapRack(CamelModel):
+    budget_w: int  # servers x cap
+    delivered_w: int  # sum of the servers
+    floor_sum_w: int
+    uncapped_w: int
+    circuit_w: int
+    budget_below_floor: bool
+    budget_fits_circuit: bool
+    draw_fits_circuit: bool
+    peak_fits_circuit: bool  # the overshoot, before the cap acts
+    servers_by_cap: int  # how many the cap arithmetic says fit
+    servers_by_draw: int  # how many really fit
+
+
+class PowerCapResponse(CamelModel):
+    request: PowerCapRequest
+    server: PowerCapServer
+    rack: PowerCapRack
+    timeline: list[PowerCapPoint]
+    # Prose, at the reading level asked for.
+    intro: str
+    verdict: str
+    rack_verdict: str
+    breaker_note: str
+    timeline_note: str
+    license: str
+    basis: str
+    sources: list[SourceLink]

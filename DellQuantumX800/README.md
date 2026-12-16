@@ -93,6 +93,38 @@ the leaf's own buffers fill and it grants the spines no credit. The rack's
 link still runs at the peak, spending each credit as it returns, so it is not
 drawn as waiting.
 
+## When the subnet manager dies
+
+`GET /api/fabric?scenario=manager-lost` (and `manager-lost-no-standby`), ids
+from `GET /api/scenarios`; `#scenario=<id>` on the fabric page, `&step=N` to
+link a step. `backend/app/scenarios.py` is pure like the engine. The healthy
+trace is unchanged; the map gained an idle standby manager block.
+
+The order: the manager dies and no traffic counter moves; a spine link fails
+(3 of 12 rack flows wait); the switches steer around it without a manager
+(0 stranded, but one spine into rack 2 saturates); a rack-3 port resets and
+cannot be activated (6 of 12 stranded); then the standby takes over, sweeps and
+repairs the tables, or, with no standby, the job stays hung.
+
+Two departures from the obvious story. A single dead link does not strand
+traffic until a manager returns, because NVIDIA's switches can repair it
+themselves; what waits for a manager is the returned port and the tables. And a
+standby notices within about 40 seconds (UFM's polling defaults), so both
+faults land inside that window.
+
+- **Read**: UFM's subnet manager defaults (10 s poll, 4 failures) and the UFM
+  appliance HA page. The SHIELD / fast link fault recovery behaviour is from
+  search excerpts of NVIDIA's bring-up procedure; the page did not open.
+- **Assumed**: that fast link fault recovery is enabled on this fabric (UFM's
+  default leaves it to the routing engine) and applies to Quantum-X800 as to
+  earlier generations; that a port which comes back waits for the manager to
+  activate it (the InfiniBand port-state model this trace already states).
+- **Illustrative**: every time and rate, and the twelve flows.
+- **Not established**: that Dell delivers this platform with a UFM appliance
+  standby pair; how long a UFM HA cluster failover takes; sweep time.
+- The twin shows the fabric, not the collective library, which would likely
+  time out and abort.
+
 ## Sourced, illustrative, unpublished
 
 - **Sourced**: the product facts the twin already cited before the ledger

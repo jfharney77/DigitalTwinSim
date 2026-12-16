@@ -4,6 +4,8 @@ engine — no state."""
 
 from __future__ import annotations
 
+from fastapi import Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -11,7 +13,22 @@ from .anatomy import ANATOMY, INDEX_INTRO, INDEX_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import LEDGER, QUESTION, SCHEDULE, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, IndexAnatomy, IndexResponse, UseCase
+from .models import (
+    CatalogCategory,
+    IndexAnatomy,
+    IndexResponse,
+    SizingInputs,
+    SizingPlan,
+    UseCase,
+)
+from .sizing import (
+    DEFAULT_BYTES_PER_DOCUMENT,
+    DEFAULT_DOCUMENTS,
+    DEFAULT_HEADROOM_PERCENT,
+    DEFAULT_REPLICAS,
+    DEFAULT_TARGET_SHARD_GB,
+    plan,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -52,6 +69,35 @@ def get_catalog(level: int = Level) -> list[CatalogCategory]:
 @app.get("/api/usecases", response_model=list[UseCase])
 def get_usecases(level: int = Level) -> list[UseCase]:
     return leveled_all(USE_CASES, level)
+
+
+@app.get("/api/sizing", response_model=SizingPlan)
+def get_sizing(
+    documents: int = Query(DEFAULT_DOCUMENTS, ge=1_000_000, le=100_000_000_000),
+    bytes_per_document: int = Query(DEFAULT_BYTES_PER_DOCUMENT, ge=200, le=1_500),
+    replicas: int = Query(DEFAULT_REPLICAS, ge=0, le=1),
+    target_shard_gb: int = Query(DEFAULT_TARGET_SHARD_GB, ge=10, le=50),
+    headroom_percent: int = Query(DEFAULT_HEADROOM_PERCENT, ge=0, le=90),
+    level: int = Level,
+) -> SizingPlan:
+    """The index sizing planner (``app/sizing.py``). Estimates, not a Dell
+    recommendation."""
+    inputs = SizingInputs(
+        documents=documents,
+        bytes_per_document=bytes_per_document,
+        replicas=replicas,
+        target_shard_gb=target_shard_gb,
+        headroom_percent=headroom_percent,
+    )
+    return leveled(plan(inputs), level)
+
+
+# The same plan by body. The hosted site has no backend: a POST route is what
+# makes the builder ship the engine to the browser, so any slider position
+# can be answered there (docs/STATIC_HOSTING.md).
+@app.post("/api/sizing", response_model=SizingPlan)
+def post_sizing(inputs: SizingInputs, level: int = Level) -> SizingPlan:
+    return leveled(plan(inputs), level)
 
 
 @app.get("/api/tour", response_model=TourResponse)

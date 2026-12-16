@@ -215,3 +215,50 @@ export interface CachePlan {
   explanation: string;
   basis: string;
 }
+
+// The PCIe path panel (backend/app/pcie.py).
+export type AdapterLink = "gen5" | "gen6" | "gen5-aux";
+export type GpuLink = "gen5" | "gen6";
+
+export interface PathInputs {
+  adapterA: AdapterLink;
+  gpuA: GpuLink;
+  adapterB: AdapterLink;
+  gpuB: GpuLink;
+  payloadBytes: number;
+}
+
+export interface PathHop {
+  id: string;
+  label: string;
+  gbps: number;
+  limiting: boolean;
+}
+
+export interface PathRow {
+  adapter: AdapterLink;
+  gpu: GpuLink;
+  adapterLabel: string;
+  gpuLabel: string;
+  pathGbps: number;
+  transferMs: number;
+}
+
+export interface PathPlan {
+  inputs: PathInputs;
+  hops: PathHop[];
+  pathGbps: number;
+  transferMs: number;
+  tensorGb: number;
+  portGbps: number;
+  portMs: number;
+  genFiveGbps: number;
+  genSixGbps: number;
+  bothLinksGbps: number | null;
+  table: PathRow[];
+  title: string;
+  explanation: string;
+  auxNote: string;
+  basis: string;
+  sources: { label: string; url: string }[];
+}

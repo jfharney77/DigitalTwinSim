@@ -33,6 +33,9 @@ export type KneeState = Pick<
 > & {
   /** The engine's p99 for the hour; read only to size the axis for a tail curve. */
   p99Ms?: number;
+  /** Set on closed-loop hours only (TI-142). */
+  littlesN?: number | null;
+  pastClamp?: boolean;
 };
 
 /** A multiplier that depends on the clamped utilization. */
@@ -80,6 +83,13 @@ export interface KneeAxes {
   yMaxMs: number;
   /** Three y ticks, each 10 times the one below. */
   ticksMs: number[];
+  /** Set for a run with a closed loop: the x axis is then log, from here. */
+  xMinK?: number;
+}
+
+/** True on an hour whose load was solved for, not dialled (TI-142). */
+export function isClosed(state: KneeState): boolean {
+  return state.littlesN != null;
 }
 
 export function kneeParams(state: KneeState): KneeParams {
@@ -88,7 +98,11 @@ export function kneeParams(state: KneeState): KneeParams {
     rebuildFactor: state.rebuildFactor,
     addedMs: state.addedMs,
     capK: state.iopsCapacityK,
-    clamp: state.rhoClamp,
+    // A closed loop is not clamped: its curve runs on to its own dot.
+    clamp:
+      isClosed(state) && state.iopsCapacityK > 0
+        ? Math.max(state.rhoClamp, state.iopsDemandK / state.iopsCapacityK)
+        : state.rhoClamp,
   };
 }
 
@@ -165,6 +179,31 @@ export function ghostCurve(
   return sample({ ...kneeParams(state), capK: capMaxK, rebuildFactor: 1 }, xMaxK, n, tail, queue);
 }
 
+/** One request in flight completes a sliver of the ceiling, so a run with a
+ *  closed loop takes a log x axis, from a third of its smallest throughput. */
+function closedXMin(online: readonly KneeState[]): { xMinK?: number } {
+  if (!online.some(isClosed)) return {};
+  const loads = online.map((s) => s.iopsDemandK).filter((k) => k > 0);
+  return loads.length > 0 ? { xMinK: Math.min(...loads) / 3 } : {};
+}
+
+/**
+ * The line X = N / latency (Little's law) across the band: every throughput
+ * and latency that N requests in flight allow. It crosses this hour's curve at
+ * the dot. Empty for an open-loop hour.
+ */
+export function littleLine(state: KneeState, axes: KneeAxes, n = KNEE_SAMPLES): KneePoint[] {
+  if (!state.online || state.littlesN == null || !axes.xMinK) return [];
+  const N = state.littlesN;
+  const from = Math.max(axes.xMinK, N / axes.yMaxMs);
+  const to = Math.min(axes.xMaxK, N / axes.yMinMs);
+  if (!(to > from)) return [];
+  return Array.from({ length: n }, (_, i) => {
+    const dK = from * (to / from) ** (i / (n - 1));
+    return { dK, ms: N / dK, clamped: false };
+  });
+}
+
 /**
  * The band's axes, fixed for the whole run so the curve moves and they do not.
  * With a `tail` the top makes room for the tail curve's wall and for every
@@ -197,12 +236,16 @@ export function kneeAxes(
     yMinMs,
     yMaxMs,
     ticksMs: [yMinMs, yMinMs * 10, yMinMs * 100],
+    ...closedXMin(online),
   };
 }
 
-/** Offered load to a position between x0 and x1 (linear). */
+/** Offered load to a position between x0 and x1: linear, or log with xMinK. */
 export function kneeX(dK: number, axes: KneeAxes, x0: number, x1: number): number {
-  const f = Math.max(0, Math.min(1, dK / axes.xMaxK));
+  const lin = axes.xMinK
+    ? Math.log(Math.max(dK, axes.xMinK) / axes.xMinK) / Math.log(axes.xMaxK / axes.xMinK)
+    : dK / axes.xMaxK;
+  const f = Math.max(0, Math.min(1, lin));
   return x0 + (x1 - x0) * f;
 }
 
@@ -274,6 +317,7 @@ export function ceilingGhostK(
 /** True when this hour's demand has reached the clamp. */
 export function clampBinds(state: KneeState): boolean {
   if (!state.online) return false;
+  if (isClosed(state)) return state.pastClamp === true;
   return state.iopsCapacityK <= 0 || state.iopsDemandK / state.iopsCapacityK >= state.rhoClamp;
 }
 
@@ -290,6 +334,11 @@ export function fmtTickMs(ms: number): string {
 /** 400k, 780k, 312.5k. */
 export function fmtK(k: number): string {
   return `${Number(k.toFixed(1))}k`;
+}
+
+/** A throughput in the closed loop, where it can be a few hundred a second. */
+export function fmtIops(k: number): string {
+  return k < 10 ? `${Math.round(k * 1000).toLocaleString("en-US")} IOPS` : `${fmtK(Number(k.toFixed(1)))} IOPS`;
 }
 
 function fmtRho(rho: number): string {
@@ -314,6 +363,10 @@ export function kneeCaption(state: KneeState | null, scv = 1): string {
   // Pollaczek-Khinchine, the mean when the tail model's c² is below 1.
   else parts.push(`× (1 + ${fmtRho(rho)} × ${fmtMs(1 + scv)} / (2 × ${fmtRho(1 - rho)}))`);
   if (p.addedMs >= 0.0005) parts.push(`+ ${fmtMs(p.addedMs)} ms`);
+  if (state.littlesN != null) {
+    parts.push(`= ${fmtMs(state.latencyMs)} ms · ${Math.round(state.littlesN)} in flight ÷ ${fmtMs(state.latencyMs)} ms = ${fmtIops(state.iopsDemandK)}`);
+    return parts.join(" ") + (state.pastClamp ? " (past 98%)" : "");
+  }
   parts.push(`= ${fmtMs(state.latencyMs)} ms at ${fmtK(state.iopsDemandK)} of ${fmtK(p.capK)}`);
   return parts.join(" ") + (clampBinds(state) ? " (clamped)" : "");
 }

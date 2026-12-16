@@ -102,3 +102,17 @@ own wording that went past the source. All but the last three were corrected.
   table is identical and a forum post describes the same file name there.
 - Outside this directory and not edited: `scenarios/prices.json` carries an
   illustrative 250 for this kit, written when the list price was $249.
+
+## Added 2026-12-12: a token rate at 25 W (TI-041)
+
+Searched by web search and NVIDIA's forum search (the two forum queries
+returned no posts). Pages read as raw text with `curl`:
+
+- https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/ : Llama 3.2 3B 27.7 and
+  43.07 tokens/s. No 25 W figure and no mode named for the benchmark beyond
+  `nvpmodel -m 2` for MAXN.
+- https://yuvrajsingh.io/posts/jetson-nano-super-benchmark-non-reasoning/ : third party, smaller models,
+  no Llama 3.2 3B. Llama 3.2 1B (llama.cpp) 47.1 at 25 W and 51.9 at MAXN
+  SUPER; Gemma 3 1B 40.8 and 44.3. Lists the 25 W GPU clock as about 820 MHz.
+
+No trace number changed.

@@ -24,7 +24,8 @@ The costs are modelled, not just mentioned:
 - **A low ceiling.** 4 to 18 nodes and 5,760 TiB raw for the customer-managed
   edition, against 252 nodes on-premises.
 - **A replica, not a backup.** The SyncIQ target is read-only throughout
-  (`targetWritable` is false on every step) and deletions replicate.
+  the extension trace (`targetWritable` is false on every step) and deletions
+  replicate.
 
 ## Run it
 
@@ -39,6 +40,27 @@ trace is computed from). Phase order:
 
 Pages: `/` (extending into Azure), `#anatomy`, `#components`, `#usecases`,
 `#tour`; `#phase=<name>` and `#step=N` open the trace at that point.
+
+## Failover and the way home (`?scenario=`)
+
+`GET /api/extend?scenario=outage|cluster-lost&days=N` (ids from
+`GET /api/scenarios`, 404 otherwise, `#scenario=<id>` in the UI;
+`backend/app/failback.py`). Steps: `fail, allow_writes, azure_work, return,
+reverse_sync, quiesce, home`. Allow-writes moves no bytes. `writableSides` is
+never 2. With three days of work in Azure:
+
+| Case | Copied home | Time at 8 Gb/s | Egress |
+|---|---|---|---|
+| Site unreachable | 6.48 TB | 108 min | 162 USD |
+| Cluster lost | 114.48 TB | 31.8 h | 2,862 USD |
+
+The egress price is Microsoft's metered ExpressRoute Zone 1 list price (0.025
+USD per GB, read 2026-12-12), editable on the page. It does not apply to the
+VPN in the recovery use case, which is slower and billed at internet rates.
+Assumed: a replacement cluster needs a new policy and a full copy; every
+changed byte is new data; the copy home runs at 8 Gb/s. Not modelled: client
+redirection, obtaining hardware, and the catch-up run for work saved during the
+copy home, so the figures are floors. The default trace is unchanged.
 
 ## How current the copy is (`GET /api/schedule`)
 
@@ -104,7 +126,7 @@ Microsoft's blog post; no separate Dell press release was found.
 
 `DellPowerScale/` (the file system itself: no volumes, growth without
 migration — this twin retells none of it), `DellAPEX/initial_spec.md`
-(consumption economics; prices are deliberately absent here),
+(consumption economics; the only price here is the egress rate above),
 `DellPowerProtect/` (replication is not a backup), `DellPrivateCloud/` (the
 on-premises side of a hybrid estate), `DellExascale/` (the parallel tier beside
 PowerScale), `GPU/` (why a starved accelerator is the expensive failure).

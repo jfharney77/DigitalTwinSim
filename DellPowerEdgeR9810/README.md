@@ -81,6 +81,30 @@ SNC on wins while the migrated share is below `(k - 1) / k`.
   is 1.075 beside SNC2 and 1.1125 beside SNC4: a flat two-level ratio cannot
   give one die a single SNC-off latency for both splits.
 
+## What the zero is worth (TI-115)
+
+`GET /api/yardstick` opens up the two illustrative choices behind the
+two-socket comparison: the fraction of accesses that go to data all threads
+share (`s`) and the fraction of threads moved away from their memory (`m`).
+On two sockets the share of accesses that cross is `s/2 + (1 - s) x m`; on
+one it is zero. The panel under the trace plots it against `s`, pinned and
+migrated, with three presets.
+
+| Shared | Pinned | 20% moved |
+|---|---|---|
+| 0% | 0% | 20% |
+| 70% (the trace) | 35% | 41% |
+| 100% | 50% | 50% |
+
+Pinning can remove the private part and never the shared part.
+
+- **Illustrative:** the presets (independent VMs 5%, mixed 40%, shared buffer
+  pool 70%) are estimates, as are the thread count and access rate.
+- **Limits:** shared pages are spread evenly and caches are ignored, so fewer
+  shared reads would reach a real link. It is a share of accesses, not a
+  slowdown; remote cost is still not quantified.
+- `/api/placement` is unchanged.
+
 ## Run, test, build
 
 ```

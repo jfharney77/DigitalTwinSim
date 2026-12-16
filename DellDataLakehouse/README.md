@@ -86,6 +86,31 @@ quarter, which streaming writes would not touch. Operation names are from
 <https://trino.io/docs/current/connector/iceberg.html> (both read through a
 summary).
 
+## What the join moves (opt-in, `#exchange`)
+
+The source ledger stops at the engine's door. The two joins then move rows from
+worker to worker, and `backend/app/exchange.py` (`GET /api/exchange`) counts
+it for both of Trino's distributions, with W = 4 workers:
+
+- partitioned: `(W-1)/W x (probe + build)` sent, `build / W` hashed per worker;
+- broadcast: `(W-1) x build` sent, the whole build side on every worker.
+
+Broadcast sends less exactly when `W x build < probe + build`. Join 1 (orders
+48 GB, customers 0.32 GB) sends 36.24 GB partitioned and 0.96 GB broadcast.
+Join 2 (an estimated 400 M joined rows at 32 B, 12.8 GB, with 60 M returns at
+150 B, 9 GB) sends 16.35 GB partitioned and 27 GB broadcast; if only
+`order_id` were kept from the returns (about 8 B) broadcast would win instead.
+The default is partitioned for both (52.59 GB), because Trino caps a broadcast
+table at 100 MB (`join_max_broadcast_table_size`). A build side over the
+per-worker limit (30% of an assumed 64 GB heap) is refused. The source ledger
+and the trace do not change.
+
+Assumed: the joined row width, the narrow returns width, the heap and an even
+starting spread of rows. One join order is shown; a real optimizer picks its
+own. Compression and dynamic filtering are not modelled. The Trino pages
+(cost-based optimizations, general and resource-management properties, dynamic
+filtering) were read through a summary.
+
 ## Run
 
 ```

@@ -6,7 +6,7 @@ const PHASE_LABEL: Record<JoinPhase, string> = {
   join: "cluster join",
   mesh: "Cluster network up",
   rebalance: "live rebalance",
-  cutover: "cutover to Elite",
+  cutover: "performance released",
   repurpose: "prior gen repurposed",
   elite: "Elite serving · mixed-gen",
 };

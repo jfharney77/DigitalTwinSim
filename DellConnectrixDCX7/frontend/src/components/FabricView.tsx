@@ -13,6 +13,7 @@ const MARGIN = 2.5; // outline padding, in the anatomy's own units
 export const ZONE_COLORS = ["#4fb0c9", "#c9a94f", "#b07ad9", "#6ab585"];
 const WARN = "#e08a2b";
 const REFUSED = "#e0564f";
+const NOTIFIED = "#e884c4";
 
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
 const KINDS: readonly RegionKind[] = ["host", "storage", "portblade", "core", "control", "service", "manager", "chassis"];
@@ -33,6 +34,7 @@ export function FabricView({
   blockedPath,
   stalled,
   overlay,
+  flap,
 }: {
   anatomy: FabricAnatomy;
   active?: Set<string>;
@@ -52,6 +54,8 @@ export function FabricView({
   stalled?: Set<string>;
   // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
   overlay?: React.ReactNode;
+  // The zoning planner's flapped port and the ports notified of it.
+  flap?: { port: string; notified: string[] } | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -315,6 +319,31 @@ export function FabricView({
       {anatomy.regions.map(renderRegion)}
 
       {overlay}
+
+      {/* The zoning planner: the flapped port, dashed, and a solid ring on
+          each port the fabric notifies. */}
+      {flap &&
+        [flap.port, ...flap.notified].map((id) => {
+          const r = byId.get(id);
+          if (!r) return null;
+          const flapped = id === flap.port;
+          return (
+            <rect
+              key={`flap-${id}`}
+              className={flapped ? "flap-source" : "flap-ring"}
+              x={rx(r) - 0.8}
+              y={ry(r) - 0.8}
+              width={r.w + 1.6}
+              height={r.h + 1.6}
+              rx={1.2}
+              fill="none"
+              stroke={flapped ? REFUSED : NOTIFIED}
+              strokeWidth={0.55}
+              strokeDasharray={flapped ? "1.2 0.9" : undefined}
+              pointerEvents="none"
+            />
+          );
+        })}
 
       {/* An attempt the fabric refused: drawn from sender toward the
           destination and stopped inside the director. */}

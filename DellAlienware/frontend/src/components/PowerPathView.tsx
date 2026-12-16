@@ -1,3 +1,4 @@
+import { shortDuration } from "../duration";
 import type { PowerState } from "../types";
 
 // The centerpiece dark diagram: a stylized schematic of the m18's AC power
@@ -267,6 +268,20 @@ export function PowerPathView({ state }: { state: PowerState | null }) {
         >
           {hybridOn ? `−${fmtW(state?.batteryW ?? 0)}` : "0 W"}
         </text>
+
+        {/* Hybrid countdown, beside the battery bar */}
+        {state?.hybrid && state.minutesToFloor != null && (
+          <g className="pp-countdown">
+            <text x={70} y={50.5} className="pp-watts" fill="var(--flow-hybrid)">
+              {state.minutesToFloor === 0
+                ? "at 20% floor"
+                : `${shortDuration(state.minutesToFloor)} to 20%`}
+            </text>
+            <text x={70} y={54} className="pp-watts" fill="var(--flow-hybrid)">
+              {`${Math.round(state.drainPctPerHour ?? 0)}% an hour`}
+            </text>
+          </g>
+        )}
 
         {/* Battery pack with fill bar */}
         <g className={blockClass(active.has("battery"), failed.has("battery"))}>

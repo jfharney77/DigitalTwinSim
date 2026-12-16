@@ -9,6 +9,7 @@ import {
   fetchAirField,
 } from "./api";
 import { BuildPanel } from "./components/BuildPanel";
+import { CAP_DEFAULT_W, CAP_MAX_W, CAP_MIN_W, CAP_STEP_W, capAt } from "./powerCap";
 import { FanLoopPanel } from "./components/FanLoopPanel";
 import { stillMovingText } from "./fanLoop";
 import { Instruments } from "./components/Instruments";
@@ -173,6 +174,8 @@ export function App() {
   const [environment, setEnvironment] = useState<Environment>(DEFAULT_ENV);
   const [events, setEvents] = useState<SimEvent[]>([]);
   const [durationS, setDurationS] = useState(900);
+  // The cap on wall watts (TI-104); null is no cap.
+  const [powerCapW, setPowerCapW] = useState<number | null>(null);
 
   const [result, setResult] = useState<SimResponse | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -229,8 +232,11 @@ export function App() {
   }, []);
 
   const scenario: Scenario = useMemo(
-    () => ({ config, workload, environment: normalizeEnvironment(environment), durationS, events }),
-    [config, workload, environment, durationS, events],
+    () => ({
+      config, workload, environment: normalizeEnvironment(environment), durationS, events,
+      ...(powerCapW != null ? { powerCapW } : {}),
+    }),
+    [config, workload, environment, durationS, events, powerCapW],
   );
 
   // Debounced re-simulation on any scenario change.
@@ -368,6 +374,7 @@ export function App() {
     setEnvironment(g.scenario.environment);
     setEvents(g.scenario.events);
     setDurationS(g.scenario.durationS);
+    setPowerCapW(g.scenario.powerCapW ?? null);
     setCursor(0);
     setRunning(true);
   }, []);
@@ -402,6 +409,7 @@ export function App() {
     setEnvironment(lab.start.environment);
     setEvents(lab.start.events);
     setDurationS(lab.start.durationS);
+    setPowerCapW(lab.start.powerCapW ?? null);
     setCursor(0);
     setRunning(false);
   }, []);
@@ -469,6 +477,7 @@ export function App() {
     .sort((a, b) => a.atS - b.atS)
     .pop();
   const inletNow = inletEvent?.value ?? environment.inletC;
+  const capNow = capAt(powerCapW, events, state?.t ?? 0);
   // Before/after for a guided scenario: the tick before its first timed
   // event against the cursor, so nobody has to write the baseline down.
   const firstEventAt = activeScenario?.scenario.events.length
@@ -838,6 +847,33 @@ export function App() {
                 }
               />
             </label>
+            <label className="air-toggle cap-toggle">
+              <input
+                type="checkbox"
+                checked={powerCapW != null}
+                onChange={(e) => {
+                  setPowerCapW(e.target.checked ? CAP_DEFAULT_W : null);
+                  setEvents((evs) => evs.filter((ev) => ev.action !== "set-power-cap"));
+                }}
+              />
+              {level <= 2 ? "Limit the watts from the wall" : "Power cap (wall watts)"}
+            </label>
+            {powerCapW != null && (
+              <label className="field">
+                {level <= 2 ? "Limit" : "Cap"} {capNow ?? powerCapW} W
+                <input
+                  className="power-cap"
+                  type="range" min={CAP_MIN_W} max={CAP_MAX_W} step={CAP_STEP_W}
+                  value={powerCapW}
+                  onChange={(e) => setPowerCapW(+e.target.value)}
+                />
+                <span className="mini">
+                  {level <= 2
+                    ? "The limit is met by slowing processors and graphics cards, never the fans. That is this model's rule: Dell does not say which parts a real server slows."
+                    : "Met by clamping processor and GPU power only; fans are never clamped. Scope and response time are assumptions, not published iDRAC figures."}
+                </span>
+              </label>
+            )}
             <div className="btnrow">
               <button
                 onClick={() =>

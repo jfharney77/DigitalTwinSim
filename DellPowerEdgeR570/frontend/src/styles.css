@@ -669,3 +669,29 @@ select:hover {
 .pack-compare .mini {
   margin-top: 8px;
 }
+
+/* --- Failing a server on the packed step --- */
+.rack-tile-failable {
+  cursor: pointer;
+}
+.rack-tile-failable:focus {
+  outline: none;
+}
+.rack-tile-failable:focus-visible > rect:first-of-type {
+  stroke: var(--dell-blue);
+  stroke-width: 0.9;
+}
+.app.dell .pack-loss {
+  color: var(--dell-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.app.dell .pack-loss h3 {
+  margin: 20px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.app.dell .pack-loss-bad {
+  color: var(--dell-error);
+}

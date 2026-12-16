@@ -659,3 +659,75 @@ select:hover {
 .blur-strip svg {
   width: 100%;
 }
+
+/* Overdrive against the hold time (TI-028). */
+.od-strip {
+  margin-top: 20px;
+}
+.od-strip h2 {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.od-strip h3 {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 10px 0 4px;
+}
+.od-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+}
+.od-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.od-reading {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.od-strip svg {
+  width: 100%;
+  max-width: 640px;
+  display: block;
+}
+.od-tick,
+.od-name {
+  font-size: 9px;
+  fill: var(--dell-muted);
+}
+.od-name,
+.od-name.on {
+  fill: var(--dell-text);
+}
+.od-name.on {
+  font-weight: 600;
+}
+.od-axis {
+  stroke: var(--dell-muted);
+  stroke-width: 0.6;
+}
+.od-target,
+.od-next {
+  stroke: var(--dell-muted);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 3;
+}
+.od-line {
+  fill: none;
+  stroke: #0672cb;
+  stroke-width: 2;
+}
+.od-dot {
+  fill: #0672cb;
+}
+.od-bar {
+  fill: #0672cb;
+  opacity: 0.4;
+}
+.od-bar.on {
+  opacity: 1;
+}

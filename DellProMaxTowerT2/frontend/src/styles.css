@@ -631,3 +631,38 @@ select:hover {
 .fit-table .fit-yes {
   color: var(--dell-blue);
 }
+
+/* What spare headroom costs */
+.energy-panel h3 {
+  font-size: 12px;
+  margin: 12px 0 2px;
+}
+.energy-pick {
+  display: block;
+  margin: 6px 0;
+  font-size: 12px;
+}
+.energy-panel select {
+  display: block;
+  width: 100%;
+}
+.energy-panel input {
+  width: 100px;
+}
+.energy-panel input,
+.energy-panel select {
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+.energy-panel select option {
+  background: var(--bg);
+}
+.energy-headline {
+  font-size: 12px;
+  line-height: 1.5;
+}

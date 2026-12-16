@@ -12,8 +12,13 @@ Two ledgers drive the numbers, and both close exactly:
 
 * ``FRAME_LEDGER``: the stages a frame passes between the two pieces of
   glass. ``glass_to_glass_ms`` is their running sum.
-* ``STOP_LEDGER``: the stages between the AI stack hanging and the machine
-  being in its safe state. ``stop_latency_ms`` is their running sum.
+* ``STOP_LEDGER``: the stages between the AI stack hanging and the machine's
+  drive removing torque. ``stop_latency_ms`` is their running sum.
+
+The ledger ends at torque removal, not at standstill. What the mass does after
+that is ``app/motion.py``'s: the last step carries ``torque_removed_ms``,
+``standstill_ms`` and ``coast_mm``, and ``machine_moving`` stays True on it
+unless the machine was already at rest.
 
 The hero counter, ``safety_actions_depending_on_ai_stack``, is not typed in.
 ``actions_depending_on_ai`` walks the anatomy's ``requires`` graph from each
@@ -44,8 +49,10 @@ from .models import (
     FrameState,
     LedgerLine,
     Link,
+    MachineSpec,
     SafetyAction,
 )
+from .motion import DEFAULT_MACHINE, motion
 
 #: The frame ledger: illustrative milliseconds per stage, glass to glass.
 FRAME_LEDGER: list[LedgerLine] = [
@@ -62,7 +69,7 @@ FRAME_LEDGER: list[LedgerLine] = [
 HEARTBEAT_PERIOD_MS = 10
 HEARTBEATS_IN_WINDOW = 3
 
-#: The stop ledger: illustrative milliseconds from the hang to the safe state.
+#: The stop ledger: illustrative milliseconds from the hang to torque removal.
 STOP_LEDGER: list[LedgerLine] = [
     LedgerLine(
         id="window", label="Heartbeat window runs out",
@@ -143,12 +150,15 @@ def _heartbeat_action(anatomy: BoardAnatomy) -> SafetyAction:
     return next(a for a in anatomy.safety_actions if a.id == "heartbeat-stop")
 
 
-def simulate(links: list[Link] | None = None) -> list[FrameState]:
+def simulate(
+    links: list[Link] | None = None, machine: MachineSpec = DEFAULT_MACHINE
+) -> list[FrameState]:
     """One frame glass to glass, then a hang and the stop, as pure data.
 
     ``links`` replaces the anatomy's dependency graph, which is how the tests
     run the counterfactual: pass ``COUNTERFACTUAL_LINKS`` and the same model
-    never asserts the stop."""
+    never asserts the stop. ``machine`` is what the stop output drives; the
+    prose describes the default one."""
     graph = ANATOMY.links if links is None else links
     depending = actions_depending_on_ai(graph)
     hung = ai_stack_regions()
@@ -180,6 +190,7 @@ def simulate(links: list[Link] | None = None) -> list[FrameState]:
         nonlocal clock
         clock += stage_ms
         asserted = stop_due and stop_reaches_the_output
+        mech = motion(machine, stop_ms) if stopped and asserted else None
         states.append(
             FrameState(
                 step=len(states),
@@ -195,7 +206,10 @@ def simulate(links: list[Link] | None = None) -> list[FrameState]:
                 heartbeats_missed=missed,
                 stop_latency_ms=stop_ms,
                 safe_stop_asserted=asserted,
-                machine_moving=not (stopped and asserted),
+                machine_moving=mech is None or mech.standstill_ms > stop_ms,
+                torque_removed_ms=mech.torque_removed_ms if mech else None,
+                standstill_ms=mech.standstill_ms if mech else None,
+                coast_mm=mech.coast_mm if mech else None,
                 safety_actions_depending_on_ai_stack=depending,
                 elapsed_ms=clock,
                 cycle_cost=cycle_cost,
@@ -747,7 +761,7 @@ def simulate(links: list[Link] | None = None) -> list[FrameState]:
     stop_ms += STOP_LEDGER[3].ms
     add(
         phase="safe",
-        label="Machine in its safe state; the AI stack is still hung",
+        label="Torque removed",
         stage_ms=STOP_LEDGER[3].ms, g2g=hang_ms, frames=1,
         regions=["fsi", "smcu", "safe-stop", "machine", "bmc"],
         alive=False, hung_regions=hung,
@@ -758,56 +772,64 @@ def simulate(links: list[Link] | None = None) -> list[FrameState]:
             novice=(
                 "The machine's motor drive receives the stop signal and "
                 "takes the force off the motors, which takes 10 "
-                "thousandths of a second in this example. The machine is "
-                "still. Add the stop up the same way as the picture: 30 "
-                "to be sure of the silence, 1 to decide, 1 to signal and "
-                "10 for the motors make 42 thousandths of a second from "
-                "the freeze to stillness. Notice that nothing has been "
-                "repaired. The program is still frozen and the screen "
-                "still shows the old picture. Getting the computer going "
-                "again is a different job, and it belongs to another "
-                "small part on the board, the management controller, "
-                "through which an engineer can look at the computer and "
-                "restart it from somewhere else. Safety did not wait for "
-                "that either."
+                "thousandths of a second in this example. Add the stop up "
+                "the same way as the picture: 30 to be sure of the silence, "
+                "1 to decide, 1 to signal and 10 for the drive make 42 "
+                "thousandths of a second from the freeze to the force "
+                "coming off. That is not the same as stopping. A moving arm "
+                "keeps going. In this example a brake needs 40 more "
+                "thousandths of a second to clamp and then 160 to bring the "
+                "arm to rest, so it comes to rest 242 thousandths of a "
+                "second after the freeze, having travelled 120 millimetres "
+                "after the drive let go. These machine figures are "
+                "estimates. Nothing has been repaired either: the program "
+                "is still frozen and the screen still shows the old picture."
             ),
             plain=(
-                "The drive removes torque, 10 ms in this illustration, "
-                "and the machine is in its safe state. The stop ledger "
-                "closes: 30 + 1 + 1 + 10 = 42 ms from the hang. The AI "
+                "The drive removes torque, 10 ms in this illustration, and "
+                "the stop ledger closes: 30 + 1 + 1 + 10 = 42 ms from the "
+                "hang. The machine has not stopped yet. A holding brake "
+                "takes 40 ms to engage and 160 ms to bring the moving axis "
+                "to rest, so standstill comes 242 ms after the hang, 120 mm "
+                "further on. The machine figures are estimates. The AI "
                 "stack is still hung and the display still shows the old "
-                "frame. Recovery is a separate job for the board "
-                "management controller, through which an engineer can "
-                "inspect and reset the system remotely. The stop did not "
-                "depend on it."
+                "frame. Recovery is a separate job for the board management "
+                "controller, through which an engineer can inspect and reset "
+                "the system remotely."
             ),
             standard=(
                 "The machine's drive removes torque, 10 ms in this "
-                "illustration, and the machine is in its safe state. The "
-                "stop ledger closes exactly: 30 + 1 + 1 + 10 = 42 ms from "
-                "the hang, of which 30 was waiting to be sure. Nothing "
-                "has been fixed. The AI stack is still hung, one frame "
-                "has been displayed, and that frame is still on the "
+                "illustration, and the stop ledger closes exactly: 30 + 1 + "
+                "1 + 10 = 42 ms from the hang, of which 30 was waiting to be "
+                "sure. Removing torque is not stopping. The axis drawn here "
+                "moves at 1 m/s; its holding brake takes 40 ms to engage and "
+                "then brakes it at 6.25 m/s², so it reaches standstill 242 "
+                "ms after the hang, 120 mm after the drive let go. Those "
+                "machine figures are estimates, and they are what a safety "
+                "distance has to count. Nothing has been fixed: the AI stack "
+                "is still hung and the one displayed frame is still on the "
                 "screen. Recovery is management, not safety: the board "
                 "management controller gives an engineer a console and a "
-                "reset from elsewhere, and on IGX Orin NVIDIA documents "
-                "it reaching the safety MCU as well. It is lit here "
-                "because this is when it becomes useful. Nothing in the "
-                "stop waited for it; the graph has no requires edge into "
-                "it. DellIDRAC and DellPowerEdgeR770 in this repo cover the "
-                "same kind of controller acting before a host starts; "
-                "here the point is the part that acts after one fails."
+                "reset from elsewhere, and on IGX Orin NVIDIA documents it "
+                "reaching the safety MCU as well. Nothing in the stop waited "
+                "for it; the graph has no requires edge into it. DellIDRAC "
+                "and DellPowerEdgeR770 in this repo cover the same kind of "
+                "controller acting before a host starts; here the point is "
+                "the part that acts after one fails."
             ),
             technical=(
                 "Actuator stage 10 ms (illustrative). Stop ledger closes: "
                 "stopLatencyMs = 42 = 30 + 1 + 1 + 10, no tolerance. "
-                "machineMoving false. AI stack still in hungRegions; "
-                "framesDisplayed 1. BMC lit for out-of-band recovery; no "
-                "requires edge targets it."
+                "torqueRemovedMs 42; brake delay 40 ms plus 160 ms of "
+                "braking gives standstillMs 242 and coastMm 120 (1 m/s, "
+                "6.25 m/s², estimates). machineMoving stays true. AI stack "
+                "still in hungRegions; framesDisplayed 1. BMC lit for "
+                "out-of-band recovery; no requires edge targets it."
             ),
             expert=(
-                "Safe state at 42 ms from the hang. AI stack still hung; "
-                "recovery via the BMC is management, not part of the stop."
+                "Torque off at 42 ms from the hang; standstill at 242 ms, "
+                "120 mm on (estimates). AI stack still hung; BMC recovery "
+                "is management."
             ),
         ),
     )

@@ -379,6 +379,51 @@
             "accelsDoubleWide": 0,
             "gpuModel": "a30",
             "optics": "sfp",
+            "storageMedia": "e3s",
+            "feed": "dc48",
+            "cableOhm": 0.3,
+            "batteryAh": 100.0,
+            "batteryStartPct": 12.0
+          },
+          "workload": {
+            "cpuPct": 100,
+            "memPct": 80,
+            "storagePct": 50,
+            "accelPct": 100
+          },
+          "environment": {
+            "inletC": 30.0,
+            "altitudeM": 0,
+            "dust": "moderate",
+            "filterMonths": 0.0,
+            "vibration": "none"
+          }
+        },
+        "site": {
+          "servers": 6,
+          "visitDays": 90,
+          "rollCost": 600,
+          "policy": "roll"
+        }
+      },
+      {
+        "scenario": {
+          "config": {
+            "platform": "xr8000",
+            "cpuTdpW": 205,
+            "thermalConfig": "standard",
+            "dimms": 8,
+            "driveType": "ssd",
+            "drives": 2,
+            "accelsSingleWide": 2,
+            "ioCardW": 100,
+            "psuCount": 1,
+            "psuCapacityW": 800,
+            "redundancy": "1+0",
+            "access": "front",
+            "accelsDoubleWide": 0,
+            "gpuModel": "a30",
+            "optics": "sfp",
             "storageMedia": "e3s"
           },
           "workload": {

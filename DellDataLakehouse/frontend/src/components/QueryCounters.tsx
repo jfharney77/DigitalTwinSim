@@ -24,12 +24,14 @@ export function QueryCounters({
   state,
   ledger,
   lakeNote,
+  betweenWorkersGb,
   stepIndex,
   stepCount,
 }: {
   state: QueryState | null;
   ledger: SourceLedger[];
   lakeNote?: string;
+  betweenWorkersGb?: number;
   stepIndex: number;
   stepCount: number;
 }) {
@@ -79,6 +81,12 @@ export function QueryCounters({
         <span>bytes moved to the engine</span>
         <span>{state ? `${gb(state.movedToEngineGb)} GB` : "0 GB"}</span>
       </div>
+      {betweenWorkersGb !== undefined && (
+        <div className="stat xc-stat">
+          <span>moved between workers</span>
+          <span>{gb(betweenWorkersGb)} GB</span>
+        </div>
+      )}
       <div className="stat">
         <span>sources that accepted the predicate</span>
         <span>{state ? `${state.sourcesWithPushdown} of 3` : "—"}</span>

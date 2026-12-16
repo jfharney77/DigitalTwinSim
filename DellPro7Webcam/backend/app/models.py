@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
@@ -32,6 +32,9 @@ CallPhase = Literal["join", "daylight", "dusk", "evening", "end"]
 Mode = Literal["2160p60", "2160p30", "1080p60", "1080p30", "720p60", "720p30"]
 
 MODES: tuple[str, ...] = ("2160p60", "2160p30", "1080p60", "1080p30", "720p60", "720p30")
+
+#: The camera's Anti Flicker setting: off, or the mains frequency it is set to.
+AntiFlicker = Literal["off", "50", "60"]
 
 
 class Photo(CamelModel):
@@ -87,13 +90,23 @@ class ModeSwitch(CamelModel):
 
 class Scenario(CamelModel):
     """A reader's call: the starting mode, up to three mode switches, the
-    lamp, HDR, and how long the call lasts."""
+    lamp, HDR, how long the call lasts, and the Anti Flicker setting, which
+    is on or off for the whole call. ``off`` is left off the wire."""
 
     mode: Mode = "2160p60"
     switches: list[ModeSwitch] = Field(default_factory=list, max_length=3)
     lamp_on_minute: int | None = camel("lampOnMinute", default=None, ge=0, le=60)
     hdr_on_minute: int | None = camel("hdrOnMinute", default=None, ge=0, le=60)
     call_minutes: int = camel("callMinutes", default=60, ge=0, le=60)
+    anti_flicker: AntiFlicker = camel("antiFlicker", default="off")
+
+    @model_serializer(mode="wrap")
+    def _omit_anti_flicker_off(self, handler):
+        data = handler(self)
+        if self.anti_flicker == "off":
+            data.pop("antiFlicker", None)
+            data.pop("anti_flicker", None)
+        return data
 
 
 class CallState(CamelModel):
@@ -134,6 +147,24 @@ class CallState(CamelModel):
     output_megapixels: float = camel("outputMegapixels")
     elapsed_seconds: int = camel("elapsedSeconds")
     cycle_cost: int = 1
+    # Present only when Anti Flicker is on; left off the wire otherwise.
+    anti_flicker: AntiFlicker | None = camel("antiFlicker", default=None)
+    flicker_period_ms: float | None = camel("flickerPeriodMs", default=None)
+    #: True when the exposure is shorter than one flicker period.
+    banding: bool | None = None
+    #: The active mode's SNR at the same light with the setting off.
+    snr_flicker_off: float | None = camel("snrFlickerOff", default=None)
+
+    @model_serializer(mode="wrap")
+    def _omit_flicker_fields(self, handler):
+        data = handler(self)
+        if self.anti_flicker is None:
+            for key in (
+                "antiFlicker", "anti_flicker", "flickerPeriodMs", "flicker_period_ms",
+                "banding", "snrFlickerOff", "snr_flicker_off",
+            ):
+                data.pop(key, None)
+        return data
 
 
 class ScenarioInfo(CamelModel):

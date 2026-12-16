@@ -83,6 +83,7 @@ ACTIONS = {
     "set-on-lap": {"value": st.sampled_from([0.0, 1.0])},
     "set-mode": {"mode": like(Environment, "perf_mode")},
     "set-charger": {"value": st.sampled_from(CHARGER_W).map(float)},
+    "clean-filter": {},
 }
 
 SCENARIOS = scenarios(
@@ -162,6 +163,15 @@ def check_every_tick(scenario: Scenario) -> None:
                 env.on_lap = ev.value >= 1
             elif ev.action == "set-mode" and ev.mode is not None:
                 env.perf_mode = ev.mode
+            elif ev.action == "clean-filter":
+                env.dust_pct = 0
+
+        # Airflow (TI-031): fan speed times (1 - dust), and never more.
+        if scenario.environment.dust_pct > 0:
+            assert_close(s.airflow_pct, s.fan_rpm_pct * (1 - env.dust_pct / 100), 0.1,
+                         "airflow vs speed × (1 − dust)", at=s.t)
+        else:
+            assert s.airflow_pct is None
 
         if not was_on:
             # A machine that was dark at the end of the last tick draws nothing.

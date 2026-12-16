@@ -4,6 +4,7 @@ import type {
   CapacityResponse,
   CatalogCategory,
   StackAnatomy,
+  TraversalAttempt,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -51,5 +52,11 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchCapacity(): Promise<CapacityResponse> {
   const r = await apiFetch(url("/capacity"));
   if (!r.ok) throw new Error(`capacity ${r.status}`);
+  return r.json();
+}
+
+export async function fetchTraversal(): Promise<TraversalAttempt> {
+  const r = await apiFetch(url("/traversal"));
+  if (!r.ok) throw new Error(`traversal ${r.status}`);
   return r.json();
 }

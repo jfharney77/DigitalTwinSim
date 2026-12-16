@@ -1,5 +1,5 @@
-"""The selectable traces: the healthy bring-up, and one opt-in failure
-(DCI-205). Pure: no FastAPI, no IO, no timers.
+"""The selectable traces: the healthy bring-up, and two opt-in failures
+(DCI-205 and TI-062, the latter in ``flowloss``). Pure: no FastAPI, no IO, no timers.
 
 ``starved-branch`` is the healthy trace, step for step, plus one step after
 ``steady`` in which switch 5's branch has four times the normal resistance.
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from .branches import CONSTANT_FLOW, branch_flows, branch_rises, rack_readings
 from .engine import LOOP, SWITCHES, simulate
+from .flowloss import FLOW_LOST, flow_lost
 from .leveling import L
 from .models import BranchState, RackState, Scenario
 
@@ -84,7 +85,7 @@ def starved_branch() -> list[RackState]:
     return [*trace, extra]
 
 
-TRACES = {HEALTHY: simulate, STARVED: starved_branch}
+TRACES = {HEALTHY: simulate, STARVED: starved_branch, FLOW_LOST: flow_lost}
 
 SCENARIOS = [
     Scenario(
@@ -107,6 +108,23 @@ SCENARIOS = [
                 "and return readings stay where they were."
             ),
             expert="Bring-up plus k5 = 4 under constant flow.",
+        ),
+    ),
+    Scenario(
+        id=FLOW_LOST,
+        name="Pumps stop",
+        summary=L(
+            novice=(
+                "The same start-up, then the pumps stop. With no fans, a "
+                "switch has only seconds before it must shut down, and it "
+                "starts again only after the liquid is proven to be moving."
+            ),
+            standard=(
+                "The same bring-up, then both pumps stop at full load: the "
+                "standing coolant warms, the ASIC is shut down within "
+                "seconds, and the restart waits for verified flow."
+            ),
+            expert="Bring-up, pump stop, ASIC trip, verified-flow restart.",
         ),
     ),
 ]

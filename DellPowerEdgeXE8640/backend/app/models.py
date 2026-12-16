@@ -124,8 +124,11 @@ class PowerOnState(CamelModel):
     psu_usable_watts: int
     psu_headroom_watts: int
     pumps_running: int = Field(ge=0, le=4)
-    # Air through the box at an illustrative 15 K rise.
+    # Volume of air needed at an illustrative 15 K rise, at the chosen
+    # altitude (thinner air, more volume).
     airflow_cfm: int = Field(ge=0)
+    # The rise if the fans moved only the sea-level volume; 0 with no heat.
+    air_rise_at_sea_level_flow_k: float = Field(ge=0)
     # Dell's ASHRAE A2 limit at the chosen altitude.
     inlet_limit_c: float
     altitude_m: int

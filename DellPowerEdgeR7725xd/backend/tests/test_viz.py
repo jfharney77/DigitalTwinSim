@@ -48,3 +48,8 @@ def test_a_chart_that_never_moves_is_not_drawn_as_the_only_chart():
         if len({step[name] for step in response["trace"]}) > 1
     ]
     assert varying
+
+
+def test_ingest_viz_holds_on_every_step():
+    response = TestClient(api).get(f"{ENDPOINT}?scenario=ingest").json()
+    assert_viz(response, tolerance=TOLERANCE)

@@ -49,6 +49,49 @@
       ]
     },
     {
+      "hash": "#scenario=engine-down&phase=expiring",
+      "name": "engine-down",
+      "svg": true,
+      "visible": [".session-edges", ".outage-notes", ".outage-counters", ".tw-traceviz"],
+      "text": [
+        "The policy engine goes down",
+        "Session A's lease runs out: 5 of 6 left",
+        "not answering",
+        "Two engines"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".poweron-desc",
+        "times": 4
+      }
+    },
+    {
+      "hash": "#scenario=engine-down&phase=lockedout",
+      "name": "engine-down-lockedout",
+      "svg": true,
+      "visible": [".session-edges", ".ttl table"],
+      "text": [
+        "Every lease has expired",
+        "Longer grants ride out outages"
+      ],
+      "play": {
+        "click": "button:text-is('Enable a bypass rule')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=engine-down&bypass=true&phase=inherited",
+      "name": "engine-down-bypass",
+      "svg": true,
+      "visible": [".session-edges", ".outage-counters"],
+      "text": [
+        "The intruder's host matches the rule too",
+        "intruder admitted by the bypass rule",
+        "bypass rule, no expiry"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

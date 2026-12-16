@@ -18,6 +18,7 @@ import {
   marksFor,
   regionSentence,
   ringFraction,
+  slotFor,
   slotLayout,
   tickLayout,
   tickPitch,
@@ -237,4 +238,11 @@ test("each region's sentence carries the count the marks draw", () => {
   assert.equal(regionSentence("laser", engine), "");
   assert.equal(regionSentence("faceplate", phase("dark")), "");
   assert.equal(regionSentence("faceplate", phase("steady")), "144 of 144 ports up");
+});
+
+test("a dark port being traced marks no laser module; the pulled module does", () => {
+  assert.equal(slotFor({ phase: "porterror", darkPorts: [49] }), null);
+  assert.equal(slotFor({ phase: "verdict", darkPorts: [49] }), null);
+  assert.equal(slotFor({ phase: "moduleswap", darkPorts: [48, 49, 50, 51, 52, 53, 54, 55] }), 6);
+  assert.equal(slotFor({ phase: "laserswap", darkPorts: [48] }), 6);
 });

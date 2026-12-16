@@ -31,6 +31,10 @@ simulate()
 for _b in [Build(tdp=185, config="cfg2", rear=False), Build(tdp=185, config="cfg2", room_c=45),
            Build(config="cfg3", gpu="a2", room_c=35), Build(tdp=125, config="cfg2", rear=False, room_c=25)]:
     simulate(_b)
+# The failed-fan prose (TI-106): absorbed, "no margin left" and clearly over.
+for _n in (5, 4):
+    simulate(Build(), _n)
+    simulate(Build(rear=False), _n)
 
 
 def _response():
@@ -90,6 +94,14 @@ def test_resolution_is_total_at_every_level():
         for state in trace.trace:
             assert state.description.strip(), f"step {state.step} at level {level}"
             assert state.label.strip()
+
+
+def test_the_failed_fan_prose_runs_at_every_level():
+    for level in LEVELS:
+        failed = leveled(AirflowResponse(build=judge(Build(), 5), trace=simulate(Build(), 5)), level)
+        fan = failed.build.fan_failure
+        assert fan.verdict.strip() and fan.planner.strip() and fan.note.strip() and fan.dell_note.strip()
+    assert leveled(judge(Build(), 5), 1).fan_failure.note != leveled(judge(Build(), 5), 5).fan_failure.note
 
 
 def test_default_level_is_the_untouched_text():

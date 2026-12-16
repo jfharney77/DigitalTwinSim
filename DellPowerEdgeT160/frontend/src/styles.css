@@ -600,3 +600,11 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* The power-cut picker and the line under the hero counter. */
+.scenario-panel .scenario-label {
+  margin: 8px 0 4px;
+}
+.outside-chassis {
+  margin: 0 0 8px;
+}

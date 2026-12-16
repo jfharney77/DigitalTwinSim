@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from .constants import value as C
 from . import manifold as mf
+from . import strainer as st
 from .engine import bank_heat_kw, manifold_rig, pump_flow_lpm
 from .leveling import L
 from .models import Scenario, Validation
@@ -206,6 +207,29 @@ def validate(scenario: Scenario) -> list[Validation]:
                 "and the loop runs flow-short."
             ),
             source="estimate — pump curve ∩ system curve",
+        ))
+
+    # Rule 5b — the strainer (TI-045): its drop over flow squared depends on
+    # its resistance alone, so the service rule reads the worst resistance
+    # the run asks for.
+    clogs = [st.clamp(e.value) for e in scenario.events
+             if e.action == "set-strainer" and e.value is not None]
+    if scenario.strainer is not None:
+        clogs.append(scenario.strainer.multiplier)
+    if clogs:
+        worst_clog = max(clogs)
+        due = worst_clog >= st.service_ratio()
+        out.append(Validation(
+            rule_id="strainer", level="warning" if due else "ok",
+            message=(
+                f"The strainer reaches {worst_clog:g}× its clean resistance "
+                "in this run: its pressure drop over flow squared is past "
+                f"{st.service_ratio():g}× clean, so it is due for cleaning."
+                if due else
+                "The strainer stays under its service point."
+            ),
+            source="estimate — service threshold; Lenovo's RM100 CDU guide "
+                   "gives a 0.2 bar filter differential (/api/strainer)",
         ))
 
     # Rule 6 — the policy itself.

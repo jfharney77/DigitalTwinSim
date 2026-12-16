@@ -762,3 +762,78 @@ class PowerModel(CamelModel):
 class PowerResponse(CamelModel):
     steps: list[PowerStep]
     power: PowerModel
+
+
+# --- an owner that keeps coming back (TI-054) --------------------------------
+
+
+class ThrashInput(CamelModel):
+    """A periodic owner against the borrowing sweep. All in whole minutes;
+    every default is an estimate chosen for the twin."""
+
+    model_config = {**CamelModel.model_config, "extra": "forbid"}
+
+    period: int = Field(30, ge=10, le=240)
+    owner_minutes: int = Field(10, ge=1, le=120)
+    checkpoint: int = Field(30, ge=1, le=240)
+    restart: int = Field(2, ge=0, le=30)
+    min_runtime: int = Field(0, ge=0, le=240)
+    grace: int = Field(0, ge=0, le=5)
+
+    @model_validator(mode="after")
+    def owner_leaves_a_gap(self) -> "ThrashInput":
+        if self.owner_minutes >= self.period:
+            raise ValueError("ownerMinutes must be less than period")
+        return self
+
+
+class ThrashSegment(CamelModel):
+    """A stretch of the day on the sweep's GPUs."""
+
+    kind: Literal["restart", "saved", "lost", "open", "write", "owner"]
+    start: int
+    end: int
+    window: int
+    start_clock: str
+    gpus_allocated: int
+
+
+class ThrashSweepPoint(CamelModel):
+    min_runtime: int
+    saved_minutes_per_window: int
+    saved_gpu_minutes: int
+    saved_share: float
+    owner_wait_minutes: int
+
+
+class ThrashResponse(CamelModel):
+    inputs: ThrashInput
+    borrower_name: str
+    borrower_gpus: int
+    day_minutes: int
+    write_minutes: int
+    owner_window_minutes: int
+    held_minutes: int
+    first_save_minutes: int
+    saved_minutes_per_window: int
+    cycle_minutes: int
+    owner_jobs: int
+    owner_wait_minutes_per_job: int
+    owner_wait_minutes_total: int
+    borrower_gpu_minutes: int
+    owner_gpu_minutes: int
+    saved_gpu_minutes: int
+    busy_gpu_minutes_that_saved_nothing: int
+    restart_gpu_minutes: int
+    lost_gpu_minutes: int
+    writing_gpu_minutes: int
+    open_gpu_minutes: int
+    saved_share: float
+    exit_saves: bool
+    intro: str
+    verdict: str
+    min_runtime_caption: str
+    grace_caption: str
+    guarantee: str
+    segments: list[ThrashSegment]
+    sweep: list[ThrashSweepPoint]

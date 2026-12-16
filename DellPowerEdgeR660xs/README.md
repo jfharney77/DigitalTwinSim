@@ -31,6 +31,31 @@ opens another build; an unknown id is a 404.
 
 Tour signature step: `altitude-erases-the-class` (trace step 5).
 
+## The room grid: `#room` and `GET /api/orderable?room=&altitude=`
+
+The same tables read from the buyer's end. All 88 builds (11 drive
+configurations by 8 processor wattages) against the warmest the room gets and
+the site's altitude. A filled cell is within Dell's ambient limit and shows the
+margin; a striped one says the altitude above which it dropped out; the two
+cells marked * are cross-hatched. A cell opens `#build=config/tdp/altitude`,
+and `#room=35/1600` names the two sliders. "Within Dell's ambient limit" is a
+thermal statement, not stock or price. `POST /api/orderable` takes the same two
+inputs in the body, for the static build.
+
+Builds lit at 0 / 900 / 1,600 / 2,400 / 3,048 m (pinned in
+`backend/tests/test_orderable.py`):
+
+| Room | Builds of 88 |
+|---|---|
+| 25 °C | 86 / 86 / 86 / 86 / 77 |
+| 30 °C | 86 / 86 / 77 / 77 / 0 |
+| 32 °C | 77 / 77 / 77 / 2 / 0 |
+| 35 °C | 77 / 77 / 20 / 0 / 0 |
+
+The grid multiplies the summarised thermal cells' visibility, so it carries the
+"summarised" note on the page. A fresh direct fetch of the thermal restrictions
+page on 2026-12-12 returned HTTP 403, so no cell has been read by eye.
+
 ## Invariants (pinned in `backend/tests/`)
 
 - The classes and slopes are the manual's Tables 1 to 3, on the shared

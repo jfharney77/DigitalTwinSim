@@ -66,6 +66,20 @@ worked case paused at 900 s, when two sleds are busy and each pays 157 W.
 The layout is `frontend/src/ribbons.ts`, tested with `npm test` in
 `frontend/`.
 
+## An empty bay needs its blank
+
+`pull-sled` and `insert-sled` are timed events, and an empty bay carries a
+`blank` flag (default fitted). A filled or blanked bay takes one unit of the
+fan wall's air; an open one takes 2.5, an estimate, because Dell requires
+blanks (MX7000 Technical Guide, population rules) and publishes no airflow
+figure. Guided scenario `pulled-without-a-blank` pulls sled 4 from eight
+loaded sleds: sled power falls by an eighth while fan speed rises 1.19 times
+and fan power 1.67 times, until the blank goes in. No document read describes
+a flap that closes an empty bay; see [`MODEL.md`](MODEL.md) section 7.
+Dell's caution against running without a blank was read on a third-party
+mirror of the installation manual:
+https://www.manualslib.com/manual/1498779/Dell-Emc-Poweredge-Mx7000.html?page=26
+
 ## Run it
 
 ```

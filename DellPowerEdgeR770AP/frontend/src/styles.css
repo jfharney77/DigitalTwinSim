@@ -629,3 +629,85 @@ select:hover {
 .bw-estimates code {
   font-size: 0.95em;
 }
+
+/* The two rooflines (TI-111). The plot is a diagram, so it stays dark in both
+   page themes; the sliders and readout are page chrome. */
+.roofline-text,
+.roofline-readout {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0 12px;
+}
+.roofline svg {
+  max-width: 900px;
+}
+.rl-bg {
+  fill: var(--bg);
+}
+.rl-grid {
+  stroke: var(--line);
+  fill: none;
+}
+.rl-tick,
+.rl-estimate {
+  fill: var(--txt-dim);
+  font-size: 13px;
+}
+.rl-label {
+  fill: var(--txt);
+  font-size: 13px;
+}
+.rl-roof,
+.rl-ridge,
+.rl-cursor {
+  fill: none;
+}
+.rl-roof {
+  stroke-width: 2.5;
+}
+.rl-ridge {
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.rl-ap {
+  stroke: var(--accent);
+}
+.rl-r770 {
+  stroke: var(--mem-active);
+}
+.rl-mrdimm {
+  stroke: var(--txt-dim);
+}
+.rl-roof.rl-mrdimm {
+  stroke-width: 1.5;
+  stroke-dasharray: 8 6;
+}
+.rl-dot {
+  stroke: none;
+}
+.rl-dot.rl-ap {
+  fill: var(--accent);
+}
+.rl-dot.rl-r770 {
+  fill: var(--mem-active);
+}
+.rl-cursor {
+  stroke: var(--txt-bright);
+  stroke-width: 1;
+}
+.rl-ring {
+  fill: none;
+  stroke: var(--txt-bright);
+  stroke-width: 1.5;
+}
+.roofline-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+@media (max-width: 880px) {
+  .roofline svg {
+    min-width: 520px;
+  }
+}

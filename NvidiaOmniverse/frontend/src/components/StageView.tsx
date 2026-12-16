@@ -436,6 +436,40 @@ export function StageView({
         </g>
       )}
 
+      {/* The flat copy (flattened-handoff): a file on shared storage, with
+          no stack under it and no line to any other file. */}
+      {state?.flatFile && stage && (
+        <g className="flat-box" textAnchor="middle" pointerEvents="none">
+          <rect
+            x={rx(stage) + 1.2}
+            y={ry(stage) + stage.h + 2.3}
+            width={stage.w - 1.4}
+            height={5.4}
+            rx={0.8}
+            fill="#0d1420"
+            stroke={
+              state.files.some((f) => f.layer === "layer-flat" && f.changed)
+                ? "var(--accent)"
+                : "#e6edf7"
+            }
+            strokeWidth={0.35}
+          />
+          <text x={rx(stage) + (stage.w + 1) / 2} y={ry(stage) + stage.h + 4.4} fill="#e6edf7" fontSize={1.35}>
+            {state.flatFile} · no layers
+          </text>
+          <text
+            x={rx(stage) + (stage.w + 1) / 2}
+            y={ry(stage) + stage.h + 6.7}
+            fill="#e6edf7"
+            fontSize={1.6}
+            fontFamily="ui-monospace, Menlo, Consolas, monospace"
+          >
+            {state.flatMaxSpeed == null ? "—" : `${fmtSpeed(state.flatMaxSpeed)} m/s`}
+            {state.flatMassKg == null ? "" : ` · ${state.flatMassKg.toFixed(0)} kg`}
+          </text>
+        </g>
+      )}
+
       {/* Orientation: the two directions the map reads in. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         AUTHORS → FILES → COMPOSITION → STAGE

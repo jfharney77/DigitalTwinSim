@@ -6,6 +6,7 @@ import type {
   ModelsResponse,
   LaptopAnatomy,
   RepairResponse,
+  ScenarioInfo,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -29,12 +30,21 @@ export async function fetchAnatomy(): Promise<LaptopAnatomy> {
 // `config` is a Pro 14 Plus card id; null is the Pro 14 Premium's trace.
 export async function fetchRepair(
   config: string | null = null,
+  scenario: string | null = null,
 ): Promise<RepairResponse> {
   const build = config
     ? `&model=pb14250&config=${encodeURIComponent(config)}`
-    : "";
+    : scenario
+      ? `&scenario=${encodeURIComponent(scenario)}`
+      : "";
   const r = await apiFetch(`${url("/repair")}${build}`);
   if (!r.ok) throw new Error(`repair ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

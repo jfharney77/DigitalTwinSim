@@ -580,6 +580,30 @@ select:hover {
 .tour-reduced .an-region {
   transition: opacity 0.3s linear;
 }
+.scenario-clocks {
+  margin: 16px 0;
+}
+.scenario-clocks h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.scenario-clocks p {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+.scenario-bar {
+  height: 8px;
+  margin: 4px 0 8px;
+}
+.scenario-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.scenario-bar.claim i {
+  background: var(--txt-dim);
+}
 .tour-page {
   grid-column: 1 / -1;
   overflow: auto;

@@ -80,6 +80,18 @@ export interface VerdictCell {
   kind: VerdictKind;
   fan: string;
   maxInletC: number | null;
+  conflict?: TableConflict;
+}
+
+// Table 37 and the chassis's air table disagreeing at A2; absent when they agree.
+export interface TableConflict {
+  matrixTable: string;
+  matrixKind: VerdictKind;
+  matrixMaxInletC: number | null;
+  airTable: string;
+  airKind: VerdictKind;
+  airMaxInletC: number | null;
+  note: string;
 }
 
 export interface Order {
@@ -103,6 +115,7 @@ export interface Order {
   psuWatts: number;
   psuMode: string;
   alternatives: VerdictCell[];
+  conflict?: TableConflict;
 }
 
 export interface CoolingState {

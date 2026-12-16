@@ -61,10 +61,33 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Frontend typecheck/build: `cd frontend && npm run build`
 - Vite proxies `/api` → `http://localhost:8092` (override with `API_TARGET`).
   Trace endpoint is `GET /api/workday` returning `WorkdayResponse`; also
-  `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
+  `/api/anatomy`, `/api/sources`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
   `/api/health`. Pages: `/` (a day on the adapter), `#anatomy`, `#components`,
   `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
   links.
+
+## The same day on a USB-C monitor's power
+
+The rear Type-C port takes the machine's power, so a monitor can be the
+adapter. `engine.source_table()` puts the trace's own loads against USB-C
+sources of 45, 65, 90 and 100 W (`GET /api/sources`, drawn as a grid under the
+trace). The trace does not change.
+
+| Source | Burst | Sustained | Loaded | Left for the ports when loaded |
+|---|---|---|---|---|
+| 45 W | 33 W short | 25 W short | 40 W short | none |
+| 65 W | 13 W short | 5 W short | 20 W short | none |
+| 90 W | 12 W left | 20 W left | 5 W left | 20 W |
+| 100 W | 22 W left | 30 W left | 15 W left | 30 W |
+
+Boot (45 W) exactly fits a 45 W source. Dell's [back-view page](https://www.dell.com/support/manuals/en-us/dell-pro-p5m1260-micro/dellpro5-micro-p5m1260_ss_a00/back-view?guid=guid-023c65dd-0854-4bac-9f78-4c3d8b0082c2&lang=en-us)
+(read through a summarising fetch) gives the port up to 100 W in and names a
+100 W USB-C adapter. No minimum input was found, so 45, 65 and 90 W read
+"acceptance unpublished". What the machine does when a step asks more than the
+source offers is not published and not modelled. The fits and misses rest on
+illustrative component watts. The monitor examples are
+`DellProP27Conferencing/` and `DellAlienwareOLED39/`, both 90 W; neither was
+tested with this machine.
 
 Phase order: `off → plug → boot → idle → burst → sustained → loaded → standby`.
 

@@ -134,10 +134,24 @@ export interface BudgetResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // Present only when a supply other than the 360 W unit is selected.
+  supplyUnit?: SupplyUnit;
+}
+
+export interface SupplyUnit {
+  id: string;
+  name: string;
+  ratingWatts: number;
+  rails: Record<string, number>;
+  note: string;
+  allowance: { restWatts: number; cpuWatts: number; cpuBinding: CpuBinding; assumed: boolean }[];
+  cards: { gpuId: string; gpuName: string; gpuWatts: number; cpuWatts: number }[];
+  regions: { id: string; label: string; description: string }[];
 }
 
 export type CoolerSetting = "125" | "65";
 export type RailSetting = "one-rail" | "two-rail";
+export type SupplySetting = "360" | "260";
 
 export interface CatalogOption {
   id: string;

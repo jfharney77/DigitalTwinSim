@@ -73,6 +73,26 @@ pool increment and the drive-bay headroom are estimates. Demand is exact for
 every purchase and rounded for display; drives added to spare bays are counted
 to the terabyte, which favours the hyperconverged side. Units, not money.
 
+## Where the new hosts come from (the wave planner)
+
+At the `switch` step the trace page plans the conversion host by host
+(`backend/app/waves.py`, `GET`/`POST /api/waves`; the trace is unchanged). A
+host runs one hypervisor, so each wave empties the hosts the old cluster can
+spare under its ceiling, reinstalls them and fills them:
+
+    free = floor(S x (1 - L / (S x ceiling)))
+
+where `S` is the hosts still on VMware and `L` their load. `S` shrinks, so the
+waves get smaller: 48 hosts at 70% under an 80% ceiling, moving 40%, goes 6, 5,
+4, 4, 1. At 80% none can be freed and three servers must be bought first.
+
+- **Sourced** (Dell's Private Cloud Tech Book, read through a summarising
+  fetch): a PowerEdge server returns to factory settings before it joins a
+  Nutanix AHV cluster; that cluster has 3 to 32 nodes.
+- **Estimates:** utilisation, ceiling, share moving, days per wave, disks in use.
+- **Unpublished:** how long a reset and reinstall takes for Nutanix.
+- **Not modelled:** memory and processor separately, overlapping licences.
+
 ## Run
 
 ```
@@ -156,6 +176,7 @@ component.
 
 ## Sources
 
+- [Dell Private Cloud: Tech Book](https://www.dell.com/en-us/infohub/articles/dell-private-cloud-tech-book)
 - [Dell — why Dell Private Cloud outperforms HCI](https://www.dell.com/en-us/blog/rethinking-infrastructure-why-dell-private-cloud-outperforms-hci/)
 - [Dell Private Cloud and HCI solutions](https://www.dell.com/en-us/shop/private-cloud-and-hci-solutions/sc/private-cloud-solutions)
 - [Dell unveils disaggregated infrastructure strategy (Computer Weekly)](https://www.computerweekly.com/news/366624041/Dell-unveils-disaggregated-infrastructure-strategy)

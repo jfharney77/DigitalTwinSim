@@ -20,9 +20,10 @@ energize the HPM. The module that decides whether the server may start is
 not the module being started.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,scenarios,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{NodeView,AnatomyPage,
-           CatalogPage,UseCasePage,PowerOnControls,PowerOnCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,PowerOnControls,PowerOnCounters,LevelControl,
+           ScenarioPicker,CarriedTable}.tsx
            public/r770-modules.svg (self-made schematic, credited)
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
@@ -36,6 +37,9 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
   `GET /api/poweron` returning `PowerOnResponse`. Pages: `/` (trace),
   `#anatomy`, `#components`, `#usecases`, `#tour`, `#tour/<stepId>`, plus
   `#phase=<name>` / `#step=N` deep links.
+- `GET /api/poweron?scenario=hpm-replaced|scm-replaced` serves a board
+  replacement, `GET /api/scenarios` lists them, an unknown id is a 404.
+  UI: the picker above the map, `#scenario=<id>` (with `&phase=` / `&step=`).
 
 Phases: `off → standby → scm → verify → inventory → poweron → post → boot → os`
 (ten steps; `post` has two: memory training, then PCIe enumeration).
@@ -72,6 +76,38 @@ Key invariants (enforced in `backend/tests/`):
   sits behind the stem and reaches the rear face; drives, fans, HPM in
   airflow order. The canvas is the R760 twin's 100 × 46.
 
+## The two repairs
+
+`app/scenarios.py`. Phases `fault → standby-only → pull → fit → scm → verify →
+inventory → os`, with two `restore` steps before `os` in `scm-replaced`. Each
+step carries `carried`, a list of items with `staysWith` (`server`, `restored`,
+`old-board`, `unknown`) and `basis`; every sourced row links its page.
+
+| | Processor board (HPM) replaced | Management card (DC-SCM) replaced |
+|---|---|---|
+| Comes out | nearly every module, the DC-SCM included | DC-SCM and rear risers |
+| BIOS, iDRAC firmware | stay on the DC-SCM | leave with the card; update afterwards |
+| TPM | stays (soldered to the DC-SCM); Dell still asks for the recovery key | leaves with the card |
+| Service Tag, licence, settings | unknown | restored by Easy Restore (settings need CSIOR) |
+
+Tests (`test_scenarios.py`): unverified host watts is 0 on every step of both;
+no host watt until `verify` is done; in the HPM repair the DC-SCM is lit on
+every step with AC and never powered while its board is out.
+
+Illustrative or assumed: all watts and times; that an HPM fault leaves the
+standby path to the DC-SCM intact; that the server is down when the DC-SCM
+fails; that nothing can raise the main rails without a DC-SCM; that a volume
+sealed to the old TPM needs its recovery key; that AC is removed for the
+DC-SCM swap. iDRAC10 cannot log anything while the HPM is out, because the
+DC-SCM is powered through it and Dell's procedure unplugs it.
+
+Two wording conflicts in the pages read. The iDRAC10 guide says replacing the
+HPM does not initiate Easy Restore, then a few lines on lists what Easy Restore
+restores "after you replace the system board", which the R770 manual uses as
+another name for the HPM; the twin follows the explicit HPM sentence. The HPM
+removal page asks for a TPM recovery key although the manual says the TPM is
+soldered to the DC-SCM; the twin shows both.
+
 Tour: seven beats, 200 s, signature step `trust-before-power`, pinned to the
 trace step labelled "Host firmware verified before the host gets power".
 
@@ -84,6 +120,12 @@ board, the DC-SCM in a rear OCP position, hot- and cold-aisle builds (ITPro);
 iDRAC10 on the DC-SCM, the DC-SCM holding BIOS and control FPGA logic,
 Nuvoton Arbel with four cores and 2 GB, OpenBMC base, hardware root of trust,
 licence tiers (Dell support article 000348267).
+
+Sourced for the two repairs (2026-12-12; URLs in `sources.json`): the R770
+manual's HPM removal, DC-SCM installation, Easy Restore and TPM pages (dell.com,
+read through a fetch tool that summarises), and the iDRAC10 User's Guide 1.10.xx
+of December 2024 (a reseller's copy, text extracted). The manual's "Installing
+the HPM board" and "Removing the DC-SCM board" pages were not read.
 
 Not published in the sources read, and said so in the copy:
 

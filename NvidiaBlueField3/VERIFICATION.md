@@ -153,3 +153,18 @@ open, per the manual); who can issue the power cycle on a server whose host
 is off (NVIDIA's BlueField BMC documentation was not opened).
 
 Checks run: see the DCI-020 report. `python3 -m pytest -q -p no:cacheprovider NvidiaBlueField3`: 128 passed.
+
+## Slow-path planner (TI-065), 2026-12-12
+
+- Read: NVIDIA, "Virtual Switch on BlueField" (PDF,
+  `docs.nvidia.com/doca/sdk/virtual-switch-on-bluefield.pdf`, text extracted
+  locally). Connection Tracking Offload: "traffic of established connections
+  bypasses the kernel and goes directly to hardware" and "only established
+  connections can be offloaded. TCP should have already finished the
+  handshake, UDP should have gotten the reply."
+- Not found: a BlueField-3 new-connections-per-second or rule-insertion rate.
+  Two web searches, the OVS-DOCA hardware acceleration page (3.6.1) and the
+  OVS-DOCA troubleshooting page were tried. A third-party slide deck with a
+  flow-programming rate appeared in a search summary; it was not opened and
+  is not used. The 20 µs per new flow stays the twin's estimate.
+

@@ -7,7 +7,8 @@ dual-socket Intel **C6620** (4th/5th generation Xeon Scalable, sixteen DDR5
 DIMMs). Dell's guide restricts a chassis to one sled type.
 
 The one idea: **four servers share power and cooling and nothing else.** The
-enclosure contributes two hot-swap power supplies, four hot-swap fans, the
+enclosure contributes two hot-swap power supplies, four fans (not hot
+swappable), the
 midplanes and power distribution board, and a chassis management board.
 Processor, memory, boot drives, the front drive bays (cabled per sled),
 network ports and the iDRAC9 management controller all belong to one sled.
@@ -20,7 +21,7 @@ chassis belongs to a sled) and to `DellVxRail/` (four nodes boot in lockstep
 and pool their drives). `DellIDRAC/` follows one of the four controllers.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,scenarios,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{ChassisView,AnatomyPage,
            CatalogPage,UseCasePage,PowerOnControls,PowerOnCounters,LevelControl}.tsx
            public/c6600-lanes.svg (self-made schematic, credited)
@@ -103,10 +104,38 @@ peak. Taking the highest request is this twin's fan rule (Dell's guide does
 not publish one), and the fan watts and the supply rating are illustrative.
 The drawing helpers are `frontend/src/fanGlyphs.ts` (`npm test`).
 
+## A shared part fails (TI-093)
+
+`GET /api/poweron?scenario=shared-part-fails` (`GET /api/scenarios`, 404 for
+an unknown id, `#scenario=shared-part-fails` in the UI, `&step=N` or
+`&phase=<name>` after it). Phases: `running → supply-fault → supply-restored
+→ board-fault → board-service → board-restored → standby → staggered →
+steady`. A supply fails and is hot-swapped: the other carries 1,034 W of
+2,400 W (illustrative) and no sled changes. The power distribution board
+faults and is replaced with the system off: four sleds down, then four
+staggered boots. Scenario steps add `failedRegions` and
+`serversDownForOneRepair` (the most sleds out of an operating system during
+the repair under way: 0 for the supply, 4 for the board); the default trace
+carries neither and is unchanged. The rows are in `app/scenarios.py`.
+
+- That a board fault cuts power to all four sleds is **this twin's
+  assumption**: the manual says how to replace the board, not what its fault
+  does. No failure rate is published, and none is given.
+- No repair duration is modelled; the scenario's clock is order only and the
+  UI says so.
+- No fan is swapped with sleds running, and the chassis management board is
+  not failed: nothing read says what its fault does.
+
 ## Honesty notes
 
 - The map is a logical map, not a floorplan. In the real box the sleds sit
   two high on either side of the power supplies at the rear.
+- Fans: Dell's C6600 and C6615 Technical Guide (Rev. A02, read on
+  2026-12-12 from a reseller-hosted copy) says "Fan modules are not hot
+  swappable". The twin called them hot-swap until then. The C6620 guide could
+  not be re-read.
+- Power supply hot swap and the power-off board procedure are from Dell's
+  Installation and Service Manual, read on the ManualsLib mirror.
 - Watts, fan speeds and timings are illustrative. PSU ratings, the fan
   count, the board list, the mixed-sled restriction and the blanking
   requirement are from Dell's C6620 technical guide; the "nothing else
@@ -116,7 +145,8 @@ The drawing helpers are `frontend/src/fanGlyphs.ts` (`npm test`).
   management board does in detail, and how the enclosure arbitrates the four
   sleds' cooling requests (the twin takes the hottest sled's).
 - Hot removal of a sled is described by resellers ("hot-swappable sleds");
-  this build did not confirm it in a Dell manual.
+  this build did not confirm it in a Dell manual (the sled removal page read
+  on 2026-12-12 does not say either way).
 - The use cases are representative, not named customers.
 
 Sources are carried in the anatomy's `sources` field.

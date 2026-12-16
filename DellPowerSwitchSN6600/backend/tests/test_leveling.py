@@ -11,6 +11,7 @@ import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.branches import response as branches_response
+from app.flowloss import flow_lost, response as flow_loss_response
 from app.scenarios import starved_branch
 from app.anatomy import ANATOMY
 from app.engine import ARITHMETIC, simulate
@@ -32,6 +33,8 @@ from app.models import BringUpResponse
 simulate()
 starved_branch()
 branches_response()
+flow_lost()
+flow_loss_response()
 
 
 def test_levels_are_one_to_five():

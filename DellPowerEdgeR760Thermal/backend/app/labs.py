@@ -76,6 +76,9 @@ def measure(
             work += (
                 (wl.cpu_pct / 100.0)
                 * (1.0 - s.perf_lost_pct / 100.0)
+                # A power cap (TI-104) takes processor watts too, so capped
+                # ticks deliver less work. 0 on every uncapped tick.
+                * (1.0 - getattr(s, "cap_clamp_pct", 0.0) / 100.0)
                 * cfg.sockets * cfg.cpu_tdp_w
             )
     n = len(trace)

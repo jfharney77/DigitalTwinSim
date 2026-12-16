@@ -4,8 +4,8 @@
       "hash": "",
       "name": "render",
       "svg": true,
-      "visible": [".phase", ".shift-desc", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-charts"],
-      "text": ["Telemetry", "Idle on the 280 W adapter", "Adapter and sharing rule"],
+      "visible": [".phase", ".shift-desc", ".value-panel", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-charts"],
+      "text": ["Telemetry", "Idle on the 280 W adapter", "Adapter and sharing rule", "What the bigger adapter buys"],
       "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
     },
     {

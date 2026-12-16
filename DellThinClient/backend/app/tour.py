@@ -55,7 +55,7 @@ _STORES = 2
 _LAYER_OF_KIND = {
     "display": _SURFACE, "input": _SURFACE, "link": _SURFACE, "desktop": _SURFACE,
     "os": _SERVICES, "wms": _SERVICES, "identity": _SERVICES,
-    "broker": _SERVICES, "gateway": _SERVICES,
+    "broker": _SERVICES, "gateway": _SERVICES, "cloud": _SERVICES,
 }
 
 

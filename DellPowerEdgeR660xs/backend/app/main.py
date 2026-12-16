@@ -4,16 +4,27 @@ tour. All content is static data plus a pure engine: no state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, INTRO, INTRO_TITLE
 from .catalog import CATALOG
-from .engine import build_model, simulate, to_rules
+from .engine import build_model, orderable_model, simulate, to_rules
 from .leveling import leveled, leveled_all
-from .models import BuildRequest, CatalogCategory, Choice, ClimbResponse, Field_, Options, ServerAnatomy, UseCase
+from .models import (
+    BuildRequest,
+    CatalogCategory,
+    Choice,
+    ClimbResponse,
+    Field_,
+    Options,
+    OrderableRequest,
+    OrderableResponse,
+    ServerAnatomy,
+    UseCase,
+)
 from .rules import CONFIGS, TDPS
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -72,6 +83,23 @@ def post_climb(req: BuildRequest, level: int = Level) -> ClimbResponse:
     """The same trace with the build in the body; the page uses this for any
     build but the default, so the static build can answer it under Pyodide."""
     return _climb(req, level)
+
+
+@app.get("/api/orderable", response_model=OrderableResponse)
+def get_orderable(
+    level: int = Level,
+    room: float = Query(35, ge=5, le=50),
+    altitude: int = Query(1600, ge=0, le=3048),
+) -> OrderableResponse:
+    """All 88 builds against a room temperature and a site altitude."""
+    return leveled(orderable_model(room, altitude), level)
+
+
+@app.post("/api/orderable", response_model=OrderableResponse)
+def post_orderable(req: OrderableRequest, level: int = Level) -> OrderableResponse:
+    """The same grid with the two inputs in the body; the page uses this for
+    any pair but the default, so the static build can answer it."""
+    return leveled(orderable_model(req.room, req.altitude), level)
 
 
 @app.get("/api/options", response_model=Options)

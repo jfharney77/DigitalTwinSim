@@ -149,6 +149,95 @@
       ]
     },
     {
+      "hash": "#scenario=one-port-dark",
+      "name": "hunt-start",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cause-picker",
+        ".diagnosis-table",
+        ".diagnosis-sequences"
+      ],
+      "text": [
+        "One port is dark, and there is no module to swap",
+        "Steady: 144 ports up",
+        "1 / 4",
+        "How many ports went dark together",
+        "one optical sub-assembly"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=one-port-dark&phase=porterror",
+      "name": "hunt-porterror",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".port-tick-dark"
+      ],
+      "text": [
+        "One port dark, 143 up",
+        "not yet known",
+        "not reported"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=one-port-dark&phase=verdict",
+      "name": "hunt-connector",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".port-tick-lit"
+      ],
+      "text": [
+        "Verdict: the connector. Nothing replaced",
+        "Named: the connector. Cleaned, port up."
+      ]
+    },
+    {
+      "hash": "#scenario=one-port-dark&cause=laser&phase=moduleswap",
+      "name": "hunt-module",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".port-tick-dark",
+        ".els-slot-failed"
+      ],
+      "text": [
+        "Service replaces the laser module: 8 ports out",
+        "6 / 7",
+        "136 / 144"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=one-port-dark&cause=engine&phase=verdict",
+      "name": "hunt-engine",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".port-tick-crossed"
+      ],
+      "text": [
+        "Verdict: inside the chassis, not separable further",
+        "Not separable further: inside the chassis. Port stays down.",
+        "143 / 144"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

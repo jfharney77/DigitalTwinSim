@@ -28,7 +28,10 @@ RegionKind = Literal[
     "board",       # system board, PCH, battery
 ]
 
-PowerPhase = Literal["off", "standby", "bmc", "poweron", "post", "boot", "os"]
+# "shutdown" appears only in the restart scenarios; the cold trace never uses it.
+PowerPhase = Literal[
+    "shutdown", "off", "standby", "bmc", "poweron", "post", "boot", "os"
+]
 
 
 class PhotoHotspot(CamelModel):
@@ -121,6 +124,36 @@ class PowerOnResponse(CamelModel):
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared chart components draw. Names fields; holds no numbers.
     viz: Viz | None = None
+
+
+class ScenarioInfo(CamelModel):
+    """One trace the twin can play, and what it does and does not rest on."""
+
+    id: str
+    name: str
+    summary: str
+    # What is documented and what is assumed.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class StageTotal(CamelModel):
+    id: str
+    label: str
+    seconds: int
+    share: float  # of this path's seconds out of service
+
+
+class RebootPath(CamelModel):
+    id: str
+    name: str
+    out_of_service_seconds: int
+    stages: list[StageTotal]
+
+
+class RebootComparison(CamelModel):
+    note: str
+    paths: list[RebootPath]
 
 
 class CatalogOption(CamelModel):

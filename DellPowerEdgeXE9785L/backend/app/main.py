@@ -11,7 +11,7 @@ from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, PowerOnResponse, NodeAnatomy, UseCase
-from .patterns import PATTERNS
+from .patterns import PATTERNS, SWITCHED_GBPS, TENANT_ASSUMPTION, TENANT_SPLITS
 from .tour import TOUR_RESPONSE
 from .viz import VIZ
 from .usecases import USE_CASES
@@ -36,6 +36,9 @@ def get_poweron(level: int = Level) -> PowerOnResponse:
             intro_title=POWERON_INTRO_TITLE,
             intro=POWERON_INTRO,
             patterns=PATTERNS,
+            tenant_splits=TENANT_SPLITS,
+            tenant_assumption=TENANT_ASSUMPTION,
+            switched_gbps=SWITCHED_GBPS,
         ),
         level,
     )

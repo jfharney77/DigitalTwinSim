@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
@@ -150,6 +150,69 @@ class DayState(CamelModel):
     duration_seconds: int = Field(gt=0)
     # UI dwell ticks; the honest cost of the day (the PL2 burst) gets most.
     cycle_cost: int = 1
+    # Set only on the hot-bag night's stretches, and left off the wire
+    # otherwise: the stated share of the night spent in deep idle.
+    deep_idle_share_pct: int | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unset(self, handler):
+        data = handler(self)
+        if self.deep_idle_share_pct is None:
+            data.pop("deep_idle_share_pct", None)
+            data.pop("deepIdleSharePct", None)
+        return data
+
+
+# --- the hot-bag night (TI-027) -----------------------------------------------
+
+class NightPoint(CamelModel):
+    t_hours: float
+    wh: float
+
+
+class NightLine(CamelModel):
+    """The pack through one night, from ``night.run_night``."""
+
+    id: str
+    label: str
+    note: str = ""
+    points: list[NightPoint]
+    wh_left: float
+    wh_spent: float
+    # Set when the night ends early: the guard fired, or the pack emptied.
+    stopped_after_seconds: int | None = None
+    stopped_because: Literal["flat", "hibernate"] | None = None
+
+
+class NightSource(CamelModel):
+    label: str
+    url: str
+
+
+class NightSummary(CamelModel):
+    scenario: str
+    title: str
+    summary: str
+    deep_idle_share_pct: int
+    night_seconds: int
+    awake_watts: float
+    drips_watts: float
+    wh_at_lid_close: float
+    # The awake share that empties the pack by morning; null if none does.
+    breakeven_awake_share_pct: float | None
+    guard_budget_wh: float
+    guard_budget_percent: int
+    lines: list[NightLine]
+    this_night: NightLine
+    counterfactuals: list[NightLine]
+    assumptions: list[str]
+    sources: list[NightSource]
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    title: str
+    summary: str
 
 
 class DayResponse(CamelModel):
@@ -161,6 +224,15 @@ class DayResponse(CamelModel):
     light_package_ceiling_watts: float
     intro_title: str = ""
     intro: str = ""
+    # Present only when a scenario is asked for.
+    night: NightSummary | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_night(self, handler):
+        data = handler(self)
+        if self.night is None:
+            data.pop("night", None)
+        return data
 
 
 class CatalogOption(CamelModel):

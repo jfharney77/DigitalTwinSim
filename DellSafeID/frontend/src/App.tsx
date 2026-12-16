@@ -4,6 +4,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { fetchAnatomy, fetchSignIn, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
+import { RetirePage } from "./components/RetirePage";
 import { UseCasePage } from "./components/UseCasePage";
 import { VaultView } from "./components/VaultView";
 import { tally } from "./linkGlyphs";
@@ -19,13 +20,14 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "day" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "day" | "anatomy" | "components" | "usecases" | "retire" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
+  if (h.startsWith("#retire")) return "retire";
   if (h.startsWith("#tour")) return "tour";
   return "day";
 }
@@ -35,6 +37,7 @@ const PAGE_HASH: Record<Page, string> = {
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
+  retire: "retire",
   tour: "tour",
 };
 
@@ -69,7 +72,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|retire|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -233,6 +236,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "retire" ? "active" : ""}
+            onClick={() => setPage("retire")}
+          >
+            Retire the laptop
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -253,6 +262,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "retire" && <RetirePage />}
 
       {page === "tour" && (
         <div className="tour-page">

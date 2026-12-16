@@ -174,6 +174,8 @@ export interface RackLedger {
   // In-rack connections made while the racks were on site. The trace keeps
   // this at zero; it is counted, not written down.
   inRackOnSite: number;
+  // Connections made a second time on site (the failure scenario only).
+  remade?: number;
 }
 
 /**
@@ -187,6 +189,9 @@ export function rackLedger(
   regions: LayoutRegion[],
   made: ReadonlySet<string>,
   madeOnSite: ReadonlySet<string> = new Set(),
+  // Unmade and made again on site: a second piece of work, not a second
+  // connection, so it moves nothing out of the factory count.
+  remade: ReadonlySet<string> = new Set(),
 ): RackLedger[] {
   const rackOf = new Map(regions.map((r) => [r.id, r.rack]));
   return RACKS.map((rack) => {
@@ -195,6 +200,10 @@ export function rackLedger(
       // A site landing belongs to the rack whose dock it lands at.
       const owner = c.scope === "site" ? rackOf.get(c.target) : rackOf.get(c.source);
       if (owner !== rack) continue;
+      if (remade.has(c.id)) {
+        row.remade = (row.remade ?? 0) + 1;
+        if (c.scope === "internal") row.inRackOnSite += 1;
+      }
       const isMade = made.has(c.id);
       if (c.scope === "site") {
         row.site += 1;
@@ -228,7 +237,8 @@ export function madeOnSiteIds(
 
 /** The chip under a rack: "20 made at factory · 3 on site". */
 export function ledgerText(row: RackLedger): string {
-  return `${row.factory} made at factory · ${row.siteMade} on site`;
+  const remade = row.remade ? ` · ${row.remade} remade` : "";
+  return `${row.factory} made at factory · ${row.siteMade} on site${remade}`;
 }
 
 /** The fourth chip: the hero counter, drawn where the threads are. */

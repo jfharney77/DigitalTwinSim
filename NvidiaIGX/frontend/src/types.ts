@@ -121,6 +121,10 @@ export interface FrameState {
   stopLatencyMs: number;
   safeStopAsserted: boolean;
   machineMoving: boolean;
+  // Set from the step where the drive acts on the stop: ms since the fault.
+  torqueRemovedMs: number | null;
+  standstillMs: number | null;
+  coastMm: number | null;
   // Safety actions that need part of the AI stack. Exists to be zero.
   safetyActionsDependingOnAiStack: number;
   elapsedMs: number;
@@ -134,7 +138,34 @@ export interface LedgerLine {
   phase: FramePhase;
 }
 
+// backend/app/motion.py: what the machine does after the stop signal.
+export interface MachineMotion {
+  machine: {
+    id: string;
+    name: string;
+    axis: string;
+    stopType: string;
+    speedMmS: number;
+    decelMmS2: number;
+    brakeDelayMs: number;
+  };
+  signalMs: number;
+  torqueRemovedMs: number;
+  standstillMs: number;
+  stoppingMs: number;
+  coastMm: number;
+  curve: { ms: number; speedMmS: number }[];
+}
+
+export interface MachinesResponse {
+  defaultId: string;
+  machines: MachineMotion[];
+  note: string;
+  sources: SourceLink[];
+}
+
 export interface FrameResponse {
+  motion?: MachineMotion | null;
   // Present only on a failure scenario's response.
   scenario?: ScenarioInfo;
   trace: FrameState[];
@@ -199,6 +230,7 @@ export interface HeartbeatEval {
   detectBestMs: number;
   detectWorstMs: number;
   stopLatencyMs: number;
+  standstillMs: number;
   distanceMm: number;
   falseStopsPerYear: number;
   beatsPerSecond: number;
@@ -214,6 +246,7 @@ export interface HeartbeatResponse {
   histogram: number[][];
   histogramHours: number;
   kMmPerS: number;
+  stoppingMs: number;
   chosen: HeartbeatEval;
   today: HeartbeatEval;
   plan: HeartbeatEval[];
@@ -234,4 +267,5 @@ export interface HeartbeatInputs {
   targetPerYear: number;
   histogram: string;
   histogramHours: number;
+  stoppingMs: number;
 }

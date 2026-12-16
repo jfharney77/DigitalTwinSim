@@ -6,6 +6,7 @@ import {
   fetchScenarios,
   fetchTour,
 } from "./api";
+import { AlarmsPage } from "./components/AlarmsPage";
 import { ArchitecturePage } from "./components/ArchitecturePage";
 import { CapacityPage } from "./components/CapacityPage";
 import { CatalogPage } from "./components/CatalogPage";
@@ -33,6 +34,7 @@ const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only
 type Page =
   | "pipeline"
   | "capacity"
+  | "alarms"
   | "architecture"
   | "capabilities"
   | "usecases"
@@ -41,6 +43,7 @@ type Page =
 function pageFromHash(): Page {
   const h = window.location.hash;
   if (h.startsWith("#capacity")) return "capacity";
+  if (h.startsWith("#alarms")) return "alarms";
   if (h.startsWith("#architecture")) return "architecture";
   if (h.startsWith("#capabilities")) return "capabilities";
   if (h.startsWith("#usecases")) return "usecases";
@@ -51,6 +54,7 @@ function pageFromHash(): Page {
 const PAGE_HASH: Record<Page, string> = {
   pipeline: "",
   capacity: "capacity",
+  alarms: "alarms",
   architecture: "architecture",
   capabilities: "capabilities",
   usecases: "usecases",
@@ -133,7 +137,7 @@ export function App() {
         ? `scenario=${scenarioRef.current}`
         : PAGE_HASH[page];
     const h = window.location.hash;
-    const elsewhere = /^#(capacity|architecture|capabilities|usecases|tour)/.test(h);
+    const elsewhere = /^#(capacity|alarms|architecture|capabilities|usecases|tour)/.test(h);
     // A scenario deep link may put its parameters in either order
     // (#phase=stale&scenario=...), so match the parameter, not a prefix.
     const onPage =
@@ -327,6 +331,12 @@ export function App() {
             Days to full
           </button>
           <button
+            className={page === "alarms" ? "active" : ""}
+            onClick={() => setPage("alarms")}
+          >
+            Alarms
+          </button>
+          <button
             className={page === "architecture" ? "active" : ""}
             onClick={() => setPage("architecture")}
           >
@@ -361,6 +371,7 @@ export function App() {
       </header>
 
       {page === "capacity" && <CapacityPage />}
+      {page === "alarms" && <AlarmsPage />}
       {page === "architecture" && <ArchitecturePage />}
       {page === "capabilities" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
@@ -456,6 +467,14 @@ export function App() {
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
+                  {state.phase === "detect" && !failing && (
+                    <>
+                      {" "}
+                      <a className="al-link" href="#alarms">
+                        What would a plain threshold flag across a fleet?
+                      </a>
+                    </>
+                  )}
                 </div>
               )}
               <TraceViz

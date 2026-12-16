@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import {
   bondsPerDrawn,
   capacityBar,
+  linkMarks,
   memberPips,
   restoreClock,
   versionBadges,
@@ -51,4 +52,31 @@ test("capacity halves on steps 7 to 10 and never empties once the ports are up",
 
 test("each of the four drawn bonds stands for twelve", () => {
   assert.equal(bondsPerDrawn(arithmetic.servers, 4), 12);
+});
+
+test("the upgrade trace carries no failure marks", () => {
+  for (const s of trace) {
+    assert.deepEqual(linkMarks(s), { vltiDown: false, heartbeatDown: false, shut: [], dualPrimary: [] });
+  }
+});
+
+test("a held-down secondary is marked shut and runs no delay-restore clock", () => {
+  const held: FabricState = {
+    ...trace[9],
+    vltiUp: false,
+    heartbeatUp: true,
+    leavesClaimingPrimary: 1,
+  };
+  assert.deepEqual(linkMarks(held).shut, ["leaf-b"]);
+  assert.equal(restoreClock([held], 0, arithmetic.delayRestoreSeconds), null);
+});
+
+test("a split brain tags both leaves", () => {
+  const split = { ...trace[5], vltiUp: false, heartbeatUp: false, leavesClaimingPrimary: 2 };
+  assert.deepEqual(linkMarks(split), {
+    vltiDown: true,
+    heartbeatDown: true,
+    shut: [],
+    dualPrimary: ["leaf-a", "leaf-b"],
+  });
 });

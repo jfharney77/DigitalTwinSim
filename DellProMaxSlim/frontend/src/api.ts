@@ -4,6 +4,7 @@ import type {
   BudgetResponse,
   CoolerSetting,
   RailSetting,
+  SupplySetting,
   TowerAnatomy,
   UseCase,
 } from "./types";
@@ -19,6 +20,10 @@ function url(path: string): string {
   return `${BASE}${path}?level=${getLevel()}`;
 }
 
+function supplyQuery(supply: SupplySetting): string {
+  return supply === "360" ? "" : `&supply=${supply}`;
+}
+
 export async function fetchAnatomy(): Promise<TowerAnatomy> {
   const r = await apiFetch(url("/anatomy"));
   if (!r.ok) throw new Error(`anatomy ${r.status}`);
@@ -28,8 +33,10 @@ export async function fetchAnatomy(): Promise<TowerAnatomy> {
 export async function fetchBudget(
   cooler: CoolerSetting = "125",
   rail: RailSetting = "one-rail",
+  supply: SupplySetting = "360",
 ): Promise<BudgetResponse> {
-  const r = await apiFetch(`${url("/budget")}&cooler=${cooler}&rail=${rail}`);
+  // The default unit is left off the URL, as it was before the setting existed.
+  const r = await apiFetch(`${url("/budget")}&cooler=${cooler}&rail=${rail}${supplyQuery(supply)}`);
   if (!r.ok) throw new Error(`budget ${r.status}`);
   return r.json();
 }
@@ -53,8 +60,8 @@ export async function fetchTour(): Promise<TourResponse> {
 }
 
 // The processor's first five minutes (DCI-173). Separate from the power trace.
-export async function fetchTurbo(): Promise<TurboData> {
-  const r = await apiFetch(url("/turbo"));
+export async function fetchTurbo(supply: SupplySetting = "360"): Promise<TurboData> {
+  const r = await apiFetch(`${url("/turbo")}${supplyQuery(supply)}`);
   if (!r.ok) throw new Error(`turbo ${r.status}`);
   return r.json();
 }

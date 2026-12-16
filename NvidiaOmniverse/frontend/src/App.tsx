@@ -58,6 +58,7 @@ const SCENARIO_IDS = [
   DEFAULT_SCENARIO,
   "broken-reference",
   "variants-and-payloads",
+  "flattened-handoff",
 ];
 
 function scenarioFromHash(): string {

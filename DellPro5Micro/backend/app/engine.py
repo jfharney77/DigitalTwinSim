@@ -32,7 +32,7 @@ from __future__ import annotations
 
 from .anatomy import ANATOMY
 from .leveling import L
-from .models import PowerState
+from .models import PowerState, SourceStep
 
 #: The shipped adapter's DC rating, in watts (StorageReview: 4.5 mm barrel,
 #: 19.5 V, 4.62 A, sold as 90 W).
@@ -40,6 +40,10 @@ ADAPTER_RATING_W = 90.0
 
 #: The alternative adapter: USB Type-C Power Delivery (StorageReview).
 USB_C_ADAPTER_RATING_W = 100.0
+
+#: USB-C source ratings the same day is put against (TI-010). Ratings of
+#: monitors and chargers on sale, not figures Dell states for this machine.
+USB_C_SOURCE_RATINGS_W = (45.0, 65.0, 90.0, 100.0)
 
 #: Adapter conversion efficiency. Illustrative, and held flat for simplicity;
 #: real adapters are less efficient at very light load.
@@ -81,6 +85,33 @@ def power_ledger(loads: dict[str, float], rating: float) -> dict[str, float]:
         "loss": round(wall - total, 1),
         "heat": round(total - loads.get("ports", 0.0), 1),
     }
+
+
+def source_table(source_watts: float) -> list[SourceStep]:
+    """The day's loads put against a source of another rating (TI-010).
+
+    The loads are the trace's own, unchanged: nothing here lowers the
+    processor's limit or models what the firmware does when the sum exceeds
+    the source. ``ports_allowed_watts`` is what the source has left after
+    every load except the ports, and is negative when the machine alone asks
+    more than the source offers.
+    """
+    rows: list[SourceStep] = []
+    for i, s in enumerate(_steps()):
+        loads = s["loads"]
+        ledger = power_ledger(loads, source_watts)
+        rows.append(
+            SourceStep(
+                step=i,
+                phase=s["phase"],
+                label=s["label"],
+                system_watts=ledger["system"],
+                headroom_watts=ledger["headroom"],
+                over_watts=ledger["over"],
+                ports_allowed_watts=round(source_watts - (ledger["system"] - loads["ports"]), 1),
+            )
+        )
+    return rows
 
 
 def performance_percent(phase: str) -> int:

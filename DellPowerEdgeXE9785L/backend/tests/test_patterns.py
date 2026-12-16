@@ -10,10 +10,21 @@ import pytest
 
 from app.anatomy import ANATOMY
 from app.engine import simulate
-from app.patterns import PATTERNS, cycle_arcs, directed_cycles, walecki_cycles
+from app.leveling import leveled
+from app.patterns import (
+    PATTERNS,
+    SWITCHED_GBPS,
+    TENANT_ASSUMPTION,
+    TENANT_SPLITS,
+    cycle_arcs,
+    directed_cycles,
+    tenant_split,
+    walecki_cycles,
+)
 
 FIXTURES = Path(__file__).parents[2] / "frontend" / "test" / "fixtures"
 BY_ID = {p.id: p for p in PATTERNS}
+SPLIT = {s.label: s for s in TENANT_SPLITS}
 
 
 def _arcs(pattern):
@@ -98,3 +109,71 @@ def test_the_map_fixtures_match_the_backend():
     assert json.loads((FIXTURES / "patterns.json").read_text()) == [
         p.model_dump(by_alias=True) for p in PATTERNS
     ]
+    assert json.loads((FIXTURES / "splits.json").read_text()) == [
+        s.model_dump(by_alias=True) for s in TENANT_SPLITS
+    ]
+
+
+@pytest.mark.parametrize(
+    "label, owned, idle, rates",
+    [
+        ("8", 28, 0, [1075.2]),
+        ("4+4", 12, 16, [460.8, 460.8]),
+        ("4+2+2", 8, 20, [460.8, 153.6, 153.6]),
+        ("2+2+2+2", 4, 24, [153.6] * 4),
+    ],
+)
+def test_a_job_owns_only_the_links_among_its_members(label, owned, idle, rates):
+    s = SPLIT[label]
+    assert (s.links_owned, s.links_idle) == (owned, idle)
+    assert [j.gpu_gbps for j in s.jobs] == rates
+    # The drawn links inside each job, which is how the map finds them too.
+    seen = []
+    for job in s.jobs:
+        inside = [l for l in ANATOMY.links if {l.a, l.b} <= set(job.gpus)]
+        for gpu in job.gpus:
+            assert sum(gpu in (l.a, l.b) for l in inside) == job.links_per_gpu
+        assert job.share == pytest.approx(job.links_per_gpu / 7)
+        seen += [l.id for l in inside]
+    assert len(seen) == len(set(seen)) == owned  # no link belongs to two jobs
+    gpus = [g for j in s.jobs for g in j.gpus]
+    assert len(gpus) == len(set(gpus)) == 8
+
+
+def test_four_gpus_get_three_sevenths():
+    assert SPLIT["4+4"].jobs[0].share == pytest.approx(3 / 7)
+
+
+def test_one_job_reaches_the_seven_ring_figure():
+    """The rings count one way; a split adds both directions."""
+    whole = SPLIT["8"].jobs[0].gpu_gbps
+    assert whole == simulate()[-1].gpu_fabric_gbps == 2 * BY_ID["seven-rings"].gpu_egress_gbps
+
+
+def test_a_lone_gpu_has_no_link_on_either_board():
+    job = tenant_split([1, 1]).jobs[0]
+    assert (job.gpu_gbps, job.share, job.switched_share) == (0, 0, 0)
+
+
+@pytest.mark.parametrize("sizes", [[], [9], [4, 4, 1], [0, 8]])
+def test_impossible_splits_are_refused(sizes):
+    with pytest.raises(ValueError):
+        tenant_split(sizes)
+
+
+def test_the_switched_figure_is_the_xe9680_twins():
+    engine = Path(__file__).parents[3] / "DellPowerEdgeXE9680" / "backend" / "app" / "engine.py"
+    assert f"NVLINK_GBPS_BIDIR = {SWITCHED_GBPS:.0f}\n" in engine.read_text()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [*(s.caption for s in TENANT_SPLITS), TENANT_ASSUMPTION],
+    ids=[*(s.label for s in TENANT_SPLITS), "assumption"],
+)
+def test_split_prose_reads_differently_at_every_level(text):
+    split = TENANT_SPLITS[0].model_copy(update={"caption": text})
+    texts = [leveled(split, n).caption for n in range(1, 6)]
+    assert len(set(texts)) == 5
+    assert texts[2] == text
+    assert len(texts[0]) > len(texts[4])

@@ -3,6 +3,8 @@ import type {
   ApprovalVariant,
   CatalogCategory,
   CoverageResponse,
+  RestartChoice,
+  ScenarioInfo,
   StormResponse,
   SupportResponse,
   GatewayMap,
@@ -28,9 +30,12 @@ export async function fetchAnatomy(): Promise<GatewayMap> {
 
 export async function fetchSupport(
   variant: ApprovalVariant | null = null,
+  restart: RestartChoice | null = null,
 ): Promise<SupportResponse> {
   let query = "";
-  if (variant) {
+  if (restart) {
+    query = `&scenario=${RESTART_SCENARIO}&transport=${restart.transport}&outage=${restart.outage}`;
+  } else if (variant) {
     query = `&coverage=${variant.coverage}`;
     // The default request time is left out: static hosting snapshots the
     // others (frontend/static.json) and the omitted case.
@@ -39,6 +44,14 @@ export async function fetchSupport(
   }
   const r = await apiFetch(url("/support") + query);
   if (!r.ok) throw new Error(`support ${r.status}`);
+  return r.json();
+}
+
+export const RESTART_SCENARIO = "drive-fails-during-gateway-restart";
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

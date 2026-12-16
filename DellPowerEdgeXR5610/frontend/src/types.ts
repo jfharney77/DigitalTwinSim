@@ -58,7 +58,15 @@ export interface ServerAnatomy {
   photo: Photo | null;
 }
 
-export type OrderPhase = "order" | "rack" | "power-on" | "warm" | "filter";
+export type OrderPhase =
+  | "order"
+  | "rack"
+  | "power-on"
+  | "warm"
+  | "filter"
+  | "psu-failed"
+  | "cooled"
+  | "replaced";
 export type Chassis = "front" | "rear";
 
 export interface OrderState {
@@ -83,6 +91,25 @@ export interface OrderState {
   psusOnline: number;
   filterChangeDue: boolean;
   cycleCost: number;
+  // Scenario psu-fail only; absent from the default order.
+  serverUp?: boolean;
+  ceilingNowC?: number;
+  failedSupply?: string;
+  partsAboveTheirLine?: string[];
+}
+
+export interface SupplyRow {
+  buildId: string;
+  name: string;
+  chassis: string;
+  twoSuppliesC: number | null;
+  oneSupplyC: number | null;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
 }
 
 export interface PartLine {
@@ -127,6 +154,8 @@ export interface OrderResponse {
   openQuestions: string[];
   introTitle: string;
   intro: string;
+  scenario?: string;
+  supplyRows?: SupplyRow[];
 }
 
 export interface CatalogOption {

@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   BudgetResponse,
+  EnergyResponse,
   TowerAnatomy,
   UseCase,
 } from "./types";
@@ -51,5 +52,13 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchTurbo(mode: string): Promise<TurboData> {
   const r = await apiFetch(`${url("/turbo")}&mode=${mode}`);
   if (!r.ok) throw new Error(`turbo ${r.status}`);
+  return r.json();
+}
+
+// What spare supply headroom costs, for one build. The hours stay in the
+// browser, so a hosted build only needs one answer per build and level.
+export async function fetchEnergy(cpu: string, gpu: string): Promise<EnergyResponse> {
+  const r = await apiFetch(`${url("/energy")}&cpu=${cpu}&gpu=${gpu}`);
+  if (!r.ok) throw new Error(`energy ${r.status}`);
   return r.json();
 }

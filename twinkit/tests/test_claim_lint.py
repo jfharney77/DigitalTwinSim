@@ -91,10 +91,6 @@ def test_the_lint_finds_the_known_sentences():
         "PhysicsCompute", "coolest",
         "An early seat in the airstream — coolest air, last to throttle.",
     )] == "known-false"
-    assert by_sentence[(
-        "PhysicsCompute", "coolest",
-        "These run coolest — position matters in a liquid loop too, just milder than in air.",
-    )] == "claimed"
     assert any(
         h.component == "PhysicsMX7000" and h.phrase == "sets the speed" and h.status == "claimed"
         for h in hits

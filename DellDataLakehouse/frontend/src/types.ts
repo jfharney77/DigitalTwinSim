@@ -191,3 +191,37 @@ export interface CompactionResponse {
   note: string;
   sources: { label: string; url: string }[];
 }
+
+export type JoinPlan = "partitioned" | "broadcast";
+
+export interface JoinExchange {
+  id: "customers" | "returns";
+  title: string;
+  probeLabel: string;
+  probeRowsM: number;
+  probeBytesPerRow: number;
+  probeGb: number;
+  buildLabel: string;
+  buildRowsM: number;
+  buildBytesPerRow: number;
+  buildGb: number;
+  options: { plan: JoinPlan; sentGb: number; memoryPerWorkerGb: number; fits: boolean }[];
+  requested: JoinPlan;
+  used: JoinPlan;
+  refused: boolean;
+  overBroadcastCap: boolean;
+}
+
+export interface ExchangeResponse {
+  workers: number;
+  memoryLimitGb: number;
+  heapGb: number;
+  broadcastCapGb: number;
+  joins: JoinExchange[];
+  movedFromSourcesGb: number;
+  movedBetweenWorkersGb: number;
+  fits: boolean;
+  projectionNote: string;
+  note: string;
+  sources: { label: string; url: string }[];
+}

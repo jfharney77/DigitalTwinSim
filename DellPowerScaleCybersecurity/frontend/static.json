@@ -1,6 +1,7 @@
 {
   "params": {
     "attacker": ["fast", "slow"],
-    "detector": ["rate", "by-period", "daily-total"]
+    "detector": ["rate", "by-period", "daily-total"],
+    "mpa": ["off", "on"]
   }
 }

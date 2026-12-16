@@ -222,6 +222,37 @@ export interface RebalancePlan {
   note: string;
 }
 
+export interface ReclaimRow {
+  fraction: number;
+  pattern: string;
+  threshold: number;
+  mergeAtDead: number;
+  emptyShare: number;
+  eligibleShare: number;
+  emptyChunks: number;
+  mergedChunks: number;
+  deletedRawTb: number;
+  rawFreedTb: number;
+  stuckRawTb: number;
+  rawHeldTb: number;
+  copiedTb: number;
+  copyHours: number;
+  typicalDead: number;
+}
+
+export interface ReclaimResponse {
+  objectsPerChunk: number;
+  chunks: number;
+  rawTb: number;
+  nodes: number;
+  mbSPerNode: number;
+  rateNote: string;
+  defaultThreshold: number;
+  thresholds: { value: number; label: string; mergeAtDead: number }[];
+  rows: ReclaimRow[];
+  note: string;
+}
+
 export interface ObjectResponse {
   trace: ObjectState[];
   viz?: Viz | null;

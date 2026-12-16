@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import type { ConsolidateState, NodeAnatomy, NodeRegion, RegionKind } from "../types";
+import type { MapState, NodeAnatomy, NodeRegion, RegionKind } from "../types";
 import {
-  RULER, TRAY, blockCells, coreCells, departed, oldLook, pipCells, ruler, share,
+  RULER, SECOND, TRAY, drawnCores, isFault, blockCells, coreCells, departed, oldLook, pipCells, ruler, share,
   trayCells, wayBackLabel, type Glyph,
 } from "../nodeGlyphs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
@@ -44,8 +44,8 @@ function Pips({ cells }: { cells: Glyph[] }) {
 }
 
 /** Pips still crossing the network after the trace moved forward one step. */
-function useHop(state?: ConsolidateState): number {
-  const before = useRef<ConsolidateState | undefined>(undefined);
+function useHop(state?: MapState): number {
+  const before = useRef<MapState | undefined>(undefined);
   const [hop, setHop] = useState<{ step: number; n: number } | null>(null);
   useEffect(() => {
     const prev = before.current;
@@ -93,7 +93,7 @@ export function NodeView({
   // The trace step being played. With it the map also draws the workloads,
   // the committed cores, the way back and the rack units (DCI-191); without
   // it, as on the anatomy page, it draws the map alone.
-  state?: ConsolidateState;
+  state?: MapState;
 }) {
   const hop = useHop(state);
   // The reader's camera (pan, zoom) until a tour brings its own; then the
@@ -125,14 +125,29 @@ export function NodeView({
   const cpus = anatomy.regions.filter((r) => r.kind === "cpu");
   const network = anatomy.regions.find((r) => r.kind === "network");
   const wayBack = state ? wayBackLabel(state) : null;
+  // A fault trace (scenarios.py): the drawn server may be down, and with two
+  // of them the second is a box stacked on the footprint.
+  const fault = state && isFault(state) ? state : null;
+  const drawnDown = !!fault && !fault.serverUp[0];
+  const second = fault && fault.serverUp.length > 1
+    ? { up: fault.serverUp[1], running: fault.serverWorkloads[1] }
+    : null;
+  const cores = state ? drawnCores(state) : { online: 0, committed: 0 };
+  const running = state ? state.workloadsOnNew - hop : 0;
+  const down = fault?.workloadsDown ?? 0;
   const outlines = [
     {
       key: "rack",
       box: rackBox,
-      label: wayBack ?? `OLD ROW · ${legacy.length} × 2U`,
+      label: wayBack ?? (fault ? "OLD ROW · PULLED" : `OLD ROW · ${legacy.length} × 2U`),
       warm: !!wayBack,
     },
-    { key: "server", box: serverBox, label: "R9825 · OPENED, FRONT AT LEFT", warm: false },
+    {
+      key: "server",
+      box: serverBox,
+      label: drawnDown ? "R9825 · DOWN" : "R9825 · OPENED, FRONT AT LEFT",
+      warm: drawnDown,
+    },
   ];
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
@@ -208,11 +223,14 @@ export function NodeView({
         const oldIndex = state && r.kind === "legacy" ? legacy.indexOf(r) : -1;
         const old = state && oldIndex >= 0 ? oldLook(state, oldIndex) : null;
         const cpuIndex = state && r.kind === "cpu" ? cpus.indexOf(r) : -1;
-        const online = state && cpuIndex >= 0 ? share(state.coresOnlineNew, cpuIndex, cpus.length) : 0;
-        const committed = state && cpuIndex >= 0 ? share(state.coresCommittedNew, cpuIndex, cpus.length) : 0;
+        const online = cpuIndex >= 0 ? share(cores.online, cpuIndex, cpus.length) : 0;
+        const committed = cpuIndex >= 0 ? share(cores.committed, cpuIndex, cpus.length) : 0;
+        const failed = drawnDown && (SERVER_KINDS.includes(r.kind) || r.kind === "footprint");
         const base = a11yMap.region(r.id);
         const summary =
-          old && state
+          failed
+            ? "down"
+            : old && state
             ? {
                 loaded: `${state.oldPerServer[oldIndex]} workloads, powered`,
                 wayback: "empty and still powered, the way back",
@@ -223,7 +241,7 @@ export function NodeView({
               ? `${committed} of ${online} cores committed`
               : null;
         const fontSize = old ? Math.min(hSize, 1.4) : hSize;
-        const dark = old === "retired" || old === "pulled";
+        const dark = failed || old === "retired" || old === "pulled";
         const stroke = isSel
           ? "var(--accent)"
           : isActive
@@ -259,7 +277,7 @@ export function NodeView({
               height={r.h}
               rx={0.8}
               fill={dark ? "#1b1e24" : isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
-              stroke={isSel ? stroke : old === "wayback" ? EMBER : dark ? "#3a3f4a" : stroke}
+              stroke={isSel ? stroke : old === "wayback" || (failed && r.kind === "footprint") ? EMBER : dark ? "#3a3f4a" : stroke}
               strokeWidth={isSel || isActive ? 0.5 : 0.25}
               strokeDasharray={old === "wayback" ? "0.9 0.6" : undefined}
               opacity={old === "pulled" ? 0.2 : undefined}
@@ -334,7 +352,7 @@ export function NodeView({
       {state && (
         <g aria-hidden="true" pointerEvents="none">
           {/* Committed cores under each processor. */}
-          {state.coresOnlineNew > 0 &&
+          {cores.online > 0 &&
             cpus.map((r, i) => (
               <text
                 key={r.id}
@@ -344,15 +362,33 @@ export function NodeView({
                 fill="#c3cee0"
                 fontSize={1.4}
               >
-                {share(state.coresCommittedNew, i, cpus.length)} / {share(state.coresOnlineNew, i, cpus.length)}
+                {share(cores.committed, i, cpus.length)} / {share(cores.online, i, cpus.length)}
               </text>
             ))}
-          {/* Pips that have landed, and those still crossing. */}
-          <Pips cells={trayCells(state.workloadsOnNew - hop)} />
-          {state.workloadsOnNew - hop > 0 && (
+          {/* Pips that have landed, those still crossing, and those down. */}
+          <Pips cells={trayCells(running)} />
+          {down > 0 &&
+            trayCells(running + down).slice(running).map((c, i) => (
+              <rect key={i} x={c.x + MARGIN} y={c.y + MARGIN} width={c.size} height={c.size} rx={0.2}
+                fill="none" stroke={EMBER} strokeWidth={0.18} />
+            ))}
+          {running + down > 0 && (
             <text x={TRAY.x + MARGIN} y={TRAY.y + MARGIN - 0.9} fill="#c3cee0" fontSize={1.4}>
-              on the R9825 · {state.workloadsOnNew - hop} workloads
+              {fault
+                ? `${running} running · ${down} down`
+                : `on the R9825 · ${running} workloads`}
             </text>
+          )}
+          {second && (
+            <g>
+              <rect x={SECOND.x + MARGIN} y={SECOND.y + MARGIN} width={SECOND.w} height={SECOND.h} rx={0.8}
+                fill={second.up ? "#22304a" : "#1b1e24"} stroke={second.up ? "#8494aa" : EMBER}
+                strokeWidth={0.3} />
+              <text x={SECOND.x + SECOND.w / 2 + MARGIN} y={SECOND.y + MARGIN + SECOND.h / 2 + 0.5}
+                textAnchor="middle" fill={second.up ? "#c3cee0" : EMBER} fontSize={1.5}>
+                second R9825 · {second.up ? `${second.running} running` : "down"}
+              </text>
+            </g>
           )}
           {hop > 0 && network && (
             <Pips cells={blockCells(network.x + 0.3, network.y + network.h - 20, 5, hop, 0.95, 0.75)} />
@@ -389,7 +425,9 @@ export function NodeView({
         fontSize={1.7}
         letterSpacing={0.3}
       >
-        AFTER — one server, 3U (small box is to the old row&apos;s scale)
+        {second
+          ? "AFTER — two servers, 6U (small boxes are to the old row’s scale)"
+          : "AFTER — one server, 3U (small box is to the old row’s scale)"}
       </text>
     </svg>
     </MapFrame>

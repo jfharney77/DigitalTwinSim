@@ -78,6 +78,14 @@ AssemblePhase = Literal[
     "held",         # the tray is held on the bench; nothing is cabled round it
     "reseat",       # the module is pulled and pushed home
     "retest",       # every mate verified, the long stage, this time passing
+    # The midplane-fault scenario's own steps (scenarios.py); it also ends
+    # its test on ``retest``.
+    "drain",          # work moved off the tray; it stops serving
+    "remove",         # the tray comes out of the rack
+    "strip",          # all five modules out of the assembly
+    "swap-assembly",  # the faulty manifold and midplane assembly lifted out
+    "repopulate",     # the spare assembly seated, then the five modules
+    "return",         # back in the rack and in service
 ]
 
 
@@ -217,7 +225,9 @@ class AssembleState(CamelModel):
     # ``cf_internal_hoses`` on every step, by construction.
     cf_ghosts: list[Ghost] = Field(default_factory=list)
     # The serviced module's entries while a service action is counted. They
-    # sum to ``cf_cables_disturbed`` and ``cf_hoses_disturbed``.
+    # sum to ``cf_cables_disturbed`` and ``cf_hoses_disturbed``, except on
+    # the midplane-fault trace: its cabled comparison is one faulty cable that
+    # is not any particular join of the ledger, so none is drawn.
     cf_ghosts_disturbed: list[Ghost] = Field(default_factory=list)
     # Internal connection ids mated since the last whole-tray test: every
     # mated one before the test, none after it, and the replacement's two
@@ -268,6 +278,23 @@ class ScenarioInfo(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
 
 
+class FaultRow(CamelModel):
+    """One cell of the midplane-fault comparison: one fault, one design."""
+
+    fault: Literal["bay-module", "assembly"]
+    design: Design
+    fault_label: str
+    design_label: str
+    hands_on_seconds: int = Field(ge=0)
+    # Internal joins the repair breaks and remakes, in words and as a number
+    # (blind mates under the midplane design, cables plus hoses when cabled).
+    joins_disturbed: int = Field(ge=0)
+    joins_text: str
+    # Liquid connections of the ledger that the repair opens.
+    liquid_joins_opened: int = Field(ge=0)
+    spare: str
+
+
 class Arithmetic(CamelModel):
     """The constants the counters are computed from, served so the UI does
     not hard-code them."""
@@ -304,6 +331,20 @@ class SeatCheckResponse(CamelModel):
     arithmetic: Arithmetic | None = None
     intro_title: str = ""
     intro: str = ""
+
+
+class MidplaneFaultResponse(CamelModel):
+    """``GET /api/assemble?scenario=midplane-fault``."""
+
+    scenario: ScenarioInfo
+    trace: list[AssembleState]
+    viz: Viz | None = None
+    arithmetic: Arithmetic | None = None
+    intro_title: str = ""
+    intro: str = ""
+    # The two faults side by side for both designs.
+    comparison: list[FaultRow]
+    comparison_note: str
 
 
 class CatalogOption(CamelModel):

@@ -188,6 +188,64 @@ class PopulateResponse(CamelModel):
     intro: str = ""
 
 
+class UpgradeStart(CamelModel):
+    """The part-filled server an upgrade starts from."""
+
+    count: int
+    dimm_gb: int
+    capacity_gb: int
+    bus_mts: int
+    bandwidth_gbps: float
+    needs_hpr_fans: bool
+    slots: list[int]
+
+
+class UpgradeOption(CamelModel):
+    """One Dell-allowed build, seen from the starting server."""
+
+    id: str             # "<count>x<dimm_gb>"
+    count: int
+    dimm_gb: int
+    capacity_gb: int
+    # Modules: kept + bought is the new count; kept + pulled is the old one.
+    kept: int
+    bought: int
+    pulled: int
+    # Kept modules that have to change slot.
+    moved: int
+    bus_mts: int
+    bandwidth_gbps: float
+    # Against the starting build, in percent.
+    bandwidth_change_percent: float
+    needs_hpr_fans: bool
+    # The new build's slots, split three ways: a module that stays put, a
+    # kept module moved in, and a bought one.
+    kept_slots: list[int]
+    moved_slots: list[int]
+    new_slots: list[int]
+
+
+class UpgradePlan(CamelModel):
+    start: UpgradeStart
+    # 0 when no target was asked for: every allowed build is listed.
+    target_gb: int
+    options: list[UpgradeOption]
+    # Set only when no build reaches the target.
+    sentence: str = ""
+    counts: list[int]
+    sizes_gb: list[int]
+
+
+class UpgradeNotes(CamelModel):
+    """The upgrade planner's prose, leveled (``upgrade_notes.py``)."""
+
+    intro_title: str
+    intro: str
+    bandwidth_note: str
+    moving_note: str
+    reading_note: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

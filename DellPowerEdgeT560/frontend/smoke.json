@@ -78,6 +78,20 @@
       }
     },
     {
+      "hash": "#phase=warm",
+      "name": "room-heat",
+      "svg": true,
+      "visible": [
+        ".room-heat-plot",
+        ".room-heat-scripted"
+      ],
+      "text": [
+        "With the air conditioning off, the office is the heat sink",
+        "57.8 °C",
+        "shed 33 W per degree"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

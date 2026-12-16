@@ -45,6 +45,13 @@ class _Optional(CamelModel):
         return data
 
 
+class PlanBase(_Optional):
+    """The planner's answer drops its two-PDU block (TI-046) when there is one
+    PDU. Declared here so ``planner.py`` imports no typing machinery."""
+
+    _OPTIONAL: ClassVar[dict[str, Any]] = {"failover": None}
+
+
 # --- Constants (served to the UI so there is no second copy) -------------
 
 class Constant(CamelModel):
@@ -66,12 +73,23 @@ UPS_WH_TIERS = [500, 1000, 2000]
 LOAD_SLOTS = 8  # fixed rack elevation: eight 1U/2U slots, 0 W = empty
 
 
-class RackLoad(CamelModel):
+# TI-046: the two PDUs of a redundant rack. Not the phases: "PDU A" and "PDU B"
+# each carry all three of phases A, B and C.
+Feed = Literal["A", "B"]
+
+
+class RackLoad(_Optional):
     """One server (or 0 W empty slot) plugged into a phase feed."""
+
+    _OPTIONAL: ClassVar[dict[str, Any]] = {"cords": 2, "feed": "A"}
 
     label: str = "Server"
     power_w: float = Field(300, ge=0, le=2000)
     phase: Phase = "A"
+    # TI-046, read only with RackConfig.second_feed. Two cords: one to each PDU
+    # (on the same phase letter), the load split evenly. One cord: ``feed``.
+    cords: Literal[1, 2] = 2
+    feed: Feed = "A"
 
 
 Harmonics = Literal["off", "pf-consistent", "class-d-limit"]
@@ -102,6 +120,7 @@ class RackConfig(_Optional):
     _OPTIONAL: ClassVar[dict[str, Any]] = {
         "harmonics": "off", "battery_model": "linear", "generator": None,
         "breaker_model": "i2t", "breaker_preload_pct": None,
+        "second_feed": False,
     }
 
     loads: list[RackLoad] = Field(
@@ -126,6 +145,9 @@ class RackConfig(_Optional):
     # Thermal breaker only: the steady load, % of rating, each breaker carried
     # before t = 0. None: steady at the t = 0 current.
     breaker_preload_pct: float | None = Field(None, ge=0, le=140)
+    # TI-046: a second PDU (B) with its own breakers of the same rating. The
+    # UPS backs PDU A only; PDU B is fed straight from the utility.
+    second_feed: bool = False
 
 
 class Environment(CamelModel):
@@ -138,18 +160,23 @@ EventAction = Literal[
     "move-load",        # index = load slot, phase = target feed
     "set-load",         # index = load slot, value = new watts
     "self-test",        # UPS measures true capacity; prediction corrected
+    "fail-feed",        # TI-046: feed = the PDU that loses its supply
+    "restore-feed",
 ]
 
 
-class SimEvent(CamelModel):
+class SimEvent(_Optional):
     """A timed intervention — deterministic, so the engine stays pure and
     the trace reproducible."""
+
+    _OPTIONAL: ClassVar[dict[str, Any]] = {"feed": None}
 
     at_s: int = Field(ge=0)
     action: EventAction
     index: int | None = None
     value: float | None = None
     phase: Phase | None = None
+    feed: Feed | None = None
 
 
 class Scenario(CamelModel):
@@ -173,6 +200,20 @@ class Validation(CamelModel):
 
 # --- Simulation output ------------------------------------------------------
 
+class FeedState(CamelModel):
+    """TI-046: one PDU's three breakers on one tick."""
+
+    energised: bool             # False: failed, or nothing feeding it
+    input_w: float
+    phase_w: dict[str, float]
+    phase_amps: dict[str, float]
+    phase_pct: dict[str, float]     # of this PDU's breaker rating
+    tripped_phases: list[Phase]
+    neutral_amps: float
+    # What each phase of this PDU would carry if the other PDU died now.
+    failover_pct: dict[str, float]
+
+
 class SimState(_Optional):
     """One sim tick; pure data the renderer consumes."""
 
@@ -183,6 +224,7 @@ class SimState(_Optional):
             "cell_voltage", "battery_current_a", "available_charge_pct",
             "bound_charge_pct", "max_power_w", "end_reason", "generator_state",
             "breaker_theta", "trip_eta_s", "mean_amps_60s", "rms_amps_60s",
+            "feeds",
         )
     }
 
@@ -244,6 +286,11 @@ class SimState(_Optional):
     trip_eta_s: dict[str, float | None] | None = None  # None: never at this current
     mean_amps_60s: dict[str, float] | None = None
     rms_amps_60s: dict[str, float] | None = None
+    # --- TI-046, second_feed only --------------------------------------------
+    # With two PDUs the top-level phase watts and amps are both PDUs' together,
+    # the phase percent is the higher of the two breakers', and the neutral,
+    # harmonic and thermal-breaker readouts are the worse PDU's.
+    feeds: dict[str, FeedState] | None = None
 
 
 class LogEntry(CamelModel):
@@ -257,7 +304,7 @@ class Summary(_Optional):
         name: None for name in (
             "runtime_linear_min", "runtime_kibam_min", "ride_through_margin_s",
             "worst_breaker_theta", "first_trip_s", "mean_over_continuous",
-            "rms_over_continuous",
+            "rms_over_continuous", "worst_failover_pct",
         )
     }
 
@@ -280,6 +327,8 @@ class Summary(_Optional):
     first_trip_s: int | None = None
     mean_over_continuous: list[Phase] | None = None
     rms_over_continuous: list[Phase] | None = None
+    # TI-046 (second_feed): the highest failover percent on any tick.
+    worst_failover_pct: float | None = None
 
 
 class SimResponse(CamelModel):

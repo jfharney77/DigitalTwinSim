@@ -35,6 +35,7 @@ Product = Literal["e3200", "sn6000", "x800"]
 Pattern = Literal["uniform", "incast", "alltoall", "elephant"]
 
 BufferPolicy = Literal["static", "dynamic"]
+Placement = Literal["packed", "spread"]
 
 
 def _without(data: Any, absent: dict[str, Any]) -> Any:
@@ -112,6 +113,17 @@ class Workload(CamelModel):
     # remote endpoint). Hashing spreads many small flows evenly and a few
     # large ones badly, so this dial moves the worst link.
     flows_per_endpoint: int | None = Field(None, ge=1, le=1024)
+    # TI-068: one all-to-all job of this many endpoints, and where the
+    # scheduler put it. Read only for the all-to-all pattern on a leaf/spine
+    # fabric; the demand is then the job's endpoints at line rate and
+    # ``demand_gbps`` is ignored. ``placement`` None means packed. Both are
+    # left off the wire while unset.
+    job_endpoints: int | None = Field(None, ge=2, le=1024)
+    placement: Placement | None = None
+
+    @model_serializer(mode="wrap")
+    def _unset_off_the_wire(self, handler: Any) -> Any:
+        return _without(handler(self), {"job_endpoints": None, "placement": None})
 
 
 EventAction = Literal[
@@ -345,6 +357,20 @@ class DrainAdvice(CamelModel):
     drain_margin_db: float | None
 
 
+class JobState(CamelModel):
+    """Where the all-to-all job sits and what that puts on the uplinks
+    (TI-068). Offered load, before SHARP, imbalance or any throttling."""
+
+    endpoints: int                  # the job's size, clamped to the fabric
+    placement: Placement
+    send_gbps: float                # each endpoint's send rate: its line rate
+    leaf_endpoints: list[int]       # the job's endpoints on each leaf
+    leaf_uplink_gbps: list[float]   # what each leaf sends up
+    crossing_gbps: float            # the sum: traffic that crosses the spine
+    remote_share_pct: float         # busiest leaf's endpoint: peers elsewhere
+    busiest_uplink_pct: float       # that leaf's load over its live uplinks, balanced
+
+
 class SimState(CamelModel):
     t: int
     # Flow accounting: delivered + lost == demanded (drop mode); in
@@ -398,6 +424,12 @@ class SimState(CamelModel):
     # past 100%; ``pfc`` on every tick.
     episode: CongestionEpisode | None = None
     pfc: PfcReadout | None = None
+    # TI-068: present while an all-to-all job is placed; off the wire otherwise.
+    job: JobState | None = None
+
+    @model_serializer(mode="wrap")
+    def _no_job_off_the_wire(self, handler: Any) -> Any:
+        return _without(handler(self), {"job": None})
 
 
 class CliffPoint(CamelModel):

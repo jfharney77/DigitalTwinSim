@@ -229,3 +229,66 @@ numbers; bistability reported where the scan finds it.
   to 20 Pa Tatchell-Evans cite. That pressure pushes air through the servers
   and lets their fans idle. A real cooling unit would not hold it; the
   number is the model's, and the follow-up is a fan curve for the supply.
+
+# Power cap (TI-104)
+
+`Scenario.power_cap_w` (default none) or a `set-power-cap` event (watts; 0 or
+no value removes it). A run with neither emits plain `SimState` and its trace
+is unchanged; a capped run emits `CappedSimState` (with `powerCapW`,
+`capClampPct`, `capHeadroomW`, `capUnmet`).
+
+## What Dell documents about iDRAC's cap
+
+From the iDRAC9 User's Guide, version 3.00.00.00 (read on 2026-12-12 from a
+third-party mirror; newer versions were not read):
+
+- the power threshold limits cover AC and DC consumption; capping is a
+  licensed feature;
+- with the policy enabled, system performance is adjusted to keep consumption
+  close to the threshold, so as not to exceed it;
+- below the minimum recommended threshold, iDRAC may not hold the cap.
+
+Dell KB 000202926 adds that the cap is on AC load and may be exceeded for a
+time under high demand.
+
+Neither says **which parts are slowed, whether fans are ever held back, how
+fast it responds, or what the minimum cap is** for an R760. So the following
+are this model's assumptions, not iDRAC behaviour.
+
+## What the model does
+
+Each tick, after the thermal clamps:
+
+1. `P_cpu` and `P_gpu` are the thermally clamped powers times the cap clamp,
+   never below their idle draw. Nothing else is multiplied.
+2. Wall watts over the cap: the clamp steps down 2% a second. Once it is
+   holding something back it aims 15 W under the cap.
+3. It steps back up 0.2% a second only after 30 s with the wall at least 35 W
+   under the cap.
+4. Over the cap with everything at idle: `capUnmet`, logged once per episode
+   with the excess.
+
+| Constant | Value | Basis |
+|---|---|---|
+| `power_cap_step_down` | 0.02 per s | estimate |
+| `power_cap_step_up` | 0.002 per s | estimate |
+| `power_cap_guard_w` | 15 W | estimate |
+| `power_cap_hysteresis_w` | 20 W | estimate |
+| `power_cap_release_s` | 30 s | estimate |
+
+The slow release and the guard are there because the default fan law rings:
+with a fast release the cap and the fans kept each other moving, a swing of
+about 100 W with a period near a minute. A sweep of 252 capped runs (three
+builds, seven inlets, six cap levels, the integral and scheduled-PI fan laws,
+3,600 s each) ended with no run over its cap. It was a sweep, not a proof.
+
+Consequences to know:
+
+- The cap never clamps the fans, but a low cap leaves less heat, so the fan
+  loop can then ask for less speed than in the uncapped run.
+- A cap the turbo window trips stays slightly on afterwards when the settled
+  draw is inside the guard band (the guided run holds 3% at 22 °C).
+- `perfLostPct` and the throttle banner stay thermal only. The cap reports
+  watts; real capping steps processor power states, so performance lost is
+  not linear in watts.
+

@@ -741,6 +741,42 @@ select:hover {
   font-size: 13px;
   line-height: 1.6;
 }
+/* Drive failure tolerance planner (components page). */
+.rs-planner {
+  margin-top: 24px;
+}
+.rs-planner .wb-options {
+  margin-bottom: 14px;
+}
+.rs-stripe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rs-cell {
+  width: 26px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--dell-blue);
+  border-radius: 3px;
+  color: var(--dell-text);
+  font-size: 12px;
+}
+.rs-cell.rs-parity {
+  background: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.rs-verdict {
+  min-height: 7.5em;
+  color: var(--dell-text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.rs-scroll {
+  overflow-x: auto;
+}
 @media (max-width: 880px) {
   .wb-table {
     display: block;

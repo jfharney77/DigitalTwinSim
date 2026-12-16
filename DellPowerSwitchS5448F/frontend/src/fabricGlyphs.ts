@@ -27,6 +27,8 @@ export function bondsPerDrawn(servers: number, drawn: number): number {
 // bonds already run on the other leaf (at first boot nothing forwards).
 function holding(state: FabricState, leaf: string): boolean {
   return (
+    // With the interconnect down the secondary is shut on purpose, not timing.
+    state.vltiUp !== false &&
     state.bondMembersUp > 0 &&
     state.leavesUp.includes(leaf) &&
     !state.leavesForwarding.includes(leaf)
@@ -70,5 +72,27 @@ export function capacityBar(
   return {
     fraction: full > 0 ? gbps / full : 0,
     label: `${gbps.toLocaleString("en-US")} of ${full.toLocaleString("en-US")} Gb/s to servers`,
+  };
+}
+
+export interface LinkMarks {
+  vltiDown: boolean;
+  heartbeatDown: boolean;
+  // Leaves whose server ports are shut because the interconnect is gone.
+  shut: string[];
+  // Both leaves, when each claims to be primary.
+  dualPrimary: string[];
+}
+
+// The failure traces' extra marks. The upgrade trace carries none of the
+// fields, so nothing is marked there.
+export function linkMarks(state: FabricState): LinkMarks {
+  const leaves = [LEAF_A, LEAF_B];
+  const vltiDown = state.vltiUp === false;
+  return {
+    vltiDown,
+    heartbeatDown: state.heartbeatUp === false,
+    shut: vltiDown ? leaves.filter((id) => !state.leavesForwarding.includes(id)) : [],
+    dualPrimary: state.leavesClaimingPrimary === 2 ? leaves : [],
   };
 }

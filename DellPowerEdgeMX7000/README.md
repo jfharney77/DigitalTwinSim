@@ -105,10 +105,41 @@ Tour (`test_tour.py`): `assert_tour_invariants`, plus the signature step
 with the new service tag, the slot's addresses and all three counters at
 zero.
 
+## Test by swapping (`?scenario=test-by-swapping`)
+
+The same rule in its unhelpful direction (`backend/app/swap.py`, thirteen
+steps, `#scenario=test-by-swapping`). The sled in slot 3 faults; the operator
+pulls it and moves healthy sled 4 (MXA1004) into bay 3 to test the bay. Slot
+3's profile is deployed to it, so it presents slot 3's four addresses and boots
+volume 3, and volume 4 has no server. It is moved back, slot 4's profile is
+applied again, and the replacement is then seated. The test that costs nothing:
+put the replacement, or a spare sled, in bay 3 instead.
+
+Two counters are computed for it. `workloadsRunning` is the number of boot
+volumes with a booted sled: 4, 3, 2 while the sled is between bays, 3 again
+once it runs in bay 3, and 4 only with the replacement.
+`sledsWearingAnotherIdentity` counts sleds presenting the addresses of a slot
+they did not start in. `identitiesChanged` stays 0 on every step, because it
+compares each slot with its own past. A volume left unserved is intact; nothing
+is lost.
+
+Read through search-result excerpts only, not the text: that a sled moved to
+another slot needs its storage (MX5016s drive mapping) remapped; that
+deployment to a slot fails if the profiles' partition counts differ
+([OME-Modular 2.20 guide, replacing compute sleds](https://www.dell.com/support/manuals/en-us/poweredge-mx7000/omem_2.20.00_ug/replace-compute-sleds?guid=guid-03fd2fa9-4d22-4f17-8dae-dbb2a5a4d6d4&lang=en-us);
+the page answered 404 and the PDF mirrors 403). Nothing read says the chassis
+asks before deploying to a moved sled, or says that it does not ask.
+
+Assumptions: the deployment starts without a confirmation; the host stays off
+until the profile is written, then restarts; a sled that goes back to bay 4
+gets slot 4's profile again (read from the guide's rule that only a server
+already holding the slot's profile is skipped); both profiles come from one
+template; tags and timings are illustrative.
+
 ## Layout
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,swap,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{ChassisView,AnatomyPage,
            CatalogPage,UseCasePage,ReplaceControls,ReplaceCounters,LevelControl}.tsx
            public/mx7000-slot-identity.svg (self-made schematic, credited)
@@ -122,10 +153,11 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Backend tests: `cd DellPowerEdgeMX7000/backend && . .venv/bin/activate && python -m pytest -q`
 - Frontend build: `cd DellPowerEdgeMX7000/frontend && npm run build`
 - Vite proxies `/api` → `http://localhost:8079`. Endpoints: `/api/replace`
-  (the trace), `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
+  (the trace; `?scenario=test-by-swapping`), `/api/scenarios`, `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
   `/api/levels`, `/api/health`; all prose endpoints take `?level=1..5`.
 - Pages: `/` (the replacement), `#anatomy`, `#components`, `#usecases`,
-  `#tour`, `#tour/<stepId>`; deep links `#phase=<name>` and `#step=N`.
+  `#tour`, `#tour/<stepId>`; deep links `#phase=<name>`, `#step=N` and
+  `#scenario=test-by-swapping` (combine with `&phase=` or `&step=`).
 
 The map draws four of the eight bays as lanes (profile, sled, mezzanine
 cards), the I/O modules as strips crossing all lanes, management and the

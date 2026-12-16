@@ -7,6 +7,15 @@ each point for ``window_s`` seconds through ``set-data-feed`` events.
 
 ``feed_pct = round(100 − gpu_idle_due_to_data_pct)`` is exactly the quantity
 Storage already computes from delivered over demanded read IOPS.
+
+A chain may also ask for a storage node loss (the link's ``node_loss`` param,
+TI-033). PhysicsStorage's exascale pool view reads the configured node counts,
+so its own ``fail-node`` event leaves the gauge where it was. The loss is
+therefore stated here as what it is to the pool view: the same scenario run a
+second time with one node fewer in one pool, and the hours from the failure on
+taken from that run. With flash off and an open-loop workload, each exascale
+tick's gauge depends on that hour's demand and pool sizes only, so the splice
+carries no history across the cut; other scenarios are refused.
 """
 
 from __future__ import annotations
@@ -37,6 +46,56 @@ def operating_points(storage_trace: Sequence[Any]) -> list[dict]:
         })
         entry["hours"] += 1
     return list(points.values())
+
+
+def reduced_scenario(scenario: dict, loss: dict) -> dict:
+    """The storage scenario with one node fewer in ``loss["pool"]``."""
+    config, workload = scenario.get("config") or {}, scenario.get("workload") or {}
+    if config.get("product") != "exascale":
+        raise ValueError("C3 models a node loss on the exascale product only.")
+    if (scenario.get("flash") is not None or workload.get("outstanding")
+            or any(e.get("action") in ("fail-node", "add-nodes")
+                   for e in scenario.get("events") or [])):
+        raise ValueError("C3 cannot splice a node loss into a run whose hours depend on each "
+                         "other (flash, closed loop) or that already changes its node count.")
+    key = f"{loss.get('pool', 'lightning')}Units"
+    if int(config.get(key, 0)) < 2:
+        raise ValueError(f"C3 needs at least two nodes in {key} to lose one.")
+    reduced = copy.deepcopy(scenario)
+    reduced["config"][key] = int(config[key]) - 1
+    return reduced
+
+
+def splice(healthy: Sequence[Any], reduced: Sequence[Any], at_h: int) -> list[Any]:
+    """Healthy hours before ``at_h``; the one-node-short run from ``at_h`` on."""
+    return [a if a.t_h < at_h else b.model_copy(update={"units_online": a.units_online - 1})
+            for a, b in zip(healthy, reduced)]
+
+
+def weigh(points: list[dict], gpus: int, gpu_pct: float) -> float:
+    """``gpuHoursOverStorageRun`` on each point, and their total.
+
+    The compute run gives every operating point one equal window, so its own
+    waste counter says nothing about how long storage stayed there. This does:
+    idle fraction x GPUs x utilisation x the storage hours at that point.
+    """
+    for p in points:
+        p["gpuHoursOverStorageRun"] = round(
+            (1.0 - p["feedPct"] / 100.0) * gpus * (gpu_pct / 100.0) * p["hours"], 3)
+    return round(sum(p["gpuHoursOverStorageRun"] for p in points), 3)
+
+
+def check_run_total(total: float, storage_trace: Sequence[Any], gpus: int,
+                    gpu_pct: float) -> SeamResult:
+    """The weighted total is the storage trace's own idle gauge, summed by hour."""
+    busy = gpus * gpu_pct / 100.0
+    by_tick = sum(100.0 - f for f in feed_series(storage_trace)) / 100.0 * busy
+    return compare(
+        ID, "Σ points (idle fraction × GPUs × utilisation × hours) == "
+            "Σ storage ticks (gpu_idle_due_to_data_pct × GPUs × utilisation)",
+        total, by_tick, "GPU-hours", 0.005 * busy * len(storage_trace) + 0.01,
+        note="each point carries a whole-percent feed, so up to half a point per storage hour",
+    )
 
 
 def adapt(

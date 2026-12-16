@@ -61,7 +61,7 @@ Key invariants (enforced in `backend/tests/`):
 - **Placement matters for speed, not fit** — the LPDDR5X share is ~20% of each
   token's bytes and ~82% of its time; an all-LPDDR5X placement still runs,
   about four times slower (`decode_rate()` in `engine.py`).
-- **Power stays under the 1,600 W supply** and peaks at prefill; coolant moves
+- **DC power stays under the supply's 1,600 W output** and peaks at prefill; coolant moves
   before silicon draws power.
 - **Geometry carries the lesson** — one address-space band is the only shape
   spanning both memories; the memories are drawn in proportion to capacity;
@@ -78,6 +78,30 @@ announcement quoted 784 GB (up to 288 GB HBM3e); the shipping specification is
 LTS with NVIDIA AI Developer Tools; hands-on coverage called it DGX OS. Dell's
 MaxCool "five times more efficient" and "up to 1 trillion parameters" are
 Dell's claims.
+
+## What the wall has to deliver (TI-013, `GET /api/circuits`)
+
+The supply's 1,600 W is what it delivers; the wall delivers more. The trace's
+`powerWatts` is declared DC load, and `wallWatts` is that over an estimated 92%
+efficiency (`backend/app/circuits.py`). The trace page draws a gauge per
+circuit, with a slider for other equipment on the same breaker.
+
+| Load | DC | Wall | at 120 V | 15 A (1,440 W) | 20 A (1,920 W) | 230 V 16 A (2,944 W) |
+|---|---|---|---|---|---|---|
+| Supply at its rating | 1,600 W | 1,739 W | 14.5 A | over | fits | fits |
+| Prefill, the peak | 1,450 W | 1,576 W | 13.1 A | over | fits | fits |
+| Decode, sustained | 1,150 W | 1,250 W | 10.4 A | fits, 190 W spare | fits | fits |
+
+The 15 A verdicts hold for any efficiency from 88% to 96%. Estimates: the
+efficiency, a power factor of 1, and every trace wattage. The 80% continuous
+limit is the US code's rule, applied to 230 V only as a cautious assumption.
+Dell's Canadian store page lists a US power cord rated 125 V, 20 A; no
+published maximum input current for the machine was found. These are ratings
+and arithmetic, not electrical advice.
+
+- NVIDIA, DGX Station ("1,600 W | 20A circuit required") — listed below.
+- Dell, Pro Max with GB300 store page, Canada — https://www.dell.com/en-ca/shop/cty/pdp/spd/dell-pro-max-fct6263-desktop
+- EEPower, the 125% continuous-load rule — https://eepower.com/technical-articles/national-electrical-code-basics-sizing-and-protecting-branch-circuit-conductors/
 
 ## Fill the HBM by bytes read per token (DCI-154, `GET /api/placement`)
 

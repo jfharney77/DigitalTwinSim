@@ -226,6 +226,57 @@ class CachePlan(CamelModel):
     basis: str
 
 
+PayloadBytes = Literal[0, 128, 256, 512]
+
+
+class PathInputs(CamelModel):
+    """The links of the two servers (``app/pcie.py``). ``payload_bytes`` 0
+    leaves packet headers out."""
+
+    adapter_a: Literal["gen5", "gen6", "gen5-aux"] = "gen6"
+    gpu_a: Literal["gen5", "gen6"] = "gen5"
+    adapter_b: Literal["gen5", "gen6", "gen5-aux"] = "gen6"
+    gpu_b: Literal["gen5", "gen6"] = "gen5"
+    payload_bytes: PayloadBytes = 0
+
+
+class PathHop(CamelModel):
+    id: str
+    label: str
+    gbps: float
+    # True when this hop is the slowest on the path.
+    limiting: bool
+
+
+class PathRow(CamelModel):
+    adapter: str
+    gpu: str
+    adapter_label: str
+    gpu_label: str
+    path_gbps: float
+    transfer_ms: int
+
+
+class PathPlan(CamelModel):
+    inputs: PathInputs
+    hops: list[PathHop]
+    path_gbps: float
+    transfer_ms: int
+    tensor_gb: int
+    port_gbps: int
+    port_ms: int
+    gen_five_gbps: float
+    gen_six_gbps: float
+    # With an auxiliary card only: the adapters' links taken together.
+    both_links_gbps: float | None = None
+    table: list[PathRow]
+    title: str
+    explanation: str
+    aux_note: str
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class TransferResponse(CamelModel):
     trace: list[TransferState]
     # Optional drawing declarations (twinkit.viz): which trace fields the

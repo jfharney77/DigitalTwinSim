@@ -77,7 +77,9 @@ export interface InferenceState {
   label: string;
   description: string;
   activeRegions: string[];
+  // What the supply delivers (DC); wallWatts is what the wall gives it.
   powerWatts: number;
+  wallWatts: number;
   coherentMemoryGb: number;
   weightsHbmGb: number;
   weightsLpddrGb: number;
@@ -167,4 +169,33 @@ export interface PlacementResponse {
   variants: PlacementCase[];
   estimates: string[];
   summary: string;
+}
+
+// TI-013: GET /api/circuits, supply output against what a circuit carries.
+export interface CircuitCheck {
+  id: string;
+  label: string;
+  volts: number;
+  breakerAmps: number;
+  breakerWatts: number;
+  continuousWatts: number;
+  wallWatts: number;
+  amps: number;
+  marginW: number;
+  fits: boolean;
+}
+
+export interface CircuitResponse {
+  title: string;
+  efficiency: number;
+  continuousFraction: number;
+  loads: {
+    id: string;
+    label: string;
+    dcWatts: number;
+    wallWatts: number;
+    circuits: CircuitCheck[];
+  }[];
+  summary: string;
+  note: string;
 }

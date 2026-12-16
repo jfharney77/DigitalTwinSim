@@ -131,6 +131,36 @@ export interface LinkResponse {
   intro: string;
 }
 
+export interface ChromaStrip {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+  source: string[];
+  received: string[];
+  error: number[];
+  maxError: number;
+  changedPixels: number;
+  maxLumaShiftUnclipped: number;
+  maxLumaShiftClipped: number;
+  description: string;
+  takeaway: string;
+}
+
+export interface ChromaResponse {
+  strips: ChromaStrip[];
+  lumaWidth: number;
+  lumaHeight: number;
+  chromaWidth: number;
+  chromaHeight: number;
+  lumaPpi: number;
+  chromaPpiHorizontal: number;
+  summary: string;
+  offered: string;
+  method: string;
+  displayNote: string;
+}
+
 export interface CatalogOption {
   id: string;
   name: string;

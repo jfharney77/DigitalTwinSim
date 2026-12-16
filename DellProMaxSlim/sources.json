@@ -64,5 +64,16 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/80_Plus",
+  "label": "Wikipedia: 80 Plus, 115 V internal non-redundant efficiency points (Bronze 82/85/82% at 20/50/100% load)",
+  "publisher": "en.wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
  }
 ]

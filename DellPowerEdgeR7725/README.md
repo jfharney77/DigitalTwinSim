@@ -31,7 +31,7 @@ hold at all.
 
 ```
 backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
-frontend/  src/{api,types,level}.ts, App.tsx, components/{ServerView,AnatomyPage,
+frontend/  src/{api,types,level}.ts, App.tsx, components/{ServerView,AnatomyPage,BandwidthPanel,
            CatalogPage,UseCasePage,MemoryControls,MemoryCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
@@ -168,6 +168,16 @@ regimes as a roofline).
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, product family and part type. One candidate was read and declined; `images.json` records which and why. Nothing else openly licensed shows this product, so the tour keeps the schematic.
+
+## Latency or bandwidth (TI-112)
+
+The trace page asks what the program is limited by. "Latency" is the view above. "Bandwidth" (`#limit=bandwidth`) draws the `bandwidthCurve` block of `GET /api/memory`: the ceiling `min(dimm/(1-share), cxl/share)` against the share of traffic on CXL, from `engine.mixed_ceiling()`. From the twin's own peaks (DIMMs 1,228.8 GB/s, four x8 cards 128 GB/s): 768 GB/s after the spill (16.7% on CXL, below DIMMs alone), 1,260 GB/s after tiering (2.5%), 1,357 GB/s at 9.4%. Mean latency at that split is 119 ns against 105 ns after tiering. Linux weighted interleave weights of 24, 24, 5 ask for it. Trace steps are unchanged.
+
+- **A limit of the peak:** reading all 7,200 GB evenly puts at least 16.7% of traffic on CXL (1,200 GB does not fit the DIMMs), so its ceiling stays 768 GB/s. An even scan can sit at the peak only up to about 6,625 GB. The 2.5% point is the 90/10 access mix.
+- **Assumed:** PCIe Gen5 x8 at about 4 GB/s a lane, card DRAM not binding, one DRAM pool across both sockets (the open DCI-220 question). Arithmetic peaks, not measurements.
+- **Versions:** weighted interleave arrived in Linux 6.9; Dell's card guide lists Ubuntu 24.04.01 and does not mention it; Ubuntu 24.04 shipped kernel 6.8. Whether that distribution backports the policy was not checked.
+- **Not modelled:** interleave and tiering running together.
+- Sources: https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html , https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-kernel-mm-mempolicy-weighted-interleave , https://kernelnewbies.org/Linux_6.9 , https://ubuntu.com/about/release-cycle
 
 ## Drives as a heat source (DCI-178)
 

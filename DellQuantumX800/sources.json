@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://docs.nvidia.com/networking/display/IBClusterBringupProcedure/SHIELD",
+  "label": "NVIDIA InfiniBand bring-up procedure, SHIELD (search excerpt; the page did not open)",
+  "publisher": "docs.nvidia.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "switches select an alternative output port without the subnet manager",
+   "fast link fault notification tells neighbours; fat-tree topologies only"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
   "url": "https://docs.tacc.utexas.edu/hpc/horizon/",
   "label": "TACC Horizon user guide (node counts, XDR link speeds, topology)",
   "publisher": "docs.tacc.utexas.edu",
@@ -17,6 +31,33 @@
   "howRead": "unrecorded",
   "dateAccessed": null,
   "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/ufmenterpriseappliancesw/170/high+availability",
+  "label": "NVIDIA UFM Enterprise Appliance, high availability (master and standby)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "UFM HA is a master and standby appliance pair run by pacemaker and DRBD"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/ufmenterpriseum/6241/ufm-subnet-manager-default-properties",
+  "label": "NVIDIA UFM subnet manager default properties (polling, sweep, fast link fault recovery)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "standby polls every 10 s; 4 failures declare the master non-operational",
+   "shield_mode (fast link fault recovery) defaults to Auto, decided by the routing engine"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

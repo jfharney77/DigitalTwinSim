@@ -1,4 +1,4 @@
-import type { ApprovalVariant } from "../types";
+import type { ApprovalVariant, RestartChoice, Transport } from "../types";
 
 // The request times, coverage presets and timeouts the backend's
 // coverage.py offers; every one is an estimate or the reader's choice.
@@ -15,6 +15,16 @@ const REQUEST_TIMES: [string, string][] = [
 ];
 const DEFAULT: ApprovalVariant = { coverage: "office", requestAt: "tue-1000", timeout: null };
 
+// How long the gateway stays away after the drive fails. 480 s is the
+// backend's estimate for an update restart; 90 and 91 s are the edge of
+// iDRAC's default Redfish retry window.
+const OUTAGES: [number, string][] = [
+  [60, "1 minute"],
+  [90, "90 seconds"],
+  [91, "91 seconds"],
+  [480, "8 minutes (estimate)"],
+];
+
 export function SupportControls({
   speed,
   running,
@@ -27,6 +37,8 @@ export function SupportControls({
   onReset,
   variant,
   onVariant,
+  restart,
+  onRestart,
 }: {
   speed: number;
   running: boolean;
@@ -39,6 +51,8 @@ export function SupportControls({
   onReset: () => void;
   variant: ApprovalVariant | null;
   onVariant: (v: ApprovalVariant | null) => void;
+  restart: RestartChoice | null;
+  onRestart: (r: RestartChoice | null) => void;
 }) {
   const current = variant ?? DEFAULT;
   const change = (patch: Partial<ApprovalVariant>) => {
@@ -85,6 +99,44 @@ export function SupportControls({
         on screen longest, because waiting for a person is where this
         design costs something.
       </div>
+      <h2 className="approval-h">If the gateway is restarting</h2>
+      <label className="field">
+        The drive alert is sent as
+        <select
+          className="restart-transport"
+          value={restart?.transport ?? ""}
+          onChange={(e) =>
+            onRestart(
+              e.target.value
+                ? { transport: e.target.value as Transport, outage: restart?.outage ?? 480 }
+                : null,
+            )
+          }
+        >
+          <option value="">(usual story: it stays up)</option>
+          <option value="trap">SNMP trap</option>
+          <option value="redfish">Redfish event</option>
+        </select>
+      </label>
+      {restart && (
+        <label className="field">
+          Gateway away after the drive fails
+          <select
+            className="restart-outage"
+            value={restart.outage}
+            onChange={(e) => onRestart({ ...restart, outage: Number(e.target.value) })}
+          >
+            {!OUTAGES.some(([s]) => s === restart.outage) && (
+              <option value={restart.outage}>{restart.outage} seconds</option>
+            )}
+            {OUTAGES.map(([s, name]) => (
+              <option key={s} value={s}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <h2 className="approval-h">The request for a session</h2>
       <label className="field">
         When the engineer asks

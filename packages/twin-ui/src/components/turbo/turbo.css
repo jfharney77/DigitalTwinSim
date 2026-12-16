@@ -42,6 +42,9 @@
 .tw-turbo-power[data-binding="rail"] {
   stroke: var(--viz-4);
 }
+.tw-turbo-power[data-binding="supply"] {
+  stroke: var(--viz-5, var(--viz-1));
+}
 .tw-turbo-power[data-binding="demand"] {
   stroke: var(--dell-muted);
 }
@@ -78,6 +81,9 @@
 }
 .tw-turbo-swatch[data-binding="rail"] {
   background: var(--viz-4);
+}
+.tw-turbo-swatch[data-binding="supply"] {
+  background: var(--viz-5, var(--viz-1));
 }
 .tw-turbo-swatch[data-binding="demand"] {
   background: var(--dell-muted);

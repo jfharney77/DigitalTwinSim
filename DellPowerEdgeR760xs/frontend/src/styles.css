@@ -729,6 +729,16 @@ table.cells td {
 table.cells tr.limiting td {
   font-weight: 600;
 }
+table.changes {
+  margin-top: 10px;
+}
+table.changes th {
+  padding: 3px 8px 3px 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--dell-muted);
+}
 .order-panel label.field.check {
   display: flex;
   gap: 6px;

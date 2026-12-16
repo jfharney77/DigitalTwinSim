@@ -11,13 +11,13 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, PACK_INTRO, PACK_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import comparison, outcome, simulate
+from .engine import D_LOSS_NOTE, comparison, losses, outcome, simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, NodeAnatomy, PackResponse, ScenarioInfo, UseCase
 from .presets import DEFAULT_SCENARIO_ID, SCENARIO_INFOS, SCENARIOS
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .viz import viz_for
 
 app = make_app(
     title="Dell PowerEdge R570",
@@ -45,12 +45,14 @@ def get_pack(level: int = Level, scenario: str = DEFAULT_SCENARIO_ID) -> PackRes
     return leveled(
         PackResponse(
             trace=trace,
-            viz=VIZ,
+            viz=viz_for(chosen),
             intro_title=PACK_INTRO_TITLE,
             intro=PACK_INTRO,
             scenario=chosen,
             outcome=outcome(chosen, trace),
             comparison=comparison(chosen),
+            losses=losses(chosen),
+            loss_note=D_LOSS_NOTE,
         ),
         level,
     )
@@ -59,7 +61,7 @@ def get_pack(level: int = Level, scenario: str = DEFAULT_SCENARIO_ID) -> PackRes
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """Every trace this twin can play: a fleet, a processor, a power
-    arrangement."""
+    arrangement, and whether a spare is kept."""
     return leveled_all(SCENARIO_INFOS, level)
 
 

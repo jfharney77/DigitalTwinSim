@@ -191,3 +191,39 @@ export interface FallbackResponse {
   coldNote: string;
   tailNote: string;
 }
+
+// A fault after the old row is gone (backend/app/scenarios.py).
+export type FaultPhase = "running" | "fault" | "restart" | "degraded" | "repaired";
+
+export interface FaultState extends Omit<ConsolidateState, "phase"> {
+  phase: FaultPhase;
+  workloadsDown: number;
+  unplannedRestarts: number;
+  // Per R9825, the drawn (opened-up) one first.
+  serverUp: boolean[];
+  serverWorkloads: number[];
+  memoryNeededGb: number;
+  // Both 0 when there is only one R9825.
+  memoryOnSurvivorGb: number;
+  memoryUsedOnSurvivorGb: number;
+  limitedBy: "" | "no server" | "memory";
+}
+
+export type MapState = ConsolidateState | FaultState;
+
+export interface FaultResponse {
+  trace: FaultState[];
+  scenario: string;
+  viz?: Viz | null;
+  servers: number;
+  dimmGb: number;
+  memoryPerWorkloadGb: number;
+  introTitle: string;
+  intro: string;
+}
+
+export interface Scenario {
+  id: string;
+  name: string;
+  summary: string;
+}

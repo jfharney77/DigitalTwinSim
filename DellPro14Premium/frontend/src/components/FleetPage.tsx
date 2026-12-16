@@ -23,6 +23,7 @@ function hours(minutes: number): string {
 const COLUMNS: { label: string; value: (r: FleetRow) => string }[] = [
   { label: "On the charger", value: (r) => pct(r.ac) },
   { label: "Reachable share", value: (r) => pct(r.reachableShare) },
+  { label: "Reachable, no key", value: (r) => num(r.reachableNoKey) },
   { label: "Rescued remotely", value: (r) => num(r.rescued) },
   { label: "Shipped or visited", value: (r) => num(r.shipped) },
   { label: "Rounds", value: (r) => num(r.rounds) },
@@ -136,6 +137,26 @@ export function FleetPage() {
                 illustrative. The second column uses {pct(Math.max(req.ac, req.scriptAc))}{" "}
                 on the charger, an estimate of what the sentence in the script
                 achieves.
+              </div>
+            </section>
+            <section className="an-panel">
+              <h2>Encrypted drives</h2>
+              <label className="field">
+                Recovery key held by IT: {pct(req.keyEscrowed)}
+                <input
+                  type="range"
+                  name="keyEscrowed"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round(req.keyEscrowed * 100)}
+                  onChange={(e) => set({ keyEscrowed: Number(e.target.value) / 100 })}
+                />
+              </label>
+              <div className="mini">
+                Removing an update from the recovery menu asks for the BitLocker
+                recovery key. At 100% every reachable laptop can be unlocked;
+                that starting value is illustrative.
               </div>
             </section>
             <section className="an-panel">

@@ -277,3 +277,53 @@ class SeatsResponse(CamelModel):
     sweep: list[SeatSensitivity]
     sweep_note: str
     notes: list[str]
+
+
+# --- How many machines one rack carries (TI-021; app/rackfit.py) -------------
+
+class RackBudget(CamelModel):
+    budget_kw: float
+    name: str
+
+
+class RackFit(CamelModel):
+    """One rack, one set of choices. Watts are illustrative, budgets estimates."""
+
+    rack_u: int
+    budget_kw: float
+    share_rendering: float
+    redundancy: str
+    watts_override: float | None = None
+    watts_per_machine: float
+    usable_kw: float
+    fit_by_space: int
+    fit_by_power: int
+    machines: int
+    binding: str
+    empty_units: int
+    heat_kw: float
+    btu_per_hour: float
+    all_rendering_kw: float
+    over_budget_if_all_render: bool
+    overnight_kw: float
+    machines_at_the_wall: int
+
+
+class RackFitResponse(CamelModel):
+    title: str
+    intro: str
+    default: RackFit
+    choices: list[RackFit]
+    # Only when the request named a choice of its own.
+    chosen: RackFit | None = None
+    budgets: list[RackBudget]
+    shares: list[float]
+    watt_choices: list[float | None]
+    model_watts: float
+    idle_watts: float
+    caption_power: str
+    caption_space: str
+    caption_both: str
+    peak_warning: str
+    overnight: str
+    notes: list[str]

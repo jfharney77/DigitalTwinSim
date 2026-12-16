@@ -10,6 +10,11 @@ the hash (the digests were recomputed without them on the untouched engine at
 HEAD); and the tick on which power
 trips now reports its base load, which moves one tick of ``populate`` (pinned
 at its new digest and checked directly below).
+
+TI-127 (the rack's trays fed in parallel rather than in series) moved every
+XE9712 case on purpose: ``air-vs-liquid``, ``populate``, ``warm-water``,
+``pump-down`` and the warm-water lab. The XE7745 and XE9680 digests are the
+ones pinned before it.
 """
 
 from __future__ import annotations
@@ -50,13 +55,13 @@ PINNED = {
     "guided:positional": "b2c4230b503f6cdb",
     "guided:power-plant": "be3237c78122358e",
     "guided:starved": "bb37522f992239db",
-    "guided:air-vs-liquid": "1ac2255fe74eac38",
-    "guided:populate": "14e4910904a2e2ba",   # was 13ddda8499a3d4c3: the trip tick's base load
-    "guided:warm-water": "ff7b18dc022982ca",
-    "guided:pump-down": "d6e604086a5734bb",
+    "guided:air-vs-liquid": "70c0ab0e379cb8fd",
+    "guided:populate": "c3c6e936aaf15bea",   # trip tick's base load, then TI-127
+    "guided:warm-water": "953d5dfd8f4a54cd",
+    "guided:pump-down": "951624a2169d0597",
     "lab:worst-seat": "b2c4230b503f6cdb",
     "lab:starved-not-stalled": "0d7d20c401a1d3fd",
-    "lab:warm-water-pump-down": "325277c146435b4e",
+    "lab:warm-water-pump-down": "e132500dae43f598",
 }
 
 

@@ -93,4 +93,5 @@ GPUs, PCIe cards, BOSS and OCP choices do not move the verdict here,
 although the air tables restrict them at A3 and A4 (listed as conditions).
 Altitude derating is stated, not applied. Table 37 and the air tables
 disagree in 16 cells (listed in `VERIFICATION.md`); the twin follows
-Table 37 for A2.
+Table 37 for A2 and shows the air table's reading beside it (`conflict` on the
+order, absent where the two agree; `#order=9555/4x35/A2`).

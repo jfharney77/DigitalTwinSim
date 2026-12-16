@@ -44,6 +44,28 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/contents/en-us/videos/videoplayer/maintaining-a-fan-filter/6360773106112",
+  "label": "Dell — Maintaining a fan filter (Area-51 video and transcript): three fan filters, compressed air and microfibre cloth, clean every quarter",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/alienware-area-51-aat2250-gaming-desktop/alienware-area-51-r8-owners-manual/setting-the-dust-filter-maintenance-interval-in-the-bios?guid=guid-3a582550-aef6-4bcb-8526-06b49336a694&lang=en-us",
+  "label": "Dell — AAT2250 Owner's Manual: setting the Dust Filter Maintenance interval in the BIOS (15 to 180 days, disabled by default)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.engadget.com/gaming/pc/alienware-resurrects-its-area-51-desktop-pc-040024043.html",
   "label": "Engadget — Area-51 launch (January 2025): intake-only fans by size and position, passive exhaust, filters, Dell's 25% / 13% / 45% claims and their baseline, supplies",
   "publisher": "engadget.com",

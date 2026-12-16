@@ -236,3 +236,54 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// The panel from the seat (backend/app/viewing.py).
+export interface EdgeView {
+  xMm: number;
+  zMm: number;
+  azimuthDeg: number;
+  rangeMm: number;
+  incidenceDeg: number;
+  widthRatio: number;
+  heightRatio: number;
+}
+
+export interface RegionView {
+  label: string;
+  firstColumnPx: number;
+  lastColumnPx: number;
+  meanWidthRatio: number;
+  meanHeightRatio: number;
+  worstWidthRatio: number;
+  worstHeightRatio: number;
+  fromXMm: number;
+  fromZMm: number;
+  toXMm: number;
+  toZMm: number;
+}
+
+export interface ScreenView {
+  radiusMm: number | null;
+  fieldDeg: number;
+  edge: EdgeView;
+  outline: [number, number][];
+  layouts: { layout: string; regions: RegionView[] }[];
+}
+
+export interface SeatView {
+  distanceMm: number;
+  screen: ScreenView;
+  flat: ScreenView | null;
+}
+
+export interface ViewingResponse {
+  monitor: MonitorId;
+  defaultDistanceMm: number;
+  widthMm: number;
+  radiusIsAssumed: boolean;
+  intro: string;
+  shapeNote: string;
+  assumption: string;
+  seat: SeatView;
+  seats: SeatView[];
+}

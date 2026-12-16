@@ -239,3 +239,21 @@ def get_generate(level: int = Level) -> GenerateResponse:
     """Run to completion (V1) against inflight_fused_batching, and the two
     KV cache policies, on a model that writes one token per step."""
     return leveled(_generate(), level)
+
+
+# --- Inputs of different shapes -----------------------------------------------
+# app/shapes.py runs the engine's scheduler over the trace's arrivals with a
+# shape on each request. Not a trace; ``GET /api/batch`` is untouched.
+from .models import ShapesResponse  # noqa: E402
+from .shapes import shapes_response  # noqa: E402
+
+
+@lru_cache(maxsize=1)
+def _shapes() -> ShapesResponse:
+    return shapes_response()
+
+
+@app.get("/api/shapes", response_model=ShapesResponse)
+def get_shapes(level: int = Level) -> ShapesResponse:
+    """Four traffic mixes: which requests can share an execution."""
+    return leveled(_shapes(), level)

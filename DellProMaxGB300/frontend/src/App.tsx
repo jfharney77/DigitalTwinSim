@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAnatomy, fetchInference, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
+import { CircuitPanel } from "./components/CircuitPanel";
 import { UseCasePage } from "./components/UseCasePage";
 import { DeskView } from "./components/DeskView";
 import { InferenceControls } from "./components/InferenceControls";
@@ -405,6 +406,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            <CircuitPanel state={state} />
             <PlacementPanel onShow={showPlacement} />
             {selectedRegion && (
               <section className="an-panel">

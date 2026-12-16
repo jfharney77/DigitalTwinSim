@@ -91,11 +91,52 @@ export interface PowerOnState {
 }
 
 export interface PowerOnResponse {
-  trace: PowerOnState[];
+  trace: TraceState[];
   viz?: Viz | null;
   // Leveled landing prose for the Power-on page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+}
+
+// Repair traces (?scenario=): a failed board is swapped.
+export type RepairPhase =
+  | "fault"
+  | "standby-only"
+  | "pull"
+  | "fit"
+  | "scm"
+  | "verify"
+  | "inventory"
+  | "restore"
+  | "os";
+
+export type StaysWith = "server" | "restored" | "old-board" | "unknown";
+
+export interface Carried {
+  item: string;
+  staysWith: StaysWith;
+  basis: "sourced" | "unknown";
+  note: string;
+  source: string | null;
+  sourceLabel: string | null;
+}
+
+export interface RepairState extends Omit<PowerOnState, "phase"> {
+  phase: RepairPhase;
+  acPresent: boolean;
+  failedRegions: string[];
+  removedRegions: string[];
+  fittedRegions: string[];
+  carried: Carried[];
+}
+
+// The trace page plays either; only a repair step has the repair fields.
+export type TraceState = (PowerOnState | RepairState) & Partial<Omit<RepairState, keyof PowerOnState>>;
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
 }
 
 export interface CatalogOption {

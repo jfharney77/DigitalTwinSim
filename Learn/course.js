@@ -1258,6 +1258,92 @@ window.COURSE = {
      "PhysicsCDU/backend/tests/test_labs.py::test_there_are_three_labs_of_rising_difficulty"
     ]
    },
+   "failures": [
+    {
+     "twin": "DellIR7000",
+     "port": 5182,
+     "trace": "thermal",
+     "name": {
+      "standard": "IR7000: a branch leak at full load",
+      "novice": "IR7000: a coolant drip while the rack is working"
+     },
+     "scenario": "branch-leak",
+     "at": {
+      "kind": "phase",
+      "value": "respond"
+     },
+     "label": "Branch-leak trace, paused on the first response",
+     "q": {
+      "standard": "At 264 kW a rope sensor under bay 3 gets wet. The bay's power is cut first and the pumps keep coolant moving through its plates before the branch valves close. The bay's 66 kW of load is gone. What does the cold-plate (liquid) figure read at that instant?",
+      "novice": "A drip is found under one of four bays. Its electricity is switched off first, while the liquid keeps flowing through its warm metal plates. At that very moment, has the amount of heat going into the liquid from the plates dropped?"
+     },
+     "options": [
+      {
+       "standard": "240 kW: it has not moved yet, because the warm plates are still giving up 60 kW",
+       "novice": "No: the warm plates are still handing their heat to the liquid"
+      },
+      {
+       "standard": "180 kW: it falls with the bay's load",
+       "novice": "Yes: it falls at once, along with the electricity"
+      },
+      {
+       "standard": "0 kW: the leak has stopped the loop",
+       "novice": "It drops to nothing, because the leak stops the liquid"
+      }
+     ],
+     "answer": 0,
+     "a": {
+      "standard": "240 kW, with the rack's load already down to 198 kW. The difference is heat coming back out of bay 3's plates, shown as stored heat of minus 60 kW: 240 + 18 - 60 = 198. That is why the pumps keep running: the plates only cool from their 55 °C. Thirty seconds later they are at 40.1 °C and the valves close. Toggle to valves-first and the same 60 kW has nowhere to go: at an estimated 26 kJ/K the plates rise about 2.3 K a second and a 25 K margin lasts 10.8 s. The price of power-first is 0.79 L of lost coolant against 0.54 L. All thermal constants are estimates, and nothing read says which order Dell's controller uses.",
+      "novice": "No. The chips stop making heat at once, but the metal plates are still warm, and the flowing liquid takes that warmth away. So the plates only get cooler. If the liquid were shut off first instead, the heat would pile up in the metal and the computers would have to stop themselves about 11 seconds later. The price of the safer order is a little more liquid on the floor. The temperatures and times are estimates made for this example."
+     },
+     "cite": [
+      "DellIR7000/backend/tests/test_scenarios.py::test_books_balance_with_stored_heat_in_integers",
+      "DellIR7000/backend/tests/test_scenarios.py::test_power_first_never_exceeds_the_steady_plate_temperature",
+      "DellIR7000/backend/tests/test_scenarios.py::test_valve_first_trips_after_margin_times_capacity_over_power"
+     ],
+     "pins": [
+      {
+       "step": 2,
+       "field": "liquidWatts",
+       "value": 240000
+      },
+      {
+       "step": 2,
+       "field": "itLoadWatts",
+       "value": 198000
+      },
+      {
+       "step": 2,
+       "field": "storedWatts",
+       "value": -60000
+      },
+      {
+       "step": 2,
+       "field": "airWatts",
+       "value": 18000
+      },
+      {
+       "step": 3,
+       "field": "bayPlateC",
+       "value": 40.1
+      },
+      {
+       "step": 4,
+       "field": "coolantLostL",
+       "value": 0.79
+      },
+      {
+       "agg": "max",
+       "field": "bayPlateC",
+       "value": 55.0
+      }
+     ],
+     "how": {
+      "standard": "The link opens on the power-first order, step 3 of 5. The Scenario panel switches to closing the valves first.",
+      "novice": "The page opens with the electricity switched off first. A button lets you try the other order."
+     }
+    }
+   ],
    "bridge": {
     "text": {
      "standard": "The rack is powered, fused and cooled, and now it wants data. The next module starts with the arithmetic every storage system pays.",
@@ -1356,8 +1442,8 @@ window.COURSE = {
        "title": "Lose a controller",
        "label": "Lose a controller",
        "how": {
-        "standard": "On the ME5 the write cache lives inside each controller, mirrored to its partner. Kill one and the cache has no mirror, so the survivor falls back to write-through. Watch the enclosure map: the survivor's cache turns to write-through, the dead controller's cache reads failed, and the banner goes to DEGRADED. Latency moves very little, 29.69 to 30.19 ms — read that as a modelling decision, not as the real price of losing write-back. PhysicsME5 charges a flat failover cost and says in its own footnote that it does not model caching beyond that; a real array losing write-back coalescing at this utilization would pay more. The failure stop below asks the same question of PowerStore.",
-        "novice": "This small array keeps its fast save area inside each controller, copied to the other one. When one controller dies there is no second copy, so the survivor stops using the fast area and waits for the disks on every save (write-through). Watch the map: the surviving controller's cache is labelled write-through, the dead one's is labelled failed, and the header says DEGRADED. The waiting time per save barely moves, 29.69 to 30.19 ms. That is because this model charges one flat extra cost rather than working out what losing the fast area really does; the model says so itself in its footnote. Remember this for the question at the end."
+        "standard": "On the ME5 the write cache lives inside each controller, mirrored to its partner. While both controllers run, a write is acknowledged from that cache (write-back). Kill one and the cache has no mirror, so the survivor falls back to write-through and every write waits for the drives. Watch the enclosure map (the survivor's cache turns to write-through, the dead controller's cache reads failed, the banner goes to DEGRADED) and the two latency figures: writes go from 0.3 to 30.19 ms, reads only from 29.69 to 30.19 ms. The 0.3 ms acknowledgement is the model's estimate, and it claims no write coalescing. The failure stop below asks the same question of PowerStore.",
+        "novice": "This small array keeps its fast save area inside each controller, copied to the other one. While both work, a save is confirmed as soon as that area holds it. When one controller dies there is no second copy, so the survivor stops using the fast area and waits for the disks on every save (write-through). Watch the map: the surviving controller's cache is labelled write-through, the dead one's is labelled failed, and the header says DEGRADED. The waiting time for a save jumps from 0.3 to 30.19 ms, while the wait for a read hardly moves, 29.69 to 30.19 ms. The 0.3 ms is the model's own estimate. Remember this for the question at the end."
        }
       }
      ],
@@ -2570,8 +2656,8 @@ window.COURSE = {
        "title": "Backups aren't enough",
        "label": "Backups aren't enough",
        "how": {
-        "standard": "Corruption starts at hour 240 and takes the backup repository with it, because production can reach it. Watch copies intact, repo then vault: 9 and 9 before, 0 and 9 when the restore is ordered at hour 290. Copies accrue one a day, so ten exist by hour 240 and the vault holds nine; the tenth was taken in the hour the corruption started. Then press Repository only under Architecture and play it again: the log at hour 290 reads no backup exists intact.",
-        "novice": "At hour 240 the damage starts and the ordinary backup store goes with it, because the attacked systems can reach it. Watch the row counting copies still good on each side of the gap: nine and nine before, then 0 for the repository and 9 for the vault when the restore is ordered at hour 290. Copies build up one a day, so ten exist by hour 240 and nine made it into the vault. Then press Repository only on the left and play it again: with no vault, the log says no backup exists intact."
+        "standard": "Corruption starts at hour 240 and takes the backup repository with it, because production can reach it. Watch copies intact, repo then vault: 9 and 9 before, 0 and 9 when the restore is ordered at hour 290. Copies accrue one a day, so ten exist by hour 240. All ten are in the vault and nine are clean: the tenth was taken in the hour the corruption started, and the sync copied it in without inspecting it. Then press Repository only under Architecture and play it again: the log at hour 290 reads no backup exists intact.",
+        "novice": "At hour 240 the damage starts and the ordinary backup store goes with it, because the attacked systems can reach it. Watch the row counting copies still good on each side of the gap: nine and nine before, then 0 for the repository and 9 for the vault when the restore is ordered at hour 290. Copies build up one a day, so ten exist by hour 240. All ten went into the vault but only nine are good: the vault takes a copy without checking it, and the tenth was already damaged. Then press Repository only on the left and play it again: with no vault, the log says no backup exists intact."
        }
       },
       {
@@ -4732,13 +4818,13 @@ window.COURSE = {
    "title": "Modernize without migrating",
    "core": false,
    "idea": {
-    "standard": "A new generation joins a live cluster with zero downtime; the 3× only arrives after cutover.",
-    "novice": "New storage hardware joins the old while everything keeps running, and the speed-up only shows once the switch-over is done."
+    "standard": "A new generation joins a live cluster with zero downtime; the 3× only arrives once every volume has moved.",
+    "novice": "New storage hardware joins the old while everything keeps running, and the speed-up only shows once everything has moved over."
    },
    "prereqs": [],
    "background": {
-    "standard": "The trace is a new-generation appliance joining a live cluster beside the previous one. IOPS is I/O operations per second, the storage speed counter. The rebalance is the cluster moving data onto the new appliance while hosts keep reading and writing; cutover is the moment the new hardware takes over the serving. Effective capacity is what the cluster offers after data reduction.",
-    "novice": "A new storage box joins the old one while everything keeps running. The speed counter is in IOPS: reads and writes per second. First the cluster copies data across in the background, which is called the rebalance. Then the new box takes over the serving, which is called the cutover — the module uses that one word for that moment throughout. Capacity is quoted as effective capacity, meaning after the array has squeezed the data down."
+    "standard": "The trace is a new-generation appliance joining a live cluster beside the previous one. IOPS is I/O operations per second, the storage speed counter. The rebalance is the cluster moving volumes onto the new appliance one at a time while hosts keep reading and writing; each volume's hosts switch paths as it arrives. Once all have moved, the cutover step lifts the workload limit the trace held during the move. Effective capacity is what the cluster offers after data reduction.",
+    "novice": "A new storage box joins the old one while everything keeps running. The speed counter is in IOPS: reads and writes per second. First the cluster moves the stored volumes across one at a time, which is called the rebalance; the computers switch to the new box for each volume as it arrives. When all have moved, the story lets the amount of work go up. The simulator calls that step the cutover. Capacity is quoted as effective capacity, meaning after the array has squeezed the data down."
    },
    "objectives": [],
    "entries": [
@@ -4781,8 +4867,8 @@ window.COURSE = {
     ],
     "answer": 0,
     "reveal": {
-     "standard": "None, on every step: the downtime counter reads 0 s throughout. The rebalance may tax service, never stop it — the IOPS counter dips from 250K to 230K and comes back, and the twin's test pins it above 85% of baseline. The figures are illustrative.",
-     "novice": "Not at all: the downtime counter stays at 0 seconds. Things run a little slower during the move — the speed counter dips from 250K to 230K — but they never stop. The numbers are illustrative."
+     "standard": "None, on every step: the downtime counter reads 0 s throughout. The rebalance may tax service, never stop it — the IOPS counter rises from 250K to 300K as volumes move, and the twin's test pins it above 85% of baseline. The figures are illustrative.",
+     "novice": "Not at all: the downtime counter stays at 0 seconds. Nothing stops during the move, and the speed counter creeps up from 250K to 300K. The numbers are illustrative."
     },
     "cite": [
      "DellPowerStoreElite/backend/tests/test_engine.py::test_downtime_is_always_zero",
@@ -4796,8 +4882,8 @@ window.COURSE = {
       "novice": "When does the storage actually get about three times faster?"
      },
      "a": {
-      "standard": "Only from cutover on: the IOPS counter reads 250K before it and 760K at cutover, having stayed at or below 1.2× baseline throughout the join and rebalance. The tripling is Dell's claim for this appliance; the twin's figures are illustrative.",
-      "novice": "Only once the switch has happened. The speed counter reads 250K through the whole copy, then 760K at the cutover. Tripling the speed is Dell's own claim for this product, and the simulator's numbers are illustrative."
+      "standard": "Only from the cutover step, after every volume has moved: the IOPS counter goes from 250K to 300K during the move, at or below 1.2× baseline, and reads 760K at cutover. The tripling is Dell's claim for this appliance; the twin's figures are illustrative.",
+      "novice": "Only once everything has moved. The speed counter goes from 250K to 300K during the move, then reads 760K at the cutover step. Tripling the speed is Dell's own claim for this product, and the simulator's numbers are illustrative."
      },
      "cite": [
       "DellPowerStoreElite/backend/tests/test_engine.py::test_performance_triples_only_after_cutover"
@@ -5233,7 +5319,7 @@ window.COURSE = {
     ],
     "answer": 2,
     "reveal": {
-     "standard": "None. The pins-monitored-individually counter reads 0 on every step. What the card holds is the total: 563 W on the connector at full power against the 600 W the sense pins stated, 37 W of headroom and 0 W above the limit. That is 46.92 A, and an even share is 7.82 A a pin against a 9.2 A rating, a margin of 1.18 — but evenness is assumed, not measured. The sources: 575 W is NVIDIA's figure, the 600 W code and the 9.2 A rating are from Intel's ATX 3.1 design guide, and the single shunt after the six pins join is heise's report of a published board analysis of the Founders Edition; other makers' cards differ. The split of the watts is the twin's illustration.",
+     "standard": "None. The pins-monitored-individually counter reads 0 on every step. What the card holds is the total: 563 W on the connector at full power against the 600 W the sense pins stated, 37 W of headroom and 0 W of sustained draw above the limit. That is 46.92 A, and an even share is 7.82 A a pin against a 9.2 A rating, a margin of 1.18 — but evenness is assumed, not measured. The sources: 575 W is NVIDIA's figure, the 600 W code and the 9.2 A rating are from Intel's ATX 3.1 design guide, and the single shunt after the six pins join is heise's report of a published board analysis of the Founders Edition; other makers' cards differ. The split of the watts is the twin's illustration.",
      "novice": "None of them. The counter for pins measured one by one reads 0 the whole way through. The card does watch the total: 563 W through the plug at full power, when the plug's limit is 600 W, so 37 W to spare. Shared evenly, each pin carries 7.82 A and is rated for 9.2 A, which is not much room — and the card assumes the sharing is even without checking. NVIDIA gives the 575 W; the 600 W limit and the 9.2 A rating come from Intel's published design guide; that the card has just one measuring point is a press report about NVIDIA's own version of the card. The rest of the numbers are examples."
     },
     "cite": [
@@ -5388,7 +5474,7 @@ window.COURSE = {
      ],
      "answer": 2,
      "a": {
-      "standard": "Zero, and zero. With both sense pins unconnected the card reads open/open, which is the sense table's 0 W state, so sensedLimitWatts is 0 and connectorWatts is 0 on every step. The card stays dark on the 4 W its slot supplies, and wattsDrawnAboveSensedLimit never leaves 0. A card that ignored the pins would be 563 W over the stated limit. The sense pins are shorter than the power pins for this reason: a plug that is not home says so before any current flows. That open/open means 0 W and that the card must read the pins first is documented; that this card stays dark with its logic awake on slot power, the 4 W and the timings are the twin's reading. What the sense pins do not catch is a plug seated far enough to read a limit but with poor power contacts, because pinsMonitoredIndividually is still 0.",
+      "standard": "Zero, and zero. With both sense pins unconnected the card reads open/open, which is the sense table's 0 W state, so sensedLimitWatts is 0 and connectorWatts is 0 on every step. The card stays dark on the 4 W its slot supplies, and wattsDrawnAboveSensedLimit, the sustained watts above the limit, never leaves 0. A card that ignored the pins would be 563 W over the stated limit. The sense pins are shorter than the power pins for this reason: a plug that is not home says so before any current flows. That open/open means 0 W and that the card must read the pins first is documented; that this card stays dark with its logic awake on slot power, the 4 W and the timings are the twin's reading. What the sense pins do not catch is a plug seated far enough to read a limit but with poor power contacts, because pinsMonitoredIndividually is still 0.",
       "novice": "None. The two short pins are short on purpose: if the plug is not all the way in, they do not touch, and the card reads that as a cable that may carry nothing. So the card takes 0 watts through the plug and stays dark, running only its small control circuits on the 4 watts the slot underneath it supplies. A card that ignored those pins would be pulling 563 watts more than it had been told was safe. The rule that untouched pins mean no power is published; that this card sits dark in exactly this way is this model's reading. One thing the short pins cannot catch: a plug pushed in far enough for them to touch, but with a poor grip on the power pins. Nothing on the card watches each power pin by itself."
      },
      "cite": [
@@ -7970,8 +8056,8 @@ window.COURSE = {
       "novice": "The AI freezes while the machine is moving. How does the safety part find out, how long does that take in the model, and what does it need from the frozen AI to stop the machine?"
      },
      "a": {
-      "standard": "By silence: it cannot inspect the hung application, only notice that heartbeats have stopped, and it cannot tell hung from slow until a window of three has been missed. That is 30 ms, the longest stage, with the machine moving throughout; the stop is asserted at 32 ms and the machine is safe at 42 ms with the AI stack still hung. Safety actions depending on the AI stack reads 0, computed by walking the map's dependency graph. The architecture, a safety island and a separate safety microcontroller, is NVIDIA's. The sequence and every figure are the twin's own model: the only timings NVIDIA publishes are for the IGX Orin reference firmware, which polls every 3 seconds and stops after 3 minutes without recovery.",
-      "novice": "By the silence. It cannot look inside the frozen program; it can only notice that the regular heartbeat signal has stopped, and it waits for three missed beats to be sure. That takes 30 ms — the longest stage — and the machine keeps moving the whole time. The stop signal goes out at 32 ms and the machine is safe at 42 ms, with the AI still frozen. The stop needed nothing from the AI: that counter reads 0. Having a separate safety part is NVIDIA's design. The exact sequence and times are the model's own; the only timings NVIDIA has published are for an older product and are in seconds and minutes, not milliseconds."
+      "standard": "By silence: it cannot inspect the hung application, only notice that heartbeats have stopped, and it cannot tell hung from slow until a window of three has been missed. That is 30 ms, the longest stage, with the machine moving throughout; the stop is asserted at 32 ms and the drive removes torque at 42 ms with the AI stack still hung. That is not yet standstill: the mass still has to brake, and in the twin's estimate it is at rest at 242 ms. Safety actions depending on the AI stack reads 0, computed by walking the map's dependency graph. The architecture, a safety island and a separate safety microcontroller, is NVIDIA's. The sequence and every figure are the twin's own model: the only timings NVIDIA publishes are for the IGX Orin reference firmware, which polls every 3 seconds and stops after 3 minutes without recovery.",
+      "novice": "By the silence. It cannot look inside the frozen program; it can only notice that the regular heartbeat signal has stopped, and it waits for three missed beats to be sure. That takes 30 ms — the longest stage — and the machine keeps moving the whole time. The stop signal goes out at 32 ms and the motor loses its push at 42 ms, with the AI still frozen. The arm is still moving then: a brake brings it to rest at 242 ms, in the model's estimate. The stop needed nothing from the AI: that counter reads 0. Having a separate safety part is NVIDIA's design. The exact sequence and times are the model's own; the only timings NVIDIA has published are for an older product and are in seconds and minutes, not milliseconds."
      },
      "cite": [
       "NvidiaIGX/backend/tests/test_engine.py::test_no_safety_action_depends_on_the_ai_stack_on_any_step",
@@ -8156,7 +8242,13 @@ window.COURSE = {
      "twin": "NvidiaIGX",
      "step": 10,
      "field": "machine_moving",
-     "value": false
+     "value": true
+    },
+    {
+     "twin": "NvidiaIGX",
+     "step": 10,
+     "field": "standstill_ms",
+     "value": 242
     },
     {
      "twin": "NvidiaIGX",
@@ -8446,8 +8538,8 @@ window.COURSE = {
      ],
      "answer": 2,
      "a": {
-      "standard": "It stops, 40 ms after the microcontroller goes silent. The machine runs only while a run permit keeps being refreshed, so silence does not have to be a command: the design makes silence mean stop. After 3 missed refreshes the permit lapses and the drive removes torque. The AI path is alive on every step and plays no part in this: the frame in flight still reaches the display (46 ms glass to glass, 2 frames shown), and safetyActionsDependingOnAiStack stays 0. The cost is availability, since a machine that was doing nothing wrong is down until the microcontroller is reset. NVIDIA documents the parts and publishes no stop circuit and nothing about the safety microcontroller failing; the run permit and its timing illustrate ordinary de-energise-to-trip practice, which is the integrator's design.",
-      "novice": "It stops, 40 thousandths of a second later. The machine is only allowed to move while the safety chip keeps saying \"safe to run\", over and over. When the chip goes quiet, that message stops coming, and after 3 missed messages the motor's power is cut. Nobody has to send a stop signal: silence counts as stop. The AI software carries on showing pictures the whole time and has nothing to do with it. The price is that a machine doing nothing wrong has been stopped, and it stays stopped until the chip is restarted. NVIDIA describes the parts but not this circuit; the arrangement shown is common safety practice, drawn here as an example."
+      "standard": "It stops: torque comes off 40 ms after the microcontroller goes silent. The machine runs only while a run permit keeps being refreshed, so silence does not have to be a command: the design makes silence mean stop. After 3 missed refreshes the permit lapses and the drive removes torque; the axis is at rest 200 ms later, at 240 ms, an estimate. The AI path is alive on every step and plays no part in this: the frame in flight still reaches the display (46 ms glass to glass, 2 frames shown), and safetyActionsDependingOnAiStack stays 0. The cost is availability, since a machine that was doing nothing wrong is down until the microcontroller is reset. NVIDIA documents the parts and publishes no stop circuit and nothing about the safety microcontroller failing; the run permit and its timing illustrate ordinary de-energise-to-trip practice, which is the integrator's design.",
+      "novice": "It stops. The motor's power is cut 40 thousandths of a second later, and a brake brings the arm to rest at 240, an estimate. The machine is only allowed to move while the safety chip keeps saying \"safe to run\", over and over. When the chip goes quiet, that message stops coming, and after 3 missed messages the motor's power is cut. Nobody has to send a stop signal: silence counts as stop. The AI software carries on showing pictures the whole time and has nothing to do with it. The price is that a machine doing nothing wrong has been stopped, and it stays stopped until the chip is restarted. NVIDIA describes the parts but not this circuit; the arrangement shown is common safety practice, drawn here as an example."
      },
      "cite": [
       "NvidiaIGX/backend/tests/test_scenarios.py::test_the_machine_stops",
@@ -8480,7 +8572,12 @@ window.COURSE = {
       {
        "step": 3,
        "field": "machineMoving",
-       "value": false
+       "value": true
+      },
+      {
+       "step": 3,
+       "field": "standstillMs",
+       "value": 240
       },
       {
        "step": 3,
@@ -10309,6 +10406,12 @@ window.COURSE = {
      "module": "M4",
      "only": [
       "DellPowerEdgeXE9712"
+     ]
+    },
+    {
+     "module": "M5",
+     "only": [
+      "DellIR7000"
      ]
     },
     {

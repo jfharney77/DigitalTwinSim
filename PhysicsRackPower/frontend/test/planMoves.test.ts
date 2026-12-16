@@ -6,11 +6,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   describeMove,
+  describeShed,
   rungEvents,
   rungTitle,
   samePlan,
   scenarioFromNow,
   scriptedMovesAhead,
+  shedEvents,
   withoutEvents,
 } from "../src/planMoves.ts";
 import type { PlanResponse, Scenario } from "../src/types.ts";
@@ -121,5 +123,23 @@ test("the ladder in one sentence", async () => {
   assert.equal(
     ladderSummary([{ moves: [], neutralAmps: 30, worstPhasePct: 120, feasible: false }]),
     "No set of moves holds every phase under the 80% line.",
+  );
+});
+
+// TI-046: the two-PDU planner's answer as events and as a sentence.
+test("a shed plan re-plugs, then takes servers off", () => {
+  const shed = { removed: [2], moves: [[1, "A", "B"]] as [number, "A", "B"][], worstFailoverPct: 62.5 };
+  const { config } = lopsided.scenario;
+  assert.deepEqual(shedEvents(shed, 7), [
+    { atS: 7, action: "move-load", index: 1, phase: "B" },
+    { atS: 7, action: "set-load", index: 2, value: 0 },
+  ]);
+  assert.equal(
+    describeShed(shed, config),
+    `Take ${config.loads[2].label} off the rack, move ${config.loads[1].label} from A to B.`,
+  );
+  assert.equal(
+    describeShed({ removed: [], moves: [], worstFailoverPct: 40 }, config),
+    "No server has to leave the rack.",
   );
 });

@@ -75,3 +75,15 @@ VIZ = Viz(
     charts=CHARTS,
     timeline=TimelineSpec(),
 )
+
+# The clogged-filter scenario draws the same things, plus the one number the
+# total hides: what still comes up through the floor.
+CLOG_VIZ = VIZ.model_copy(
+    update={
+        "charts": [
+            ChartSpec(fields=["bottomCfm"], unit="CFM",
+                      labels=["floor air under the graphics card"]),
+            *CHARTS,
+        ]
+    }
+)

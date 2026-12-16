@@ -8,7 +8,7 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, DAY_INTRO, DAY_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import CATEGORIES, CONFLICTS, build_rows, simulate, supply_rows
+from .engine import CATEGORIES, CONFLICTS, MARGIN_CAPTION, build_rows, simulate, supply_rows
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, TowerAnatomy, TowerResponse, UseCase
 from .tour import TOUR_RESPONSE
@@ -37,6 +37,7 @@ def get_office(level: int = Level) -> TowerResponse:
             builds=build_rows(),
             supplies=supply_rows(),
             conflicts=CONFLICTS,
+            margin_caption=MARGIN_CAPTION,
             viz=VIZ,
         ),
         level,

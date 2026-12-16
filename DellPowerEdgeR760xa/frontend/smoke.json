@@ -32,6 +32,21 @@
       "text": ["Supplies checked against the load", "no (1400 W)"]
     },
     {
+      "hash": "#build=dw4-bridge&step=7",
+      "name": "poweron-exchange",
+      "svg": true,
+      "visible": [".exchange-figure[data-algorithm='ring']", ".exchange-figure[data-algorithm='pair-first']", ".exchange-compare"],
+      "text": ["How long one 10 GB exchange takes", "0.24 s", "0.11 s", "slowest"],
+      "play": { "click": "button:text-is('Step')", "watch": ".an-card", "times": 1 }
+    },
+    {
+      "hash": "#build=sw12&step=7",
+      "name": "poweron-exchange-sw12",
+      "svg": true,
+      "visible": [".exchange-figure[data-algorithm='ring']"],
+      "text": ["12 hops, all equally slow", "1.16 s"]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

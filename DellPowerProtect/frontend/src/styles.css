@@ -614,3 +614,12 @@ select:hover {
 .app.dell .scenario-summary {
   margin-top: 10px;
 }
+
+.app.dell .check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  cursor: pointer;
+}

@@ -90,19 +90,19 @@ def _regions() -> list[MapRegion]:
             x=2, y=49, w=64, h=10,
             description=(
                 "Total = embodied + use, every tick, asserted. The "
-                "headline is carbon per useful-year — the only "
-                "number that lets a sealed and a serviceable design "
-                "be compared honestly."
+                "headline is expected carbon per useful-year, both "
+                "hand-off outcomes weighed by their odds; the bar "
+                "drawn here is one of the two."
             ),
         ),
         MapRegion(
             id="secondlife", kind="secondlife", label="Second life",
             x=70, y=49, w=28, h=10,
             description=(
-                "At first-owner end the design is judged: modular "
-                "choices make refurbishment economic and the carbon "
-                "amortizes over more years; sealed ones go to the "
-                "scale on the left."
+                "At first-owner end the device may or may not find "
+                "a second owner: modular choices raise the odds, so "
+                "the carbon more often amortizes over more years; "
+                "otherwise it goes to the scale on the left."
             ),
         ),
     ]
@@ -210,8 +210,8 @@ CIRCULAR = _map(
             "(the full embodied, again). The ledger closes every "
             "tick (total = embodied + use, asserted); the headline "
             "is carbon per useful-year; refurb success is a function "
-            "of the disassembly score, so modularity literally buys "
-            "a second life. Spec 08's honesty rule is test-enforced: "
+            "of the design choices, so modularity buys better odds "
+            "of a second life. Spec 08's honesty rule is test-enforced: "
             "every carbon constant is a labeled estimate pointing at "
             "Dell's PCF reports."
         ),

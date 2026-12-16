@@ -218,7 +218,7 @@ USE_CASES: list[UseCase] = [
             Stat(label="Hands-on service time", value="2 x 20 s = 40 s (the twin's arithmetic)"),
             Stat(label="Counterfactual", value="2 x (20 + 2 x 140 + 2 x 95) = 980 s"),
             Stat(label="Internal joins disturbed", value="2 blind mates (IO, liquid), against 2 cables and 2 hoses"),
-            Stat(label="Not covered", value="a midplane fault: every module comes out first"),
+            Stat(label="A midplane fault", value="every module comes out first: play the scenario 'The midplane assembly fails' on the Assembly page"),
         ],
     ),
     UseCase(

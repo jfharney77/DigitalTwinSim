@@ -318,3 +318,104 @@ class RecablingPlan(CamelModel):
     procedure: str
 
 IntentState.model_rebuild()
+
+
+# --- after the build: a line typed by hand (TI-053; app/drift.py) -------------
+#
+# Separate models on purpose. ``IntentState`` refuses any switch configured by
+# hand, and stays that strict; this scenario is about the moment one is.
+
+DriftPolicy = Literal["overwrite", "adopt", "flag"]
+
+DriftPhase = Literal[
+    "operating",  # the finished fabric of the default trace
+    "flap",       # one leaf uplink goes up and down
+    "typed",      # an engineer disables the port from the switch's own command line
+    "read",       # the manager is asked to compare the switch's configuration
+    "decide",     # what is done with the typed line (the policy)
+    "change",     # a later change to the intent: a new time server
+    "push",       # the changed configuration is sent
+    "after",      # what is left
+]
+
+PortState = Literal["up", "flapping", "shut"]
+
+
+class DriftSwitchState(CamelModel):
+    id: str
+    name: str
+    role: SwitchRole
+    # Lines the intent on record gives this switch.
+    lines_intent: int = Field(ge=0)
+    # Lines on the switch, and the two places they can have come from.
+    lines_on_switch: int = Field(ge=0)
+    lines_pushed: int = Field(ge=0)   # sent by the manager
+    lines_typed: int = Field(ge=0)    # on the switch and never sent by it
+    # Which revision of the intent the last push to this switch carried.
+    intent_revision: int = Field(ge=1)
+    push_held: bool = False
+
+
+class DriftLine(CamelModel):
+    """One row of the difference table: a line that is not the same in the
+    intent, on the switch and in the manager's last reading."""
+
+    switch: str
+    line: str
+    in_intent: bool
+    on_switch: bool
+    in_last_reading: bool
+    # typed | adopted | waiting | held | removed
+    origin: str
+    owner: str | None = None
+    reason: str | None = None
+
+
+class DriftState(CamelModel):
+    step: int
+    phase: DriftPhase
+    label: str
+    description: str
+    when: str   # illustrative clock
+    active_regions: list[str]
+    switches: list[DriftSwitchState]
+    links: list[LinkState]
+    lines: list[DriftLine]
+    # The link whose leaf port the story is about, and that port's state.
+    port_link: str
+    port_state: PortState
+    # Truth, and the manager's last reading of it.
+    lines_drifted: int = Field(ge=0)
+    lines_drift_known: int = Field(ge=0)
+    switches_configured_by_hand: int = Field(ge=0)
+    intent_revision: int = Field(ge=1)
+    intent_revisions_live: int = Field(ge=1)
+    held_switches: list[str]
+    links_carrying_traffic: int = Field(ge=0)
+    leaves_one_failure_from_isolation: int = Field(ge=0)
+    cycle_cost: int = 1
+
+
+class PolicyInfo(CamelModel):
+    id: DriftPolicy
+    name: str
+    summary: str
+    # "dell": Dell documents the behaviour. "design": a choice of this twin.
+    basis: Literal["dell", "design"]
+
+
+class ScenarioInfo(CamelModel):
+    """One selectable trace."""
+
+    id: str
+    name: str
+    summary: str
+    note: str = ""
+    policies: list[PolicyInfo] = Field(default_factory=list)
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class DriftResponse(CamelModel):
+    scenario: str
+    policy: DriftPolicy
+    trace: list[DriftState]

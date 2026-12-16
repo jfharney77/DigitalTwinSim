@@ -94,6 +94,7 @@ export function BuildPanel({
               onChange={(e) =>
                 setSled(i, {
                   kind: e.target.value as SledConfig["kind"],
+                  blank: undefined,
                   ownerSlot:
                     e.target.value === "storage"
                       ? (computeSlots.find((s) => s !== i + 1) ?? null)
@@ -126,6 +127,18 @@ export function BuildPanel({
                   ))}
                 </select>
               </>
+            )}
+            {sled.kind === "empty" && (
+              <select
+                aria-label={`Bay ${i + 1}: blank`}
+                value={sled.blank === false ? "open" : "blank"}
+                onChange={(e) =>
+                  setSled(i, { blank: e.target.value === "open" ? false : undefined })
+                }
+              >
+                <option value="blank">blank fitted</option>
+                <option value="open">no blank</option>
+              </select>
             )}
             {sled.kind === "storage" && (
               <select

@@ -148,3 +148,36 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+export type SunLimit = "none" | "skin" | "junction" | "over-limit";
+
+export interface SunReading {
+  angleDeg: number;
+  irradianceWm2: number;
+  solarW: number;
+  cpuW: number;
+  backlightW: number;
+  platformW: number;
+  heatInW: number;
+  nitsWanted: number;
+  nitsGiven: number;
+  acr: number;
+  readable: boolean;
+  shellC: number;
+  limit: SunLimit;
+  overLimit: boolean;
+}
+
+export interface SunResponse {
+  policy: Policy;
+  directWm2: number;
+  skinLimitC: number;
+  releaseAngleDeg: number | null;
+  floorsAngleDeg: number | null;
+  asHeldAngleDeg: number | null;
+  reading: SunReading;
+  sweep: SunReading[];
+  summary: string;
+  zones: { over: string; skin: string; free: string };
+  note: string;
+}

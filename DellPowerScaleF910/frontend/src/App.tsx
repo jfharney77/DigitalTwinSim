@@ -443,7 +443,36 @@ export function App() {
                   caption={mapCaption}
                   selected={regionId}
                   onSelect={setRegionId}
+                  pools={state?.nodePools}
+                  phase={state?.phase}
                 />
+              )}
+              {state && (
+                <p className="mini stripe-key">
+                  {level <= 2 ? (
+                    <>
+                      The small cells under each pool's nodes are one stripe:
+                      one row of file pieces and protection pieces, two on
+                      each node. Solid cells hold file data. The two hatched
+                      cells hold parity, the spare information that rebuilds
+                      lost pieces; which nodes hold it changes from one
+                      stripe to the next. Parity costs one node's worth of
+                      space, so the next node adds all it holds, as long as
+                      the stripe can grow by two cells a node (up to nine
+                      nodes). That figure is an upper bound, before metadata
+                      and reserve.
+                    </>
+                  ) : (
+                    <>
+                      One +2d:1n stripe per pool, two units per node; hatched
+                      units are parity, and their place rotates between
+                      stripes. The next node's gain is an upper bound, before
+                      metadata and reserve: it is the whole raw node only
+                      while the stripe can widen by two units per node (taken
+                      to end at nine nodes).
+                    </>
+                  )}
+                </p>
               )}
               {state && (
                 <div className="poweron-desc">

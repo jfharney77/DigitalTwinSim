@@ -42,12 +42,14 @@
    "'redundant and diverse functionality ... continue to operate safely when a fault is detected or reconfigure itself to compensate for a fault'",
    "'TÜV SÜD certified the NVIDIA DriveOS 6.0 operating system to be conformant with ISO 26262 ... (ASIL) D standards.'",
    "Orin SoC: ASIL D systematic requirements and ASIL B random fault-management requirements; no such statement for Thor",
-   "Orin up to 254 TOPS; Thor 1,000 INT8 TOPS"
+   "Orin up to 254 TOPS; Thor 1,000 INT8 TOPS",
+   "'NVIDIA's safety architecture guardrails the end-to-end driving model with checks supported by a diverse modular stack' (nothing on how two computers that disagree are arbitrated; re-read December 12, 2026)"
   ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py",
-   "backend/app/doublefault.py"
+   "backend/app/doublefault.py",
+   "backend/app/wrongoutput.py"
   ]
  },
  {
@@ -146,11 +148,13 @@
    "'NVIDIA Hyperion integrates NVIDIA DRIVE AGX compute and diverse sensors in a redundant safety architecture.'",
    "'22,000+' 'Platform safety monitors'",
    "Halos Classical Stack complements AI-based driving",
-   "'ANAB accredited the NVIDIA Halos AI Systems Inspection Lab as an ISO/IEC 17020 Inspection Body.'"
+   "'ANAB accredited the NVIDIA Halos AI Systems Inspection Lab as an ISO/IEC 17020 Inspection Body.'",
+   "Alpamayo 'policy evaluation and safety monitors assessing proposed actions'; 'Halos Classical Stack' complements AI-based driving; no arbitration, guardrail or plausibility check mentioned (summarising fetch, December 12, 2026)"
   ],
   "citedIn": [
    "README.md",
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/wrongoutput.py"
   ]
  },
  {

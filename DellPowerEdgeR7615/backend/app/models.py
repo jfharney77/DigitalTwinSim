@@ -150,6 +150,53 @@ class AssembleResponse(CamelModel):
     intro: str = ""
 
 
+PopulationPhase = Literal[
+    "all-twelve",      # twelve DIMMs on twelve channels
+    "dimm-errors",     # one module reports errors that cannot be corrected
+    "mapped-out",      # the server restarts without it (the twin's assumption)
+    "run-or-pull",     # run with eleven, or empty a second slot
+    "remove-failed",   # powered off, the failed module comes out
+    "restored",        # the replacement goes in
+]
+
+
+class PopulationState(CamelModel):
+    """One step of the ``dimm-fails`` trace."""
+
+    step: int
+    phase: PopulationPhase
+    label: str
+    description: str
+    active_regions: list[str]
+    dimms_fitted: int          # modules physically in sockets
+    channels_populated: int    # channels the processor is using
+    memory_gb: int
+    dimm_run_mts: int
+    # None: an unbalanced build, for which Dell publishes no figure.
+    peak_bandwidth_gbs: float | None
+    healthy_removed: int
+    failed_dimm: str           # region id of the failed module's socket; "" before it fails
+    rule_text: str             # Dell's sentence about this population; "" when balanced
+    elapsed_seconds: int
+    cycle_cost: int = 1
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
+    hero_metric: str
+    # What is sourced and what is not.
+    basis: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class PopulationResponse(CamelModel):
+    scenario: ScenarioInfo
+    trace: list[PopulationState]
+    viz: Viz | None = None
+
+
 class Option(CamelModel):
     id: str
     label: str

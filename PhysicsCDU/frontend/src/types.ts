@@ -52,7 +52,8 @@ export type EventAction =
   | "chiller-trip"
   | "utility-loss"
   | "chiller-restore"
-  | "set-branch-fouling";
+  | "set-branch-fouling"
+  | "set-strainer";
 
 export interface SimEvent {
   atS: number;
@@ -123,6 +124,13 @@ export interface Scenario {
   events: SimEvent[];
   manifold?: Manifold | null;
   economizer?: EconomizerRequest | null;
+  /** Model the strainer and the pressure gauges (TI-045). */
+  strainer?: Strainer | null;
+}
+
+export interface Strainer {
+  /** Strainer resistance over its clean value at the start of the run. */
+  multiplier: number;
 }
 
 export type RuleLevel = "ok" | "warning" | "error";
@@ -191,6 +199,10 @@ export interface SimState {
   /** Work since the chillers stopped, in seconds of uncapped running. */
   workFullS: number | null;
   regionTemps: Record<string, number>;
+  /** The strainer model (TI-045); present only when it is on. */
+  strainerDpKpa?: number;
+  hxDpKpa?: number;
+  pumpHeadKpa?: number;
   /** The manifold (DCI-068); present only when the run carries one. */
   bankFlowLpm?: number[];
   bankOutletC?: number[];

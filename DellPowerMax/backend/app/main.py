@@ -13,9 +13,11 @@ from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import Battery, simulate
 from .leveling import leveled, leveled_all
+from .metro import ARBITERS, FAILURES, study as metro_study
 from .models import (
     CatalogCategory,
     ChassisAnatomy,
+    MetroStudy,
     PowerOnResponse,
     ScenarioInfo,
     SpsStudy,
@@ -70,6 +72,19 @@ def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
 def get_sps(level: int = Level) -> SpsStudy:
     """The battery sweep, replace-by ages and mirrored-pair figures."""
     return leveled(study(), level)
+
+
+@app.get("/api/metro", response_model=MetroStudy)
+def get_metro(
+    level: int = Level, failure: str = "link", arbiter: str = "bias"
+) -> MetroStudy:
+    """SRDF/Metro: which array keeps serving after one failure."""
+    if failure not in FAILURES or arbiter not in ARBITERS:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown failure {failure!r} or arbiter {arbiter!r}",
+        )
+    return leveled(metro_study(failure, arbiter), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

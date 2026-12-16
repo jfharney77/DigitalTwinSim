@@ -7,7 +7,8 @@ frames, and the last active part of the safety chain, the safety MCU,
 stops. The machine stops anyway, because in this twin the stop output does
 not carry a command to stop. It carries a permit to run, which the safety
 MCU has to keep refreshing. When the refreshes stop arriving, the permit
-lapses and the machine's drive removes torque.
+lapses and the machine's drive removes torque. The mass then takes the same
+mechanical stage as on the happy path (``app/motion.py``) to come to rest.
 
 Nothing is typed in. ``run_permit_held`` walks the anatomy's ``requires``
 graph from the stop output with the engine's own ``requirements``: the
@@ -45,7 +46,8 @@ from .engine import (
     requirements,
 )
 from .leveling import L
-from .models import Link, ScenarioInfo, SilentLedgerLine, SilentState, SourceLink
+from .motion import DEFAULT_MACHINE, motion
+from .models import Link, MachineSpec, ScenarioInfo, SilentLedgerLine, SilentState, SourceLink
 
 SCENARIO_ID = "safety-mcu-heartbeat-lost"
 DEFAULT_ID = "frame"
@@ -157,25 +159,27 @@ SCENARIO = ScenarioInfo(
             "answering. In this twin the stop output carries a run permit "
             "that the safety MCU refreshes every 10 ms. Three missed "
             "refreshes and the permit lapses; the drive removes torque 40 "
-            "ms after the MCU went silent. The frame in flight still "
-            "reaches the display in 46 ms. Illustrative: NVIDIA publishes "
-            "no stop circuit for IGX Thor."
+            "ms after the MCU went silent, and the brake brings the axis to "
+            "rest at 240 ms. The frame in flight still reaches the display "
+            "in 46 ms. Illustrative: NVIDIA publishes no stop circuit for "
+            "IGX Thor."
         ),
         expert=(
             "sMCU silent, AI stack healthy. Run permit lapses after 3 "
-            "missed 10 ms refreshes; machine stopped at +40 ms. Frame "
-            "still 46 ms. Illustrative."
+            "missed 10 ms refreshes; torque off at +40 ms, standstill "
+            "+240 ms. Frame still 46 ms. Illustrative."
         ),
     ),
     what_fails=(
         "The safety MCU, the last active part before the stop wire, goes "
         "silent. Nothing on the board can command a stop any more, and "
-        "the machine is stopped while the application is still working, "
+        "the machine is shut down while the application is still working, "
         "so availability is lost."
     ),
     what_holds=(
-        "The machine stops 40 ms after the safety MCU goes silent, by the "
-        "permit lapsing and not by a command. The AI stack's health is "
+        "The drive removes torque 40 ms after the safety MCU goes silent, "
+        "by the permit lapsing and not by a command; the axis is at rest "
+        "200 ms later (an estimate). The AI stack's health is "
         "irrelevant to that: it is running throughout, the same stop "
         "happens with it hung, and the count of safety actions depending "
         "on the AI stack stays 0."
@@ -201,6 +205,7 @@ def simulate_smcu_silent(
     links: list[Link] | None = None,
     output: str = "permit",
     ai_stack_hung: bool = False,
+    machine: MachineSpec = DEFAULT_MACHINE,
 ) -> list[SilentState]:
     """The failure trace. ``output`` and ``ai_stack_hung`` exist for the
     tests: a commanded stop output never stops the machine, and hanging the
@@ -233,6 +238,7 @@ def simulate_smcu_silent(
         # refreshes has been missed.
         held = run_permit_held(failed, graph, output) or missed < REFRESHES_IN_WINDOW
         asserted = not held
+        mech = motion(machine, SILENT_STOP_MS) if actuated and asserted else None
         frame = [] if ai_stack_hung else frame_regions(in_flight)
         active = [*frame, *[r for r in safety_regions if r not in frame]]
         states.append(
@@ -250,7 +256,10 @@ def simulate_smcu_silent(
                 heartbeats_missed=0,
                 stop_latency_ms=stop_ms,
                 safe_stop_asserted=asserted,
-                machine_moving=not (actuated and asserted),
+                machine_moving=mech is None or mech.standstill_ms > stop_ms,
+                torque_removed_ms=mech.torque_removed_ms if mech else None,
+                standstill_ms=mech.standstill_ms if mech else None,
+                coast_mm=mech.coast_mm if mech else None,
                 safety_actions_depending_on_ai_stack=depending,
                 elapsed_ms=clock,
                 cycle_cost=cycle_cost,
@@ -376,7 +385,7 @@ def simulate_smcu_silent(
     )
     add(
         phase="safe",
-        label="Machine stopped; the AI stack never noticed",
+        label="Torque removed; the AI stack never noticed",
         stage_ms=_ACTUATE.ms, in_flight=PERMIT_WINDOW_MS + _ACTUATE.ms, frames=1,
         safety_regions=["fsi", "safe-stop", "machine", "bmc", "power"],
         silent=True, missed=REFRESHES_IN_WINDOW, stop_ms=SILENT_STOP_MS,
@@ -384,33 +393,34 @@ def simulate_smcu_silent(
         description=L(
             novice=(
                 "The drive removes power from the motor, which takes "
-                "another 10 thousandths of a second, and the machine is "
-                "still. From the safety chip dying to the machine "
-                "stopping took 40 thousandths of a second. The counter at "
+                "another 10 thousandths of a second: 40 from the safety "
+                "chip dying to the force coming off. The arm is still "
+                "moving. Its brake clamps and brings it to rest 200 "
+                "thousandths of a second later, an estimate. The counter at "
                 "the top still reads zero, as it should: no safety action "
-                "depends on the big processors, and this stop did not "
-                "even depend on the safety chip being alive. It depended "
-                "on the chip being unable to pretend. There is a price. "
-                "The machine is stopped although nothing dangerous was "
-                "happening, and it will stay stopped until someone "
-                "restarts or replaces the safety chip. A separate "
-                "management chip on the board can reset it."
+                "depends on the big processors, and this stop did not even "
+                "depend on the safety chip being alive. It depended on the "
+                "chip being unable to pretend. There is a price. The machine "
+                "is shut down although nothing dangerous was happening, and "
+                "it stays down until someone restarts or replaces the safety "
+                "chip. A separate management chip on the board can reset it."
             ),
             standard=(
-                "The drive removes torque in 10 ms and the machine is in "
-                "its safe state, 40 ms after the safety MCU went silent: "
-                "30 ms for the permit to lapse plus 10 ms to actuate. "
-                "Safety actions depending on the AI stack is 0, computed "
-                "from the same graph as on the happy path. The cost is "
-                "availability. The process was healthy and is stopped, "
-                "and it stays stopped until the safety MCU answers "
-                "again; the BMC, which manages the MCU, can reset or "
-                "reflash it. A failed safety part has cost uptime and "
-                "has not cost safety."
+                "The drive removes torque in 10 ms, 40 ms after the safety "
+                "MCU went silent: 30 ms for the permit to lapse plus 10 ms "
+                "to actuate. The axis is still moving; its holding brake "
+                "brings it to rest at 240 ms, 120 mm after the drive let go "
+                "(estimates). Safety actions depending on the AI stack is 0, "
+                "computed from the same graph as on the happy path. The cost "
+                "is availability. The process was healthy and is shut down, "
+                "and it stays down until the safety MCU answers again; the "
+                "BMC, which manages the MCU, can reset or reflash it. A "
+                "failed safety part has cost uptime and has not cost safety."
             ),
             expert=(
-                "+40 ms: torque removed. Ledger 30 + 10. Hero counter 0. "
-                "Cost: availability until the sMCU is reset via the BMC."
+                "+40 ms: torque removed. Ledger 30 + 10. Standstill +240 ms, "
+                "120 mm (estimates). Hero counter 0. Cost: availability "
+                "until the sMCU is reset via the BMC."
             ),
         ),
     )
@@ -428,10 +438,10 @@ def simulate_smcu_silent(
                 "on its way arrives on the screen. It took 46, exactly "
                 "what the first one took. The top row was healthy before "
                 "the safety chip died, while it was dying and after the "
-                "machine stopped. Put this beside the happy path. There "
-                "the big processors froze and the machine stopped. Here "
-                "the big processors are perfectly well and the machine "
-                "stopped. Whether the machine stops does not depend on "
+                "drive let go. The arm is still braking. Put this beside "
+                "the happy path. There the big processors froze and the "
+                "torque came off. Here the big processors are perfectly "
+                "well and the torque came off. Whether it does not depend on "
                 "how the big processors are doing, in either direction. "
                 "That separation is what the board is built to provide. "
                 "The exact wiring and every timing here are this twin's "
@@ -441,10 +451,10 @@ def simulate_smcu_silent(
                 "The frame that was in flight when the safety MCU went "
                 "silent reaches the display 46 ms after it left the "
                 "sensor, the same glass-to-glass time as the first. Two "
-                "frames displayed, the AI stack alive on every step, the "
-                "machine stopped. On the happy path the AI stack was "
-                "hung and the machine stopped; here it is healthy and "
-                "the machine stopped. The stop is independent of the AI "
+                "frames displayed, the AI stack alive on every step, torque "
+                "off and the axis still braking. On the happy path the AI "
+                "stack was hung and the torque came off; here it is "
+                "healthy and the torque came off. The stop is independent of the AI "
                 "stack's health in both directions, and the tests run "
                 "this trace with the AI stack hung to show the stop "
                 "lands on the same millisecond. The permit, its timing "
@@ -452,7 +462,7 @@ def simulate_smcu_silent(
             ),
             expert=(
                 "Frame 2 displayed at 46 ms g2g. AI stack alive "
-                "throughout; machine stopped. Stop independent of AI "
+                "throughout; torque off, still braking. Stop independent of AI "
                 "health both ways."
             ),
         ),

@@ -29,6 +29,13 @@ Identities asserted in the tests, house style:
   and did not get still burns power (``stall_power_fraction``, the same
   estimate PhysicsCompute uses). Starvation therefore cuts tokens far more
   than it cuts megawatts — the asymmetry that prices the idle gauge.
+* **Spares are counted when asked** (``resilience.spare_gpus``, TI-083):
+  left at None the pool is unlimited and free, the model as it was. Given a
+  number, each hardware failure pulls one swap unit for ``repair_h`` hours;
+  a free spare unit takes its place at once, otherwise the job runs short
+  until the repair lands (an assumption: a synchronous job may not be able
+  to run at any GPU count). Every tick, online + in repair + free spares ==
+  installed + spares. Spares cost capex and draw idle power.
 * **Checkpoint economics**: the tax of writing checkpoints is continuous;
   the cost of *not* writing them arrives as rollbacks when a failure
   rewinds the token counter to the last checkpoint. The interior optimum
@@ -200,8 +207,16 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     sdc_pending: list[tuple[float, int]] = []   # (detection hour, landing window)
     window_tokens: dict[int, float] = {}         # tokens at each verification window's start
 
+    # TI-083: the spare pool. None keeps it unlimited, free and unpowered.
+    spare_on = cfg.resilience.spare_gpus is not None
+    spare_gpus = cfg.resilience.spare_gpus if spare_on else 0
+    swap_unit = cfg.resilience.spare_unit_gpus
+    repair_h = cfg.resilience.repair_h if spare_on else REPAIR_H
+    spare_shortfall_h = 0
+
     capex_usd_per_h = (
-        cfg.compute.racks * cfg.costs.capex_musd_per_rack * 1e6
+        (cfg.compute.racks + spare_gpus / cfg.compute.gpus_per_rack)
+        * cfg.costs.capex_musd_per_rack * 1e6
         / (cfg.costs.amortization_years * 8760.0)
     )
 
@@ -222,6 +237,40 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     power_capped_hours = 0
     was_capped = False
     ttft_h = -1
+
+    def timeline(t: int) -> tuple[str, int]:
+        """The phase and the installed GPU count at hour ``t``."""
+        if t < procure_end:
+            return "procure", 0
+        if t < install_end:
+            frac = (t - procure_end) / max(install_end - procure_end, 1)
+            return "install", int(n_gpus * frac)
+        if t < train_start:
+            return "bringup", n_gpus
+        return "train", n_gpus
+
+    def free_spares() -> int:
+        # ``repairs`` holds every pulled unit, ``gpus_offline`` the holes no
+        # spare has filled; the difference is the spares standing in.
+        return spare_gpus - sum(count for _, count in repairs) + gpus_offline
+
+    def pull(t: int, wanted: int, installed: int) -> tuple[int, int]:
+        """Pull whole swap units holding ``wanted`` failed GPUs for repair and
+        put free spare units in their places. Returns (pulled, swapped)."""
+        nonlocal gpus_offline
+        units = (wanted + swap_unit - 1) // swap_unit
+        pulled = min(units * swap_unit, max(0, installed - gpus_offline))
+        swapped = min(pulled, max(0, free_spares()) // swap_unit * swap_unit)
+        if pulled > 0:
+            gpus_offline += pulled - swapped
+            repairs.append((t + repair_h, pulled))
+        return pulled, swapped
+
+    # Only hardware failures pull a unit; a soft-error crash (DCI-073) is a
+    # restart on the same silicon. This accumulator splits the merged cadence
+    # deterministically, starting so the first failure is a hardware one.
+    hw_share = mtbf_cluster_h / (cfg.resilience.gpu_mtbf_h / max(n_gpus, 1))
+    hw_due = 1.0 - hw_share
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -258,15 +307,20 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                                     message="Weather broke — PUE back to baseline"))
             elif ev.action == "fail-gpus" and ev.value is not None:
                 lost = int(ev.value)
-                gpus_offline += lost
-                repairs.append((t + REPAIR_H, lost))
+                covered = ""
+                if spare_on:
+                    lost, swapped = pull(t, lost, timeline(t)[1])
+                    covered = f", {swapped} covered by spares"
+                else:
+                    gpus_offline += lost
+                    repairs.append((t + REPAIR_H, lost))
                 failures += 1
                 rolled = (tokens_total - tokens_at_ckpt) / 1e9
                 tokens_total = tokens_at_ckpt
                 log.append(LogEntry(
                     t_h=t, severity="critical",
                     message=(f"{lost} GPUs failed — {rollback_phrase(rolled)}; "
-                             f"repair ~{REPAIR_H} h"),
+                             f"repair ~{repair_h} h{covered}"),
                 ))
 
         # Repairs coming back.
@@ -274,26 +328,15 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         for return_h, count in repairs:
             if t >= return_h:
                 gpus_offline = max(0, gpus_offline - count)
+                back_to = "to the cluster or the spare pool" if spare_on else "online"
                 log.append(LogEntry(t_h=t, severity="info",
-                                    message=f"{count} GPUs repaired and back online"))
+                                    message=f"{count} GPUs repaired and back {back_to}"))
             else:
                 still.append((return_h, count))
         repairs = still
 
         # Phase and installed count.
-        if t < procure_end:
-            phase = "procure"
-            installed = 0
-        elif t < install_end:
-            phase = "install"
-            frac = (t - procure_end) / max(install_end - procure_end, 1)
-            installed = int(n_gpus * frac)
-        elif t < train_start:
-            phase = "bringup"
-            installed = n_gpus
-        else:
-            phase = "train"
-            installed = n_gpus
+        phase, installed = timeline(t)
         online = max(0, installed - gpus_offline)
 
         pue = base_pue + warm_pue_delta
@@ -302,18 +345,33 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         stall_frac = 0.0
         if phase == "train":
             # Deterministic single-GPU failures from the MTBF arithmetic:
-            # rollback to the last checkpoint plus a restart stall. The
-            # node is swapped from spares, so the count recovers at once.
+            # rollback to the last checkpoint plus a restart stall. With no
+            # spare count (the default) the unit is swapped from an unlimited
+            # pool and the count recovers at once; with one (TI-083) it
+            # recovers at once only while a spare unit is free.
             if t >= next_failure_h:
                 failures += 1
                 rolled = (tokens_total - tokens_at_ckpt) / 1e9
                 tokens_total = tokens_at_ckpt
                 stall_frac = min(1.0, restart_h / DT_H)
                 next_failure_h += mtbf_cluster_h
+                swap_note = ""
+                if spare_on:
+                    hw_due += hw_share
+                    if hw_due >= 1.0 - 1e-9:
+                        hw_due -= 1.0
+                        pulled, swapped = pull(t, 1, installed)
+                        online = max(0, installed - gpus_offline)
+                        swap_note = (
+                            f"; spare swapped in, {free_spares()} GPUs of spares free"
+                            if swapped == pulled else
+                            f"; no free spare, {gpus_offline} GPUs short "
+                            f"until a repair lands ({repair_h} h)"
+                        )
                 log.append(LogEntry(
                     t_h=t, severity="warning",
                     message=(f"GPU failure (MTBF arithmetic) — {rollback_phrase(rolled)}, "
-                             f"{cfg.resilience.restart_min} min restart"),
+                             f"{cfg.resilience.restart_min} min restart{swap_note}"),
                 ))
 
             # Silent corruption (DCI-073): it lands unannounced; the check at
@@ -382,6 +440,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         storage_mw = supply_gbps * C("storage_w_per_gbps") / 1e6
         fixed_mw = fabric_mw + storage_mw
         of = C("other_it_fraction")
+        # Free spares sit powered and idle once the racks are in (TI-083).
+        idle_spares = max(0, free_spares()) if spare_on and t >= install_end else 0
+        spare_mw = idle_spares * idle_w / 1e6
 
         def it_of(u: float, phi: float = 1.0) -> tuple[float, float, float]:
             # u is token utilization; min() only guards float noise. The
@@ -390,7 +451,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             pu = min(1.0, u * power_k)
             if phi < 1.0:
                 pu *= phi ** alpha
-            gpu_mw = online * (idle_w + (peak_w - idle_w) * pu) / 1e6
+            gpu_mw = online * (idle_w + (peak_w - idle_w) * pu) / 1e6 + spare_mw
             other_mw = of * (gpu_mw + fixed_mw)
             return gpu_mw, other_mw, (gpu_mw + fixed_mw + other_mw)
 
@@ -403,7 +464,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # Shed load so facility == budget. The budget solve is the same
             # in both modes; they differ in what gives.
             it_allowed = cfg.facility.mw_budget / pue
-            gpu_allowed = it_allowed / (1.0 + of) - fixed_mw
+            gpu_allowed = it_allowed / (1.0 + of) - fixed_mw - spare_mw
             dyn_allowed_w = gpu_allowed * 1e6 / online - idle_w
             if clock_cap:
                 # Clock first, holding the offered work u0.
@@ -482,6 +543,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             idle_sum += idle_data_pct
             pue_sum += pue
             train_ticks += 1
+            if spare_on and gpus_offline > 0:
+                spare_shortfall_h += DT_H
         peak_facility = max(peak_facility, facility_mw)
 
         # Progress for the ops block: fraction of the arc to steady state.
@@ -552,6 +615,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             cost_usd_m=round(cost_usd / 1e6, 3),
             region_status=region_status,
             limiting_regions=limiting,
+            spares_free=free_spares() if spare_on else None,
+            gpus_in_repair=sum(count for _, count in repairs) if spare_on else None,
         ))
 
     summary = Summary(
@@ -568,5 +633,6 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         sdc_events=sdc_events if sdc_on else None,
         sdc_detected=sdc_detected if sdc_on else None,
         sdc_escaped=(sdc_escaped + len(sdc_pending)) if sdc_on else None,
+        spare_shortfall_h=spare_shortfall_h if spare_on else None,
     )
     return trace, log, summary

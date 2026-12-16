@@ -126,6 +126,91 @@
       ]
     },
     {
+      "hash": "#scenario=pause-storm",
+      "name": "fabric-scenario-pause-storm",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".watchdog-toggle",
+        ".scenario-picker"
+      ],
+      "text": [
+        "A lossless fabric that stops",
+        "1 / 9",
+        "links held by pause",
+        "0 / 12"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=pause-storm&phase=leafpause",
+      "name": "fabric-scenario-pause-storm-leafpause",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".paused-links"
+      ],
+      "text": [
+        "4 / 9",
+        "3 OF 12 LINKS PAUSED",
+        "leaf pausing upstream"
+      ]
+    },
+    {
+      "hash": "#scenario=pause-storm&phase=stopped",
+      "name": "fabric-scenario-pause-storm-stopped",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".paused-links"
+      ],
+      "text": [
+        "6 / 9",
+        "12 / 12",
+        "4 / 4",
+        "0 Tb/s",
+        "12 OF 12 LINKS PAUSED"
+      ]
+    },
+    {
+      "hash": "#scenario=pause-storm&phase=isolated",
+      "name": "fabric-scenario-pause-storm-isolated",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".isolated-port"
+      ],
+      "text": [
+        "8 / 9",
+        "PORT CUT OFF",
+        "2,886",
+        "one, on leaf 2"
+      ]
+    },
+    {
+      "hash": "#scenario=pause-storm&watchdog=off&step=5",
+      "name": "fabric-scenario-pause-storm-no-watchdog",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".paused-links"
+      ],
+      "text": [
+        "6 / 6",
+        "Stopped, and it stays stopped",
+        "0 Tb/s"
+      ],
+      "play": {
+        "click": ".watchdog-toggle input",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

@@ -1,4 +1,4 @@
-import type { ServerAnatomy, ServerRegion, RegionKind } from "../types";
+import type { IngestState, ServerAnatomy, ServerRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven block-map renderer: draws whatever regions the backend sends.
@@ -23,6 +23,7 @@ export function ServerView({
   camera: tourCamera,
   regionLook,
   failed,
+  flows,
 }: {
   anatomy: ServerAnatomy;
   active?: Set<string>;
@@ -37,6 +38,8 @@ export function ServerView({
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // Regions the trace says have failed: drawn with a dashed outline.
   failed?: Set<string>;
+  // The write path only: GB/s each way, drawn on the network blocks.
+  flows?: IngestState;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -164,6 +167,7 @@ export function ServerView({
         );
       })}
       {openPath(anatomy)}
+      {flows && wireArrows(anatomy, flows)}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         FRONT — the 24 drive bays, at the bottom
       </text>
@@ -202,6 +206,61 @@ function openPath(anatomy: ServerAnatomy) {
       <text x={anatomy.width / 2 + MARGIN} y={labelY + 0.7} textAnchor="middle" fill="#c9d4e3" fontSize={1.8}>
         ? drive-to-processor lanes: not drawn, the count does not close
       </text>
+    </g>
+  );
+}
+
+// Two arrows on each network block, one a direction: the outline is what the
+// direction can carry, the fill what it is carrying. The client network's
+// total is split evenly over its two cards; the replica network, when there is
+// one, is drawn on the other slots.
+function wireArrows(anatomy: ServerAnatomy, s: IngestState) {
+  const blocks: { id: string; inGbps: number; outGbps: number; can: number }[] = [
+    ...["nic-1", "nic-2"].map((id) => ({
+      id,
+      inGbps: s.wireInGbps / 2,
+      outGbps: s.wireOutGbps / 2,
+      can: s.wireCeilingGbps / 2,
+    })),
+  ];
+  if (s.replicaNetInGbps > 0 || s.replicaNetOutGbps > 0) {
+    blocks.push({
+      id: "pcie-slots",
+      inGbps: s.replicaNetInGbps,
+      outGbps: s.replicaNetOutGbps,
+      can: s.wireCeilingGbps,
+    });
+  }
+  const top = 6.4;
+  const height = 6;
+  const head = 1.4;
+  return (
+    <g pointerEvents="none">
+      {blocks.map((b) => {
+        const r = anatomy.regions.find((region) => region.id === b.id);
+        if (!r) return null;
+        const arrows: [string, number, boolean][] = [
+          ["in", b.inGbps, true],
+          ["out", b.outGbps, false],
+        ];
+        return arrows.map(([name, gbps, down], i) => {
+          const x = r.x + MARGIN + r.w * (i === 0 ? 0.14 : 0.6);
+          const y = MARGIN + top;
+          const length = height - head;
+          const filled = length * Math.min(1, gbps / b.can);
+          const tip = down ? y + height : y;
+          const base = down ? y + length : y + head;
+          return (
+            <g key={`${b.id}-${name}`}>
+              <rect x={x} y={down ? y : y + head} width={1.4} height={length} fill="none" stroke="#c9d4e3" strokeWidth={0.2} />
+              <rect x={x} y={down ? y : y + height - filled} width={1.4} height={filled} fill="#c9d4e3" />
+              <path d={`M ${x - 0.6} ${base} L ${x + 2} ${base} L ${x + 0.7} ${tip} Z`} fill={gbps > 0 ? "#c9d4e3" : "none"} stroke="#c9d4e3" strokeWidth={0.2} />
+              <text x={x + 2.4} y={y + 2.6} fill="#c9d4e3" fontSize={1.6}>{name}</text>
+              <text x={x + 2.4} y={y + 4.8} fill="#c9d4e3" fontSize={1.6}>{Math.round(gbps * 10) / 10}</text>
+            </g>
+          );
+        });
+      })}
     </g>
   );
 }

@@ -1,5 +1,5 @@
 import { getLevel } from "./level";
-import type { BuildRequest, CatalogCategory, Options, ServerAnatomy, TraceResponse, UseCase } from "./types";
+import type { BuildRequest, CatalogCategory, LeversResponse, Options, ServerAnatomy, TraceResponse, UseCase } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { TWIN } from "./twin";
@@ -30,6 +30,26 @@ export async function fetchTrace(build: BuildRequest | null): Promise<TraceRespo
       })
     : await apiFetch(url(TWIN.trace));
   if (!r.ok) throw new Error(`trace ${r.status}`);
+  return r.json();
+}
+
+// As with the trace: the untouched panel is a GET the static build has a
+// snapshot of, anything else is a POST the engine answers. `ua` null means the
+// walls alone, the server's default.
+export async function fetchLevers(
+  build: BuildRequest | null,
+  itWatts: number,
+  ua: number | null,
+): Promise<LeversResponse> {
+  const untouched = !build && itWatts === 500 && ua === null;
+  const r = untouched
+    ? await apiFetch(url("/levers"))
+    : await apiFetch(url("/levers"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...build, itWatts, ...(ua === null ? {} : { ua }) }),
+      });
+  if (!r.ok) throw new Error(`levers ${r.status}`);
   return r.json();
 }
 

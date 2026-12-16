@@ -80,6 +80,27 @@
       ]
     },
     {
+      "hash": "#scenario=wired-only&step=6",
+      "name": "wired-only",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".network-panel",
+        ".network-caption"
+      ],
+      "text": [
+        "Switch to the desktop: the network leaves and the call drops",
+        "network left with the hub",
+        "Network: none",
+        "Devices lost"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

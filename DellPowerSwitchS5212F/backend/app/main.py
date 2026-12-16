@@ -10,9 +10,21 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, PAIR_INTRO, PAIR_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import DEFAULT_VLT_LINK_PORTS, arithmetic, simulate
+from .engine import (
+    BURST_MS,
+    arithmetic,
+    buffer_response,
+    DEFAULT_VLT_LINK_PORTS,
+    simulate,
+)
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, FabricAnatomy, FabricResponse, UseCase
+from .models import (
+    BufferResponse,
+    CatalogCategory,
+    FabricAnatomy,
+    FabricResponse,
+    UseCase,
+)
 from .tour import TOUR_RESPONSE
 from .viz import VIZ
 from .usecases import USE_CASES
@@ -45,6 +57,16 @@ def get_pair(
         ),
         level,
     )
+
+
+@app.get("/api/buffer", response_model=BufferResponse)
+def get_buffer(
+    level: int = Level,
+    burst_ms: float = Query(BURST_MS, ge=0, le=1000),
+) -> BufferResponse:
+    """One burst of ``burst_ms`` into one port of one switch, for every mix
+    of senders the switch has ports for."""
+    return leveled(buffer_response(burst_ms), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

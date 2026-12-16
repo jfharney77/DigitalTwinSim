@@ -99,6 +99,18 @@ rack), `DellIR7000/` and `PhysicsCDU/` (the rack loop this node plugs into),
 `DellIDRAC/` (the BMC lineage), and `DellProMaxPlus/` (capacity deciding
 which models fit, at laptop scale).
 
+- NVIDIA Fabric Manager user guide (read through a summary, 2026-12-12: H100/H200 partitions of 8, 4 and 2 GPUs keep all 18 NVLinks per GPU) — https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/index.html
+
+## Sharing the node between jobs
+
+The power-on page's "Jobs sharing the node" picker (8, 4+4, 4+2+2, 2+2+2+2)
+tints each job's links. A job of k GPUs owns only the links among its members,
+k - 1 per GPU: 460.8 GB/s in a job of four, 153.6 in a job of two, both
+directions added. The XE9680's switched board keeps each GPU's full port
+(a different GPU and vendor, so the panel compares shares). Assumed, not read:
+no traffic is relayed through a GPU outside the job, and no other lane
+allocation is set for partitions. This is bandwidth on offer, not job speed.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and for the Instinct MI355X and MI300X accelerators. It holds no openly licensed photograph of this server, and no candidate for the accelerator could be confirmed, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

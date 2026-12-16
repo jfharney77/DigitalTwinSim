@@ -226,3 +226,27 @@ class UseCase(CamelModel):
     outcomes: list[Stat] = Field(default_factory=list)
     # The build the trace page opens for this use case, as option values.
     build: dict[str, str] | None = None
+
+
+class UpgradeRow(CamelModel):
+    config: int
+    risers: str
+    kept: list[str]
+    added: list[str]
+    discarded: list[str]
+    dw_max: int
+    a2_max: int
+    rear: bool
+
+
+class UpgradeResponse(CamelModel):
+    """One riser configuration compared with every two-processor one."""
+
+    from_config: int
+    from_risers: str
+    dimm_sockets_added: int
+    intro: str
+    caveats: list[str]
+    rows: list[UpgradeRow]
+    source: str
+    url: str

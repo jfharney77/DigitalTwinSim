@@ -66,7 +66,16 @@ export type FabricPhase =
   | "collective"
   | "sharp"
   | "burst"
-  | "steady";
+  | "steady"
+  // The manager-lost scenarios (backend models.ScenarioPhase).
+  | "sm-lost"
+  | "link-down"
+  | "local-repair"
+  | "port-waiting"
+  | "takeover"
+  | "sweep"
+  | "repaired"
+  | "stalled";
 
 // One drawn link's entry in the credit ledger (backend models.LinkState).
 // Illustrative values: the legend under the map says so.
@@ -93,6 +102,20 @@ export interface FabricState {
   cycleCost: number;
   // Empty before the credits phase; absent on a response from an older backend.
   linkStates?: LinkState[];
+  // Present on a failure scenario's steps only (backend models.ScenarioState).
+  managerUp?: boolean;
+  standbyUp?: boolean;
+  deadLinks?: string[]; // "upstream>downstream" region ids
+  flowsStranded?: number;
+  flowsDetoured?: number;
+  inactivePorts?: string[];
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+  hasStandby: boolean;
 }
 
 export interface FabricResponse {

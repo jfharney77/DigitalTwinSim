@@ -30,6 +30,11 @@ def main() -> None:
     print(f"post-limit hours at 250 nits {r.post_limit_hours}; compensation cost {r.compensation_cost}")
     print(f"5 °C warmer life x{r.warm_life_factor}; two-stack tandem x{r.tandem_factor}")
     print(f"D* = {aging.d_limit():.5f}, D_v = {aging.d_visible():.5f}, tau_ref = {aging.tau_ref():,.0f} h")
+    q = r.power_strip
+    print()
+    print("Power cut after each session (compensation never runs)")
+    print(f"visible {q.months_to_visible} months, with pixel shift {q.months_to_visible_with_shift} months; "
+          f"sooner x{q.sooner_ratio} and x{q.sooner_ratio_with_shift}, at least x{q.sooner_ratio_min} across the sweep")
     print()
     print("Sweep (one estimate at a time, others at default)")
     for s in r.sweep:

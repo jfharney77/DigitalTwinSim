@@ -146,7 +146,8 @@
     "howRead": "opened",
     "dateAccessed": "2026-11-27",
     "supports": [
-      "Raw page text. 144 Neoverse V2 cores as 2 x 72; 240/480/960 GB; \"Up to 1024 GB/s for 240GB, 480GB\" and \"Up to 768 GB/s for 960GB\"; \"up to 500 GB/s in only about 16W, approximately one fifth the power of conventional DDR5 memory\"; \"requiring only 500W for the CPU and memory\"; L3 114 MB (C1) and 228 MB (Superchip); NVLink-C2C up to 900 GB/s; up to 8x PCIe Gen 5 x16; C1 configurable 140W to 250W; \"2x the performance per watt\" against leading servers"
+      "Raw page text. 144 Neoverse V2 cores as 2 x 72; 240/480/960 GB; \"Up to 1024 GB/s for 240GB, 480GB\" and \"Up to 768 GB/s for 960GB\"; \"up to 500 GB/s in only about 16W, approximately one fifth the power of conventional DDR5 memory\"; \"requiring only 500W for the CPU and memory\"; L3 114 MB (C1) and 228 MB (Superchip); NVLink-C2C up to 900 GB/s; up to 8x PCIe Gen 5 x16; C1 configurable 140W to 250W; \"2x the performance per watt\" against leading servers",
+      "Re-read 2026-12-12 for TI-126 (raw page text): Superchip options 240, 480 and 960 GB; up to 1,024 GB/s for 240 and 480 GB, up to 768 GB/s for 960 GB. Used by backend/app/capacity.py"
     ],
     "citedIn": [
       "README.md",

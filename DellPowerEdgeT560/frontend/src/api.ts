@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   DayResponse,
+  HeatResponse,
   ListenerResponse,
   RoomId,
   TowerAnatomy,
@@ -61,5 +62,13 @@ export async function fetchListener(
     `${BASE}/listener?distance_m=${distance}&room=${room}&towers=${towers}`,
   );
   if (!r.ok) throw new Error(`listener ${r.status}`);
+  return r.json();
+}
+
+// TI-119. ua comes from the slider's fixed list (src/heatPlot.ts), which
+// frontend/static.json repeats.
+export async function fetchRoomHeat(ua: number): Promise<HeatResponse> {
+  const r = await apiFetch(`${url("/room")}&ua=${ua}`);
+  if (!r.ok) throw new Error(`room ${r.status}`);
   return r.json();
 }

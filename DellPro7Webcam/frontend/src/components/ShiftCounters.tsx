@@ -64,7 +64,7 @@ export function ShiftCounters({
         <span className="hero">{state ? state.snr.toFixed(1) : "—"}</span>
       </div>
       <div className="stat">
-        <span>exposure at the frame time</span>
+        <span>{state?.antiFlicker ? "exposure at its cap" : "exposure at the frame time"}</span>
         <span className="hero">{state ? (state.frameTimeLimited ? "yes" : "no") : "—"}</span>
       </div>
       <div className="stat">
@@ -85,6 +85,22 @@ export function ShiftCounters({
         <span>gain</span>
         <span>{state ? `${state.gainDb.toFixed(1)} dB` : "—"}</span>
       </div>
+      {state?.antiFlicker && (
+        <>
+          <div className="stat">
+            <span>anti-flicker {state.antiFlicker} Hz</span>
+            <span>
+              {state.banding
+                ? "banding cannot be avoided"
+                : `whole ${state.flickerPeriodMs?.toFixed(2)} ms periods`}
+            </span>
+          </div>
+          <div className="stat">
+            <span>SNR with it off</span>
+            <span>{state.snrFlickerOff?.toFixed(1)}</span>
+          </div>
+        </>
+      )}
       {state && (
         <div className="mini runtime-sum">
           {state.electrons.toFixed(0)} e- signal · shot noise {state.shotNoiseE.toFixed(1)} e- · read noise{" "}

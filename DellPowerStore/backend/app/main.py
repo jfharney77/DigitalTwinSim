@@ -20,9 +20,16 @@ from .models import (
     ChassisAnatomy,
     FailoverResponse,
     PowerOnResponse,
+    ResiliencyResponse,
     ScenarioInfo,
     UseCase,
     WriteBurstResponse,
+)
+from .resiliency import (
+    DEFAULT_DRIVES,
+    DEFAULT_TOLERANCE,
+    IllegalChoice,
+    resiliency,
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -98,6 +105,23 @@ def get_writeburst(
     closed-form model (``app/writeburst.py``); it reads no trace and changes
     none."""
     return leveled(simulate_burst(rate, length), level)
+
+
+@app.get("/api/resiliency", response_model=ResiliencyResponse)
+def get_resiliency(
+    level: int = Level,
+    drives: int = DEFAULT_DRIVES,
+    tolerance: int = DEFAULT_TOLERANCE,
+) -> ResiliencyResponse:
+    """The drive failure tolerance planner (``app/resiliency.py``): the stripe
+    for ``drives`` drives at ``tolerance`` failures, and the table for every
+    drive count. A combination the appliance cannot take is a 422 whose detail
+    names the rule."""
+    try:
+        answer = resiliency(drives, tolerance)
+    except IllegalChoice as refusal:
+        raise HTTPException(status_code=422, detail=str(refusal)) from None
+    return leveled(answer, level)
 
 
 @app.get("/api/tour", response_model=TourResponse)

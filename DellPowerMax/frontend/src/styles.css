@@ -730,3 +730,25 @@ select:hover {
 .sps-table th {
   font-weight: 500;
 }
+
+/* SRDF/Metro failure panel (MetroPanel.tsx) */
+.metro-panel h3 { margin: 18px 0 8px; }
+.metro-panel > h3:first-child { margin-top: 0; }
+.metro-panel .uc-tabs { margin-bottom: 8px; }
+.metro-drawing { display: block; width: 100%; max-width: 640px; height: auto; margin: 8px auto; }
+.metro-drawing text { font-size: 15px; fill: var(--dell-text); }
+.metro-drawing .metro-strong { font-weight: 600; }
+.metro-site { fill: var(--dell-surface); stroke: var(--dell-border); }
+.metro-witness-site { stroke-dasharray: 6 4; }
+.metro-array { stroke-width: 2.5; fill-opacity: 0.14; }
+.metro-serving { fill: #2e9e52; stroke: #2e9e52; }
+.metro-stopped { fill: #d18a00; stroke: #d18a00; }
+.metro-destroyed { fill: var(--dell-muted); stroke: var(--dell-muted); }
+.metro-wire { stroke: var(--dell-blue); stroke-width: 3; fill: none; }
+.metro-wire-down { stroke: var(--dell-muted); stroke-dasharray: 5 6; }
+.metro-cross { stroke: var(--dell-error); stroke-width: 4; stroke-linecap: round; fill: none; opacity: 0.45; }
+.metro-hero { display: flex; align-items: baseline; gap: 10px; margin: 8px 0; }
+.metro-hero-value { font-size: 2rem; font-weight: 600; }
+.metro-service-stopped { color: var(--dell-error); font-weight: 600; }
+.metro-chosen { outline: 2px solid var(--dell-blue); outline-offset: -2px; }
+.metro-outcomes, .metro-counterfactual { width: 100%; }

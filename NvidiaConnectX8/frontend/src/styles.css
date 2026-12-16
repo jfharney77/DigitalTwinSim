@@ -686,3 +686,21 @@ select:hover {
 .regcache-table th:first-child {
   text-align: left;
 }
+
+/* The PCIe path panel; it shares the registration cache panel's layout. */
+.pcie-path ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.pcie-path li.limiting {
+  font-weight: 700;
+}
+.pcie-path .pcie-result {
+  font-size: 14px;
+}
+.pcie-path .regcache-controls {
+  margin: 8px 0;
+}

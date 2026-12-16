@@ -106,7 +106,7 @@ def test_every_listed_scenario_plays_and_an_unknown_one_is_a_404():
     client = TestClient(api)
     listed = client.get("/api/scenarios").json()
     assert [s["id"] for s in listed] == list(SCENARIOS)
-    assert len(listed) == 3 * 4 * 3
+    assert len(listed) == 3 * 4 * 3 * 2
     default = client.get("/api/pack").json()
     assert default == client.get(f"/api/pack?scenario={DEFAULT_SCENARIO_ID}").json()
     for s in listed:

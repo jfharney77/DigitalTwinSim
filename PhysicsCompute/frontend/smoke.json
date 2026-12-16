@@ -116,7 +116,8 @@
         ".scenario-question"
       ],
       "text": [
-        "Air vs liquid"
+        "Air vs liquid",
+        "Every tray is fed the same supply water"
       ],
       "play": {
         "click": "button:text-is('Pause')",

@@ -61,6 +61,26 @@
       }
     },
     {
+      "hash": "#challenge",
+      "name": "challenge",
+      "svg": true,
+      "visible": [
+        ".challenge-panel",
+        ".ch-designs"
+      ],
+      "text": [
+        "What the twin cannot confirm",
+        "No exploit is known or claimed",
+        "false pass",
+        "Measured below the OS"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=10",
       "name": "step-10",
       "svg": true,

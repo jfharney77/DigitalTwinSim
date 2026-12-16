@@ -70,6 +70,8 @@ export type FabricPhase =
   | "pod"
   | "io2"
   | "unitfail"
+  | "hostdown"
+  | "zonefix"
   | "failover"
   | "steady";
 
@@ -97,6 +99,25 @@ export interface FabricState {
   hostsWithoutAPathOneSwitch: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Failure scenarios only (backend/app/scenarios.py).
+  zonesConfiguredA?: number;
+  zonesConfiguredB?: number;
+  pathChecks?: PathCheck[];
+}
+
+export type PathStatus = "path" | "switch-down" | "none";
+
+export interface PathCheck {
+  host: string;
+  fabricA: PathStatus;
+  fabricB: PathStatus;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+  hostsWithoutAPathAtUnitFailure: number;
 }
 
 export interface PortAssignment {

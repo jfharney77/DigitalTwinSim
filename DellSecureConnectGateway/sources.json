@@ -1,5 +1,20 @@
 [
  {
+  "url": "https://developer.dell.com/apis/2978/versions/5.xx/docs/1Eventing.md",
+  "label": "Dell: iDRAC Redfish API, Alerts (delivery retry attempts and interval)",
+  "publisher": "developer.dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "iDRAC retries a failed Redfish event delivery",
+   "DeliveryRetryAttempts default 3, range 0 to 5",
+   "DeliveryRetryIntervalInSeconds default 30, range 5 to 60"
+  ],
+  "citedIn": [
+   "backend/app/restart.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/community/en/conversations/secure-connect-gateway/remote-access-through-the-secure-connect-gateway/647fa33bf4ccf8a8de90c5de",
   "label": "Dell Community — Remote access through the Secure Connect Gateway (Policy Manager is not required for remote access to work)",
   "publisher": "dell.com",
@@ -8,6 +23,20 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/contents/en-ec/videos/videoplayer/support-cases-and-telemetry-collections-in-secure-connect-gateway/6281589623001",
+  "label": "Dell: Support cases and telemetry collections in Secure Connect Gateway (video page)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "periodic collections on a preconfigured day every month",
+   "analysing a collection can create a support case, depending on the service contract"
+  ],
+  "citedIn": [
+   "backend/app/restart.py"
   ]
  },
  {

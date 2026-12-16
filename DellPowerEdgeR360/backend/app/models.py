@@ -209,6 +209,62 @@ class BuildRequest(CamelModel):
     slopes: str = "manual"
 
 
+class LeversRequest(BuildRequest):
+    """The body of ``POST /api/levers``: a build and the two sliders."""
+
+    it_watts: float = Field(500, ge=100, le=500)
+    ua: float = Field(15, ge=15, le=120)
+
+
+class LeverRow(CamelModel):
+    """One lever's answer: when the closet crosses the ceiling."""
+
+    id: str          # as-built | swap | shed | ventilate | both
+    label: str
+    class_id: str
+    limit_c: float
+    it_watts: float
+    ua_w_per_k: float
+    hours: float | None   # None: never crossed
+
+
+class LeverHold(CamelModel):
+    """What it takes never to cross a ceiling."""
+
+    class_id: str
+    limit_c: float
+    ua_w_per_k: float | None
+    airflow_l_per_s: float | None
+    airflow_cfm: float | None
+    message: str
+
+
+class LeverCurve(CamelModel):
+    hours: list[float]
+    as_built_c: list[float]
+    yours_c: list[float]
+
+
+class LeversResponse(CamelModel):
+    refused: bool
+    it_watts: float
+    ua_w_per_k: float
+    walls_ua_w_per_k: float
+    building_c: float
+    rows: list[LeverRow]
+    holds: list[LeverHold]
+    best_ids: list[str]
+    swaps: list[str] = Field(default_factory=list)
+    match_ua_w_per_k: float | None = None
+    match_airflow_l_per_s: float | None = None
+    curve: LeverCurve | None = None
+    lead: str
+    building_note: str
+    security_note: str
+    node_note: str
+    estimate_note: str
+
+
 class Choice(CamelModel):
     id: str
     label: str

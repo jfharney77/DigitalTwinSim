@@ -5,6 +5,7 @@ import { fetchAnatomy, fetchOptions, fetchTour, fetchTrace } from "./api";
 import { AnatomyPage } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { RoomPage } from "./components/RoomPage";
 import { ServerView } from "./components/ServerView";
 import { BuildControls } from "./components/BuildControls";
 import { FindingsCard, VerdictPanel } from "./components/VerdictPanel";
@@ -16,10 +17,11 @@ import type { Build, BuildRequest, Options, ServerAnatomy, TraceState } from "./
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "trace" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "trace" | "room" | "anatomy" | "components" | "usecases" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
+  if (h.startsWith("#room")) return "room";
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
@@ -29,6 +31,7 @@ function pageFromHash(): Page {
 
 const PAGE_HASH: Record<Page, string> = {
   trace: "",
+  room: "room",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -59,7 +62,7 @@ export function App() {
   useEffect(() => {
     const want = PAGE_HASH[page];
     const h = window.location.hash;
-    const onPage = want ? h.startsWith(`#${want}`) : !/^#(anatomy|components|usecases|tour)/.test(h);
+    const onPage = want ? h.startsWith(`#${want}`) : !/^#(room|anatomy|components|usecases|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -231,6 +234,9 @@ export function App() {
           <button className={page === "trace" ? "active" : ""} onClick={() => setPage("trace")}>
             {TWIN.tracePage}
           </button>
+          <button className={page === "room" ? "active" : ""} onClick={() => setPage("room")}>
+            Your room
+          </button>
           <button className={page === "anatomy" ? "active" : ""} onClick={() => setPage("anatomy")}>
             Inside the server
           </button>
@@ -249,6 +255,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "room" && <RoomPage level={level} />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}

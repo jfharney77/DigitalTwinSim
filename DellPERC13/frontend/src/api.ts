@@ -1,6 +1,7 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  ScenarioInfo,
   WriteResponse,
   ControllerAnatomy,
   UseCase,
@@ -23,9 +24,18 @@ export async function fetchAnatomy(): Promise<ControllerAnatomy> {
   return r.json();
 }
 
-export async function fetchWrite(): Promise<WriteResponse> {
-  const r = await apiFetch(url("/write"));
+// No scenario means the default trace; a scenario id is one GET /api/scenarios
+// listed.
+export async function fetchWrite(scenario: string | null = null): Promise<WriteResponse> {
+  const extra = scenario ? `&scenario=${encodeURIComponent(scenario)}` : "";
+  const r = await apiFetch(url("/write") + extra);
   if (!r.ok) throw new Error(`write ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

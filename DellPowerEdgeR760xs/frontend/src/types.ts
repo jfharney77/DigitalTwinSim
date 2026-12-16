@@ -78,6 +78,11 @@ export interface Change {
   label: string;
   build: BuildRequest;
   limitC: number | null;
+  cageSwap: boolean;
+  baysBefore: number;
+  baysAfter: number;
+  losesThreeFive: boolean;
+  cost: string;
 }
 
 export interface RoomVerdict {
@@ -97,6 +102,8 @@ export interface RoomVerdict {
   changes: Change[];
   bestChange: string;
   bestChangeC: number | null;
+  bestChangeCost: string;
+  drivesOnlyFixC: number | null;
 }
 
 export interface RoomState {

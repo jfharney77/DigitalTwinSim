@@ -566,6 +566,72 @@ GUIDED_SCENARIOS += [
     ),
 ]
 
+# --- Two PDUs (TI-046) --------------------------------------------------------
+
+#: 1,127 W a server: 2,254 W a PDU is 10.0 A, 62.5% of 16 A, and the survivor
+#: carries exactly 20.0 A, 125%.
+SECOND_FEED_W = 1127
+
+SECOND_FEED = RackConfig(
+    loads=_loads(*((f"GPU {i}", SECOND_FEED_W, "A") for i in range(1, 5))),
+    breaker_amps=16, ups_chemistry="lithium", ups_nameplate_wh=2000,
+    ups_age_years=1, second_feed=True,
+)
+
+GUIDED_SCENARIOS += [
+    GuidedScenario(
+        id="the-second-feed-is-not-spare",
+        title="The second feed is not spare",
+        narration=[
+            L(
+                novice=(
+                    "This rack has two power strips, called PDU A and PDU B, "
+                    "and each of the four GPU servers has a power cord in "
+                    "both. While both work, each strip carries half: its "
+                    "breaker (the safety switch) sits at 62%, well under the "
+                    "80% planning rule, and everything looks healthy. One "
+                    "minute in, PDU B loses its power. Nothing goes off: the "
+                    "servers take everything from PDU A instead. But PDU A "
+                    "now carries both halves, 125% of what its breaker is "
+                    "rated for. A breaker tolerates that for a while. About "
+                    "107 seconds later it opens, and all four servers are "
+                    "dark although they had two cords each. The number to "
+                    "watch before anything fails is the pale part of each "
+                    "bar: what that feed would carry if the other one died "
+                    "now. To survive losing either strip, each may be loaded "
+                    "to only 40%."
+                ),
+                standard=(
+                    "Four dual-corded 1,127 W servers on phase A, split "
+                    "across PDU A and PDU B: 2,254 W each, 62.5% of a 16 A "
+                    "breaker. failoverPct already reads 125% on both. At "
+                    "t=60 PDU B loses its supply, PDU A takes 4,508 W, and "
+                    "the I²t curve accumulates 1.25² − 1 = 0.5625 a second: "
+                    "it reaches 60 on the 107th second (t=166) and the rack's "
+                    "second path is gone too. The 80% rule with two feeds is "
+                    "40% per feed. The UPS backs PDU A only, so a utility "
+                    "failure here would do the same to PDU B and hand the "
+                    "battery the whole load."
+                ),
+                expert=(
+                    "4×1,127 W 2-cord on phase A, two 16 A PDUs: 62.5% each, "
+                    "failover 125%. fail-feed B at t=60; I²t 0.5625/s → trip "
+                    "at t=166, both paths dead. Plan ≤40%/feed."
+                ),
+            ),
+        ],
+        question=(
+            "Open Plan the moves. Keeping every server on its phase, how many "
+            "must leave the rack? Why can re-plugging two of them to other "
+            "phases save all four?"
+        ),
+        scenario=Scenario(
+            config=SECOND_FEED, environment=Environment(), duration_s=300,
+            events=[SimEvent(at_s=60, action="fail-feed", feed="B")],
+        ),
+    ),
+]
+
 # --- Explain-mode entries -------------------------------------------------------
 
 EXPLAINS = [
@@ -799,6 +865,41 @@ EXPLAINS = [
                 "Two-body release: θ(t) = x² − (ax²−θ₁₀)e^(−t/τ₁) − "
                 "((1−a)x²−θ₂₀)e^(−t/τ₂); a 0.4, τ 40/1,200 s, k 1.3. Trips "
                 "on RMS², remembers preload."
+            ),
+        ),
+    ),
+    Explain(
+        id="failover",
+        title="Failover load",
+        equation="failover % = (dual-corded W + own single-corded W) ÷ (V × PF × I_rated) × 100",
+        inputs=["both PDUs' phase watts", "phase voltage", "power factor",
+                "breaker rating"],
+        explanation=L(
+            novice=(
+                "With two power strips and two cords per server, each strip "
+                "carries half while both work. If one strip dies, the other "
+                "takes everything at that same instant. So the number that "
+                "matters is not what a strip carries today but what it would "
+                "carry alone: the pale part of the bar. If that passes 80% "
+                "of the breaker, the second cord is not protecting you. A "
+                "server with only one cord gets no help at all; it goes dark "
+                "with its strip. The twin assumes two cords share the load "
+                "half and half; a server set to hot spare, with one supply "
+                "resting, would not."
+            ),
+            standard=(
+                "For each PDU and phase: every dual-corded load in full plus "
+                "that PDU's single-corded loads, against one breaker. It is "
+                "what the phase carries the instant the other PDU dies. "
+                "Healthy operation shows half the dual-corded load, so the "
+                "80% continuous-load rule becomes 40% per PDU. Even sharing "
+                "assumes hot spare is off on the servers' supplies; the UPS "
+                "backs PDU A only."
+            ),
+            expert=(
+                "I_surv = (ΣP₂ + ΣP₁,own)/(V·PF); want ≤0.8·I_r, i.e. ≤40% "
+                "per PDU when all 2-cord. 1+1 sharing assumed (hot spare "
+                "off)."
             ),
         ),
     ),

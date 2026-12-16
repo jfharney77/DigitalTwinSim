@@ -40,7 +40,18 @@ from .engine import (
     SW_CAP_WATTS,
 )
 from .leveling import L
-from .models import Population, ServerAnatomy, ServerRegion, SourceLink, Stat, ZoneBox
+from .models import (
+    JobPlacement,
+    Population,
+    PopulationWiring,
+    ServerAnatomy,
+    ServerRegion,
+    SourceLink,
+    Stat,
+    Wiring,
+    ZoneBox,
+)
+from .topology import JOB_SIZES, dell_order, pair_counts, place_job, processor_of
 
 WIDTH = 100.0
 HEIGHT = 64.0
@@ -183,7 +194,7 @@ def _cage(population: str) -> list[ServerRegion]:
         ServerRegion(
             id=f"slot-{n}", kind="gpu", label=f"Slot {n}",
             x=_slot_x(n), y=_CAGE_Y, w=width, h=_CAGE_H,
-            description=desc,
+            description=desc, processor=processor_of(n),
         )
         for n in spec.slots
     ]
@@ -411,11 +422,11 @@ _SHARED = [
         x=0, y=20, w=7, h=20, description=_DIMM_DESC,
     ),
     ServerRegion(
-        id="cpu-0", kind="compute", label="CPU 0",
+        id="cpu-0", kind="compute", label="CPU 0", processor=0,
         x=8, y=20, w=6.5, h=20, description=_CPU_DESC,
     ),
     ServerRegion(
-        id="cpu-1", kind="compute", label="CPU 1",
+        id="cpu-1", kind="compute", label="CPU 1", processor=1,
         x=15.5, y=20, w=6.5, h=20, description=_CPU_DESC,
     ),
     ServerRegion(
@@ -462,7 +473,7 @@ _SHARED = [
         x=15.5, y=52, w=14.5, h=12, description=_CPU_PSU_DESC,
     ),
     ServerRegion(
-        id="boss-n1", kind="storage", label="BOSS-N1",
+        id="boss-n1", kind="storage", label="BOSS-N1", processor=processor_of(41),
         x=34, y=4, w=10, h=7,
         description=L(
             standard=(
@@ -522,11 +533,11 @@ _SHARED = [
         ),
     ),
     ServerRegion(
-        id="pcie-6-9", kind="network", label="PCIe slots 9 · 8 · 7 · 6",
+        id="pcie-6-9", kind="network", label="PCIe slots 9 · 8 · 7 · 6", processor=processor_of(9),
         x=34, y=41.5, w=26, h=9, description=_PCIE_DESC,
     ),
     ServerRegion(
-        id="ocp", kind="network", label="OCP 3.0",
+        id="ocp", kind="network", label="OCP 3.0", processor=processor_of(5),
         x=61, y=41.5, w=12, h=9,
         description=L(
             standard=(
@@ -544,7 +555,7 @@ _SHARED = [
         ),
     ),
     ServerRegion(
-        id="pcie-1-4", kind="network", label="PCIe slots 4 · 3 · 2 · 1",
+        id="pcie-1-4", kind="network", label="PCIe slots 4 · 3 · 2 · 1", processor=processor_of(4),
         x=74, y=41.5, w=26, h=9, description=_PCIE_DESC,
     ),
     *[
@@ -600,6 +611,87 @@ OVERVIEW = L(
 )
 
 
+# --- wiring: which cards are neighbours ---------------------------------------
+
+_WIRING_CAPTION = L(
+    standard=(
+        "Each slot is wired to one of the two processors: GPU slots 21 to 28 "
+        "and rear slots 6 to 9 to processor 0, GPU slots 29 to 36 and rear "
+        "slots 1 to 4 to processor 1. A pair of cards counted as crossing is "
+        "attached to different processors, so what one sends the other goes "
+        "over the link between the two. The counts say where cards are "
+        "attached; they are not measured paths."
+    ),
+    novice=(
+        "The server has two processors, and every card slot is wired to just "
+        "one of them. Two cards on the same processor are neighbours. Two "
+        "cards attached to different processors have to reach each other "
+        "through the link that joins the processors, which is a longer way "
+        "round. That matters when one AI model is split across several cards, "
+        "because the cards then talk to each other all the time. The map "
+        "shows where each card is wired. It does not measure how fast any "
+        "route is."
+    ),
+    expert=(
+        "Slots 21 to 28 and 6 to 9 on processor 0; 29 to 36 and 1 to 4 on "
+        "processor 1. A crossing pair is attached to different processors. "
+        "Counts of attachment, not measured paths."
+    ),
+)
+
+_WIRING_UNKNOWN = L(
+    standard=(
+        "Not drawn: PCIe switches and NVLink bridges. Dell's manual shows "
+        "cable connectors for four PCIe switches, but the twin has read no "
+        "Dell table saying which slot sits behind which, so two cards on one "
+        "processor may or may not be able to talk without it. The manual "
+        "lists four-way and two-way bridges for some cards; how bridged "
+        "cards communicate is not modelled."
+    ),
+    novice=(
+        "Two things are left off the map on purpose. First, Dell's manual "
+        "shows that the server contains four PCIe switches, parts that can "
+        "pass data between cards, but the twin has not found Dell saying "
+        "which card slot connects to which switch. Second, some cards can be "
+        "joined directly to each other by a small connector called an NVLink "
+        "bridge. The twin draws neither, because it would have to guess."
+    ),
+    expert=(
+        "No switch or bridge topology drawn. Four PCIe switches appear in the "
+        "manual's connector figure; no Dell slot-to-switch map read. Bridge "
+        "data paths not modelled."
+    ),
+)
+
+
+def _population_wiring(population: str) -> PopulationWiring:
+    same, cross = pair_counts(POPULATIONS[population].slots)
+    jobs = []
+    for cards in JOB_SIZES:
+        placed, ordered = place_job(population, cards), dell_order(population, cards)
+        jobs.append(
+            JobPlacement(
+                cards=cards,
+                slots=list(placed),
+                same_pairs=pair_counts(placed)[0],
+                cross_pairs=pair_counts(placed)[1],
+                dell_slots=list(ordered),
+                dell_same_pairs=pair_counts(ordered)[0],
+                dell_cross_pairs=pair_counts(ordered)[1],
+            )
+        )
+    return PopulationWiring(
+        population=population, same_pairs=same, cross_pairs=cross, jobs=jobs
+    )
+
+
+WIRING = Wiring(
+    caption=_WIRING_CAPTION,
+    unknown=_WIRING_UNKNOWN,
+    populations=[_population_wiring(p) for p in ("dw", "sw")],
+)
+
+
 def _regions(population: str) -> list[ServerRegion]:
     return [*_SHARED, *_cage(population)]
 
@@ -617,6 +709,7 @@ ANATOMY = ServerAnatomy(
     regions=_regions("dw"),
     zones=ZONES,
     populations=POPULATION_LIST,
+    wiring=WIRING,
     stats=[
         Stat(label="Form factor", value="4U rack server, air cooled"),
         Stat(label="Processors", value="2 × Intel Xeon 6, up to 86 cores each"),

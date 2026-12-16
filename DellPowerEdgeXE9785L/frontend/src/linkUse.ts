@@ -1,7 +1,7 @@
 // What a traffic pattern draws on the mesh: the visible stretch of a link
 // between two blocks, where its arrowheads sit, and the caption under the map.
 // Pure, so it is tested under Node (test/linkUse.test.ts).
-import type { TrafficPattern } from "./types";
+import type { TenantSplit, TrafficPattern } from "./types";
 
 export interface Box {
   x: number;
@@ -62,5 +62,24 @@ export function patternCaption(
   return (
     `${pattern.label}: ${pattern.linksUsed} of ${meshLinks} links, ${who} sends on ` +
     `${sends} of ${perGpu} (${gbps(pattern.gpuEgressGbps)} of ${gbps(gpuFabricGbps / 2)} GB/s each way).`
+  );
+}
+
+// One colour per job, in job order. The map's background is dark in both
+// themes, so these are fixed; the table under the map names each job's GPUs.
+export const JOB_COLOURS = ["#4cc2ff", "#ffb454", "#7ee08a", "#e48bf0"];
+
+// Which job (by index) owns each link: the job holding both its ends. A link
+// that crosses jobs is absent.
+export function linkJobs(
+  split: TenantSplit,
+  links: { id: string; a: string; b: string }[],
+): Map<string, number> {
+  const jobOf = new Map(split.jobs.flatMap((job, i) => job.gpus.map((g) => [g, i] as const)));
+  return new Map(
+    links.flatMap((l) => {
+      const job = jobOf.get(l.a);
+      return job !== undefined && job === jobOf.get(l.b) ? [[l.id, job] as const] : [];
+    }),
   );
 }

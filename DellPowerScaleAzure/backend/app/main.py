@@ -11,8 +11,24 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import ARITHMETIC, simulate
+from .failback import (
+    DEFAULT_DAYS,
+    EGRESS_USD_PER_GB,
+    MAX_DAYS,
+    SCENARIO_IDS,
+    intro,
+    scenario_infos,
+    simulate_failover,
+)
 from .leveling import L, leveled, leveled_all
-from .models import CatalogCategory, ClusterAnatomy, ExtendResponse, UseCase
+from .models import (
+    CatalogCategory,
+    ClusterAnatomy,
+    ExtendResponse,
+    FailoverResponse,
+    ScenarioInfo,
+    UseCase,
+)
 from .schedule import (
     BURST_TB,
     BUSINESS_HOURS,
@@ -27,7 +43,7 @@ from .schedule import (
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .viz import FAILOVER_VIZ, VIZ
 
 app = make_app(
     title="Dell PowerScale for Microsoft Azure",
@@ -40,10 +56,38 @@ def get_anatomy(level: int = Level) -> ClusterAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/extend", response_model=ExtendResponse)
-def get_extend(level: int = Level) -> ExtendResponse:
+@app.get("/api/extend", response_model=ExtendResponse | FailoverResponse)
+def get_extend(
+    level: int = Level,
+    scenario: str | None = None,
+    days: int = Query(DEFAULT_DAYS, ge=1, le=MAX_DAYS),
+) -> ExtendResponse | FailoverResponse:
+    """The extension trace. ``?scenario=<id>`` (ids from ``/api/scenarios``)
+    plays a failover and failback instead, with ``days`` of work in Azure."""
+    if scenario is not None:
+        if scenario not in SCENARIO_IDS:
+            raise HTTPException(404, f"unknown scenario {scenario!r}; see /api/scenarios")
+        trace = simulate_failover(scenario, days)
+        return leveled(
+            FailoverResponse(
+                scenario=scenario,
+                days=days,
+                egress_usd_per_gb=EGRESS_USD_PER_GB,
+                intro=intro(scenario),
+                trace=trace,
+                arithmetic=ARITHMETIC,
+                viz=FAILOVER_VIZ,
+            ),
+            level,
+        )
     arithmetic = ARITHMETIC.model_copy(update={"schedule_rows": rows()})
     return leveled(ExtendResponse(viz=VIZ, trace=simulate(), arithmetic=arithmetic), level)
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The two ways of losing the data centre."""
+    return leveled_all(scenario_infos(), level)
 
 
 SCHEDULE_NOTE = L(

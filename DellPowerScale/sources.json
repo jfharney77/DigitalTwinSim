@@ -58,6 +58,20 @@
   ]
  },
  {
+  "url": "https://www.dell.com/community/en/conversations/isilon/space-calculation/647f50d6f4ccf8a8de9c65dd",
+  "label": "Dell Community: space calculation (forum answer, 2015)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "any file <= 128 KiB is mirrored",
+   "N+3 needs four copies of a small file"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/blog/dell-powerscale-with-pnfs-parallel-performance-for-ai/",
   "label": "Dell PowerScale with pNFS (Dell blog, November 2025)",
   "publisher": "dell.com",
@@ -66,6 +80,49 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices",
+  "label": "Dell PowerScale OneFS Best Practices (Dell Info Hub)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "files under 128 KB are essentially mirrored; 128 KB or larger are large files"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-data-reduction-and-storage-efficiency",
+  "label": "Dell PowerScale OneFS Data Reduction and Storage Efficiency (Dell Info Hub)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "a 24 KB file with two mirrors takes 72 KB",
+   "Small File Storage Efficiency is enabled by the administrator",
+   "files of 150 KB to 300 KB see around 50% utilization unpacked, 80% or better containerized",
+   "small-file data inlining, OneFS 9.3, 8 KB inode pools"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-technical-overview",
+  "label": "Dell PowerScale OneFS Technical Overview (Dell Info Hub)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "8 KB block size",
+   "stripe unit of 16 blocks, 128 KB"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

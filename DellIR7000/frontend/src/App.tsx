@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchThermal, fetchTour } from "./api";
+import { fetchAnatomy, fetchScenarios, fetchThermal, fetchTour } from "./api";
+import { PlateBar, ScenarioPicker } from "./components/LeakPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -15,7 +16,7 @@ import { AskPanel } from "@twinsim/twin-ui";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
-import type { PageCopy, RackAnatomy, ThermalState } from "./types";
+import type { LeakOrder, PageCopy, RackAnatomy, Scenario, ThermalState } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -46,16 +47,29 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// #step=N / #phase=<name> start playback at a chosen step; #scenario=<id> and
+// &order=<id> pick the trace. They compose with "&" and fall through
+// pageFromHash() to the default page.
+function hashPart(key: "scenario" | "order" | "step" | "phase"): string | null {
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const [k, v] = part.split("=");
+    if (k === key && /^[a-z0-9_-]+$/i.test(v ?? "")) return v;
+  }
+  return null;
+}
+
+const scenarioFromHash = () => hashPart("scenario") ?? "healthy";
+const orderFromHash = (): LeakOrder =>
+  hashPart("order") === "valve-first" ? "valve-first" : "power-first";
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
-  if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+  const step = hashPart("step");
+  if (step !== null && /^\d+$/.test(step))
+    return Math.min(Number(step), states.length - 1);
+  const phase = hashPart("phase");
+  if (phase !== null) {
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -93,6 +107,11 @@ export function App() {
   const tourStart = useRef<string | null>(tourStepFromHash());
   const [tourKey, setTourKey] = useState(0);
   const level = useLevel();
+  // Which trace is playing. The hash is the source of truth.
+  const [scenario, setScenario] = useState(scenarioFromHash);
+  const [order, setOrder] = useState<LeakOrder>(orderFromHash);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -113,8 +132,9 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchThermal()])
-      .then(([an, th]) => {
+    Promise.all([fetchAnatomy(), fetchThermal(scenario, order), fetchScenarios()])
+      .then(([an, th, sc]) => {
+        setScenarios(sc);
         setAnatomy(an);
         setTrace(th.trace);
         setViz(th.viz ?? null);
@@ -125,8 +145,18 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level]);
+      .catch((e) => {
+        // A scenario id the backend does not know (a mistyped deep link).
+        if (scenario !== "healthy" && String(e).includes("404")) {
+          setNotice(
+            `There is no scenario called "${scenario}". Showing the healthy bring-up.`,
+          );
+          setScenario("healthy");
+          return;
+        }
+        setError(String(e));
+      });
+  }, [level, scenario, order]);
 
   // Follow later hash changes too (back/forward, a pasted deep link, a
   // link from another page) — not just the hash present on first load.
@@ -141,6 +171,22 @@ export function App() {
         tourStart.current = beat;
         setTourKey((k) => k + 1);
       }
+      const wantedScenario = scenarioFromHash();
+      const wantedOrder = orderFromHash();
+      if (
+        wantedScenario !== scenario ||
+        (wantedScenario !== "healthy" && wantedOrder !== order)
+      ) {
+        // A new trace: start from the top (or the step the hash names) once
+        // it has been fetched.
+        stop();
+        setNotice(null);
+        setCursor(0);
+        hashApplied.current = false;
+        setScenario(wantedScenario);
+        setOrder(wantedOrder);
+        return;
+      }
       const s = initialStepFromHash(trace);
       if (s !== null) {
         stop();
@@ -149,7 +195,14 @@ export function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [trace, stop]);
+  }, [trace, stop, scenario, order]);
+
+  const pickScenario = useCallback((id: string, o: LeakOrder) => {
+    window.location.hash =
+      id === "healthy"
+        ? ""
+        : `scenario=${id}${o === "valve-first" ? "&order=valve-first" : ""}`;
+  }, []);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -207,6 +260,15 @@ export function App() {
     run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speed]);
+
+  const leaking = scenario !== "healthy";
+  const leak = state?.leakBay
+    ? { bay: state.leakBay, isolated: !!state.isolatedBays?.length }
+    : null;
+  // A closed branch carries nothing, so its flow path is not drawn.
+  const flowPaths = anatomy?.flowPaths?.filter(
+    (p) => !state?.isolatedBays?.some((b) => p.id === `branch-${b}`),
+  );
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -324,7 +386,11 @@ export function App() {
       {page === "thermal" && (
         <>
           <div className="an-hero">
-            <h2>What happens when a liquid-cooled rack comes to life</h2>
+            <h2>
+              {leaking
+                ? "What to switch off first when a branch leaks"
+                : "What happens when a liquid-cooled rack comes to life"}
+            </h2>
             <p>
               {pageCopy?.intro ??
                 "A liquid-cooled rack is commissioned before it carries load: fill, pump, verify, then heat. From then on heat in equals heat out, on every step, exactly."}
@@ -339,15 +405,17 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
+              {notice && <div className="mini an-error">{notice}</div>}
               {anatomy && (
                 <RackView
+                  leak={leak}
                   anatomy={anatomy}
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
                   overlay={
                     <FlowLayer
-                      paths={anatomy.flowPaths}
+                      paths={flowPaths}
                       state={state}
                       trace={trace}
                       offset={2.5}
@@ -356,8 +424,9 @@ export function App() {
                 />
               )}
               {anatomy && (
-                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
+                <FlowLegend paths={flowPaths} state={state} trace={trace} />
               )}
+              {state && <PlateBar state={state} />}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
@@ -380,6 +449,12 @@ export function App() {
           </div>
 
           <aside className="controls">
+            <ScenarioPicker
+              scenarios={scenarios}
+              scenario={scenario}
+              order={order}
+              onPick={pickScenario}
+            />
             <ThermalControls
               speed={speed}
               running={running}
@@ -399,7 +474,8 @@ export function App() {
               note={pageCopy?.balanceNote}
             />
             {/* Renders nothing unless the backend has an API key (spec 31). */}
-            {state && (
+            {/* The ask panel answers about the healthy trace only. */}
+            {state && !leaking && (
               <AskPanel
                 step={state.step}
                 stepLabel={state.label}

@@ -67,7 +67,15 @@ export type PairPhase =
   | "split"
   | "prefill"
   | "decode"
-  | "steady";
+  | "steady"
+  // The peer-lost scenario only.
+  | "peerlost"
+  | "failed"
+  | "rejoin"
+  | "retrain"
+  | "reload"
+  | "recovered"
+  | "fallback";
 
 export interface PairState {
   step: number;
@@ -93,6 +101,11 @@ export interface PairState {
   powerWatts: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Present only on the peer-lost scenario's steps (backend PeerState).
+  outageSeconds?: number;
+  tokensLost?: number;
+  unitsAbleToServe?: number;
+  partialModelGb?: number;
 }
 
 export interface PairResponse {
@@ -101,6 +114,15 @@ export interface PairResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  // The peer-lost scenario only.
+  scenario?: string;
+  assumptions?: string[];
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
 }
 
 export interface CatalogOption {

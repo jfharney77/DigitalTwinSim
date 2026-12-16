@@ -171,3 +171,41 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+export type ReplicaNetwork = "shared" | "separate";
+
+export interface IngestState {
+  step: number;
+  phase: "idle" | "write-burst" | "wire-full" | "steady";
+  label: string;
+  description: string;
+  activeRegions: string[];
+  failedRegions: string[];
+  clientWriteGbps: number;
+  replicaGbps: number;
+  wireInGbps: number;
+  wireOutGbps: number;
+  replicaNetInGbps: number;
+  replicaNetOutGbps: number;
+  wireCeilingGbps: number;
+  driveWriteGbps: number;
+  driveWriteCeilingGbps: number;
+  driveWritePercent: number;
+  elapsedSeconds: number;
+  cycleCost: number;
+}
+
+export interface IngestResponse {
+  kind: "ingest";
+  trace: IngestState[];
+  viz?: Viz | null;
+  introTitle: string;
+  intro: string;
+  copies: number;
+  network: ReplicaNetwork;
+  readCeilingGbps: number;
+  writeCeilingGbps: number;
+  ceilings: { id: string; name: string; sharedGbps: number; separateGbps: number }[];
+  pathNote: string;
+  driveNote: string;
+}

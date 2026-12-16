@@ -1,7 +1,8 @@
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchBuilds, fetchPowerOn, fetchTour } from "./api";
+import { fetchAnatomy, fetchBuilds, fetchExchange, fetchPowerOn, fetchTour } from "./api";
+import { ExchangePanel } from "./components/ExchangePanel";
 import { AnatomyPage } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -21,11 +22,15 @@ import type { TourResponse } from "@twinsim/twin-ui";
 import type {
   BuildInfo,
   ChassisAnatomy,
+  ExchangeResponse,
   PowerOnResponse,
   PowerOnState,
   RegionKind,
 } from "./types";
 import { Legend } from "@twinsim/twin-ui";
+
+// The trace step the exchange timing belongs to (engine.py).
+const EXCHANGE_STEP = "Cards exchange results";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -112,6 +117,7 @@ export function App() {
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [exchange, setExchange] = useState<ExchangeResponse | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
@@ -171,6 +177,18 @@ export function App() {
       live = false;
     };
   }, [level, shownBuild]);
+
+  useEffect(() => {
+    let live = true;
+    fetchExchange(build)
+      .then((x) => {
+        if (live) setExchange(x);
+      })
+      .catch((e) => setError(String(e)));
+    return () => {
+      live = false;
+    };
+  }, [level, build]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -442,6 +460,9 @@ export function App() {
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {state?.label === EXCHANGE_STEP && exchange?.buildId === build && (
+                <ExchangePanel data={exchange} />
               )}
               <TraceViz
                 viz={viz}

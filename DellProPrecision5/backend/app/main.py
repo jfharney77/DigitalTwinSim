@@ -4,14 +4,25 @@ engine — no state."""
 
 from __future__ import annotations
 
+from typing import Optional
+
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
-from .anatomy import ANATOMY, UPGRADE_INTRO, UPGRADE_INTRO_TITLE
+from .anatomy import ANATOMY, MODULE_SIZES_GB, UPGRADE_INTRO, UPGRADE_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import LEDGER, SOLDERED_LEDGER, simulate
+from .fit import CARD_SIZES_GB, DEFAULT_CARD_GB, fit_table
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, LaptopAnatomy, UpgradeResponse, UseCase
+from .models import (
+    CatalogCategory,
+    FitResponse,
+    LaptopAnatomy,
+    UpgradeResponse,
+    UseCase,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -40,6 +51,24 @@ def get_upgrade(level: int = Level) -> UpgradeResponse:
         ),
         level,
     )
+
+
+@app.get("/api/fit", response_model=FitResponse)
+def get_fit(
+    # Optional[...], not "int | None": the static-hosting dispatcher only
+    # unwraps the former.
+    memory_gb: Optional[int] = Query(None, description="Module size: 16, 32 or 64."),
+    model_gb: Optional[float] = Query(None, gt=0, le=1000, description="Weight size in GB."),
+    gpu_gb: int = Query(DEFAULT_CARD_GB, description="Card memory: 0, 6 or 8."),
+    level: int = Level,
+) -> FitResponse:
+    """Where a model of a given size runs, and its token ceiling. With no
+    size given, the whole table."""
+    if memory_gb is not None and memory_gb not in MODULE_SIZES_GB:
+        raise HTTPException(422, f"memory_gb must be one of {list(MODULE_SIZES_GB)}")
+    if gpu_gb not in CARD_SIZES_GB:
+        raise HTTPException(422, f"gpu_gb must be one of {list(CARD_SIZES_GB)}")
+    return leveled(fit_table(memory_gb, model_gb, gpu_gb), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

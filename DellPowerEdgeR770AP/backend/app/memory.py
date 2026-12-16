@@ -126,6 +126,49 @@ def ridge_flop_per_byte(cores: int, channels: int, mts: int) -> float:
     return round(peak_gflops(cores) / sustained, 2)
 
 
+def roof(cores: int, channels: int, mts: int, intensity: float,
+         clock_ghz: float = AVX_CLOCK_GHZ) -> float:
+    """ESTIMATE-based roofline, GFLOP/s of one socket at ``intensity`` FLOP
+    per byte: min(peak arithmetic, intensity x sustained bandwidth). Not
+    rounded, so that ratios of two roofs are exact."""
+    peak = cores * clock_ghz * FLOP_PER_CYCLE
+    slope = ETA * channels * mts * BYTES_PER_TRANSFER / 1000
+    return min(peak, max(intensity, 0.0) * slope)
+
+
+class Roof(NamedTuple):
+    """One socket's roofline: a slope (bandwidth) and a flat (arithmetic)."""
+
+    id: str
+    label: str
+    cores: int
+    channels: int
+    mts: int
+    clock_ghz: float
+    flop_per_cycle: int
+    peak_gflops: float
+    sustained_gbps: float
+    ridge_flop_per_byte: float
+    basis: str          # "twin" | "sourced" | "counterfactual"
+
+
+def rooflines() -> list[Roof]:
+    """One roof a socket: the R770, the R770AP, and the MRDIMM
+    counterfactual. All three take AVX_CLOCK_GHZ, an estimate for the AP;
+    applying it to the R770's part as well is this twin's assumption."""
+    def one(rid: str, label: str, cores: int, channels: int, mts: int, basis: str) -> Roof:
+        return Roof(rid, label, cores, channels, mts, AVX_CLOCK_GHZ, FLOP_PER_CYCLE,
+                    peak_gflops(cores), sustained_gbps(channels, mts),
+                    ridge_flop_per_byte(cores, channels, mts), basis)
+
+    return [
+        one("r770", "R770 socket", R770_CORES_PER_SOCKET, R770_CHANNELS_PER_SOCKET, R770_MTS, "twin"),
+        one("r770ap", "R770AP socket", CORES_PER_SOCKET, CHANNELS_PER_SOCKET, RDIMM_MTS, "sourced"),
+        one("mrdimm", "R770AP with MRDIMM 8800 (Dell does not sell it)", CORES_PER_SOCKET,
+            CHANNELS_PER_SOCKET, MRDIMM_MTS, "counterfactual"),
+    ]
+
+
 def capacity_tb(dimm_gb: int, dimms: int = SLOTS_TOTAL) -> float:
     """Capacity in TB (1 TB = 1024 GB), held to Dell's 3 TB ceiling: a
     module that would exceed it is not a build Dell lists."""

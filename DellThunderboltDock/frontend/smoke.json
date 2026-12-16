@@ -5,6 +5,7 @@
       "name": "plug-in",
       "svg": true,
       "visible": [
+        ".link-bars svg",
         ".phase",
         ".day-desc",
         ".tw-traceviz",
@@ -12,6 +13,8 @@
         ".tw-ledgerflow"
       ],
       "text": [
+        "What is left for an external drive",
+        "3 screens: 21 Gb/s for a drive",
         "Telemetry",
         "Dock on mains power, nothing plugged in",
         "Same dock, other laptops"
@@ -56,9 +59,13 @@
       "name": "step-9",
       "svg": true,
       "visible": [
+        ".link-bars svg",
+        ".link-bar[data-bar='down'][data-capacity='120']",
+        ".link-bar[data-bar='up'][data-capacity='40']",
         ".phase"
       ],
       "text": [
+        "at up to 23.5 Gb/s on this step",
         "Bandwidth Boost turns the link to 120 / 40"
       ]
     },

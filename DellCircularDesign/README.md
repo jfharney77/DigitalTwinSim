@@ -48,6 +48,25 @@ came up in search results only and is not used. Service life does not enter
 `s2`, although the trace's last card says most of the 46% came from the
 extra years of service; the mass balance does not support that sentence.
 
+## The same mass, material by material (TI-047)
+
+`GET /api/materials` (`backend/app/materials.py`, pure; panel
+`frontend/src/components/MaterialsPanel.tsx` under the trace card, linked from
+the recover and sort steps) splits the cohort's 10,000 kg into nine materials.
+Each closes in whole grams and the columns add up to the trace's 6,200 /
+3,350 / 450 kg. Refurbished units keep their materials whole; only the other
+38% has a yield applied. It reads 95.5% recovered by mass and 72.8% for gold.
+With no cobalt back from the shredded stream the mass rate is still 94.6%.
+
+- **Sourced** (Oeko-Institut 2012, opened 2026-12-12): 65 g cobalt per notebook
+  battery pack, 100 mg gold per notebook, and German practice of the time for
+  their yields (cobalt 0.80 x 0.96, gold 0.30 x 0.95). These are circa-2010
+  notebooks; many newer cells carry less cobalt.
+- **Estimates:** every other mass and yield, lithium above all.
+- **Balance row:** "Everything else" takes the mass left over, and its yield is
+  what makes the reclaimed column equal 3,350 kg. That total forces high bulk
+  yields (88% overall from the reclaimed stream).
+
 ## Test and build
 
 ```bash

@@ -102,6 +102,47 @@ vault use case is, concretely, this architecture. Capacities, ratios, and
 timings are illustrative, anchored to Dell's 2025 PowerProtect
 announcements (see anatomy `sources`).
 
+## Failure scenario: encrypted backups fill the appliance
+
+`/#scenario=encrypted-nightly` plays a third pure trace,
+`backend/app/encrypted.py`. It starts at the engine's attack step (500 TB
+logical in 25 TB) and keeps the backup schedule running. Newly encrypted data
+does not deduplicate, so it lands at full size.
+
+`GET /api/lifecycle?scenario=encrypted-nightly` serves the default run;
+`POST /api/lifecycle/encrypted` takes `encryptedShare` (0.05 to 1, default
+0.25), `usableTb` (30 to 200, default 100), `nights` (1 to 14, default 3) and
+`reEncrypt` (default false). The page has a control for each, and they deep
+link: `#scenario=encrypted-nightly&share=25&capacity=100&nights=3&again=1`.
+
+Phases: `attack`, one `night` per backup, then `full` (the night does not fit)
+or `held`. Both end with the operator pausing the affected policy. At the
+defaults stored goes 25, 51, 52, 53 TB and holds; with nightly re-encryption it
+goes 25, 51, 77 and fills on night 3. Invariants
+(`backend/tests/test_encrypted_scenario.py`): `stored = locked + ciphertext +
+ordinary new data` on every step, the ratio stays below the pre-attack figure,
+locked data never decreases, and no vault region or gap is lit.
+
+### VERIFICATION notes (read 2026-12-12, through a summarising fetch)
+
+- Dell KB 000064270: with encryption, a small change causes "the entire
+  contents of the file to change"; preencrypted data is listed as a poor
+  deduplication ratio, and its table gives low global (1x-4x) and local
+  (1x-1.5x) compression for precompressed or encrypted data.
+- Dell KB 000054303: at 100% no new data can be written, backups and
+  replication may fail, and the file system can go read-only.
+- Dell's PowerProtect Data Manager VM white paper: a non-L0 backup of a
+  Changed Block Tracking virtual machine reads only the changes since the last
+  backup. So the night after the attack is sized by what was rewritten.
+
+Assumptions, not sourced: ciphertext is stored 1:1 (the worst end of Dell's
+range); `share` is the part of the 100 TB estate rewritten as ciphertext;
+capacity, night sizes (20 TB logical, 1 TB new) and hours are invented; the 25
+TB of pre-attack restore points are under Retention Lock on the production
+appliance; nightly re-encryption is a what-if. No detection threshold is
+claimed. A client that sends whole files would send more over the network, but
+unchanged segments would still deduplicate.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

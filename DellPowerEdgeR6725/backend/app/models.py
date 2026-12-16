@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 from twinkit.viz import Viz
@@ -100,6 +100,27 @@ class ServerAnatomy(CamelModel):
     photo: Photo | None = None
 
 
+class TableConflict(CamelModel):
+    """Table 37 and the chassis's air table giving different A2 answers for
+    one processor. The verdict is Table 37's."""
+
+    matrix_table: str
+    matrix_kind: VerdictKind
+    matrix_max_inlet_c: int | None
+    air_table: str
+    air_kind: VerdictKind
+    air_max_inlet_c: int | None
+    # Both readings in one sentence, at the reading level.
+    note: str
+
+
+def _omit_agreement(data: dict) -> dict:
+    """``conflict`` is on the wire only where the tables disagree."""
+    if data.get("conflict") is None:
+        data.pop("conflict", None)
+    return data
+
+
 class VerdictCell(CamelModel):
     """Dell's answer for one processor in one chassis at one ASHRAE class."""
 
@@ -110,6 +131,12 @@ class VerdictCell(CamelModel):
     fan: str
     # The inlet limit Dell states for the cell; None where it states none.
     max_inlet_c: int | None
+    # Set on an ``alternatives`` cell where Dell's two tables disagree.
+    conflict: TableConflict | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize(self, handler):
+        return _omit_agreement(handler(self))
 
 
 class Order(CamelModel):
@@ -144,6 +171,13 @@ class Order(CamelModel):
     psu_mode: str
     # The same processor in every chassis at every class: 24 cells.
     alternatives: list[VerdictCell]
+    # The second reading for this order's own cell; absent where the tables
+    # agree (and at A3 and A4).
+    conflict: TableConflict | None = None
+
+    @model_serializer(mode="wrap")
+    def _serialize(self, handler):
+        return _omit_agreement(handler(self))
 
 
 class CoolingState(CamelModel):

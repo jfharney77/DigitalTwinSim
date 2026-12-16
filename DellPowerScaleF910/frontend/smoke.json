@@ -34,12 +34,17 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        ".pool-stripe .stripe-cell.parity",
+        ".ghost-node"
       ],
       "text": [
         "4 / 7",
         "Three like nodes form a second node pool",
-        "921.6 TB"
+        "921.6 TB",
+        "+369 TB usable",
+        "4+2",
+        "6+2"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -143,6 +148,7 @@
       ],
       "text": [
         "Build sheet",
+        "What each usable terabyte costs",
         "What you get",
         "A flash tier for training data, added to a cluster that is nearly full"
       ],

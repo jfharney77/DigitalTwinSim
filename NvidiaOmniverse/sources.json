@@ -73,6 +73,20 @@
   ]
  },
  {
+  "url": "https://docs-prod.omniverse.nvidia.com/composer/latest/menu_file.html",
+  "label": "NVIDIA USD Composer — File menu (Save Flattened As)",
+  "publisher": "docs-prod.omniverse.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "'Save Flattened As… Saves the current USD file while merging all components to one mesh'. Carries only that an Omniverse application offers a flatten command"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/flatten.py"
+  ]
+ },
+ {
   "url": "https://docs-prod.omniverse.nvidia.com/kit/docs/omni.kit.usd.layers/latest/Overview.html",
   "label": "Omniverse Kit — omni.kit.usd.layers overview (local and global muteness scope)",
   "publisher": "docs-prod.omniverse.nvidia.com",
@@ -243,11 +257,13 @@
   "supports": [
    "MuteLayer: 'Muted layers are ignored by the stage; they do not participate in value resolution or composition and do not appear in any LayerStack'",
    "'The root layer of this stage may not be muted'",
-   "A muted reference root layer produces a composition error (engine skips silently; noted in its docstring)"
+   "A muted reference root layer produces a composition error (engine skips silently; noted in its docstring)",
+   "Flatten (downloaded page text, 12 December 2026): 'Returns a single, anonymous, merged layer for this composite scene'; 'removes most composition metadata and authors the resolved values for each object directly into the flattened layer'; 'All VariantSets are removed and only the currently selected variants will be present'. Says nothing about muted layers or unloaded payloads"
   ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py",
+   "backend/app/flatten.py",
    "backend/app/scenarios.py"
   ]
  },

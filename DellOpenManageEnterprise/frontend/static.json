@@ -1,5 +1,17 @@
 {
   "postBodies": {
+    "/api/canary": [
+      {
+        "fleet": 48,
+        "affected": 3,
+        "size": 2,
+        "soakDays": 1,
+        "meanDaysToShow": 7,
+        "variants": 3,
+        "draw": 1,
+        "level": 3
+      }
+    ],
     "/api/plan": [
       {
         "fleet": "today",

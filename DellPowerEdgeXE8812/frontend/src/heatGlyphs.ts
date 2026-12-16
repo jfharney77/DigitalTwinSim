@@ -28,9 +28,16 @@ export function boardsPerRack(trace: PowerOnState[]): number {
   return Math.max(0, ...trace.map((s) => s.domainsFused));
 }
 
-/** One board's share of the rack's IT load. */
+/** Drawn boards that are powered off: their GPUs are marked failed. */
+export function downBoards(state: PowerOnState): string[] {
+  const out = (state.failedRegions ?? []).filter((id) => id.startsWith("gpu"));
+  return [...new Set(out.map((id) => id.slice(id.lastIndexOf("-") + 1)))];
+}
+
+/** One powered board's share of the rack's IT load. */
 export function boardWatts(state: PowerOnState, boards: number): number {
-  return boards ? state.itWatts / boards : 0;
+  const powered = boards - downBoards(state).length;
+  return powered > 0 ? state.itWatts / powered : 0;
 }
 
 /** Width in the map's units, on a square-root scale so 80 W stays visible. */

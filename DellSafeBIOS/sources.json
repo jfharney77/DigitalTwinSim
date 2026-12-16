@@ -22,6 +22,20 @@
   ]
  },
  {
+  "url": "https://media.bitpipe.com/io_33x/io_331787/item_2920129/dell-trusted-device-below-the-os-whitepaper.pdf",
+  "label": "Dell Trusted Device: BIOS Security white paper, April 2024 (third-party hosted copy)",
+  "publisher": "media.bitpipe.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "TI-089: DTD is an OS-resident application checking against off-host references; text extracted locally shows no mention of nonce or replay"
+  ],
+  "citedIn": [
+   "backend/app/challenge.py",
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/blog/the-secret-sauce-behind-dell-trusted-devices/",
   "label": "Dell blog, October 2023: The secret sauce behind Dell Trusted Devices (image capture, ME hashes stored off-host, console integrations)",
   "publisher": "dell.com",
@@ -59,12 +73,14 @@
   "label": "Dell support: How to run BIOS verification (return codes 0 to 13, result locations; versions through 6.0)",
   "publisher": "dell.com",
   "howRead": "opened",
-  "dateAccessed": "2026-12-10",
+  "dateAccessed": "2026-12-12",
   "supports": [
-   "re-read 2026-12-10 (DCI-155): code 13 is a network connectivity error; no automatic retry described; no schedule stated"
+   "re-read 2026-12-10 (DCI-155): code 13 is a network connectivity error; no automatic retry described; no schedule stated",
+   "re-read 2026-12-12 (TI-089): return code 2 'The verification result is tampered'; no nonce or signing statement"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/challenge.py"
   ]
  },
  {
@@ -156,6 +172,20 @@
   "dateAccessed": null,
   "supports": [],
   "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/trusted-device/trusted_device/run-the-bios-verification-agent?guid=guid-f748e448-123c-4812-b1a7-9a9366ed0225&lang=en-us",
+  "label": "Dell guide v5.5: Run the BIOS Verification agent (search excerpt only; page returned 404)",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "TI-089: the command line accepts a nonce (-noncestring, -noncefile); how it is used is not stated in the excerpt"
+  ],
+  "citedIn": [
+   "backend/app/challenge.py",
    "README.md"
   ]
  },

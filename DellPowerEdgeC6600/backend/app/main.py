@@ -3,6 +3,8 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -10,10 +12,18 @@ from .anatomy import ANATOMY, POWERON_INTRO, POWERON_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PowerOnResponse, ChassisAnatomy, UseCase
+from .models import (
+    CatalogCategory,
+    ChassisAnatomy,
+    PowerOnResponse,
+    ScenarioInfo,
+    ScenarioPowerOnResponse,
+    UseCase,
+)
+from .scenarios import INTROS, SCENARIO_ROWS, scenario_infos
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .viz import SCENARIO_VIZ, VIZ
 
 app = make_app(
     title="PowerEdge C6600 Inside",
@@ -27,7 +37,25 @@ def get_anatomy(level: int = Level) -> ChassisAnatomy:
 
 
 @app.get("/api/poweron", response_model=PowerOnResponse)
-def get_poweron(level: int = Level) -> PowerOnResponse:
+def get_poweron(level: int = Level, scenario: str | None = None) -> PowerOnResponse:
+    """The power-on trace. ``?scenario=<id>`` plays a failure instead (ids
+    from ``/api/scenarios``)."""
+    if scenario is not None:
+        if scenario not in SCENARIO_ROWS:
+            raise HTTPException(
+                status_code=404,
+                detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+            )
+        title, intro = INTROS[scenario]
+        return leveled(
+            ScenarioPowerOnResponse(
+                trace=simulate(scenario),
+                viz=SCENARIO_VIZ[scenario],
+                intro_title=title,
+                intro=intro,
+            ),
+            level,
+        )
     return leveled(
         PowerOnResponse(
             trace=simulate(),
@@ -37,6 +65,11 @@ def get_poweron(level: int = Level) -> PowerOnResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    return leveled_all(scenario_infos(simulate), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

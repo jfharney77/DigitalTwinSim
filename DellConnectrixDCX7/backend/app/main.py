@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from fastapi import Query
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -13,10 +14,18 @@ from .catalog import CATALOG
 from .credits_trace import model_info
 from .engine import ZONE_LIST, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, FabricAnatomy, FabricResponse, SlowDrainResponse, UseCase
+from .models import (
+    CatalogCategory,
+    FabricAnatomy,
+    FabricResponse,
+    SlowDrainResponse,
+    UseCase,
+    ZoningPlanResponse,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import viz_for
+from .zoning import plan
 
 app = make_app(
     title="Connectrix ED-DCX7 Director",
@@ -78,3 +87,17 @@ def get_slowdrain(
         ),
         level,
     )
+
+
+@app.get("/api/zoning", response_model=ZoningPlanResponse)
+def get_zoning(
+    style: Literal[
+        "today", "one-zone", "single-initiator", "single-initiator-single-target", "peer"
+    ] = "today",
+    hosts: int = Query(3, ge=1, le=128),
+    targets: int = Query(2, ge=1, le=8),
+    level: int = Level,
+) -> ZoningPlanResponse:
+    """The zoning planner (TI-056): what a style permits and whom a port flap
+    notifies. ``today`` is the trace's zone set and ignores the size."""
+    return leveled(plan(style, hosts, targets), level)

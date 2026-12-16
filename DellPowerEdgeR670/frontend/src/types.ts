@@ -65,7 +65,10 @@ export type LanePhase =
   | "verdict"
   | "run-read"
   | "add-second-nic"
+  | "stripe-both"
   | "done";
+
+export type Placement = "striped" | "aligned" | "local";
 
 export type Basis = "sourced" | "third-party" | "illustrative" | "unpublished";
 
@@ -112,6 +115,8 @@ export interface LaneState {
   crossSocketGbps: number;
   crossSocketPercent: number;
   driveToNetworkRatio: number;
+  placement: Placement | null;
+  idleDrives: string[];
   cycleCost: number;
 }
 

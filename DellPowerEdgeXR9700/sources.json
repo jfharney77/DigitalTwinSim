@@ -90,9 +90,13 @@
   "url": "https://the-mobile-network.com/?p=24539",
   "label": "The Mobile Network: Dell takes Cloud RAN outdoors with liquid-cooled servers (heater module, about 18 kg, 10-year support)",
   "publisher": "the-mobile-network.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "about 18 kg",
+   "intelligent heater module",
+   "-40 to +46 C with solar loading"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"

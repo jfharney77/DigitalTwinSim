@@ -32,6 +32,11 @@ export function AirflowCounters({
           {build.refused ? "Refused by Dell's tables" : `${SETTER[build.setsFans]} · ${build.fanDutyPct} %`}
         </div>
       )}
+      {build?.fanFailure && (
+        <div className={`verdict ${build.fanFailure.setsFans === "over-limit" ? "verdict-disk" : "verdict-air"}`}>
+          {6 - build.fanFailure.fansAlive === 1 ? "one fan" : "two fans"} out: {SETTER[build.fanFailure.setsFans]} · {build.fanFailure.fanDutyPct} %
+        </div>
+      )}
       <div className="stat">
         <span>step</span>
         <span>

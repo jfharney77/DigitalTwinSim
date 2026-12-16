@@ -42,6 +42,12 @@ export function BuildControls({
               value={build[f.id] ?? options.defaults[f.id]}
               onChange={(e) => onBuild({ ...build, [f.id]: e.target.value })}
             >
+              {/* A build opened from the room grid may sit at any altitude. */}
+              {build[f.id] !== undefined && !f.choices.some((c) => c.id === build[f.id]) && (
+                <option value={build[f.id]}>
+                  {f.id === "altitudeM" ? `${Number(build[f.id]).toLocaleString("en-US")} m` : build[f.id]}
+                </option>
+              )}
               {f.choices.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.label}

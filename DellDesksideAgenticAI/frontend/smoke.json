@@ -53,11 +53,15 @@
       "name": "phase-refused",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".traversal-panel"
       ],
       "text": [
         "Refused — the documents stay on the desk",
-        "refused, not executed"
+        "refused, not executed",
+        "A path that walks out",
+        "/home/a/.ssh/authorized_keys",
+        "would allow"
       ]
     },
     {

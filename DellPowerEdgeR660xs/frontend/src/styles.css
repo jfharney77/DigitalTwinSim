@@ -731,3 +731,96 @@ select:hover {
 .finding-source {
   margin-top: 2px;
 }
+
+/* --- The room grid (#room) --- */
+.room-page {
+  grid-column: 1 / -1;
+  overflow: auto;
+  padding: 20px;
+  min-width: 0;
+}
+.app.dell .room-page {
+  grid-row: 2 / -1;
+}
+.room-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+}
+.room-prose {
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 70ch;
+}
+.room-sliders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.room-sliders label.field {
+  flex: 1 1 240px;
+  max-width: 420px;
+  font-size: 13px;
+}
+.room-count {
+  font-size: 15px;
+}
+.room-count strong {
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--dell-blue);
+}
+.room-grid-scroll {
+  overflow-x: auto;
+  max-width: 1100px;
+}
+.room-grid {
+  min-width: 760px;
+}
+.room-ground {
+  fill: var(--dell-surface);
+}
+.room-grid text {
+  font-size: 14px;
+  fill: var(--dell-text);
+}
+.room-grid .room-head {
+  fill: var(--dell-muted);
+}
+.room-cell {
+  cursor: pointer;
+}
+.room-box {
+  fill: var(--dell-surface);
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+.room-cell-lit .room-box {
+  fill: var(--dell-blue);
+  stroke: var(--dell-blue);
+}
+.room-grid .room-cell-lit text {
+  fill: var(--dell-on-blue);
+  font-weight: 600;
+}
+/* A halo in the surface colour keeps the words legible over the hatching. */
+.room-cell-warm text,
+.room-cell-no text {
+  paint-order: stroke;
+  stroke: var(--dell-surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.room-grid .room-cell-no text {
+  font-size: 11px;
+}
+.room-hatch {
+  stroke: var(--dell-border);
+  stroke-width: 2;
+  fill: none;
+}
+.room-cell:hover .room-box,
+.room-cell:focus-visible .room-box {
+  stroke: var(--dell-text);
+  stroke-width: 2;
+}

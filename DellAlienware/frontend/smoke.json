@@ -133,6 +133,31 @@
       }
     },
     {
+      "hash": "#tour/hybrid-power",
+      "name": "tour-hybrid-countdown",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".pp-countdown"
+      ],
+      "text": [
+        "% an hour",
+        "to 20%"
+      ]
+    },
+    {
+      "hash": "#lab=travel-charger",
+      "name": "hybrid-table",
+      "svg": true,
+      "visible": [
+        ".hybrid-table"
+      ],
+      "text": [
+        "This workload on each adapter",
+        "% to 20%"
+      ]
+    },
+    {
       "hash": "#labs",
       "name": "labs",
       "svg": true,

@@ -37,13 +37,14 @@ def _drop_none(d, keys):  # type: ignore[no-untyped-def]
     return d
 
 
-_SCENARIO_OPTIONAL = ("manifold", "economizer")
+_SCENARIO_OPTIONAL = ("manifold", "economizer", "strainer")
 _SIMSTATE_OPTIONAL = (
     "bank_flow_lpm", "bankFlowLpm", "bank_outlet_c", "bankOutletC",
     "bank_chip_c", "bankChipC", "manifold_dp_kpa", "manifoldDpKpa",
     "manifold_hydraulic_w", "manifoldHydraulicW", "manifold_epsilon",
     "manifoldEpsilon", "worst_bank", "worstBank", "hottest_bank",
-    "hottestBank", "flow_spread_pct", "flowSpreadPct",
+    "hottestBank", "flow_spread_pct", "flowSpreadPct", "strainer_dp_kpa",
+    "strainerDpKpa", "hx_dp_kpa", "hxDpKpa", "pump_head_kpa", "pumpHeadKpa",
 )
 _SUMMARY_OPTIONAL = ("economizer",)
 
@@ -119,6 +120,16 @@ class Manifold(CamelModel):
     header_scale: float = Field(1.0, ge=0, le=10)
 
 
+class Strainer(CamelModel):
+    """Model the CDU's strainer and the pressure gauges around it (TI-045,
+    ``strainer.py``). Absent, the trace carries no pressure at all and is the
+    trace from before the strainer existed; a ``set-strainer`` event turns
+    the model on by itself."""
+
+    # The strainer's resistance over its clean value at the start of the run.
+    multiplier: float = Field(1.0, ge=1, le=20)
+
+
 class Workload(CamelModel):
     """One dial: how hard the trays are computing."""
 
@@ -163,6 +174,7 @@ EventAction = Literal[
     "utility-loss",         # as chiller-trip, and pumps not on the UPS stop
     "chiller-restore",
     "set-branch-fouling",   # index = bank, value = resistance multiplier (manifold)
+    "set-strainer",         # value = strainer resistance over clean, 1–20
 ]
 
 
@@ -212,6 +224,8 @@ class Scenario(CamelModel):
     # scenario serialises exactly as it did before they existed.
     manifold: Manifold | None = None
     economizer: "EconomizerRequest | None" = None
+    # Opt-in (TI-045): the strainer and the CDU's pressure gauges.
+    strainer: Strainer | None = None
 
     @model_serializer(mode="wrap")
     def _drop_absent(self, handler):  # type: ignore[no-untyped-def]
@@ -345,6 +359,12 @@ class SimState(CamelModel):
     hottest_bank: int | None = None
     # 100 × (max − min) / mean of the present banks' flows.
     flow_spread_pct: float | None = None
+    # The strainer model (TI-045); absent unless it is on. Drop across the
+    # strainer, across the rest of the CDU's path (exchanger coolant side and
+    # piping), and the head the pumps make around the whole loop.
+    strainer_dp_kpa: float | None = None
+    hx_dp_kpa: float | None = None
+    pump_head_kpa: float | None = None
 
     @model_serializer(mode="wrap")
     def _drop_absent(self, handler):  # type: ignore[no-untyped-def]

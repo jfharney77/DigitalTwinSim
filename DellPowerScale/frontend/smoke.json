@@ -192,6 +192,28 @@
       }
     },
     {
+      "hash": "#protection",
+      "name": "protection-small-files",
+      "svg": true,
+      "visible": [
+        ".fs-blocks svg .fs-copy rect.on",
+        ".fs-curve polyline",
+        ".fs-summary[data-efficiency='16.7']",
+        ".fs-usable"
+      ],
+      "text": [
+        "Small files are mirrored",
+        "A 4 KiB file under +2d:1n takes 24 KiB on disk",
+        "without small-file packing",
+        "294 TB"
+      ],
+      "play": {
+        "click": ".fs-size input",
+        "watch": ".fs-summary",
+        "times": 1
+      }
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

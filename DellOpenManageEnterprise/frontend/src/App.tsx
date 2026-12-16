@@ -9,6 +9,7 @@ import { FleetView } from "./components/FleetView";
 import { FleetTable } from "./components/FleetTable";
 import { PlanPanel } from "./components/PlanPanel";
 import { StalenessPanel } from "./components/StalenessPanel";
+import { CanaryPanel } from "./components/CanaryPanel";
 import { BaselineControls } from "./components/BaselineControls";
 import { BaselineCounters } from "./components/BaselineCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -391,6 +392,7 @@ export function App() {
               </div>
               <PlanPanel />
               <StalenessPanel />
+              <CanaryPanel />
             </div>
           </div>
 

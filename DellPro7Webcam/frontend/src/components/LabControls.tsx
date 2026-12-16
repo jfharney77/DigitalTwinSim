@@ -1,4 +1,4 @@
-import type { Mode, Scenario } from "../types";
+import type { AntiFlicker, Mode, Scenario } from "../types";
 import { MODES } from "../types";
 
 // The lab's inputs: the starting mode, up to three switches, the lamp, HDR
@@ -75,6 +75,18 @@ export function LabControls({
           value={scenario.hdrOnMinute ?? ""}
           onChange={(e) => set({ hdrOnMinute: e.target.value === "" ? null : Number(e.target.value) })}
         />
+      </label>
+      <label className="field">
+        Anti-flicker, whole call
+        <select
+          className="lab-anti-flicker"
+          value={scenario.antiFlicker ?? "off"}
+          onChange={(e) => set({ antiFlicker: e.target.value as AntiFlicker })}
+        >
+          <option value="off">off</option>
+          <option value="50">50 Hz</option>
+          <option value="60">60 Hz</option>
+        </select>
       </label>
       <label className="field">
         Call length, minutes

@@ -284,6 +284,40 @@ never moves; unplugged the machine powers off at 1,316 s.
   two-fan map; three fans change only the fan power. The model is skin-limited
   from about five minutes on either adapter.
 
+## Dust on the fins (TI-031)
+
+A fan tachometer reports rotation, not airflow. `environment.dustPct` (0 to
+60, default 0, absent from the wire at 0) is the share of airflow dust takes
+away at any fan speed, `a = 1 - dust`. It does two things:
+
+- multiplies the fan term of the die model (`0.35 + 0.65 * speed * a`), so the
+  controller holds the clean temperature by spinning `1/a` times faster
+  (4.85 dB at 20 % loss, by the fan law);
+- multiplies a laptop's shared thermal budget by `a^0.8`.
+
+A `clean-filter` event sets dust to 0. The summary of a dusty run carries
+`extraNoiseDb` and `sustainedLostW`, both against the same scenario run clean,
+over the last minute before cleaning. The guided scenario is
+`#scenario=dusty-after-two-years` (30 %, cleaned at 600 s).
+
+What to read with care:
+
+- The budget is cut when the load exceeds the lowered ceiling, whether or not
+  the fan is at full speed. On the default build at AAA load, 10 % dust only
+  adds noise; 20 % also costs watts with the fan near 63 %.
+- Above about 45 % dust the budget cut is so deep that the fans have less to
+  remove, and a dusty machine can read quieter than a clean one. Real firmware
+  would more likely hold the fans high.
+- Towers and the all-in-one get louder but have no budget to lose. The skin
+  zone does not depend on airflow in this model.
+- The 0.8 exponent is that of turbulent forced convection
+  (https://en.wikipedia.org/wiki/Nusselt_number, Dittus-Boelter) and is an
+  estimate. Narrow laptop fins may run laminar, where it is lower.
+- One factor only: a real clog also changes the fan's pressure curve.
+- Nothing says how long dust takes to build up. Dell's overheating article
+  (https://www.dell.com/support/kbdoc/en-us/000130867, read 2026-12-12) says
+  to clean the air vents and names lint and dust on the cooling fins.
+
 ## Brand-map page (`#brands`)
 
 The static explainer from `physics_specs/10-additional-products.md` §8:

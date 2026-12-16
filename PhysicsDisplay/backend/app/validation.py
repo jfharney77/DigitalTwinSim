@@ -135,9 +135,10 @@ def validate(scenario: Scenario) -> list[Validation]:
         out.append(Validation(
             rule_id="hdr", level="warning",
             message=(
-                "HDR content with local dimming disabled drives the whole "
-                "2,000-zone array at highlight level — the worst-case power "
-                "state, and worse contrast too. Real firmware would refuse."
+                "HDR content with local dimming disabled lights the whole "
+                "2,000-zone array. The model holds it at the SDR full-field "
+                "level (about 400 nits, not 1000) and contrast suffers. "
+                "Dell's user's guide lists no local dimming switch."
             ),
             source="estimate — HDR requires local dimming for its contrast claim",
         ))

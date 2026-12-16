@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   HAPPY_SCENARIO,
   fetchAnatomy,
@@ -21,8 +21,10 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type {
+  ComparisonRow,
   OnboardState,
   PlatformMap,
+  PlatformRegion,
   RegionKind,
   ScenarioInfo,
 } from "./types";
@@ -127,6 +129,9 @@ export function App() {
   const [anatomy, setAnatomy] = useState<PlatformMap | null>(null);
   const [trace, setTrace] = useState<OnboardState[]>([]);
   const [viz, setViz] = useState<Viz | null>(null);
+  // Blocks and the comparison table that only some scenarios bring.
+  const [extraRegions, setExtraRegions] = useState<PlatformRegion[]>([]);
+  const [comparison, setComparison] = useState<ComparisonRow[]>([]);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const scenarioRef = useRef(scenario);
@@ -176,6 +181,8 @@ export function App() {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setExtraRegions(po.extraRegions ?? []);
+        setComparison(po.comparison ?? []);
         setScenarios(sc);
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -271,6 +278,18 @@ export function App() {
 
   const state = trace[cursor] ?? null;
   const failed = new Set(state?.failedEndpoints ?? []);
+  const waiting = new Set(state?.waitingEndpoints ?? []);
+  const isVoucher = scenario === "voucher-missing";
+  // The sim page's map: the anatomy plus this scenario's own blocks. The
+  // Architecture page and the tour keep the plain anatomy.
+  const simMap = useMemo(
+    () =>
+      anatomy && {
+        ...anatomy,
+        regions: [...anatomy.regions, ...extraRegions],
+      },
+    [anatomy, extraRegions],
+  );
   const scenarioInfo = scenarios.find((s) => s.id === scenario) ?? null;
   const isFailure = scenario !== HAPPY_SCENARIO;
   // A hash naming a scenario the backend does not serve: the fetch 404s and
@@ -325,7 +344,9 @@ export function App() {
   }, [speed]);
 
   const selectedRegion =
-    anatomy?.regions.find((r) => r.id === regionId) ?? null;
+    (page === "onboard" ? simMap : anatomy)?.regions.find(
+      (r) => r.id === regionId,
+    ) ?? null;
 
   return (
     <div className="app dell">
@@ -451,7 +472,8 @@ export function App() {
               {unknownScenario
                 ? `There is no trace called "${scenario}". Pick one from the ` +
                   "Scenario list below; the traces this twin serves are the " +
-                  "zero-touch onboarding and the attestation failure."
+                  "zero-touch onboarding, the attestation failure and the " +
+                  "missing voucher."
                 : scenarioInfo?.intro || FALLBACK_INTRO}
             </p>
             {showFailure && scenarioInfo && (
@@ -481,11 +503,12 @@ export function App() {
           <div className="stage">
             <div className="an-card">
               {error && <div className="mini an-error">{error}</div>}
-              {anatomy && (
+              {simMap && (
                 <PlatformView
-                  anatomy={anatomy}
+                  anatomy={simMap}
                   active={new Set(state?.activeRegions ?? [])}
                   failed={failed}
+                  waiting={waiting}
                   selected={regionId}
                   onSelect={setRegionId}
                 />
@@ -494,6 +517,28 @@ export function App() {
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
                 </div>
+              )}
+              {comparison.length > 0 && (
+                <table className="scenario-compare">
+                  <thead>
+                    <tr>
+                      <th scope="col">Case</th>
+                      <th scope="col">What is wrong</th>
+                      <th scope="col">Who must act</th>
+                      <th scope="col">Does the unit go back</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {comparison.map((row) => (
+                      <tr key={row.case}>
+                        <th scope="row">{row.case}</th>
+                        <td>{row.wrong}</td>
+                        <td>{row.acts}</td>
+                        <td>{row.goesBack}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               )}
               <TraceViz
                 viz={viz}
@@ -504,7 +549,16 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              {!unknownScenario && (
+              {isVoucher && (
+                <div className="mini an-hint">
+                  A device with a dashed amber outline is powered and
+                  connected, and no owner is registered for it. It has not
+                  failed anything. Highlighted blocks are the parts doing work
+                  at this step, and the Rendezvous block appears only in this
+                  scenario.
+                </div>
+              )}
+              {!unknownScenario && !isVoucher && (
                 <div className="mini an-hint">
                   {showFailure &&
                     "A device drawn in red failed attestation and is " +

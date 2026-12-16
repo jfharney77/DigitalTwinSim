@@ -151,6 +151,27 @@
       }
     },
     {
+      "hash": "#host-link",
+      "name": "sim-host-link",
+      "svg": true,
+      "visible": [
+        ".operands-select",
+        ".host-io",
+        ".roofline-chart .rf-link-roof",
+        ".roofline-chart .rf-host-dot",
+        ".host-link-cycles"
+      ],
+      "text": [
+        "Link-bound",
+        "Move data once, use it many times"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

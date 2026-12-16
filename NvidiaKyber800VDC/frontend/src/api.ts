@@ -9,6 +9,7 @@ import type {
   Scenario,
   UseCase,
 } from "./types";
+import type { FaultResponse } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 
@@ -97,5 +98,13 @@ export async function fetchSwing(
     preset === DEFAULT_SWING_PRESET ? "" : `&preset=${encodeURIComponent(preset)}`;
   const r = await apiFetch(url("/swing") + query);
   if (!r.ok) throw new Error(`swing ${r.status}`);
+  return r.json();
+}
+
+// A short on the DC bus (TI-044). Only the level and the loop inductance go to
+// the backend: every device and hold-up choice is already in the answer.
+export async function fetchFault(inductanceUh: number): Promise<FaultResponse> {
+  const r = await apiFetch(`${url("/fault")}&inductanceUh=${inductanceUh}`);
+  if (!r.ok) throw new Error(`fault ${r.status}`);
   return r.json();
 }

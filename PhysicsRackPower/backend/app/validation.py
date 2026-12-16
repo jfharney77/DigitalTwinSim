@@ -16,10 +16,12 @@ from .constants import value as C
 from .engine import (
     PHASES,
     battery_capacity_fraction,
+    failover_watts,
     generator_demand_s,
     harmonic_profile,
     make_cell,
     neutral_current,
+    normal_watts,
 )
 from .models import Scenario, Validation
 
@@ -38,18 +40,28 @@ def validate(scenario: Scenario) -> list[Validation]:
         p: sum(ld.power_w for ld in cfg.loads if ld.phase == p) for p in PHASES
     }
 
-    # Rule 1 — the 80% continuous-load rule, per phase.
+    watts = [ld.power_w for ld in cfg.loads]
+    phases = [ld.phase for ld in cfg.loads]
+    # One entry per breaker: "A" for the one PDU, "PDU B phase A" with two.
+    on_breaker = phase_w if not cfg.second_feed else {
+        f"PDU {f} phase {p}": w
+        for f, per in normal_watts(cfg, watts, phases).items()
+        for p, w in per.items()
+    }
+    lead = "" if cfg.second_feed else "Phase "
+
+    # Rule 1 — the 80% continuous-load rule, per breaker.
     hot = {
-        p: w for p, w in phase_w.items()
+        p: w for p, w in on_breaker.items()
         if w / (volts * pf) > continuous * rating
     }
-    over = {p: w for p, w in phase_w.items() if w / (volts * pf) > rating}
+    over = {p: w for p, w in on_breaker.items() if w / (volts * pf) > rating}
     if over:
         names = ", ".join(sorted(over))
         out.append(Validation(
             rule_id="breaker", level="warning",
             message=(
-                f"Phase {names} exceeds the breaker rating outright "
+                f"{lead}{names} exceeds the breaker rating outright "
                 f"({rating:g} A). The simulator will let you energize it — "
                 "and will trip the breaker once the thermal curve says so, "
                 "taking every load on the phase down with it."
@@ -62,7 +74,7 @@ def validate(scenario: Scenario) -> list[Validation]:
         out.append(Validation(
             rule_id="breaker", level="warning",
             message=(
-                f"Phase {names} is above {100 * continuous:.0f}% of its "
+                f"{lead}{names} is above {100 * continuous:.0f}% of its "
                 f"{rating:g} A breaker. Legal for a moment, not for a "
                 "shift: continuous loads must leave 20% headroom."
             ),
@@ -144,10 +156,65 @@ def validate(scenario: Scenario) -> list[Validation]:
                    "per +10 °C — estimate",
         ))
 
-    out.extend(_harmonics_rules(scenario, phase_w))
-    out.extend(_battery_rules(scenario, phase_w))
+    # TI-046: what a PDU failure would do, and what the UPS and the neutral see.
+    harmonic_w, outage_w = phase_w, phase_w
+    if cfg.second_feed:
+        out.extend(_failover_rule(scenario))
+        normal = normal_watts(cfg, watts, phases)
+        harmonic_w = max(normal.values(), key=lambda per: sum(per.values()))
+        # A utility failure takes PDU B, so the UPS gets everything that can
+        # move to PDU A.
+        outage_w = failover_watts(cfg, watts, phases, "A")
+
+    out.extend(_harmonics_rules(scenario, harmonic_w))
+    out.extend(_battery_rules(scenario, outage_w))
     out.extend(_breaker_rms_rule(scenario))
     return out
+
+
+def _failover_rule(scenario: Scenario) -> list[Validation]:
+    """TI-046, only with two PDUs: what each breaker would carry if the other
+    PDU died, at the config's watts."""
+    cfg = scenario.config
+    watts = [ld.power_w for ld in cfg.loads]
+    phases = [ld.phase for ld in cfg.loads]
+    per_amp = C("phase_voltage_v") * C("power_factor") * cfg.breaker_amps
+    pct = {
+        (f, p): 100.0 * w / per_amp
+        for f in ("A", "B")
+        for p, w in failover_watts(cfg, watts, phases, f).items()
+    }
+    line = 100.0 * C("breaker_continuous_fraction")
+    f, p = max(pct, key=lambda k: pct[k])
+    singles = sum(1 for ld in cfg.loads if ld.cords == 1 and ld.power_w > 0)
+    tail = (
+        f" {singles} single-corded server{'s' if singles != 1 else ''} "
+        "will go dark with its PDU whatever the headroom."
+        if singles else ""
+    )
+    source = ("the 80% continuous-load rule applied to the surviving PDU; even "
+              "sharing between two supplies is an assumption (hot spare off)")
+    if pct[(f, p)] <= line:
+        return [Validation(
+            rule_id="failover", level="ok",
+            message=(
+                f"Either PDU can be lost: the worst survivor, PDU {f} phase "
+                f"{p}, would carry {pct[(f, p)]:.0f}% of its breaker." + tail
+            ),
+            source=source,
+        )]
+    fate = ("and its breaker would trip" if pct[(f, p)] > 100.0
+            else "over the continuous-load line")
+    return [Validation(
+        rule_id="failover", level="warning",
+        message=(
+            f"The second feed is not spare: lose the other PDU and PDU {f} "
+            f"phase {p} carries {pct[(f, p)]:.0f}% of its breaker, {fate}. "
+            f"To stay under {line:.0f}% after a failure, plan each PDU at "
+            f"{line / 2:.0f}% or less." + tail
+        ),
+        source=source,
+    )]
 
 
 def _harmonics_rules(scenario: Scenario, phase_w: dict[str, float]) -> list[Validation]:
@@ -281,7 +348,11 @@ def _breaker_rms_rule(scenario: Scenario) -> list[Validation]:
     watts = [ld.power_w for ld in cfg.loads]
     phases = [ld.phase for ld in cfg.loads]
     events = sorted(scenario.events, key=lambda e: e.at_s)
-    series: dict[str, list[float]] = {p: [] for p in PHASES}
+    names = (
+        {(f, p): f"PDU {f} phase {p}" for f in ("A", "B") for p in PHASES}
+        if cfg.second_feed else {("A", p): f"Phase {p}" for p in PHASES}
+    )
+    series: dict[tuple[str, str], list[float]] = {k: [] for k in names}
     ei = 0
     for t in range(scenario.duration_s + 1):
         while ei < len(events) and events[ei].at_s <= t:
@@ -292,19 +363,19 @@ def _breaker_rms_rule(scenario: Scenario) -> list[Validation]:
                     watts[ev.index] = max(0.0, float(ev.value))
                 elif ev.action == "move-load" and ev.phase:
                     phases[ev.index] = ev.phase
-        for p in PHASES:
-            series[p].append(
-                sum(w for w, q in zip(watts, phases) if q == p) / volts_pf)
-    worst_mean = {p: 0.0 for p in PHASES}
-    worst_rms = {p: 0.0 for p in PHASES}
-    for p in PHASES:
+        normal = normal_watts(cfg, watts, phases)
+        for f, p in names:
+            series[(f, p)].append(normal[f][p] / volts_pf)
+    worst_mean = {k: 0.0 for k in names}
+    worst_rms = {k: 0.0 for k in names}
+    for p in names:
         s = series[p]
         width = min(60, len(s))
         for i in range(width - 1, len(s)):
             win = s[i - width + 1:i + 1]
             worst_mean[p] = max(worst_mean[p], sum(win) / width)
             worst_rms[p] = max(worst_rms[p], (sum(a * a for a in win) / width) ** 0.5)
-    p = max(PHASES, key=lambda q: worst_rms[q])
+    p = max(names, key=lambda q: worst_rms[q])
     src = ("the 80% continuous-load rule judged on heating (RMS); a breaker's "
            "thermal release responds to I², not to the mean")
     mean_pct = 100 * worst_mean[p] / rating
@@ -312,7 +383,7 @@ def _breaker_rms_rule(scenario: Scenario) -> list[Validation]:
     return [Validation(
         rule_id="breaker-rms", level="warning" if worst_rms[p] > line else "ok",
         message=(
-            f"Phase {p}, worst 60 seconds: a power meter averages "
+            f"{names[p]}, worst 60 seconds: a power meter averages "
             f"{mean_pct:.0f}% of the breaker's rating, and the RMS current, "
             f"which is what heats the breaker, is {rms_pct:.0f}%. The "
             f"continuous-load line is {100 * line / rating:.0f}%; judge it on "

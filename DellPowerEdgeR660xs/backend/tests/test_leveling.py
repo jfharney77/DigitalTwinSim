@@ -11,7 +11,7 @@ import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 from app.anatomy import ANATOMY
-from app.engine import build_model, simulate
+from app.engine import build_model, orderable_model, simulate
 from app.leveling import (
     DEFAULT_LEVEL,
     LEVELS,
@@ -31,6 +31,14 @@ simulate()
 for _b in [DEFAULT_BUILD._replace(tdp=165, altitude_m=1600), DEFAULT_BUILD._replace(config="none", tdp=125),
            DEFAULT_BUILD._replace(config="4x35", tdp=225), DEFAULT_BUILD._replace(config="10x25-nvme-rear", tdp=205)]:
     simulate(_b)
+
+
+def test_the_room_grid_prose_is_levelled():
+    base = orderable_model(35, 1600)
+    for field in ("intro", "how_to_read", "reading", "source_note"):
+        texts = [getattr(leveled(base, level), field) for level in (1, 3, 5)]
+        assert len(set(texts)) == 3, field
+    assert leveled(base, DEFAULT_LEVEL).model_dump() == base.model_dump()
 
 
 def test_levels_are_one_to_five():

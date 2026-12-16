@@ -13,6 +13,9 @@ const PHASE_LABEL: Record<PowerPhase, string> = {
   full: "full power — 575 W",
   sustained: "sustained — hours at full power",
   done: "done — back to idle",
+  peak: "one millisecond at the peak",
+  trip: "supply tripped — PC off",
+  ride: "supply rode through",
 };
 
 const w = (n: number | undefined) => `${(n ?? 0).toLocaleString("en-US")} W`;
@@ -51,9 +54,11 @@ export function PowerCounters({
       <div className="stat">
         <span>limit in force</span>
         <span>
-          {state?.sensePinsRead
-            ? `${w(state.activeLimitWatts)} of ${w(state.sensedLimitWatts)}`
-            : "not yet read"}
+          {state?.restartNeeded
+            ? "0 W — sense code lost"
+            : state?.sensePinsRead
+              ? `${w(state.activeLimitWatts)} of ${w(state.sensedLimitWatts)}`
+              : "not yet read"}
         </span>
       </div>
       <div className="stat">
@@ -68,6 +73,32 @@ export function PowerCounters({
         <span>through the connector</span>
         <span>{w(state?.connectorWatts)}</span>
       </div>
+      {state?.peakDurationMicros ? (
+        <div className="stat">
+          <span>connector, 1 s average</span>
+          <span>{w(state.connectorSustainedWatts)}</span>
+        </div>
+      ) : null}
+      {state?.systemWatts != null && (
+        <>
+          <div className="stat">
+            <span>whole PC asks the supply for</span>
+            <span>{w(state.systemWatts)}</span>
+          </div>
+          <div className="stat">
+            <span>supply may give</span>
+            <span>
+              {state.supplyTripped
+                ? "nothing — restart needed"
+                : `${w(state.supplyAllowedWatts ?? 0)} ${
+                    state.peakDurationMicros
+                      ? `for ${state.peakDurationMicros.toLocaleString("en-US")} µs`
+                      : "without end"
+                  }`}
+            </span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>card power (the sum)</span>
         <span>{w(state?.cardWatts)}</span>
@@ -92,6 +123,13 @@ export function PowerCounters({
             : "—"}
         </span>
       </div>
+      {state?.peakDurationMicros ? (
+        <div className="mini">
+          The pin figure above is momentary. The design guide limits the
+          connector's current as an RMS over one second (55 A at 600 W);
+          this second is {a(state.connectorRmsAmps)}.
+        </div>
+      ) : null}
       <div className="stat">
         <span>pins measured individually</span>
         <span>{state ? `${state.pinsMonitoredIndividually} of 6` : "—"}</span>
@@ -101,8 +139,8 @@ export function PowerCounters({
         <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        Drawn above the sensed limit is the number this card exists to keep
-        at zero, and it does. Pins measured individually is also zero, and
+        Sustained draw above the sensed limit, a one-second average, is the
+        number this card exists to keep at zero, and it does. Pins measured individually is also zero, and
         there zero is a limitation of the Founders Edition design: the even
         share shown is an assumption the card cannot check. NVIDIA's 575 W,
         the specification's limits and its 9.2 A pin rating are
@@ -125,7 +163,7 @@ export function SenseTable({ rows }: { rows: SenseRow[] }) {
             <th>SENSE0/1</th>
             <th>Limit · at power-up</th>
             <th>Card obeys</th>
-            <th>Card ignores</th>
+            <th>Card ignores, sustained</th>
           </tr>
         </thead>
         <tbody>
@@ -176,7 +214,7 @@ export function SharingTable({ rows }: { rows: SharingRow[] }) {
             <th>Contacts</th>
             <th>Amps on each 12 V pin</th>
             <th>Over 9.2 A</th>
-            <th>Above limit</th>
+            <th>Sustained above limit</th>
           </tr>
         </thead>
         <tbody>
@@ -194,7 +232,7 @@ export function SharingTable({ rows }: { rows: SharingRow[] }) {
       </table>
       <div className="mini" style={{ marginTop: 8 }}>
         Both rows carry the same {rows[0].connectorWatts} W (
-        {rows[0].connectorAmps} A) and both leave the counter at zero. The
+        {rows[0].connectorAmps} A) and both leave the sustained counter at zero. The
         contact resistances are illustrative; the second row's pattern is
         the one der8auer measured on a Founders Edition with a used cable
         (over 22 A in two wires, about 2 A in the rest), not his values.

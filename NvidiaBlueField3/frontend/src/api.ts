@@ -4,6 +4,7 @@ import type {
   TenantResponse,
   DpuAnatomy,
   Scenario,
+  SlowPathData,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -30,6 +31,12 @@ export async function fetchTenant(scenario = "healthy"): Promise<TenantResponse>
   const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
   const r = await apiFetch(url("/tenant") + q);
   if (!r.ok) throw new Error(`tenant ${r.status}`);
+  return r.json();
+}
+
+export async function fetchSlowPath(): Promise<SlowPathData> {
+  const r = await apiFetch(url("/slowpath"));
+  if (!r.ok) throw new Error(`slowpath ${r.status}`);
   return r.json();
 }
 

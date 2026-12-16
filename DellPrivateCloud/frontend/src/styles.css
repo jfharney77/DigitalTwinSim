@@ -608,3 +608,15 @@ select:hover {
 .fy-pools { fill: var(--dell-muted); }
 .fy-idle { stroke: var(--dell-muted); stroke-width: 0.6; }
 .fy-hatch { stroke: var(--dell-muted); stroke-width: 2.5; }
+
+/* The wave planner (WavePanel) and its host strip in the compute pool. */
+.host-old rect { fill: #1c3a5e; stroke: #5b9bd5; stroke-width: 0.12; }
+.host-moved rect { fill: #e8c87a; stroke: #e8c87a; stroke-width: 0.12; }
+.host-fresh rect { fill: #fff3d1; stroke: #e8c87a; stroke-width: 0.3; }
+.host-old text { fill: #ffffff; }
+.host-moved text, .host-fresh text { fill: #10151d; }
+.wv-table { border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+.wv-table th, .wv-table td { text-align: right; padding: 2px 12px 2px 0; }
+.wv-table tr.wv-shown { font-weight: 700; }
+.app.dell .wv-table { color: var(--dell-text); }
+.app.dell .wv-explain { color: var(--dell-text); font-size: 13px; }

@@ -584,6 +584,62 @@ GUIDED_SCENARIOS = [
         ),
     ),
     GuidedScenario(
+        id="capped-in-july",
+        title="Capped in July",
+        narration=[
+            L(
+                novice=(
+                    "A rack only has so much electricity, so operators give "
+                    "each server a limit on the watts it may draw from the "
+                    "wall. Here the limit is 1,200 watts and the server is "
+                    "flat out in a 22-degree room. It fits, just: about "
+                    "1,166 watts, with the processors held back only a "
+                    "little. At t=300 the room warms to 35 degrees. The fans "
+                    "go to full speed and use about 90 watts more. The limit "
+                    "has not moved, so those watts have to come from "
+                    "somewhere, and they come from the processors: about 595 "
+                    "watts where they had 679. The work asked for is the "
+                    "same. The server does less of it. In this model the cap "
+                    "only ever slows processors and graphics cards, never "
+                    "the fans. That is an assumption: Dell says a capped "
+                    "server adjusts its performance, and does not say which "
+                    "parts."
+                ),
+                standard=(
+                    "The Max CPU preset under HPC load with a 1,200 W cap on "
+                    "wall power. At 22 °C inlet the server settles at about "
+                    "1,166 W: fans 56 W, processors 679 of their 700 W. At "
+                    "t=300 the inlet steps to 35 °C. The fans go to 100% and "
+                    "take 150 W, and the cap takes the difference out of the "
+                    "processors: 595 W, with wall power back at about "
+                    "1,176 W. Run without the cap, the same step keeps the "
+                    "processors at 700 W and the wall at about 1,286 W. The "
+                    "cap clamps processor and GPU power only, never fans, "
+                    "drives or memory. That split, and the clamp's step and "
+                    "timing, are this model's assumptions: Dell documents "
+                    "that performance is adjusted to stay near the cap, not "
+                    "how."
+                ),
+                expert=(
+                    "2×350 W, cap 1,200 W AC, inlet 22 → 35 °C at t=300. "
+                    "Fans 56 → 150 W; P_cpu 679 → 595 W; wall 1,166 → 1,176 W "
+                    "(uncapped 1,286 W). Clamp on CPU/GPU only; scope, "
+                    "step and response are assumptions, not iDRAC figures."
+                ),
+            ),
+        ],
+        question=(
+            "Nothing about the workload changed at t=300. Where did the "
+            "processors' missing watts go, and what cap would give them "
+            "back at 35 °C?"
+        ),
+        scenario=Scenario(
+            config=MAX_CPU, workload=HPC, environment=Environment(),
+            duration_s=900, power_cap_w=1200,
+            events=[SimEvent(at_s=300, action="set-inlet", value=35)],
+        ),
+    ),
+    GuidedScenario(
         id="altitude",
         title="Altitude",
         narration=[
@@ -749,6 +805,47 @@ EXPLAINS = [
             expert=(
                 "P ∝ rpm³ (affinity laws). Fan W is PSU load and duct "
                 "heat simultaneously — the loop."
+            ),
+        ),
+    ),
+    Explain(
+        id="power-cap",
+        title="Power cap",
+        equation=L(
+            novice=(
+                "watts left under the limit = the limit − the watts drawn "
+                "from the wall (the wall watts include the fans, which the "
+                "limit never slows)"
+            ),
+            standard="headroom = cap − P_wall;  P_cpu, P_gpu × cap clamp",
+        ),
+        inputs=["inlet temp", "fan power", "wall power", "cap", "CPU power"],
+        explanation=L(
+            novice=(
+                "A power limit is met by slowing the processors and graphics "
+                "cards. The fans are left alone, because they follow the "
+                "temperature. So when the room gets warmer and the fans work "
+                "harder, the processors get less of the same limit. If they "
+                "are already as slow as this model lets them go and the "
+                "server still draws too much, the limit cannot be met and "
+                "the log says by how much. Which parts a real server slows, "
+                "and how quickly, Dell does not say: this is the model's "
+                "rule."
+            ),
+            standard=(
+                "While wall power is over the cap, a clamp on processor and "
+                "GPU power steps down, never below their idle draw; it gives "
+                "power back only after half a minute of clear room under the "
+                "cap. Fans, drives, memory and cards are not clamped, so "
+                "fan watts are paid first. Dell documents an AC cap that "
+                "adjusts performance, may be exceeded for a time, and may "
+                "not be held if set below the recommended minimum. What is "
+                "throttled, the step and the timing are estimates."
+            ),
+            expert=(
+                "AC cap; multiplicative clamp on CPU/GPU after thermal "
+                "clamps, floor = idle; down 2%/s, up 0.2%/s after 30 s of "
+                "room, 15 W guard. All control constants are estimates."
             ),
         ),
     ),

@@ -228,7 +228,8 @@
   ],
   "citedIn": [
    "README.md",
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/overdrive.py"
   ]
  },
  {
@@ -266,6 +267,38 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.tomshardware.com/news/nvidia-g-sync-windowed-mode,29198.html",
+  "label": "Tom's Hardware, Nvidia's G-Sync updates (31 May 2015): NVIDIA's variable overdrive predicts the next frame time, based to a great extent on the previous one",
+  "publisher": "Tom's Hardware",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Read as raw page text. Dated 31 May 2015 (Fritz Nelson). A press report of an NVIDIA briefing, not an NVIDIA document.",
+   "'The technology is built into the display's G-Sync module ... over- or under-driving an LCD based on frame time, and it does so for each frame'",
+   "'makes a prediction about the next frame time, based to a great extent on the previous frame time, and varies the overdrive tables of the LCD accordingly'",
+   "Does not say the prediction is exactly the previous frame time; that is the twin's simplification"
+  ],
+  "citedIn": [
+   "backend/app/overdrive.py",
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://pcper.com/2015/05/nvidia-g-sync-for-notebooks-announced-no-module-required/",
+  "label": "PC Perspective, G-Sync for notebooks (31 May 2015): the module is tuned to the panel for ghosting and variable overdrive",
+  "publisher": "PC Perspective",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Read as raw page text. Dated 31 May 2015.",
+   "'tune the G-Sync module to the specific panel to help with ghosting and implemention variable overdrive logic' (spelling as published)"
+  ],
+  "citedIn": [
+   "backend/app/overdrive.py",
+   "README.md"
   ]
  }
 ]

@@ -19,9 +19,18 @@ from .models import (
     CatalogCategory,
     ConnectorReport,
     PowerResponse,
+    PsuPowerResponse,
     ScenarioInfo,
     ScenarioPowerResponse,
     UseCase,
+)
+from .psu import (
+    SCENARIO_INFOS as PSU_SCENARIOS,
+    SUPPLIES,
+    psu_note,
+    psu_table,
+    simulate_psu,
+    supply_row,
 )
 from .scenarios import (
     DEFAULT_ID,
@@ -32,7 +41,7 @@ from .scenarios import (
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import FAILURE_VIZ, VIZ
+from .viz import FAILURE_VIZ, PSU_VIZ, VIZ
 
 app = make_app(
     title="NVIDIA GeForce RTX 5090 Inside",
@@ -45,13 +54,17 @@ def get_anatomy(level: int = Level) -> CardAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/power", response_model=PowerResponse | ScenarioPowerResponse)
+@app.get(
+    "/api/power",
+    response_model=PowerResponse | ScenarioPowerResponse | PsuPowerResponse,
+)
 def get_power(
     level: int = Level, scenario: str = DEFAULT_ID
-) -> PowerResponse | ScenarioPowerResponse:
+) -> PowerResponse | ScenarioPowerResponse | PsuPowerResponse:
     """The trace. With no ``scenario`` (or ``fully-seated``) this is the
     power trace exactly as before; ``?scenario=half-seated-connector`` serves
-    the failure trace, whose states carry the extra failure fields."""
+    the failure trace, whose states carry the extra failure fields, and
+    ``psu-rides-through`` / ``psu-trip`` play a 1 ms peak against a supply."""
     if scenario == DEFAULT_ID:
         return leveled(
             PowerResponse(
@@ -77,6 +90,22 @@ def get_power(
             ),
             level,
         )
+    if scenario in PSU_SCENARIOS:
+        return leveled(
+            PsuPowerResponse(
+                scenario=PSU_SCENARIOS[scenario],
+                trace=simulate_psu(scenario),
+                viz=PSU_VIZ,
+                sense_table=sense_table(),
+                sharing=sharing_table(),
+                intro_title=POWER_INTRO_TITLE,
+                intro=POWER_INTRO,
+                supply=supply_row(SUPPLIES[scenario]),
+                psu_table=psu_table(),
+                psu_note=psu_note(),
+            ),
+            level,
+        )
     raise HTTPException(
         status_code=404,
         detail=f"unknown scenario {scenario!r}; see /api/scenarios",
@@ -85,8 +114,9 @@ def get_power(
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
-    """The traces this twin can play: the seated plug and its failure."""
-    return leveled_all(SCENARIOS, level)
+    """The traces this twin can play: the seated plug, its failure, and the
+    1 ms peak against two supplies."""
+    return leveled_all([*SCENARIOS, *PSU_SCENARIOS.values()], level)
 
 
 @app.get("/api/connector", response_model=ConnectorReport)

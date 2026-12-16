@@ -4,7 +4,7 @@ static data + a pure engine — no state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -14,7 +14,8 @@ from .catalog import CATALOG
 from .constants import PANEL_MAX_NITS
 from .engine import BATTERY_WH_INSTALLED, DEFAULT_POLICY, POLICIES, SKIN_C, simulate
 from .leveling import L, leveled, leveled_all
-from .models import CatalogCategory, ScenarioInfo, ShiftResponse, TabletAnatomy, UseCase
+from .models import CatalogCategory, ScenarioInfo, ShiftResponse, SunResponse, TabletAnatomy, UseCase
+from .sun import DIRECT_WM2, SLIDER_MAX_DEG, sun_response
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -70,6 +71,20 @@ def get_shift(level: int = Level, scenario: str = DEFAULT_POLICY) -> ShiftRespon
     if scenario not in POLICIES:
         raise HTTPException(status_code=404, detail=f"unknown scenario {scenario!r}; see /api/scenarios")
     return leveled(shift_response(scenario), level)
+
+
+@app.get("/api/sun", response_model=SunResponse)
+def get_sun(
+    level: int = Level,
+    policy: str = DEFAULT_POLICY,
+    angle: float | None = Query(None, ge=0, le=SLIDER_MAX_DEG),
+    direct: float = Query(DIRECT_WM2, ge=0, le=1100),
+) -> SunResponse:
+    """The sun stretch with the face turned ``angle`` degrees off the sun.
+    With no ``angle`` it is the as-held one."""
+    if policy not in POLICIES:
+        raise HTTPException(status_code=404, detail=f"unknown policy {policy!r}; see /api/scenarios")
+    return leveled(sun_response(policy, angle, direct), level)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

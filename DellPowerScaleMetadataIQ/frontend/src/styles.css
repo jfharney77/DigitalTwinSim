@@ -662,3 +662,33 @@ select:hover {
   line-height: 1.45;
   overflow-x: auto;
 }
+
+/* --- Index sizing planner (TI-138) --- */
+.sizing {
+  overflow-x: auto;
+}
+.sizing-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px 24px;
+  align-items: end;
+  margin: 12px 0 16px;
+}
+.sizing-controls button {
+  justify-self: start;
+}
+.sizing table {
+  margin-bottom: 16px;
+}
+.sizing summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.app.dell .sizing-link {
+  color: var(--dell-blue);
+}
+.cat-card .sizing-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 13px;
+}

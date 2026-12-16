@@ -329,6 +329,53 @@ class ListenerResponse(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
 
 
+# --- TI-119: the office as a heat sink. Served by /api/room; the office-day
+# trace and its scripted room temperatures are untouched. ------------------------
+
+class HeatBuild(CamelModel):
+    """One server load left running in the room with the air conditioning off.
+    ``watts`` is wall watts (illustrative), all of which becomes room heat."""
+
+    id: str
+    name: str
+    basis: str
+    watts: float
+    steady_c: float
+    rise_k: float                       # watts / UA
+    hours_to_warm: float | None = None  # to 28 °C; None: never
+    hours_to_limit: float | None = None # past 35 °C; None: never
+    required_ua: float | None = None    # least W/K that holds 35 °C for ever
+    over_limit: bool                    # the settled room is past 35 °C
+    times_quiet: float                  # watts over the traced build's idle
+    temps_c: list[float] = Field(default_factory=list)  # one per ``hours``
+
+
+class HeatResponse(CamelModel):
+    watts: float          # the request: the build to pick out
+    ua: float             # W/K, an estimate the reader moves
+    start_c: float
+    limit_c: int          # Dell's continuous operating limit
+    warm_c: int           # where Dell declares its warm idle sound figure
+    air_volume_m3: float
+    air_capacity_kj_k: float
+    furniture_multiplier: float
+    capacity_kj_k: float
+    time_constant_hours: float
+    ua_low: float         # the range of estimates the page offers
+    ua_high: float
+    hours: list[float]
+    selected: str         # id of the build matching ``watts``
+    builds: list[HeatBuild]
+    # The office trace scripts 28 °C. This is the UA at which the idle build's
+    # heat alone would settle there; None when the room starts that warm.
+    traced_room_c: int
+    traced_ua: float | None = None
+    title: str
+    intro: str
+    notes: list[str] = Field(default_factory=list)
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

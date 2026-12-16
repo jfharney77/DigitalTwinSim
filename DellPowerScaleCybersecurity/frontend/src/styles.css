@@ -692,3 +692,11 @@ select:hover {
     overflow-x: auto;
   }
 }
+
+/* --- The stolen administrator (TI-088) --- */
+.app.dell .admin-intro .btnrow {
+  margin-top: 8px;
+}
+.admin-sources {
+  padding-left: 18px;
+}

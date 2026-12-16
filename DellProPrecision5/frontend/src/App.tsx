@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchUpgrade, fetchTour } from "./api";
+import { fetchAnatomy, fetchFit, fetchUpgrade, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { BoardView } from "./components/BoardView";
 import { UpgradeControls } from "./components/UpgradeControls";
 import { UpgradeCounters } from "./components/UpgradeCounters";
+import { FitTable } from "./components/FitTable";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type {
+  FitResponse,
   LaptopAnatomy,
   RepairLedger,
   UpgradeState,
@@ -91,6 +93,7 @@ export function App() {
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
+  const [fit, setFit] = useState<FitResponse | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
@@ -130,6 +133,14 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // The fit table is arithmetic beside the trace; a failure here must not
+  // take the upgrade page down with it, so it has its own request.
+  useEffect(() => {
+    fetchFit()
+      .then(setFit)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -358,6 +369,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {fit && <FitTable fit={fit} />}
               <div className="mini an-hint">
                 Highlighted blocks are the parts involved at this step. The
                 outlined row is the mainboard; everything in it is soldered

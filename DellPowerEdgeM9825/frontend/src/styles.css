@@ -601,8 +601,9 @@ select:hover {
   grid-row: 2 / -1;
 }
 
-/* Margin panel (DCI-204). */
-.margin-panel h3 {
+/* Margin panel (DCI-204); the packing panel (TI-078) shares its bars. */
+.margin-panel h3,
+.packing-panel h3 {
   margin: 18px 0 6px;
   font-size: 15px;
 }
@@ -666,4 +667,9 @@ select:hover {
 .margin-table td {
   text-align: right;
   padding: 3px 14px 3px 0;
+}
+
+/* Numbers stay whole on a narrow screen; the table scrolls instead. */
+.packing-panel td {
+  white-space: nowrap;
 }

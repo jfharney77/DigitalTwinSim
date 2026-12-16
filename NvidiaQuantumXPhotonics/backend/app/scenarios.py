@@ -9,8 +9,11 @@ default to "nothing is wrong") and the same arithmetic functions.
 ``tests/test_scenarios.py`` runs the engine's purity check against this
 module too. Scenario resolution lives in ``main.py``.
 
-The one scenario is ``laser-source-fails``: one of the eighteen external
-laser source (ELS) modules stops emitting. What must still hold:
+There are two. ``one-port-dark`` (TI-067) starts from a single dark port and
+finds the part: one procedure, five possible causes (``diagnosis.py``), and a
+step's text depends on what has been observed by then, not on the cause.
+``laser-source-fails``: one of the eighteen external laser source (ELS)
+modules stops emitting. What must still hold there:
 
 * **The repair is at the faceplate, not inside the chassis.**
   ``repair_at_faceplate`` is true on every step, and no step lights the
@@ -39,6 +42,19 @@ What is documented and what is this twin's reading:
 
 from __future__ import annotations
 
+from .diagnosis import (
+    CAUSE_IDS,
+    candidates,
+    CONNECTOR,
+    DEFAULT_CAUSE,
+    ENGINE,
+    FAR_END,
+    FAULTY_PORT,
+    FIBRE,
+    LASER,
+    NEIGHBOUR_PORT,
+    SOURCES as DIAGNOSIS_SOURCES,
+)
 from .engine import (
     CPO_PATH,
     ELS_MODULES,
@@ -52,6 +68,7 @@ from .engine import (
     lanes_per_port,
     lasers,
     optics_watts,
+    ports_of,
     ports_lost,
     repairable_at_faceplate,
     simulate,
@@ -62,6 +79,11 @@ from .models import LightState, Scenario, SourceLink
 
 HEALTHY = "healthy"
 LASER_SOURCE_FAILS = "laser-source-fails"
+ONE_PORT_DARK = "one-port-dark"
+ONE_PORT_DARK_PHASES = [
+    "steady", "porterror", "clean", "movefibre", "loopback", "moduleswap",
+    "verdict",
+]
 
 HEALTHY_PHASES = [
     "dark", "power", "light", "serdes", "modulate", "faceplate", "link",
@@ -495,6 +517,504 @@ def simulate_laser_source_fails() -> list[LightState]:
     ]
 
 
+# --- one port dark (TI-067) ----------------------------------------------------
+
+#: The clock of the one-port hunt, in illustrative seconds.
+T_CLEAN = 960
+T_MOVE = 1_560
+T_LOOP = 2_460
+T_MODULE = 16_860   # four hours after the loopback, as for any service call
+T_SEATED = T_MODULE + 900   # the slot stands empty 15 minutes of the 30
+
+
+def _hunt_state(
+    *,
+    phase: str,
+    label: str,
+    description: str,
+    now: int,
+    regions: list[str],
+    down: list[int] | None = None,
+    crossed: list[int] | None = None,
+    cf_down: int = 0,
+    dark_lasers: int = 0,
+    cf_dark_lasers: int = 0,
+    slot_empty: int = 0,
+    cost: int = 1,
+) -> LightState:
+    """One step of the hunt. ``down`` ports come back with a faceplate or
+    fibre-plant repair; ``crossed`` ones do not. ``step`` and the outage
+    ledger are filled in by the caller."""
+    down, crossed = down or [], crossed or []
+    n = len(down) + len(crossed)
+    return LightState(
+        step=0,
+        phase=phase,
+        label=label,
+        description=description,
+        active_regions=regions,
+        ports_up=PORTS - n,
+        ports_down=n,
+        cf_ports_down=cf_down,
+        dark_ports=down,
+        crossed_ports=crossed,
+        pluggable_transceivers=transceivers_in(CPO_PATH, PORTS),
+        cf_pluggable_transceivers=transceivers_in(PLUGGABLE_PATH, PORTS),
+        lasers_lit=lasers() - dark_lasers,
+        cf_lasers_lit=cf_lasers(PORTS) - cf_dark_lasers,
+        electrical_loss_db=electrical_loss_db(CPO_PATH),
+        cf_electrical_loss_db=electrical_loss_db(PLUGGABLE_PATH),
+        optics_watts=optics_watts(CPO_PATH, PORTS),
+        cf_optics_watts=optics_watts(PLUGGABLE_PATH, PORTS),
+        repair_at_faceplate=not crossed,
+        elapsed_seconds=now,
+        slot_empty_minutes=slot_empty,
+        cycle_cost=cost,
+    )
+
+
+def _hunt_start() -> list[LightState]:
+    """The two steps every cause shares word for word."""
+    n = len(candidates(1))
+    return [
+        _hunt_state(
+            phase="steady",
+            label=f"Steady: {PORTS} ports up",
+            now=T_STEADY,
+            regions=list(FACEPLATE_SIDE),
+            description=L(
+                novice=(
+                    "The switch is working: all 144 ports, the sockets the "
+                    "fibre cables plug into, are carrying data. In a moment "
+                    "one of them will stop. You chose the true cause with "
+                    "the control, but the person doing the repair does not "
+                    "know it. Follow what they can see and try."
+                ),
+                standard=(
+                    "All 144 ports are up. One is about to stop. The cause "
+                    "is set by the control and hidden from the procedure: "
+                    "each step shows only what a technician can observe."
+                ),
+                expert="144 up. Cause hidden from the procedure.",
+            ),
+        ),
+        _hunt_state(
+            phase="porterror",
+            label=f"One port dark, {PORTS - 1} up",
+            now=T_FAULT,
+            regions=["mpo"],
+            down=[FAULTY_PORT],
+            cf_down=1,
+            description=L(
+                novice=(
+                    "One port stops carrying data. Its light on the front "
+                    "panel changes and the switch's software names the port. "
+                    "Count the ports that stopped together: just one. A "
+                    "whole laser module would have taken eight, so it is "
+                    "probably not that. But one port can still be many "
+                    "things: dirt on the plug, the glass fibre, the machine "
+                    "at the other end, one laser, or one small path inside "
+                    "the switch. On an ordinary switch you would now move "
+                    "the transceiver. Here there is none to move."
+                ),
+                standard=(
+                    "One port goes down and the switch names it. The count "
+                    "is the first clue: one port, so not an engine (two), a "
+                    "sub-assembly (six) or a whole laser module (eight). "
+                    f"That leaves {n} candidates: the connector, the fibre, "
+                    "the far end, one laser, or one lane inside. The "
+                    "transceiver swap that would split this list on a "
+                    "pluggable switch does not exist here."
+                ),
+                expert=(
+                    "1 port down: not engine/OSA/ELS (2/6/8). Connector, "
+                    "fibre, far end, laser, lane."
+                ),
+            ),
+        ),
+    ]
+
+
+def _hunt_clean(cause: str) -> LightState:
+    if cause == CONNECTOR:
+        return _hunt_state(
+            phase="clean",
+            label="Cleaned and reseated: the link comes up",
+            now=T_CLEAN,
+            regions=["mpo", "data-fiber"],
+            cost=2,
+            description=L(
+                novice=(
+                    "The technician unplugs the fibre at the front, looks at "
+                    "its end with a small microscope, cleans it and plugs it "
+                    "back. The port comes up. A speck on the glass was "
+                    "blocking the light. Nothing was replaced, no other port "
+                    "was touched, and the box stayed closed."
+                ),
+                standard=(
+                    "Unplug at the faceplate, inspect, clean, reseat: the "
+                    "link retrains. Contamination on the connector was the "
+                    "fault. One port was affected and no part was replaced."
+                ),
+                expert="Clean/reseat: link up. No FRU.",
+            ),
+        )
+    return _hunt_state(
+        phase="clean",
+        label="Cleaned and reseated: still down",
+        now=T_CLEAN,
+        regions=["mpo", "data-fiber"],
+        down=[FAULTY_PORT],
+        cf_down=1,
+        cost=2,
+        description=L(
+            novice=(
+                "The technician unplugs the fibre at the front, looks at its "
+                "end with a small microscope, cleans it and plugs it back. "
+                "The port stays dark. That was the cheapest thing to try, so "
+                "it was tried first. Now the question is which side of the "
+                "front panel the fault is on."
+            ),
+            standard=(
+                "The connector inspects clean, is cleaned and reseated, and "
+                "the port stays down. The next question is which side of the "
+                "faceplate the fault is on."
+            ),
+            expert="Clean/reseat: still down.",
+        ),
+    )
+
+
+def _hunt_move(cause: str) -> LightState:
+    if cause in (FIBRE, FAR_END):
+        return _hunt_state(
+            phase="movefibre",
+            label="Fibres traded: the fault follows the fibre",
+            now=T_MOVE,
+            regions=["mpo", "data-fiber", "far-end"],
+            down=[NEIGHBOUR_PORT],
+            cf_down=1,
+            cost=2,
+            description=L(
+                novice=(
+                    "The technician swaps this port's fibre with the fibre "
+                    "of the working port beside it. Now the first port works "
+                    "and the neighbour is dark. The problem moved with the "
+                    "cable, so this port of the switch is fine. The fault is "
+                    "out there: the fibre itself or the machine at its far "
+                    "end. The neighbour carried traffic, so it was drained "
+                    "first."
+                ),
+                standard=(
+                    "Trade fibres with a drained neighbouring port. The dark "
+                    "port comes up and the neighbour goes down: the fault "
+                    "followed the fibre. The switch side is cleared, leaving "
+                    "the fibre or the far end."
+                ),
+                expert="Fibre trade: fault follows fibre. Switch port cleared.",
+            ),
+        )
+    return _hunt_state(
+        phase="movefibre",
+        label="Fibres traded: the fault stays with the port",
+        now=T_MOVE,
+        regions=["mpo", "data-fiber"],
+        down=[FAULTY_PORT],
+        cf_down=1,
+        dark_lasers=1 if cause == LASER else 0,
+        cf_dark_lasers=1 if cause == LASER else 0,
+        cost=2,
+        description=L(
+            novice=(
+                "The technician swaps this port's fibre with the fibre of "
+                "the working port beside it. The suspect fibre works fine "
+                "next door, and the good fibre does not work here. The "
+                "problem stayed with the switch's port. So the cable and the "
+                "far machine are cleared, and the fault is behind the front "
+                "panel. The neighbour carried traffic, so it was drained "
+                "first."
+            ),
+            standard=(
+                "Trade fibres with a drained neighbouring port. The suspect "
+                "fibre links next door and the good one does not link here: "
+                "the fault stayed with the port. Fibre and far end are "
+                "cleared."
+            ),
+            expert="Fibre trade: fault stays with port. Plant cleared.",
+        ),
+    )
+
+
+def _hunt_loopback(cause: str) -> LightState:
+    if cause == FIBRE:
+        return _hunt_state(
+            phase="loopback",
+            label="Loop plug at the fibre's far end: no link",
+            now=T_LOOP,
+            regions=["mpo", "data-fiber"],
+            down=[FAULTY_PORT],
+            cf_down=1,
+            cost=2,
+            description=L(
+                novice=(
+                    "The fibres go back where they were. At the far end of "
+                    "the suspect fibre the technician plugs in a loop, a cap "
+                    "that sends the light straight back. The port should "
+                    "then talk to itself. It does not, so the light is not "
+                    "making the trip: the fibre is the broken part."
+                ),
+                standard=(
+                    "Fibres restored, then a loopback plug on the far end of "
+                    "the suspect fibre. No link: the light does not survive "
+                    "the round trip, so the fault is the fibre."
+                ),
+                expert="Far-end loopback: no link. Fibre.",
+            ),
+        )
+    if cause == FAR_END:
+        return _hunt_state(
+            phase="loopback",
+            label="Loop plug at the fibre's far end: links",
+            now=T_LOOP,
+            regions=["mpo", "data-fiber", "far-end"],
+            down=[FAULTY_PORT],
+            cf_down=1,
+            cost=2,
+            description=L(
+                novice=(
+                    "The fibres go back where they were. At the far end of "
+                    "the suspect fibre the technician plugs in a loop, a cap "
+                    "that sends the light straight back. The port talks to "
+                    "itself. So the fibre is good, and the fault is in the "
+                    "machine at the far end."
+                ),
+                standard=(
+                    "Fibres restored, then a loopback plug on the far end of "
+                    "the suspect fibre. The port links through it: the fibre "
+                    "is good, so the fault is at the far end."
+                ),
+                expert="Far-end loopback: links. Far end.",
+            ),
+        )
+    return _hunt_state(
+        phase="loopback",
+        label="Loop plug on the switch's own connector: no link",
+        now=T_LOOP,
+        regions=["mpo"],
+        down=[FAULTY_PORT],
+        cf_down=1,
+        dark_lasers=1 if cause == LASER else 0,
+        cf_dark_lasers=1 if cause == LASER else 0,
+        cost=2,
+        description=L(
+            novice=(
+                "The fibres go back where they were. The technician plugs a "
+                "loop, a cap that sends the light straight back, into the "
+                "switch's own connector. With nothing else attached the port "
+                "still cannot talk to itself. The fault is inside the "
+                "switch. But inside could mean one laser, which lives in a "
+                "module on the front, or one path beside the chip, deep in "
+                "the box. From outside they look the same."
+            ),
+            standard=(
+                "A loopback plug on the switch's connector does not link "
+                "either: with nothing outside attached, the fault is inside "
+                "the switch. A dead laser and a dead lane in an engine or "
+                "the ASIC look the same from here."
+            ),
+            expert="Local loopback: no link. Laser or lane; indistinct.",
+        ),
+    )
+
+
+def _hunt_module(cause: str) -> LightState:
+    module = ports_of("els", FAILED_ELS - 1)
+    return _hunt_state(
+        phase="moduleswap",
+        label=f"Service replaces the laser module: {len(module)} ports out",
+        now=T_MODULE,
+        regions=["els-bank", "laser-fiber"],
+        down=module,
+        cf_down=ports_lost(PLUGGABLE_PATH, "els"),
+        dark_lasers=LASERS_PER_ELS,
+        cf_dark_lasers=LASERS_PER_ELS,
+        slot_empty=0,
+        cost=6,
+        description=L(
+            novice=(
+                "One test is left that can be done from the front: put in a "
+                "new laser module. NVIDIA's own technician does it, after a "
+                "wait. While the old module is out, all eight ports it "
+                "lights are dark, seven of them perfectly healthy until now. "
+                "An ordinary transceiver swap would have cost two ports and "
+                "a few minutes."
+            ),
+            standard=(
+                "The one swap left at the faceplate is the laser module, and "
+                "it is NVIDIA service's job. Eight ports go down while the "
+                "slot is empty, to test one. Using the replacement as a test "
+                "is this twin's reading; the manual documents it as a repair."
+            ),
+            expert="ELS swap as test (service): 8 ports down.",
+        ),
+    )
+
+
+#: What the pluggable build would have done, appended to the two verdicts that
+#: needed a service visit here.
+_PLUGGABLE_TAIL = {
+    1: (
+        " On an ordinary switch one transceiver swap would have fixed this, "
+        "because the laser and the light-handling parts are all inside it."
+    ),
+    3: (
+        " On a pluggable switch one transceiver swap would have fixed it: "
+        "the laser and engine are both in the module."
+    ),
+    5: " Pluggable: one swap.",
+}
+
+
+def _hunt_verdict(cause: str) -> LightState:
+    end = dict(phase="verdict", regions=list(FACEPLATE_SIDE))
+    if cause == CONNECTOR:
+        return _hunt_state(
+            label="Verdict: the connector. Nothing replaced",
+            now=T_CLEAN + 120,
+            description=L(
+                novice=(
+                    "All 144 ports are up again. The cause was dirt on one "
+                    "connector. It cost one port for a quarter of an hour "
+                    "and no parts. An ordinary switch would have been fixed "
+                    "the same way."
+                ),
+                standard=(
+                    "The connector. 144 up, one port affected, nothing "
+                    "replaced. The pluggable build's sequence is the same "
+                    "here."
+                ),
+                expert="Connector. 1 port, no FRU.",
+            ),
+            **end,
+        )
+    if cause == FIBRE:
+        return _hunt_state(
+            label="Verdict: the fibre, replaced",
+            now=T_LOOP + 1_200,
+            cost=2,
+            description=L(
+                novice=(
+                    "The fibre is replaced, a job anyone on site can do, and "
+                    "all 144 ports are up. The switch needed no repair. It "
+                    "took two tests to clear it: trading fibres, then the "
+                    "loop."
+                ),
+                standard=(
+                    "The fibre, replaced by site staff. 144 up. The switch "
+                    "was never at fault, and the trade and the loop proved "
+                    "it."
+                ),
+                expert="Fibre replaced. 144 up.",
+            ),
+            **end,
+        )
+    if cause == FAR_END:
+        return _hunt_state(
+            label="Verdict: the far end, its transceiver swapped",
+            now=T_LOOP + 1_200,
+            cost=2,
+            description=L(
+                novice=(
+                    "The machine at the far end still uses a plug-in "
+                    "transceiver, so there the old test works: swap it, and "
+                    "the port comes up. All 144 ports are up. The switch "
+                    "needed no repair."
+                ),
+                standard=(
+                    "The far end keeps pluggable transceivers, so the swap "
+                    "test still exists there: a new one brings the port up. "
+                    "144 up, and the switch was never at fault."
+                ),
+                expert="Far-end transceiver swapped. 144 up.",
+            ),
+            **end,
+        )
+    if cause == LASER:
+        return _hunt_state(
+            label="Verdict: one laser, found by the module swap",
+            now=T_SEATED,
+            slot_empty=_minutes(T_SEATED - T_MODULE),
+            cost=2,
+            description=L(
+                novice=(
+                    "With the new module in, the port works. So the fault "
+                    "was one laser in the old module. All 144 ports are up. "
+                    "It was found only by replacing eight lasers to see "
+                    "whether one dark port came back."
+                ) + _PLUGGABLE_TAIL[1],
+                standard=(
+                    "The port returns with the new module: one laser. 144 "
+                    "up. It could not be told from an engine lane until the "
+                    "module was changed."
+                ) + _PLUGGABLE_TAIL[3],
+                expert="Port back with new ELS: one laser." + _PLUGGABLE_TAIL[5],
+            ),
+            **end,
+        )
+    return _hunt_state(
+        label="Verdict: inside the chassis, not separable further",
+        now=T_SEATED,
+        slot_empty=_minutes(T_SEATED - T_MODULE),
+        crossed=[FAULTY_PORT],
+        cost=2,
+        description=L(
+            novice=(
+                "The new module is in and seven ports are back. The first "
+                "port is still dark. So it was not the laser. It is one "
+                "small path inside the box, in the optical engine or the "
+                "switch chip, and nothing outside can say which. NVIDIA "
+                "documents no repair you can do for it on site. The port "
+                "stays down until the switch is dealt with."
+            ) + _PLUGGABLE_TAIL[1],
+            standard=(
+                "The module's other seven ports return; this one does not. "
+                "Not the laser: a lane in an optical engine or the ASIC, and "
+                "the two cannot be separated from outside. No field repair "
+                "is documented, so the port stays down."
+            ) + _PLUGGABLE_TAIL[3],
+            expert=(
+                "New ELS, port still down: engine or ASIC lane, "
+                "inseparable. No field repair." + _PLUGGABLE_TAIL[5]
+            ),
+        ),
+        **end,
+    )
+
+
+def simulate_one_port_dark(cause: str = DEFAULT_CAUSE) -> list[LightState]:
+    """One port stops. The same procedure, run until the part is named or
+    the tests run out; what each test shows depends on ``cause``."""
+    if cause not in CAUSE_IDS:
+        raise ValueError(f"unknown cause {cause!r}")
+    steps = _hunt_start()
+    steps.append(_hunt_clean(cause))
+    if cause != CONNECTOR:
+        steps.append(_hunt_move(cause))
+        steps.append(_hunt_loopback(cause))
+    if cause in (LASER, ENGINE):
+        steps.append(_hunt_module(cause))
+    steps.append(_hunt_verdict(cause))
+
+    out, lost = [], 0
+    for i, s in enumerate(steps):
+        if i:
+            prev = out[-1]
+            since = max(prev.elapsed_seconds, T_FAULT)
+            lost += port_minutes(prev.ports_down, since, s.elapsed_seconds)
+        out.append(s.model_copy(update={"step": i, "port_minutes_lost": lost}))
+    return out
+
+
 SCENARIOS: list[Scenario] = [
     Scenario(
         id=HEALTHY,
@@ -600,6 +1120,77 @@ SCENARIOS: list[Scenario] = [
         phases=LASER_SOURCE_FAILS_PHASES,
         sources=SOURCES,
     ),
+    Scenario(
+        id=ONE_PORT_DARK,
+        name="One port goes dark: find the part",
+        summary=L(
+            novice=(
+                "One port stops and there is no transceiver to move. Pick "
+                "the true cause, then watch the same tests find it, or run "
+                "out."
+            ),
+            standard=(
+                "Fault finding with no module to swap: one dark port, one "
+                "procedure, five possible causes."
+            ),
+            expert="One port down, five causes, no module swap.",
+        ),
+        intro=L(
+            novice=(
+                "One port of the switch stops working. On an ordinary "
+                "switch you would pull its plug-in transceiver and try it "
+                "somewhere else. Here there is none. Pick what is really "
+                "wrong with the control on the right, then step through: "
+                "count the dark ports, clean the plug, trade fibres with a "
+                "working port, and plug in a loop that sends light straight "
+                "back. The switch still has lights and error reports to "
+                "help. Only the swap test is gone. The clock times are made "
+                "up for this twin."
+            ),
+            standard=(
+                "One port goes down on a switch with no transceiver to "
+                "move. Choose the true cause and run the same procedure: "
+                "read the port, clean the connector, trade fibres, loop it "
+                "back, and if the fault is inside, have the laser module "
+                "replaced. The switch keeps its diagnostics; the swap test "
+                "is what is gone. The procedure and the decision table are "
+                "this twin's reasoning, and the times are illustrative."
+            ),
+            expert=(
+                "1 port down, 5 causes. Clean, fibre trade, loopback, ELS "
+                "swap. Twin's procedure; times illustrative."
+            ),
+        ),
+        telemetry_note=L(
+            novice=(
+                "Ports down counts the faulty port and any port taken out "
+                "on purpose for a test. Which port is wired to which part "
+                "is this twin's choice, because NVIDIA does not publish it. "
+                "The pluggable column shows what the same step would take "
+                "down there, not its shorter sequence."
+            ),
+            standard=(
+                "Ports down includes ports taken out by a test. The port "
+                "and module drawn are the twin's choice; the wiring is not "
+                "published. The pluggable column is for the same fault; its "
+                "sequence is listed beside the table."
+            ),
+            expert="Ports down includes test casualties. Port map is arbitrary.",
+        ),
+        playback_hint=L(
+            novice=(
+                "Press Step to try one thing at a time. Change the cause to "
+                "see the same tests give a different answer."
+            ),
+            standard=(
+                "Step through the procedure; change the cause to see the "
+                "same steps end differently."
+            ),
+            expert="Fixed trace per cause.",
+        ),
+        phases=ONE_PORT_DARK_PHASES,
+        sources=DIAGNOSIS_SOURCES,
+    ),
 ]
 
 SCENARIO_TITLES = {
@@ -608,9 +1199,15 @@ SCENARIO_TITLES = {
         standard="A laser source fails, and the chassis stays closed",
         expert="ELS fault: 8 ports, faceplate FRU",
     ),
+    ONE_PORT_DARK: L(
+        novice="One port stops working: how do you find the broken part?",
+        standard="One port is dark, and there is no module to swap",
+        expert="One port down: isolation without a pluggable",
+    ),
 }
 
 TRACES = {
     HEALTHY: simulate,
     LASER_SOURCE_FAILS: simulate_laser_source_fails,
+    ONE_PORT_DARK: simulate_one_port_dark,
 }

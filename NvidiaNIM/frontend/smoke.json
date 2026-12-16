@@ -126,6 +126,44 @@
       }
     },
     {
+      "hash": "#scenario=probe-too-short",
+      "name": "scenario-probe-too-short",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".probe-panel"
+      ],
+      "text": [
+        "The startup probe is too short",
+        "Probe set: 30 x 10 s = 300 s to become ready",
+        "never ready",
+        "ready on attempt 1"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=probe-too-short&phase=stuck",
+      "name": "scenario-probe-too-short-stuck",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".probe-panel"
+      ],
+      "text": [
+        "Never ready: attempt 4 and every later one end the same way",
+        "148 GB"
+      ],
+      "play": {
+        "click": "button:text-is('NIM Operator default (120)')",
+        "watch": ".probe-budget",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

@@ -11,10 +11,13 @@
     ".tw-ledgerflow",
     ".tw-ch-plot",
     ".room-ladder",
-    ".builds-table"
+    ".builds-table",
+    ".margin-chart-operating",
+    ".margin-chart-idle"
    ],
    "text": [
     "Telemetry",
+    "could read as category 2 on a given unit",
     "On a desk, unplugged: the quietest build",
     "rooms ruled out",
     "Where the sources disagree or stop"

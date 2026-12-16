@@ -30,6 +30,13 @@
       "text": ["Six claims, one battery", "2.92 W", "5.00 W", "Where Dell's pages differ"]
     },
     {
+      "hash": "#compare/mix",
+      "name": "compare-mix",
+      "visible": [".mix-panel", ".mix-hours"],
+      "text": ["Your mix of work", "24.4 h", "20.8 h", "I need 24 hours away from a socket"],
+      "play": {"click": "button:text-is('All local video')", "watch": ".mix-hours", "times": 1}
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

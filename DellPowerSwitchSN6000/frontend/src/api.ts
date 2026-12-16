@@ -26,8 +26,13 @@ export async function fetchAnatomy(): Promise<FabricAnatomy> {
 
 // The healthy trace is the endpoint's default, so it is requested exactly as
 // it was before scenarios existed.
-export async function fetchFabric(scenario = "healthy"): Promise<FabricResponse> {
-  const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+export async function fetchFabric(
+  scenario = "healthy",
+  watchdog = true,
+): Promise<FabricResponse> {
+  let q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  // Only the pause storm has a watchdog to turn off.
+  if (scenario === "pause-storm" && !watchdog) q += "&watchdog=off";
   const r = await apiFetch(url("/fabric") + q);
   if (!r.ok) throw new Error(`fabric ${r.status}`);
   return r.json();

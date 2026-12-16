@@ -92,3 +92,66 @@ def area_alone_needed_w() -> float:
     ratio = panel_area_m2(PROFILES["ds16260"]["inches"]) / panel_area_m2(
         PROFILES["ds14260"]["inches"])
     return (claim_watts(b["hours"]) - claim_watts(a["hours"])) / (ratio - 1)
+
+
+# --- a mix of work ---------------------------------------------------------------
+
+#: The three workloads Dell quotes a battery time for, in Dell's order.
+MIX_WORKLOADS = ("productivity", "streaming", "video")
+
+
+def workload_hours(machine: str, nits: int = CLAIM_NITS,
+                   panel: str | None = None) -> dict[str, float]:
+    """Hours on each workload alone. ``panel=None`` is "Dell's figures only":
+    the claim hours as published, with no estimate anywhere. With a panel it
+    is "my screen": the claim's platform remainder plus the estimated panel."""
+    claims = {w: claim_for(machine, w) for w in MIX_WORKLOADS}
+    if panel is None:
+        if nits != CLAIM_NITS:
+            raise ValueError(f"Dell's figures are for {CLAIM_NITS} nits only")
+        return {w: c["hours"] for w, c in claims.items()}
+    return {
+        w: BATTERY_WH / (remainder_watts(c) + panel_watts(machine, panel, nits, w))
+        for w, c in claims.items()
+    }
+
+
+def _checked(shares: dict[str, float]) -> dict[str, float]:
+    if set(shares) - set(MIX_WORKLOADS):
+        raise ValueError(f"unknown workload in {sorted(shares)}")
+    if any(s < 0 for s in shares.values()) or abs(sum(shares.values()) - 1) > 1e-9:
+        raise ValueError("shares must be non-negative and sum to 1")
+    return shares
+
+
+def mix_hours(machine: str, shares: dict[str, float], nits: int = CLAIM_NITS,
+              panel: str | None = None) -> float:
+    """``70 / sum(share_i * watts_i)``, for shares of *time*. Written as
+    ``1 / sum(share_i / hours_i)``, the same thing, so that one workload at
+    100% returns its hours exactly (``70 / (70 / 26)`` is not 26 in floats)."""
+    hours = workload_hours(machine, nits, panel)
+    return sum(_checked(shares).values()) / sum(
+        s / hours[w] for w, s in shares.items() if s > 0)
+
+
+def max_share_for(machine: str, target_hours: float, streaming_of_rest: float = 0.5,
+                  nits: int = CLAIM_NITS, panel: str | None = None) -> tuple[float, float] | None:
+    """The productivity shares that still reach ``target_hours``, as
+    ``(smallest, largest)``; None if no share does. The rest of the time is
+    split between streaming and local video as ``streaming_of_rest`` says.
+
+    Draw is linear in the share, so the answer is one interval. Where
+    productivity is the lighter load (the 14S against streaming) more of it
+    only helps: the largest share is 1 and the *smallest* is the constraint."""
+    hours = workload_hours(machine, nits, panel)
+    budget = BATTERY_WH / target_hours + 1e-9
+    work = BATTERY_WH / hours["productivity"]
+    rest = (streaming_of_rest * BATTERY_WH / hours["streaming"]
+            + (1 - streaming_of_rest) * BATTERY_WH / hours["video"])
+    none_fits, all_fits = rest <= budget, work <= budget
+    if none_fits and all_fits:
+        return (0.0, 1.0)
+    if not none_fits and not all_fits:
+        return None
+    edge = min(1.0, max(0.0, (budget - rest) / (work - rest)))
+    return (0.0, edge) if none_fits else (edge, 1.0)

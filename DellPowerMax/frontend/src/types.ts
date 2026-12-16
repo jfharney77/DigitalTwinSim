@@ -157,3 +157,45 @@ export interface SpsStudy {
   dumpAllRuntimeS: number;
   sources: SourceLink[];
 }
+
+export type MetroArrayState = "serving" | "stopped" | "destroyed";
+
+export interface MetroStep {
+  step: number;
+  label: string;
+  description: string;
+  ruling: string;
+  preferred: MetroArrayState;
+  other: MetroArrayState;
+  preferredServing: boolean;
+  otherServing: boolean;
+  link: "up" | "cut" | "lost";
+  writesAcked: number;
+  writesOnlyOnPreferred: number;
+  writesOnlyOnOther: number;
+  ackedWritesDivergent: number;
+  rpoWritesLost: number;
+  service: "up" | "stopped";
+}
+
+export interface MetroStudy {
+  failure: string;
+  arbiter: string;
+  failures: { id: string; name: string }[];
+  arbiters: { id: string; name: string }[];
+  intro: string;
+  steps: MetroStep[];
+  counterfactual: MetroStep[];
+  counterfactualNote: string;
+  outcomes: {
+    failure: string;
+    arbiter: string;
+    preferred: MetroArrayState;
+    other: MetroArrayState;
+    service: "up" | "stopped";
+  }[];
+  countersNote: string;
+  witnessNote: string;
+  leftOut: string[];
+  sources: SourceLink[];
+}

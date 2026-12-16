@@ -9,6 +9,7 @@ import { PipelineView } from "./components/PipelineView";
 import { ClickControls } from "./components/ClickControls";
 import { ClickCounters } from "./components/ClickCounters";
 import { JitterPanel } from "./components/JitterPanel";
+import { CeilingPanel } from "./components/CeilingPanel";
 import { ClickClockStrip } from "./components/ClickClockStrip";
 import { lanesFor } from "./clockStrip";
 import { LevelControl } from "./components/LevelControl";
@@ -17,7 +18,7 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { ScenarioInfo } from "./types";
-import type { ClickState, JitterStudy, PipelineAnatomy, ModeRow, RegionKind } from "./types";
+import type { CeilingStudy, ClickState, JitterStudy, PipelineAnatomy, ModeRow, RegionKind } from "./types";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
@@ -109,6 +110,7 @@ export function App() {
   );
   const [modes, setModes] = useState<ModeRow[]>([]);
   const [jitter, setJitter] = useState<JitterStudy | null>(null);
+  const [ceiling, setCeiling] = useState<CeilingStudy | null>(null);
   // The mode-table row on the clock strip; none means the trace's own.
   const [modeId, setModeId] = useState<string | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -153,6 +155,7 @@ export function App() {
         setIntro({ title: po.introTitle, body: po.intro });
         setModes(po.modes);
         setJitter(po.jitter ?? null);
+        setCeiling(po.ceiling ?? null);
         setScenarioInfo(po.scenario ?? null);
         if (appliedFor.current !== liveScenario) {
           const first = appliedFor.current === null;
@@ -268,7 +271,13 @@ export function App() {
 
   // A new scenario drops the chosen row: the strip follows the trace again.
   useEffect(() => setModeId(null), [scenario]);
-  const lanes = lanesFor(modes, modeId, scenario === "cpu-bound" ? "cpu-bound" : "gpu-bound");
+  const lanes = lanesFor(
+    modes,
+    modeId,
+    scenario === "cpu-bound" ? "cpu-bound" : scenario === "refresh-ceiling" ? "display-bound" : "gpu-bound",
+  );
+  // Under a display ceiling a third lane, V-SYNC off, sits below the pair.
+  const tearing = modes.find((m) => m.id === "ceiling-vsync-off");
   // The stages the trace has reached: the phases are named for them.
   const reached = new Set<string>(trace.slice(0, cursor + 1).map((s) => s.phase));
 
@@ -434,9 +443,15 @@ export function App() {
                 </div>
               )}
               {lanes && state && (
-                <ClickClockStrip lanes={lanes} rows={modes} reached={reached} />
+                <ClickClockStrip
+                  lanes={lanes}
+                  extra={tearing && lanes[0].id !== tearing.id ? tearing : undefined}
+                  rows={modes}
+                  reached={reached}
+                />
               )}
               {jitter && <JitterPanel study={jitter} />}
+              {ceiling && <CeilingPanel study={ceiling} />}
               <TraceViz
                 viz={viz}
                 trace={trace}

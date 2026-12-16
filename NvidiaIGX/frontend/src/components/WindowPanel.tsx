@@ -23,7 +23,7 @@ function perYear(x: number): string {
   return x.toExponential(1);
 }
 
-export function WindowPanel() {
+export function WindowPanel({ stoppingMs }: { stoppingMs: number | null }) {
   const [inputs, setInputs] = useState<HeartbeatInputs>(HEARTBEAT_DEFAULTS);
   const [data, setData] = useState<HeartbeatResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export function WindowPanel() {
 
   useEffect(() => {
     let stale = false;
-    fetchHeartbeat(inputs)
+    fetchHeartbeat(stoppingMs === null ? inputs : { ...inputs, stoppingMs })
       .then((d) => {
         if (stale) return;
         setError(null);
@@ -43,7 +43,7 @@ export function WindowPanel() {
     return () => {
       stale = true;
     };
-  }, [inputs, level]);
+  }, [inputs, level, stoppingMs]);
 
   const set = <K extends keyof HeartbeatInputs>(k: K, v: HeartbeatInputs[K]) =>
     setInputs((cur) => ({ ...cur, [k]: v }));
@@ -194,8 +194,12 @@ export function WindowPanel() {
             </span>
           </div>
           <div className="stat">
-            <span>hang to safe state</span>
+            <span>hang to torque removed</span>
             <span>{n(c.stopLatencyMs)} ms</span>
+          </div>
+          <div className="stat">
+            <span>hang to standstill</span>
+            <span>{n(c.standstillMs)} ms</span>
           </div>
           <div className="stat">
             <span>distance, K·T</span>
@@ -208,7 +212,7 @@ export function WindowPanel() {
               <strong>
                 {n(best.periodMs)} ms × {best.beats} = {n(best.windowMs)} ms
               </strong>
-              , {n(best.stopLatencyMs)} ms to the safe state and {n(best.distanceMm)} mm.
+              , {n(best.standstillMs)} ms to standstill and {n(best.distanceMm)} mm.
               {data.plan[1]
                 ? ` With a ${n(data.plan[1].periodMs)} ms period: ${n(data.plan[1].periodMs)} ms × ${data.plan[1].beats} = ${n(data.plan[1].windowMs)} ms.`
                 : ""}
@@ -221,7 +225,7 @@ export function WindowPanel() {
           <div className="mini">
             Stop ledger ({data.windowMode === "planned" ? "the planner's window" : "today's window"}):{" "}
             {data.stopLedger.map((l) => `${l.label} ${n(l.ms)} ms`).join(" · ")}; stop
-            latency at the detect, stop and safe steps{" "}
+            latency at the detect, stop and torque-removed steps{" "}
             {data.stopMsByStep.map((x) => `${n(x)} ms`).join(", ")}. The trace above keeps
             today&apos;s window.
           </div>

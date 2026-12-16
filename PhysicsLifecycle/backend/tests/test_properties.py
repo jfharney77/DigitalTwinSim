@@ -226,7 +226,10 @@ def check_circular(scenario: Scenario, trace, summary) -> None:
         1.0 - (C("recycled_chassis_saving") if cfg.chassis_recycled else 0.0)
     )
     modular = sum([cfg.battery_replaceable, cfg.ram_socketed, cfg.ports_modular])
-    refurbished = C("refurb_base_success") + modular * C("refurb_modular_bonus") >= 0.5
+    refurbished = {"yes": True, "no": False}.get(
+        cfg.second_life_outcome,
+        C("refurb_base_success") + modular * C("refurb_modular_bonus") >= 0.5,
+    )
     handoff = cfg.first_owner_years * 365
     # A design that cannot be refurbished is recycled at the handoff; nothing
     # wears out on a recycled laptop.

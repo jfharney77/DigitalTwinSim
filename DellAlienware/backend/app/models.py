@@ -132,6 +132,21 @@ class PowerState(CamelModel):
     hybrid: bool = False  # true while the battery supplements the adapter
     stalled: bool = False  # long stages the UI should dwell on
     cycle_cost: int = 1  # dwell weight, >=1
+    # The hybrid-power clock (engine.hybrid_clock): how fast batteryW empties
+    # this pack and how long until the floor. Null when not hybrid.
+    drain_pct_per_hour: float | None = Field(default=None, alias="drainPctPerHour")
+    minutes_to_floor: float | None = Field(default=None, alias="minutesToFloor")
+
+
+class HybridRow(CamelModel):
+    """The hybrid clock for one adapter at the chosen mode and workload."""
+
+    adapter_id: str
+    adapter_name: str
+    recognized: bool
+    battery_w: float = Field(alias="batteryW")  # 0 when the adapter covers it
+    drain_pct_per_hour: float | None = Field(default=None, alias="drainPctPerHour")
+    minutes_to_floor: float | None = Field(default=None, alias="minutesToFloor")
 
 
 class Summary(CamelModel):
@@ -143,6 +158,9 @@ class Summary(CamelModel):
     regime: Regime  # "throttled" == unrecognized adapter
     # Illustrative ExpressCharge estimate; None when not charging.
     minutes_to_80_pct: float | None = Field(alias="minutesTo80Pct")
+    # From the last hybrid state of the trace; null when none was hybrid.
+    drain_pct_per_hour: float | None = Field(default=None, alias="drainPctPerHour")
+    minutes_to_floor: float | None = Field(default=None, alias="minutesToFloor")
     notes: list[str] = Field(default_factory=list)
 
 
@@ -155,6 +173,9 @@ class SimulateResponse(CamelModel):
     # Optional drawing declarations (twinkit.viz) for the plug-in trace:
     # which trace fields the shared chart components draw.
     viz: Viz | None = None
+    # Full-load hybrid clock per adapter, counted from the start battery level
+    # (plug-in trace only).
+    hybrid_table: list[HybridRow] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -192,6 +213,13 @@ class DiagnosticState(PowerState):
     battery_readout: str  # the battery status line (BIOS / Windows); names no cause
     # Region ids drawn in the error colour; a subset of the anatomy's ids.
     failed_regions: list[str] = Field(default_factory=list)
+    # The diagnostics walk carries no hybrid clock; keep it off the wire.
+    drain_pct_per_hour: float | None = Field(
+        default=None, alias="drainPctPerHour", exclude=True
+    )
+    minutes_to_floor: float | None = Field(
+        default=None, alias="minutesToFloor", exclude=True
+    )
 
 
 class DiagnosticCheck(CamelModel):

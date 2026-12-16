@@ -68,6 +68,41 @@
       }
     },
     {
+      "hash": "#scenario=clogged-bottom-filter&phase=half",
+      "name": "clogged-half",
+      "svg": true,
+      "visible": [
+        ".filter-hatch",
+        ".symptoms",
+        ".scenario-chips"
+      ],
+      "text": [
+        "Half of the floor filter's flow is lost",
+        "50% lost",
+        "= 246 in",
+        "4.2 Pa",
+        "What you would notice"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "",
+      "name": "scenario-picker",
+      "svg": true,
+      "text": [
+        "A gaming session",
+        "Clogged bottom filter"
+      ],
+      "play": {
+        "click": "button:text-is('Clogged bottom filter')",
+        "watch": ".poweron-desc"
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

@@ -100,6 +100,27 @@ Key invariants (enforced in `backend/tests/`):
   cable, PD above; every port sits behind the router; the adapter is at the far
   edge, so power crosses the dock.
 
+## What is left for an external drive (TI-025)
+
+The plug-in page draws the link as two bars, to the dock and back to the
+laptop: screens, USB, Ethernet and the drive's PCIe backup, with the rest
+hatched. `backend/app/drive.py` (pure) computes the drive's ceiling,
+`min(link down - display - USB - Ethernet, 64)`, and `GET /api/drive-budget`
+serves it, so `GET /api/dock` is unchanged. For one, two and three 4K 120 Hz
+screens it is 45, 13 and 21 Gb/s: in this model the third screen raises the
+ceiling because it turns on Bandwidth Boost, and the return path halves from
+80 to 40 Gb/s.
+
+- **Sourced (Intel's Thunderbolt 5 technology brief):** 80/80 and 120/40 Gb/s,
+  64 Gb/s of PCIe.
+- **Illustrative:** 32 Gb/s per screen (uncompressed; compression takes far
+  less), 0.5 Gb/s USB, 2.5 Gb/s Ethernet, the 10.8 Gb/s backup, and the point
+  at which the twin engages Boost.
+- **Not modelled:** DisplayPort bandwidth that is reserved but unused, the
+  connection manager's 90 percent explicit allocation limit
+  ([Microsoft](https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/usb4-design-details-and-general-requirements)),
+  and the drive's own controller. The hatched part is a ceiling.
+
 ## What is sourced, and what is not
 
 - **Dell's figures**: 330 W adapter; up to 300 W to Dell systems and 240 W to

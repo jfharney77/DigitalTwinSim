@@ -137,6 +137,39 @@ class PowerMode(CamelModel):
     memory_max_mhz: float = camel("memoryMaxMhz")
     # The map region that draws this row, when the map draws it.
     region_id: str | None = None
+    # The most tokens per second the row's memory clock allows the trace's
+    # model (``engine.token_ceiling``). Filled by ``engine.mode_table``.
+    ceiling_tok_s: float | None = camel("ceilingTokS", default=None)
+
+
+class RateRow(CamelModel):
+    """One column of the two-roof chart: a Super-table row."""
+
+    mode_id: str
+    name: str
+    gpu_max_mhz: float = camel("gpuMaxMhz")
+    memory_max_mhz: float = camel("memoryMaxMhz")
+    bandwidth_gb_s: float = camel("bandwidthGbS")
+    # The memory ceiling with the twin's weights, and with the smaller ones.
+    ceiling_tok_s: float = camel("ceilingTokS")
+    ceiling_small_tok_s: float = camel("ceilingSmallTokS")
+    # The straight line on the GPU clock (``engine.token_rate``).
+    gpu_line_tok_s: float = camel("gpuLineTokS")
+    # NVIDIA's published figure for the row, where there is one.
+    measured_tok_s: float | None = camel("measuredTokS", default=None)
+    # The competing estimate for a row with no figure: NVIDIA's figure for
+    # the row with the same memory clock.
+    memory_ruled_tok_s: float | None = camel("memoryRuledTokS", default=None)
+
+
+class RateRoof(CamelModel):
+    """The memory ceiling drawn against the GPU-clock line."""
+
+    weights_gb: float = camel("weightsGb")
+    smaller_weights_gb: float = camel("smallerWeightsGb")
+    rows: list[RateRow]
+    title: str
+    caption: str
 
 
 class ModeState(CamelModel):
@@ -224,6 +257,8 @@ class PowerModeResponse(CamelModel):
     intro: str = ""
     # Which scenario this trace is; "healthy" is the original session.
     scenario: str = "healthy"
+    # Memory ceiling against GPU-clock line, for the healthy session's model.
+    rate_roof: RateRoof | None = None
 
 
 class Scenario(CamelModel):

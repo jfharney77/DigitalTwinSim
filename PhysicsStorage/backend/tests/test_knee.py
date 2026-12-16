@@ -38,6 +38,8 @@ KNEE_FIELDS = (
     "tH", "online", "iopsCapacityK", "iopsDemandK", "latencyMs", "saturated",
     "rebuilding", "serviceMs", "queueFactor", "rebuildFactor", "addedMs",
     "rhoClamp",
+    # Present on closed-loop frames only (TI-142).
+    "littlesN", "pastClamp",
 )
 
 #: The longest run kept whole in the fixture (same-load-fuller-array, 14 days);

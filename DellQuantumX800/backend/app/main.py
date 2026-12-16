@@ -4,6 +4,8 @@ state."""
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -11,7 +13,15 @@ from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, FabricAnatomy, FabricResponse, UseCase
+from .models import (
+    CatalogCategory,
+    FabricAnatomy,
+    FabricResponse,
+    ScenarioInfo,
+    ScenarioResponse,
+    UseCase,
+)
+from .scenarios import SCENARIOS, SCENARIO_VIZ, scenario_infos, simulate_scenario
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -27,9 +37,28 @@ def get_anatomy(level: int = Level) -> FabricAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/fabric", response_model=FabricResponse)
-def get_fabric(level: int = Level) -> FabricResponse:
-    return leveled(FabricResponse(viz=VIZ, trace=simulate()), level)
+@app.get("/api/fabric", response_model=FabricResponse | ScenarioResponse)
+def get_fabric(
+    level: int = Level, scenario: str | None = None
+) -> FabricResponse | ScenarioResponse:
+    """The fabric trace. ``?scenario=<id>`` plays a failure instead (ids from
+    ``/api/scenarios``)."""
+    if scenario is None:
+        return leveled(FabricResponse(viz=VIZ, trace=simulate()), level)
+    if scenario not in SCENARIOS:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
+    return leveled(
+        ScenarioResponse(viz=SCENARIO_VIZ, trace=simulate_scenario(scenario)), level
+    )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """What happens when the subnet manager dies, with and without a standby."""
+    return leveled_all(scenario_infos(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

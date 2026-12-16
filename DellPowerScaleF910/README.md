@@ -24,6 +24,7 @@ pool, three at a minimum, and data reaches it by policy.
 backend/   app/{models,anatomy,engine,scenarios,catalog,usecases,leveling,tour,viz,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{ClusterView,AnatomyPage,
            CatalogPage,UseCasePage,ExpandControls,PoolCounters,LevelControl}.tsx
+           src/stripeGlyphs.ts (pure; `npm test` runs test/)
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -124,14 +125,31 @@ The twin's own derivation:
   metadata mirrors, the virtual hot spare, reserve space and the narrower
   stripes small pools really get. 184.32 TB and 737.28 TB usable follow from
   it.
+- **The stripe and what one more node buys.** Each pool state carries one
+  stripe, 2N-2 data units and 2 parity (F600 pool 6+2, F910 pool 4+2), and
+  `nextNodeUsableTb`, the difference of two usable figures: 368.64 TB for the
+  F910 pool, a node's whole raw size. The map draws the stripe as two cells
+  under each node and, on `pool` and `tiered`, a dashed "+1 node" ghost. The
+  first use case tables three to six F910 nodes (1.50, 1.33, 1.25, 1.20 TB raw
+  per usable TB). All upper bounds, before metadata and reserve.
+- **Assumption: the stripe stops widening at 16+2, nine nodes**
+  (`MAX_WIDENING_NODES`). Past it the twin states no stripe and no next-node
+  figure. A search summary of the OneFS 7.2.1 administration guide gave 4+2 at
+  three nodes, 6+2 at four and a 16+2 ceiling; the guide itself did not load,
+  and no current Dell table was read. `usable_fraction` still returns (N-1)/N
+  above nine nodes, where it overstates; no pool in the twin has more than
+  four.
+- **Assumption: these pools run +2d:1n.** It is the default. Dell's
+  best-practices article says hybrid schemes suit dense all-flash nodes such
+  as the F910; what OneFS suggests for this pool was not found.
 - **The F600 and F910 as different compatibility classes.** Dell names the F900
   as the F910's only pool-compatible platform and says F600 clusters need a
   separate pool for the F710; no page read states an F600 and F910 rule
   directly. The twin treats "not named" as "not compatible" and says so.
 
 Not published, or not found on the pages read: power and capacity of the
-F600 nodes as drawn; any condition on the F900 pairing; protection-overhead
-tables. The F910 spec sheet PDF (h15963) returned HTTP 403 and was not read.
+F600 nodes as drawn; any condition on the F900 pairing; a current
+protection-overhead table. The F910 spec sheet PDF (h15963) returned HTTP 403 and was not read.
 
 What the model leaves out: inline data reduction (on by default on all three
 platforms), metadata and spare space, the extra space a file takes while it

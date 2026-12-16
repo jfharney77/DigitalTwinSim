@@ -11,10 +11,12 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, LIGHTPATH_INTRO, LIGHTPATH_INTRO_TITLE
 from .catalog import CATALOG
+from .diagnosis import CAUSE_IDS, DIAGNOSIS
 from .engine import ARITHMETIC, simulate
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    DiagnosisResponse,
     LightpathResponse,
     ResiliencyResponse,
     Scenario,
@@ -22,7 +24,7 @@ from .models import (
     UseCase,
 )
 from .resiliency import RESILIENCY
-from .scenarios import HEALTHY, SCENARIO_TITLES, SCENARIOS, TRACES
+from .scenarios import HEALTHY, ONE_PORT_DARK, SCENARIO_TITLES, SCENARIOS, TRACES
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -42,6 +44,7 @@ def get_anatomy(level: int = Level) -> SwitchAnatomy:
 def get_lightpath(
     level: int = Level,
     scenario: str = Query(HEALTHY, description="A scenario id from /api/scenarios"),
+    cause: str = Query("", description="one-port-dark only: a cause id from /api/diagnosis"),
 ) -> LightpathResponse:
     """The light-path trace. Without ``?scenario=`` this is the happy path,
     exactly as before; ``?scenario=laser-source-fails`` is the failure trace
@@ -52,6 +55,14 @@ def get_lightpath(
             status_code=404,
             detail=f"unknown scenario {scenario!r}; see /api/scenarios",
         )
+    if cause:
+        if scenario != ONE_PORT_DARK or cause not in CAUSE_IDS:
+            raise HTTPException(
+                status_code=404,
+                detail=f"unknown cause {cause!r} for {scenario!r}; see /api/diagnosis",
+            )
+        hunt = produce
+        produce = lambda: hunt(cause)  # noqa: E731
     chosen = next(s for s in SCENARIOS if s.id == scenario)
     return leveled(
         LightpathResponse(
@@ -64,6 +75,13 @@ def get_lightpath(
         ),
         level,
     )
+
+
+@app.get("/api/diagnosis", response_model=DiagnosisResponse)
+def get_diagnosis(level: int = Level) -> DiagnosisResponse:
+    """The dark-port decision table, the causes the one-port-dark scenario can
+    be given, and both builds' sequences (``app/diagnosis.py``)."""
+    return leveled(DIAGNOSIS, level)
 
 
 @app.get("/api/scenarios", response_model=list[Scenario])

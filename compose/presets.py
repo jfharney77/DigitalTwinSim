@@ -122,6 +122,15 @@ _add(Chain(
     scenarios={"PhysicsStorage": EXASCALE, "PhysicsCompute": XE9712_FULL},
     links=(Link("c3", "PhysicsStorage", "PhysicsCompute", {"window_s": 600}),),
 ))
+# The same three days with one of the sixteen Lightning nodes gone from hour 48.
+# The hour and the demand were chosen so the loss shows: after the hour-40 surge
+# the pool is already past its ceiling.
+_add(Chain(
+    id="storage-feed-node-loss", title="A lost storage node costs GPU-hours",
+    scenarios={"PhysicsStorage": EXASCALE, "PhysicsCompute": XE9712_FULL},
+    links=(Link("c3", "PhysicsStorage", "PhysicsCompute",
+                {"window_s": 600, "node_loss": {"at_h": 48, "pool": "lightning"}}),),
+))
 _add(Chain(
     id="gray-fabric", title="A gray link costs tokens",
     scenarios={"PhysicsFabric": GRAY_FABRIC, "PhysicsAIFactory": FACTORY},

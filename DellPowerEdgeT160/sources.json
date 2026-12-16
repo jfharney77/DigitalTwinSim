@@ -229,5 +229,34 @@
    "README.md",
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-t160/t160_ism_pub/system-security?guid=guid-3bf4d3b1-646c-45ca-839f-0fc5fee0d41f&lang=en-us",
+  "label": "Dell: T160 Installation and Service Manual, System Security (summarised; AC Power Recovery and its delay, host power-on held at least 90 s after AC is applied)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "AC Power Recovery setting exists; no default listed",
+   "AC Power Recovery Delay defaults to Immediate",
+   "host power-on delayed at least 90 s for the iDRAC root of trust"
+  ],
+  "citedIn": [
+   "backend/app/powercut.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r650xs/idrac9_7.xx_ug/configure-ac-power-recovery?guid=guid-90fe0cd5-c44a-4943-8187-88f52d5b527c&lang=en-us",
+  "label": "Dell: iDRAC9 7.xx User's Guide, Configure AC Power Recovery, read for the R650xs and not the T160 (summarised; default Last, Last returns the server to its earlier state; the page describes a virtual AC cycle)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "AC Power Recovery default Last",
+   "Last: a server that was off stays off"
+  ],
+  "citedIn": [
+   "backend/app/powercut.py"
+  ]
  }
 ]

@@ -13,12 +13,14 @@ from .anatomy import anatomy_for
 from .builds import BUILDS, DEFAULT_BUILD, Build
 from .catalog import CATALOG
 from .engine import response, simulate
+from .exchange import DEFAULT_GB, exchange
 from .leveling import leveled, leveled_all
 from .limits import ALTITUDES_M, CPU_TDPS_W, DIMMS, limits
 from .models import (
     BuildInfo,
     CatalogCategory,
     ChassisAnatomy,
+    ExchangeResponse,
     LimitsResponse,
     PowerOnResponse,
     UseCase,
@@ -69,6 +71,16 @@ def get_poweron(level: int = Level, build: str = BuildId) -> PowerOnResponse:
     out = response(_build(build).id)
     out.viz = VIZ
     return leveled(out, level)
+
+
+@app.get("/api/exchange", response_model=ExchangeResponse)
+def get_exchange(
+    level: int = Level,
+    build: str = BuildId,
+    gb: float = Query(DEFAULT_GB, gt=0, le=1000),
+) -> ExchangeResponse:
+    """One gradient exchange of ``gb`` per card, timed at the link ceilings."""
+    return leveled(exchange(_build(build).id, gb), level)
 
 
 @app.get("/api/limits", response_model=LimitsResponse)

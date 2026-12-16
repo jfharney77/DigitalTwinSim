@@ -7,6 +7,7 @@ import app.tour  # noqa: F401
 import app.usecases  # noqa: F401
 import app.views  # noqa: F401
 from app.engine import simulate
+from app.ingest import COPIES, NETWORKS
 from app.leveling import LEVELS, leveled, registry, resolve
 
 
@@ -40,3 +41,18 @@ def test_leveling_changes_prose_and_no_number():
         a, b = novice.model_dump(), expert.model_dump()
         assert a.pop("description") != b.pop("description")
         assert a == b
+
+
+def test_ingest_prose_is_leveled_and_its_numbers_are_not():
+    for copies in COPIES:
+        for network in NETWORKS:
+            response = app.views.ingest_response(copies, network)
+            a = leveled(response, 1).model_dump()
+            b = leveled(response, 5).model_dump()
+            assert a.pop("intro") != b.pop("intro")
+            assert a.pop("path_note") != b.pop("path_note")
+            assert a.pop("drive_note") != b.pop("drive_note")
+            for x, y in zip(a.pop("trace"), b.pop("trace")):
+                assert x.pop("description") != y.pop("description")
+                assert x == y
+            assert a == b

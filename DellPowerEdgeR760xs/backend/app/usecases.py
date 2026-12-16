@@ -22,7 +22,8 @@ def _outcomes(case_id: str) -> list[Stat]:
     if v.limiting:
         out.append(Stat(label="Set by", value=", ".join(v.limiting)))
     if v.best_change:
-        out.append(Stat(label="Best single change", value=f"{v.best_change}: {v.best_change_c} °C"))
+        cost = f" ({v.best_change_cost})" if v.best_change_cost else ""
+        out.append(Stat(label="Best single change", value=f"{v.best_change}: {v.best_change_c} °C{cost}"))
     out.append(Stat(label="Fans", value=f"zone 1 {v.fan_zone1}, fans 2-6 {v.fans_2_6}, capped at {v.fan_cap_pct} %"))
     return out
 

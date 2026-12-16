@@ -14,16 +14,18 @@ import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { IncidentState, PlatformAnatomy, Timing } from "./types";
 import { SlowPage } from "./components/SlowPage";
+import { AdminPage } from "./components/AdminPage";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "incident" | "slow" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "incident" | "admin" | "slow" | "anatomy" | "components" | "usecases" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#slow")) return "slow";
+  if (h.startsWith("#scenario=stolen-admin")) return "admin";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
@@ -32,6 +34,7 @@ function pageFromHash(): Page {
 
 const PAGE_HASH: Record<Page, string> = {
   incident: "",
+  admin: "scenario=stolen-admin",
   slow: "slow",
   anatomy: "anatomy",
   components: "components",
@@ -70,7 +73,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(slow|anatomy|components|usecases|tour)/.test(h);
+      : !/^#(scenario|slow|anatomy|components|usecases|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -235,6 +238,12 @@ export function App() {
             One incident
           </button>
           <button
+            className={page === "admin" ? "active" : ""}
+            onClick={() => setPage("admin")}
+          >
+            Stolen administrator
+          </button>
+          <button
             className={page === "slow" ? "active" : ""}
             onClick={() => setPage("slow")}
           >
@@ -274,6 +283,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "admin" && anatomy && <AdminPage anatomy={anatomy} />}
       {page === "slow" && anatomy && <SlowPage anatomy={anatomy} />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}

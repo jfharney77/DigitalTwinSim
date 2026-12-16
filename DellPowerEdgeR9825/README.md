@@ -25,7 +25,7 @@ it out. A ledger runs under every step.
 backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{NodeView,AnatomyPage,
            CatalogPage,UseCasePage,ConsolidateControls,ConsolidateCounters,
-           LevelControl}.tsx
+           LevelControl,ScenarioPanel,FaultCounters}.tsx
            public/r9825-consolidation.svg (self-made schematic, credited)
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
@@ -105,6 +105,28 @@ with an ember and labelled `WAY BACK` with its watts; retired servers dark,
 pulled servers faded; and a rack-unit ruler (26, 29, 3). The per-server
 figures are the trace fields `oldPerServer` and `oldPoweredPerServer`. The
 anatomy page passes no step and draws the map alone.
+
+## A fault after the consolidation (TI-116)
+
+`backend/app/scenarios.py` (pure) starts where the project ends. The picker on
+the trace page, `GET /api/scenarios` and `GET /api/consolidate?scenario=<id>`
+(404 for an unknown id), `#scenario=<id>&dimm=128&phase=<name>` in the UI.
+Phases `running -> fault -> restart -> degraded -> repaired`.
+
+- `lone-server-fails` (13 to 1): 104 workloads down until the repair, and
+  nowhere to start them. It takes 256 GB DIMMs to have held them at all, so
+  `dimm` is ignored here.
+- `one-of-two-fails` (13 to 2), `dimm=256` (default): 52 down, all restarted on
+  the survivor (416 of 512 cores, 4,992 of 8,192 GB).
+- The same with `dimm=128`: 33 restart, 19 stay down until the repair, because
+  4,096 GB / 48 GB allows 85. 172 cores are free.
+
+The default trace is unchanged. The ledger is the engine's: `workloadsDown`
+equals `workloadsStranded`. Assumed, and said on screen: shared storage (with
+local disks nothing restarts), 48 GB a workload (384 GB / 8, illustrative), no
+memory overcommit or hypervisor reserve, a failed server drawing nothing, and
+illustrative hours. Restarts are cold; no live migration is shown. No new
+source. The second R9825 is a glyph on the map, not an anatomy region.
 
 ## How long to keep the way back
 

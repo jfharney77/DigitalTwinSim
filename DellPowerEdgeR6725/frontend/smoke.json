@@ -84,6 +84,20 @@
       ]
     },
     {
+      "hash": "#order=9555/4x35/A2",
+      "name": "order-tables-disagree",
+      "svg": true,
+      "visible": [
+        ".verdict-dlc-required",
+        ".verdict-conflict",
+        ".vcell-split"
+      ],
+      "text": [
+        "Dell's Table 37 says: Require DLC.",
+        "Dell's Table 39 says: air, room at most 30 °C."
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

@@ -11,6 +11,17 @@
   ]
  },
  {
+  "url": "https://clearesult.com/80plus/sites/80plus/files/manufacturer-certificate/DELL_H500ES240-00_500W_SOCE%207515_Report.pdf",
+  "label": "80 PLUS test report 7515 — Dell H500ES240-00, 500 W Platinum, tested 2024-08-23 at 115 V: 87.09 / 89.74 / 92.49 / 93.01 / 91.19% at 5 / 10 / 20 / 50 / 100% load (not known to be a Tower T2 unit)",
+  "publisher": "clearesult.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
+ },
+ {
   "url": "https://www.clearesult.com/80plus/program-details",
   "label": "80 PLUS programme — certification levels (Platinum, 115 V: 90 / 92 / 89% at 20 / 50 / 100% load)",
   "publisher": "clearesult.com",

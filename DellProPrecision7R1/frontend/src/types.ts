@@ -205,3 +205,44 @@ export interface SeatsResponse {
   sweepNote: string;
   notes: string[];
 }
+
+// How many machines one rack carries (TI-021).
+export interface RackFit {
+  rackU: number;
+  budgetKw: number;
+  shareRendering: number;
+  redundancy: "single" | "ab";
+  wattsOverride: number | null;
+  wattsPerMachine: number;
+  usableKw: number;
+  fitBySpace: number;
+  fitByPower: number;
+  machines: number;
+  binding: "power" | "space" | "both";
+  emptyUnits: number;
+  heatKw: number;
+  btuPerHour: number;
+  allRenderingKw: number;
+  overBudgetIfAllRender: boolean;
+  overnightKw: number;
+  machinesAtTheWall: number;
+}
+
+export interface RackFitResponse {
+  title: string;
+  intro: string;
+  default: RackFit;
+  choices: RackFit[];
+  chosen: RackFit | null;
+  budgets: { budgetKw: number; name: string }[];
+  shares: number[];
+  wattChoices: (number | null)[];
+  modelWatts: number;
+  idleWatts: number;
+  captionPower: string;
+  captionSpace: string;
+  captionBoth: string;
+  peakWarning: string;
+  overnight: string;
+  notes: string[];
+}

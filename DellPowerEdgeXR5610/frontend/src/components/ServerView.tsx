@@ -27,6 +27,8 @@ export function ServerView({
   regionLook,
   lines,
   chassis,
+  failed,
+  ceilingNow,
 }: {
   anatomy: ServerAnatomy;
   active?: Set<string>;
@@ -42,6 +44,9 @@ export function ServerView({
   // Region id -> the build's lowest line there, deg C, in the chassis shown.
   lines?: Record<string, number | null>;
   chassis?: "front" | "rear";
+  // Scenario psu-fail: the dead supply bay, and the build's line in force.
+  failed?: string;
+  ceilingNow?: number;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -95,6 +100,7 @@ export function ServerView({
         const isSel = r.id === selected;
         const isActive = active?.has(r.id) ?? false;
         const look = regionLook?.(r.id);
+        const isDead = r.id === failed;
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
         const len = r.label.length || 1;
@@ -119,6 +125,7 @@ export function ServerView({
             }}
             onMouseMove={(e) => onHover?.(r.id, e.clientX, e.clientY)}
             onMouseLeave={() => onHover?.(null, 0, 0)}
+            data-failed={isDead ? "true" : undefined}
             style={
               look
                 ? {
@@ -134,11 +141,17 @@ export function ServerView({
               width={r.w}
               height={r.h}
               rx={0.8}
-              fill={isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
-              stroke={stroke}
+              fill={isDead ? "#0d1420" : isActive ? KIND_ACTIVE_FILL[r.kind] : style.fill}
+              stroke={isDead ? "#8fa1b8" : stroke}
               strokeWidth={isSel || isActive ? 0.5 : 0.25}
+              strokeDasharray={isDead ? "1.2 0.8" : undefined}
             />
-            {lines && r.id in lines && (
+            {isDead && (
+              <text x={rx(r) + r.w / 2} y={ry(r) + r.h - 1.5} textAnchor="middle" fill="#c3cfdd" fontSize={1.6}>
+                failed
+              </text>
+            )}
+            {lines && r.id in lines && !isDead && (
               <g className="xr-line">
                 <rect
                   x={rx(r) + r.w - 9.2}
@@ -189,22 +202,32 @@ export function ServerView({
           </g>
         );
       })}
+      {ceilingNow !== undefined && (
+        <g className="xr-now">
+          <rect x={W - MARGIN - 27} y={H + 0.5} width={27} height={3.2} rx={1.6} fill="#0d1420" stroke="var(--accent)" strokeWidth={0.3} />
+          <text x={W - MARGIN - 13.5} y={H + 2.7} textAnchor="middle" fill="var(--accent)" fontSize={1.7}>
+            {`Line now: ≤ ${ceilingNow} °C`}
+          </text>
+        </g>
+      )}
       {/* Orientation: the I/O edge (supplies, PCIe, OCP) is drawn at the top. */}
       <text x={MARGIN} y={H + 2.6} fill="#8fa1b8" fontSize={1.7} letterSpacing={0.3}>
         {chassis
           ? `TOP: the I/O edge, cabled from the ${chassis === "front" ? "front" : "back"} of the cabinet`
           : "TOP: the I/O edge (logical view)"}
       </text>
-      <text
-        x={W - MARGIN}
-        y={H + 2.6}
-        textAnchor="end"
-        fill="#8fa1b8"
-        fontSize={1.7}
-        letterSpacing={0.3}
-      >
-        Rings: each part's line in this chassis
-      </text>
+      {ceilingNow === undefined && (
+        <text
+          x={W - MARGIN}
+          y={H + 2.6}
+          textAnchor="end"
+          fill="#8fa1b8"
+          fontSize={1.7}
+          letterSpacing={0.3}
+        >
+          Rings: each part's line in this chassis
+        </text>
+      )}
     </svg>
     </MapFrame>
   );

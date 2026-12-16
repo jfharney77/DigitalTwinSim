@@ -151,14 +151,16 @@ export function gateDrawn(nextSyncInH: number): boolean {
   return nextSyncInH >= 0;
 }
 
-/** Open in the sync hour, and only then. */
-export function gateOpen(nextSyncInH: number): boolean {
-  return nextSyncInH === 0;
+/** Open in the sync hour, and only then, unless a detector has suspended
+ *  the sync. */
+export function gateOpen(nextSyncInH: number, suspended = false): boolean {
+  return nextSyncInH === 0 && !suspended;
 }
 
 /** What a screen reader hears for the gap: "closed, opens in 5 hours". */
-export function describeGate(nextSyncInH: number): string {
+export function describeGate(nextSyncInH: number, suspended = false): string {
   if (!gateDrawn(nextSyncInH)) return "no vault behind it, so it never opens";
+  if (suspended) return "closed, sync suspended after detection";
   if (gateOpen(nextSyncInH)) return "open for this hour's vault sync";
   return `closed, opens in ${plural(nextSyncInH, "hour", "hours")}`;
 }

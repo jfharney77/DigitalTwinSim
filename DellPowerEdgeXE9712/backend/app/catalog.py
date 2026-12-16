@@ -13,12 +13,20 @@ from __future__ import annotations
 
 from twinkit.glossary import term
 from .models import CatalogCategory, CatalogOption
+from .feeds import LOAD_WATTS, SHELF_WATTS, evaluate
 from .leveling import L
 
 _TRAY_REGIONS = [f"{p}-t{i}" for i in (1, 2, 3, 4) for p in ("gpu", "cpu", "nic")]
 _GPU_REGIONS = [f"gpu-t{i}" for i in (1, 2, 3, 4)]
 _CPU_REGIONS = [f"cpu-t{i}" for i in (1, 2, 3, 4)]
 _NIC_REGIONS = [f"nic-t{i}" for i in (1, 2, 3, 4)]
+
+# The catalog's derate figures come from feeds.py, never retyped (TI-080).
+_LOAD_KW = f"{LOAD_WATTS / 1000:g}"
+_EIGHT_KW = f"{evaluate('feed', shelves=8).usable_watts / 1000:g}"
+_SIX = evaluate("feed", shelves=6)
+_SIX_KW = f"{_SIX.usable_watts / 1000:g}"
+_SIX_PCT = f"{100 - 100 * _SIX.shed_share:g}"
 
 CATALOG: list[CatalogCategory] = [
     CatalogCategory(
@@ -664,9 +672,14 @@ CATALOG: list[CatalogCategory] = [
                             "convert AC to direct current and energize the busbar "
                             "running the height of the rack. Trays have no power "
                             "supplies of their own — they blind-mate onto the "
-                            "busbar. Centralizing conversion cuts losses, and a "
-                            "failed rectifier or even a lost feed derates the rack "
-                            "instead of dropping it. Dell lists the XE9712's rack as the "
+                            "busbar. Centralizing conversion cuts losses. What a "
+                            "failure costs follows from the shelf count: eight "
+                            "split four and four between two feeds (NVIDIA's "
+                            "count; Dell's was not found) still have "
+                            f"{_EIGHT_KW} kW after a lost feed, for about "
+                            f"{_LOAD_KW} kW of load, while six split three and "
+                            f"three have {_SIX_KW} kW, {_SIX_PCT} percent of it. "
+                            "Dell lists the XE9712's rack as the "
                             "IR9048, a 19-inch, 48U rack with an Open Rack v3 busbar; "
                             "the same busbar idea appears in the 21-inch IR7000 family."
                         ),
@@ -681,9 +694,13 @@ CATALOG: list[CatalogCategory] = [
                             "busbar, a thick copper bar that runs the height of the rack. "
                             "The trays have no power supplies of their own. They simply "
                             "plug onto the busbar when pushed in. Converting the power in "
-                            "one place wastes less of it. And if a rectifier fails, or even "
-                            "a whole incoming power line is lost, the rack runs at reduced "
-                            "power but does not shut down. Dell lists the rack for the "
+                            "one place wastes less of it. How much a lost incoming power "
+                            "line costs depends on how many shelves there are. With eight, "
+                            "four on each line (the number NVIDIA uses; we did not find "
+                            f"Dell's), losing a line still leaves {_EIGHT_KW} kilowatts, more "
+                            f"than the rack's roughly {_LOAD_KW}. With six, three on each, it "
+                            f"leaves {_SIX_KW} kilowatts, {_SIX_PCT} percent of what the rack "
+                            "needs. Dell lists the rack for the "
                             "XE9712 as the IR9048, a 19-inch-wide rack 48 units tall with a "
                             "busbar of the Open Rack v3 design. The same busbar idea "
                             "appears in Dell's 21-inch IR7000 racks."
@@ -691,8 +708,10 @@ CATALOG: list[CatalogCategory] = [
                         expert=(
                             "33 kW shelves of six 5,500 W hot-swap rectifiers (Dell's spec "
                             "sheet), redundant across facility feeds, energize the "
-                            "full-height busbar; trays blind-mate onto it. A lost rectifier "
-                            "or feed derates the rack and does not drop it. The rack is "
+                            "full-height busbar; trays blind-mate onto it. Feed loss: eight "
+                            f"shelves 4+4 (NVIDIA's count; Dell's not found) keep {_EIGHT_KW} "
+                            f"kW against ~{_LOAD_KW}; six 3+3 keep {_SIX_KW} kW ({_SIX_PCT}%). "
+                            "The rack is "
                             "the IR9048: 19-inch, 48U, Open Rack v3 busbar, the same idea "
                             "as the 21-inch IR7000 family."
                         ),

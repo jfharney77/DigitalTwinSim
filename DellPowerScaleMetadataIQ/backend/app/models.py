@@ -226,3 +226,69 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the sizing planner (app/sizing.py) --------------------------------------
+# Byte counts are plain bytes; 1 GB is 1e9 bytes wherever one is shown.
+
+
+class SizingInputs(CamelModel):
+    """What a reader may set. Every default except ``documents`` is an
+    assumption; ``documents`` is the engine's first build."""
+
+    documents: int = Field(ge=1_000_000, le=100_000_000_000)
+    bytes_per_document: int = Field(500, ge=200, le=1_500)
+    replicas: int = Field(1, ge=0, le=1)
+    target_shard_gb: int = Field(50, ge=10, le=50)
+    headroom_percent: int = Field(25, ge=0, le=90)
+
+
+class ShardLayout(CamelModel):
+    """The primary data divided over one choice of primary shard count."""
+
+    label: str
+    shards: int
+    documents_per_shard: int
+    bytes_per_shard: int
+    over_document_guide: bool
+    over_target_size: bool
+
+
+class SizingRange(CamelModel):
+    """The plan at one bytes-per-document figure, other inputs unchanged."""
+
+    bytes_per_document: int
+    primary_bytes: int
+    total_disk_bytes: int
+    primary_shards: int
+
+
+class SizingAssumption(CamelModel):
+    name: str
+    value: str
+    basis: str
+
+
+class SizingPlan(CamelModel):
+    inputs: SizingInputs
+    primary_bytes: int
+    total_disk_bytes: int
+    primary_shards: int
+    shards_for_document_guide: int
+    document_guide_per_shard: int
+    layouts: list[ShardLayout]
+    ranges: list[SizingRange]
+    data_nodes_min: int
+    disk_per_node_bytes: int
+    shard_document_cap: int
+    single_shard_cap_percent: float
+    paper_disk_bytes: int
+    paper_disk_bytes_per_document: float
+    rebuild_minutes: int
+    intro: str
+    estimate_note: str
+    cap_note: str
+    guide_note: str
+    hosts_note: str
+    rebuild_note: str
+    assumptions: list[SizingAssumption]

@@ -12,6 +12,7 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY, ASSEMBLE_INTRO, ASSEMBLE_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import judge, simulate
+from .failure import SCENARIOS, STORY, simulate_dimm_fails
 from .leveling import leveled, leveled_all
 from .models import (
     AssembleResponse,
@@ -20,13 +21,15 @@ from .models import (
     CatalogCategory,
     Option,
     Options,
+    PopulationResponse,
+    ScenarioInfo,
     ServerAnatomy,
     UseCase,
 )
 from .rules import CHASSIS, CPUS, DIMM_LABELS_MTS, DIMM_SIZES_GB, FANS, GPUS, HEATSINKS, RISERS, Build
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .viz import POPULATION_VIZ, VIZ
 
 app = make_app(
     title="Dell PowerEdge R7615",
@@ -51,14 +54,28 @@ def get_anatomy(level: int = Level) -> ServerAnatomy:
     return leveled(ANATOMY, level)
 
 
-@app.get("/api/assemble", response_model=AssembleResponse)
-def get_assemble(level: int = Level) -> AssembleResponse:
+@app.get("/api/assemble", response_model=AssembleResponse | PopulationResponse)
+def get_assemble(level: int = Level, scenario: str = STORY.id) -> AssembleResponse | PopulationResponse:
     """The story trace: the page default, the memory speed, the 6400 MT/s
-    upgrade, per-core bandwidth, then two double-width GPUs against the kit."""
+    upgrade, per-core bandwidth, then two double-width GPUs against the kit.
+    ``?scenario=dimm-fails`` serves the failed-DIMM trace instead; an unknown
+    id is a 404."""
+    failure = next((s for s in SCENARIOS[1:] if s.id == scenario), None)
+    if failure is not None:
+        return leveled(
+            PopulationResponse(scenario=failure, trace=simulate_dimm_fails(), viz=POPULATION_VIZ), level
+        )
+    if scenario != STORY.id:
+        raise HTTPException(status_code=404, detail=f"unknown scenario {scenario!r}; see /api/scenarios")
     return leveled(
         AssembleResponse(trace=simulate(), viz=VIZ, intro_title=ASSEMBLE_INTRO_TITLE, intro=ASSEMBLE_INTRO),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    return leveled_all(SCENARIOS, level)
 
 
 @app.post("/api/verdict", response_model=BuildVerdict)

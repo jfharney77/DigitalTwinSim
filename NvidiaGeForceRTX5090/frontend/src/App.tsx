@@ -7,6 +7,7 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { CardView } from "./components/CardView";
 import { PowerControls } from "./components/PowerControls";
+import { PsuTable } from "./components/PsuTable";
 import { PowerCounters, SenseTable, SharingTable } from "./components/PowerCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -14,7 +15,7 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { ScenarioInfo } from "./types";
-import type { PowerState, SenseRow, SharingRow, CardAnatomy, } from "./types";
+import type { PowerResponse, PowerState, SenseRow, SharingRow, CardAnatomy, } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -107,6 +108,7 @@ export function App() {
   );
   const [senseRows, setSenseRows] = useState<SenseRow[]>([]);
   const [sharing, setSharing] = useState<SharingRow[]>([]);
+  const [psu, setPsu] = useState<PowerResponse | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -148,6 +150,7 @@ export function App() {
         setViz(po.viz ?? null);
         setSenseRows(po.senseTable);
         setSharing(po.sharing);
+        setPsu(po.psuTable ? po : null);
         setIntro({ title: po.introTitle, body: po.intro });
         setScenarioInfo(po.scenario ?? null);
         if (appliedFor.current !== liveScenario) {
@@ -361,7 +364,7 @@ export function App() {
                     <p className="tour-trace">
                       Power trace: <strong>{state.label}</strong> · t+
                       {state.elapsedSeconds}s (illustrative) · connector{" "}
-                      {state.connectorWatts} W · above the sensed limit{" "}
+                      {state.connectorWatts} W · sustained above the sensed limit{" "}
                       {state.wattsDrawnAboveSensedLimit} W · pins measured
                       individually {state.pinsMonitoredIndividually} of 6
                     </p>
@@ -472,6 +475,9 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            {psu?.psuTable && psu.supply && (
+              <PsuTable rows={psu.psuTable} supply={psu.supply} note={psu.psuNote ?? ""} />
+            )}
             <SenseTable rows={senseRows} />
             <SharingTable rows={sharing} />
             {selectedRegion && (

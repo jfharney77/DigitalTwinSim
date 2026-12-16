@@ -223,12 +223,12 @@ ROOM_INTRO = L(
     novice=(
         "Six builds of one server, each checked against Dell's own table of room "
         "temperatures. For each build you will see which part sets the limit, and "
-        "which single change would raise it most. Below the story you can make your "
-        "own build."
+        "which single change would raise it most without giving up every drive. Below "
+        "the story you can make your own build."
     ),
     standard=(
         "Six builds against Table 3, each followed by the single change that raises "
-        "its limit most: 30 °C (processor and 96 GB DIMMs), 35 (the same processor in "
+        "its limit most without removing every drive: 30 °C (processor and 96 GB DIMMs), 35 (the same processor in "
         "another cage), 30 (the A2), 45 (nothing in particular), 35 (the BOSS) and "
         "not allowed (an A2 in 12 x 3.5-inch). Build your own below."
     ),

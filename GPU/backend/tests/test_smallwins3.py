@@ -81,6 +81,8 @@ def test_api_surface_snapshot() -> None:
         # addition (the only snapshot change that spec is allowed to make).
         "/api/atlas",
         "/api/health",
+        # TI-001: which profiles have host link figures, 28 -> 29.
+        "/api/host-links",
         "/api/levels",
         "/api/live/config",
         "/api/live/import",

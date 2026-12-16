@@ -10,6 +10,7 @@ import {
 } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
+import { ReachPage } from "./components/ReachPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { SledView } from "./components/SledView";
 import { CellSiteControls } from "./components/CellSiteControls";
@@ -29,10 +30,17 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "cellsite" | "anatomy" | "components" | "usecases" | "tour";
+type Page =
+  | "cellsite"
+  | "reach"
+  | "anatomy"
+  | "components"
+  | "usecases"
+  | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
+  if (h.startsWith("#reach")) return "reach";
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
@@ -42,6 +50,7 @@ function pageFromHash(): Page {
 
 const PAGE_HASH: Record<Page, string> = {
   cellsite: "",
+  reach: "reach",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -84,7 +93,7 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 }
 
 export function App() {
-  // Deep-linkable pages: /#anatomy, /#components, /#usecases.
+  // Deep-linkable pages: /#reach, /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
@@ -93,7 +102,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(reach|anatomy|components|usecases|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -271,6 +280,12 @@ export function App() {
             Cell-site bring-up
           </button>
           <button
+            className={page === "reach" ? "active" : ""}
+            onClick={() => setPage("reach")}
+          >
+            Distance to radios
+          </button>
+          <button
             className={page === "anatomy" ? "active" : ""}
             onClick={() => setPage("anatomy")}
           >
@@ -304,6 +319,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "reach" && <ReachPage />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}

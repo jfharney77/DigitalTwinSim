@@ -44,6 +44,18 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-p5m1260-micro/dellpro5-micro-p5m1260_ss_a00/back-view?guid=guid-023c65dd-0854-4bac-9f78-4c3d8b0082c2&lang=en-us",
+  "label": "Dell — Dell Pro 5 Micro P5M1260 Setup and Specifications, back view (read through a summarising fetch: USB-C port up to 100 W power in, 100 W USB-C adapter as the alternative; no minimum input found)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/sources.py"
+  ]
+ },
+ {
   "url": "https://www.notebookcheck.net/Dell-launches-new-mini-PC-with-up-to-64-GB-RAM-and-Intel-Panther-Lake.1258704.0.html",
   "label": "Notebookcheck — Dell launches new mini PC with up to 64 GB RAM and Intel Panther Lake (launch report; adapter options, seen in search results only)",
   "publisher": "notebookcheck.net",

@@ -23,11 +23,22 @@ from app.leveling import (
     variant_for,
 )
 from app.models import AccessResponse
+from app.scenarios import (
+    lifetime_note,
+    replicas,
+    scenario_infos,
+    simulate_engine_down,
+)
 
 # Registration happens at import time, but the engine builds its states in
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+for _bypass in (False, True):
+    simulate_engine_down(_bypass)
+replicas()
+lifetime_note()
+scenario_infos()
 
 
 def test_levels_are_one_to_five():

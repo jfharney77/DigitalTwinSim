@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  DEFAULT_KNOBS,
   DEFAULT_SCENARIO,
+  ENCRYPTED_SCENARIO,
   fetchAnatomy,
   fetchLifecycle,
   fetchScenarios,
@@ -13,6 +15,10 @@ import { SiteView } from "./components/SiteView";
 import { LifecycleControls } from "./components/LifecycleControls";
 import { LifecycleCounters } from "./components/LifecycleCounters";
 import { CleaningCounters } from "./components/CleaningCounters";
+import {
+  EncryptedControls,
+  EncryptedCounters,
+} from "./components/EncryptedPanels";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
@@ -20,6 +26,7 @@ import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type {
+  EncryptedKnobs,
   LifecycleState,
   ScenarioInfo,
   SiteAnatomy,
@@ -68,6 +75,32 @@ function scenarioFromHash(): string {
   return id && /^[a-z0-9-]+$/i.test(id) ? id : DEFAULT_SCENARIO;
 }
 
+// The encrypted-backups knobs compose with the scenario link:
+// #scenario=encrypted-nightly&share=100&capacity=150&nights=5&again=1
+function knobsFromHash(): EncryptedKnobs {
+  const p = hashParams();
+  const num = (key: string, lo: number, hi: number, fallback: number) => {
+    const v = p.get(key);
+    return v !== null && /^\d+$/.test(v)
+      ? Math.min(hi, Math.max(lo, Number(v)))
+      : fallback;
+  };
+  return {
+    encryptedShare: num("share", 5, 100, 25) / 100,
+    usableTb: num("capacity", 30, 200, DEFAULT_KNOBS.usableTb),
+    nights: num("nights", 1, 14, DEFAULT_KNOBS.nights),
+    reEncrypt: p.get("again") === "1",
+  };
+}
+
+function knobsHash(k: EncryptedKnobs): string {
+  const share = Math.round(k.encryptedShare * 100);
+  return (
+    `#scenario=${ENCRYPTED_SCENARIO}&share=${share}&capacity=${k.usableTb}` +
+    `&nights=${k.nights}${k.reEncrypt ? "&again=1" : ""}`
+  );
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const p = hashParams();
@@ -108,6 +141,7 @@ export function App() {
   const [viz, setViz] = useState<Viz | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const [knobs, setKnobs] = useState<EncryptedKnobs>(knobsFromHash);
   const scenarioRef = useRef(scenario);
   scenarioRef.current = scenario;
   const traceRef = useRef<TraceState[]>([]);
@@ -147,7 +181,7 @@ export function App() {
     let stale = false;
     Promise.all([
       fetchAnatomy(),
-      fetchLifecycle(activeScenario),
+      fetchLifecycle(activeScenario, knobs),
       fetchScenarios(),
     ])
       .then(([an, lc, sc]) => {
@@ -157,6 +191,8 @@ export function App() {
         setViz(lc.viz ?? null);
         setScenarios(sc);
         setError(null);
+        // A knob can shorten the trace under the cursor.
+        setCursor((c) => Math.min(c, lc.trace.length - 1));
         if (!hashApplied.current) {
           hashApplied.current = true;
           setCursor(initialStepFromHash(lc.trace) ?? 0);
@@ -168,7 +204,16 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [level, activeScenario]);
+  }, [level, activeScenario, knobs]);
+
+  const chooseKnobs = useCallback(
+    (next: EncryptedKnobs) => {
+      stop();
+      setKnobs(next);
+      window.history.replaceState(null, "", knobsHash(next));
+    },
+    [stop],
+  );
 
   // The picker: a new scenario starts from its first step. The hash is
   // rewritten in place so the address bar holds the link to share.
@@ -178,6 +223,7 @@ export function App() {
       setCursor(0);
       setRegionId(null);
       setScenario(id);
+      setKnobs(DEFAULT_KNOBS);
       window.history.replaceState(
         null,
         "",
@@ -197,6 +243,12 @@ export function App() {
       const nextPage = pageFromHash();
       setPage(nextPage);
       const next = scenarioFromHash();
+      if (nextPage === "lifecycle" && next === ENCRYPTED_SCENARIO) {
+        setKnobs((k) => {
+          const h = knobsFromHash();
+          return knobsHash(h) === knobsHash(k) ? k : h;
+        });
+      }
       if (nextPage === "lifecycle" && next !== scenarioRef.current) {
         // A different scenario: reset, and let the fetch apply #phase=/#step=
         // against the trace it brings back.
@@ -228,7 +280,9 @@ export function App() {
 
   const state = trace[cursor] ?? null;
   const scenarioInfo = scenarios.find((s) => s.id === scenario) ?? null;
-  const isCleaning = page === "lifecycle" && scenario !== DEFAULT_SCENARIO;
+  const isEncrypted = page === "lifecycle" && scenario === ENCRYPTED_SCENARIO;
+  const isCleaning =
+    page === "lifecycle" && scenario !== DEFAULT_SCENARIO && !isEncrypted;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -400,7 +454,12 @@ export function App() {
       {page === "lifecycle" && (
         <>
           <div className="an-hero">
-            {isCleaning ? (
+            {isEncrypted ? (
+              <>
+                <h2>{scenarioInfo?.title ?? "Encrypted backups fill the appliance"}</h2>
+                <p>{scenarioInfo?.intro}</p>
+              </>
+            ) : isCleaning ? (
               <>
                 <h2>{scenarioInfo?.title ?? "Free space keeps shrinking"}</h2>
                 <p>
@@ -458,7 +517,14 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              {isCleaning ? (
+              {isEncrypted ? (
+                <div className="mini an-hint">
+                  Highlighted blocks are the parts doing work at this step. The
+                  vault and the air gap stay dark: the gap has not opened since
+                  the attack. A full or nearly full appliance is drawn in red
+                  with a dashed outline. Click a block to pin what it is.
+                </div>
+              ) : isCleaning ? (
                 <div className="mini an-hint">
                   Highlighted blocks are the parts doing work at this step. A
                   block in an alert condition is drawn in red with a dashed
@@ -493,7 +559,17 @@ export function App() {
               onStep={step}
               onReset={reset}
             />
-            {isCleaning ? (
+            {isEncrypted && (
+              <EncryptedControls knobs={knobs} onChange={chooseKnobs} />
+            )}
+            {isEncrypted ? (
+              <EncryptedCounters
+                state={state}
+                stepIndex={cursor}
+                stepCount={trace.length}
+                scenario={scenarioInfo}
+              />
+            ) : isCleaning ? (
               <CleaningCounters
                 state={state}
                 stepIndex={cursor}

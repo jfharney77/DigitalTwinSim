@@ -629,3 +629,24 @@ select:hover {
 .app.dell .formula {
   margin-top: 6px;
 }
+
+/* The half-zoned scenario: the path check under the map. */
+.path-check {
+  margin-top: 18px;
+  max-width: 460px;
+}
+.path-check h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 4px;
+}
+.app.dell .path-check td.path-none {
+  font-weight: 700;
+  color: var(--core-hot);
+}
+.app.dell .path-check td.path-switch-down {
+  color: var(--dell-muted);
+}
+.scenario-panel p {
+  margin: 8px 0 0;
+}

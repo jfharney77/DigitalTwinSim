@@ -25,10 +25,12 @@ from .models import (
     MonitorInfo,
     PowerPart,
     UseCase,
+    ViewingResponse,
 )
 from .monitors import DEFAULT_MONITOR, MONITORS, U3225QE, U3225QE_SOURCES, power_split
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .viewing import DEFAULT_DISTANCE_MM, MAX_DISTANCE_MM, MIN_DISTANCE_MM, viewing
 from .viz import VIZ
 
 app = make_app(
@@ -107,6 +109,17 @@ def get_monitors() -> list[MonitorInfo]:
         )
         for m in MONITORS.values()
     ]
+
+
+@app.get("/api/viewing", response_model=ViewingResponse)
+def get_viewing(
+    level: int = Level,
+    monitor: str = MonitorId,
+    distance_mm: int = Query(DEFAULT_DISTANCE_MM, ge=MIN_DISTANCE_MM, le=MAX_DISTANCE_MM),
+) -> ViewingResponse:
+    """The panel from the seat: apparent character size per region."""
+    m = _monitor(monitor)
+    return leveled(ViewingResponse(**viewing(m.id, distance_mm)), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

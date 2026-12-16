@@ -37,6 +37,7 @@ export function TowerView({
   pressurePa,
   unfilteredCfm,
   layout,
+  clogged,
 }: {
   anatomy: TowerAnatomy;
   active?: Set<string>;
@@ -63,6 +64,8 @@ export function TowerView({
   unfilteredCfm?: number;
   // The fan layout being drawn when it is not the trace's (captions follow it).
   layout?: string;
+  // Filter region id -> percent of its bank's flow lost: drawn hatched.
+  clogged?: Record<string, number>;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -187,6 +190,7 @@ export function TowerView({
           </g>
         );
       })}
+      {clogged && hatches(anatomy, clogged)}
       {!banks && flow !== undefined && flow > 0 && airArrows(anatomy, active, flow)}
       {overlay}
       {pressurePa !== undefined && (
@@ -222,6 +226,39 @@ export function TowerView({
     </svg>
     </MapFrame>
   );
+}
+
+// A dirty filter: diagonal strokes across it, closer together the more of its
+// flow is lost, with the figure beside it.
+function hatches(anatomy: TowerAnatomy, clogged: Record<string, number>) {
+  return anatomy.regions
+    .filter((r) => (clogged[r.id] ?? 0) > 0)
+    .map((r) => {
+      const lost = clogged[r.id];
+      const x = r.x + MARGIN;
+      const y = r.y + MARGIN;
+      const gap = 40 / lost; // 25% -> 1.6, 50% -> 0.8
+      const lines: string[] = [];
+      for (let k = gap; k < r.w + r.h; k += gap) {
+        // the segment of the line x + y = k that lies inside the rectangle
+        const x1 = Math.max(0, k - r.h);
+        const x2 = Math.min(r.w, k);
+        lines.push(`M${x + x1},${y + k - x1}L${x + x2},${y + k - x2}`);
+      }
+      return (
+        <g key={r.id} className="filter-hatch" data-clogged={r.id} pointerEvents="none">
+          <path d={lines.join("")} stroke="#e0b070" strokeWidth={0.25} fill="none" />
+          {/* a plate so the filter's name stays readable over the hatch */}
+          <rect x={x + r.w / 2 - 8} y={y + 0.4} width={16} height={r.h - 0.8} rx={0.4} fill="#0d1420" />
+          <text x={x + r.w / 2} y={y + r.h / 2 + 0.55} textAnchor="middle" fill="#cdd6e3" fontSize={1.6}>
+            {r.label}
+          </text>
+          <text x={x + r.w + 1} y={y + r.h / 2 + 0.55} fill="#e0b070" fontSize={1.6}>
+            {`${lost}% lost`}
+          </text>
+        </g>
+      );
+    });
 }
 
 // DCI-181: one arrow, its shaft as wide as its air, with the figure beside it.

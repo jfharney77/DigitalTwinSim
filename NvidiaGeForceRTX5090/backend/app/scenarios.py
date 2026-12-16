@@ -73,7 +73,7 @@ SEATED_INFO = ScenarioInfo(
         "The sense pins state a 600 W limit before the card draws through "
         "the connector, and the card runs at 575 W under it."
     ),
-    hero_metric="drawn above the sensed limit",
+    hero_metric="sustained watts above the sensed limit",
     basis=(
         "The 575 W is NVIDIA's and the sense-pin table is the "
         "specification's as Intel reproduces it. Per-component watts, the "
@@ -90,7 +90,7 @@ SCENARIO = ScenarioInfo(
         "card reads a limit of 0 W. The connector carries nothing and the "
         "card stays dark."
     ),
-    hero_metric="drawn above the sensed limit",
+    hero_metric="sustained watts above the sensed limit",
     basis=(
         "Documented: open/open means 0 W, a card must read the sense pins "
         "before it draws connector power, and the sense pins are shorter "
@@ -179,7 +179,7 @@ def simulate_half_seated() -> list[HalfSeatedState]:
                     "carry no power at all: they tell the card how much "
                     "the cable is allowed to deliver. The cable is not "
                     "plugged in yet. Every counter reads zero, including "
-                    "the watts drawn above the limit."
+                    "the sustained watts drawn above the limit."
                 ),
                 standard=(
                     "The card is in the slot and the PC is off. Nearly all "
@@ -269,7 +269,7 @@ def simulate_half_seated() -> list[HalfSeatedState]:
                     "both open. In the sense-pin table that is the fifth "
                     "state: 0 W at power-up and 0 W sustained. The limit "
                     "in force is 0 W, the connector carries 0 W and the "
-                    "counter of watts drawn above the limit reads 0. The "
+                    "counter of sustained watts above the limit reads 0. The "
                     "same table gives the counterfactual: a card that "
                     "ignored the pins would put 563 W through the "
                     "connector at full load, all 563 of it above the "
@@ -319,7 +319,7 @@ def simulate_half_seated() -> list[HalfSeatedState]:
             L(
                 novice=(
                     "From the first step to the last, the cable carried "
-                    "nothing, so the count of watts drawn above the limit "
+                    "nothing, so the count of sustained watts above the limit "
                     "stayed at zero. The short pins did their job. They "
                     "have a blind spot, though. Push the plug in a little "
                     "further, just far enough for the sense pins to touch, "
@@ -332,7 +332,7 @@ def simulate_half_seated() -> list[HalfSeatedState]:
                 ),
                 standard=(
                     "The trace ends as it began for the connector: 0 W, "
-                    "0 W above the limit on every step. What the sense "
+                    "0 W of sustained draw above the limit on every step. What the sense "
                     "pins establish is that the plug is in far enough for "
                     "them to mate. They say nothing about how well each "
                     "power contact is made. A plug seated just past that "
@@ -342,7 +342,7 @@ def simulate_half_seated() -> list[HalfSeatedState]:
                     "over their 9.2 A rating with the total unchanged, and "
                     "this card measures zero pins individually."
                 ),
-                expert="0 W above limit throughout. Sense pins gate insertion depth, not per-pin contact.",
+                expert="0 W sustained above limit throughout. Sense pins gate insertion depth, not per-pin contact.",
             ),
             [*_AWAKE, "cable"],
             failed=[*_SENSE, "vrm", "gpu", "gddr7"], read=True,

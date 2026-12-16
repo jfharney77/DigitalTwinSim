@@ -58,6 +58,21 @@ pair's correlated failure chance. Every battery and flush constant is an
 illustrative estimate; the derivation and what one Dell white paper (previous
 generation, mirror copy) does state are in [`spec_sps.md`](spec_sps.md).
 
+## SRDF/Metro failures
+
+`#usecases/mission-critical-metro[/<failure>/<arbiter>]` shows which of two
+arrays keeps serving after one failure (`link`, `preferred-site`,
+`other-site`), decided by `bias` or `witness`. The state machine is
+`backend/app/metro.py`, served by `GET /api/metro`. Only a preferred-site loss
+under bias leaves both sides stopped.
+
+- **Sourced** (H14556.7, a mirror copy): the bias side serves on link loss and
+  its loss takes both sides down; with a witness the first lock request wins and
+  the preferred side asks first; no available witness means bias.
+- **Illustrative:** the write counts.
+- **Not modelled:** two failures at once, the PowerMaxOS winner-selection
+  criteria, timings, host multipathing and clustering, recovery.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

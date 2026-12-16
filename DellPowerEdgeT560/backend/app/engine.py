@@ -61,6 +61,8 @@ from .models import (
     BystanderCheck,
     CategoryLimit,
     DayState,
+    HeatBuild,
+    HeatResponse,
     Listener,
     ListenerResponse,
     ListenerStep,
@@ -68,6 +70,17 @@ from .models import (
     RoomOffset,
     SourceLink,
     SupplyRow,
+)
+from .thermal import (
+    AIR_PROPERTIES_URL,
+    FURNITURE_MULTIPLIER,
+    air_capacity_j_k,
+    hours_to_limit,
+    room_capacity_j_k,
+    steady_c,
+    steady_rise_k,
+    temp_after,
+    ua_to_hold,
 )
 
 FANS = [f"fan-{i}" for i in range(1, 9)]
@@ -1186,4 +1199,237 @@ def listen(listener: Listener | None = None) -> ListenerResponse:
         check_tolerance_db=CHECK_TOLERANCE_DB,
         notes=LISTENER_NOTES,
         sources=LISTENER_SOURCES,
+    )
+
+
+# --- TI-119: the office is the heat sink --------------------------------------
+#
+# The trace's room temperatures are scripted. Here the temperature is an output:
+# the wall watts of a build, left on with the air conditioning off, in the same
+# illustrative office the listener sits in. Its own route; nothing above reads
+# it, so the office-day trace is the same bytes it was.
+
+#: The twin's illustrative DC load for the GPU counter-case.
+GPU_LOAD_DC_WATTS = 1600
+
+#: The range of UA the page offers, W/K. Estimates with no source.
+UA_LOW, UA_HIGH = 30.0, 100.0
+UA_DEFAULT = 50.0
+ROOM_START_C = 23.0
+
+#: The temperature the trace scripts for the evening, and the one at which
+#: Dell declares its warm idle sound figure.
+WARM_ROOM_C = 28
+
+#: Quarter-hour points over half a day.
+HEAT_HOURS = tuple(i / 4 for i in range(49))
+
+
+def _heat_presets() -> list[tuple[str, str, str, float]]:
+    """``(id, name, basis, wall watts)``. The quiet figures are the trace's."""
+    by_phase = {s.phase: s.wall_watts for s in simulate()}
+    idle, work = by_phase["warm"], by_phase["work"]
+    return [
+        (
+            "quiet-idle", "This build, idle",
+            L(
+                standard="The wall watts of the trace's warm-evening step. Illustrative.",
+                novice=(
+                    "What the server in this simulation draws from the socket in the "
+                    "evening, when nobody is using it. An illustrative figure."
+                ),
+                expert="Trace warm step, wall W (illustrative).",
+            ),
+            idle,
+        ),
+        (
+            "quiet-work", "This build, working",
+            L(
+                standard="The wall watts of the trace's office-hours step. Illustrative.",
+                novice=(
+                    "What the same server draws from the socket while people are "
+                    "using it. An illustrative figure."
+                ),
+                expert="Trace work step, wall W (illustrative).",
+            ),
+            work,
+        ),
+        (
+            "two-quiet", "Two quiet towers, idle",
+            L(
+                standard="Twice the idle build. Illustrative.",
+                novice=(
+                    "Two of these servers in the same room, both waiting for work. "
+                    "Twice the power of one, as an illustrative figure."
+                ),
+                expert="2x idle wall W.",
+            ),
+            2 * idle,
+        ),
+        (
+            "gpu", "GPU build under load",
+            L(
+                standard=(
+                    "The twin's 1,600 W DC counter-case through the same supply "
+                    "efficiency. Illustrative. It needs a 200-240 V circuit."
+                ),
+                novice=(
+                    "The same case fitted with large graphics cards and working hard: "
+                    "1,600 watts inside, a little more at the socket. An illustrative "
+                    "figure. It could not run from an ordinary office socket."
+                ),
+                expert="1,600 W DC / 0.92 (illustrative); 200-240 V.",
+            ),
+            wall_watts_for(GPU_LOAD_DC_WATTS),
+        ),
+    ]
+
+
+def _over_limit(room_c: float) -> bool:
+    """The hero counter's own temperature test, fed a computed temperature."""
+    return bool(data_hall_requirements(
+        supply=TRACE_SUPPLY, dc_watts=0, wall_volts=0, wall_amps=0.0,
+        acoustic_category=0, room_temp_c=room_c,
+    ))
+
+
+def _round(value: float | None, places: int = 2) -> float | None:
+    return None if value is None else round(value, places)
+
+
+def room_heat(watts: float | None = None, ua: float = UA_DEFAULT,
+              start: float = ROOM_START_C) -> HeatResponse:
+    """The office with the air conditioning off, for each preset build and for
+    ``watts`` if that is none of them. Pure."""
+    presets = _heat_presets()
+    quiet = presets[0][3]
+    if watts is None:
+        watts = quiet
+    selected = next((pid for pid, _, _, w in presets if w == watts), "custom")
+    if selected == "custom":
+        presets.append((
+            "custom", "Your figure",
+            L(
+                standard="The wall watts asked for.",
+                novice="The number of watts you asked about, taken from the wall socket.",
+                expert="Requested wall W.",
+            ),
+            watts,
+        ))
+    volume = ROOM_LENGTH_M * ROOM_WIDTH_M * ROOM_HEIGHT_M
+    capacity = room_capacity_j_k(volume)
+    builds = []
+    for pid, name, basis, w in presets:
+        settled = steady_c(w, ua, start)
+        builds.append(HeatBuild(
+            id=pid, name=name, basis=basis, watts=w,
+            steady_c=round(settled, 2),
+            rise_k=round(steady_rise_k(w, ua), 2),
+            hours_to_warm=_round(hours_to_limit(w, ua, start, capacity, WARM_ROOM_C)),
+            hours_to_limit=_round(hours_to_limit(w, ua, start, capacity, MAX_ROOM_C)),
+            required_ua=_round(ua_to_hold(w, start, MAX_ROOM_C), 1),
+            over_limit=_over_limit(round(settled, 2)),
+            times_quiet=round(w / quiet, 1),
+            temps_c=[round(temp_after(h, w, ua, start, capacity), 2) for h in HEAT_HOURS],
+        ))
+    return HeatResponse(
+        watts=watts, ua=ua, start_c=start,
+        limit_c=MAX_ROOM_C, warm_c=WARM_ROOM_C,
+        air_volume_m3=round(volume, 1),
+        air_capacity_kj_k=round(air_capacity_j_k(volume) / 1000, 1),
+        furniture_multiplier=FURNITURE_MULTIPLIER,
+        capacity_kj_k=round(capacity / 1000, 1),
+        time_constant_hours=round(capacity / ua / 3600, 2),
+        ua_low=UA_LOW, ua_high=UA_HIGH,
+        hours=list(HEAT_HOURS),
+        selected=selected,
+        builds=builds,
+        traced_room_c=WARM_ROOM_C,
+        traced_ua=_round(ua_to_hold(quiet, start, WARM_ROOM_C), 1),
+        title="With the air conditioning off, the office is the heat sink",
+        intro=L(
+            standard=(
+                "The day above writes the evening's 28 °C into the script. Here the "
+                "temperature is worked out. Every watt the server takes from the "
+                "wall becomes heat in the room, and the room sheds a certain number "
+                "of watts for each degree it is warmer than its surroundings, called "
+                "UA. The room warms until the two match, so it settles at the "
+                "starting temperature plus watts divided by UA."
+            ),
+            novice=(
+                "In the day above, the room warms to 28 degrees because the story "
+                "says so. Here the temperature is calculated instead. A server is, "
+                "for the room, a heater: every watt it takes from the socket ends "
+                "up as warmth. The room loses warmth through walls, windows and "
+                "gaps, more of it the warmer the room is than outside. It keeps "
+                "warming until it loses heat as fast as the server makes it. The "
+                "number of watts it loses for each degree of difference is called "
+                "UA. A leaky, well ventilated room has a high one."
+            ),
+            expert=(
+                "One-node room: C dT/dt = P - UA (T - T_start). Settled rise P / UA; "
+                "tau = C / UA. Surroundings held at the start temperature."
+            ),
+        ),
+        notes=[
+            L(
+                standard=(
+                    "To stay at or under Dell's 35 °C continuous limit from a 23 °C "
+                    "start, a room must shed at least watts divided by 12 for each "
+                    "degree. That bound, and the ratio between two builds, hold "
+                    "whatever the room is made of."
+                ),
+                novice=(
+                    "Dell says the server may run all the time in a room up to 35 "
+                    "degrees. Starting at 23, that leaves 12 degrees to spare, so the "
+                    "room has to get rid of at least one twelfth of the server's "
+                    "watts for every degree. This rule, and how much hotter one "
+                    "server makes the room than another, do not depend on the guesses "
+                    "made about the room."
+                ),
+                expert="UA >= P / 12 from 23 °C. Bound and build ratios are estimate-free.",
+            ),
+            L(
+                standard=(
+                    "Estimates, none with a source: UA, offered from 30 to 100 W/K "
+                    "because no single building is meant, and the multiplier of 3 "
+                    "that lets furniture and walls store heat with the air. The "
+                    "server watts are this twin's illustrative figures."
+                ),
+                novice=(
+                    "Several numbers here are educated guesses, not measurements: how "
+                    "fast the room loses heat, shown as a range from 30 to 100 because "
+                    "rooms differ, and how much the furniture soaks up, counted as "
+                    "making the room three times as slow to warm as its air alone. The "
+                    "server's watts are illustrative too."
+                ),
+                expert="Unsourced estimates: UA 30-100 W/K, capacity 3x air. Watts illustrative.",
+            ),
+            L(
+                standard=(
+                    "One temperature for the whole room, with no sun, people or open "
+                    "doors, and the server drawing the same power throughout. Past "
+                    "35 °C the server is outside Dell's operating range and the curve "
+                    "only says where that much heat would take the room."
+                ),
+                novice=(
+                    "This is a very simple picture. It treats the room as having one "
+                    "temperature everywhere and ignores sunshine, people and open "
+                    "doors, and it assumes the server keeps drawing the same power. "
+                    "Above 35 degrees the server is hotter than Dell allows, so that "
+                    "part of a curve only shows where the heat would lead."
+                ),
+                expert="Single node, no solar or occupant gain, constant P, no throttling above 35 °C.",
+            ),
+        ],
+        sources=[
+            SourceLink(
+                label=(
+                    "The Engineering ToolBox: Air, Thermophysical Properties, opened "
+                    "2026-12-12 (density 1.205 kg/m3 at 20 °C, specific heat 1.006 "
+                    "kJ/(kg K) as printed for 0 °C)"
+                ),
+                url=AIR_PROPERTIES_URL,
+            ),
+        ],
     )

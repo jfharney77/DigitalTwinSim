@@ -40,6 +40,7 @@ export function TrustView({
   onHover,
   camera: tourCamera,
   regionLook,
+  reach,
 }: {
   anatomy: TrustMap;
   active?: Set<string>;
@@ -52,6 +53,8 @@ export function TrustView({
   // floorplan draws exactly as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  // Regions an assumed attacker can reach (TI-089), ringed with dashes.
+  reach?: string[] | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -224,6 +227,32 @@ export function TrustView({
           </g>
         );
       })}
+      {anatomy.regions
+        .filter((r) => reach?.includes(r.id))
+        .map((r) => (
+          <g key={`reach-${r.id}`} className="attacker-reach" pointerEvents="none">
+            <rect
+              x={rx(r) - 0.5}
+              y={ry(r) - 0.5}
+              width={r.w + 1}
+              height={r.h + 1}
+              rx={1}
+              fill="none"
+              stroke="#ff8a5c"
+              strokeWidth={0.45}
+              strokeDasharray="1.2 0.8"
+            />
+            <text
+              x={rx(r) + r.w / 2}
+              y={ry(r) + r.h - 1}
+              textAnchor="middle"
+              fill="#ff8a5c"
+              fontSize={1.3}
+            >
+              in reach (assumed)
+            </text>
+          </g>
+        ))}
       {/* Orientation: the device on the left, everything off it on the right. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         ON THE DEVICE — measures

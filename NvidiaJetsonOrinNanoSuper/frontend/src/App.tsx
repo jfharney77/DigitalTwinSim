@@ -6,6 +6,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { KitView } from "./components/KitView";
+import { RateRoof } from "./components/RateRoof";
 import { ModeControls } from "./components/ModeControls";
 import { PowerCounters } from "./components/PowerCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -13,7 +14,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ModeState, KitAnatomy, PowerMode, Scenario } from "./types";
+import type { ModeState, KitAnatomy, PowerMode, RateRoof as Roof, Scenario } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -92,6 +93,8 @@ export function App() {
   const [viz, setViz] = useState<Viz | null>(null);
   // The mode table the response carries: the map draws each row's caps.
   const [modes, setModes] = useState<PowerMode[]>([]);
+  // Memory ceiling against GPU-clock line; the healthy session only.
+  const [roof, setRoof] = useState<Roof | null>(null);
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -144,6 +147,7 @@ export function App() {
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setModes(po.modes);
+        setRoof(po.rateRoof);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -432,6 +436,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {!failing && roof && <RateRoof roof={roof} />}
               {failing ? (
                 <div className="mini an-hint">
                   Highlighted blocks are what is in use at this step. On the

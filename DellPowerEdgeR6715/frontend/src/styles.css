@@ -618,3 +618,64 @@ select:hover {
 .app.dell .pop-contrast a {
   color: var(--dell-blue);
 }
+
+/* --- Upgrade planner --------------------------------------------------- */
+.up-scatter .up-grid {
+  stroke: var(--dell-border);
+  stroke-width: 0.15;
+}
+.up-scatter .up-today {
+  stroke: var(--dell-muted);
+  stroke-width: 0.25;
+  stroke-dasharray: 1 0.8;
+}
+.up-scatter .up-tick,
+.up-scatter .up-axis {
+  fill: var(--dell-muted);
+  font-size: 1.7px;
+}
+.up-scatter .up-label {
+  fill: var(--dell-text);
+  font-size: 1.6px;
+}
+.up-scatter .up-point {
+  cursor: pointer;
+}
+.up-scatter .up-dot {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 0.5;
+  pointer-events: all;
+}
+.up-scatter .up-dot.selected {
+  fill: var(--dell-blue);
+}
+.up-scatter .up-point:focus-visible .up-dot {
+  stroke-width: 1;
+}
+.app.dell .up-table {
+  overflow-x: auto;
+}
+.app.dell .up-table tbody th {
+  text-align: left;
+  padding: 4px 10px 4px 0;
+  white-space: nowrap;
+}
+.app.dell .up-table tbody th button {
+  padding: 4px 10px;
+}
+.app.dell .up-row-selected th button {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+}
+.controls .an-panel .field {
+  margin-bottom: 10px;
+}
+/* The shared shell stacks a .uc-build table on a narrow screen and drops its
+   header row, so each cell here names itself. */
+@media (max-width: 880px) {
+  .app.dell .up-table td::before {
+    content: attr(data-label) ": ";
+    color: var(--dell-muted);
+  }
+}

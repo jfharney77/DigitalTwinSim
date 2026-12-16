@@ -120,6 +120,21 @@
       }
     },
     {
+      "hash": "#scenario=encrypted-nightly",
+      "name": "scenario-encrypted",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", "input[aria-label='Estate encrypted, percent']", ".tw-traceviz", ".tw-ledgerflow"],
+      "text": ["Encrypted backups fill the appliance", "1 / 5", "full, if never paused", "Ransomware encrypts 25 TB"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 2 }
+    },
+    {
+      "hash": "#scenario=encrypted-nightly&again=1&step=3",
+      "name": "scenario-encrypted-full",
+      "svg": true,
+      "visible": [".phase", ".region-failed", ".an-alert"],
+      "text": ["4 / 4", "the appliance is full", "100/100 TB"]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

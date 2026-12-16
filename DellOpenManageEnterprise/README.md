@@ -50,6 +50,25 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
   `#anatomy`, `#components`, `#usecases`, `#tour`, with `#phase=<name>` /
   `#step=N` deep links and `#tour/<stepId>`.
 
+## What a canary can catch
+
+A panel on the first page (`app/canary.py`, `GET` and `POST /api/canary`)
+prices the canary group in the urgent-fix use case. Detection is the chance
+the canary holds an affected server (hypergeometric) times the chance the
+fault shows within the soak (`1 - exp(-soak/mean)`). With 48 servers and 3
+affected, a canary of 2 holds one 12% of the time, 4 gives 23%, 8 gives 43%
+and 14 gives 65%. If the fault follows a hardware variant, one server of each
+variant is certain to include it.
+
+- **The reader's inputs:** fleet size, affected count, mean time to show, soak
+  and variant count. Dell publishes none of the defect figures.
+- **Assumptions, stated on the page:** affected servers are placed at random;
+  affected servers inside the canary show together (the independent-onset
+  figure is shown beside it); the value of rehearsing the procedure is not
+  counted.
+- **Sourced:** Dell KB 000412381, read 2026-12-12, as the example of a fault
+  that shows at once.
+
 ## The trace
 
 Phase order, never regressing. Every phase is one step except `window`,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchLanes, fetchTour } from "./api";
+import { fetchAnatomy, fetchLanes, fetchPlacement, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -14,7 +14,7 @@ import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { LaneState, ServerAnatomy } from "./types";
+import type { LaneState, Placement, ServerAnatomy } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -137,6 +137,40 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  // The placement switch: the current step's hardware read another way. It
+  // belongs to one step, so moving the cursor drops it.
+  const [tried, setTried] = useState<{ step: number; flow: LaneState } | null>(
+    null,
+  );
+  useEffect(() => setTried(null), [cursor]);
+  const shown =
+    state && tried && tried.step === state.step
+      ? {
+          ...state,
+          placement: tried.flow.placement,
+          idleDrives: tried.flow.idleDrives,
+          driveCeilingGbps: tried.flow.driveCeilingGbps,
+          networkCeilingGbps: tried.flow.networkCeilingGbps,
+          servedGbps: tried.flow.servedGbps,
+          crossSocketGbps: tried.flow.crossSocketGbps,
+          crossSocketPercent: tried.flow.crossSocketPercent,
+          driveToNetworkRatio: tried.flow.driveToNetworkRatio,
+        }
+      : state;
+  const lit = new Set(shown?.activeRegions ?? []);
+  if (tried && shown && shown.activeRegions.length > 0) {
+    if (shown.crossSocketGbps > 0) lit.add("upi");
+    else lit.delete("upi");
+    shown.idleDrives.forEach((id) => lit.delete(id));
+  }
+  const tryPlacement = (p: Placement) => {
+    if (!state) return;
+    stop();
+    const riser = state.riser.startsWith("Riser Config 6") ? "rc6" : "rc5";
+    fetchPlacement(riser, state.nics, p)
+      .then((flow) => setTried({ step: state.step, flow }))
+      .catch((e) => setError(String(e)));
+  };
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -330,9 +364,18 @@ export function App() {
               {anatomy && (
                 <ServerView
                   anatomy={anatomy}
-                  active={new Set(state?.activeRegions ?? [])}
+                  active={lit}
                   selected={regionId}
                   onSelect={setRegionId}
+                  regionLook={
+                    shown && shown.idleDrives.length > 0
+                      ? (id) => ({
+                          opacity: shown.idleDrives.includes(id) ? 0.3 : 1,
+                          dx: 0,
+                          dy: 0,
+                        })
+                      : undefined
+                  }
                 />
               )}
               {state && (
@@ -356,7 +399,7 @@ export function App() {
                 pin what it is; the full tour lives under Guided tour.
               </div>
             </div>
-            <LaneTable state={state} />
+            <LaneTable state={shown} onPlacement={tryPlacement} />
           </div>
 
           <aside className="controls">
@@ -372,7 +415,7 @@ export function App() {
               onReset={reset}
             />
             <LaneCounters
-              state={state}
+              state={shown}
               stepIndex={cursor}
               stepCount={trace.length}
             />

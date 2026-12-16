@@ -3,6 +3,7 @@ import { useLevel } from "../level";
 import type { PowerOnState, PowerPhase } from "../types";
 
 const PHASE_LABEL: Record<PowerPhase, string> = {
+  shutdown: "OS shutdown",
   off: "off — AC only",
   standby: "standby power",
   bmc: "iDRAC booting",

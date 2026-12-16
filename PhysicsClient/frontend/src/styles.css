@@ -666,3 +666,6 @@ label.field.cfg-row { display: flex; flex-direction: row; align-items: center; g
 .age-panel .age-error {
   color: var(--dell-error);
 }
+
+/* TI-031: the keys of the fan-speed and airflow chart. */
+.dust-key { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }

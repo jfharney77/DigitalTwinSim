@@ -8,7 +8,8 @@ import { UseCasePage } from "./components/UseCasePage";
 import { ServerView } from "./components/ServerView";
 import { BuildControls } from "./components/BuildControls";
 import { AirflowCounters, RulesPanel } from "./components/AirflowCounters";
-import { buildFromHash, buildHash, sameBuild } from "./buildHash";
+import { buildFromHash, buildHash, failFromHash, sameBuild } from "./buildHash";
+import { FanFailurePanel } from "./components/FanFailurePanel";
 import type { AirMark } from "./components/ServerView";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -81,6 +82,12 @@ export function App() {
   // The build picked on the page; null until options arrive or a hash names one.
   const [picked, setPicked] = useState<BuildRequest | null>(() => buildFromHash(window.location.hash));
   const [order, setOrder] = useState<BuildSummary | null>(null);
+  // "Fail one fan": asks the backend for the trace with a fan stopped.
+  const [failFan, setFailFan] = useState(() => failFromHash(window.location.hash));
+  // The step to jump to once the trace the toggle (or a #fail=1 link) asked for arrives.
+  const jumpTo = useRef<string | null>(
+    window.location.hash === "#fail=1" ? "fans-resettle" : null,
+  );
   const [intro, setIntro] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -129,7 +136,7 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it per order and
   // play it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchAirflow(isDefault ? null : picked)])
+    Promise.all([fetchAnatomy(), fetchAirflow(isDefault ? null : picked, failFan)])
       .then(([an, po]) => {
         setError(null);
         setAnatomy(an);
@@ -137,6 +144,12 @@ export function App() {
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
+        const jump = jumpTo.current;
+        jumpTo.current = null;
+        if (jump) {
+          const i = po.trace.findIndex((s) => s.phase === jump);
+          if (i >= 0) setCursor(i);
+        }
         if (!hashApplied.current) {
           hashApplied.current = true;
           const s = initialStepFromHash(po.trace);
@@ -145,22 +158,37 @@ export function App() {
       })
       .catch((e) => setError(String(e)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [level, orderKey]);
+  }, [level, orderKey, failFan]);
 
   const pickOrder = useCallback(
     (o: BuildRequest) => {
       stop();
       setCursor(0);
       setPicked(o);
-      window.history.replaceState(null, "", `#${buildHash(o)}`);
+      window.history.replaceState(null, "", `#${buildHash(o)}${failFan ? "&fail=1" : ""}`);
     },
-    [stop],
+    [stop, failFan],
   );
 
-  // The tour narrates the default order: opening it puts that order back.
+  const toggleFail = useCallback(
+    (on: boolean) => {
+      stop();
+      jumpTo.current = on ? "fan-fails" : "fans-settle";
+      setFailFan(on);
+      const hash = picked
+        ? `#${buildHash(picked)}${on ? "&fail=1" : ""}`
+        : on ? "#fail=1" : window.location.pathname + window.location.search;
+      window.history.replaceState(null, "", hash);
+    },
+    [stop, picked],
+  );
+
+  // The tour narrates the default order with every fan turning: opening it
+  // puts that order back.
   useEffect(() => {
     if (page === "tour" && !isDefault) setPicked(null);
-  }, [page, isDefault]);
+    if (page === "tour" && failFan) setFailFan(false);
+  }, [page, isDefault, failFan]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -218,10 +246,17 @@ export function App() {
     const onHash = () => {
       setPage(pageFromHash());
       const named = buildFromHash(window.location.hash);
+      if (window.location.hash === "#fail=1") {
+        stop();
+        jumpTo.current = "fans-resettle";
+        setPicked(null);
+        setFailFan(true);
+      }
       if (named) {
         stop();
         setCursor(0);
         setPicked(named);
+        setFailFan(failFromHash(window.location.hash));
       }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
@@ -258,6 +293,35 @@ export function App() {
     air,
     absent: new Set(order && !order.rearFitted ? ["drives-rear"] : []),
   };
+
+  // With a fan stopped: which fan to grey, and which parts are over their
+  // limit at this step's temperatures.
+  const failure = order?.fanFailure;
+  const failing =
+    failure && state && ["fan-fails", "fans-resettle", "exhaust"].includes(state.phase)
+      ? failure
+      : null;
+  const fanMarks = failing
+    ? {
+        fansOut: 6 - failing.fansAlive,
+        over: failing.margins.flatMap((m) => {
+          const temp = {
+            cpu: state!.cpuCaseC,
+            "front-disk": state!.frontDiskC,
+            "middle-disk": state!.middleDiskC,
+            "rear-disk": state!.rearDiskC,
+          }[m.part];
+          if (temp === null || temp <= m.limitC) return [];
+          const ids = {
+            cpu: ["cpu1", "cpu2"],
+            "front-disk": ["drives-front"],
+            "middle-disk": ["drives-mid"],
+            "rear-disk": ["drives-rear"],
+          }[m.part];
+          return ids.map((id) => ({ id, by: Number((temp - m.limitC).toFixed(1)) }));
+        }),
+      }
+    : undefined;
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -391,6 +455,7 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   {...mapPaths}
+                  fanMarks={fanMarks}
                 />
               )}
               {state && (
@@ -415,6 +480,7 @@ export function App() {
                 what it is; the full tour lives under Guided tour.
               </div>
             </div>
+            {failure && <FanFailurePanel failure={failure} />}
             {order && <RulesPanel build={order} />}
           </div>
 
@@ -424,6 +490,9 @@ export function App() {
                 options={options}
                 build={current}
                 onBuild={pickOrder}
+                failFan={failFan}
+                canFail={!order?.refused}
+                onFailFan={toggleFail}
                 speed={speed}
                 running={running}
                 done={done}

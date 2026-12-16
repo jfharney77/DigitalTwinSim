@@ -28,7 +28,7 @@ them, which would have made them constants; the four tests kept are ones a
 real T560 build can fail.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,thermal,acoustics,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{TowerView,AnatomyPage,
            CatalogPage,UseCasePage,DayControls,DayCounters,LevelControl}.tsx
            public/t560-office.svg (self-made schematic, credited)
@@ -169,6 +169,41 @@ At the cord-pull step (phase `cordpull`): the single-socket T160 has one
 cabled supply, so the same fault stops it; see `DellPowerEdgeT160/`
 `#tour/no-second-anything`. (This link lives here rather than in the step's
 prose because the trace prose is pinned by `tests/golden.json`.)
+
+## The office is the heat sink (TI-119)
+
+The trace writes the evening's 28 °C into its script. A second card computes a
+temperature instead, for the air conditioning off. `backend/app/thermal.py` is
+a one-node room:
+
+    C dT/dt = P - UA (T - T_start)
+    T(t)    = T_start + (P / UA) (1 - exp(-t UA / C))
+
+`P` is wall watts, all of which ends up in the room; `UA` is what the room
+sheds per kelvin; the surroundings are held at the starting temperature. It is
+served by `GET /api/room?watts=&ua=&start=&level=` (`ua` 5 to 500, `start` 10
+to 35, `watts` picks out or adds a build). `/api/office` is unchanged.
+
+| Left running | Wall W | UA to hold 35 °C from 23 °C | Settles at UA 50 |
+|---|---|---|---|
+| This build, idle | 165 | 13.8 W/K | 26.3 °C |
+| This build, working | 285 | 23.8 W/K | 28.7 °C |
+| Two quiet towers, idle | 330 | 27.5 W/K | 29.6 °C |
+| GPU build (1,600 W DC / 0.92) | 1739 | 144.9 W/K | 57.8 °C |
+
+The GPU build needs **10.5 times** the idle build's heat escape and **6.1
+times** the working one's. The bound `UA >= P / 12` and those ratios do not
+depend on any estimate; the temperatures and times do.
+
+Estimates with no source: UA (the page offers 30 to 100 W/K) and the
+multiplier of 3 that lets furniture store heat with the air (it changes how
+soon, never where). The 5 x 4 x 2.7 m office is the illustrative one below;
+its air holds 65.5 kJ/K (1.205 kg/m³, 1.006 kJ/(kg K), The Engineering
+ToolBox, "Air - Thermophysical Properties", read in summary on 2026-12-12;
+its specific heat is printed for 0 °C). Server watts are the twin's
+illustrative figures. The model ignores sun, people, open doors and any change
+in server power, including past 35 °C. The trace's 28 °C stays scripted; the
+idle build's heat alone would settle there at UA 33 W/K.
 
 ## What it sounds like where you sit (DCI-120)
 

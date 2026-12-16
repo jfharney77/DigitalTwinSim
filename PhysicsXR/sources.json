@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://belfuse.com/resources/datasheets/powersolutions/ds-bps-pet800-12-074xd.pdf",
+  "label": null,
+  "publisher": "belfuse.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Another maker's 800 W DC supply: -40 to -72 V in operation, turn-off at -37 to -41 V. Behind the assumed 40 V dropout; not a Dell figure"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://evolution.skf.com/us/improved-grease-life-model-for-y/",
   "label": null,
   "publisher": "evolution.skf.com",
@@ -31,6 +44,19 @@
   "dateAccessed": "2026-12-09",
   "supports": [
    "Grease service life, not L10 fatigue life, is very often what limits a fan; it is calculated separately, is not standardized, and depends on speed and temperature. Supports the direction of the fan wear terms, not their size"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://static1.squarespace.com/static/658db969e8a5d40ba59d6974/t/6591c22431959123a24a5f77/1736461474170/poweredge-xr8000-spec-sheet.pdf",
+  "label": null,
+  "publisher": "static1.squarespace.com (reseller's copy of Dell's XR8000 spec sheet)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "XR8000 power options: 800, 1100 and 1400 W DC supplies, -48 to -60 V"
   ],
   "citedIn": [
    "README.md"
@@ -197,6 +223,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xr8000-technical-guide.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Nothing: the request was refused with HTTP 403, so the Dell supply's dropout voltage is unconfirmed"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

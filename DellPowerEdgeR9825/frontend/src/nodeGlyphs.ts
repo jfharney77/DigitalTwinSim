@@ -3,7 +3,7 @@
 // ruler. Every count comes from the trace; only positions are worked out here.
 // Coordinates are the anatomy's own (no drawing margin).
 
-import type { ConsolidateState, NodeRegion } from "./types";
+import type { ConsolidateState, FaultState, MapState, NodeRegion } from "./types";
 
 export interface Glyph {
   x: number;
@@ -77,7 +77,7 @@ export function coreCells(region: NodeRegion, committed: number, online: number)
  * The label for the empty, powered old row, or null when it is not the way
  * back: every old server still powered and none holding a workload.
  */
-export function wayBackLabel(state: ConsolidateState): string | null {
+export function wayBackLabel(state: MapState): string | null {
   const n = state.oldPoweredPerServer.length;
   const all = n > 0 && state.oldPoweredPerServer.every(Boolean) && state.workloadsOnOld === 0;
   if (!all) return null;
@@ -87,13 +87,14 @@ export function wayBackLabel(state: ConsolidateState): string | null {
 export type OldLook = "loaded" | "wayback" | "retired" | "pulled";
 
 /** How old server `i` is drawn. */
-export function oldLook(state: ConsolidateState, i: number): OldLook {
+export function oldLook(state: MapState, i: number): OldLook {
+  if (isFault(state)) return "pulled";
   if (state.oldPoweredPerServer[i]) return state.oldPerServer[i] > 0 ? "loaded" : "wayback";
   return state.phase === "reclaim" || state.phase === "consolidated" ? "pulled" : "retired";
 }
 
 /** Workloads that left old servers between two states. */
-export function departed(before: ConsolidateState, after: ConsolidateState): number {
+export function departed(before: MapState, after: MapState): number {
   return after.oldPerServer.reduce((sum, n, i) => sum + Math.max(0, before.oldPerServer[i] - n), 0);
 }
 
@@ -104,3 +105,21 @@ export function ruler(rackUnits: number): { y: number; height: number } {
   const height = rackUnits * RULER.unitsPerRu;
   return { y: RULER.floor - height, height };
 }
+
+export function isFault(state: MapState): state is FaultState {
+  return "serverUp" in state;
+}
+
+/** Cores of the drawn (opened-up) R9825 only; a second one is a box of its own. */
+export function drawnCores(state: ConsolidateState | FaultState): { online: number; committed: number } {
+  if (!isFault(state)) return { online: state.coresOnlineNew, committed: state.coresCommittedNew };
+  const servers = state.serverUp.filter(Boolean).length;
+  if (!state.serverUp[0]) return { online: 0, committed: 0 };
+  return {
+    online: state.coresOnlineNew / servers,
+    committed: state.coresCommittedNew * (state.serverWorkloads[0] / Math.max(1, state.workloadsOnNew)),
+  };
+}
+
+/** Where the second R9825 is drawn: stacked on the to-scale footprint. */
+export const SECOND = { x: 38, y: 45.5, w: 22, h: 5.7 };

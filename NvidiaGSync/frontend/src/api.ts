@@ -1,6 +1,7 @@
 import { getLevel } from "./level";
 import type {
   BlurModel,
+  OverdriveModel,
   CatalogCategory,
   FramesResponse,
   RunResponse,
@@ -82,5 +83,21 @@ export async function runFrames(scenario: Scenario): Promise<RunResponse> {
 export async function fetchBlur(): Promise<BlurModel> {
   const r = await apiFetch(url("/blur"));
   if (!r.ok) throw new Error(`blur ${r.status}`);
+  return r.json();
+}
+
+// The overdrive strip (TI-028). Default values are left out of the query, so
+// the hosted build finds its snapshot (frontend/static.json).
+export async function fetchOverdrive(
+  scenario: string,
+  tauMs: number,
+  full: boolean,
+): Promise<OverdriveModel> {
+  let q = url("/overdrive");
+  if (scenario !== DEFAULT_SCENARIO) q += `&scenario=${encodeURIComponent(scenario)}`;
+  if (tauMs !== 3) q += `&tau_ms=${tauMs}`;
+  if (full) q += "&transition=full";
+  const r = await apiFetch(q);
+  if (!r.ok) throw new Error(`overdrive ${r.status}`);
   return r.json();
 }

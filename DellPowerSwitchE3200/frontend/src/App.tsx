@@ -11,10 +11,11 @@ import { BootCounters } from "./components/BootCounters";
 import { LabPage } from "./components/LabPage";
 import { PoePage } from "./components/PoePage";
 import { LevelControl } from "./components/LevelControl";
+import { devicePorts } from "./devices";
 import { TourPlayer, TwinLayout } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
-import type { BootState, ChassisAnatomy, RegionKind } from "./types";
+import type { BootResponse, BootState, ChassisAnatomy, RegionKind } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -84,8 +85,13 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 
 const POE_PLAN = "poe-plan";
 
+const RELOAD = "reload";
+// The trace step where the reload takes PoE away.
+const RELOAD_STEP = 2;
+
 function scenarioFromHash(): string | null {
-  return window.location.hash === `#scenario=${POE_PLAN}` ? POE_PLAN : null;
+  const m = window.location.hash.match(/^#scenario=(.+)$/);
+  return m && (m[1] === POE_PLAN || m[1] === RELOAD) ? m[1] : null;
 }
 
 // Keep in sync with KIND_STYLE in ChassisView.tsx.
@@ -141,7 +147,9 @@ export function App() {
   const [regionId, setRegionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const level = useLevel();
-  // "Where the PoE watts go": the same trace with three extra fields.
+  // The reload scenario's devices, planner line and stated assumption.
+  const [reload, setReload] = useState<BootResponse | null>(null);
+  // "Where the PoE watts go" (the same trace with extra fields) or "reload".
   const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
@@ -165,22 +173,29 @@ export function App() {
 
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
+  // The tour narrates the cold boot, so it never plays the reload trace.
+  const wanted = page === "tour" && scenario === RELOAD ? null : scenario;
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchBoot(scenario)])
+    Promise.all([fetchAnatomy(), fetchBoot(wanted)])
       .then(([an, bt]) => {
         setAnatomy(an);
         setTrace(bt.trace);
         setViz(bt.viz ?? null);
+        setReload(bt.devices ? bt : null);
         if (!hashApplied.current) {
           hashApplied.current = true;
-          const start = scenarioFromHash()
-            ? bt.trace.findIndex((s) => s.cableNote)
-            : initialStepFromHash(bt.trace);
+          const linked = scenarioFromHash();
+          const start =
+            linked === RELOAD
+              ? RELOAD_STEP
+              : linked
+                ? bt.trace.findIndex((s) => s.cableNote)
+                : initialStepFromHash(bt.trace);
           if (start !== null) setCursor(start);
         }
       })
       .catch((e) => setError(String(e)));
-  }, [level, scenario]);
+  }, [level, wanted]);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (its narration is leveled prose).
@@ -353,7 +368,7 @@ export function App() {
               className="poweron-tour-link poe-toggle"
               aria-pressed={scenario === POE_PLAN}
               onClick={() => {
-                const next = scenario ? null : POE_PLAN;
+                const next = scenario === POE_PLAN ? null : POE_PLAN;
                 setScenario(next);
                 window.history.replaceState(
                   null,
@@ -367,7 +382,24 @@ export function App() {
                 }
               }}
             >
-              {scenario ? "Hide the cable losses" : "Where the PoE watts go"}
+              {scenario === POE_PLAN ? "Hide the cable losses" : "Where the PoE watts go"}
+            </button>{" "}
+            <button
+              className="poweron-tour-link reload-toggle"
+              aria-pressed={scenario === RELOAD}
+              onClick={() => {
+                const next = scenario === RELOAD ? null : RELOAD;
+                setScenario(next);
+                window.history.replaceState(
+                  null,
+                  "",
+                  next ? `#scenario=${next}` : window.location.pathname,
+                );
+                stop();
+                setCursor(next ? RELOAD_STEP : 0);
+              }}
+            >
+              {scenario === RELOAD ? "Back to the cold boot" : "Reload for an upgrade"}
             </button>
           </div>
           <div className="stage">
@@ -379,6 +411,7 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  devices={devicePorts(reload?.devices ?? [], state)}
                 />
               )}
               {state && (
@@ -386,6 +419,12 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                   {state.cableNote && (
                     <p className="poe-note">{state.cableNote}</p>
+                  )}
+                  {reload && state.devicesUp != null && (
+                    <>
+                      <p className="poe-note reload-planner">{reload.planner}</p>
+                      <p className="poe-note reload-assumption">{reload.assumption}</p>
+                    </>
                   )}
                 </div>
               )}

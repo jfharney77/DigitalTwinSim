@@ -2,7 +2,7 @@
 
 A twin of Dell's 1U one-socket AMD EPYC 9005 server. Its one idea: **the second DIMM on a memory channel doubles the capacity that channel holds and lowers the speed the memory bus runs at.** The processor has twelve DDR5 channels and the board puts two slots on each. The trace fills the 24 slots in the order Dell's manual gives and shows capacity and the bandwidth ceiling rise together to twelve DIMMs and move against each other after it.
 
-Spec: `duet_claw_improvements/DCI-002-poweredge-r6715-twin.md`.
+Specs: `duet_claw_improvements/DCI-002-poweredge-r6715-twin.md`; the upgrade planner is `twin_improvements_2026-12/TI-101-*.md`.
 
 ## Start it
 
@@ -38,6 +38,16 @@ All of it is in `backend/app/engine.py::evaluate(slots, dimm_gb)`.
 - **Allowed by Dell** = the count is one Dell's table lists and the slots are the first n of Dell's list for it.
 
 What the model does not capture: real throughput (always below the ceiling, and dependent on the workload, the processor model, rank count and BIOS profile); latency; the cost of interleaving across unequal channels beyond the flag; power and price; processor models that cap the speed below 5,200 MT/s (Dell notes the maximum depends on the processor); the NUMA-per-socket settings.
+
+## The upgrade planner (`#upgrade`)
+
+The trace fills an empty board. The planner starts from a part-filled one (any allowed count of one module size) and lists every Dell-allowed build that holds at least a target, with the modules kept, bought, pulled and moved, the bus speed, the bandwidth ceiling and whether the module needs the HPR Silver fans. Mixing sizes stays refused, so a change of size keeps nothing. Order: highest ceiling, then fewest bought.
+
+- `GET /api/upgrades?count=12&dimm=64&target=1024` (`engine.upgrades`); without `target`, every build. A starting build Dell does not allow is a 404. A target above 6,144 GB returns an empty list and a sentence. Numbers only, so it takes no `level`; the page's prose is `GET /api/upgrade-notes?level=`.
+- From 12 x 64 GB: 16 x 64 GB is 1,024 GB at 256.0 GB/s (4 bought, 4 moved); 20 x 64 is 320.0; 24 x 64 is 384.0; 12 x 96 GB is 1,152 GB at 499.2 (12 bought, 12 pulled).
+- **Assumption:** the upgraded server is laid out in Dell's order for a fresh fill. The manual's installation guidelines (opened again 2026-12-12) state no rule for adding to a populated server, so "moved" is this twin's consequence of that assumption, not a Dell procedure.
+- The 16 and 20 DIMM layouts carry the same "twin's reading" label as in the trace. No price or availability. The ceiling is not application throughput.
+- `frontend/static.json` enumerates the 60 starting builds for static hosting; the page filters by the target itself, which `test_a_target_filters_the_full_list_without_reordering` keeps equal to the engine.
 
 ## Invariants (pytest)
 

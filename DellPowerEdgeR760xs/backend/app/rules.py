@@ -50,17 +50,27 @@ class Config(NamedTuple):
     three_five: bool     # a 3.5-inch chassis: fans capped at 90 % (Table 3 note)
     fans_2_6: str        # Table 4, default fans 2 to 6: "std" | "hpr-silver"
     source: str
+    bays35: int          # 3.5-inch drive bays, from the column's label
+    bays25: int          # 2.5-inch drive bays, from the column's label
 
+    @property
+    def bays(self) -> int:
+        return self.bays35 + self.bays25
+
+
+# The rear module's label gives no count: the product page says "up to 2 x
+# 2.5-inch" rear bays, and the twin assumes the module is fitted with both.
+REAR_BAYS_25 = 2
 
 CONFIGS = (
-    Config("nobp", "No backplane", False, "std", T3),
-    Config("8x35", "8 x 3.5-inch SAS", True, "std", T3),
-    Config("12x35", "12 x 3.5-inch SAS", True, "hpr-silver", T3),
-    Config("12x35r", "12 x 3.5-inch with rear drive module", True, "hpr-silver", T3),
-    Config("8x25", "8 x 2.5-inch SAS", False, "std", T3),
-    Config("8x25n", "8 x 2.5-inch NVMe", False, "hpr-silver", T3),
-    Config("16x25", "16 x 2.5-inch SAS", False, "std", T3),
-    Config("24x25", "16 x 2.5-inch + 8 x 2.5-inch NVMe", False, "hpr-silver", T3),
+    Config("nobp", "No backplane", False, "std", T3, 0, 0),
+    Config("8x35", "8 x 3.5-inch SAS", True, "std", T3, 8, 0),
+    Config("12x35", "12 x 3.5-inch SAS", True, "hpr-silver", T3, 12, 0),
+    Config("12x35r", "12 x 3.5-inch with rear drive module", True, "hpr-silver", T3, 12, REAR_BAYS_25),
+    Config("8x25", "8 x 2.5-inch SAS", False, "std", T3, 0, 8),
+    Config("8x25n", "8 x 2.5-inch NVMe", False, "hpr-silver", T3, 0, 8),
+    Config("16x25", "16 x 2.5-inch SAS", False, "std", T3, 0, 16),
+    Config("24x25", "16 x 2.5-inch + 8 x 2.5-inch NVMe", False, "hpr-silver", T3, 0, 24),
 )
 CONFIG_BY_ID = {c.id: c for c in CONFIGS}
 COLS = tuple(c.id for c in CONFIGS)
@@ -111,7 +121,7 @@ EXT_MAX_CPU_W = 185           # A3/A4: "CPUs above 185 W" not supported (EXT)
 EXT_MAX_PCIE_W = 25           # A3/A4: "PCIe cards above 25 W" not supported (EXT)
 NUMBER_SOURCES = {
     "A2_SLOTS": NOTES, "MAX_GPUS": PRODUCT, "FAN_CAP_35_PCT": T3, "HPR_HSK_FROM_W": NOTES,
-    "EXT_MAX_CPU_W": EXT, "EXT_MAX_PCIE_W": EXT, "CPU_WATTS": T3,
+    "EXT_MAX_CPU_W": EXT, "EXT_MAX_PCIE_W": EXT, "CPU_WATTS": T3, "REAR_BAYS_25": PRODUCT,
 }
 
 

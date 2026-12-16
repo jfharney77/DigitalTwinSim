@@ -8,6 +8,8 @@ import type {
   ScheduleResponse,
   ScenarioInfo,
   PowerResponse,
+  ThrashInput,
+  ThrashResponse,
   TopologyResponse,
   UseCase,
 } from "./types";
@@ -91,6 +93,33 @@ export const POWER_POLICIES = ["marginal", "equal", "cap", "borrowers", "weighte
 export async function fetchPower(budgetPct: number, policy: string): Promise<PowerResponse> {
   const r = await apiFetch(`${BASE}/power?budget_pct=${budgetPct}&policy=${policy}`);
   if (!r.ok) throw new Error(`power ${r.status}`);
+  return r.json();
+}
+
+// An owner that keeps coming back (TI-054). The default day is a GET, which
+// the hosted build snapshots; any other choice is a POST, which the hosted
+// build answers by running the engine in the browser.
+export const THRASH_DEFAULT: ThrashInput = {
+  period: 30,
+  ownerMinutes: 10,
+  checkpoint: 30,
+  restart: 2,
+  minRuntime: 0,
+  grace: 0,
+};
+
+export async function fetchThrash(q: ThrashInput): Promise<ThrashResponse> {
+  const isDefault = (Object.keys(THRASH_DEFAULT) as (keyof ThrashInput)[]).every(
+    (k) => q[k] === THRASH_DEFAULT[k],
+  );
+  const r = await (isDefault
+    ? apiFetch(url("/thrash"))
+    : apiFetch(url("/thrash"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(q),
+      }));
+  if (!r.ok) throw new Error(`thrash ${r.status}`);
   return r.json();
 }
 

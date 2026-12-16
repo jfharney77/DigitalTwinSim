@@ -199,5 +199,19 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuideDLSS_G.md",
+  "label": "NVIDIA — Streamline DLSS-G programming guide (V-Sync with frame generation, the Reflex frame rate limiter, high latency at high multipliers on 60 and 75 Hz panels)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "V-Sync is supported with frame generation; Dynamic MFG is designed to work with the Reflex frame limiter",
+   "no statement found that a fixed multiplier limits the rendered rate to the refresh rate divided by the multiplier, so the ladder's cap is labelled an assumption"
+  ],
+  "citedIn": [
+   "backend/app/engine.py"
+  ]
  }
 ]

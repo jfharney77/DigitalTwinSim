@@ -51,6 +51,11 @@ WritePhase = Literal[
     "restore",     # power returns; the preserved cache is found and read back
     "flush",       # the preserved writes are written to the drives
     "consistent",  # every acknowledged write is on the drives; parity agrees
+    # Failure scenarios only (app/scenarios.py); the default trace has none.
+    "deadcard",    # power returns and the controller does not start
+    "replace",     # a different card is fitted; its flash is empty
+    "import",      # the drives' configuration is imported; the array is online
+    "check",       # a consistency check makes parity agree with the data
 ]
 
 # What the controller does with a write before saying "done".
@@ -204,6 +209,17 @@ class WriteResponse(CamelModel):
     policies: list[PolicyOutcome]
     intro_title: str = ""
     intro: str = ""
+
+
+class ScenarioInfo(CamelModel):
+    """One failure scenario of ``/api/write``. The counts are the last step
+    of that scenario's own run, not authored."""
+
+    id: str
+    title: str
+    summary: str
+    writes_on_drives: int = camel("writesOnDrives", ge=0)
+    acknowledged_writes_lost: int = camel("acknowledgedWritesLost", ge=0)
 
 
 class CatalogOption(CamelModel):

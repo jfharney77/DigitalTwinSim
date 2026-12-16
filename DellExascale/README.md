@@ -65,7 +65,15 @@ Frontend build: `cd frontend && npm run build`
 - **Throughput requires fan-out**: any nonzero throughput means all four
   data servers are streaming; zero servers means zero throughput.
 - Data servers light in lockstep, each with its media; peak reaches
-  48,000 Gbps (~6 TB/s); the checkpoint burst is the longest stage.
+  48,000 Gbps (~6 TB/s); the UI dwells longest on the checkpoint burst.
+- **The checkpoint is bytes over bandwidth**: 12 TB of state (10^12
+  parameters at 12 bytes each with optimizer state, an estimate) at 4.5 TB/s
+  is 2.7 s of writing; the step lasts that rounded up plus a 2 s commit
+  allowance, and the later clock times follow from it. The write rate is an
+  estimate too: no Dell write figure was found (searched 2026-12-12; the Dell
+  spec sheet returned 403). The same state at 0.5 TB/s, a comparison and not
+  a product, takes 24 s. Only the storage write and commit are counted;
+  gathering state from the GPUs often takes longer.
 
 Counts, bandwidths, and timings are illustrative, anchored to Dell's
 Lightning and Exascale material (see anatomy `sources`); the 6 TB/s, 6×

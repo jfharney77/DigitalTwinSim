@@ -111,6 +111,16 @@ CONSTANTS: dict[str, Constant] = {
         value=20, unit="% rpm", source="estimate", estimated=True,
         blurb="Idle fan floor — a 7U chassis never runs silent.",
     ),
+    "open_bay_conductance": Constant(
+        value=2.5, unit="×",
+        source=(
+            "estimate: Dell requires blanks in empty bays but publishes no "
+            "airflow figure for an open one (MX7000 Technical Guide, population "
+            "rules)"
+        ),
+        estimated=True,
+        blurb="Air an open bay with no blank passes, relative to a filled or blanked bay.",
+    ),
     "fan_kp": Constant(
         value=0.8, unit="%rpm per K per tick", source="estimate", estimated=True,
         blurb="Proportional gain of the shared fan controller.",

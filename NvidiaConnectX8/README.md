@@ -62,7 +62,7 @@ test (`test_trace_decision.py`) holds the trace inside the bound.
 
 ```
 NvidiaConnectX8/backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
-NvidiaConnectX8/frontend/  src/{api,types,level}.ts, App.tsx, components/{PathView,AnatomyPage,CatalogPage,UseCasePage,TransferControls,TransferCounters,LevelControl}.tsx
+NvidiaConnectX8/frontend/  src/{api,types,level}.ts, App.tsx, components/{PathView,AnatomyPage,CatalogPage,UseCasePage,TransferControls,TransferCounters,LevelControl,CachePanel,PciePanel}.tsx
 NvidiaConnectX8/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -370,6 +370,34 @@ the file was added. A photograph shows on the tour beat named (behind the
 | `connectx7-ports-dgx-spark` | `ready-to-send` | `wire` | Not a ConnectX-8: the back of an NVIDIA DGX Spark desktop. The two wide cages on the right are the QSFP ports of its built-in ConnectX-7, the generation before. A cable between two cages like these is the link this twin's transfer crosses. (Commons file "Nvidia DGX Spark rear ports dllu.jpg") | Daniel Lu (User:dllu) · CC BY-SA 4.0 · Wikimedia Commons |
 
 Searched on Commons, 2026-11-27 and 2026-11-30: "ConnectX-8", "ConnectX-7", "ConnectX-6", "ConnectX-5", "ConnectX-4", "ConnectX-3", "Mellanox ConnectX", "Mellanox MCX", "Mellanox network card", "OCP NIC 3.0" and the categories "Mellanox" and "NVIDIA ConnectX-7 SmartNIC". No photograph of a ConnectX-8 was found; the two photographs show earlier generations and are captioned as those.
+
+## The slot sets the rate (TI-066)
+
+The trace moves 64 GB at the port's 800 Gb/s. The bytes also cross PCIe on
+both servers, so `backend/app/pcie.py` computes a ceiling for each of five
+hops (GPU link, adapter link, port, adapter link, GPU link) and takes the
+slowest. `GET /api/path` (and `POST`) serves it; the panel is at `#path` on the
+trace page. The trace itself is unchanged: its 640 ms assumes Gen6 x16 at both
+the GPU and the adapter on both servers, and the panel says so.
+
+| Link | Ceiling, one direction | 64 GB when it is the slowest hop |
+|---|---|---|
+| Gen5 x16 | 504 Gb/s | 1,016 ms |
+| Gen6 x16 | 944 Gb/s (1,024 raw, 236 of 256 FLIT bytes) | 640 ms, the port's limit |
+
+The auxiliary card adds a second Gen5 x16 link (1,008 Gb/s together), which
+fills the port only for traffic that uses both.
+
+- **Read:** 32 GT/s with 128b/130b and 64 GT/s with 236 packet bytes in a
+  256-byte FLIT (a PCI-SIG director's presentation, not the specification);
+  the auxiliary card's Gen5 x16 link and Socket Direct (NVIDIA's manual).
+- **The twin's reading:** that one queue pair from one GPU uses one of the two
+  Socket Direct links.
+- **Estimated:** the header bytes behind the payload-size input (24 on Gen5,
+  16 on Gen6). Off by default.
+- **Not modelled:** flow control and acknowledgements, network headers, and the
+  processor root complex between GPU and adapter. No GPU is named; the panel
+  speaks of link generations only.
 
 ## Failure scenario: `registration-fails`
 

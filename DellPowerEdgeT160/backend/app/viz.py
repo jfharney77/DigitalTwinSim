@@ -100,3 +100,31 @@ VIZ = Viz(
         "replacement supply is the next longest"
     )),
 )
+
+#: The same drawings for the power-cut scenario. The cord is fed by the wall
+#: or by a UPS, and the only downtime is the cut.
+CORD = "Power cord"
+
+CUT_VIZ = Viz(
+    hero_counters=HERO_COUNTERS,
+    ledgers=[
+        WALL_LEDGER.model_copy(update={
+            "title": "What comes down the one cord, and what the supply loses",
+            "rows": [
+                LedgerRowSpec(source=CORD, sink="Delivered as DC", field="dcWatts"),
+                LedgerRowSpec(source=CORD, sink="Lost in conversion", field="conversionLossWatts"),
+            ],
+            "totals": [LedgerTotalSpec(node=CORD, side="source", field="wallWatts")],
+        }),
+        DC_LEDGER,
+        DOWNTIME_LEDGER.model_copy(update={
+            "title": "Hours without the server from this cut",
+            "rows": [LedgerRowSpec(source=DOWN, sink="Unplanned: the power cut", field="unplannedDowntimeHours")],
+            "note": "Times are illustrative.",
+        }),
+    ],
+    charts=CHARTS[:3],
+    timeline=TimelineSpec(longest_reason=(
+        "the stage the playback dwells on; the hours are in the downtime counter"
+    )),
+)

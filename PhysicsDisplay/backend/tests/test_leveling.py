@@ -5,6 +5,7 @@ region descriptions, the Explain entries, and the scenario narration."""
 from __future__ import annotations
 
 import app.anatomy  # noqa: F401  (import for the side effect of registering)
+import app.hdr  # noqa: F401
 import app.presets  # noqa: F401
 from app.anatomy import ANATOMY
 from app.leveling import (

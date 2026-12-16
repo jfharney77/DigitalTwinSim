@@ -21,6 +21,17 @@ API: `GET /api/poweron?scenario=power-on|pump-out&altitude=<0..3048>`,
 - `facilityWaterWatts == 0`
 - `itWatts <= psuUsableWatts` (8,400 W: three of four 2,800 W supplies)
 - inlet limit 35 °C to 900 m, then 1 °C lower per 300 m (33 °C at 1,500 m)
+- altitude moves no watt; it lowers the inlet limit and raises the volume of
+  air needed, `airflowCfm`, in proportion to 1 / air density. Density is
+  1.15 kg/m3 x (1 - 2.25577e-5 h)^5.2559, the ISA tropospheric pressure
+  ratio at an unchanged inlet temperature: 593 CFM at 0 m for the 4,850 W
+  steady load, 862 CFM at 3,048 m
+- `airRiseAtSeaLevelFlowK` is the rise if the fans moved only the sea-level
+  volume: 15.0 K at 0 m, 21.8 K at 3,048 m (0 when there is no heat)
+
+The CFM figure is a volume of air, not fan power. Real fans also lose
+pressure capability in thin air, which the twin does not model, so the true
+penalty is larger than the volume ratio suggests.
 
 ## Sourced, illustrative, unpublished
 
@@ -38,7 +49,8 @@ pumps, or a detected leak, shut the server down.
 
 **Illustrative estimates.** Every watt except the GPU and processor ceilings
 (full load: 2,800 + 700 + 1,350 estimated = 4,850 W); fan watts in every
-state; the 15 K air rise and the airflow from it (about 590 CFM); one pump per
+state; the 1.15 kg/m3 sea-level air density, the 15 K air rise and the airflow
+from them (about 590 CFM at sea level); one pump per
 GPU (four); the order "cooling before GPU release"; all timings and cycle
 costs; the map positions; the 400 Gb/s example card and the use-case
 quantities.
@@ -64,6 +76,11 @@ performance with a pump out, coolant type or temperatures.
   3,200 W supply) are as DCI-192 recorded them on 2026-12-10.
 - [Technical Guide Rev. A00, reseller mirror](https://cdn.accentuate.io/8883230343480/8161139785813/dell-poweredge-xe8640-technical-guide-v1701453462556.pdf): opened.
 - [Installation and Service Manual, ManualsLib mirror](https://www.manualslib.com/manual/3120855/Dell-Poweredge-Xe8640.html): pages 22 and 27 read as a summary.
+- Air pressure with altitude (2026-12-12), both read as summaries:
+  [Engineering ToolBox](https://www.engineeringtoolbox.com/air-altitude-pressure-d_462.html)
+  gives p = 101325 (1 - 2.25577e-5 h)^5.25588;
+  [Wikipedia, Barometric formula](https://en.wikipedia.org/wiki/Barometric_formula)
+  gives the troposphere constants those numbers come from.
 - [NVIDIA blog on HGX H100](https://developer.nvidia.com/blog/introducing-nvidia-hgx-h100-an-accelerated-server-platform-for-ai-and-high-performance-computing/): read as a summary.
 
 No photographs or Dell renders are used: none with a licence for reuse was

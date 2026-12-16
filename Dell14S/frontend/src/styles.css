@@ -643,3 +643,52 @@ select:hover {
   border-color: var(--accent);
   font-weight: 600;
 }
+
+/* A mix of work: three linked shares, then time and energy as stacked bars. */
+.mix-presets,
+.mix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.mix-slider {
+  display: grid;
+  grid-template-columns: 9rem 1fr 3.5rem;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+}
+.mix-slider input {
+  accent-color: var(--accent);
+  min-width: 0;
+}
+.mix-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+.mix-productivity {
+  background: var(--accent);
+}
+.mix-streaming {
+  background: var(--core-hot);
+}
+.mix-video {
+  background: var(--txt-dim);
+}
+.mix-hours {
+  font-size: 30px;
+  font-weight: 600;
+}
+.mix-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 3px;
+  overflow: hidden;
+  gap: 1px;
+}
+.mix-bar-label {
+  margin: 8px 0 3px;
+}

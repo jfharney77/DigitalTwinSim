@@ -35,6 +35,10 @@ function substituted(id: string, s: SimState, roomDba: number, capMode: SkinCapM
         ? `${s.noiseDba.toFixed(1)} dB(A): the room's ${roomDba.toFixed(0)} with no fan to hear`
         : `fan ${fan.toFixed(1)} + room ${roomDba.toFixed(0)}, added as energy = ${s.noiseDba.toFixed(1)} dB(A) at ${s.fanRpmPct.toFixed(0)}% speed`;
     }
+    case "dust-airflow":
+      return s.airflowPct == null
+        ? `no dust: the air moved follows the ${s.fanRpmPct.toFixed(0)}% speed`
+        : `${s.fanRpmPct.toFixed(0)}% speed moves the air ${s.airflowPct.toFixed(0)}% would in a clean machine`;
     case "contact-temperature":
       return s.skinContactC == null
         ? `surface ${s.skinTempC.toFixed(1)} °C; no shell material stated, so no contact temperature`
@@ -180,6 +184,7 @@ export function Instruments({
         <span>{s ? loudnessPhrase(s.noiseDba, roomDba) : "—"}</span>
       </div>
       <Info id="fan-noise" />
+      <Info id="dust-airflow" />
       <div className="stat"><span>FPS proxy</span><span>{s && !s.activeEngine ? s.fpsProxy.toFixed(0) : "—"}</span></div>
       <div className="stat">
         <span>

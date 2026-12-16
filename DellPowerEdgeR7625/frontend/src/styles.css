@@ -731,3 +731,54 @@ select:hover {
 .finding-source {
   margin-top: 2px;
 }
+
+/* --- What a two-processor riser set keeps --- */
+.upgrade {
+  margin-top: 16px;
+}
+.upgrade-intro {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 10px;
+}
+.upgrade-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.app.dell .upgrade-filter button.active {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.upgrade-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.upgrade-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.upgrade-table th,
+.upgrade-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 8px 5px 0;
+}
+.upgrade-table thead th {
+  font-weight: 500;
+  color: var(--dell-muted);
+}
+.upgrade-keeps-all th,
+.upgrade-keeps-all td {
+  font-weight: 700;
+  color: var(--dell-blue);
+}
+.upgrade-caveats {
+  padding-left: 18px;
+}

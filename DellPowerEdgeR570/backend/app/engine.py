@@ -31,6 +31,14 @@ Counters are computed from the placement on every step, never typed in. Two
 ledgers close exactly: cores bought = used + stranded + open, and the same
 for memory. Free capacity on a server is *stranded* once no workload still
 waiting could use it, and *open* until then.
+
+Losing a server is checked by ``survive_one``: each server in turn is taken
+away and its workloads are placed, by the same first fit, on the others. With
+``spare_policy="n+1"`` one empty server is added to the packed fleet whenever
+some loss would otherwise leave a workload with nowhere to go. It is a check
+of capacity only. A dead server's workloads are restarted, not migrated, and
+the trace says nothing about how long that takes. First fit is not optimal, so
+a "no room" answer means this method found none.
 """
 
 from __future__ import annotations
@@ -39,10 +47,12 @@ from fractions import Fraction
 
 from .leveling import L
 from .models import (
+    Move,
     OpenedBy,
     Outcome,
     PackState,
     Scenario,
+    ServerLoss,
     ServerState,
     Workload,
 )
@@ -291,6 +301,59 @@ D_OUT_UP = L(
     expert="Outcome: all up on PSU 2, no redundancy until feed A returns.",
 )
 
+D_PACKED_SPARE = L(
+    novice=(
+        "Every workload has a home, and one more server has been bought and "
+        "left empty. It is the spare. If any one server stops working, the "
+        "workloads it was running can be started again on the others, using "
+        "the spare and whatever room was left over. The price is a whole "
+        "server that does nothing on a good day, so its cores and memory show "
+        "up in the counters as stranded. This checks that there is room, not "
+        "how long a restart takes."
+    ),
+    standard=(
+        "The fleet is placed and one empty server is added, because without "
+        "it the loss of some server would leave workloads with nowhere to go. "
+        "The spare's cores and memory count as stranded: they were bought to "
+        "be empty. Fail any server to see where its workloads can restart. "
+        "This is a capacity check, not a downtime figure."
+    ),
+    expert="Packed, plus one empty N+1 spare (counted stranded). Capacity check only.",
+)
+
+D_PACKED_SLACK = L(
+    novice=(
+        "Every workload has a home, and no extra server is needed. The room "
+        "already left over on these servers is enough to restart the "
+        "workloads of any one of them if it stops working. You can fail a "
+        "server to see where each workload would go."
+    ),
+    standard=(
+        "The fleet is placed. The free capacity already on these servers can "
+        "take the workloads of any one of them, so the N+1 policy adds no "
+        "spare. This is a capacity check, not a downtime figure."
+    ),
+    expert="Packed. Existing slack covers any single loss; no spare added.",
+)
+
+D_LOSS_NOTE = L(
+    novice=(
+        "Pretend one server has stopped working. Its workloads can only be "
+        "started again if another server has room for them. The list in red "
+        "shows those that have nowhere to go. The method tries servers in "
+        "order and takes the first with room, so a cleverer arrangement might "
+        "sometimes fit more. It says whether there is room, not how long the "
+        "workloads are down."
+    ),
+    standard=(
+        "Click a server to fail it. Its workloads are restarted, largest "
+        "first, on the first other server with room; any left over are listed "
+        "in red. First fit is not optimal, so red means this method cannot "
+        "place them. It checks capacity, not downtime."
+    ),
+    expert="Fail a server: first-fit re-placement. Red = unplaced by this method. Capacity, not downtime.",
+)
+
 _OPEN_DESC = {
     "first": D_FIRST,
     "cores": D_OPEN_CORES,
@@ -316,7 +379,8 @@ def core_limit(scenario: Scenario) -> int:
 
 
 def memory_limit(scenario: Scenario) -> int:
-    return scenario.processor.memory_ceiling_gb
+    """The core type's ceiling, less whatever is reserved for the host."""
+    return scenario.processor.memory_ceiling_gb - scenario.host_reserve_gb
 
 
 def watt_limit(scenario: Scenario) -> int:
@@ -368,6 +432,7 @@ class _Server:
     def __init__(self, index: int, opened_by: OpenedBy, scenario: Scenario):
         self.index = index
         self.opened_by = opened_by
+        self.placed: list[Workload] = []
         self.workloads = 0
         self.cores = 0
         self.memory = 0
@@ -383,6 +448,7 @@ class _Server:
         }
 
     def add(self, w: Workload) -> None:
+        self.placed.append(w)
         self.workloads += 1
         self.cores += w.vcpus
         self.memory += w.memory_gb
@@ -430,6 +496,92 @@ def _empty_free(scenario: Scenario) -> dict[str, int]:
     free = _limits(scenario)
     free["power"] -= scenario.base_watts
     return free
+
+
+# --- Placing, and losing a server ---------------------------------------------
+
+
+def _first_fit(w: Workload, servers: list[_Server], scenario: Scenario) -> _Server | None:
+    """The first of ``servers``, in order, with room for ``w``."""
+    return next((s for s in servers if fits(w, s.free(scenario))), None)
+
+
+def _place(
+    w: Workload, servers: list[_Server], scenario: Scenario
+) -> tuple[_Server, OpenedBy | None]:
+    """Place a workload that fits an empty server, opening one (appended to
+    ``servers``) if none open can take it. Returns the server and, for a new
+    one, what opened it."""
+    opened: OpenedBy | None = None
+    target = _first_fit(w, servers, scenario)
+    if target is None:
+        opened = (
+            binding_resource(w, servers[-1].free(scenario), _limits(scenario))
+            if servers else "first"
+        )
+        target = _Server(len(servers) + 1, opened, scenario)
+        servers.append(target)
+    target.add(w)
+    return target, opened
+
+
+def packed_placement(scenario: Scenario) -> list[list[Workload]]:
+    """The workloads on each server after first fit, with no spare."""
+    servers: list[_Server] = []
+    for w in packing_order(scenario):
+        if fits(w, _empty_free(scenario)):
+            _place(w, servers, scenario)
+    return [s.placed for s in servers]
+
+
+def survive_one(scenario: Scenario, placement: list[list[Workload]]) -> list[ServerLoss]:
+    """Take away each server in turn and first-fit its workloads, largest
+    dominant share first, onto the others. ``placement`` is not changed."""
+    losses: list[ServerLoss] = []
+    for lost, victims in enumerate(placement):
+        others: list[_Server] = []
+        for i, held in enumerate(placement):
+            if i == lost:
+                continue
+            server = _Server(i + 1, "first", scenario)
+            for w in held:
+                server.add(w)
+            others.append(server)
+        moved: list[Move] = []
+        homeless: list[Workload] = []
+        for w in sorted(victims, key=lambda w: (-dominant_share(w, scenario), w.name)):
+            target = _first_fit(w, others, scenario)
+            if target is None:
+                homeless.append(w)
+            else:
+                target.add(w)
+                moved.append(Move(name=w.name, to_server=target.index))
+        losses.append(ServerLoss(server=lost + 1, moved=moved, homeless=homeless))
+    return losses
+
+
+def n_plus_one(scenario: Scenario) -> int:
+    """The fewest servers, under first fit, at which every single loss
+    re-places in full. That is the packed count if the slack already there is
+    enough, and otherwise one more: an empty server can take everything any
+    one of the others held."""
+    placement = packed_placement(scenario)
+    if all(not loss.homeless for loss in survive_one(scenario, placement)):
+        return len(placement)
+    return len(placement) + 1
+
+
+def fleet_placement(scenario: Scenario) -> list[list[Workload]]:
+    """The packed fleet the scenario's policy buys: with the spare, if the
+    policy asks for one and it is needed."""
+    placement = packed_placement(scenario)
+    if scenario.spare_policy == "n+1" and n_plus_one(scenario) > len(placement):
+        placement.append([])
+    return placement
+
+
+def losses(scenario: Scenario) -> list[ServerLoss]:
+    return survive_one(scenario, fleet_placement(scenario))
 
 
 # --- States ------------------------------------------------------------------
@@ -529,6 +681,10 @@ def _snapshot(
         opened_by_memory=by["memory"],
         opened_by_accelerators=by["accelerators"],
         opened_by_power=by["power"],
+        opened_as_spare=(
+            sum(1 for s in servers if s.opened_by == "spare")
+            if scenario.spare_policy == "n+1" else None
+        ),
         servers_over_limit=over,
         servers_dark=0 if powered else n,
         workloads_offline=0 if powered else placed,
@@ -540,7 +696,6 @@ def simulate(scenario: Scenario = DEFAULT_SCENARIO) -> list[PackState]:
     """The fleet packed onto R570s, then feed A lost, as pure data."""
     order = packing_order(scenario)
     total = len(order)
-    limits = _limits(scenario)
     servers: list[_Server] = []
     placed = unplaceable = 0
     common = dict(scenario=scenario, servers=servers, total=total)
@@ -563,25 +718,19 @@ def simulate(scenario: Scenario = DEFAULT_SCENARIO) -> list[PackState]:
             description = D_UNPLACEABLE
             cost = 2
         else:
-            target = next((s for s in servers if fits(w, s.free(scenario))), None)
-            if target is None:
-                opened = (
-                    binding_resource(w, servers[-1].free(scenario), limits)
-                    if servers else "first"
-                )
-                target = _Server(len(servers) + 1, opened, scenario)
-                servers.append(target)
-                label = (
-                    f"{w.name} opens server 1" if opened == "first"
-                    else f"{w.name} opens server {target.index}: {_RAN_OUT[opened]}"
-                )
+            target, opened = _place(w, servers, scenario)
+            if opened == "first":
+                label = f"{w.name} opens server 1"
+                description = D_FIRST
+                cost = 3
+            elif opened is not None:
+                label = f"{w.name} opens server {target.index}: {_RAN_OUT[opened]}"
                 description = _OPEN_DESC[opened]
                 cost = 3
             else:
                 label = f"{w.name} fits on server {target.index}"
                 description = D_FIT
                 cost = 1
-            target.add(w)
             placed += 1
         trace.append(
             _snapshot(
@@ -593,12 +742,24 @@ def simulate(scenario: Scenario = DEFAULT_SCENARIO) -> list[PackState]:
 
     done = dict(remaining=[], placed=placed, unplaceable=unplaceable, **common)
     fullest = max(servers, key=lambda s: (s.accels, -s.index), default=None)
+    packed_label = f"Packed: {len(servers)} server{'' if len(servers) == 1 else 's'}"
+    packed_description = D_PACKED
+    spare: OpenedBy | None = None
+    if scenario.spare_policy == "n+1" and servers:
+        if n_plus_one(scenario) > len(servers):
+            spare = "spare"
+            servers.append(_Server(len(servers) + 1, spare, scenario))
+            packed_label = f"Packed: {len(servers)} servers, one of them an empty spare"
+            packed_description = D_PACKED_SPARE
+        else:
+            packed_label += ", and any one can be lost"
+            packed_description = D_PACKED_SLACK
     n = len(servers)
     trace.append(
         _snapshot(
-            step=len(trace), phase="packed",
-            label=f"Packed: {n} server{'' if n == 1 else 's'}",
-            description=D_PACKED, cycle_cost=3, focus=fullest, **done,
+            step=len(trace), phase="packed", label=packed_label,
+            description=packed_description, cycle_cost=3, focus=fullest,
+            opened_by=spare, **done,
         )
     )
     redundant = scenario.power.supplies > 1
@@ -640,6 +801,7 @@ def outcome(scenario: Scenario, trace: list[PackState] | None = None) -> Outcome
         "power": packed.opened_by_power,
     }
     binding = max(RESOURCES, key=lambda r: (counts[r], -RESOURCES.index(r)))
+    worst = max((len(loss.homeless) for loss in losses(scenario)), default=0)
     return Outcome(
         scenario_id=scenario.id,
         processor_id=scenario.processor.id,
@@ -652,6 +814,8 @@ def outcome(scenario: Scenario, trace: list[PackState] | None = None) -> Outcome
         stranded_memory_gb=packed.stranded_memory_gb,
         workloads_unplaceable=packed.workloads_unplaceable,
         workloads_offline=last.workloads_offline,
+        homeless_on_worst_loss=worst,
+        servers_for_n_plus_one=n_plus_one(scenario),
     )
 
 
@@ -659,7 +823,9 @@ def comparison(scenario: Scenario) -> list[Outcome]:
     """The same fleet and power arrangement on every processor choice."""
     return [
         outcome(scenario.model_copy(update={
-            "id": scenario_id(scenario.fleet.id, p.id, scenario.power.id),
+            "id": scenario_id(
+                scenario.fleet.id, p.id, scenario.power.id, scenario.spare_policy
+            ),
             "processor": p,
         }))
         for p in PROCESSORS.values()

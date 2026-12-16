@@ -780,6 +780,57 @@ GUIDED_SCENARIOS = [
 ]
 GUIDED_SCENARIOS += _DCI_162_212
 
+# TI-031: dust on the fins. The id is the spec's; the text makes no claim
+# about how long 30 % takes to build up.
+GUIDED_SCENARIOS += [
+    GuidedScenario(
+        id="dusty-after-two-years",
+        title="A dusty laptop: louder, and slower",
+        narration=[
+            L(
+                novice=(
+                    "This laptop's air vents and cooling fins carry dust, "
+                    "enough that each turn of a fan moves 30 % less air. The "
+                    "30 % is an example: nothing here says how long dust "
+                    "takes to build up. A game is running. The fans can "
+                    "report only how fast they turn, so watch the two lines "
+                    "in the last chart: the fans turn at about 72 % of full "
+                    "speed to move the air a clean machine moves at 50 %, "
+                    "which makes about 8 dB more noise. That is not enough, "
+                    "because this game asks for nearly all the heat the "
+                    "case can get rid of, so the processor is cut from 55 to "
+                    "about 23 watts. Ten minutes in, the vents are cleaned. "
+                    "The fans slow, the noise drops and the processor gets "
+                    "its watts back. Nothing was replaced."
+                ),
+                standard=(
+                    "AAA load with 30 % of the airflow lost to dust, cleaned "
+                    "at t+600 s. The controller holds the GPU at its 80 °C "
+                    "target by turning the fans at 72 % where a clean machine "
+                    "needs 50 %: the same air, about 8 dB louder. The shared "
+                    "budget, the ceiling on what the chassis can shed with "
+                    "its fans flat out, falls from 217 to about 163 W, below "
+                    "what this load asks, so the CPU drops from 55 to 23 W. "
+                    "The frame counter does not move, because the allocator "
+                    "serves the GPU first. Set the dust dial to 10 % and only "
+                    "the noise changes. The 30 % is illustrative, and the "
+                    "0.8 exponent behind the budget is an estimate."
+                ),
+                expert=(
+                    "dust 30 %, clean at 600 s: GPU on target at 72 % vs 50 % "
+                    "speed (+7.7 dB); budget 217 → 163 W; CPU 55 → 23 W."
+                ),
+            ),
+        ],
+        question="The fan reports its speed correctly the whole time. Which readouts show that the air is missing, and what did cleaning give back?",
+        scenario=Scenario(
+            config=AW_LAPTOP, workload=AAA, environment=Environment(dust_pct=30),
+            duration_s=1200,
+            events=[SimEvent(at_s=600, action="clean-filter")],
+        ),
+    ),
+]
+
 # --- Page intro and instrument glossary ------------------------------------
 
 PAGE_INTRO = PageIntro(
@@ -1041,6 +1092,48 @@ EXPLAINS = [
 # with the six above; kept apart because every entry in EXPLAINS is the
 # equation of some lab criterion (tests/test_labs.py).
 READOUT_EXPLAINS = [
+    Explain(
+        id="dust-airflow",
+        title="Dust: fan speed is not airflow",
+        equation="a = 1 − dust;  die cooling = 0.35 + 0.65·speed·a;  budget = clean budget × a^0.8;  extra fan noise for the same air = 50·log10(1/a)",
+        inputs=["dust", "airflow factor", "fan speed", "noise", "thermal budget"],
+        explanation=L(
+            novice=(
+                "A fan can report how fast it turns, not how much air gets "
+                "through. A mat of dust on the fins lets less air past at "
+                "every speed. The machine makes up for it by turning the "
+                "fan faster, which you hear: to get the same air through "
+                "fins that pass 80 % of it takes a quarter more speed and "
+                "makes about 5 dB more noise. The dust also lowers the most "
+                "heat the case can ever get rid of. A light job never "
+                "reaches that limit, so it only gets louder. A heavy job "
+                "does, and the chips are given fewer watts. The cure is "
+                "cleaning the vents, which Dell's help pages list first for "
+                "an overheating computer. No part needs replacing. How fast "
+                "dust builds up depends on the room, and this model does "
+                "not say."
+            ),
+            standard=(
+                "Dust is one factor, a = 1 − dust, on what each turn of the "
+                "fan moves. It multiplies the fan term in the die model, so "
+                "the controller restores the clean temperature by spinning "
+                "1/a times faster: 1.25 times at 20 % loss, 4.85 dB by the "
+                "fan law. It also scales the shared thermal budget by "
+                "a^0.8, so a load near that ceiling loses watts even though "
+                "the fan has not reached full speed. The exponent is that of "
+                "turbulent forced convection and is an estimate; narrow "
+                "laptop fins may run laminar, which would cost less. A real "
+                "clog also changes the fan's pressure curve, which is left "
+                "out. Dell's support article on overheating says to clean "
+                "the air vents and names lint and dust on the cooling fins."
+            ),
+            expert=(
+                "a = 1 − d on the fan term; budget × a^0.8 (estimate, "
+                "turbulent); ΔL = 50·log10(1/a). One factor, no pressure "
+                "curve."
+            ),
+        ),
+    ),
     Explain(
         id="fan-noise",
         title="Fan noise",

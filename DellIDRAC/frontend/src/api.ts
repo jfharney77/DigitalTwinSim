@@ -4,6 +4,8 @@ import { getLevel } from "./level";
 import type {
   BringUpResponse,
   CatalogCategory,
+  PowerCapInputs,
+  PowerCapResponse,
   ScenarioId,
   ScenarioInfo,
   SubsystemMap,
@@ -56,5 +58,19 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// A POST, so that the hosted site can run the pure model in the browser for
+// inputs no snapshot holds. The level travels in the body for the same reason.
+export async function fetchPowerCap(
+  inputs: PowerCapInputs,
+): Promise<PowerCapResponse> {
+  const r = await apiFetch(`${BASE}/powercap`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...inputs, level: getLevel() }),
+  });
+  if (!r.ok) throw new Error(`powercap ${r.status}`);
   return r.json();
 }

@@ -38,6 +38,28 @@
       "text": ["Allowed.", "2 x NVIDIA H100"]
     },
     {
+      "hash": "#scenario=dimm-fails",
+      "name": "scenario-dimm-fails",
+      "svg": true,
+      "visible": [".dimm-strip", ".population-counters", ".phase", ".tw-traceviz"],
+      "text": ["A DIMM fails", "768 GB", "460.8 GB/s"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 2}
+    },
+    {
+      "hash": "#scenario=dimm-fails&phase=mapped-out",
+      "name": "scenario-mapped-out",
+      "svg": true,
+      "visible": [".dimm-slot.failed"],
+      "text": ["704 GB", "11 of 12", "not published"]
+    },
+    {
+      "hash": "#scenario=dimm-fails&step=4",
+      "name": "scenario-removed",
+      "svg": true,
+      "visible": [".dimm-slot.empty"],
+      "text": ["healthy modules removed", "not published"]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchAnatomy, fetchCatalog } from "../api";
 import { useLevel } from "../level";
 import { DeviceView } from "./DeviceView";
+import { FitTable } from "./FitTable";
 import type { CatalogCategory, DeviceAnatomy } from "../types";
 
 // The build-to-order menu: every category is either a drawn part of the
@@ -49,6 +50,7 @@ export function CatalogPage() {
 
       <div className="stage">
         {error && <div className="mini an-error">{error}</div>}
+        <FitTable />
         {catalog.map((cat) => (
           <section
             key={cat.id}

@@ -53,6 +53,8 @@ ComposePhase = Literal[
     "resolve",    # the override joins the stack; the stage is recomposed
     "mute",       # the override is muted; the earlier value returns
     "update",     # the CAD tool re-exports beneath everyone; nothing breaks
+    # The flattened-handoff scenario's own step (flatten.py).
+    "flatten",    # the composed stage is written into one file
     # The broken-reference failure scenario's own steps (scenarios.py). The
     # happy path never emits them.
     "composed",   # four files on disk, the stage composed, nothing wrong
@@ -293,6 +295,27 @@ class VariantsResponse(CamelModel):
 
     scenario: ScenarioInfo
     trace: list[VariantsState]
+    viz: Viz | None = None
+
+
+class FlattenState(ComposeState):
+    """A state of the flattened-handoff scenario: the layered stage is in the
+    inherited fields, the flat file's readings in these."""
+
+    #: The flat file's name, or ``None`` before it is written.
+    flat_file: str | None = None
+    flat_max_speed: float | None = None
+    flat_mass_kg: float | None = None
+    flat_values_kept: int = Field(ge=0)
+    #: Opinions about the composed prims that the flat file does not hold.
+    opinions_discarded: int = Field(ge=0)
+
+
+class FlattenResponse(CamelModel):
+    """The flattened-handoff scenario on ``GET /api/compose?scenario=``."""
+
+    scenario: ScenarioInfo
+    trace: list[FlattenState]
     viz: Viz | None = None
 
 

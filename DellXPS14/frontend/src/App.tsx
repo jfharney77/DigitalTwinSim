@@ -8,23 +8,49 @@ import { BoardView } from "./components/BoardView";
 import { DayControls } from "./components/DayControls";
 import { DayCounters } from "./components/DayCounters";
 import { LevelControl } from "./components/LevelControl";
+import { DEEP_SHARES, NightChart, NightPanel } from "./components/Night";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { DayState, LaptopAnatomy, MachineId, MachineInfo } from "./types";
+import type {
+  DayState, LaptopAnatomy, MachineId, MachineInfo, NightSummary,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
 type Page = "day" | "anatomy" | "components" | "usecases" | "claims" | "tour";
 
+// The day page's hash is a list of settings: #machine=xps13,
+// #scenario=hot-bag&deep=0, and either with &step=N.
+function hashParams(): URLSearchParams {
+  return new URLSearchParams(window.location.hash.slice(1));
+}
+
 // #machine=xps13 opens the day on the second laptop.
 function machineFromHash(): MachineId | null {
-  const m = window.location.hash.match(/^#machine=(xps13|xps14)$/);
-  return m ? (m[1] as MachineId) : null;
+  const m = hashParams().get("machine");
+  return m === "xps13" || m === "xps14" ? m : null;
+}
+
+function hotBagFromHash(): boolean {
+  return hashParams().get("scenario") === "hot-bag";
+}
+
+function shareFromHash(): number {
+  const d = Number(hashParams().get("deep") ?? "50");
+  return (DEEP_SHARES as readonly number[]).includes(d) ? d : 50;
+}
+
+function dayHash(machine: MachineId, hotBag: boolean, share: number): string {
+  const parts = [];
+  if (hotBag) parts.push("scenario=hot-bag");
+  if (machine !== "xps14") parts.push(`machine=${machine}`);
+  if (hotBag && share !== 50) parts.push(`deep=${share}`);
+  return `#${parts.join("&")}`;
 }
 
 function pageFromHash(): Page {
@@ -56,12 +82,17 @@ function tourStepFromHash(): string | null {
 // fall through pageFromHash() and land on the default page.
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const params = hashParams();
+  const step = params.get("step");
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
+  const phase = params.get("phase");
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
+    return i >= 0 ? i : null;
+  }
+  // A scenario link with no step opens where the night starts.
+  if (params.get("scenario")) {
+    const i = states.findIndex((s) => s.phase === "standby");
     return i >= 0 ? i : null;
   }
   return null;
@@ -85,6 +116,11 @@ export function App() {
   const [anatomy, setAnatomy] = useState<LaptopAnatomy | null>(null);
   const [machine, setMachine] = useState<MachineId>(machineFromHash() ?? "xps14");
   const [machines, setMachines] = useState<MachineInfo[]>([]);
+  const [hotBag, setHotBag] = useState(hotBagFromHash);
+  const [deepShare, setDeepShare] = useState(shareFromHash);
+  const [night, setNight] = useState<NightSummary | null>(null);
+  // The tour plays the ordinary day.
+  const inBag = page !== "tour" && hotBag;
   // The tour was written about the XPS 14 and always plays on it.
   const shown: MachineId = page === "tour" ? "xps14" : machine;
   const info = machines.find((m) => m.id === shown) ?? null;
@@ -137,10 +173,15 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchDay(shown)])
+    // A slower answer to an earlier choice must not overwrite a later one.
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchDay(shown, inBag, deepShare)])
       .then(([an, po]) => {
+        if (stale) return;
         setAnatomy(an);
         setTrace(po.trace);
+        setNight(po.night ?? null);
+        setCursor((c) => Math.min(c, po.trace.length - 1));
         setViz(po.viz ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         setBudget({ full: po.batteryWhFull, ceiling: po.lightPackageCeilingWatts });
@@ -150,8 +191,13 @@ export function App() {
           if (s !== null) setCursor(s);
         }
       })
-      .catch((e) => setError(String(e)));
-  }, [level, shown]);
+      .catch((e) => {
+        if (!stale) setError(String(e));
+      });
+    return () => {
+      stale = true;
+    };
+  }, [level, shown, inBag, deepShare]);
 
   useEffect(() => {
     fetchMachines()
@@ -160,8 +206,19 @@ export function App() {
   }, []);
 
   const chooseMachine = (m: MachineId) => {
+    stop();
     setMachine(m);
-    window.history.replaceState(null, "", m === "xps14" ? "#" : `#machine=${m}`);
+    window.history.replaceState(null, "", dayHash(m, hotBag, deepShare));
+  };
+
+  // Turning the bag night on or off jumps to where the two days part.
+  const chooseNight = (on: boolean, share: number) => {
+    stop();
+    setHotBag(on);
+    setDeepShare(share);
+    const lidClose = trace.findIndex((s) => s.phase === "standby");
+    if (lidClose >= 0) setCursor(lidClose);
+    window.history.replaceState(null, "", dayHash(machine, on, share));
   };
 
   // The tour is fetched the first time its page opens, and again when the
@@ -221,6 +278,10 @@ export function App() {
       setPage(pageFromHash());
       const chosen = machineFromHash();
       if (chosen) setMachine(chosen);
+      if (pageFromHash() === "day") {
+        setHotBag(hotBagFromHash());
+        setDeepShare(shareFromHash());
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -286,7 +347,11 @@ export function App() {
         </nav>
         {page === "day" && (
           <span className="sub">
-            {state ? `${state.label} · ${state.hoursRemaining.toFixed(1)} h left at this draw` : "—"}
+            {!state
+              ? "—"
+              : state.systemWatts > 0
+                ? `${state.label} · ${state.hoursRemaining.toFixed(1)} h left at this draw`
+                : state.label}
           </span>
         )}
         <LevelControl />
@@ -391,6 +456,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {night && <NightChart night={night} />}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -419,6 +485,12 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+            />
+            <NightPanel
+              night={night}
+              hotBag={hotBag}
+              share={deepShare}
+              onChoose={chooseNight}
             />
             <DayCounters
               state={state}

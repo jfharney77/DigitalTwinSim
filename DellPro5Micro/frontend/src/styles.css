@@ -600,3 +600,69 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- The same day on a USB-C source (TI-010) --- */
+.src {
+  margin-top: 28px;
+}
+.src h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 500;
+}
+.src p,
+.src-examples {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.src-scroll {
+  overflow-x: auto;
+}
+.src table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: 12px;
+}
+.src th,
+.src td {
+  text-align: left;
+  vertical-align: top;
+  padding: 7px 8px;
+  border-radius: 4px;
+}
+.src th {
+  font-weight: 500;
+}
+.src-note,
+.src-ports,
+.src-main {
+  display: block;
+}
+.src-note,
+.src-ports {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--dell-muted);
+}
+.src-cell {
+  border: 1px solid var(--dell-border);
+}
+.src .src-over {
+  border-color: var(--core-hot);
+  background: color-mix(in srgb, var(--core-hot) 10%, transparent);
+}
+.src .src-over .src-main {
+  font-weight: 700;
+}
+.src .src-now th {
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--dell-blue);
+}
+.src-examples {
+  padding-left: 18px;
+}
+.src-examples a {
+  color: var(--dell-blue);
+}

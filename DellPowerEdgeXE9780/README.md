@@ -50,7 +50,7 @@ cd DellPowerEdgeXE9780/frontend && npm run build
 Vite proxies `/api` to `http://localhost:8066`. The trace is
 `GET /api/poweron`. Pages: `/` (power-on), `#anatomy`, `#components`,
 `#usecases`, `#tour`. Deep links: `#phase=<name>`, `#step=N`,
-`#tour/<stepId>`.
+`#scenario=port-down` (with `&step=N` or `&phase=<name>`), `#tour/<stepId>`.
 
 ## Trace
 
@@ -59,6 +59,28 @@ Phases: `off → standby → post → airflow → gpuinit → nvlink → ports �
 `PowerOnState` carries `powerWatts`, `fanWatts`, `fanPercent`, `hbmGbOnline`
 (0 then 2,160), `gpusInDomain` (0 or 8), `gpuFabricPortsUp` (0 or 8) and
 `pcieSlotsUsedForGpuNetworking` (0).
+
+## Failure scenario: one port down
+
+`GET /api/poweron?scenario=port-down` (listed by `GET /api/scenarios`):
+`ready -> link-lost -> aborted -> rerouted -> resplit -> repaired`. GPU 5's
+port fails on a working server.
+
+- `crossTimeFactor` is the load on the busiest port in healthy shares, from
+  `engine.cross_time_factor(ports_up, split)`: 2.0 with the old shares handed
+  whole to GPU 6's port, 8/7 (1.14) re-cut evenly over seven. A bandwidth
+  bound: it ignores latency and the NVLink hop.
+- `aborted`: NVIDIA's NCCL user guide calls a network failure fatal for a
+  communicator, which has to be aborted and created again.
+- Which of the two splits a new communicator uses with seven NICs for eight
+  GPUs was not found. Both are arithmetic cases, not library behaviour.
+- Repair rows: a cable or optic is external; a SuperNIC is on the GPU sled.
+  Only the service manual's table of contents was read: it lists a GPU sled
+  procedure and none for a SuperNIC.
+- A card-based server loses a port the same way. The difference shown is only
+  that no spare slot NIC sits on a GPU's road.
+- Power, fans and clock are not modelled during the fault; the steps show
+  order, not duration.
 
 ## Invariants
 
@@ -168,7 +190,8 @@ Leads not opened, so not listed as sources:
 - iThome review, `ithome.com.tw/review/173530` (returned HTTP 403).
 - Reseller listings: `expresscomputersystems.com` (HTTP 429),
   `itcreations.com`, `networkdevicesinc.com`.
-- Dell's XE9780 technical guide and installation and service manual.
+- Dell's XE9780 technical guide (HTTP 403) and the procedure pages of the
+  installation and service manual (only its table of contents was read).
 - StorageReview and ServeTheHome coverage.
 - Ubuntu certification entry `ubuntu.com/certified/202602-38416`.
 

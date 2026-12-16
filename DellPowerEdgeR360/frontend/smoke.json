@@ -9,6 +9,18 @@
       "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
     },
     {
+      "hash": "",
+      "name": "levers",
+      "svg": true,
+      "visible": [".levers-card", ".levers-figure svg", ".levers-table"],
+      "text": ["What buys this closet time", "1.83 h", "4.55 h", "45.5 W/K", "not advice"]
+    },
+    {
+      "hash": "#usecases/keep-the-door-open",
+      "name": "keep-the-door-open",
+      "text": ["Keep the door open", "45.5 W/K"]
+    },
+    {
       "hash": "#phase=rules",
       "name": "phase-rules",
       "svg": true,

@@ -5,6 +5,7 @@ import {
   boardsPerRack,
   branchStroke,
   branches,
+  downBoards,
   fabricTicks,
   islandRings,
   maxRise,
@@ -36,7 +37,8 @@ export function HeatOverlay({
   const maxW = Math.max(0, ...trace.map((s) => boardWatts(s, boards)));
   const stroke = branchStroke(boardWatts(state, boards), maxW);
   const tint = riseTint(state.coolantRiseC, maxRise(trace));
-  const rings = islandRings(regions, state.domainsFused);
+  const down = downBoards(state);
+  const rings = islandRings(regions, state.domainsFused).filter((g) => !down.includes(g.board));
   const badge = standsFor(regions, boards);
   const air = airChute(state.airWatts, state.itWatts);
   // The vent sits in the free band under the plant, at the rack's foot.
@@ -45,7 +47,7 @@ export function HeatOverlay({
   return (
     <g pointerEvents="none" className="heat-overlay">
       {stroke > 0 &&
-        branches(regions).map(({ board, region: r }) => {
+        branches(regions).filter(({ board }) => !down.includes(board)).map(({ board, region: r }) => {
           const cx = r.x + margin + r.w / 2;
           const cy = r.y + margin + r.h / 2;
           const textW = r.label.length * 0.62 * 1.4 + 2;
@@ -82,10 +84,15 @@ export function HeatOverlay({
       ))}
       {rings.length > 0 && badge && (
         <text x={50 + margin} y={87.6 + margin} textAnchor="middle" fontSize={1.6} fill={BADGE}>
-          {`${badge}: ${rings.length} drawn boards stand for ${boards} NVL4 domains`}
+          {down.length > 0
+            ? `${state.domainsFused} of ${boards} NVL4 domains in service, one drawn board out`
+            : `${badge}: ${rings.length} drawn boards stand for ${boards} NVL4 domains`}
         </text>
       )}
-      {fabricTicks(regions, state.fabricUp).map((t) => (
+      {fabricTicks(
+        regions.filter((r) => !down.some((b) => r.id === `nic-${b}`)),
+        state.fabricUp,
+      ).map((t) => (
         <line
           key={t.y}
           x1={t.x1 + margin}

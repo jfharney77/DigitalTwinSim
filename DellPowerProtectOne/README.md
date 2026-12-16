@@ -40,10 +40,25 @@ article says the update stops and removes most running jobs
 (<https://www.dell.com/support/kbdoc/en-ca/000323604/powerprotect-data-manager-upgrade-best-practices-and-recommendations>,
 read through a summary).
 
+**How deep the history is after the retention edit** (`backend/app/history.py`,
+`GET /api/history`, TI-087, shown on the trace's `change` step). One copy a day,
+each carrying the retention of the rule it was written under. Extending 30 to 60
+days leaves 30 copies until day 30 and reaches 60 days only on day 60. Also
+extending the copies already written (a second button) reaches it on day 30;
+nothing reaches it sooner, since older copies are gone. The reverse edit holds 60
+copies until day 30 and falls to 30 on day 60. **Assumption:** the policy edit
+applies to new copies only. The Data Manager 19.22 Administrator Guide, read in a
+copy (<https://manuals.plus/m/b641e2060a6a786d0b3b1006491eed2201c5b3aed74d1d89157e5fcf6c35ebea.pdf>),
+does not say either way. Data Manager does let an administrator edit the
+retention of selected copies
+(<https://www.dell.com/support/manuals/en-us/enterprise-copy-data-management/pp-dm_19.15_ag/edit-the-retention-period-for-backup-copies?guid=guid-a3c67dff-7a70-4681-9606-de135053c70c&lang=en-us>,
+read through a summary). Nothing read describes PowerProtect One. The strip
+counts copies, not deduplicated capacity.
+
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,window,history,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{PlatformView,AnatomyPage,
-           CatalogPage,UseCasePage,PolicyControls,PolicyCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,PolicyControls,PolicyCounters,WindowPanel,RetentionStrip,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 

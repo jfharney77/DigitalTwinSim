@@ -79,6 +79,23 @@ and the page shows where and why the model lands below it. Derivation,
 checks and limits: [`MODEL.md`](MODEL.md). Tests: `tests/test_protection.py`
 and `twinkit/tests/test_durability.py`.
 
+## File size (TI-134)
+
+The same page shows what one file of a chosen size costs on disk, without
+small-file packing. At or below 128 KiB OneFS mirrors the file's 8 KiB blocks,
+so on six nodes at +2d:1n a 4 KiB file takes 24 KiB (17 % efficient), a 128 KiB
+file 384 KiB (33 %) and a large file 10 data + 2 parity (83 %). A file-size
+dial, a policy picker, a drawing of the blocks on the nodes, a curve from 1 KiB
+to 1 GiB and a two-or-three-class mix (usable TB against the large-file figure)
+come from `GET /api/protection?file_kib=` or a POST. Sizes between the two ends
+are the twin's arithmetic: [`MODEL.md`](MODEL.md), "File size". Tests:
+`tests/test_file_size.py`. Sources, read 2026-12-12: Dell Info Hub's OneFS
+best practices (https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices),
+technical overview (https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-technical-overview),
+data reduction paper (https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-data-reduction-and-storage-efficiency)
+and a 2015 Dell Community answer
+(https://www.dell.com/community/en/conversations/isilon/space-calculation/647f50d6f4ccf8a8de9c65dd).
+
 ## Guided tour
 
 `#tour` is a narrated walk through the cluster (`GET /api/tour`, built in

@@ -162,6 +162,51 @@ class ReplaceResponse(CamelModel):
     intro: str = ""
 
 
+# --- scenario: test-by-swapping ----------------------------------------------
+
+SwapPhase = Literal[
+    "attached", "fault", "pulled",
+    "borrowed",   # the healthy sled in slot 4 is pulled
+    "moved",      # it is seated in bay 3
+    "deploy",     # slot 3's profile is written to it
+    "fabric",     # it logs in with slot 3's addresses
+    "tested",     # it runs, on slot 3's volume
+    "returned",   # it is pulled out of bay 3
+    "redeploy",   # seated in bay 4 again: slot 4's profile is written back
+    "restored",   # it runs on slot 4's volume again
+    "replacing",  # the replacement is seated in bay 3 and deployed
+    "steady",
+]
+
+
+class SwapState(ReplaceState):
+    """A replacement step plus what a moved sled changes. A subclass, so the
+    default trace carries none of these fields."""
+
+    phase: SwapPhase
+    # The healthy sled while a person is holding it, in neither bay.
+    sled_in_hand: str | None = None
+    # Boot volumes (numbered by slot) with a booted sled on them.
+    volumes_served: list[int]
+    workloads_running: int = Field(ge=0, le=4)
+    # Sleds presenting the addresses of a slot they did not start in.
+    sleds_wearing_another_identity: int = Field(ge=0, le=4)
+
+
+class SwapResponse(CamelModel):
+    trace: list[SwapState]
+    viz: Viz | None = None
+    scenario: str
+    intro_title: str = ""
+    intro: str = ""
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    title: str
+    summary: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

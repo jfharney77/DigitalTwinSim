@@ -112,7 +112,8 @@
    "preferred_batch_size: 'If a batch of one of these sizes can be formed it will be executed immediately.'",
    "preserve_ordering default false; priority_levels; default_queue_policy ('If not specified, a policy with default field values will be used')",
    "ModelQueuePolicy: timeout_action default REJECT; DELAY defers; default_timeout_microseconds default 0 'no timeout is set'; max_queue_size default 0 'no maximum queue size is enforced'; a request 'will be rejected immediately if it can't be enqueued because the queue is full'",
-   "max_batch_size: 'This can only decrease what is allowed by the model itself. A max_batch_size value of 0 indicates that batching is not allowed for the model'"
+   "max_batch_size: 'This can only decrease what is allowed by the model itself. A max_batch_size value of 0 indicates that batching is not allowed for the model'",
+   "allow_ragged_batch: default false; two requests are only batched if the tensor has the same shape in both (read 2026-12-12)"
   ],
   "citedIn": [
    "backend/app/anatomy.py",
@@ -129,7 +130,8 @@
    "GetDynamicBatch: delay_ns = now_ns - queue_.OldestEnqueueTime(); delay_is_exceeded when delay_ns >= pending_batch_delay_ns_ — the delay is measured from the oldest queued request's enqueue time",
    "BatcherThread calls WaitForPayloadSlotAvailable before GetDynamicBatch — a batch is formed only once an instance slot is available, so busy-instance wait is not limited by the delay",
    "A batch at max size is sent at once; with delay 0 whatever is pending is sent",
-   "No order is defined for simultaneous events (separate enqueue, batcher and instance threads): the twin's order at one instant stays its own reading"
+   "No order is defined for simultaneous events (separate enqueue, batcher and instance threads): the twin's order at one instant stays its own reading",
+   "GetDynamicBatch: a request whose input shapes differ from the pending batch's marks the payload saturated and sends the pending batch without waiting; the queue is not reordered (read 2026-12-12)"
   ],
   "citedIn": [
    "backend/app/anatomy.py"
@@ -179,6 +181,22 @@
   "citedIn": [
    "README.md",
    "backend/app/generate.py"
+  ]
+ },
+ {
+  "url": "https://github.com/triton-inference-server/server/blob/main/docs/user_guide/ragged_batching.md",
+  "label": "Triton documentation, ragged batching",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "By default requests are batched only if each input has the same shape across them; otherwise the client pads",
+   "allow_ragged_batch per input; batch_input describes the batch",
+   "ONNX Runtime, TensorFlow, PyTorch and TensorRT backends concatenate ragged inputs into 1-dimensional tensors"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/shapes.py"
   ]
  }
 ]

@@ -69,6 +69,34 @@ class ServerRegion(CamelModel):
     h: float
     description: str
     photo: Photo | None = None
+    # The processor (0 or 1) a slot, or the processor itself, is attached to.
+    processor: Literal[0, 1] | None = None
+
+
+class JobPlacement(CamelModel):
+    """A job of ``cards`` cards: where it goes in a full cage, and where
+    Dell's install order would put that many cards in a part-filled one."""
+
+    cards: int
+    slots: list[int]
+    same_pairs: int
+    cross_pairs: int
+    dell_slots: list[int]
+    dell_same_pairs: int
+    dell_cross_pairs: int
+
+
+class PopulationWiring(CamelModel):
+    population: PopulationId
+    same_pairs: int
+    cross_pairs: int
+    jobs: list[JobPlacement]
+
+
+class Wiring(CamelModel):
+    caption: str
+    unknown: str
+    populations: list[PopulationWiring]
 
 
 class ZoneBox(CamelModel):
@@ -128,6 +156,7 @@ class ServerAnatomy(CamelModel):
     regions: list[ServerRegion]
     zones: list[ZoneBox] = Field(default_factory=list)
     populations: list[Population] = Field(default_factory=list)
+    wiring: Wiring | None = None
     stats: list[Stat]
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str

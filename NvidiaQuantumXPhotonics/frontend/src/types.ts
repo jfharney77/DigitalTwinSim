@@ -79,7 +79,14 @@ export type LightPhase =
   | "inspect"
   | "seat"
   | "relit"
-  | "restored";
+  | "restored"
+  // The one-port-dark scenario's (TI-067).
+  | "porterror"
+  | "clean"
+  | "movefibre"
+  | "loopback"
+  | "moduleswap"
+  | "verdict";
 
 export interface LightState {
   step: number;
@@ -289,4 +296,22 @@ export interface ResiliencyResponse {
   hoursPerYear: number;
   fitHours: number;
   sources: SourceRead[];
+}
+
+// --- fault finding (backend/app/diagnosis.py, TI-067) --------------------------
+
+export interface DiagnosisResponse {
+  title: string;
+  summary: string;
+  table: { portsDown: number; candidates: string[]; firstAction: string; fieldRepair: string }[];
+  causes: {
+    id: string;
+    label: string;
+    verdict: string;
+    partReplaced: string;
+    steps: string[];
+    pluggableSteps: string[];
+  }[];
+  notes: string[];
+  sources: SourceLink[];
 }

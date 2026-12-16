@@ -126,6 +126,14 @@
       "play": { "click": "button:text-is('×60')", "watch": "header .sub", "times": 1 }
     },
     {
+      "hash": "#scenario=the-second-feed-is-not-spare",
+      "name": "scenario-second-feed",
+      "svg": true,
+      "visible": [".scenario-list button.active", ".feed-col[data-feed='A'] .phase-ghost.over", ".feed-col[data-feed='B'] .phase-ghost.over", ".rack-svg .pdu-half", ".plan-shed[data-option='0'] .plan-apply", ".cord-row"],
+      "text": ["The second feed is not spare", "behind the UPS", "alone: 125%", "Keeping every server on its phase", "Take GPU 1, GPU 2 off the rack.", "UPS BACKS PDU A ONLY"],
+      "play": { "click": ".feed-col[data-feed='B'] button", "watch": ".feed-cols", "times": 1 }
+    },
+    {
       "hash": "#scenario=pulsing-gpus",
       "name": "scenario-pulsing-gpus",
       "svg": true,

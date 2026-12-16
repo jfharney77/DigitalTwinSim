@@ -28,12 +28,15 @@ from .cold_shift import (
 )
 from .engine import HANDOVER_WH, INSTALLED_WH_AT_START, PACK_WH_FULL, simulate
 from .leveling import leveled, leveled_all
+from .pool import DEFAULT_CHARGE_H, pool
 from .models import (
     BuildShiftResponse,
     CatalogCategory,
     ColdShiftResponse,
     ColdTables,
     LaptopAnatomy,
+    PoolRequest,
+    PoolResponse,
     ShiftResponse,
     UseCase,
 )
@@ -133,6 +136,26 @@ def get_coldshift(level: int = Level, spare: str = "pocket",
 def get_coldtables() -> ColdTables:
     """The cold pack model's tables, computed here (spec_cold.md)."""
     return cold_tables()
+
+
+@app.get("/api/pool", response_model=PoolResponse)
+def get_pool(level: int = Level, laptops: int = 3, shifts: int = 3, bays: int = 1,
+             packs: int = 10, charge_h: float = DEFAULT_CHARGE_H,
+             outdoor_w: float = 17.0, cab_w: float = 8.5) -> PoolResponse:
+    """The spare pool over a week (TI-023): packs pulled, queued, charged, shelved."""
+    try:
+        request = PoolRequest(laptops=laptops, shifts=shifts, bays=bays, packs=packs,
+                              charge_h=charge_h, outdoor_w=outdoor_w, cab_w=cab_w)
+    except ValueError as e:  # pydantic's ValidationError is one
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    return leveled(pool(request), level)
+
+
+@app.post("/api/pool", response_model=PoolResponse)
+def post_pool(request: PoolRequest, level: int = Level) -> PoolResponse:
+    """The same answer for a body. The hosted site has no backend: it answers
+    a body no snapshot holds by running ``pool.py`` in the browser."""
+    return leveled(pool(request), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

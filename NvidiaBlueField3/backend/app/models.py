@@ -308,3 +308,43 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- the slow-path planner (TI-065, app/slowpath.py) -------------------------
+
+
+class SlowPathPoint(CamelModel):
+    """One slider position: flows of ``packets_per_flow`` packets."""
+
+    packets_per_flow: int = camel("packetsPerFlow")
+    new_flows_per_s: float = camel("newFlowsPerS")
+    #: Arm cores the first packets would occupy with the link at line rate.
+    cores_needed: float = camel("coresNeeded")
+    delivered_gbps: float = camel("deliveredGbps")
+    slow_path_share: float = camel("slowPathShare")
+    at_line_rate: bool = camel("atLineRate")
+
+
+class SlowPathFrame(CamelModel):
+    id: str
+    label: str
+    wire_bytes: int = camel("wireBytes")
+    packets_per_s: float = camel("packetsPerS")
+    break_even_packets: float = camel("breakEvenPackets")
+    points: list[SlowPathPoint]
+
+
+class SlowPathResponse(CamelModel):
+    title: str
+    explain: str
+    forbidden_note: str = camel("forbiddenNote")
+    limits: str
+    line_rate_gbps: float = camel("lineRateGbps")
+    dpu_arm_cores: int = camel("dpuArmCores")
+    busy_cores: int = camel("busyCores")
+    free_cores: int = camel("freeCores")
+    microseconds_per_new_flow: float = camel("microsecondsPerNewFlow")
+    arm_flows_per_s: float = camel("armFlowsPerS")
+    default_frame_id: str = camel("defaultFrameId")
+    default_packets_per_flow: int = camel("defaultPacketsPerFlow")
+    frames: list[SlowPathFrame]

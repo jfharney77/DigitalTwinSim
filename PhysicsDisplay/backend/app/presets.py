@@ -392,6 +392,29 @@ EXPLAINS = [
         ),
     ),
     Explain(
+        id="hdr-window",
+        title="HDR peak and window size",
+        equation="drive = min(HDR boost, ceiling ÷ (P_max × lit))",
+        inputs=["lit share of the screen", "backlight ceiling W", "HDR boost"],
+        explanation=L(
+            novice=(
+                "The backlight can only draw so much power. A small bright "
+                "patch can be driven very hard. A screen that is bright all "
+                "over cannot, so '1000 nits' is a promise about part of the "
+                "screen. The limit used here is this simulator's estimate, "
+                "not a figure from Dell."
+            ),
+            standard=(
+                "HDR drive is the class's boost until max watts × drive × lit "
+                "share reaches the backlight ceiling, then it falls as the "
+                "lit share grows. The ceiling is an estimate. With local "
+                "dimming off, HDR is held at the SDR level (the model's "
+                "choice)."
+            ),
+            expert="min(boost, P_ceil/(P_max·lit)); P_ceil est.; FALD off: boost≤1.",
+        ),
+    ),
+    Explain(
         id="wall-power",
         title="Wall power",
         equation="P_ac = (P_elec + P_bl + P_hub/η_hub) / η_psu",

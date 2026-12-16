@@ -39,6 +39,19 @@
   ]
  },
  {
+  "url": "https://iaeimagazine.org/magazine/2016/may2016/100-vs-80-choosing-the-right-ocpd-solution/",
+  "label": null,
+  "publisher": "IAEI Magazine",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "NEC 210.20(A): breaker rating at least non-continuous load plus 125% of continuous load (3 h or more); exception for 100%-rated assemblies (secondary)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://standards.ieee.org/ieee/1188/1800/",
   "label": null,
   "publisher": "standards.ieee.org",
@@ -110,6 +123,32 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000202926/poweredge-power-settings",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "hot spare leaves almost all load on the active PSUs; disable it to split load evenly"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/2733760/Dell-7cx5t.html?page=82",
+  "label": null,
+  "publisher": "Dell (manualslib mirror)",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "hot spare: the redundant PSU sleeps and the active PSU carries the full load"
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

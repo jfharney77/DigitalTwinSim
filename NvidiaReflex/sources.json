@@ -105,6 +105,22 @@
   ]
  },
  {
+  "url": "https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide/",
+  "label": "NVIDIA — How To Reduce Lag: A Guide To Better System Latency (October 2020: G-SYNC, V-SYNC and Reflex cap the frame rate)",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Raw HTML fetched with curl and read as text (by Seth Schneider, October 01, 2020)",
+   "With G-SYNC, V-SYNC on plus Reflex or Ultra Low Latency Mode 'will automatically cap the framerate below the refresh rate, preventing VSYNC backpressure'",
+   "'this method will result in slightly higher latency than just letting your FPS run uncapped with NVIDIA Reflex enabled'",
+   "No cap value or formula is given"
+  ],
+  "citedIn": [
+   "backend/app/ceiling.py"
+  ]
+ },
+ {
   "url": "https://www.nvidia.com/en-us/geforce/news/reflex-2-even-lower-latency-gameplay-with-frame-warp",
   "label": "NVIDIA — Reflex 2 with Frame Warp (January 2025: how Frame Warp works, THE FINALS and VALORANT figures, RTX 50 first, GPU-bound statement)",
   "publisher": "nvidia.com",

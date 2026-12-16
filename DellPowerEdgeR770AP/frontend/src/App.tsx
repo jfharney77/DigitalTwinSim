@@ -9,12 +9,19 @@ import { ServerView } from "./components/ServerView";
 import { PopulateControls } from "./components/PopulateControls";
 import { PopulateCounters } from "./components/PopulateCounters";
 import { BandwidthTable } from "./components/BandwidthTable";
+import { RooflineChart } from "./components/RooflineChart";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { EstimateRow, PopulateState, ServerAnatomy, TableRow } from "./types";
+import type {
+  EstimateRow,
+  PopulateState,
+  Roofline,
+  ServerAnatomy,
+  TableRow,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -87,6 +94,7 @@ export function App() {
   const [viz, setViz] = useState<Viz | null>(null);
   const [table, setTable] = useState<TableRow[]>([]);
   const [estimates, setEstimates] = useState<EstimateRow[]>([]);
+  const [roofline, setRoofline] = useState<Roofline | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
@@ -120,6 +128,7 @@ export function App() {
         setViz(po.viz ?? null);
         setTable(po.table ?? []);
         setEstimates(po.estimates ?? []);
+        setRoofline(po.roofline ?? null);
         setIntro({ title: po.introTitle, body: po.intro });
         if (!hashApplied.current) {
           hashApplied.current = true;
@@ -362,6 +371,7 @@ export function App() {
                 the full tour lives under Guided tour.
               </div>
             </div>
+            {roofline && <RooflineChart roofline={roofline} />}
             <BandwidthTable rows={table} estimates={estimates} />
           </div>
 

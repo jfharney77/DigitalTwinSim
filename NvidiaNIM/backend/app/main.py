@@ -17,12 +17,17 @@ from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     NoFitResponse,
+    ProbeRequest,
+    ProbeResponse,
     ScenarioInfo,
     StackAnatomy,
     StartupResponse,
     UseCase,
 )
 from .nofit import DEFAULT, HOST_C, SCENARIO, SCENARIO_ID, SCENARIOS, simulate_no_fit
+from .probe import SCENARIO as PROBE_SCENARIO
+from .probe import SCENARIO_ID as PROBE_ID
+from .probe import readout, run_probe
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -60,16 +65,34 @@ def no_fit_response() -> NoFitResponse:
     )
 
 
-@app.get("/api/startup", response_model=StartupResponse | NoFitResponse)
+def probe_response(body: ProbeRequest) -> ProbeResponse:
+    return ProbeResponse(
+        scenario=PROBE_SCENARIO,
+        trace=run_probe(body.failure_threshold, body.cache),
+        probe=readout(body.failure_threshold, body.cache),
+        context_fit=context_fit((HOST_B,)),
+        viz=VIZ,
+        intro_title=STARTUP_INTRO_TITLE,
+        intro=STARTUP_INTRO,
+    )
+
+
+@app.get(
+    "/api/startup",
+    response_model=StartupResponse | NoFitResponse | ProbeResponse,
+)
 def get_startup(
     level: int = Level, scenario: str = DEFAULT.id
-) -> StartupResponse | NoFitResponse:
+) -> StartupResponse | NoFitResponse | ProbeResponse:
     """The trace. With no ``scenario`` this is the happy path exactly as
-    before; ``?scenario=no-profile-fits`` serves the failure trace."""
+    before; ``?scenario=no-profile-fits`` and ``?scenario=probe-too-short`` serve
+    the failure traces."""
     if scenario == DEFAULT.id:
         return leveled(startup_response(), level)
     if scenario == SCENARIO_ID:
         return leveled(no_fit_response(), level)
+    if scenario == PROBE_ID:
+        return leveled(probe_response(ProbeRequest()), level)
     raise HTTPException(
         status_code=404,
         detail=f"unknown scenario {scenario!r}; see /api/scenarios",
@@ -78,8 +101,14 @@ def get_startup(
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
-    """The traces this twin can play: the happy path and its failure."""
-    return leveled_all(SCENARIOS, level)
+    """The traces this twin can play: the happy path and its failures."""
+    return leveled_all([*SCENARIOS, PROBE_SCENARIO], level)
+
+
+@app.post("/api/probe", response_model=ProbeResponse)
+def post_probe(body: ProbeRequest) -> ProbeResponse:
+    """The ``probe-too-short`` trace at another budget or cache."""
+    return leveled(probe_response(body), body.level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

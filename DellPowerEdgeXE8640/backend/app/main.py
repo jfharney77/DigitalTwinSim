@@ -36,7 +36,8 @@ def get_poweron(
     altitude: int = Query(0, ge=0, le=MAX_ALTITUDE_M),
 ) -> PowerOnResponse:
     """The trace. ``?scenario=pump-out`` adds a failed loop pump, then a
-    second; ``?altitude=`` (metres) moves the inlet limit."""
+    second; ``?altitude=`` (metres) moves the inlet limit and the volume of
+    air needed."""
     if scenario not in {s.id for s in SCENARIOS}:
         raise HTTPException(
             status_code=404,

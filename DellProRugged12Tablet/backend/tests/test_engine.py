@@ -18,11 +18,16 @@ from app.engine import (
     SKIN_C,
     STRETCHES,
     ambient_contrast,
+    as_held_angle,
     backlight_w,
+    face_irradiance,
+    floors_angle,
     heat_out_w,
     nits_for_readability,
+    release_angle,
     shell_temperature_c,
     simulate,
+    sun_angle,
 )
 from twinkit.testing import (
     TraceProfile,
@@ -180,3 +185,76 @@ def test_model_md_hand_computed_steady_state():
     assert abs(s.heat_in_w - 16.19) < 0.01
     assert abs(s.shell_c - 30.07) < 0.1
     assert abs(shell_temperature_c(16.19, 25.0, 15.0) - 30.07) < 0.1
+
+
+# --- turning the tablet out of the sun (TI-022) --------------------------------
+
+def test_release_angle_at_the_trace_irradiance_and_in_clear_sun():
+    assert 30 < release_angle(500) < 34
+    assert 63 < release_angle(1000) < 67
+    # both are the same face irradiance, reached from two different suns
+    assert math.isclose(
+        face_irradiance(release_angle(500), 500),
+        face_irradiance(release_angle(1000), 1000),
+        rel_tol=1e-9,
+    )
+
+
+@pytest.mark.parametrize("policy", POLICIES)
+@pytest.mark.parametrize("direct", [500, 1000])
+def test_at_the_release_angle_nothing_is_given_up(policy, direct):
+    s = sun_angle(release_angle(direct), policy, direct)
+    assert s["limit"] == "none" and not s["over_limit"]
+    assert s["cpu"] == 12.0 and s["nits"] == s["want"]
+    assert round(s["nits"]) == 1149
+    assert math.isclose(s["shell"], SKIN_C, abs_tol=1e-6)
+    assert sun_angle(release_angle(direct) - 0.01, policy, direct)["limit"] == "skin"
+
+
+@pytest.mark.parametrize("policy", POLICIES)
+def test_square_on_clear_sun_is_over_the_limit(policy):
+    s = sun_angle(0, policy, 1000)
+    assert s["over_limit"] and s["limit"] == "over-limit"
+    assert s["cpu"] == 8.0 and s["nits"] == 200.0
+    assert abs(s["shell"] - 53.6) < 0.05
+
+
+def test_floors_angle_is_where_the_floors_start_to_hold():
+    a = floors_angle(1000)
+    assert 40 < a < release_angle(1000)
+    assert not sun_angle(a, "screen-first", 1000)["over_limit"]
+    assert sun_angle(a - 0.01, "screen-first", 1000)["over_limit"]
+    assert floors_angle(500) == 0.0
+
+
+def test_cos_sixty_is_half_the_irradiance():
+    tilted = sun_angle(60, "screen-first", 1000)
+    flat = sun_angle(0, "screen-first", 500)
+    for key in ("solar", "cpu", "nits", "shell", "acr"):
+        assert math.isclose(tilted[key], flat[key], rel_tol=1e-9), key
+    assert math.isclose(as_held_angle(1000), 60.0)
+
+
+@pytest.mark.parametrize("policy", POLICIES)
+def test_the_as_held_angle_is_the_trace_sun_stretch(policy):
+    s = sun_angle(as_held_angle(1000), policy, 1000)
+    t = by_phase(policy, "sun")
+    assert math.isclose(s["cpu"], t.cpu_w, rel_tol=1e-9)
+    assert math.isclose(s["nits"], t.nits_given, rel_tol=1e-9)
+    assert math.isclose(s["shell"], t.shell_c, rel_tol=1e-9)
+
+
+@pytest.mark.parametrize("policy", POLICIES)
+def test_tilting_away_never_heats_the_shell(policy):
+    shells = [sun_angle(a, policy)["shell"] for a in range(81)]
+    assert all(b <= a + 1e-9 for a, b in zip(shells, shells[1:]))
+
+
+def test_sun_angle_refuses_nonsense():
+    with pytest.raises(ValueError):
+        sun_angle(91)
+    with pytest.raises(ValueError):
+        sun_angle(10, "brightest")
+    with pytest.raises(ValueError):
+        sun_angle(10, direct=-1)
+    assert release_angle(100) == 0.0 and as_held_angle(100) is None

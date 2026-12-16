@@ -68,6 +68,29 @@
       }
     },
     {
+      "hash": "#scenario=voucher-missing&phase=waiting",
+      "name": "scenario-voucher-missing",
+      "svg": true,
+      "visible": [
+        ".poweron-desc",
+        ".region-waiting",
+        ".scenario-compare",
+        ".scenario-select"
+      ],
+      "text": [
+        "Three serving, one still asking",
+        "NO OWNER YET",
+        "3 / 4",
+        "central actions",
+        "Rendezvous"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
       "hash": "#architecture",
       "name": "architecture",
       "svg": true,

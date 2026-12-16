@@ -11,6 +11,7 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, REPAIR_INTRO, REPAIR_INTRO_TITLE
 from .catalog import CATALOG
+from .encrypted_steps import SCENARIOS, intro as encrypted_intro
 from .engine import SHIP_ROUND_TRIP_DAYS, simulate
 from .fleet import build_fleet
 from .leveling import leveled, leveled_all
@@ -21,6 +22,7 @@ from .models import (
     LaptopAnatomy,
     ModelsResponse,
     RepairResponse,
+    ScenarioInfo,
     UseCase,
 )
 from .models_catalog import DEFAULT_MODEL, PLUS_MODEL, config_by_id
@@ -46,17 +48,21 @@ def get_repair(
     level: int = Level,
     model: str = DEFAULT_MODEL,
     config: str | None = None,
+    scenario: str | None = None,
 ) -> RepairResponse:
     """The repair trace. With no parameters, the Pro 14 Premium's; with
     ``model=pb14250&config=<id>``, the same ten steps on that Pro 14 Plus
-    card (ids from ``/api/models``)."""
+    card (ids from ``/api/models``). ``scenario=<id>`` (ids from
+    ``/api/scenarios``) plays the Premium's repair on an encrypted drive."""
     try:
-        trace = simulate(model, config)
+        trace = simulate(model, config, scenario)
     except KeyError as e:
         raise HTTPException(status_code=404, detail=str(e.args[0])) from None
     title, intro = REPAIR_INTRO_TITLE, REPAIR_INTRO
     if model == PLUS_MODEL:
         title, intro = plus_intro(config_by_id(config))
+    elif scenario is not None:
+        title, intro = encrypted_intro(scenario)
     return leveled(
         RepairResponse(
             trace=trace,
@@ -67,6 +73,12 @@ def get_repair(
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The encrypted-drive stories ``/api/repair`` can play."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/models", response_model=ModelsResponse)

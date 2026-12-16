@@ -161,7 +161,7 @@ class SimState(CamelModel):
     served_write_kiops: float
     served_kiops: float
     throughput_mbps: float
-    latency_ms: float
+    latency_ms: float          # read and write latency, mixed by read share
     # The disk-side ledger — the IOPS-balance identity asserted in tests:
     # backend_disk_kiops == reads×read_cost + writes×write_penalty.
     backend_disk_kiops: float
@@ -209,7 +209,15 @@ class SimState(CamelModel):
     cache_warm_pct: float = 0.0
     cache_promote_mbps: float = 0.0
     cache_read_kiops: float = 0.0
+    # Read and write latency (TI-141); None while the array is offline.
+    # With two controllers a write is acknowledged from mirrored cache
+    # ("write-back") until that cache fills; with one, every write waits for
+    # the drives ("write-through"). ``cache_dirty_pct`` is how full of
+    # not-yet-written data the write cache is.
     read_latency_ms: float | None = None
+    write_latency_ms: float | None = None
+    write_cache_mode: Literal["write-back", "write-through"] | None = None
+    cache_dirty_pct: float = 0.0
 
 
 class LogEntry(CamelModel):

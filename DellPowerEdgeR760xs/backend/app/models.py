@@ -108,6 +108,11 @@ class Change(CamelModel):
     label: str
     build: BuildRequest
     limit_c: int | None
+    cage_swap: bool                # the change replaces the drive cage
+    bays_before: int               # drive bays before and after (equal unless a cage swap)
+    bays_after: int
+    loses_three_five: bool         # the build had 3.5-inch bays and would have none
+    cost: str                      # what a cage swap gives up, written out; "" otherwise
 
 
 class RoomVerdict(CamelModel):
@@ -127,8 +132,10 @@ class RoomVerdict(CamelModel):
     fan_cap_pct: int
     heat_sink: str
     changes: list[Change]
-    best_change: str               # the change that raises the limit most; "" if none does
+    best_change: str               # the twin's pick: highest limit, least given up; "" if none
     best_change_c: int | None
+    best_change_cost: str          # the pick's cost when it is a cage swap; "" otherwise
+    drives_only_fix_c: int | None  # higher limit reachable only by removing every drive bay
 
 
 class RoomState(CamelModel):

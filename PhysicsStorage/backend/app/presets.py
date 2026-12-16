@@ -106,6 +106,14 @@ WORKLOAD_PRESETS = [
     WorkloadPreset(id="analytics", name="Analytics scan", workload=ANALYTICS),
 ]
 
+# TI-142: a database's commit log. One write at a time, each waiting for the
+# one before it. Not a button preset: it belongs to one guided scenario.
+COMMIT_LOG = Workload(
+    iops_demand_k=0, block_kb=8, read_pct=0, sequential_pct=100,
+    working_set_fit_pct=70, ingest_tb_day=1, reduction_ratio=3,
+    outstanding=1,
+)
+
 # --- Guided scenarios ------------------------------------------------------
 
 GUIDED_SCENARIOS = [
@@ -631,6 +639,61 @@ GUIDED_SCENARIOS = [
             flash=FlashSettings(),
         ),
     ),
+    GuidedScenario(
+        id="one-thread-commit-log",
+        title="One thread, one commit log",
+        narration=[
+            L(
+                novice=(
+                    "A database writes every change to a log and waits until "
+                    "the array says it is safe before writing the next one. "
+                    "So there is only ever one request in flight, and the "
+                    "database gets as many commits per second as one second "
+                    "divided by the wait for each. Here the second array is "
+                    "100 km away and each write waits for it: about 1.06 "
+                    "milliseconds, so about 940 commits a second, on an array "
+                    "that could do millions. Set the distance to 0 and it is "
+                    "about 15,300. At hour 24 the database is allowed 64 "
+                    "requests in flight at once and gets about 64 times the "
+                    "work. At hour 48 the array is made twice as big, and "
+                    "nothing happens: the array was not what the database "
+                    "was waiting for."
+                ),
+                standard=(
+                    "A closed-loop workload, all writes, on PowerMax with "
+                    "sync SRDF at 100 km. Demand is not a dial here: "
+                    "throughput solves X = N / R(X), with R the engine's own "
+                    "latency. At N = 1, R is 0.065 ms of service plus 1.0 ms "
+                    "of round trip, so X is about 940 a second (about 15,300 "
+                    "at 0 km). Hour 24 sets N = 64 and X rises about 64 "
+                    "times at the same latency. Hour 48 adds four node "
+                    "pairs, doubling the ceiling, and X does not move. Only "
+                    "N, or the latency, moves it. The model charges one "
+                    "fibre round trip per write, which is an assumption, and "
+                    "the 0.005 ms/km and service times are the app's own."
+                ),
+                expert=(
+                    "N = 1, 100% write, SRDF/S 100 km: X = 1/(0.065 + 1.0 ms) "
+                    "≈ 940/s. N = 64 @24 h scales X ×64; units 4 → 8 @48 h "
+                    "is a no-op (ρ < 2%). One round trip per write assumed."
+                ),
+            ),
+        ],
+        question=(
+            "Which of the two changes, 64 requests in flight or twice the "
+            "array, moved the commit rate, and why?"
+        ),
+        scenario=Scenario(
+            config=POWERMAX_4.model_copy(update={"srdf": "sync", "distance_km": 100}),
+            workload=COMMIT_LOG,
+            duration_h=72,
+            events=[
+                SimEvent(at_h=24, action="set-workload",
+                         workload=COMMIT_LOG.model_copy(update={"outstanding": 64})),
+                SimEvent(at_h=48, action="add-nodes", value=4),
+            ],
+        ),
+    ),
 ]
 
 # --- Explain-mode entries --------------------------------------------------
@@ -666,6 +729,47 @@ EXPLAINS = [
                 "service/(1−min(ρ,0.98)); p99 ≈ ×3. Products move "
                 "capacity; the curve is universal (see PhysicsFabric's "
                 "links). Drawn under the map; the dot is (demand, mean)."
+            ),
+        ),
+    ),
+    Explain(
+        id="closed-loop",
+        title="Requests in flight set the throughput",
+        equation="N = X × R(X),  so X = N / R(X);  with nothing added, X = N·C / (C·s + N)",
+        inputs=["outstanding N", "latency R", "throughput X", "ceiling C"],
+        explanation=L(
+            novice=(
+                "Many programs send a request, wait for the answer, and only "
+                "then send the next. If each answer takes one millisecond, "
+                "such a program gets a thousand answers a second, however "
+                "large the array is. To get more it has to keep more "
+                "requests waiting at once, or each wait has to get shorter. "
+                "This is Little's law: the number in flight equals the rate "
+                "times the time each one takes. Distance makes each wait "
+                "longer, so a copy in another city slows a program like "
+                "this even when the array is almost idle. The model counts "
+                "one trip there and back for each write; a real link can "
+                "need two."
+            ),
+            standard=(
+                "Little's law, N = X·R. A closed-loop application holds N "
+                "requests outstanding, so throughput is the root of "
+                "X = N / R(X) with R this app's own latency curve, not "
+                "clamped, so X stays below the ceiling C. While N is small "
+                "against C × service, X is N over the idle latency and array "
+                "IOPS are irrelevant; as N grows X approaches C and latency "
+                "grows as N / C. Sync replication adds its round trip to R. "
+                "The model charges one round trip per write. That is an "
+                "assumption: a plain Fibre Channel SCSI write takes two, one "
+                "for transfer-ready and one for data and status, and Dell's "
+                "SiRT feature removes the first on SRDF/S. Whether a current "
+                "PowerMax does so by default was not confirmed."
+            ),
+            expert=(
+                "X = N/R(X); M/M/1 with no added delay gives NC/(Cs + N), "
+                "else bisection. R unclamped. SRDF/S charged at 1 RTT per "
+                "write (assumes SiRT-like single round trip; plain FC SCSI "
+                "is 2)."
             ),
         ),
     ),

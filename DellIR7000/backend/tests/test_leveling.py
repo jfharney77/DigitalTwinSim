@@ -23,11 +23,14 @@ from app.leveling import (
     variant_for,
 )
 from app.models import ThermalResponse
+from app.scenarios import ORDERS, branch_leak
 
 # Registration happens at import time, but the engine builds its states in
 # the function body, so the trace has to be constructed once before the
 # registry is complete.
 simulate()
+for _order in ORDERS:
+    branch_leak(_order)
 
 
 def test_levels_are_one_to_five():

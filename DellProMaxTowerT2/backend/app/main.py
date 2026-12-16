@@ -6,15 +6,18 @@ from __future__ import annotations
 
 from typing import Literal
 
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 from twinkit.turbo import TurboResponse
 
 from .anatomy import ANATOMY, BUDGET_INTRO, BUDGET_INTRO_TITLE
 from .catalog import CATALOG
+from .energy import DEFAULT_CPU, DEFAULT_GPU, energy_response
 from .engine import fit_matrix, simulate
 from .leveling import leveled, leveled_all
-from .models import BudgetResponse, CatalogCategory, TowerAnatomy, UseCase
+from .models import BudgetResponse, CatalogCategory, EnergyResponse, TowerAnatomy, UseCase
 from .tour import TOUR_RESPONSE
 from .turbo import turbo_response
 from .viz import VIZ
@@ -43,6 +46,25 @@ def get_budget(level: int = Level) -> BudgetResponse:
         ),
         level,
     )
+
+
+@app.get("/api/energy", response_model=EnergyResponse)
+def get_energy(
+    cpu: Literal["ultra5-245", "ultra9-285", "ultra9-285k"] = DEFAULT_CPU,
+    gpu: Literal[
+        "rtx-a1000", "rtx-pro-2000", "rtx-pro-4000",
+        "rtx-pro-4500", "rtx-pro-5000", "rtx-pro-6000",
+    ] = DEFAULT_GPU,
+    idle_hours: float = Query(6, ge=0, le=24, alias="idleHours"),
+    load_hours: float = Query(2, ge=0, le=24, alias="loadHours"),
+    days: int = Query(250, ge=0, le=366),
+    level: int = Level,
+) -> EnergyResponse:
+    """What spare supply headroom costs (TI-017). Additive; the trace does not
+    use it."""
+    if idle_hours + load_hours > 24:
+        raise HTTPException(status_code=422, detail="idle and load hours add to more than 24")
+    return leveled(energy_response(cpu, gpu, idle_hours, load_hours, days), level)
 
 
 @app.get("/api/turbo", response_model=TurboResponse)

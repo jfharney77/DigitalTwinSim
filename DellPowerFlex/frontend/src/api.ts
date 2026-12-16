@@ -6,6 +6,7 @@ import type {
   ClusterAnatomy,
   ClusterResponse,
   ProtectionResponse,
+  Scenario,
   UseCase,
 } from "./types";
 
@@ -24,8 +25,15 @@ export async function fetchAnatomy(): Promise<ClusterAnatomy> {
   return r.json();
 }
 
-export async function fetchCluster(): Promise<ClusterResponse> {
-  const r = await apiFetch(url("/cluster"));
+export const HAPPY_SCENARIO = "node-loss";
+
+export async function fetchCluster(scenario: string, fill: string): Promise<ClusterResponse> {
+  // The default trace is asked for exactly as before scenarios existed.
+  const extra =
+    scenario === HAPPY_SCENARIO
+      ? ""
+      : `&scenario=${encodeURIComponent(scenario)}&fill=${fill}`;
+  const r = await apiFetch(url("/cluster") + extra);
   if (!r.ok) throw new Error(`cluster ${r.status}`);
   return r.json();
 }
@@ -52,5 +60,11 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchProtection(nodes: number): Promise<ProtectionResponse> {
   const r = await apiFetch(`${BASE}/protection?nodes=${nodes}`);
   if (!r.ok) throw new Error(`protection ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<Scenario[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }

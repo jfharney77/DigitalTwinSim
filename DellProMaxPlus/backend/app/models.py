@@ -21,8 +21,9 @@ That is why the subject is the *discrete NPU*, not the laptop around it.
 The Dell Pro Max 16 Plus is the first mobile workstation with an
 enterprise-grade discrete Neural Processing Unit: a Qualcomm AI 100 PC
 Inference Card carrying two AI-100 NPUs, 32 AI cores, and 64 GB of
-dedicated on-card AI memory — enough to hold a model of roughly 120 billion
-parameters resident, at FP16, with no network connection at all.
+dedicated on-card AI memory — enough to hold a 109-billion-parameter model
+resident, its weights stored at about four bits and computed at FP16, with no
+network connection at all (the arithmetic is in ``fit.py``).
 
 ``link_gbps`` is on every state and is nonzero during exactly one phase.
 That is enforced in ``tests/test_engine.py`` and is the twin's whole point.
@@ -250,4 +251,31 @@ class ContextResponse(CamelModel):
     reserve_gb: float
     modes: list[ContextMode]
     cases: list[ContextCase]
+    sources: list[SourceLink]
+
+
+# TI-015: size per weight against the card's memory (app/fit.py).
+class FitRow(CamelModel):
+    bits: float
+    label: str
+    gb_109: float = Field(alias="gb109")
+    fits_109: bool = Field(alias="fits109")
+    gb_120: float = Field(alias="gb120")
+    fits_120: bool = Field(alias="fits120")
+    # Largest model, billions of parameters, that leaves the reserve and cache.
+    largest_billion: float
+    used: bool
+
+
+class FitResponse(CamelModel):
+    title: str
+    intro: str
+    verdict: str
+    notes: str
+    card_gb: int
+    reserve_gb: float
+    cache_tokens: int
+    cache_gb: float
+    bits_used: float
+    rows: list[FitRow]
     sources: list[SourceLink]

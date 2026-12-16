@@ -29,6 +29,25 @@ Pages: the trace (`#build=<id>&phase=<name>` or `&step=N`), `#anatomy`,
   double-width, 12 single-width A2.
 - Only the 120 V build draws more than one supply's rating.
 
+## The exchange, timed
+
+`GET /api/exchange?build=<id>&gb=10` times one gradient exchange of `gb` per
+card (`backend/app/exchange.py`), drawn on the "Cards exchange results" step.
+
+- Ring in slot order: 2 (N-1)/N x S / slowest hop. With four cards it is
+  0.24 s with or without the bridges.
+- Pair first, then across: S / bridge + 0.5 x S / PCIe for four cards, 0.11 s
+  bridged and 0.24 s not.
+- Two cards make one hop: 0.033 s bridged, 0.16 s not.
+- Twelve A2 (PCIe Gen4 x8, no bridge): ring only, 1.16 s.
+
+Ceilings, not measurements: no latency or protocol cost, a hop between
+processors at the PCIe rate with no contention, and 10 GB illustrative. The
+bridge rate (600 GB/s total, so 300 each way) is from the H100 PCIe product
+brief's table, read from a reseller's mirror; its overview prints 900 GB/s.
+PCIe rates are computed from generation and lane count. The flat ring is the
+comparison case: NCCL may already order the hops better.
+
 ## Sourced
 
 Read on 2026-12-11 through a fetch tool that summarises pages (see

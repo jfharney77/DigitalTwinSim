@@ -94,6 +94,32 @@ export function UseCasePage() {
             ))}
           </div>
         )}
+        {uc && uc.nodeTable.length > 0 && (
+          <div className="an-card uc-build">
+            <h3>What each usable terabyte costs, by F910 pool size</h3>
+            <table className="node-table">
+              <thead>
+                <tr>
+                  <th scope="col">F910 nodes</th>
+                  <th scope="col">Raw</th>
+                  <th scope="col">Usable, upper bound</th>
+                  <th scope="col">Raw per usable TB</th>
+                </tr>
+              </thead>
+              <tbody>
+                {uc.nodeTable.map((r) => (
+                  <tr key={r.nodes}>
+                    <td className="uc-qty">{r.nodes}</td>
+                    <td>{r.rawTb} TB</td>
+                    <td>{r.usableTb} TB</td>
+                    <td>{r.rawPerUsable.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mini">{uc.nodeTableNote}</p>
+          </div>
+        )}
         {uc && rows.length > 0 && (
           <div className="an-card uc-build">
             <h3>Build sheet</h3>

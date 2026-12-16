@@ -10,6 +10,8 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY, POLICY_INTRO, POLICY_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import SEAMS, simulate
+from .history import HistoryResponse
+from .history import answer as history_answer
 from .leveling import L, leveled, leveled_all
 from .models import CatalogCategory, PlatformAnatomy, PolicyResponse, UseCase
 from .tour import TOUR_RESPONSE
@@ -107,6 +109,12 @@ WINDOW_NOTE = L(
         "assumption: no job starts inside the window."
     ),
 )
+
+
+@app.get("/api/history", response_model=HistoryResponse)
+def get_history(level: int = Level) -> HistoryResponse:
+    """TI-087, opt-in: how deep the history is on each day after the retention edit."""
+    return leveled(history_answer(), level)
 
 
 @app.get("/api/update-window", response_model=UpdateWindowResponse)

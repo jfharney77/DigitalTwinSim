@@ -257,3 +257,58 @@ class FactoryRequest(CamelModel):
     retest_pct: float = Field(default=10, ge=0, le=50)
     arrivals: Literal["random", "scheduled"] = "random"
     level: int = Field(default=3, ge=1, le=5)
+
+
+# --- failure scenario: a link that did not survive transit (TI-081) ----------
+# Separate models, so the default ``/api/delivery`` answer is unchanged.
+
+ScenarioPhase = Literal[
+    "order", "integrate", "burnin", "ship", "position", "power", "coolant",
+    "uplinks",
+    "verify-fails",  # one rack's recheck fails; that rack is held
+    "two-online",    # the other two racks go live on the nominal clock
+    "reseat",        # in-rack work on site
+    "reverify",      # the held rack is rechecked
+    "online",
+]
+
+
+class ScenarioState(DeliveryState):
+    phase: ScenarioPhase
+    # Racks held back from production.
+    held_racks: list[RackId] = Field(default_factory=list)
+    # Connections currently failing the comparison with the factory record.
+    failed_connections: list[str] = Field(default_factory=list)
+    # Connections unmade and made again at the customer's site so far.
+    remade_connections: list[str] = Field(default_factory=list)
+
+
+class ScenarioClock(CamelModel):
+    """Site hours for the held rack, from delivery to live, one way of
+    finding the fault."""
+
+    id: str
+    label: str
+    what_if: bool
+    links_tested: int = Field(ge=0)
+    search_hours: float = Field(ge=0)
+    site_hours: float = Field(ge=0)
+    hours_over_claim: float
+
+
+class ScenarioResponse(CamelModel):
+    scenario: str
+    trace: list[ScenarioState]
+    viz: Viz | None = None
+    intro_title: str = ""
+    intro: str = ""
+    failed_link_label: str = ""
+    claim_hours: float = 0
+    clocks: list[ScenarioClock] = Field(default_factory=list)
+    clock_note: str = ""
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str

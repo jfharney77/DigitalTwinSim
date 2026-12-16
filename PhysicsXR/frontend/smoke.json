@@ -199,6 +199,27 @@
         "times": 1
       }
     },
-    {"hash": "#run=1.TVLBihsxDP2Xd60XnGRTprqm10AhCzmUHrS2JmvWYw-2PLsh5N_LTGZLb9KT3nvwpBtcTn24gG5g5yTWn7m9RjkHLyBrVvAU0uUL3D7AWkHoS04KAze2Fz-eQVu7N_BhGCqoM_AlTPJyHQWEWj1WpC4ql7Eds5cIAu8sDEI-cPFn0MZagzxqcLNJ7UcYjJG1z2UA4bN01s6EsbYDj-yCXs-gbmbNUG5JQRuDIr4lz8ldQdh8mylVc-GLHMUHBkF2FQb6JmXgeFijQFVOnovH3cC3whpyOoF-zAaSplByGmT2uIGjBm1ejktavlUFYcheCqvAoA9RpRxz0re6rIQURQ-gXWcwhdeHOAgpJ5n9ZJKkFfR7Psg6q6JPCw8GrCfQ9nlR8vIJSi1GgyouJ1-_2oljE9B-a_CRy3vM7B-j-x-DDy7DSbkoSEuT_1fWL_jlFPTdLodd6m5vMMiw1Hv7L8al39j7_S8&t=63", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "t+63s · running · 449 W wall · 38 °C outside"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
+    {"hash": "#run=1.TVLBihsxDP2Xd60XnGRTprqm10AhCzmUHrS2JmvWYw-2PLsh5N_LTGZLb9KT3nvwpBtcTn24gG5g5yTWn7m9RjkHLyBrVvAU0uUL3D7AWkHoS04KAze2Fz-eQVu7N_BhGCqoM_AlTPJyHQWEWj1WpC4ql7Eds5cIAu8sDEI-cPFn0MZagzxqcLNJ7UcYjJG1z2UA4bN01s6EsbYDj-yCXs-gbmbNUG5JQRuDIr4lz8ldQdh8mylVc-GLHMUHBkF2FQb6JmXgeFijQFVOnovH3cC3whpyOoF-zAaSplByGmT2uIGjBm1ejktavlUFYcheCqvAoA9RpRxz0re6rIQURQ-gXWcwhdeHOAgpJ5n9ZJKkFfR7Psg6q6JPCw8GrCfQ9nlR8vIJSi1GgyouJ1-_2oljE9B-a_CRy3vM7B-j-x-DDy7DSbkoSEuT_1fWL_jlFPTdLodd6m5vMMiw1Hv7L8al39j7_S8&t=63", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "t+63s · running · 449 W wall · 38 °C outside"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}},
+    {
+      "hash": "#scenario=long-cable",
+      "name": "scenario-long-cable",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active:text-is('The long cable')",
+        ".battery-strip svg .battery-band",
+        ".dc-readout"
+      ],
+      "text": [
+        "supply stops 40 V",
+        "disconnect opens 42 V",
+        "Stranded at this load: 6.1% of the battery"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    }
   ]
 }

@@ -220,6 +220,37 @@ class WeatherResponse(CamelModel):
     day: list[WeatherHour]
 
 
+class ColdStartPoint(CamelModel):
+    """One instant of the preheat with a leak (app/coldstart.py)."""
+
+    seconds: float
+    temperature_c: float
+    leak_watts: float  # leaving the warmed mass for the shell
+    stored_joules: float
+    leaked_joules: float
+    supplied_joules: float  # heater plus standby
+
+
+class ColdStartResponse(CamelModel):
+    """``GET /api/coldstart``: the preheat with a leak to the shell. Every
+    figure in it is this twin's estimate."""
+
+    leak_w_per_k: float
+    ambient_c: float
+    heater_watts: int
+    power_watts: int  # heater plus standby
+    threshold_c: float
+    heat_capacity_j_per_k: float
+    verdict: Literal["lossless", "reaches", "never"]
+    preheat_seconds: int | None  # None when the threshold is never reached
+    lossless_seconds: int
+    limit_leak_w_per_k: float | None  # at and above this it never ends
+    settle_c: float | None  # where the curve levels off; None with no leak
+    curve: list[ColdStartPoint]
+    verdict_text: str
+    note: str
+
+
 class PowerOnResponse(CamelModel):
     trace: list[PowerOnState]
     # Optional drawing declarations (twinkit.viz): which trace fields the

@@ -285,6 +285,29 @@ BUDGET_INTRO = L(
     ),
 )
 
+# The same page with the manual's 260 W unit selected.
+BUDGET_INTRO_TITLE_SMALL = L(
+    novice="On the smaller supply, the 260 watts is the limit you meet first",
+    standard="On the 260 W unit the label does bind: the supply's total is the first ceiling",
+    expert="FCS1250 on 260 W: total binds first",
+)
+
+BUDGET_INTRO_SMALL = L(
+    novice=(
+        "The same computer with the smaller 260 watt supply. Take away 70 watts for the graphics card and "
+        "a guessed 90 for everything else, and the processor is left with 100, less than its everyday "
+        "rating. The sprint at the start of a job is what you lose. This supply was not on the US "
+        "configurator."
+    ),
+    standard=(
+        "The same build on the manual's 260 W Bronze unit, which is not on the US configurator. 260 less "
+        "70 W for the card and 90 W for everything else leaves the processor 100 W, at the burst and "
+        "hours later, on either rail feed. The 90 W is an estimate and sets that figure directly; the "
+        "table below shows 70 and 110 W too."
+    ),
+    expert="260 - 70 - 90 = 100 W CPU. Turbo goes; 65 W base parts survive. 90 W is an estimate.",
+)
+
 
 # --- Flow paths -------------------------------------------------------------
 _R = {r.id: r for r in ANATOMY.regions}

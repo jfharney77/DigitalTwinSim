@@ -201,3 +201,20 @@ export interface CapacityResponse {
   limits: CapacityLimit[];
   sources: SourceLink[];
 }
+
+// A what-if beside the refused step: a path that climbs out of an allowed
+// folder (backend/app/engine.py, traversal_attempt).
+export interface TraversalAttempt {
+  title: string;
+  explanation: string;
+  tool: string;
+  requested: string;
+  resolved: string;
+  rule: string;
+  textPrefixWouldAllow: boolean;
+  decision: Decision;
+  executed: boolean;
+  outsidePolicyIfForced: number;
+  note: string;
+  sources: SourceLink[];
+}

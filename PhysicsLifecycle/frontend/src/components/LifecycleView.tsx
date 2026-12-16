@@ -64,7 +64,7 @@ function ledgerSentence(blocks: LedgerBlock[], s: SimState): string {
   const devices = blocks.filter((b) => b.kind === "device").length;
   const parts = blocks.filter((b) => b.kind === "part").length;
   return (
-    `total ${s.totalCarbonKg.toFixed(1)} kgCO2e over ${s.usefulYears.toFixed(1)} useful years, ` +
+    `one possible outcome: total ${s.totalCarbonKg.toFixed(1)} kgCO2e over ${s.usefulYears.toFixed(1)} useful years, ` +
     `${s.carbonPerUsefulYear.toFixed(1)} kg per useful-year: ` +
     `${devices} ${devices === 1 ? "device" : "devices"}, ` +
     `${parts} replacement ${parts === 1 ? "part" : "parts"}, ` +
@@ -242,7 +242,7 @@ function Ledger({
       ))}
       <text className="ledger-caption" x={left} y={y + r.h - 0.5} fill={INK} fontSize={1.3}>
         {ledgerCaption(state)}
-        <tspan fill={INK_SOFT}> · estimate</tspan>
+        <tspan fill={INK_SOFT}> · one outcome, estimate</tspan>
       </text>
     </g>
   );

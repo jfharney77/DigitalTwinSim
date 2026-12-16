@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchFabric, fetchTour } from "./api";
+import {
+  DEFAULT_SCENARIO,
+  fetchAnatomy,
+  fetchFabric,
+  fetchScenarios,
+  fetchTour,
+} from "./api";
+import { FailurePanel } from "./components/FailurePanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -12,7 +19,13 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { Arithmetic, FabricAnatomy, FabricState, } from "./types";
+import type {
+  Arithmetic,
+  BuildChoice,
+  FabricAnatomy,
+  FabricState,
+  ScenarioInfo,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -42,16 +55,31 @@ function tourStepFromHash(): string | null {
   return m ? m[1] : null;
 }
 
-// #step=N / #phase=<name> deep-links start playback at a chosen step; both
-// fall through pageFromHash() and land on the default page.
+// The trace page's hash is a small key=value list:
+//   #step=N · #phase=<name> · #scenario=<id> · #scenario=<id>&phase=<name>
+// All of them fall through pageFromHash() and land on the default page.
+function hashParams(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of window.location.hash.replace(/^#/, "").split("&")) {
+    const m = part.match(/^(step|phase|scenario)=([a-z0-9_-]+)$/i);
+    if (m) out[m[1]] = m[2];
+  }
+  return out;
+}
+
+const SCENARIO_IDS = [DEFAULT_SCENARIO, "vlti-down", "split-brain"];
+
+function scenarioFromHash(): string {
+  const s = hashParams().scenario;
+  return s && SCENARIO_IDS.includes(s) ? s : DEFAULT_SCENARIO;
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
+  const { step, phase } = hashParams();
+  if (step && /^\d+$/.test(step)) return Math.min(Number(step), states.length - 1);
   if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
+    const i = states.findIndex((s) => s.phase === phase);
     return i >= 0 ? i : null;
   }
   return null;
@@ -60,6 +88,9 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 export function App() {
   // Deep-linkable pages: /#anatomy, /#components, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
+  const [scenario, setScenario] = useState<string>(scenarioFromHash);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
@@ -68,7 +99,12 @@ export function App() {
     const onPage = want
       ? h.startsWith(`#${want}`)
       : !/^#(anatomy|components|usecases|tour)/.test(h);
-    if (!onPage) window.location.hash = want;
+    if (!onPage) {
+      window.location.hash =
+        page === "fabric" && scenarioRef.current !== DEFAULT_SCENARIO
+          ? `scenario=${scenarioRef.current}`
+          : want;
+    }
     document.body.classList.add("dell-body");
   }, [page]);
 
@@ -88,12 +124,19 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [failure, setFailure] = useState<{
+    info: ScenarioInfo;
+    builds: BuildChoice[];
+  } | null>(null);
+  // The tour narrates the upgrade trace, whatever the trace page is showing.
+  const liveScenario = page === "tour" ? DEFAULT_SCENARIO : scenario;
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
-  // Apply the #step=/#phase= deep-link only on the first load — a
-  // reading-level refetch must not yank the cursor back.
-  const hashApplied = useRef(false);
+  // Apply the #step=/#phase= deep-link once per scenario: a reading-level
+  // refetch must not yank the cursor back, but a new scenario is a new trace.
+  const appliedFor = useRef<string | null>(null);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<FabricState[]>([]);
@@ -110,21 +153,47 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchFabric()])
+    let stale = false;
+    Promise.all([fetchAnatomy(), fetchFabric(liveScenario)])
       .then(([an, po]) => {
+        if (stale) return;
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
         setArithmetic(po.arithmetic);
         setIntro({ title: po.introTitle, body: po.intro });
-        if (!hashApplied.current) {
-          hashApplied.current = true;
-          const s = initialStepFromHash(po.trace);
-          if (s !== null) setCursor(s);
+        setFailure(po.scenario ? { info: po.scenario, builds: po.builds ?? [] } : null);
+        if (appliedFor.current !== liveScenario) {
+          // The first load, or a different trace: stop and place the cursor.
+          stop();
+          setCursor(initialStepFromHash(po.trace) ?? 0);
+          appliedFor.current = liveScenario;
         }
       })
       .catch((e) => setError(String(e)));
+    return () => {
+      stale = true;
+    };
+  }, [level, liveScenario, stop]);
+
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch(() => setScenarios([])); // no picker; the upgrade still plays
   }, [level]);
+
+  // The picker: a new scenario is a new trace from its first step.
+  const chooseScenario = useCallback((id: string) => {
+    window.history.replaceState(
+      null,
+      "",
+      id === DEFAULT_SCENARIO
+        ? window.location.pathname + window.location.search
+        : `#scenario=${id}`,
+    );
+    appliedFor.current = null;
+    setScenario(id);
+  }, []);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled prose).
@@ -180,7 +249,16 @@ export function App() {
   // hash without remounting the app.
   useEffect(() => {
     const onHash = () => {
-      setPage(pageFromHash());
+      const nextPage = pageFromHash();
+      setPage(nextPage);
+      if (nextPage !== "fabric") return;
+      const next = scenarioFromHash();
+      if (next !== scenarioRef.current) {
+        // A different trace: the fetch effect places the cursor.
+        appliedFor.current = null;
+        setScenario(next);
+        return;
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -342,6 +420,13 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {failure && (
+                <FailurePanel
+                  scenario={failure.info}
+                  builds={failure.builds}
+                  onScenario={chooseScenario}
+                />
+              )}
               <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
               <TraceViz
                 viz={viz}
@@ -353,15 +438,16 @@ export function App() {
                 }}
               />
               <div className="mini an-hint">
+                {failure && "A struck-through link has failed. "}
                 Highlighted blocks are the parts doing work at this step.
                 Green cables run to a leaf that is forwarding; a dashed cable
                 runs to a leaf that is away or holding its ports down. The two
                 dots on each bond are its member links (left to leaf A, right
                 to leaf B), hollow when that leaf is not forwarding; the ring
-                on a leaf is the delay-restore wait. Watch
-                two lines in the telemetry together: bonds down, which stays
-                at zero while a single switch would lose all 48 servers, and
-                capacity, which drops to 50% for as long as one leaf is out.
+                on a leaf is the delay-restore wait.{" "}
+                {failure
+                  ? "Read capacity together with leaves claiming primary: 50% with one primary is the safe state, 100% with two is the broken one."
+                  : "Watch two lines in the telemetry together: bonds down, which stays at zero while a single switch would lose all 48 servers, and capacity, which drops to 50% for as long as one leaf is out."}{" "}
                 Click a block to pin what it is; the full map lives under
                 Inside the rack.
               </div>
@@ -369,6 +455,18 @@ export function App() {
           </div>
 
           <aside className="controls">
+            {scenarios.length > 1 && (
+              <label className="field">
+                Scenario
+                <select value={scenario} onChange={(e) => chooseScenario(e.target.value)}>
+                  {scenarios.map((sc) => (
+                    <option key={sc.id} value={sc.id}>
+                      {sc.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <FabricControls
               speed={speed}
               running={running}
@@ -379,12 +477,18 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              note={
+                failure
+                  ? "The trace is fixed and computed by the backend; Run only plays it back. Step walks one event at a time. Every time shown is illustrative apart from the 30 s heartbeat and the 90 s delay-restore."
+                  : undefined
+              }
             />
             <FabricCounters
               state={state}
               arithmetic={arithmetic}
               stepIndex={cursor}
               stepCount={trace.length}
+              failure={failure !== null}
             />
             {selectedRegion && (
               <section className="an-panel">

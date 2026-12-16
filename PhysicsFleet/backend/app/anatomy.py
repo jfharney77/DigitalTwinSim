@@ -69,7 +69,7 @@ def _regions() -> list[MapRegion]:
                 "The servers. Colored by health: deterministic wear "
                 "faults arrive every 3,000 node-days, and whether one "
                 "is a 2-minute failover or a 4-hour outage is decided "
-                "entirely by the N+1 headroom above."
+                "by the N+1 headroom at the site it strikes."
             ),
         ),
         MapRegion(

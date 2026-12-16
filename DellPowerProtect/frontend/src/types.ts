@@ -114,11 +114,36 @@ export interface CleaningFields {
   alerts: string[];
 }
 
-// One playable step of either trace: the ledger fields are present only in
-// the cleaning scenario.
+// The encrypted-backups scenario; see backend/app/encrypted.py.
+export type EncryptedPhase = "attack" | "night" | "full" | "held";
+
+export interface EncryptedFields {
+  capacityTb: number;
+  freeTb: number;
+  night: number;
+  lockedTb: number;
+  encryptedTb: number;
+  newTb: number;
+  ratio: number;
+  fillsOnNight: number;
+  policyPaused: boolean;
+  failedRegions: string[];
+  alerts: string[];
+}
+
+export interface EncryptedKnobs {
+  encryptedShare: number;
+  usableTb: number;
+  nights: number;
+  reEncrypt: boolean;
+}
+
+// One playable step of any trace: the ledger fields are present only in the
+// failure scenarios.
 export type TraceState = Omit<LifecycleState, "phase"> & {
-  phase: LifecyclePhase | CleaningPhase;
-} & Partial<CleaningFields>;
+  phase: LifecyclePhase | CleaningPhase | EncryptedPhase;
+} & Partial<CleaningFields> &
+  Partial<EncryptedFields>;
 
 export interface TraceResponse {
   scenario?: string;

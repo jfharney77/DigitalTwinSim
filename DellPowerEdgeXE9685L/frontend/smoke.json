@@ -25,6 +25,46 @@
       }
     },
     {
+      "hash": "#scenario=feed-lost",
+      "name": "feed-lost",
+      "svg": true,
+      "visible": [
+        ".scenario-picker",
+        ".feed-overlay"
+      ],
+      "text": [
+        "Full load on six supplies, three on each feed",
+        "Rack on one feed"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=feed-lost&step=2",
+      "name": "feed-capped",
+      "svg": true,
+      "visible": [
+        ".feed-overlay .psu-dark",
+        ".gpu-cap"
+      ],
+      "text": [
+        "GPUs capped at no more than 600 W each",
+        "600 W"
+      ]
+    },
+    {
+      "hash": "#scenario=feed-lost-5-1&phase=feed-lost",
+      "name": "feed-lost-5-1",
+      "svg": true,
+      "text": [
+        "A feed is lost: three supplies, 9,000 W",
+        "The policy is 5+1"
+      ]
+    },
+    {
       "hash": "#phase=fuse",
       "name": "phase-fuse",
       "svg": true,

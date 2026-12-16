@@ -709,3 +709,44 @@ select:hover {
 .verdict.refused strong {
   color: var(--dell-warning);
 }
+
+/* --- A DIMM fails: the twelve sockets --- */
+.dimm-strip {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 14px;
+}
+@media (max-width: 600px) {
+  .dimm-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.dimm-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border: 1px solid var(--dell-border);
+  border-radius: 3px;
+  background: var(--dell-surface);
+  color: var(--dell-text);
+  font-size: 13px;
+}
+.dimm-slot span {
+  font-size: 10px;
+  color: var(--dell-muted);
+}
+.dimm-slot.failed {
+  border-color: var(--dell-error);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--dell-surface) 0 4px,
+    color-mix(in srgb, var(--dell-error) 35%, var(--dell-surface)) 4px 7px
+  );
+}
+.dimm-slot.empty {
+  border: 1px dashed var(--dell-error);
+  background: none;
+}

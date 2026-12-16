@@ -28,6 +28,15 @@ class Constant:
 DELL_US = "dell.com/en-us Dell Pro 7 Webcam 4K (WB726) product page, read 2026-12-10"
 NOT_PUBLISHED = "not published by Dell; illustrative value from DCI-092, labelled as such"
 
+# Anti Flicker needs no constant here: the period is 1 / (2 f). Dell's user's
+# guide for the WB726 (Rev. A00, April 2026) names the setting (DDPM > Color
+# and Image, a toggle and a 50Hz / 60Hz choice); it was read on 2026-12-12
+# from a reseller's copy:
+# https://cdn.iceshop.nl/objects/mmo_148400045_1783011706_5326_3731819.pdf
+# The guide gives no default and says nothing about detecting the mains
+# frequency or about exposure times. "Off by default" and "whole flicker
+# periods only" are the twin's model.
+
 # --- Dell figures ------------------------------------------------------------
 
 #: Maximum aperture f/2.0.

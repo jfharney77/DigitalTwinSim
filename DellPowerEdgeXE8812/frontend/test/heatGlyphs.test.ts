@@ -9,6 +9,7 @@ import {
   boardWatts,
   boardsPerRack,
   branchStroke,
+  downBoards,
   fabricTicks,
   islandRings,
   maxRise,
@@ -69,4 +70,16 @@ test("scale-out ticks from step 7", () => {
 test("the air chute never fills, on any of the ten steps", () => {
   assert.equal(trace.length, 10);
   for (const s of trace) assert.equal(airChute(s.airWatts, s.itWatts), 0);
+});
+
+test("with one board out the others still draw a full board each", () => {
+  const out: PowerOnState = {
+    ...trace[9],
+    itWatts: 291_550,
+    domainsFused: 35,
+    failedRegions: ["gpu1-b3", "gpu2-b3", "cpu-b3", "sensor-b3"],
+  };
+  assert.deepEqual(downBoards(out), ["b3"]);
+  assert.equal(boardWatts(out, BOARDS), 8330);
+  assert.deepEqual(downBoards({ ...trace[9], failedRegions: ["sensor-b3"] }), []);
 });

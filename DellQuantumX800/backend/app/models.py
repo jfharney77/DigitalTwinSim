@@ -218,3 +218,60 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- Failure scenarios (TI-064) ---------------------------------------------
+# A scenario's step is a fabric step plus what only a failure has. The extra
+# fields live on a subclass so that the default trace serves exactly the bytes
+# it served before (tests/test_trace_pin.py).
+
+ScenarioPhase = Literal[
+    "steady",        # the healthy training loop, where every scenario starts
+    "sm-lost",       # the subnet manager is gone; nothing changes
+    "link-down",     # a spine link dies; flows programmed over it wait
+    "local-repair",  # the switches move traffic off it by themselves
+    "port-waiting",  # a port returns and no manager can activate it
+    "takeover",      # the standby declares the master dead and takes its place
+    "sweep",         # the new master sweeps, computes and installs
+    "repaired",      # routes avoid the dead link; the job runs again
+    "stalled",       # no standby: the job stays hung
+]
+
+
+class Route(CamelModel):
+    """One rack-to-rack flow in the installed forwarding tables: the leaf it
+    leaves, the leaf it is bound for and the spine the tables send it over.
+    Illustrative: twelve flows stand for the job's traffic."""
+
+    src: str
+    dst: str
+    via: str
+
+
+class ScenarioState(FabricState):
+    phase: ScenarioPhase
+    # False once the original subnet manager has died.
+    manager_up: bool = True
+    # A second subnet manager is installed (idle, or acting as master).
+    standby_up: bool = True
+    # Dead links as "upstream>downstream" region ids, as LinkState names them.
+    dead_links: list[str] = Field(default_factory=list)
+    # Rack-to-rack flows that cannot complete, out of twelve.
+    flows_stranded: int = Field(default=0, ge=0)
+    # Flows the switches are sending somewhere other than the table says.
+    flows_detoured: int = Field(default=0, ge=0)
+    # Region ids with a port that is up but not activated.
+    inactive_ports: list[str] = Field(default_factory=list)
+    routes: list[Route] = Field(default_factory=list)
+
+
+class ScenarioResponse(CamelModel):
+    trace: list[ScenarioState]
+    viz: Viz | None = None
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    title: str
+    summary: str
+    has_standby: bool

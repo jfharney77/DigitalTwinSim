@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://displayhdr.org/performance-criteria/",
+  "label": "VESA DisplayHDR performance criteria (CTS 1.2 summary table)",
+  "publisher": "displayhdr.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "DisplayHDR 1000: 8% patch 1000, full-screen flash 1000, full-screen long-duration 600 cd/m2"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://dl.dell.com/manuals/all-products/esuprt_electronics_accessories/esuprt_electronics_accessories_monitors/dell-up3221q-monitor_user",
   "label": null,
   "publisher": "dl.dell.com",
@@ -30,6 +43,21 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://inquirecontent2.ingrammicro.com/User-Manual/1066181795.pdf",
+  "label": "Dell UltraSharp UP3221Q User's Guide (copy hosted by Ingram Micro)",
+  "publisher": "inquirecontent2.ingrammicro.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Luminance output SDR 350 cd/m2, HDR 1000 cd/m2",
+   "On mode 68.3 W, maximum 380 W",
+   "No sustained full-screen HDR figure and no local dimming setting found in the text"
+  ],
+  "citedIn": [
    "backend/app/constants.py"
   ]
  },

@@ -13,6 +13,7 @@ import { useLevel } from "./level";
 import { setDockModel, useDockModel } from "./dock";
 import { DockPicker } from "./components/DockPicker";
 import { LaneTable } from "./components/LaneTable";
+import { DriveBars } from "./components/DriveBars";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { DockState, DockAnatomy, DockResponse, HostContract } from "./types";
@@ -372,6 +373,7 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {model === "sd25tb5" && state && <DriveBars state={state} />}
               <TraceHeroCounters specs={viz?.heroCounters} trace={trace} cursor={cursor} />
               <TraceViz
                 viz={viz}

@@ -149,13 +149,16 @@
   "label": "NVIDIA — ConnectX-8 SuperNIC user manual, PCIe Auxiliary Card Kit (Socket Direct: the card's 32-lane PCIe bus split into two 16-lane buses)",
   "publisher": "networking-docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-12",
   "supports": [
    "Socket Direct gives each CPU its own PCIe interface; the card's 32-lane PCIe bus is split into two 16-lane buses",
-   "Down Stream Port option: connectivity to a backplane or PCIe switch through MCIO, default x4 x 4 for four SSDs"
+   "Down Stream Port option: connectivity to a backplane or PCIe switch through MCIO, default x4 x 4 for four SSDs",
+   "Re-read 2026-12-12 (page updated September 30, 2026): 'Socket Direct enables 800Gb/s or 400Gb/s connectivity for servers with PCIe Gen5 or Gen4 capability, respectively'; Socket Direct SuperNICs 'can function as separate x16 PCIe cards'",
+   "The package contents list a 'PCIe x16 Gen5 Auxiliary Connection Card'; the part-number table on the same page says 'Additional PCIe Gen6x16 Connection'. The twin models Gen5, as the Specifications page does"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/pcie.py"
   ]
  },
  {
@@ -163,17 +166,19 @@
   "label": "NVIDIA — ConnectX-8 SuperNIC user manual, Specifications (C8180, C8180L, C8240; OSFP and QSFP112; PCIe Gen6 x16)",
   "publisher": "networking-docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-27",
+  "dateAccessed": "2026-12-12",
   "supports": [
    "C8180 and C8180L: half-height half-length, single OSFP cage, InfiniBand XDR/NDR/HDR..., Ethernet 400/200/100 Gb/s",
    "C8180L is the partner-cooled variant",
    "C8240: dual QSFP112, Ethernet default, InfiniBand NDR and below (no XDR listed)",
    "Gen6 SERDES @ 64GT/s x16, Gen5 compatible; optional additional PCIe x16 Gen5 through the auxiliary card and MCIO harness",
    "Voltages only; power figures are in a Product Specifications document behind NVOnline",
-   "Page last updated November 9, 2026"
+   "Page last updated November 9, 2026",
+   "Re-read 2026-12-12: the optional second link is 'PCIe x16 Gen5 @ SERDES 32GT/s through the PCIe auxiliary card and MCIO'"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/pcie.py"
   ]
  },
  {
@@ -252,6 +257,21 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.openfabrics.org/wp-content/uploads/2022-workshop/2022-workshop-presentations/206_DDasSharma.pdf",
+  "label": "PCI-SIG board member D. Das Sharma, PCIe 6.0 specification, OFA Virtual Workshop 2022 (rates, encodings, 236 packet bytes in a 256-byte FLIT)",
+  "publisher": "openfabrics.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "PDF text: 32.0 GT/s with 128b/130b (PCIe 5.0); 64.0 GT/s PAM4 with FLIT (PCIe 6.0)",
+   "Verbatim: 'Flit size: 256B' and '236B TLP, 6B DLP, 8B CRC, 6B FEC'",
+   "A presentation by a PCI-SIG director, not the specification itself, which was not read"
+  ],
+  "citedIn": [
+   "backend/app/pcie.py"
   ]
  }
 ]

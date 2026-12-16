@@ -66,3 +66,30 @@ every watt and percentage are illustrative. Dell's wording for an unidentified
 adapter is that the battery may not charge or may charge slowly; the walk
 models the no-charge case, as the plug-in trace already did. The guided tour still narrates the plug-in trace
 only.
+
+## The hybrid-power clock
+
+`hybrid_clock` in `engine.py` turns the pack's supplement into a rate and a
+countdown: `batteryW / pack Wh` as percent per hour, and the minutes from the
+current level to the 20% floor. Every hybrid state carries both
+(`drainPctPerHour`, `minutesToFloor`), the summary repeats the last one, and
+`hybridTable` lists all of the machine's adapters at the chosen mode and
+workload, counted from the start level. From 80% on the m18 with the 280 W
+adapter in Full Speed: gaming takes 14.2 W (about 15% an hour), CPU and GPU
+both at their limits takes 77 W (about 79% an hour, 45 minutes to the floor).
+The second is a synthetic load; games sit lower.
+
+The served plug-in trace adds one state, `s11-hybrid-floor`, when the floor is
+less than two hours from the steady step (`SESSION_MIN`, illustrative). It shows
+the throttled watts. `simulate` without `session_min` ends at steady state, which
+is what the labs and the tour use.
+
+The minutes assume a constant draw and the pack's rated Wh. Voltage sag, usable
+capacity and firmware trimming GPU power early are not modelled. The battery
+level moving between trace steps is a drawing, not a time. The failure walk
+carries no clock.
+
+Dell KB 000143915, written for older Alienware models (15 R3 to m17), says those
+machines "may show 5% of battery discharge/hr". The twin quotes it as Dell's
+wording beside the computed rate; the 20% floor in the same article is the one
+the twin uses.

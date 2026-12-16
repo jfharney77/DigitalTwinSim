@@ -155,6 +155,9 @@ export function UseCasePage() {
             <button onClick={() => (window.location.hash = "components")}>
               Browse all options
             </button>
+            <button onClick={() => (window.location.hash = "upgrade")}>
+              Plan a memory upgrade
+            </button>
           </div>
         </section>
       </aside>

@@ -428,6 +428,14 @@ export function App() {
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
+                  {state.phase === "baseline" && (
+                    <>
+                      {" "}
+                      <a className="sizing-link" href="#usecases/sizing">
+                        Size the index before the first build
+                      </a>
+                    </>
+                  )}
                 </div>
               )}
               {question && (

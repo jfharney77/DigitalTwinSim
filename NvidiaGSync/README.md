@@ -283,7 +283,8 @@ Still unavailable:
 - https://www.anandtech.com/show/21528/nvidia-mediatek-gsync-scaler could not be opened (the site has closed and the address redirects to its forums). The module's internals are described only as far as PC Perspective measured them.
 - Firmware 1.1.10 (reported for 11 September 2026 by Guru3D, Club386 and TweakTown) was seen in search excerpts only; those pages returned HTTP 403 and NVIDIA's update page text lists 1.1.8 as the newest.
 
-Not modelled: scan-out blanking, overdrive, Pulsar's rolling sections and
+Not modelled in the trace: scan-out blanking, overdrive (see the strip
+below), Pulsar's rolling sections and
 brightness compensation, frame pacing in the game, NVIDIA Reflex, HDR.
 
 Cross-references: `DellAlienwareOLED39/` (a display twin whose panel has no
@@ -294,6 +295,32 @@ watts), `DellAlienwareArea51/` (the desktop on the GPU side of this cable).
 ## Photos
 
 No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "G-Sync", "G-Sync monitor", "G-Sync module board", "ROG Swift monitor", "PG278Q", "Acer Predator XB monitor" and "gaming monitor 360Hz". No photograph of a G-SYNC module, a G-SYNC monitor or a Pulsar display was found. One screenshot of the NVIDIA app was looked at and declined ([`images.json`](images.json), `declined`).
+
+## Overdrive against the hold time (TI-028)
+
+`GET /api/overdrive` (`backend/app/overdrive.py`, pure) takes a trace's own
+frames, reads each scan-to-scan gap from `present_variable`, and reports where
+one liquid-crystal pixel is when the next scan starts. The trace, its counters
+and the frame responses are unchanged. Parameters: `scenario`, `policy`
+(`off`, `fixed`, `variable`; all three when omitted), `tau_ms` (0.5 to 10),
+`transition` (`mid`, `full`). The page draws it under the map (not in labs).
+
+Tested: a fixed boost has no error at its tuned 2.78 ms; on the mid-grey step
+its overshoot grows with the hold and is 65.7% at 48 Hz; variable overdrive
+errs only where the gap changes; black to white clips and falls short at short
+holds. Over the default run the worst errors are -39.6% (off), +65.5% (fixed)
+and +40.1% (variable).
+
+- **Sourced:** variable overdrive is part of the G-SYNC tier (NVIDIA). The
+  module predicts the next frame time largely from the previous one
+  (Tom's Hardware, 31 May 2015, reporting NVIDIA) and is tuned to the panel
+  (PC Perspective, same day). No NVIDIA document describing the module's
+  method was found.
+- **Estimate:** the 3 ms time constant.
+- **Assumed:** a first-order LCD pixel; one time constant for every
+  transition; each frame one step taken from rest; the two transitions; the
+  predictor being exactly the previous gap. No percentage is a measurement,
+  and nothing is claimed about any monitor model.
 
 ## Failure scenario: `below-the-floor`
 

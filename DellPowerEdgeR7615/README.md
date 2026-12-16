@@ -25,6 +25,26 @@ Eight steps, one per phase:
 | `gpu-legal` | Six HPR Gold fans, L-type heat sink and shroud: legal |
 | `gpu-third` | A third double-width GPU: refused by the count rule |
 
+## A DIMM fails: `GET /api/assemble?scenario=dimm-fails`
+
+Six steps (`#scenario=dimm-fails` in the UI, picked under Story; `GET
+/api/scenarios` lists both stories, an unknown id is a 404). The default trace
+is unchanged and the tour does not use this one.
+
+| Phase | DIMMs fitted / in use | Memory, peak |
+|---|---|---|
+| `all-twelve` | 12 / 12 | 768 GB, 460.8 GB/s |
+| `dimm-errors` | 12 / 12 | 768 GB, 460.8 GB/s |
+| `mapped-out` | 12 / 11 | 704 GB, not published |
+| `run-or-pull` | 12 / 11 | 704 GB, not published |
+| `remove-failed` | 11 / 11 | 704 GB, not published |
+| `restored` | 12 / 12 | 768 GB, 460.8 GB/s |
+
+The manual allows an odd count, so no healthy partner is pulled (healthy
+modules removed stays 0). Emptying one would give ten channels and 640 GB,
+still unbalanced. The R6715-style drop to ten DIMMs is not built, because the
+R7615 page does not ask for it.
+
 `POST /api/verdict` judges any build the reader picks (ids from
 `GET /api/options`; an unknown id is a 404): the speed its DIMMs run at, its
 peak bandwidth, and the first GPU rule it breaks, quoted with its page.
@@ -44,6 +64,9 @@ peak bandwidth, and the first GPU rule it breaks, quoted with its page.
 - The signature tour beat points at the `upgrade-6400` step, and its script
   quotes that step's unused bandwidth; the tour's one question comes on the
   beat before it.
+- Every count from 1 to 12 is allowed and only 12 is balanced; an unbalanced
+  step carries the manual's sentence and no bandwidth, a balanced one
+  channels x MT/s x 8 / 1000; the last failure step equals the first.
 - Engine and tour are pure (AST-checked); the trace is deterministic.
 
 ## Sourced, illustrative, unpublished
@@ -63,6 +86,19 @@ peak bandwidth, and the first GPU rule it breaks, quoted with its page.
   double width, RC 5-2 only slot 7, RC 10-2 only slot 2; L-type heat sink and
   GPU shroud for every GPU; six HPR Gold (VHP) fans; power cables per model;
   "12 x 3.5-inch and rear drive configuration systems do not support GPU card."
+
+**Sourced (dell.com, read 2026-12-12).**
+- ISM, General memory module installation guidelines: sockets A1 to A12 for one
+  processor, "Odd amount of DIMMs per processor allowed"; unbalanced or odd
+  configurations lose performance and may not identify modules; at least four
+  equal modules recommended; capacities are not mixed. No figure for the loss.
+
+**Assumed for `dimm-fails`.**
+- That the BIOS maps the failed module out at the next restart (no Dell page
+  read says so), that it is the one on channel C, that the owner removes it
+  before the part arrives, and every time.
+- "Balanced" means all twelve channels filled alike. Repair features such as
+  post-package repair are not modelled.
 
 **The twin's reading (not Dell's words).**
 - 8 bytes per transfer per channel (DDR5's 64 data bits); peak bandwidth is a

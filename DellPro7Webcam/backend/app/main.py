@@ -27,7 +27,7 @@ from .models import (
 from .presets import EXPLAINS
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
-from .viz import VIZ
+from .viz import VIZ, VIZ_ANTI_FLICKER
 
 app = make_app(title="Dell Pro 7 Webcam", frontend_port=5307)
 
@@ -47,6 +47,24 @@ SCENARIO_INFO = [
                  summary="200 lux more on the face keeps 2160p60 at SNR 17.3 to the end."),
     ScenarioInfo(id="hdr-on", title="DOL-HDR on at minute 30",
                  summary="Two exposures in one frame: the face gets half the time, and the call ends at SNR 2.8."),
+    ScenarioInfo(
+        id="sunset-50hz",
+        title="4K60 sunset, anti-flicker 50 Hz",
+        summary=L(
+            novice="The same call with the camera set for 50 Hz mains power, to stop lamps causing stripes. It can only use 10 thousandths of a second of each frame instead of 16.7, so it gets less light: the picture stays as bright but looks grainier. That is the price of the setting, whether the lamps need it or not.",
+            standard="Anti Flicker at 50 Hz for the whole call: 2160p60 exposes 10 ms, not 16.7, keeps 60% of the light and ends at SNR 3.1, not 4.2. Gain keeps the brightness, so the loss shows as noise. It is the price of the setting whether the lamps need it or not.",
+            expert="AF 50 Hz: 2160p60 t 10 ms (0.6x), end SNR 3.1. 60 Hz would cost 2160p60 nothing.",
+        ),
+    ),
+    ScenarioInfo(
+        id="lamp-on-50hz",
+        title="Lamp on at minute 30, anti-flicker 50 Hz",
+        summary=L(
+            novice="The lamp goes on halfway, with the camera set for 50 Hz mains from the start. The lamp now ends the call with a clarity score of 13.3, not 17.3, so it no longer keeps the picture above 15.",
+            standard="Anti Flicker at 50 Hz for the whole call, lamp on at minute 30: 215 lux at the end gives 2160p60 SNR 13.3, not 17.3, so the lamp no longer holds it above 15.",
+            expert="AF 50 Hz + lamp: end 215 lx, SNR 13.3 (off 17.3).",
+        ),
+    ),
 ]
 assert [s.id for s in SCENARIO_INFO] == list(SCENARIOS)
 
@@ -56,7 +74,7 @@ TABLE = table()
 def call_response(scenario_id: str, inputs: Scenario) -> CallResponse:
     return CallResponse(
         trace=simulate_scenario(inputs),
-        viz=VIZ,
+        viz=VIZ if inputs.anti_flicker == "off" else VIZ_ANTI_FLICKER,
         scenario=scenario_id,
         inputs=inputs,
         table=TABLE,

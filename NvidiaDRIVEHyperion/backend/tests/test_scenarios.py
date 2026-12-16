@@ -215,7 +215,7 @@ def test_the_endpoint_serves_the_scenario():
 
 def test_the_scenarios_are_listed_and_an_unknown_one_is_a_404():
     listed = CLIENT.get("/api/scenarios").json()
-    assert [s["id"] for s in listed] == [DEFAULT.id, SCENARIO_ID]
+    assert [s["id"] for s in listed] == [DEFAULT.id, SCENARIO_ID, "silent-wrong-answer"]
     failure = listed[1]
     assert failure["whatFails"] and failure["whatHolds"] and failure["basis"]
     assert CLIENT.get("/api/drive?scenario=no-such-thing").status_code == 404

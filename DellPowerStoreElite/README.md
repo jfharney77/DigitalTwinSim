@@ -13,12 +13,38 @@ interconnect between the two controllers *inside* the chassis.
 here boots a box; this one refuses to. The trace is a *cluster join* — an
 existing prior-generation PowerStore serving the estate, the Elite waking
 beside it, mixed-generation clustering fusing them into one system, volumes
-rebalancing live over the cluster network, cutover by multipathing, and the old
-array repurposed rather than retired. The hero counter is
-**`downtimeSeconds`, which exists to be 0** on every step; its companions
+moving live over the cluster network one at a time (each switching its own
+host paths as it arrives), the trace's workload limit lifted once everything
+is across, and the old array repurposed rather than retired. The hero counter
+is **`downtimeSeconds`, which exists to be 0** on every step; its companions
 are `generationsInCluster` (1 → 2, exactly once, at the join) and
-`iopsThousands`, which triples only *after* cutover — the 3x claim is
-earned by the sequence, not asserted at the unboxing.
+`iopsThousands`, which triples only *after* everything has moved — the 3x
+claim is earned by the sequence, not asserted at the unboxing.
+
+## How a volume moves (TI-140)
+
+A volume is served by the appliance that holds it. Migration is per volume or
+volume group: copy, final sync, ownership transfer, host path switch, next.
+Hosts are mapped to both appliances before the first move, both front ends
+serve while the volumes are split, and the network between the appliances
+carries the copies, not host reads and writes. `servedByElitePct` equals
+`dataOnElitePct` on every step.
+
+The finding, from Dell white paper H18157: "After the data transfer is
+complete, the host will switch paths automatically to the destination
+appliance and the migration job is complete." And: volumes "are only placed on
+a single appliance and do not span multiple appliances in the cluster." Dell's
+URL returned HTTP 403, so the text was read from a third-party copy of the
+revision dated 9/21/2020 (see `sources.json`). That one appliance does not
+forward I/O for another's volume is inferred from those sentences; the paper
+does not say it in those words. Nothing read says whether Elite's announced
+"rebalance" differs from this migration.
+
+Served IOPS during the move rises from 250K to 300K in proportion to the
+volumes moved (every volume taken to be equally busy), and is held to 1.2x
+baseline until the `cutover` phase lifts the limit. The limit is this trace's
+own rule, not a PowerStore feature, and both figures are illustrative. A real
+migration's copy load on the appliances is not modelled.
 
 ## Layout & commands
 
@@ -48,8 +74,11 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
   lights prior-generation hardware (`test_the_prior_generation_is_never_evicted`).
 - **The live rebalance is the unique longest stage** — the honest location
   of the cost of "no migration project" is duration, never availability.
-- **3x only after cutover**: pre-cutover steps are pinned ≤1.2x baseline,
-  post-cutover ≥3x — the performance claim is realized by the sequence.
+- **3x only after the move**: steps before the `cutover` phase are pinned
+  ≤1.2x baseline, from it on ≥3x with every volume on the Elite.
+- **Host paths move with the volumes**: `served_by_elite_pct ==
+  data_on_elite_pct` on every step, and no prose says migrated data is read
+  through the prior array.
 - **The mesh carries the migration**: `cluster-mesh` never lights before
   the `mesh` phase and is active on every `rebalance` step.
 - **Effective capacity jumps exactly once, at the join** (the Elite pool:
@@ -117,12 +146,12 @@ None. Wikimedia Commons was searched on 2026-11-27 by product name, by product f
 ## Where the data lives and which door the hosts use (DCI-160)
 
 On the Cluster join page the map draws three more things from each trace step:
-a gauge in each drive bay for the share of the estate's volumes held there, a
-line from a hosts tab to the front-end ports production I/O is using (with a
-dashed standby line to the Elite's ports during the rebalance), and a bar under
-the cluster network for served IOPS against the starting baseline, with a tick
-at the 85 % floor and the downtime figure. The Inside the cluster page and the
-guided tour draw the map as before.
+a gauge in each drive bay for the share of the estate's volumes held there,
+lines from a hosts tab to the front-end ports that serve those volumes (two
+while the volumes are split; a dashed standby line to the Elite on the step
+that maps the hosts), and a bar under the cluster network for served IOPS
+against the starting baseline, with a tick at the 85 % floor and the downtime
+figure. The Inside the cluster page and the guided tour draw the map as before.
 
 Two trace fields carry it. Both are illustrative, like every timing in the
 trace:
@@ -131,10 +160,9 @@ trace:
   mesh step's clock (720 s) to the last rebalance step's (21,600 s), so the
   step between them reads (14,400 − 720) / (21,600 − 720) = 65.5 %, shown as
   66 %. It is the trace's clock, not a measured migration.
-- `servingFrontEnd` (`prior` or `elite`) changes once, at cutover. The
-  repurpose step lights the prior array's ports again for its second job while
-  production stays on the Elite, so the field, not the lit ports, says which
-  door the hosts use.
+- `servedByElitePct` is the share served through the Elite's ports. It equals
+  the share resident there. The repurpose step lights the prior array's ports
+  again for its second job with nothing moved back.
 
 `SERVICE_FLOOR_PCT = 85` in `engine.py` is the trace's own design rule, not a
 Dell figure. The layout is `frontend/src/chassisGlyphs.ts`, tested with

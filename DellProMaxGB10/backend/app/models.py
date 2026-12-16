@@ -52,6 +52,14 @@ PairPhase = Literal[
     "prefill",    # the prompt runs through both halves in turn
     "decode",     # tokens stream; each one crosses the cable and comes back
     "steady",     # an hour later: same split, same rate, still no switch
+    # Only in the ``peer-lost`` scenario, which starts from ``steady``.
+    "peerlost",   # the second unit drops off; half the model is left
+    "failed",     # the request fails: no half can generate alone
+    "rejoin",     # the second unit has booted again; no link yet
+    "retrain",    # the link trains: 256 GB again, nothing answering yet
+    "reload",     # both halves are read and placed again
+    "recovered",  # the same split, the same rate
+    "fallback",   # the other choice: a smaller model on the surviving box
 ]
 
 
@@ -160,6 +168,38 @@ class PairResponse(CamelModel):
     # (authored in ``anatomy.py``).
     intro_title: str = ""
     intro: str = ""
+
+
+class PeerState(PairState):
+    """One step of the ``peer-lost`` scenario (TI-012). A subclass, so the
+    default trace's wire format does not change."""
+
+    # Seconds in which no model at all was answering, added up so far.
+    outage_seconds: int
+    # Tokens not produced in those seconds, against the pair's healthy rate.
+    tokens_lost: int
+    # Units taking part in producing tokens right now: 2, 0 or 1.
+    units_able_to_serve: int
+    # GB of a model resident on a unit that cannot generate with it.
+    partial_model_gb: int
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    title: str
+    summary: str
+
+
+class PeerLostResponse(CamelModel):
+    """``GET /api/pair?scenario=peer-lost``."""
+
+    scenario: str
+    trace: list[PeerState]
+    viz: Viz | None = None
+    intro_title: str
+    intro: str
+    # What the scenario assumes and no vendor source states.
+    assumptions: list[str]
 
 
 class CatalogOption(CamelModel):

@@ -32,9 +32,9 @@ counters. It is the conventional opposite of `DellProMaxGB300/`, whose CPU and
 GPU arrive as one package behind one fixed 1,600 W supply.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,catalog,usecases,energy,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{TowerView,AnatomyPage,
-           CatalogPage,UseCasePage,BudgetControls,BudgetCounters,LevelControl}.tsx
+           CatalogPage,UseCasePage,BudgetControls,BudgetCounters,EnergyPanel,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -81,6 +81,20 @@ Key invariants (enforced in `backend/tests/`):
   consumer; the processor and the card are drawn in proportion to their peak
   watts (250 : 600); the card has two feeds, slot and cable, both between the
   rail and the card, the cable drawn wider.
+
+**What spare headroom costs** (TI-017): a panel under the fit matrix, served by
+`GET /api/energy?cpu=&gpu=&idleHours=&loadHours=&days=` (`app/energy.py`;
+`annual_kwh` and `upgrade_room` are in `engine.py`). One block per supply: wall
+watts idle and loaded, kWh a year, the difference from the smallest supply that
+fits, and the largest card it could take later by power sum. Idle DC is the
+trace's 85 W for every build, load DC is the build's `peak_dc`, and the default
+day (6 idle hours, 2 loaded, 250 days) is illustrative. 500 W against 1,500 W
+at idle is 11.6 W on this twin's curve. Below 20% load that curve is an
+estimate, so the panel also gives the gap on a curve that follows one published
+test report for a Dell 500 W Platinum unit (H500ES240-00, 87.09% at 5% load,
+89.74% at 10%): 2.7 W. That unit is not known to ship in this tower, so it
+bounds the estimate and does not replace it. No tariff is assumed. The trace is
+unchanged.
 
 Tour: nine beats, 246 s, signature step `the-budget-holds` (pinned to the
 `peak` trace step; the script's figures are checked against the engine).

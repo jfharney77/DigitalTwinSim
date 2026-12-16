@@ -27,6 +27,32 @@ in the Dell clean-design skin, and `scripts/` to run both.
   density into a legacy air-cooled building, and max-density HPC with heat
   reuse.
 
+## When a branch leaks
+
+`#scenario=branch-leak` (`GET /api/thermal?scenario=branch-leak&order=power-first|valve-first`,
+`backend/app/scenarios.py`): a rope sensor under bay 3 gets wet at 264 kW.
+
+| | power first | valves first |
+|---|---|---|
+| bay 3 plates | cool from 55 to 40.1 °C | 80 °C, trays trip after 10.8 s |
+| coolant lost | 0.79 L | 0.54 L |
+| after | 198 kW, 296 L/min | 198 kW, 296 L/min |
+
+`liquidWatts + airWatts + storedWatts == itLoadWatts` on every step; stored heat is
+negative while warm plates give it back.
+
+**Estimates, none sourced:** plate heat capacity 26 kJ/K per bay, 25 K margin, 55 °C
+running and 40 °C unheated temperature, 0.5 L/min leak, 60 s to detect, 5 s to act,
+30 s cool-down, and a CDU that holds the other branches' flow. Flashing and two-phase
+behaviour are not modelled.
+
+**Sequencing on real hardware** (read 2026-12-12). [TechTarget](https://www.techtarget.com/searchdatacenter/news/366643254/Dell-AI-Factory-gets-rack-scale-infrastructure-refresh)
+quotes Dell saying the rack controller isolates faulty components and shuts down
+impacted nodes. A [Dell spec sheet](https://www.delltechnologies.com/asset/ja-jp/products/servers/technical-support/smart-cooling-spec-sheet.pdf),
+seen only as a search excerpt, says iDRAC can be set to power a server down on a leak.
+Nothing read gives the order of power and valves, so both orders are the twin's
+comparison.
+
 ## Run
 
 ```

@@ -29,6 +29,7 @@ Pure: no I/O, no clock, no randomness (AST-checked in ``tests/test_rules.py``).
 
 from __future__ import annotations
 
+import math
 from typing import NamedTuple
 
 from twinkit.restrictions import Cell, EnvClass, Matrix, build_verdict, class_max_c, slope_class
@@ -214,6 +215,61 @@ def build_ceiling_c(config: str, tdp: int, altitude_m: float) -> tuple[float, st
         return None
     best = max(allowed, key=lambda c: (round(ceiling_in_class_c(config, tdp, c, altitude_m), 9), -CLASS_IDS.index(c)))
     return ceiling_in_class_c(config, tdp, best, altitude_m), best
+
+
+class Orderable(NamedTuple):
+    """One configuration and TDP against a room and a site altitude.
+    "Orderable" means within Dell's ambient limit, not available to buy."""
+
+    config: str
+    tdp: int
+    supported: bool            # False: marked * in Table 1
+    ceiling_c: float | None
+    margin_c: float | None     # ceiling minus the room
+    limit_class: str           # the class whose line sets the ceiling
+    lit: bool                  # the ceiling reaches the room
+    lit_up_to_m: int | None    # highest whole metre at which it reaches it
+
+
+#: Slack for the float arithmetic on a ceiling that equals the room.
+_EPS = 1e-9
+
+
+def lit_up_to_m(config: str, tdp: int, room_c: float) -> int | None:
+    """The highest whole metre, up to 3,048, at which the build's ceiling
+    still reaches the room; above it the build has dropped out. None if it
+    does not reach the room even at sea level."""
+    best: float | None = None
+    top = table_max_c(config, tdp)
+    for cls_id in classes_allowed(config, tdp):
+        cls = CLASS_BY_ID[cls_id]
+        # The same two lines ``ceiling_in_class_c`` takes the lower of.
+        if top >= cls.max_c:
+            lines = [(cls.max_c, cls)]
+        else:
+            lines = [(cls.max_c, cls), (top, slope_class(MATRIX, top))]
+        if any(limit < room_c - _EPS for limit, _ in lines):
+            continue
+        h = min(s.derate_above_m + max(0.0, limit - room_c) * s.derate_m_per_c for limit, s in lines)
+        best = h if best is None else max(best, h)
+    return None if best is None else min(MAX_ALTITUDE_M, math.floor(best + 1e-6))
+
+
+def orderable(room_c: float, altitude_m: float) -> list[Orderable]:
+    """All 88 cells, row by configuration then by TDP, on the twin's rule:
+    the best line over every class the build is allowed (``build_ceiling_c``),
+    not ``twinkit.restrictions.build_ceiling``."""
+    out = []
+    for cfg in CONFIGS:
+        for tdp in TDPS:
+            got = build_ceiling_c(cfg.id, tdp, altitude_m)
+            if got is None:
+                out.append(Orderable(cfg.id, tdp, False, None, None, "", False, None))
+                continue
+            ceiling, cls = got
+            out.append(Orderable(cfg.id, tdp, True, ceiling, ceiling - room_c, cls,
+                                 ceiling >= room_c - _EPS, lit_up_to_m(cfg.id, tdp, room_c)))
+    return out
 
 
 def extended_rating_worth_c(config: str, tdp: int, altitude_m: float) -> float:

@@ -65,7 +65,12 @@ export type PowerOnPhase =
   | "fault"
   | "service"
   | "rejoin"
-  | "steady";
+  | "steady"
+  | "supply-fault"
+  | "supply-restored"
+  | "board-fault"
+  | "board-service"
+  | "board-restored";
 
 // What one sled is doing; each sled has its own value on every step.
 export type SledPhase = "off" | "standby" | "post" | "os" | "failed" | "removed";
@@ -100,6 +105,16 @@ export interface PowerOnState {
   neighboursDisturbed: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Failure scenarios only; the default trace carries neither.
+  failedRegions?: string[];
+  serversDownForOneRepair?: number;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  summary: string;
+  serversDownForOneRepair: number;
 }
 
 export interface PowerOnResponse {

@@ -844,3 +844,9 @@ label.field.cfg-row:has(select) .cfg-label { flex: none; }
   --seam: #6fb3e8;
   --seam-ok: #7fbf5a;
 }
+
+.chain-headline {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}

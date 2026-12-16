@@ -140,6 +140,29 @@ With this curve the break-even loads for 1400 W supplies are 115 W DC for a
 below the wake load. Tests: `backend/tests/test_hot_spare.py`,
 `backend/tests/test_frontend_fixture.py`, `frontend/test/hotSpare.test.ts`.
 
+## The power cap (TI-104)
+
+A cap on wall watts (`Scenario.powerCapW`, or a `set-power-cap` event; absent
+by default, and then every answer is what it was). While the wall is over the
+cap a clamp on **processor and GPU power only** steps down, never below their
+idle draw. Fans, drives and memory are never clamped, so the fans are paid
+first: at one cap, a warm aisle leaves the processors less. If the parts are
+already at idle and the wall is still over, the log says the cap cannot be met
+and by how much.
+
+- **Guided scenario `capped-in-july`** (Max CPU, HPC, cap 1,200 W, inlet
+  22 to 35 °C at t=300): processors 679 W to 595 W, fans 56 W to 150 W, wall
+  about 1,166 W and 1,176 W. Uncapped, the same run ends at 700 W of CPU and
+  1,286 W at the wall.
+- **UI.** A checkbox and slider in the Environment panel, a dashed cap line on
+  the wall-power chart, a bar of what the cap is spent on, and an Explain card.
+- **Labs** count the watts the cap takes as work not delivered.
+- How it works, what Dell says and what is assumed: [`MODEL.md`](MODEL.md).
+
+Read for it: Dell's iDRAC9 User's Guide, version 3.00.00.00, on a third-party
+mirror (https://www.forescout.com/wp-content/uploads/2019/02/iDRAC9-user-guide.pdf), and KB 000202926 (https://www.dell.com/support/kbdoc/en-us/000202926/poweredge-power-settings). Neither says what is throttled, how
+fast, or whether fans are touched.
+
 ## Where recirculation comes from (DCI-078)
 
 The Recirculation control has a second setting, **from a contained aisle**

@@ -61,7 +61,7 @@ export interface NodeAnatomy {
 
 export type PackPhase = "fleet" | "pack" | "packed" | "fault" | "outcome";
 
-export type OpenedBy = "first" | "cores" | "memory" | "accelerators" | "power";
+export type OpenedBy = "first" | "cores" | "memory" | "accelerators" | "power" | "spare";
 
 export interface Processor {
   id: string;
@@ -116,6 +116,9 @@ export interface Scenario {
   overcommitPercent: number;
   baseWatts: number;
   acceleratorSlots: number;
+  // Absent when they are the defaults.
+  sparePolicy?: "none" | "n+1";
+  hostReserveGb?: number;
 }
 
 export interface ServerState {
@@ -168,6 +171,7 @@ export interface PackState {
   openedByMemory: number;
   openedByAccelerators: number;
   openedByPower: number;
+  openedAsSpare?: number;
   // Servers over a limit. Exists to be zero.
   serversOverLimit: number;
   serversDark: number;
@@ -185,6 +189,7 @@ export interface ScenarioInfo {
   processorName: string;
   powerId: string;
   powerName: string;
+  sparePolicy?: "n+1";
 }
 
 export interface Outcome {
@@ -199,6 +204,14 @@ export interface Outcome {
   strandedMemoryGb: number;
   workloadsUnplaceable: number;
   workloadsOffline: number;
+  homelessOnWorstLoss: number;
+  serversForNPlusOne: number;
+}
+
+export interface ServerLoss {
+  server: number;
+  moved: { name: string; toServer: number }[];
+  homeless: Workload[];
 }
 
 export interface PackResponse {
@@ -210,6 +223,8 @@ export interface PackResponse {
   scenario: Scenario | null;
   outcome: Outcome | null;
   comparison: Outcome[];
+  losses: ServerLoss[];
+  lossNote: string;
 }
 
 export interface CatalogOption {

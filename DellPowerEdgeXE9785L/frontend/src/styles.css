@@ -600,3 +600,36 @@ select:hover {
 .app.dell .tour-page {
   grid-row: 2 / -1;
 }
+
+/* --- Jobs sharing the node (TenantSplitPanel) --- */
+.split-scroll {
+  overflow-x: auto;
+}
+.split-table {
+  width: 100%;
+  margin: 8px 0;
+  border-collapse: collapse;
+  text-align: left;
+}
+.split-table caption {
+  text-align: left;
+  color: var(--txt-dim);
+  margin-bottom: 4px;
+}
+.split-table th,
+.split-table td {
+  padding: 3px 10px 3px 0;
+  vertical-align: top;
+  text-align: left;
+}
+.split-table thead th {
+  color: var(--txt-dim);
+  font-weight: 500;
+}
+.split-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}

@@ -10,6 +10,10 @@ const PHASE_LABEL: Record<ThermalPhase, string> = {
   load: "IT load arriving",
   balance: "loop balancing",
   steady: "steady state",
+  leak: "leak detected",
+  respond: "responding",
+  isolate: "bay isolated",
+  degraded: "three bays running",
 };
 
 // Illustrative PG25 coolant: about 1.02 kg/L x 3.9 kJ/kg·K, which is
@@ -22,13 +26,16 @@ const WATTS_PER_LPM_PER_K = 66.3;
 // number is shown in the degrees the rest of the page uses.
 function riseLabel(state: ThermalState, level: number): string {
   if (state.flowLpm === 0) return "—";
-  const k = state.itLoadWatts / (state.flowLpm * WATTS_PER_LPM_PER_K);
+  // Heat actually entering the loop: the IT load, except while a plate is
+  // storing heat or giving it back.
+  const into = state.liquidWatts + state.airWatts;
+  const k = into / (state.flowLpm * WATTS_PER_LPM_PER_K);
   const unit = level <= 2 ? "°C warmer" : "K";
   return `~${Math.round(k)} ${unit}`;
 }
 
 function kw(w: number): string {
-  return w >= 1000 ? `${Math.round(w / 100) / 10} kW` : `${w} W`;
+  return Math.abs(w) >= 1000 ? `${Math.round(w / 100) / 10} kW` : `${w} W`;
 }
 
 export function ThermalCounters({
@@ -45,7 +52,8 @@ export function ThermalCounters({
   const level = useLevel();
   const balanced =
     state !== null &&
-    state.liquidWatts + state.airWatts === state.itLoadWatts;
+    state.liquidWatts + state.airWatts + (state.storedWatts ?? 0) ===
+      state.itLoadWatts;
   return (
     <div className="an-panel">
       <h2>Heat balance</h2>
@@ -69,6 +77,12 @@ export function ThermalCounters({
         <span>rear door (air, then liquid)</span>
         <span>{state ? kw(state.airWatts) : "0 W"}</span>
       </div>
+      {state?.storedWatts !== undefined && (
+        <div className="stat">
+          <span>held in bay 3 plates (below zero: released)</span>
+          <span>{kw(state.storedWatts)}</span>
+        </div>
+      )}
       <div className="stat">
         <span>coolant flow</span>
         <span>{state ? `${state.flowLpm} L/min` : "0 L/min"}</span>

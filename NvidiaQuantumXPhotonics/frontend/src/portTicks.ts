@@ -237,9 +237,18 @@ export interface Marks {
   loss: { db: number; cfDb: number } | null;
 }
 
+// The one-port-dark hunt (TI-067): a dark port there does not mean a failed
+// laser module. Only the step that pulls a module (``moduleswap``) does.
+const HUNT_PHASES = ["porterror", "clean", "movefibre", "loopback", "verdict"];
+
+/** The failed or pulled laser module's slot on this step, or null. */
+export function slotFor(s: Pick<MarkState, "phase" | "darkPorts">): number | null {
+  return HUNT_PHASES.includes(s.phase) ? null : failedSlot(s.darkPorts);
+}
+
 /** Everything the map draws for one step. */
 export function marksFor(s: MarkState): Marks {
-  const slot = failedSlot(s.darkPorts);
+  const slot = slotFor(s);
   return {
     states: tickStates(s),
     slotsLit: s.lasersLit > 0,
@@ -262,16 +271,19 @@ export function regionSentence(kind: "faceplate" | "laser" | "engine" | "cages",
   const dark = s.darkPorts.length;
   const crossed = s.crossedPorts.length;
   if (kind === "faceplate") {
+    if (dark && HUNT_PHASES.includes(s.phase))
+      return `${dark} of ${PORTS} ports dark, cause being traced`;
     if (dark)
       return `${dark} of ${PORTS} ports dark, swap within ${SLOT_EMPTY_LIMIT_MINUTES} minutes of the slot standing empty`;
     if (crossed) return `${crossed} of ${PORTS} ports down, with no faceplate repair that brings them back`;
     return s.portsUp > 0 ? `${s.portsUp} of ${PORTS} ports up` : "";
   }
   if (kind === "laser") {
-    const slot = failedSlot(s.darkPorts);
+    const slot = slotFor(s);
     if (slot === null) return "";
     const left = Math.max(0, SLOT_EMPTY_LIMIT_MINUTES - s.slotEmptyMinutes);
-    return `module ${slot + 1} of ${GROUPS} failed, ${left} of ${SLOT_EMPTY_LIMIT_MINUTES} empty-slot minutes left`;
+    const what = s.phase === "moduleswap" ? "pulled" : "failed";
+    return `module ${slot + 1} of ${GROUPS} ${what}, ${left} of ${SLOT_EMPTY_LIMIT_MINUTES} empty-slot minutes left`;
   }
   if (kind === "engine") return crossed ? `failed, ${crossed} ports down` : "";
   return s.cfPortsDown ? `the same fault here would take ${s.cfPortsDown} ports` : "";

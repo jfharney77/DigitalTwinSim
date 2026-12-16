@@ -756,3 +756,32 @@ The router skew is a teaching knob, the hidden width in the all-to-all figure
 is illustrative, and each expert is one matmul. `python3
 tools/gpu_moe_tables.py` recomputes the tables without the app (about two
 minutes).
+
+## Operands on the host: the second roof (TI-001)
+
+Every other trace starts with A and B already in device memory. "Where A and B
+start" (matmul, one die) puts them on the host: the trace gains an `upload` step
+before the first load and a `download` step after writeback, the header reads
+Link-bound, and the roofline gets a second, dotted sloped roof with a second dot
+for the whole offload. A slider shares one copy of B across 1 to 1000
+multiplies. The trace is always the first multiply, which carries B; the
+per-multiply figures share it. Deep link: `#host-link`.
+
+Link rate in the sim = device bytes per cycle x (link GB/s / memory GB/s).
+
+| Die | Link | Ratio | Basis |
+|---|---|---|---|
+| H100-SXM | PCIe 5.0 x16 to an x86 host | 63 / 3350 | NVIDIA product page (3.35 TB/s, PCIe Gen5) and Hopper blog (64 GB/s each way); 63 GB/s is the line rate, measured copies are lower |
+| RTX-4060-Laptop | PCIe 4.0 x8 | 15.75 / 256 | 256 GB/s from NotebookCheck; **x8 is an estimate**, public listings disagree |
+
+Other dies have no entry and answer 422.
+
+For square N and r multiplies sharing B, the link moves (2 + 1/r) N^2 elements
+while the die does N^3 multiply-accumulates, so they take equally long at
+N = (2 + 1/r) x bytes per element x MACs per cycle / link bytes per cycle.
+H100, FP32, r = 1: N = 638 in the sim's teaching units, and about 6,381 from
+the datasheet rates (33.5 TMAC/s, 63 GB/s). At N = 64 the link takes about ten
+times as long as the arithmetic. The page's slider stops at N = 8.
+
+Not modelled: launch latency (it matters for matrices this small), Grace hosts
+on NVLink-C2C, and copies overlapping compute. Move data once, use it many times.

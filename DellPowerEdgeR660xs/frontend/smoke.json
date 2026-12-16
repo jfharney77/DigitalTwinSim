@@ -31,6 +31,21 @@
       "text": ["Refused", "marked *"]
     },
     {
+      "hash": "#room",
+      "name": "room",
+      "svg": true,
+      "visible": [".room-grid", ".room-count"],
+      "text": ["20 of 88", "not supported", "summarised"],
+      "play": {"click": "[data-map-region='none@125']", "watch": ".nav button.active", "times": 1}
+    },
+    {
+      "hash": "#room=30/2400",
+      "name": "room-30-2400",
+      "svg": true,
+      "visible": [".room-grid"],
+      "text": ["77 of 88"]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

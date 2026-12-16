@@ -33,6 +33,46 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/manuals/en-ai/smartfabric-manager-for-sonic/sfm-100-user-guide-pub/sonic-cli-commands-managed-by-sfm?guid=guid-e7792c9b-33a0-4609-82e6-cecd473cbbed&lang=en-us",
+  "label": "Dell: SFM user guide 1.0.0, SONiC CLI commands managed by SFM",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Same override statement in release 1.0.0"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/smartfabric-manager-for-sonic/sfm-141-user-guide-pub/sonic-cli-commands-managed-by-sfm?guid=guid-e7792c9b-33a0-4609-82e6-cecd473cbbed&lang=en-us",
+  "label": "Dell: SFM user guide 1.4.1, SONiC CLI commands managed by SFM",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "SFM configuration overrides switch-side changes to managed commands without warning",
+   "shutdown is a managed command"
+  ],
+  "citedIn": [
+   "backend/app/drift.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/smartfabric-manager-for-sonic/sfm-221-user-guide-pub/view-switch-configuration-drift?guid=guid-294dd6f4-d6ac-4b4b-822b-dbce5ec691a7&lang=en-us",
+  "label": "Dell: SFM user guide 2.2.1, View switch configuration drift",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Drift is viewed on request by comparing two local switch backups"
+  ],
+  "citedIn": [
+   "backend/app/drift.py"
+  ]
+ },
+ {
   "url": "https://www.delltechnologies.com/asset/en-au/products/networking/technical-support/dell-smartfabric-manager-for-sonic-spec-sheet.pdf",
   "label": "Dell: SmartFabric Manager for SONiC spec sheet (2025)",
   "publisher": "delltechnologies.com",

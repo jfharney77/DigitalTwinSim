@@ -11,6 +11,54 @@
   ]
  },
  {
+  "url": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/adaptive-hibernate",
+  "label": "Microsoft Learn, Adaptive Hibernate Overview (5% standby budget, 15-minute grace, DC only)",
+  "publisher": "learn.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/night.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/modern-standby-wake-sources",
+  "label": "Microsoft Learn, Modern Standby Wake Sources",
+  "publisher": "learn.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/night.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/optimizing-modern-standby",
+  "label": "Microsoft Learn, Optimizing modern standby (over 90% of a connected session in the low-power state)",
+  "publisher": "learn.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/night.py"
+  ]
+ },
+ {
+  "url": "https://techcommunity.microsoft.com/blog/windowsosplatform/a-dynamic-approach-to-sleep/4572688",
+  "label": "Microsoft Windows OS Platform blog, A dynamic approach to sleep, November 2026",
+  "publisher": "techcommunity.microsoft.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/night.py"
+  ]
+ },
+ {
   "url": "https://tomsguide.com/computing/laptops/dell-xps-14-2026-review",
   "label": "Tom's Guide — Dell XPS 14 (2026) review",
   "publisher": "tomsguide.com",

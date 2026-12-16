@@ -122,7 +122,8 @@
    "48 Mbps for 1080p at 360 FPS (differs from the system requirements page's 55)"
   ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/datacap.py"
   ]
  },
  {
@@ -171,6 +172,7 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py",
+   "backend/app/datacap.py",
    "backend/app/scenarios.py"
   ]
  },

@@ -123,6 +123,52 @@ export interface ServiceResponse {
   intro: string;
 }
 
+// The psu-fails scenario: GET /api/service?scenario=psu-fails.
+export type PolicyId = "rear" | "walk" | "stay";
+
+export interface PsuSide extends BuildState {
+  downtimeMinutes: number;
+}
+
+export interface PsuState {
+  step: number;
+  phase: ServicePhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  rear: PsuSide;
+  walk: PsuSide;
+  stay: PsuSide;
+  inletC: number;
+  hotAisleFloorC: number;
+  cycleCost: number;
+}
+
+export interface PolicyCost {
+  id: PolicyId;
+  name: string;
+  dimmEntries: number;
+  dimmDowntimeMinutes: number;
+  psuEntries: number;
+  psuDowntimeMinutes: number;
+}
+
+export interface PsuResponse {
+  scenario: "psu-fails";
+  trace: PsuState[];
+  viz?: Viz | null;
+  policies: PolicyCost[];
+  assumptions: string[];
+  introTitle: string;
+  intro: string;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+}
+
 export interface CatalogOption {
   id: string;
   name: string;

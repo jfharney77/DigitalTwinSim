@@ -3,15 +3,25 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from fastapi import HTTPException
+
 from twinkit.api import Level, make_app
 from twinkit.ask import mount_ask
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY
 from .catalog import CATALOG
-from .engine import INTRO, simulate
+from .engine import COLD_BOOT, INTRO, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, ChassisAnatomy, PowerOnResponse, UseCase
+from .models import (
+    CatalogCategory,
+    ChassisAnatomy,
+    PowerOnResponse,
+    RebootComparison,
+    ScenarioInfo,
+    UseCase,
+)
+from .reboots import SCENARIO_IDS, SCENARIOS, comparison
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -40,8 +50,33 @@ def get_anatomy(level: int = Level) -> ChassisAnatomy:
 
 
 @app.get("/api/poweron", response_model=PowerOnResponse)
-def get_poweron(level: int = Level) -> PowerOnResponse:
-    return leveled(PowerOnResponse(viz=VIZ, intro=INTRO, trace=simulate()), level)
+def get_poweron(level: int = Level, scenario: str = COLD_BOOT) -> PowerOnResponse:
+    """The trace. With no ``scenario`` (or ``cold-boot``) this is the power-on
+    from AC exactly as before; the other ids are the restart paths, whose
+    ``intro`` is the scenario's own summary and basis."""
+    if scenario == COLD_BOOT:
+        return leveled(PowerOnResponse(viz=VIZ, intro=INTRO, trace=simulate()), level)
+    if scenario not in SCENARIO_IDS:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+        )
+    info = leveled(SCENARIOS[SCENARIO_IDS.index(scenario)], level)
+    return leveled(
+        PowerOnResponse(viz=VIZ, intro=info.summary, trace=simulate(scenario)), level
+    )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play."""
+    return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/reboots", response_model=RebootComparison)
+def get_reboots(level: int = Level) -> RebootComparison:
+    """The cold boot and both restarts, stage by stage, for the comparison bars."""
+    return leveled(comparison(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

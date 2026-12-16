@@ -4,7 +4,7 @@ over the whole simulate() trace, no HTTP layer).
 The signature invariants are the launch claims made testable: downtime is
 identically zero, service never pauses, the mixed-generation join happens
 exactly once, the live rebalance is the honest longest stage, and the 3x
-performance multiplier is earned at cutover — never before it."""
+performance multiplier is earned once every volume has moved — never before."""
 
 from __future__ import annotations
 
@@ -90,8 +90,10 @@ def test_rebalance_is_the_longest_stage():
 
 
 def test_performance_triples_only_after_cutover():
-    """The 3x claim is earned by the sequence: before cutover the cluster
-    serves near baseline (≤1.2x), from cutover on it serves ≥3x."""
+    """The 3x claim is earned by the sequence: while anything is still being
+    moved or checked the cluster stays within the trace's workload limit
+    (≤1.2x), and from the step that lifts it (phase ``cutover``) it serves
+    ≥3x, with every volume already on the Elite."""
     trace = simulate()
     base = trace[0].iops_thousands
     cut = next(i for i, s in enumerate(trace) if s.phase == "cutover")
@@ -100,6 +102,7 @@ def test_performance_triples_only_after_cutover():
             f"step {state.step}: the 3x showed up before cutover earned it"
         )
     for state in trace[cut:]:
+        assert state.data_on_elite_pct == 100
         assert state.iops_thousands >= 3 * base, (
             f"step {state.step}: post-cutover service below the 3x claim"
         )
@@ -208,40 +211,81 @@ def test_the_share_moved_is_the_trace_clock_at_a_constant_rate():
     ]
 
 
-def test_hosts_change_front_ends_once_at_cutover():
-    """The hosts use the prior array's ports until cutover and the Elite's
-    from then on. The prior ports are lit on every step before cutover and the
-    Elite's on none of them; a lit Elite port always means the Elite is
-    serving. The converse does not hold on the repurpose step, which lights
-    the prior array's ports for its second job while production stays on the
-    Elite — so the field, not the lit ports, says which door is in use."""
+def test_host_paths_move_with_the_volumes():
+    """A volume is served by the appliance that holds it, so the share served
+    by the Elite is the share resident on it, on every step: no step reads
+    migrated data through the prior array."""
+    for s in simulate():
+        assert s.served_by_elite_pct == s.data_on_elite_pct, s.step
+
+
+def test_each_front_end_is_lit_while_it_holds_volumes():
+    """The Elite's ports light as soon as it serves anything, and the prior
+    array's while it still holds any volume. The repurpose step lights the
+    prior ports again for the second job, with nothing moved back."""
     trace = simulate()
-    sides = [s.serving_front_end for s in trace]
-    cut = next(i for i, s in enumerate(trace) if s.phase == "cutover")
-    assert sides == ["prior"] * cut + ["elite"] * (len(trace) - cut)
     for s in trace:
         active = set(s.active_regions)
-        elite_ports = {r for r in active if r.startswith("elite-io-")}
-        prior_ports = {r for r in active if r.startswith("prior-io-")}
-        if s.serving_front_end == "prior":
-            assert prior_ports == {"prior-io-a", "prior-io-b"}, s.step
-            assert not elite_ports, s.step
-        if elite_ports:
-            assert s.serving_front_end == "elite", s.step
-    assert trace[cut].data_on_elite_pct == 100
-    repurpose = next(s for s in trace if s.phase == "repurpose")
-    assert repurpose.serving_front_end == "elite"
-    assert repurpose.data_on_elite_pct == 100, "the data did not go back"
+        prior = {r for r in active if r.startswith("prior-io-")}
+        elite = {r for r in active if r.startswith("elite-io-")}
+        if s.served_by_elite_pct < 100:
+            assert prior == {"prior-io-a", "prior-io-b"}, s.step
+        if s.phase == "rebalance":
+            assert elite == {"elite-io-a", "elite-io-b"}, s.step
+        if elite:
+            assert s.served_by_elite_pct > 0, s.step
+    last_move = [s for s in trace if s.phase == "rebalance"][-1]
+    assert not any(r.startswith("prior-io-") for r in last_move.active_regions)
+
+
+def test_served_iops_rises_with_the_share_moved_and_is_then_released():
+    """During the move IOPS goes from baseline to the trace's 1.2x limit in
+    proportion to the volumes moved: 250 + 50 x 66 % = 283, then 300."""
+    trace = simulate()
+    rebalance = [s for s in trace if s.phase == "rebalance"]
+    assert [s.iops_thousands for s in rebalance] == [283, 300]
+    for s in trace:
+        if s.phase in ("steady", "power", "join", "mesh", "rebalance"):
+            assert s.iops_thousands == 250 + 50 * s.served_by_elite_pct // 100
+
+
+def test_hosts_are_mapped_to_both_appliances_before_the_first_move():
+    """Said at every reading level on the step before anything moves."""
+    from app.leveling import LEVELS, variant_for
+
+    trace = simulate()
+    mesh = next(s for s in trace if s.phase == "mesh")
+    assert mesh.data_on_elite_pct == 0
+    for level in LEVELS:
+        text = variant_for(mesh.description, level)
+        assert "mapped to both" in text.lower(), level
+
+
+def test_no_prose_says_the_prior_array_serves_migrated_data():
+    """The retired story: copy everything while the old array serves it, then
+    switch every path later. None of its phrases may come back."""
+    from pathlib import Path
+
+    retired = [
+        "front end stays dark", "stays dark until", "until cutover",
+        "through the prior array's ports", "served through the paths they always",
+        "hosts stay on the prior", "front-end cutover is still",
+        "old array keeps answering", "paths never close",
+    ]
+    app_dir = Path(__file__).resolve().parents[1] / "app"
+    for name in ("engine", "tour", "anatomy", "catalog", "usecases", "models"):
+        source = (app_dir / f"{name}.py").read_text(encoding="utf-8")
+        flat = __import__("re").sub(r'"\s*\n\s*"', "", source).lower()
+        for phrase in retired:
+            assert phrase not in flat, (name, phrase)
 
 
 def test_the_floor_the_map_draws_is_the_floor_the_trace_keeps():
     """SERVICE_FLOOR_PCT is what the floor strip's tick is drawn at; every
-    step's served IOPS is at or above it, and the sag is 92 % then 98 %."""
+    step's served IOPS is at or above it."""
     from app.engine import SERVICE_FLOOR_PCT
 
     trace = simulate()
     base = trace[0].iops_thousands
     assert SERVICE_FLOOR_PCT == 85
     assert all(100 * s.iops_thousands >= SERVICE_FLOOR_PCT * base for s in trace)
-    sag = [round(100 * s.iops_thousands / base) for s in trace if s.phase == "rebalance"]
-    assert sag == [92, 98]

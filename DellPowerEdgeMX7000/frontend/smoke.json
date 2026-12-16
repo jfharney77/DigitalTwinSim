@@ -60,6 +60,34 @@
       ]
     },
     {
+      "hash": "#scenario=test-by-swapping&phase=tested",
+      "name": "swap-tested",
+      "svg": true,
+      "visible": [
+        ".swap-workloads",
+        ".sled-chip"
+      ],
+      "text": [
+        "It boots volume 3; nobody is running volume 4",
+        "sleds wearing another identity",
+        "MXA1004"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=test-by-swapping&phase=borrowed",
+      "name": "swap-borrowed",
+      "svg": true,
+      "text": [
+        "MXA1004 in hand",
+        "The healthy sled in slot 4 is shut down and pulled"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

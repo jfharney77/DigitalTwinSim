@@ -9,6 +9,7 @@ import {
   fetchWorkloadPresets,
   simulate,
 } from "./api";
+import { BatteryStrip } from "./components/BatteryStrip";
 import { BuildPanel } from "./components/BuildPanel";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
@@ -63,7 +64,7 @@ const SPEEDS = [1, 10, 60];
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: phoenix-rooftop, fargo-february,
 // filter-nobody-changed, brownout, hdd-mistake, mountain-site,
-// who-sets-the-ceiling). Returns
+// who-sets-the-ceiling, long-cable). Returns
 // null when the hash names no scenario.
 function scenarioIdFromHash(): string | null {
   const m = window.location.hash.match(/#scenario=([a-z0-9_-]+)$/i);
@@ -396,7 +397,7 @@ export function App() {
         </nav>
         <span className="sub">
           {state
-            ? `t+${state.t}s · ${state.poweredOn ? "running" : "OFF"} · ${state.acPowerW.toFixed(0)} W wall · ${state.inletEffectiveC.toFixed(0)} °C outside`
+            ? `t+${state.t}s · ${state.poweredOn ? "running" : "OFF"} · ${state.acPowerW.toFixed(0)} W ${config.feed === "dc48" ? "from the battery feed" : "wall"} · ${state.inletEffectiveC.toFixed(0)} °C outside`
             : "—"}
         </span>
         <LevelControl />
@@ -505,6 +506,7 @@ export function App() {
               bar = fan watts; warm part = what the dust adds. The split is
               this model's estimate, not a measurement.
             </div>
+            {state && result && <BatteryStrip state={state} summary={result.summary} />}
             <div className="btnrow playback-row">
               <button className="primary" onClick={() => setRunning(!running)}>
                 {running ? "Pause" : "Run"}
@@ -582,8 +584,9 @@ export function App() {
             What we don't model: CFD, per-core DVFS, cold starts (Dell's
             guide sets 0 °C minimums for the CPU and memory and requires
             the Heater Manager option to start below +5 °C — the real
-            reason for the lower rating), condensation, corrosion, filter media chemistry, and the −48 V
-            DC telecom feed (the sag model is single-phase AC). PSU
+            reason for the lower rating), condensation, corrosion, filter media chemistry, and, on
+            the −48 V battery feed, temperature, hysteresis and supply restart (its limits
+            are estimates, and the sag button belongs to the AC line). PSU
             conversion loss vents outside the front-to-back path. The rated
             envelopes are Dell's documented numbers; most other constants
             are estimates — every one carries a source tag in the backend's
@@ -697,7 +700,9 @@ export function App() {
               </select>
             </label>
             <div className="btnrow">
-              <button onClick={sagNow}>Sag the feed (65%, 10 s)</button>
+              {config.feed !== "dc48" && (
+                <button onClick={sagNow}>Sag the feed (65%, 10 s)</button>
+              )}
               <button onClick={cleanFilterNow}>Change the filter now</button>
               <button
                 onClick={() =>

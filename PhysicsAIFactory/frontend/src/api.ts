@@ -58,7 +58,9 @@ export async function fetchExplain(): Promise<Explain[]> {
 }
 
 export async function simulate(scenario: Scenario): Promise<SimResponse> {
-  const r = await apiFetch(`${BASE}/simulate`, {
+  // Only the spares table carries prose, so only then is a level sent.
+  const spares = scenario.config.resilience.spareGpus != null;
+  const r = await apiFetch(spares ? url("/simulate") : `${BASE}/simulate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(scenario),

@@ -53,7 +53,8 @@ drives on four different nodes; Dell states three, so the twin caps drives at
 three (`drive_limit`). The `u` for +4d:1n and +4d:2n is not stated in the
 paper; it is the reading that matches the table.
 
-Mirroring (2x to 8x) is not priced.
+The mirroring policies (2x to 8x) are not priced. Small files are mirrored
+under every policy: see "File size" below.
 
 **Stripe width.** A stripe spreads `u` units over each node, so it has
 `u·nodes − m` data units, capped at 16 (an estimate: the white paper says a
@@ -63,6 +64,70 @@ stripe spans the nodes, N+M, but states no maximum).
 for a cluster to support a +3n configuration". The twin reads it as a rule,
 more data units than parity units (`u·nodes − m > m`), which gives 3 nodes for
 +1n, 5 for +2n, 7 for +3n and 9 for +4n. That generalisation is the twin's.
+
+## File size
+
+Added for TI-134 on 2026-12-12. `file_footprint(size_bytes, policy, nodes)` in
+`protection.py`; `GET /api/protection?file_kib=` or a POST with `fileKib`
+(and optionally `policy` and `mix`). Without `fileKib` the response is what it
+was before.
+
+The stripe figure in the table above holds only for large files.
+
+- **Blocks.** A file takes whole 8 KiB blocks.
+- **At or below 128 KiB** the blocks are mirrored: one copy more than the
+  drive failures the policy tolerates (3x for +2d:1n). That is `m + 1` except
+  for +3d:1n1d, which has `m = 4` here and tolerates three drives, so 4x. Only
+  the 3x case has a Dell worked example; the other counts are the twin's
+  reading.
+- **Above 128 KiB** the blocks fill 128 KiB stripe units (16 blocks). A stripe
+  has `min(u * nodes - m, 16)` data units and `m` parity units. Each parity
+  unit is as long as the stripe's longest data unit, so a short last stripe
+  carries its own parity.
+- **Efficiency** is logical bytes over disk bytes.
+
+Six nodes, +2d:1n, by hand:
+
+| File | Layout | On disk | Efficiency |
+|---|---|---|---|
+| 4 KiB | 1 block, 3 copies | 24 KiB | 17 % |
+| 128 KiB | 16 blocks, 3 copies | 384 KiB | 33 % |
+| 1,280 KiB | 10 + 2 units | 1,536 KiB | 83 % |
+
+A mix is shares of logical bytes: the raw space needed per logical byte is
+`sum(share / efficiency)`, and usable TB is raw TB over that. The page's mix
+(10 % in 4 KiB files, 20 % in 64 KiB, 70 % in 1 GiB) is an illustration; on
+600 TB raw it holds 294 TB against 500 TB for large files alone. Neither
+figure takes off metadata, spare capacity or headroom.
+
+**The middle of the curve is arithmetic, not measurement.** The one check
+there is Dell's: files of 150 KB to 300 KB "typically see utilization of
+around 50%" unpacked; the model gives 37 % to 54 % at those two sizes. The
+spec for this view proposed striping in 8 KiB blocks, which would give about
+80 % there; that is why the stripe is built from 128 KiB units.
+
+**Left out, so read the small-file figures as the case where none applies.**
+Small File Storage Efficiency (packing into parity-protected containers; off
+until enabled; Dell: "80% or better" when containerized), inline data in the
+inode (OneFS 9.3 and later, 8 KB inode pools; no size limit was read),
+metadata (itself mirrored), and inline compression and deduplication. Node
+placement in the drawing is schematic.
+
+Sources, all read 2026-12-12 through a fetch tool that summarises the page:
+
+- Dell Info Hub, PowerScale OneFS Best Practices: files of 128 KB or larger
+  are "large"; smaller ones are "essentially mirrored".
+  https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-best-practices
+- Dell Info Hub, OneFS Technical Overview: 8 KB block; 16 blocks, 128 KB, per
+  stripe unit.
+  https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-technical-overview
+- Dell Info Hub, OneFS Data Reduction and Storage Efficiency: a 24 KB file
+  with two mirrors takes 72 KB; packing, its default and the 150-300 KB
+  figure; inline data.
+  https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-data-reduction-and-storage-efficiency
+- Dell Community, 2015, a forum answer: "any file <= 128 KiB" is mirrored, and
+  N+3 needs four copies.
+  https://www.dell.com/community/en/conversations/isilon/space-calculation/647f50d6f4ccf8a8de9c65dd
 
 ## The chain
 
@@ -179,7 +244,9 @@ seven-node minimum, the +2d:1n default, the parallel reprotect, and the
 
 ## Not built
 
-- Mirroring policies (2x to 8x).
+- Mirroring policies (2x to 8x) as choices for a whole pool.
+- Small-file packing, inode inlining, metadata and data reduction ("File
+  size" below).
 - Neighborhoods and disk pools as separate failure domains (the paper calls
   neighborhoods "fault domains within a node pool").
 - Partial stripe overlap on pools wider than the stripe.

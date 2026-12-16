@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   PowerOnResponse,
   BoxAnatomy,
+  ColdStartChoice,
+  ColdStartResponse,
   UseCase,
   WeatherChoice,
   WeatherResponse,
@@ -55,5 +57,13 @@ export async function fetchWeather(c: WeatherChoice): Promise<WeatherResponse> {
     `${BASE}/weather?paint=${c.paint}&orientation=${c.orientation}&wind=${c.wind}`,
   );
   if (!r.ok) throw new Error(`weather ${r.status}`);
+  return r.json();
+}
+
+export async function fetchColdStart(c: ColdStartChoice): Promise<ColdStartResponse> {
+  const r = await apiFetch(
+    `${url("/coldstart")}&leak=${c.leak}&ambient=${c.ambient}&heater=${c.heater}`,
+  );
+  if (!r.ok) throw new Error(`coldstart ${r.status}`);
   return r.json();
 }

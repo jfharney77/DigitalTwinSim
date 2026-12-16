@@ -1146,6 +1146,18 @@ label.check input {
   stroke-width: 1.25;
   stroke-dasharray: 4 3;
 }
+.app.dell .roofline-chart .rf-link-roof {
+  fill: none;
+  stroke: var(--dell-warning);
+  stroke-width: 2;
+  stroke-dasharray: 2 3;
+  stroke-linejoin: round;
+}
+.app.dell .roofline-chart .rf-host-dot circle {
+  fill: var(--dell-warning);
+  stroke: var(--dell-text);
+  stroke-width: 1.25;
+}
 .app.dell .roofline-chart .rf-ridge {
   stroke: var(--dell-text);
   stroke-width: 1.5;

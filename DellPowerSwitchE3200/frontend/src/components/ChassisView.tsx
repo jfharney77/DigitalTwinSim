@@ -1,3 +1,4 @@
+import type { DevicePort } from "../devices";
 import type { ChassisAnatomy, ChassisRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
@@ -7,6 +8,14 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 // boot trace playback.
 
 const MARGIN = 2.5; // chassis outline padding, in the anatomy's own units
+
+// The reload scenario's strip of powered devices, under the chassis.
+const STRIP_H = 9;
+const DEVICE_STYLE = {
+  up: { fill: "#10331f", stroke: "#4fbf7f", text: "#c9f2da" },
+  booting: { fill: "#3a2c0c", stroke: "#e0a83a", text: "#ffe2a6" },
+  dark: { fill: "#161b24", stroke: "#4a5568", text: "#aab6c8" },
+} as const;
 
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
 const KINDS: readonly RegionKind[] = ["ports", "uplink", "poe", "asic", "cpu", "mgmt", "cooling", "power"];
@@ -23,6 +32,7 @@ export function ChassisView({
   onHover,
   camera: tourCamera,
   regionLook,
+  devices,
 }: {
   anatomy: ChassisAnatomy;
   active?: Set<string>;
@@ -34,6 +44,7 @@ export function ChassisView({
   // offset for the layer peel. Without them the view draws as before.
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
+  devices?: DevicePort[];
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -64,7 +75,7 @@ export function ChassisView({
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
         camera.h + (2 * MARGIN + 4) * (camera.h / anatomy.height)
       }`
-    : `0 0 ${W} ${H + 4}`;
+    : `0 0 ${W} ${H + 4 + (devices ? STRIP_H : 0)}`;
 
   return (
     <MapFrame map={a11yMap}>
@@ -181,6 +192,37 @@ export function ChassisView({
       >
         REAR — power, fans &amp; 100G uplinks
       </text>
+      {devices && (
+        <g className="device-strip">
+          {devices.map((d, i) => {
+            const slot = (W - 2 * MARGIN) / devices.length;
+            const x = MARGIN + i * slot;
+            const y = H + 4.2;
+            const st = DEVICE_STYLE[d.status];
+            return (
+              <g key={d.port} className={`device device-${d.status}`}>
+                <title>{`port ${d.port}: ${d.name}, ${d.status}`}</title>
+                <rect
+                  x={x + 0.3}
+                  y={y}
+                  width={slot - 0.6}
+                  height={STRIP_H - 4.2}
+                  rx={0.6}
+                  fill={st.fill}
+                  stroke={st.stroke}
+                  strokeWidth={0.25}
+                />
+                <text x={x + slot / 2} y={y + 2} textAnchor="middle" fill={st.text} fontSize={1.6}>
+                  {d.name}
+                </text>
+                <text x={x + slot / 2} y={y + 3.9} textAnchor="middle" fill={st.text} fontSize={1.6}>
+                  {d.status}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      )}
     </svg>
     </MapFrame>
   );

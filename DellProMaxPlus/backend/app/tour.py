@@ -330,7 +330,7 @@ def build_tour(anatomy: DeviceAnatomy) -> Tour:
                     "length and concurrent sessions: past it, a request is "
                     "refused or truncated rather than paged (illustrative; the "
                     "trace does not model it). The fit depends on storing weights at "
-                    "roughly four bits (MXINT4, the format Dell's brief names) "
+                    "about 4.5 bits each, this twin's estimate for four-bit (MXINT4) weights, "
                     "while computing at FP16 (16-bit floating "
                     "point): capacity, not TOPS, decides what runs."
                 ),

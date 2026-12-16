@@ -172,6 +172,49 @@ class WorkdayResponse(CamelModel):
     intro: str = ""
 
 
+class SourceStep(CamelModel):
+    """One step of the day against one source rating. Pure arithmetic."""
+
+    step: int
+    phase: DayPhase
+    label: str
+    system_watts: float = Field(ge=0)
+    # Source rating minus draw; negative when the step asks more.
+    headroom_watts: float
+    over_watts: float = Field(ge=0)
+    # Source rating less every load except the ports; may be negative.
+    ports_allowed_watts: float
+
+
+class SourceColumn(CamelModel):
+    """The whole day against one USB-C source rating."""
+
+    source_watts: float = Field(gt=0)
+    # "dell-names-it" or "unpublished": whether Dell states this machine
+    # accepts a USB-C source of this rating.
+    acceptance: Literal["dell-names-it", "unpublished"]
+    acceptance_note: str
+    steps: list[SourceStep]
+
+
+class MonitorExample(CamelModel):
+    """A monitor twin in this repo whose USB-C port offers a given rating."""
+
+    name: str
+    source_watts: float
+    basis: str
+    directory: str
+    dev_port: int
+
+
+class SourcesResponse(CamelModel):
+    title: str
+    intro: str
+    caveat: str
+    sources: list[SourceColumn]
+    examples: list[MonitorExample]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

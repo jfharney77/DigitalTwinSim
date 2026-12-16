@@ -357,7 +357,7 @@ ANATOMY = FabricAnatomy(
 
 # The trace page's landing prose, leveled like everything else.
 PAIR_INTRO_TITLE = L(
-    novice="A small switch that is never the bottleneck, and what it costs to have two",
+    novice="A small switch whose uplinks are never the bottleneck, and what it costs to have two of them",
     standard="A small switch can be non-blocking; two of them spend uplink to stay up",
     expert="S5212F-ON: 1:1 alone, 1.5:1 as a VLT pair",
 )

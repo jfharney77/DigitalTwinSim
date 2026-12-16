@@ -6,6 +6,7 @@ import type {
   LeverRequest,
   Levers,
   LifecycleMap,
+  MaterialLedger,
   MaterialResponse,
   UseCase,
 } from "./types";
@@ -40,6 +41,12 @@ export async function fetchCatalog(): Promise<CatalogCategory[]> {
 export async function fetchUseCases(): Promise<UseCase[]> {
   const r = await apiFetch(url("/usecases"));
   if (!r.ok) throw new Error(`usecases ${r.status}`);
+  return r.json();
+}
+
+export async function fetchMaterials(): Promise<MaterialLedger> {
+  const r = await apiFetch(url("/materials"));
+  if (!r.ok) throw new Error(`materials ${r.status}`);
   return r.json();
 }
 

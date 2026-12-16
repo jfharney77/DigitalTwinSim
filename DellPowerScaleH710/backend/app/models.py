@@ -223,6 +223,29 @@ class FileState(CamelModel):
     cluster_raw_tb: float
 
 
+class AccessTimeState(FileState):
+    """A step of the ``atime-off`` scenario. The two extra fields exist only
+    here, so the default trace keeps its shape."""
+
+    # What the policy is told: days since the access time the cluster holds.
+    recorded_days_since_access: int = Field(ge=0)
+    # What happened: days since the file was really last read.
+    true_days_since_access: int = Field(ge=0)
+
+
+class ScenarioInfo(CamelModel):
+    """One what-if of ``/api/namespace``. The two rates and pools are the last
+    step of each run, not authored."""
+
+    id: str
+    title: str
+    summary: str
+    final_pool: NodeKind
+    final_read_mbps: int
+    tracking_on_pool: NodeKind
+    tracking_on_read_mbps: int
+
+
 class NamespaceResponse(CamelModel):
     trace: list[FileState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
@@ -234,6 +257,13 @@ class NamespaceResponse(CamelModel):
     # The binding ceiling of each pool as the one illustrative constant
     # moves. Computed by the engine; the frontend only chooses a row.
     ceiling_sweep: list[SweepRow] = Field(default_factory=list)
+
+
+class AccessTimeResponse(NamespaceResponse):
+    """``NamespaceResponse`` for the scenario: the same keys, with the two
+    access-time fields on every step."""
+
+    trace: list[AccessTimeState]
 
 
 class CatalogOption(CamelModel):

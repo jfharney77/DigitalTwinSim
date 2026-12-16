@@ -141,6 +141,33 @@ class SimState(CamelModel):
     downstream_w: float | None = Field(None, **_ABSENT)   # DCI-062: leaves over cables
     ambient_lux: float | None = Field(None, **_ABSENT)    # DCI-132: the room
     auto_brightness_pct: float | None = Field(None, **_ABSENT)  # sensor-set drive
+    # TI-032: only when HDR is held below the class's peak.
+    peak_nits: float | None = Field(None, **_ABSENT)   # cd/m2 achieved
+    limited: bool | None = Field(None, **_ABSENT)
+
+
+# --- HDR window curve (TI-032) ----------------------------------------------
+
+class HdrWindowPoint(CamelModel):
+    lit_pct: int
+    nits: float
+    backlight_w: float
+    limited: bool
+
+
+class HdrWindowClass(CamelModel):
+    model: PanelModel
+    peak_nits: float
+    ceiling_w: float
+    dimming_on: list[HdrWindowPoint]
+    # The mini-LED class only: an edge strip has nothing to switch off.
+    dimming_off: list[HdrWindowPoint] | None = Field(None, **_ABSENT)
+
+
+class HdrWindow(CamelModel):
+    estimated: bool
+    note: str
+    classes: list[HdrWindowClass]
 
 
 class LogEntry(CamelModel):

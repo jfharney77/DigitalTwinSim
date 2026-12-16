@@ -13,6 +13,13 @@ const PHASE_LABEL: Record<PairPhase, string> = {
   prefill: "prefill across the pair",
   decode: "decode across the pair",
   steady: "steady — an hour later",
+  peerlost: "second unit lost",
+  failed: "request failed",
+  rejoin: "second unit booted again",
+  retrain: "link up again",
+  reload: "loading both halves again",
+  recovered: "steady again",
+  fallback: "smaller model on one unit",
 };
 
 // The cable ranges from megabits (per-token activations) to tens of
@@ -94,6 +101,26 @@ export function PairCounters({
         <span>tokens per second</span>
         <span>{state ? state.tokensPerSecond : 0}</span>
       </div>
+      {state?.tokensLost !== undefined && (
+        <>
+          <div className="stat">
+            <span>seconds with no answer</span>
+            <span>{state.outageSeconds} s</span>
+          </div>
+          <div className="stat">
+            <span>tokens not produced</span>
+            <span>{state.tokensLost.toLocaleString("en-US")}</span>
+          </div>
+          <div className="stat">
+            <span>units able to serve</span>
+            <span>{state.unitsAbleToServe}</span>
+          </div>
+          <div className="stat">
+            <span>model held but unusable</span>
+            <span>{state.partialModelGb} GB</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>power, both units</span>
         <span>{state ? `${state.powerWatts} W` : "0 W"}</span>

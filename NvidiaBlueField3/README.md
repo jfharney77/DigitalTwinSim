@@ -87,7 +87,7 @@ The twin is deliberately not a claim that the card cannot be broken:
   reading now rests on NVIDIA's "Host-trusted" label and its mlxprivhost
   manual, not on inference alone. And BlueField-4 has a datasheet.
 
-## Invariants (`backend/tests/`, 128 tests)
+## Invariants (`backend/tests/`, 143 tests)
 
 - `hostCoresSpentOnInfrastructure == 0` on every step, recomputed from the task
   ledger and the drawing's geometry; the engine's zone table agrees with the
@@ -195,6 +195,26 @@ mode and for no other reason. The happy path is pinned by digest in
   (the weakest claim: a host that has pushed its own image can rewrite them,
   and the trace does not play that move), and the quarantine landing.
 
+## How long must a connection be? (TI-065)
+
+The trace's 1-to-1,000,000 split between the Arm cores and the pipeline is a
+property of its traffic. `app/slowpath.py` (pure) varies it: a panel on the
+`firstpacket` and `fastpath` steps, served by `GET /api/slowpath`, with a
+slider for packets per flow and a choice of frame size. At 400 Gb/s of
+1,538-byte frames (32.5 M packets/s), with the 11 cores the trace leaves free
+and 20 µs of core time per new flow, the cores accept 550,000 flows/s and the
+break-even is about 59 packets per flow. The free-core count is read from
+`_TASK_SPECS`. The trace is unchanged.
+
+- **The 20 µs is this twin's estimate.** No NVIDIA connection-setup rate for
+  BlueField-3 was found, so there is no sourced figure and no second
+  (rule-insertion) ceiling.
+- **One slow-path packet per flow**, as the trace draws it. NVIDIA's Virtual
+  Switch on BlueField page says only established connections can be offloaded,
+  so a real TCP handshake sends more.
+- 400 Gb/s is the fastest port rate in the datasheet; one such port is
+  modelled. The hardware pipeline's own packet-rate limit is not.
+
 ## Flow markers
 
 The anatomy carries two `flowPaths` (`twinkit.flow`): packets forwarded to
@@ -213,7 +233,7 @@ cd NvidiaBlueField3/frontend && npm run build
 
 Trace endpoint: `GET /api/tenant` (`TenantResponse`: the trace, the mode
 comparison rows, the host's illustrative core count and the card's Arm core
-count). Also `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
+count). Also `/api/slowpath`, `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`,
 `/api/levels`, `/api/health`. Pages: `/` (one tenant), `#anatomy`,
 `#components`, `#usecases`, `#tour` and `#tour/<stepId>`; `#phase=<name>` and
 `#step=N` deep links.

@@ -206,6 +206,83 @@ class SignInResponse(CamelModel):
     intro: str = ""
 
 
+# --- retiring the laptop (app/retire.py) -----------------------------------
+
+# How far a removal or a survival is supported.
+#   read:    a page opened for this twin says it
+#   reading: the twin's inference from what the pages say, or a choice to
+#            count data as still there where nothing read says otherwise
+#   excerpt: an assumption; the source was seen only as a search excerpt
+SourceState = Literal["read", "reading", "excerpt"]
+
+
+class RetireEffect(CamelModel):
+    """One thing one action takes off the laptop, and how well that is known."""
+
+    holding_id: str = camel("holdingId")
+    state: SourceState
+    basis: str
+
+
+class RetireAction(CamelModel):
+    id: str
+    label: str
+    summary: str
+    removes: list[RetireEffect]
+    # What a reader might expect it to remove, and why the planner does not.
+    leaves: str
+    leaves_state: SourceState = camel("leavesState")
+
+
+class RetireKept(CamelModel):
+    """A holding still on the laptop after the chosen actions."""
+
+    holding_id: str = camel("holdingId")
+    # Actions that would remove it; empty means no listed action does.
+    removable_by: list[str] = camel("removableBy")
+    reason: str
+    state: SourceState
+
+
+class RetireImplant(CamelModel):
+    """Altered ControlVault firmware, shown only if the reader supposes it.
+    Not part of the trace's ledger and not counted in any byte total."""
+
+    label: str
+    region_id: str = camel("regionId")
+    removable_by: list[str] = camel("removableBy")
+    note: str
+    state: SourceState
+    fixed_versions: str = camel("fixedVersions")
+
+
+class RetireOrderStep(CamelModel):
+    # None for the step taken away from the laptop.
+    action_id: str | None = camel("actionId", default=None)
+    title: str
+    why: str
+    state: SourceState
+
+
+class RetireResponse(CamelModel):
+    actions: list[RetireAction]
+    applied: list[str]
+    # The trace's final ledger, and what is left of it.
+    start: list[Holding]
+    remaining: list[Holding]
+    kept: list[RetireKept]
+    credential_bytes_remaining: int = camel("credentialBytesRemaining", ge=0)
+    user_credential_bytes: int = camel("userCredentialBytes", ge=0)
+    factory_key_bytes: int = camel("factoryKeyBytes", ge=0)
+    session_bytes_remaining: int = camel("sessionBytesRemaining", ge=0)
+    credential_bytes_on_host: int = camel("credentialBytesOnHost", ge=0)
+    implant: RetireImplant
+    order: list[RetireOrderStep]
+    intro: str
+    order_note: str = camel("orderNote")
+    sources: list[SourceLink]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

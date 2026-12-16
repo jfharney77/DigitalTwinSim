@@ -203,8 +203,10 @@ POE_ACCESS = UseCase(
             "Operationally the wins are boring in the best way: an out-of-band "
             "management port keeps administration reachable even when the data "
             "plane is busy or misconfigured, MLAG gives active/active uplink "
-            "redundancy without spanning tree, and firmware upgrades can be "
-            "staged without taking the floor offline. Enterprise SONiC keeps "
+            "redundancy without spanning tree, and firmware images can be "
+            "staged while the floor runs. The reload that activates one still "
+            "restarts the switch, and MLAG does nothing for a phone with one "
+            "cable into it, so it wants a quiet window. Enterprise SONiC keeps "
             "the access layer consistent with the rest of an open fabric."
         ),
     ],
@@ -238,7 +240,7 @@ POE_ACCESS = UseCase(
         Stat(label="Ports", value="48× 1GbE, 30W PoE"),
         Stat(label="One cable", value="Power + data to each device"),
         Stat(label="Redundancy", value="1+1 PSU, MLAG uplinks"),
-        Stat(label="Upgrades", value="Staged without floor downtime"),
+        Stat(label="Upgrades", value="Staged live, reload in a quiet window"),
     ],
 )
 

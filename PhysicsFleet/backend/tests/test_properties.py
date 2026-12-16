@@ -162,9 +162,17 @@ def check_every_tick(scenario: Scenario) -> None:
 
         # --- Capacity and service ------------------------------------------
         assert s.capacity_vms == s.nodes_healthy * wl.vm_size_capacity, f"t_d={t}: capacity"
-        assert s.vms_running == min(s.vms_demand, s.capacity_vms), (
-            f"t_d={t}: {s.vms_running} running, demand {s.vms_demand}, capacity {s.capacity_vms}"
-        )
+        # One site pools its own nodes; across sites a short site's VMs are
+        # not picked up by another site's spare slots.
+        pooled = min(s.vms_demand, s.capacity_vms)
+        if s.sites_deployed == 1:
+            assert s.vms_running == pooled, (
+                f"t_d={t}: {s.vms_running} running, demand {s.vms_demand}, capacity {s.capacity_vms}"
+            )
+        else:
+            assert s.vms_running <= pooled, (
+                f"t_d={t}: {s.vms_running} running above demand or capacity ({pooled})"
+            )
         if s.capacity_vms:
             # vms_demand is truncated to a whole VM; headroom used the fraction.
             exact = 100.0 * (s.capacity_vms - s.vms_demand) / s.capacity_vms
@@ -201,11 +209,17 @@ def check_every_tick(scenario: Scenario) -> None:
             )
 
         # --- Exposure and availability -------------------------------------
-        exposure_days += s.exposure
-        assert s.exposure_days_cum == exposure_days, f"t_d={t}: exposure-day count"
+        if s.sites_deployed == 1:
+            assert s.exposed_sites is None
+            exposure_days += s.exposure
+        else:
+            assert s.exposure == (s.exposed_sites > 0)
+            assert s.exposed_sites <= s.nodes_total - s.nodes_healthy
+            exposure_days += s.exposed_sites / s.sites_deployed
+        assert_close(s.exposure_days_cum, exposure_days, 0.0006, "exposure-day count", at=t)
         if s.exposure:
             assert s.nodes_healthy < s.nodes_total, f"t_d={t}: exposed with every node healthy"
-        total_min = (t + 1) * 24 * 60 * s.sites_deployed
+        total_min = (t + 1) * 24 * 60    # outage minutes are per average site
         assert_close(
             s.availability_pct, 100.0 * (1.0 - s.outage_minutes_cum / total_min),
             0.00006 + 100.0 * 0.05 / total_min,
@@ -283,7 +297,7 @@ def check_availability_floor(scenario: Scenario) -> None:
         assert s.availability_pct >= 0, (
             f"t_d={s.t_d}: availability {s.availability_pct}% "
             f"({s.outage_minutes_cum} outage minutes in "
-            f"{(s.t_d + 1) * 1440 * s.sites_deployed} site-minutes)"
+            f"{(s.t_d + 1) * 1440} minutes)"
         )
 
 

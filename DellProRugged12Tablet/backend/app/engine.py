@@ -28,6 +28,8 @@ ships is not published; the twin shows both and claims neither.
 
 from __future__ import annotations
 
+import math
+
 from .constants import (
     ABSORPTANCE,
     ACR_NEEDED,
@@ -36,6 +38,7 @@ from .constants import (
     CPU_BASE_W,
     CPU_FLOOR_W,
     CPU_WANTED_W,
+    DIRECT_SUN_WM2,
     EMISSIVITY,
     H_BREEZE,
     H_RAIN,
@@ -223,6 +226,82 @@ def settle(stretch: dict, policy: str) -> dict:
         acr=ambient_contrast(nits, lux), limit=limit,
         tau=time_constant_s(ts, h),
     )
+
+
+# --- turning the tablet out of the sun -------------------------------------------
+
+#: The stretch the tilt acts on, and the face irradiance the trace gives it.
+SUN_STRETCH = next(s for s in STRETCHES if s["phase"] == "sun")
+AS_HELD_WM2 = SUN_STRETCH["irradiance"]
+DIRECT_WM2 = DIRECT_SUN_WM2.value
+
+
+def face_irradiance(angle_deg: float, direct: float = DIRECT_WM2) -> float:
+    """What lands on the face when its normal is ``angle_deg`` off the sun:
+    direct x cos(angle). Direct sunlight only; sky and ground light are not
+    modelled."""
+    if not 0.0 <= angle_deg <= 90.0:
+        raise ValueError(f"angle {angle_deg!r} is outside 0 to 90 degrees")
+    if direct < 0:
+        raise ValueError("direct irradiance cannot be negative")
+    return direct * math.cos(math.radians(angle_deg))
+
+
+def sun_angle(angle_deg: float, policy: str = DEFAULT_POLICY, direct: float = DIRECT_WM2) -> dict:
+    """The sun stretch settled with the face ``angle_deg`` off the sun.
+
+    ``over_limit`` is true when even both floors (8 W and the comfort
+    brightness) leave the shell past the skin limit; ``limit`` then reads
+    ``over-limit`` rather than ``skin``, because no policy is holding it."""
+    if policy not in POLICIES:
+        raise ValueError(f"unknown policy {policy!r}")
+    irradiance = face_irradiance(angle_deg, direct)
+    s = settle(dict(SUN_STRETCH, irradiance=irradiance), policy)
+    over = s["shell"] > SKIN_C + 1e-6
+    return dict(
+        s,
+        angle_deg=angle_deg,
+        irradiance=irradiance,
+        over_limit=over,
+        limit="over-limit" if over else s["limit"],
+        readable=s["acr"] >= ACR_NEEDED.value - 1e-9,
+    )
+
+
+def _first_angle(holds) -> float | None:
+    """The smallest angle in 0..90 at which ``holds`` is true, by bisection.
+    Tilting away only removes heat, so ``holds`` never turns false again."""
+    if holds(0.0):
+        return 0.0
+    if not holds(90.0):
+        return None
+    lo, hi = 0.0, 90.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if holds(mid):
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+def release_angle(direct: float = DIRECT_WM2) -> float | None:
+    """The tilt at which the skin limit stops binding. Both policies release
+    at the same angle: it is where the full request fits the shell."""
+    return _first_angle(lambda a: sun_angle(a, DEFAULT_POLICY, direct)["limit"] == "none")
+
+
+def floors_angle(direct: float = DIRECT_WM2) -> float | None:
+    """The tilt from which the two floors can hold the shell at the limit."""
+    return _first_angle(lambda a: not sun_angle(a, DEFAULT_POLICY, direct)["over_limit"])
+
+
+def as_held_angle(direct: float = DIRECT_WM2) -> float | None:
+    """The angle at which a sun of this strength puts the trace's 500 W/m² on
+    the face. None when the sun is weaker than that."""
+    if direct < AS_HELD_WM2:
+        return None
+    return math.degrees(math.acos(AS_HELD_WM2 / direct))
 
 
 # --- prose -----------------------------------------------------------------------

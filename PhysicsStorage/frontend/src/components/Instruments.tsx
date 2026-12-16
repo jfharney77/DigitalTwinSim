@@ -1,4 +1,5 @@
 import { Gauge } from "./Gauge";
+import { fmtIops } from "../kneeLayout";
 import type { Explain, SimState } from "../types";
 
 function fmtTb(tb: number): string {
@@ -19,6 +20,8 @@ function substituted(id: string, s: SimState): string {
   switch (id) {
     case "queueing":
       return `${s.latencyMs.toFixed(2)} ms = service × 1/(1−${(s.utilizationPct / 100).toFixed(2)})`;
+    case "closed-loop":
+      return `${(s.littlesN ?? 0).toFixed(1)} in flight = ${fmtIops(s.iopsDeliveredK)} × ${s.latencyMs.toFixed(3)} ms`;
     case "capacity":
       return `${fmtTb(s.usableTb)} usable = ${fmtTb(s.rawTb)} × (1−ovh); ×${s.reductionRatio} → ${fmtTb(s.effectiveTb)}`;
     case "rebuild":
@@ -52,6 +55,9 @@ export function Instruments({
   product: string;
 }) {
   const s = state;
+  // A closed loop can be a few hundred a second at a fraction of a millisecond.
+  const closed = s?.littlesN != null;
+  const digits = closed ? 3 : 2;
   const ex = (id: string) => explains.find((e) => e.id === id);
 
   const Info = ({ id }: { id: string }) => {
@@ -91,11 +97,19 @@ export function Instruments({
           ⚠ EXPOSURE WINDOW — one more failure loses data
         </div>
       )}
-      <div className="stat"><span>latency (mean · p99)</span><span>{s ? `${s.latencyMs.toFixed(2)} · ${s.p99Ms.toFixed(2)} ms` : "—"}</span></div>
+      <div className="stat"><span>latency (mean · p99)</span><span>{s ? `${s.latencyMs.toFixed(digits)} · ${s.p99Ms.toFixed(digits)} ms` : "—"}</span></div>
       <Info id="queueing" />
-      <div className="stat"><span>IOPS delivered / demand</span><span>{s ? `${s.iopsDeliveredK.toFixed(0)}k / ${s.iopsDemandK.toFixed(0)}k` : "—"}</span></div>
+      {closed && s ? (
+        <>
+          <div className="stat stat-closed"><span>IOPS completed</span><span>{fmtIops(s.iopsDeliveredK)}</span></div>
+          <div className="stat"><span>in flight (IOPS × latency)</span><span>{(s.littlesN ?? 0).toFixed(1)}</span></div>
+          <Info id="closed-loop" />
+        </>
+      ) : (
+        <div className="stat"><span>IOPS delivered / demand</span><span>{s ? `${s.iopsDeliveredK.toFixed(0)}k / ${s.iopsDemandK.toFixed(0)}k` : "—"}</span></div>
+      )}
       <div className="stat"><span>utilization ρ</span><span>{s ? `${s.utilizationPct.toFixed(0)}%` : "—"}</span></div>
-      <div className="stat"><span>throughput</span><span>{s ? `${s.throughputGbs.toFixed(1)} GB/s` : "—"}</span></div>
+      <div className="stat"><span>throughput</span><span>{s ? `${s.throughputGbs.toFixed(closed ? 3 : 1)} GB/s` : "—"}</span></div>
       <div className="stat"><span>cache hit</span><span>{s ? `${s.cacheHitPct.toFixed(0)}%` : "—"}</span></div>
       <div className="stat">
         <span>capacity used</span>

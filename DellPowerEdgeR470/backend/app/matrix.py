@@ -9,8 +9,9 @@ Everything here is a transcription, not a model. Sources, read 2026-12-10
   configuration, every row at 35 °C) and the notes under Tables 2 to 4.
 * The same manual's "Thermal air restrictions" page: the processor TDP above
   which each storage configuration is not supported at ASHRAE A3 and A4.
-  Read through a fetch tool that summarised the rows; the TDP figures are
-  its reading.
+  Read through a fetch tool that summarised the rows (2026-12-10 and again
+  2026-12-12); the TDP figures and the quoted condition lines are its
+  reading, not one made by eye.
 * Dell's US configurator for the processors on sale and their TDPs, and the
   three ambient options (A2 35 °C, A3 40 °C, A4 45 °C).
 
@@ -127,6 +128,23 @@ NOTE_HSK = "Extended heatsink and shroud can support CPU TDP up to 250 W."
 NOTE_350 = "Remote heatsink and HPR SLVR fan is required for 350 W CPU TDP supporting at 35°C ambient temperature."
 NOTE_E3S = "System can support CPU TDP up to 250 W with extended heatsink and STD fan in 8x EDSFF E3.S cold aisle config"
 NOTE_SFF10 = "System can support CPU TDP up to 225 W with extended heatsink and STD fan in 10 x 2.5-inch SAS/SATA config at 35°C ambient temperature."
+
+#: The warm-room page's conditions this twin asks about, at both A3 and A4.
+#: The lines are as the summarised read gave them (2026-12-12).
+WARM_RDIMM_REFUSED_GB = 128
+NOTE_WARM_DIMM = "128G or greater capacity RDIMMs are not supported."
+NOTE_WARM_GPU = "GPU cards are not supported. DPU is not supported."
+NOTE_WARM_PSU = "Two PSUs are required in redundant mode."
+WARM_CONDITIONS = (
+    f"no RDIMM of {WARM_RDIMM_REFUSED_GB} GB or more",
+    "no GPU or DPU",
+    "two PSUs in redundant mode",
+)
+#: Lines on the same page the twin does not ask about, per class.
+WARM_NOT_ASKED = {
+    "A3": "peripheral cards over 25 W or not Dell-qualified, 85 °C optics or DAC",
+    "A4": "peripheral cards over 25 W or not Dell-qualified, 85 °C optics or DAC, BOSS-N1",
+}
 
 AMBIENTS = ("A2", "A3", "A4")
 CLASSES = (

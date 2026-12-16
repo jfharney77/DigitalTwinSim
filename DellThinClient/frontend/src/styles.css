@@ -752,3 +752,17 @@ select:hover {
 .heat-limit.heat-chip {
   stroke: var(--series-chip);
 }
+
+/* --- A video call, two ways (CallPanel) --- */
+.call-panel {
+  margin-top: 16px;
+  font-size: 13px;
+}
+.call-current th,
+.call-current td {
+  color: var(--accent);
+}
+.scenario-panel select {
+  width: 100%;
+  margin-top: 4px;
+}

@@ -907,7 +907,7 @@ CATALOG: list[CatalogCategory] = [
                         "illustrative 10 ms for the drive to act. The "
                         "signal is normally built so that its absence "
                         "means stop, which is why a loss of board power "
-                        "also stops the machine."
+                        "also takes the torque off. It does not brake."
                     ),
                     novice=(
                         "A drive is the unit that feeds and controls an "
@@ -920,14 +920,15 @@ CATALOG: list[CatalogCategory] = [
                         "illustrative 10 milliseconds for the drive to "
                         "act. The signal is normally arranged so that its "
                         "absence means stop. That is why losing power to "
-                        "the board also stops the machine."
+                        "the board also takes the force off the motor. It does "
+                        "not brake it."
                     ),
                     expert=(
                         "STO is a standard drive input: with its signal "
                         "removed the drive cannot energize the motor. The "
                         "trace assumes this wiring with an illustrative 10 "
                         "ms for the drive to act. Absence means stop, so "
-                        "loss of board power also stops the machine."
+                        "loss of board power also removes torque, without braking."
                     ),
                 ),
             ),

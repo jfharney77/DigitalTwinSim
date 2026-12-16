@@ -12,6 +12,10 @@ module prices both costs and picks the window.
   estimate here and in the README; applying a protective-device formula to a
   software watchdog is an analogy, and the twin teaches the trade, not a
   certified distance.
+  ``T`` runs to standstill, not to torque removal: the stop ledger plus the
+  machine's mechanical stage (``stopping_ms``, from ``app/motion.py``). That
+  stage does not move with the window, so it shifts every distance equally
+  and never changes which window the planner picks.
 * **False stops**, under two models of lateness:
 
   - *independent misses*: each beat is late with probability ``q``. The
@@ -41,10 +45,12 @@ import math
 from .engine import (
     HEARTBEAT_PERIOD_MS,
     HEARTBEATS_IN_WINDOW,
+    STOP_LATENCY_MS,
     STOP_LEDGER,
 )
 from .leveling import L
 from .models import HeartbeatEval, HeartbeatPlanRow, HeartbeatResponse, LedgerLine
+from .motion import DEFAULT_MACHINE, motion
 
 #: Seconds in a year (365 days), as the spec's formula rounds it: 3.15e7.
 SECONDS_PER_YEAR = 31_536_000
@@ -67,6 +73,8 @@ MODELS = (INDEPENDENT, PAUSES, EMPIRICAL)
 DEFAULT_Q = 1e-3
 DEFAULT_PAUSE_RATE = 1.0
 DEFAULT_PAUSE_MEAN_MS = 2.0
+#: The default machine's time from torque removal to standstill. Estimate.
+DEFAULT_STOPPING_MS = motion(DEFAULT_MACHINE, STOP_LATENCY_MS).stopping_ms
 
 
 def window_ms(period_ms: float, beats: int) -> float:
@@ -126,7 +134,7 @@ def pause_window_needed(rate_per_s: float, mean_ms: float, target: float = TARGE
 
 def evaluate(
     model: str, period_ms: float, beats: int, *, q: float, rate: float, tail,
-    label: str = "",
+    label: str = "", stopping_ms: float = DEFAULT_STOPPING_MS,
 ) -> HeartbeatEval:
     w = window_ms(period_ms, beats)
     stop = stop_latency_ms(w)
@@ -140,7 +148,8 @@ def evaluate(
         detect_best_ms=best,
         detect_worst_ms=worst,
         stop_latency_ms=stop,
-        distance_mm=safety_distance_mm(stop),
+        standstill_ms=stop + stopping_ms,
+        distance_mm=safety_distance_mm(stop + stopping_ms),
         false_stops_per_year=false_stops(model, period_ms, beats, q=q, rate=rate, tail=tail),
         beats_per_second=1000 / period_ms,
     )
@@ -162,6 +171,7 @@ def plan(
     q: float = DEFAULT_Q,
     rate: float = DEFAULT_PAUSE_RATE,
     tail=None,
+    stopping_ms: float = DEFAULT_STOPPING_MS,
 ) -> list[HeartbeatEval]:
     """Every period's smallest passing setting, best (smallest worst-case
     window, then longer period) first."""
@@ -170,7 +180,9 @@ def plan(
     for p in periods:
         n = smallest_beats(model, p, target, q=q, rate=rate, tail=tail)
         if n is not None:
-            found.append(evaluate(model, p, n, q=q, rate=rate, tail=tail))
+            found.append(evaluate(
+                model, p, n, q=q, rate=rate, tail=tail, stopping_ms=stopping_ms,
+            ))
     return sorted(found, key=lambda e: (e.window_ms, -e.period_ms))
 
 
@@ -191,19 +203,20 @@ def cumulative_stop_ms(ledger: list[LedgerLine]) -> list[float]:
     return [detect, output, output + ms["actuate"]]
 
 
-def table() -> list[HeartbeatPlanRow]:
+def table(stopping_ms: float = DEFAULT_STOPPING_MS) -> list[HeartbeatPlanRow]:
     """The spec's comparison, recomputed. Each row is the planner's pick
     under the row's inputs; ``periods`` says what it was allowed to search."""
     rows: list[HeartbeatPlanRow] = []
 
     def row(label: str, model: str, periods: tuple[float, ...], **kw) -> None:
-        picks = plan(model, periods=periods, **kw)
+        picks = plan(model, periods=periods, stopping_ms=stopping_ms, **kw)
         rows.append(HeartbeatPlanRow(label=label, periods_ms=list(periods), pick=picks[0]))
 
     today = evaluate(
         INDEPENDENT, HEARTBEAT_PERIOD_MS, HEARTBEATS_IN_WINDOW,
         q=DEFAULT_Q, rate=DEFAULT_PAUSE_RATE, tail=exp_tail(DEFAULT_PAUSE_MEAN_MS),
         label="Today's ledger (10 ms x 3), independent misses at q = 0.001",
+        stopping_ms=stopping_ms,
     )
     rows.append(HeartbeatPlanRow(label=today.label, periods_ms=[HEARTBEAT_PERIOD_MS], pick=today))
     row("Independent, q = 0.001", INDEPENDENT, PERIODS_MS, q=1e-3)
@@ -250,7 +263,9 @@ NOTE = L(
         "The safety island waits for a few missed signals before it stops "
         "the machine. Waiting longer means the machine runs on for longer "
         "after the computer hangs, so people must stand further away: 2 "
-        "millimetres more for every millisecond. Waiting less means the "
+        "millimetres more for every millisecond. The distance also counts "
+        "the time the machine takes to come to rest after the motor lets "
+        "go. Waiting less means the "
         "machine sometimes stops when nothing was wrong, only late. How "
         "short the wait can be depends on how the program is late: one "
         "signal at a time, or long pauses. Measure that before choosing. "
@@ -262,7 +277,8 @@ NOTE = L(
         "Each millisecond of window is 2 mm of K·T (K = 2,000 mm/s, the hand "
         "approach speed quoted from ISO 13855; the standard was not read, so "
         "K is an estimate, and a software watchdog is not the protective "
-        "device the formula was written for). A shorter window means more "
+        "device the formula was written for). T runs to standstill, so the "
+        "machine's braking time is added to the ledger. A shorter window means more "
         "false stops. With independent late beats, a shorter period and one "
         "more beat shorten the window; with pauses, the window is set in "
         "time by the pause tail and the period only buys resolution. "
@@ -270,7 +286,7 @@ NOTE = L(
         "lateness figure here is an estimate; NVIDIA publishes none."
     ),
     expert=(
-        "K·T at 2 mm/ms (ISO 13855-style, unread: estimate). Independent "
+        "K·T at 2 mm/ms, T to standstill (ISO 13855-style, unread: estimate). Independent "
         "misses favour short period + more beats; pauses fix W by the tail. "
         "Lateness inputs are estimates."
     ),
@@ -288,6 +304,7 @@ def heartbeat_response(
     target_per_year: float = TARGET_PER_YEAR,
     histogram: list[tuple[float, int]] | None = None,
     histogram_hours: float = EXAMPLE_HOURS,
+    stopping_ms: float = DEFAULT_STOPPING_MS,
 ) -> HeartbeatResponse:
     if window_mode not in WINDOW_MODES:
         raise ValueError(f"window_mode is one of {', '.join(WINDOW_MODES)}")
@@ -301,11 +318,14 @@ def heartbeat_response(
         rate = pause_rate_per_s
         tail = exp_tail(pause_mean_ms)
     kw = dict(q=q, rate=rate, tail=tail)
-    chosen = evaluate(model, period_ms, beats, label="Your setting", **kw)
-    today = evaluate(
-        model, HEARTBEAT_PERIOD_MS, HEARTBEATS_IN_WINDOW, label="Today's ledger", **kw
+    chosen = evaluate(
+        model, period_ms, beats, label="Your setting", stopping_ms=stopping_ms, **kw
     )
-    picks = plan(model, target_per_year, **kw)
+    today = evaluate(
+        model, HEARTBEAT_PERIOD_MS, HEARTBEATS_IN_WINDOW, label="Today's ledger",
+        stopping_ms=stopping_ms, **kw
+    )
+    picks = plan(model, target_per_year, stopping_ms=stopping_ms, **kw)
     ledger = planned_ledger(picks[0].window_ms) if window_mode == "planned" and picks else STOP_LEDGER
     return HeartbeatResponse(
         window_mode=window_mode,
@@ -317,11 +337,12 @@ def heartbeat_response(
         histogram=[[ms, c] for ms, c in hist],
         histogram_hours=histogram_hours,
         k_mm_per_s=K_MM_PER_S,
+        stopping_ms=stopping_ms,
         chosen=chosen,
         today=today,
         plan=picks,
         stop_ledger=ledger,
         stop_ms_by_step=cumulative_stop_ms(ledger),
-        table=table(),
+        table=table(stopping_ms),
         note=NOTE,
     )

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { FrlRow, LinkState, ModeRow } from "../types";
 
 // The two hero counters are what actually arrives: refresh rate and bits per
@@ -16,6 +17,7 @@ export function LinkCounters({
   timings,
   frlRates,
   maxClock,
+  afterModes,
 }: {
   state: LinkState | null;
   stepIndex: number;
@@ -25,6 +27,8 @@ export function LinkCounters({
   timings: ModeRow[];
   frlRates: FrlRow[];
   maxClock: number;
+  /** Drawn under the mode table. */
+  afterModes?: ReactNode;
 }) {
   const bits = !state || !state.refreshHzDelivered
     ? "no picture"
@@ -91,7 +95,14 @@ export function LinkCounters({
           <tbody>
             {modes.map((m) => (
               <tr key={m.id}>
-                <td>{m.label}</td>
+                <td>
+                  {m.label}
+                  {m.id === "120-10-422" && (
+                    <a className="contract-terms chroma-link" href="#chroma">
+                      what it costs
+                    </a>
+                  )}
+                </td>
                 <td>{m.activeGbps.toFixed(2)}</td>
                 <td>
                   {m.gbps.toFixed(2)}
@@ -108,6 +119,7 @@ export function LinkCounters({
           blanking), not a timing Dell publishes.
         </div>
       </div>
+      {afterModes}
       <div className="an-panel">
         <h2>If the 120 Hz timing differs</h2>
         <table className="contract-table">

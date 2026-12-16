@@ -325,6 +325,8 @@ def test_the_failure_trace_is_served_on_the_same_endpoint():
 
 def test_scenarios_are_listed_and_unknown_ones_are_refused():
     listed = client.get("/api/scenarios").json()
-    assert [s["id"] for s in listed] == [DEFAULT_SCENARIO_ID, SCENARIO_ID]
+    assert [s["id"] for s in listed] == [
+        DEFAULT_SCENARIO_ID, SCENARIO_ID, "encrypted-nightly",
+    ]
     assert listed[1]["isFailure"] and listed[1]["sources"]
     assert client.get("/api/lifecycle?scenario=nope").status_code == 404

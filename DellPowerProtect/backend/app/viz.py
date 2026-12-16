@@ -69,3 +69,27 @@ CLEANING_VIZ = Viz(
     ],
     timeline=TimelineSpec(),
 )
+
+
+# The encrypted-backups scenario: what the stored space is made of.
+ENCRYPTED_VIZ = Viz(
+    ledgers=[
+        LedgerFlowSpec(
+            id="stored",
+            title="What the stored space is",
+            unit="TB",
+            rows=[
+                LedgerRowSpec(source=STORED, sink="Locked restore points", field="lockedTb"),
+                LedgerRowSpec(source=STORED, sink="Ciphertext since the attack", field="encryptedTb"),
+                LedgerRowSpec(source=STORED, sink="Ordinary new data", field="newTb"),
+            ],
+            totals=[LedgerTotalSpec(node=STORED, side="source", field="storedTb")],
+        ),
+    ],
+    charts=[
+        ChartSpec(fields=["storedTb", "capacityTb"], unit="TB", labels=["stored", "usable capacity"]),
+        ChartSpec(fields=["ratio"], unit=":1", labels=["dedupe ratio"]),
+        ChartSpec(fields=["logicalTb"], unit="TB", labels=["data protected"]),
+    ],
+    timeline=TimelineSpec(),
+)

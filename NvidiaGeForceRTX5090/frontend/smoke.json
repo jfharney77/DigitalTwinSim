@@ -61,7 +61,7 @@
       "text": [
         "Plug not fully seated",
         "Seated in the slot, no cable yet",
-        "drawn above the sensed limit",
+        "sustained watts above the sensed limit",
         "Documented"
       ],
       "play": {
@@ -83,6 +83,40 @@
       "text": [
         "The sense pins read open/open: the limit is 0 W",
         "a card that ignored the pins"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=psu-trip&phase=trip",
+      "name": "scenario-psu-trip",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".psu-table"
+      ],
+      "text": [
+        "The supply trips and the PC is off",
+        "0 W \u2014 sense code lost",
+        "Which supply rides out the peak",
+        "sustained watts above the sensed limit"
+      ]
+    },
+    {
+      "hash": "#scenario=psu-rides-through&phase=peak",
+      "name": "scenario-psu-peak",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".psu-table"
+      ],
+      "text": [
+        "One millisecond near 900 W",
+        "whole PC asks the supply for",
+        "read at the instant of the peak"
       ],
       "play": {
         "click": "button:text-is('Step')",

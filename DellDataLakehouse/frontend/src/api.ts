@@ -3,6 +3,7 @@ import type {
   Counterfactual,
   CatalogCategory,
   CompactionResponse,
+  ExchangeResponse,
   LakehouseAnatomy,
   QueryResponse,
   UseCase,
@@ -63,5 +64,16 @@ export async function fetchCompaction(
     .join("");
   const r = await apiFetch(url("/compaction") + extra);
   if (!r.ok) throw new Error(`compaction ${r.status}`);
+  return r.json();
+}
+
+export async function fetchExchange(
+  query: { customers?: string; returns?: string; limit_gb?: number },
+): Promise<ExchangeResponse> {
+  const extra = Object.entries(query)
+    .map(([k, v]) => `&${k}=${v}`)
+    .join("");
+  const r = await apiFetch(url("/exchange") + extra);
+  if (!r.ok) throw new Error(`exchange ${r.status}`);
   return r.json();
 }

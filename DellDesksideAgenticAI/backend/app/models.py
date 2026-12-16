@@ -230,6 +230,27 @@ class UseCase(CamelModel):
     outcomes: list[Stat] = Field(default_factory=list)
 
 
+class TraversalAttempt(CamelModel):
+    """A what-if beside the refused step (engine.traversal_attempt): a
+    planted instruction asks for a path that climbs out of an allowed
+    folder. Not part of the trace."""
+
+    title: str
+    explanation: str
+    tool: str
+    requested: str
+    resolved: str
+    rule: str
+    # What a match on the text alone would have decided.
+    text_prefix_would_allow: bool
+    decision: Decision
+    executed: bool
+    # The audit's count if the request were run anyway.
+    outside_policy_if_forced: int = Field(ge=0)
+    note: str
+    sources: list[SourceLink]
+
+
 # DCI-165: the queue as a function of the workgroup's load (app/capacity.py).
 class CapacityMode(CamelModel):
     """One way of serving at one load. ``batch`` 1 is one task at a time."""

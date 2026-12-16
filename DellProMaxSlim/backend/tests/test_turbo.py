@@ -44,3 +44,14 @@ def test_the_trace_peak_is_inside_the_burst():
     """Job start to peak is 18 s; the shortest burst lasts 36 s."""
     trace = {s.phase: s for s in simulate()}
     assert trace["peak"].elapsed_seconds - trace["prepare"].elapsed_seconds < 36
+
+
+def test_on_the_260_watt_unit_the_chart_takes_the_supplys_ceiling():
+    body = client.get("/api/turbo?supply=260").json()
+    assert "not on the US configurator" in body["notes"][0]
+    for p in body["profiles"]:
+        assert max(s["powerW"] for s in p["samples"]) == 100
+        assert p["changes"][0]["binding"] == "supply"
+        assert p["sustainedW"] == (65 if p["id"].startswith("cooler-65") else 100)
+    small = next(p for p in body["profiles"] if p["id"] == "cooler-65-one-rail")
+    assert [c["binding"] for c in small["changes"]] == ["supply", "thermal"]

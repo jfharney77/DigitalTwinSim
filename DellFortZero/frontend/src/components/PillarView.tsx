@@ -26,6 +26,8 @@ export function PillarView({
   active,
   selected,
   breached = false,
+  engineDown = false,
+  admitted = false,
   onSelect,
   onHover,
   camera: tourCamera,
@@ -37,6 +39,10 @@ export function PillarView({
   // True while an attacker holds a position inside the network. Nothing
   // about the drawing opens up — which is the point being made.
   breached?: boolean;
+  // The engine-down scenario: the policy block is dimmed and says so.
+  engineDown?: boolean;
+  // True while a bypass rule is letting an intruder through.
+  admitted?: boolean;
   onSelect?: (id: string | null) => void;
   // Client (viewport) coords, for the photo tooltip; null on leave.
   onHover?: (id: string | null, cx: number, cy: number) => void;
@@ -150,7 +156,9 @@ export function PillarView({
             style={
               look
                 ? { opacity: look.opacity, transform: `translate(${look.dx}px, ${look.dy}px)` }
-                : undefined
+                : engineDown && r.kind === "policy"
+                  ? { opacity: 0.4 }
+                  : undefined
             }
             onClick={(e) => {
               e.stopPropagation();
@@ -210,6 +218,30 @@ export function PillarView({
           letterSpacing={0.2}
         >
           intruder inside the network — reaching nothing
+        </text>
+      )}
+
+      {engineDown && policy && (
+        <text
+          x={cx(policy)}
+          y={ry(policy) + policy.h - 2}
+          textAnchor="middle"
+          fill="#d98b8b"
+          fontSize={1.8}
+        >
+          not answering
+        </text>
+      )}
+      {admitted && (
+        <text
+          x={W / 2}
+          y={H - 2}
+          textAnchor="middle"
+          fill="#d98b8b"
+          fontSize={1.8}
+          letterSpacing={0.2}
+        >
+          intruder admitted by the bypass rule
         </text>
       )}
 

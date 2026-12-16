@@ -23,6 +23,7 @@ const PHASE_LABEL: Record<ComposePhase, string> = {
   variant: "speed only inside the variants",
   unload: "payload unloaded",
   deselect: "selection muted",
+  flatten: "stage flattened to one file",
 };
 
 const FILE_NAME: Record<string, string> = {
@@ -32,6 +33,7 @@ const FILE_NAME: Record<string, string> = {
   "layer-layout": "layout.usda",
   "layer-asset": "robot.usd",
   "layer-geom": "robot_geom.usdc",
+  "layer-flat": "cell_flat.usda",
 };
 
 const OWNER_NAME: Record<string, string> = {
@@ -128,6 +130,32 @@ export function ComposeCounters({
               : "—"}
           </span>
         </div>
+        {state?.opinionsDiscarded !== undefined && (
+          <>
+            <div className="stat">
+              <span>flat file speed limit</span>
+              <span className="flat-speed">
+                {state.flatMaxSpeed == null
+                  ? "not written yet"
+                  : `${fmtSpeed(state.flatMaxSpeed)} m/s`}
+              </span>
+            </div>
+            <div className="stat">
+              <span>flat file mass</span>
+              <span className="flat-mass">
+                {state.flatMassKg == null
+                  ? "not written yet"
+                  : `${state.flatMassKg.toFixed(0)} kg`}
+              </span>
+            </div>
+            <div className="stat">
+              <span>opinions discarded by flattening</span>
+              <span className={state.opinionsDiscarded ? "cf-bad" : ""}>
+                {state.opinionsDiscarded}
+              </span>
+            </div>
+          </>
+        )}
         <div className="stat">
           <span>files changed by their owner</span>
           <span>{state ? state.editsByOwner : 0}</span>

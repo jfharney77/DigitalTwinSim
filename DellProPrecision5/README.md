@@ -40,6 +40,26 @@ and both ledgers). Pages: `/` (memory upgrade), `#anatomy`, `#components`,
 `#usecases`, `#tour` and `#tour/<stepId>`; `#phase=<name>` and `#step=N` open
 the trace at a step.
 
+## Capacity buys fit, not speed (TI-020)
+
+Under the trace, a table says where model weights of 4, 8, 20, 40 and 60 GB
+run on a 16, 32 or 64 GB module, and the most tokens a second each can
+produce. One 128-bit module at 8533 MT/s peaks at 136.5 GB/s at every
+capacity, and weights that are all read once per token cannot beat bandwidth
+divided by size: 3.4 tokens/s for 40 GB, 17 for 8 GB. It is a ceiling, not a
+benchmark. `app/fit.py` is pure; `GET /api/fit` returns the table, or one
+cell with `memory_gb` and `model_gb` (`gpu_gb` 0, 6 or 8, default 6). The
+trace and `/api/upgrade` are unchanged.
+
+- Sourced: 8533 MT/s and one dual-channel module (Dell PW516261); the 128-bit
+  width (iFixit, "128-bit wide dual-channel performance"; no JEDEC or Dell
+  statement of the width was read).
+- Estimates: the operating system keeps 4 GB; a paged model reads the part
+  that does not fit from the SSD at 5 GB/s (harmonic combination).
+- Assumed: the soldered 9600 MT/s peer is also 128 bits wide (153.6 GB/s,
+  12.5 percent more); weights only, no working data.
+- Not computed: the graphics card's own bandwidth.
+
 ## Invariants (backend/tests)
 
 Trace (`test_engine.py`), phase order

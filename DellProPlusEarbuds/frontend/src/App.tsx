@@ -6,6 +6,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { EarbudView } from "./components/EarbudView";
 import { DayControls } from "./components/DayControls";
 import { DayCounters } from "./components/DayCounters";
+import { BatteryPanel } from "./components/BatteryPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
@@ -371,6 +372,7 @@ export function App() {
                 pin what it is.
               </div>
             </div>
+            <BatteryPanel level={level} />
           </div>
 
           <aside className="controls">

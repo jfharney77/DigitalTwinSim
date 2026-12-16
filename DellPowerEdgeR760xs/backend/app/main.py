@@ -50,7 +50,8 @@ def get_anatomy(level: int = Level) -> ServerAnatomy:
 
 @app.get("/api/room", response_model=RoomResponse)
 def get_room(level: int = Level) -> RoomResponse:
-    """The story trace: six builds against Table 3, each with its best single change."""
+    """The story trace: six builds against Table 3, each with its best single change
+    (never one that removes every drive bay)."""
     return leveled(
         RoomResponse(trace=simulate(), viz=VIZ, intro_title=ROOM_INTRO_TITLE, intro=ROOM_INTRO),
         level,

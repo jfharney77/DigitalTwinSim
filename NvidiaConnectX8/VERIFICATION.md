@@ -177,3 +177,17 @@ The 64 GB single region is kept as a labelled assumption. Section 3.5
 supports "16GB or larger" on some GPUs and nothing more specific.
 
 Checks run on 2026-12-05 are in the agent's report for DCI-020.
+
+## PCIe path, 2026-12-12 (TI-066)
+
+- NVIDIA user manual, PCIe Auxiliary Card Kit and Specifications, re-read with
+  `curl`: the second link is PCIe x16 Gen5; Socket Direct splits 32 lanes into
+  two x16 buses that can function as separate x16 cards. The kit page's
+  part-number table says "Gen6x16" for the additional connection while its
+  package contents say Gen5. The twin models Gen5.
+- The manual does not say whether one GPU's traffic can use both links. That a
+  single queue pair uses one is the twin's reading and is labelled so.
+- D. Das Sharma (PCI-SIG board), OFA 2022, PDF read with `mutool`: 32 GT/s
+  128b/130b; 64 GT/s with 256-byte FLITs, 236 bytes of them for TLPs. The PCIe
+  base specification itself was not read.
+- Packet header sizes are estimates. No GPU's link generation is stated.

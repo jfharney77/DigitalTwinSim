@@ -137,13 +137,29 @@ def check_every_tick(scenario: Scenario) -> None:
             assert h.lanes == max(1, round(cfg.uplink_gbps / C("lane_gbps"))), f"t={s.t}"
             assert h.state == ("drain" if h.margin_db <= 0 else "watch" if h.margin_db <= 0.5 else "healthy")
         hit = gray and s.delivered_gbps > 0
-        if demand > 0 and s.delivered_gbps > 0:
+        uncrossed = s.job is not None and s.job.crossing_gbps == 0
+        if demand > 0 and s.delivered_gbps > 0 and not uncrossed:
             assert_close(s.affected_flow_penalty_pct, 100.0 * (1.0 - factor), 0.051,
                          "affected-flow penalty vs 1 - goodput factor", at=s.t)
-        keep = 1.0 - (1.0 - factor) / cfg.leaves
+        # TI-068: a placed job puts only its crossing traffic on the uplinks,
+        # so the gray link's share is its leaf's part of that, and none at all
+        # when the whole job sits on one leaf.
+        share = 1.0 / cfg.leaves
+        if s.job is not None:
+            assert s.demanded_gbps == s.job.endpoints * cfg.downlink_gbps, f"t={s.t}"
+            assert sum(s.job.leaf_endpoints) == s.job.endpoints, f"t={s.t}"
+            assert_close(sum(s.job.leaf_uplink_gbps), s.job.crossing_gbps,
+                         0.05 * cfg.leaves + GBPS, "leaf uplink sum", at=s.t)
+            share = s.job.leaf_uplink_gbps[0] / demand
+            if share == 0:
+                factor = 1.0
+                if demand > 0 and s.delivered_gbps > 0:
+                    assert s.affected_flow_penalty_pct == 0, f"t={s.t}"
+        keep = 1.0 - (1.0 - factor) * share
         if s.delivered_gbps > 0:
             assert_close(
-                s.goodput_penalty_pct, 100.0 * (1.0 - factor) / cfg.leaves, 0.051,
+                s.goodput_penalty_pct, 100.0 * (1.0 - factor) * share,
+                0.051 + (0.0 if s.job is None else 0.05 * 100.0 / demand),
                 "fabric goodput penalty vs one leaf's share", at=s.t,
             )
         if not hit:
@@ -222,6 +238,8 @@ def check_every_tick(scenario: Scenario) -> None:
         # DCI-048: the hash model behind the worst link.
         if campus:
             assert s.ecmp is None, f"t={s.t}: an ECMP group on the campus tree"
+        elif s.job is not None and s.job.crossing_gbps == 0:
+            assert s.ecmp is None and s.worst_link_pct == 0, f"t={s.t}: a local job loads a link"
         else:
             e = s.ecmp
             assert e is not None and e.groups == 2 * cfg.leaves, f"t={s.t}"

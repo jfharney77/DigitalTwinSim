@@ -43,7 +43,7 @@ EXTRA = {
 # Guided scenarios the drawing needs no frames from, left out so the file stays
 # small: the all-in-one is covered above, and the 90-minute adapter run adds
 # nothing the drawing has not seen.
-NOT_SAVED = {"label-says-65w", "adapter-in-the-box"}
+NOT_SAVED = {"label-says-65w", "adapter-in-the-box", "dusty-after-two-years"}
 
 
 def _entry(scenario: Scenario, guided: bool) -> dict:

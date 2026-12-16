@@ -46,10 +46,14 @@ const EDGE_COLOR: Record<EdgePath, string> = {
   vault: "#5ab585",
 };
 
-const CLASS_STYLE: Record<HoldingClass, { fill: string; stroke: string; text: string }> = {
+// "implant" is drawn only by the retirement page, when the reader supposes one.
+export type MapHolding = Holding | (Omit<Holding, "klass"> & { klass: "implant" });
+
+const CLASS_STYLE: Record<HoldingClass | "implant", { fill: string; stroke: string; text: string }> = {
   credential: { fill: "#4a1f2a", stroke: "#d0607a", text: "#f0b0c0" },
   reference: { fill: "#262c36", stroke: "#6a7688", text: "#b4bfce" },
   session: { fill: "#40330f", stroke: "#c9a94f", text: "#ecd58a" },
+  implant: { fill: "#4a1f2a", stroke: "#ff8a5c", text: "#ffd0bd" },
 };
 
 const HOLDING_SHORT: Record<string, string> = {
@@ -61,6 +65,7 @@ const HOLDING_SHORT: Record<string, string> = {
   "session-handle": "session handle",
   "match-result": "result",
   "session-token": "session token",
+  implant: "implant?",
 };
 
 // DCI-186: the strip under the map for the tally card, in anatomy units.
@@ -132,6 +137,7 @@ export function VaultView({
   compromised,
   crossings,
   tally,
+  smallCaptions,
 }: {
   anatomy: SafeIdAnatomy;
   active?: Set<string>;
@@ -144,13 +150,15 @@ export function VaultView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   // The trace's ledger at the current step: what data sits in which region.
-  holdings?: Holding[];
+  holdings?: MapHolding[];
   // True while the trace says malware holds full host privileges.
   compromised?: boolean;
   // DCI-186: this step's messages, drawn as arrows on the link.
   crossings?: Crossing[];
   // What has crossed so far, drawn as a card under the map.
   tally?: Tally;
+  // The smaller captions under the map, without the tally card.
+  smallCaptions?: boolean;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -181,7 +189,7 @@ export function VaultView({
       }`
     : `0 0 ${W} ${H + 4 + strip}`;
 
-  const held = new Map<string, Holding[]>();
+  const held = new Map<string, MapHolding[]>();
   for (const h of holdings ?? []) {
     held.set(h.regionId, [...(held.get(h.regionId) ?? []), h]);
   }
@@ -329,7 +337,9 @@ export function VaultView({
               const py = ry(r) + r.h - 0.7 - (pills.length - i) * (ph + 0.3) + 0.3;
               return (
                 <g key={h.id} className={`holding holding-${h.klass}`}>
-                  <title>{`${h.label}: ${h.sizeBytes.toLocaleString()} bytes (${h.klass})`}</title>
+                  <title>
+                    {h.klass === "implant" ? h.label : `${h.label}: ${h.sizeBytes.toLocaleString()} bytes (${h.klass})`}
+                  </title>
                   <rect
                     x={rx(r) + 0.7}
                     y={py}
@@ -388,7 +398,7 @@ export function VaultView({
       )}
       {/* The two captions run into each other at 1.7; the trace page, which
           passes the tally, sets them smaller. */}
-      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={tally ? 1.45 : 1.7} letterSpacing={tally ? 0.1 : 0.3}>
+      <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={tally || smallCaptions ? 1.45 : 1.7} letterSpacing={tally || smallCaptions ? 0.1 : 0.3}>
         HOST — what software on the laptop can read
       </text>
       <text
@@ -396,8 +406,8 @@ export function VaultView({
         y={H + 2.6}
         textAnchor="end"
         fill="#8494aa"
-        fontSize={tally ? 1.45 : 1.7}
-        letterSpacing={tally ? 0.1 : 0.3}
+        fontSize={tally || smallCaptions ? 1.45 : 1.7}
+        letterSpacing={tally || smallCaptions ? 0.1 : 0.3}
       >
         CONTROLVAULT — its own processor, firmware and storage
       </text>

@@ -73,6 +73,31 @@ not a description of how Dell AIOps forecasts.
 API: `GET /api/capacity?series=capacity-forecast|growth-step` (45 days, 5%) and
 `POST /api/capacity/forecast` with `{series, leadDays, alpha}`.
 
+## What a plain threshold would flag
+
+`#alarms` (TI-049) counts the false alarms a band of mean plus or minus k
+sigma raises on healthy data across a fleet: 500 systems by 10 metrics by 288
+five-minute samples is 1,440,000 samples a day. With independent Gaussian
+samples, 3 sigma flags about 3,900 of them; three in a row cuts that to 0.03.
+The price depends on the change: a 5 sigma jump waits about 11 minutes, a 2
+sigma shift about 25 hours on average. With rho = 0.8 between successive
+samples, three in a row still leaves about 350 flags a day.
+`#alarms/daily-cycle` adds a daily swing and compares a flat baseline with one
+that follows it. The detect step of the pipeline page links here.
+
+`backend/app/alarms.py` is pure: exact powers at rho = 0, quadrature over the
+AR(1) kernel otherwise, and a Markov chain for the delays.
+`tools/cloudiq_alarm_check.py` checks them by simulation and imports nothing
+from the app. It is a textbook detector. Dell does not publish the one Dell
+AIOps runs; the page quotes only what Dell's 2019 CloudIQ paper for storage
+(H15691.4, read from a third-party mirror) says about historical ranges and
+seasonality. Fleet size, rho and the change sizes are the reader's estimates,
+and real metrics are heavier-tailed than this.
+
+API: `GET /api/alarms?systems=&metrics=&sigma=&persist=&rho=&cycle=&shift=&spike=`
+and `POST /api/alarms/check` with the same fields (the hosted build uses the
+second for anything but the defaults).
+
 ## Failure scenario: connected, but no data
 
 The onboarding failure people report most (see the Dell Community thread "OME

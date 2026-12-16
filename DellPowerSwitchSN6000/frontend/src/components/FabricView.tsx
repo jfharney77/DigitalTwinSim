@@ -1,4 +1,10 @@
-import type { FabricAnatomy, FabricRegion, LinkStatus, RegionKind } from "../types";
+import type {
+  FabricAnatomy,
+  FabricRegion,
+  LinkStatus,
+  PausedLink,
+  RegionKind,
+} from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven topology renderer: draws whatever regions the backend sends,
@@ -11,6 +17,15 @@ const MARGIN = 2.5; // outline padding, in the anatomy's own units
 // Colours come from the shared palette, by kind family (scripts/gen_palette.py).
 const KINDS: readonly RegionKind[] = ["spine", "leaf", "endpoint", "optics", "telemetry", "cooling", "management"];
 const KIND_STYLE = kindStyles(KINDS);
+
+// "leaf-l2:spine-s1" is flow path "uplink-l2-s1"; a leaf-to-rack link is "rack-2".
+export function flowPathId(link: string): string {
+  const [leaf, other] = link.split(":");
+  const n = leaf.replace("leaf-l", "");
+  return other.startsWith("spine-s")
+    ? `uplink-l${n}-s${other.replace("spine-s", "")}`
+    : `rack-${n}`;
+}
 
 // Brighter fills for regions currently carrying activity in the trace.
 const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
@@ -25,8 +40,11 @@ export function FabricView({
   regionLook,
   sick,
   hot,
+  storm,
   overlay,
 }: {
+  // The pause storm: links held by pause, and the port the watchdog cut off.
+  storm?: { pausedLinks?: PausedLink[]; isolatedPort?: string | null } | null;
   // The saturated leaf-spine link ("<leaf id>:<spine id>") and its load, drawn
   // in amber so the busiest-link number has a place on the map.
   hot?: { hotLink: string | null; peakLinkPercent: number } | null;
@@ -110,6 +128,18 @@ export function FabricView({
   const hotId = hot?.hotLink ?? null;
   const hotLeaf = leaves.find((l) => hotId?.startsWith(`${l.id}:`));
   const hotSpine = spines.find((s) => hotId?.endsWith(`:${s.id}`));
+
+  // The pause storm draws each held link along the same line the flow markers
+  // travel (anatomy.flowPaths), so a held link and a moving one never disagree.
+  const linePoints = (id: string) => {
+    const path = anatomy.flowPaths?.find((p) => p.id === flowPathId(id));
+    if (!path) return null;
+    const [[x1, y1], [x2, y2]] = path.points;
+    return { x1: x1 + MARGIN, y1: y1 + MARGIN, x2: x2 + MARGIN, y2: y2 + MARGIN };
+  };
+  const paused = storm?.pausedLinks ?? [];
+  const newestHop = Math.max(-1, ...paused.map((p) => p.hop));
+  const cut = storm?.isolatedPort ? linePoints(storm.isolatedPort) : null;
 
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
@@ -302,7 +332,57 @@ export function FabricView({
         </g>
       )}
 
+      {/* Paused links in the order they paused: the newest hop is drawn
+          heaviest and solid, earlier hops thinner and dashed. */}
+      {paused.length > 0 && (
+        <g className="paused-links" pointerEvents="none">
+          {paused.map((p) => {
+            const ends = linePoints(p.link);
+            const fresh = p.hop === newestHop;
+            return ends ? (
+              <line
+                key={p.link}
+                className="paused-link"
+                data-hop={p.hop}
+                {...ends}
+                stroke="#e8a33d"
+                strokeWidth={fresh ? 0.9 : 0.45}
+                strokeDasharray={fresh ? undefined : "1.2 0.7"}
+              />
+            ) : null;
+          })}
+          <text
+            x={MARGIN + 1}
+            y={MARGIN + 13.5}
+            fill="#e8a33d"
+            fontSize={1.7}
+            letterSpacing={0.2}
+            stroke="#0d1420"
+            strokeWidth={0.5}
+            paintOrder="stroke"
+          >
+            {paused.length} OF 12 LINKS PAUSED
+          </text>
+        </g>
+      )}
       {overlay}
+      {cut && (
+        <g className="isolated-port" pointerEvents="none">
+          <line {...cut} stroke="var(--core-hot)" strokeWidth={0.9} strokeDasharray="1 0.8" />
+          <text
+            x={cut.x1 + 1.2}
+            y={(cut.y1 + cut.y2) / 2 + 0.6}
+            fill="var(--core-hot)"
+            fontSize={1.6}
+            letterSpacing={0.2}
+            stroke="#0d1420"
+            strokeWidth={0.5}
+            paintOrder="stroke"
+          >
+            PORT CUT OFF
+          </text>
+        </g>
+      )}
       {/* Orientation: the two-hop path, top to bottom. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         SPINE ↑ — every leaf reaches every spine

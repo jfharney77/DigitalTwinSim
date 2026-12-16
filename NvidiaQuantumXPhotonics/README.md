@@ -146,6 +146,42 @@ a module is out), that the switch names the failed module, that the links
 retrain unaided, which module fails, and every time on the clock, including
 the four-hour wait. The pluggable column is blast radius only.
 
+## When it goes wrong: `one-port-dark`
+
+`GET /api/lightpath?scenario=one-port-dark&cause=<id>` with `connector`
+(default), `fibre`, `far-end`, `laser` or `engine`; an unknown cause, or a
+cause on another scenario, is a 404. `#scenario=one-port-dark&cause=<id>` in
+the UI. One port stops and there is no transceiver to move, so the trace
+counts dark ports first and then runs one procedure:
+`steady -> porterror -> clean -> movefibre -> loopback -> moduleswap ->
+verdict`, stopping as soon as the part is named. A step's text depends on
+what has been observed, never on the hidden cause.
+
+`GET /api/diagnosis` (`backend/app/diagnosis.py`) serves the decision table
+(`candidates(n)`: 2, 6 and 8 from the engine's constants), both builds'
+sequences and what was read. **The table and the procedure are the twin's
+reasoning from part counts, not an NVIDIA troubleshooting chart.** The
+switch keeps its diagnostics (port LEDs, NVOS link diagnostic codes, mlxlink
+counters and loopback modes); what is gone is the transceiver swap.
+
+| Cause | This switch | Pluggable build | End |
+|---|---|---|---|
+| connector | 3 actions | 3 | cleaned, nothing replaced |
+| fibre, far end | 5 | 5 | the part outside is replaced |
+| laser | 6 | 4 | found only by NVIDIA replacing the module (8 ports out) |
+| engine or ASIC lane | 6 | 4 | not separable further; the port stays down, no repair invented |
+
+So the pluggable build is shorter only for faults behind the faceplate, and
+by two actions, not one.
+
+Twin's choices: the dark port and its neighbour (laser module 7's first two
+ticks), the fibre trade, the MPO loopback plug, using a module replacement
+as a test, and every time. **One port per MPO connector is also a reading:**
+the manual's cabling page says the Q3450's 144 connectors each support two
+ports, for a total of 144 ports, which cannot both hold; the twin follows the
+lane counts. Not found: any statement that the switch reports optical power
+per port or per laser, which would shorten the sequence.
+
 ## Where research changed the brief
 
 - **Which product.** The directory was first named for Spectrum-X Photonics

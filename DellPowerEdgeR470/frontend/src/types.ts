@@ -67,6 +67,24 @@ export interface Verdict {
   limitW: number;
   headroomW: number;
   tdpW: number;
+  conditions: string[];
+}
+
+export interface BuildRequest {
+  cpu: string;
+  cage: string;
+  fan: string;
+  heatsink: string;
+  ambient: string;
+  dimmGb: number;
+  gpu: boolean;
+  psus: number;
+}
+
+export interface Options {
+  cpus: { id: string; label: string }[];
+  cages: { id: string; label: string }[];
+  dimmGb: number[];
 }
 
 export interface RuleState {

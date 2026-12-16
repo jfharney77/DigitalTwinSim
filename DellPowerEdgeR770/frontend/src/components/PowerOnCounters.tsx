@@ -1,6 +1,11 @@
-import type { PowerOnPhase, PowerOnState } from "../types";
+import type { PowerOnPhase, RepairPhase, TraceState } from "../types";
 
-const PHASE_LABEL: Record<PowerOnPhase, string> = {
+const PHASE_LABEL: Record<PowerOnPhase | RepairPhase, string> = {
+  fault: "a board has failed",
+  "standby-only": "standby power only",
+  pull: "board coming out",
+  fit: "replacement going in",
+  restore: "Easy Restore",
   off: "off — no AC",
   standby: "standby power only",
   scm: "iDRAC10 booting",
@@ -17,7 +22,7 @@ export function PowerOnCounters({
   stepIndex,
   stepCount,
 }: {
-  state: PowerOnState | null;
+  state: TraceState | null;
   stepIndex: number;
   stepCount: number;
 }) {

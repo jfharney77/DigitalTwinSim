@@ -192,6 +192,35 @@ GPUs per rack, and whose retrofit use case puts rear-door heat exchange on
 IR5000 racks), `PhysicsCDU/` (the loop), `DellIDRAC/` and
 `DellOpenManageEnterprise/` (management), `PhysicsRackPower/` (the feeds).
 
+## A lost feed (TI-123)
+
+`GET /api/poweron?scenario=feed-lost` (3+3) or `feed-lost-5-1`, listed by
+`GET /api/scenarios`; in the UI `#scenario=feed-lost&step=2`. The trace is
+`load -> feed-lost -> capped -> feed-restored` (`app/feed.py`, pure). The
+power-on trace and `/api/sweep` are unchanged.
+
+Three of the six 3,000 W supplies deliver 9,000 W. The parts ask them for
+12,200 W at full load (12,980 W from the feed, less the 780 W the supplies
+lose as heat). If only the GPUs give way, evenly, and supply loss stays in the
+same ratio to output, each GPU gets **no more than 600 W** of its 1,000 W: the
+server draws 9,575 W, 5,900 W to liquid and 3,675 W to air (61.6 % liquid),
+and twelve servers draw 114.9 kW instead of 155.8 kW.
+
+A supply's rating is what it delivers, so the loss does not use up output.
+Setting the 12,980 W draw against the 9,000 W rating would count the loss twice
+and give 502 W a GPU and 56.9 % liquid, which is what the spec for this work
+(TI-123) said.
+
+This is the twin's arithmetic, not Dell behaviour. What was read, second-hand
+(the ServnetUK datasheet below): 5+1 keeps full performance and is not
+redundant; 3+3 is fault tolerant and may throttle with more than one supply
+down; on 200 to 209 V AC each supply gives 2,800 W (which would put the cap at
+525 W; the trace assumes a higher line). Dell's technical guide returned HTTP
+403 on 2026-12-12, and nothing read says whether the GPUs get a managed cap or
+a hardware power brake, which can cut much deeper, or what 5+1 does when three
+supplies are lost. Three supplies per feed and the automatic recovery are
+assumptions.
+
 ## Coolant properties
 
 The coolant's density and specific heat are not typed in this twin. They are

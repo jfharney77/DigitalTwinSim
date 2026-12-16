@@ -3,11 +3,14 @@
   "url": "https://tftcentral.co.uk/news/dell-announce-the-ultrasharp-u5226kw-a-massive-52-ultrawide-monitor-with-6k-resolution",
   "label": "TFTCentral — Dell announce the UltraSharp U5226KW (panel figures, port list, KVM for up to four PCs, iMST, price, January 6 2026 availability)",
   "publisher": "tftcentral.co.uk",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "U5226KW 4200R curve radius and 129 ppi, the two figures backend/app/viewing.py builds on"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/viewing.py"
   ]
  },
  {
@@ -45,15 +48,17 @@
  },
  {
   "url": "https://www.manualslib.com/manual/3753117/Dell-Ultrasharp-U2725qe.html",
-  "label": "Dell U2725QE / U3225QE user's guide, ManualsLib copy (ports, preset modes p. 18, power table p. 22, KVM p. 77)",
+  "label": "Dell U2725QE / U3225QE user's guide, ManualsLib copy (monitor specifications p. 15, preset modes p. 18, power table p. 22, KVM p. 77)",
   "publisher": "manualslib.com",
   "howRead": "mirror",
   "dateAccessed": "2026-12-12",
   "supports": [
-   "U3225QE power figures, port list, 140 W and 15 W, 4K 120 Hz pixel clock, DSC, KVM only in PBP/PIP"
+   "U3225QE power figures, port list, 140 W and 15 W, 4K 120 Hz pixel clock, DSC, KVM only in PBP/PIP",
+   "U3225QE active area 697.31 x 392.23 mm (p. 15); no curve or flat statement found there"
   ],
   "citedIn": [
-   "backend/app/monitors.py"
+   "backend/app/monitors.py",
+   "backend/app/viewing.py"
   ]
  },
  {

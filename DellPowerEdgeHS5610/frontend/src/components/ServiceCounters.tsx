@@ -18,7 +18,7 @@ function air(b: BuildState): string {
   return `${b.techAirC.toFixed(1)} °C${b.techLocation === "hot" ? " or more" : ""}`;
 }
 
-function Column({ title, b }: { title: string; b: BuildState }) {
+export function Column({ title, b, downtime }: { title: string; b: BuildState; downtime?: number }) {
   return (
     <div className={`svc-build svc-${b.build}`}>
       <h3>{title}</h3>
@@ -52,6 +52,12 @@ function Column({ title, b }: { title: string; b: BuildState }) {
           {b.serverPowered ? "powered" : "off"}, {b.serverPosition === "racked" ? "in the rack" : "out on the bench"}
         </span>
       </div>
+      {downtime !== undefined && (
+        <div className="stat">
+          <span>downtime minutes so far</span>
+          <span className="svc-downtime">{downtime.toFixed(0)}</span>
+        </div>
+      )}
       <div className="stat">
         <span>this server's exhaust</span>
         <span>{b.exhaustC.toFixed(1)} °C</span>

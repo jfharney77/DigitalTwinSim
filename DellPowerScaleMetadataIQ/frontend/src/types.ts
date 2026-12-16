@@ -171,3 +171,53 @@ export interface Counterfactual {
   anatomy: IndexAnatomy;
   litWith: Record<string, string[]>;
 }
+
+// GET/POST /api/sizing: the index sizing planner. Byte counts are bytes.
+export interface SizingInputs {
+  documents: number;
+  bytesPerDocument: number;
+  replicas: number;
+  targetShardGb: number;
+  headroomPercent: number;
+}
+
+export interface ShardLayout {
+  label: string;
+  shards: number;
+  documentsPerShard: number;
+  bytesPerShard: number;
+  overDocumentGuide: boolean;
+  overTargetSize: boolean;
+}
+
+export interface SizingRange {
+  bytesPerDocument: number;
+  primaryBytes: number;
+  totalDiskBytes: number;
+  primaryShards: number;
+}
+
+export interface SizingPlan {
+  inputs: SizingInputs;
+  primaryBytes: number;
+  totalDiskBytes: number;
+  primaryShards: number;
+  shardsForDocumentGuide: number;
+  documentGuidePerShard: number;
+  layouts: ShardLayout[];
+  ranges: SizingRange[];
+  dataNodesMin: number;
+  diskPerNodeBytes: number;
+  shardDocumentCap: number;
+  singleShardCapPercent: number;
+  paperDiskBytes: number;
+  paperDiskBytesPerDocument: number;
+  rebuildMinutes: number;
+  intro: string;
+  estimateNote: string;
+  capNote: string;
+  guideNote: string;
+  hostsNote: string;
+  rebuildNote: string;
+  assumptions: { name: string; value: string; basis: string }[];
+}

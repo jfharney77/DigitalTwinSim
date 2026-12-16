@@ -82,6 +82,20 @@ MaintenancePhase = Literal[
 ]
 
 
+# Two-node phases (the ``two-node`` and ``two-node-node-first`` scenarios,
+# app/twonode.py).
+TwoNodePhase = Literal[
+    "healthy",       # both nodes and the witness reachable
+    "witness-lost",  # the link to the witness fails
+    "node-lost",     # node A fails
+    "recount",       # node-first order only: vSAN moves the majority to node B
+    "witness-back",  # the link to the witness returns
+    "restart",       # witness-first order only: HA restarts the VMs on node B
+    "node-back",     # node A returns and resynchronizes
+    "restored",      # two current copies again
+]
+
+
 class Photo(CamelModel):
     """An image of the part; ``credit`` must always be rendered by the UI."""
 
@@ -134,7 +148,7 @@ class FirstRunState(CamelModel):
     """One step of the cluster first-run sequence; pure data the renderer consumes."""
 
     step: int
-    phase: BringUpPhase | NodeAddPhase | MaintenancePhase
+    phase: BringUpPhase | NodeAddPhase | MaintenancePhase | TwoNodePhase
     label: str
     description: str
     # Region ids in the cluster anatomy lit up at this step.
@@ -188,6 +202,13 @@ class FirstRunState(CamelModel):
     evacuated_tb: float | None = None
     # Hours the host has been out of vSAN.
     away_hours: float | None = None
+    # --- Two-node-scenario fields (app/twonode.py, TI-072), for one object:
+    # copy on node A, copy on node B, witness component. None elsewhere.
+    votes_reachable: int | None = None
+    votes_needed: int | None = None
+    votes_total: int | None = None
+    # Current, complete data copies on nodes that are up.
+    data_copies_healthy: int | None = None
 
 
 class FirstRunResponse(CamelModel):

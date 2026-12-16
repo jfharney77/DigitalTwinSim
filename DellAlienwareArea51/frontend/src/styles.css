@@ -641,3 +641,17 @@ select:hover {
 .layout-note {
   margin-bottom: 8px;
 }
+
+/* The clogged-filter scenario: the chips and the symptoms table. */
+.scenario-chips button {
+  font-size: 11px;
+  padding: 6px 10px;
+}
+.symptoms {
+  margin: 12px 0;
+  overflow-x: auto;
+}
+.symptoms h2 {
+  font-size: 13px;
+  margin: 0 0 6px;
+}

@@ -158,7 +158,8 @@ All in `backend/tests/test_fanbill.py` unless noted.
   slower or faster than any need; the scaling step keeps the books balanced
   but the split during a transient is still the steady-state split.
 - **The even airflow split is the engine's simplification.** Real bays do
-  not get exactly an eighth of the flow each. With per-slot airflow the need
+  not get exactly an eighth of the flow each (section 7 changes the split
+  only for a bay left open). With per-slot airflow the need
   inversion would change; the allocation rule would not.
 - **Needs are capped at 100 %.** Two sleds that both cannot be held at
   target are billed equally, however far past the limit each is.
@@ -172,6 +173,45 @@ All in `backend/tests/test_fanbill.py` unless noted.
   power is shown beside it for that reason.
 - **One fan wall.** The model folds the chassis's front and rear fans into
   one wall (see README), so the bill cannot say which fans a sled drove.
+
+## 7. An open bay
+
+This section is not about the bill; it is the one change to the airflow the
+bill prices. `engine.slot_shares` gives every bay a conductance `g_i`: 1 for a
+bay holding a sled or a blank, `g_open = 2.5` for an empty bay with no blank.
+Bay `i` takes `g_i / Σg` of the wall's mass flow, and the open bays' shares
+are the bypass (`bypassPct`).
+
+`g_open` is an estimate. Dell's MX7000 Technical Guide (Rev. A09, population
+rules) requires blanks in all empty slots "for proper cooling" and gives no
+airflow figure. No document read for this work describes a flap or shutter
+that closes a sled bay when the sled leaves; that the bay stays open is
+therefore an assumption, consistent with Dell's requirement and its caution
+against running without a blank (Installation and Service Manual, read on a
+third-party mirror:
+https://www.manualslib.com/manual/1498779/Dell-Emc-Poweredge-Mx7000.html?page=26 ).
+
+With seven sleds and one open bay, `Σg = 7 + 2.5 = 9.5`, so each sled's share
+falls from 1/8 to 1/9.5 and 2.5/9.5 = 26.3 % of the air goes through the
+hole. The need of section 1 is inversely proportional to the share, so at the
+same sled temperature the fan speed rises by
+
+```
+(1/8) / (1/9.5) = 9.5 / 8 = 1.1875
+```
+
+and fan power, cubic in speed, by `1.1875³ = 1.67`. Neither factor depends on
+the temperatures. Both show only while the fans are between the floor and
+100 %. In `pulled-without-a-blank` (eight dual-250 W sleds at full load,
+22 °C inlet) the fans rest at about 77 % and 185 W with every bay filled and
+about 92 % and 311 W with bay 4 open, although total sled power has fallen
+from 4,750 W to 4,157 W.
+
+Limits: a lumped conductance ignores that the pressure drop changes with fan
+speed and that a hole beside a sled may matter more than one far from it. A
+blank is given the same resistance as a sled, which keeps every earlier trace
+unchanged; a real blank may well pass less. The exhaust temperature is the
+mix of all the air, bypass included.
 
 ## Reference
 

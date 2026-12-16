@@ -731,3 +731,76 @@ select:hover {
 .finding-source {
   margin-top: 2px;
 }
+
+/* --- What buys the closet time (TI-096) --- */
+.levers-card {
+  margin: 16px 0;
+}
+.levers-text {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 6px 0;
+}
+.levers-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 12px 0;
+}
+.levers-figure {
+  margin: 0 0 12px;
+}
+.levers-tick {
+  font-size: 11px;
+  fill: var(--dell-muted);
+}
+.levers-ceiling {
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  fill: none;
+}
+.levers-line {
+  fill: none;
+  stroke-width: 2;
+}
+.levers-built {
+  stroke: var(--dell-muted);
+  stroke-dasharray: 7 5;
+}
+.levers-yours {
+  stroke: var(--dell-blue);
+}
+.levers-scroll {
+  overflow-x: auto;
+}
+.levers-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.levers-table th,
+.levers-table td {
+  text-align: left;
+  font-weight: 400;
+  padding: 4px 8px 4px 0;
+}
+.levers-table thead th {
+  color: var(--dell-muted);
+}
+.levers-best th,
+.levers-best td {
+  font-weight: 600;
+}
+.levers-holds {
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+/* The chart scales with its card, so its labels grow in the drawing to stay
+   readable on a phone. */
+@media (max-width: 560px) {
+  .levers-tick {
+    font-size: 19px;
+  }
+}

@@ -171,3 +171,15 @@ test("the caption says the order is for reading", () => {
   assert.match(ORDER_CAPTION, /ordered for reading/);
   assert.match(ORDER_CAPTION, /does not track each one/);
 });
+
+test("across sites the bracket names the exposed sites and the average days", () => {
+  const t = nodeTiles({
+    ...base, nodesTotal: 100, nodesHealthy: 99, exposure: true,
+    exposureDaysCum: 0.16, sitesDeployed: 50, exposedSites: 1,
+  });
+  assert.deepEqual(t.exposure, { days: 0.16, exposedSites: 1, sites: 50 });
+  assert.equal(
+    exposureText(0.16, 1, 50),
+    `${EXPOSURE_LABEL} at 1 of 50 sites · 0.16 exposure days per site so far`,
+  );
+});

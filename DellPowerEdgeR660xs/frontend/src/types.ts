@@ -153,3 +153,32 @@ export interface UseCase {
   outcomes: Stat[];
   build: BuildRequest | null;
 }
+
+export interface OrderableCell {
+  config: string;
+  configLabel: string;
+  tdpWatts: number;
+  supported: boolean;
+  ceilingC: number | null;
+  marginC: number | null;
+  limitClass: string;
+  lit: boolean;
+  litUpToM: number | null;
+}
+
+export interface OrderableResponse {
+  roomC: number;
+  altitudeM: number;
+  count: number;
+  total: number;
+  supported: number;
+  rows: { id: string; label: string }[];
+  tdps: number[];
+  cells: OrderableCell[];
+  title: string;
+  intro: string;
+  howToRead: string;
+  reading: string;
+  sourceNote: string;
+  sourceUrl: string;
+}

@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   OrderResponse,
+  ScenarioInfo,
   ServerAnatomy,
   UseCase,
 } from "./types";
@@ -9,6 +10,7 @@ import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 
 const BASE = "/api";
+export const BASELINE = "baseline";
 
 // Every request carries the reader's current level. The backend
 // resolves the prose server-side and returns plain strings, so the
@@ -23,9 +25,17 @@ export async function fetchAnatomy(): Promise<ServerAnatomy> {
   return r.json();
 }
 
-export async function fetchOrder(): Promise<OrderResponse> {
-  const r = await apiFetch(url("/order"));
+// The default order is requested without ?scenario=, exactly as before.
+export async function fetchOrder(scenario: string = BASELINE): Promise<OrderResponse> {
+  const q = scenario === BASELINE ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/order") + q);
   if (!r.ok) throw new Error(`order ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<ScenarioInfo[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
   return r.json();
 }
 

@@ -712,3 +712,101 @@ select:hover {
 .pr-table-wrap {
   overflow-x: auto;
 }
+
+/* --- File size (TI-134) --------------------------------------------------- */
+
+.protection-page .fs-card {
+  margin-top: 16px;
+}
+
+.fs-card h3 {
+  margin-top: 0;
+}
+
+.fs-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.fs-blocks {
+  flex: 1 1 340px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.fs-blocks svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.fs-curve {
+  flex: 1 1 340px;
+  max-width: 460px;
+}
+
+.fs-node,
+.fs-curve text {
+  font-size: 11px;
+  fill: var(--dell-text);
+}
+
+.fs-curve polyline {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+
+.fs-curve circle {
+  fill: var(--dell-blue);
+}
+
+.fs-unit rect.off {
+  fill: none;
+  stroke: #c8c9c7;
+}
+
+.fs-unit rect.on {
+  stroke-width: 1;
+}
+
+.fs-data rect.on {
+  fill: var(--dell-blue);
+  stroke: var(--dell-blue);
+}
+
+.fs-copy rect.on {
+  fill: #66b6e3;
+  stroke: #0063a0;
+}
+
+.fs-parity rect.on {
+  fill: #5d4777;
+  stroke: #5d4777;
+}
+
+.fs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.fs-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+}
+
+.fs-key.fs-data {
+  background: var(--dell-blue);
+}
+
+.fs-key.fs-copy {
+  background: color-mix(in srgb, var(--dell-blue) 55%, var(--dell-surface));
+}
+
+.fs-key.fs-parity {
+  background: var(--dell-muted);
+}

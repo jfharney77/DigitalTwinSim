@@ -3,19 +3,20 @@
 import { useEffect, useState } from "react";
 import { TurboPanel } from "@twinsim/twin-ui";
 import type { TurboData } from "@twinsim/twin-ui";
+import type { SupplySetting } from "../types";
 import { fetchTurbo } from "../api";
 
-export function TurboSection({ level }: { level: number }) {
+export function TurboSection({ level, supply }: { level: number; supply: SupplySetting }) {
   const [data, setData] = useState<TurboData | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    fetchTurbo()
+    fetchTurbo(supply)
       .then((d) => {
         setData(d);
         setError(null);
       })
       .catch((e) => setError(String(e)));
-  }, [level]);
+  }, [level, supply]);
   return (
     <div className="turbo-section" style={{ marginTop: 16 }}>
       {error && <div className="mini an-error">{error}</div>}

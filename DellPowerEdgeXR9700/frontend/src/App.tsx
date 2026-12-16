@@ -4,6 +4,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { BoxView } from "./components/BoxView";
+import { ColdStartPanel } from "./components/ColdStartPanel";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -58,6 +59,11 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
   // #scenario=weather opens on the step the weather panel replays.
   if (h === "#scenario=weather") {
     const i = states.findIndex((s) => s.phase === "hotday");
+    return i >= 0 ? i : null;
+  }
+  // #scenario=coldstart opens on the preheat the cold-start panel replays.
+  if (h === "#scenario=coldstart") {
+    const i = states.findIndex((s) => s.phase === "preheat");
     return i >= 0 ? i : null;
   }
   const step = h.match(/^#step=(\d+)$/);
@@ -211,6 +217,13 @@ export function App() {
     },
     [stop],
   );
+
+  // Moving a cold-start slider jumps to the preheat step.
+  const showPreheat = useCallback(() => {
+    stop();
+    const i = traceRef.current.findIndex((s) => s.phase === "preheat");
+    if (i >= 0) setCursor(i);
+  }, [stop]);
 
   // In-app hash changes (the use-case page's "Go deeper" buttons), the back
   // button, and a #step=/#phase= link typed into an open tab all change the
@@ -410,6 +423,7 @@ export function App() {
                 weather is the only place the heat can go. Click a block to
                 pin what it is; the full map lives under Inside the box.
               </div>
+              <ColdStartPanel onChange={showPreheat} />
               <WeatherPanel
                 choice={choice}
                 note={weatherNote}

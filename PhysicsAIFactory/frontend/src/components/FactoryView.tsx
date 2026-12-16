@@ -42,7 +42,9 @@ function blockStat(id: string, s: SimState, level: number): string {
     case "ops":
       return s.phase;
     case "compute":
-      return `${s.gpusOnline.toLocaleString()} GPUs · ${s.gpuUtilPct.toFixed(0)}%`;
+      return `${s.gpusOnline.toLocaleString()} GPUs · ${s.gpuUtilPct.toFixed(0)}%${
+        s.sparesFree == null ? "" : ` · ${s.sparesFree} spare${s.sparesFree === 1 ? "" : "s"} free`
+      }`;
     case "fabric":
       return level <= 2
         ? `efficiency ${s.fabricEffPct.toFixed(0)}%`

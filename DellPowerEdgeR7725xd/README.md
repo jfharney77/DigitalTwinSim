@@ -4,11 +4,13 @@ Dell's storage-dense 2U two-socket server on AMD EPYC 9005: 24 front U.2 Gen5 NV
 
 The one idea: **the drives outrun the wire.** Twenty-four drives at 14 GB/s read 336 GB/s; 800 GbE carries 100 GB/s. The ratio is 3.36, so a storage node is held back by its network, and the spare drive bandwidth is what a rebuild spends without touching it.
 
+**Writes cross the wire more than once** (scenario `ingest`, TI-113). With each write kept on two different nodes over one shared network, a node takes in 100 GB/s of which half is its peers' copies, so clients can write 50 GB/s against 100 GB/s of reads. Three copies give 33.3; a second 800 GbE for replicas gives 100 (two copies) and 50 (three). The drives write 100 of a rated 240 GB/s in the default case.
+
 Backend 8146, frontend 5319 (`scripts/dev.sh DellPowerEdgeR7725xd`). Pages: the trace (`#scenario=network-rebuild` for the other rebuild), `#anatomy`, `#components`, `#usecases`, `#tour` (signature step `drives-outrun-the-wire`).
 
-API: `GET /api/bandwidth?scenario=local-rebuild|network-rebuild`, `/api/scenarios`, `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`; all take `?level=1..5`.
+API: `GET /api/bandwidth?scenario=local-rebuild|network-rebuild|ingest` (with `ingest`, `&copies=2|3&network=shared|separate`; UI `#scenario=ingest&copies=3&network=separate`), `/api/scenarios`, `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`; all take `?level=1..5`.
 
-Phases: `idle, client-burst, saturate, drive-fail, rebuild, steady`.
+Phases: `idle, client-burst, saturate, drive-fail, rebuild, steady`; for `ingest`, `idle, write-burst, wire-full, steady`.
 
 ## Invariants (backend/tests)
 
@@ -16,6 +18,8 @@ Phases: `idle, client-burst, saturate, drive-fail, rebuild, steady`.
 - `driveToWireRatio` is computed on every step as drive side over wire ceiling.
 - A local rebuild puts 0 GB/s on the wire. A network rebuild puts exactly its rate on the wire and takes it from the clients.
 - The 24 bays are one row across the front with the fans behind them and nothing between.
+- On the write path no direction of either network passes 100 GB/s, and drive writes equal client writes plus peers' copies.
+- The controls move the `ingest` answer only; the other two scenarios are unchanged by them.
 - The lane gap is a question (`app/lanes.py`, `TOPOLOGY_DECIDED = False`): no region or line claims a topology.
 
 ## Sourced, illustrative, open
@@ -29,6 +33,18 @@ Phases: `idle, client-burst, saturate, drive-fail, rebuild, steady`.
 **The 800 GbE** is the figure the Exascale twin quotes from Dell's blog; the blog was not reopened.
 
 **Illustrative:** the two 400 GbE cards, the client demand (60 then 150 GB/s), the 8+2 erasure code, the network rebuild's 25 GB/s, and every time. Rebuild times are bandwidth alone.
+
+## The write path: what is assumed and what was read
+
+**Assumed:** the node a client writes to keeps one copy and forwards the others, writes are spread evenly over nodes, and the copies sit on different nodes. No product's scheme is modelled. Clients writing every copy themselves would give the same ceiling with nothing sent out.
+
+**Read through a summariser on 2026-12-12:** Dell's Exascale platform page names the R7725xd, lists PowerScale OneFS protection from mirroring to erasure coding, and a separate back-end network of 2 x 400 GbE. It does not say how a write travels. Dell's ObjectScale overview (not cited in the app) keeps small objects in three copies and erasure-codes large ones; the pages read do not tie its write path to this server.
+
+**Drive write rate:** 10 GB/s from StorageReview's review, which also measured 182 GB/s of local sequential writes on all 24. Micron's product brief was seen only in a search excerpt (9 GB/s at 15.36 TB); both Micron documents refused the fetch.
+
+**Erasure coding across nodes** depends on who splits the data: `(k+m)/k` bytes of network per byte when the client splits it, `(2k+m-1)/k` into a node that receives the whole write and spreads the fragments (8+2 on one network: 80 and 47.1 GB/s).
+
+**Not modelled:** acknowledgements, journals, metadata, write amplification, processor cost, and reads at the same time.
 
 ## Open: the lanes
 

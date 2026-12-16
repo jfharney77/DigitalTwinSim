@@ -43,7 +43,6 @@ SPEC = TwinUnits(
     delta_constants={"hgx_preheat_c"},
     literal_units={"engine": [
         ("C(\"pump_w_max\") * (flow_lpm / 240.0)", 240.0, "L/min"),
-        ("local += 32.0", 32.0, "K"),
         ("coolant_return + 5.0", 5.0, "K"),
         # Illustrative region temperatures: fixed rises above inlet air.
         *[("round(amb", v, "K") for v in (2, 8, 10, 12, 15, 18)],

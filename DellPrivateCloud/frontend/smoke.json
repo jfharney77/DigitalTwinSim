@@ -60,6 +60,25 @@
       }
     },
     {
+      "hash": "#phase=switch",
+      "name": "estate-switch-waves",
+      "svg": true,
+      "visible": [
+        ".wv .wv-table tbody tr",
+        ".hoststrip .host-fresh"
+      ],
+      "text": [
+        "Which hosts move, and when",
+        "6 hosts can be emptied now",
+        "5 waves"
+      ],
+      "play": {
+        "click": ".wv input[type=range] >> nth=0",
+        "watch": ".wv .fy-slider strong >> nth=0",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

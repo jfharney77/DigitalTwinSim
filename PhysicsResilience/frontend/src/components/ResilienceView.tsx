@@ -195,6 +195,7 @@ export function ResilienceView({
   const vaultShelf: CopyMark[] = state?.vaultShelf ?? [];
   const retention = state?.retentionCopies ?? 0;
   const nextSync = state?.nextSyncInH ?? -1;
+  const suspended = state?.syncSuspended ?? false;
 
   // The attack moment. The trace has one state for it; the tiles turn
   // hatched newest first over three short frames inside that one tick, and
@@ -233,22 +234,22 @@ export function ResilienceView({
   const vaultR = byId.get("vault");
   const gapR = byId.get("gap");
   const hasGate = !!state && gateDrawn(nextSync);
-  const open = hasGate && gateOpen(nextSync);
+  const open = hasGate && gateOpen(nextSync, suspended);
   // The height the sync crosses the gap at: just above both shelves.
   const crossY =
     backupR && vaultR ? Math.min(shelfTop(backupR), shelfTop(vaultR)) - 0.75 : gapR ? ry(gapR) + gapR.h / 2 : 0;
 
-  // The sync arrow: from the newest clean repository tile to the vault's
-  // newest slot, drawn only in a sync hour that has a clean copy to take.
+  // The sync arrow: from the newest repository tile to the vault's newest
+  // slot, drawn only on a tick where a copy crossed, clean or not.
   let arrow: { sx: number; sy: number; tx: number; ty: number } | null = null;
-  if (open && backupR && vaultR) {
+  if (state?.vaultCopied && backupR && vaultR) {
     const from = shelfSlots(repoShelf, retention, shelfBox(backupR));
     const to = shelfSlots(vaultShelf, retention, shelfBox(vaultR));
-    const clean = shelfSummary(repoShelf).newestCleanIndex;
+    const crossed = vaultShelf[vaultShelf.length - 1]?.intact ? "intact" : "corrupt";
     const src = from.some((s) => s.collapsed)
-      ? from.find((s) => s.state === "intact")
-      : clean >= 0 ? from[from.length - repoShelf.length + clean] : undefined;
-    const dst = to.some((s) => s.collapsed) ? to.find((s) => s.state === "intact") : to[to.length - 1];
+      ? from.find((s) => s.state === crossed)
+      : from[from.length - 1];
+    const dst = to.some((s) => s.collapsed) ? to.find((s) => s.state === crossed) : to[to.length - 1];
     if (src && dst) {
       arrow = {
         sx: src.x + src.w / 2, sy: shelfTop(backupR),
@@ -261,7 +262,7 @@ export function ResilienceView({
     if (!state) return null;
     if (id === "backup") return describeShelf(repoShelf, retention);
     if (id === "vault") return describeShelf(vaultShelf, retention);
-    if (id === "gap") return describeGate(nextSync);
+    if (id === "gap") return describeGate(nextSync, suspended);
     return null;
   };
 
@@ -401,14 +402,14 @@ export function ResilienceView({
               const top = ry(r) + 9.5;
               const bottom = ry(r) + r.h - 4.2;
               const shift = open ? GATE_HALF_OPENING : 0;
-              const frac = syncEveryH ? ringFraction(nextSync, syncEveryH) : null;
+              const frac = syncEveryH ? (suspended ? 0 : ringFraction(nextSync, syncEveryH)) : null;
               const ringR = 1.5;
               const ringC = 2 * Math.PI * ringR;
               const cx = rx(r) + r.w / 2;
               const cy = ry(r) + 6.2;
               return (
                 <g className="rv-gate" data-gate={open ? "open" : "closed"} data-next-sync-in-h={nextSync}>
-                  <title>{`Gate ${describeGate(nextSync)}`}</title>
+                  <title>{`Gate ${describeGate(nextSync, suspended)}`}</title>
                   {frac !== null && (
                     <g className="rv-ring">
                       <circle cx={cx} cy={cy} r={ringR} fill="#0d1420" stroke="#3a4a60" strokeWidth={0.7} />

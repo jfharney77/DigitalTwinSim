@@ -154,6 +154,22 @@
       }
     },
     {
+      "hash": "#scenario=refresh-ceiling&step=9",
+      "name": "scenario-refresh-ceiling",
+      "svg": true,
+      "visible": [
+        ".ceiling-panel",
+        ".clock-strip [data-lane='ceiling-vsync-off']",
+        ".clock-strip [data-saved='5.69']"
+      ],
+      "text": [
+        "GPU outruns the display",
+        "Photons: fewer frames, less delay",
+        "The cap at each refresh rate",
+        "Open the G-SYNC cap lab"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

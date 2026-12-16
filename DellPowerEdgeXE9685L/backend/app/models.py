@@ -52,6 +52,10 @@ PowerOnPhase = Literal[
     "fuse",      # NVSwitch fuses the eight GPUs into one NVLink domain
     "fabric",    # eight NICs train to the leaf, one per GPU
     "load",      # full load: the heat split settles, 70% liquid, 30% air
+    # The feed-lost scenario only (feed.py).
+    "feed-lost",      # one feed down: three supplies for the whole server
+    "capped",         # the GPUs share what three supplies leave
+    "feed-restored",  # six supplies again
 ]
 
 
@@ -194,6 +198,46 @@ class SweepResponse(CamelModel):
     gpus_per_rack: int
     servers_per_rack: int
     notes: list[str]
+
+
+class FeedState(PowerOnState):
+    """One step of the feed-lost scenario (``feed.py``): the power-on state
+    plus what the supplies can give and what each GPU gets."""
+
+    feeds_up: int = Field(ge=0, le=2)
+    psus_live: int = Field(ge=0, le=6)
+    # What the live supplies can deliver, and what the parts ask of them.
+    supply_capacity_watts: int
+    supply_output_watts: int
+    # Demand above capacity; above zero only before the cap acts.
+    shortfall_watts: int = Field(ge=0)
+    gpu_watts_each: int = Field(ge=0)
+
+
+class FeedRack(CamelModel):
+    """One IR5000 rack with every server on one feed."""
+
+    servers: int
+    full_watts: int
+    capped_watts: int
+    capped_output_watts: int
+
+
+class FeedResponse(CamelModel):
+    trace: list[FeedState]
+    viz: Viz | None = None
+    rack: RackArithmetic | None = None
+    feed_rack: FeedRack
+    scenario: str
+    mode: str
+    intro_title: str = ""
+    intro: str = ""
+
+
+class ScenarioInfo(CamelModel):
+    id: str
+    name: str
+    summary: str
 
 
 class CatalogOption(CamelModel):

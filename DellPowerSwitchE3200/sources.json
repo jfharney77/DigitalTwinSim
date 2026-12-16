@@ -69,6 +69,20 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000218146/dell-networking-sonic-power-over-ethernet",
+  "label": "Dell Networking SONiC: Power Over Ethernet (Dell KB, E3200-ON and N3200-ON)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "PoE supported on the E3248P-ON and E3248PXE-ON in SONiC; enabled on all ports by default",
+   "says nothing about power through a reload or warm reboot"
+  ],
+  "citedIn": [
+   "backend/app/reload.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/support/kbdoc/en-us/000263481/dell-networking-enterprise-sonic-getting-started-and-basics-guide",
   "label": "Enterprise SONiC: Getting Started and Basics (Dell KB)",
   "publisher": "dell.com",

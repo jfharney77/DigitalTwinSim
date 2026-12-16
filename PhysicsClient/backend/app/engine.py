@@ -53,6 +53,7 @@ from .models import (
 DT = 1.0  # sim timestep, seconds
 
 CPU_FLOOR_W = 8.0  # the allocator never starves the CPU below this
+DUST_WINDOW_S = 60  # the dust comparison averages this much of the run
 
 
 
@@ -70,10 +71,19 @@ def fan_loop(cfg: DeviceConfig) -> FanLoop:
     )
 
 
-def steady_air_c(base_c: float, rise_at_full_cooling: float, rpm: float) -> float:
+def airflow_factor(dust_pct: float) -> float:
+    """``a = 1 - dust``: the share of its clean airflow a fan still moves at
+    any speed (TI-031). One factor; a real clog also changes the pressure
+    curve, which is not modeled."""
+    return 1.0 - dust_pct / 100.0
+
+
+def steady_air_c(
+    base_c: float, rise_at_full_cooling: float, rpm: float, airflow: float = 1.0
+) -> float:
     """A die's steady temperature at a held fan speed: the tick's
-    ``ambient + preheat + P·R / cool`` with ``cool = 0.35 + 0.65·rpm``."""
-    return base_c + rise_at_full_cooling / (0.35 + 0.65 * (rpm / 100.0))
+    ``ambient + preheat + P·R / cool`` with ``cool = 0.35 + 0.65·rpm·a``."""
+    return base_c + rise_at_full_cooling / (0.35 + 0.65 * (rpm / 100.0) * airflow)
 
 def psu_efficiency(load_fraction: float, psu_class: str | None = None) -> float:
     """Piecewise-linear interpolation over the supply's curve: the tower's by
@@ -134,6 +144,10 @@ def thermal_budget_w(cfg: DeviceConfig, env: Environment) -> float:
         budget *= C("budget_perf_factor")
     if env.on_lap:
         budget *= C("on_lap_budget_factor")
+    if env.dust_pct:
+        # What the chassis can shed with the fans flat out: less air through
+        # the fins, less heat carried off (TI-031).
+        budget *= airflow_factor(env.dust_pct) ** C("dust_budget_exponent")
     return budget
 
 
@@ -201,6 +215,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     was_capped = False
     capacity_wh = cfg.battery_wh * cfg.battery_health_pct / 100.0
     room = env.room_dba if env.room_dba is not None else C("room_dba")
+    dusty_run = env.dust_pct > 0
+    airflow = airflow_factor(env.dust_pct)
 
     # Mutable machine state.
     powered_on = True
@@ -234,6 +250,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             t=0, severity="warning",
             message="Starting workload: " + start_note
             + ". The token readouts describe the engine that ran.",
+        ))
+    if dusty_run:
+        log.append(LogEntry(
+            t=0, severity="warning",
+            message=f"Vents and fins carry dust: every fan speed moves {100 * airflow:.0f}% of its clean airflow",
         ))
     ei = 0
     peak_sys = 0.0
@@ -289,6 +310,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 charger_w = ev.value
                 log.append(LogEntry(t=t, severity="info",
                                     message=f"Charger swapped: {ev.value:g} W"))
+            elif ev.action == "clean-filter" and env.dust_pct > 0:
+                env.dust_pct = 0.0
+                airflow = 1.0
+                log.append(LogEntry(t=t, severity="info",
+                                    message="Vents and fins cleaned — airflow restored"))
 
         # What is left of the PL2 window as this tick starts (DCI-101): the
         # full window on a load step, 0 on the tick PL1 binds.
@@ -440,7 +466,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # the same case as everything else: the whole wall draw.
             internal_heat = (ac_w if aio else system_w) + extra_heat
 
-            cool = 0.35 + 0.65 * (rpm / 100.0)          # airflow factor
+            cool = 0.35 + 0.65 * (rpm / 100.0) * airflow    # fan term, less dust
             preheat = 6.0 if (env.on_lap and laptop) else 0.0
             if aio:
                 # The panel warms the air the CPU's heat sink is given.
@@ -491,7 +517,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 base_c = env.ambient_c + preheat
 
                 def ss(u: float, _b: float = base_c, _r: float = rise) -> float:
-                    return steady_air_c(_b, _r, u)
+                    return steady_air_c(_b, _r, u, airflow)
 
                 g_hat = 0.0
                 if loop.mode == "pi":
@@ -719,6 +745,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             active_engine=active,
             region_temps=region_temps,
             panel_power_w=round(panel_w, 1) if has_panel else None,
+            airflow_pct=round(rpm * airflow, 1) if dusty_run else None,
         ))
 
     minute = int(60 / DT)
@@ -735,4 +762,35 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         shutdown=not last.powered_on,
         shutdown_reason=shutdown_reason,
     )
+    if dusty_run:
+        summary = summary.model_copy(update=dust_cost(scenario, trace))
     return trace, log, summary
+
+
+def dust_cost(scenario: Scenario, dusty: list[SimState]) -> dict[str, float]:
+    """What the dust cost, against the same scenario with clean vents: the
+    last minute before the first cleaning (or of the run), meter reading and
+    silicon watts (TI-031). Fan power is left out of the watts: the dusty
+    fan draws more, which would hide what the chips lost."""
+    clean, _, _ = simulate(scenario.model_copy(update={
+        "environment": scenario.environment.model_copy(update={"dust_pct": 0.0}),
+    }))
+    cleaned = [e.at_s for e in scenario.events if e.action == "clean-filter"]
+    end = max(DT, min(cleaned)) if cleaned else dusty[-1].t + DT
+    start = end - DUST_WINDOW_S
+
+    def window(trace: list[SimState]) -> list[SimState]:
+        return [s for s in trace if start <= s.t < end]
+
+    def silicon(trace: list[SimState]) -> float:
+        rows = window(trace)
+        return sum(s.cpu_power_w + s.gpu_power_w + s.npu_power_w for s in rows) / len(rows)
+
+    def meter(trace: list[SimState]) -> float:
+        rows = window(trace)
+        return sum(s.noise_dba for s in rows) / len(rows)
+
+    return {
+        "extra_noise_db": round(meter(dusty) - meter(clean), 1),
+        "sustained_lost_w": round(silicon(clean) - silicon(dusty), 1),
+    }

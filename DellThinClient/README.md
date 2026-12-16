@@ -39,10 +39,10 @@ everything stays on the device.
 
 ```
 backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main,
-                drops,drops_panel,thermal}.py + tests/
+                drops,drops_panel,thermal,calls,call_panel}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{StackView,AnatomyPage,
            CatalogPage,UseCasePage,SessionControls,SessionCounters,LevelControl,DropsPanel,
-           HeatPanel}.tsx
+           HeatPanel,CallPanel}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 ```
 
@@ -53,10 +53,11 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8062` (override with `API_TARGET`).
   Trace endpoint is `GET /api/session` returning `SessionResponse`; also
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
-  `/api/health`, `/api/drops` and `/api/thermal?room=&mount=`. Pages: `#drops`,
+  `/api/health`, `/api/scenarios`, `/api/drops` and `/api/thermal?room=&mount=`. Pages: `#drops`,
   `#anatomy/heat`, `/` (the session), `#anatomy`, `#components`,
   `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
-  links.
+  links, `#scenario=call-offloaded` / `call-not-offloaded` (joined with
+  `&step=N` or `&phase=call`).
 
 Phase order:
 `off → boot → checkin → signin → connect → work → drop → resume → powerloss → empty`.
@@ -156,6 +157,41 @@ save).
   WorkSpaces).
 - Every session number (megabytes, Mbit/s, kbit/s, 28 ms, 40 s, 240 KB of
   policy) is illustrative.
+
+## A video call
+
+`GET /api/session?scenario=call-offloaded|call-not-offloaded` plays the first
+five steps and then `invite`, `call`, `end`. Without the parameter the answer
+is unchanged. `userDataOnDeviceMb` is still zero (frames are volatile), and the
+map has a `meeting-service` region outside the datacentre.
+
+| On the call step | Offloaded | Not offloaded |
+|---|---|---|
+| Camera up, Mbit/s | 1.5 | 1.5 |
+| Call video direct from the service, Mbit/s | 1.5 | 0 |
+| Display stream, Mbit/s | 0.3 | 4.0 |
+| Whole link, Mbit/s | 3.3 | 5.5 |
+| Desktop cores | 0.2 | 2.0 |
+| Thin client processor | 55 % | 30 % |
+
+- Arithmetic: raw 720p30 at 16 bits a pixel is 442 Mbit/s.
+- Read: [Microsoft's recommended 1,500 kbit/s each way for one-to-one
+  video](https://learn.microsoft.com/en-us/microsoftteams/prepare-network);
+  [offloaded media goes direct and an unoptimised call is processed in the
+  virtual machine](https://learn.microsoft.com/en-us/microsoftteams/vdi-2);
+  [Citrix compresses a redirected webcam on the client and does not transcode
+  it on the host](https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/multimedia/webcam-compression.html).
+- Estimates: the display stream's rates, the redirected camera's rate, every
+  processor figure. The not-offloaded link carries more only while the display
+  stream's video costs over 1.8 Mbit/s. The Citrix page also gives 350,000
+  bit/s as a default for webcam video, which would lower that path's uplink and
+  leave the ordering as it is (4.35 against 3.3).
+- **Not read:** which call plugins ThinOS 10 ships. Dell's release notes PDF
+  returned 403, so no plugin is named.
+- **Assumption:** the plugin stores nothing on the device. Microsoft's Windows
+  plugin keeps logs and settings on the endpoint (it says user data can grow to
+  about 100 MB). What a ThinOS plugin keeps was not read, so the zero on the
+  call steps rests on Dell's general design claim.
 
 ## What a link drop costs
 

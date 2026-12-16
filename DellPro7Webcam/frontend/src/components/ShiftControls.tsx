@@ -3,6 +3,7 @@ export function ShiftControls({
   running,
   done,
   phaseLabel,
+  antiFlicker,
   onSpeed,
   onRun,
   onPause,
@@ -13,6 +14,7 @@ export function ShiftControls({
   running: boolean;
   done: boolean;
   phaseLabel: string;
+  antiFlicker?: boolean;
   onSpeed: (s: number) => void;
   onRun: () => void;
   onPause: () => void;
@@ -51,7 +53,7 @@ export function ShiftControls({
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         The call is a fixed trace computed by the backend; Run only plays it
-        back, one minute per step. The minute the frame time caps the light
+        back, one minute per step. The minute {antiFlicker ? "anti-flicker or the frame" : "the frame time"} caps the light
         stays on screen longest.
       </div>
     </div>

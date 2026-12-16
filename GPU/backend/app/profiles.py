@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from .models import (
-    Bandwidth, GpuProfile, Link, Memory, Pdn, PdnStage, Power, SMGrid, TensorSpec, Thermal,
+    Bandwidth, GpuProfile, HostLink, Link, Memory, Pdn, PdnStage, Power, SMGrid, TensorSpec, Thermal,
 )
 
 # spec_25 power blocks: every idle_w / lane_w / byte_w below is a labeled
@@ -193,6 +193,43 @@ MI300X = GpuProfile(
     # spec_27: no link yet, per the spec's own wording — "MI300X may carry an
     # Infinity-Fabric link later". Until it does, gpus=2 refuses here too.
 )
+
+# --- TI-001: host links --------------------------------------------------------
+# A table beside the profiles (the PDN pattern), so GpuProfile and every answer
+# that echoes it keep their bytes. A profile with no entry refuses
+# operands="host". H100 figures read 2026-12-12:
+#   https://www.nvidia.com/en-us/data-center/h100/  (SXM: 67 TFLOPS FP32,
+#     3.35 TB/s memory, PCIe Gen5 128 GB/s)
+#   https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/
+#     (128 GB/s is both directions: 64 each way)
+# 63 GB/s is the one-direction line rate (32 GT/s x 16 lanes x 128/130 / 8);
+# measured copies are lower. RTX 4060 Laptop memory read the same day:
+#   https://www.notebookcheck.net/NVIDIA-GeForce-RTX-4060-Laptop-GPU-Benchmarks-and-Specs.675692.0.html
+HOST_LINKS: dict[str, HostLink] = {
+    H100_SXM.name: HostLink(
+        label="PCIe 5.0 x16 to an x86 host",
+        ratio_to_memory=63.0 / 3350.0,
+        link_gb_s=63.0,
+        memory_gb_s=3350.0,
+        fp32_tmacs=33.5,
+        source=(
+            "NVIDIA H100 SXM: 3.35 TB/s memory, 67 TFLOPS FP32, PCIe Gen5; 63 GB/s "
+            "is the x16 line rate one way. A Grace host links by NVLink-C2C instead, "
+            "which this entry does not describe."
+        ),
+    ),
+    RTX_4060_LAPTOP.name: HostLink(
+        label="PCIe 4.0 x8 (estimate)",
+        ratio_to_memory=15.75 / 256.0,
+        link_gb_s=15.75,
+        memory_gb_s=256.0,
+        source=(
+            "estimate: eight PCIe 4.0 lanes (15.75 GB/s one way; public listings "
+            "disagree on x8 or x16 and laptop designs vary) against 256 GB/s of "
+            "128-bit GDDR6"
+        ),
+    ),
+}
 
 # --- DCI-001: thermal networks (all estimates; reasoning below) -------------
 THERMAL: dict[str, Thermal] = {

@@ -629,3 +629,47 @@ select:hover {
 .app.dell .office-tables {
   overflow-x: auto;
 }
+
+/* --- How close each build sits to a category line --- */
+.margin-lines {
+  max-width: 900px;
+}
+.margin-chart {
+  margin-top: 16px;
+  min-width: 620px;
+}
+.margin-chart text {
+  font-size: 12px;
+  fill: var(--dell-text);
+}
+.margin-chart .margin-title {
+  font-weight: 600;
+}
+.margin-chart .margin-dim {
+  font-size: 11px;
+  fill: var(--dell-muted);
+}
+.margin-axis {
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+.margin-tick {
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.margin-whisker line {
+  stroke: var(--dell-text);
+  stroke-width: 3;
+}
+.margin-whisker.assumed line:first-child {
+  stroke-dasharray: 4 3;
+}
+.margin-dot {
+  fill: var(--dell-blue);
+}
+.margin-notes {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--dell-text);
+  padding-left: 18px;
+}

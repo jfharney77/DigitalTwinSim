@@ -58,5 +58,20 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://media.bechtle.com/asrc/180712/1c4b3d4ee288fc9434f5175bf56070570/c3/-/0b2662deb911402cac01da6c052ad766/dell-pro-plus-eb525-earbuds-ficha-tecnica-1",
+  "label": "Dell Pro Plus Earbuds EB525 datasheet, copy hosted by a reseller",
+  "publisher": "bechtle.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Battery listening time up to 8 h and talk time up to 5 h, earbuds, ANC on",
+   "Fast charging: 5 mins = up to 1 hr listening time",
+   "Maximum battery recharge time under 2 hrs to full"
+  ],
+  "citedIn": [
+   "backend/app/battery.py"
+  ]
  }
 ]

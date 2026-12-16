@@ -629,3 +629,35 @@ select:hover {
 .app.dell .formula {
   margin-top: 6px;
 }
+
+/* The failure scenarios' build choice (TI-060). */
+.failure-panel {
+  margin-top: 16px;
+}
+.failure-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.build-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+.build-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.build-choice span {
+  color: inherit;
+  font-weight: 400;
+}
+.build-choice.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.failure-panel a {
+  color: inherit;
+  text-decoration: underline;
+}

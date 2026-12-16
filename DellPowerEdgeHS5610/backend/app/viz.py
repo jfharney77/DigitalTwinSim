@@ -26,3 +26,17 @@ VIZ = Viz(
         longest_reason="Power back: the step where the two builds' hot-aisle counts part for good.",
     ),
 )
+
+PSU_VIZ = Viz(
+    charts=[
+        ChartSpec(
+            fields=["rearEntries", "walkEntries", "stayEntries"],
+            labels=["hot-aisle entries, rear-I/O", "hot-aisle entries, walk round", "hot-aisle entries, stay in front"],
+        ),
+        ChartSpec(
+            fields=["rearDowntime", "walkDowntime", "stayDowntime"],
+            labels=["downtime minutes, rear-I/O", "downtime minutes, walk round", "downtime minutes, stay in front"],
+        ),
+    ],
+    timeline=TimelineSpec(longest_reason="The step where the three options part."),
+)

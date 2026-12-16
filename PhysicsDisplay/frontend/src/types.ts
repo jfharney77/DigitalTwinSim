@@ -78,6 +78,29 @@ export interface SimState {
   downstreamW?: number;
   ambientLux?: number;
   autoBrightnessPct?: number;
+  // TI-032: only when HDR is held below the class's peak.
+  peakNits?: number;
+  limited?: boolean;
+}
+
+// TI-032: GET /api/hdr-window.
+export interface HdrWindowPoint {
+  litPct: number;
+  nits: number;
+  backlightW: number;
+  limited: boolean;
+}
+
+export interface HdrWindow {
+  estimated: boolean;
+  note: string;
+  classes: {
+    model: PanelModel;
+    peakNits: number;
+    ceilingW: number;
+    dimmingOn: HdrWindowPoint[];
+    dimmingOff?: HdrWindowPoint[];
+  }[];
 }
 
 export interface LogEntry {

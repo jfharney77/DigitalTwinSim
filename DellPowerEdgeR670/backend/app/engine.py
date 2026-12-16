@@ -27,6 +27,10 @@ each drive bay rides (the twin splits them evenly, ``socket=None`` keeps the
 unpublished fact visible); no PCIe switch on the backplane; the network
 card's line rate.
 
+How data is placed against the cards is the reader's variable, not a
+property of the hardware (``PLACEMENTS``): a second card stops the crossing
+only if each card serves the drives on its own processor.
+
 The arithmetic: a PCIe 5.0 lane runs 32 GT/s with 128b/130b encoding, so
 x4 carries 32 x 4 x 128/130 / 8 = 15.75 GB/s each way.
 """
@@ -36,7 +40,7 @@ from __future__ import annotations
 from typing import NamedTuple
 
 from .leveling import L
-from .models import Device, LaneState, SocketLoad
+from .models import Device, LaneState, Placement, SocketLoad
 
 # --- Published figures ---------------------------------------------------------
 #: Intel ark, Xeon 6 6787P and 6780E: "Max # of PCI Express Lanes 88".
@@ -62,6 +66,13 @@ def link_gbps(lanes: int) -> float:
 # --- The twin's assumptions ------------------------------------------------------
 DRIVE_LANES = 4                  # unpublished for the R670: assumed
 NIC_GBPS = 50.0                  # one 2 x 200 GbE OCP card, illustrative: 400 Gb/s / 8
+
+
+#: Where a remote read's data sits relative to the network cards.
+#: striped: every read touches every drive and requests land on any card.
+#: aligned: each card serves only the drives on its own processor.
+#: local: the data is kept on the processor of the one card there is.
+PLACEMENTS: tuple[Placement, ...] = ("striped", "aligned", "local")
 
 
 class Riser(NamedTuple):
@@ -164,26 +175,54 @@ class Flow(NamedTuple):
     cross: float
     cross_percent: float
     ratio: float
+    idle: tuple[str, ...] = ()   # drives that take no part in the read
 
 
-def flow(devs: list[Device], nic_sockets: tuple[int, ...]) -> Flow:
-    """A remote read spread evenly over the drives, served at the lesser of
-    the drives' link ceiling and the network cards' line rate. A NIC serves
-    the drives on its own processor first (socket-local placement); bytes
-    from a drive on a processor with no NIC cross the UPI links."""
+def flow(devs: list[Device], nic_sockets: tuple[int, ...], placement: Placement = "striped") -> Flow:
+    """A remote read through the network cards, one entry of ``nic_sockets``
+    per card, served at no more than the cards' line rate and the drives'
+    link ceiling.
+
+    Crossing = served x sum over cards (the card's share of requests x the
+    share of a request's drives that sit on the other processor).
+
+    ``striped`` spreads every read over all drives and hands requests to the
+    cards evenly, so the sum is one half with drives split evenly, whether
+    there is one card or one per processor. ``aligned`` lets each card serve
+    only its own processor's drives, and ``local`` keeps the data beside the
+    only card: both make the sum zero, and drives on a processor with no card
+    take no part. ``local`` is refused with more than one card."""
+    if placement not in PLACEMENTS:
+        raise ValueError(f"unknown placement {placement!r}")
+    if placement == "local" and len(nic_sockets) > 1:
+        raise ValueError("local keeps the data beside the only card; this order has two")
     drives = [d for d in devs if d.kind == "nvme"]
-    drive_ceiling = sum(link_gbps(d.lanes) for d in drives)
     network = NIC_GBPS * len(nic_sockets)
-    served = min(drive_ceiling, network)
     if not nic_sockets or not drives:
-        return Flow(drive_ceiling, network, 0.0, 0.0, 0.0, 0.0)
-    # Each NIC socket serves its local share; a socket with no NIC sends
-    # its share across. With NICs on every processor nothing crosses.
-    share = {s: sum(1 for d in drives if d.assumed_socket == s) / len(drives) for s in range(SOCKETS)}
-    crossing_share = sum(v for s, v in share.items() if s not in nic_sockets)
-    cross = served * crossing_share
-    return Flow(drive_ceiling, network, served, cross, 100 * crossing_share,
-                drive_ceiling / network if network else 0.0)
+        return Flow(sum(link_gbps(d.lanes) for d in drives), network, 0.0, 0.0, 0.0, 0.0)
+    if placement == "striped":
+        serving = drives
+    else:
+        serving = [d for d in drives if d.assumed_socket in nic_sockets]
+    drive_ceiling = sum(link_gbps(d.lanes) for d in serving)
+    if placement == "striped":
+        served = min(drive_ceiling, network)
+        card_share = 1 / len(nic_sockets)
+        crossing_share = sum(
+            card_share * sum(1 for d in drives if d.assumed_socket != s) / len(drives)
+            for s in nic_sockets
+        )
+    else:
+        # Each processor's cards are fed by its own drives and no others.
+        served = sum(
+            min(NIC_GBPS * nic_sockets.count(s),
+                sum(link_gbps(d.lanes) for d in serving if d.assumed_socket == s))
+            for s in sorted(set(nic_sockets))
+        )
+        crossing_share = 0.0
+    return Flow(drive_ceiling, network, served, served * crossing_share, 100 * crossing_share,
+                drive_ceiling / network,
+                tuple(d.id for d in drives if d not in serving))
 
 
 def _r(x: float) -> float:
@@ -200,6 +239,7 @@ class Beat(NamedTuple):
     run: bool
     regions: tuple[str, ...]
     cycle_cost: int = 1
+    placement: Placement = "striped"
 
 
 def _beats() -> list[Beat]:
@@ -352,66 +392,146 @@ def _beats() -> list[Beat]:
         ),
         Beat(
             "add-second-nic",
-            "Riser Config 6: a second OCP card on the other processor",
+            "A second card, and each serves its own drives",
             L(
                 novice=(
                     "Dell offers another back: Riser Config 6 swaps the big "
                     "card slots for low ones and adds a second network slot, "
-                    "which the seller's table puts on processor 1. With a "
-                    "card on each processor, each sends its own drives' data "
-                    "and nothing has to cross. The network limit doubles to "
-                    "100, and the order now wants 152 lanes, still under 176."
+                    "which the seller's table puts on processor 1. The second "
+                    "card is only half of it. The software also has to hand "
+                    "each request to the card on the same processor as the "
+                    "data, so that each card sends only its own drives' data. "
+                    "Arranged that way, nothing crosses, and the two cards "
+                    "can send at most 100 gigabytes a second. The order now "
+                    "wants 152 lanes, still under 176."
+                ),
+                plain=(
+                    "Riser Config 6 adds a second network slot, on processor "
+                    "1 by the seller's table. If the software also makes each "
+                    "card send only the drives on its own processor, nothing "
+                    "crosses between the processors, and the limit is 100 "
+                    "gigabytes a second. Lanes asked for: 152 of 176."
                 ),
                 standard=(
                     "Riser Config 6: \"Rear 2x16 LP Slots (Gen5), 1x16 OCP, "
                     "1x8/x16 OCP\". The second OCP slot rides processor 1 "
-                    "(third-party). With a card on each processor and "
-                    "socket-local placement nothing crosses UPI; the network "
-                    "ceiling doubles to 100 GB/s. Demand rises to 152 of 176 "
-                    "lanes: 76 and 76."
+                    "(third-party). Here each card serves only its own "
+                    "processor's drives, which the software has to arrange: "
+                    "then nothing crosses UPI and the network ceiling is 100 "
+                    "GB/s. Demand rises to 152 of 176 lanes: 76 and 76."
                 ),
-                expert="RC6: second OCP on CPU1. 100 GB/s, 0% cross. Demand 152/176 (76/76).",
+                technical=(
+                    "RC6 puts OCP B on processor 1 (third-party). With "
+                    "socket-aligned placement, which the multipath stack has "
+                    "to achieve by steering each request to the near port, "
+                    "cross-socket traffic is 0 at a 100 GB/s ceiling. 152/176 "
+                    "lanes, 76 per socket."
+                ),
+                expert="RC6: NIC per socket, aligned placement. 100 GB/s, 0% cross. 152/176 (76/76).",
             ),
             "rc6", 2, (0, 1), True, ("ocp-a", "ocp-b", "cpu-0", "cpu-1") + drives,
+            2, "aligned",
+        ),
+        Beat(
+            "stripe-both",
+            "The same two cards, data striped: half still crosses",
+            L(
+                novice=(
+                    "Same parts, different arrangement. Now every file is cut "
+                    "into pieces spread over all 22 drives, and a request can "
+                    "arrive at either network card. Whichever card gets it, "
+                    "half of the pieces are on drives wired to the other "
+                    "processor. So of the 100 gigabytes a second the two "
+                    "cards send, 50 cross between the processors. That is "
+                    "half, the same share as with one card: buying the second "
+                    "card did not by itself change it."
+                ),
+                plain=(
+                    "Same hardware, but the data is now spread over all 22 "
+                    "drives and requests arrive on either card. Each card "
+                    "still needs half of every request from the other "
+                    "processor's drives: 50 of 100 gigabytes a second cross, "
+                    "the same half as with one card."
+                ),
+                standard=(
+                    "The same hardware with the data striped over all 22 "
+                    "drives and requests arriving on either card: each card "
+                    "finds half of every request on the other processor's "
+                    "drives, so 50 GB/s of the 100 served cross UPI. That is "
+                    "50%, as with one card. How much the UPI links can carry "
+                    "is not modelled."
+                ),
+                technical=(
+                    "Striped over 11/11 drives with requests split evenly "
+                    "across OCP A and B: 0.5 x 0.5 + 0.5 x 0.5 = 0.5, so 50 "
+                    "of 100 GB/s cross UPI, the same share as one NIC. UPI "
+                    "capacity is not modelled."
+                ),
+                expert="Striped, 2 NICs: 50/100 GB/s cross (50%). UPI capacity unmodelled.",
+            ),
+            "rc6", 2, (0, 1), True, ("ocp-a", "ocp-b", "upi", "cpu-0", "cpu-1") + drives,
             2,
         ),
         Beat(
             "done",
-            "The lane map decides",
+            "The lane map and the data placement decide",
             L(
                 novice=(
-                    "So the order decides more than which parts are inside. "
-                    "It decides which processor each part hangs off, whether "
-                    "the lanes add up, and how much of the data has to cross "
-                    "between processors on the way out. The slot widths and "
-                    "lane counts are Dell's and Intel's; the slot wiring is a "
-                    "third party's copy; the drive wiring and the card speed "
-                    "are the twin's."
+                    "So the order decides which processor each part hangs off "
+                    "and whether the lanes add up. How much data crosses "
+                    "between processors also depends on where the data is "
+                    "kept. Spread over every drive, half crosses, with one "
+                    "card or two. If each card sends only its own "
+                    "processor's drives, nothing crosses, and the same is "
+                    "true of one card with the data kept on its own "
+                    "processor's drives, while the other drives wait. The "
+                    "numbers on screen are for two cards, each sending its "
+                    "own drives. The slot widths and lane counts are Dell's "
+                    "and Intel's; the slot wiring is a third party's copy; "
+                    "the drive wiring and the card speed are the twin's."
+                ),
+                plain=(
+                    "The order fixes the wiring. Where the data is kept fixes "
+                    "the crossing: half if it is spread over all drives, none "
+                    "if each card sends only its own processor's drives. "
+                    "Shown: two cards, each with its own drives. Slot widths "
+                    "and lanes are Dell's and Intel's; slot wiring is a third "
+                    "party's; drive wiring and card speed are the twin's."
                 ),
                 standard=(
-                    "The order fixes the lane map: which processor each "
-                    "device rides, whether the lanes add up, and how much of "
-                    "a remote read crosses UPI. Slot widths and 88 lanes are "
-                    "Dell's and Intel's; slot-to-processor wiring is "
-                    "third-party; drive lanes, drive placement and the NIC "
-                    "rate are the twin's."
+                    "The order fixes the lane map; placement fixes the UPI "
+                    "traffic. Striped data crosses at 50% with one card or "
+                    "two; socket-aligned cards cross nothing, as does one "
+                    "card with its data kept on its own socket, which leaves "
+                    "the other drives idle. Shown: two aligned cards. Slot "
+                    "widths and 88 lanes are Dell's and Intel's; "
+                    "slot-to-processor wiring is third-party; drive lanes, "
+                    "drive placement and the NIC rate are the twin's."
                 ),
-                expert="Order -> lane map -> UPI traffic. Sourced / third-party / assumed as labelled.",
+                technical=(
+                    "Lane map from the order, UPI share from placement: "
+                    "striped 50% (1 or 2 NICs), aligned 0%, local 0% with 11 "
+                    "drives idle. Shown: aligned, 2 NICs. Sourced / "
+                    "third-party / assumed as labelled."
+                ),
+                expert="Order -> lane map; placement -> UPI share. Sourced / third-party / assumed as labelled.",
             ),
-            "rc6", 2, (0, 1), True, (),
+            "rc6", 2, (0, 1), True, (), 1, "aligned",
         ),
     ]
 
 
 def _state(step: int, phase: str, label: str, description: str, regions: list[str],
            devs: list[Device], riser_name: str, sockets: int, nics: tuple[int, ...],
-           run: bool, cycle_cost: int = 1) -> LaneState:
+           run: bool, cycle_cost: int = 1,
+           placement: Placement = "striped") -> LaneState:
     """One state from one order: every number comes from ``loads``,
     ``buildable`` and ``flow``."""
     supply = LANES_PER_SOCKET * sockets
     demand = sum(d.lanes for d in devs)
     live = [d for d in devs if d.assumed_socket < sockets] if sockets else devs
-    f = flow(live, tuple(n for n in nics if n < sockets)) if run else Flow(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    live_nics = tuple(n for n in nics if n < sockets)
+    f = flow(live, live_nics, placement) if run else Flow(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
     return LaneState(
         step=step,
         phase=phase,  # type: ignore[arg-type]
@@ -437,11 +557,14 @@ def _state(step: int, phase: str, label: str, description: str, regions: list[st
         cross_socket_gbps=_r(f.cross),
         cross_socket_percent=_r(f.cross_percent),
         drive_to_network_ratio=_r(f.ratio),
+        placement=placement if run else None,
+        idle_drives=list(f.idle),
         cycle_cost=cycle_cost,
     )
 
 
-def order(front: int, rear: int, riser: str, sockets: int, nics: int) -> LaneState:
+def order(front: int, rear: int, riser: str, sockets: int, nics: int,
+          placement: Placement = "striped") -> LaneState:
     """Any order on the same model: NICs fill OCP slots in order (OCP A on
     processor 0, then OCP B on processor 1, Riser Config 6 only)."""
     if riser not in RISERS:
@@ -455,7 +578,7 @@ def order(front: int, rear: int, riser: str, sockets: int, nics: int) -> LaneSta
     sock = {d.id: d.socket for d in devs}
     nic_sockets = tuple(sock[o] for o in ocps[:nics])  # type: ignore[misc]
     return _state(0, "done", "An order", "", [], devs, RISERS[riser].name, sockets,
-                  nic_sockets, nics > 0)
+                  nic_sockets, nics > 0, placement=placement)
 
 
 def simulate() -> list[LaneState]:
@@ -466,5 +589,5 @@ def simulate() -> list[LaneState]:
             devs = [d for d in devs if d.kind == "nvme"]
         states.append(_state(i, b.phase, b.label, b.description, list(b.regions), devs,
                              RISERS[b.riser].name if i > 0 else "not chosen yet",
-                             b.sockets, b.nics, b.run, b.cycle_cost))
+                             b.sockets, b.nics, b.run, b.cycle_cost, b.placement))
     return states

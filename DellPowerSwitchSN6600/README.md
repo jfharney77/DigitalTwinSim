@@ -33,7 +33,7 @@ air-term-deleted identity; `DellPowerRack/` (a sibling being built in the
 same round) covers the rack family as a product.
 
 ```
-backend/   app/{models,anatomy,engine,branches,scenarios,catalog,usecases,leveling,tour,main}.py + tests/
+backend/   app/{models,anatomy,engine,branches,flowloss,scenarios,catalog,usecases,leveling,tour,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{RackView,AnatomyPage,
            CatalogPage,UseCasePage,BringUpControls,BringUpCounters,BranchPanel,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
@@ -143,6 +143,32 @@ The bring-up treats the eight switches as identical branches.
   the same day found no Dell material saying whether its CDU holds flow or
   pressure.
 
+## Pumps stop (TI-062)
+
+`GET /api/bringup?scenario=flow-lost` (`#scenario=flow-lost`) is the healthy
+trace, then `flowlost → heating → warning → shutdown → restore → reverify →
+repower → relink`. Only the added steps carry `coolantTempC`,
+`secondsSinceFlowLost`, `heatStoredKj` and `flowVerified`. `GET /api/flow-loss`
+serves the time over a grid of trapped coolant (0.34, 0.5, 1.0 L) and headroom
+(15, 20, 30, 40 K); `app/flowloss.py` holds the pure sum
+`ride_through_s = C × headroom / P`.
+
+- Default: C = 1.5 kg × 385 J/(kg·K) + 0.34 L of coolant = 1.93 kJ/K; at
+  3.3 kW and 30 K that is **17.5 s**. Offered settings run from 8.8 to 55.2 s.
+- The spec's worked case used 0.5 L and got about 23 s. NVIDIA's table gives
+  340 ml per switch, so that is the default; 0.5 L remains a setting.
+- **NVIDIA's:** 3.3 kW, 340 ml, ASIC bands (100 °C warning, 110 °C firmware
+  shutdown, 120 °C hardware), air SN6600 five fans N+1 (its replacement page
+  says 4+1, and also "full operation requires 2 total fan modules", which
+  disagrees and is not used).
+- **Estimates:** copper mass and specific heat, headroom, junction rising
+  degree for degree with the plate, constant power (no throttle), busbar
+  removed after the shutdown, restart timings, pump spin-down ignored, chassis
+  skin loss ignored. The time is a high estimate for the junction.
+- No published loss-of-flow behaviour was found (manual pages read and a web
+  search, 2026-12-12). CDU pump redundancy for Dell's networking PowerRack was
+  not confirmed; the page links `PhysicsCDU`, which models an N+1 set.
+
 ## Sourced, illustrative, unpublished
 
 **Sourced**
@@ -197,7 +223,8 @@ SN6600; 91.2 l/min and 52.8 kW for sixteen.
   verified-flow hold before the busbar is the twin's reading of NVIDIA's
   flood-before-power instruction.
 - What the switch does on loss of flow or a leak (not in the manual pages
-  read).
+  read; NVIDIA does publish ASIC temperature bands, used by the flow-lost
+  scenario).
 - Which network OS builds Dell supports on the SN6600-LD.
 - The networking PowerRack's rack model, power-shelf count and rating, and
   whether it carries its own CDU.

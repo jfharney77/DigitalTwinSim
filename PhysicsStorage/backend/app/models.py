@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
 from twinkit.models import CamelModel
 
@@ -77,6 +77,17 @@ class Workload(CamelModel):
     ingest_tb_day: float = Field(2.0, ge=0, le=500)
     snapshots_per_day: int = Field(0, ge=0, le=48)
     reduction_ratio: float = Field(3.0, ge=1.0, le=10.0)  # dedupe+compress
+    # TI-142: requests the application keeps outstanding (closed loop). 0 is
+    # the open-loop demand dial above, and is left off the wire so every
+    # earlier answer is unchanged. When positive, iops_demand_k is not used.
+    outstanding: int = Field(0, ge=0, le=10000)
+
+    @model_serializer(mode="wrap")
+    def _drop_open_loop(self, handler):  # type: ignore[no-untyped-def]
+        data = handler(self)
+        if not self.outstanding:
+            data.pop("outstanding", None)
+        return data
 
 
 EventAction = Literal[
@@ -191,6 +202,17 @@ class SimState(CamelModel):
     rebuild_factor: float = 0.0        # 1.6 during a rebuild or rebalance, else 1
     added_ms: float = 0.0              # SRDF round trip + failover blip, ms
     rho_clamp: float = 0.0             # where the engine stops the queue factor
+    # Closed loop only (TI-142); both left off the wire otherwise.
+    littles_n: float | None = None     # delivered x latency: requests in flight
+    past_clamp: bool = False           # rho above rho_clamp, read off the unclamped curve
+
+    @model_serializer(mode="wrap")
+    def _drop_open_loop(self, handler):  # type: ignore[no-untyped-def]
+        data = handler(self)
+        if self.littles_n is None:
+            for key in ("littles_n", "littlesN", "past_clamp", "pastClamp"):
+                data.pop(key, None)
+        return data
 
 
 class LogEntry(CamelModel):

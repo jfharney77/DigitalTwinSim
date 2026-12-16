@@ -113,6 +113,11 @@ export interface SimState {
   ingestGbps: number;
   logicalIngestGbps: number;
   backupWindowHours: number;
+  // Restoring all of tonight's backup (TI-091): modelled figures.
+  restoreGbps: number;
+  restoreHours: number;
+  restoreDiskGbps: number | null;
+  restoreMbPerRead: number;
   regionLoad: Record<string, number>;
 }
 
@@ -132,6 +137,7 @@ export interface Summary {
   capacityNoticeDay: number;
   finalCapacityUsedPct: number;
   peakBackupWindowHours: number;
+  worstRestoreHours: number;
   summaryVectorGb: number;
   lpcContainers: number;
 }

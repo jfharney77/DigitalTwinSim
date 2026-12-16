@@ -117,6 +117,28 @@
       }
     },
     {
+      "hash": "#scenario=which-fault",
+      "name": "scenario-which-fault",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".pressure-gauges",
+        ".pressure-readouts",
+        ".fault-reveal"
+      ],
+      "text": [
+        "Name the fault",
+        "Strainer drop",
+        "Held back until you reveal the fault."
+      ],
+      "play": {
+        "click": "button.fault-reveal",
+        "watch": ".fault-prompt",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=humid-morning",
       "name": "scenario-humid-morning",
       "svg": true,

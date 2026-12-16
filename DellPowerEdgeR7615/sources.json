@@ -64,5 +64,20 @@
   "citedIn": [
    "backend/app/rules.py"
   ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7615/per7615_ism_pub/general-memory-module-installation-guidelines?guid=guid-10140f55-593e-4511-9407-9db99a1ea3ce&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Single processor population order A1 to A12; odd amount of DIMMs per processor allowed",
+   "Unbalanced or odd memory configuration results in a performance loss and the system may not identify modules",
+   "Minimum recommended four equal modules per processor; different capacities not supported"
+  ],
+  "citedIn": [
+   "backend/app/rules.py"
+  ]
  }
 ]

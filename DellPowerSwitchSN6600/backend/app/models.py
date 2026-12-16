@@ -50,6 +50,15 @@ BringUpPhase = Literal[
     "linktrain",  # optics power up and 1,024 ports train
     "traffic",    # line rate: every watt the switches draw leaves in coolant
     "steady",     # steady state
+    # The flow-lost scenario only (TI-062); the healthy trace never reaches these.
+    "flowlost",   # both pumps stop with the switches at full load
+    "heating",    # standing coolant and cold plate warm
+    "warning",    # NVIDIA's high-temperature warning band
+    "shutdown",   # firmware shuts the ASIC down; the twin drops the busbar
+    "restore",    # pumps back, no power yet
+    "reverify",   # flow verified and leak-checked again
+    "repower",    # busbar live again
+    "relink",     # links trained again
 ]
 
 
@@ -147,6 +156,57 @@ class BranchState(RackState):
     branch_rise_c: list[float]
 
 
+class FlowLossState(RackState):
+    """A step of the opt-in ``flow-lost`` scenario (TI-062). Only its added
+    steps are these, so the healthy trace's wire format does not change."""
+
+    # The lumped cold plate and standing coolant of one switch, °C.
+    coolant_temp_c: float
+    # Seconds since the pumps stopped; None once flow is back.
+    seconds_since_flow_lost: float | None = None
+    # Heat one switch's plate and coolant hold above the flowing temperature.
+    heat_stored_kj: float
+    # Whether design flow has been verified (the gate for power).
+    flow_verified: bool
+
+
+class RideThroughCase(CamelModel):
+    """Seconds from pump stop to the ASIC limit for one pair of assumptions."""
+
+    coolant_l: float
+    headroom_k: float
+    heat_capacity_j_per_k: float
+    seconds: float
+
+
+class ThermalBand(CamelModel):
+    """One row of NVIDIA's ASIC temperature definitions for the SN6000."""
+
+    asic_c: str
+    status: str
+    action: str
+
+
+class FlowLossResponse(CamelModel):
+    switch_watts: int
+    copper_kg: float
+    copper_cp_j_per_kg_k: float
+    default_coolant_l: float
+    default_headroom_k: float
+    default_seconds: float
+    start_temp_c: float
+    limit_temp_c: float
+    coolant_options_l: list[float]
+    headroom_options_k: list[float]
+    cases: list[RideThroughCase]
+    bands: list[ThermalBand]
+    intro: str
+    air_cooled: str
+    protection: str
+    provenance: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class Scenario(CamelModel):
     id: str
     name: str
@@ -215,8 +275,8 @@ class Arithmetic(CamelModel):
 
 
 class BringUpResponse(CamelModel):
-    # A union, so a BranchState keeps its per-switch fields through leveling.
-    trace: list[BranchState | RackState]
+    # A union, so a scenario step keeps its own fields through leveling.
+    trace: list[BranchState | FlowLossState | RackState]
     # Optional drawing declarations (twinkit.viz): which trace fields the
     # shared LedgerFlow, TraceCharts and Timeline draw.
     viz: Viz | None = None

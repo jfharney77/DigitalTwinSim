@@ -11,7 +11,7 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, LANE_INTRO, LANE_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import RISERS, order, simulate
+from .engine import PLACEMENTS, RISERS, order, simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, LaneResponse, LaneState, ServerAnatomy, UseCase
 from .tour import TOUR_RESPONSE
@@ -44,12 +44,15 @@ def get_order(
     riser: str = "rc5",
     sockets: int = Query(2, ge=1, le=2),
     nics: int = Query(1, ge=0, le=2),
+    placement: str = "striped",
 ) -> LaneState:
     """Any order's lane map and remote-read flow, on the same model."""
     if riser not in RISERS:
         raise HTTPException(status_code=404, detail=f"unknown riser {riser!r}")
+    if placement not in PLACEMENTS:
+        raise HTTPException(status_code=404, detail=f"unknown placement {placement!r}")
     try:
-        return order(front, rear, riser, sockets, nics)
+        return order(front, rear, riser, sockets, nics, placement)  # type: ignore[arg-type]
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
 

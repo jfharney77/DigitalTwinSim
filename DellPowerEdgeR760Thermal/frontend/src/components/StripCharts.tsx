@@ -35,6 +35,32 @@ function Path({
   return <path d={d} fill="none" stroke={color} strokeWidth={1.2} />;
 }
 
+// Horizontal stretches of the cap; a tick with no cap lifts the pen.
+function capPath(
+  cap: [number, number | null][],
+  x0: number,
+  x1: number,
+  yMin: number,
+  yMax: number,
+  w: number,
+  h: number,
+): string {
+  const span = Math.max(x1 - x0, 1);
+  let pen = false;
+  return cap
+    .map(([x, y]) => {
+      if (y == null) {
+        pen = false;
+        return "";
+      }
+      const py = h - ((y - yMin) / (yMax - yMin)) * h;
+      const cmd = `${pen ? "L" : "M"}${(((x - x0) / span) * w).toFixed(1)},${py.toFixed(1)}`;
+      pen = true;
+      return cmd;
+    })
+    .join(" ");
+}
+
 function Chart({
   title,
   unit,
@@ -43,6 +69,7 @@ function Chart({
   yMin,
   yMax,
   current,
+  cap,
 }: {
   title: string;
   unit: string;
@@ -51,6 +78,8 @@ function Chart({
   yMin: number;
   yMax: number;
   current: string;
+  // A second, dashed line: the power cap in force (TI-104). Gaps where none.
+  cap?: [number, number | null][];
 }) {
   const W = 260;
   const H = 46;
@@ -63,6 +92,13 @@ function Chart({
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
         <rect x={0} y={0} width={W} height={H} fill="#0d1420" stroke="#1f2935" strokeWidth={0.5} />
         <Path points={points} yMin={yMin} yMax={yMax} color={color} w={W} h={H} />
+        {cap && points.length > 1 && (
+          <path
+            className="cap-line"
+            d={capPath(cap, points[0][0], points[points.length - 1][0], yMin, yMax, W, H)}
+            fill="none" stroke="#c8281e" strokeWidth={1} strokeDasharray="4 3"
+          />
+        )}
       </svg>
     </div>
   );
@@ -84,7 +120,9 @@ export function StripCharts({
   const cur = win[win.length - 1];
   // Wall power autoscales to the run so a change of a few percent is a
   // visible step, not a flat line; the range is printed in the title.
-  const ys = power.map(([, y]) => y).filter((y) => y > 0);
+  const caps: [number, number | null][] = win.map((s) => [s.t, s.powerCapW ?? null]);
+  const capped = caps.some(([, y]) => y != null);
+  const ys = [...power.map(([, y]) => y), ...caps.map(([, y]) => y ?? 0)].filter((y) => y > 0);
   const lo = ys.length ? Math.min(...ys) : 0;
   const hi = ys.length ? Math.max(...ys) : 200;
   const pad = Math.max(10, (hi - lo) * 0.1);
@@ -95,7 +133,8 @@ export function StripCharts({
     <div className="an-panel">
       <h2>Strip charts — shared time axis</h2>
       <Chart
-        title={`wall power (axis ${pMin}–${pMax} W)`} unit="W" points={power} color="#e8c33d"
+        title={`wall power (axis ${pMin}–${pMax} W${capped ? "; dashed: cap" : ""})`} unit="W" points={power} color="#e8c33d"
+        cap={capped ? caps : undefined}
         yMin={pMin} yMax={pMax}
         current={cur ? cur.acPowerW.toFixed(0) : "—"}
       />

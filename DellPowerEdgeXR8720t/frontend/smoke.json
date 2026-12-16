@@ -82,6 +82,25 @@
       ]
     },
     {
+      "hash": "#reach",
+      "name": "reach",
+      "svg": true,
+      "visible": [
+        ".reach-map",
+        ".reach-pool table"
+      ],
+      "text": [
+        "How far from its radios can the sled sit?",
+        "20.4 km",
+        "Cannot be served from here: mast E, mast F."
+      ],
+      "play": {
+        "click": "button:has-text('High200')",
+        "watch": ".reach-km",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

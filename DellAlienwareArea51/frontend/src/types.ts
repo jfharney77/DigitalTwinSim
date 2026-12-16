@@ -68,7 +68,13 @@ export type AirflowPhase =
   | "ramp"
   | "peak"
   | "soak"
-  | "cooldown";
+  | "cooldown"
+  // The clogged-bottom-filter scenario.
+  | "clean"
+  | "quarter"
+  | "half"
+  | "compensate"
+  | "cleaned";
 
 export interface AirflowState {
   step: number;
@@ -95,6 +101,26 @@ export interface AirflowState {
   exhaustRiseC: number;
   elapsedSeconds: number;
   cycleCost: number;
+  // Only in the clogged-filter scenario: filter region id -> percent of its
+  // bank's flow lost (an estimate).
+  filterLostPercent?: Record<string, number>;
+}
+
+export interface Scenario {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+// One thing an owner could look at, clean / half clogged / fans sped up.
+export interface SymptomRow {
+  id: string;
+  label: string;
+  unit: string;
+  clean: number;
+  clogged: number;
+  recovered: number;
+  note: string;
 }
 
 // The full-speed balance for another fan layout (backend/app/engine.py).
@@ -120,6 +146,7 @@ export interface AirflowResponse {
   // Leveled landing prose for the trace page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;
+  symptoms?: SymptomRow[];
 }
 
 export interface CatalogOption {

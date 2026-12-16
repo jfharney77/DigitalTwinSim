@@ -10,13 +10,30 @@ Backend 8144, frontend 5317 (`scripts/dev.sh DellProMaxSlim`). Pages: three
 ceilings, anatomy, catalog, use cases, `#tour` (signature step
 `three-ceilings`).
 
-API: `GET /api/budget?cooler=125|65&rail=one-rail|two-rail`, `/api/turbo`,
-`/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`; all take
-`?level=1..5`.
+API: `GET /api/budget?cooler=125|65&rail=one-rail|two-rail&supply=360|260`,
+`/api/turbo?supply=360|260`, `/api/anatomy`, `/api/catalog`, `/api/usecases`,
+`/api/tour`; all take `?level=1..5`. `#supply=260` opens the budget page on the
+smaller unit.
+
+## The 260 W unit (TI-016)
+
+The owner's manual also lists a 260 W Bronze supply (rails 18 and 16 A), which
+the US configurator did not show. On it the label does bind: 260 less 70 W for
+the card and 90 W for the rest leaves the processor 100 W, at the burst and
+hours later, on either rail feed. With 70 or 110 W for the rest it is 120 or
+80 W, and beside a 50 W card 120 W. No step passes 260 W for any offered
+processor and card. `supply=360` answers are unchanged.
+
+Not confirmed: whether Dell ships this unit with a 70 W card (the manual names
+no pairing), and what the firmware caps the processor at. The 260 W turbo chart
+runs with the card at full draw, since that is when the 100 W ceiling holds;
+the 360 W chart runs with the card idle, as before. The efficiency curve takes
+80 PLUS Bronze's 115 V points (82, 85, 82% at 20, 50, 100% load, read from
+Wikipedia's summary); below 20% load is an estimate.
 
 ## Invariants (`backend/tests/test_engine.py`, every setting)
 
-- `dc = cpu + gpu + rest`, `headroom = 360 - dc`, never over budget
+- `dc = cpu + gpu + rest`, `headroom = rating - dc`, never over budget
 - card draw at most 75 W; processor current at most 18 A per rail
 - `unsupportedConfigurations == 0` over 90 offered builds
 - turbo curve starts at the trace's burst and ends at its sustained watts

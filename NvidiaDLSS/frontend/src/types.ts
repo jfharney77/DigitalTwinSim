@@ -182,6 +182,34 @@ export interface FixedShareResponse {
   }[];
 }
 
+export interface LadderRow {
+  multiplier: number;
+  renderedFps: number;
+  cardFps: number;
+  panelLimited: boolean;
+  framesShown: number;
+  addedWaitMs: number;
+  framesAdded: number;
+  readsLost: number;
+  costEstimated: boolean;
+}
+
+export interface SceneLadder {
+  scene: string;
+  renderMs: number;
+  nativeFps: number;
+  rows: LadderRow[];
+  note: string;
+}
+
+export interface LadderTable {
+  title: string;
+  // Shown beside the latency step.
+  pointer: string;
+  basis: string;
+  scenes: SceneLadder[];
+}
+
 export interface PixelsResponse {
   trace: PixelState[];
   viz?: Viz | null;
@@ -191,6 +219,7 @@ export interface PixelsResponse {
   panelHz: number;
   panelPixelsPerSecond: number;
   modes: ModeRow[];
+  multipliers?: LadderTable | null;
   // Leveled landing prose for the pixels page (backend/app/anatomy.py).
   introTitle: string;
   intro: string;

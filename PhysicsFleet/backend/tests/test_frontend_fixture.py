@@ -27,7 +27,7 @@ FIXTURE = (
 
 FIELDS = [
     "nodesTotal", "nodesHealthy", "versionCurrentPct", "driftCount",
-    "updating", "exposure", "exposureDaysCum",
+    "updating", "exposure", "exposureDaysCum", "sitesDeployed", "exposedSites",
 ]
 
 
@@ -36,7 +36,7 @@ def _rows(scenario: Scenario) -> list[list]:
     out = []
     for s in trace:
         d = s.model_dump(by_alias=True)
-        out.append([d[f] for f in FIELDS])
+        out.append([d.get(f) for f in FIELDS])   # exposedSites: multi-site only
     return out
 
 

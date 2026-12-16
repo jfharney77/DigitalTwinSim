@@ -14,3 +14,11 @@ CHARTS = [
 ]
 
 VIZ = Viz(charts=CHARTS, timeline=TimelineSpec())
+
+INGEST_VIZ = Viz(charts=[
+    ChartSpec(fields=["clientWriteGbps"], unit="GB/s", labels=["clients write"]),
+    ChartSpec(fields=["wireInGbps"], unit="GB/s", labels=["into the node, client network"]),
+    ChartSpec(fields=["wireOutGbps"], unit="GB/s", labels=["out of the node, client network"]),
+    ChartSpec(fields=["replicaGbps"], unit="GB/s", labels=["peers' copies received"]),
+    ChartSpec(fields=["driveWriteGbps"], unit="GB/s", labels=["written to the drives"]),
+], timeline=TimelineSpec())

@@ -95,7 +95,14 @@ export type AssemblePhase =
   | "check-fails"
   | "held"
   | "reseat"
-  | "retest";
+  | "retest"
+  // The midplane-fault scenario's own steps.
+  | "drain"
+  | "remove"
+  | "strip"
+  | "swap-assembly"
+  | "repopulate"
+  | "return";
 
 // One internal join as the cabled counterfactual would make it.
 export interface Ghost {
@@ -174,6 +181,22 @@ export interface AssembleResponse {
   intro: string;
   // Present only on a failure scenario's response.
   scenario?: ScenarioInfo;
+  // Present only on the midplane-fault scenario's response.
+  comparison?: FaultRow[];
+  comparisonNote?: string;
+}
+
+// One cell of the midplane-fault comparison: one fault, one design.
+export interface FaultRow {
+  fault: "bay-module" | "assembly";
+  design: "midplane" | "cabled";
+  faultLabel: string;
+  designLabel: string;
+  handsOnSeconds: number;
+  joinsDisturbed: number;
+  joinsText: string;
+  liquidJoinsOpened: number;
+  spare: string;
 }
 
 // One trace this twin can play (GET /api/scenarios).

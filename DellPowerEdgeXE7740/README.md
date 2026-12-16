@@ -31,7 +31,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
   (the map, with both card populations as data in `populations`),
   `/api/catalog`, `/api/usecases`, `/api/tour`. Every one takes `?level=1..5`.
 - Pages: `/` (budget walk), `#anatomy` (with the population switch),
-  `#components`, `#usecases`, `#tour`, `#tour/<stepId>`, plus `#phase=<name>`
+  `#anatomy/wiring` (the wiring view), `#components`, `#usecases`, `#tour`, `#tour/<stepId>`, plus `#phase=<name>`
   and `#step=N` deep links.
 
 Phases, one step each: `empty → populate → poweron → load → derate →
@@ -62,6 +62,32 @@ brake throttles, the CPU zone's DIMMs, drives, mid-tray fans and boards (no
 Dell figure, so the CPU zone counts only the processors' TDP and is not
 totalled), and any change in fan power between populations (Dell gives one
 fan figure).
+
+## Wiring: which cards are neighbours
+
+`backend/app/topology.py` (pure) holds Dell's slot-to-processor table: GPU
+slots 21 to 28 and rear slots 6 to 9 on processor 0, GPU slots 29 to 36 and
+rear slots 1 to 4 on processor 1, OCP (5) and BOSS-N1 (41) on processor 0.
+The Wiring button on `#anatomy` tints the slots by processor, draws one trunk
+per processor and the link between them, lights the path of two picked cards
+and places a 2, 4 or 8 card job.
+
+| Cage | Pairs on one processor | Pairs split |
+|---|---|---|
+| 8 double-wide | 12 | 16 |
+| 16 single-wide | 56 | 64 |
+| Slots 21, 23, 25, 27 | 6 | 0 |
+
+In a full cage a job of up to four double-wide or eight single-wide cards
+never has to cross. A part-filled cage follows Dell's install order instead,
+which can split a small build: two double-wide cards without a four-way
+bridge go in slots 27 and 29, one on each processor.
+
+The counts are of attachment, not of measured paths. Dell's manual shows
+upstream connectors for four PCIe switches; no Dell slot-to-switch table has
+been read. A StorageReview article reports one,
+<https://www.storagereview.com/review/dell-poweredge-xe7740-inside-the-architecture-of-enterprise-ai-inference>
+(read 2026-12-12, unconfirmed here), so no switch is drawn. NVLink bridges are not drawn and no bandwidth is quoted.
 
 ## Invariants (enforced in `backend/tests/`)
 
@@ -127,8 +153,8 @@ grid B (Dell gives three and three, not the bays); the two line voltages,
 itself; the stylized map geometry; use-case memory and processor choices.
 
 **Unpublished** (shown as unknown or left out, never estimated): iDRAC's
-budget formula, the GPU power brake's depth, PCIe switch topology, NVLink
-bridging in this chassis, system maximum power, and power figures for the
+budget formula, the GPU power brake's depth, which slot sits behind which
+PCIe switch, how NVLink-bridged cards communicate in this chassis, system maximum power, and power figures for the
 CPU zone other than the processors.
 
 **Disagreements settled.** Maximum memory: the May 2025 spec sheet says

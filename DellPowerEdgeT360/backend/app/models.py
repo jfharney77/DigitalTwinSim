@@ -147,6 +147,13 @@ class CategoryLimit(CamelModel):
     meaning: str
 
 
+class ModeMarginRow(CamelModel):
+    """One mode's distance, in bels, to the category lines around a build."""
+
+    under_ceiling: float = camel("underCeiling")
+    over_quieter: float | None = camel("overQuieter", default=None)
+
+
 class BuildRow(CamelModel):
     """One build of Dell's acoustical tables, judged against the limits."""
 
@@ -165,6 +172,17 @@ class BuildRow(CamelModel):
     category: int
     rooms_ruled_out: int = camel("roomsRuledOut")
     basis: str
+    # How close the declared means sit to a line, and what the K v Dell
+    # prints beside them does. K v only adds: mean + K v is the statistical
+    # upper limit, so no field here reads a unit as quieter than declared.
+    idle_margin: ModeMarginRow = camel("idleMargin")
+    operating_margin: ModeMarginRow = camel("operatingMargin")
+    near: bool
+    idle_kv_bels: float | None = camel("idleKvBels", default=None)
+    operating_kv_bels: float | None = camel("operatingKvBels", default=None)
+    kv_basis: str = camel("kvBasis")
+    upper_category: int | None = camel("upperCategory", default=None)
+    margin_note: str = camel("marginNote")
 
 
 class SupplyRow(CamelModel):
@@ -187,6 +205,7 @@ class TowerResponse(CamelModel):
     supplies: list[SupplyRow] = Field(default_factory=list)
     # Where the sources disagree with each other or leave something unsaid.
     conflicts: list[str] = Field(default_factory=list)
+    margin_caption: str = camel("marginCaption", default="")
     viz: Viz | None = None
 
 

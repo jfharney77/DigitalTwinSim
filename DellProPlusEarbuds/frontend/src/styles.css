@@ -631,3 +631,70 @@ select:hover {
   font-size: 10px;
   color: var(--dell-muted);
 }
+
+/* The battery planner under the day map. */
+.battery-panel {
+  margin-top: 16px;
+  padding: 16px;
+}
+.battery-panel h2 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.battery-text,
+.battery-total {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.battery-slider {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.battery-bar {
+  position: relative;
+  height: 26px;
+  margin-top: 14px;
+}
+.battery-bar > div {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.battery-full {
+  left: 0;
+  border: 1px solid var(--txt-dim);
+}
+.battery-media,
+.battery-key-media::before {
+  background: var(--accent);
+}
+.battery-call,
+.battery-key-call::before {
+  background: var(--txt-dim);
+}
+.battery-over,
+.battery-key-over::before {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--bg) 0 3px,
+    var(--txt) 3px 6px
+  );
+}
+.battery-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+.battery-key span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+}

@@ -62,6 +62,13 @@ OnboardPhase = Literal[
     "quarantine",  # a device fails attestation and is refused
     "replace",     # the failed unit is swapped — a second human action
     "recovered",   # the replacement attests and the site is whole
+    # The voucher-missing scenario (app/voucher.py): nothing fails, one
+    # device has no owner registered for it yet.
+    "looking",     # the devices ask the rendezvous server for their owner
+    "waiting",     # the others serve while one keeps asking
+    "registered",  # head office loads the missing voucher
+    "proving",     # the late device attests
+    "claimed",     # the late device joins the estate
 ]
 
 
@@ -200,6 +207,34 @@ class ScenarioInfo(CamelModel):
 class ScenarioResponse(CamelModel):
     scenario: ScenarioInfo
     trace: list[ScenarioState]
+
+
+class VoucherState(ScenarioState):
+    """A step of the voucher-missing scenario. A separate shape so the other
+    scenario's bytes do not change."""
+
+    # Devices powered and connected with no owner claiming them.
+    waiting_endpoints: list[str] = Field(default_factory=list)
+    # Head-office actions this site needed during the bring-up.
+    central_actions: int = Field(default=0, ge=0)
+    # Illustrative seconds the late device has been asking for its owner;
+    # frozen once it is claimed.
+    waiting_seconds: int = Field(default=0, ge=0)
+
+
+class ComparisonRow(CamelModel):
+    case: str
+    wrong: str
+    acts: str
+    goes_back: str
+
+
+class VoucherResponse(CamelModel):
+    scenario: ScenarioInfo
+    trace: list[VoucherState]
+    # Map blocks drawn for this scenario only, on top of the anatomy.
+    extra_regions: list[PlatformRegion]
+    comparison: list[ComparisonRow]
 
 
 class CatalogOption(CamelModel):

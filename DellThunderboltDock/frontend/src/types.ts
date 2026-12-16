@@ -185,3 +185,31 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// GET /api/drive-budget (backend/app/drive.py).
+export interface ScreenPreview {
+  screens: number;
+  linkMode: "symmetric" | "boost";
+  linkDownGbps: number;
+  linkUpGbps: number;
+  displayGbps: number;
+  usbGbps: number;
+  ethernetGbps: number;
+  ceilingGbps: number;
+}
+
+export interface DriveBudget {
+  pcieLimitGbps: number;
+  streamGbps: number;
+  screens: ScreenPreview[];
+  steps: {
+    step: number;
+    ceilingGbps: number;
+    downFreeGbps: number;
+    upFreeGbps: number;
+  }[];
+  orderNote: string;
+  streamNote: string;
+  reserveNote: string;
+  priceNote: string;
+}

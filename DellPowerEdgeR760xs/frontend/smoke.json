@@ -31,6 +31,13 @@
       "text": ["35 °C (A2)", "set by BOSS-N1 boot card", "drop the BOSS card, 45 °C"]
     },
     {
+      "hash": "#build=6548Y+/96-5200/12x35r/1/0/2",
+      "name": "build-big-disks",
+      "svg": true,
+      "visible": [".verdict-panel table.changes"],
+      "text": ["the 16 x 2.5-inch SAS cage, 35 °C. Cost: 14 bays before, 16 after", "14 to 0, gives up every drive"]
+    },
+    {
       "hash": "#build=4514Y/32-5200/nobp/0/0/1",
       "name": "build-one-psu",
       "svg": true,

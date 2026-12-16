@@ -355,3 +355,40 @@ class JitterResponse(CamelModel):
     # The happy path run with this path's buffer and jitter.
     trace: list[JitterState]
     arithmetic: Arithmetic
+
+
+# ---- The month's data against a cap (TI-073, app/datacap.py) -----------------
+
+
+class DataCapRung(CamelModel):
+    id: str
+    label: str
+    width: int
+    height: int
+    fps: int
+    # The twin's stream bitrate for this rung. Illustrative.
+    bitrate_mbps: float
+    gb_per_hour: float
+    month_gb: float
+    # The month plus the household's other use.
+    total_gb: float
+    hours_to_cap: float
+    fits_cap: bool
+    # The connection NVIDIA asks for at this mode, and the data the month
+    # would be if the stream used all of it. None where NVIDIA lists none.
+    required_mbps: int | None
+    required_gb_per_hour: float | None
+    required_month_gb: float | None
+
+
+class DataCapResponse(CamelModel):
+    hours: float
+    cap_gb: float
+    other_gb: float
+    allowance_hours: int
+    rollover_hours: int
+    rows: list[DataCapRung]
+    # The best rung whose month fits under the cap, or None.
+    binding: str | None
+    note: str
+    sources: list[SourceLink]

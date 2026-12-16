@@ -37,6 +37,10 @@ second growing as the image fragments across more days of log), the
 sequential write rate over what is novel, and Dell's published maximum with
 DD Boost. The mechanism is in ``index_model.py`` and derived in MODEL.md.
 
+Restore (TI-091): the same log says how many containers the whole of
+tonight's backup is spread over, and so how fast it could be read back. It
+is a modelled figure with no read-ahead, restore cache or defragmentation.
+
 Licensed capacity (DCI-052): on an appliance with capacity tiers the store
 is full at the licence, the installed disks set how far a licence can be
 raised, and a shelf raises that ceiling when it arrives.
@@ -47,7 +51,13 @@ from __future__ import annotations
 import math
 
 from .constants import APPLIANCES, value as C
-from .index_model import bloom_fpr, ingest_ceilings, io_per_chunk, segment_miss_rate
+from .index_model import (
+    bloom_fpr,
+    ingest_ceilings,
+    io_per_chunk,
+    restore_ceiling,
+    segment_miss_rate,
+)
 from .models import (
     Appliance,
     LogEntry,
@@ -125,6 +135,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     drive_iops = C("ssd_random_iops") if flash else C("hdd_random_iops")
     drive_write = (C("ssd_seq_write_mbps") if flash else C("hdd_seq_write_mbps")) * 1e6
     cpu_ceiling = appliance.boost_max_tb_per_hr * 1e12 / 3600.0
+    # Restore (TI-091).
+    drive_read = (C("ssd_seq_read_mbps") if flash else C("hdd_seq_read_mbps")) * 1e6
+    container_bytes = C("container_mb") * 1024.0 * 1024.0
 
     # Licensed capacity (DCI-052).
     usable, ceiling, tier = resolve_capacity(scenario)
@@ -171,6 +184,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     gc_started = False
     peak_entropy = 0.0
     peak_window = 0.0
+    worst_restore = 0.0
     last_limit = "idle"
 
     for day in range(scenario.duration_days + 1):
@@ -559,6 +573,29 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 ))
             last_limit = limit
         peak_window = max(peak_window, window_h)
+
+        # Restore (TI-091): read all of tonight's backup back. The log now
+        # holds today's segment too, and every live chunk counts.
+        restore_rate = 0.0
+        restore_h = 0.0
+        restore_disk: float | None = None
+        per_read = 0.0
+        if todays_logical > 0:
+            containers_per_chunk, _live = segment_miss_rate(
+                ((seg[0], seg[1] + seg[2], seg[3]) for seg in segments),
+                region_chunks,
+            )
+            _loads, per_read, restore_disk, restore_rate = restore_ceiling(
+                containers_per_chunk,
+                chunk_bytes=chunk_bytes,
+                container_bytes=container_bytes,
+                data_drives=data_drives,
+                random_iops=drive_iops,
+                seq_read_bytes_per_s=drive_read,
+                cpu_bytes_per_s=cpu_ceiling,
+            )
+            restore_h = todays_logical * 1e12 / restore_rate / 3600.0
+        worst_restore = max(worst_restore, restore_h)
         logical_ingest = rate / 1e9
         ingest = logical_ingest * (todays_novel / todays_logical if todays_logical > 0 else 0.0)
 
@@ -612,6 +649,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             ingest_gbps=round(ingest, 3),
             logical_ingest_gbps=round(logical_ingest, 3),
             backup_window_hours=round(window_h, 3),
+            restore_gbps=round(restore_rate / 1e9, 3),
+            restore_hours=round(restore_h, 3),
+            restore_disk_gbps=_gbps(restore_disk),
+            restore_mb_per_read=round(per_read / 1e6, 3),
             region_load=region_load,
         ))
 
@@ -626,6 +667,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         capacity_notice_day=capacity_notice_day,
         final_capacity_used_pct=last.capacity_used_pct,
         peak_backup_window_hours=round(peak_window, 3),
+        worst_restore_hours=round(worst_restore, 3),
         summary_vector_gb=round(vector_bits / 8e9, 2),
         lpc_containers=round(lpc_containers, 0),
     )

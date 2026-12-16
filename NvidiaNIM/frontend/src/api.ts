@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  CacheMode,
   ScenarioInfo,
   StartupResponse,
   CatalogCategory,
@@ -27,11 +28,36 @@ export async function fetchAnatomy(): Promise<StackAnatomy> {
 // The trace this twin plays by default, and the id the backend lists it under.
 export const DEFAULT_SCENARIO = "startup";
 
+export const PROBE_SCENARIO = "probe-too-short";
+// What GET serves for that scenario; anything else is posted to /api/probe.
+export const PROBE_DEFAULTS: ProbeSettings = {
+  failureThreshold: 30,
+  cache: "container",
+};
+export interface ProbeSettings {
+  failureThreshold: number;
+  cache: CacheMode;
+}
+
 // The trace, or the failure scenario served from the same endpoint. The
 // default scenario sends no parameter, so that request is unchanged.
 export async function fetchStartup(
   scenario: string = DEFAULT_SCENARIO,
+  probe: ProbeSettings = PROBE_DEFAULTS,
 ): Promise<StartupResponse> {
+  if (
+    scenario === PROBE_SCENARIO &&
+    (probe.failureThreshold !== PROBE_DEFAULTS.failureThreshold ||
+      probe.cache !== PROBE_DEFAULTS.cache)
+  ) {
+    const posted = await apiFetch("/api/probe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...probe, level: getLevel() }),
+    });
+    if (!posted.ok) throw new Error(`probe ${posted.status}`);
+    return posted.json();
+  }
   const extra =
     scenario === DEFAULT_SCENARIO
       ? ""

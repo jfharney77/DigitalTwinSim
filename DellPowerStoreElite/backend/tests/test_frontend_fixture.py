@@ -26,7 +26,7 @@ FIXTURE = (
 # Only what the layout helper reads, so the file stays a few kilobytes.
 STATE_FIELDS = (
     "step", "phase", "activeRegions", "iopsThousands", "downtimeSeconds",
-    "elapsedSeconds", "dataOnElitePct", "servingFrontEnd",
+    "elapsedSeconds", "dataOnElitePct", "servedByElitePct",
 )
 REGION_FIELDS = ("id", "kind", "x", "y", "w", "h")
 

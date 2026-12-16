@@ -41,6 +41,14 @@ latency/loss** (the storage app's 1/(1−ρ) knee, per link).
   structurally zero on every step (tested under stress, not at idle);
   congestion is sender stall-µs; SHARP makes the link-bytes and
   all-reduce-rate counters cross.
+- **Job placement** (TI-068). An all-to-all job can be given a size and a
+  placement. Packed on one leaf a 16-endpoint job puts nothing on the
+  uplinks; spread over four leaves it fills them to 80%; a 64-endpoint job
+  fills the fabric and asks for about 305% either way. The guided scenario is
+  "Where the job lands" (`#scenario=placement`), the control is in the Build
+  panel and the map shows each leaf's share. All-to-all only; rail-optimised
+  wiring is not modelled; rate and job sizes are illustrative (`MODEL.md`
+  section 5).
 - **Gray failure** — the adversarial scenario, and since DCI-033 a margin
   dial: the sick link gets an SNR margin against the FEC threshold, and the
   PAM4 error rate, the RS(544,514) codeword failure probability, the frame

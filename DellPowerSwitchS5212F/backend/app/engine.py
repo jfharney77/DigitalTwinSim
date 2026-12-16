@@ -21,6 +21,10 @@ tests pin directly:
   ports into one port takes to fill the buffer, if the whole buffer were
   available to that one port. It is an upper bound; per-port limits are
   lower and not published here.
+* ``fill_time_ms(ingress, egress, buffer_mb)`` = buffer x 8 / (ingress -
+  egress), infinite when ingress does not exceed egress: the same ceiling for
+  ports of different speeds. ``plan_buffer`` applies it to one burst into one
+  port (``GET /api/buffer``); it is not part of the trace.
 * ``servers_down`` counts servers that had a link and now have none. It
   exists to be 0, and is computed from which switches are forwarding.
 
@@ -37,8 +41,17 @@ every elapsed time.
 
 from __future__ import annotations
 
+import math
+
 from .leveling import L
-from .models import Arithmetic, FabricState
+from .models import (
+    Arithmetic,
+    BufferExample,
+    BufferPlan,
+    BufferResponse,
+    BufferVerdicts,
+    FabricState,
+)
 
 # --- the constants -----------------------------------------------------------
 
@@ -102,6 +115,178 @@ def burst_absorb_ms(senders: int, port_gbps: float, buffer_mb: float) -> float:
     buffer is available to one port."""
     assert senders >= 2
     return buffer_mb * 8 / ((senders - 1) * port_gbps)
+
+
+def fill_time_ms(ingress_gbps: float, egress_gbps: float, buffer_mb: float) -> float:
+    """Milliseconds until ``buffer_mb`` is full when traffic for one port
+    arrives at ``ingress_gbps`` and the port sends at ``egress_gbps``.
+    Infinite when nothing arrives faster than it leaves. An upper bound, for
+    the same reason as :func:`burst_absorb_ms`."""
+    if ingress_gbps <= egress_gbps:
+        return math.inf
+    return buffer_mb * 8 / (ingress_gbps - egress_gbps)
+
+
+#: The planner's two kinds of receiving port, and their speeds.
+RECEIVERS = {"server": SFP28_GBPS, "uplink": QSFP28_GBPS}
+
+
+def max_senders(receiver: str) -> tuple[int, int]:
+    """(server ports, uplink ports) that can send into one ``receiver`` on
+    one switch: every port of each kind except the receiving one."""
+    assert receiver in RECEIVERS
+    return (SFP28_PORTS - (receiver == "server"),
+            QSFP28_PORTS - (receiver == "uplink"))
+
+
+_NEVER = L(
+    novice=(
+        "Traffic arrives no faster than the port can send it on, so no "
+        "queue builds up in the switch's memory, however long this goes on. "
+        "That is true of this choice of senders only, at a steady rate."
+    ),
+    standard=(
+        "Ingress does not exceed egress, so the buffer does not fill at any "
+        "burst length. That holds for this choice of senders at a steady "
+        "rate, not for the switch in general."
+    ),
+    expert="In <= out: no fill at steady rate (this mix only).",
+)
+_FITS = L(
+    novice=(
+        "The switch's memory can hold the extra traffic for a burst this "
+        "short, at best. Keep the burst going past the fill time and the "
+        "port starts to throw data away."
+    ),
+    standard=(
+        "The excess fits the buffer for this burst length, at best. Past "
+        "the fill time the port drops."
+    ),
+    expert="Within buffer (best case); drops past fill time.",
+)
+_DROPS = L(
+    novice=(
+        "The burst lasts longer than the switch's memory can cover, so the "
+        "switch throws data away, and the sender has to send it again. The "
+        "real switch would start doing so no later than this."
+    ),
+    standard=(
+        "The burst outlasts the buffer and the excess is dropped. This is "
+        "the least that drops: a real per-port limit fills sooner."
+    ),
+    expert="Burst > fill time: tail drop (lower bound).",
+)
+
+#: What the planner assumes and leaves out, shown beside every answer.
+BUFFER_NOTES = [
+    L(
+        novice=(
+            "Every fill time is the longest it could possibly be. It gives "
+            "one port the whole 32-megabyte memory. The limit for a single "
+            "port is smaller and is not published here."
+        ),
+        standard=(
+            "Every fill time is a ceiling: it gives the whole 32 MB shared "
+            "buffer to one port. Per-port and per-queue limits on this ASIC "
+            "are not published here."
+        ),
+        expert="Ceiling: full 32 MB to one port; per-queue limits unpublished.",
+    ),
+    L(
+        novice=(
+            "Real networks have ways to tell a sender to slow down instead "
+            "of losing data. They are called flow control and congestion "
+            "marking. This planner leaves both out. A normal sender also "
+            "slows down by itself after a loss, so read these numbers as "
+            "what happens in the first few thousandths of a second."
+        ),
+        standard=(
+            "Flow control and congestion marking, which would slow the "
+            "sender instead of dropping, are not modelled. A TCP sender "
+            "also backs off, so read this as what an unreacted burst does "
+            "in its first milliseconds."
+        ),
+        expert="No PFC/ECN, no TCP back-off: unreacted burst only.",
+    ),
+    L(
+        novice=(
+            "An upward sender here means something beyond this switch that "
+            "really can push 100 gigabits per second at one server, such as "
+            "a large storage or backup server elsewhere in the network."
+        ),
+        standard=(
+            "An upstream sender assumes the far switch can deliver 100 Gb/s "
+            "for one host: the case of a storage or backup server upstream."
+        ),
+        expert="Upstream sender = 100G to one host (storage/backup).",
+    ),
+]
+
+
+def plan_buffer(
+    servers: int = INCAST_SENDERS,
+    uplinks: int = 0,
+    receiver: str = "server",
+    burst_ms: float = BURST_MS,
+) -> BufferPlan:
+    """One burst into one port of one switch: ``servers`` 25 GbE ports and
+    ``uplinks`` 100 GbE ports send at full rate for ``burst_ms``."""
+    most_servers, most_uplinks = max_senders(receiver)
+    assert 0 <= servers <= most_servers and 0 <= uplinks <= most_uplinks
+    assert burst_ms >= 0
+    ingress = servers * SFP28_GBPS + uplinks * QSFP28_GBPS
+    egress = RECEIVERS[receiver]
+    fill = fill_time_ms(ingress, egress, BUFFER_MB)
+    wanted = max(0, ingress - egress) * burst_ms / 8
+    dropped = max(0.0, wanted - BUFFER_MB)
+    outcome = "never" if math.isinf(fill) else "drops" if dropped > 0 else "fits"
+    return BufferPlan(
+        receiver=receiver,
+        servers=servers,
+        uplinks=uplinks,
+        burst_ms=burst_ms,
+        ingress_gbps=ingress,
+        egress_gbps=egress,
+        fill_time_ms=None if math.isinf(fill) else round(fill, 3),
+        wanted_mb=round(wanted, 2),
+        parked_mb=round(min(wanted, BUFFER_MB), 2),
+        dropped_mb=round(dropped, 2),
+        outcome=outcome,
+    )
+
+
+#: Four mixes into one 25 GbE server port: (label, servers, uplinks).
+BUFFER_EXAMPLES = (
+    ("11 servers (the trace's burst)", INCAST_SENDERS, 0),
+    ("One 100 Gb/s upstream sender", 0, 1),
+    ("Two uplinks (a paired switch's)", 0, 2),
+    ("11 servers and two uplinks", INCAST_SENDERS, 2),
+)
+
+
+def buffer_response(burst_ms: float = BURST_MS) -> BufferResponse:
+    """Every mix of senders into either kind of port for one burst length, so
+    the page picks a mix without another request (and a static build needs one
+    snapshot per burst length, not one per mix)."""
+    plans = []
+    for receiver in RECEIVERS:
+        most_servers, most_uplinks = max_senders(receiver)
+        plans += [
+            plan_buffer(servers, uplinks, receiver, burst_ms)
+            for servers in range(most_servers + 1)
+            for uplinks in range(most_uplinks + 1)
+        ]
+    return BufferResponse(
+        burst_ms=burst_ms,
+        buffer_mb=BUFFER_MB,
+        plans=plans,
+        examples=[
+            BufferExample(label=label, plan=plan_buffer(s, u, "server", burst_ms))
+            for label, s, u in BUFFER_EXAMPLES
+        ],
+        verdicts=BufferVerdicts(never=_NEVER, fits=_FITS, drops=_DROPS),
+        notes=list(BUFFER_NOTES),
+    )
 
 
 def down_gbps() -> int:

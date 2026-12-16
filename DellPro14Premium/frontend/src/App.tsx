@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchModels, fetchRepair, fetchTour } from "./api";
+import { fetchAnatomy, fetchModels, fetchRepair, fetchScenarios, fetchTour } from "./api";
 import { ConfigPicker } from "./components/ConfigPicker";
+import { DrivePicker } from "./components/DrivePicker";
 import { FleetPage } from "./components/FleetPage";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
@@ -14,7 +15,12 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { LaptopAnatomy, ModelsResponse, RepairState } from "./types";
+import type {
+  LaptopAnatomy,
+  ModelsResponse,
+  RepairState,
+  ScenarioInfo,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -49,6 +55,12 @@ function tourStepFromHash(): string | null {
 // #build=<id> runs the repair on one Pro 14 Plus configuration card.
 function buildFromHash(): string | null {
   const m = window.location.hash.match(/^#build=([a-z0-9_]+)$/i);
+  return m ? m[1] : null;
+}
+
+// #scenario=<id> plays the repair on an encrypted drive.
+function scenarioFromHash(): string | null {
+  const m = window.location.hash.match(/^#scenario=([a-z0-9-]+)$/i);
   return m ? m[1] : null;
 }
 
@@ -91,6 +103,8 @@ export function App() {
   const [shipDays, setShipDays] = useState(5);
   const [config, setConfig] = useState<string | null>(buildFromHash);
   const [models, setModels] = useState<ModelsResponse | null>(null);
+  const [scenario, setScenario] = useState<string | null>(scenarioFromHash);
+  const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -123,9 +137,10 @@ export function App() {
   // it back here — the clock lives in the frontend, never in the engine.
   // The tour narrates the Pro 14 Premium's trace, whatever build is picked.
   const shownConfig = page === "tour" ? null : config;
+  const shownScenario = page === "tour" ? null : scenario;
   useEffect(() => {
     let stale = false;
-    Promise.all([fetchAnatomy(), fetchRepair(shownConfig)])
+    Promise.all([fetchAnatomy(), fetchRepair(shownConfig, shownScenario)])
       .then(([an, po]) => {
         if (stale) return;
         setError(null);
@@ -144,7 +159,7 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [level, shownConfig]);
+  }, [level, shownConfig, shownScenario]);
 
   useEffect(() => {
     fetchModels()
@@ -152,12 +167,33 @@ export function App() {
       .catch((e) => setError(String(e)));
   }, [level]);
 
+  useEffect(() => {
+    fetchScenarios()
+      .then(setScenarios)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
   const pickBuild = useCallback((id: string | null) => {
     setConfig(id);
+    setScenario(null); // the drive stories are told on the Premium only
     window.history.replaceState(
       null,
       "",
       id ? `#build=${id}` : window.location.pathname + window.location.search,
+    );
+  }, []);
+
+  const pickScenario = useCallback((id: string | null) => {
+    if (timer.current !== null) clearInterval(timer.current);
+    timer.current = null;
+    setRunning(false);
+    setCursor(0); // the stories differ in length
+    setScenario(id);
+    setConfig(null);
+    window.history.replaceState(
+      null,
+      "",
+      id ? `#scenario=${id}` : window.location.pathname + window.location.search,
     );
   }, []);
 
@@ -174,8 +210,11 @@ export function App() {
   const state = trace[cursor] ?? null;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
-  // A build with no vPro label ends the trace with its laptop shipped.
-  const boxed = (trace[trace.length - 1]?.devicesShipped ?? 0) > 0;
+  // A build with no vPro label ends the trace with its laptop shipped. So
+  // does a drive nobody can unlock, but only its last stretch is different.
+  const shippedAtEnd = (trace[trace.length - 1]?.devicesShipped ?? 0) > 0;
+  const keyless = trace[trace.length - 1]?.recoveryKeySource === "none";
+  const boxed = shippedAtEnd && !keyless;
 
   const run = useCallback(() => {
     if (timer.current !== null || trace.length === 0) return;
@@ -223,6 +262,14 @@ export function App() {
       const h = window.location.hash;
       const build = buildFromHash();
       if (build !== null || h === "" || h === "#") setConfig(build);
+      const drive = scenarioFromHash();
+      if (drive !== null || build !== null || h === "" || h === "#") {
+        setScenario(drive);
+        if (drive !== null) {
+          setConfig(null);
+          setCursor(0);
+        }
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -383,6 +430,7 @@ export function App() {
                   pathId={state?.activePath ?? null}
                   selected={regionId}
                   onSelect={setRegionId}
+                  driveLocked={state?.driveLocked}
                 />
               )}
               {state && (
@@ -421,6 +469,7 @@ export function App() {
               done={done}
               phaseLabel={state?.label ?? "—"}
               boxed={boxed}
+              keyless={keyless}
               onSpeed={setSpeed}
               onRun={run}
               onPause={stop}
@@ -433,6 +482,12 @@ export function App() {
               stepCount={trace.length}
               shipRoundTripDays={shipDays}
               boxed={boxed}
+              keyless={keyless}
+            />
+            <DrivePicker
+              scenarios={scenarios}
+              scenario={scenario}
+              onSelect={pickScenario}
             />
             {models && (
               <ConfigPicker data={models} config={config} onSelect={pickBuild} />

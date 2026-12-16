@@ -722,3 +722,77 @@ select:hover {
   background: transparent;
   color: var(--dell-text);
 }
+
+/* The false-alarm page (TI-049). Shares the capacity page's chart frame. */
+.al-link {
+  color: var(--dell-blue);
+}
+.al-card[aria-busy="true"] {
+  opacity: 0.55;
+}
+.al-headline {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.al-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.al-band {
+  fill: var(--dell-blue);
+  fill-opacity: 0.14;
+}
+.al-series {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.al-event {
+  stroke: var(--sm-edge);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.al-out {
+  fill: none;
+  stroke: var(--dell-error);
+  stroke-width: 1.5;
+}
+.al-flag {
+  fill: var(--dell-error);
+}
+.al-persist,
+.al-sigma,
+.al-rho,
+.al-cycle,
+.al-about {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.app.dell .al-persist td,
+.app.dell .al-sigma td,
+.app.dell .al-rho td,
+.app.dell .al-cycle td {
+  border-top: 0;
+  font-variant-numeric: tabular-nums;
+}
+.app.dell tr.al-on td {
+  font-weight: 700;
+}
+.al-card .uc-tabs {
+  margin-top: 10px;
+}
+.al-about a {
+  color: var(--dell-blue);
+}
+/* Seven nav entries: keep them on one line on a wide window and let the step
+   label wrap instead. */
+@media (min-width: 1280px) {
+  .app.dell header .nav {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+}

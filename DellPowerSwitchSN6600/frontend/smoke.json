@@ -24,6 +24,7 @@
       "text": ["Line rate: 26.4 kW in, 26.4 kW out in coolant, none to air"]
     },
     {"hash": "#scenario=starved-branch&step=9", "name": "starved-branch", "svg": true, "visible": [".phase", ".scenario-picker", ".branch-table", ".branch-rack"], "text": ["Switch 5's branch is restricted, and the rack meter does not move", "What the rack meter sees", "Mixed return rise"]},
+    {"hash": "#scenario=flow-lost&step=9", "name": "flow-lost", "svg": true, "visible": [".phase", ".flow-loss", "[data-coolant=standing]"], "text": ["17.5 seconds from pump stop to shutdown", "Both pumps stop with the rack at full load", "A failed fan, by comparison"], "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}},
     {"hash": "#branches", "name": "branches", "visible": [".branch-table", ".branch-rack"], "text": ["One starved switch", "What the rack meter sees", "The rack meter does not move", "3.32 times normal"], "play": {"click": "button:text-is('CDU holds pressure')", "watch": ".branch-rack", "times": 1}},
     {
       "hash": "#anatomy",

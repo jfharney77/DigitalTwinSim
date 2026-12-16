@@ -4,6 +4,10 @@ state."""
 
 from __future__ import annotations
 
+from typing import Optional
+
+from fastapi import Query
+
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
@@ -60,8 +64,13 @@ def get_tour(level: int = Level) -> TourResponse:
 # prebakes it; POST prices any pool, and on the hosted site runs this same
 # pure module under Pyodide.
 @app.get("/api/protection", response_model=ProtectionResponse)
-def get_protection(level: int = Level) -> ProtectionResponse:
-    return leveled(explore(ProtectionQuery()), level)
+def get_protection(
+    level: int = Level,
+    # Optional[int], not int | None: twinkit.static_dispatch only coerces the
+    # former, and the static build snapshots a value (frontend/static.json).
+    file_kib: Optional[int] = Query(None, ge=1, le=1_048_576),  # noqa: UP045
+) -> ProtectionResponse:
+    return leveled(explore(ProtectionQuery(file_kib=file_kib)), level)
 
 
 @app.post("/api/protection", response_model=ProtectionResponse)

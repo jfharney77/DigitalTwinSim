@@ -34,14 +34,16 @@
   "label": null,
   "publisher": "dell.com",
   "howRead": "summarised",
-  "dateAccessed": "2026-12-10",
+  "dateAccessed": "2026-12-12",
   "supports": [
    "Table 1: each riser's slots and the processor they are wired to",
    "Table 2: PCIe riser configurations 0 to 15, # of CPUs, rear storage, x8/x16 slots per processor",
-   "Tables 4 to 20: GPU rows (A2 and A40/A100/A800/A30/A16/MI210) with slot priority and maximum per configuration"
+   "Tables 4 to 20: GPU rows (A2 and A40/A100/A800/A30/A16/MI210) with slot priority and maximum per configuration",
+   "Re-read 2026-12-12: Table 2 as before; no statement on changing risers in the field and no part numbers; half-length and full-length forms of Risers 1P, 1S, 3A and 4P"
   ],
   "citedIn": [
-   "backend/app/rules.py"
+   "backend/app/rules.py",
+   "backend/app/upgrade.py"
   ]
  },
  {

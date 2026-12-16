@@ -333,32 +333,33 @@ _POWER_DESC = L(
     standard=(
         "The GPU's power delivery. There is one power budget for the whole GPU. "
         "MIG's profile table divides SMs, memory, cache and engines; it has no "
-        "column for watts, and NVIDIA's guide documents no per-instance power "
-        "limit. The trace shows one wattage for the GPU, which rises when any "
-        "instance works harder. That figure is illustrative. Whether a busy "
-        "neighbour can cost another instance clock speed through a shared power "
-        "or thermal limit is not something the guide states, and the twin does "
-        "not model it."
+        "column for watts, and the NVIDIA pages read document no per-instance "
+        "power limit. The trace shows one wattage for the GPU, which rises when "
+        "any instance works harder. That figure is illustrative. NVIDIA's "
+        "nvidia-smi documentation says software power capping lowers the GPU's "
+        "clocks when it draws too much. The scenario \"A heavy kernel next "
+        "door\" takes that to slow every instance alike, which is this twin's "
+        "reading, not a sentence of the MIG guide."
     ),
     novice=(
         "The parts that feed the GPU its electricity. The whole GPU "
         "has one budget of power. MIG's table of profiles divides up "
         "SMs, memory, cache and engines. It has no column for watts, "
-        "and NVIDIA's guide documents no power limit for a single "
+        "and the NVIDIA pages read give no power limit for a single "
         "instance. The trace shows one wattage for the GPU, and it "
         "goes up when any instance works harder. That figure is "
         "illustrative. Could a busy neighbour slow another instance "
-        "down by pushing the GPU against a shared limit on power or "
-        "temperature? The guide does not say, and the twin does not "
-        "model it."
+        "down? NVIDIA says a GPU that draws too much lowers its own "
+        "clock speed. The scenario called A heavy kernel next door "
+        "shows what follows if that slows all four alike. That last "
+        "step is this page's own reading."
     ),
     expert=(
-        "One power budget for the GPU. The profile table has no watts "
-        "column and the guide documents no per-instance power limit. "
-        "The trace shows one illustrative GPU wattage that rises with "
-        "any instance's load. Whether a busy neighbour can cost "
-        "another instance clock speed through a shared power or "
-        "thermal limit is unstated and not modelled."
+        "One power budget for the GPU. No watts column in the profile "
+        "table and no documented per-instance power limit. SW power "
+        "capping lowers GPU clocks; the shared-power-cap scenario "
+        "applies one clock factor to every instance (the twin's "
+        "reading; intensities estimated)."
     ),
 )
 
@@ -575,6 +576,10 @@ ANATOMY = GpuAnatomy(
         Stat(label="Under time-slicing", value="No memory or fault isolation (NVIDIA's wording)"),
     ],
     sources=[
+        SourceLink(
+            label="NVIDIA nvidia-smi documentation (power limit set per GPU; software power capping lowers the clocks)",
+            url="https://docs.nvidia.com/deploy/nvidia-smi/index.html",
+        ),
         SourceLink(
             label="NVIDIA MIG User Guide: introduction (isolated paths through the memory system, QoS and fault isolation)",
             url="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/introduction.html",

@@ -71,7 +71,8 @@ def test_the_nim_engine_has_no_gpu_time_for_a_batch_to_land_on():
 def test_the_two_engines_do_not_share_a_clock_a_request_could_cross():
     nim, triton = _load("NvidiaNIM"), _load("NvidiaTriton")
     assert list(inspect.signature(triton.engine.run_schedule).parameters) == [
-        "arrival_times", "max_batch", "delay_us", "max_queue_size"]
+        "arrival_times", "max_batch", "delay_us", "max_queue_size",
+        "shapes", "padding_factor"]
     whole_triton_story_s = triton.engine.end_us(triton.engine.dynamic_run()) / 1e6
     first_ready_s = next(s.seconds_to_ready for s in nim.engine.simulate() if s.ready)
     assert whole_triton_story_s < 1.0 < 100.0 < first_ready_s

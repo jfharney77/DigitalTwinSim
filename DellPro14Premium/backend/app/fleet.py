@@ -84,6 +84,7 @@ class FleetPlan:
     shipped: int
     rounds: int
     wall_minutes: float
+    reachable_no_key: int = 0
 
 
 def per_technician_by(deadline_h: float, repair_minutes: float | None = None) -> int:
@@ -96,16 +97,19 @@ def plan(
     technicians: int,
     deadline_h: float | None = None,
     repair_minutes: float | None = None,
+    key_escrowed: float = 1.0,
 ) -> FleetPlan:
-    """Rescue what can be reached with ``technicians`` working identical jobs.
-    A laptop that cannot be reached, or is not reached by the deadline, is
-    shipped or visited."""
+    """Rescue what can be reached and unlocked with ``technicians`` working
+    identical jobs. A laptop that cannot be reached, whose drive nobody holds
+    the key to, or that is not reached by the deadline, is shipped or
+    visited. ``key_escrowed`` is taken as independent of reachability."""
     share = reachable_share(shares)
     # Half a laptop rounds up; the epsilon keeps 1453.4999999 at 1454.
     reach = min(n, math.floor(n * share + 0.5 + 1e-9))
-    rescued = reach
+    openable = math.floor(reach * key_escrowed + 0.5 + 1e-9)
+    rescued = openable
     if deadline_h is not None:
-        rescued = min(reach, technicians * per_technician_by(deadline_h, repair_minutes))
+        rescued = min(openable, technicians * per_technician_by(deadline_h, repair_minutes))
     rounds = math.ceil(rescued / technicians)
     return FleetPlan(
         share=share,
@@ -114,6 +118,7 @@ def plan(
         shipped=n - rescued,
         rounds=rounds,
         wall_minutes=rounds * rescue_minutes(repair_minutes),
+        reachable_no_key=reach - openable,
     )
 
 
@@ -189,15 +194,43 @@ CAVEATS = [
         ),
         expert="Unattended repair unverified; DMT documents KVM as optional only.",
     ),
+    L(
+        novice=(
+            "A scrambled disk needs its unlock number. The starting setting "
+            "says IT has every number. A laptop without one is posted back "
+            "even though IT can reach it. Typing the number also takes a few "
+            "minutes, which the times here leave out."
+        ),
+        standard=(
+            "An encrypted laptop is repaired in place only if IT holds its "
+            "BitLocker recovery key. The escrow share is your fleet's number "
+            "(1.0 by default, illustrative) and is assumed independent of "
+            "reachability. The time per rescue leaves out the few minutes the "
+            "key takes to type."
+        ),
+        expert="Escrow independent of reach; unlock time not added.",
+    ),
 ]
 
 
 def _takeaway(req: FleetRequest, today: FleetPlan, script: FleetPlan) -> str:
     """Numbers only, computed per request, so it reads the same at every level."""
+    keyless = ""
+    if today.reachable_no_key or script.reachable_no_key:
+        keyless = (
+            f" With the key held for {req.key_escrowed * 100:g}%, "
+            f"{today.reachable_no_key:,} laptops IT can reach still ship for "
+            f"lack of it ({script.reachable_no_key:,} with the script)."
+        )
+    return _script_takeaway(req, today, script) + keyless
+
+
+def _script_takeaway(req: FleetRequest, today: FleetPlan, script: FleetPlan) -> str:
     boxes = today.shipped - script.shipped
     hours = (script.wall_minutes - today.wall_minutes) / 60
     if boxes == 0 and hours == 0:
-        if req.deadline_h is not None and script.reachable > script.rescued:
+        openable = script.reachable - script.reachable_no_key
+        if req.deadline_h is not None and openable > script.rescued:
             return (
                 f"By the deadline {req.technicians:,} technicians finish "
                 f"{script.rescued:,} rescues under either script, so the script "
@@ -225,6 +258,7 @@ def build_fleet(req: FleetRequest) -> FleetResponse:
             req.technicians,
             req.deadline_h,
             req.repair_minutes,
+            req.key_escrowed,
         )
         plans[row_id] = p
         rows.append(
@@ -234,6 +268,7 @@ def build_fleet(req: FleetRequest) -> FleetResponse:
                 ac=ac,
                 reachable_share=round(p.share, 6),
                 reachable=p.reachable,
+                reachable_no_key=p.reachable_no_key,
                 rescued=p.rescued,
                 shipped=p.shipped,
                 rounds=p.rounds,

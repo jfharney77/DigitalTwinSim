@@ -158,3 +158,31 @@ export interface LeverRequest {
   feedstockYield: number;
   level: number;
 }
+
+export interface MaterialRow {
+  id: string;
+  label: string;
+  inputGrams: number;
+  reusedGrams: number;
+  reclaimedGrams: number;
+  lostGrams: number;
+  yieldPercent: number;
+  recoveryPercent: number;
+  critical: boolean;
+  massBasis: string;
+  yieldBasis: string;
+}
+
+export interface MaterialLedger {
+  cohortGrams: number;
+  reusedGrams: number;
+  reclaimedGrams: number;
+  lostGrams: number;
+  massRatePercent: number;
+  lowestCriticalId: string;
+  lowestCriticalPercent: number;
+  rows: MaterialRow[];
+  notes: string[];
+  sourceLabel: string;
+  sourceUrl: string;
+}

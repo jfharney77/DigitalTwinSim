@@ -55,3 +55,10 @@ HERO_COUNTERS = [
 ]
 
 VIZ = Viz(hero_counters=HERO_COUNTERS, ledgers=LEDGERS, charts=CHARTS, timeline=TimelineSpec())
+
+
+def viz_for(supply: str = "360") -> Viz:
+    """The same drawings, naming the rating of the unit selected."""
+    if supply == "360":
+        return VIZ
+    return Viz.model_validate_json(VIZ.model_dump_json().replace("360 W", f"{supply} W"))

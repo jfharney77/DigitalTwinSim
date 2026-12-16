@@ -3,7 +3,9 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from typing import Optional
+
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -13,11 +15,13 @@ from .anatomy import (
 )
 from .catalog import CATALOG
 from .claims import claims, machines
-from .engine import LIGHT_PACKAGE_CEILING_W, simulate
+from . import night
+from .engine import LIGHT_PACKAGE_CEILING_W, SCENARIOS, simulate, wh_at_lid_close
 from .leveling import leveled, leveled_all
 from .machines import MACHINES
 from .models import (
-    CatalogCategory, ClaimsResponse, DayResponse, LaptopAnatomy, MachineInfo, UseCase,
+    CatalogCategory, ClaimsResponse, DayResponse, LaptopAnatomy, MachineInfo,
+    NightSummary, ScenarioInfo, UseCase,
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -35,16 +39,38 @@ def get_anatomy(level: int = Level) -> LaptopAnatomy:
 
 
 @app.get("/api/day", response_model=DayResponse)
-def get_day(level: int = Level, machine: str = "xps14") -> DayResponse:
+def get_day(
+    level: int = Level,
+    machine: str = "xps14",
+    scenario: str | None = None,
+    # Optional[int], not "int | None": twinkit's static dispatcher only
+    # coerces the former.
+    deep_idle_share_pct: Optional[int] = Query(None, ge=0, le=100),
+) -> DayResponse:
     if machine not in MACHINES:
         raise HTTPException(status_code=404, detail=f"unknown machine {machine!r}")
+    if scenario is not None and scenario not in SCENARIOS:
+        raise HTTPException(status_code=404, detail=f"unknown scenario {scenario!r}")
+    if scenario is None and deep_idle_share_pct is not None:
+        raise HTTPException(
+            status_code=422,
+            detail="deep_idle_share_pct applies only to scenario=hot-bag",
+        )
+    summary = None
+    if scenario is not None:
+        share = (night.DEFAULT_DEEP_IDLE_SHARE_PCT
+                 if deep_idle_share_pct is None else deep_idle_share_pct)
+        summary = NightSummary(**night.summary(
+            wh_at_lid_close(machine), MACHINES[machine]["battery_wh"][0], share,
+        ))
     title, intro = (
         (DAY_INTRO_TITLE, DAY_INTRO) if machine == "xps14"
         else (XPS13_INTRO_TITLE, XPS13_INTRO)
     )
     return leveled(
         DayResponse(
-            viz=VIZ, trace=simulate(machine),
+            viz=VIZ, trace=simulate(machine, scenario, deep_idle_share_pct),
+            night=summary,
             battery_wh_full=MACHINES[machine]["battery_wh"][0],
             light_package_ceiling_watts=LIGHT_PACKAGE_CEILING_W,
             intro_title=title,
@@ -52,6 +78,15 @@ def get_day(level: int = Level, machine: str = "xps14") -> DayResponse:
         ),
         level,
     )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios() -> list[ScenarioInfo]:
+    return [ScenarioInfo(
+        id=night.SCENARIO_ID,
+        title="A night in a bag",
+        summary="The closed laptop keeps waking, and the guard does not fire.",
+    )]
 
 
 @app.get("/api/machines", response_model=list[MachineInfo])

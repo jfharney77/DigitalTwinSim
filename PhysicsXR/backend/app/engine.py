@@ -20,6 +20,13 @@ rugged personality:
   falls; a brownout that idles through at 2 A trips the input limit at
   full load. Deep sags drop the PSUs outright.
 
+A fourth feed, opt-in (TI-042): ``feed="dc48"`` swaps the AC line for a
+battery behind a cable. The supply still takes constant power, so its input
+voltage is the larger root of V = V_batt - (P / V) R. The supply drops out
+when that voltage reaches its minimum; the site's disconnect opens when the
+battery's own voltage reaches its setting. Battery watts equal supply input
+watts plus I^2 R on every tick. The AC brownout checks do not apply.
+
 Two identities hold by construction and are asserted in the tests, house
 style: **power balance every tick** (component powers sum to DC; wall AC =
 DC ÷ efficiency at the load point) and **heat balance** (exhaust = inlet +
@@ -43,7 +50,7 @@ from __future__ import annotations
 from twinkit.fancontrol import FanLoop, central_difference, settling_speed
 from twinkit.fancontrol import step as fan_step
 
-from .constants import PSU_EFFICIENCY_CURVE, value as C
+from .constants import BATTERY_DISCHARGE_CURVE, PSU_EFFICIENCY_CURVE, value as C
 from .models import (
     Environment,
     LogEntry,
@@ -58,6 +65,10 @@ DT = 1.0  # sim timestep, seconds — fixed; playback pacing is the frontend's
 #: Fans count as at their cap from here up (% rpm). The controller clamps at
 #: 100, and the state's rpm is rounded to 0.1.
 FAN_CEILING_PCT = 99.5
+SECONDS_PER_HOUR = 3600.0
+# The units of the discharge curve's two columns (the units check reads them).
+ONE_VOLT = 1.0
+ONE_PCT = 1.0
 
 
 def psu_efficiency(load_fraction: float) -> float:
@@ -70,6 +81,55 @@ def psu_efficiency(load_fraction: float) -> float:
             f = (load_fraction - x0) / (x1 - x0)
             return y0 + f * (y1 - y0)
     return pts[-1][1]
+
+
+def _interpolate(points: list[tuple[float, float]], x: float) -> float:
+    if x <= points[0][0]:
+        return points[0][1]
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        if x <= x1:
+            return y0 + (x - x0) / (x1 - x0) * (y1 - y0)
+    return points[-1][1]
+
+
+def battery_voltage_v(charge_pct: float) -> float:
+    """Voltage at the battery's terminals with this much charge left."""
+    return _interpolate(BATTERY_DISCHARGE_CURVE, charge_pct / ONE_PCT) * ONE_VOLT
+
+
+def battery_charge_pct(volts: float) -> float:
+    """The curve read the other way: charge left at this voltage."""
+    points = [(v, p) for p, v in BATTERY_DISCHARGE_CURVE]
+    return _interpolate(points, volts / ONE_VOLT) * ONE_PCT
+
+
+def supply_voltage_v(battery_v: float, power_w: float, cable_ohm: float) -> float | None:
+    """Input voltage of a constant-power load behind a cable: the larger root
+    of V^2 - V_batt V + P R = 0. None when P > V_batt^2 / 4R, where the cable
+    cannot deliver that power at any current."""
+    disc = battery_v * battery_v - 4.0 * power_w * cable_ohm
+    if disc < 0:
+        return None
+    return (battery_v + disc ** 0.5) / 2.0
+
+
+def dropout_battery_v(power_w: float, cable_ohm: float, min_v: float) -> float:
+    """Battery voltage at which this load pulls the supply's input down to
+    ``min_v``: min_v + I R with I = P / min_v. With a cable so long that the
+    solution ends above ``min_v``, the voltage at which it ends."""
+    if power_w * cable_ohm > min_v * min_v:
+        return 2.0 * (power_w * cable_ohm) ** 0.5
+    return min_v + (power_w / min_v) * cable_ohm
+
+
+def on_a_full_battery(cfg: ServerConfig) -> ServerConfig:
+    """The same build on a supply that never runs down: for the settling runs
+    that only want the sled's thermal state. AC builds are returned as is."""
+    if cfg.feed != "dc48":
+        return cfg
+    return cfg.model_copy(update={
+        "cable_ohm": 0.0, "battery_ah": 1e9, "battery_start_pct": 100.0,
+    })
 
 
 def fouling_fraction(env: Environment) -> float:
@@ -138,7 +198,8 @@ def effective_psu_w(cfg: ServerConfig) -> float:
     """What one supply delivers on the model's 120 V feed. The XR7620's
     1100 W and 1400 W units derate to 1050 W at low line; the other
     platforms keep their modeled rating."""
-    if is_xr7620(cfg) and cfg.psu_capacity_w >= C("xr7620_low_line_from_w"):
+    if (cfg.feed == "ac" and is_xr7620(cfg)
+            and cfg.psu_capacity_w >= C("xr7620_low_line_from_w")):
         return min(cfg.psu_capacity_w, C("xr7620_low_line_psu_w"))
     return cfg.psu_capacity_w
 
@@ -253,6 +314,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     )
     cp = C("air_cp")
     nominal_v = C("psu_input_nominal_v")
+    # The battery feed (TI-042). Charge is a percentage of battery_ah.
+    on_battery = cfg.feed == "dc48"
+    charge_pct = cfg.battery_start_pct
+    disconnected = False
+    load_w = 0.0  # supply input power of the last tick that ran
     # Fan loop (DCI-098): None runs the default integral law inline.
     loop = None if cfg.fan_controller == "integral" else fan_loop(cfg)
     e_prev: float | None = None
@@ -285,6 +351,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         # (no events) and carry its end state in — fan speed, thermal
         # masses, clamps; the turbo-boost window is long spent.
         settled, _, _ = simulate(scenario.model_copy(update={
+            "config": on_a_full_battery(cfg),
             "warm_start": False, "events": [],
             "duration_s": int(C("warm_start_settle_seconds")),
         }))
@@ -358,6 +425,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 env.filter_months = 0
                 log.append(LogEntry(t=t, severity="info",
                                     message="Filter changed — airflow restored"))
+            elif ev.action == "voltage-sag" and on_battery:
+                log.append(LogEntry(
+                    t=t, severity="info",
+                    message="Line sag — this sled runs from the battery, so nothing changes",
+                ))
             elif ev.action == "voltage-sag" and ev.value is not None:
                 sag_v_pct = ev.value
                 sag_left = ev.seconds if ev.seconds is not None else 10.0
@@ -389,6 +461,24 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 t=t, severity="critical",
                 message="Deep sag — below PSU ride-through; power lost",
             ))
+
+        # The battery as the tick begins, and the disconnect that watches it.
+        batt_v = batt_pct = psu_v = None
+        if on_battery:
+            batt_pct = charge_pct
+            batt_v = battery_voltage_v(charge_pct)
+            if not disconnected and batt_v <= C("dc_disconnect_v"):
+                disconnected = True
+                if powered_on:
+                    powered_on = False
+                    shutdown_reason = "site low-voltage disconnect opened"
+                    log.append(LogEntry(
+                        t=t, severity="critical",
+                        message=f"Battery at {batt_v:.1f} V — the site's "
+                                "low-voltage disconnect opened; power lost",
+                    ))
+            # With no current there is no drop along the cable.
+            psu_v = 0.0 if disconnected else batt_v
 
         if powered_on:
             # --- Powers -------------------------------------------------
@@ -431,23 +521,53 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # The brownout arithmetic: constant power, falling voltage,
             # rising current — shared across the surviving PSUs, against
             # an input limit sized to their rating.
-            input_v = nominal_v * v_pct / 100.0
-            input_a = ac / input_v
-            input_limit = (
-                alive_psus * psu_w / nominal_v
-                * C("psu_input_margin")
-            )
-            if input_a > input_limit:
-                brownout_s += DT
-                if brownout_s >= C("brownout_trip_seconds"):
+            if not on_battery:
+                input_v = nominal_v * v_pct / 100.0
+                input_a = ac / input_v
+                input_limit = (
+                    alive_psus * psu_w / nominal_v
+                    * C("psu_input_margin")
+                )
+                if input_a > input_limit:
+                    brownout_s += DT
+                    if brownout_s >= C("brownout_trip_seconds"):
+                        powered_on = False
+                        shutdown_reason = "input overcurrent during brownout"
+                        log.append(LogEntry(
+                            t=t, severity="critical",
+                            message="Brownout: input current over the PSU limit — tripped",
+                        ))
+                else:
+                    brownout_s = 0
+            else:
+                v_at_psu = supply_voltage_v(batt_v, ac, cfg.cable_ohm)
+                load_w = ac
+                if v_at_psu is None:
+                    # No operating point: nothing is delivered this tick.
                     powered_on = False
-                    shutdown_reason = "input overcurrent during brownout"
+                    shutdown_reason = "cable cannot deliver the load"
                     log.append(LogEntry(
                         t=t, severity="critical",
-                        message="Brownout: input current over the PSU limit — tripped",
+                        message=f"{ac:.0f} W is more than {cfg.cable_ohm:g} ohm can carry "
+                                f"from {batt_v:.1f} V (V^2 / 4R) — power lost",
                     ))
-            else:
-                brownout_s = 0
+                    cpu_w = accel_w = gpu_w = dimm_w = drive_w = 0.0
+                    io_w = plat_w = fan_w = fan_clean_w = 0.0
+                    fan_at_cap = False
+                    dc = ac = eff = load_frac = input_a = 0.0
+                else:
+                    psu_v = v_at_psu
+                    input_a = ac / psu_v
+                    charge_pct = max(0.0, charge_pct - 100.0 * input_a * DT
+                                     / (cfg.battery_ah * SECONDS_PER_HOUR))
+                    if psu_v <= C("dc_psu_min_v"):
+                        powered_on = False
+                        shutdown_reason = "supply input below its minimum on battery"
+                        log.append(LogEntry(
+                            t=t, severity="critical",
+                            message=f"Supply input down to {psu_v:.1f} V with the "
+                                    f"battery still at {batt_v:.1f} V — PSU dropped out",
+                        ))
 
             # DC-side overcurrent trip: the surviving budget is one PSU in
             # 1+1, all PSUs otherwise.
@@ -636,6 +756,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             load_frac = 0.0
             cfm = 0.0
             input_a = 0.0
+            if on_battery:
+                psu_v = 0.0 if disconnected else batt_v
             front_out = lane_a_out = lane_b_out = inlet_eff
             exhaust = inlet_eff
             t_cpu += (inlet_eff - t_cpu) * DT / C("cpu_tau")
@@ -674,6 +796,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             region_temps["cpu2"] = round(t_cpu, 1)
             region_temps["gpu-1"] = round(t_gpu if n_gpu >= 1 else lane_a_out, 1)
             region_temps["gpu-2"] = round(t_gpu if n_gpu >= 2 else lane_a_out, 1)
+
+        cable_w = None
+        if on_battery:
+            v_pct = 100.0 * psu_v / C("dc_nominal_v")
+            cable_w = input_a * input_a * cfg.cable_ohm
 
         trace.append(SimState(
             t=t,
@@ -714,9 +841,26 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             gpu_perf_lost_pct=round(100 * (1 - gpu_clamp), 0),
             storage_perf_lost_pct=round(sto_lost, 0),
             region_temps=region_temps,
+            input_voltage_v=None if psu_v is None else round(psu_v, 3),
+            battery_voltage_v=None if batt_v is None else round(batt_v, 3),
+            battery_pct=None if batt_pct is None else round(batt_pct, 3),
+            cable_loss_w=None if cable_w is None else round(cable_w, 2),
         ))
 
     last = trace[-1]
+    stranded: dict[str, float] = {}
+    if on_battery:
+        disconnect_v = C("dc_disconnect_v")
+        min_v = C("dc_psu_min_v")
+        drop_v = dropout_battery_v(load_w, cfg.cable_ohm, min_v)
+        stranded = {
+            "battery_dropout_v": round(drop_v, 2),
+            "disconnect_v": disconnect_v,
+            "supply_min_v": min_v,
+            "stranded_pct": round(max(
+                0.0, battery_charge_pct(drop_v) - battery_charge_pct(disconnect_v)
+            ), 2),
+        }
     summary = Summary(
         peak_dc_w=round(peak_dc, 1),
         peak_ac_w=round(peak_ac, 1),
@@ -725,5 +869,6 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         throttle_seconds=throttle_seconds,
         shutdown=not last.powered_on,
         shutdown_reason=shutdown_reason,
+        **stranded,
     )
     return trace, log, summary

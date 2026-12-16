@@ -8,9 +8,15 @@ plus one at the moment the HUD zone's compensation runs out of headroom and
 one at the moment its deficit becomes visible; those two moments come from
 the closed forms, and the integrator's state at them is what the tests hold
 to the closed forms.
+
+The ``power-strip`` scenario (TI-008) holds the same picture with the power
+cut after each session, so the cycle never runs: one step per month, the two
+moments the outline shows, and a last step with mains restored.
 """
 
 from __future__ import annotations
+
+import math
 
 from . import aging
 from .engine import (
@@ -24,8 +30,11 @@ from .engine import (
 )
 from .leveling import L
 from .models import (
+    AgingCurvePoint,
     AgingLifeRow,
     AgingParamRow,
+    AgingPowerStrip,
+    AgingPowerStripStep,
     AgingResponse,
     AgingSweepRow,
     AgingZoneStep,
@@ -148,6 +157,206 @@ def sweep() -> list[AgingSweepRow]:
     return rows
 
 
+MONTHS_PER_YEAR = 12
+HOURS_PER_MONTH = HOURS_PER_YEAR / MONTHS_PER_YEAR
+CURVE_YEARS = 13
+
+
+def uncompensated_dates(p: aging.AgingParams = aging.DEFAULT) -> dict[str, float]:
+    hud = _zone_nits()[HUD_ZONE]
+    return dict(
+        visible_h=aging.uncompensated_hours_to_visible(hud, PANEL_C, p),
+        visible_shift_h=aging.uncompensated_hours_to_visible(hud, PANEL_C, p, shift=True),
+    )
+
+
+def sooner_ratios(p: aging.AgingParams = aging.DEFAULT) -> tuple[float, float]:
+    """How many times sooner the outline shows without the cycle: (no pixel
+    shift, with the shift threshold)."""
+    on, off = hud_dates(p), uncompensated_dates(p)
+    return (
+        on["visible_h"] / off["visible_h"],
+        on["visible_shift_h"] / off["visible_shift_h"],
+    )
+
+
+def sooner_ratio_min() -> float:
+    """The smallest ratio with each estimate taken across its range, one at a
+    time, the others at default."""
+    ratios: list[float] = []
+    for name in ("n", "beta", "headroom", "ea_ev", "visible_deficit", "shift_threshold_factor"):
+        prm = aging.PARAMS[name]
+        for v in (prm.low, prm.high):
+            ratios.extend(sooner_ratios(aging.with_params(**{name: v})))
+    return min(ratios)
+
+
+def power_strip(p: aging.AgingParams = aging.DEFAULT) -> list[AgingPowerStripStep]:
+    nits = _zone_nits()
+    dates = uncompensated_dates(p)
+    tau = aging.tau_ref(p)
+    last_month = max(MONTHS_PER_YEAR, math.ceil(dates["visible_shift_h"] / HOURS_PER_MONTH) + 1)
+    events = [(0.0, "start")]
+    events += [(m * HOURS_PER_MONTH, "month") for m in range(1, last_month + 1)]
+    events += [(dates["visible_h"], "visible"), (dates["visible_shift_h"], "visible-shift")]
+    events.sort(key=lambda e: e[0])
+    # Mains restored: the cycle runs in the dark, so no time passes under light.
+    events.append((last_month * HOURS_PER_MONTH, "restored"))
+    ages = {z: aging.zone_age(0.0, p, compensated=False) for z in ZONES}
+    t = 0.0
+    first_limit: str | None = None
+    out: list[AgingPowerStripStep] = []
+    for i, (at, kind) in enumerate(events):
+        compensated = kind == "restored"
+        for z in ZONES:
+            ages[z] = aging.step(
+                ages[z], nits[z], at - t, PANEL_C, p, tau=tau, compensated=compensated
+            )
+        t = at
+        if first_limit is None:
+            spent = [z for z in ZONES if ages[z].headroom_left <= 1e-6]
+            if spent:
+                first_limit = max(spent, key=lambda z: ages[z].damage)
+        months = at / HOURS_PER_MONTH
+        label = {
+            "start": "A new panel, and the strip goes off after every session",
+            "month": f"Month {round(months)}, the strip off after each four-hour session",
+            "visible": f"Month {months:.1f}: the HUD's outline becomes visible",
+            "visible-shift": f"Month {months:.1f}: the outline shows even with pixel shift",
+            "restored": "Mains restored: the cycle runs, the outline goes, the wear stays",
+        }[kind]
+        out.append(
+            AgingPowerStripStep(
+                step=i,
+                years=round(_years(at), 3),
+                months=round(months, 2),
+                compensated=compensated,
+                label=label,
+                event=kind,
+                zone_nits={z: round(nits[z], 2) for z in ZONES},
+                zone_damage={z: round(ages[z].damage, 9) for z in ZONES},
+                zone_headroom_left={z: round(ages[z].headroom_left, 4) for z in ZONES},
+                zone_deficit={z: round(ages[z].deficit, 5) for z in ZONES},
+                zone_drive={z: round(ages[z].drive, 5) for z in ZONES},
+                zone_ledger_fraction={
+                    z: round(nits[z] * at / WEAR_BUDGET_NIT_HOURS, 4) for z in ZONES
+                },
+                visible_burn_in=any(ages[z].deficit >= p.visible_deficit - 1e-6 for z in ZONES),
+                first_limit_zone=first_limit,
+                cycle_cost=3 if kind in ("visible", "visible-shift", "restored") else 1,
+            )
+        )
+    return out
+
+
+def power_curve(p: aging.AgingParams = aging.DEFAULT) -> list[AgingCurvePoint]:
+    """The HUD zone's deficit on one time axis, with the cycle and without."""
+    hud = _zone_nits()[HUD_ZONE]
+    tau = aging.tau_ref(p)
+    on, off = hud_dates(p), uncompensated_dates(p)
+    # Monthly through the first year, where the uncompensated curve is steep,
+    # then quarterly; plus every date the two cases turn on.
+    hours = {m * HOURS_PER_MONTH for m in range(0, MONTHS_PER_YEAR)}
+    hours |= {q * HOURS_PER_YEAR / 4 for q in range(4, CURVE_YEARS * 4 + 1)}
+    hours |= {on["limit_h"], on["visible_h"], on["visible_shift_h"]}
+    hours |= {off["visible_h"], off["visible_shift_h"]}
+    zone = aging.zone_age(0.0, p)
+    bare = aging.zone_age(0.0, p, compensated=False)
+    t = 0.0
+    out: list[AgingCurvePoint] = []
+    for at in sorted(hours):
+        zone = aging.step(zone, hud, at - t, PANEL_C, p, tau=tau)
+        bare = aging.step(bare, hud, at - t, PANEL_C, p, tau=tau, compensated=False)
+        t = at
+        out.append(
+            AgingCurvePoint(
+                years=round(_years(at), 3),
+                deficit_compensated=round(zone.deficit, 5),
+                deficit_uncompensated=round(bare.deficit, 5),
+            )
+        )
+    return out
+
+
+def power_strip_response() -> AgingPowerStrip:
+    p = aging.DEFAULT
+    off = uncompensated_dates(p)
+    plain, shifted = sooner_ratios(p)
+    return AgingPowerStrip(
+        id="power-strip",
+        title="If the compensation cycle never runs",
+        months_to_visible=round(off["visible_h"] / HOURS_PER_MONTH, 1),
+        months_to_visible_with_shift=round(off["visible_shift_h"] / HOURS_PER_MONTH, 1),
+        sooner_ratio=round(plain, 1),
+        sooner_ratio_with_shift=round(shifted, 1),
+        sooner_ratio_min=round(sooner_ratio_min(), 1),
+        visible_deficit=p.visible_deficit,
+        steps=power_strip(p),
+        curve=power_curve(p),
+        summary=L(
+            novice=(
+                "The monitor can only do its tidy-up while the screen is dark "
+                "and the power is still on. Switch off the power strip the "
+                "moment you finish playing, every time, and in this model the "
+                "tidy-up never happens. Then nothing hides the tired pixels, "
+                "and a faint outline of the health bar shows over ten times "
+                "sooner: after about five months instead of about eleven and a "
+                "half years. Give the monitor power and time again and the "
+                "outline goes, but the pixels stay as worn as they were. The "
+                "months are estimates, not a promise about this monitor, and a "
+                "real monitor may catch up later, so read this as the worst "
+                "case."
+            ),
+            standard=(
+                "Compensation needs the panel dark and still powered. Cut the "
+                "power after every session and, on this model, it never runs: "
+                "the drive stays at 1, the HUD zone's loss shows from the "
+                "first hour, and the outline becomes visible over ten times "
+                "sooner. At four hours a day that is about 5 months instead of "
+                "11.5 years, or about 10 months instead of 12.7 years if pixel "
+                "shift raises the visibility threshold. Restoring mains lets "
+                "the cycle run: the outline goes and the damage does not move. "
+                "This is an upper bound, since a real monitor may catch up at "
+                "a later standby. Every aging constant is an estimate, so the "
+                "months are too; across the swept ranges the gap narrows to "
+                "about 8.5 times at worst. The 2% threshold is applied to the "
+                "zone's own loss, not to its contrast with the surround."
+            ),
+            expert=(
+                "Compensation off: drive 1, deficit 1 − η, D_v = "
+                "(−ln(1 − c))^(1/β), t = D_v/k. HUD at 4 h/day: 0.43 y "
+                "against 11.5 y (26.8×); shift threshold 0.85 y against 12.7 y "
+                "(14.9×). Upper bound; all constants estimates."
+            ),
+        ),
+        dell_behaviour=L(
+            novice=(
+                "Dell's user guide says the monitor cleans up its pixels after "
+                "4 hours of use, when it goes to sleep or when you switch it "
+                "off with its own button, and that this takes 7 to 9 minutes. "
+                "So press that button and leave the power strip on for ten "
+                "minutes. The guide does not say what happens if the power is "
+                "cut first."
+            ),
+            standard=(
+                "Dell's AW3926QW user's guide: pixel refresh starts "
+                "automatically once accumulated use exceeds 4 hours, when the "
+                "monitor enters standby or is turned off with the power "
+                "button, and takes about 7 to 9 minutes. It does not say what "
+                "happens if power is cut before or during it, or whether it "
+                "runs at the next power-on. Treating that refresh as the "
+                "model's compensation is this twin's reading."
+            ),
+            expert=(
+                "User's guide: auto pixel refresh after >4 h accumulated, on "
+                "standby or power-button off, 7 to 9 min. Power-cut and "
+                "catch-up behaviour undocumented; refresh = compensation is "
+                "the twin's reading."
+            ),
+        ),
+    )
+
+
 LEFT_OUT = [
     "Logo and static-region detection that dims a HUD on its own.",
     "Longer or more frequent refresh cycles than the session's one.",
@@ -186,6 +395,7 @@ def aging_response() -> AgingResponse:
             for k, v in aging.PARAMS.items()
         ],
         left_out=LEFT_OUT,
+        power_strip=power_strip_response(),
         summary=L(
             novice=(
                 "Every pixel on this screen is a tiny lamp, and a lamp that "

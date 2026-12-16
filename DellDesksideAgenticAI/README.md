@@ -32,6 +32,22 @@ counts 1). The refusal is held to the FortZero twin's standard: the denied
 action is recorded as requested, with a target off the machine and a payload,
 and it is absent from the execution log.
 
+**The check reads the resolved target, not the text.** A file path is
+normalised (`..`, `.`, doubled slashes) and matched on a folder boundary; a
+relative path is refused; a URL is parsed and matched by scheme and host. A
+match on the text alone allowed
+`/sandbox/out/../../home/a/.ssh/authorized_keys`, and the audit, which calls
+the same function, counted nothing. `GET /api/traversal` runs the task with a
+planted instruction (illustrative) asking for that write, and the refused step
+shows the requested text beside the resolved path. The trace is unchanged.
+This is the twin's toy check, not OpenShell's. It does not model symlinks; a
+real sandbox has to enforce on the file it opens. NVIDIA documents that
+OpenShell applies filesystem policy with Linux Landlock, that policy paths
+must be absolute without `..`, and that the default `best_effort` setting runs
+without the filesystem rules, with a high-severity finding, if Landlock cannot
+enforce them
+([policy schema](https://docs.nvidia.com/openshell/how-it-works/policies/schema.md)).
+
 **The honest cost** is the queue. A workstation is a fixed purchase with a
 fixed token rate, so a task behind two others waits for their tokens first
 (2,880 tokens at 60 tokens/s = 48 s here). The `queue` step holds the unique
@@ -65,7 +81,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Frontend typecheck/build: `cd frontend && npm run build`
 - Vite proxies `/api` → `http://localhost:8069` (override with `API_TARGET`).
   Trace endpoint is `GET /api/agent` returning `AgentResponse` (the trace plus
-  an `economics` block); also `/api/anatomy`, `/api/catalog`, `/api/usecases`,
+  an `economics` block); also `/api/traversal`, `/api/anatomy`, `/api/catalog`, `/api/usecases`,
   `/api/tour`, `/api/levels`, `/api/health`. Pages: `/` (the task), `#anatomy`,
   `#components`, `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` /
   `#step=N` deep links.
@@ -187,6 +203,8 @@ half of agentic workflows run on open-weight models".
   mechanisms; the twin collapses them.
 - The scenario: the contract task, the agent's attempt to use a hosted model,
   the operator declining.
+- The planted instruction behind `/api/traversal`, and name resolution as the
+  file check.
 - The single-lane queue. Real model servers batch requests.
 - That the desk has set `NEMOCLAW_DISABLE_TELEMETRY=1`; the counter counts
   model tokens.

@@ -12,8 +12,10 @@ from .catalog import CATALOG
 from .compare import compare
 from .engine import DEFAULT_CONFIG, CONFIGS, simulate
 from .leveling import leveled, leveled_all
+from .mix import MIX_RESPONSE
 from .models import (
-    CatalogCategory, CompareResponse, DayResponse, LaptopAnatomy, UseCase,
+    CatalogCategory, CompareResponse, DayResponse, LaptopAnatomy, MixResponse,
+    UseCase,
 )
 from .profiles import BATTERY_WH
 from .tour import TOUR_RESPONSE
@@ -46,6 +48,12 @@ def get_day(level: int = Level, config: str = DEFAULT_CONFIG) -> DayResponse:
 def get_claims(level: int = Level) -> CompareResponse:
     """Dell's six claims as watts, their configurations, and the residuals."""
     return leveled(compare(), level)
+
+
+@app.get("/api/mix", response_model=MixResponse)
+def get_mix(level: int = Level) -> MixResponse:
+    """Each workload's watts and hours, per laptop and screen, to mix."""
+    return leveled(MIX_RESPONSE, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

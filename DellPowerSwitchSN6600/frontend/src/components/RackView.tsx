@@ -26,7 +26,11 @@ export function RackView({
   camera: tourCamera,
   regionLook,
   overlay,
+  stopped,
 }: {
+  // The pumps are stopped: the coolant lines are drawn standing (dashed,
+  // warm on both sides) instead of flowing.
+  stopped?: boolean;
   // Drawn over the regions, inside the map's margin (the FlowLayer's markers).
   overlay?: React.ReactNode;
   anatomy: RackAnatomy;
@@ -78,8 +82,8 @@ export function RackView({
   // feeds are drawn live once the trace lights the busbar.
   const wet = manifolds.some((m) => active?.has(m.id));
   const live = !!power && (active?.has(power.id) ?? false);
-  const COLD = wet ? "#4f7cff" : "#2b3950";
-  const WARM = wet ? "#c97a6a" : "#2b3950";
+  const COLD = stopped ? "#c97a6a" : wet ? "#4f7cff" : "#2b3950";
+  const WARM = stopped || wet ? "#c97a6a" : "#2b3950";
 
   const viewBox = camera
     ? `${camera.x} ${camera.y} ${camera.w + 2 * MARGIN} ${
@@ -179,7 +183,13 @@ export function RackView({
       />
 
       {/* The coolant path, derived from region kinds. */}
-      <g strokeWidth={0.5} fill="none" strokeLinecap="round">
+      <g
+        strokeWidth={0.5}
+        fill="none"
+        strokeLinecap="round"
+        strokeDasharray={stopped ? "0.6 1.4" : undefined}
+        data-coolant={stopped ? "standing" : undefined}
+      >
         {supply &&
           ret &&
           switches.map((sw) => (
@@ -255,7 +265,9 @@ export function RackView({
 
       {overlay}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
-        RACK ↑ — cold in on the left, warm out on the right, no fans
+        {stopped
+          ? "PUMPS STOPPED: coolant standing, no fans"
+          : "RACK ↑ — cold in on the left, warm out on the right, no fans"}
       </text>
       <text
         x={W - MARGIN}

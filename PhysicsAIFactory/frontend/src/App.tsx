@@ -10,6 +10,7 @@ import {
 } from "./api";
 import { BalancePanel } from "./components/BalancePanel";
 import { SoftErrorPanel } from "./components/SoftErrorPanel";
+import { SparesPanel } from "./components/SparesPanel";
 import { BuildPanel } from "./components/BuildPanel";
 import { FactoryView } from "./components/FactoryView";
 import { Headline } from "./components/Headline";
@@ -174,7 +175,7 @@ export function App() {
     return () => {
       if (debounce.current !== null) clearTimeout(debounce.current);
     };
-  }, [scenario]);
+  }, [scenario, level]);
 
   const trace = result?.trace ?? [];
   const state = trace[cursor] ?? null;
@@ -539,6 +540,7 @@ export function App() {
         <div className="thermal-col">
           <StripCharts trace={shownTrace} cursor={cursor} />
           {result?.softErrors && <SoftErrorPanel report={result.softErrors} />}
+          {result?.spares && <SparesPanel report={result.spares} />}
           {/* Hidden while the labs are open: it would hand out graded answers. */}
           {!labsOpen && (
             <BalancePanel
@@ -576,6 +578,9 @@ export function App() {
             <div className="stat"><span>peak facility</span><span>{summary ? `${summary.peakFacilityMw.toFixed(2)} MW` : "—"}</span></div>
             <div className="stat"><span>failures</span><span>{summary ? summary.failures : "—"}</span></div>
             <div className="stat"><span>hours power-capped</span><span>{summary ? summary.powerCappedHours : "—"}</span></div>
+            {summary?.spareShortfallH != null && (
+              <div className="stat"><span>hours short of a spare</span><span>{summary.spareShortfallH}</span></div>
+            )}
             <label className="field" style={{ marginTop: 8 }}>
               Run length · {durationH} h ({(durationH / 24).toFixed(0)} days)
               <input

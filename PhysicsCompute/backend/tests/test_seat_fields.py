@@ -96,33 +96,28 @@ def test_xe9680_has_one_shared_seat_at_inlet_plus_the_board_preheat() -> None:
         assert s.seat_inlet_c == [22 + C("hgx_preheat_c")], s.t
 
 
-def test_the_rack_reports_the_local_coolant_from_supply_side_to_return() -> None:
-    scenario = GUIDED["populate"]
+def test_the_rack_reports_the_supply_water_at_every_tray() -> None:
+    scenario = GUIDED["warm-water"]
     assert scenario.config.product == "xe9712"
     trace, _, _ = simulate(scenario)
-    warmed = 0
     for s in trace:
         if not s.powered_on:
             continue
-        seats = s.seat_inlet_c
-        assert seats == sorted(seats), s.t
-        assert seats[-1] == pytest.approx(s.coolant_return_c, abs=1e-9), s.t
-        assert seats[0] >= s.coolant_supply_c - 1e-9, s.t
-        warmed += seats[-1] > seats[0]
-    assert warmed > 0
+        assert s.seat_inlet_c == [s.coolant_supply_c] * scenario.config.trays, s.t
 
 
-def test_a_restricted_tray_reports_its_starved_cold_plate() -> None:
-    base = GUIDED["populate"].model_copy(update={"duration_s": 120, "events": []})
+def test_a_restricted_tray_is_fed_the_same_water_and_runs_hotter() -> None:
+    base = GUIDED["warm-water"].model_copy(update={"duration_s": 120, "events": []})
     cut = base.model_copy(update={
         "events": [SimEvent(at_s=0, action="restrict-tray", index=3)],
     })
     plain, _, _ = simulate(base)
     starved, _, _ = simulate(cut)
-    # The same tick's loop, so the only difference at tray 3 is the 32 K the
-    # engine adds to a starved plate; later ticks diverge as the tray heats.
-    assert starved[1].seat_inlet_c[3] == pytest.approx(plain[1].seat_inlet_c[3] + 32.0, abs=0.02)
-    assert starved[1].seat_inlet_c[2] == pytest.approx(plain[1].seat_inlet_c[2], abs=0.02)
+    # Its inlet is the manifold's, like every other tray's; what differs is
+    # how far it warms its smaller share of the flow.
+    assert starved[-1].seat_inlet_c == plain[-1].seat_inlet_c
+    assert starved[-1].seat_headroom_c[3] < plain[-1].seat_headroom_c[3] - 5.0
+    assert abs(starved[-1].seat_headroom_c[2] - plain[-1].seat_headroom_c[2]) < 1.0
 
 
 def test_a_dark_server_reports_room_air_with_no_preheat() -> None:

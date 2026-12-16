@@ -128,6 +128,23 @@ class PowerOnState(CamelModel):
     cycle_cost: int = 1
 
 
+class PsuRow(CamelModel):
+    live: int
+    usable_watts: int
+    feed_lost: bool
+
+
+class PsuResponse(CamelModel):
+    """``GET /api/psu``: what the supplies can carry (app/psu.py)."""
+
+    watts_each: int
+    rows: list[PsuRow]
+    full_load_watts: int
+    non_gpu_watts_estimate: int
+    reduced_gpu_cap_watts: int
+    note: str
+
+
 class PowerOnResponse(CamelModel):
     trace: list[PowerOnState]
     # Optional drawing declarations (twinkit.viz): which trace fields the

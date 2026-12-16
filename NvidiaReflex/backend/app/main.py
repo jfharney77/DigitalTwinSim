@@ -11,10 +11,18 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, CLICK_INTRO, CLICK_INTRO_TITLE
 from .catalog import CATALOG
+from .ceiling import (
+    CEILING_ID,
+    CEILING_INFO,
+    ceiling_mode_rows,
+    simulate_ceiling,
+    study as ceiling_study,
+)
 from .engine import mode_rows, simulate
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    CeilingClickResponse,
     ClickResponse,
     JitterClickResponse,
     PipelineAnatomy,
@@ -91,22 +99,47 @@ def jitter_response() -> JitterClickResponse:
     )
 
 
+def ceiling_response() -> CeilingClickResponse:
+    trace = simulate_ceiling()
+    last = trace[-1]
+    return CeilingClickResponse(
+        scenario=CEILING_INFO,
+        ceiling=ceiling_study(),
+        trace=trace,
+        viz=VIZ,
+        end_to_end_ms=last.click_age_ms,
+        cf_end_to_end_ms=last.cf_click_age_ms,
+        saved_ms=round(last.cf_click_age_ms - last.click_age_ms, 2),
+        stage_sum_ms=last.stage_sum_ms,
+        cf_stage_sum_ms=last.cf_stage_sum_ms,
+        modes=ceiling_mode_rows(),
+        intro_title=CLICK_INTRO_TITLE,
+        intro=CLICK_INTRO,
+    )
+
+
 @app.get(
     "/api/click",
-    response_model=ClickResponse | ScenarioClickResponse | JitterClickResponse,
+    response_model=ClickResponse
+    | ScenarioClickResponse
+    | JitterClickResponse
+    | CeilingClickResponse,
 )
 def get_click(
     level: int = Level, scenario: str = DEFAULT_ID
-) -> ClickResponse | ScenarioClickResponse | JitterClickResponse:
+) -> ClickResponse | ScenarioClickResponse | JitterClickResponse | CeilingClickResponse:
     """The trace. With no ``scenario`` (or ``gpu-bound``) this is the click
     exactly as before; ``?scenario=cpu-bound`` serves the failure trace, and
-    ``?scenario=jitter`` the click beside the margin study."""
+    ``?scenario=jitter`` the click beside the margin study, and
+    ``?scenario=refresh-ceiling`` the display-bound click."""
     if scenario == DEFAULT_ID:
         return leveled(click_response(), level)
     if scenario == SCENARIO_ID:
         return leveled(cpu_bound_response(), level)
     if scenario == JITTER_ID:
         return leveled(jitter_response(), level)
+    if scenario == CEILING_ID:
+        return leveled(ceiling_response(), level)
     raise HTTPException(
         status_code=404,
         detail=f"unknown scenario {scenario!r}; see /api/scenarios",

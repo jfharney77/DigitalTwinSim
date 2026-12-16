@@ -124,16 +124,38 @@ _LIGHT_LOAD_POINTS: tuple[tuple[float, float], ...] = (
 _CURVE = _LIGHT_LOAD_POINTS + CERTIFIED_POINTS
 
 
+def _interpolate(curve: tuple[tuple[float, float], ...], load_fraction: float) -> float:
+    x = max(0.0, load_fraction)
+    if x >= curve[-1][0]:
+        return curve[-1][1]
+    for (x0, y0), (x1, y1) in zip(curve, curve[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return curve[-1][1]
+
+
 def efficiency(load_fraction: float) -> float:
     """The supply's conversion efficiency at a DC load given as a fraction of
     its rating: straight lines between the points above. Pure arithmetic."""
-    x = max(0.0, load_fraction)
-    if x >= _CURVE[-1][0]:
-        return _CURVE[-1][1]
-    for (x0, y0), (x1, y1) in zip(_CURVE, _CURVE[1:]):
-        if x <= x1:
-            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-    return _CURVE[-1][1]
+    return _interpolate(_CURVE, load_fraction)
+
+
+# The other edge of the light-load band (TI-017). One Dell 500 W Platinum unit
+# (H500ES240-00, tested 2024-08-23 at 115 V) measured 87.09% at 5% load and
+# 89.74% at 10%: https://clearesult.com/80plus/sites/80plus/files/manufacturer-certificate/DELL_H500ES240-00_500W_SOCE%207515_Report.pdf
+# Nothing says it is a unit this tower ships, so it bounds the estimate and
+# does not replace it. From 20% up both edges are the certified minimums.
+_LIGHT_LOAD_HIGH_POINTS: tuple[tuple[float, float], ...] = (
+    (0.00, 0.70),
+    (0.05, 0.8709),
+    (0.10, 0.8974),
+)
+_CURVE_HIGH = _LIGHT_LOAD_HIGH_POINTS + CERTIFIED_POINTS
+
+
+def efficiency_high(load_fraction: float) -> float:
+    """``efficiency`` with the light-load span taken from the one test report."""
+    return _interpolate(_CURVE_HIGH, load_fraction)
 
 
 def peak_dc(cpu_peak_w: int, gpu_peak_w: int, rest_w: int = REST_ALLOWANCE_W) -> int:
@@ -173,6 +195,36 @@ def fit(psu_id: str, cpu_id: str, gpu_id: str) -> FitRow:
         fits=dc <= psu.rating_w,
         fitted=(psu_id, cpu_id, gpu_id) == (FITTED_PSU, FITTED_CPU, FITTED_GPU),
     )
+
+
+def wall_watts(psu_id: str, dc_w: float, *, high: bool = False) -> float | None:
+    """Unrounded wall draw of a supply at a DC load; ``None`` when the load is
+    above its rating, because that supply cannot run it."""
+    rating = PSUS[psu_id].rating_w
+    if dc_w > rating:
+        return None
+    if dc_w <= 0:
+        return 0.0
+    return dc_w / (efficiency_high if high else efficiency)(dc_w / rating)
+
+
+def annual_kwh(
+    psu: str, idle_dc: float, load_dc: float,
+    idle_hours: float, load_hours: float, days: float,
+) -> float | None:
+    """Wall energy over a year of like days: hours per day at the idle load
+    and at the working load. ``None`` when either load is above the rating."""
+    idle, load = wall_watts(psu, idle_dc), wall_watts(psu, load_dc)
+    if idle is None or load is None:
+        return None
+    return days * (idle_hours * idle + load_hours * load) / 1000
+
+
+def upgrade_room(psu: str, cpu: str) -> Gpu | None:
+    """The largest card in the list that ``fit()`` accepts on this supply with
+    this processor; ``None`` when none does. A power sum, nothing more."""
+    ok = [g for g in GPUS.values() if fit(psu, cpu, g.id).fits]
+    return max(ok, key=lambda g: g.board_w) if ok else None
 
 
 # The builds the trace page compares: every supply at least once, each with

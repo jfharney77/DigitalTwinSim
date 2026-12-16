@@ -24,6 +24,13 @@ with the sentence it came from, rather than as a
 the R7615's thermal restriction matrix was not read for this twin).
 ``verdict(build)`` returns the first rule a build breaks, or legal.
 
+The population rules (how many of the twelve sockets may be filled) are in
+``MEMORY_RULES``, from the ISM's "General memory module installation
+guidelines", read on 2026-12-12. The page lists sockets A1 to A12 for one
+processor and allows an odd count, so no count from one to twelve is refused;
+it warns that an unbalanced or odd build loses performance, and publishes no
+figure for the loss, so the twin gives such a build no bandwidth.
+
 Pure: imports only ``typing``.
 """
 
@@ -36,6 +43,9 @@ MEMORY_URL = "https://www.dell.com/support/manuals/en-us/poweredge-r7615/per7615
 GUIDELINES_URL = "https://www.dell.com/support/manuals/en-us/poweredge-r7615/per7615_ism_pub/system-memory-guidelines?guid=guid-37b807a1-d6df-46b8-8887-4708915795fe&lang=en-us"  # noqa: E501
 GPU_KIT_URL = "https://www.dell.com/support/manuals/en-us/poweredge-r7615/per7615_ism_pub/gpu-kit?guid=guid-3051b80e-7ce7-4c57-a701-3d2016c1cc64&lang=en-us"  # noqa: E501
 
+INSTALL_URL = "https://www.dell.com/support/manuals/en-us/poweredge-r7615/per7615_ism_pub/general-memory-module-installation-guidelines?guid=guid-10140f55-593e-4511-9407-9db99a1ea3ce&lang=en-us"  # noqa: E501
+
+INSTALL = "ISM, General memory module installation guidelines"
 MEMORY = "ISM, Memory specifications"
 GUIDELINES = "ISM, System memory guidelines"
 GPU_KIT = "ISM, GPU kit"
@@ -227,3 +237,51 @@ def run_mts(label_mts: int, cpu_max_mts: int = CPU_MAX_MTS) -> int:
 def peak_gbs(mts: int, channels: int = CHANNELS) -> float:
     """Peak DDR5 bandwidth: channels x MT/s x 8 bytes, in GB/s (10^9)."""
     return round(channels * mts * BYTES_PER_TRANSFER / 1000, 1)
+
+
+# --- Memory population ------------------------------------------------------
+
+MEMORY_RULES = (
+    Rule("any-count-to-twelve", "\"Odd amount of DIMMs per processor allowed.\"", INSTALL),
+    Rule("unbalanced-performance-loss",
+         "\"Unbalanced or odd memory configuration results in a performance loss and system may not identify "
+         "the memory modules being installed,\" \"so always populate memory channels identically with equal "
+         "DIMMs for best performance.\"", INSTALL),
+    Rule("four-recommended",
+         "\"Minimum recommended configuration is to populate four equal memory modules per processor.\"", INSTALL),
+    Rule("same-capacity", "\"Mixing different DIMM capacities is not supported.\"", INSTALL),
+)
+MEMORY_RULE_BY_ID = {r.id: r for r in MEMORY_RULES}
+SOCKETS = CHANNELS * DIMMS_PER_CHANNEL
+RECOMMENDED_MINIMUM = 4
+
+
+def allowed_counts() -> tuple[int, ...]:
+    """The DIMM counts the page allows with one processor: A1 to A12, odd
+    counts included. Allowed is not the same as balanced."""
+    return tuple(range(1, SOCKETS + 1))
+
+
+class Population(NamedTuple):
+    count: int
+    memory_gb: int
+    channels: int
+    allowed: bool
+    balanced: bool                # every channel filled with the same module
+    peak_bandwidth_gbs: float | None   # None: Dell publishes no figure for an unbalanced build
+    flag: str                     # id of the rule that warns about this count; "" when none does
+
+
+def evaluate_population(count: int, dimm_gb: int = 64, label_mts: int = 5600) -> Population:
+    """``count`` identical DIMMs, one to a channel."""
+    if dimm_gb not in DIMM_SIZES_GB:
+        raise KeyError(f"dimm_gb {dimm_gb}")
+    if not 0 <= count <= SOCKETS:
+        raise KeyError(f"count {count}")
+    allowed = count in allowed_counts()
+    balanced = count == SOCKETS
+    return Population(
+        count, count * dimm_gb, count, allowed, balanced,
+        peak_gbs(run_mts(label_mts), count) if balanced else None,
+        "" if balanced else "unbalanced-performance-loss",
+    )

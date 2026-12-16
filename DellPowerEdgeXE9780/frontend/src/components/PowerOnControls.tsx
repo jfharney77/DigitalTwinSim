@@ -8,6 +8,7 @@ export function PowerOnControls({
   onPause,
   onStep,
   onReset,
+  note,
 }: {
   speed: number;
   running: boolean;
@@ -18,6 +19,8 @@ export function PowerOnControls({
   onPause: () => void;
   onStep: () => void;
   onReset: () => void;
+  // Replaces the power-on explanation, for a failure scenario's trace.
+  note?: string;
 }) {
   return (
     <div className="an-panel">
@@ -50,10 +53,14 @@ export function PowerOnControls({
         {phaseLabel}
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
-        The power-on sequence is a fixed trace computed by the backend; Run
-        only plays it back. Step walks one event at a time — longer
-        real-world stages (waking the eight GPUs and training their
-        HBM) stay on screen longer.
+        {note ?? (
+          <>
+            The power-on sequence is a fixed trace computed by the backend; Run
+            only plays it back. Step walks one event at a time — longer
+            real-world stages (waking the eight GPUs and training their
+            HBM) stay on screen longer.
+          </>
+        )}
       </div>
     </div>
   );

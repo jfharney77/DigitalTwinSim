@@ -5,10 +5,12 @@ import {
   fetchConstants,
   fetchLink,
   fetchExplain,
+  fetchHdrWindow,
   fetchModelPresets,
   fetchScenarios,
   simulate,
 } from "./api";
+import { HdrWindowChart } from "./components/HdrWindowChart";
 import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LevelControl } from "./components/LevelControl";
@@ -28,6 +30,7 @@ import type {
   InputsResponse,
   Explain,
   GuidedScenario,
+  HdrWindow,
   Lifecycle,
   ModelPreset,
   PanelMap,
@@ -154,6 +157,11 @@ export function App() {
         setExplains(ex);
       })
       .catch((e) => setError(String(e)));
+  }, [level]);
+
+  const [hdrWindow, setHdrWindow] = useState<HdrWindow | null>(null);
+  useEffect(() => {
+    fetchHdrWindow().then(setHdrWindow).catch((e) => setError(String(e)));
   }, [level]);
 
   useEffect(() => {
@@ -605,6 +613,9 @@ export function App() {
                 onSelect={setRegionId}
               />
             )}
+            {isMiniled && hdrWindow && (
+              <HdrWindowChart data={hdrWindow} state={state} dimming={dimmingNow} />
+            )}
             {links[config.model] && <InputsStrip data={links[config.model]} />}
             <div className="btnrow playback-row">
               <button className="primary" onClick={() => setRunning(!running)}>
@@ -687,7 +698,8 @@ export function App() {
           <div className="mini footnote">
             What we don't model: panel aging and LED lumen depreciation,
             per-zone halo/blooming optics, pixel-level content (profiles
-            stand in for real frames), Auto Color Temp (it moves the white
+            stand in for real frames), how long an HDR peak can be held before heat
+            pulls it down, Auto Color Temp (it moves the white
             point, not the watts), the refresh rate's cost in the scaler, and
             disposal logistics beyond the PCF end-of-life figure. The ambient
             light sensor's lux-to-brightness law and its 2 s lag are

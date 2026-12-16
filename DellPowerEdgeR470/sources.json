@@ -34,12 +34,15 @@
   "label": "Dell: PowerEdge R470 Installation and Service Manual, thermal air restrictions (read through a summarising fetch)",
   "publisher": "dell.com",
   "howRead": "summarised",
-  "dateAccessed": "2026-12-10",
+  "dateAccessed": "2026-12-12",
   "supports": [
    "A3: CPU above 225 W not supported behind 8 or 16 E3.S and 8 x 2.5-inch; above 185 W behind 10 x 2.5-inch and 4 x 3.5-inch",
    "A4: above 185 W behind 8/16 E3.S and 8 x 2.5-inch; above 165 W behind 10 x 2.5-inch and 4 x 3.5-inch",
    "A3/A4: no RDIMM of 128 GB or more, no GPU or DPU, two PSUs in redundant mode, no peripheral card above 25 W",
-   "No specific restrictions at A2"
+   "No specific restrictions at A2",
+   "A3/A4: \"128G or greater capacity RDIMMs are not supported.\" \"GPU cards are not supported.\" \"DPU is not supported.\" \"Two PSUs are required in redundant mode.\"",
+   "A3/A4: 85 °C active optics or DAC required",
+   "A4: BOSS-N1 DC-MHS is not supported"
   ],
   "citedIn": [
    "backend/app/matrix.py"

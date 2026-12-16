@@ -66,6 +66,12 @@ export function UpsPanel({
   return (
     <div className="an-panel">
       <h2>UPS &amp; battery</h2>
+      {s?.feeds && (
+        <div className="mini">
+          The UPS backs PDU A only. The runtimes below are for PDU A&apos;s load
+          now; in an outage PDU B goes dead and its two-cord servers move here.
+        </div>
+      )}
       {s && !s.utilityOn && s.rackPowered && (
         <div className="mini rule-error">
           ■ ON BATTERY — utility is down

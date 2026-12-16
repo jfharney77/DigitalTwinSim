@@ -53,6 +53,22 @@ export function BootCounters({
           </div>
         </>
       )}
+      {state?.devicesUp != null && (
+        <>
+          <div className="stat">
+            <span>devices powered</span>
+            <span>{state.devicesPowered}</span>
+          </div>
+          <div className="stat">
+            <span>devices working</span>
+            <span>{state.devicesUp}</span>
+          </div>
+          <div className="stat">
+            <span>longest dark so far</span>
+            <span>{state.deviceDarkSeconds} s</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>fan speed</span>
         <span>{state ? `${state.fanPercent}%` : "0%"}</span>
@@ -62,7 +78,7 @@ export function BootCounters({
         <span>{state ? `${state.dataRateGbps} Gbps` : "0 Gbps"}</span>
       </div>
       <div className="stat">
-        <span>elapsed (typical)</span>
+        <span>{state?.devicesUp != null ? "since the reload" : "elapsed (typical)"}</span>
         <span>{state ? `t+${state.elapsedSeconds}s` : "t+0s"}</span>
       </div>
       <div className="mini" style={{ marginTop: 8 }}>

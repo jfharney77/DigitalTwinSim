@@ -99,6 +99,32 @@ Key invariants (enforced in `backend/tests/`):
 Tour: 8 beats, 228 s, signature step `acknowledged-means-kept`, pinned to the
 trace step where the save completes.
 
+## When it goes wrong: the controller does not start
+
+The save worked, but the preserved writes are in flash on the controller, not
+on the drives. `GET /api/write?scenario=<id>` (ids from `GET /api/scenarios`,
+404 otherwise; `#scenario=<id>` in the UI, with `&phase=` or `&step=`) follows
+the default trace through `dark` and then:
+
+| Scenario | Steps after `dark` | On drives | Lost |
+|---|---|---|---|
+| `card-replaced` | `deadcard → replace → import → check` | 14,336 | 20,480 |
+| `card-refitted` | `deadcard → restore → flush → consistent` | 34,816 | 0 |
+
+The scripts are in `backend/app/scenarios.py` and run through the same
+`engine._run`; the ledger closes on every step. The default response is
+unchanged. The consistency check makes parity agree with the data and recovers
+nothing.
+
+Sourced (Dell's guide, from the mirror named below): cache is transferred to
+flash and stays until the system is started; auto-import of foreign virtual
+drives is on by default on PERC 12 and later, including after a controller is
+replaced; a consistency check verifies and corrects parity. **Assumed:** the
+old card's flash cannot be moved to a replacement, and a card with only a
+connection fault keeps its image. The guide, as read, describes no warning or
+block on a new card about cache left on the old one, so none is drawn. All
+counts and durations are illustrative.
+
 ## Sourced, illustrative, unpublished
 
 **Sourced (Dell's guide unless noted; URLs in the anatomy `sources`):** front

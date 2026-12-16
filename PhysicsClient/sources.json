@@ -349,5 +349,32 @@
   "citedIn": [
    "backend/app/brandmap.py"
   ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Nusselt_number",
+  "label": null,
+  "publisher": "en.wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Dittus-Boelter (turbulent flow in smooth tubes): Nu scales with Re^0.8; laminar flat plate Re^0.5 — the basis of the dust budget exponent estimate"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000130867",
+  "label": null,
+  "publisher": "Dell",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "Overheating guidance: clean the air vents; lint and dust on the cooling fins; blocked vents restrict airflow"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
  }
 ]

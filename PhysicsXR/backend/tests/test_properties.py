@@ -150,16 +150,28 @@ def check_every_tick(scenario: Scenario) -> None:
             assert s.ac_power_w > s.dc_power_w, f"t={s.t}: no conversion loss"
 
             # The brownout arithmetic: constant power, so current = P / V.
-            assert s.input_v_pct >= C("brownout_deep_cutoff_pct") - 0.05, (
-                f"t={s.t}: running at {s.input_v_pct}% feed, below ride-through"
-            )
-            input_v = nominal_v * s.input_v_pct / 100.0
-            amps = s.ac_power_w / input_v
-            assert_close(
-                s.input_current_a, amps,
-                0.006 + 0.051 / input_v + amps * 0.051 / s.input_v_pct,
-                "input current vs wall power / feed voltage", at=s.t,
-            )
+            if cfg.feed == "ac":
+                assert s.input_v_pct >= C("brownout_deep_cutoff_pct") - 0.05, (
+                    f"t={s.t}: running at {s.input_v_pct}% feed, below ride-through"
+                )
+                input_v = nominal_v * s.input_v_pct / 100.0
+                amps = s.ac_power_w / input_v
+                assert_close(
+                    s.input_current_a, amps,
+                    0.006 + 0.051 / input_v + amps * 0.051 / s.input_v_pct,
+                    "input current vs wall power / feed voltage", at=s.t,
+                )
+            else:
+                # TI-042: battery watts are supply watts plus I^2 R.
+                assert_close(
+                    s.battery_voltage_v * s.input_current_a,
+                    s.ac_power_w + s.cable_loss_w,
+                    0.1 + 0.006 * s.battery_voltage_v + 0.001 * s.input_current_a,
+                    "battery watts vs supply watts + cable loss", at=s.t,
+                )
+                if s.powered_on:
+                    assert s.input_voltage_v >= C("dc_psu_min_v")
+                    assert s.battery_voltage_v > C("dc_disconnect_v")
 
             # Heat balance on the air. The exhaust rise is (DC minus what the
             # CPU and accelerator masses are storing) over mass flow times cp,
@@ -199,7 +211,8 @@ def check_every_tick(scenario: Scenario) -> None:
             assert s.fan_power_clean_w == s.fan_power_w, f"t={s.t}: dust watts with no dust"
         full_w = s.alive_fans * fan_pmax_w
         if s.fan_ceiling:
-            assert s.powered_on or s.dc_power_w == 0
+            # The tick a supply trips still records that tick's figures.
+            assert s.powered_on or was_on or s.dc_power_w == 0
             assert s.fan_power_w >= full_w * (FAN_CEILING_PCT / 100) ** 3 - 0.06, (
                 f"t={s.t}: fans flagged at the cap drawing {s.fan_power_w} W of {full_w} W"
             )

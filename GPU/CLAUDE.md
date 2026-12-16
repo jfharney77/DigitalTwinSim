@@ -47,6 +47,10 @@ GPU/scripts/   start_*.sh, stop_all.sh, prune_sessions.sh, demo_feed.py
 
 `models.py` uses a camelCase alias generator, but `cores_per_sm` would camelize to `coresPerSm` — it has an explicit `alias="coresPerSM"` to match the spec/TS. If you add a field whose camelCase is ambiguous (embedded numbers/acronyms), verify the JSON key matches `GPU/frontend/src/types.ts` by hand.
 
+## Operands on the host (TI-001)
+
+`Workload.operands = "host"` (matmul, one die, not thermal) adds an `upload` state after `idle` and a `download` state before `done`, and `Summary.host` (link cycles, the per-multiply share of B over `reuse_count`, the crossover N). Link figures live in `profiles.HOST_LINKS`, a table beside the profiles (not a `GpuProfile` field), so every resident answer keeps its bytes; only H100-SXM and RTX-4060-Laptop have entries and any other die answers 422. `GET /api/host-links` lists them; `#host-link` opens the lesson. Launch latency is not modelled.
+
 ## Oracle vs. spec — known discrepancies
 
 The oracle does **not** implement the spec literally. A refactor must reconcile these deliberately, not copy bugs forward blindly:

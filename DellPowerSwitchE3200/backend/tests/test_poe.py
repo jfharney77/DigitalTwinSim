@@ -265,7 +265,7 @@ def test_the_mix_is_what_the_planner_would_source():
 # --- the API ----------------------------------------------------------------
 
 def test_api():
-    assert [s["id"] for s in client.get("/api/scenarios").json()] == ["poe-plan"]
+    assert [s["id"] for s in client.get("/api/scenarios").json()] == ["poe-plan", "reload"]
     assert client.get("/api/boot?scenario=nope").status_code == 404
     step = client.get("/api/boot?scenario=poe-plan").json()["trace"][10]
     assert step["pdTotalW"] + step["cableTotalW"] == pytest.approx(650)

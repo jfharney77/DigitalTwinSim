@@ -17,3 +17,12 @@ CHARTS = [
 ]
 
 VIZ = Viz(charts=CHARTS, timeline=TimelineSpec())
+
+RELOAD_VIZ = Viz(
+    charts=[
+        ChartSpec(fields=["devicesUp"], unit="", labels=["devices working"]),
+        ChartSpec(fields=["powerWatts"], unit="W", labels=["switch power, PoE included"]),
+        ChartSpec(fields=["dataRateGbps"], unit="Gb/s", labels=["traffic forwarded"]),
+    ],
+    timeline=TimelineSpec(),
+)

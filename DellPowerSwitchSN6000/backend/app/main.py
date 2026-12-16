@@ -3,6 +3,8 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
@@ -18,7 +20,7 @@ from .models import (
     Scenario,
     UseCase,
 )
-from .scenarios import HEALTHY, SCENARIOS, TRACES
+from .scenarios import HEALTHY, PAUSE_STORM, SCENARIOS, TRACES, simulate_pause_storm
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -38,16 +40,24 @@ def get_anatomy(level: int = Level) -> FabricAnatomy:
 def get_fabric(
     level: int = Level,
     scenario: str = Query(HEALTHY, description="A scenario id from /api/scenarios"),
+    watchdog: Literal["on", "off"] = Query(
+        "on", description="pause-storm only: whether the PFC watchdog is enabled"
+    ),
 ) -> FabricResponse:
     """The fabric trace. Without ``?scenario=`` this is the healthy bring-up,
-    exactly as before; ``?scenario=gray-link`` is the failure trace."""
+    exactly as before; ``?scenario=gray-link`` and ``?scenario=pause-storm``
+    are the failure traces, and ``&watchdog=off`` ends the storm stopped."""
     produce = TRACES.get(scenario)
     if produce is None:
         raise HTTPException(
             status_code=404,
             detail=f"unknown scenario {scenario!r}; see /api/scenarios",
         )
-    return leveled(FabricResponse(trace=produce(), scenario=scenario, viz=VIZ), level)
+    if scenario == PAUSE_STORM and watchdog == "off":
+        trace = simulate_pause_storm(watchdog=False)
+    else:
+        trace = produce()
+    return leveled(FabricResponse(trace=trace, scenario=scenario, viz=VIZ), level)
 
 
 @app.get("/api/scenarios", response_model=list[Scenario])

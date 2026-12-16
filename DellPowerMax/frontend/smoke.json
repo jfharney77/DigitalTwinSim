@@ -254,6 +254,38 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#usecases/mission-critical-metro/preferred-site/bias",
+      "name": "metro-bias-site-lost",
+      "svg": true,
+      "visible": [
+        ".metro-drawing",
+        ".metro-hero-value",
+        ".metro-outcomes"
+      ],
+      "text": [
+        "No witness: bias decides",
+        "Stopped"
+      ],
+      "play": {
+        "click": "button:text-is('Witness')",
+        "watch": ".metro-service",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases/mission-critical-metro/preferred-site/witness",
+      "name": "metro-witness-site-lost",
+      "svg": true,
+      "visible": [
+        ".metro-drawing",
+        ".metro-counterfactual"
+      ],
+      "text": [
+        "Third site",
+        "Destroyed"
+      ]
     }
   ]
 }

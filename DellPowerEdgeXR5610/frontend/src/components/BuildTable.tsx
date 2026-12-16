@@ -1,4 +1,4 @@
-import type { BuildRow, PartLine } from "../types";
+import type { BuildRow, PartLine, SupplyRow } from "../types";
 
 const show = (v: number | null) => (v === null ? "no row" : `${v} °C`);
 
@@ -9,16 +9,41 @@ export function BuildTable({
   parts,
   altitudeCase,
   openQuestions,
+  supplyRows = [],
 }: {
   builds: BuildRow[];
   parts: PartLine[];
   altitudeCase: string[];
   openQuestions: string[];
+  supplyRows?: SupplyRow[];
 }) {
   if (builds.length === 0) return null;
   return (
     <div className="an-card uc-build xr-builds">
-      <h3>Four builds, two chassis</h3>
+      {supplyRows.length > 0 && (
+        <>
+          <h3>Two supplies or one, {supplyRows[0].chassis} accessed</h3>
+          <table className="xr-supplies">
+            <thead>
+              <tr>
+                <th scope="col">Build</th>
+                <th scope="col">Two supplies</th>
+                <th scope="col">One supply</th>
+              </tr>
+            </thead>
+            <tbody>
+              {supplyRows.map((r) => (
+                <tr key={r.buildId}>
+                  <th scope="row" className="uc-part">{r.name}</th>
+                  <td>{show(r.twoSuppliesC)}</td>
+                  <td>{show(r.oneSupplyC)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      <h3>{builds.length === 4 ? "Four" : "Five"} builds, two chassis</h3>
       <table>
         <thead>
           <tr>

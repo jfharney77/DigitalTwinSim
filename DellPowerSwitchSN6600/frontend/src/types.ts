@@ -71,7 +71,16 @@ export type BringUpPhase =
   | "nos"
   | "linktrain"
   | "traffic"
-  | "steady";
+  | "steady"
+  // The flow-lost scenario only.
+  | "flowlost"
+  | "heating"
+  | "warning"
+  | "shutdown"
+  | "restore"
+  | "reverify"
+  | "repower"
+  | "relink";
 
 export interface RackState {
   step: number;
@@ -93,6 +102,31 @@ export interface RackState {
   // Only on the starved-branch scenario's added step (switch 1 first).
   branchFlowLpm?: number[];
   branchRiseC?: number[];
+  // Only on the flow-lost scenario's added steps.
+  coolantTempC?: number;
+  secondsSinceFlowLost?: number | null;
+  heatStoredKj?: number;
+  flowVerified?: boolean;
+}
+
+export interface FlowLossResponse {
+  switchWatts: number;
+  copperKg: number;
+  copperCpJPerKgK: number;
+  defaultCoolantL: number;
+  defaultHeadroomK: number;
+  defaultSeconds: number;
+  startTempC: number;
+  limitTempC: number;
+  coolantOptionsL: number[];
+  headroomOptionsK: number[];
+  cases: { coolantL: number; headroomK: number; heatCapacityJPerK: number; seconds: number }[];
+  bands: { asicC: string; status: string; action: string }[];
+  intro: string;
+  airCooled: string;
+  protection: string;
+  provenance: string;
+  sources: SourceLink[];
 }
 
 export interface Scenario {

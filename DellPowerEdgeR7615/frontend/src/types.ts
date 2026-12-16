@@ -119,6 +119,48 @@ export interface AssembleResponse {
   intro: string;
 }
 
+export type PopulationPhase =
+  | "all-twelve"
+  | "dimm-errors"
+  | "mapped-out"
+  | "run-or-pull"
+  | "remove-failed"
+  | "restored";
+
+export interface PopulationState {
+  step: number;
+  phase: PopulationPhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  dimmsFitted: number;
+  channelsPopulated: number;
+  memoryGb: number;
+  dimmRunMts: number;
+  // null: an unbalanced build, for which Dell publishes no figure.
+  peakBandwidthGbs: number | null;
+  healthyRemoved: number;
+  failedDimm: string;
+  ruleText: string;
+  elapsedSeconds: number;
+  cycleCost: number;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  basis: string;
+  sources: SourceLink[];
+}
+
+export interface PopulationResponse {
+  scenario: ScenarioInfo;
+  trace: PopulationState[];
+  viz?: Viz | null;
+}
+
 export interface Option {
   id: string;
   label: string;

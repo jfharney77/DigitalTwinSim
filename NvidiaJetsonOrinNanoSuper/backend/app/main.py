@@ -11,7 +11,7 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, MODE_INTRO, MODE_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import MEMORY_TOTAL_GB, MODES, THROTTLE_TRIP_C
+from .engine import MEMORY_TOTAL_GB, THROTTLE_TRIP_C, mode_table, rate_roof
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
@@ -54,12 +54,13 @@ def get_powermode(
         PowerModeResponse(
             trace=produce(),
             viz=VIZ,
-            modes=MODES,
+            modes=mode_table(),
             memory_total_gb=MEMORY_TOTAL_GB,
             throttle_trip_c=THROTTLE_TRIP_C,
             intro_title=MODE_INTRO_TITLE,
             intro=MODE_INTRO,
             scenario=scenario,
+            rate_roof=rate_roof() if scenario == HEALTHY else None,
         ),
         level,
     )

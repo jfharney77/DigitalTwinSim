@@ -38,9 +38,11 @@
   "url": "https://www.ifixit.com/News/95078/lpcamm2-memory-is-finally-here",
   "label": "iFixit — LPCAMM2 memory is finally here (why LPDDR was soldered; how the module attaches)",
   "publisher": "ifixit.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "One LPCAMM2 module is 128 bits wide, dual-channel (TI-020)"
+  ],
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"

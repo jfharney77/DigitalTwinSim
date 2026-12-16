@@ -29,6 +29,7 @@ SSD it lives on, from the path data in the anatomy.
 from __future__ import annotations
 
 from .anatomy import ANATOMY
+from .encrypted_steps import encrypted_steps
 from .leveling import L
 from .models import LaptopConfig, RepairState
 from .models_catalog import DEFAULT_MODEL, PLUS_MODEL, config_by_id
@@ -618,6 +619,7 @@ def _steps() -> list[dict]:
             host_state="recovery", os_running=False, host_on=True,
             need="below-os", path="oob-kvm", kvm=True, user=2,
             duration=25, cost=5,
+            removes_update=True,
         ),
         dict(
             phase="reboot",
@@ -768,9 +770,19 @@ def _config_for(model: str, config: str | None) -> LaptopConfig | None:
     return card
 
 
-def _steps_for(card: LaptopConfig | None) -> list[dict]:
-    """The ten stretches as they run on one machine."""
+def _steps_for(
+    card: LaptopConfig | None, scenario: str | None = None
+) -> list[dict]:
+    """The stretches as they run on one machine."""
     steps = _steps()
+    if scenario is not None:
+        # The encrypted-drive story is told on the Pro 14 Premium only.
+        if card is not None:
+            raise KeyError(f"scenario {scenario!r} is for {DEFAULT_MODEL} only")
+        try:
+            return encrypted_steps(steps, scenario, SHIP_ROUND_TRIP_DAYS)
+        except KeyError:
+            raise KeyError(f"unknown scenario {scenario!r}") from None
     if card is None:
         return steps
     if not card.vpro:
@@ -800,17 +812,28 @@ def shipments(
             os_running=s["os_running"], on_ac=on_ac, network=network,
             vpro=vpro,
         )
-        if shipped == 0 and channel_for(s["need"], in_band, oob) is None:
+        # Reaching the machine is not enough for a step that has to open an
+        # encrypted drive with a key nobody holds.
+        keyless = s.get("needs_unlock") and s.get("key") == "none"
+        if shipped == 0 and (keyless or channel_for(s["need"], in_band, oob) is None):
             shipped = 1
         out.append(shipped)
     return out
 
 
-def simulate(model: str = DEFAULT_MODEL, config: str | None = None) -> list[RepairState]:
-    """The repair as pure data, with reachability computed at every step."""
+def simulate(
+    model: str = DEFAULT_MODEL,
+    config: str | None = None,
+    scenario: str | None = None,
+) -> list[RepairState]:
+    """The repair as pure data, with reachability computed at every step.
+
+    ``scenario`` is one of the encrypted-drive stories in
+    ``encrypted_steps.py``; ``None`` is the plain repair, which does not
+    model the drive's encryption."""
     card = _config_for(model, config)
     vpro = True if card is None else card.vpro
-    steps = _steps_for(card)
+    steps = _steps_for(card, scenario)
     shipped = shipments(**FLEET, vpro=vpro, steps=steps)
     without = shipments(**{**FLEET, "provisioned": False}, vpro=vpro, steps=steps)
     states: list[RepairState] = []
@@ -844,6 +867,8 @@ def simulate(model: str = DEFAULT_MODEL, config: str | None = None) -> list[Repa
                 elapsed_minutes=elapsed,
                 duration_minutes=s["duration"],
                 cycle_cost=s["cost"],
+                drive_locked=s.get("locked"),
+                recovery_key_source=s.get("key"),
             )
         )
     return states

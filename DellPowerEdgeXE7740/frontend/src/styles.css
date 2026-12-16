@@ -620,3 +620,14 @@ select:hover {
 .headroom-short {
   font-weight: 700;
 }
+
+/* --- Wiring view: which processor each slot is attached to --- */
+.wiring-counts,
+.wiring-pair {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.wiring-panel .mini {
+  margin: 0 0 8px;
+}

@@ -7,7 +7,7 @@ draw: 70 Wh divided by the hours. Built from
 `duet_claw_improvements/DCI-207`.
 
 Backend 8143, frontend 5316 (`scripts/dev.sh Dell14S`). Pages: the day
-(`#config=ds16260-322-oled-300`, `#phase=streaming`), `#compare`, `#anatomy`,
+(`#config=ds16260-322-oled-300`, `#phase=streaming`), `#compare`, `#compare/mix`, `#anatomy`,
 `#components`, `#usecases`, `#tour` (signature step `one-pack-six-wattages`).
 
 ## The six claims
@@ -22,6 +22,24 @@ All six footnotes name FHD, Intel Graphics, 150 nits, wireless on, April 2026.
 | 16S | productivity (MobileMark 30) | 14 | 5.00 | Core Ultra 5 322, 16 GB, 512 GB |
 | 16S | Netflix streaming | 26 | 2.69 | Core Ultra 7 355, 16 GB, 1 TB |
 | 16S | local video | 29 | 2.41 | Core Ultra 7 355, 16 GB, 1 TB |
+
+## A mix of work (TI-004)
+
+`#compare/mix`, `GET /api/mix`. Shares are shares of time and the pack is spent
+in watts, so a mix lasts `70 / sum(share_i * watts_i)` hours, which is never
+more than the average of the hours. Equal thirds is 24.4 h on the 14S (plain
+average 27) and 20.8 h on the 16S (plain average 23). "Dell's figures only"
+uses the claim hours and no estimate; "My screen" adds the estimated panel to
+each claim's remainder. The second question, "I need H hours", gives the
+productivity shares that reach H with the streaming to video split held. On the
+14S productivity is lighter than streaming, so that answer can be a minimum
+rather than a maximum. A mix draws on tests with different processors, memory
+and drives, so it describes no unit that shipped, and the panel's first line
+says so. The sliders compute in `frontend/src/mix.ts`, which mirrors
+`power.py`; `npm test` and `tests/test_mix.py` pin the same figures.
+
+The blog footnotes were read again on 2026-12-12: 150 nits, wireless on, FHD.
+None says whether a test ran from full to shutdown or kept a reserve.
 
 ## What the model can and cannot say
 

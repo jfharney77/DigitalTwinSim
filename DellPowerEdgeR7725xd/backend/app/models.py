@@ -29,6 +29,7 @@ RegionKind = Literal[
 ]
 
 Phase = Literal["idle", "client-burst", "saturate", "drive-fail", "rebuild", "steady"]
+IngestPhase = Literal["idle", "write-burst", "wire-full", "steady"]
 
 
 class Photo(CamelModel):
@@ -197,3 +198,55 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class IngestState(CamelModel):
+    """One step of the write trace, GB/s (decimal). ``wire_*`` is the network
+    the clients use; ``replica_net_*`` is the second network, when there is
+    one, and 0 when the copies share the first."""
+
+    step: int
+    phase: IngestPhase
+    label: str
+    description: str
+    active_regions: list[str]
+    failed_regions: list[str]
+    # What clients write to this node.
+    client_write_gbps: float
+    # Peers' copies this node receives (and, balanced, sends).
+    replica_gbps: float
+    wire_in_gbps: float
+    wire_out_gbps: float
+    replica_net_in_gbps: float
+    replica_net_out_gbps: float
+    wire_ceiling_gbps: float
+    # Bytes written to this node's drives: its own copy and its peers'.
+    drive_write_gbps: float
+    drive_write_ceiling_gbps: float
+    drive_write_percent: float
+    elapsed_seconds: int
+    cycle_cost: int = 1
+
+
+class WriteCeiling(CamelModel):
+    """One protection scheme's client write ceiling on a node."""
+
+    id: str
+    name: str
+    shared_gbps: float
+    separate_gbps: float
+
+
+class IngestResponse(CamelModel):
+    kind: Literal["ingest"] = "ingest"
+    trace: list[IngestState]
+    viz: Viz | None = None
+    intro_title: str
+    intro: str
+    copies: int
+    network: str
+    read_ceiling_gbps: float
+    write_ceiling_gbps: float
+    ceilings: list[WriteCeiling]
+    path_note: str
+    drive_note: str

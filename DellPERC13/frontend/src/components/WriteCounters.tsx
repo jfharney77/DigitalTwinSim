@@ -19,6 +19,10 @@ const PHASE_LABEL: Record<WritePhase, string> = {
   restore: "restoring",
   flush: "flushing preserved writes",
   consistent: "consistent",
+  deadcard: "controller does not start",
+  replace: "new card fitted",
+  import: "drives imported",
+  check: "consistency check",
 };
 
 const POLICY_LABEL: Record<CachePolicy, string> = {

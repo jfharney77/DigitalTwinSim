@@ -3,6 +3,8 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from fastapi import HTTPException, Query
+
 from twinkit.api import Level, make_app
 from twinkit.ask import mount_ask
 from twinkit.tour import TourResponse
@@ -11,8 +13,18 @@ from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, RackAnatomy, ThermalResponse, UseCase
+from .models import CatalogCategory, RackAnatomy, Scenario, ThermalResponse, UseCase
 from .pagecopy import PAGE_COPY
+from .scenarios import (
+    HEALTHY,
+    LEAK,
+    LEAK_PAGE_COPY,
+    LEAK_VIZ,
+    ORDERS,
+    POWER_FIRST,
+    SCENARIOS,
+    branch_leak,
+)
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -41,8 +53,29 @@ def get_anatomy(level: int = Level) -> RackAnatomy:
 
 
 @app.get("/api/thermal", response_model=ThermalResponse)
-def get_thermal(level: int = Level) -> ThermalResponse:
-    return leveled(ThermalResponse(trace=simulate(), viz=VIZ, page_copy=PAGE_COPY), level)
+def get_thermal(
+    level: int = Level,
+    scenario: str = Query(HEALTHY, description="A scenario id from /api/scenarios"),
+    order: str = Query(POWER_FIRST, description="branch-leak only: power-first or valve-first"),
+) -> ThermalResponse:
+    """The bring-up trace. ``?scenario=branch-leak`` is a leak under bay 3 at
+    full load, answered in one of two orders."""
+    if scenario not in (HEALTHY, LEAK):
+        raise HTTPException(404, f"unknown scenario {scenario!r}; see /api/scenarios")
+    if order not in ORDERS:
+        raise HTTPException(404, f"unknown order {order!r}; one of {', '.join(ORDERS)}")
+    if scenario == HEALTHY:
+        return leveled(ThermalResponse(trace=simulate(), viz=VIZ, page_copy=PAGE_COPY), level)
+    return leveled(
+        ThermalResponse(trace=branch_leak(order), viz=LEAK_VIZ, page_copy=LEAK_PAGE_COPY),
+        level,
+    )
+
+
+@app.get("/api/scenarios", response_model=list[Scenario])
+def get_scenarios(level: int = Level) -> list[Scenario]:
+    """The selectable traces, healthy first."""
+    return leveled_all(SCENARIOS, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

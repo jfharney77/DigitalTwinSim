@@ -53,5 +53,46 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.highendcompute.com.au/datasheets/poweredge-c6615-server-node.pdf",
+  "label": "Dell C6600 and C6615 Technical Guide Rev. A02, reseller-hosted mirror (fan modules are not hot swappable)",
+  "publisher": "highendcompute.com.au",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "fans: \"Hot swap redundant cooling NOTE: Fan modules are not hot swappable\"",
+   "supplies: \"Hot swap redundant power supplies - for redundant configs\""
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/3000241/Dell-Poweredge-C6600.html?page=53",
+  "label": "Dell C6600 Installation and Service Manual, ManualsLib mirror, page 53 (hot-swappable power supply)",
+  "publisher": "manualslib.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "supply: the section describes a \"hot-swappable PSU\"; disconnect that PSU's own cable, press the latch, slide it out"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.manualslib.com/manual/3000241/Dell-Poweredge-C6600.html?page=57",
+  "label": "Dell C6600 Installation and Service Manual, ManualsLib mirror, page 57 (power distribution board: system powered off)",
+  "publisher": "manualslib.com",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-12",
+  "supports": [
+   "power distribution board, power off first: \"Allow the power distribution board (PDB) to discharge after you power off the system.\"",
+   "power distribution board: remove the power supply and disconnect the board's cables; page 55 marks it a service technician replaceable part only"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
  }
 ]
