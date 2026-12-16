@@ -318,6 +318,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-343 | Where NvidiaJetsonOrinNanoSuper's tokens come from: a decode model of bytes over bandwidth plus work over each clock, fitted to NVIDIA's two published rates; the 25 W row raises the memory and GPU clocks by the same 1.50 times, so it writes about 41.3 tokens/s (1.50 times the 15 W row), not today's 39.2 (1.42), the processor's share is near zero, the gain splits about 65 % memory and 35 % GPU, and energy per token rises 11 %, not 17 % (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 500k tokens) | 2026-12-15 | [spec](DCI-343-jetson-decode-rate-from-bytes-and-clocks.md) |
 | DCI-344 | One dead SuperNIC on DellPowerEdgeXE9780, run degraded or swap the GPU tray: two GPUs' traffic through one port slows a job with a 25 % communication share by 20 % when nothing overlaps, so a restart on a spare pays off after about 2.5 hours and a tray swap without one after about 22.5, while a job that overlaps loses nothing until communication passes a third of the step (estimates) | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-344-xe9780-dead-supernic-run-degraded-or-swap-the-tray.md) |
 | DCI-345 | A fan-stops failure scenario for NvidiaJetsonOrinNanoSuper: the engine's no-fan resistance, which only a test reads, puts the 25 W row at 106.6 °C steady, so it crosses 99 °C about 4.7 minutes after the fan stops and must shed to about 21.8 W, under its budget and still too hot, while the 15 W row settles at 74.3 °C (estimates from the twin's constants) | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-345-jetson-fan-stops-in-the-25w-row.md) |
+| DCI-346 | Put the two ledgers on NvidiaIGX's BoardView: each frame wire and stop wire carries its stage's milliseconds (8, 3, 3, 14, 4, 14 on the way to the display; 30, 1, 1, 10 on the way to the machine), a running total waits at each OUT edge (46 ms and 42 ms), and a travel ruler beside the machine grows 2 mm per millisecond while the island waits out its window, reaching 60 mm when the window ends and 84 mm when torque is gone | Visual | P2 | Proposed | M | 2026-12-15 | [spec](DCI-346-igx-boardview-milliseconds-on-the-wires.md) |
+| DCI-347 | Alienware Pro Wireless Gaming Mouse as the real mouse at the start of NvidiaReflex's click: Dell's two battery figures (32 h at 4 kHz, 120 h at 1 kHz) fix a straight line in report rate, so almost all the power goes on reports (about 92 % at 1 kHz), 4 kHz buys 0.375 ms of average wait for 3.75 times the drain, 8 kHz would last about 16 hours, which fits Dell offering it wired only, and at Dell's 650 IPS and 26,000 DPI any rate under about 516 Hz overflows a 16-bit report (estimates) | New product | P2 | Proposed | L | 2026-12-15 | [spec](DCI-347-alienware-pro-wireless-mouse-what-4khz-costs.md) |
+| DCI-348 | Which optic will take a PhysicsFabric link down, read from its laser: under automatic power control a wearing laser draws more current and the light stays put, so a slow wear-out shows up years early in the bias and almost never in the margin (once its current is at the ceiling it takes about 2.2 times its whole life again to lose 1 dB of light), the optics that do fail are the ones whose temperature-corrected bias curve bends upward, which a 28-day curvature test catches in about 7 of 10 cases with a median of about 4 weeks' warning when the corrected reading is steady to 0.5 %, and both ends' readings tell a laser from a dirty connector (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 600k tokens) | 2026-12-15 | [spec](DCI-348-fabric-laser-bias-tells-which-optic-will-fail.md) |
+| DCI-349 | The line DellSecureConnectGateway holds only stays held if something crosses the firewall more often than the firewall forgets: with a 60-second keep-alive no common idle timeout ever cuts it, but at 300 s behind a 4-minute cloud NAT about 28 % of Dell's requests land on a dead line and wait up to about 93 s, at 900 s about 74 % wait up to about 11.5 minutes, and the heartbeat on the other connection does not help, because the firewall keeps state per connection (estimates) | Intelligence | P2 | Proposed | M | 2026-12-15 | [spec](DCI-349-scg-held-line-and-the-firewall-idle-timer.md) |
+| DCI-350 | Show DellCloudIQ's "connected, but no data" outage on PlatformView itself: a pile of waiting batches on the customer's side of the break, one notch per five-minute batch (1 at the refusal, 3 when ingest starves, 24 when the score goes stale, 30 at the repair), an age tag on each cloud block ("newest data 120 min old"), and the 31 batches crossing the link at backfill, all read from fields the trace already carries but only the counters show | Visual | P2 | Proposed | M | 2026-12-15 | [spec](DCI-350-cloudiq-platformview-backlog-pile-and-data-age.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -375,10 +380,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 345 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 350 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 131
-Approved and 70 Proposed (DCI-276 to DCI-345). Nothing is Suspended or
+Approved and 75 Proposed (DCI-276 to DCI-350). Nothing is Suspended or
 Declined.
 
 ## Next to build
@@ -690,6 +695,11 @@ built at once.
 - **DCI-343 (Proposed):** re-read how NVIDIA measured the 27.7 and 43.1 figures and Llama 3.2 3B's config, then write `decode.py` (constrained fit, envelope, Shapley split) and replace `token_rate`, updating the 23 "1.4 times" mentions.
 - **DCI-344 (Proposed):** confirm from NCCL's documentation how traffic leaves a GPU whose NIC is down and from Dell's XE9780 service manual what a SuperNIC replacement takes, then write `nicfault.py` with the 1.25 / 2.5 h / 22.5 h cases.
 - **DCI-345 (Proposed):** check the Jetson Linux guide's thermal section for what happens at 99 °C, then add `minutes_to_trip`, `hold_watts` and the five-step `fan-stops` scenario.
+- **DCI-346 (Proposed):** add `travel_mm_per_ms` to `FrameResponse`, write `NvidiaIGX/frontend/src/ledgerWires.ts` with Vitest cases pinned to tag sums 46 / 42 and ruler 0 / 60 / 64 / 84 mm (80 on the scenario), then the tags, totals and ruler in `BoardView` behind optional props.
+- **DCI-347 (Proposed):** re-read the dell.com page live and the user's guide (battery capacity, test conditions, report format), then move `avg_wait_ms` into `twinkit` and build `DellAlienwareProMouse` with runtimes 120 / 32 h exact and the rest labelled as derived.
+- **DCI-348 (Proposed):** read CMIS's lane monitors and a laser-reliability source for the end-of-life criterion, activation energy and `T0`, then write `twinkit/laserlife.py` with the two seeded simulations (348, 3480) as tests before any UI.
+- **DCI-349 (Proposed):** look for SCG's keep-alive and heartbeat intervals and confirm three vendors' idle timeouts, then write `heldline.py` with the dead-share table pinned and add the read-out on the `request` step.
+- **DCI-350 (Proposed):** serve `pointsPerInterval` on `PipelineResponse`, write `DellCloudIQ/frontend/src/backlogGlyphs.ts` with batches 1 / 1 / 3 / 24 / 30 / 0 pinned to the trace, then draw the pile and age tags in `PlatformView` behind an optional `state` prop.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -698,6 +708,38 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-15 20:00 ET slot, seventieth batch (DCI-346 to DCI-350).**
+  Started from the channel because the scheduled 8:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented, and no new message from John in the
+  channel's last 30 messages; DCI-276 to DCI-345 stay Proposed, and
+  DCI-106 is still first to build. New, all Proposed: DCI-346 (Visual,
+  NvidiaIGX `BoardView`; every figure is the twin's own ledgers and its
+  README's illustrative 2,000 mm/s), DCI-347 (New product, Alienware Pro
+  Wireless Gaming Mouse; dell.com US page read through a stored copy
+  retrieved 2026-11-27: $129.99 with Add to Cart, 4 kHz wireless and
+  8 kHz wired, "Up to 32hrs at 4KHz or 120hrs at 1KHz", "5-minute charge
+  for 6hrs of 1KHz gameplay", 1.50 W charging, 26,000 DPI, 650 IPS, under
+  60 g; the user's guide refused the fetch, so capacity is bounded from
+  the fast-charge figure and the 16-bit report width is an assumption),
+  DCI-348 (Intelligence, Deep reasoning, laser wear-out and localization
+  from both ends' diagnostics; both tables from seeded scratch
+  simulations, every laser constant an estimate, and the point that a
+  0.05 dB/day margin fall is about 60 times faster than gradual laser
+  wear), DCI-349 (Intelligence, the gateway's held MQTT line against a
+  firewall's idle timeout; idle-timeout defaults recalled, to confirm)
+  and DCI-350 (Visual, DellCloudIQ `PlatformView`; every figure from the
+  `connected-no-data` scenario's own constants). Considered and dropped:
+  a VxRail repair-delay item (close to DCI-285's resync stage), a second
+  visual for NvidiaOmniverse's `StageView` (it already lists the opinion
+  stack top to bottom), and building DellMDR from its `initial_spec.md`
+  (the repo's own spec). DellMDR and DellTelecomBlocks were the two twins
+  no item had mentioned; DellMDR has only its spec and DellTelecomBlocks
+  has no directory on either branch. None of the five duplicates an
+  existing item, `TWIN_IMPROVEMENTS.md`, the improvement specs or
+  `future_enhancements/`. 350 items: 53 Implemented, 91 In progress, 131
+  Approved, 75 Proposed.
 - **2026-12-15 16:00 ET slot, sixty-ninth batch (DCI-341 to DCI-345).**
   Started from the channel because the scheduled 4:45 PM run could not
   start. No new commits on either branch since the last slot
