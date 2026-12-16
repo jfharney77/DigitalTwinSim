@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-14
 
@@ -265,3 +265,7 @@ cross-checked between the closed form and a seeded simulation.
   for this spec with a frame-level model that reproduces the twin's 9 and
   38 late frames from its constants on `5f368ec`; lag and jitter are
   estimates.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

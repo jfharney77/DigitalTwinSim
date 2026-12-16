@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** S
 - **Added:** 2026-12-15
 
@@ -89,3 +89,7 @@ pages.
 - 2026-12-15: Proposed (catalog run, 08:00 ET slot). Lists compared on
   `add-ai-factory-twins` (`5f368ec`) by reading each page's
   `data-twin-start` attributes against the card spans and README rows.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

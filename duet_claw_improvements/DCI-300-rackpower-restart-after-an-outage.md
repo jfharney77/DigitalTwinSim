@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -177,3 +177,7 @@ one scenario and the sources pass.
   in `PhysicsRackPower/` at `5f368ec`. The k values and the 1.29 threshold
   are arithmetic on the twin's own constants; inrush figures are inputs to
   be read, not claims.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

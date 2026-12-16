@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -185,3 +185,7 @@ publishes nothing, the item ships with labelled estimates.
 - 2026-12-15: Proposed (catalog run, 20:00 ET slot). Table from a scratch
   calculation on the stated estimates; idle-timeout defaults are recalled
   vendor defaults to be confirmed in step 1, not read this run.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

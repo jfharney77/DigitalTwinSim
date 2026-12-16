@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence (**Deep reasoning**)
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-13
 
@@ -212,3 +212,7 @@ the table must be reproduced by two independent routes.
   read on `add-ai-factory-twins` `5f368ec`; the engine could not be run
   there because `twinkit.aisle` is missing; every figure from a scratch
   script, all estimates.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** S
 - **Added:** 2026-12-15
 
@@ -104,3 +104,7 @@ fixture tests.
 - 2026-12-15: Proposed (catalog run, 12:00 ET slot). Scan run over a
   worktree of `add-ai-factory-twins` (`5f368ec`); content hashes and
   preset ids read from the same tree.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -138,3 +138,7 @@ already has, a small payback module and a switch.
 - 2026-12-14: Proposed (catalog run, sixty-first batch). Today's figures
   from running the engine on `5f368ec`; rewrite figures are estimates as
   listed.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

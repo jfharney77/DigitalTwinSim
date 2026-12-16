@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -151,3 +151,7 @@ the main uncertainty.
 
 - 2026-12-15: Proposed (catalog run, 16:00 ET slot). Table computed in a
   scratch script from the formulas above; every input is an estimate.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

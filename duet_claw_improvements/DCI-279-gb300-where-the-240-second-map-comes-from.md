@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -177,3 +177,7 @@ only research is finding the drive model, which may not be published.
 - 2026-12-13: Proposed (12:00 ET slot). `engine.py`, `catalog.py` and
   `anatomy.py` read on `5f368ec`; phase clocks from running the
   unchanged engine.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

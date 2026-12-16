@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -141,3 +141,7 @@ with three sliders and a log-scale bar, one tour step and the reading.
   biometric requirements page read 2026-12-14 UTC (stored copy dated
   2026-10-28); `DellSafeID/README.md` and `engine.py` read on
   `add-ai-factory-twins` `5f368ec`. Tables from a scratch script.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

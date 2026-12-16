@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 600k tokens)
 - **Added:** 2026-12-15
 
@@ -252,3 +252,7 @@ closed form and its overlap limit, and checking every number twice
   with a scratch script (closed form by midpoint rule over ±6 σ, checked
   by a 200,000-draw Monte Carlo). Supply and spike parameters are
   estimates. Depends on DCI-332 for the Aurora's figures.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

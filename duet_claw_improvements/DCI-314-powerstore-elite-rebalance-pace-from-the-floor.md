@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -155,3 +155,7 @@ step 1 decides whether the README needs correcting.
 - 2026-12-14: Proposed (catalog run, sixty-third batch). Trace figures
   read from `engine.py` on `5f368ec`; the table computed from the closed
   form with estimated constants.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

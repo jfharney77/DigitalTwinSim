@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence (**Deep reasoning**)
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 600k tokens: deriving and checking the contention fixed point, an event-driven 802.11 simulator to validate it, a PHY-rate table and a sensitivity sweep)
 - **Added:** 2026-12-15
 
@@ -289,3 +289,7 @@ SNR thresholds and preamble lengths takes careful reading.
 - 2026-12-15: Proposed (catalog run, 12:00 ET slot). All tables computed
   in a scratch script from the equations above; every radio and
   protocol constant is an estimate pending step 1.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

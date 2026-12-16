@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -130,3 +130,7 @@ work (fitting four 23-character strings beside a sled lane) is most of it.
 - 2026-12-14: Proposed (catalog run, sixty-second batch). Addresses
   computed from the twin's own `pool_identities` and `factory_identities`
   on `5f368ec`.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

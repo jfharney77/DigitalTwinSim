@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -175,3 +175,7 @@ twenty-line simulator; the rest is an endpoint, a panel and a use case.
   the closed forms above for N = 320, M = 64, t = 2; zoning rule and
   terminology from `DellConnectrixDCX7/backend/app/engine.py` and
   `catalog.py` on `add-ai-factory-twins` (`5f368ec`).
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

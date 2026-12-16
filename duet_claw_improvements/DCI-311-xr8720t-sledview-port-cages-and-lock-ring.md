@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -155,3 +155,7 @@ where label space is tight. Fitting eight legible cages and a ring into a
 - 2026-12-14: Proposed (catalog run, sixty-third batch). Port counts and
   step fields read from the twin's `engine.py` and `anatomy.py` on
   `5f368ec`.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

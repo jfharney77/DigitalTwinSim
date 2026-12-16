@@ -3,7 +3,7 @@
 - **Category:** Intelligence
 - **Tag:** **Deep reasoning**
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 700k tokens)
 - **Added:** 2026-12-13
 
@@ -230,3 +230,7 @@ sensitivity sweep must show the reader which guess each answer leans on.
   (Tables 20 to 24, 29, 30) read on delltechnologies.com 2026-12-14 UTC;
   PhysicsXR `models.py` and `engine.py` read at `5a22ed8`. Tables from a
   scratch script; every constant except Dell's limits is an estimate.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

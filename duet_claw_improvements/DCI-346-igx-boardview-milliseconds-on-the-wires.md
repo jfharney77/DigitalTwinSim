@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -199,3 +199,7 @@ that proves the default drawing is unchanged, and the scenario path.
 - 2026-12-15: Proposed (catalog run, 20:00 ET slot). All figures are the
   twin's own ledgers and README constants on `add-ai-factory-twins` head
   `5f368ec`; the ruler values are those ledgers times the README's K.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

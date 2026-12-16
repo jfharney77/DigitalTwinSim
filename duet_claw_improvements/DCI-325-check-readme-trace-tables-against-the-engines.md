@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -125,3 +125,7 @@ turn up.
   with `git grep "## The trace"` on `add-ai-factory-twins` (`5f368ec`);
   the H710 and R6715 tables checked by hand against `simulate()` and
   found to match.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

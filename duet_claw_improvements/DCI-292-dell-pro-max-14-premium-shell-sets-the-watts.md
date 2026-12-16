@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-14
 
@@ -212,3 +212,7 @@ empty pages to a fetch.
 - 2026-12-14: Proposed (00:00 ET slot). Product confirmed on dell.com's US
   page (stored copy dated 2026-12-09, served 2026-12-14) and GPU ranges on
   nvidia.com's comparison page; no match for MA14250 on either branch.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

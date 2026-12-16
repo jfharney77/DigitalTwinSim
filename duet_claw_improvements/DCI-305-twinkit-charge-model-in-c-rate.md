@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -148,3 +148,7 @@ golden updates that must be explained one by one.
 - 2026-12-14: Proposed (catalog run, sixty-first batch). Table from the two
   twins' constants and `BATTERY_WH`, computed this run; Dell's figures as
   the Alienware twin cites them.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

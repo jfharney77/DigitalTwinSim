@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-13
 
@@ -139,3 +139,7 @@ The only care needed is the shared viewBox with the tour camera.
 - 2026-12-13: Proposed (16:00 ET slot). `PipelineView.tsx`, `types.ts`,
   `engine.py` and `models.py` read on `add-ai-factory-twins` `5f368ec`;
   every number from running the unchanged engine in a scratch copy.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

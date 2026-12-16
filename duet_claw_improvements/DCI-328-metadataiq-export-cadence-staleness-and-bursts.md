@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~300k to 500k tokens)
 - **Added:** 2026-12-15
 
@@ -240,3 +240,7 @@ roughly 300k to 500k tokens across design, verification and the tables.
   `add-ai-factory-twins` (`5f368ec`) and the labelled estimates; the
   fleet figures are a seeded Monte Carlo (200,000 samples, seed 7)
   checked against `D + nP/(n+1)` for independent phases.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -197,3 +197,7 @@ short because the citations already exist in DellPowerProtect.
   from running PhysicsDataDomain's unchanged engine on
   `add-ai-factory-twins` at `5f368ec`; behaviours from the Dell KB
   citations in `DellPowerProtect/backend/app/cleaning.py` (to re-read).
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

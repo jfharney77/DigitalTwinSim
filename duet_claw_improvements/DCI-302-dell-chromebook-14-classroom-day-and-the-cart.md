@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-14
 
@@ -184,3 +184,7 @@ be landed first.
   on dell.com's US page (stored copy of 2026-12-02); charge-mode figures as
   the Alienware twin cites them; tables from a scratch script with the
   estimates listed above.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

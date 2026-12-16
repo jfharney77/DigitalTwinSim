@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -179,3 +179,7 @@ on the existing compare view.
   forms above with PhysicsAIFactory's constants (`gpu_idle_fraction`
   0.12, `dvfs_exponent` 2.5, `clock_floor_fraction` 0.5, memory share 0.3,
   all estimates in the repo); restart time an estimate.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Other
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** S
 - **Added:** 2026-12-14
 
@@ -141,3 +141,7 @@ are a few page loads.
   found by searching `add-ai-factory-twins` (`5f368ec`) README and backend
   files; the AW3926QW's current price read from dell.com's US 4K monitor
   listing on 2026-12-14.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

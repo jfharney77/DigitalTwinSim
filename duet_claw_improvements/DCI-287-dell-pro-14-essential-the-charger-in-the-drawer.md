@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-13
 
@@ -174,3 +174,7 @@ the reading of the manual and charging articles.
   en-us) and Intel's 150U specification page read 2026-12-14 UTC; the
   owner's manual's specification page returned no content. Charge times
   from a scratch run of the engine's charging rules.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

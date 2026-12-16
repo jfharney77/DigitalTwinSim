@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-13
 
@@ -175,3 +175,7 @@ traces, a drawing change and the source work on Dell's pages.
   US search page (stored copy, $69.99); physical figures from a
   reseller-hosted Dell sheet, flagged to confirm; loss and temperature
   figures from a scratch script, all estimates.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

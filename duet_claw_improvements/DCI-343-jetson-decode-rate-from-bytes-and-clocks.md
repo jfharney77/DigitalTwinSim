@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence (**Deep reasoning**)
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~300k to 500k tokens)
 - **Added:** 2026-12-15
 
@@ -242,3 +242,7 @@ pinned by two points.
   tables and shares computed in a scratch script from the twin's own
   constants and mode table; the KV sizes use Llama 3.2 3B's published
   configuration as remembered and must be re-read (step 1).
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

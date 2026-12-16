@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-14
 
@@ -184,3 +184,7 @@ physics beyond the existing contact model.
   specification page (stored copy 2026-12-14) read for this spec.
   PhysicsClient's `on_lap` and contact model read on `add-ai-factory-twins`
   (`5f368ec`). First-pass factors other than 0.70 are estimates.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

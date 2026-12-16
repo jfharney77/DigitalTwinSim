@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-15
 
@@ -190,3 +190,7 @@ the picker.
   manual table of contents through a copy dated 2026-10-16; Intel's
   240H page through a copy retrieved 2026-12-15 06:19 UTC. The coverage
   and drain tables are scratch arithmetic on stated assumptions.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

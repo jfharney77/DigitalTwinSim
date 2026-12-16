@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-14
 
@@ -149,3 +149,7 @@ which keeps the golden trace untouched.
   `CoolingCounters.tsx`, `models.py` and `matrix.py` on
   `add-ai-factory-twins` (`5f368ec`); the verdict cells quoted above were
   read from `matrix.py`'s Table 37 rows.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

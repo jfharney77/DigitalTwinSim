@@ -2,7 +2,7 @@
 
 - **Category:** Visual
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -162,3 +162,7 @@ check across the reading levels (1 h). No engine work.
   five survivors, 12 per survivor after the rebuild). Files read on
   `add-ai-factory-twins` (`5f368ec`): `ClusterView.tsx`, `engine.py`,
   `models.py`.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

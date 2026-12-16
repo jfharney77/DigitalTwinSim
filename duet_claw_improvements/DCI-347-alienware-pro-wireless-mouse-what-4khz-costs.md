@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-15
 
@@ -220,3 +220,7 @@ is small.
   user's guide on dl.dell.com refused the fetch. Runtime, capacity and
   report-width figures are scratch arithmetic on Dell's figures and the
   stated assumptions.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

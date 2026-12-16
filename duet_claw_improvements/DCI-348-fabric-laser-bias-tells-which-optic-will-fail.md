@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** XL, **Deep reasoning** (~400k to 600k tokens)
 - **Added:** 2026-12-15
 
@@ -387,3 +387,7 @@ trends so no verdict contradicts the physics in section 2.
   tables from seeded scratch simulations (seeds 348 and 3480) on the
   estimates stated above; no standard or paper was read this run, so
   every laser constant is an estimate to be replaced in step 1.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

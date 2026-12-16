@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-15
 
@@ -177,3 +177,7 @@ here; the time goes to the twin's pages and to reading the user guide.
 - 2026-12-15: Proposed (catalog run, 12:00 ET slot). dell.com page read
   through a stored copy dated 2026-12-11; timing figures computed in a
   scratch script from the CVT-RB v2 rule and the port ceilings above.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

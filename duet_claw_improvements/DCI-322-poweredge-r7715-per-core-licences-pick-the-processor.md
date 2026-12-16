@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-15
 
@@ -170,3 +170,7 @@ and use-case content. No heavy reasoning; the model is two lines.
   Installation and Service Manual's configurations page; the crossover
   table from a cube-root clock estimate with $20,000 hardware over four
   years and 60 W uncore, all estimates.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

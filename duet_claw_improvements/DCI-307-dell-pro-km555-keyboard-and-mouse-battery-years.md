@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** L
 - **Added:** 2026-12-14
 
@@ -151,3 +151,7 @@ tour and anatomy are most of the time.
 - 2026-12-14: Proposed (catalog run, sixty-second batch). Product facts
   from dell.com's US page (stored copy of 2026-10-05); model figures are
   estimates computed for this spec.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.

@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Proposed
+- **Status:** Approved
 - **Effort:** M
 - **Added:** 2026-12-15
 
@@ -132,3 +132,7 @@ ratios are exact; the sourcing in step 1 is the only open part.
   `MEMORY_SPEED_MTPS`, `SOLDERED_PEER_MTPS` and DellXPS14's 7467 MT/s on
   `add-ai-factory-twins` (`5f368ec`); bandwidths assume a 128-bit bus and
   the paging rate is an estimate.
+- 2026-12-15: Approved by John. He wrote "approve all DCI that has not
+  been implemented yet" in the channel at 02:27 UTC on 2026-12-16 (21:27 ET
+  on 2026-12-15), covering every item then marked Proposed; priority
+  unchanged.
