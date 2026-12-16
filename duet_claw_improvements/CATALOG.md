@@ -343,6 +343,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-368 | The odds behind DellPowerEdgeT160's scripted year: faults at any hour of the week make a next-business-day part 49 h on average (93 % wait longer than the twin's 23 h), the mirrored build expects 0.85 h of outage a year yet has a 7.5 % chance of a day-long outage over five years (4.0 % with a shelf spare, 0 with four-hour service), and the mirror's real risk is an unreadable sector during the rebuild (27 % for a 4 TB desktop-class drive by spec) rather than a second failure (about 1 in 10,000) (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-368-t160-outage-odds-by-service-level.md) |
 | DCI-369 | What DellPowerEdgeT160's supplies lose below 20 % load: a fixed + I²R loss curve fitted to Dell's three published points gives 86.3 % for the 500 W Platinum at the twin's 60 W idle (the engine holds 90 %), so the larger supply saves about 39 kWh a year, not 59, and standby draws about 15 W at the wall, not 7 (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-369-t160-psu-losses-below-20-percent.md) |
 | DCI-370 | Draw what the index cannot see on DellPowerScaleMetadataIQ's IndexPathView: a wedge per cluster filling at its own change rate as the index ages (140, 224 and 56 thousand unseen changes on Amsterdam, Austin and Singapore when the answer comes 28 minutes after its snapshot), an age clock on the index, and the 310-minute first build as a bar Singapore sets | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-370-metadataiq-indexpathview-what-the-index-cannot-see.md) |
+| DCI-371 | Draw the six seams on DellPowerProtectOne's PlatformView: a stitch between the two regions each seam joins, closed with a knot on the PowerProtect One map and open with a hand-off mark on the two-product map, so 6 open stitches by the steady step match cfHandoffs | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-371-powerprotect-one-platformview-seam-stitches.md) |
+| DCI-372 | Dell Pro 5 Wireless ANC Headset (WL527) twin: a replaceable 750 mAh pack for up to 95 h (7.9 mA against the WL5024's 9.6), and a call-heavy week fades it to 80 % in about 4.6 years, more from age than charging (estimates) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-372-dell-pro-5-wireless-anc-headset-wl527-the-pack-is-a-part.md) |
+| DCI-373 | Spread DellPowerProtectOne's weekly fulls across the nights: all on one night is 8.5 h on 16 streams, even bytes still leave 3.1 to 5.9 h nights because one 2.76 TB share runs on one stream, and splitting big jobs brings every night to 2.4 to 2.7 h, a floor set by the largest database (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-373-powerprotect-one-weekly-fulls-scheduler.md) |
+| DCI-374 | Hold the rack or run the survivors in DellPowerEdgeXE9712: holding 72 GPUs through the 92-minute branch repair idles 110.6 GPU-h, and a 64-GPU job on 17 trays wins whenever moving back takes under about 82 minutes (80 GPU-h saved at 15 min) (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-374-xe9712-hold-the-rack-or-run-the-survivors.md) |
+| DCI-375 | A time-remaining figure that holds still in DellXPS14: charge over the draw right now drops from 9.9 to 1.4 h on a compile and climbs to 17.8 h on video, a 30-minute average reads 11.3, 10.1, 7.4 and 10.2 h, so show both and say which answers what (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-375-xps14-time-remaining-that-holds-still.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -400,10 +405,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 370 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 375 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 206
-Approved and 20 Proposed (DCI-351 to DCI-370, waiting on John). Nothing is
+Approved and 25 Proposed (DCI-351 to DCI-375, waiting on John). Nothing is
 Suspended or Declined.
 
 ## Next to build
@@ -741,6 +746,11 @@ built at once.
 - **DCI-368 (Proposed, needs John's approval):** source the drive, supply and board rates and Dell's next-business-day request terms, then write `DellPowerEdgeT160/backend/app/odds.py` pinning 49.2 h mean wait, 93 %, 0.85 h/yr, 7.5 % / 4.0 % / 0 five-year odds and the URE table, with a seeded Monte Carlo check in `tools/`.
 - **DCI-369 (Proposed, needs John's approval):** write `twinkit/psuloss.py` (non-negative three-point fit) with tests pinning both coefficient sets and 734 / 695 kWh, then switch the T160's below-20 % efficiency to it behind `loss_model`, keeping "hold" byte-identical.
 - **DCI-370 (Proposed, needs John's approval):** add `changes_not_in_index_by_cluster_k` to MetadataIQ's `IndexState` (sums to the fleet counter), then `blindWedges.ts` and the wedges, age dial and first-build bars in `IndexPathView` behind an optional prop.
+- **DCI-371 (Proposed, needs John's approval):** add `regions` to PowerProtect One's `Seam` (both anatomies tested), then `seamStitches.ts` with Vitest cases (0, 1, 3, 6 stitches at steps 1, 2, 7, 11; throws when the count differs from `cfHandoffs`) and the stitch layer in `PlatformView` behind an optional prop, closed on the left pane and open on the right.
+- **DCI-372 (Proposed, needs John's approval):** re-read the WL527 page live and look for its datasheet (talk time, ANC-on hours, replacement pack), then `new_twin.py DellProHeadsetLine --template DellProPlusEarbuds` with `pack.py` pinning 6.7 / 7.9 / 6.5 / 9.6 mA, 0.66 Ah a week and about 4.6 / 3.8 years to 80 % under the labelled assumptions.
+- **DCI-373 (Proposed, needs John's approval):** source Data Domain stream limits and how Data Manager splits large NAS and database jobs, then `DellPowerProtectOne/backend/app/week.py` pinning 63.8 TB, 8.55 h, the 5.89 h and 2.65 h floors (seed 371) with an exact checker in `tools/`, then the Week panel.
+- **DCI-374 (Proposed, needs John's approval):** write `DellPowerEdgeXE9712/backend/app/hold.py` with tests pinning 110.6 / 30.3 / 80.3 GPU-h at a 15-minute restart and the 81.9-minute break-even, then `/api/hold` and the panel on the repair steps, trace hash unchanged.
+- **DCI-375 (Proposed, needs John's approval):** write `DellXPS14/backend/app/estimate.py` with tests pinning the τ = 0 / 5 / 30 / 60 min columns, then the additive `hours_remaining_typical` field and the side-by-side counters.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -748,6 +758,38 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+
+- **2026-12-16 16:00 ET slot, seventy-fifth batch (DCI-371 to DCI-375).**
+  Started from the channel because the scheduled 4:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. John's only message in the channel's
+  last 30 is his approval of all unbuilt items (applied in `8245d8f`); it
+  came before DCI-351 existed, so DCI-351 to DCI-375 stay Proposed. DCI-106
+  is still first to build. New, all Proposed: DCI-371 (Visual,
+  DellPowerProtectOne `PlatformView`; seams, phases and region ids read
+  from `engine.py` and `anatomy.py`, region pairs proposed here), DCI-372
+  (New product, Dell Pro 5 Wireless ANC Headset WL527, dell.com US
+  accessories listing read live 2026-12-16: $209.99, New, Add to Cart;
+  Dell's US audio headset buying guide read the same day: 750 mAh, up to
+  95 hours, replaceable, Bluetooth 6.0, with the WL327 at 500 mAh / 75 h
+  and the WL727 at 750 mAh / 115 h coming February 2027; call cost and
+  fade are labelled estimates), DCI-373 (Intelligence, Deep reasoning,
+  DellPowerProtectOne weekly fulls scheduler; every figure from a scratch
+  prototype, seed 371, on an illustrative estate), DCI-374 (Intelligence,
+  DellPowerEdgeXE9712 hold or run the survivors; repair time from the
+  engine's `_REPAIR_DELAY_S`) and DCI-375 (Intelligence, DellXPS14
+  averaged time remaining; computed from the twin's step table).
+  Considered and dropped: a dew-point item for the liquid-cooled racks
+  (PhysicsCDU already holds a dew-point floor), DellTelecomBlocks (only a
+  spec on the branch, nothing built to improve), and the Dell Slim
+  Soundbar SB521A (only older pages turned up, so it could not be
+  confirmed as current). DCI-374
+  differs from `TWIN_IMPROVEMENTS.md`'s XE9712 "domain-partition scenario"
+  (a 2 × 36 fuse); it prices the hold and adds no trace. None of the five
+  duplicates an existing item, `TWIN_IMPROVEMENTS.md`, the improvement
+  specs or the repo's specs.
 
 
 - **2026-12-16 12:00 ET slot, seventy-fourth batch (DCI-366 to DCI-370).**
