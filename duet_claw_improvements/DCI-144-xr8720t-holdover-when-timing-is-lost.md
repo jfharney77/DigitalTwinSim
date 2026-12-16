@@ -2,7 +2,7 @@
 
 - **Category:** Intelligence
 - **Priority:** P2
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** M
 - **Added:** 2026-12-09
 
@@ -141,3 +141,4 @@ engine, two counters. The care is in sourcing B and labelling estimates.
 - 2026-12-09: Approved. John wrote "ok i approve all 100 of those new items"
   in the channel at 21:46 UTC, answering the list of the 100 items then
   marked Proposed; priority unchanged.
+- 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing holdover.py and scenarios.py. Next step: commit the missing files, then check what is left against the acceptance criteria.

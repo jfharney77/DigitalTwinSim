@@ -2,7 +2,7 @@
 
 - **Category:** New product
 - **Priority:** P1
-- **Status:** Approved
+- **Status:** In progress
 - **Effort:** L
 - **Added:** 2026-12-08
 
@@ -201,3 +201,4 @@ transcription.
   read in full; Table 49's columns are marked to re-read from the PDF.
 - 2026-12-08: Approved. John wrote "Approve DCI-106, 107 108 109 110" in
   the channel at 23:31 UTC; moved to P1 at the top of the build list.
+- 2026-12-12 00:00 ET check: **In progress** after John's `15ddf9c5` on `add-ai-factory-twins`. Partly built: the commit edits the code this item changes, but it adds no files; still missing xr7620_rules.py. Next step: commit the missing files, then check what is left against the acceptance criteria.

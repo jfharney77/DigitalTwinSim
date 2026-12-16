@@ -100,3 +100,4 @@ implementation and review.
 - 2026-12-04: Proposed. Rebuilt from a scheduled run that could not save its
   files.
 - 2026-12-06 00:00 ET check: **In progress** after John's `8a5be8a` on `add-ai-factory-twins`. Partly built: `PhysicsME5/backend/app/durability.py` and `MODEL.md` exist; still missing the shared `twinkit/durability.py`, the PowerScale protection explorer and cross-node erasure coding. Next step: lift ME5's `durability.py` into `twinkit/durability.py` with its tests, then build the PowerScale explorer on it.
+- 2026-12-12 00:00 ET check: still **In progress**. John's `15ddf9c5` touches it but adds no files; still missing twinkit/durability.py, PowerScale app/protection.py and ProtectionPage.tsx. Next step: commit those files, then finish the rest.

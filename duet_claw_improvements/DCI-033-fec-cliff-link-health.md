@@ -296,3 +296,4 @@ which is where the tokens go.
 - 2026-12-04: Proposed. PAM4 and RS(544,514) chain, histogram and crossing
   margins computed while writing the spec.
 - 2026-12-06 00:00 ET check: **In progress** after John's `8a5be8a` on `add-ai-factory-twins`. Built in PhysicsFabric only (`PhysicsFabric/backend/app/linkphy.py`, `MODEL.md`); the acceptance criterion that `DellPowerSwitchSN6000`'s symbol-error counts come from margins is not met, and the model is not in `twinkit`. Next step: move `linkphy.py` into `twinkit`, then drive the SN6000 trace's counts from margins with its hero number re-checked.
+- 2026-12-12 00:00 ET check: still **In progress**. John's `15ddf9c5` touches it but adds no files; still missing twinkit/linkphy.py (the app copy was deleted) and docs/spec_linkphy.md. Next step: commit those files, then finish the rest.
