@@ -338,6 +338,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-363 | When DellPERC13's supercapacitor stops covering the save: a cell ageing model (capacitance fade and resistance growth whose pace doubles about every 6.8 °C and every 0.2 V) turns the twin's flat 70 % into a date, and charging only as high as the save needs keeps write-back on for about 15 years at a 40 °C pack, against 6.8 years charged to full voltage and 8.7 at the best fixed voltage, 2.45 V a cell (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-363-perc13-supercap-ageing-and-charge-voltage-policy.md) |
 | DCI-364 | Draw each pin's current on NvidiaGeForceRTX5090's CardView: six bars against the 9.2 A rating (7.82 A each when the contacts are even; 19.85 A on two and 1.80 A on four when they are not), each wire tinted by its I² heat (6.4 times the even share on the two hot wires, 2.2 times in total), and the card's one 46.92 A reading beside them, the same in both cases | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-364-rtx5090-cardview-pin-amps-and-wire-heat.md) |
 | DCI-365 | An exact-packing check for DellPowerEdgeR570: a pattern search shows first-fit decreasing is already optimal in all 36 scenarios (the inference fleet on 800 W needs 6 servers where the volume bound says 4, because one 380 W service fills each 650 W budget), so pin it as a test oracle and show the volume bound beside the count | Other | P2 | Proposed | S | 2026-12-16 | [spec](DCI-365-r570-exact-packing-oracle.md) |
+| DCI-366 | Draw the twelve memory channels as lanes on DellPowerEdgeR6715's ServerView: each lane as wide as its share of the bus (41.6 GB/s at 5,200 MT/s, 32.0 at 4,000), the one doubled channel that narrows all twelve ringed as the cause, and a sweep-time bar for reading every byte once (1.54 s at twelve 64 GB DIMMs, 4.0 s at sixteen, twenty or twenty-four, 3.08 s from twelve 128 GB modules) | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-366-r6715-serverview-channel-lanes-and-sweep-time.md) |
+| DCI-367 | Dell Pro 7 Rechargeable Compact Keyboard and Mouse (KM746) twin: a keyboard on a supercapacitor, where Dell's "3 months" and "five seconds for a full day" fix about 0.2 Wh (about 223 F at 2.7 V), five seconds at 2 A add 1.3 days from the cut-off but nothing from an empty cell (about 112 s just to reach the cut-off), and the cell's own leakage takes about a sixth of the run time (estimates) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-367-dell-pro-7-km746-supercapacitor-keyboard-and-mouse.md) |
+| DCI-368 | The odds behind DellPowerEdgeT160's scripted year: faults at any hour of the week make a next-business-day part 49 h on average (93 % wait longer than the twin's 23 h), the mirrored build expects 0.85 h of outage a year yet has a 7.5 % chance of a day-long outage over five years (4.0 % with a shelf spare, 0 with four-hour service), and the mirror's real risk is an unreadable sector during the rebuild (27 % for a 4 TB desktop-class drive by spec) rather than a second failure (about 1 in 10,000) (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-368-t160-outage-odds-by-service-level.md) |
+| DCI-369 | What DellPowerEdgeT160's supplies lose below 20 % load: a fixed + I²R loss curve fitted to Dell's three published points gives 86.3 % for the 500 W Platinum at the twin's 60 W idle (the engine holds 90 %), so the larger supply saves about 39 kWh a year, not 59, and standby draws about 15 W at the wall, not 7 (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-369-t160-psu-losses-below-20-percent.md) |
+| DCI-370 | Draw what the index cannot see on DellPowerScaleMetadataIQ's IndexPathView: a wedge per cluster filling at its own change rate as the index ages (140, 224 and 56 thousand unseen changes on Amsterdam, Austin and Singapore when the answer comes 28 minutes after its snapshot), an age clock on the index, and the 310-minute first build as a bar Singapore sets | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-370-metadataiq-indexpathview-what-the-index-cannot-see.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -395,10 +400,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 365 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 370 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 206
-Approved and 15 Proposed (DCI-351 to DCI-365, waiting on John). Nothing is
+Approved and 20 Proposed (DCI-351 to DCI-370, waiting on John). Nothing is
 Suspended or Declined.
 
 ## Next to build
@@ -731,6 +736,11 @@ built at once.
 - **DCI-363 (Proposed, needs John's approval):** look for the H975i pack's cells, voltage and learn cycle and a real 2.7 V EDLC life curve, write `DellPERC13/docs/spec_pack_ageing.md` and an independent `tools/pack_tables.py`, then `pack.py` pinning 787 / 649 / 522 / 406 J, 2.13 V and the 40 °C row (6.8 / 8.5 / 7.6 / 15.4 years) with the golden trace unchanged.
 - **DCI-364 (Proposed, needs John's approval):** write `NvidiaGeForceRTX5090/frontend/src/pinGlyphs.ts` with Vitest cases (7.82 × 6; 19.85, 19.85, 1.80 × 4; tint 6.44; reading 46.92 A in both), then `PinCurrentPanel` and the wire tint in `CardView` behind an optional prop.
 - **DCI-365 (Proposed, needs John's approval):** add `tests/exact_packing.py` and `test_packing_optimal.py` to DellPowerEdgeR570 (FFD equals the optimum on all 36 scenarios; the 6, 6, 5, 4, 3, 2, 2, 2 counterexample gives 4 against 3), then the additive `volume_bound` on `Outcome`.
+- **DCI-366 (Proposed, needs John's approval):** expose the channel-to-slot map in the R6715 anatomy, then write `DellPowerEdgeR6715/frontend/src/channelLanes.ts` with Vitest cases (lanes 41.6 / 32.0 GB/s, one ring on the thirteenth DIMM, sweep 1.54 / 2.17 / 4.00 / 3.08 s) and draw the lanes and sweep bar in `ServerView` behind an optional prop.
+- **DCI-367 (Proposed, needs John's approval):** re-read the KM746 page live and look for its User's Guide (capacitance, voltage, charge current), then `new_twin.py DellProKM746 --template DellProPlusEarbuds` with `cell.py` pinning 223 F, 700 J, 108 / 90 days, 5.1 / 10.2 / 15.5 J and 112 s.
+- **DCI-368 (Proposed, needs John's approval):** source the drive, supply and board rates and Dell's next-business-day request terms, then write `DellPowerEdgeT160/backend/app/odds.py` pinning 49.2 h mean wait, 93 %, 0.85 h/yr, 7.5 % / 4.0 % / 0 five-year odds and the URE table, with a seeded Monte Carlo check in `tools/`.
+- **DCI-369 (Proposed, needs John's approval):** write `twinkit/psuloss.py` (non-negative three-point fit) with tests pinning both coefficient sets and 734 / 695 kWh, then switch the T160's below-20 % efficiency to it behind `loss_model`, keeping "hold" byte-identical.
+- **DCI-370 (Proposed, needs John's approval):** add `changes_not_in_index_by_cluster_k` to MetadataIQ's `IndexState` (sums to the fleet counter), then `blindWedges.ts` and the wedges, age dial and first-build bars in `IndexPathView` behind an optional prop.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -738,6 +748,40 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+
+- **2026-12-16 12:00 ET slot, seventy-fourth batch (DCI-366 to DCI-370).**
+  Started from the channel because the scheduled 12:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. John's only message in the channel's
+  last 30 is his approval of all unbuilt items (applied in `8245d8f`); it
+  came before DCI-351 existed, so DCI-351 to DCI-370 stay Proposed. DCI-106
+  is still first to build. New, all Proposed: DCI-366 (Visual,
+  DellPowerEdgeR6715 `ServerView`; the twin's engine run here with the
+  repo's `twinkit`, lane widths and sweep times computed from its output),
+  DCI-367 (New product, Dell Pro 7 Rechargeable Compact Keyboard and Mouse
+  KM746, dell.com US page read through a stored copy retrieved 2026-11-07:
+  $89.99 with Add to Cart, "Supercapacitor Rechargeable", keyboard 3
+  months, mouse 1.5 or 2 months (the page disagrees), "five seconds for a
+  full day's use", USB-C, Bluetooth 6.0 and the WR3 receiver; capacitance,
+  voltage window, draws and leakage are estimates fitted to the claims),
+  DCI-368 (Intelligence, Deep reasoning, DellPowerEdgeT160 outage odds by
+  service level; every figure from a scratch prototype that integrates the
+  wait over every minute of a week with estimated rates), DCI-369
+  (Intelligence, DellPowerEdgeT160 supply losses below 20 % load fitted to
+  the engine's own `PSU_SPECS` targets) and DCI-370 (Visual,
+  DellPowerScaleMetadataIQ `IndexPathView`; trace run here, per-cluster
+  splits from the engine's rates and ages). Considered and dropped: the
+  Alienware 34 QD-OLED AW3425DW (dell.com US page read live: $699.99 with
+  Add to Cart, 250 nits typical and 1,000 peak, 36.7 W typical and 190 W
+  maximum; its brightness limiter and burn-in are already the
+  DellAlienwareOLED39 twin's subject), the Alienware Pro Wireless Gaming
+  Keyboard (its dell.com US link now opens a keyboard listing without it),
+  a DellProMaxPlus memory-bank view (DCI-164's counters cover it), a T560
+  hot-spare item (DCI-065), and NVL72 spare trays (DCI-263). None of the
+  five duplicates an existing item, `TWIN_IMPROVEMENTS.md`, the
+  improvement specs, the GPU twin's own specs or the repo's specs 02 to 05.
 
 
 - **2026-12-16 08:00 ET slot, seventy-third batch (DCI-361 to DCI-365).**
