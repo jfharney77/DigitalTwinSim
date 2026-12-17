@@ -358,6 +358,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-383 | How warm DellPowerEdgeXE9685L's coolant can be: a thermal chain from supply water to GPU die with the leakage feedback closed, so full clocks hold to about 47 °C supply, a leakage-blind model reads the die 4.3 K cool at 45 °C, the loop multiplies any extra watt by 1.5 near the 88 °C limit, a plate fouled to twice its convection resistance cuts the limit to about 33 °C, and the clock falls to 0.96 at 50 °C and 0.81 at 60 °C (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-17 | [spec](DCI-383-xe9685l-how-warm-the-water-can-be.md) |
 | DCI-384 | Draw the pair on DellPowerMax's ChassisView: a mirror seam between Node A and Node B with a tick per lit part on each side (all 13 powered steps light both directors alike, computed from the trace), each cache's path to its own vault flash on the vault step, the cache-mirroring link across the InfiniBand fabric from data services on, and 48 drive pips on the DME that light at discovery | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-384-powermax-chassisview-draw-the-pair.md) |
 | DCI-385 | Bandwidth per core in DellPowerEdgeR9810: 16 channels at 12,800 MT/s give 1,638.4 GB/s, 8.53 GB/s per core against the R770's 4.76, so the twin's 160-thread workload (409.6 GB/s) loads memory to about 31 % where the R770 runs near 63 %, about 121 against 152 ns loaded latency, and no thread count at the twin's access rate saturates it (estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-385-r9810-bandwidth-per-core-and-loaded-latency.md) |
+| DCI-386 | Draw the slice each step consumes on the GPU twin's MatrixPanels: on a compute step, A's columns and B's rows in `[k − r, k)` inside the active tiles get a bracket and a k tag, and the active C tile shows "+= rank-r" with the step's MAC count, so a one-rank CUDA step reads as one outer product and a 16-rank tensor step as sixteen at once | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-386-gpu-matrixpanels-rank-slice.md) |
+| DCI-387 | Dell PowerSwitch Z9432F-ON twin: in 1U, the air's direction decides which optics fit. Dell allows 15 W in all 32 QSFP56-DD ports and four 20 W ports only with I/O-to-PSU airflow (reverse airflow takes no high-power optics), so optics alone reach 480 to 500 W of a 1,404 W maximum, and 5.2 Bpps holds line rate only from about 288-byte frames (estimate) | New product | P2 | Proposed | L | 2026-12-17 | [spec](DCI-387-powerswitch-z9432f-on-airflow-sets-the-optics.md) |
+| DCI-388 | What the GPU twin's dtype does to the answer: replay the trace's own summation order with rounded arithmetic, so a bf16 accumulator shows 919 of 1,024 C cells wrong at N = 32 (worst 1.3 %) and 4,047 of 4,096 at N = 64 (worst 2.7 %) while fp16 stays exact below 2,048, prove K-tiling alone cannot change the error because C stays live across k-tiles, and show the √K blocking that does (fp16 at K = 4,096: 7.3 % running, 0.034 % blocked; estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-17 | [spec](DCI-388-gpu-accumulator-precision-and-summation-order.md) |
+| DCI-389 | Which breaker opens on a short in PhysicsRackPower: a feed breaker above the PDU's and a loop-impedance fault, so a C16 under a C32 is selective only below 160 A, a short near a 0.35 Ω source draws about 590 A and opens both (the whole phase goes dark), and a D63 feed is what keeps the other servers up (estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-389-rackpower-which-breaker-opens-on-a-short.md) |
+| DCI-390 | Hold the GPU twin's C panel to the engine's MAC count: move `cellDepths` into a tested module and check on real engine traces (serial, double-buffered, tensor, rectangular, ragged) that the per-cell depths sum to `macDone` at every cursor, so a schedule that reorders k cannot quietly make the C grid lie | Other | P2 | Proposed | S | 2026-12-17 | [spec](DCI-390-gpu-celldepths-macdone-contract-test.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -415,10 +420,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 385 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 390 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 206
-Approved and 35 Proposed (DCI-351 to DCI-385, waiting on John). Nothing is
+Approved and 40 Proposed (DCI-351 to DCI-390, waiting on John). Nothing is
 Suspended or Declined.
 
 ## Next to build
@@ -771,6 +776,11 @@ built at once.
 - **DCI-383 (Proposed, needs John's approval):** look for NVIDIA's B200 throttle and leakage figures and Dell's XE9685L manifold layout, write `DellPowerEdgeXE9685L/docs/spec_supply_temperature.md` with Lemmas 1 to 3 and an independent `tools/xe9685l_supply_tables.py`, then `supply.py` pinning 46.9 °C, 59.5 °C, 33.1 / 40.6 °C at ×2 fouling, clocks 0.961 / 0.892 / 0.813 / 0.720 and gain 0.331, with the power-on trace unchanged.
 - **DCI-384 (Proposed, needs John's approval):** write `DellPowerMax/frontend/src/pairMarks.ts` with Vitest cases (13 symmetric steps, one amber tick for a lone `cpu-a`, vault arrows only on vault steps, the mirror path through `fabric-a`, `fabric-bus`, `fabric-b`, 48 pips inside the DME), then the four layers in `ChassisView` behind an optional overlay.
 - **DCI-385 (Proposed, needs John's approval):** look for Diamond Rapids' memory type and idle latency, then write `DellPowerEdgeR9810/backend/app/bandwidth.py` with tests pinning 1,638.4 / 819.2 GB/s, 8.53 / 4.76 GB/s per core, 409.6 GB/s, ρ 0.3125 / 0.625 and 121.4 / 151.7 ns, add the two additive fields, and the Bandwidth panel.
+- **DCI-386 (Proposed, needs John's approval):** write `GPU/frontend/src/rankSlice.ts` with node tests (one-wide slices on the CUDA path, one 16-wide slice on the tensor path, `macs` equal to each step's `macDone` increment, none on load or writeback), then add `marks` and `tag` to `Grid`, the bracket CSS, the C corner label and one legend line.
+- **DCI-387 (Proposed, needs John's approval):** re-read the Z9432F-ON spec sheet and installation guide live, find Dell's high-power optics guide (reverse-airflow threshold, which four ports take 20 W) and the Tolly report's pps convention, then `new_twin.py DellPowerSwitchZ9432F` from the S5448F scaffold with tests pinning 480 W, 500 W, 162.5 Mpps per port and the 288-byte floor (or the corrected one).
+- **DCI-388 (Proposed, needs John's approval):** decide with John whether numerics reach `mlp_step`, then write `GPU/backend/app/numerics.py` (`round_to`, `replay`, `bounds`) with the six identities, pinning the twin's-operand table (bf16: 0, 210, 919, 4,047 wrong cells at N = 8, 16, 32, 64; fp16: none), before the opt-in fields and the C-panel marks.
+- **DCI-389 (Proposed, needs John's approval):** confirm the IEC 60898-1 band multiples and copper resistivity from a citable source, then write `PhysicsRackPower/backend/app/coordination.py` with tests pinning 160 / 320 / 630 A limits and 587 / 469 A faults, add the opt-in feed breaker and `short` event with two presets, and the band strip on `PhaseMeters`.
+- **DCI-390 (Proposed, needs John's approval):** move `cellDepths` to `GPU/frontend/src/cellDepths.ts`, write the fixture dump script and `cellDepths.test.mjs` (depth sum equals `macDone` at every cursor on six engine traces) plus the backend freshness test.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -779,6 +789,33 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+
+- **2026-12-17 04:00 ET slot, seventy-eighth batch (DCI-386 to DCI-390).**
+  Started from the channel because the scheduled 4:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30, so DCI-351 to DCI-390 stay Proposed and no item
+  changed status. DCI-106 is still first to build. New, all Proposed:
+  DCI-386 (Visual, the GPU twin's `MatrixPanels`, first item on that
+  component's grids since DCI-014; step semantics read from both engine
+  paths), DCI-387 (New product, Dell PowerSwitch Z9432F-ON; dell.com
+  Canada Z-series page, stored copy of 2026-11-17, lists it with Contact
+  Sales; US product page stored copy of 2026-10-15; Dell's specification
+  sheet read 2026-12-17; installation guide configurations page stored
+  copy of 2026-09-29; the reverse-airflow optics threshold and the pps
+  convention are not in what was read, flagged), DCI-388 (Intelligence,
+  Deep reasoning, accumulator precision and summation order in the GPU
+  twin; scratch NumPy prototype, seed 386; the twin's-operand table is
+  exact, the random-data tables are estimates), DCI-389 (Intelligence,
+  PhysicsRackPower selective coordination; band multiples as the twin's
+  constants cite them, source impedance and cable estimates) and DCI-390
+  (Other, a contract test between `MatrixPanels`' replay and the
+  engine's `macDone`). Considered and dropped: the Z9332F-ON (not on
+  dell.com's Z-series page), the Alienware 18 Area-51 (already in
+  `DellAlienware`'s catalog), a C6600 supply-redundancy model (the
+  twin's trace already makes that point), a BlueField-3 slow-path item
+  (DCI-201 covers the slow-path share).
 
 - **2026-12-17 00:00 ET slot, seventy-seventh batch (DCI-381 to DCI-385).**
   Started from the channel because the scheduled 12:45 AM run could not
