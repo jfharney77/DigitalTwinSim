@@ -363,6 +363,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-388 | What the GPU twin's dtype does to the answer: replay the trace's own summation order with rounded arithmetic, so a bf16 accumulator shows 919 of 1,024 C cells wrong at N = 32 (worst 1.3 %) and 4,047 of 4,096 at N = 64 (worst 2.7 %) while fp16 stays exact below 2,048, prove K-tiling alone cannot change the error because C stays live across k-tiles, and show the √K blocking that does (fp16 at K = 4,096: 7.3 % running, 0.034 % blocked; estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-17 | [spec](DCI-388-gpu-accumulator-precision-and-summation-order.md) |
 | DCI-389 | Which breaker opens on a short in PhysicsRackPower: a feed breaker above the PDU's and a loop-impedance fault, so a C16 under a C32 is selective only below 160 A, a short near a 0.35 Ω source draws about 590 A and opens both (the whole phase goes dark), and a D63 feed is what keeps the other servers up (estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-389-rackpower-which-breaker-opens-on-a-short.md) |
 | DCI-390 | Hold the GPU twin's C panel to the engine's MAC count: move `cellDepths` into a tested module and check on real engine traces (serial, double-buffered, tensor, rectangular, ragged) that the per-cell depths sum to `macDone` at every cursor, so a schedule that reorders k cannot quietly make the C grid lie | Other | P2 | Proposed | S | 2026-12-17 | [spec](DCI-390-gpu-celldepths-macdone-contract-test.md) |
+| DCI-391 | Draw the data path on DellPowerProtect's SiteView: arrows from the workloads through PPDM and the production Data Domain, across the gap to the vault, CyberSense and the clean room, lit only on the step that uses them, a logical-over-stored stack on each Data Domain (500 TB written, 25 TB kept, 20 : 1) and a Retention Lock badge from the `airgap` step on | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-391-powerprotect-siteview-data-path-and-dedupe-stack.md) |
+| DCI-392 | Dell PowerSwitch S5224F-ON twin: 24 × 25 GbE down and only four 100 GbE ports up, so 1.5 : 1 alone becomes 3 : 1 once two of the four carry the VLT interconnect; 32 MB of shared buffer is about 0.43 ms per server port, and Dell lists 200 W typical against 455 W maximum | New product | P2 | Proposed | L | 2026-12-17 | [spec](DCI-392-powerswitch-s5224f-on-four-uplinks.md) |
+| DCI-393 | Hash polarization in PhysicsFabric: when each spine is reached over a LAG that hashes like ECMP, a flow's spine fixes its member, so only 1 / gcd(S, m) of the wires carry traffic (half of them with 4 spines and 2-member LAGs), an initial-value or XOR seed on a CRC is no cure, and the worst wire carries 8.34 flows instead of 6.00 for 16 elephants per leaf (exact) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-17 | [spec](DCI-393-fabric-hash-polarization-ecmp-over-lag.md) |
+| DCI-394 | What protection costs in DellPowerScale: at Dell's recommended +2d:1n four nodes store 6 + 2 (25 % overhead) and six store 10 + 2 (17 %), so 400 → 600 TB raw is 300 → 500 TB usable; the twin's 54 % after the expansion assumes files keep their four-node layout, and re-protecting them frees about 32 TB for a rewrite of about 292 TB (estimates where marked) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-394-powerscale-protection-overhead-by-node-count.md) |
+| DCI-395 | How long DellPowerProtect's air gap has to stay open: the twin's one-hour first copy of 25 TB needs about 56 Gb/s, a 10 GbE link takes about 6.2 hours, and the twin's own daily 1 TB of new unique data crosses in about 15 minutes, so the vault is reachable about 1 % of a normal day (estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-395-powerprotect-how-long-the-gap-stays-open.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -420,10 +425,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 390 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 395 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 206
-Approved and 40 Proposed (DCI-351 to DCI-390, waiting on John). Nothing is
+Approved and 45 Proposed (DCI-351 to DCI-395, waiting on John). Nothing is
 Suspended or Declined.
 
 ## Next to build
@@ -781,6 +786,11 @@ built at once.
 - **DCI-388 (Proposed, needs John's approval):** decide with John whether numerics reach `mlp_step`, then write `GPU/backend/app/numerics.py` (`round_to`, `replay`, `bounds`) with the six identities, pinning the twin's-operand table (bf16: 0, 210, 919, 4,047 wrong cells at N = 8, 16, 32, 64; fp16: none), before the opt-in fields and the C-panel marks.
 - **DCI-389 (Proposed, needs John's approval):** confirm the IEC 60898-1 band multiples and copper resistivity from a citable source, then write `PhysicsRackPower/backend/app/coordination.py` with tests pinning 160 / 320 / 630 A limits and 587 / 469 A faults, add the opt-in feed breaker and `short` event with two presets, and the band strip on `PhaseMeters`.
 - **DCI-390 (Proposed, needs John's approval):** move `cellDepths` to `GPU/frontend/src/cellDepths.ts`, write the fixture dump script and `cellDepths.test.mjs` (depth sum equals `macDone` at every cursor on six engine traces) plus the backend freshness test.
+- **DCI-391 (Proposed, needs John's approval):** write `DellPowerProtect/frontend/src/siteMarks.ts` with node tests (hops lit per phase of the real trace, no restore hop on `replicate`, `stack(500, 25)` reads 20 : 1, lock from `airgap` on), then add the arrows layer, the two dedupe stacks and the lock badge to `SiteView` behind optional props.
+- **DCI-392 (Proposed, needs John's approval):** re-read the S5200-ON spec sheet live and the OS10 VLT guide's VLTi port rules, then `new_twin.py DellPowerSwitchS5224F --template DellPowerSwitchS5448F` with `budget.py` pinning 600 / 400 Gb/s, 1.5 / 3.0 / 2.0 / 1.375 : 1, 0.43 ms and 455 W = 1,552 BTU/h, carrying the three forwarding-rate figures with their sources.
+- **DCI-393 (Proposed, needs John's approval):** write `PhysicsFabric/docs/spec_polarization.md` (Lemmas 1 to 4) and an independent exact-table tool, then `polarization.py` with enumeration, CRC-seed and table tests (8.344 against 5.997 flows), and the opt-in `lag_members` / `lag_hash` fields through `ecmp_state()`.
+- **DCI-394 (Proposed, needs John's approval):** read the h10588 OneFS data-protection paper on restriping after node addition, then write `DellPowerScale/backend/app/protection.py` with tests pinning 6 + 2 / 10 + 2, 300 / 450 / 500 TB, 54 % and 48.6 %, 108 TB moved and 291.6 TB rewritten, behind `reprotect_after_expand = false`.
+- **DCI-395 (Proposed, needs John's approval):** write `DellPowerProtect/backend/app/window.py` with tests pinning 55.6 Gb/s, 6.17 / 2.47 / 0.62 h, 889 s, 1.0 % and 3.7 TB, then the opt-in link fields (defaults keep the one-hour step) and the `ten-gig-vault` and `big-change` presets.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -789,6 +799,33 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+
+- **2026-12-17 08:00 ET slot, seventy-ninth batch (DCI-391 to DCI-395).**
+  Started from the channel because the scheduled 8:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30, so DCI-351 to DCI-395 stay Proposed and no item
+  changed status. DCI-106 is still first to build. New, all Proposed:
+  DCI-391 (Visual, DellPowerProtect `SiteView`, the component's first
+  item; DCI-056 draws a gate on PhysicsResilience's map, this one draws
+  the product twin's path and dedupe ratio), DCI-392 (New product, Dell
+  PowerSwitch S5224F-ON; dell.com US product page and Canada S-series
+  overview read 2026-12-17, both Contact Sales; Dell's S5200-ON
+  specification sheet read 2026-12-17; the three forwarding-rate figures
+  disagree and are carried, not resolved), DCI-393 (Intelligence, Deep
+  reasoning, ECMP over LAG hash polarization in PhysicsFabric; exact
+  tables by rational arithmetic, Monte Carlo from a scratch CRC-32 /
+  CRC-32C prototype, seed 391), DCI-394 (Intelligence, OneFS protection
+  overhead in DellPowerScale; Dell InfoHub overhead table read
+  2026-12-17, restripe behaviour to be confirmed) and DCI-395
+  (Intelligence, the vault replication window in DellPowerProtect;
+  link efficiency and setup time are estimates). Considered and dropped:
+  the Dell Pro 34 Plus monitor P3425WE (dell.com US and Canada pages say
+  "currently unavailable"), the PowerEdge C6715 (no dell.com page
+  found), the Connectrix MDS-9124V (close to DCI-147's ports-on-licence
+  lesson), an incast item for the S5224F-ON (DCI-139 covers dynamic
+  thresholds).
 
 - **2026-12-17 04:00 ET slot, seventy-eighth batch (DCI-386 to DCI-390).**
   Started from the channel because the scheduled 4:45 AM run could not
