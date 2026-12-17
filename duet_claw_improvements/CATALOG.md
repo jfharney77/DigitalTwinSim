@@ -353,6 +353,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-378 | Choose the delay-restore and the hour for DellPowerSwitchS5448F's leaf upgrade: the best timer balances a blackhole on an unready leaf against waiting on one leaf's 2.4 Tb/s (Dell's 90 s leaves about a 9 % blackhole chance; about 127 s is best at a 3 PM peak and longer at quiet hours), and 4 AM costs about 20,000 times less than 3 PM (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-378-s5448f-delay-restore-and-upgrade-window.md) |
 | DCI-379 | Where DellPowerEdgeT560's evening 28 °C comes from: the idle server alone takes about 4.4 h to the 25.9 °C where its idle sound leaves category 1 and about 14 h to 28 °C, so the trace's two hours need about 370 W more from the building, while a job left running crosses category 1 in about 2.2 h (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-379-t560-office-after-the-ac-stops.md) |
 | DCI-380 | A check that every twin's JSON keys match its frontend types: pydantic's camelizer writes `pLoss5Y` and `meanAmps60S` where PhysicsME5's and PhysicsRackPower's `types.ts` read `pLoss5y` and `meanAmps60s`, so seven fields reach their panels as undefined; `tools/check_wire_keys.py` finds them and fails CI on the next | Other | P2 | Proposed | S | 2026-12-16 | [spec](DCI-380-wire-key-check-camelcase-contract.md) |
+| DCI-381 | Draw the warm side and the fill on DellPowerSwitchSN6600's RackView: each branch graded from supply blue to a return colour set by the step's coolant rise (about 0.3 K in standby, 2.1 K with the network OS up, 7.9 K while links train, 9.0 K at full load), a fill front that climbs the supply manifold and walks into the eight branches during the long fill step, and a rise scale on the return manifold (estimates) | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-381-sn6600-rackview-warm-side-and-fill-front.md) |
+| DCI-382 | Dell PowerSwitch N2248PX-ON twin: the wall outlet sets the PoE budget. One 1,600 W supply gives 1,274 W of PoE on 200 to 240 V but 624 W on 100 to 120 V, two reach the full 2,160 W only on the high line (1,479 W on the low line), so a 120 V closet on one supply reserves 60 W for just 10 of the 24 Type-3 ports, and losing a supply sheds 886 W by port priority | New product | P2 | Proposed | L | 2026-12-17 | [spec](DCI-382-powerswitch-n2248px-on-the-outlet-sets-the-poe-budget.md) |
+| DCI-383 | How warm DellPowerEdgeXE9685L's coolant can be: a thermal chain from supply water to GPU die with the leakage feedback closed, so full clocks hold to about 47 °C supply, a leakage-blind model reads the die 4.3 K cool at 45 °C, the loop multiplies any extra watt by 1.5 near the 88 °C limit, a plate fouled to twice its convection resistance cuts the limit to about 33 °C, and the clock falls to 0.96 at 50 °C and 0.81 at 60 °C (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-17 | [spec](DCI-383-xe9685l-how-warm-the-water-can-be.md) |
+| DCI-384 | Draw the pair on DellPowerMax's ChassisView: a mirror seam between Node A and Node B with a tick per lit part on each side (all 13 powered steps light both directors alike, computed from the trace), each cache's path to its own vault flash on the vault step, the cache-mirroring link across the InfiniBand fabric from data services on, and 48 drive pips on the DME that light at discovery | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-384-powermax-chassisview-draw-the-pair.md) |
+| DCI-385 | Bandwidth per core in DellPowerEdgeR9810: 16 channels at 12,800 MT/s give 1,638.4 GB/s, 8.53 GB/s per core against the R770's 4.76, so the twin's 160-thread workload (409.6 GB/s) loads memory to about 31 % where the R770 runs near 63 %, about 121 against 152 ns loaded latency, and no thread count at the twin's access rate saturates it (estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-385-r9810-bandwidth-per-core-and-loaded-latency.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -410,10 +415,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 380 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 385 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 206
-Approved and 30 Proposed (DCI-351 to DCI-380, waiting on John). Nothing is
+Approved and 35 Proposed (DCI-351 to DCI-385, waiting on John). Nothing is
 Suspended or Declined.
 
 ## Next to build
@@ -761,6 +766,11 @@ built at once.
 - **DCI-378 (Proposed, needs John's approval):** write `DellPowerSwitchS5448F/backend/app/plan.py` with the closed forms and tests pinning P(T_s > 90 s) = 0.088, 2.89 s expected blackhole, d* = 127 s at 15:00 and 161 s at 10:00, plus a Monte Carlo cross-check; then `/api/plan` and the "When to upgrade" panel, trace unchanged.
 - **DCI-379 (Proposed, needs John's approval):** write `DellPowerEdgeT560/backend/app/room.py` with tests pinning τ = 6.0 h, 4.4 / 14.4 h, 531 W, 25.86 °C and 2.2 / 4.5 h at 285 W, then `/api/room` and the "After six" panel.
 - **DCI-380 (Proposed, needs John's approval):** write `tools/check_wire_keys.py` (import each twin's models, compare `alias or to_camel(name)` with `types.ts`), confirm it reports exactly the seven fields, add `camel(...)` aliases to them, and run it in CI.
+- **DCI-381 (Proposed, needs John's approval):** after DCI-125 commits `twinkit/fluids.py`, read `coolantRiseC` for every step, then write `DellPowerSwitchSN6600/frontend/src/coolantPaint.ts` with Vitest cases (supply and return colours at the scale ends, branch k fills only after k − 1, fractions at progress 0 / 0.3 / 0.65 / 1), expose `dwellProgress` from `App.tsx`, and draw the gradients, fill front and rise bar in `RackView` behind optional props.
+- **DCI-382 (Proposed, needs John's approval):** re-read the N2200-ON installation guide's PoE Budget section live and the OS6 CLI guide's PoE allocation and priority commands, then `new_twin.py DellPowerSwitchN2200 --template DellPowerSwitchE3200` with `budget.py` pinning 1,274 / 2,160 / 624 / 1,479 / 2,096 W, 326 W, 2,486 W, the 10 / 20 / 21 port counts and the 886 W shed.
+- **DCI-383 (Proposed, needs John's approval):** look for NVIDIA's B200 throttle and leakage figures and Dell's XE9685L manifold layout, write `DellPowerEdgeXE9685L/docs/spec_supply_temperature.md` with Lemmas 1 to 3 and an independent `tools/xe9685l_supply_tables.py`, then `supply.py` pinning 46.9 °C, 59.5 °C, 33.1 / 40.6 °C at ×2 fouling, clocks 0.961 / 0.892 / 0.813 / 0.720 and gain 0.331, with the power-on trace unchanged.
+- **DCI-384 (Proposed, needs John's approval):** write `DellPowerMax/frontend/src/pairMarks.ts` with Vitest cases (13 symmetric steps, one amber tick for a lone `cpu-a`, vault arrows only on vault steps, the mirror path through `fabric-a`, `fabric-bus`, `fabric-b`, 48 pips inside the DME), then the four layers in `ChassisView` behind an optional overlay.
+- **DCI-385 (Proposed, needs John's approval):** look for Diamond Rapids' memory type and idle latency, then write `DellPowerEdgeR9810/backend/app/bandwidth.py` with tests pinning 1,638.4 / 819.2 GB/s, 8.53 / 4.76 GB/s per core, 409.6 GB/s, ρ 0.3125 / 0.625 and 121.4 / 151.7 ns, add the two additive fields, and the Bandwidth panel.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -769,6 +779,32 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+
+- **2026-12-17 00:00 ET slot, seventy-seventh batch (DCI-381 to DCI-385).**
+  Started from the channel because the scheduled 12:45 AM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30, so DCI-351 to DCI-385 stay Proposed and no item
+  changed status. DCI-106 is still first to build. New, all Proposed:
+  DCI-381 (Visual, DellPowerSwitchSN6600 `RackView`, the twin's first
+  visual item; rises computed by hand because the engine imports the
+  uncommitted `twinkit.fluids`, DCI-125), DCI-382 (New product, Dell
+  PowerSwitch N2248PX-ON; dell.com Canada product page read live
+  2026-12-17, CAD $7,959.00 with Add to Cart; Dell's N2200-ON spec
+  sheet and specifications PDF read 2026-12-17; PoE budget rows from
+  Dell's installation guide, stored copy of 2026-10-16; the low-line
+  two-supply row fits a 0.95 sharing factor where the guide states 0.9,
+  flagged), DCI-383 (Intelligence, Deep reasoning, XE9685L supply-water
+  limit with the leakage loop closed; scratch prototype, every constant
+  but Dell's 1,000 W and the twin's 20 L/min an estimate), DCI-384
+  (Visual, DellPowerMax `ChassisView`, symmetry checked by running the
+  engine), DCI-385 (Intelligence, DellPowerEdgeR9810 bandwidth per core
+  from the engine's own constants). Considered and dropped: PowerSwitch
+  N2248X-ON without PoE (no story beyond the E3200), a PowerMax
+  dirty-return re-arm model (too close to DCI-193's battery-led
+  write-pending limit), an XE9685L pump-stop ride-through (DCI-108,
+  DCI-240), a twinkit fluids restore (DCI-125).
 
 - **2026-12-16 20:00 ET slot, seventy-sixth batch (DCI-376 to DCI-380).**
   Started from the channel because the scheduled 8:45 PM run could not
