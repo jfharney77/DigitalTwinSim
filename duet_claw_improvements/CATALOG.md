@@ -368,6 +368,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-393 | Hash polarization in PhysicsFabric: when each spine is reached over a LAG that hashes like ECMP, a flow's spine fixes its member, so only 1 / gcd(S, m) of the wires carry traffic (half of them with 4 spines and 2-member LAGs), an initial-value or XOR seed on a CRC is no cure, and the worst wire carries 8.34 flows instead of 6.00 for 16 elephants per leaf (exact) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-17 | [spec](DCI-393-fabric-hash-polarization-ecmp-over-lag.md) |
 | DCI-394 | What protection costs in DellPowerScale: at Dell's recommended +2d:1n four nodes store 6 + 2 (25 % overhead) and six store 10 + 2 (17 %), so 400 → 600 TB raw is 300 → 500 TB usable; the twin's 54 % after the expansion assumes files keep their four-node layout, and re-protecting them frees about 32 TB for a rewrite of about 292 TB (estimates where marked) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-394-powerscale-protection-overhead-by-node-count.md) |
 | DCI-395 | How long DellPowerProtect's air gap has to stay open: the twin's one-hour first copy of 25 TB needs about 56 Gb/s, a 10 GbE link takes about 6.2 hours, and the twin's own daily 1 TB of new unique data crosses in about 15 minutes, so the vault is reachable about 1 % of a normal day (estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-395-powerprotect-how-long-the-gap-stays-open.md) |
+| DCI-396 | Draw the bytes on DellDataLakehouse's QueryPathView: each source's scan path as wide as the gigabytes it moves (48, 0.32 and 90 GB), a stay-home bar beside each source for what never left (4,752, 19.68 and 0 GB), and the 4,910 GB warehouse copy as a dashed bar that stays empty, so the CSV table's 65 % of the traffic from 1.8 % of the data reads at a glance | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-396-lakehouse-querypathview-pipes-as-wide-as-the-bytes.md) |
+| DCI-397 | Dell UltraSharp 27 Monitor (U2724D) in PhysicsDisplay: a QHD 120 Hz IPS Black class on Dell's 23.9 W operating and 85 W maximum, and the contrast the viewer sees, so Dell's 2,000:1 is a dark-room number that 300 lux of room light cuts to about 310:1, where ordinary IPS would show about 270:1 (screen reflectance is an estimate) | New product | P2 | Proposed | L | 2026-12-17 | [spec](DCI-397-ultrasharp-27-u2724d-contrast-is-a-dark-room-number.md) |
+| DCI-398 | Where DellDataLakehouse's join happens, and in what order: with no statistics on the CSV table the planner keeps the written order and a 400 M-row intermediate where most-selective-first leaves 5 M; Trino's 100 MB broadcast cap forces both plans to reshuffle the 48 GB orders side (46.2 against 36.7 GB on the wire), and a 2 GB cap cuts it to about 1.8 GB at 1.92 GB of hash table per worker (estimates where marked) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-17 | [spec](DCI-398-lakehouse-join-order-distribution-and-spill.md) |
+| DCI-399 | Inherits and specializes in NvidiaOmniverse's resolver: one safety opinion on the robots' class reaches every robot and beats the CAD asset (1.0 over 2.0 m/s) but not a cell's own override (the first robot keeps 1.5 from sim.usda), while a specialized default loses to everything and shows only where nobody else authored | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-399-omniverse-inherits-and-specializes-one-rule-for-every-robot.md) |
+| DCI-400 | What NvidiaBlueField3's hardware pipeline is worth in host cores: the three data-path tasks the twin prices at 0 cost about 21 host cores at 400 Gb/s of 1,518-byte packets and about 54 of 64 at a simple IMIX mix, and more than the host has at 64-byte packets, because a software data path scales with packets per second (per-core rates are estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-400-bluefield3-what-the-hardware-pipeline-is-worth-in-host-cores.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -425,10 +430,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 395 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 400 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 206
-Approved and 45 Proposed (DCI-351 to DCI-395, waiting on John). Nothing is
+Approved and 50 Proposed (DCI-351 to DCI-400, waiting on John). Nothing is
 Suspended or Declined.
 
 ## Next to build
@@ -791,6 +796,11 @@ built at once.
 - **DCI-393 (Proposed, needs John's approval):** write `PhysicsFabric/docs/spec_polarization.md` (Lemmas 1 to 4) and an independent exact-table tool, then `polarization.py` with enumeration, CRC-seed and table tests (8.344 against 5.997 flows), and the opt-in `lag_members` / `lag_hash` fields through `ecmp_state()`.
 - **DCI-394 (Proposed, needs John's approval):** read the h10588 OneFS data-protection paper on restriping after node addition, then write `DellPowerScale/backend/app/protection.py` with tests pinning 6 + 2 / 10 + 2, 300 / 450 / 500 TB, 54 % and 48.6 %, 108 TB moved and 291.6 TB rewritten, behind `reprotect_after_expand = false`.
 - **DCI-395 (Proposed, needs John's approval):** write `DellPowerProtect/backend/app/window.py` with tests pinning 55.6 Gb/s, 6.17 / 2.47 / 0.62 h, 889 s, 1.0 % and 3.7 TB, then the opt-in link fields (defaults keep the one-hour step) and the `ten-gig-vault` and `big-change` presets.
+- **DCI-396 (Proposed, needs John's approval):** write `DellDataLakehouse/frontend/src/bytesMarks.ts` with node tests (widths 0 before a scan, 48 / 0.32 / 90 GB giving 53.3 %, the hairline minimum and 100 %; the stay-home splits; no "left" segment on the CSV bar), then the pipe bundles, stay-home bars and the empty 4,910 GB ghost bar on `QueryPathView` behind optional `ledger` / `scanned` props.
+- **DCI-397 (Proposed, needs John's approval):** re-read the U2724D page live and look for its User's Guide (reflectance, haze, test brightness), then `PhysicsDisplay/backend/app/contrast.py` with tests pinning 2,000:1 at 0 lux, 310.6 and 268.9 : 1 at 300 lux, 1.50× at 55 lux, and the `ipsblack-27qhd` class reproducing 23.9 W, behind `ambient_lux = 0` (reuse DCI-132's field if it has landed).
+- **DCI-398 (Proposed, needs John's approval):** read Trino's cost-based optimizations and Hive `ANALYZE` pages and note any Starburst difference, write `DellDataLakehouse/spec_join.md` (Lemmas 1 to 3) and `tools/lakehouse_join_tables.py`, then `joins.py` pinning 400 M / 5 M intermediates, 46.2 / 2.4 / 36.72 / 1.8 GB on the wire, 1.92 / 0.48 GB per worker and the 16 GB break-even, behind opt-in `stats` and `broadcast_cap_mb` switches.
+- **DCI-399 (Proposed, needs John's approval):** read the AOUSD Core Specification on inherits, specializes and implied inherits, then extend the `NvidiaOmniverse` resolver with `inherits` / `specializes` on `PrimSpec` and the seven-step `run(inherits=True)` branch, pinning Robot 1.5 (L) and Robot2 1.0 (I) at `safety`, gripForce 140 then 100 (S), with an optional `pxr` cross-check; rebase on DCI-174 if it lands first.
+- **DCI-400 (Proposed, needs John's approval):** look for citable per-core rates for a software virtual switch and AES-GCM, then `NvidiaBlueField3/backend/app/datapath.py` pinning 32.5 / 130.9 / 595.2 Mpps, 10.8 / 43.6 / 198.4 switching cores and 10.0 encryption cores at 400 Gb/s, and a third mode row (about 32 of 64 cores at the default load) beside the unchanged 0 and 5.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -799,6 +809,34 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+
+- **2026-12-17 12:00 ET slot, eightieth batch (DCI-396 to DCI-400).**
+  Started from the channel because the scheduled 12:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30, so DCI-351 to DCI-400 stay Proposed and no item
+  changed status. DCI-106 is still first to build. New, all Proposed:
+  DCI-396 (Visual, DellDataLakehouse `QueryPathView`, the component's
+  first item; DCI-081 draws PhysicsData's pipes by rate, this one draws
+  the lakehouse ledger's bytes), DCI-397 (New product, Dell UltraSharp 27
+  Monitor U2724D; dell.com US product page read 2026-12-17, $439.99 with
+  Add to Cart, part 6WJY0; screen reflectance is an estimate, the twin's
+  first viewer-side contrast model), DCI-398 (Intelligence, Deep
+  reasoning, join order, broadcast against partitioned and spill in
+  DellDataLakehouse; Trino's cost-based optimizations page read
+  2026-12-17 for the 100 MB broadcast cap and the fallback without
+  statistics; row widths after projection, hash overhead and per-node
+  memory are estimates), DCI-399 (Intelligence, inherits and specializes
+  in NvidiaOmniverse's resolver, the two arcs DCI-174 leaves omitted;
+  NVIDIA's Learn OpenUSD inherits page read 2026-12-17) and DCI-400
+  (Intelligence, NvidiaBlueField3's data path priced in host cores; line
+  rates exact, per-core rates estimates). Considered and dropped: a
+  daisy-chain budget for the U2724D (DCI-237 covers it on the U3425WE), a
+  visual for DellCyberDetect's `TimelineView` (DCI-153 already adds bars
+  under its timeline), new items on NvidiaNIM (DCI-039 and DCI-264 cover
+  its memory fit and fleet download) and memory training on
+  DellPowerEdgeR760 (DCI-260 covers it on the R770).
 
 - **2026-12-17 08:00 ET slot, seventy-ninth batch (DCI-391 to DCI-395).**
   Started from the channel because the scheduled 8:45 AM run could not
