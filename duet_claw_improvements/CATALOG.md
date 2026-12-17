@@ -373,6 +373,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-398 | Where DellDataLakehouse's join happens, and in what order: with no statistics on the CSV table the planner keeps the written order and a 400 M-row intermediate where most-selective-first leaves 5 M; Trino's 100 MB broadcast cap forces both plans to reshuffle the 48 GB orders side (46.2 against 36.7 GB on the wire), and a 2 GB cap cuts it to about 1.8 GB at 1.92 GB of hash table per worker (estimates where marked) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 600k tokens) | 2026-12-17 | [spec](DCI-398-lakehouse-join-order-distribution-and-spill.md) |
 | DCI-399 | Inherits and specializes in NvidiaOmniverse's resolver: one safety opinion on the robots' class reaches every robot and beats the CAD asset (1.0 over 2.0 m/s) but not a cell's own override (the first robot keeps 1.5 from sim.usda), while a specialized default loses to everything and shows only where nobody else authored | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-399-omniverse-inherits-and-specializes-one-rule-for-every-robot.md) |
 | DCI-400 | What NvidiaBlueField3's hardware pipeline is worth in host cores: the three data-path tasks the twin prices at 0 cost about 21 host cores at 400 Gb/s of 1,518-byte packets and about 54 of 64 at a simple IMIX mix, and more than the host has at 64-byte packets, because a software data path scales with packets per second (per-core rates are estimates) | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-400-bluefield3-what-the-hardware-pipeline-is-worth-in-host-cores.md) |
+| DCI-401 | Draw the adapter's budget on DellAlienware's PowerPathView: a fill gauge on the brick (280 of 280 W at full load, with the 27.2 W the pack adds drawn as an amber overflow), every flow as wide as its watts so the jack splits visibly into system, charge and pack, the charge squeezed from 90 to 52.8 W on the 360 W brick, and 220 W of the unrecognized 280 W brick hatched as withheld | Visual | P2 | Proposed | M | 2026-12-17 | [spec](DCI-401-alienware-powerpathview-budget-gauge-and-watt-wide-flows.md) |
+| DCI-402 | Dell Pro Dual Monitor Arm (MDA20) twin: a counterbalance, not a shelf. Each arm's 2.2 to 10 kg is a 4.55 : 1 spring range, a monitor holds still only within about ±0.4 kg of the tension setting at mid-height, and two 10 kg monitors at full reach put about 119 N·m on the desk clamp (estimates where marked); the suite's U2724D (4.49 kg) fits, its 39- and 52-inch monitors do not | New product | P2 | Proposed | L | 2026-12-17 | [spec](DCI-402-pro-dual-monitor-arm-mda20-the-spring-sets-the-weight-range.md) |
+| DCI-403 | What still reaches the room from DellPowerEdgeXE8812's fanless rack: the trays' air term stays 0, but the rack's power shelves, busbar and warm skin put about 0.5 to 0.9 kW into the room if the shelves are liquid-cooled and 8.6 to 13.9 kW if they are air-cooled, so one unpublished fact decides between about 0.15 % and 4.5 % of facility power (estimates where marked) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 500k tokens) | 2026-12-17 | [spec](DCI-403-xe8812-what-still-reaches-the-room.md) |
+| DCI-404 | A clock for DellAlienware's battery: on the 280 W brick at full load the m18 R2's 97 Wh pack covers the 27.2 W shortfall for about 2 hours 13 minutes from 85.4 % before the EC stops hybrid power at 20 % and trims processor and graphics by 9.6 %; today a draining step lasts 1.5 times as long as a charging one because percent changes are per step, not per minute | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-404-alienware-a-clock-for-the-battery.md) |
+| DCI-405 | A mount record on every monitor twin: panel weight without stand, VESA pattern and Dell's source in one shared `twinkit` type, with a repo check that every monitor profile carries one (no monitor twin records either figure today) | Other | P3 | Proposed | S | 2026-12-17 | [spec](DCI-405-monitor-twins-mount-records.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -430,10 +435,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 400 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 405 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 206
-Approved and 50 Proposed (DCI-351 to DCI-400, waiting on John). Nothing is
+Approved and 55 Proposed (DCI-351 to DCI-405, waiting on John). Nothing is
 Suspended or Declined.
 
 ## Next to build
@@ -801,6 +806,11 @@ built at once.
 - **DCI-398 (Proposed, needs John's approval):** read Trino's cost-based optimizations and Hive `ANALYZE` pages and note any Starburst difference, write `DellDataLakehouse/spec_join.md` (Lemmas 1 to 3) and `tools/lakehouse_join_tables.py`, then `joins.py` pinning 400 M / 5 M intermediates, 46.2 / 2.4 / 36.72 / 1.8 GB on the wire, 1.92 / 0.48 GB per worker and the 16 GB break-even, behind opt-in `stats` and `broadcast_cap_mb` switches.
 - **DCI-399 (Proposed, needs John's approval):** read the AOUSD Core Specification on inherits, specializes and implied inherits, then extend the `NvidiaOmniverse` resolver with `inherits` / `specializes` on `PrimSpec` and the seven-step `run(inherits=True)` branch, pinning Robot 1.5 (L) and Robot2 1.0 (I) at `safety`, gripForce 140 then 100 (S), with an optional `pxr` cross-check; rebase on DCI-174 if it lands first.
 - **DCI-400 (Proposed, needs John's approval):** look for citable per-core rates for a software virtual switch and AES-GCM, then `NvidiaBlueField3/backend/app/datapath.py` pinning 32.5 / 130.9 / 595.2 Mpps, 10.8 / 43.6 / 198.4 switching cores and 10.0 encryption cores at 400 Gb/s, and a third mode row (about 32 of 64 cores at the default load) beside the unchanged 0 and 5.
+- **DCI-401 (Proposed, needs John's approval):** add optional `budget_w` and `charge_ceiling_w` to DellAlienware's `PowerState` (280 / 360 / 60 W at steady on the three adapters), write `frontend/src/budgetGlyphs.ts` with Vitest cases (gauge 1.0, 1.0, 0.955, 1.0 and 0.214; overflow 27.2 W; ghost 90 W behind 52.8 and 26.2 W; withheld 220 W), then draw the gauge, watt-wide flows and ghost in `PowerPathView` behind an optional `adapter` prop.
+- **DCI-402 (Proposed, needs John's approval):** re-read the MDA20 dell.com page and knowledge article live, download its user's guide (arm dimensions, tension, clamp plate) and the four monitors' datasheets, then `new_twin.py DellProMonitorArmMDA20 --template DellProPlusEarbuds` with `arm.py` pinning 4.55 : 1, 0.408 kg, ±32.1°, 118.7 and 59.3 N·m and the U2724D "fits" verdict, every estimate labelled.
+- **DCI-403 (Proposed, needs John's approval):** look for PowerRack 9100 / XE8812 site-planning material (shelf rating and cooling, busbar voltage, rack size, supply temperature), write `DellPowerEdgeXE8812/spec_room.md` (Lemmas 1 to 4) and an independent `tools/xe8812_room_tables.py`, add `twinkit/air.py`, then `room.py` pinning 249.9 / 65.0 W busbar, the four surface cells and the four case totals behind optional fields, with `air_watts` still 0.
+- **DCI-404 (Proposed, needs John's approval):** add `dt_s` and `elapsed_s` and the energy rule behind `clock=True` in DellAlienware's engine (goldens unchanged with `clock=False`), then the `hybrid-endurance` scenario pinning 63.44 Wh, 133.0 minutes at an estimated 95 % path, scale 0.9036 and 120.5 / 134.5 W after the floor.
+- **DCI-405 (Proposed, needs John's approval):** write `twinkit/mount.py` with the U2724D row (4.49 kg, 6.56 kg, VESA 100 × 100), add a `mount` record from each monitor twin's Dell datasheet, and a repo-level test that fails on a monitor profile without one.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -810,6 +820,35 @@ conflicts DCI-015 lists.
 ## Status notes
 
 
+- **2026-12-17 16:00 ET slot, eighty-first batch (DCI-401 to DCI-405).**
+  Started from the channel because the scheduled 4:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30, so DCI-351 to DCI-405 stay Proposed and no item
+  changed status. DCI-106 is still first to build. New, all Proposed:
+  DCI-401 (Visual, DellAlienware `PowerPathView`, the component's first
+  item; figures from running `simulate()` on all three adapters),
+  DCI-402 (New product, Dell Pro Dual Monitor Arm MDA20; dell.com US
+  product page read 2026-12-17, $369.99 with Add to Cart, part GP1MK,
+  order code 482-BBDH; Dell knowledge article 000153027 read 2026-12-17;
+  the store's spec table says 19 to 27 in. where its description and the
+  article say 19 to 34 in., carried and not resolved; arm geometry,
+  friction and clamp plate are estimates; the suite's first mechanical
+  product), DCI-403 (Intelligence, Deep reasoning, the rack-level heat
+  ledger for DellPowerEdgeXE8812, whose catalog leaves shelf losses
+  outside its boundary; Churchill–Chu and upward-plate correlations,
+  radiation at ε 0.9, a distributed-load busbar; shelf efficiencies,
+  areas, coupling and busbar resistance are estimates), DCI-404
+  (Intelligence, a time base for DellAlienware's battery; implied step
+  lengths of 1.16 minutes charging and 1.75 minutes draining computed
+  from the engine's own constants) and DCI-405 (Other, `twinkit` mount
+  records for the monitor twins; U2724D datasheet read 2026-12-17).
+  Considered and dropped: PowerEdge M7725 (the M9825 twin already
+  carries its geometry), Alienware 27 and 32 QD-OLED models (close to
+  DCI-352), a visual for NvidiaRunAI's `PoolView` (DCI-103, 104 and 128
+  each add their own panels there) and a fanless-rack coolant-flow item
+  (the XE8812 engine already sizes its flow).
 - **2026-12-17 12:00 ET slot, eightieth batch (DCI-396 to DCI-400).**
   Started from the channel because the scheduled 12:45 PM run could not
   start. No new commits on either branch since the last slot
