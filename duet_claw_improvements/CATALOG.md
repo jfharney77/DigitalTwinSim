@@ -348,6 +348,11 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-373 | Spread DellPowerProtectOne's weekly fulls across the nights: all on one night is 8.5 h on 16 streams, even bytes still leave 3.1 to 5.9 h nights because one 2.76 TB share runs on one stream, and splitting big jobs brings every night to 2.4 to 2.7 h, a floor set by the largest database (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-373-powerprotect-one-weekly-fulls-scheduler.md) |
 | DCI-374 | Hold the rack or run the survivors in DellPowerEdgeXE9712: holding 72 GPUs through the 92-minute branch repair idles 110.6 GPU-h, and a 64-GPU job on 17 trays wins whenever moving back takes under about 82 minutes (80 GPU-h saved at 15 min) (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-374-xe9712-hold-the-rack-or-run-the-survivors.md) |
 | DCI-375 | A time-remaining figure that holds still in DellXPS14: charge over the draw right now drops from 9.9 to 1.4 h on a compile and climbs to 17.8 h on video, a 30-minute average reads 11.3, 10.1, 7.4 and 10.2 h, so show both and say which answers what (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-375-xps14-time-remaining-that-holds-still.md) |
+| DCI-376 | Draw the chassis wall on DellPowerEdgeXE9680's ChassisView: a fence around the eight GPUs and the NVSwitch that closes at the fuse step, one rail from each GPU to its own NIC lit when the NICs train, nine times thinner than the NVLink spokes (900 against 100 GB/s both ways), and a wall gauge of 7.2 TB/s inside against 0.8 TB/s out | Visual | P2 | Proposed | M | 2026-12-16 | [spec](DCI-376-xe9680-chassisview-the-chassis-wall.md) |
+| DCI-377 | Dell Pro Precision 9 T2 (PW9T2260) twin: Xeon 6 at 150 to 250 W on 500, 750 or 1,500 W supplies, where Dell pairs the RTX PRO 6000 only as the 300 W Max-Q because two 600 W cards and a 250 W Xeon come to about 1,590 W against the 1,500 W supply, and two Max-Q cards to about 990 W (estimates) | New product | P2 | Proposed | L | 2026-12-16 | [spec](DCI-377-dell-pro-precision-9-t2-the-supply-picks-the-pair.md) |
+| DCI-378 | Choose the delay-restore and the hour for DellPowerSwitchS5448F's leaf upgrade: the best timer balances a blackhole on an unready leaf against waiting on one leaf's 2.4 Tb/s (Dell's 90 s leaves about a 9 % blackhole chance; about 127 s is best at a 3 PM peak and longer at quiet hours), and 4 AM costs about 20,000 times less than 3 PM (estimates) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~400k to 700k tokens) | 2026-12-16 | [spec](DCI-378-s5448f-delay-restore-and-upgrade-window.md) |
+| DCI-379 | Where DellPowerEdgeT560's evening 28 °C comes from: the idle server alone takes about 4.4 h to the 25.9 °C where its idle sound leaves category 1 and about 14 h to 28 °C, so the trace's two hours need about 370 W more from the building, while a job left running crosses category 1 in about 2.2 h (estimates) | Intelligence | P2 | Proposed | M | 2026-12-16 | [spec](DCI-379-t560-office-after-the-ac-stops.md) |
+| DCI-380 | A check that every twin's JSON keys match its frontend types: pydantic's camelizer writes `pLoss5Y` and `meanAmps60S` where PhysicsME5's and PhysicsRackPower's `types.ts` read `pLoss5y` and `meanAmps60s`, so seven fields reach their panels as undefined; `tools/check_wire_keys.py` finds them and fails CI on the next | Other | P2 | Proposed | S | 2026-12-16 | [spec](DCI-380-wire-key-check-camelcase-contract.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -405,10 +410,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 375 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 380 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 206
-Approved and 25 Proposed (DCI-351 to DCI-375, waiting on John). Nothing is
+Approved and 30 Proposed (DCI-351 to DCI-380, waiting on John). Nothing is
 Suspended or Declined.
 
 ## Next to build
@@ -751,6 +756,11 @@ built at once.
 - **DCI-373 (Proposed, needs John's approval):** source Data Domain stream limits and how Data Manager splits large NAS and database jobs, then `DellPowerProtectOne/backend/app/week.py` pinning 63.8 TB, 8.55 h, the 5.89 h and 2.65 h floors (seed 371) with an exact checker in `tools/`, then the Week panel.
 - **DCI-374 (Proposed, needs John's approval):** write `DellPowerEdgeXE9712/backend/app/hold.py` with tests pinning 110.6 / 30.3 / 80.3 GPU-h at a 15-minute restart and the 81.9-minute break-even, then `/api/hold` and the panel on the repair steps, trace hash unchanged.
 - **DCI-375 (Proposed, needs John's approval):** write `DellXPS14/backend/app/estimate.py` with tests pinning the τ = 0 / 5 / 30 / 60 min columns, then the additive `hours_remaining_typical` field and the side-by-side counters.
+- **DCI-376 (Proposed, needs John's approval):** write `DellPowerEdgeXE9680/frontend/src/wallGeometry.ts` with Vitest cases (fence holds all eight GPUs and the NVSwitch, eight rails each ending in its own NIC, gauge 7,200 / 800 GB/s and ratio 9), then the four layers in `ChassisView` behind an optional `state` prop driven by `gpusInDomain` and `nicsUp`.
+- **DCI-377 (Proposed, needs John's approval):** find the Pro Precision 9 T2 Technical Guidebook and NVIDIA's card datasheets, then `new_twin.py DellProPrecision9T2 --template DellProMaxTowerT2` with `budget.py` pinning 1,590 / 990 / 990 / 810 / 340 W and a `menu_check()` that finds a supply for every listed option and none for two 600 W cards.
+- **DCI-378 (Proposed, needs John's approval):** write `DellPowerSwitchS5448F/backend/app/plan.py` with the closed forms and tests pinning P(T_s > 90 s) = 0.088, 2.89 s expected blackhole, d* = 127 s at 15:00 and 161 s at 10:00, plus a Monte Carlo cross-check; then `/api/plan` and the "When to upgrade" panel, trace unchanged.
+- **DCI-379 (Proposed, needs John's approval):** write `DellPowerEdgeT560/backend/app/room.py` with tests pinning τ = 6.0 h, 4.4 / 14.4 h, 531 W, 25.86 °C and 2.2 / 4.5 h at 285 W, then `/api/room` and the "After six" panel.
+- **DCI-380 (Proposed, needs John's approval):** write `tools/check_wire_keys.py` (import each twin's models, compare `alias or to_camel(name)` with `types.ts`), confirm it reports exactly the seven fields, add `camel(...)` aliases to them, and run it in CI.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -758,6 +768,41 @@ rewrite, the nine dimensional errors DCI-030 found, and the open fact
 conflicts DCI-015 lists.
 
 ## Status notes
+
+
+- **2026-12-16 20:00 ET slot, seventy-sixth batch (DCI-376 to DCI-380).**
+  Started from the channel because the scheduled 8:45 PM run could not
+  start. No new commits on either branch since the last slot
+  (`add-ai-factory-twins` head `5f368ec`, `main` head `651374e`), so no
+  item was newly found implemented. None of John's own messages is in
+  the channel's last 30 (his approval of all unbuilt items, applied in
+  `8245d8f`, is older and came before DCI-351 existed), so DCI-351 to
+  DCI-380 stay Proposed and no item changed status. DCI-106 is still
+  first to build. New, all Proposed: DCI-376 (Visual,
+  DellPowerEdgeXE9680 `ChassisView`, the twin's first visual item;
+  geometry from `anatomy.py`, counters from `engine.py`), DCI-377 (New
+  product, Dell Pro Precision 9 T2 PW9T2260; dell.com US
+  desktop-workstation listing, stored copy retrieved 2026-12-16: $4,124.00,
+  Xeon 6, up to RTX PRO 6000 Blackwell; the Canadian PW9T2260 product
+  page read live 2026-12-16 for the processors, the 500 / 750 / 1,500 W
+  supplies and the graphics menu, whose only stated-watt pairs are 300 W;
+  Dell's March 2026 commercial-PC release for the T2 / T4 / T6 family;
+  the "rest of system" watts and unlisted card watts are labelled
+  estimates), DCI-378 (Intelligence, Deep reasoning, S5448F
+  delay-restore and upgrade window; closed forms derived here, every
+  number from a scratch prototype on an illustrative demand curve),
+  DCI-379 (Intelligence, T560 office room model; watts and Dell's sound
+  points from `engine.py`, room constants estimates) and DCI-380 (Other,
+  wire-key check; seven case mismatches found by a scratch script using
+  pydantic 2.13.5's own `to_camel` over 13,674 model fields in 119
+  twins). Considered and dropped: the Dell Pro 7 Slim Keyboard and Mouse
+  KM726 (two AAA cells for up to four years; DCI-307's KM555 already
+  models primary cells), the Dell Pro Precision 5S (DellProPrecision5
+  and DCI-207 cover its LPCAMM2 and battery stories), a Jetson Thor
+  chunk-buffer item (DCI-203 has it) and an XE9680 grid-loss item
+  (DCI-241 and DCI-244 cover grid loss on the XE7740). None of the five
+  duplicates an existing item, `TWIN_IMPROVEMENTS.md`, the improvement
+  specs or the repo's specs.
 
 
 - **2026-12-16 16:00 ET slot, seventy-fifth batch (DCI-371 to DCI-375).**
