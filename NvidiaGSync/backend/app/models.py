@@ -439,3 +439,115 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- GET /api/lcresponse (DCI-313, app/lcresponse.py) -------------------------
+
+class LcConstant(CamelModel):
+    """One of the cell's constants. All are estimates."""
+
+    name: str
+    value: str
+
+
+class LcTransition(CamelModel):
+    """Grey ``start`` to grey ``end`` with no overdrive: 10 to 90 % time."""
+
+    start: int
+    end: int
+    ms: float
+
+
+class LcOverdriven(CamelModel):
+    """The same transition driven for one frame at the voltage that would
+    land it, where one exists inside the drive limits."""
+
+    start: int
+    end: int
+    volts: float
+    lands: bool
+    # Of the step still to go when the frame ends.
+    residual_percent: float
+    ms: float | None
+
+
+class LcHeld(CamelModel):
+    """A voltage chosen for the short frame, held for the long one. Levels in
+    percent of white."""
+
+    start: int
+    end: int
+    target: float
+    reached: float
+    volts_short: float
+    volts_long: float
+
+
+class LcVrr(CamelModel):
+    """Worst miss over the whole refresh range, percent of white, for each
+    way of choosing the voltage."""
+
+    start: int
+    end: int
+    target: float
+    short_table_miss: float
+    one_table_volts: float
+    one_table_miss: float
+    two_table_miss: float
+    line_miss: float
+    three_point_miss: float
+
+
+class LcCeiling(CamelModel):
+    """A rise attempted inside one scan at the twin's ceiling rate."""
+
+    start: int
+    end: int
+    lands: bool
+    volts: float
+    residual_percent: float
+
+
+class LcRefinement(CamelModel):
+    """The headline figures under one refinement of the model."""
+
+    key: str
+    label: str
+    threshold_volts: float
+    dark_grey_volts: float
+    white_volts: float
+    dark_rise_ms: float
+    full_rise_ms: float
+    full_fall_ms: float
+    held_reached: float
+
+
+class LcResponseModel(CamelModel):
+    """``GET /api/lcresponse``: a VA cell's response from its director
+    equation. Estimated constants throughout."""
+
+    title: str
+    note: str
+    limits: str
+    short_hz: int
+    long_hz: int
+    ceiling_hz: int
+    threshold_volts: float
+    elastic_time_ms: float
+    # 1 / first-mode growth rate at the darkest grey's voltage.
+    dark_grey_time_constant_ms: float
+    levels: list[int]
+    level_volts: list[float]
+    level_percent_of_white: list[float]
+    constants: list[LcConstant]
+    plain: list[LcTransition]
+    overdriven: list[LcOverdriven]
+    held: list[LcHeld]
+    vrr: list[LcVrr]
+    ceiling: list[LcCeiling]
+    refinements: list[LcRefinement]
+    # [milliseconds, percent of white]: black to the darkest grey at the
+    # short frame's voltage and at the long frame's.
+    curve_short: list[list[float]]
+    curve_long: list[list[float]]
+    sources: list[SourceLink]

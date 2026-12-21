@@ -1,6 +1,20 @@
 import type { ServerAnatomy, ServerRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
+import { channelLanes, laneSummary } from "../channelLanes";
+import type { LaneStep } from "../channelLanes";
+
+// DCI-366: the memory channels as lanes. The trace page passes this; the
+// tour, the upgrade planner and the anatomy page do not, and draw as before.
+export interface LaneLayer {
+  step: LaneStep;
+  // The fastest bus speed in the trace, MT/s: the full-width lane.
+  referenceMts: number;
+}
+const LANE_FULL = 1.6; // width of a lane at the reference speed, map units
+const LANE_FAST = "#6cc0f5";
+const LANE_SLOWED = "#8fa1b8";
+
 // How the upgrade planner draws a slot: a kept module solid, a kept module
 // that changes slot solid with a dashed edge, a bought one outlined only.
 export type SlotLook = "kept" | "moved" | "new";
@@ -32,6 +46,7 @@ export function ServerView({
   camera: tourCamera,
   regionLook,
   slotLook,
+  lanes,
 }: {
   anatomy: ServerAnatomy;
   active?: Set<string>;
@@ -45,6 +60,7 @@ export function ServerView({
   camera?: { x: number; y: number; w: number; h: number };
   regionLook?: (id: string) => { opacity: number; dx: number; dy: number };
   slotLook?: (id: string) => SlotLook | undefined;
+  lanes?: LaneLayer;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -193,6 +209,59 @@ export function ServerView({
           </g>
         );
       })}
+      {lanes &&
+        (() => {
+          const drawn = channelLanes(
+            anatomy.channels ?? [],
+            anatomy.regions,
+            anatomy.processorRegionId,
+            lanes.step,
+            lanes.referenceMts,
+          );
+          return (
+            <g
+              className="lane-layer"
+              role="img"
+              aria-label={laneSummary(drawn, lanes.step).join(" ")}
+              pointerEvents="none"
+              fill="none"
+            >
+              {drawn.map((l) => {
+                const x1 = l.x1 + MARGIN;
+                const x2 = l.x2 + MARGIN;
+                const y = l.y1 + MARGIN;
+                const width = LANE_FULL * l.share;
+                const ink = l.slowed ? LANE_SLOWED : LANE_FAST;
+                return (
+                  <g
+                    key={l.channel}
+                    className="lane"
+                    data-channel={l.channel}
+                    data-gbps={l.gbps.toFixed(1)}
+                    data-empty={l.empty || undefined}
+                    data-doubled={l.doubled || undefined}
+                  >
+                    {l.empty ? (
+                      <>
+                        <line x1={x1} y1={y} x2={x2} y2={y} stroke={LANE_SLOWED} strokeWidth={0.2} strokeDasharray="0.8 0.8" opacity={0.7} />
+                        <circle cx={x2} cy={y} r={0.5} stroke={LANE_SLOWED} strokeWidth={0.2} opacity={0.7} />
+                      </>
+                    ) : (
+                      <>
+                        <line x1={x1} y1={y} x2={x2} y2={y} stroke="var(--die)" strokeWidth={width + 0.5} strokeLinecap="round" />
+                        <line x1={x1} y1={y} x2={x2} y2={y} stroke={ink} strokeWidth={width} strokeLinecap="round" />
+                        <circle cx={x2} cy={y} r={0.5 + width / 2} fill={ink} stroke="var(--die)" strokeWidth={0.25} />
+                      </>
+                    )}
+                    {l.doubled && (
+                      <circle className="lane-ring" cx={x2} cy={y} r={2.1} stroke="var(--core-hot)" strokeWidth={0.45} />
+                    )}
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })()}
       {/* Orientation: the rear is drawn at the top; a pair of slots is a channel. */}
       <text x={MARGIN} y={H + 2.6} fill="#8fa1b8" fontSize={1.7} letterSpacing={0.3}>
         TOP: the rear of the chassis

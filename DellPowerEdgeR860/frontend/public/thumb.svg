@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerEdgeR860 anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="44.4" y="26" width="231.2" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="49" y="35.2" width="16.2" height="129.5" rx="2" fill="#e3c24c"/>
+<rect x="83.7" y="37.6" width="18.5" height="48.6" rx="2" fill="#a76ff6"/>
+<rect x="105.7" y="37.6" width="18.5" height="48.6" rx="2" fill="#70bbfb"/>
+<rect x="127.6" y="37.6" width="18.5" height="48.6" rx="2" fill="#a76ff6"/>
+<rect x="149.6" y="37.6" width="18.5" height="48.6" rx="2" fill="#a76ff6"/>
+<rect x="171.6" y="37.6" width="18.5" height="48.6" rx="2" fill="#70bbfb"/>
+<rect x="193.5" y="37.6" width="18.5" height="48.6" rx="2" fill="#a76ff6"/>
+<rect x="83.7" y="113.9" width="18.5" height="48.6" rx="2" fill="#a76ff6"/>
+<rect x="105.7" y="113.9" width="18.5" height="48.6" rx="2" fill="#70bbfb"/>
+<rect x="127.6" y="113.9" width="18.5" height="48.6" rx="2" fill="#a76ff6"/>
+<rect x="149.6" y="113.9" width="18.5" height="48.6" rx="2" fill="#a76ff6"/>
+<rect x="171.6" y="113.9" width="18.5" height="48.6" rx="2" fill="#70bbfb"/>
+<rect x="193.5" y="113.9" width="18.5" height="48.6" rx="2" fill="#a76ff6"/>
+<rect x="240.9" y="35.2" width="13.9" height="62.4" rx="2" fill="#f25751"/>
+<rect x="240.9" y="102.3" width="13.9" height="62.4" rx="2" fill="#f25751"/>
+<rect x="259.4" y="35.2" width="12.7" height="62.4" rx="2" fill="#f25751"/>
+<rect x="259.4" y="102.3" width="12.7" height="62.4" rx="2" fill="#f25751"/>
+<rect x="217.8" y="115" width="18.5" height="11.6" rx="2" fill="#87e8a2"/>
+<rect x="217.8" y="130.1" width="18.5" height="11.6" rx="2" fill="#a9b1b6"/>
+<rect x="217.8" y="145.1" width="18.5" height="11.6" rx="2" fill="#e3c24c"/>
+<rect x="69.8" y="35.2" width="9.2" height="19.4" rx="2" fill="#a0e2fc"/>
+<rect x="69.8" y="57" width="9.2" height="19.4" rx="2" fill="#a0e2fc"/>
+<rect x="69.8" y="78.7" width="9.2" height="19.4" rx="2" fill="#a0e2fc"/>
+<rect x="69.8" y="100.5" width="9.2" height="19.4" rx="2" fill="#a0e2fc"/>
+<rect x="69.8" y="122.2" width="9.2" height="19.4" rx="2" fill="#a0e2fc"/>
+<rect x="69.8" y="143.9" width="9.2" height="19.4" rx="2" fill="#a0e2fc"/>
+<rect x="217.8" y="35.2" width="18.5" height="7.6" rx="1.9" fill="#87e8a2"/>
+<rect x="217.8" y="44.7" width="18.5" height="7.6" rx="1.9" fill="#87e8a2"/>
+<rect x="217.8" y="54.2" width="18.5" height="7.6" rx="1.9" fill="#87e8a2"/>
+<rect x="217.8" y="63.7" width="18.5" height="7.6" rx="1.9" fill="#87e8a2"/>
+<rect x="217.8" y="73.2" width="18.5" height="7.6" rx="1.9" fill="#87e8a2"/>
+<rect x="217.8" y="82.7" width="18.5" height="7.6" rx="1.9" fill="#87e8a2"/>
+<rect x="217.8" y="92.1" width="18.5" height="7.6" rx="1.9" fill="#87e8a2"/>
+<rect x="217.8" y="101.6" width="18.5" height="7.6" rx="1.9" fill="#87e8a2"/>
+</g>
+</svg>

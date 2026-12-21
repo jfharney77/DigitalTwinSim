@@ -94,6 +94,7 @@ def test_every_beat_pins_the_trace_step_it_narrates():
         "same-sixty-disks": "ingest",
         "file-lands-on-flash": "ingest",
         "policy-moves-it": "policy-h",
+        "fans-and-the-disks": "policy-h",
         "three-ceilings": "policy-h",
         SIGNATURE_STEP_ID: "policy-a",
         "read-where-it-lies": "recall",
@@ -246,3 +247,21 @@ def test_the_correct_choice_is_what_the_trace_shows_at_the_signature_step():
     h, a = by_id["h710"], by_id["a310"]
     assert (h.drive_kind, h.drive_tb, h.front_end_gbps) == (a.drive_kind, a.drive_tb, a.front_end_gbps)
     assert a.read_mbps < h.read_mbps
+
+
+def test_the_fan_beat_quotes_the_vibration_models_figures():
+    """DCI-323: the beat's three shares are read off ``vibration.py`` and it
+    says they are estimates."""
+    import pytest
+
+    from app.leveling import resolve
+    from app.vibration import vibration
+
+    step = STEPS["fans-and-the-disks"]
+    assert step.region_ids == ["pool-h710", "media-h710"]
+    assert vibration("exos-x18", 3.0).worst.write_fraction == pytest.approx(0.981, abs=5e-4)
+    for level in (1, 3, 5):
+        script = resolve(step.script, level)
+        for share in ("98%", "78%", "1.2%"):
+            assert share in script, (level, share)
+        assert "estimate" in script.lower(), level

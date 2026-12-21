@@ -50,6 +50,32 @@ Vite at it: `API_TARGET=http://localhost:8015 npm run dev`.
 
 See `initial_spec.md` for architecture, data models, and invariants.
 
+## The pair, drawn on the map
+
+The power-on page's floorplan carries four layers over the regions (DCI-384),
+all computed in `frontend/src/pairMarks.ts` from the anatomy and the trace the
+page already has. There is no backend change.
+
+- **The seam** between Node A and Node B, with a tick on each side for every lit
+  part whose id ends `-a` or `-b`. A part lit without its partner gets a hollow
+  orange tick. The legend's count is computed: the default trace lights both
+  nodes alike on 13 of 13 powered steps. Node A is drawn above Node B, so the
+  seam is horizontal and the shared fabric bus lies along it.
+- **The vault path**, on `vault` steps only: a dashed arrow from each cache to
+  its own node's vault flash. Dashed means a clean return. No scenario models a
+  dirty return yet; `vaultArrows(..., dirty)` draws it solid when one does.
+- **The mirror link**, from the first `services` step on: cache A, InfiniBand
+  adapter A, the fabric bus, adapter B, cache B.
+- **The drives**: as many pips as the enclosure's label states (48), lit from
+  the first `drives` step on, and one line from the enclosure to the fabric bus.
+  48 is this drawing's configuration, not an enclosure's capacity.
+
+`ChassisView` takes the layers through an optional `overlay` prop and their
+accessible name through `overlayDescription`; without them it draws as it
+did. The tour and the anatomy page do not pass them. Tests: `npm test` in
+`frontend/` (13 cases on `test/fixtures/pair.json`), and
+`backend/tests/test_frontend_fixture.py` keeps that fixture equal to the engine.
+
 ## The vault battery
 
 `#scenario=battery-aging` asks how much write cache the standby power supply

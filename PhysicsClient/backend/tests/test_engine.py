@@ -13,6 +13,7 @@ from app.models import DeviceConfig, Environment, Scenario, SimEvent, Workload
 from app.presets import (
     AAA,
     CONFIG_PRESETS,
+    STATED_SHELLS,
     GUIDED_SCENARIOS,
     AW_DESKTOP,
     AW_LAPTOP,
@@ -564,7 +565,13 @@ def test_no_product_preset_assumes_a_shell_material():
     presets that call themselves illustrative name one."""
     for p in CONFIG_PRESETS:
         named = (p.config.shell.palm_rest, p.config.shell.underside) != ("not-stated", "not-stated")
-        if named or p.config.skin_cap_mode != "surface":
+        if p.id in STATED_SHELLS:
+            # Dell states this one (DCI-317); the surface it does not name
+            # stays unstated.
+            assert "dell.com" in STATED_SHELLS[p.id], p.id
+            assert p.config.shell.palm_rest == "not-stated", p.id
+            assert p.config.skin_cap_mode == "surface", p.id
+        elif named or p.config.skin_cap_mode != "surface":
             assert "illustrative" in p.name and "Not a statement about any Dell product" in p.blurb, p.id
         else:
             assert p.config.shell.palm_rest == "not-stated", p.id

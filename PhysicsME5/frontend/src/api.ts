@@ -1,5 +1,6 @@
 import { apiFetch } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
+import type { DriveModel } from "./driveModel";
 import type {
   ArrayMap,
   ConfigPreset,
@@ -62,5 +63,12 @@ export async function simulate(scenario: Scenario): Promise<SimResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`simulate ${r.status}`);
+  return r.json();
+}
+
+// DCI-278: the drive positioning model and chunk reads on RAID 6.
+export async function fetchDriveModel(): Promise<DriveModel> {
+  const r = await apiFetch(url("/drive-model"));
+  if (!r.ok) throw new Error(`drive model ${r.status}`);
   return r.json();
 }

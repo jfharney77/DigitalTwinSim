@@ -60,6 +60,41 @@ trace and `/api/upgrade` are unchanged.
   12.5 percent more); weights only, no working data.
 - Not computed: the graphics card's own bandwidth.
 
+## What the speed costs, and what paging costs (DCI-330)
+
+Under the fit table, a second panel puts a number on two sentences the twin
+already says: that the module runs below soldered 9600 MT/s, and that the
+40 GB working set on 16 GB is capacity-bound, not speed-bound. `app/memspeed.py`
+is pure; `GET /api/memspeed` returns the rows (`ssd_gb_s`, default 1.0, moves
+only the paged rows). The upgrade trace and `/api/upgrade` are unchanged.
+
+- **Speed.** `1 − 8533 / 9600` = 11.1 percent at most, for work that waits on
+  memory all the time (run time 1.125 times). A job that waits on memory for
+  a share `m` of its time takes `1 + m × (9600 / 8533 − 1)` times as long:
+  0.6 percent of throughput lost at `m` = 0.05, 3.6 percent at 0.3.
+- **The twist.** The XPS 14 twin's 16 GB configuration is soldered at 7467
+  MT/s, so at 16 GB the module is 14.3 percent faster than its soldered peer;
+  at 32 and 64 GB it is 11.1 percent slower.
+- **Capacity.** One pass over 40 GB takes 0.29 s from memory (peak rate). On
+  16 GB, 24 GB is on the SSD and the pass takes 24.1 s (best case) to 40 s
+  (every page faulted, the LRU worst case for cyclic access): 82 to 137 times
+  longer. Soldered 64 GB at 9600 does it in 0.26 s.
+
+- Sourced: the three transfer rates (Dell's PW516261 document; the `DellXPS14/`
+  twin by value, checked as text by `test_memspeed.py`); 22,000 random 4 KB
+  reads a second at queue depth 1 on a Samsung 990 PRO (Samsung's data sheet,
+  opened 2026-12-19), which is 0.09 GB/s and makes the worst-case pass about
+  7.4 minutes. It is a typical PCIe Gen 4 drive, not the one Dell fits.
+- Estimates: the 1 GB/s page-fault rate (clustered faults, a few in flight);
+  the memory-bound shares 0.05 and 0.3; the 40 GB working set.
+- Assumed: 128 bits for both designs. Intel's processor page returned 403;
+  Wikipedia's Panther Lake article gives two channels and LPDDR5X-9600 and no
+  width in bits. If the width is different only the GB/s change.
+- Peak bandwidth is not achieved bandwidth; the ratios hold better than the
+  GB/s. The fit table above uses 5 GB/s and a 4 GB operating-system reserve
+  because it asks about a model file read in order; this panel follows the
+  trace's own `paged_gb` (24 GB) and page faults.
+
 ## Invariants (backend/tests)
 
 Trace (`test_engine.py`), phase order
@@ -167,6 +202,8 @@ customer-replaceable batteries.
 - Notebookcheck, 16-inch on sale (May 29, 2026) — https://www.notebookcheck.net/Dell-releases-new-16-inch-laptop-with-64-GB-LPCAMM2-RAM-and-Nvidia-graphics.1310669.0.html
 - Notebookcheck, 2026 Dell Pro hands-on — https://www.notebookcheck.net/Dell-is-back-in-the-laptop-game-2026-Dell-Pro-laptops-hands-on.1271200.0.html
 - iFixit, LPCAMM2 — https://www.ifixit.com/News/95078/lpcamm2-memory-is-finally-here
+- Samsung, 990 PRO data sheet (queue-depth-1 random read, DCI-330) — https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_990_PRO_Datasheet_Rev.1.0.pdf
+- Wikipedia, Panther Lake (two memory channels, LPDDR5X-9600) — https://en.wikipedia.org/wiki/Panther_Lake_%28microprocessor%29
 
 Not opened: Dell's product page and owner's (service) manual for the model;
 Dell's specification document for the 14-inch; JEDEC's JESD318 announcement

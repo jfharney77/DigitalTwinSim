@@ -7,6 +7,9 @@ import { PlatformView } from "./components/PlatformView";
 import { DataControls } from "./components/DataControls";
 import { DataCounters } from "./components/DataCounters";
 import SmallFilesPanel from "./components/SmallFilesPanel";
+import { StripeLayer } from "./components/StripeLayer";
+import { SumBar } from "./components/SumBar";
+import { flowDirection, flowHopsFor, pipes } from "./stripeGlyphs";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -202,6 +205,13 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
+  // The flow markers run the way the pipes point: backwards on the
+  // checkpoint's write, and down to the object engine while data tiers.
+  const flowPaths = flowHopsFor(
+    state ? flowDirection(state.phase) : null,
+    anatomy?.flowPaths,
+    anatomy ? pipes(state, anatomy) : [],
+  );
 
   return (
     <div className="app dell">
@@ -372,17 +382,21 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   overlay={
-                    <FlowLayer
-                      paths={anatomy.flowPaths}
-                      state={state}
-                      trace={trace}
-                      offset={2.5}
-                    />
+                    <>
+                      <StripeLayer anatomy={anatomy} state={state} offset={2.5} />
+                      <FlowLayer
+                        paths={flowPaths}
+                        state={state}
+                        trace={trace}
+                        offset={2.5}
+                      />
+                    </>
                   }
                 />
               )}
+              {anatomy && <SumBar state={state} />}
               {anatomy && (
-                <FlowLegend paths={anatomy.flowPaths} state={state} trace={trace} />
+                <FlowLegend paths={flowPaths} state={state} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">
@@ -400,7 +414,11 @@ export function App() {
                 }}
               />
               <div className="mini an-hint">
-                Highlighted blocks are the parts doing work at this step. The
+                Each pipe is as wide as one drawn server's share of the
+                throughput, and its arrow points the way the data moves:
+                towards the GPU racks on a read, towards the data servers on
+                the checkpoint's write. The bar under the map adds the pipes
+                up. Highlighted blocks are the parts doing work at this step. The
                 metadata server lights only twice — at mount and when the
                 layout is granted — and is dark through every phase that
                 moves bulk data. Meanwhile all four data servers light

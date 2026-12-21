@@ -53,6 +53,51 @@ seen only as a search excerpt, says iDRAC can be set to power a server down on a
 Nothing read gives the order of power and valves, so both orders are the twin's
 comparison.
 
+## When the load steps
+
+`#loadstep` (`GET /api/transient?strategy=&telemetryDelay=&case=`, `GET /api/loadstep`,
+`backend/app/transient.py`, DCI-248): the load goes from 60 to 264 kW in one second and
+five pump strategies are played through it on a one-lump model of the rack loop. The
+derivation, the tuning rule and every table are in [`spec_transient.md`](spec_transient.md).
+
+| | peak rise | above 15 K | within 0.5 K of 10 K after |
+|---|---|---|---|
+| flow held at 90 L/min | heads for 44.23 K | 284.8 s of 290 | never |
+| return-temperature PI, tuned at 60 kW | 18.81 K | 19.1 s | 175.4 s |
+| return-temperature PI, tuned at 264 kW | 17.22 K | 6.9 s | 30.1 s; rings on a 60 to 75 kW step |
+| feedforward from rack power (1 s late) + PI trim | 12.31 K | never | 11.2 s |
+| full flow, 395 L/min always | 10.08 K | never | 18.4 s, climbing from 2.29 K |
+
+The four that follow the load run the pumps at about 1/84 of full-flow pump power before
+the step, by the cube law; full flow spends all of it.
+
+Invariants (`backend/tests/test_transient.py`): heat in equals heat carried away plus heat
+stored over every run; the held-flow run follows its closed form; both PI runs are the same
+run until warm coolant reaches the sensor, by which time the rise is at 15 K; the
+feedforward overshoot with instant telemetry is under ΔQ·τ_p/C; the peak grows with the
+telemetry delay and crosses 15 K between 2 and 5 s; the full-load tuning never settles on
+the small step. A second implementation with no shared code, `tools/ir7000_step_tables.py`,
+writes the document's tables and the tests compare the two (peaks within 0.01 K, times
+within 0.05 s). The same tool, run with the delay rule the DCI-248 spec wrote down,
+returns the spec's own peaks (18.34 and 16.70 K); the half kelvin between those and this
+table is that rule, not arithmetic.
+
+**From the twin:** the 60 and 264 kW loads and the 90 and 395 L/min flows. **From a
+table:** 66.32 W per L/min per K (Dow, through `twinkit/fluids.py`). **Read 2026-12-19:**
+the SIMC PI rule and the half rule
+([Skogestad 2003](https://folk.ntnu.no/skoge/publications/2003/tuningPID/finalpaper.pdf)),
+pump power as the cube of speed
+([affinity laws](https://en.wikipedia.org/wiki/Affinity_laws)) and copper's 385 J/(kg·K)
+([table of specific heat capacities](https://en.wikipedia.org/wiki/Table_of_specific_heat_capacities)).
+**Estimates, none sourced:** 40 L of hot coolant and 55 kg of copper (180.35 kJ/K), 8 L of
+pipe to the return sensor, a 2 s pump lag, a 40 to 450 L/min flow range, the 10 K set
+point, the 15 K limit, the 1 s ramp and the telemetry delays. Dell publishes no loop
+volume, sensor position, pump dynamics or control law for the IR7000, and nothing here
+describes Dell's controller. The supply temperature is held fixed and the rack is one
+lump; both make the peaks look better than they would be. In six sensitivity runs,
+feedback tuned at 60 kW crosses 15 K in all six, tuned at 264 kW in four, and feedforward
+in none. The order of the strategies survives the estimates; the exact peaks do not.
+
 ## Run
 
 ```

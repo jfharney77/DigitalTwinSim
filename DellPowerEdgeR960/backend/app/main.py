@@ -10,7 +10,8 @@ from .anatomy import ANATOMY, PLACEMENT_INTRO, PLACEMENT_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import arithmetic, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, PlacementResponse, NodeAnatomy, UseCase
+from .models import CapResponse, CatalogCategory, PlacementResponse, NodeAnatomy, UseCase
+from .powercap import response as cap_response
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -37,6 +38,14 @@ def get_placement(level: int = Level) -> PlacementResponse:
         ),
         level,
     )
+
+
+@app.get("/api/cap", response_model=CapResponse)
+def get_cap(level: int = Level) -> CapResponse:
+    """A processor power cap split over the four sockets (DCI-253): six worked
+    steps, a grid for the page's slider, both tables and the sensitivity
+    sweep. Every watt is the twin's estimate. ``/api/placement`` is untouched."""
+    return leveled(cap_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

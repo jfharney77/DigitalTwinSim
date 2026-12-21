@@ -694,3 +694,121 @@ select:hover {
 .yardstick-key.yardstick-pinned {
   border-color: var(--dell-muted);
 }
+
+/* --- Bandwidth per core and loaded latency (DCI-385) --- */
+.bandwidth-panel {
+  margin-top: 16px;
+}
+.bandwidth-panel h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.bandwidth-verdict,
+.bandwidth-saturation {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.bandwidth-row {
+  margin-bottom: 10px;
+}
+.bandwidth-name {
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.bandwidth-row svg {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: 22px;
+}
+.bandwidth-peak {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.bandwidth-demand.bandwidth-r9810 {
+  fill: var(--dell-blue);
+}
+.bandwidth-demand.bandwidth-r770 {
+  fill: var(--dell-muted);
+}
+.bandwidth-ceiling {
+  stroke: var(--dell-text);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+.bandwidth-legend {
+  margin-top: 2px;
+}
+.bandwidth-key {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin: 0 6px 0 12px;
+  vertical-align: middle;
+}
+.bandwidth-key:first-child {
+  margin-left: 0;
+}
+.bandwidth-key-peak {
+  border: 1px solid var(--dell-muted);
+}
+.bandwidth-key-demand {
+  background: var(--dell-blue);
+}
+.bandwidth-key-ceiling {
+  width: 0;
+  height: 14px;
+  border-left: 2px dashed var(--dell-text);
+}
+.bandwidth-readout {
+  margin: 10px 0;
+  font-size: 12px;
+}
+.bandwidth-curve {
+  max-width: 640px;
+  margin-bottom: 8px;
+}
+.bandwidth-curve text {
+  fill: var(--dell-text);
+  font-size: 11px;
+}
+.bandwidth-curve polyline {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 2;
+}
+.bandwidth-point.bandwidth-r9810 circle {
+  fill: var(--dell-blue);
+}
+.bandwidth-point.bandwidth-r770 circle {
+  fill: var(--dell-muted);
+}
+.bandwidth-sums {
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+.bandwidth-sums summary {
+  cursor: pointer;
+  color: var(--dell-blue);
+}
+.bandwidth-sums table {
+  width: 100%;
+  margin: 8px 0;
+  border-collapse: collapse;
+}
+.bandwidth-sums th,
+.bandwidth-sums td {
+  padding: 3px 8px 3px 0;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: top;
+}
+.bandwidth-sums td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.bandwidth-panel .mini + .mini {
+  margin-top: 6px;
+}

@@ -48,8 +48,13 @@
       "hash": "#scenario=port-down&step=3",
       "name": "port-down-rerouted",
       "svg": true,
-      "visible": [".detour-path", ".region-down", ".link-down", ".repair-rows"],
-      "text": ["Fixed split: GPU 6's port carries two shares", "cross-server phase time (healthy = 1)", "7 of 8", "0 of 4"]
+      "visible": [".detour-path", ".region-down", ".link-down", ".repair-rows", ".nic-fault", ".nf-choice", ".nf-table"],
+      "text": [
+        "Fixed split: GPU 6's port carries two shares", "cross-server phase time (healthy = 1)", "7 of 8", "0 of 4",
+        "Run degraded or repair now",
+        "Restarting on a spare node costs least: 0.5 h against 2.4 h on seven ports.",
+        "after 2.5 h", "after 22.5 h", "20.0%"
+      ]
     },
     {
       "hash": "#scenario=port-down&phase=resplit",

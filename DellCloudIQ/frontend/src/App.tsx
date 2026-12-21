@@ -152,6 +152,7 @@ export function App() {
   const [trace, setTrace] = useState<PipelineState[]>([]);
   const [cursor, setCursor] = useState(0);
   const [viz, setViz] = useState<Viz | null>(null);
+  const [pointsPerInterval, setPointsPerInterval] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
   const [regionId, setRegionId] = useState<string | null>(null);
@@ -188,6 +189,7 @@ export function App() {
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
+        setPointsPerInterval(po.pointsPerInterval ?? 0);
         setScenarios(sc);
         if (!hashApplied.current) {
           // First load, or a scenario change: the cursor starts where the hash
@@ -462,6 +464,10 @@ export function App() {
                   failed={new Set(state?.failedRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  state={state}
+                  prevState={cursor > 0 ? (trace[cursor - 1] ?? null) : null}
+                  pointsPerInterval={pointsPerInterval}
+                  level={level}
                 />
               )}
               {state && (

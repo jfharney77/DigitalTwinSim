@@ -53,6 +53,58 @@
   ]
  },
  {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000012089/1327-scheduling-cleaning-on-a-ddr",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Default cleaning schedule: Tuesday 06:00, once a week (search-engine summary of the page; the page itself returned 403)"
+  ],
+  "citedIn": [
+   "backend/app/cleaning_presets.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000028858/85715-checking-and-changing-the-cleaning-throttle",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Default cleaning throttle 50; raising it costs performance while the clean runs (search-engine summary; page not opened)"
+  ],
+  "citedIn": [
+   "backend/app/cleaning_presets.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000068028/data-domain-space-usage-in-data-collection-has-exceeded-threshold",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Space usage alert: warning at 90% and critical at 95% by default, configurable; only a clean reclaims space from deleted files (search-engine summary; page not opened)"
+  ],
+  "citedIn": [
+   "backend/app/cleaning_presets.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000079803/data-domain-retention-lock-frequently-asked-questions-faq",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Retention-locked files are read-only until the retention period ends; governance-mode locks can be reverted, compliance-mode locks cannot (search-engine summary; the page itself returned 403)"
+  ],
+  "citedIn": [
+   "backend/app/cleaning_presets.py"
+  ]
+ },
+ {
   "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-family-datasheet.pdf",
   "label": null,
   "publisher": "delltechnologies.com",

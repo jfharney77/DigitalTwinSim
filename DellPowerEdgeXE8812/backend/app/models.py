@@ -145,6 +145,14 @@ class PowerOnState(CamelModel):
     # Return-minus-supply coolant temperature, °C, from Q = m_dot * cp * dT
     # (illustrative PG25-class coolant). The heat shows up here, not in air.
     coolant_rise_c: float = Field(ge=0)
+    # The three fields below are the rack boundary (``room.py``), not the
+    # trays': what the whole rack takes from the facility, and the range of
+    # heat that reaches the room from the power shelves, the busbar and the
+    # warm outer surfaces. Estimates throughout; ``air_watts`` above is the
+    # trays' and stays zero. Left off the wire when unset.
+    room_watts_low: int | None = Field(default=None, ge=0, exclude_if=lambda v: v is None)
+    room_watts_high: int | None = Field(default=None, ge=0, exclude_if=lambda v: v is None)
+    facility_watts: int | None = Field(default=None, ge=0, exclude_if=lambda v: v is None)
     # GPUs in one board's NVLink domain: 0, or 4 once fused. Never more.
     gpus_in_domain: int = Field(ge=0, le=4)
     # NVL4 domains fused across the rack: 0 or 36 (144 GPUs / 4).

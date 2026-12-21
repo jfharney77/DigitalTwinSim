@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   FabricAnatomy,
   FabricResponse,
+  RscnModel,
+  RungsResponse,
   SlowDrainResponse,
   UseCase,
   ZoningPlanResponse,
@@ -63,5 +65,24 @@ export async function fetchZoning(style: string, large: boolean): Promise<Zoning
   const q = (style === "today" ? "" : `&style=${style}`) + (large ? "&hosts=64&targets=4" : "");
   const r = await apiFetch(`${BASE}/zoning?level=${getLevel()}${q}`);
   if (!r.ok) throw new Error(`zoning ${r.status}`);
+  return r.json();
+}
+
+// The login ladder (DCI-321): each device's rung, address and directory, by phase.
+export async function fetchRungs(): Promise<RungsResponse> {
+  const r = await apiFetch(url("/rungs"));
+  if (!r.ok) throw new Error(`rungs ${r.status}`);
+  return r.json();
+}
+
+// The boot storm by zoning style (DCI-324). The default size is left off the
+// query; the other sizes are the ones static.json lists.
+export const STORM_HOSTS = [8, 16, 32, 64, 128, 192, 256, 320];
+export const STORM_DEFAULT = 320;
+
+export async function fetchRscn(hosts: number): Promise<RscnModel> {
+  const q = hosts === STORM_DEFAULT ? "" : `&storm_hosts=${hosts}`;
+  const r = await apiFetch(`${BASE}/rscn?level=${getLevel()}${q}`);
+  if (!r.ok) throw new Error(`rscn ${r.status}`);
   return r.json();
 }

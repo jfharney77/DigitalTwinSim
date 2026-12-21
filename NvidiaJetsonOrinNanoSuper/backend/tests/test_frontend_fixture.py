@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 
 from app.anatomy import ANATOMY
+from app.decode import decode_report
 from app.engine import mode_table
 from app.scenarios import TRACES
 
@@ -49,6 +50,12 @@ def build() -> dict:
         "modes": [m.model_dump(by_alias=True) for m in mode_table()],
         "healthy": _trace("healthy"),
         "modelDoesNotFit": _trace("model-does-not-fit"),
+        "fanStops": _trace("fan-stops"),
+        # What decodeSplit.ts reads (DCI-343): the report without its prose.
+        "decode": {
+            k: v for k, v in decode_report().model_dump(by_alias=True, mode="json").items()
+            if k not in ("title", "caption", "tension", "sources", "fits")
+        },
         "anatomy": {
             "id": ANATOMY.id,
             "name": ANATOMY.name,
@@ -77,11 +84,11 @@ def test_the_saved_fixture_is_what_the_backend_emits():
 
 
 def test_the_fixture_stays_small():
-    assert FIXTURE.stat().st_size < 20_000
+    assert FIXTURE.stat().st_size < 26_000
 
 
 def test_every_step_carries_every_field_the_glyphs_read():
     data = build()
-    for name in ("healthy", "modelDoesNotFit"):
+    for name in ("healthy", "modelDoesNotFit", "fanStops"):
         for step in data[name]:
             assert set(step) == set(STATE_FIELDS), (name, step.get("step"))

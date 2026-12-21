@@ -10,16 +10,21 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, POWERON_INTRO, POWERON_INTRO_TITLE
 from .catalog import CATALOG
-from .engine import simulate
+from .engine import GPUS, simulate
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    NicFaultAnswer,
+    NicFaultRequest,
+    NicFaultTable,
     NodeAnatomy,
     PowerOnResponse,
     ScenarioInfo,
     ScenarioPowerOnResponse,
     UseCase,
 )
+from .nicfault import NOTES as NIC_FAULT_NOTES
+from .nicfault import choices, rerouted_paths, worked_rows
 from .scenarios import INTROS, REPAIRS, SOURCES, scenario_infos
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -72,6 +77,30 @@ def get_poweron(level: int = Level, scenario: str | None = None) -> PowerOnRespo
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     return leveled_all(scenario_infos(), level)
+
+
+@app.get("/api/nic-fault", response_model=NicFaultTable)
+def get_nic_fault() -> NicFaultTable:
+    """One dead SuperNIC (DCI-344): the worked table at the default repair
+    times and the reroute for each GPU. Estimates, all of them."""
+    return NicFaultTable(
+        defaults=NicFaultRequest(),
+        rows=worked_rows(),
+        reroutes=[rerouted_paths(ANATOMY, g) for g in GPUS],
+        notes=NIC_FAULT_NOTES,
+        sources=SOURCES[:2],
+    )
+
+
+@app.post("/api/nic-fault", response_model=NicFaultAnswer)
+def post_nic_fault(req: NicFaultRequest) -> NicFaultAnswer:
+    """The three choices for the reader's settings."""
+    return NicFaultAnswer(
+        **choices(
+            req.phi, req.overlap, req.window_h, req.restart_h, req.tray_h,
+            req.spare, req.abort_h, req.split,
+        )
+    )
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

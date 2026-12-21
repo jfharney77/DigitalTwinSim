@@ -18,14 +18,27 @@
         ".downtime-band",
         "[data-build='one-drive'] .downtime-mini",
         "[data-psu='500W']",
-        "[data-ambient='A4']"
+        "[data-ambient='A4']",
+        "[data-panel='odds'] .wait-week [data-wait-line='nbd']",
+        "[data-odds-build='four-hour'][data-rank='1']",
+        "[data-odds-build='one-drive'][data-rank='7']",
+        "[data-wait='nbd']",
+        "[data-panel='losscurve'] [data-loss-fit='500W']",
+        "[data-loss-load='500W-idle']",
+        "[data-fitted-kwh='500W']"
       ],
       "text": [
         "Telemetry",
         "Delivered to the back office, unplugged",
         "Single points of failure",
         "The same year, six ways to buy and look after the box",
+        "The odds behind the scripted year",
+        "none: every hour of the week is covered",
+        "49.1 h",
         "The two supplies, at the loads this server runs at",
+        "Below 20% load: a loss curve fitted to Dell's three targets",
+        "86.3%, 69.5 W at the wall",
+        "saves 39 kWh on",
         "The same closet, by the ambient class ordered",
         "Where each number comes from"
       ],

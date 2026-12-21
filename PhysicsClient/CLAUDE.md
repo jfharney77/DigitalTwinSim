@@ -110,3 +110,34 @@ Key points beyond the R760Thermal pattern:
   digests are unchanged. Keep it that way.
 - The empty-pack rule (plugged in, short, pack at `battery_shutdown_pct`) is
   the model's, not Dell's. Facts and sources: `app/pm18.py`, `app/pro24.py`.
+
+## Device rows (DCI-317, DCI-292, DCI-287)
+
+- A new product is a fact module exporting `SHEET` (`app/d16p.py`,
+  `app/pmp14.py`, `app/pv14.py`), a row in `app/devices.py`, and a block
+  appended to `CONFIG_PRESETS` / `GUIDED_SCENARIOS`. `GET /api/devices` serves
+  the sheets; `DevicePanel` draws the selected preset's.
+- Posture rules are rows of `POSTURE_RULES` in `constants.py`; all shares are
+  estimates. A posture run reports `governing_limit` every tick.
+- `sink_min_w` / `sink_max_w` are the USB-C charging window; under the floor the
+  model takes nothing (its rule, not Dell's).
+- Add any new scenario id to `NOT_SAVED` in `tests/test_frontend_fixture.py`,
+  and a preset that names a shell material to `STATED_SHELLS` with its source.
+
+## Charge curve, adapter heat, T1, engine bars (DCI-305, DCI-282, DCI-297, DCI-286)
+
+- `charge_curve`, `adapter_id` and `adapter_placement` are left out of the wire
+  while unset, as are the trace's `charge_stage` and three `adapter_*` fields.
+  Only the presets that name them use them; do not switch an existing preset
+  on without re-accepting its golden and saying why.
+- The engine hands plain numbers to `twinkit/charge.py` and `app/adapter.py`
+  through `ONE_W`, `ONE_WH`, `ONE_K` and `ONE_S` (declared in the units `SPEC`),
+  because `float()` does not strip a unit in quantity mode.
+- A figure a vendor's page refused on the build day is a `Fact` whose source
+  starts `quoted, not re-read`; the UI words it that way and
+  `test_device_rows.py` checks it never claims to have been read.
+- A guided scenario costs about 7.5 bytes of golden store per second of run.
+  Keep new ones short.
+- The T1 row lives here only because `DellProMaxTowerT2` could not be edited
+  when it was built; its ledger is `app/pw7t1.py`, and the engine applies none
+  of it.

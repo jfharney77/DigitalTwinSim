@@ -4,7 +4,7 @@ engine — no state."""
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -19,18 +19,26 @@ from .ceiling import (
     study as ceiling_study,
 )
 from .engine import mode_rows, simulate
+from .ledger_study import (
+    DEFAULT_MOUSE_RATE_HZ,
+    MAX_MOUSE_RATE_HZ,
+    MIN_MOUSE_RATE_HZ,
+    study as ledger_study,
+)
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     CeilingClickResponse,
     ClickResponse,
     JitterClickResponse,
+    LedgerResponse,
     PipelineAnatomy,
     ScenarioClickResponse,
     ScenarioInfo,
     UseCase,
 )
 from .jitter_study import study
+from .monitors import BY_ID as MONITORS_BY_ID, DEFAULT_MONITOR_ID
 from .scenarios import (
     DEFAULT_ID,
     JITTER_ID,
@@ -144,6 +152,24 @@ def get_click(
         status_code=404,
         detail=f"unknown scenario {scenario!r}; see /api/scenarios",
     )
+
+
+@app.get("/api/ledger", response_model=LedgerResponse)
+def get_ledger(
+    level: int = Level,
+    monitor: str = DEFAULT_MONITOR_ID,
+    mouseRateHz: int = Query(DEFAULT_MOUSE_RATE_HZ, ge=MIN_MOUSE_RATE_HZ, le=MAX_MOUSE_RATE_HZ),  # noqa: N803
+) -> LedgerResponse:
+    """The click's ledger with a monitor's scanout and a mouse's report rate
+    in place of the trace's two constants (DCI-339, DCI-347). The trace at
+    ``/api/click`` is not touched; with no parameter this reproduces its
+    23.5 ms and 40 ms."""
+    if monitor not in MONITORS_BY_ID:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown monitor {monitor!r}; one of {', '.join(MONITORS_BY_ID)}",
+        )
+    return leveled(ledger_study(monitor, mouseRateHz), level)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

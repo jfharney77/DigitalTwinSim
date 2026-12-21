@@ -719,3 +719,30 @@ select:hover {
 .fronthaul-panel a {
   color: var(--dell-blue);
 }
+
+/* --- Port cages, lock ring and sector badges (DCI-311) --- */
+.cage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.cage-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cage-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 9px;
+  border-radius: 2px;
+}
+.cage-swatch-spare {
+  box-sizing: border-box;
+  border: 1.5px dashed var(--dell-muted);
+}

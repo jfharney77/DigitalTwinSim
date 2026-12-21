@@ -1,0 +1,7280 @@
+{
+ "assumptions": [
+  {
+   "basis": "NVIDIA's RTX 5060 Ti specifications.",
+   "label": "Card power",
+   "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/",
+   "value": "180 W total graphics power; 600 W required system power"
+  },
+  {
+   "basis": "Intel ATX12VO design guide 2.0, Table 3-3. This supply is over 450 W; whether it has the connector is not published, so both columns are shown.",
+   "label": "Excursions a supply must ride out",
+   "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/psu-power-excursion/",
+   "value": "Over 450 W with the 16-pin connector: 120% for 100 ms, 160% for 10 ms, 180% for 1 ms, 200% for 100 µs. At 450 W or less, or without it: 110 / 135 / 145 / 150%"
+  },
+  {
+   "basis": "PCI Express CEM 5.0, as reproduced in Intel's guide (Table 3-1).",
+   "label": "What a card may draw",
+   "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/pcie-add-in-card-power-excursions/",
+   "value": "3 times its sustained power for up to 100 µs, falling to 1 time over one second"
+  },
+  {
+   "basis": "Intel ATX12VO design guide 2.0.",
+   "label": "Hold-up required",
+   "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/voltage-hold-up-time-required/",
+   "value": "17 ms at full load"
+  },
+  {
+   "basis": "80 PLUS minimums at 115 V, joined by straight lines. A real unit does at least this well.",
+   "label": "Efficiency",
+   "url": "https://www.clearesult.com/80plus/80plus-psu-ratings-explained",
+   "value": "Platinum: 90 / 92 / 89% at 20 / 50 / 100% load"
+  },
+  {
+   "basis": "The budget trace's steps. The regulator efficiency and the 40 W for the rest are estimates.",
+   "label": "Loads",
+   "url": "",
+   "value": "422 W at both limits; 320 W in a game"
+  },
+  {
+   "basis": "Estimate. No millisecond capture of this card was read. The pessimistic set uses 1.8 times.",
+   "label": "Spikes",
+   "url": "",
+   "value": "20 a second; peak 1.4 times the card's rating (median); length 0.5 ms (median)"
+  },
+  {
+   "basis": "Unpublished. One first-order filter is a simplification.",
+   "label": "Trip point and filter",
+   "url": "",
+   "value": "Not assumed: the lowest trip point passing Intel's test, for filters of 1 to 20 ms"
+  },
+  {
+   "basis": "Estimate sized from Intel's requirement. No teardown was read.",
+   "label": "Bulk capacitor",
+   "url": "",
+   "value": "The smallest that holds the full rating for 17 ms (390 V down to 300 V, 95% DC-DC stage); a 390 µF part is shown beside it"
+  }
+ ],
+ "cardW": 180,
+ "caveat": "The rates count spikes one at a time. Spikes that overlap, or follow each other inside the filter's memory, add trips the formula does not see: about 1.2 times as many with a 5 ms filter in the case worked for this build in DellAlienwareArea51/spec_psu.md, and more with faster filters. A real protection circuit is not a single first-order filter, and a supply may limit peak current as well. Whether Dell's supply was tested to either column of Intel's table is not something Dell states. Read the figures as a margin, not as a promise about a machine.",
+ "holdUpRequiredMs": 17.0,
+ "intro": "The budget page counts steady watts and closes at 422 W of 500. A graphics card also draws short spikes above its rated power, a fraction of a millisecond to a few milliseconds long, and a supply protects itself by shutting down when a filtered reading of its output passes a trip point. Dell publishes neither the trip point nor the filter, so this page does not guess one. For each filter speed it takes the lowest trip point that would still pass Intel's published excursion test and asks how often spikes would trip it. The spike sizes are estimates, and the answer turns on one of them.",
+ "lesson": "For this card the answer turns on whether its spikes stay inside the ceiling PCI-SIG sets. A 180 W card may draw at most three times its rating, and only for 100 microseconds. If it obeys that, no single spike can trip any supply that passes either column of Intel's test, at either load: the rate is zero. The twin's own spike estimates carry no ceiling, and on those the least forgiving supply Intel allows would trip between about once in 19 hours and once in 2 hours at both limits, and less than once in 1,700 hours while gaming. Every trip in that range comes from the tail of an assumed distribution, drawing spikes the card is not allowed to make.",
+ "loads": [
+  {
+   "dcW": 422.0,
+   "id": "both-limits",
+   "name": "Processor and card at their limits",
+   "note": "202 W for the processor at the supply, 180 W for the card and 40 W for the rest: the trace's hardest step."
+  },
+  {
+   "dcW": 320.0,
+   "id": "gaming",
+   "name": "A game running",
+   "note": "100 W for the processor at the supply, 180 W for the card and 40 W for the rest: where the trace spends its long stage."
+  }
+ ],
+ "options": [
+  {
+   "bulkUf": 288.0,
+   "dellOption": true,
+   "envelopes": [
+    {
+     "cardLimit": [
+      {
+       "ms": 0.05,
+       "percent": 156.4
+      },
+      {
+       "ms": 0.0706,
+       "percent": 156.4
+      },
+      {
+       "ms": 0.0998,
+       "percent": 156.4
+      },
+      {
+       "ms": 0.141,
+       "percent": 153.7
+      },
+      {
+       "ms": 0.1992,
+       "percent": 151.0
+      },
+      {
+       "ms": 0.2814,
+       "percent": 148.3
+      },
+      {
+       "ms": 0.3976,
+       "percent": 145.6
+      },
+      {
+       "ms": 0.5618,
+       "percent": 142.9
+      },
+      {
+       "ms": 0.7937,
+       "percent": 140.2
+      },
+      {
+       "ms": 1.1214,
+       "percent": 137.5
+      },
+      {
+       "ms": 1.5843,
+       "percent": 134.8
+      },
+      {
+       "ms": 2.2383,
+       "percent": 132.1
+      },
+      {
+       "ms": 3.1623,
+       "percent": 129.4
+      },
+      {
+       "ms": 4.4677,
+       "percent": 126.7
+      },
+      {
+       "ms": 6.3121,
+       "percent": 124.0
+      },
+      {
+       "ms": 8.9178,
+       "percent": 121.3
+      },
+      {
+       "ms": 12.5992,
+       "percent": 118.6
+      },
+      {
+       "ms": 17.8004,
+       "percent": 115.9
+      },
+      {
+       "ms": 25.1487,
+       "percent": 113.2
+      },
+      {
+       "ms": 35.5305,
+       "percent": 110.5
+      },
+      {
+       "ms": 50.198,
+       "percent": 107.8
+      },
+      {
+       "ms": 70.9206,
+       "percent": 105.1
+      },
+      {
+       "ms": 100.1978,
+       "percent": 102.4
+      },
+      {
+       "ms": 141.5612,
+       "percent": 99.7
+      },
+      {
+       "ms": 200.0,
+       "percent": 97.0
+      }
+     ],
+     "filterMs": 5.0,
+     "intelRows": [
+      {
+       "ms": 100.0,
+       "percent": 110.0
+      },
+      {
+       "ms": 10.0,
+       "percent": 135.0
+      },
+      {
+       "ms": 1.0,
+       "percent": 145.0
+      },
+      {
+       "ms": 0.1,
+       "percent": 150.0
+      }
+     ],
+     "loadId": "both-limits",
+     "oppPercent": 128.3,
+     "sampledOverCardLimit": 0,
+     "sampledTrips": 0,
+     "spikes": [
+      {
+       "ms": 1.7044,
+       "overCardLimit": false,
+       "percent": 98.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2375,
+       "overCardLimit": false,
+       "percent": 89.5,
+       "trips": false
+      },
+      {
+       "ms": 0.5064,
+       "overCardLimit": false,
+       "percent": 98.7,
+       "trips": false
+      },
+      {
+       "ms": 0.2415,
+       "overCardLimit": false,
+       "percent": 97.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3365,
+       "overCardLimit": false,
+       "percent": 95.2,
+       "trips": false
+      },
+      {
+       "ms": 2.6397,
+       "overCardLimit": false,
+       "percent": 102.9,
+       "trips": false
+      },
+      {
+       "ms": 0.1974,
+       "overCardLimit": false,
+       "percent": 105.2,
+       "trips": false
+      },
+      {
+       "ms": 1.4705,
+       "overCardLimit": false,
+       "percent": 90.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3129,
+       "overCardLimit": false,
+       "percent": 132.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3785,
+       "overCardLimit": false,
+       "percent": 92.3,
+       "trips": false
+      },
+      {
+       "ms": 0.2519,
+       "overCardLimit": false,
+       "percent": 109.4,
+       "trips": false
+      },
+      {
+       "ms": 0.9521,
+       "overCardLimit": false,
+       "percent": 106.8,
+       "trips": false
+      },
+      {
+       "ms": 0.4023,
+       "overCardLimit": false,
+       "percent": 95.1,
+       "trips": false
+      },
+      {
+       "ms": 0.2661,
+       "overCardLimit": false,
+       "percent": 96.5,
+       "trips": false
+      },
+      {
+       "ms": 0.2108,
+       "overCardLimit": false,
+       "percent": 92.4,
+       "trips": false
+      },
+      {
+       "ms": 1.8134,
+       "overCardLimit": false,
+       "percent": 96.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2985,
+       "overCardLimit": false,
+       "percent": 108.0,
+       "trips": false
+      },
+      {
+       "ms": 0.0907,
+       "overCardLimit": false,
+       "percent": 85.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2051,
+       "overCardLimit": false,
+       "percent": 96.3,
+       "trips": false
+      },
+      {
+       "ms": 0.1941,
+       "overCardLimit": false,
+       "percent": 94.5,
+       "trips": false
+      },
+      {
+       "ms": 0.7928,
+       "overCardLimit": false,
+       "percent": 88.7,
+       "trips": false
+      },
+      {
+       "ms": 0.6671,
+       "overCardLimit": false,
+       "percent": 110.4,
+       "trips": false
+      },
+      {
+       "ms": 0.9788,
+       "overCardLimit": false,
+       "percent": 104.4,
+       "trips": false
+      },
+      {
+       "ms": 0.1577,
+       "overCardLimit": false,
+       "percent": 109.2,
+       "trips": false
+      },
+      {
+       "ms": 0.0874,
+       "overCardLimit": false,
+       "percent": 106.8,
+       "trips": false
+      },
+      {
+       "ms": 2.2677,
+       "overCardLimit": false,
+       "percent": 92.8,
+       "trips": false
+      },
+      {
+       "ms": 0.5294,
+       "overCardLimit": false,
+       "percent": 104.6,
+       "trips": false
+      },
+      {
+       "ms": 1.0388,
+       "overCardLimit": false,
+       "percent": 94.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4475,
+       "overCardLimit": false,
+       "percent": 104.2,
+       "trips": false
+      },
+      {
+       "ms": 0.6116,
+       "overCardLimit": false,
+       "percent": 112.0,
+       "trips": false
+      },
+      {
+       "ms": 0.6733,
+       "overCardLimit": false,
+       "percent": 96.2,
+       "trips": false
+      },
+      {
+       "ms": 2.1195,
+       "overCardLimit": false,
+       "percent": 113.0,
+       "trips": false
+      },
+      {
+       "ms": 0.2328,
+       "overCardLimit": false,
+       "percent": 103.8,
+       "trips": false
+      },
+      {
+       "ms": 0.5347,
+       "overCardLimit": false,
+       "percent": 93.7,
+       "trips": false
+      },
+      {
+       "ms": 0.2215,
+       "overCardLimit": false,
+       "percent": 95.6,
+       "trips": false
+      },
+      {
+       "ms": 1.1564,
+       "overCardLimit": false,
+       "percent": 107.0,
+       "trips": false
+      },
+      {
+       "ms": 2.2173,
+       "overCardLimit": false,
+       "percent": 110.6,
+       "trips": false
+      },
+      {
+       "ms": 1.5664,
+       "overCardLimit": false,
+       "percent": 93.3,
+       "trips": false
+      },
+      {
+       "ms": 0.3061,
+       "overCardLimit": false,
+       "percent": 104.7,
+       "trips": false
+      },
+      {
+       "ms": 0.5691,
+       "overCardLimit": false,
+       "percent": 91.6,
+       "trips": false
+      },
+      {
+       "ms": 0.2005,
+       "overCardLimit": false,
+       "percent": 99.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4265,
+       "overCardLimit": false,
+       "percent": 97.2,
+       "trips": false
+      },
+      {
+       "ms": 0.5269,
+       "overCardLimit": false,
+       "percent": 102.5,
+       "trips": false
+      },
+      {
+       "ms": 0.2534,
+       "overCardLimit": false,
+       "percent": 105.1,
+       "trips": false
+      },
+      {
+       "ms": 1.125,
+       "overCardLimit": false,
+       "percent": 108.8,
+       "trips": false
+      },
+      {
+       "ms": 0.1768,
+       "overCardLimit": false,
+       "percent": 91.8,
+       "trips": false
+      },
+      {
+       "ms": 1.237,
+       "overCardLimit": false,
+       "percent": 101.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3244,
+       "overCardLimit": false,
+       "percent": 90.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4561,
+       "overCardLimit": false,
+       "percent": 103.7,
+       "trips": false
+      },
+      {
+       "ms": 1.5995,
+       "overCardLimit": false,
+       "percent": 96.9,
+       "trips": false
+      },
+      {
+       "ms": 0.136,
+       "overCardLimit": false,
+       "percent": 105.3,
+       "trips": false
+      },
+      {
+       "ms": 0.5042,
+       "overCardLimit": false,
+       "percent": 105.7,
+       "trips": false
+      },
+      {
+       "ms": 1.1746,
+       "overCardLimit": false,
+       "percent": 101.2,
+       "trips": false
+      },
+      {
+       "ms": 0.7342,
+       "overCardLimit": false,
+       "percent": 113.2,
+       "trips": false
+      },
+      {
+       "ms": 1.3294,
+       "overCardLimit": false,
+       "percent": 102.8,
+       "trips": false
+      },
+      {
+       "ms": 0.1211,
+       "overCardLimit": false,
+       "percent": 95.6,
+       "trips": false
+      },
+      {
+       "ms": 0.6274,
+       "overCardLimit": false,
+       "percent": 94.9,
+       "trips": false
+      },
+      {
+       "ms": 0.461,
+       "overCardLimit": false,
+       "percent": 111.0,
+       "trips": false
+      },
+      {
+       "ms": 0.6876,
+       "overCardLimit": false,
+       "percent": 92.1,
+       "trips": false
+      },
+      {
+       "ms": 0.0885,
+       "overCardLimit": false,
+       "percent": 88.4,
+       "trips": false
+      },
+      {
+       "ms": 2.2024,
+       "overCardLimit": false,
+       "percent": 99.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1889,
+       "overCardLimit": false,
+       "percent": 97.4,
+       "trips": false
+      },
+      {
+       "ms": 0.0837,
+       "overCardLimit": false,
+       "percent": 104.1,
+       "trips": false
+      },
+      {
+       "ms": 1.0628,
+       "overCardLimit": false,
+       "percent": 107.8,
+       "trips": false
+      },
+      {
+       "ms": 0.472,
+       "overCardLimit": false,
+       "percent": 101.1,
+       "trips": false
+      },
+      {
+       "ms": 0.2539,
+       "overCardLimit": false,
+       "percent": 112.2,
+       "trips": false
+      },
+      {
+       "ms": 0.4827,
+       "overCardLimit": false,
+       "percent": 103.9,
+       "trips": false
+      },
+      {
+       "ms": 1.5166,
+       "overCardLimit": false,
+       "percent": 92.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1588,
+       "overCardLimit": false,
+       "percent": 98.9,
+       "trips": false
+      },
+      {
+       "ms": 0.3232,
+       "overCardLimit": false,
+       "percent": 97.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1098,
+       "overCardLimit": false,
+       "percent": 103.1,
+       "trips": false
+      },
+      {
+       "ms": 1.1438,
+       "overCardLimit": false,
+       "percent": 95.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1724,
+       "overCardLimit": false,
+       "percent": 104.9,
+       "trips": false
+      },
+      {
+       "ms": 1.2691,
+       "overCardLimit": false,
+       "percent": 89.9,
+       "trips": false
+      },
+      {
+       "ms": 0.6134,
+       "overCardLimit": false,
+       "percent": 98.5,
+       "trips": false
+      },
+      {
+       "ms": 0.4994,
+       "overCardLimit": false,
+       "percent": 87.4,
+       "trips": false
+      },
+      {
+       "ms": 0.1717,
+       "overCardLimit": false,
+       "percent": 92.6,
+       "trips": false
+      },
+      {
+       "ms": 2.3696,
+       "overCardLimit": false,
+       "percent": 96.6,
+       "trips": false
+      },
+      {
+       "ms": 0.8353,
+       "overCardLimit": false,
+       "percent": 89.4,
+       "trips": false
+      },
+      {
+       "ms": 0.5678,
+       "overCardLimit": false,
+       "percent": 96.9,
+       "trips": false
+      },
+      {
+       "ms": 0.3154,
+       "overCardLimit": false,
+       "percent": 103.2,
+       "trips": false
+      },
+      {
+       "ms": 1.3157,
+       "overCardLimit": false,
+       "percent": 98.8,
+       "trips": false
+      },
+      {
+       "ms": 1.3133,
+       "overCardLimit": false,
+       "percent": 93.1,
+       "trips": false
+      },
+      {
+       "ms": 0.8618,
+       "overCardLimit": false,
+       "percent": 95.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3035,
+       "overCardLimit": false,
+       "percent": 102.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2558,
+       "overCardLimit": false,
+       "percent": 97.5,
+       "trips": false
+      },
+      {
+       "ms": 5.9314,
+       "overCardLimit": false,
+       "percent": 108.8,
+       "trips": false
+      },
+      {
+       "ms": 3.92,
+       "overCardLimit": false,
+       "percent": 110.1,
+       "trips": false
+      },
+      {
+       "ms": 0.1923,
+       "overCardLimit": false,
+       "percent": 100.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3606,
+       "overCardLimit": false,
+       "percent": 97.4,
+       "trips": false
+      },
+      {
+       "ms": 0.214,
+       "overCardLimit": false,
+       "percent": 112.6,
+       "trips": false
+      },
+      {
+       "ms": 0.6959,
+       "overCardLimit": false,
+       "percent": 105.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3116,
+       "overCardLimit": false,
+       "percent": 97.8,
+       "trips": false
+      },
+      {
+       "ms": 1.1874,
+       "overCardLimit": false,
+       "percent": 92.9,
+       "trips": false
+      },
+      {
+       "ms": 5.1246,
+       "overCardLimit": false,
+       "percent": 99.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3941,
+       "overCardLimit": false,
+       "percent": 110.7,
+       "trips": false
+      },
+      {
+       "ms": 0.3071,
+       "overCardLimit": false,
+       "percent": 96.3,
+       "trips": false
+      },
+      {
+       "ms": 0.6255,
+       "overCardLimit": false,
+       "percent": 99.2,
+       "trips": false
+      },
+      {
+       "ms": 0.0542,
+       "overCardLimit": false,
+       "percent": 101.3,
+       "trips": false
+      },
+      {
+       "ms": 0.2416,
+       "overCardLimit": false,
+       "percent": 87.6,
+       "trips": false
+      },
+      {
+       "ms": 1.0804,
+       "overCardLimit": false,
+       "percent": 98.8,
+       "trips": false
+      },
+      {
+       "ms": 0.115,
+       "overCardLimit": false,
+       "percent": 97.5,
+       "trips": false
+      },
+      {
+       "ms": 0.134,
+       "overCardLimit": false,
+       "percent": 101.5,
+       "trips": false
+      },
+      {
+       "ms": 0.3735,
+       "overCardLimit": false,
+       "percent": 89.2,
+       "trips": false
+      },
+      {
+       "ms": 0.14,
+       "overCardLimit": false,
+       "percent": 92.3,
+       "trips": false
+      },
+      {
+       "ms": 0.4858,
+       "overCardLimit": false,
+       "percent": 101.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1537,
+       "overCardLimit": false,
+       "percent": 100.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3758,
+       "overCardLimit": false,
+       "percent": 111.6,
+       "trips": false
+      },
+      {
+       "ms": 1.822,
+       "overCardLimit": false,
+       "percent": 91.7,
+       "trips": false
+      },
+      {
+       "ms": 0.4888,
+       "overCardLimit": false,
+       "percent": 87.4,
+       "trips": false
+      },
+      {
+       "ms": 0.6005,
+       "overCardLimit": false,
+       "percent": 100.8,
+       "trips": false
+      },
+      {
+       "ms": 0.5973,
+       "overCardLimit": false,
+       "percent": 93.5,
+       "trips": false
+      },
+      {
+       "ms": 1.7311,
+       "overCardLimit": false,
+       "percent": 101.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1215,
+       "overCardLimit": false,
+       "percent": 92.5,
+       "trips": false
+      },
+      {
+       "ms": 0.6683,
+       "overCardLimit": false,
+       "percent": 93.1,
+       "trips": false
+      },
+      {
+       "ms": 0.8061,
+       "overCardLimit": false,
+       "percent": 107.6,
+       "trips": false
+      },
+      {
+       "ms": 0.5923,
+       "overCardLimit": false,
+       "percent": 94.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3132,
+       "overCardLimit": false,
+       "percent": 95.6,
+       "trips": false
+      },
+      {
+       "ms": 2.3804,
+       "overCardLimit": false,
+       "percent": 107.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3568,
+       "overCardLimit": false,
+       "percent": 113.0,
+       "trips": false
+      },
+      {
+       "ms": 0.929,
+       "overCardLimit": false,
+       "percent": 95.5,
+       "trips": false
+      },
+      {
+       "ms": 0.3192,
+       "overCardLimit": false,
+       "percent": 107.8,
+       "trips": false
+      },
+      {
+       "ms": 0.2226,
+       "overCardLimit": false,
+       "percent": 96.9,
+       "trips": false
+      },
+      {
+       "ms": 0.7658,
+       "overCardLimit": false,
+       "percent": 97.9,
+       "trips": false
+      },
+      {
+       "ms": 1.2328,
+       "overCardLimit": false,
+       "percent": 105.9,
+       "trips": false
+      },
+      {
+       "ms": 1.9905,
+       "overCardLimit": false,
+       "percent": 104.3,
+       "trips": false
+      },
+      {
+       "ms": 1.2791,
+       "overCardLimit": false,
+       "percent": 101.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1327,
+       "overCardLimit": false,
+       "percent": 97.8,
+       "trips": false
+      },
+      {
+       "ms": 0.447,
+       "overCardLimit": false,
+       "percent": 97.0,
+       "trips": false
+      },
+      {
+       "ms": 3.3134,
+       "overCardLimit": false,
+       "percent": 103.4,
+       "trips": false
+      },
+      {
+       "ms": 0.2939,
+       "overCardLimit": false,
+       "percent": 103.8,
+       "trips": false
+      },
+      {
+       "ms": 0.5412,
+       "overCardLimit": false,
+       "percent": 118.0,
+       "trips": false
+      },
+      {
+       "ms": 0.1567,
+       "overCardLimit": false,
+       "percent": 101.6,
+       "trips": false
+      },
+      {
+       "ms": 1.4517,
+       "overCardLimit": false,
+       "percent": 92.1,
+       "trips": false
+      },
+      {
+       "ms": 1.5921,
+       "overCardLimit": false,
+       "percent": 95.8,
+       "trips": false
+      },
+      {
+       "ms": 4.1542,
+       "overCardLimit": false,
+       "percent": 98.7,
+       "trips": false
+      },
+      {
+       "ms": 1.2994,
+       "overCardLimit": false,
+       "percent": 95.8,
+       "trips": false
+      },
+      {
+       "ms": 0.7361,
+       "overCardLimit": false,
+       "percent": 104.0,
+       "trips": false
+      },
+      {
+       "ms": 0.1569,
+       "overCardLimit": false,
+       "percent": 112.9,
+       "trips": false
+      },
+      {
+       "ms": 0.3369,
+       "overCardLimit": false,
+       "percent": 104.6,
+       "trips": false
+      },
+      {
+       "ms": 0.0387,
+       "overCardLimit": false,
+       "percent": 93.3,
+       "trips": false
+      },
+      {
+       "ms": 0.2617,
+       "overCardLimit": false,
+       "percent": 94.0,
+       "trips": false
+      },
+      {
+       "ms": 0.1915,
+       "overCardLimit": false,
+       "percent": 95.7,
+       "trips": false
+      },
+      {
+       "ms": 0.5182,
+       "overCardLimit": false,
+       "percent": 98.7,
+       "trips": false
+      },
+      {
+       "ms": 0.209,
+       "overCardLimit": false,
+       "percent": 104.7,
+       "trips": false
+      },
+      {
+       "ms": 1.0192,
+       "overCardLimit": false,
+       "percent": 86.0,
+       "trips": false
+      },
+      {
+       "ms": 1.7703,
+       "overCardLimit": false,
+       "percent": 103.3,
+       "trips": false
+      },
+      {
+       "ms": 0.2467,
+       "overCardLimit": false,
+       "percent": 101.6,
+       "trips": false
+      },
+      {
+       "ms": 0.2093,
+       "overCardLimit": false,
+       "percent": 86.5,
+       "trips": false
+      },
+      {
+       "ms": 1.1873,
+       "overCardLimit": false,
+       "percent": 85.3,
+       "trips": false
+      },
+      {
+       "ms": 0.2076,
+       "overCardLimit": false,
+       "percent": 97.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3257,
+       "overCardLimit": false,
+       "percent": 86.7,
+       "trips": false
+      },
+      {
+       "ms": 0.593,
+       "overCardLimit": false,
+       "percent": 95.9,
+       "trips": false
+      },
+      {
+       "ms": 1.8,
+       "overCardLimit": false,
+       "percent": 98.4,
+       "trips": false
+      },
+      {
+       "ms": 1.0885,
+       "overCardLimit": false,
+       "percent": 102.3,
+       "trips": false
+      },
+      {
+       "ms": 0.8677,
+       "overCardLimit": false,
+       "percent": 96.3,
+       "trips": false
+      },
+      {
+       "ms": 0.2185,
+       "overCardLimit": false,
+       "percent": 106.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2398,
+       "overCardLimit": false,
+       "percent": 96.2,
+       "trips": false
+      },
+      {
+       "ms": 0.661,
+       "overCardLimit": false,
+       "percent": 91.1,
+       "trips": false
+      },
+      {
+       "ms": 0.0814,
+       "overCardLimit": false,
+       "percent": 105.4,
+       "trips": false
+      },
+      {
+       "ms": 0.2606,
+       "overCardLimit": false,
+       "percent": 94.0,
+       "trips": false
+      },
+      {
+       "ms": 1.6168,
+       "overCardLimit": false,
+       "percent": 93.2,
+       "trips": false
+      },
+      {
+       "ms": 0.0691,
+       "overCardLimit": false,
+       "percent": 94.4,
+       "trips": false
+      },
+      {
+       "ms": 0.5882,
+       "overCardLimit": false,
+       "percent": 97.9,
+       "trips": false
+      },
+      {
+       "ms": 1.1834,
+       "overCardLimit": false,
+       "percent": 103.6,
+       "trips": false
+      },
+      {
+       "ms": 0.4567,
+       "overCardLimit": false,
+       "percent": 94.4,
+       "trips": false
+      },
+      {
+       "ms": 1.0645,
+       "overCardLimit": false,
+       "percent": 92.4,
+       "trips": false
+      },
+      {
+       "ms": 0.2919,
+       "overCardLimit": false,
+       "percent": 109.0,
+       "trips": false
+      },
+      {
+       "ms": 1.0569,
+       "overCardLimit": false,
+       "percent": 84.6,
+       "trips": false
+      },
+      {
+       "ms": 0.0492,
+       "overCardLimit": false,
+       "percent": 92.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3513,
+       "overCardLimit": false,
+       "percent": 97.9,
+       "trips": false
+      },
+      {
+       "ms": 1.7216,
+       "overCardLimit": false,
+       "percent": 122.7,
+       "trips": false
+      },
+      {
+       "ms": 1.0891,
+       "overCardLimit": false,
+       "percent": 97.0,
+       "trips": false
+      },
+      {
+       "ms": 1.588,
+       "overCardLimit": false,
+       "percent": 89.6,
+       "trips": false
+      },
+      {
+       "ms": 0.0371,
+       "overCardLimit": false,
+       "percent": 101.7,
+       "trips": false
+      },
+      {
+       "ms": 0.3101,
+       "overCardLimit": false,
+       "percent": 101.0,
+       "trips": false
+      },
+      {
+       "ms": 0.1433,
+       "overCardLimit": false,
+       "percent": 97.7,
+       "trips": false
+      },
+      {
+       "ms": 0.4385,
+       "overCardLimit": false,
+       "percent": 99.8,
+       "trips": false
+      },
+      {
+       "ms": 0.1286,
+       "overCardLimit": false,
+       "percent": 105.6,
+       "trips": false
+      },
+      {
+       "ms": 2.5072,
+       "overCardLimit": false,
+       "percent": 107.5,
+       "trips": false
+      },
+      {
+       "ms": 0.1456,
+       "overCardLimit": false,
+       "percent": 87.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3748,
+       "overCardLimit": false,
+       "percent": 105.7,
+       "trips": false
+      },
+      {
+       "ms": 0.3616,
+       "overCardLimit": false,
+       "percent": 105.6,
+       "trips": false
+      },
+      {
+       "ms": 0.4864,
+       "overCardLimit": false,
+       "percent": 85.2,
+       "trips": false
+      },
+      {
+       "ms": 0.4175,
+       "overCardLimit": false,
+       "percent": 105.1,
+       "trips": false
+      },
+      {
+       "ms": 0.3742,
+       "overCardLimit": false,
+       "percent": 90.5,
+       "trips": false
+      },
+      {
+       "ms": 0.3451,
+       "overCardLimit": false,
+       "percent": 100.4,
+       "trips": false
+      },
+      {
+       "ms": 0.1388,
+       "overCardLimit": false,
+       "percent": 92.3,
+       "trips": false
+      },
+      {
+       "ms": 0.2359,
+       "overCardLimit": false,
+       "percent": 98.7,
+       "trips": false
+      },
+      {
+       "ms": 0.8208,
+       "overCardLimit": false,
+       "percent": 94.0,
+       "trips": false
+      },
+      {
+       "ms": 0.398,
+       "overCardLimit": false,
+       "percent": 94.6,
+       "trips": false
+      },
+      {
+       "ms": 2.1798,
+       "overCardLimit": false,
+       "percent": 113.9,
+       "trips": false
+      },
+      {
+       "ms": 0.3628,
+       "overCardLimit": false,
+       "percent": 92.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3675,
+       "overCardLimit": false,
+       "percent": 98.9,
+       "trips": false
+      },
+      {
+       "ms": 0.5519,
+       "overCardLimit": false,
+       "percent": 101.1,
+       "trips": false
+      },
+      {
+       "ms": 1.1783,
+       "overCardLimit": false,
+       "percent": 93.5,
+       "trips": false
+      },
+      {
+       "ms": 0.8058,
+       "overCardLimit": false,
+       "percent": 97.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3886,
+       "overCardLimit": false,
+       "percent": 105.6,
+       "trips": false
+      },
+      {
+       "ms": 0.6453,
+       "overCardLimit": false,
+       "percent": 107.3,
+       "trips": false
+      },
+      {
+       "ms": 1.5017,
+       "overCardLimit": false,
+       "percent": 101.8,
+       "trips": false
+      }
+     ],
+     "tolerance": [
+      {
+       "ms": 0.05,
+       "percent": 4493.8
+      },
+      {
+       "ms": 0.0706,
+       "percent": 3211.8
+      },
+      {
+       "ms": 0.0998,
+       "percent": 2304.5
+      },
+      {
+       "ms": 0.141,
+       "percent": 1662.2
+      },
+      {
+       "ms": 0.1992,
+       "percent": 1207.7
+      },
+      {
+       "ms": 0.2814,
+       "percent": 886.0
+      },
+      {
+       "ms": 0.3976,
+       "percent": 658.3
+      },
+      {
+       "ms": 0.5618,
+       "percent": 497.2
+      },
+      {
+       "ms": 0.7937,
+       "percent": 383.3
+      },
+      {
+       "ms": 1.1214,
+       "percent": 302.8
+      },
+      {
+       "ms": 1.5843,
+       "percent": 246.0
+      },
+      {
+       "ms": 2.2383,
+       "percent": 206.0
+      },
+      {
+       "ms": 3.1623,
+       "percent": 178.0
+      },
+      {
+       "ms": 4.4677,
+       "percent": 158.7
+      },
+      {
+       "ms": 6.3121,
+       "percent": 145.6
+      },
+      {
+       "ms": 8.9178,
+       "percent": 137.1
+      },
+      {
+       "ms": 12.5992,
+       "percent": 132.1
+      },
+      {
+       "ms": 17.8004,
+       "percent": 129.6
+      },
+      {
+       "ms": 25.1487,
+       "percent": 128.6
+      },
+      {
+       "ms": 35.5305,
+       "percent": 128.3
+      },
+      {
+       "ms": 50.198,
+       "percent": 128.3
+      },
+      {
+       "ms": 70.9206,
+       "percent": 128.3
+      },
+      {
+       "ms": 100.1978,
+       "percent": 128.3
+      },
+      {
+       "ms": 141.5612,
+       "percent": 128.3
+      },
+      {
+       "ms": 200.0,
+       "percent": 128.3
+      }
+     ]
+    },
+    {
+     "cardLimit": [
+      {
+       "ms": 0.05,
+       "percent": 136.0
+      },
+      {
+       "ms": 0.0706,
+       "percent": 136.0
+      },
+      {
+       "ms": 0.0998,
+       "percent": 136.0
+      },
+      {
+       "ms": 0.141,
+       "percent": 133.3
+      },
+      {
+       "ms": 0.1992,
+       "percent": 130.6
+      },
+      {
+       "ms": 0.2814,
+       "percent": 127.9
+      },
+      {
+       "ms": 0.3976,
+       "percent": 125.2
+      },
+      {
+       "ms": 0.5618,
+       "percent": 122.5
+      },
+      {
+       "ms": 0.7937,
+       "percent": 119.8
+      },
+      {
+       "ms": 1.1214,
+       "percent": 117.1
+      },
+      {
+       "ms": 1.5843,
+       "percent": 114.4
+      },
+      {
+       "ms": 2.2383,
+       "percent": 111.7
+      },
+      {
+       "ms": 3.1623,
+       "percent": 109.0
+      },
+      {
+       "ms": 4.4677,
+       "percent": 106.3
+      },
+      {
+       "ms": 6.3121,
+       "percent": 103.6
+      },
+      {
+       "ms": 8.9178,
+       "percent": 100.9
+      },
+      {
+       "ms": 12.5992,
+       "percent": 98.2
+      },
+      {
+       "ms": 17.8004,
+       "percent": 95.5
+      },
+      {
+       "ms": 25.1487,
+       "percent": 92.8
+      },
+      {
+       "ms": 35.5305,
+       "percent": 90.1
+      },
+      {
+       "ms": 50.198,
+       "percent": 87.4
+      },
+      {
+       "ms": 70.9206,
+       "percent": 84.7
+      },
+      {
+       "ms": 100.1978,
+       "percent": 82.0
+      },
+      {
+       "ms": 141.5612,
+       "percent": 79.3
+      },
+      {
+       "ms": 200.0,
+       "percent": 76.6
+      }
+     ],
+     "filterMs": 5.0,
+     "intelRows": [
+      {
+       "ms": 100.0,
+       "percent": 110.0
+      },
+      {
+       "ms": 10.0,
+       "percent": 135.0
+      },
+      {
+       "ms": 1.0,
+       "percent": 145.0
+      },
+      {
+       "ms": 0.1,
+       "percent": 150.0
+      }
+     ],
+     "loadId": "gaming",
+     "oppPercent": 128.3,
+     "sampledOverCardLimit": 0,
+     "sampledTrips": 0,
+     "spikes": [
+      {
+       "ms": 1.7044,
+       "overCardLimit": false,
+       "percent": 78.5,
+       "trips": false
+      },
+      {
+       "ms": 0.2375,
+       "overCardLimit": false,
+       "percent": 69.1,
+       "trips": false
+      },
+      {
+       "ms": 0.5064,
+       "overCardLimit": false,
+       "percent": 78.3,
+       "trips": false
+      },
+      {
+       "ms": 0.2415,
+       "overCardLimit": false,
+       "percent": 77.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3365,
+       "overCardLimit": false,
+       "percent": 74.8,
+       "trips": false
+      },
+      {
+       "ms": 2.6397,
+       "overCardLimit": false,
+       "percent": 82.5,
+       "trips": false
+      },
+      {
+       "ms": 0.1974,
+       "overCardLimit": false,
+       "percent": 84.8,
+       "trips": false
+      },
+      {
+       "ms": 1.4705,
+       "overCardLimit": false,
+       "percent": 70.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3129,
+       "overCardLimit": false,
+       "percent": 111.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3785,
+       "overCardLimit": false,
+       "percent": 71.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2519,
+       "overCardLimit": false,
+       "percent": 89.0,
+       "trips": false
+      },
+      {
+       "ms": 0.9521,
+       "overCardLimit": false,
+       "percent": 86.4,
+       "trips": false
+      },
+      {
+       "ms": 0.4023,
+       "overCardLimit": false,
+       "percent": 74.7,
+       "trips": false
+      },
+      {
+       "ms": 0.2661,
+       "overCardLimit": false,
+       "percent": 76.1,
+       "trips": false
+      },
+      {
+       "ms": 0.2108,
+       "overCardLimit": false,
+       "percent": 72.0,
+       "trips": false
+      },
+      {
+       "ms": 1.8134,
+       "overCardLimit": false,
+       "percent": 76.5,
+       "trips": false
+      },
+      {
+       "ms": 0.2985,
+       "overCardLimit": false,
+       "percent": 87.6,
+       "trips": false
+      },
+      {
+       "ms": 0.0907,
+       "overCardLimit": false,
+       "percent": 65.5,
+       "trips": false
+      },
+      {
+       "ms": 0.2051,
+       "overCardLimit": false,
+       "percent": 75.9,
+       "trips": false
+      },
+      {
+       "ms": 0.1941,
+       "overCardLimit": false,
+       "percent": 74.1,
+       "trips": false
+      },
+      {
+       "ms": 0.7928,
+       "overCardLimit": false,
+       "percent": 68.3,
+       "trips": false
+      },
+      {
+       "ms": 0.6671,
+       "overCardLimit": false,
+       "percent": 90.0,
+       "trips": false
+      },
+      {
+       "ms": 0.9788,
+       "overCardLimit": false,
+       "percent": 84.0,
+       "trips": false
+      },
+      {
+       "ms": 0.1577,
+       "overCardLimit": false,
+       "percent": 88.8,
+       "trips": false
+      },
+      {
+       "ms": 0.0874,
+       "overCardLimit": false,
+       "percent": 86.4,
+       "trips": false
+      },
+      {
+       "ms": 2.2677,
+       "overCardLimit": false,
+       "percent": 72.4,
+       "trips": false
+      },
+      {
+       "ms": 0.5294,
+       "overCardLimit": false,
+       "percent": 84.2,
+       "trips": false
+      },
+      {
+       "ms": 1.0388,
+       "overCardLimit": false,
+       "percent": 73.6,
+       "trips": false
+      },
+      {
+       "ms": 0.4475,
+       "overCardLimit": false,
+       "percent": 83.8,
+       "trips": false
+      },
+      {
+       "ms": 0.6116,
+       "overCardLimit": false,
+       "percent": 91.6,
+       "trips": false
+      },
+      {
+       "ms": 0.6733,
+       "overCardLimit": false,
+       "percent": 75.8,
+       "trips": false
+      },
+      {
+       "ms": 2.1195,
+       "overCardLimit": false,
+       "percent": 92.6,
+       "trips": false
+      },
+      {
+       "ms": 0.2328,
+       "overCardLimit": false,
+       "percent": 83.4,
+       "trips": false
+      },
+      {
+       "ms": 0.5347,
+       "overCardLimit": false,
+       "percent": 73.3,
+       "trips": false
+      },
+      {
+       "ms": 0.2215,
+       "overCardLimit": false,
+       "percent": 75.2,
+       "trips": false
+      },
+      {
+       "ms": 1.1564,
+       "overCardLimit": false,
+       "percent": 86.6,
+       "trips": false
+      },
+      {
+       "ms": 2.2173,
+       "overCardLimit": false,
+       "percent": 90.2,
+       "trips": false
+      },
+      {
+       "ms": 1.5664,
+       "overCardLimit": false,
+       "percent": 72.9,
+       "trips": false
+      },
+      {
+       "ms": 0.3061,
+       "overCardLimit": false,
+       "percent": 84.3,
+       "trips": false
+      },
+      {
+       "ms": 0.5691,
+       "overCardLimit": false,
+       "percent": 71.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2005,
+       "overCardLimit": false,
+       "percent": 78.6,
+       "trips": false
+      },
+      {
+       "ms": 0.4265,
+       "overCardLimit": false,
+       "percent": 76.8,
+       "trips": false
+      },
+      {
+       "ms": 0.5269,
+       "overCardLimit": false,
+       "percent": 82.1,
+       "trips": false
+      },
+      {
+       "ms": 0.2534,
+       "overCardLimit": false,
+       "percent": 84.7,
+       "trips": false
+      },
+      {
+       "ms": 1.125,
+       "overCardLimit": false,
+       "percent": 88.4,
+       "trips": false
+      },
+      {
+       "ms": 0.1768,
+       "overCardLimit": false,
+       "percent": 71.4,
+       "trips": false
+      },
+      {
+       "ms": 1.237,
+       "overCardLimit": false,
+       "percent": 81.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3244,
+       "overCardLimit": false,
+       "percent": 69.6,
+       "trips": false
+      },
+      {
+       "ms": 0.4561,
+       "overCardLimit": false,
+       "percent": 83.3,
+       "trips": false
+      },
+      {
+       "ms": 1.5995,
+       "overCardLimit": false,
+       "percent": 76.5,
+       "trips": false
+      },
+      {
+       "ms": 0.136,
+       "overCardLimit": false,
+       "percent": 84.9,
+       "trips": false
+      },
+      {
+       "ms": 0.5042,
+       "overCardLimit": false,
+       "percent": 85.3,
+       "trips": false
+      },
+      {
+       "ms": 1.1746,
+       "overCardLimit": false,
+       "percent": 80.8,
+       "trips": false
+      },
+      {
+       "ms": 0.7342,
+       "overCardLimit": false,
+       "percent": 92.8,
+       "trips": false
+      },
+      {
+       "ms": 1.3294,
+       "overCardLimit": false,
+       "percent": 82.4,
+       "trips": false
+      },
+      {
+       "ms": 0.1211,
+       "overCardLimit": false,
+       "percent": 75.2,
+       "trips": false
+      },
+      {
+       "ms": 0.6274,
+       "overCardLimit": false,
+       "percent": 74.5,
+       "trips": false
+      },
+      {
+       "ms": 0.461,
+       "overCardLimit": false,
+       "percent": 90.6,
+       "trips": false
+      },
+      {
+       "ms": 0.6876,
+       "overCardLimit": false,
+       "percent": 71.7,
+       "trips": false
+      },
+      {
+       "ms": 0.0885,
+       "overCardLimit": false,
+       "percent": 68.0,
+       "trips": false
+      },
+      {
+       "ms": 2.2024,
+       "overCardLimit": false,
+       "percent": 78.8,
+       "trips": false
+      },
+      {
+       "ms": 0.1889,
+       "overCardLimit": false,
+       "percent": 77.0,
+       "trips": false
+      },
+      {
+       "ms": 0.0837,
+       "overCardLimit": false,
+       "percent": 83.7,
+       "trips": false
+      },
+      {
+       "ms": 1.0628,
+       "overCardLimit": false,
+       "percent": 87.4,
+       "trips": false
+      },
+      {
+       "ms": 0.472,
+       "overCardLimit": false,
+       "percent": 80.7,
+       "trips": false
+      },
+      {
+       "ms": 0.2539,
+       "overCardLimit": false,
+       "percent": 91.8,
+       "trips": false
+      },
+      {
+       "ms": 0.4827,
+       "overCardLimit": false,
+       "percent": 83.5,
+       "trips": false
+      },
+      {
+       "ms": 1.5166,
+       "overCardLimit": false,
+       "percent": 72.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1588,
+       "overCardLimit": false,
+       "percent": 78.5,
+       "trips": false
+      },
+      {
+       "ms": 0.3232,
+       "overCardLimit": false,
+       "percent": 77.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1098,
+       "overCardLimit": false,
+       "percent": 82.7,
+       "trips": false
+      },
+      {
+       "ms": 1.1438,
+       "overCardLimit": false,
+       "percent": 75.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1724,
+       "overCardLimit": false,
+       "percent": 84.5,
+       "trips": false
+      },
+      {
+       "ms": 1.2691,
+       "overCardLimit": false,
+       "percent": 69.5,
+       "trips": false
+      },
+      {
+       "ms": 0.6134,
+       "overCardLimit": false,
+       "percent": 78.1,
+       "trips": false
+      },
+      {
+       "ms": 0.4994,
+       "overCardLimit": false,
+       "percent": 67.0,
+       "trips": false
+      },
+      {
+       "ms": 0.1717,
+       "overCardLimit": false,
+       "percent": 72.2,
+       "trips": false
+      },
+      {
+       "ms": 2.3696,
+       "overCardLimit": false,
+       "percent": 76.2,
+       "trips": false
+      },
+      {
+       "ms": 0.8353,
+       "overCardLimit": false,
+       "percent": 69.0,
+       "trips": false
+      },
+      {
+       "ms": 0.5678,
+       "overCardLimit": false,
+       "percent": 76.5,
+       "trips": false
+      },
+      {
+       "ms": 0.3154,
+       "overCardLimit": false,
+       "percent": 82.8,
+       "trips": false
+      },
+      {
+       "ms": 1.3157,
+       "overCardLimit": false,
+       "percent": 78.4,
+       "trips": false
+      },
+      {
+       "ms": 1.3133,
+       "overCardLimit": false,
+       "percent": 72.7,
+       "trips": false
+      },
+      {
+       "ms": 0.8618,
+       "overCardLimit": false,
+       "percent": 75.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3035,
+       "overCardLimit": false,
+       "percent": 82.5,
+       "trips": false
+      },
+      {
+       "ms": 0.2558,
+       "overCardLimit": false,
+       "percent": 77.1,
+       "trips": false
+      },
+      {
+       "ms": 5.9314,
+       "overCardLimit": false,
+       "percent": 88.4,
+       "trips": false
+      },
+      {
+       "ms": 3.92,
+       "overCardLimit": false,
+       "percent": 89.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1923,
+       "overCardLimit": false,
+       "percent": 80.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3606,
+       "overCardLimit": false,
+       "percent": 77.0,
+       "trips": false
+      },
+      {
+       "ms": 0.214,
+       "overCardLimit": false,
+       "percent": 92.2,
+       "trips": false
+      },
+      {
+       "ms": 0.6959,
+       "overCardLimit": false,
+       "percent": 85.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3116,
+       "overCardLimit": false,
+       "percent": 77.4,
+       "trips": false
+      },
+      {
+       "ms": 1.1874,
+       "overCardLimit": false,
+       "percent": 72.5,
+       "trips": false
+      },
+      {
+       "ms": 5.1246,
+       "overCardLimit": false,
+       "percent": 78.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3941,
+       "overCardLimit": false,
+       "percent": 90.3,
+       "trips": false
+      },
+      {
+       "ms": 0.3071,
+       "overCardLimit": false,
+       "percent": 75.9,
+       "trips": false
+      },
+      {
+       "ms": 0.6255,
+       "overCardLimit": false,
+       "percent": 78.8,
+       "trips": false
+      },
+      {
+       "ms": 0.0542,
+       "overCardLimit": false,
+       "percent": 80.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2416,
+       "overCardLimit": false,
+       "percent": 67.2,
+       "trips": false
+      },
+      {
+       "ms": 1.0804,
+       "overCardLimit": false,
+       "percent": 78.4,
+       "trips": false
+      },
+      {
+       "ms": 0.115,
+       "overCardLimit": false,
+       "percent": 77.1,
+       "trips": false
+      },
+      {
+       "ms": 0.134,
+       "overCardLimit": false,
+       "percent": 81.1,
+       "trips": false
+      },
+      {
+       "ms": 0.3735,
+       "overCardLimit": false,
+       "percent": 68.8,
+       "trips": false
+      },
+      {
+       "ms": 0.14,
+       "overCardLimit": false,
+       "percent": 71.9,
+       "trips": false
+      },
+      {
+       "ms": 0.4858,
+       "overCardLimit": false,
+       "percent": 81.3,
+       "trips": false
+      },
+      {
+       "ms": 0.1537,
+       "overCardLimit": false,
+       "percent": 80.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3758,
+       "overCardLimit": false,
+       "percent": 91.2,
+       "trips": false
+      },
+      {
+       "ms": 1.822,
+       "overCardLimit": false,
+       "percent": 71.3,
+       "trips": false
+      },
+      {
+       "ms": 0.4888,
+       "overCardLimit": false,
+       "percent": 67.0,
+       "trips": false
+      },
+      {
+       "ms": 0.6005,
+       "overCardLimit": false,
+       "percent": 80.4,
+       "trips": false
+      },
+      {
+       "ms": 0.5973,
+       "overCardLimit": false,
+       "percent": 73.1,
+       "trips": false
+      },
+      {
+       "ms": 1.7311,
+       "overCardLimit": false,
+       "percent": 81.3,
+       "trips": false
+      },
+      {
+       "ms": 0.1215,
+       "overCardLimit": false,
+       "percent": 72.1,
+       "trips": false
+      },
+      {
+       "ms": 0.6683,
+       "overCardLimit": false,
+       "percent": 72.7,
+       "trips": false
+      },
+      {
+       "ms": 0.8061,
+       "overCardLimit": false,
+       "percent": 87.2,
+       "trips": false
+      },
+      {
+       "ms": 0.5923,
+       "overCardLimit": false,
+       "percent": 74.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3132,
+       "overCardLimit": false,
+       "percent": 75.2,
+       "trips": false
+      },
+      {
+       "ms": 2.3804,
+       "overCardLimit": false,
+       "percent": 86.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3568,
+       "overCardLimit": false,
+       "percent": 92.6,
+       "trips": false
+      },
+      {
+       "ms": 0.929,
+       "overCardLimit": false,
+       "percent": 75.1,
+       "trips": false
+      },
+      {
+       "ms": 0.3192,
+       "overCardLimit": false,
+       "percent": 87.4,
+       "trips": false
+      },
+      {
+       "ms": 0.2226,
+       "overCardLimit": false,
+       "percent": 76.5,
+       "trips": false
+      },
+      {
+       "ms": 0.7658,
+       "overCardLimit": false,
+       "percent": 77.5,
+       "trips": false
+      },
+      {
+       "ms": 1.2328,
+       "overCardLimit": false,
+       "percent": 85.5,
+       "trips": false
+      },
+      {
+       "ms": 1.9905,
+       "overCardLimit": false,
+       "percent": 83.9,
+       "trips": false
+      },
+      {
+       "ms": 1.2791,
+       "overCardLimit": false,
+       "percent": 80.8,
+       "trips": false
+      },
+      {
+       "ms": 0.1327,
+       "overCardLimit": false,
+       "percent": 77.4,
+       "trips": false
+      },
+      {
+       "ms": 0.447,
+       "overCardLimit": false,
+       "percent": 76.6,
+       "trips": false
+      },
+      {
+       "ms": 3.3134,
+       "overCardLimit": false,
+       "percent": 83.0,
+       "trips": false
+      },
+      {
+       "ms": 0.2939,
+       "overCardLimit": false,
+       "percent": 83.4,
+       "trips": false
+      },
+      {
+       "ms": 0.5412,
+       "overCardLimit": false,
+       "percent": 97.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1567,
+       "overCardLimit": false,
+       "percent": 81.2,
+       "trips": false
+      },
+      {
+       "ms": 1.4517,
+       "overCardLimit": false,
+       "percent": 71.7,
+       "trips": false
+      },
+      {
+       "ms": 1.5921,
+       "overCardLimit": false,
+       "percent": 75.4,
+       "trips": false
+      },
+      {
+       "ms": 4.1542,
+       "overCardLimit": false,
+       "percent": 78.3,
+       "trips": false
+      },
+      {
+       "ms": 1.2994,
+       "overCardLimit": false,
+       "percent": 75.4,
+       "trips": false
+      },
+      {
+       "ms": 0.7361,
+       "overCardLimit": false,
+       "percent": 83.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1569,
+       "overCardLimit": false,
+       "percent": 92.5,
+       "trips": false
+      },
+      {
+       "ms": 0.3369,
+       "overCardLimit": false,
+       "percent": 84.2,
+       "trips": false
+      },
+      {
+       "ms": 0.0387,
+       "overCardLimit": false,
+       "percent": 72.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2617,
+       "overCardLimit": false,
+       "percent": 73.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1915,
+       "overCardLimit": false,
+       "percent": 75.3,
+       "trips": false
+      },
+      {
+       "ms": 0.5182,
+       "overCardLimit": false,
+       "percent": 78.3,
+       "trips": false
+      },
+      {
+       "ms": 0.209,
+       "overCardLimit": false,
+       "percent": 84.3,
+       "trips": false
+      },
+      {
+       "ms": 1.0192,
+       "overCardLimit": false,
+       "percent": 65.6,
+       "trips": false
+      },
+      {
+       "ms": 1.7703,
+       "overCardLimit": false,
+       "percent": 82.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2467,
+       "overCardLimit": false,
+       "percent": 81.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2093,
+       "overCardLimit": false,
+       "percent": 66.1,
+       "trips": false
+      },
+      {
+       "ms": 1.1873,
+       "overCardLimit": false,
+       "percent": 64.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2076,
+       "overCardLimit": false,
+       "percent": 76.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3257,
+       "overCardLimit": false,
+       "percent": 66.3,
+       "trips": false
+      },
+      {
+       "ms": 0.593,
+       "overCardLimit": false,
+       "percent": 75.5,
+       "trips": false
+      },
+      {
+       "ms": 1.8,
+       "overCardLimit": false,
+       "percent": 78.0,
+       "trips": false
+      },
+      {
+       "ms": 1.0885,
+       "overCardLimit": false,
+       "percent": 81.9,
+       "trips": false
+      },
+      {
+       "ms": 0.8677,
+       "overCardLimit": false,
+       "percent": 75.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2185,
+       "overCardLimit": false,
+       "percent": 85.8,
+       "trips": false
+      },
+      {
+       "ms": 0.2398,
+       "overCardLimit": false,
+       "percent": 75.8,
+       "trips": false
+      },
+      {
+       "ms": 0.661,
+       "overCardLimit": false,
+       "percent": 70.7,
+       "trips": false
+      },
+      {
+       "ms": 0.0814,
+       "overCardLimit": false,
+       "percent": 85.0,
+       "trips": false
+      },
+      {
+       "ms": 0.2606,
+       "overCardLimit": false,
+       "percent": 73.6,
+       "trips": false
+      },
+      {
+       "ms": 1.6168,
+       "overCardLimit": false,
+       "percent": 72.8,
+       "trips": false
+      },
+      {
+       "ms": 0.0691,
+       "overCardLimit": false,
+       "percent": 74.0,
+       "trips": false
+      },
+      {
+       "ms": 0.5882,
+       "overCardLimit": false,
+       "percent": 77.5,
+       "trips": false
+      },
+      {
+       "ms": 1.1834,
+       "overCardLimit": false,
+       "percent": 83.2,
+       "trips": false
+      },
+      {
+       "ms": 0.4567,
+       "overCardLimit": false,
+       "percent": 74.0,
+       "trips": false
+      },
+      {
+       "ms": 1.0645,
+       "overCardLimit": false,
+       "percent": 72.0,
+       "trips": false
+      },
+      {
+       "ms": 0.2919,
+       "overCardLimit": false,
+       "percent": 88.6,
+       "trips": false
+      },
+      {
+       "ms": 1.0569,
+       "overCardLimit": false,
+       "percent": 64.2,
+       "trips": false
+      },
+      {
+       "ms": 0.0492,
+       "overCardLimit": false,
+       "percent": 71.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3513,
+       "overCardLimit": false,
+       "percent": 77.5,
+       "trips": false
+      },
+      {
+       "ms": 1.7216,
+       "overCardLimit": false,
+       "percent": 102.3,
+       "trips": false
+      },
+      {
+       "ms": 1.0891,
+       "overCardLimit": false,
+       "percent": 76.6,
+       "trips": false
+      },
+      {
+       "ms": 1.588,
+       "overCardLimit": false,
+       "percent": 69.2,
+       "trips": false
+      },
+      {
+       "ms": 0.0371,
+       "overCardLimit": false,
+       "percent": 81.3,
+       "trips": false
+      },
+      {
+       "ms": 0.3101,
+       "overCardLimit": false,
+       "percent": 80.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1433,
+       "overCardLimit": false,
+       "percent": 77.3,
+       "trips": false
+      },
+      {
+       "ms": 0.4385,
+       "overCardLimit": false,
+       "percent": 79.4,
+       "trips": false
+      },
+      {
+       "ms": 0.1286,
+       "overCardLimit": false,
+       "percent": 85.2,
+       "trips": false
+      },
+      {
+       "ms": 2.5072,
+       "overCardLimit": false,
+       "percent": 87.1,
+       "trips": false
+      },
+      {
+       "ms": 0.1456,
+       "overCardLimit": false,
+       "percent": 67.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3748,
+       "overCardLimit": false,
+       "percent": 85.3,
+       "trips": false
+      },
+      {
+       "ms": 0.3616,
+       "overCardLimit": false,
+       "percent": 85.2,
+       "trips": false
+      },
+      {
+       "ms": 0.4864,
+       "overCardLimit": false,
+       "percent": 64.8,
+       "trips": false
+      },
+      {
+       "ms": 0.4175,
+       "overCardLimit": false,
+       "percent": 84.7,
+       "trips": false
+      },
+      {
+       "ms": 0.3742,
+       "overCardLimit": false,
+       "percent": 70.1,
+       "trips": false
+      },
+      {
+       "ms": 0.3451,
+       "overCardLimit": false,
+       "percent": 80.0,
+       "trips": false
+      },
+      {
+       "ms": 0.1388,
+       "overCardLimit": false,
+       "percent": 71.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2359,
+       "overCardLimit": false,
+       "percent": 78.3,
+       "trips": false
+      },
+      {
+       "ms": 0.8208,
+       "overCardLimit": false,
+       "percent": 73.6,
+       "trips": false
+      },
+      {
+       "ms": 0.398,
+       "overCardLimit": false,
+       "percent": 74.2,
+       "trips": false
+      },
+      {
+       "ms": 2.1798,
+       "overCardLimit": false,
+       "percent": 93.5,
+       "trips": false
+      },
+      {
+       "ms": 0.3628,
+       "overCardLimit": false,
+       "percent": 72.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3675,
+       "overCardLimit": false,
+       "percent": 78.5,
+       "trips": false
+      },
+      {
+       "ms": 0.5519,
+       "overCardLimit": false,
+       "percent": 80.7,
+       "trips": false
+      },
+      {
+       "ms": 1.1783,
+       "overCardLimit": false,
+       "percent": 73.1,
+       "trips": false
+      },
+      {
+       "ms": 0.8058,
+       "overCardLimit": false,
+       "percent": 76.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3886,
+       "overCardLimit": false,
+       "percent": 85.2,
+       "trips": false
+      },
+      {
+       "ms": 0.6453,
+       "overCardLimit": false,
+       "percent": 86.9,
+       "trips": false
+      },
+      {
+       "ms": 1.5017,
+       "overCardLimit": false,
+       "percent": 81.4,
+       "trips": false
+      }
+     ],
+     "tolerance": [
+      {
+       "ms": 0.05,
+       "percent": 6523.6
+      },
+      {
+       "ms": 0.0706,
+       "percent": 4645.6
+      },
+      {
+       "ms": 0.0998,
+       "percent": 3316.3
+      },
+      {
+       "ms": 0.141,
+       "percent": 2375.5
+      },
+      {
+       "ms": 0.1992,
+       "percent": 1709.6
+      },
+      {
+       "ms": 0.2814,
+       "percent": 1238.3
+      },
+      {
+       "ms": 0.3976,
+       "percent": 904.8
+      },
+      {
+       "ms": 0.5618,
+       "percent": 668.8
+      },
+      {
+       "ms": 0.7937,
+       "percent": 501.9
+      },
+      {
+       "ms": 1.1214,
+       "percent": 383.9
+      },
+      {
+       "ms": 1.5843,
+       "percent": 300.7
+      },
+      {
+       "ms": 2.2383,
+       "percent": 242.1
+      },
+      {
+       "ms": 3.1623,
+       "percent": 201.1
+      },
+      {
+       "ms": 4.4677,
+       "percent": 172.8
+      },
+      {
+       "ms": 6.3121,
+       "percent": 153.6
+      },
+      {
+       "ms": 8.9178,
+       "percent": 141.3
+      },
+      {
+       "ms": 12.5992,
+       "percent": 133.9
+      },
+      {
+       "ms": 17.8004,
+       "percent": 130.2
+      },
+      {
+       "ms": 25.1487,
+       "percent": 128.7
+      },
+      {
+       "ms": 35.5305,
+       "percent": 128.3
+      },
+      {
+       "ms": 50.198,
+       "percent": 128.3
+      },
+      {
+       "ms": 70.9206,
+       "percent": 128.3
+      },
+      {
+       "ms": 100.1978,
+       "percent": 128.3
+      },
+      {
+       "ms": 141.5612,
+       "percent": 128.3
+      },
+      {
+       "ms": 200.0,
+       "percent": 128.3
+      }
+     ]
+    }
+   ],
+   "id": "platinum-500",
+   "loads": [
+    {
+     "bestTripsPerHour": 0.05331623254363139,
+     "catalogHoldUpMs": 27.3,
+     "dcW": 422.0,
+     "efficiencyPercent": 89.94,
+     "frontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 160.0,
+       "pessimisticTripsPerHour": 78.43299467638931,
+       "tripsPerHour": 0.00012036470169660519,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 159.4,
+       "pessimisticTripsPerHour": 20.803768395225152,
+       "tripsPerHour": 2.662853206602514e-05,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 147.7,
+       "pessimisticTripsPerHour": 7.159796119396329,
+       "tripsPerHour": 8.060275973103581e-05,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 127.7,
+       "pessimisticTripsPerHour": 10.169039239034687,
+       "tripsPerHour": 0.005403604051082058,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 119.7,
+       "pessimisticTripsPerHour": 3.0739524330003825,
+       "tripsPerHour": 0.004545196129624887,
+       "withinLimitTripsPerHour": 0.0
+      }
+     ],
+     "heatW": 47.2,
+     "holdUpMs": 20.1,
+     "loadId": "both-limits",
+     "loadPercent": 84.4,
+     "lowerFrontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 135.0,
+       "pessimisticTripsPerHour": 977.5076091601649,
+       "tripsPerHour": 0.44962651255199854,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 134.7,
+       "pessimisticTripsPerHour": 292.5531856245215,
+       "tripsPerHour": 0.10063853136087576,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 128.3,
+       "pessimisticTripsPerHour": 70.60844846317949,
+       "tripsPerHour": 0.05331623254363139,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 117.3,
+       "pessimisticTripsPerHour": 42.156352503149414,
+       "tripsPerHour": 0.16179532389050894,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 109.9,
+       "pessimisticTripsPerHour": 15.503408824977084,
+       "tripsPerHour": 0.12289919818931101,
+       "withinLimitTripsPerHour": 0.0
+      }
+     ],
+     "oppPercentForTarget": 147.1,
+     "wallW": 469.2,
+     "withinLimitOppPercentForTarget": 115.9,
+     "worstTripsPerHour": 0.44962651255199854,
+     "worstWithinLimitTripsPerHour": 0.0
+    },
+    {
+     "bestTripsPerHour": 5.877500129432463e-05,
+     "catalogHoldUpMs": 36.0,
+     "dcW": 320.0,
+     "efficiencyPercent": 91.16,
+     "frontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 160.0,
+       "pessimisticTripsPerHour": 9.4842392598506,
+       "tripsPerHour": 1.2041701052198556e-07,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 159.4,
+       "pessimisticTripsPerHour": 2.3322171103587,
+       "tripsPerHour": 2.5290742179458576e-08,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 147.7,
+       "pessimisticTripsPerHour": 0.6942158856636017,
+       "tripsPerHour": 7.20062773273421e-08,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 127.7,
+       "pessimisticTripsPerHour": 0.7654760871493822,
+       "tripsPerHour": 5.20740960224765e-06,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 119.7,
+       "pessimisticTripsPerHour": 0.16594260261087942,
+       "tripsPerHour": 4.100850798984966e-06,
+       "withinLimitTripsPerHour": 0.0
+      }
+     ],
+     "heatW": 31.0,
+     "holdUpMs": 26.6,
+     "loadId": "gaming",
+     "loadPercent": 64.0,
+     "lowerFrontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 135.0,
+       "pessimisticTripsPerHour": 125.78577147741056,
+       "tripsPerHour": 0.0005651020291578035,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 134.7,
+       "pessimisticTripsPerHour": 33.102744327749626,
+       "tripsPerHour": 0.00011559744250610695,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 128.3,
+       "pessimisticTripsPerHour": 6.432930415030507,
+       "tripsPerHour": 5.877500129432463e-05,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 117.3,
+       "pessimisticTripsPerHour": 2.8082209105780502,
+       "tripsPerHour": 0.00018830881560060296,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 109.9,
+       "pessimisticTripsPerHour": 0.6455318686288803,
+       "tripsPerHour": 0.00012461234939747622,
+       "withinLimitTripsPerHour": 0.0
+      }
+     ],
+     "oppPercentForTarget": 126.7,
+     "wallW": 351.0,
+     "withinLimitOppPercentForTarget": 100.0,
+     "worstTripsPerHour": 0.0005651020291578035,
+     "worstWithinLimitTripsPerHour": 0.0
+    }
+   ],
+   "marginMaps": [
+    {
+     "filterMs": [
+      1.0,
+      2.0,
+      5.0,
+      10.0,
+      20.0
+     ],
+     "loadId": "both-limits",
+     "oppPercents": [
+      110.0,
+      120.0,
+      125.0,
+      130.0,
+      140.0,
+      150.0,
+      160.0,
+      180.0
+     ],
+     "rows": [
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 574.6676448950169,
+        "withinLimitTripsPerHour": 574.5890530513229
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 40.763955764693826,
+        "withinLimitTripsPerHour": 39.81056155314372
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 9.61717669173631,
+        "withinLimitTripsPerHour": 7.60618361991069
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 2.1316534157344873,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.09100221931231835,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.0034264787405953916,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.00012019767040171079,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.3768647414445292e-07,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 151.2069500323321,
+        "withinLimitTripsPerHour": 150.97499293424798
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 9.294961306226167,
+        "withinLimitTripsPerHour": 7.654012715115246
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 2.0852026954036846,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.44354201979252517,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.017774388363520372,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.0006389085191876653,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.1628387112370632e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.353456432114551e-08,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 14.674378441109575,
+        "withinLimitTripsPerHour": 13.935859173993974
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.7309033883221708,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.15224251885137113,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.03047632957139213,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.0011126063136709856,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 3.735450061314389e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.2001375887299183e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.2113193980731954e-09,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 1.6024593598208423,
+        "withinLimitTripsPerHour": 0.78350295268161
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.06721669204250155,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.013173038191845569,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.0025085210338321954,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 8.480703392734808e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.6914932207660083e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 8.282853935674319e-08,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 7.85860042475281e-11,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.11721438068641336,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.004104858163130765,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.000754233462547169,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.00013621095633612357,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 4.243267607279385e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.268127784391894e-07,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 3.726843998223216e-09,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 3.3091023331374675e-12,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ]
+     ]
+    },
+    {
+     "filterMs": [
+      1.0,
+      2.0,
+      5.0,
+      10.0,
+      20.0
+     ],
+     "loadId": "gaming",
+     "oppPercents": [
+      110.0,
+      120.0,
+      125.0,
+      130.0,
+      140.0,
+      150.0,
+      160.0,
+      180.0
+     ],
+     "rows": [
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 1.8852191359860926,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.07997313151914862,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.015669013722511636,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.0029999209689361805,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.00010502973133633521,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 3.56341545495813e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.2024924616355838e-07,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.4402289328423466e-10,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.39110162624310185,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.01558701402371015,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.002979859564882914,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.0005584761664428944,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.8875373316779577e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 6.2268855702058e-07,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.0536847197986647e-08,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.3741232023363513e-11,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.02675564719211565,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.0009726344739593112,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.00017934502604670998,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 3.257515780462159e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.0454510123321129e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 3.3101003596151824e-08,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.055736360721496e-09,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.1590510488799173e-12,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.002194339830158569,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 7.394665248513157e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.323483092508526e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.3425785733291167e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 7.20435102978767e-08,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.205216483256092e-09,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 6.842360173120525e-11,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 7.200329551005973e-14,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 0.00011869516630255631,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 3.6896974913627583e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 6.397030074815319e-07,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.1014453613806859e-07,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 3.2363221224167366e-09,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 9.553836640540082e-11,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.878079940407328e-12,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.893865617254328e-15,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ]
+     ]
+    }
+   ],
+   "name": "500 W 80 PLUS Platinum",
+   "note": "The supply Dell lists with the RTX 5060 Ti build.",
+   "ratedW": 500.0,
+   "tier": "platinum"
+  },
+  {
+   "bulkUf": 346.0,
+   "dellOption": false,
+   "envelopes": [
+    {
+     "cardLimit": [
+      {
+       "ms": 0.05,
+       "percent": 130.3
+      },
+      {
+       "ms": 0.0706,
+       "percent": 130.3
+      },
+      {
+       "ms": 0.0998,
+       "percent": 130.3
+      },
+      {
+       "ms": 0.141,
+       "percent": 128.1
+      },
+      {
+       "ms": 0.1992,
+       "percent": 125.9
+      },
+      {
+       "ms": 0.2814,
+       "percent": 123.6
+      },
+      {
+       "ms": 0.3976,
+       "percent": 121.3
+      },
+      {
+       "ms": 0.5618,
+       "percent": 119.1
+      },
+      {
+       "ms": 0.7937,
+       "percent": 116.8
+      },
+      {
+       "ms": 1.1214,
+       "percent": 114.6
+      },
+      {
+       "ms": 1.5843,
+       "percent": 112.3
+      },
+      {
+       "ms": 2.2383,
+       "percent": 110.1
+      },
+      {
+       "ms": 3.1623,
+       "percent": 107.8
+      },
+      {
+       "ms": 4.4677,
+       "percent": 105.6
+      },
+      {
+       "ms": 6.3121,
+       "percent": 103.3
+      },
+      {
+       "ms": 8.9178,
+       "percent": 101.1
+      },
+      {
+       "ms": 12.5992,
+       "percent": 98.8
+      },
+      {
+       "ms": 17.8004,
+       "percent": 96.6
+      },
+      {
+       "ms": 25.1487,
+       "percent": 94.3
+      },
+      {
+       "ms": 35.5305,
+       "percent": 92.1
+      },
+      {
+       "ms": 50.198,
+       "percent": 89.8
+      },
+      {
+       "ms": 70.9206,
+       "percent": 87.6
+      },
+      {
+       "ms": 100.1978,
+       "percent": 85.3
+      },
+      {
+       "ms": 141.5612,
+       "percent": 83.1
+      },
+      {
+       "ms": 200.0,
+       "percent": 80.8
+      }
+     ],
+     "filterMs": 5.0,
+     "intelRows": [
+      {
+       "ms": 100.0,
+       "percent": 110.0
+      },
+      {
+       "ms": 10.0,
+       "percent": 135.0
+      },
+      {
+       "ms": 1.0,
+       "percent": 145.0
+      },
+      {
+       "ms": 0.1,
+       "percent": 150.0
+      }
+     ],
+     "loadId": "both-limits",
+     "oppPercent": 128.3,
+     "sampledOverCardLimit": 0,
+     "sampledTrips": 0,
+     "spikes": [
+      {
+       "ms": 1.7044,
+       "overCardLimit": false,
+       "percent": 82.4,
+       "trips": false
+      },
+      {
+       "ms": 0.2375,
+       "overCardLimit": false,
+       "percent": 74.6,
+       "trips": false
+      },
+      {
+       "ms": 0.5064,
+       "overCardLimit": false,
+       "percent": 82.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2415,
+       "overCardLimit": false,
+       "percent": 81.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3365,
+       "overCardLimit": false,
+       "percent": 79.4,
+       "trips": false
+      },
+      {
+       "ms": 2.6397,
+       "overCardLimit": false,
+       "percent": 85.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1974,
+       "overCardLimit": false,
+       "percent": 87.7,
+       "trips": false
+      },
+      {
+       "ms": 1.4705,
+       "overCardLimit": false,
+       "percent": 75.5,
+       "trips": false
+      },
+      {
+       "ms": 0.3129,
+       "overCardLimit": false,
+       "percent": 110.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3785,
+       "overCardLimit": false,
+       "percent": 76.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2519,
+       "overCardLimit": false,
+       "percent": 91.1,
+       "trips": false
+      },
+      {
+       "ms": 0.9521,
+       "overCardLimit": false,
+       "percent": 89.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4023,
+       "overCardLimit": false,
+       "percent": 79.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2661,
+       "overCardLimit": false,
+       "percent": 80.4,
+       "trips": false
+      },
+      {
+       "ms": 0.2108,
+       "overCardLimit": false,
+       "percent": 77.0,
+       "trips": false
+      },
+      {
+       "ms": 1.8134,
+       "overCardLimit": false,
+       "percent": 80.8,
+       "trips": false
+      },
+      {
+       "ms": 0.2985,
+       "overCardLimit": false,
+       "percent": 90.0,
+       "trips": false
+      },
+      {
+       "ms": 0.0907,
+       "overCardLimit": false,
+       "percent": 71.6,
+       "trips": false
+      },
+      {
+       "ms": 0.2051,
+       "overCardLimit": false,
+       "percent": 80.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1941,
+       "overCardLimit": false,
+       "percent": 78.7,
+       "trips": false
+      },
+      {
+       "ms": 0.7928,
+       "overCardLimit": false,
+       "percent": 73.9,
+       "trips": false
+      },
+      {
+       "ms": 0.6671,
+       "overCardLimit": false,
+       "percent": 92.0,
+       "trips": false
+      },
+      {
+       "ms": 0.9788,
+       "overCardLimit": false,
+       "percent": 87.0,
+       "trips": false
+      },
+      {
+       "ms": 0.1577,
+       "overCardLimit": false,
+       "percent": 91.0,
+       "trips": false
+      },
+      {
+       "ms": 0.0874,
+       "overCardLimit": false,
+       "percent": 89.0,
+       "trips": false
+      },
+      {
+       "ms": 2.2677,
+       "overCardLimit": false,
+       "percent": 77.3,
+       "trips": false
+      },
+      {
+       "ms": 0.5294,
+       "overCardLimit": false,
+       "percent": 87.2,
+       "trips": false
+      },
+      {
+       "ms": 1.0388,
+       "overCardLimit": false,
+       "percent": 78.4,
+       "trips": false
+      },
+      {
+       "ms": 0.4475,
+       "overCardLimit": false,
+       "percent": 86.8,
+       "trips": false
+      },
+      {
+       "ms": 0.6116,
+       "overCardLimit": false,
+       "percent": 93.3,
+       "trips": false
+      },
+      {
+       "ms": 0.6733,
+       "overCardLimit": false,
+       "percent": 80.2,
+       "trips": false
+      },
+      {
+       "ms": 2.1195,
+       "overCardLimit": false,
+       "percent": 94.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2328,
+       "overCardLimit": false,
+       "percent": 86.5,
+       "trips": false
+      },
+      {
+       "ms": 0.5347,
+       "overCardLimit": false,
+       "percent": 78.0,
+       "trips": false
+      },
+      {
+       "ms": 0.2215,
+       "overCardLimit": false,
+       "percent": 79.7,
+       "trips": false
+      },
+      {
+       "ms": 1.1564,
+       "overCardLimit": false,
+       "percent": 89.2,
+       "trips": false
+      },
+      {
+       "ms": 2.2173,
+       "overCardLimit": false,
+       "percent": 92.2,
+       "trips": false
+      },
+      {
+       "ms": 1.5664,
+       "overCardLimit": false,
+       "percent": 77.7,
+       "trips": false
+      },
+      {
+       "ms": 0.3061,
+       "overCardLimit": false,
+       "percent": 87.2,
+       "trips": false
+      },
+      {
+       "ms": 0.5691,
+       "overCardLimit": false,
+       "percent": 76.3,
+       "trips": false
+      },
+      {
+       "ms": 0.2005,
+       "overCardLimit": false,
+       "percent": 82.5,
+       "trips": false
+      },
+      {
+       "ms": 0.4265,
+       "overCardLimit": false,
+       "percent": 81.0,
+       "trips": false
+      },
+      {
+       "ms": 0.5269,
+       "overCardLimit": false,
+       "percent": 85.4,
+       "trips": false
+      },
+      {
+       "ms": 0.2534,
+       "overCardLimit": false,
+       "percent": 87.6,
+       "trips": false
+      },
+      {
+       "ms": 1.125,
+       "overCardLimit": false,
+       "percent": 90.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1768,
+       "overCardLimit": false,
+       "percent": 76.5,
+       "trips": false
+      },
+      {
+       "ms": 1.237,
+       "overCardLimit": false,
+       "percent": 84.5,
+       "trips": false
+      },
+      {
+       "ms": 0.3244,
+       "overCardLimit": false,
+       "percent": 75.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4561,
+       "overCardLimit": false,
+       "percent": 86.4,
+       "trips": false
+      },
+      {
+       "ms": 1.5995,
+       "overCardLimit": false,
+       "percent": 80.7,
+       "trips": false
+      },
+      {
+       "ms": 0.136,
+       "overCardLimit": false,
+       "percent": 87.7,
+       "trips": false
+      },
+      {
+       "ms": 0.5042,
+       "overCardLimit": false,
+       "percent": 88.1,
+       "trips": false
+      },
+      {
+       "ms": 1.1746,
+       "overCardLimit": false,
+       "percent": 84.3,
+       "trips": false
+      },
+      {
+       "ms": 0.7342,
+       "overCardLimit": false,
+       "percent": 94.3,
+       "trips": false
+      },
+      {
+       "ms": 1.3294,
+       "overCardLimit": false,
+       "percent": 85.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1211,
+       "overCardLimit": false,
+       "percent": 79.7,
+       "trips": false
+      },
+      {
+       "ms": 0.6274,
+       "overCardLimit": false,
+       "percent": 79.0,
+       "trips": false
+      },
+      {
+       "ms": 0.461,
+       "overCardLimit": false,
+       "percent": 92.5,
+       "trips": false
+      },
+      {
+       "ms": 0.6876,
+       "overCardLimit": false,
+       "percent": 76.7,
+       "trips": false
+      },
+      {
+       "ms": 0.0885,
+       "overCardLimit": false,
+       "percent": 73.7,
+       "trips": false
+      },
+      {
+       "ms": 2.2024,
+       "overCardLimit": false,
+       "percent": 82.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1889,
+       "overCardLimit": false,
+       "percent": 81.2,
+       "trips": false
+      },
+      {
+       "ms": 0.0837,
+       "overCardLimit": false,
+       "percent": 86.7,
+       "trips": false
+      },
+      {
+       "ms": 1.0628,
+       "overCardLimit": false,
+       "percent": 89.8,
+       "trips": false
+      },
+      {
+       "ms": 0.472,
+       "overCardLimit": false,
+       "percent": 84.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2539,
+       "overCardLimit": false,
+       "percent": 93.5,
+       "trips": false
+      },
+      {
+       "ms": 0.4827,
+       "overCardLimit": false,
+       "percent": 86.5,
+       "trips": false
+      },
+      {
+       "ms": 1.5166,
+       "overCardLimit": false,
+       "percent": 77.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1588,
+       "overCardLimit": false,
+       "percent": 82.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3232,
+       "overCardLimit": false,
+       "percent": 81.4,
+       "trips": false
+      },
+      {
+       "ms": 0.1098,
+       "overCardLimit": false,
+       "percent": 85.9,
+       "trips": false
+      },
+      {
+       "ms": 1.1438,
+       "overCardLimit": false,
+       "percent": 79.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1724,
+       "overCardLimit": false,
+       "percent": 87.5,
+       "trips": false
+      },
+      {
+       "ms": 1.2691,
+       "overCardLimit": false,
+       "percent": 74.9,
+       "trips": false
+      },
+      {
+       "ms": 0.6134,
+       "overCardLimit": false,
+       "percent": 82.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4994,
+       "overCardLimit": false,
+       "percent": 72.8,
+       "trips": false
+      },
+      {
+       "ms": 0.1717,
+       "overCardLimit": false,
+       "percent": 77.2,
+       "trips": false
+      },
+      {
+       "ms": 2.3696,
+       "overCardLimit": false,
+       "percent": 80.5,
+       "trips": false
+      },
+      {
+       "ms": 0.8353,
+       "overCardLimit": false,
+       "percent": 74.5,
+       "trips": false
+      },
+      {
+       "ms": 0.5678,
+       "overCardLimit": false,
+       "percent": 80.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3154,
+       "overCardLimit": false,
+       "percent": 86.0,
+       "trips": false
+      },
+      {
+       "ms": 1.3157,
+       "overCardLimit": false,
+       "percent": 82.3,
+       "trips": false
+      },
+      {
+       "ms": 1.3133,
+       "overCardLimit": false,
+       "percent": 77.6,
+       "trips": false
+      },
+      {
+       "ms": 0.8618,
+       "overCardLimit": false,
+       "percent": 79.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3035,
+       "overCardLimit": false,
+       "percent": 85.7,
+       "trips": false
+      },
+      {
+       "ms": 0.2558,
+       "overCardLimit": false,
+       "percent": 81.2,
+       "trips": false
+      },
+      {
+       "ms": 5.9314,
+       "overCardLimit": false,
+       "percent": 90.6,
+       "trips": false
+      },
+      {
+       "ms": 3.92,
+       "overCardLimit": false,
+       "percent": 91.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1923,
+       "overCardLimit": false,
+       "percent": 83.7,
+       "trips": false
+      },
+      {
+       "ms": 0.3606,
+       "overCardLimit": false,
+       "percent": 81.1,
+       "trips": false
+      },
+      {
+       "ms": 0.214,
+       "overCardLimit": false,
+       "percent": 93.8,
+       "trips": false
+      },
+      {
+       "ms": 0.6959,
+       "overCardLimit": false,
+       "percent": 88.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3116,
+       "overCardLimit": false,
+       "percent": 81.5,
+       "trips": false
+      },
+      {
+       "ms": 1.1874,
+       "overCardLimit": false,
+       "percent": 77.4,
+       "trips": false
+      },
+      {
+       "ms": 5.1246,
+       "overCardLimit": false,
+       "percent": 82.7,
+       "trips": false
+      },
+      {
+       "ms": 0.3941,
+       "overCardLimit": false,
+       "percent": 92.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3071,
+       "overCardLimit": false,
+       "percent": 80.2,
+       "trips": false
+      },
+      {
+       "ms": 0.6255,
+       "overCardLimit": false,
+       "percent": 82.7,
+       "trips": false
+      },
+      {
+       "ms": 0.0542,
+       "overCardLimit": false,
+       "percent": 84.5,
+       "trips": false
+      },
+      {
+       "ms": 0.2416,
+       "overCardLimit": false,
+       "percent": 73.0,
+       "trips": false
+      },
+      {
+       "ms": 1.0804,
+       "overCardLimit": false,
+       "percent": 82.3,
+       "trips": false
+      },
+      {
+       "ms": 0.115,
+       "overCardLimit": false,
+       "percent": 81.3,
+       "trips": false
+      },
+      {
+       "ms": 0.134,
+       "overCardLimit": false,
+       "percent": 84.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3735,
+       "overCardLimit": false,
+       "percent": 74.3,
+       "trips": false
+      },
+      {
+       "ms": 0.14,
+       "overCardLimit": false,
+       "percent": 76.9,
+       "trips": false
+      },
+      {
+       "ms": 0.4858,
+       "overCardLimit": false,
+       "percent": 84.8,
+       "trips": false
+      },
+      {
+       "ms": 0.1537,
+       "overCardLimit": false,
+       "percent": 84.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3758,
+       "overCardLimit": false,
+       "percent": 93.0,
+       "trips": false
+      },
+      {
+       "ms": 1.822,
+       "overCardLimit": false,
+       "percent": 76.4,
+       "trips": false
+      },
+      {
+       "ms": 0.4888,
+       "overCardLimit": false,
+       "percent": 72.9,
+       "trips": false
+      },
+      {
+       "ms": 0.6005,
+       "overCardLimit": false,
+       "percent": 84.0,
+       "trips": false
+      },
+      {
+       "ms": 0.5973,
+       "overCardLimit": false,
+       "percent": 77.9,
+       "trips": false
+      },
+      {
+       "ms": 1.7311,
+       "overCardLimit": false,
+       "percent": 84.8,
+       "trips": false
+      },
+      {
+       "ms": 0.1215,
+       "overCardLimit": false,
+       "percent": 77.1,
+       "trips": false
+      },
+      {
+       "ms": 0.6683,
+       "overCardLimit": false,
+       "percent": 77.6,
+       "trips": false
+      },
+      {
+       "ms": 0.8061,
+       "overCardLimit": false,
+       "percent": 89.7,
+       "trips": false
+      },
+      {
+       "ms": 0.5923,
+       "overCardLimit": false,
+       "percent": 78.9,
+       "trips": false
+      },
+      {
+       "ms": 0.3132,
+       "overCardLimit": false,
+       "percent": 79.7,
+       "trips": false
+      },
+      {
+       "ms": 2.3804,
+       "overCardLimit": false,
+       "percent": 89.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3568,
+       "overCardLimit": false,
+       "percent": 94.2,
+       "trips": false
+      },
+      {
+       "ms": 0.929,
+       "overCardLimit": false,
+       "percent": 79.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3192,
+       "overCardLimit": false,
+       "percent": 89.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2226,
+       "overCardLimit": false,
+       "percent": 80.7,
+       "trips": false
+      },
+      {
+       "ms": 0.7658,
+       "overCardLimit": false,
+       "percent": 81.6,
+       "trips": false
+      },
+      {
+       "ms": 1.2328,
+       "overCardLimit": false,
+       "percent": 88.3,
+       "trips": false
+      },
+      {
+       "ms": 1.9905,
+       "overCardLimit": false,
+       "percent": 86.9,
+       "trips": false
+      },
+      {
+       "ms": 1.2791,
+       "overCardLimit": false,
+       "percent": 84.3,
+       "trips": false
+      },
+      {
+       "ms": 0.1327,
+       "overCardLimit": false,
+       "percent": 81.5,
+       "trips": false
+      },
+      {
+       "ms": 0.447,
+       "overCardLimit": false,
+       "percent": 80.8,
+       "trips": false
+      },
+      {
+       "ms": 3.3134,
+       "overCardLimit": false,
+       "percent": 86.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2939,
+       "overCardLimit": false,
+       "percent": 86.5,
+       "trips": false
+      },
+      {
+       "ms": 0.5412,
+       "overCardLimit": false,
+       "percent": 98.3,
+       "trips": false
+      },
+      {
+       "ms": 0.1567,
+       "overCardLimit": false,
+       "percent": 84.6,
+       "trips": false
+      },
+      {
+       "ms": 1.4517,
+       "overCardLimit": false,
+       "percent": 76.8,
+       "trips": false
+      },
+      {
+       "ms": 1.5921,
+       "overCardLimit": false,
+       "percent": 79.8,
+       "trips": false
+      },
+      {
+       "ms": 4.1542,
+       "overCardLimit": false,
+       "percent": 82.2,
+       "trips": false
+      },
+      {
+       "ms": 1.2994,
+       "overCardLimit": false,
+       "percent": 79.8,
+       "trips": false
+      },
+      {
+       "ms": 0.7361,
+       "overCardLimit": false,
+       "percent": 86.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1569,
+       "overCardLimit": false,
+       "percent": 94.1,
+       "trips": false
+      },
+      {
+       "ms": 0.3369,
+       "overCardLimit": false,
+       "percent": 87.2,
+       "trips": false
+      },
+      {
+       "ms": 0.0387,
+       "overCardLimit": false,
+       "percent": 77.7,
+       "trips": false
+      },
+      {
+       "ms": 0.2617,
+       "overCardLimit": false,
+       "percent": 78.4,
+       "trips": false
+      },
+      {
+       "ms": 0.1915,
+       "overCardLimit": false,
+       "percent": 79.8,
+       "trips": false
+      },
+      {
+       "ms": 0.5182,
+       "overCardLimit": false,
+       "percent": 82.2,
+       "trips": false
+      },
+      {
+       "ms": 0.209,
+       "overCardLimit": false,
+       "percent": 87.3,
+       "trips": false
+      },
+      {
+       "ms": 1.0192,
+       "overCardLimit": false,
+       "percent": 71.6,
+       "trips": false
+      },
+      {
+       "ms": 1.7703,
+       "overCardLimit": false,
+       "percent": 86.1,
+       "trips": false
+      },
+      {
+       "ms": 0.2467,
+       "overCardLimit": false,
+       "percent": 84.7,
+       "trips": false
+      },
+      {
+       "ms": 0.2093,
+       "overCardLimit": false,
+       "percent": 72.1,
+       "trips": false
+      },
+      {
+       "ms": 1.1873,
+       "overCardLimit": false,
+       "percent": 71.1,
+       "trips": false
+      },
+      {
+       "ms": 0.2076,
+       "overCardLimit": false,
+       "percent": 81.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3257,
+       "overCardLimit": false,
+       "percent": 72.2,
+       "trips": false
+      },
+      {
+       "ms": 0.593,
+       "overCardLimit": false,
+       "percent": 79.9,
+       "trips": false
+      },
+      {
+       "ms": 1.8,
+       "overCardLimit": false,
+       "percent": 82.0,
+       "trips": false
+      },
+      {
+       "ms": 1.0885,
+       "overCardLimit": false,
+       "percent": 85.3,
+       "trips": false
+      },
+      {
+       "ms": 0.8677,
+       "overCardLimit": false,
+       "percent": 80.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2185,
+       "overCardLimit": false,
+       "percent": 88.5,
+       "trips": false
+      },
+      {
+       "ms": 0.2398,
+       "overCardLimit": false,
+       "percent": 80.2,
+       "trips": false
+      },
+      {
+       "ms": 0.661,
+       "overCardLimit": false,
+       "percent": 75.9,
+       "trips": false
+      },
+      {
+       "ms": 0.0814,
+       "overCardLimit": false,
+       "percent": 87.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2606,
+       "overCardLimit": false,
+       "percent": 78.3,
+       "trips": false
+      },
+      {
+       "ms": 1.6168,
+       "overCardLimit": false,
+       "percent": 77.7,
+       "trips": false
+      },
+      {
+       "ms": 0.0691,
+       "overCardLimit": false,
+       "percent": 78.7,
+       "trips": false
+      },
+      {
+       "ms": 0.5882,
+       "overCardLimit": false,
+       "percent": 81.5,
+       "trips": false
+      },
+      {
+       "ms": 1.1834,
+       "overCardLimit": false,
+       "percent": 86.3,
+       "trips": false
+      },
+      {
+       "ms": 0.4567,
+       "overCardLimit": false,
+       "percent": 78.7,
+       "trips": false
+      },
+      {
+       "ms": 1.0645,
+       "overCardLimit": false,
+       "percent": 77.0,
+       "trips": false
+      },
+      {
+       "ms": 0.2919,
+       "overCardLimit": false,
+       "percent": 90.9,
+       "trips": false
+      },
+      {
+       "ms": 1.0569,
+       "overCardLimit": false,
+       "percent": 70.5,
+       "trips": false
+      },
+      {
+       "ms": 0.0492,
+       "overCardLimit": false,
+       "percent": 76.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3513,
+       "overCardLimit": false,
+       "percent": 81.6,
+       "trips": false
+      },
+      {
+       "ms": 1.7216,
+       "overCardLimit": false,
+       "percent": 102.2,
+       "trips": false
+      },
+      {
+       "ms": 1.0891,
+       "overCardLimit": false,
+       "percent": 80.9,
+       "trips": false
+      },
+      {
+       "ms": 1.588,
+       "overCardLimit": false,
+       "percent": 74.7,
+       "trips": false
+      },
+      {
+       "ms": 0.0371,
+       "overCardLimit": false,
+       "percent": 84.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3101,
+       "overCardLimit": false,
+       "percent": 84.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1433,
+       "overCardLimit": false,
+       "percent": 81.4,
+       "trips": false
+      },
+      {
+       "ms": 0.4385,
+       "overCardLimit": false,
+       "percent": 83.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1286,
+       "overCardLimit": false,
+       "percent": 88.0,
+       "trips": false
+      },
+      {
+       "ms": 2.5072,
+       "overCardLimit": false,
+       "percent": 89.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1456,
+       "overCardLimit": false,
+       "percent": 73.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3748,
+       "overCardLimit": false,
+       "percent": 88.1,
+       "trips": false
+      },
+      {
+       "ms": 0.3616,
+       "overCardLimit": false,
+       "percent": 88.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4864,
+       "overCardLimit": false,
+       "percent": 71.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4175,
+       "overCardLimit": false,
+       "percent": 87.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3742,
+       "overCardLimit": false,
+       "percent": 75.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3451,
+       "overCardLimit": false,
+       "percent": 83.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1388,
+       "overCardLimit": false,
+       "percent": 76.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2359,
+       "overCardLimit": false,
+       "percent": 82.3,
+       "trips": false
+      },
+      {
+       "ms": 0.8208,
+       "overCardLimit": false,
+       "percent": 78.4,
+       "trips": false
+      },
+      {
+       "ms": 0.398,
+       "overCardLimit": false,
+       "percent": 78.8,
+       "trips": false
+      },
+      {
+       "ms": 2.1798,
+       "overCardLimit": false,
+       "percent": 94.9,
+       "trips": false
+      },
+      {
+       "ms": 0.3628,
+       "overCardLimit": false,
+       "percent": 77.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3675,
+       "overCardLimit": false,
+       "percent": 82.4,
+       "trips": false
+      },
+      {
+       "ms": 0.5519,
+       "overCardLimit": false,
+       "percent": 84.3,
+       "trips": false
+      },
+      {
+       "ms": 1.1783,
+       "overCardLimit": false,
+       "percent": 77.9,
+       "trips": false
+      },
+      {
+       "ms": 0.8058,
+       "overCardLimit": false,
+       "percent": 80.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3886,
+       "overCardLimit": false,
+       "percent": 88.0,
+       "trips": false
+      },
+      {
+       "ms": 0.6453,
+       "overCardLimit": false,
+       "percent": 89.4,
+       "trips": false
+      },
+      {
+       "ms": 1.5017,
+       "overCardLimit": false,
+       "percent": 84.8,
+       "trips": false
+      }
+     ],
+     "tolerance": [
+      {
+       "ms": 0.05,
+       "percent": 5893.4
+      },
+      {
+       "ms": 0.0706,
+       "percent": 4200.5
+      },
+      {
+       "ms": 0.0998,
+       "percent": 3002.2
+      },
+      {
+       "ms": 0.141,
+       "percent": 2154.0
+      },
+      {
+       "ms": 0.1992,
+       "percent": 1553.8
+      },
+      {
+       "ms": 0.2814,
+       "percent": 1128.9
+      },
+      {
+       "ms": 0.3976,
+       "percent": 828.3
+      },
+      {
+       "ms": 0.5618,
+       "percent": 615.5
+      },
+      {
+       "ms": 0.7937,
+       "percent": 465.1
+      },
+      {
+       "ms": 1.1214,
+       "percent": 358.7
+      },
+      {
+       "ms": 1.5843,
+       "percent": 283.7
+      },
+      {
+       "ms": 2.2383,
+       "percent": 230.9
+      },
+      {
+       "ms": 3.1623,
+       "percent": 193.9
+      },
+      {
+       "ms": 4.4677,
+       "percent": 168.4
+      },
+      {
+       "ms": 6.3121,
+       "percent": 151.1
+      },
+      {
+       "ms": 8.9178,
+       "percent": 140.0
+      },
+      {
+       "ms": 12.5992,
+       "percent": 133.3
+      },
+      {
+       "ms": 17.8004,
+       "percent": 130.0
+      },
+      {
+       "ms": 25.1487,
+       "percent": 128.7
+      },
+      {
+       "ms": 35.5305,
+       "percent": 128.3
+      },
+      {
+       "ms": 50.198,
+       "percent": 128.3
+      },
+      {
+       "ms": 70.9206,
+       "percent": 128.3
+      },
+      {
+       "ms": 100.1978,
+       "percent": 128.3
+      },
+      {
+       "ms": 141.5612,
+       "percent": 128.3
+      },
+      {
+       "ms": 200.0,
+       "percent": 128.3
+      }
+     ]
+    },
+    {
+     "cardLimit": [
+      {
+       "ms": 0.05,
+       "percent": 113.3
+      },
+      {
+       "ms": 0.0706,
+       "percent": 113.3
+      },
+      {
+       "ms": 0.0998,
+       "percent": 113.3
+      },
+      {
+       "ms": 0.141,
+       "percent": 111.1
+      },
+      {
+       "ms": 0.1992,
+       "percent": 108.9
+      },
+      {
+       "ms": 0.2814,
+       "percent": 106.6
+      },
+      {
+       "ms": 0.3976,
+       "percent": 104.3
+      },
+      {
+       "ms": 0.5618,
+       "percent": 102.1
+      },
+      {
+       "ms": 0.7937,
+       "percent": 99.8
+      },
+      {
+       "ms": 1.1214,
+       "percent": 97.6
+      },
+      {
+       "ms": 1.5843,
+       "percent": 95.3
+      },
+      {
+       "ms": 2.2383,
+       "percent": 93.1
+      },
+      {
+       "ms": 3.1623,
+       "percent": 90.8
+      },
+      {
+       "ms": 4.4677,
+       "percent": 88.6
+      },
+      {
+       "ms": 6.3121,
+       "percent": 86.3
+      },
+      {
+       "ms": 8.9178,
+       "percent": 84.1
+      },
+      {
+       "ms": 12.5992,
+       "percent": 81.8
+      },
+      {
+       "ms": 17.8004,
+       "percent": 79.6
+      },
+      {
+       "ms": 25.1487,
+       "percent": 77.3
+      },
+      {
+       "ms": 35.5305,
+       "percent": 75.1
+      },
+      {
+       "ms": 50.198,
+       "percent": 72.8
+      },
+      {
+       "ms": 70.9206,
+       "percent": 70.6
+      },
+      {
+       "ms": 100.1978,
+       "percent": 68.3
+      },
+      {
+       "ms": 141.5612,
+       "percent": 66.1
+      },
+      {
+       "ms": 200.0,
+       "percent": 63.8
+      }
+     ],
+     "filterMs": 5.0,
+     "intelRows": [
+      {
+       "ms": 100.0,
+       "percent": 110.0
+      },
+      {
+       "ms": 10.0,
+       "percent": 135.0
+      },
+      {
+       "ms": 1.0,
+       "percent": 145.0
+      },
+      {
+       "ms": 0.1,
+       "percent": 150.0
+      }
+     ],
+     "loadId": "gaming",
+     "oppPercent": 128.3,
+     "sampledOverCardLimit": 0,
+     "sampledTrips": 0,
+     "spikes": [
+      {
+       "ms": 1.7044,
+       "overCardLimit": false,
+       "percent": 65.4,
+       "trips": false
+      },
+      {
+       "ms": 0.2375,
+       "overCardLimit": false,
+       "percent": 57.6,
+       "trips": false
+      },
+      {
+       "ms": 0.5064,
+       "overCardLimit": false,
+       "percent": 65.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2415,
+       "overCardLimit": false,
+       "percent": 64.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3365,
+       "overCardLimit": false,
+       "percent": 62.4,
+       "trips": false
+      },
+      {
+       "ms": 2.6397,
+       "overCardLimit": false,
+       "percent": 68.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1974,
+       "overCardLimit": false,
+       "percent": 70.7,
+       "trips": false
+      },
+      {
+       "ms": 1.4705,
+       "overCardLimit": false,
+       "percent": 58.5,
+       "trips": false
+      },
+      {
+       "ms": 0.3129,
+       "overCardLimit": false,
+       "percent": 93.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3785,
+       "overCardLimit": false,
+       "percent": 59.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2519,
+       "overCardLimit": false,
+       "percent": 74.1,
+       "trips": false
+      },
+      {
+       "ms": 0.9521,
+       "overCardLimit": false,
+       "percent": 72.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4023,
+       "overCardLimit": false,
+       "percent": 62.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2661,
+       "overCardLimit": false,
+       "percent": 63.4,
+       "trips": false
+      },
+      {
+       "ms": 0.2108,
+       "overCardLimit": false,
+       "percent": 60.0,
+       "trips": false
+      },
+      {
+       "ms": 1.8134,
+       "overCardLimit": false,
+       "percent": 63.8,
+       "trips": false
+      },
+      {
+       "ms": 0.2985,
+       "overCardLimit": false,
+       "percent": 73.0,
+       "trips": false
+      },
+      {
+       "ms": 0.0907,
+       "overCardLimit": false,
+       "percent": 54.6,
+       "trips": false
+      },
+      {
+       "ms": 0.2051,
+       "overCardLimit": false,
+       "percent": 63.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1941,
+       "overCardLimit": false,
+       "percent": 61.7,
+       "trips": false
+      },
+      {
+       "ms": 0.7928,
+       "overCardLimit": false,
+       "percent": 56.9,
+       "trips": false
+      },
+      {
+       "ms": 0.6671,
+       "overCardLimit": false,
+       "percent": 75.0,
+       "trips": false
+      },
+      {
+       "ms": 0.9788,
+       "overCardLimit": false,
+       "percent": 70.0,
+       "trips": false
+      },
+      {
+       "ms": 0.1577,
+       "overCardLimit": false,
+       "percent": 74.0,
+       "trips": false
+      },
+      {
+       "ms": 0.0874,
+       "overCardLimit": false,
+       "percent": 72.0,
+       "trips": false
+      },
+      {
+       "ms": 2.2677,
+       "overCardLimit": false,
+       "percent": 60.3,
+       "trips": false
+      },
+      {
+       "ms": 0.5294,
+       "overCardLimit": false,
+       "percent": 70.2,
+       "trips": false
+      },
+      {
+       "ms": 1.0388,
+       "overCardLimit": false,
+       "percent": 61.4,
+       "trips": false
+      },
+      {
+       "ms": 0.4475,
+       "overCardLimit": false,
+       "percent": 69.8,
+       "trips": false
+      },
+      {
+       "ms": 0.6116,
+       "overCardLimit": false,
+       "percent": 76.3,
+       "trips": false
+      },
+      {
+       "ms": 0.6733,
+       "overCardLimit": false,
+       "percent": 63.2,
+       "trips": false
+      },
+      {
+       "ms": 2.1195,
+       "overCardLimit": false,
+       "percent": 77.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2328,
+       "overCardLimit": false,
+       "percent": 69.5,
+       "trips": false
+      },
+      {
+       "ms": 0.5347,
+       "overCardLimit": false,
+       "percent": 61.0,
+       "trips": false
+      },
+      {
+       "ms": 0.2215,
+       "overCardLimit": false,
+       "percent": 62.7,
+       "trips": false
+      },
+      {
+       "ms": 1.1564,
+       "overCardLimit": false,
+       "percent": 72.2,
+       "trips": false
+      },
+      {
+       "ms": 2.2173,
+       "overCardLimit": false,
+       "percent": 75.2,
+       "trips": false
+      },
+      {
+       "ms": 1.5664,
+       "overCardLimit": false,
+       "percent": 60.7,
+       "trips": false
+      },
+      {
+       "ms": 0.3061,
+       "overCardLimit": false,
+       "percent": 70.2,
+       "trips": false
+      },
+      {
+       "ms": 0.5691,
+       "overCardLimit": false,
+       "percent": 59.3,
+       "trips": false
+      },
+      {
+       "ms": 0.2005,
+       "overCardLimit": false,
+       "percent": 65.5,
+       "trips": false
+      },
+      {
+       "ms": 0.4265,
+       "overCardLimit": false,
+       "percent": 64.0,
+       "trips": false
+      },
+      {
+       "ms": 0.5269,
+       "overCardLimit": false,
+       "percent": 68.4,
+       "trips": false
+      },
+      {
+       "ms": 0.2534,
+       "overCardLimit": false,
+       "percent": 70.6,
+       "trips": false
+      },
+      {
+       "ms": 1.125,
+       "overCardLimit": false,
+       "percent": 73.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1768,
+       "overCardLimit": false,
+       "percent": 59.5,
+       "trips": false
+      },
+      {
+       "ms": 1.237,
+       "overCardLimit": false,
+       "percent": 67.5,
+       "trips": false
+      },
+      {
+       "ms": 0.3244,
+       "overCardLimit": false,
+       "percent": 58.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4561,
+       "overCardLimit": false,
+       "percent": 69.4,
+       "trips": false
+      },
+      {
+       "ms": 1.5995,
+       "overCardLimit": false,
+       "percent": 63.7,
+       "trips": false
+      },
+      {
+       "ms": 0.136,
+       "overCardLimit": false,
+       "percent": 70.7,
+       "trips": false
+      },
+      {
+       "ms": 0.5042,
+       "overCardLimit": false,
+       "percent": 71.1,
+       "trips": false
+      },
+      {
+       "ms": 1.1746,
+       "overCardLimit": false,
+       "percent": 67.3,
+       "trips": false
+      },
+      {
+       "ms": 0.7342,
+       "overCardLimit": false,
+       "percent": 77.3,
+       "trips": false
+      },
+      {
+       "ms": 1.3294,
+       "overCardLimit": false,
+       "percent": 68.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1211,
+       "overCardLimit": false,
+       "percent": 62.7,
+       "trips": false
+      },
+      {
+       "ms": 0.6274,
+       "overCardLimit": false,
+       "percent": 62.0,
+       "trips": false
+      },
+      {
+       "ms": 0.461,
+       "overCardLimit": false,
+       "percent": 75.5,
+       "trips": false
+      },
+      {
+       "ms": 0.6876,
+       "overCardLimit": false,
+       "percent": 59.7,
+       "trips": false
+      },
+      {
+       "ms": 0.0885,
+       "overCardLimit": false,
+       "percent": 56.7,
+       "trips": false
+      },
+      {
+       "ms": 2.2024,
+       "overCardLimit": false,
+       "percent": 65.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1889,
+       "overCardLimit": false,
+       "percent": 64.2,
+       "trips": false
+      },
+      {
+       "ms": 0.0837,
+       "overCardLimit": false,
+       "percent": 69.7,
+       "trips": false
+      },
+      {
+       "ms": 1.0628,
+       "overCardLimit": false,
+       "percent": 72.8,
+       "trips": false
+      },
+      {
+       "ms": 0.472,
+       "overCardLimit": false,
+       "percent": 67.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2539,
+       "overCardLimit": false,
+       "percent": 76.5,
+       "trips": false
+      },
+      {
+       "ms": 0.4827,
+       "overCardLimit": false,
+       "percent": 69.5,
+       "trips": false
+      },
+      {
+       "ms": 1.5166,
+       "overCardLimit": false,
+       "percent": 60.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1588,
+       "overCardLimit": false,
+       "percent": 65.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3232,
+       "overCardLimit": false,
+       "percent": 64.4,
+       "trips": false
+      },
+      {
+       "ms": 0.1098,
+       "overCardLimit": false,
+       "percent": 68.9,
+       "trips": false
+      },
+      {
+       "ms": 1.1438,
+       "overCardLimit": false,
+       "percent": 62.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1724,
+       "overCardLimit": false,
+       "percent": 70.5,
+       "trips": false
+      },
+      {
+       "ms": 1.2691,
+       "overCardLimit": false,
+       "percent": 57.9,
+       "trips": false
+      },
+      {
+       "ms": 0.6134,
+       "overCardLimit": false,
+       "percent": 65.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4994,
+       "overCardLimit": false,
+       "percent": 55.8,
+       "trips": false
+      },
+      {
+       "ms": 0.1717,
+       "overCardLimit": false,
+       "percent": 60.2,
+       "trips": false
+      },
+      {
+       "ms": 2.3696,
+       "overCardLimit": false,
+       "percent": 63.5,
+       "trips": false
+      },
+      {
+       "ms": 0.8353,
+       "overCardLimit": false,
+       "percent": 57.5,
+       "trips": false
+      },
+      {
+       "ms": 0.5678,
+       "overCardLimit": false,
+       "percent": 63.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3154,
+       "overCardLimit": false,
+       "percent": 69.0,
+       "trips": false
+      },
+      {
+       "ms": 1.3157,
+       "overCardLimit": false,
+       "percent": 65.3,
+       "trips": false
+      },
+      {
+       "ms": 1.3133,
+       "overCardLimit": false,
+       "percent": 60.6,
+       "trips": false
+      },
+      {
+       "ms": 0.8618,
+       "overCardLimit": false,
+       "percent": 62.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3035,
+       "overCardLimit": false,
+       "percent": 68.7,
+       "trips": false
+      },
+      {
+       "ms": 0.2558,
+       "overCardLimit": false,
+       "percent": 64.2,
+       "trips": false
+      },
+      {
+       "ms": 5.9314,
+       "overCardLimit": false,
+       "percent": 73.6,
+       "trips": false
+      },
+      {
+       "ms": 3.92,
+       "overCardLimit": false,
+       "percent": 74.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1923,
+       "overCardLimit": false,
+       "percent": 66.7,
+       "trips": false
+      },
+      {
+       "ms": 0.3606,
+       "overCardLimit": false,
+       "percent": 64.1,
+       "trips": false
+      },
+      {
+       "ms": 0.214,
+       "overCardLimit": false,
+       "percent": 76.8,
+       "trips": false
+      },
+      {
+       "ms": 0.6959,
+       "overCardLimit": false,
+       "percent": 71.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3116,
+       "overCardLimit": false,
+       "percent": 64.5,
+       "trips": false
+      },
+      {
+       "ms": 1.1874,
+       "overCardLimit": false,
+       "percent": 60.4,
+       "trips": false
+      },
+      {
+       "ms": 5.1246,
+       "overCardLimit": false,
+       "percent": 65.7,
+       "trips": false
+      },
+      {
+       "ms": 0.3941,
+       "overCardLimit": false,
+       "percent": 75.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3071,
+       "overCardLimit": false,
+       "percent": 63.2,
+       "trips": false
+      },
+      {
+       "ms": 0.6255,
+       "overCardLimit": false,
+       "percent": 65.7,
+       "trips": false
+      },
+      {
+       "ms": 0.0542,
+       "overCardLimit": false,
+       "percent": 67.5,
+       "trips": false
+      },
+      {
+       "ms": 0.2416,
+       "overCardLimit": false,
+       "percent": 56.0,
+       "trips": false
+      },
+      {
+       "ms": 1.0804,
+       "overCardLimit": false,
+       "percent": 65.3,
+       "trips": false
+      },
+      {
+       "ms": 0.115,
+       "overCardLimit": false,
+       "percent": 64.3,
+       "trips": false
+      },
+      {
+       "ms": 0.134,
+       "overCardLimit": false,
+       "percent": 67.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3735,
+       "overCardLimit": false,
+       "percent": 57.3,
+       "trips": false
+      },
+      {
+       "ms": 0.14,
+       "overCardLimit": false,
+       "percent": 59.9,
+       "trips": false
+      },
+      {
+       "ms": 0.4858,
+       "overCardLimit": false,
+       "percent": 67.8,
+       "trips": false
+      },
+      {
+       "ms": 0.1537,
+       "overCardLimit": false,
+       "percent": 67.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3758,
+       "overCardLimit": false,
+       "percent": 76.0,
+       "trips": false
+      },
+      {
+       "ms": 1.822,
+       "overCardLimit": false,
+       "percent": 59.4,
+       "trips": false
+      },
+      {
+       "ms": 0.4888,
+       "overCardLimit": false,
+       "percent": 55.9,
+       "trips": false
+      },
+      {
+       "ms": 0.6005,
+       "overCardLimit": false,
+       "percent": 67.0,
+       "trips": false
+      },
+      {
+       "ms": 0.5973,
+       "overCardLimit": false,
+       "percent": 60.9,
+       "trips": false
+      },
+      {
+       "ms": 1.7311,
+       "overCardLimit": false,
+       "percent": 67.8,
+       "trips": false
+      },
+      {
+       "ms": 0.1215,
+       "overCardLimit": false,
+       "percent": 60.1,
+       "trips": false
+      },
+      {
+       "ms": 0.6683,
+       "overCardLimit": false,
+       "percent": 60.6,
+       "trips": false
+      },
+      {
+       "ms": 0.8061,
+       "overCardLimit": false,
+       "percent": 72.7,
+       "trips": false
+      },
+      {
+       "ms": 0.5923,
+       "overCardLimit": false,
+       "percent": 61.9,
+       "trips": false
+      },
+      {
+       "ms": 0.3132,
+       "overCardLimit": false,
+       "percent": 62.7,
+       "trips": false
+      },
+      {
+       "ms": 2.3804,
+       "overCardLimit": false,
+       "percent": 72.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3568,
+       "overCardLimit": false,
+       "percent": 77.2,
+       "trips": false
+      },
+      {
+       "ms": 0.929,
+       "overCardLimit": false,
+       "percent": 62.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3192,
+       "overCardLimit": false,
+       "percent": 72.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2226,
+       "overCardLimit": false,
+       "percent": 63.7,
+       "trips": false
+      },
+      {
+       "ms": 0.7658,
+       "overCardLimit": false,
+       "percent": 64.6,
+       "trips": false
+      },
+      {
+       "ms": 1.2328,
+       "overCardLimit": false,
+       "percent": 71.3,
+       "trips": false
+      },
+      {
+       "ms": 1.9905,
+       "overCardLimit": false,
+       "percent": 69.9,
+       "trips": false
+      },
+      {
+       "ms": 1.2791,
+       "overCardLimit": false,
+       "percent": 67.3,
+       "trips": false
+      },
+      {
+       "ms": 0.1327,
+       "overCardLimit": false,
+       "percent": 64.5,
+       "trips": false
+      },
+      {
+       "ms": 0.447,
+       "overCardLimit": false,
+       "percent": 63.8,
+       "trips": false
+      },
+      {
+       "ms": 3.3134,
+       "overCardLimit": false,
+       "percent": 69.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2939,
+       "overCardLimit": false,
+       "percent": 69.5,
+       "trips": false
+      },
+      {
+       "ms": 0.5412,
+       "overCardLimit": false,
+       "percent": 81.3,
+       "trips": false
+      },
+      {
+       "ms": 0.1567,
+       "overCardLimit": false,
+       "percent": 67.6,
+       "trips": false
+      },
+      {
+       "ms": 1.4517,
+       "overCardLimit": false,
+       "percent": 59.8,
+       "trips": false
+      },
+      {
+       "ms": 1.5921,
+       "overCardLimit": false,
+       "percent": 62.8,
+       "trips": false
+      },
+      {
+       "ms": 4.1542,
+       "overCardLimit": false,
+       "percent": 65.2,
+       "trips": false
+      },
+      {
+       "ms": 1.2994,
+       "overCardLimit": false,
+       "percent": 62.8,
+       "trips": false
+      },
+      {
+       "ms": 0.7361,
+       "overCardLimit": false,
+       "percent": 69.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1569,
+       "overCardLimit": false,
+       "percent": 77.1,
+       "trips": false
+      },
+      {
+       "ms": 0.3369,
+       "overCardLimit": false,
+       "percent": 70.2,
+       "trips": false
+      },
+      {
+       "ms": 0.0387,
+       "overCardLimit": false,
+       "percent": 60.7,
+       "trips": false
+      },
+      {
+       "ms": 0.2617,
+       "overCardLimit": false,
+       "percent": 61.4,
+       "trips": false
+      },
+      {
+       "ms": 0.1915,
+       "overCardLimit": false,
+       "percent": 62.8,
+       "trips": false
+      },
+      {
+       "ms": 0.5182,
+       "overCardLimit": false,
+       "percent": 65.2,
+       "trips": false
+      },
+      {
+       "ms": 0.209,
+       "overCardLimit": false,
+       "percent": 70.3,
+       "trips": false
+      },
+      {
+       "ms": 1.0192,
+       "overCardLimit": false,
+       "percent": 54.6,
+       "trips": false
+      },
+      {
+       "ms": 1.7703,
+       "overCardLimit": false,
+       "percent": 69.1,
+       "trips": false
+      },
+      {
+       "ms": 0.2467,
+       "overCardLimit": false,
+       "percent": 67.7,
+       "trips": false
+      },
+      {
+       "ms": 0.2093,
+       "overCardLimit": false,
+       "percent": 55.1,
+       "trips": false
+      },
+      {
+       "ms": 1.1873,
+       "overCardLimit": false,
+       "percent": 54.1,
+       "trips": false
+      },
+      {
+       "ms": 0.2076,
+       "overCardLimit": false,
+       "percent": 64.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3257,
+       "overCardLimit": false,
+       "percent": 55.2,
+       "trips": false
+      },
+      {
+       "ms": 0.593,
+       "overCardLimit": false,
+       "percent": 62.9,
+       "trips": false
+      },
+      {
+       "ms": 1.8,
+       "overCardLimit": false,
+       "percent": 65.0,
+       "trips": false
+      },
+      {
+       "ms": 1.0885,
+       "overCardLimit": false,
+       "percent": 68.3,
+       "trips": false
+      },
+      {
+       "ms": 0.8677,
+       "overCardLimit": false,
+       "percent": 63.2,
+       "trips": false
+      },
+      {
+       "ms": 0.2185,
+       "overCardLimit": false,
+       "percent": 71.5,
+       "trips": false
+      },
+      {
+       "ms": 0.2398,
+       "overCardLimit": false,
+       "percent": 63.2,
+       "trips": false
+      },
+      {
+       "ms": 0.661,
+       "overCardLimit": false,
+       "percent": 58.9,
+       "trips": false
+      },
+      {
+       "ms": 0.0814,
+       "overCardLimit": false,
+       "percent": 70.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2606,
+       "overCardLimit": false,
+       "percent": 61.3,
+       "trips": false
+      },
+      {
+       "ms": 1.6168,
+       "overCardLimit": false,
+       "percent": 60.7,
+       "trips": false
+      },
+      {
+       "ms": 0.0691,
+       "overCardLimit": false,
+       "percent": 61.7,
+       "trips": false
+      },
+      {
+       "ms": 0.5882,
+       "overCardLimit": false,
+       "percent": 64.5,
+       "trips": false
+      },
+      {
+       "ms": 1.1834,
+       "overCardLimit": false,
+       "percent": 69.3,
+       "trips": false
+      },
+      {
+       "ms": 0.4567,
+       "overCardLimit": false,
+       "percent": 61.7,
+       "trips": false
+      },
+      {
+       "ms": 1.0645,
+       "overCardLimit": false,
+       "percent": 60.0,
+       "trips": false
+      },
+      {
+       "ms": 0.2919,
+       "overCardLimit": false,
+       "percent": 73.9,
+       "trips": false
+      },
+      {
+       "ms": 1.0569,
+       "overCardLimit": false,
+       "percent": 53.5,
+       "trips": false
+      },
+      {
+       "ms": 0.0492,
+       "overCardLimit": false,
+       "percent": 59.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3513,
+       "overCardLimit": false,
+       "percent": 64.6,
+       "trips": false
+      },
+      {
+       "ms": 1.7216,
+       "overCardLimit": false,
+       "percent": 85.2,
+       "trips": false
+      },
+      {
+       "ms": 1.0891,
+       "overCardLimit": false,
+       "percent": 63.9,
+       "trips": false
+      },
+      {
+       "ms": 1.588,
+       "overCardLimit": false,
+       "percent": 57.7,
+       "trips": false
+      },
+      {
+       "ms": 0.0371,
+       "overCardLimit": false,
+       "percent": 67.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3101,
+       "overCardLimit": false,
+       "percent": 67.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1433,
+       "overCardLimit": false,
+       "percent": 64.4,
+       "trips": false
+      },
+      {
+       "ms": 0.4385,
+       "overCardLimit": false,
+       "percent": 66.2,
+       "trips": false
+      },
+      {
+       "ms": 0.1286,
+       "overCardLimit": false,
+       "percent": 71.0,
+       "trips": false
+      },
+      {
+       "ms": 2.5072,
+       "overCardLimit": false,
+       "percent": 72.6,
+       "trips": false
+      },
+      {
+       "ms": 0.1456,
+       "overCardLimit": false,
+       "percent": 56.2,
+       "trips": false
+      },
+      {
+       "ms": 0.3748,
+       "overCardLimit": false,
+       "percent": 71.1,
+       "trips": false
+      },
+      {
+       "ms": 0.3616,
+       "overCardLimit": false,
+       "percent": 71.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4864,
+       "overCardLimit": false,
+       "percent": 54.0,
+       "trips": false
+      },
+      {
+       "ms": 0.4175,
+       "overCardLimit": false,
+       "percent": 70.6,
+       "trips": false
+      },
+      {
+       "ms": 0.3742,
+       "overCardLimit": false,
+       "percent": 58.4,
+       "trips": false
+      },
+      {
+       "ms": 0.3451,
+       "overCardLimit": false,
+       "percent": 66.7,
+       "trips": false
+      },
+      {
+       "ms": 0.1388,
+       "overCardLimit": false,
+       "percent": 59.9,
+       "trips": false
+      },
+      {
+       "ms": 0.2359,
+       "overCardLimit": false,
+       "percent": 65.3,
+       "trips": false
+      },
+      {
+       "ms": 0.8208,
+       "overCardLimit": false,
+       "percent": 61.4,
+       "trips": false
+      },
+      {
+       "ms": 0.398,
+       "overCardLimit": false,
+       "percent": 61.8,
+       "trips": false
+      },
+      {
+       "ms": 2.1798,
+       "overCardLimit": false,
+       "percent": 77.9,
+       "trips": false
+      },
+      {
+       "ms": 0.3628,
+       "overCardLimit": false,
+       "percent": 60.0,
+       "trips": false
+      },
+      {
+       "ms": 0.3675,
+       "overCardLimit": false,
+       "percent": 65.4,
+       "trips": false
+      },
+      {
+       "ms": 0.5519,
+       "overCardLimit": false,
+       "percent": 67.3,
+       "trips": false
+      },
+      {
+       "ms": 1.1783,
+       "overCardLimit": false,
+       "percent": 60.9,
+       "trips": false
+      },
+      {
+       "ms": 0.8058,
+       "overCardLimit": false,
+       "percent": 63.8,
+       "trips": false
+      },
+      {
+       "ms": 0.3886,
+       "overCardLimit": false,
+       "percent": 71.0,
+       "trips": false
+      },
+      {
+       "ms": 0.6453,
+       "overCardLimit": false,
+       "percent": 72.4,
+       "trips": false
+      },
+      {
+       "ms": 1.5017,
+       "overCardLimit": false,
+       "percent": 67.8,
+       "trips": false
+      }
+     ],
+     "tolerance": [
+      {
+       "ms": 0.05,
+       "percent": 7585.0
+      },
+      {
+       "ms": 0.0706,
+       "percent": 5395.3
+      },
+      {
+       "ms": 0.0998,
+       "percent": 3845.4
+      },
+      {
+       "ms": 0.141,
+       "percent": 2748.4
+      },
+      {
+       "ms": 0.1992,
+       "percent": 1972.0
+      },
+      {
+       "ms": 0.2814,
+       "percent": 1422.5
+      },
+      {
+       "ms": 0.3976,
+       "percent": 1033.6
+      },
+      {
+       "ms": 0.5618,
+       "percent": 758.5
+      },
+      {
+       "ms": 0.7937,
+       "percent": 563.9
+      },
+      {
+       "ms": 1.1214,
+       "percent": 426.4
+      },
+      {
+       "ms": 1.5843,
+       "percent": 329.3
+      },
+      {
+       "ms": 2.2383,
+       "percent": 261.0
+      },
+      {
+       "ms": 3.1623,
+       "percent": 213.2
+      },
+      {
+       "ms": 4.4677,
+       "percent": 180.2
+      },
+      {
+       "ms": 6.3121,
+       "percent": 157.8
+      },
+      {
+       "ms": 8.9178,
+       "percent": 143.4
+      },
+      {
+       "ms": 12.5992,
+       "percent": 134.8
+      },
+      {
+       "ms": 17.8004,
+       "percent": 130.5
+      },
+      {
+       "ms": 25.1487,
+       "percent": 128.8
+      },
+      {
+       "ms": 35.5305,
+       "percent": 128.3
+      },
+      {
+       "ms": 50.198,
+       "percent": 128.3
+      },
+      {
+       "ms": 70.9206,
+       "percent": 128.3
+      },
+      {
+       "ms": 100.1978,
+       "percent": 128.3
+      },
+      {
+       "ms": 141.5612,
+       "percent": 128.3
+      },
+      {
+       "ms": 200.0,
+       "percent": 128.3
+      }
+     ]
+    }
+   ],
+   "id": "reference-600",
+   "loads": [
+    {
+     "bestTripsPerHour": 9.708972355931403e-06,
+     "catalogHoldUpMs": 27.3,
+     "dcW": 422.0,
+     "efficiencyPercent": 90.78,
+     "frontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 160.0,
+       "pessimisticTripsPerHour": 2.85051706750826,
+       "tripsPerHour": 2.4033243431517813e-09,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 159.4,
+       "pessimisticTripsPerHour": 0.6871568686935668,
+       "tripsPerHour": 5.136610079110415e-10,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 147.7,
+       "pessimisticTripsPerHour": 0.2481614943928354,
+       "tripsPerHour": 3.0677390618427255e-09,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 127.7,
+       "pessimisticTripsPerHour": 0.40875388640583943,
+       "tripsPerHour": 8.742752312769441e-07,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 119.7,
+       "pessimisticTripsPerHour": 0.10341691065358426,
+       "tripsPerHour": 1.1876472247919265e-06,
+       "withinLimitTripsPerHour": 0.0
+      }
+     ],
+     "heatW": 42.9,
+     "holdUpMs": 24.2,
+     "loadId": "both-limits",
+     "loadPercent": 70.3,
+     "lowerFrontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 135.0,
+       "pessimisticTripsPerHour": 63.813413535370806,
+       "tripsPerHour": 6.125924919477452e-05,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 134.7,
+       "pessimisticTripsPerHour": 16.408986201907847,
+       "tripsPerHour": 1.2554918842780152e-05,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 128.3,
+       "pessimisticTripsPerHour": 3.5103133358661296,
+       "tripsPerHour": 9.708972355931403e-06,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 117.3,
+       "pessimisticTripsPerHour": 1.9116525259343555,
+       "tripsPerHour": 6.62970044955298e-05,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 109.9,
+       "pessimisticTripsPerHour": 0.5169850666341712,
+       "tripsPerHour": 7.249400132019687e-05,
+       "withinLimitTripsPerHour": 0.0
+      }
+     ],
+     "oppPercentForTarget": 122.6,
+     "wallW": 464.9,
+     "withinLimitOppPercentForTarget": 100.0,
+     "worstTripsPerHour": 7.249400132019687e-05,
+     "worstWithinLimitTripsPerHour": 0.0
+    },
+    {
+     "bestTripsPerHour": 8.534198492386945e-09,
+     "catalogHoldUpMs": 36.0,
+     "dcW": 320.0,
+     "efficiencyPercent": 91.8,
+     "frontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 160.0,
+       "pessimisticTripsPerHour": 0.35037517371207877,
+       "tripsPerHour": 2.705630054416586e-12,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 159.4,
+       "pessimisticTripsPerHour": 0.08064800912772171,
+       "tripsPerHour": 5.580678066484967e-13,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 147.7,
+       "pessimisticTripsPerHour": 0.026113229645121555,
+       "tripsPerHour": 2.8863239546990826e-12,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 127.7,
+       "pessimisticTripsPerHour": 0.036179062109482886,
+       "tripsPerHour": 7.152062380558787e-10,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 119.7,
+       "pessimisticTripsPerHour": 0.007597408779404024,
+       "tripsPerHour": 8.973521514188435e-10,
+       "withinLimitTripsPerHour": 0.0
+      }
+     ],
+     "heatW": 28.6,
+     "holdUpMs": 31.9,
+     "loadId": "gaming",
+     "loadPercent": 53.3,
+     "lowerFrontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 135.0,
+       "pessimisticTripsPerHour": 7.705652944140769,
+       "tripsPerHour": 6.117600372463997e-08,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 134.7,
+       "pessimisticTripsPerHour": 1.8421801184383808,
+       "tripsPerHour": 1.1922384532697518e-08,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 128.3,
+       "pessimisticTripsPerHour": 0.3461013579209483,
+       "tripsPerHour": 8.534198492386945e-09,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 117.3,
+       "pessimisticTripsPerHour": 0.15832190872697435,
+       "tripsPerHour": 5.607319364173129e-08,
+       "withinLimitTripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 109.9,
+       "pessimisticTripsPerHour": 0.033707503665933926,
+       "tripsPerHour": 5.7781041683231317e-08,
+       "withinLimitTripsPerHour": 0.0
+      }
+     ],
+     "oppPercentForTarget": 105.6,
+     "wallW": 348.6,
+     "withinLimitOppPercentForTarget": 100.0,
+     "worstTripsPerHour": 6.117600372463997e-08,
+     "worstWithinLimitTripsPerHour": 0.0
+    }
+   ],
+   "marginMaps": [
+    {
+     "filterMs": [
+      1.0,
+      2.0,
+      5.0,
+      10.0,
+      20.0
+     ],
+     "loadId": "both-limits",
+     "oppPercents": [
+      110.0,
+      120.0,
+      125.0,
+      130.0,
+      140.0,
+      150.0,
+      160.0,
+      180.0
+     ],
+     "rows": [
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 1.1497359189948468,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.024796554461313007,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.0034264787405953916,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.000461714012128355,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 8.037221458654632e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.3768647414445292e-07,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.39933524784782e-09,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 8.284804098570314e-13,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.2358014365172863,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.004746532394398246,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.0006389085191876653,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 8.418548589064108e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.4131971440253937e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.353456432114551e-08,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 4.008884792280042e-10,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.3371782574325656e-13,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.015861088405193336,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.0002884259444109548,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 3.735450061314389e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 4.762756279206232e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 7.580768457337516e-08,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.2113193980731954e-09,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.9959920688374937e-11,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 6.330882279116873e-15,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.0012828474956510967,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.145344142868702e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.6914932207660083e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 3.339935693183357e-07,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 5.088206156038726e-09,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 7.85860042475281e-11,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.2601102392308473e-12,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 3.835313064622494e-16,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 6.837145168709528e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.0457399110198346e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.268127784391894e-07,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.5286856732182357e-08,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.2221125234309283e-10,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 3.3091023331374675e-12,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 5.1530076116637264e-14,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.5003004519255008e-17,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ]
+     ]
+    },
+    {
+     "filterMs": [
+      1.0,
+      2.0,
+      5.0,
+      10.0,
+      20.0
+     ],
+     "loadId": "gaming",
+     "oppPercents": [
+      110.0,
+      120.0,
+      125.0,
+      130.0,
+      140.0,
+      150.0,
+      160.0,
+      180.0
+     ],
+     "rows": [
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.0015407702184804545,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 2.719226153903361e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 3.56341545495813e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 4.6613463002057006e-07,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 8.059832158514593e-09,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.4402289328423466e-10,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.70123371608736e-12,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.1379330689500269e-15,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 0.0002846164723617565,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 4.828822898746541e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 6.2268855702058e-07,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 8.030076176986285e-08,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.355242623580002e-09,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.3741232023363513e-11,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 4.3794034757959046e-13,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.7967721643685914e-16,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 1.6412985709644246e-05,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 2.628132386663011e-07,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 3.3101003596151824e-08,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 4.180513345424815e-09,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 6.810414003050735e-11,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.1590510488799173e-12,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.0869706469052377e-14,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 8.240294596451807e-18,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": false,
+        "tripsPerHour": 1.1692620850938578e-06,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.7851697440113733e-08,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.205216483256092e-09,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.737725840111998e-10,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 4.332345138035511e-12,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 7.200329551005973e-14,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.2710612153936512e-15,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 4.86378889248173e-19,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ],
+      [
+       {
+        "passesExcursionTest": false,
+        "passesLowerTest": true,
+        "tripsPerHour": 5.4426984889493415e-08,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 7.896463455673761e-10,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 9.553836640540082e-11,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.164465356021819e-11,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.7861625037883078e-13,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 2.893865617254328e-15,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 5.000761915339341e-17,
+        "withinLimitTripsPerHour": 0.0
+       },
+       {
+        "passesExcursionTest": true,
+        "passesLowerTest": true,
+        "tripsPerHour": 1.849946285760059e-20,
+        "withinLimitTripsPerHour": 0.0
+       }
+      ]
+     ]
+    }
+   ],
+   "name": "600 W (NVIDIA's required system power)",
+   "note": "Not a Dell option. The size NVIDIA's page asks for, given the Platinum efficiency points so the two can be compared.",
+   "ratedW": 600.0,
+   "tier": "platinum"
+  }
+ ],
+ "requiredSystemW": 600,
+ "targetTripsPerHour": 0.0001,
+ "title": "Will the 500 W supply trip on a spike"
+}

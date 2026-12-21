@@ -93,6 +93,34 @@ the leaf's own buffers fill and it grants the spines no credit. The rack's
 link still runs at the peak, spending each credit as it returns, so it is not
 drawn as waiting.
 
+## When SHARP pays, and who gets a tree (DCI-358)
+
+`backend/app/collective.py` (pure) costs one all-reduce three ways: a ring,
+recursive halving-doubling, and SHARP's streaming aggregation in the switches.
+`GET /api/collective` serves it and the When SHARP pays page (`#collective`)
+draws it. For large messages SHARP is about 2 times faster than the best the
+endpoints can do (the limit is 2.03); on 64 KiB messages it is 12 times
+faster at 512 endpoints and 16 times at 4,096. The page also gives the
+switches' aggregation trees to jobs by trying every choice, beside two greedy
+rules that each lose in one example (by 47.6% and 55.9%).
+
+The fabric trace is not changed. Its typed 1,600 and 2,900 Gb/s are read
+against the model: the ratio fits only 3 to 9 endpoints, and the rates need
+about four ports in parallel, so the page reads them as a sum over a node's
+ports.
+
+Sourced (NVIDIA, read 2026-12-18): 144 ports of 800 Gb/s; the largest
+streaming message, 1,073,741,792 bytes; the 16,384-byte default threshold; one
+streaming flow per HCA rail. Estimates: every latency, the 95% payload share,
+the GPU's 3 TB/s add, the four ports per node. Not published: trees per
+switch for the Q3400, so the capacities are teaching values.
+
+`tools/collective_tables.py` is a second implementation that shares no code
+with the backend and adds a discrete-event simulation;
+`tests/test_collective.py` compares the two. The model, its assumptions, what
+would falsify it and where the catalog spec's numbers did not hold are in
+[`spec_collective.md`](spec_collective.md).
+
 ## Credits from cable length (DCI-250)
 
 `backend/app/creditloop.py` (pure) works out how much credit a busy link keeps

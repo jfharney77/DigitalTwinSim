@@ -64,6 +64,10 @@ ACTIONS = {
     # GPUs lost at once, up to the largest cluster the model allows
     # (64 racks × 72). More than are installed is allowed: online floors at 0.
     "fail-gpus": {"value": st.integers(0, 64 * 72).map(float)},
+    # DCI-295: the fraction of facility MW to shed; notice and method take
+    # their model ranges.
+    "curtail": {"value": st.floats(0, 1, allow_nan=False)},
+    "end-curtail": {},
 }
 
 SCENARIOS = scenarios(
@@ -151,8 +155,19 @@ def check_every_tick(scenario: Scenario) -> None:
                 f"with GPUs still at {s.gpu_util_pct}%"
             )
         # A cap that still leaves the GPUs working lands exactly on the budget.
+        # During a clock curtailment (DCI-295) the ceiling is the utility's
+        # target, not the facility's own budget.
+        cur = s.curtailment
+        ceiling = cur.target_mw if cur is not None and cur.method == "clock" else s.mw_budget
         if s.power_capped and s.gpu_util_pct > 0:
-            assert_close(s.facility_mw, s.mw_budget, HALF + 1e-6, "capped facility vs budget", at=at)
+            assert_close(s.facility_mw, ceiling, HALF + 1e-6, "capped facility vs budget", at=at)
+        if cur is not None:
+            assert cur.delivered_mw == s.facility_mw
+            assert 0 <= cur.gpus_idled <= s.gpus_online
+            assert cur.target_mw <= s.mw_budget + HALF
+            # A request is missed only when nothing is left to shed.
+            if not cur.met:
+                assert s.tokens_per_s == 0, f"t_h={at}: request missed with work still running"
 
         # Counts.
         assert 0 <= s.gpus_online <= s.gpus_installed <= n_gpus, f"t_h={at}: GPU counts"
@@ -165,7 +180,7 @@ def check_every_tick(scenario: Scenario) -> None:
         assert C("clock_floor_fraction") <= s.clock_fraction <= 1.0, (
             f"t_h={at}: clock {s.clock_fraction}")
         if s.clock_fraction < 1.0:
-            assert s.power_capped and cfg.facility.cap_mode == "clock", (
+            assert s.power_capped and (cfg.facility.cap_mode == "clock" or cur is not None), (
                 f"t_h={at}: clock {s.clock_fraction} with no clock cap")
 
         # Throughput coupling: tokens/s = online GPUs × per-GPU rate ×
@@ -173,7 +188,8 @@ def check_every_tick(scenario: Scenario) -> None:
         if s.phase == "train":
             assert_close(
                 s.tokens_per_s,
-                s.gpus_online * job.tokens_per_gpu_s * s.gpu_util_pct / 100.0
+                (s.gpus_online - (cur.gpus_idled if cur is not None else 0))
+                * job.tokens_per_gpu_s * s.gpu_util_pct / 100.0
                 * speed(s.clock_fraction, job.mem_bound_fraction),
                 0.051 + s.gpus_online * job.tokens_per_gpu_s * 0.00051,
                 "tokens/s vs GPUs × rate × utilization × clock speed", at=at,
@@ -213,7 +229,8 @@ def check_every_tick(scenario: Scenario) -> None:
         before_fail = prev.failures_cum if prev else 0
         made_b = s.tokens_per_s * 3600.0 / 1e9
         tok_tol = 0.00101 + 0.05 * 3600.0 / 1e9
-        if s.failures_cum == before_fail:
+        began = cur is not None and (prev is None or prev.curtailment is None)
+        if s.failures_cum == before_fail and not began:
             assert_close(s.tokens_total_b - before_tok, made_b, tok_tol, "token counter vs hourly output", at=at)
         else:
             assert s.tokens_total_b <= before_tok + made_b + tok_tol, (

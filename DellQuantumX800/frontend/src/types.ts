@@ -86,6 +86,87 @@ export interface CreditLoopResponse {
   note: string;
 }
 
+// When SHARP pays (backend app/collective.py, DCI-358).
+export interface CollectiveCost {
+  p: number;
+  bytes: number;
+  ringUs: number;
+  rhdUs: number | null;
+  sharpUs: number;
+  host: "ring" | "rhd";
+  chosen: "ring" | "rhd" | "sharp";
+  ringOverSharp: number;
+  rhdOverSharp: number | null;
+  speedup: number;
+  hostGbps: number;
+  sharpGbps: number;
+  overSatMax: boolean;
+}
+
+export interface CollectiveLimit {
+  p: number;
+  hops: number;
+  treeDepth: number;
+  limitRatio: number;
+  ringHalfBytes: number;
+  rhdHalfBytes: number | null;
+  sharpHalfBytes: number;
+}
+
+export interface SharpJob {
+  id: string;
+  endpoints: number;
+  bucketBytes: number;
+  perStep: number;
+  footprint: string[];
+  savingMsPerStep: number;
+  savingPerSlotMs: number;
+}
+
+export interface SharpAllocation {
+  id: string;
+  title: string;
+  capacity: Record<string, number>;
+  jobs: SharpJob[];
+  chosen: string[];
+  savedMsPerStep: number;
+  greedyChosen: string[];
+  greedySavedMs: number;
+  ratioChosen: string[];
+  ratioSavedMs: number;
+  gainPercent: number;
+  summary: string;
+}
+
+export interface CollectiveResponse {
+  constants: {
+    label: string;
+    value: number;
+    unit: string;
+    basis: "sourced" | "assumption" | "estimate";
+    note: string;
+  }[];
+  unit: string;
+  table: CollectiveCost[];
+  sweeps: { p: number; rows: CollectiveCost[] }[];
+  limits: CollectiveLimit[];
+  trace: {
+    hostGbps: number;
+    sharpGbps: number;
+    ratio: number;
+    fits: { p: number; against: "ring" | "rhd"; bytes: number; ports: number }[];
+    endpoints: number;
+    bucketBytes: number;
+    rails: number;
+    modelHostGbps: number;
+    modelSharpGbps: number;
+    unit: string;
+  };
+  allocations: SharpAllocation[];
+  capacityNote: string;
+  note: string;
+}
+
 export type FabricPhase =
   | "off"
   | "power"

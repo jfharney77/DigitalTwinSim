@@ -29,6 +29,12 @@ from app.leveling import (
 # registry is complete.
 simulate()
 
+# The burst trace and the cadence planner build their prose when called.
+from app.cadence import plan as _cadence_plan, simulate_bulk_acl  # noqa: E402
+
+simulate_bulk_acl()
+_cadence_plan()
+
 
 def test_levels_are_one_to_five():
     assert LEVELS == (1, 2, 3, 4, 5)

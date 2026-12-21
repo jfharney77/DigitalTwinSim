@@ -234,3 +234,24 @@ reliability", HotStorage '10,
 https://www.usenix.org/legacy/event/hotstorage10/tech/full_papers/Greenan.pdf
 
 Under the playback controls, **Download CSV** saves the run on screen (one row per tick, units in the headers) and **Copy link to this moment** copies a `#run=` link that reopens this exact run at this tick.
+
+## Scattered reads: the drive model (DCI-278)
+
+**Drive model** in the header (`#drive-model`, `GET /api/drive-model`) shows what a
+7,200 rpm drive's mechanics say about reads that are scattered, as a restore or a
+verify of a deduplicating backup store is. A square-root seek curve, a platter that
+turns with the clock, bytes laid out by area and shortest-positioning-time-first
+queueing give 78 IOPS at queue depth 1 (the twin's constant is 80) and 163 at depth
+16 (Seagate's Exos X20 datasheet says 168). Twelve 20 TB drives in RAID 6 stream
+2.07 GB/s; reading 2 MiB chunks with 16 readers they manage 236 MB/s on 64 KiB
+strips, because every chunk lands on all twelve drives, and 542 MB/s on 1 MiB strips.
+
+The engine does not use the model: its constants and every trace are unchanged.
+Sourced: 7,200 rpm, the 285 MB/s outer rate and the two datasheet IOPS figures the
+model is checked against. Estimates: both seek times, the inner/outer radius ratio,
+the seek curve, uniform chunk placement and the strip sizes (not read from Dell).
+[`spec_hdd_positioning.md`](spec_hdd_positioning.md) has the derivations, the
+tables, the closed form's error (up to 54% high beyond one reader, so the page draws
+the simulation) and the deviations from the catalog spec. `twinkit/hdd.py` is the
+model; `tools/hdd_stripe_tables.py` is an independent second implementation that
+agrees within 0.6%.

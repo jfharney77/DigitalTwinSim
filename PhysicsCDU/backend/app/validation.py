@@ -214,6 +214,8 @@ def validate(scenario: Scenario) -> list[Validation]:
     # the run asks for.
     clogs = [st.clamp(e.value) for e in scenario.events
              if e.action == "set-strainer" and e.value is not None]
+    clogs += [st.clamp(e.value if e.value is not None else 4.0)
+              for e in scenario.events if e.action == "load-strainer"]
     if scenario.strainer is not None:
         clogs.append(scenario.strainer.multiplier)
     if clogs:

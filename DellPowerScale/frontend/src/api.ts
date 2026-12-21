@@ -3,11 +3,14 @@ import type {
   CatalogCategory,
   ClusterAnatomy,
   NamespaceResponse,
+  OverheadResponse,
   ProtectionQuery,
   ProtectionResponse,
+  Scenario,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
+import { HAPPY_SCENARIO } from "./overhead";
 import type { TourResponse } from "@twinsim/twin-ui";
 
 const BASE = "/api";
@@ -25,9 +28,26 @@ export async function fetchAnatomy(): Promise<ClusterAnatomy> {
   return r.json();
 }
 
-export async function fetchNamespace(): Promise<NamespaceResponse> {
-  const r = await apiFetch(url("/namespace"));
+export async function fetchNamespace(
+  scenario: string = HAPPY_SCENARIO,
+): Promise<NamespaceResponse> {
+  // The default trace is asked for exactly as before scenarios existed.
+  const q = scenario === HAPPY_SCENARIO ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(`${url("/namespace")}${q}`);
   if (!r.ok) throw new Error(`namespace ${r.status}`);
+  return r.json();
+}
+
+export async function fetchScenarios(): Promise<Scenario[]> {
+  const r = await apiFetch(url("/scenarios"));
+  if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+// What protection costs (DCI-394): one GET, snapshotted at every level.
+export async function fetchOverhead(): Promise<OverheadResponse> {
+  const r = await apiFetch(url("/overhead"));
+  if (!r.ok) throw new Error(`overhead ${r.status}`);
   return r.json();
 }
 

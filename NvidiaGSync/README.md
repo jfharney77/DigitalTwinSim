@@ -283,6 +283,14 @@ Still unavailable:
 - https://www.anandtech.com/show/21528/nvidia-mediatek-gsync-scaler could not be opened (the site has closed and the address redirects to its forums). The module's internals are described only as far as PC Perspective measured them.
 - Firmware 1.1.10 (reported for 11 September 2026 by Guru3D, Club386 and TweakTown) was seen in search excerpts only; those pages returned HTTP 403 and NVIDIA's update page text lists 1.1.8 as the newest.
 
+What "no separate blanking" leaves out (DCI-339): with a 1920 x 1080
+reduced-blanking timing at 360 Hz (an estimate, `twinkit/displaytiming.py`) a
+frame is 1,295 lines of which 1,080 are picture, so the picture is drawn in
+2.317 ms of the 2.778 ms period the engine calls one scan, 0.461 ms less.
+`tests/test_scan_blanking.py` pins the difference; the trace is unchanged.
+`NvidiaReflex`'s `GET /api/ledger?monitor=` uses the same module to derive its
+scanout from a monitor's timing.
+
 Not modelled in the trace: scan-out blanking, overdrive (see the strip
 below), Pulsar's rolling sections and
 brightness compensation, frame pacing in the game, NVIDIA Reflex, HDR.
@@ -321,6 +329,60 @@ and +40.1% (variable).
   transition; each frame one step taken from rest; the two transitions; the
   predictor being exactly the previous gap. No percentage is a measurement,
   and nothing is claimed about any monitor model.
+
+## Where the time constant comes from (DCI-313)
+
+`GET /api/lcresponse` (`backend/app/lcresponse.py`, pure) serves a vertically
+aligned (VA) liquid-crystal cell worked out from its director equation in
+`twinkit/lcresponse.py`. It is the physics behind the single time constant the
+strip above assumes. The cell is **not** the twin's panel and not any monitor;
+the trace, its counters and every other answer are unchanged. The solve takes
+about twelve seconds, so the answers are stored in `backend/app/lc_tables.py`,
+written by `python3 NvidiaGSync/scripts/gen_lc_tables.py` (`--check` fails if
+the file is stale). Derivation, deviations from the catalog spec and what was
+not built: [`spec_lc_response.md`](spec_lc_response.md).
+
+What the page shows under the overdrive strip, all **estimates**:
+
+- Grey 0 to 63 takes 118 ms with no overdrive and 0 to 255 takes 2.1 ms:
+  grey 63 sits 2.7% above the 1.975 V threshold, where the field's torque is
+  almost cancelled by elasticity.
+- One 120 Hz frame of overdrive lands every rise. A fall into black cannot be
+  driven below 0 V: 255 to 0 has 26% of its step left.
+- The 120 Hz voltage for 0 to 63 (4.07 V), held for one 48 Hz frame, takes a
+  4.6% target to 94.7% of white. The right voltage at 48 Hz is 2.89 V.
+- Over 48 to 120 Hz, with the frame length known, the best single table misses
+  by up to 43% of white, two tables by 37%, a straight line between the two
+  ends by 7.0%, and a line through three tuned rates by 2.1%.
+- At the twin's 360 Hz ceiling no rise from black lands inside one 2.78 ms
+  scan at the 6 V limit.
+- Two elastic constants, a redistributed field and a held charge move 0 to 63
+  between 80 and 126 ms and the 48 Hz level between 69% and 95%; the finding
+  survives each.
+
+A second, independent working is `tools/lc_response_tables.py` (shooting for
+steady states, a sine series for dynamics; it imports nothing from `twinkit`).
+`twinkit/tests/test_lcresponse.py` and `backend/tests/test_lcresponse.py`
+compare the two.
+
+- **Sourced:** only the ranges the estimated constants sit in. Rotational
+  viscosity 93 to 123 mPa s, dielectric anisotropy -3.1 to -4.4 and
+  birefringence 0.098 to 0.119 for four negative mixtures
+  (https://www.mdpi.com/2073-4352/3/3/483); K11 13.3 to 13.6 pN and K33 14.6
+  to 15.3 pN (https://sid.org/Portals/sid/Files/SID-Digest/docs/P-265.pdf).
+  The 48 to 120 Hz range is the vertical frequency Dell lists for the VA
+  S3425DW (https://www.dell.com/en-us/shop/p/APD/210-BRMV/), used as an
+  example; Dell does not call it a FreeSync range on that page.
+- **Estimate:** every constant of the cell (120 mPa s, 14 pN, anisotropy -4,
+  birefringence 0.10, gap 3.5 micrometres, pretilt 1.5 degrees, 6 V limit,
+  permittivity 7.6 across the director, storage capacitor equal to the cell's),
+  and so every figure above.
+- **Not done:** the model is not fitted to a measured monitor. No reviewer's
+  grey-to-grey matrix could be read as numbers on 19 December 2026 (RTINGS,
+  TFTCentral, DisplayNinja and others publish them as images or behind
+  scripts). Backflow, ions and in-plane pixel structure are left out. The
+  trace gained no per-frame settle time, so the smear strip is still
+  persistence only.
 
 ## Failure scenario: `below-the-floor`
 

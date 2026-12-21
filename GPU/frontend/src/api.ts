@@ -11,6 +11,9 @@ import type {
   Measurements,
   MoeParams,
   MoeResponse,
+  NumericsParams,
+  NumericsResponse,
+  NumericsStudy,
   PdnLadder,
   PdnView,
   SessionSummary,
@@ -242,5 +245,27 @@ export async function fetchMoe(
     body: JSON.stringify({ profile, workload, moe }),
   });
   if (!r.ok) throw new Error(`moe ${r.status}`);
+  return r.json();
+}
+
+// DCI-388: the trace's own additions replayed with rounded arithmetic, and the
+// seeded study of longer sums (a GET, so static hosting serves a snapshot).
+export async function fetchNumerics(
+  profile: GpuProfile,
+  workload: Workload,
+  numerics: NumericsParams,
+): Promise<NumericsResponse> {
+  const r = await apiFetch(`${BASE}/numerics`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profile, workload, numerics }),
+  });
+  if (!r.ok) throw new Error(`numerics ${r.status}`);
+  return r.json();
+}
+
+export async function fetchNumericsStudy(): Promise<NumericsStudy> {
+  const r = await apiFetch(`${BASE}/numerics/study`);
+  if (!r.ok) throw new Error(`numerics/study ${r.status}`);
   return r.json();
 }

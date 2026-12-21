@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://blogs.nvidia.com/blog/liquid-cooling-ai-factories/",
+  "label": "NVIDIA blog: liquid cooling for AI factories",
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Room ledger (DCI-403): Rubin-generation coolant 'up to 45 degrees Celsius', leaving a chip at 'roughly 55 degrees'; '75% water and 25% propylene glycol'; 'no fans anywhere in the system', with power shelves not mentioned. Basis for calling the 32 and 40 °C supply cases plausible; not a supply temperature for the XE8812."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://cdn.shopify.com/s/files/1/0299/3356/8138/files/DOWFROST_Inhibited_Food_Grade_Propylene_Glycol_Heat_Transfer_Fluid_Technical_Data_Sheet.pdf",
   "label": null,
   "publisher": "Dow (copy hosted on a distributor's cdn.shopify.com store)",
@@ -67,6 +80,32 @@
   ]
  },
  {
+  "url": "https://flex.com/resources/power-shelf-for-nvidia-vera-rubin-nvl72",
+  "label": "Flex: power shelf for NVIDIA Vera Rubin NVL72",
+  "publisher": "Flex",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Room ledger (DCI-403): a 110 kW shelf for Vera Rubin NVL72 with 'Front-to-back airflow with internally controlled variable-speed fans'. Evidence that shelves of this class are air-cooled; not Dell's shelf and not NVL4."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://iconnect007.com/article/150500/dell-ai-factory-with-nvidia-advances-supercomputingclass-infrastructure/150497/pcb",
+  "label": "Dell press release, June 22, 2026 (syndicated copy)",
+  "publisher": "I-Connect007 (copy of Dell's release)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Room ledger (DCI-403): 'ORv3-style rack with up to 144 GPUs, 300kW+ power support and 100% direct liquid cooled CPUs and GPUs'. Read to confirm the release says nothing about power-shelf rating or cooling, busbar voltage, rack dimensions or coolant temperature."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://ir.supermicro.com/news/news-details/2026/Supermicro-Delivers-NVIDIA-Vera-Rubin-NVL4-End-to-End-DCBBS-Blueprint-with-Native-FP64-Performance-for-Converged-HPC-and-AI-Infrastructure/default.aspx",
   "label": "Supermicro — Vera Rubin NVL4 scalable unit (288 nodes, 1,152 Rubin GPUs, 576 Vera CPUs: 4 GPUs + 2 CPUs per node)",
   "publisher": "ir.supermicro.com",
@@ -91,6 +130,32 @@
   ]
  },
  {
+  "url": "https://www.advancedenergy.com/getmedia/a0b372ed-7676-4d99-ae69-810fe673007f/ENG-50V-5-5-kW-OPEN-RACK-V3-HPR-PSU-06-27-26-Logo-without-R.pdf",
+  "label": "Advanced Energy: 50 V 5.5 kW Open Rack V3 HPR power supply data sheet",
+  "publisher": "Advanced Energy",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Room ledger (DCI-403): 'Peak efficiency 97.5%', 'Efficiency 96.5% from 30 to 100% load for 277 VAC', 'Cooling via internal fan with speed control'. One vendor's Open Rack supply: the basis of the shelf-efficiency estimate (97.5 % and the 96 % poor case). Not Dell's shelf."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-powerrack-transforms-ai-infrastructure-with-scalable-compute-networking-storage/",
+  "label": "Dell blog: Dell PowerRack",
+  "publisher": "Dell",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Room ledger (DCI-403): 'The PowerCool CDU C7000 cools more than 220 kW in a 4U form factor, supporting warmer facility water inlet temperatures up to 40 degrees Celsius'. Facility-side, written about Vera Rubin NVL72; the XE8812 is not named. The 40 °C supply case is an estimate beside it."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~06~the-dell-ai-factory-with-nvidia-advances-supercomputing-class-infrastructure-powering-the-next-generation-of-hpc-and-ai.htm",
   "label": "Dell press release — The Dell AI Factory with NVIDIA Advances Supercomputing-Class Infrastructure (June 22, 2026)",
   "publisher": "dell.com",
@@ -103,6 +168,32 @@
   ]
  },
  {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe8712",
+  "label": "Dell PowerEdge XE8712 product page (IR7000 rack)",
+  "publisher": "Dell",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Room ledger (DCI-403), for the IR7000 rack and not the PowerRack 9100: 'Power Shelf 33kW (PS33) that supports 6 x 5500 W AC PSUs'; 'PS33 supplies up to 54 VDC to the XE8712 through Power bus bar'; IR7044 height 2286 mm, width 750 mm, depth 1200 mm. Shelf cooling is not stated. Used as the IR7044 outline sensitivity in spec_room.md and the basis of the 50 V class busbar estimate."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.engineeringtoolbox.com/dry-air-properties-d_973.html",
+  "label": "The Engineering ToolBox: Dry Air - Thermodynamic and Physical Properties",
+  "publisher": "The Engineering ToolBox",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Air kinematic viscosity, thermal conductivity and Prandtl number, through twinkit/air.py DRY_AIR: rows at 250, 275, 300, 325, 350, 375 and 400 K at 1 atm (not extrapolated). The page names no underlying reference. Conductivity is printed in 10^-5 kW/(m K)."
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
   "url": "https://www.networkworld.com/article/4188045",
   "label": "Network World — Dell PowerEdge XE8812 coverage",
   "publisher": "networkworld.com",
@@ -112,6 +203,19 @@
   "citedIn": [
    "README.md",
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.opencompute.org/documents/open-rack-v3-hpr-v2-72kw-power-shelf-spec-v1-0-0-pdf/",
+  "label": "OCP: Open Rack V3 HPR V2 72 kW Power Shelf specification, Rev 1.0.0",
+  "publisher": "Open Compute Project",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Room ledger (DCI-403): '6x 12kW PSU slots. Output power: 60kW with N+1'; 'Airflow direction: Front-to-back'; 'PSU output voltage is 50V'; fan modules. A generic Open Rack shelf is air-cooled at 50 V; the document gives no numeric efficiency. Not Dell's shelf."
+  ],
+  "citedIn": [
+   "README.md"
   ]
  },
  {

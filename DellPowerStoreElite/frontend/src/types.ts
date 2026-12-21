@@ -124,3 +124,49 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// GET /api/pace (DCI-314): how fast the rebalance may copy under the service
+// floor. An estimate served beside the trace; the trace does not read it.
+export interface PaceRow {
+  copySharePct: number;
+  hostIopsThousands: number;
+  hostSharePct: number;
+  copyRateMbPerS: number;
+  reducedHours: number;
+  unreducedHours: number;
+}
+
+export interface PaceWindow {
+  movedTb: number;
+  needsRateMbPerS: number;
+  needsSharePct: number;
+  fits: boolean;
+}
+
+export interface PaceConstant {
+  name: string;
+  value: string;
+  estimated: boolean;
+  source: string;
+  url: string | null;
+}
+
+export interface PaceResponse {
+  title: string;
+  intro: string;
+  verdict: string;
+  traceNote: string;
+  modelNote: string;
+  floorPct: number;
+  capPct: number;
+  baseIopsThousands: number;
+  estateTb: number;
+  reduction: number;
+  reducedTb: number;
+  windowSeconds: number;
+  windowHours: number;
+  windowReduced: PaceWindow;
+  windowUnreduced: PaceWindow;
+  rows: PaceRow[];
+  constants: PaceConstant[];
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   HAPPY_SCENARIO,
   fetchAnatomy,
@@ -22,6 +22,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
+import { CHUNK_COUNT, shelfFor, spareWords } from "./chunkShelf";
 import type { Capacity, ClusterAnatomy, ClusterState, Scenario } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
@@ -248,6 +249,11 @@ export function App() {
   };
 
   const isScenario = scenario !== HAPPY_SCENARIO;
+  // DCI-326: the chunk shelves are drawn for the one-node trace only.
+  const shelves = useMemo(
+    () => (!isScenario && state ? shelfFor(state) : null),
+    [isScenario, state],
+  );
   const scenarioInfo = scenarios.find((s) => s.id === scenario) ?? null;
   // The flow markers follow the nodes still up once a second one has gone.
   const flowPaths =
@@ -521,6 +527,7 @@ export function App() {
                   rebuilding={(state?.rebuildParticipants ?? 0) > 0}
                   selected={regionId}
                   onSelect={setRegionId}
+                  shelves={shelves}
                   overlay={
                     <FlowLayer
                       paths={flowPaths}
@@ -533,6 +540,32 @@ export function App() {
               )}
               {anatomy && (
                 <FlowLegend paths={flowPaths} state={state} trace={trace} />
+              )}
+              {shelves && (
+                <div className="mini chunk-key">
+                  <p>
+                    <span
+                      className="chunk-chip chunk-chip-only"
+                      title="A teaching layout of 30 chunks, two for every pair of nodes. A real pool spreads far more chunks with a balanced, randomised placement."
+                    >
+                      only copy
+                    </span>
+                    <span className="chunk-chip chunk-chip-lost">lost</span>
+                    <span className="chunk-chip chunk-chip-rebuilt">rebuilt</span>
+                    <span className="chunk-chip chunk-chip-incoming">arriving</span>
+                    <span className="chunk-count">
+                      {shelves.single === 0
+                        ? `All ${CHUNK_COUNT} chunks have two copies.`
+                        : `${shelves.single} of ${CHUNK_COUNT} chunks have one copy.`}
+                      {shelves.rebuilding &&
+                        ` ${shelves.finished} of ${shelves.moves.length} copies have landed; each survivor sends two and receives two.`}
+                    </span>
+                  </p>
+                  <p>
+                    Each square is one copy of a chunk in a 30-chunk teaching
+                    layout, not PowerFlex's own placement. {spareWords()}
+                  </p>
+                </div>
               )}
               {state && (
                 <div className="poweron-desc">

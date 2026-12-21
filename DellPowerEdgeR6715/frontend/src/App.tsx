@@ -7,6 +7,8 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { UpgradePage } from "./components/UpgradePage";
 import { ServerView } from "./components/ServerView";
+import { SweepBar } from "./components/SweepBar";
+import { channelLanes, fastestMts } from "./channelLanes";
 import { PopulateControls } from "./components/PopulateControls";
 import { PopulateCounters } from "./components/PopulateCounters";
 import { KitTable } from "./components/KitTable";
@@ -351,6 +353,20 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  lanes={state ? { step: state, referenceMts: fastestMts(trace) } : undefined}
+                />
+              )}
+              {anatomy && state && (
+                <SweepBar
+                  step={state}
+                  trace={trace}
+                  lanes={channelLanes(
+                    anatomy.channels ?? [],
+                    anatomy.regions,
+                    anatomy.processorRegionId,
+                    state,
+                    fastestMts(trace),
+                  )}
                 />
               )}
               {state && (

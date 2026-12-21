@@ -302,6 +302,28 @@
         "watch": ".fault-slope",
         "times": 1
       }
+    },
+    {
+      "hash": "#fault",
+      "name": "breaker-race",
+      "visible": [
+        ".race-chart svg",
+        ".race-open",
+        ".race-trip",
+        ".race-ledger",
+        ".race-inputs"
+      ],
+      "text": [
+        "The breaker's race",
+        "Every circuit value and breaker timing in this section is an estimate",
+        "4.06 kA",
+        "The same loop at 54 V"
+      ],
+      "play": {
+        "click": ".race-delay button:nth-of-type(4)",
+        "watch": ".race-open-amps",
+        "times": 1
+      }
     }
   ]
 }

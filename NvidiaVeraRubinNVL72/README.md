@@ -504,6 +504,47 @@ failure date. Alignment and contamination are not modelled.
 
 Tests: `backend/tests/test_wear.py`.
 
+### Spare trays in the NVLink domain (DCI-263, 19 December 2026)
+
+The trace ends with the tray returned. `app/spares.py` asks what that time is
+worth at rack level: the NVLink domain is the rack, so a job on all 18 trays
+stops for the whole repair, and a job on 17 restarts on the idle one and gives
+up an eighteenth of the rack all the time. The panel under the trace
+(`GET /api/spares`) shows goodput for a job on 18, 17, 16 or 15 trays, with
+pickers for the failure rate, the time to return a tray and the crews.
+
+| Rate | Time to return a tray | 18 trays | 17 | 16 | 15 |
+|---|---|---|---|---|---|
+| baseline | 4 h | **97.87%** | 93.00% | 87.57% | 82.14% |
+| baseline | 24 h | **95.08%** | 92.90% | 87.57% | 82.14% |
+| baseline | 72 h | 88.42% | **92.09%** | 87.49% | 82.13% |
+| baseline | 168 h | 75.32% | **88.16%** | 86.62% | 81.96% |
+| three times | 72 h | 68.08% | 84.10% | **84.61%** | 80.77% |
+| three times | 168 h | 33.63% | 54.55% | 65.89% | **70.49%** |
+
+One spare starts to pay once a tray takes about 41 hours to come back (14 at
+three times the rate), a second only past about 205 hours (68). The crossovers
+move as one over the failure rate. The checkpoint interval (about 11 hours)
+and its cost (about 1.5%) barely change with the choice.
+
+- **Published:** 18 compute trays and 72 GPUs in the rack (NVIDIA). Meta's
+  counts for a different machine: 419 unexpected interruptions in 54 days on
+  up to 16K H100 GPUs (arXiv 2407.21783, read 19 December 2026).
+- **Estimated:** everything else. The tray failure rate (one in 528 days) is
+  arithmetic on Meta's counts, counts software interruptions and treats every
+  interruption as a repair, so it is on the high side. The repair times, the
+  5-minute checkpoint and the 15-minute restart are the twin's. NVIDIA
+  publishes no failure rate or repair time for this rack.
+- **Not modelled:** correlated failures, the NVLink switch trays' own faults,
+  and what the other 17 trays do while one is out.
+
+The derivation, the two approximations and how each was checked, and the
+differences from the catalog item are in [`spec_spares.md`](spec_spares.md).
+`tools/nvl72_spares_tables.py` rebuilds every number another way (a linear
+solve, the exact renewal formula, two seeded event simulations) and writes
+that document's tables. Tests: `backend/tests/test_spares.py`,
+`frontend/test/spares.test.ts`.
+
 ## Photos
 
 Each photograph is a local file under `frontend/public/photos/`, fetched from

@@ -49,6 +49,46 @@ The trace fills an empty board. The planner starts from a part-filled one (any a
 - The 16 and 20 DIMM layouts carry the same "twin's reading" label as in the trace. No price or availability. The ceiling is not application throughput.
 - `frontend/static.json` enumerates the 60 starting builds for static hosting; the page filters by the target itself, which `test_a_target_filters_the_full_list_without_reordering` keeps equal to the engine.
 
+## Channel lanes and the sweep time (DCI-366)
+
+The trace page's map draws a lane from the processor to each of the twelve
+channels' slot pairs, and a bar under it for the time one pass over all
+installed memory would take.
+
+- **A lane is one channel's share of the ceiling**: bus MT/s × 8 bytes, so
+  41.6 GB/s at 5,200 MT/s and 32.0 at 4,000, and a thin dashed trace when
+  the channel is empty. Its width follows that figure, the lanes add up to
+  `bandwidthGbps` on every step, and every lane below the fastest speed in
+  the trace turns the same grey. A ring marks a channel holding two DIMMs.
+- **The sweep is capacity over the ceiling**, on a fixed 0 to 5 second axis
+  with the twelve-DIMM build (1.54 s) as a tick. It is a ceiling like the
+  bandwidth it is built from, not a measurement, and the bar says so.
+
+| Step | DIMMs | Lanes (ringed) | Bus MT/s | Lane GB/s | Ceiling GB/s | Capacity GB | Sweep s |
+|---|---|---|---|---|---|---|---|
+| 1 to 7 | 1 to 12 × 64 GB | 1 to 12 (0) | 5,200 | 41.6 | 41.6 to 499.2 | 64 to 768 | 1.54 |
+| 8 odd | 13 | 12 (1) | 4,000 | 32.0 | 384.0 | 832 | 2.17 |
+| 9 | 16 | 8 (8), 4 empty | 4,000 | 32.0 | 256.0 | 1,024 | 4.00 |
+| 10 | 20 | 10 (10), 2 empty | 4,000 | 32.0 | 320.0 | 1,280 | 4.00 |
+| 11 | 24 | 12 (12) | 4,000 | 32.0 | 384.0 | 1,536 | 4.00 |
+| 12 | 12 × 128 GB | 12 (0) | 5,200 | 41.6 | 499.2 | 1,536 | 3.08 |
+
+On a balanced build the channel count cancels, so the sweep is the memory
+on one channel over one lane: 64 ÷ 41.6 at one DIMM per channel however many
+channels are filled, and 128 ÷ 32.0 = 4.00 s at two per channel whatever the
+count. The thirteenth DIMM adds 64 GB (8.3%) and takes 115.2 GB/s (23.1%)
+from twelve lanes, and one lane holds the cause.
+
+`/api/anatomy` now carries `channels` (channel to its two slot region ids,
+from Dell's channel table as the engine holds it) and `processorRegionId`.
+`engine.lane_gbps` and `engine.sweep_seconds` are the arithmetic, pinned in
+`tests/test_lanes.py`; no trace field changed. `frontend/src/channelLanes.ts`
+is the pure drawing helper; `npm test` checks it against
+`frontend/test/fixtures/lanes.json`, which the backend test keeps equal to
+the engine (`WRITE_FIXTURES=1 pytest DellPowerEdgeR6715` rewrites it). The
+lanes are behind `ServerView`'s optional `lanes` prop: the tour, the upgrade
+planner and the anatomy page do not pass it and draw as before.
+
 ## Invariants (pytest)
 
 `backend/tests/test_engine.py`:

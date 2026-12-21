@@ -67,7 +67,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8086` (override with `API_TARGET`).
   Trace endpoint is `GET /api/support` returning `SupportResponse`; also
   `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
-  `/api/health`, `/api/coverage`, `/api/storm`, `/api/scenarios`. Pages: `/` (the fault's
+  `/api/health`, `/api/coverage`, `/api/storm`, `/api/heldline`, `/api/scenarios`. Pages: `/` (the fault's
   life), `#anatomy`, `#components`, `#usecases`, `#tour`, `#tour/<stepId>`,
   `#scenario=alert-storm`, `#approval/<coverage>/<day-HHMM>[/<timeout>]`, and
   `#phase=<name>` / `#step=N` deep links.
@@ -278,3 +278,35 @@ administrators are emailed, each policy has a Pending Timeout in minutes, and an
 unanswered request is denied and logged. No default timeout and no rota or
 schedule feature was found. The coverage presets, arrival patterns and timeout
 values are estimates or the reader's choice.
+
+## What keeps the line held (`app/heldline.py`, DCI-349)
+
+The trace keeps the gateway's MQTT connection on 8443 open on every step and
+delivers the session request on it. `GET /api/heldline?keepalive=&idle=` asks
+what holds that line through a firewall or NAT that forgets idle connections.
+With keep-alive `K`, idle timeout `T`, the wait for a missing reply `D` and the
+reconnect `R`: if `K < T` nothing waits; otherwise the line is dead from `T`
+to `K + D + R` in each cycle, so the share of requests that wait is
+`(K + D + R − T) / (K + D + R)`, the worst wait `K + D + R − T` and the mean
+over all requests share × worst / 2. `tests/test_heldline.py` pins the DCI-349
+table (27.9% and 93 s, 74.3% and 693 s, 62.5% and 583 s) and checks the closed
+form against a second-by-second walk of one cycle. The read-out appears on the
+`request` step (`#phase=request`), and the use case "A gateway behind a cloud
+NAT" carries the table. The trace and its digest are unchanged.
+
+Sourced, read 2026-12-19: MQTT 3.1.1 and 5.0 keep-alive rules (OASIS); Azure
+Load Balancer and NAT Gateway default 4 minutes; AWS NAT gateway 350 seconds;
+Google Cloud NAT 1,200 seconds; RFC 5382's floor of 2 hours 4 minutes.
+Estimates: the gateway's keep-alive (60, 300, 900 s offered), `D` = 30 s,
+`R` = 3 s and the 300-second heartbeat in the polling comparison. Dell's pages
+returned 403 that day, and nothing the twin cites states any of them. Quoted,
+not re-read: the one-hour enterprise firewall preset (Palo Alto's page
+returned 404, Cisco's 403).
+
+Two things differ from the DCI-349 text. AWS and Azure document that their NAT
+gateways answer the next packet on a forgotten flow with a reset, so the
+gateway would not wait `D`; the response carries a second set of figures with
+`D` = 0 (20.8% and 63 s where the silent case gives 27.9% and 93 s). And a
+Google Cloud NAT preset was added because its page was the third one read.
+Whether a request sent to a dead line is kept or lost depends on Dell's
+broker, which is not public; the waits assume it is kept and the notes say so.

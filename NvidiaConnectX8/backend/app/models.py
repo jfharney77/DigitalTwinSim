@@ -233,10 +233,10 @@ class PathInputs(CamelModel):
     """The links of the two servers (``app/pcie.py``). ``payload_bytes`` 0
     leaves packet headers out."""
 
-    adapter_a: Literal["gen5", "gen6", "gen5-aux"] = "gen6"
-    gpu_a: Literal["gen5", "gen6"] = "gen5"
-    adapter_b: Literal["gen5", "gen6", "gen5-aux"] = "gen6"
-    gpu_b: Literal["gen5", "gen6"] = "gen5"
+    adapter_a: Literal["gen4", "gen5", "gen6", "gen5-aux"] = "gen6"
+    gpu_a: Literal["gen4", "gen5", "gen6"] = "gen5"
+    adapter_b: Literal["gen4", "gen5", "gen6", "gen5-aux"] = "gen6"
+    gpu_b: Literal["gen4", "gen5", "gen6"] = "gen5"
     payload_bytes: PayloadBytes = 0
 
 
@@ -246,6 +246,9 @@ class PathHop(CamelModel):
     gbps: float
     # True when this hop is the slowest on the path.
     limiting: bool
+    # For the drawing (DCI-359): what the hop is and the link it runs on.
+    role: str = ""
+    link: str = ""
 
 
 class PathRow(CamelModel):
@@ -265,6 +268,9 @@ class PathPlan(CamelModel):
     tensor_gb: int
     port_gbps: int
     port_ms: int
+    # The path's ceiling as a share of the port's rate, in percent (DCI-359).
+    line_rate_used_percent: int = 100
+    gen_four_gbps: float = 0.0
     gen_five_gbps: float
     gen_six_gbps: float
     # With an auxiliary card only: the adapters' links taken together.

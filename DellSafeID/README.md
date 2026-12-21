@@ -253,3 +253,43 @@ running tally under the map (commands in, answers out, credentials out), beside
 the credential bytes held in the chip. The geometry and the sums are
 `frontend/src/linkGlyphs.ts`, tested by `npm test` on the trace saved from the
 engine. All byte counts are illustrative.
+
+## Fingers and tries
+
+The rest of the twin is about where the fingerprint secret is kept.
+`biometrics.py` and the `#policy` page are about how good the match is
+(DCI-290): `GET /api/biometrics`.
+
+    P(stranger in) = 1 - (1 - FAR)^(fingers x tries)
+
+| Reader class, at Microsoft's limit | Fingers | Tries | A stranger gets in |
+|---|---|---|---|
+| Large area (FAR < 0.001 %) | 1 | 1 | 1 in 100,000 |
+| Large area | 1 | 5 | 1 in 20,000 |
+| Large area | 2 | 5 | 1 in 10,000 |
+| Large area | 10 | 5 | 1 in 2,000 |
+| Small area (FAR < 0.002 %) | 2 | 5 | 1 in 5,000 |
+| Small area | 10 | 5 | 1 in 1,000 |
+| Random four-digit PIN | | 5 | 1 in 2,000 |
+
+For 1,000 people signing in 8 times a day with five tries: a flat 10 % reject
+rate gives 800 refused first touches and 0.08 PIN fallbacks a day. With 5 % of
+finger-days bad at 50 % and the rest at 5 % (average 7.25 %) it is 580 refused
+first touches and 12.5 fallbacks, about 780 times what the same average gives
+if spread evenly (0.016).
+
+- **Sourced (Microsoft, read 2026-12-19):** the FAR and FRR limits by reader
+  class; that fingerprint sign-in becomes unavailable after "multiple
+  unsuccessful attempts", a number Microsoft does not publish and nobody can
+  change; that Windows sets a TPM 2.0 to lock after 32 authorisation failures
+  and forget one every 10 minutes (32 guesses at a random four-digit PIN is
+  1 in 312.5).
+- **Limits, not measurements:** the rates are certification ceilings for any
+  Windows Hello reader, not figures for a Dell model, and the sum treats every
+  comparison as independent. The odds are an upper bound.
+- **Assumptions and estimates:** the small-area default (Dell's pages returned
+  403; no reader class was read), five tries, and the three bad-finger-day
+  rates. All move on the page.
+- **Not built:** the tour step the spec asked for. The tour already has nine
+  beats, which is the house limit `tests/test_tour.py` pins; its sentence opens
+  the `#policy` page instead.

@@ -3,7 +3,7 @@ cases, and narrated tour. All content is static data + a pure engine — no stat
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
@@ -20,6 +20,8 @@ from .models import (
     ScenarioInfo,
     UseCase,
 )
+from .plan import KAPPA, READINESS_LOG_SD, READINESS_MEDIAN_S, PlanResponse
+from .plan import answer as plan_answer
 from .scenarios import SCENARIOS, SIMULATE, UPGRADE_ID, build_choices
 from .tour import TOUR_RESPONSE
 from .viz import SCENARIO_VIZ, VIZ
@@ -96,3 +98,18 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+@app.get("/api/plan", response_model=PlanResponse)
+def get_plan(
+    level: int = Level,
+    kappa: float = Query(KAPPA, ge=1, le=1000),
+    median: float = Query(READINESS_MEDIAN_S, ge=1, le=600),
+    logsd: float = Query(READINESS_LOG_SD, ge=0.05, le=2),
+) -> PlanResponse:
+    """DCI-378, opt-in: the delay-restore and the hour for the leaf upgrade.
+
+    Every hour's best timer and cost beside Dell's 90 s. The trace does not
+    read this; ``kappa``, ``median`` and ``logsd`` are the estimates the
+    answer turns on."""
+    return leveled(plan_answer(kappa, median, logsd), level)

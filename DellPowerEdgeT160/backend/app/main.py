@@ -21,14 +21,18 @@ from .engine import (
     simulate,
 )
 from .leveling import leveled, leveled_all
+from .losscurve import loss_response
 from .models import (
     CatalogCategory,
     CutResponse,
+    LossCurveResponse,
+    OddsResponse,
     OfficeResponse,
     ScenarioInfo,
     TowerAnatomy,
     UseCase,
 )
+from .odds import odds_response
 from .powercut import (
     CUT_CONSTANTS,
     DEFAULT_CUT_MINUTES,
@@ -109,6 +113,24 @@ def get_office(
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """What can go wrong outside the chassis."""
     return leveled_all(scenario_infos(), level)
+
+
+@app.get("/api/losscurve", response_model=LossCurveResponse)
+def get_losscurve(level: int = Level) -> LossCurveResponse:
+    """What the two supplies lose below 20% load, where Dell's table is
+    blank: a fixed + proportional + I²R curve fitted to the three targets
+    Dell publishes, beside the held figure the trace uses (DCI-369). The
+    curve is this twin's fit, not a Dell figure."""
+    return leveled(loss_response(), level)
+
+
+@app.get("/api/odds", response_model=OddsResponse)
+def get_odds(level: int = Level) -> OddsResponse:
+    """The odds behind the scripted year: faults at any moment of the week,
+    estimated failure rates, expected hours and the chance of a day-long
+    outage for each build, and what the mirror is exposed to (DCI-368).
+    Every rate and calendar figure is an estimate."""
+    return leveled(odds_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

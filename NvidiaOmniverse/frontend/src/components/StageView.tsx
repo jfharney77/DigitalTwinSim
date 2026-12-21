@@ -5,6 +5,7 @@ import type {
   StageRegion,
 } from "../types";
 import { fmtSpeed } from "../speed";
+import { ARC_LABEL, FILE_NAME } from "../arcs";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven composition map: draws whatever regions the backend sends, so
@@ -24,6 +25,11 @@ import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } f
 //      first, straight off the map.
 //   3. The asset is joined to the stack by a dashed reference line, not by
 //      the root layer's strip: it is reached, not listed.
+//   4. On the inherits-and-specializes trace the stage shows every robot
+//      beside the others, with the class they inherit above them and the
+//      base their grippers specialize below. Both are prims, not files, so
+//      neither is a row in the stack. A line from each to a robot is solid
+//      where its opinion wins there and dashed where it arrives and loses.
 
 const MARGIN = 2.5; // outline padding, in the anatomy's own units
 
@@ -113,6 +119,19 @@ export function StageView({
     if (!onDisk!.has(r.id)) return "not written yet";
     if (muted!.has(r.id)) return "muted — on disk, ignored";
     if (!onStage!.has(r.id)) return "on disk — not on the stage";
+    if (state.robots) {
+      // Several robots: a file can hold the strongest opinion on one robot
+      // and a shadowed one on another.
+      const speaks = state.robots.filter((b) =>
+        b.speedOpinions.some((o) => o.layer === r.id),
+      );
+      const wins = speaks.filter((b) => b.speedLayer === r.id);
+      if (speaks.length === 0) return null;
+      if (wins.length === 0) return "shadowed — still on disk";
+      return wins.length === state.robots.length
+        ? "strongest opinion"
+        : `strongest on ${wins.map((b) => b.name).join(", ")}`;
+    }
     if (state.winningLayer === r.id) return "strongest opinion";
     if (opinion.has(r.id)) return "shadowed — still on disk";
     return null;
@@ -344,7 +363,17 @@ export function StageView({
 
       {/* What the stage reads, drawn in the stage: the one number the
           trace follows, and which file it came from. */}
-      {state && stage && (
+      {state?.robots && stage && (
+        <RobotsOnStage
+          state={state}
+          x={rx(stage)}
+          y={ry(stage)}
+          w={stage.w}
+          opacity={regionLook ? regionLook(stage.id).opacity : 1}
+        />
+      )}
+
+      {state && !state.robots && stage && (
         <g
           textAnchor="middle"
           pointerEvents="none"
@@ -486,5 +515,183 @@ export function StageView({
       </text>
     </svg>
     </MapFrame>
+  );
+}
+
+const MONO = "ui-monospace, Menlo, Consolas, monospace";
+
+// The line from a class or base prim to one robot: solid in the accent
+// colour where its opinion is the robot's value, dashed where the opinion
+// arrives and loses, faint where the arc exists and carries nothing.
+function fanLook(reaches: boolean, wins: boolean) {
+  if (wins) return { stroke: "var(--accent)", strokeWidth: 0.45, dash: undefined, cls: "fan fan-wins" };
+  if (reaches) return { stroke: "#a3afc0", strokeWidth: 0.3, dash: "0.9 0.7", cls: "fan fan-shadowed" };
+  return { stroke: "#3a4a63", strokeWidth: 0.25, dash: undefined, cls: "fan" };
+}
+
+// The composed stage on the inherits-and-specializes trace: the class the
+// robots inherit, each robot's two values with the file and arc that
+// supplied them, and the base the grippers specialize. Higher is stronger
+// here too: the class sits above the robots' referenced values and the
+// specialized default below everything.
+function RobotsOnStage({
+  state,
+  x,
+  y,
+  w,
+  opacity,
+}: {
+  state: ComposeState;
+  x: number;
+  y: number;
+  w: number;
+  opacity: number;
+}) {
+  const robots = state.robots ?? [];
+  const gap = 0.8;
+  const colW = (w - 1.6 - (robots.length - 1) * gap) / Math.max(robots.length, 1);
+  const colX = (i: number) => x + 0.8 + i * (colW + gap);
+  const mid = x + w / 2;
+  const chipTop = y + 4.6;
+  const chipH = 6.2;
+  const colTop = y + 13.6;
+  const colH = 18.4;
+  const baseTop = y + 34.8;
+  const ruleOn =
+    state.classRule != null && !state.classRuleMuted && (state.classRuleReaches ?? 0) > 0;
+  const defaultWins = (state.defaultWinsOn ?? 0) > 0;
+  return (
+    <g className="robots-on-stage" textAnchor="middle" pointerEvents="none" style={{ opacity }}>
+      {state.classInherited && (
+        <g className={ruleOn ? "class-chip class-chip-on" : "class-chip"}>
+          {robots.map((r, i) => {
+            const mine = r.speedOpinions.find(
+              (o) => o.path === state.classPath && o.layer === state.classRuleLayer,
+            );
+            const look = fanLook(!!mine, !!mine?.wins);
+            return (
+              <line
+                key={r.prim}
+                className={look.cls}
+                x1={mid}
+                y1={chipTop + chipH}
+                x2={colX(i) + colW / 2}
+                y2={colTop}
+                stroke={look.stroke}
+                strokeWidth={look.strokeWidth}
+                strokeDasharray={look.dash}
+              />
+            );
+          })}
+          <rect
+            x={x + 2.4}
+            y={chipTop}
+            width={w - 4.8}
+            height={chipH}
+            rx={0.8}
+            fill="#0d1420"
+            stroke={ruleOn ? "var(--accent)" : "#e6edf7"}
+            strokeWidth={ruleOn ? 0.4 : 0.2}
+            strokeDasharray={state.classRuleMuted ? "0.8 0.8" : undefined}
+          />
+          <text x={mid} y={chipTop + 2.4} fill="#e6edf7" fontSize={1.3} fontFamily={MONO}>
+            class {state.classPath}
+          </text>
+          <text x={mid} y={chipTop + 4.7} fill="#a3b0d6" fontSize={1.15}>
+            {state.classRule == null
+              ? "inherited by the robots, no opinion"
+              : state.classRuleMuted
+                ? `${fmtSpeed(state.classRule)} m/s, ${FILE_NAME[state.classRuleLayer ?? ""]} muted`
+                : `speed limit ${fmtSpeed(state.classRule)} m/s, ${FILE_NAME[state.classRuleLayer ?? ""]}`}
+          </text>
+        </g>
+      )}
+
+      {robots.map((r, i) => {
+        const cx = colX(i) + colW / 2;
+        return (
+          <g key={r.prim} className="robot-col">
+            <rect
+              x={colX(i)}
+              y={colTop}
+              width={colW}
+              height={colH}
+              rx={0.8}
+              fill="#16202f"
+              stroke="#4a5b78"
+              strokeWidth={0.2}
+            />
+            <text x={cx} y={colTop + 2.3} fill="#a3b0d6" fontSize={1.4}>
+              {r.name}
+            </text>
+            <text
+              className="stage-value"
+              x={cx}
+              y={colTop + 6.2}
+              fill="#e6edf7"
+              fontSize={robots.length > 1 ? 2 : 3.4}
+              fontFamily={MONO}
+            >
+              {r.maxSpeed === null ? "—" : `${fmtSpeed(r.maxSpeed)} m/s`}
+            </text>
+            <text x={cx} y={colTop + 8.3} fill="#a3b0d6" fontSize={1.15}>
+              {r.speedLayer ? FILE_NAME[r.speedLayer] : "no opinion"}
+            </text>
+            <text x={cx} y={colTop + 10} fill="#a3b0d6" fontSize={1.15}>
+              {r.speedArc ? ARC_LABEL[r.speedArc] : ""}
+            </text>
+            <text x={cx} y={colTop + 13.4} fill="#e6edf7" fontSize={1.3} fontFamily={MONO}>
+              grip {r.gripForce === null ? "—" : r.gripForce.toFixed(0)}
+            </text>
+            <text x={cx} y={colTop + 15.3} fill="#a3b0d6" fontSize={1.15}>
+              {r.gripLayer ? FILE_NAME[r.gripLayer] : "no opinion"}
+            </text>
+            <text x={cx} y={colTop + 17} fill="#a3b0d6" fontSize={1.15}>
+              {r.gripArc ? ARC_LABEL[r.gripArc] : ""}
+            </text>
+          </g>
+        );
+      })}
+
+      {state.defaultSpecialized && (
+        <g className={defaultWins ? "default-chip default-chip-on" : "default-chip"}>
+          {robots.map((r, i) => {
+            const mine = r.gripOpinions.find((o) => o.path === state.defaultPath);
+            const look = fanLook(!!mine, !!mine?.wins);
+            return (
+              <line
+                key={r.prim}
+                className={look.cls}
+                x1={mid}
+                y1={baseTop}
+                x2={colX(i) + colW / 2}
+                y2={colTop + colH}
+                stroke={look.stroke}
+                strokeWidth={look.strokeWidth}
+                strokeDasharray={look.dash}
+              />
+            );
+          })}
+          <rect
+            x={x + 2.4}
+            y={baseTop}
+            width={w - 4.8}
+            height={chipH}
+            rx={0.8}
+            fill="#0d1420"
+            stroke={defaultWins ? "var(--accent)" : "#e6edf7"}
+            strokeWidth={defaultWins ? 0.4 : 0.2}
+          />
+          <text x={mid} y={baseTop + 2.4} fill="#e6edf7" fontSize={1.3} fontFamily={MONO}>
+            class {state.defaultPath}
+          </text>
+          <text x={mid} y={baseTop + 4.7} fill="#a3b0d6" fontSize={1.15}>
+            {state.defaultValue == null
+              ? "no default"
+              : `default grip ${state.defaultValue.toFixed(0)}, specialized`}
+          </text>
+        </g>
+      )}
+    </g>
   );
 }

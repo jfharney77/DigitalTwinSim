@@ -12,10 +12,13 @@ from .anatomy import ANATOMY, VERIFY_INTRO, VERIFY_INTRO_TITLE
 from .catalog import CATALOG
 from .challenge import compare_challenges
 from .engine import CHECK_INTERVAL_MINUTES
+from .evidence import NOTE as EVIDENCE_NOTE
+from .evidence import evidence_for
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     ChallengeAnswer,
+    EvidenceResponse,
     ScenarioInfo,
     TrustMap,
     UseCase,
@@ -67,6 +70,18 @@ def get_verify(level: int = Level, scenario: str = Query(BASELINE)) -> VerifyRes
         ),
         level,
     )
+
+
+@app.get("/api/evidence", response_model=EvidenceResponse)
+def get_evidence(scenario: str = Query(BASELINE)) -> EvidenceResponse:
+    """Per trace step: which bytes of the image differ and how much of the
+    SHA-512 digest differs with them (DCI-336). Its own route, so the trace's
+    answer is unchanged."""
+    try:
+        trace = simulate_scenario(scenario)
+    except KeyError:
+        raise HTTPException(404, f"unknown scenario {scenario!r}") from None
+    return EvidenceResponse(steps=evidence_for(trace), note=EVIDENCE_NOTE)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

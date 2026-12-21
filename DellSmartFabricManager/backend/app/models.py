@@ -419,3 +419,20 @@ class DriftResponse(CamelModel):
     scenario: str
     policy: DriftPolicy
     trace: list[DriftState]
+
+
+# --- the map's reading marks (DCI-351; app/mapnotes.py) ------------------------
+
+
+class MapNotes(CamelModel):
+    """What the fabric map's reading marks say, as leveled prose. Braces are
+    placeholders the frontend fills per cable or switch."""
+    stale_tag: str      # drawn inside the validation block while stale
+    stale_detail: str
+    ghost: str          # a stale reading, drawn where it was read
+    unverified: str     # the real cable, not read at its present port
+    notch: str          # a blueprint tick on a spine port
+    halo_known: str     # a leaf with both uplinks on one spine, read
+    halo_unknown: str   # the same, before any reading
+    halo_port_down: str  # hand-fix scenario: one uplink shut, one spine left
+    hint: str           # the sentence under the map

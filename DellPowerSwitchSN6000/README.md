@@ -118,7 +118,10 @@ That coupling charges the whole fabric the goodput of the gray member, on
 the grounds that per-packet spraying puts every leaf-2 flow across it and
 the all-reduce waits for its slowest flow; it is an approximation, and the
 margins themselves are chosen (illustrative). Under selective repeat the
-same loss would cost about 0.6%, not 40%. Retransmits are the frame loss
+same loss would cost about 0.6%, not 40%. Both figures are the limit of no
+reorder wait: a receiver that is told of a loss at once. With per-packet
+spraying it cannot be, and the wait it needs changes both (see "The reorder
+wait" below). The trace keeps the no-wait figures. Retransmits are the frame loss
 ratio times the frames the link carries at its drawn load (about 55,000 a
 second on the blind steps; it was a typed 1,400). The old counts (40 and
 9,000 symbol errors a second) sat deep inside the region where RS(544,514)
@@ -178,6 +181,55 @@ where an operator would shut the one erring port, which makes the capacity
 dip from `steer` on a worst case. Step 0's text says so. The URLs ride on the scenario data. Rates, error counts and times are
 illustrative. `PhysicsFabric/` has the same fault as a toggle with a dial.
 The guided tour stays on the healthy trace.
+
+## Per-link loads (DCI-291)
+
+`GET /api/linkloads` gives every drawn leaf-spine line a load on the four
+traffic steps of the healthy trace, and the map draws them: each line as
+thick as its load, the two lines into leaf 2 as one bar beside rack 2 (142 %
+of a link, split 98 / 44 under congestion and 71 / 71 after the reroute, the
+same length both times), and PFC pause marks on the uplinks from leaves 1, 3
+and 4 into spine 1. The loads are beside the trace, not in it, so
+`/api/fabric` is byte-identical.
+
+The shares are chosen, and `tests/test_linkloads.py` holds them to the trace:
+the largest is `peak_link_percent`; the loads times 6.4 Tb/s a line sum to
+`fabric_tbps` within 0.5 (281, 375, 484 and 453 % give 18.0, 24.0, 31.0 and
+29.0 Tb/s); leaf 2's pair sums to 142 on both steps; pauses are on the three
+other uplinks into spine 1 on the congestion step only. One line standing for
+eight 800 Gb/s ports is an estimate: Dell states the port speed, not how many
+ports a leaf bonds to a spine.
+
+## The reorder wait (DCI-293)
+
+`GET /api/spray` (and the Reorder wait panel) models what spraying costs the
+receiver. Frames of one flow take both spines and arrive out of order, so a
+gap is usually a late frame and the NIC waits a reorder timeout before it
+calls it a loss. `twinkit/spray.py` computes that timeout from the two paths'
+loads (M/D/1 queues) and what it then costs a real loss;
+`spec_spray_reorder.md` has the derivation, the second implementation's
+results (`tools/spray_check.py`) and the differences from the catalog spec.
+
+| Step | Loads into rack 2 | Wait that leaves 1 frame in 100,000 late |
+|---|---|---|
+| collective | 62 / 34 | 0.52 µs |
+| congestion | 98 / 44 | 11.86 µs (41.7 µs if a PFC pause runs its full 41.9 µs) |
+| reroute | 71 / 71 | 0.69 µs |
+| steady | 68 / 64 | 0.62 µs |
+| gray link, blind | 41 / 41 | 0.28 µs |
+
+On the gray link's blind steps the same 0.56 % frame loss keeps 59 % of the
+link under go-back-N with no wait (the trace's 17 Tb/s), 30 % with the 11.86 µs
+wait the congestion step needs (9 Tb/s, 387 ms), and under selective repeat
+60 %, 97 % or 99.4 % at that wait with a window of 244, 512 or 1,024 frames.
+Selective repeat with no wait keeps 99.4 % of the rate and still takes 36 %
+longer over a 256-frame message.
+
+Sourced: go-back-N and selective retransmission as the IRN paper describes
+them, per-packet adaptive routing (NVIDIA's Cumulus Linux page), the pause
+quantum. Options, never product claims: the timeout, the window cap, the
+recovery policy; no public page read states them for a named NIC. Estimates:
+pause length, the 256-frame message, the per-link loads, and the queue model.
 
 ## Photos
 

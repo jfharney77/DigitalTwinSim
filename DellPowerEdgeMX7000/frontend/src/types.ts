@@ -163,3 +163,13 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// GET /api/addresses (DCI-306, backend/app/addresses.py): what each slot
+// holds and what each sled's own cards carry. Beside the trace, never in it.
+export interface AddressesResponse {
+  reserved: string[][];
+  roles: string[];
+  factory: Record<string, string[]>;
+  profileOnSled: Record<string, boolean[][]>;
+  illustrative: boolean;
+}

@@ -81,8 +81,8 @@ one sled, one feed (AC or a battery), and PSU sizes as classes.
 **What we don't model:** CFD; per-core DVFS; cold starts (Dell's guide
 gives the CPU, chipset, and DIMMs 0 °C minimums and forbids a cold start
 below +5 °C without Heater Manager — the real reason the lower rating
-exists); condensation;
-corrosion; filter media chemistry; on the −48 V battery feed, temperature,
+exists); liquid water after it has condensed (the optional site-air model
+flags the dew point and estimates corrosion, below); filter media chemistry; on the −48 V battery feed, temperature,
 hysteresis, supply restart and battery ageing; acoustics. Correct relationships and orders
 of magnitude, not a service manual.
 
@@ -370,3 +370,42 @@ every existing trace and golden digest is unchanged. `mountain-site` rings 8 tim
 constants are estimates and nothing here describes vendor firmware. The
 option is reachable through the API only; this app's build panel has no
 selector yet. Tests: `backend/tests/test_fan_loop.py`.
+
+## The fan wall as a network (DCI-298)
+
+Opt-in with `airflow_model: "network"` (Build panel, "Airflow behind the
+fans"). A stopped fan is then a hole in a pressurised wall: air runs back
+through it, the duct behind it loses far more than its share, and pulling
+the dead fan makes it worse until a blank is fitted. The guided scenario
+"Leave the dead fan in" walks through all three. Solver:
+`twinkit/fannetwork.py`; second implementation and tables:
+`python3 tools/fan_network_tables.py`; derivation, results and every
+difference from the catalog item: [`spec_fan_network.md`](spec_fan_network.md).
+
+Every constant in it (fan curve shape, duct resistances, what a dead fan
+lets through) is an estimate. One fan page was read for scale:
+https://products.sanyodenki.com/en/sanace/dc/dc-fan/9HV0412P3K001/ (18.3 W,
+29.3 CFM free air, 1,100 Pa shut-off). The order of outcomes holds across
+the swept range; the percentages are not measurements. The zone-first fan
+controller the item describes is not built.
+
+## Humidity, corrosion and the server left off (DCI-288)
+
+Opt-in with `rh_pct` on the environment ("Model the site's humidity and
+corrosive gases"). A running server warms its air and so dries it; the same
+server switched off sits in the site's humidity. The summary's `siteAir`
+gives the ISA-71.04 class, the humidity at the board, a copper and a silver
+corrosion rate, and a five-year loss estimate. Model: `twinkit/corrosion.py`,
+applied after the engine by `backend/app/siteair.py`; second implementation
+and tables: `python3 tools/corrosion_tables.py`; full account:
+[`spec_corrosion.md`](spec_corrosion.md).
+
+Read: the Magnus constants (https://en.wikipedia.org/wiki/Dew_point), the
+steam-table rows they are checked against
+(https://en.wikipedia.org/wiki/Vapour_pressure_of_water), and ASHRAE TC 9.9's
+2011 white paper for the copper classes, the 200 and 300 Å/month limits and
+the 60% line
+(https://www.ashrae.org/File%20Library/Technical%20Resources/Publication%20Errata%20and%20Updates/2011-Gaseous-and-Particulate-Guidelines.pdf).
+Estimated: every constant in the rate law and the life distribution. The
+lifetimes in years are illustrative; quote the ratios. No Dell figure is
+used: Dell's environmental tables could not be opened.

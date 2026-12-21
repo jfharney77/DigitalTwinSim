@@ -52,6 +52,9 @@ export interface ServerAnatomy {
   width: number;
   height: number;
   regions: ServerRegion[];
+  // The twelve channels as pairs of slot region ids, and the processor's id.
+  channels: { channel: string; slotIds: string[] }[];
+  processorRegionId: string;
   stats: Stat[];
   sources: SourceLink[];
   overview: string;

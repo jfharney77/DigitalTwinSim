@@ -613,3 +613,17 @@ select:hover {
 .traversal-paths dt { margin-top: 6px; color: var(--dell-muted); }
 .traversal-paths dd { margin: 2px 0 0; overflow-wrap: anywhere; }
 .traversal-panel a { overflow-wrap: anywhere; }
+
+/* DCI-301: the explain entry under the map. */
+.app.dell .crossings-explain {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.app.dell .crossings-explain summary {
+  cursor: pointer;
+  color: var(--dell-blue);
+}
+.app.dell .crossings-explain p {
+  margin: 8px 0 0;
+  line-height: 1.5;
+}

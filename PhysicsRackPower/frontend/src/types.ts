@@ -16,6 +16,58 @@ export interface RackLoad {
   // TI-046, read only with secondFeed. Absent means 2 cords / PDU A.
   cords?: 1 | 2;
   feed?: Feed;
+  // DCI-300. Absent: the load reappears at its steady watts after an outage.
+  powerOn?: PowerOnProfile | null;
+  onDelayS?: number;
+}
+
+export interface PowerOnProfile {
+  inrushPeakA: number; // per supply (Dell's manual figure)
+  inrushMs: number;
+  bootMultiplier: number; // estimate
+  bootS: number; // estimate
+}
+
+export type RestartPlan = "all-at-once" | "staggered";
+export const INRUSH_PEAK_TIERS = [20, 25, 30, 50, 55];
+export const DEFAULT_POWER_ON: PowerOnProfile = {
+  inrushPeakA: 25,
+  inrushMs: 10,
+  bootMultiplier: 1.3,
+  bootS: 90,
+};
+
+export interface RestartOutlet {
+  slot: number;
+  label: string;
+  phase: Phase;
+  role: string;
+  delayS: number;
+  inrushPeakA: number;
+}
+
+export interface RestartBreaker {
+  feed: Feed;
+  phase: Phase;
+  supplies: number;
+  perWindow: number;
+  worstGroup: number;
+  worstPeakA: number;
+  restoreS: number;
+  tripped: boolean;
+}
+
+export interface Restart {
+  plan: RestartPlan;
+  magneticAmps: number;
+  margin: number;
+  gapS: number;
+  bootTripMultiple?: number | null;
+  outlets: RestartOutlet[];
+  breakers: RestartBreaker[];
+  restoreS: number;
+  restoredAtS?: number | null;
+  trippedOnRestore: Phase[];
 }
 
 export interface RackConfig {
@@ -32,6 +84,13 @@ export interface RackConfig {
   breakerPreloadPct?: number | null;
   generator?: Record<string, number> | null;
   secondFeed?: boolean; // TI-046: PDU B beside PDU A; the UPS backs A only
+  // DCI-389: a breaker upstream of the PDU and the fault loop (estimates).
+  feedBreaker?: FeedBreaker | null;
+  branchCurve?: BreakerCurve;
+  sourceOhm?: number;
+  whipLengthM?: number;
+  whipMm2?: number;
+  restartPlan?: RestartPlan; // DCI-300
 }
 
 export interface Environment {
@@ -45,7 +104,8 @@ export type EventAction =
   | "set-load"
   | "self-test"
   | "fail-feed"
-  | "restore-feed";
+  | "restore-feed"
+  | "short"; // DCI-389: index is the slot whose cord shorts
 
 export interface SimEvent {
   atS: number;
@@ -134,6 +194,13 @@ export interface SimState {
   rmsAmps60s?: Record<Phase, number>;
   // TI-046: present only with two PDUs.
   feeds?: Record<Feed, FeedState>;
+  // DCI-389: present once a cord has shorted; feedOpen with a feed breaker.
+  faultAmps?: number;
+  faultSlot?: number;
+  branchTrip?: TripLevel;
+  feedTrip?: TripLevel;
+  selective?: boolean;
+  feedOpen?: Feed[];
 }
 
 export interface LogEntry {
@@ -154,6 +221,8 @@ export interface Summary {
   runtimeLinearMin?: number;
   runtimeKibamMin?: number;
   rideThroughMarginS?: number;
+  coordination?: Coordination;
+  restart?: Restart; // DCI-300: a load with a power-on profile
 }
 
 export interface SimResponse {
@@ -257,4 +326,41 @@ export interface PlanResponse {
   ceilingW: number;
   usesPeak: boolean;
   failover?: FailoverPlan; // two PDUs: rungs is then empty
+}
+
+// DCI-389: which breaker opens on a short (backend/app/coordination.py).
+export type BreakerCurve = "B" | "C" | "D";
+export type TripLevel = "no" | "may" | "sure";
+export const FEED_AMP_TIERS = [32, 40, 50, 63];
+export const WHIP_MM2_TIERS = [1.5, 2.5, 4, 6, 10];
+
+export interface FeedBreaker {
+  curve: BreakerCurve;
+  amps: number;
+}
+
+export interface CoordinationDevice {
+  name: string;
+  curve: BreakerCurve;
+  ratingAmps: number;
+  mayAmps: number;
+  sureAmps: number;
+}
+
+export interface Coordination {
+  branch: CoordinationDevice;
+  feed?: CoordinationDevice | null;
+  limitAmps?: number | null; // selective below this
+  limitLoopOhm?: number | null;
+  sourceOhm: number;
+  cableOhm: number;
+  prospectiveFaultAmps: number;
+  shorted: boolean;
+  faultAmps?: number | null;
+  branchTrip?: TripLevel | null;
+  feedTrip?: TripLevel | null;
+  selective?: boolean | null;
+  feedOpened: boolean;
+  worstCasePlayed: boolean;
+  reason: string;
 }

@@ -159,6 +159,9 @@ class PipelineResponse(CamelModel):
     viz: Viz | None = None
     # Which trace this is: "healthy" (the default) or a failure scenario id.
     scenario: str = "healthy"
+    # Data points one five-minute collection gathers (illustrative): the unit
+    # the map's waiting pile is drawn in (DCI-350). The trace is unchanged.
+    points_per_interval: int = Field(default=0, ge=0)
 
 
 class ScenarioInfo(CamelModel):

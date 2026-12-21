@@ -12,6 +12,7 @@ import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 import app.scenarios  # noqa: F401  (the failure scenario is leveled prose too)
 from app.slowpath import response as slowpath_response
+from app.datapath import response as datapath_response
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (
@@ -40,6 +41,7 @@ def _day() -> TenantResponse:
 # registry is complete.
 simulate()
 slowpath_response()  # the slow-path panel registers its prose when built
+datapath_response()  # so does the data-path panel
 
 
 def test_levels_are_one_to_five():

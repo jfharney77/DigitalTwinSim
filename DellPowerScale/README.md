@@ -54,6 +54,65 @@ The 0.5 fraction and the even spread are illustrative. Real OneFS places
 data per file by protection policy, and AutoBalance is a job whose rate
 depends on load; the twin shows the direction and the end state, not a rate.
 
+## What protection costs (DCI-394)
+
+The trace counts raw terabytes. `backend/app/overhead.py` (pure) prices them
+with Dell's published layouts for +2d:1n, the level Dell recommends, and
+`GET /api/overhead` serves the result: Dell's table, the trace's eight steps
+priced under both outcomes of the expansion, and the two background jobs.
+The namespace page shows it as a usable-capacity counter, a protection band
+at the foot of every node gauge and a "What protection costs" card.
+
+| | Four nodes | Six nodes |
+|---|---|---|
+| Layout (Dell) | 6 + 2, 25% | 10 + 2, 17% |
+| Raw | 400 TB | 600 TB |
+| Usable | 300 TB | 500 TB (450 TB if every file stayed 6 + 2) |
+
+The 243 TB of files on disk at the expansion take 324 TB at 6 + 2, which is
+the trace's own 54% of 600 TB, so the default trace implies the files keep
+their four-node layout. Rewritten at 10 + 2 they take 291.6 TB (48.6%),
+returning 32.4 TB. With old files at 6 + 2 and the free space filled at
+10 + 2 the cluster holds 473 TB of files.
+
+`GET /api/namespace?scenario=reprotect` (`#scenario=reprotect`) plays that
+second outcome: used reads 54% at the join, 51% halfway through the rewrite
+(307.8 TB) and 52% at the end (309.6 TB, with the same 18 TB of client
+writes that take the default trace to 57%). `GET /api/scenarios` lists both;
+an unknown id is a 404. The default trace is byte-identical to what it was:
+the seven new `NamespaceState` fields are left off the wire unless the
+scenario sets them.
+
+Invariants (`tests/test_overhead.py`): the default ledger reproduces the
+trace's raw figures to the terabyte; both outcomes hold the same file data
+on every step; per-node figures sum to the raw space on disk; one namespace
+and zero migrations in both traces; a node count Dell's table does not
+publish is refused, not interpolated.
+
+Sourced, read 2026-12-18:
+
+- The layouts, percentages, the recommendation of +2d:1n and the "very rough
+  guide" caveat: Dell Info Hub,
+  https://www.dell.com/en-us/infohub/articles/unstructured-data-quick-tips-onefs-protection-overhead
+- MultiScan runs AutoBalance after a node joins and balances free space to
+  within 5 percent: Dell Info Hub,
+  https://www.dell.com/en-us/infohub/articles/powerscale-onefs-job-engine-1
+- A restriper goal that widens striping where the cluster allows, covered by
+  the rebalance goal: a Dell engineer's own 2020 blog, not a Dell page,
+  http://www.unstructureddatatips.com/onefs-re-protection-and-cluster-expansion/
+
+Not settled, and not claimed: whether a file already on disk is rewritten at
+the wider layout after nodes join. The Job Engine paper does not say; the
+page shows both outcomes and says so.
+
+The twin's own, labelled on the page: every terabyte figure (arithmetic on
+an illustrative cluster); 2 GB/s of background write throughput, an estimate
+Dell publishes no figure for, which gives about 15 h to move 108 TB onto the
+new nodes and about 40.5 h to rewrite 291.6 TB; counting the rewrite as
+every stripe written in full, which is an upper bound; an even spread of
+data and protection across nodes. Small files are mirrored and cost more
+than the table shows; the Protection odds page prices that.
+
 ## Protection odds (DCI-008)
 
 `#protection` prices one node pool under every erasure-coding policy in Dell's

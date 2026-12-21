@@ -149,3 +149,98 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- The load-step page (DCI-248): backend/app/loadstep.py -------------------
+
+export interface TransientSample {
+  t: number;
+  heatWatts: number;
+  flowLpm: number;
+  riseK: number;
+  measuredRiseK: number;
+}
+
+export interface StepSummary {
+  strategy: string;
+  peakRiseK: number;
+  peakAtS: number;
+  secondsAboveLimit: number;
+  settleSeconds: number | null;
+  finalRiseK: number;
+  headsForK: number;
+  flowBeforeLpm: number;
+  flowAfterLpm: number;
+  pumpPowerOneIn: number;
+}
+
+export interface TransientResponse {
+  strategy: string;
+  case: string;
+  telemetryDelayS: number;
+  fromWatts: number;
+  toWatts: number;
+  setPointK: number;
+  limitK: number;
+  samples: TransientSample[];
+  summary: StepSummary;
+}
+
+export interface LoopConstant {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  origin: "twin" | "table" | "handbook" | "estimate";
+  note: string;
+}
+
+export interface TuningRow {
+  loadWatts: number;
+  flowLpm: number;
+  gainKPerLpm: number;
+  tauS: number;
+  pipeDeadS: number;
+  deadS: number;
+  lagPlusTauS: number;
+  kcLpmPerK: number;
+  tiS: number;
+}
+
+export interface SensitivityRow {
+  id: string;
+  label: string;
+  capacityKjPerK: number;
+  feedback: StepSummary;
+  feedbackFull: StepSummary;
+  feedforward: StepSummary;
+}
+
+export interface LoadStepResponse {
+  pageCopy: {
+    intro: string;
+    caveat: string;
+    strategies: { id: string; name: string; note: string }[];
+  };
+  cases: { id: string; name: string; fromWatts: number; toWatts: number }[];
+  delaysS: number[];
+  defaultDelayS: number;
+  setPointK: number;
+  limitK: number;
+  constants: LoopConstant[];
+  tuning: TuningRow[];
+  comparison: StepSummary[];
+  delaySweep: { delayS: number; summary: StepSummary }[];
+  lightLoad: StepSummary[];
+  sensitivity: SensitivityRow[];
+  feedbackCrossings: number;
+  feedbackFullCrossings: number;
+  feedforwardCrossings: number;
+  checks: {
+    heldFlowHeadsForK: number;
+    pipeDeadS: number;
+    deadTimeGrowthLineK: number;
+    deadTimeGrowthExactK: number;
+    feedforwardLagBoundK: number;
+    feedforwardNoDelayNoTrimOvershootK: number;
+  };
+}

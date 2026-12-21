@@ -655,3 +655,124 @@ select:hover {
   font-size: 13px;
   margin: 0 0 6px;
 }
+
+/* --- DCI-309 and DCI-333: the fan-curve and supply pages --- */
+.chart {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  display: block;
+}
+.chart-grid {
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+.chart-tick,
+.chart-axis,
+.chart-label {
+  font-size: 11px;
+  fill: var(--dell-muted);
+}
+.chart-label {
+  fill: var(--dell-text);
+}
+.chart-vent {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 2;
+}
+.chart-fan {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.chart-fan-1 {
+  stroke-opacity: 0.8;
+}
+.chart-fan-3 {
+  stroke-opacity: 0.62;
+}
+.chart-fan-6 {
+  stroke-opacity: 0.46;
+}
+.chart-fan-10 {
+  stroke-opacity: 0.32;
+}
+.chart-dot {
+  fill: var(--dell-surface);
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.chart-tolerance {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.chart-card-limit {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.chart-intel {
+  fill: var(--dell-surface);
+  stroke: var(--dell-text);
+  stroke-width: 1.5;
+}
+.chart-spike {
+  fill: var(--dell-muted);
+  fill-opacity: 0.55;
+}
+.chart-spike-trips {
+  fill: var(--dell-error);
+  fill-opacity: 1;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.speed-chips,
+.supply-chips,
+.load-chips {
+  flex-wrap: wrap;
+  margin: 12px 0 8px;
+}
+.fan-lesson {
+  margin-top: 12px;
+}
+.fan-table td,
+.layout-curve-table td,
+.margin-map td,
+.margin-map th {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fan-table td:first-child,
+.layout-curve-table td:first-child {
+  white-space: normal;
+}
+.margin-map .map-fails {
+  color: var(--dell-disabled);
+}
+.supply-facts,
+.assume {
+  margin: 12px 0;
+  display: grid;
+  gap: 10px;
+}
+.supply-facts dt,
+.assume dt {
+  font-size: 12px;
+  color: var(--dell-muted);
+}
+.supply-facts dd,
+.assume dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.assume dd {
+  font-size: 13px;
+}
+.assume a {
+  color: var(--dell-blue);
+}

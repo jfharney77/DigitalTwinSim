@@ -9,6 +9,8 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { ChassisView } from "./components/ChassisView";
 import type { Gauge } from "./components/ChassisView";
+import { PairLegend, PairOverlay } from "./components/PairOverlay";
+import { describePair } from "./pairMarks";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -512,7 +514,12 @@ export function App() {
                   woke={woke}
                   gaugesStill={reducedMotion}
                   wakeFadeMs={wakeFadeMs}
+                  overlay={<PairOverlay regions={anatomy.regions} trace={trace} cursor={cursor} />}
+                  overlayDescription={describePair(trace, cursor, anatomy.regions)}
                 />
+              )}
+              {anatomy && trace.length > 0 && (
+                <PairLegend regions={anatomy.regions} trace={trace} />
               )}
               {state && (
                 <div className="poweron-desc">

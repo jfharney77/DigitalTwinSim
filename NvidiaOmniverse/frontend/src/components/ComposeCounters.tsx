@@ -1,5 +1,6 @@
 import { TraceHeroCounters } from "@twinsim/twin-ui";
 import { fmtSpeed } from "../speed";
+import { ARC_LABEL, FILE_NAME, sourceLine } from "../arcs";
 import type { Viz } from "@twinsim/twin-ui";
 import type { ComposePhase, ComposeState } from "../types";
 
@@ -24,16 +25,13 @@ const PHASE_LABEL: Record<ComposePhase, string> = {
   unload: "payload unloaded",
   deselect: "selection muted",
   flatten: "stage flattened to one file",
-};
-
-const FILE_NAME: Record<string, string> = {
-  "layer-root": "cell.usda",
-  "layer-review": "review.usda",
-  "layer-sim": "sim.usda",
-  "layer-layout": "layout.usda",
-  "layer-asset": "robot.usd",
-  "layer-geom": "robot_geom.usdc",
-  "layer-flat": "cell_flat.usda",
+  "one-robot": "one robot, one local limit",
+  "second-robot": "second robot referenced",
+  class: "robot inherits an empty class",
+  safety: "class rule on the stage",
+  "mute-safety": "class rule muted",
+  default: "gripper specializes a default",
+  strip: "asset value removed",
 };
 
 const OWNER_NAME: Record<string, string> = {
@@ -41,6 +39,7 @@ const OWNER_NAME: Record<string, string> = {
   "tool-layout": "layout tool",
   "tool-sim": "simulation tool",
   "tool-review": "reviewer",
+  "tool-safety": "safety officer",
 };
 
 export function ComposeCounters({
@@ -77,13 +76,71 @@ export function ComposeCounters({
           <span>step</span>
           <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
         </div>
-        <div className="stat">
-          <span>composed speed limit</span>
-          <span className="composed-value">
-            {speed}
-            {from}
-          </span>
-        </div>
+        {!state?.robots && (
+          <div className="stat">
+            <span>composed speed limit</span>
+            <span className="composed-value">
+              {speed}
+              {from}
+            </span>
+          </div>
+        )}
+        {state?.robots?.map((r) => (
+          <div className="stat" key={r.prim}>
+            <span>{r.name} speed limit</span>
+            <span className="robot-speed">
+              {r.maxSpeed === null ? "—" : `${fmtSpeed(r.maxSpeed)} m/s`} ·{" "}
+              {sourceLine(r.speedLayer, r.speedArc)}
+            </span>
+          </div>
+        ))}
+        {state?.robots && (
+          <>
+            <div className="stat">
+              <span>class rule on {state.classPath}</span>
+              <span className="class-rule">
+                {state.classRule == null
+                  ? state.classInherited
+                    ? "no opinion yet"
+                    : "class not declared"
+                  : `${fmtSpeed(state.classRule)} m/s${
+                      state.classRuleMuted ? " · muted" : ""
+                    }`}
+              </span>
+            </div>
+            <div className="stat">
+              <span>robots the rule reaches</span>
+              <span className="rule-reach">
+                {state.classRuleReaches}, wins on {state.classRuleWinsOn}
+              </span>
+            </div>
+            {state.robots.map((r) => (
+              <div className="stat" key={`grip-${r.prim}`}>
+                <span>{r.name} grip force</span>
+                <span className="robot-grip">
+                  {r.gripForce === null ? "—" : r.gripForce.toFixed(0)} ·{" "}
+                  {sourceLine(r.gripLayer, r.gripArc)}
+                </span>
+              </div>
+            ))}
+            <div className="stat">
+              <span>default on {state.defaultPath}</span>
+              <span className="default-reach">
+                {state.defaultValue == null
+                  ? "not declared"
+                  : `${state.defaultValue.toFixed(0)} · reaches ${state.defaultReaches}, wins on ${state.defaultWinsOn}`}
+              </span>
+            </div>
+            <div className="stat">
+              <span>robots changed at this step</span>
+              <span>{state.robotsChanged}</span>
+            </div>
+            <div className="stat">
+              <span>prims on the stage</span>
+              <span>{state.primsOnStage}</span>
+            </div>
+          </>
+        )}
         {state?.unresolvedReferences !== undefined && (
           <>
             <div className="stat">
@@ -168,16 +225,23 @@ export function ComposeCounters({
           <span>opinions authored</span>
           <span>{state ? state.opinionsAuthored : 0}</span>
         </div>
+        {state?.opinionsWinning !== undefined && (
+          <div className="stat">
+            <span>values on the stage</span>
+            <span>{state.valuesResolved}</span>
+          </div>
+        )}
         <div className="stat">
           <span>
-            resolved + shadowed + ignored
+            {state?.opinionsWinning !== undefined ? "winning" : "resolved"} +
+            shadowed + ignored
             {state?.opinionsUnselected !== undefined
               ? " + unselected + unloaded"
               : ""}
           </span>
           <span>
             {state
-              ? `${state.valuesResolved} + ${state.opinionsShadowed} + ${state.opinionsIgnored}${
+              ? `${state.opinionsWinning ?? state.valuesResolved} + ${state.opinionsShadowed} + ${state.opinionsIgnored}${
                   state.opinionsUnselected !== undefined
                     ? ` + ${state.opinionsUnselected} + ${state.opinionsUnloaded}`
                     : ""
@@ -195,6 +259,45 @@ export function ComposeCounters({
         </div>
       </div>
 
+      {state?.robots && (
+        <div className="an-panel">
+          <h2>Opinions on each robot</h2>
+          {state.robots.map((r) => (
+            <div key={r.prim} className="robot-opinions">
+              <div className="mini robot-opinions-name">{r.prim}, speed limit</div>
+              {r.speedOpinions.map((o) => (
+                <div className="stat" key={`${o.layer}-${o.path}`}>
+                  <span>
+                    {FILE_NAME[o.layer]} · {o.path} · {ARC_LABEL[o.arc]}
+                  </span>
+                  <span>
+                    {fmtSpeed(o.value)} {o.wins ? "· wins" : "· shadowed"}
+                  </span>
+                </div>
+              ))}
+              <div className="mini robot-opinions-name">{r.prim}/Gripper, grip force</div>
+              {r.gripOpinions.map((o) => (
+                <div className="stat" key={`${o.layer}-${o.path}`}>
+                  <span>
+                    {FILE_NAME[o.layer]} · {o.path} · {ARC_LABEL[o.arc]}
+                  </span>
+                  <span>
+                    {o.value.toFixed(0)} {o.wins ? "· wins" : "· shadowed"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ))}
+          <div className="mini" style={{ marginTop: 8 }}>
+            Strongest first, in the order OpenUSD ranks them: local, inherited,
+            variant, reference, payload, specialized. The path is where the
+            opinion is written in its own file. An inherited or specialized
+            opinion is written on the class, not on the robot.
+          </div>
+        </div>
+      )}
+
+      {!state?.robots && (
       <div className="an-panel">
         <h2>Opinions on the speed limit</h2>
         {state && state.opinions.length > 0 ? (
@@ -216,6 +319,7 @@ export function ComposeCounters({
           still written in its file.
         </div>
       </div>
+      )}
 
       <div className="an-panel">
         <h2>File ledger</h2>
@@ -223,7 +327,7 @@ export function ComposeCounters({
           state.files.map((f) => (
             <div className="stat ledger-row" key={f.layer}>
               <span>
-                {f.file} · {OWNER_NAME[f.owner]}
+                {f.file} · {OWNER_NAME[f.owner] ?? f.owner}
               </span>
               <span className="digest">
                 {f.digest}

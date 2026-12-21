@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchFit, fetchUpgrade, fetchTour } from "./api";
+import { fetchAnatomy, fetchFit, fetchMemSpeed, fetchUpgrade, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -9,6 +9,7 @@ import { BoardView } from "./components/BoardView";
 import { UpgradeControls } from "./components/UpgradeControls";
 import { UpgradeCounters } from "./components/UpgradeCounters";
 import { FitTable } from "./components/FitTable";
+import { MemSpeedPanel } from "./components/MemSpeedPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -16,6 +17,7 @@ import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type {
   FitResponse,
+  MemSpeedResponse,
   LaptopAnatomy,
   RepairLedger,
   UpgradeState,
@@ -94,6 +96,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
   const [fit, setFit] = useState<FitResponse | null>(null);
+  const [memSpeed, setMemSpeed] = useState<MemSpeedResponse | null>(null);
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
@@ -141,6 +144,9 @@ export function App() {
   useEffect(() => {
     fetchFit()
       .then(setFit)
+      .catch((e) => setError(String(e)));
+    fetchMemSpeed()
+      .then(setMemSpeed)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -370,6 +376,7 @@ export function App() {
                 }}
               />
               {fit && <FitTable fit={fit} />}
+              {memSpeed && <MemSpeedPanel data={memSpeed} />}
               <div className="mini an-hint">
                 Highlighted blocks are the parts involved at this step. The
                 outlined row is the mainboard; everything in it is soldered

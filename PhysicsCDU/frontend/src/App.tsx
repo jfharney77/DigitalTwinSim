@@ -3,6 +3,7 @@ import {
   fetchAnatomy,
   fetchConfigPresets,
   fetchExplain,
+  fetchNpsh,
   fetchScenarios,
   fetchWorkloadPresets,
   simulate,
@@ -12,6 +13,7 @@ import { Instruments } from "./components/Instruments";
 import { LabPanel } from "./components/LabPanel";
 import { LeakBench } from "./components/LeakBench";
 import { ManifoldPanel } from "./components/ManifoldPanel";
+import { SuctionPanel } from "./components/SuctionPanel";
 import { YearCard } from "./components/YearCard";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -31,6 +33,8 @@ import type {
   Explain,
   GuidedScenario,
   LoopMap,
+  LoopPressure,
+  NpshTables,
   Scenario,
   SimEvent,
   SimResponse,
@@ -104,6 +108,8 @@ export function App() {
   const [manifold, setManifold] = useState<Manifold | null>(null);
   const [economizer, setEconomizer] = useState<EconomizerRequest | null>(null);
   const [strainer, setStrainer] = useState<Strainer | null>(null);
+  const [loopPressure, setLoopPressure] = useState<LoopPressure | null>(null);
+  const [npshTables, setNpshTables] = useState<NpshTables | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [leakOpen, setLeakOpen] = useState(() => window.location.hash === "#leak");
   // Restart estimate carried by the next chiller-trip / utility-loss event.
@@ -151,14 +157,24 @@ export function App() {
       .catch((e) => setError(String(e)));
   }, []);
 
+  // The suction tables are fetched when the reader first switches the
+  // pressure model on, so a default page load asks for nothing new.
+  const wantTables = loopPressure !== null && npshTables === null;
+  useEffect(() => {
+    if (!wantTables) return;
+    fetchNpsh().then(setNpshTables).catch((e) => setError(String(e)));
+  }, [wantTables]);
+
   const scenario: Scenario = useMemo(
     () => ({
       config, workload, environment, durationS, events,
       ...(manifold ? { manifold } : {}),
       ...(economizer ? { economizer } : {}),
       ...(strainer ? { strainer } : {}),
+      ...(loopPressure ? { loopPressure } : {}),
     }),
-    [config, workload, environment, durationS, events, manifold, economizer, strainer],
+    [config, workload, environment, durationS, events, manifold, economizer, strainer,
+     loopPressure],
   );
 
   // Debounced re-simulation on any scenario change.
@@ -229,6 +245,7 @@ export function App() {
     setDurationS(g.scenario.durationS);
     setManifold(g.scenario.manifold ?? null);
     setStrainer(g.scenario.strainer ?? null);
+    setLoopPressure(g.scenario.loopPressure ?? null);
     setRevealed(false);
     setCursor(0);
     setRunning(true);
@@ -267,6 +284,7 @@ export function App() {
     setManifold((lab.start as Scenario).manifold ?? null);
     setEconomizer((lab.start as Scenario).economizer ?? null);
     setStrainer((lab.start as Scenario).strainer ?? null);
+    setLoopPressure((lab.start as Scenario).loopPressure ?? null);
     setCursor(0);
     setRunning(false);
   }, []);
@@ -862,6 +880,16 @@ export function App() {
             state={state}
             level={level}
             onChange={setManifold}
+            onEvent={(e) => setEvents((evs) => [...evs, e])}
+          />
+          <SuctionPanel
+            loopPressure={loopPressure}
+            state={state}
+            level={level}
+            tables={npshTables}
+            explains={explains}
+            explainOn={explainOn}
+            onChange={setLoopPressure}
             onEvent={(e) => setEvents((evs) => [...evs, e])}
           />
           <YearCard

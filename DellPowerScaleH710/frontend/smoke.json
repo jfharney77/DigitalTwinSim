@@ -281,6 +281,50 @@
         "watch": ".poweron-desc",
         "times": 1
       }
+    },
+    {
+      "hash": "#disks",
+      "name": "disks-fan-tones",
+      "svg": true,
+      "visible": [
+        ".fan-tone .fan-chart",
+        ".fan-out tbody tr",
+        ".fan-verdict"
+      ],
+      "text": [
+        "Sixty disks in one box",
+        "Do the fans slow the disks?",
+        "No fan speed takes writes below 90% of the bench rate",
+        "These are estimates, not Dell figures"
+      ],
+      "play": {
+        "click": ".fan-tone .sweep-buttons button:text-is('No vibration feed-forward')",
+        "watch": ".fan-verdict",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#disks/health",
+      "name": "disks-drive-health",
+      "svg": true,
+      "visible": [
+        ".drive-health .health-grid",
+        ".health-policies tbody tr",
+        ".health-decisions tbody tr",
+        ".health-exposure tbody tr"
+      ],
+      "text": [
+        "Which drives to retire before they fail",
+        "from 0.39% to 22.6%",
+        "only automatically",
+        "Durability is not the reason",
+        "SmartFail starts day 13"
+      ],
+      "play": {
+        "click": ".health-day .sweep-buttons button:text-is('20')",
+        "watch": ".health-day label",
+        "times": 1
+      }
     }
   ]
 }

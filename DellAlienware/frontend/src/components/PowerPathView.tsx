@@ -1,5 +1,12 @@
+import {
+  flowWidth,
+  gaugeFill,
+  gaugeScale,
+  gaugeSentence,
+  squeeze,
+} from "../budgetGlyphs";
 import { shortDuration } from "../duration";
-import type { PowerState } from "../types";
+import type { AdapterOption, PowerState } from "../types";
 
 // The centerpiece dark diagram: a stylized schematic of the m18's AC power
 // path — wall → adapter brick → DC-in jack → EC/charger → battery below,
@@ -13,27 +20,107 @@ function fmtW(w: number): string {
 }
 
 // One power flow: a dim base path always visible, plus an animated dashed
-// overlay in the flow color while power is actually moving.
+// overlay in the flow color while power is actually moving. With `width` the
+// overlay is as wide as its watts (budgetGlyphs.flowWidth); `ghost` is the
+// width the flow would have with no budget limit, drawn as an outline behind.
 function Flow({
   d,
   on,
   color,
   reverse,
+  width,
+  ghost,
 }: {
   d: string;
   on: boolean;
   color: string;
   reverse?: boolean;
+  width?: number;
+  ghost?: number;
 }) {
   return (
     <g>
-      <path d={d} className="pp-flow-base" />
+      <path
+        d={d}
+        className={width !== undefined ? "pp-flow-base pp-flow-base-hair" : "pp-flow-base"}
+      />
+      {ghost !== undefined && (
+        <>
+          <path d={d} className="pp-flow-ghost" style={{ stroke: color, strokeWidth: ghost }} />
+          <path d={d} className="pp-flow-ghost-core" style={{ strokeWidth: ghost - 0.16 }} />
+        </>
+      )}
       {on && (
         <path
           d={d}
-          className={reverse ? "pp-flow-on pp-flow-rev" : "pp-flow-on"}
-          style={{ stroke: color }}
+          className={
+            (reverse ? "pp-flow-on pp-flow-rev" : "pp-flow-on") +
+            (width !== undefined ? " pp-flow-watt" : "")
+          }
+          style={width !== undefined ? { stroke: color, strokeWidth: width } : { stroke: color }}
         />
+      )}
+    </g>
+  );
+}
+
+// The adapter's budget, drawn under the brick: a bar as long as the rating,
+// filled to the watts drawn, with what the pack adds continuing past its end
+// and what the EC will not budget hatched.
+const GAUGE_X = 1.5;
+const GAUGE_Y = 37.2;
+const GAUGE_H = 2.2;
+const GAUGE_SPAN = 25;
+
+function BudgetGauge({ state, adapter }: { state: PowerState; adapter: AdapterOption }) {
+  const g = gaugeFill(state, adapter);
+  const k = gaugeScale(g, GAUGE_SPAN);
+  const ratingLen = g.ratingW * k;
+  const fillLen = g.fillW * k;
+  const withheldLen = g.withheldW * k;
+  const overLen = g.overflowW * k;
+  const end = GAUGE_X + ratingLen;
+  return (
+    <g className="pp-gauge">
+      <text x={GAUGE_X} y={GAUGE_Y - 1.1} className="pp-watts pp-gauge-read">
+        {`${fmtW(g.fillW).replace(" W", "")} of ${g.ratingW} W`}
+      </text>
+      <rect x={GAUGE_X} y={GAUGE_Y} width={ratingLen} height={GAUGE_H} className="pp-gauge-well" />
+      {fillLen > 0 && (
+        <rect x={GAUGE_X} y={GAUGE_Y} width={fillLen} height={GAUGE_H} className="pp-gauge-fill" />
+      )}
+      {withheldLen > 0 && (
+        <rect
+          x={end - withheldLen}
+          y={GAUGE_Y}
+          width={withheldLen}
+          height={GAUGE_H}
+          className="pp-gauge-withheld"
+          fill="url(#pp-hatch)"
+        />
+      )}
+      {overLen > 0 && (
+        <rect x={end} y={GAUGE_Y} width={overLen} height={GAUGE_H} className="pp-gauge-over" />
+      )}
+      {/* The rating itself: a tick at the bar's end. */}
+      <path d={`M ${end} ${GAUGE_Y - 0.6} L ${end} ${GAUGE_Y + GAUGE_H + 0.6}`} className="pp-gauge-tick" />
+      {overLen > 0 && (
+        <text x={GAUGE_X} y={GAUGE_Y + GAUGE_H + 2.6} className="pp-watts pp-gauge-over-label">
+          {`+${fmtW(g.overflowW)} from the pack`}
+        </text>
+      )}
+      {withheldLen > 0 && (
+        <g className="pp-gauge-withheld-label">
+          <text x={GAUGE_X} y={GAUGE_Y + GAUGE_H + 2.6} className="pp-watts">
+            {`${fmtW(g.withheldW)} withheld`}
+          </text>
+          <text x={GAUGE_X} y={GAUGE_Y + GAUGE_H + 4.9} className="pp-sub">
+            the EC won't budget
+          </text>
+          <text x={GAUGE_X} y={GAUGE_Y + GAUGE_H + 6.9} className="pp-sub">
+            power it can't verify
+          </text>
+        </g>
       )}
     </g>
   );
@@ -129,7 +216,19 @@ function Fan({
   );
 }
 
-export function PowerPathView({ state }: { state: PowerState | null }) {
+// With `adapter` (and a trace that carries budgetW) the schematic draws the
+// budget: the gauge, flows as wide as their watts, the squeezed charge flow
+// and the identity. Without it the drawing is what it always was.
+export function PowerPathView({
+  state,
+  adapter,
+  machine = "Alienware m18",
+}: {
+  state: PowerState | null;
+  adapter?: AdapterOption | null;
+  // The machine the drawing is captioned and described as.
+  machine?: string;
+}) {
   const active = new Set(state?.activeRegions ?? []);
   const failed = new Set(state?.failedRegions ?? []);
   const acOn = (state?.acW ?? 0) > 0;
@@ -142,6 +241,13 @@ export function PowerPathView({ state }: { state: PowerState | null }) {
   // System rail color: amber while the battery is supplementing, blue on AC.
   const sysColor = hybridOn ? "var(--flow-hybrid)" : "var(--flow-ac)";
 
+  // The budget drawing needs the adapter and the engine's own budget fields.
+  const budget = state && adapter && state.budgetW != null ? { state, adapter } : null;
+  const wide = (watts: number | undefined) =>
+    budget ? flowWidth(watts ?? 0) : undefined;
+  const squeezed = budget ? squeeze(budget.state) : null;
+  const r1 = (w: number) => Math.round(w * 10) / 10;
+
   return (
     <div className="pp-wrap">
       <svg
@@ -149,10 +255,23 @@ export function PowerPathView({ state }: { state: PowerState | null }) {
         role="img"
         // The schematic is a fixed drawing with no selectable parts, so it is
         // one image whose name says what the current step has live.
-        aria-label={`Alienware m18 power path schematic. ${
+        aria-label={`${machine} power path schematic. ${
           active.size ? `Live on this step: ${[...active].join(", ")}` : "Nothing is live on this step"
-        }.`}
+        }.${budget ? ` ${gaugeSentence(gaugeFill(budget.state, budget.adapter))}` : ""}`}
       >
+        {budget && (
+          <defs>
+            <pattern
+              id="pp-hatch"
+              width={0.9}
+              height={0.9}
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <path d="M 0 0 L 0 0.9" className="pp-hatch-line" />
+            </pattern>
+          </defs>
+        )}
         {/* Wall outlet */}
         <g className="pp-block">
           <rect x={1} y={20.5} width={5} height={9} rx={0.8} />
@@ -185,14 +304,16 @@ export function PowerPathView({ state }: { state: PowerState | null }) {
         {/* Laptop outline */}
         <rect x={29} y={1.5} width={69.5} height={61} rx={1.5} className="pp-chassis" />
         <text x={31} y={60.4} className="pp-sub">
-          Alienware m18 (schematic, not to scale)
+          {machine} (schematic, not to scale)
         </text>
 
         {/* Wall → adapter (always carrying when plugged) */}
-        <Flow d="M 6 25 L 9.5 25" on={plugged} color="var(--flow-ac)" />
+        <Flow d="M 6 25 L 9.5 25" on={plugged} color="var(--flow-ac)" width={wide(state?.acW)} />
+
+        {budget && <BudgetGauge state={budget.state} adapter={budget.adapter} />}
 
         {/* Adapter → DC-in, with live AC wattage */}
-        <Flow d="M 23.5 25 L 31 25" on={acOn} color="var(--flow-ac)" />
+        <Flow d="M 23.5 25 L 31 25" on={acOn} color="var(--flow-ac)" width={wide(state?.acW)} />
         <text
           x={26.5}
           y={22.6}
@@ -207,7 +328,7 @@ export function PowerPathView({ state }: { state: PowerState | null }) {
         <Block id="dc-in" active={active} failed={failed} x={31} y={22} w={6} h={6} label="DC-in" />
 
         {/* DC-in → charger */}
-        <Flow d="M 37 25 L 41 25" on={acOn} color="var(--flow-ac)" />
+        <Flow d="M 37 25 L 41 25" on={acOn} color="var(--flow-ac)" width={wide(state?.acW)} />
 
         {/* EC above the charger — it owns the handshake and the policy. */}
         <Block
@@ -236,11 +357,17 @@ export function PowerPathView({ state }: { state: PowerState | null }) {
         />
 
         {/* Charger → system rail (board) */}
-        <Flow d="M 53 25 L 58 25 L 58 14 L 60.5 14" on={sysOn} color={sysColor} />
+        <Flow
+          d="M 53 25 L 58 25 L 58 14 L 60.5 14"
+          on={sysOn}
+          color={sysColor}
+          width={wide(state?.systemW)}
+        />
+        {/* A watt-wide rail is too wide to sit under the label: keep it left. */}
         <text
-          x={56}
+          x={budget ? 56.4 : 56}
           y={19.4}
-          textAnchor="middle"
+          textAnchor={budget ? "end" : "middle"}
           className="pp-watts"
           fill={sysOn ? sysColor : "var(--txt-dim)"}
         >
@@ -248,9 +375,44 @@ export function PowerPathView({ state }: { state: PowerState | null }) {
         </text>
 
         {/* Charger → battery (charging, down) */}
-        <Flow d="M 44.5 29 L 44.5 43" on={chargeOn} color="var(--flow-charge)" />
+        <Flow
+          d="M 44.5 29 L 44.5 43"
+          on={chargeOn}
+          color="var(--flow-charge)"
+          width={wide(state?.chargeW)}
+          ghost={squeezed ? flowWidth(squeezed.ghostW) : undefined}
+        />
         {/* Battery → charger (hybrid supplement, up) */}
-        <Flow d="M 50 43 L 50 29" on={hybridOn} color="var(--flow-hybrid)" reverse />
+        <Flow
+          d="M 50 43 L 50 29"
+          on={hybridOn}
+          color="var(--flow-hybrid)"
+          reverse
+          width={wide(state?.batteryW)}
+        />
+        {squeezed && (
+          <g className="pp-squeeze">
+            <text x={41.5} y={39.3} textAnchor="end" className="pp-sub">
+              {`of ${fmtW(squeezed.ghostW)}`}
+            </text>
+            <text x={41.5} y={41.3} textAnchor="end" className="pp-sub">
+              {`limit: ${squeezed.reason}`}
+            </text>
+          </g>
+        )}
+        {/* The identity the widths show at the jack, written once. */}
+        {budget && (
+          <g className="pp-identity">
+            <text x={30.5} y={3.9} className="pp-sub">
+              adapter = system + charge − pack
+            </text>
+            <text x={30.5} y={5.9} className="pp-sub">
+              {`${r1(budget.state.acW)} = ${r1(budget.state.systemW)} + ${r1(
+                budget.state.chargeW,
+              )} − ${r1(budget.state.batteryW)} W`}
+            </text>
+          </g>
+        )}
         <text
           x={41.5}
           y={37}

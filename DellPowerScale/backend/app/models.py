@@ -166,6 +166,20 @@ class NamespaceState(CamelModel):
     # Raw capacity of each node, same keys. Sums to capacity_tb. The gauges
     # divide by this, so no per-node size lives in the frontend.
     node_capacity_tb: dict[str, float] = Field(default_factory=dict)
+    # What protection costs (DCI-394). All seven are left off the wire when
+    # unset, and the default trace never sets them, so it reads exactly as it
+    # did before they existed. The ``reprotect`` scenario sets them from
+    # ``overhead.ledger``: the level, the pool's layout at this node count,
+    # raw x that layout's usable share, the file data held, the raw space it
+    # takes as laid out (unrounded; ``used_percent`` is this, rounded), and
+    # whether every file sits at the pool's layout.
+    protection: str | None = Field(None, exclude_if=lambda v: v is None)
+    layout_data: int | None = Field(None, exclude_if=lambda v: v is None)
+    layout_fec: int | None = Field(None, exclude_if=lambda v: v is None)
+    usable_tb: float | None = Field(None, exclude_if=lambda v: v is None)
+    file_tb: float | None = Field(None, exclude_if=lambda v: v is None)
+    on_disk_tb: float | None = Field(None, exclude_if=lambda v: v is None)
+    reprotected: bool | None = Field(None, exclude_if=lambda v: v is None)
 
 
 class NamespaceResponse(CamelModel):
@@ -365,3 +379,86 @@ class ProtectionResponse(CamelModel):
     constants: list[ProtectionConstant]
     caveat: str
     at_size: FileAtSize | None = Field(None, exclude_if=lambda v: v is None)
+
+
+# --- What protection costs (DCI-394) ------------------------------------------
+
+
+class Scenario(CamelModel):
+    """One selectable trace. ``expand`` is the default trace."""
+
+    id: str
+    title: str
+    kind: Literal["happy", "what-if"]
+    summary: str
+    hero: str
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class OverheadTableRow(CamelModel):
+    """One published row of Dell's +2d:1n column. ``dell_overhead`` is
+    Dell's own rounding; the shares are data / (data + fec)."""
+
+    nodes: int
+    data_units: int
+    fec_units: int
+    dell_overhead: str
+    usable_share_pct: float
+
+
+class OverheadLedgerRow(CamelModel):
+    """One trace step priced: raw, usable, file data and protection."""
+
+    step: int
+    nodes: int
+    raw_tb: float
+    layout_data: int | None = None
+    layout_fec: int | None = None
+    usable_tb: float
+    file_tb: float
+    on_disk_tb: float
+    used_percent: float
+    protection_tb: float
+    stale_file_tb: float
+    holds_as_laid_out_tb: float
+    reprotected: bool
+
+
+class OverheadExpansion(CamelModel):
+    """The four-to-six expansion priced both ways. Terabytes are the twin's
+    arithmetic; the hours are estimates on ``assumed_gb_per_s``."""
+
+    old_nodes: int
+    new_nodes: int
+    old_layout: str
+    new_layout: str
+    raw_before_tb: float
+    raw_after_tb: float
+    usable_before_tb: float
+    usable_after_tb: float
+    usable_if_layout_stayed_tb: float
+    file_tb: float
+    kept_on_disk_tb: float
+    kept_percent: float
+    reprotected_on_disk_tb: float
+    reprotected_percent: float
+    freed_tb: float
+    moved_tb: float
+    rewritten_tb: float
+    write_ratio: float
+    moved_hours: float
+    rewritten_hours: float
+    assumed_gb_per_s: float
+
+
+class OverheadResponse(CamelModel):
+    protection: str
+    intro: str
+    guide_note: str
+    restripe_note: str
+    hours_note: str
+    table: list[OverheadTableRow]
+    # Keyed by scenario id: the same eight steps priced under each outcome.
+    ledgers: dict[str, list[OverheadLedgerRow]]
+    expansion: OverheadExpansion
+    sources: list[SourceLink]

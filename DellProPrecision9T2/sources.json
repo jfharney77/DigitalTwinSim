@@ -1,0 +1,123 @@
+[
+ {
+  "url": "https://www.amd.com/en/products/graphics/workstations/radeon-pro/w7400.html",
+  "label": "AMD — Radeon Pro W7400: total board power 55 W (read 2026-12-18)",
+  "publisher": "amd.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Radeon Pro W7400 total board power: 55 W"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/budget.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ca/shop/desktop-computers/dell-pro-precision-9-t2-desktop/spd/dell-pro-precision-pw9t2260-desktop",
+  "label": "Dell Canada — the same product page: the same supplies and graphics list (read 2026-12-18)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Model PW9T2260 with Buy Now and Add to Cart shown, CAD $5,228.00, with a 'technical issue' notice under the buttons",
+   "The same three supplies (750 W default, 1500 W, 500 W) and the same graphics list as the US page, including Dual RTX PRO 6000 Max-Q (300W) and single RTX PRO 6000 (600W); no dual 600 W entry"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-precision-9-t2-desktop/spd/dell-pro-precision-pw9t2260-desktop",
+  "label": "Dell US — Pro Precision 9 T2 (PW9T2260) product page: price, processors with watts, supplies, graphics list, slots, dimensions (read 2026-12-18)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Model PW9T2260, Dell Price $4,124.00 with Buy Now and Add to Cart shown (a 'technical issue' notice under the buttons); starting configuration Xeon 634, RTX A400, 16 GB, 750 W supply",
+   "Processors with watts: Xeon 634 (12 cores, 150 W), 636 (12, 170 W), 638 (16, 180 W), 654 (18, 200 W), 656 (20, 210 W), 658X (24 cores, 144 MB cache, up to 4.9 GHz, 250 W)",
+   "Base Options: 'Dell Pro Precision 9 T2, 750W PSU' (selected), '1500W PSU' (+ $40.00), '500W PSU' (– $400.00)",
+   "Graphics list of 20 options, including 'NVIDIA RTX PRO 6000 Blackwell (600W), 96 GB GDDR7', 'Dual NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition (300W), 96 GB GDDR7', 'Triple NVIDIA RTX PRO 4000 Blackwell', 'Dual NVIDIA RTX PRO 5000 Blackwell, 48 GB'; no dual 600 W entry",
+   "Memory: DDR5 RDIMM ECC, up to 5600 or 6400 MT/s, 1 x 16 GB to 4 x 256 GB (1 TB); slot count not stated",
+   "Slots: Gen5 x4 (Slot1), Gen5 x16 (Slot2), Gen4 x8 with x4 electrical (Slot3), Gen4 x16 (Slot4), Gen4 x8 (Slot5), all full height; 3 M.2 2280 Gen5; 2 internal 3.5-inch SATA",
+   "Build parts named: 'Graphic cable, Dual 6+2 Pin', 'Front Lower Fan for 500W chassis', 'Precision 9 T2 Regulatory Label, 750W', 'System Power Cord, C13, 2m, 125V, 13A, US'",
+   "Dimensions 387.00 x 187.70 x 438.00 mm; weight 11.60 to 21.80 kg; tabs for T2, T4 and T6",
+   "Not on the page: supply efficiency class, connector counts per supply, which supply an option requires, which slots a pair or triple occupies"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/budget.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/a800/",
+  "label": "NVIDIA — A800 40GB Active: maximum power 240 W (read 2026-12-18)",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "A800 40GB Active max power consumption: 240 W"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/budget.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/",
+  "label": "NVIDIA — RTX PRO desktop GPUs: maximum power 600 W, 300 W, 200 W, 145 W and 70 W across the Blackwell cards (read 2026-12-18)",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Max power consumption: RTX PRO 6000 Blackwell Workstation Edition 600 W; Max-Q Workstation Edition 300 W; RTX PRO 5000 Blackwell 300 W; RTX PRO 4500 Blackwell 200 W; RTX PRO 4000 Blackwell 145 W; RTX PRO 2000 Blackwell 70 W (each also confirmed on the card's own page)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/budget.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-max-q/",
+  "label": "NVIDIA — RTX PRO 6000 Blackwell Max-Q: 300 W, built for several cards in one system (read 2026-12-18)",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "'Packing a 300 W punch into an ultra-efficient design ... it enables up to four GPUs in a single system'; max power consumption 300 W"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/budget.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a1000/",
+  "label": "NVIDIA — RTX A1000: maximum power 50 W (read 2026-12-18)",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "RTX A1000 max power consumption: 50 W"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/budget.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a400/",
+  "label": "NVIDIA — RTX A400: maximum power 50 W (read 2026-12-18)",
+  "publisher": "nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "RTX A400 max power consumption: 50 W"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/budget.py"
+  ]
+ }
+]

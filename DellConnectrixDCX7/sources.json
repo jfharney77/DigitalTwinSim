@@ -71,10 +71,11 @@
   "url": "https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885.html",
   "label": "Broadcom — Fabric OS 9.2.x Administration: Peer Zoning",
   "publisher": "techdocs.broadcom.com",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-12",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
   "supports": [
-   "A peer zone's principal talks to the other members; non-principal members talk to the principal only and not to each other"
+   "A peer zone's principal talks to the other members; non-principal members talk to the principal only and not to each other",
+   "In a peer zone, principal-to-principal communication is not allowed, so two array ports that are each a principal share no zone (DCI-324)"
   ],
   "citedIn": [
    "README.md"
@@ -84,11 +85,12 @@
   "url": "https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885/v26773654.html",
   "label": "Broadcom — Fabric OS 9.2.x Administration: Peer Zoning Compared to Other Zoning Types",
   "publisher": "techdocs.broadcom.com",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-12",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
   "supports": [
    "Single-initiator zoning removes host-to-host visibility and reduces RSCN traffic at the cost of many zones",
-   "Peer zoning's RSCN traffic is the same as single-initiator zoning's; flat zoning raises it"
+   "Peer zoning's RSCN traffic is the same as single-initiator zoning's; flat zoning raises it",
+   "Flat zoning brings a significant increase in RSCN traffic over the other zoning types; no notification or name-server query rate is given (DCI-324)"
   ],
   "citedIn": [
    "README.md"

@@ -192,6 +192,71 @@ class CircuitResponse(CamelModel):
     note: str
 
 
+class LoadStage(CamelModel):
+    """One wait before the first token (DCI-279, ``app/load.py``)."""
+
+    phase: str
+    label: str
+    seconds: int
+    ends_at_seconds: int
+
+
+class LoadChoice(CamelModel):
+    id: str
+    label: str
+
+
+class LoadCase(CamelModel):
+    """One loader on one drive layout, with or without dropping pages."""
+
+    id: str
+    loader: str
+    layout: str
+    drop_after_copy: bool
+    loader_label: str
+    layout_label: str
+    rate_gbps: float
+    drives_gbps: float
+    load_seconds: float
+    load_bound_by: Literal["loader", "one-drive", "four-drives"]
+    load_bound_label: str
+    lpddr_peak_gb: int
+    lpddr_margin_gb: int
+    fits: bool
+    stages: list[LoadStage]
+    first_token_seconds: int
+    longest_stage: str
+    longest_label: str
+    longest_seconds: int
+    shorter_than_boot: bool
+    shorter_than_post: bool
+
+
+class LoadResponse(CamelModel):
+    """``GET /api/load``: where the map stage's 240 s comes from."""
+
+    title: str
+    model_gb: int
+    pool_gb: int
+    os_reserve_gb: int
+    drives: int
+    drive_gbps: float
+    link_gbps: float
+    mmap_gbps: float
+    parallel_efficiency: float
+    staging_seconds: float
+    trace_map_seconds: int
+    default_id: str
+    loaders: list[LoadChoice]
+    layouts: list[LoadChoice]
+    cases: list[LoadCase]
+    summary: str
+    memory_note: str
+    estimates: list[str]
+    source_label: str
+    source_url: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

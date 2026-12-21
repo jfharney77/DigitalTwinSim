@@ -1053,3 +1053,65 @@ select:hover {
 .pc-sources {
   padding-left: 18px;
 }
+
+/* --- Boot ribbon (DCI-361): seconds across, watts up, under the block map --- */
+.boot-ribbon {
+  margin: 12px 0 0;
+}
+.boot-ribbon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.boot-ribbon .br-caption {
+  margin-top: 6px;
+}
+
+/* Telemetry budget panel on the capabilities page (DCI-284). The bars and
+   sliders reuse the power-cap page's classes. */
+.tm-panel {
+  color: var(--dell-text);
+}
+.tm-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 4px 28px;
+  margin: 6px 0 10px;
+}
+.tm-bar-row {
+  grid-template-columns: minmax(150px, 1fr) 2fr minmax(210px, auto);
+}
+.tm-table {
+  margin: 14px 0 6px;
+  font-size: 13px;
+}
+.tm-table caption {
+  text-align: left;
+  padding-bottom: 4px;
+}
+.tm-table th {
+  font-weight: 500;
+}
+.tm-table td,
+.tm-table th {
+  vertical-align: top;
+}
+.tm-row-current th,
+.tm-row-current td {
+  color: var(--dell-blue);
+}
+.tm-sub {
+  margin: 18px 0 2px;
+  font-size: 14px;
+}
+.tm-inputs-table td:last-child {
+  max-width: 420px;
+}
+@media (max-width: 880px) {
+  .tm-bar-row {
+    grid-template-columns: 1fr;
+  }
+}
+.tm-bad {
+  color: var(--dell-error);
+}

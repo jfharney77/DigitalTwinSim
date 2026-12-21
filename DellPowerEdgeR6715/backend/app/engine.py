@@ -199,6 +199,23 @@ def evaluate(slots: Sequence[int], dimm_gb: int) -> Population:
     )
 
 
+def lane_gbps(per_channel: int, mts: int) -> float:
+    """One channel's share of the ceiling: MT/s x 8 bytes, in GB/s, and
+    nothing for a channel with no DIMM. The populated lanes add up to
+    ``bandwidth_gbps`` (DCI-366)."""
+    return bandwidth_gbps(1, mts) if per_channel else 0.0
+
+
+def sweep_seconds(capacity_gb: int, ceiling_gbps: float) -> float | None:
+    """Seconds to read every installed byte once at the bandwidth ceiling:
+    capacity over ceiling. A ceiling like the bandwidth it is built from, not
+    a measurement: real throughput is lower, so a real pass takes longer.
+    ``None`` with no memory installed."""
+    if not capacity_gb or not ceiling_gbps:
+        return None
+    return capacity_gb / ceiling_gbps
+
+
 def peak_bandwidth_gbps() -> float:
     """The most this machine's memory can carry: all twelve channels at the
     one-DIMM-per-channel speed."""

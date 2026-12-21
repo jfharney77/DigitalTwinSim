@@ -16,6 +16,14 @@ const PHASE_LABEL: Record<IndexPhase, string> = {
   recover: "recovering the index",
   back: "index back",
   "caught-up": "caught up",
+  burst: "bulk change",
+  "long-cycle": "long cycle starts",
+  "others-land": "two clusters landed",
+  skipped: "ticks skipped",
+  stale: "question asked",
+  landed: "long cycle landed",
+  "catch-up": "catch-up cycle",
+  recovered: "normal age again",
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -43,6 +51,8 @@ export function IndexCounters({
   const answered = !!state && state.docsMatchedK > 0;
   // An index-lost scenario: the walk is real while the index is empty.
   const lossRun = state?.indexCopies !== undefined;
+  // The bulk permission change: each cluster's part has its own age.
+  const burstRun = state?.parts !== undefined;
   const active = new Set(state?.activeRegions ?? []);
   return (
     <div className="an-panel">
@@ -64,15 +74,27 @@ export function IndexCounters({
         <span>{asked ? `${n(state!.treeWalkAvoidedDirsK)} K` : "—"}</span>
       </div>
       <div className="stat hero-zero">
-        <span>index age</span>
+        <span>{burstRun ? "index age, oldest part" : "index age"}</span>
         <span>
           {hasIndex ? `${n(state!.indexAgeMinutes!)} min` : lossRun ? "no index" : "no index yet"}
         </span>
       </div>
       <div className="stat">
-        <span>changes not yet in the index</span>
+        <span>{burstRun ? "rate × age, summed over the clusters" : "changes not yet in the index"}</span>
         <span>{hasIndex ? `${n(state!.changesNotInIndexK)} K` : "—"}</span>
       </div>
+      {burstRun && (
+        <>
+          <div className="stat hero-zero">
+            <span>entries that differ from the index</span>
+            <span className="unique-unseen">{n(state!.uniqueChangesNotInIndexK ?? 0)} K</span>
+          </div>
+          <div className="stat">
+            <span>ticks that found the job busy</span>
+            <span className="skipped-ticks">{state!.skippedTicks ?? 0}</span>
+          </div>
+        </>
+      )}
       <div className="stat">
         <span>entries on the clusters</span>
         <span>{state ? `${n(state.entriesOnClustersK)} K` : "—"}</span>
@@ -161,6 +183,8 @@ export function IndexCounters({
         Index age = now − the time of the snapshot the index reflects. It
         is at least one cycle long, so it is never 0. Changes not in the
         index = change rate × index age.
+        {burstRun &&
+          " That product counts change events. The line under it counts distinct entries: repeated edits to one file count once, and a bulk change counts every entry it touched."}
       </div>
       <div className="mini" style={{ marginTop: 8 }}>
         {lossRun

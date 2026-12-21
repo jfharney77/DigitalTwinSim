@@ -359,3 +359,40 @@ Safety Manual and the FMEDA that the brief lists as collateral.
 ## Photos
 
 No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "Nvidia IGX", "IGX Orin", "IGX Thor", "Clara Holoscan", "RTX PRO 6000 Blackwell" and "surgical robot operating room". Nothing showing an IGX board or system was found, and a Jetson kit or an unrelated surgical robot would be a look-alike.
+
+## The ledgers on the board (DCI-346)
+
+The board map carries the two ledgers the trace is computed from. Nothing in
+the backend changed and no served answer moved; `frontend/src/ledgerWires.ts`
+is a pure helper and `BoardView` draws the overlay only when it is given the
+ledgers and the trace (the anatomy page and the tour draw as before, pinned by
+a snapshot recorded from the earlier component).
+
+- **Tags.** Each ledger line is a tag reading its milliseconds. A line names
+  a trace phase; the tag sits on the wire into the furthest part of the path
+  that step lights. Capture is done by the camera alone, so its 8 ms sits on
+  the camera; preprocess (3) and infer (14) both end at the GPU and share the
+  wire into it; decide and output (1 + 1) share the wire into the stop output,
+  because the engine gives both the phase `stop`. `monitors` and `manages`
+  links carry nothing.
+- **Bright by milliseconds.** A tag is bright once the trace's running total
+  has reached the ledger's running total at that line, so the bright tags sum
+  to `glassToGlassMs` at every frame step (46 at `display`) and to
+  `stopLatencyMs` at `detect`, `stop` and `safe` (30, 32, 42).
+- **Totals.** Bottom right of the board: the bright milliseconds of each
+  ledger over its total.
+- **Ruler.** Under the machine, from the hang on: stop latency times the
+  approach speed K that `GET /api/heartbeat` serves (2 mm per ms, the
+  planner's ISO 13855-style estimate; the standard was not read). 60 mm when
+  the window runs out, 64 at `stop`, 84 when torque is removed, with the
+  wait's 60 mm hatched. K is how fast a hand approaches, so the ruler is how
+  much closer a hand can come, not how far the machine travels; the machine's
+  own motion after the stop is the machine panel's subject.
+- **The scenario.** `safety-mcu-heartbeat-lost` reads its own ledgers: the
+  lapse (30) sits on the wire from the silent safety MCU to the stop output,
+  the ruler ends at 80 mm, and the frame tags are placed from the default
+  trace because the scenario does not replay the frame's stages.
+
+Tests: `npm test` in `frontend/` (`ledgerWires.test.ts`, `boardLedgers.test.tsx`,
+`boardView.test.tsx`); the smoke manifest checks the tags and the ruler on
+`#step=6`, `#phase=safe` and the scenario's last stop.

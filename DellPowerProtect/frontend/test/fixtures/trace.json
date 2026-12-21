@@ -1,0 +1,138 @@
+[
+ {
+  "step": 0,
+  "phase": "idle",
+  "activeRegions": [
+   "workload-vm",
+   "workload-db"
+  ],
+  "logicalTb": 0,
+  "storedTb": 0,
+  "elapsedHours": 0,
+  "cycleCost": 1,
+  "copiesScanned": 0,
+  "copiesFlagged": 0
+ },
+ {
+  "step": 1,
+  "phase": "backup",
+  "activeRegions": [
+   "workload-vm",
+   "workload-db",
+   "backup-server",
+   "dd-prod"
+  ],
+  "logicalTb": 100,
+  "storedTb": 20,
+  "elapsedHours": 12,
+  "cycleCost": 2,
+  "copiesScanned": 0,
+  "copiesFlagged": 0
+ },
+ {
+  "step": 2,
+  "phase": "dedupe",
+  "activeRegions": [
+   "backup-server",
+   "dd-prod"
+  ],
+  "logicalTb": 500,
+  "storedTb": 25,
+  "elapsedHours": 720,
+  "cycleCost": 2,
+  "copiesScanned": 0,
+  "copiesFlagged": 0
+ },
+ {
+  "step": 3,
+  "phase": "replicate",
+  "activeRegions": [
+   "dd-prod",
+   "gap",
+   "dd-vault"
+  ],
+  "logicalTb": 500,
+  "storedTb": 25,
+  "elapsedHours": 721,
+  "cycleCost": 1,
+  "copiesScanned": 0,
+  "copiesFlagged": 0
+ },
+ {
+  "step": 4,
+  "phase": "airgap",
+  "activeRegions": [
+   "dd-vault"
+  ],
+  "logicalTb": 500,
+  "storedTb": 25,
+  "elapsedHours": 722,
+  "cycleCost": 1,
+  "copiesScanned": 0,
+  "copiesFlagged": 0
+ },
+ {
+  "step": 5,
+  "phase": "scan",
+  "activeRegions": [
+   "dd-vault",
+   "cybersense"
+  ],
+  "logicalTb": 500,
+  "storedTb": 25,
+  "elapsedHours": 726,
+  "cycleCost": 5,
+  "copiesScanned": 1,
+  "copiesFlagged": 0
+ },
+ {
+  "step": 6,
+  "phase": "attack",
+  "activeRegions": [
+   "workload-vm",
+   "workload-db",
+   "backup-server",
+   "dd-prod"
+  ],
+  "logicalTb": 500,
+  "storedTb": 25,
+  "elapsedHours": 730,
+  "cycleCost": 2,
+  "copiesScanned": 1,
+  "copiesFlagged": 0
+ },
+ {
+  "step": 7,
+  "phase": "recover",
+  "activeRegions": [
+   "dd-vault",
+   "recovery-host",
+   "gap",
+   "dd-prod"
+  ],
+  "logicalTb": 500,
+  "storedTb": 25,
+  "elapsedHours": 744,
+  "cycleCost": 3,
+  "copiesScanned": 1,
+  "copiesFlagged": 0
+ },
+ {
+  "step": 8,
+  "phase": "restored",
+  "activeRegions": [
+   "workload-vm",
+   "workload-db",
+   "backup-server",
+   "dd-prod",
+   "dd-vault",
+   "mgmt"
+  ],
+  "logicalTb": 520,
+  "storedTb": 26,
+  "elapsedHours": 768,
+  "cycleCost": 1,
+  "copiesScanned": 1,
+  "copiesFlagged": 0
+ }
+]

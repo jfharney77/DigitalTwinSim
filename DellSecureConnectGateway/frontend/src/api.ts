@@ -3,6 +3,7 @@ import type {
   ApprovalVariant,
   CatalogCategory,
   CoverageResponse,
+  HeldLineResponse,
   RestartChoice,
   ScenarioInfo,
   StormResponse,
@@ -82,5 +83,12 @@ export async function fetchCoverage(): Promise<CoverageResponse> {
 export async function fetchStorm(): Promise<StormResponse> {
   const r = await apiFetch(url("/storm"));
   if (!r.ok) throw new Error(`storm ${r.status}`);
+  return r.json();
+}
+
+// DCI-349: the whole table in one answer; the choice is made in the browser.
+export async function fetchHeldLine(): Promise<HeldLineResponse> {
+  const r = await apiFetch(url("/heldline"));
+  if (!r.ok) throw new Error(`heldline ${r.status}`);
   return r.json();
 }

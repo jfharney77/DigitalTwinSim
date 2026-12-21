@@ -32,11 +32,12 @@ import type {
 } from "./types";
 import { FixedShareBars } from "./components/FixedShareBars";
 import { MultiplierLadder } from "./components/MultiplierLadder";
+import { PacingPage } from "./components/PacingPage";
 import { FlowLayer, FlowLegend, Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "day" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "day" | "anatomy" | "components" | "usecases" | "tour" | "pacing";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -44,6 +45,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#pacing")) return "pacing";
   return "day";
 }
 
@@ -53,6 +55,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  pacing: "pacing",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -114,7 +117,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = PAGE_HASH[page]
       ? h.startsWith(`#${PAGE_HASH[page]}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|pacing)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -356,6 +359,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "pacing" ? "active" : ""}
+            onClick={() => setPage("pacing")}
+          >
+            Frame pacing
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -376,6 +385,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "pacing" && <PacingPage />}
 
       {page === "tour" && (
         <div className="tour-page">
@@ -478,6 +488,16 @@ export function App() {
               {state && (
                 <div className="day-desc">
                   <strong>{state.label}.</strong> {state.description}
+                  {state.phase === "pace" && liveScenario === DEFAULT_SCENARIO && (
+                    <p className="ladder-pointer">
+                      This step treats every rendered frame as taking the same
+                      time.{" "}
+                      <a className="pace-link" href="#pacing">
+                        When render times wobble
+                      </a>{" "}
+                      works out what the pacer can do when they do not.
+                    </p>
+                  )}
                   {ladder && state.phase === "latency" && (
                     <p className="ladder-pointer">{ladder.pointer}</p>
                   )}

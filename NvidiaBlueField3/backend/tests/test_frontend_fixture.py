@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 
 from app.anatomy import ANATOMY
+from app.datapath import response as datapath_response
 from app.engine import DPU_ARM_CORES, simulate
 from app.scenarios import simulate_left_in_dpu_mode
 
@@ -27,6 +28,7 @@ def build() -> dict:
         "trace.json": [s.model_dump(by_alias=True) for s in simulate()],
         "leftInDpuMode.json": [s.model_dump(by_alias=True) for s in simulate_left_in_dpu_mode()],
         "arm.json": {"dpuArmCores": DPU_ARM_CORES},
+        "dataPath.json": datapath_response().model_dump(by_alias=True),
     }
 
 

@@ -75,6 +75,28 @@
       }
     },
     {
+      "hash": "#phase=run",
+      "name": "bandwidth",
+      "svg": true,
+      "visible": [
+        ".bandwidth-panel svg.bandwidth-curve",
+        ".bandwidth-row[data-machine='r770']"
+      ],
+      "text": [
+        "Memory bandwidth per core",
+        "1,638.4 GB/s peak, 8.53 GB/s for each of 192 cores",
+        "819.2 GB/s peak, 4.76 GB/s for each of 172 cores",
+        "Workload 409.6 GB/s, 31% of the sustained ceiling (estimate)",
+        "Workload 409.6 GB/s, 63% of the sustained ceiling (estimate)",
+        "announced for 2027"
+      ],
+      "play": {
+        "click": ".bandwidth-sums summary",
+        "watch": ".bandwidth-sums",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=9",
       "name": "step-9",
       "svg": true,

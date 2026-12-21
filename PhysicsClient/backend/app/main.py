@@ -280,3 +280,26 @@ def get_pm14() -> dict[str, object]:
             "GPU power are estimates."
         ),
     }
+
+
+# --- Device sheets (DCI-317, DCI-292, DCI-287) --------------------------------
+
+@app.get("/api/devices")
+def get_devices() -> dict[str, object]:
+    """Each added product's figures with their sources, what its vendor does
+    not publish, and the arithmetic shown beside the simulator's numbers.
+    One route for all of them: a new product is a row in app/devices.py."""
+    from .constants import POSTURE_RULES
+    from .devices import payload
+
+    return payload() | {
+        "postureRules": {
+            k: {
+                "label": r.label, "budgetFactor": r.budget_factor,
+                "touchedSurface": r.touched_surface, "contactMinutes": r.contact_minutes,
+                "intakeOpen": r.intake_open, "needsHinge": r.needs_hinge,
+                "source": r.source, "estimated": r.estimated,
+            }
+            for k, r in POSTURE_RULES.items()
+        },
+    }

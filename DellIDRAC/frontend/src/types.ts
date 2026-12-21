@@ -349,3 +349,41 @@ export interface PowerCapResponse {
   basis: string;
   sources: { label: string; url: string }[];
 }
+
+// --- Telemetry streaming budget (DCI-284) ---
+
+export interface TelemetryInput {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  basis: string;
+  note: string;
+}
+
+export interface TelemetryFloor {
+  id: string;
+  seconds: number;
+  what: string;
+  source: { label: string; url: string };
+}
+
+export interface TelemetryResponse {
+  request: { interval: number; fleet: number; poll: number | null; level: number };
+  budget: import("./telemetry").Budget;
+  rows: import("./telemetry").Budget[];
+  intervals: number[];
+  fleets: number[];
+  inputs: TelemetryInput[];
+  floors: TelemetryFloor[];
+  metricIdsListed: number;
+  reportsListed: number;
+  dailyModelIntervalS: number;
+  intro: string;
+  verdicts: { id: string; text: string }[];
+  pollNote: string;
+  dailyNote: string;
+  license: string;
+  basis: string;
+  sources: { label: string; url: string }[];
+}

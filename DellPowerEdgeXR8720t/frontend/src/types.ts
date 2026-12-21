@@ -217,3 +217,12 @@ export interface ReachResponse {
   aggregated: PoolRow[];
   sources: { label: string; url: string }[];
 }
+
+// GET /api/cages (DCI-311, backend/app/cages.py): each cage's job and the
+// transport links per step. Served beside the trace, never inside it.
+export interface CagesResponse {
+  cageJobs: Record<string, string[]>;
+  sectors: number;
+  transportLinksUp: Record<string, number[]>;
+  orderIsIllustrative: boolean;
+}

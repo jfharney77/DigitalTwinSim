@@ -4,8 +4,10 @@ import type {
   CatalogCategory,
   CompactionResponse,
   ExchangeResponse,
+  JoinsResponse,
   LakehouseAnatomy,
   QueryResponse,
+  RewriteResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -75,5 +77,21 @@ export async function fetchExchange(
     .join("");
   const r = await apiFetch(url("/exchange") + extra);
   if (!r.ok) throw new Error(`exchange ${r.status}`);
+  return r.json();
+}
+
+// DCI-398. No parameters are sent: the answer carries every switch setting the
+// page offers (its presets), so a hosted copy with no backend shows them all.
+export async function fetchJoins(): Promise<JoinsResponse> {
+  const r = await apiFetch(url("/joins"));
+  if (!r.ok) throw new Error(`joins ${r.status}`);
+  return r.json();
+}
+
+// DCI-304. No parameters: the page switches between this answer and /query, so
+// a hosted copy with no backend shows both.
+export async function fetchRewrite(): Promise<RewriteResponse> {
+  const r = await apiFetch(url("/rewrite"));
+  if (!r.ok) throw new Error(`rewrite ${r.status}`);
   return r.json();
 }

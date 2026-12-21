@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  BandwidthResponse,
   CatalogCategory,
   NodeAnatomy,
   PlacementResponse,
@@ -40,6 +41,12 @@ export async function fetchSnc(): Promise<SncResponse> {
 export async function fetchYardstick(): Promise<YardstickResponse> {
   const r = await apiFetch(url("/yardstick"));
   if (!r.ok) throw new Error(`yardstick ${r.status}`);
+  return r.json();
+}
+
+export async function fetchBandwidth(): Promise<BandwidthResponse> {
+  const r = await apiFetch(url("/bandwidth"));
+  if (!r.ok) throw new Error(`bandwidth ${r.status}`);
   return r.json();
 }
 

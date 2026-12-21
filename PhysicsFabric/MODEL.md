@@ -712,3 +712,45 @@ uplink taxes only its leaf's part of it.
   lighter leaves would be.
 - The latency and flow-completion proxies still describe a path over the
   spine, also for a job that sits on one leaf.
+
+## 6. ECMP over LAGs: hash polarization (DCI-393)
+
+Opt-in: `lagMembers` > 1 makes every spine link a port-channel of that many
+wires, with `uplinkGbps` the port-channel's rate. `lagHash` is how the leaf
+picks the wire and `spineLagHash` how the spine picks one on the way down,
+both against the hash ECMP picked the spine with. With `lagMembers` = 1, the
+default, every trace is what it was (`tests/test_trace_digests.py`).
+
+If the LAG takes the same hash value modulo m that ECMP took modulo S, the
+member is fixed by the spine modulo d = gcd(S, m), and a leaf can reach only
+S·m/d of its S·m wires. A seed that XORs the hash with a constant relabels the
+members and leaves the power of two in d in place. A second hash function, or
+disjoint bits of one hash, reaches every wire. Section 3's multinomial then
+runs on the wires each group can reach, L uplink groups on the leaf's count
+and L downlink groups on the spine's, against the fair share over all S·m:
+
+| 16 elephants a leaf, 4 spines, 2 wires each, 16 groups | wires reached | fullest wire | at 6,000 Gb/s |
+|---|---|---|---|
+| independent LAG hash | 8 of 8 | 5.997 flows | 70.3% |
+| same hash, or an XOR seed | 4 of 8 | 8.344 flows | 97.8% |
+| leaf the same hash, spine independent | 4 up, 8 down | 7.845 flows | 91.9% |
+| one spine down (3 alive), any hash | 6 of 6 | 6.841 flows | 80.2% |
+| no LAG, four single 400 Gb/s links | 4 of 4 | 8.344 flows | 97.8% |
+
+The proofs, the enumeration of every S and m up to 8, the reference CRCs and
+the seeded Monte Carlo are in `spec_polarization.md`; the exact tables come
+from `tools/fabric_polarization_tables.py`, a second implementation in
+rational arithmetic that `tests/test_polarization.py` compares with this one.
+
+**Estimated and left out.** The flow hash is taken as uniform. Selection is by
+modulo: bucket tables and resilient hashing are not modelled. PFC, the gray
+link and the drain decision treat a port-channel as one link. Each wire is
+given an optic at both ends at the per-port estimate. Adaptive routing is
+taken to place by load on any wire. No vendor's seeding is said to be of one
+kind or the other: the pages read say that seeds exist, not how they enter the
+hash.
+
+**Numbers that moved (DCI-393).** None. The served answers that changed are
+the lists that gained an entry: two config presets (`lag-polarized`,
+`lag-fixed`), one guided scenario (`lag-polarized`) and one Explain entry
+(`polarization`).

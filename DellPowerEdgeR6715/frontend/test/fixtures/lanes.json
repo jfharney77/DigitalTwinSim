@@ -1,0 +1,762 @@
+{
+ "trace": [
+  {
+   "step": 0,
+   "phase": "empty",
+   "dimmGb": 64,
+   "dimmsInstalled": 0,
+   "channelDimms": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "capacityGb": 0,
+   "busMts": 0,
+   "bandwidthGbps": 0.0,
+   "laneGbps": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweepSeconds": null
+  },
+  {
+   "step": 1,
+   "phase": "filling",
+   "dimmGb": 64,
+   "dimmsInstalled": 1,
+   "channelDimms": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "capacityGb": 64,
+   "busMts": 5200,
+   "bandwidthGbps": 41.6,
+   "laneGbps": [
+    41.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweepSeconds": 1.5384615384615383
+  },
+  {
+   "step": 2,
+   "phase": "filling",
+   "dimmGb": 64,
+   "dimmsInstalled": 2,
+   "channelDimms": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "capacityGb": 128,
+   "busMts": 5200,
+   "bandwidthGbps": 83.2,
+   "laneGbps": [
+    41.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    41.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweepSeconds": 1.5384615384615383
+  },
+  {
+   "step": 3,
+   "phase": "filling",
+   "dimmGb": 64,
+   "dimmsInstalled": 4,
+   "channelDimms": [
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "capacityGb": 256,
+   "busMts": 5200,
+   "bandwidthGbps": 166.4,
+   "laneGbps": [
+    41.6,
+    0.0,
+    41.6,
+    0.0,
+    0.0,
+    0.0,
+    41.6,
+    0.0,
+    41.6,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweepSeconds": 1.5384615384615383
+  },
+  {
+   "step": 4,
+   "phase": "filling",
+   "dimmGb": 64,
+   "dimmsInstalled": 6,
+   "channelDimms": [
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "capacityGb": 384,
+   "busMts": 5200,
+   "bandwidthGbps": 249.6,
+   "laneGbps": [
+    41.6,
+    41.6,
+    41.6,
+    0.0,
+    0.0,
+    0.0,
+    41.6,
+    41.6,
+    41.6,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sweepSeconds": 1.5384615384615385
+  },
+  {
+   "step": 5,
+   "phase": "filling",
+   "dimmGb": 64,
+   "dimmsInstalled": 8,
+   "channelDimms": [
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0
+   ],
+   "capacityGb": 512,
+   "busMts": 5200,
+   "bandwidthGbps": 332.8,
+   "laneGbps": [
+    41.6,
+    41.6,
+    41.6,
+    0.0,
+    41.6,
+    0.0,
+    41.6,
+    41.6,
+    41.6,
+    0.0,
+    41.6,
+    0.0
+   ],
+   "sweepSeconds": 1.5384615384615383
+  },
+  {
+   "step": 6,
+   "phase": "filling",
+   "dimmGb": 64,
+   "dimmsInstalled": 10,
+   "channelDimms": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0
+   ],
+   "capacityGb": 640,
+   "busMts": 5200,
+   "bandwidthGbps": 416.0,
+   "laneGbps": [
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    0.0,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    0.0
+   ],
+   "sweepSeconds": 1.5384615384615385
+  },
+  {
+   "step": 7,
+   "phase": "onedpc",
+   "dimmGb": 64,
+   "dimmsInstalled": 12,
+   "channelDimms": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "capacityGb": 768,
+   "busMts": 5200,
+   "bandwidthGbps": 499.2,
+   "laneGbps": [
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6
+   ],
+   "sweepSeconds": 1.5384615384615385
+  },
+  {
+   "step": 8,
+   "phase": "odd",
+   "dimmGb": 64,
+   "dimmsInstalled": 13,
+   "channelDimms": [
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "capacityGb": 832,
+   "busMts": 4000,
+   "bandwidthGbps": 384.0,
+   "laneGbps": [
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0
+   ],
+   "sweepSeconds": 2.1666666666666665
+  },
+  {
+   "step": 9,
+   "phase": "doubling",
+   "dimmGb": 64,
+   "dimmsInstalled": 16,
+   "channelDimms": [
+    2,
+    2,
+    2,
+    0,
+    2,
+    0,
+    2,
+    2,
+    2,
+    0,
+    2,
+    0
+   ],
+   "capacityGb": 1024,
+   "busMts": 4000,
+   "bandwidthGbps": 256.0,
+   "laneGbps": [
+    32.0,
+    32.0,
+    32.0,
+    0.0,
+    32.0,
+    0.0,
+    32.0,
+    32.0,
+    32.0,
+    0.0,
+    32.0,
+    0.0
+   ],
+   "sweepSeconds": 4.0
+  },
+  {
+   "step": 10,
+   "phase": "doubling",
+   "dimmGb": 64,
+   "dimmsInstalled": 20,
+   "channelDimms": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0
+   ],
+   "capacityGb": 1280,
+   "busMts": 4000,
+   "bandwidthGbps": 320.0,
+   "laneGbps": [
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    0.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    0.0
+   ],
+   "sweepSeconds": 4.0
+  },
+  {
+   "step": 11,
+   "phase": "twodpc",
+   "dimmGb": 64,
+   "dimmsInstalled": 24,
+   "channelDimms": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "capacityGb": 1536,
+   "busMts": 4000,
+   "bandwidthGbps": 384.0,
+   "laneGbps": [
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0,
+    32.0
+   ],
+   "sweepSeconds": 4.0
+  },
+  {
+   "step": 12,
+   "phase": "denser",
+   "dimmGb": 128,
+   "dimmsInstalled": 12,
+   "channelDimms": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "capacityGb": 1536,
+   "busMts": 5200,
+   "bandwidthGbps": 499.2,
+   "laneGbps": [
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6,
+    41.6
+   ],
+   "sweepSeconds": 3.076923076923077
+  }
+ ],
+ "channels": [
+  {
+   "channel": "A",
+   "slotIds": [
+    "slot-a1",
+    "slot-a13"
+   ]
+  },
+  {
+   "channel": "B",
+   "slotIds": [
+    "slot-a5",
+    "slot-a17"
+   ]
+  },
+  {
+   "channel": "C",
+   "slotIds": [
+    "slot-a3",
+    "slot-a15"
+   ]
+  },
+  {
+   "channel": "D",
+   "slotIds": [
+    "slot-a9",
+    "slot-a21"
+   ]
+  },
+  {
+   "channel": "E",
+   "slotIds": [
+    "slot-a7",
+    "slot-a19"
+   ]
+  },
+  {
+   "channel": "F",
+   "slotIds": [
+    "slot-a11",
+    "slot-a23"
+   ]
+  },
+  {
+   "channel": "G",
+   "slotIds": [
+    "slot-a2",
+    "slot-a14"
+   ]
+  },
+  {
+   "channel": "H",
+   "slotIds": [
+    "slot-a6",
+    "slot-a18"
+   ]
+  },
+  {
+   "channel": "I",
+   "slotIds": [
+    "slot-a4",
+    "slot-a16"
+   ]
+  },
+  {
+   "channel": "J",
+   "slotIds": [
+    "slot-a10",
+    "slot-a22"
+   ]
+  },
+  {
+   "channel": "K",
+   "slotIds": [
+    "slot-a8",
+    "slot-a20"
+   ]
+  },
+  {
+   "channel": "L",
+   "slotIds": [
+    "slot-a12",
+    "slot-a24"
+   ]
+  }
+ ],
+ "processorRegionId": "cpu",
+ "regions": [
+  {
+   "id": "slot-a1",
+   "x": 2.0,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a13",
+   "x": 5.2,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a5",
+   "x": 9.2,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a17",
+   "x": 12.4,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a3",
+   "x": 16.4,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a15",
+   "x": 19.6,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a9",
+   "x": 23.6,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a21",
+   "x": 26.8,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a7",
+   "x": 30.8,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a19",
+   "x": 34.0,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a11",
+   "x": 38.0,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a23",
+   "x": 41.2,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "cpu",
+   "x": 47.0,
+   "y": 17.0,
+   "w": 19.0,
+   "h": 22.0
+  },
+  {
+   "id": "slot-a2",
+   "x": 67.8,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a14",
+   "x": 71.0,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a6",
+   "x": 75.0,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a18",
+   "x": 78.2,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a4",
+   "x": 82.2,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a16",
+   "x": 85.4,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a10",
+   "x": 89.4,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a22",
+   "x": 92.6,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a8",
+   "x": 96.6,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a20",
+   "x": 99.8,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a12",
+   "x": 103.8,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  },
+  {
+   "id": "slot-a24",
+   "x": 107.0,
+   "y": 15.0,
+   "w": 3.0,
+   "h": 26.0
+  }
+ ]
+}

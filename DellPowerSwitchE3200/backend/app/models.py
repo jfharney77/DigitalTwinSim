@@ -128,6 +128,19 @@ class PoeBootState(BootState):
     cable_note: str | None = None
 
 
+class WifiBootState(BootState):
+    """A boot step of the ``wifi-edge`` scenario (DCI-338): what one generic
+    Wi-Fi 7 access point asks of its port once the switch forwards. All None
+    before the forwarding phase. Every figure is a model estimate."""
+
+    ap_goodput_mbps: float | None = None
+    ap_port_gbe: float | None = None
+    ap_port_headroom_pct: float | None = None
+    uplink_k_max: int | None = None
+    uplink_overflow_p: float | None = None
+    wifi_note: str | None = None
+
+
 class ReloadBootState(BootState):
     """A step of the ``reload`` scenario (TI-058). ``elapsed_seconds`` counts
     from the reload command."""
@@ -157,6 +170,11 @@ class BootScenario(CamelModel):
 
 class PoeBootResponse(CamelModel):
     trace: list[PoeBootState]
+    viz: Viz | None = None
+
+
+class WifiBootResponse(CamelModel):
+    trace: list[WifiBootState]
     viz: Viz | None = None
 
 

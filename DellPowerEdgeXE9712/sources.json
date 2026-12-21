@@ -70,6 +70,19 @@
   ]
  },
  {
+  "url": "https://networking-docs.nvidia.com/nmxcswum/11/grpc-api",
+  "label": "NVIDIA NMX-Controller gRPC API (v1.1.0): CreatePartition takes a list of GPU UIDs or GPU locations; partitions can be updated and deleted. No time for forming one is given",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "that a partition of chosen GPUs can be formed (app/hold.py); no figure is taken from it"
+  ],
+  "citedIn": [
+   "backend/app/hold.py"
+  ]
+ },
+ {
   "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2024~10~dell-servers-storage-at-ocp.htm",
   "label": "Dell announcement — XE9712 with GB200 NVL72 and the IR7000 rack (OCP Summit, October 2024)",
   "publisher": "dell.com",

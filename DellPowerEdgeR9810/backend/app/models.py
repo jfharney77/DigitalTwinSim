@@ -289,3 +289,91 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- bandwidth per core and loaded latency (DCI-385) ------------------------
+
+
+class BandwidthMachine(CamelModel):
+    """One machine's memory bus beside the trace's workload."""
+
+    id: Literal["r9810", "r770"]
+    label: str
+    # "announced" for the R9810 (Dell: available in 2027), "shipping" for
+    # the R770. The page prints it.
+    status: Literal["announced", "shipping"]
+    sockets: int = Field(ge=1)
+    channels: int = Field(ge=1)
+    mts: int = Field(ge=1)
+    cores: int = Field(ge=1)
+    # channels x 8 bytes x MT/s: the bus's peak, not a measurement.
+    peak_gbs: float
+    per_core_gbs: float
+    # The estimated sustained ceiling, eta x peak.
+    sustained_gbs: float
+    # The trace's workload against that ceiling, and its estimated latency.
+    utilisation: float
+    loaded_latency_ns: float
+    # Every core running a thread at the trace's access rate.
+    all_cores_demand_gbs: float
+    all_cores_utilisation: float
+    all_cores_latency_ns: float
+
+
+class BandwidthPoint(CamelModel):
+    utilisation_percent: int = Field(ge=0, lt=100)
+    latency_ns: float
+
+
+class BandwidthSaturation(CamelModel):
+    """What it would take to load the R9810's memory to the target."""
+
+    target_percent: int
+    demand_gbs: float
+    # Threads needed at the trace's access rate, against the cores there are.
+    threads_needed: int
+    cores: int
+    reachable: bool
+    # Accesses per core per second (millions) on every core to reach the
+    # target, and to reach the sustained ceiling itself.
+    accesses_per_core_m_to_target: float
+    accesses_per_core_m_to_ceiling: float
+    # The first of those as a multiple of the trace's access rate.
+    rate_multiple: float
+
+
+class BandwidthStep(CamelModel):
+    """The trace's own access count read as traffic, step by step."""
+
+    step: int
+    memory_demand_gbs: float
+    memory_utilisation: float
+
+
+class BandwidthSum(CamelModel):
+    label: str
+    expression: str
+    value: str
+
+
+class BandwidthResponse(CamelModel):
+    machines: list[BandwidthMachine]
+    threads: int
+    accesses_per_thread_m: int
+    line_bytes: int
+    demand_gbs: float
+    # The three estimates, shown beside every result they produce.
+    eta_percent: int
+    idle_latency_ns: int
+    service_ns: int
+    curve: list[BandwidthPoint]
+    saturation: BandwidthSaturation
+    steps: list[BandwidthStep]
+    # The R9810's peak over the 256 cores Intel described at Hot Chips.
+    family_cores: int
+    family_per_core_gbs: float
+    sums: list[BandwidthSum]
+    verdict: str
+    note: str
+    demand_note: str
+    module_note: str

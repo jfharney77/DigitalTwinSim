@@ -217,8 +217,8 @@ export interface CachePlan {
 }
 
 // The PCIe path panel (backend/app/pcie.py).
-export type AdapterLink = "gen5" | "gen6" | "gen5-aux";
-export type GpuLink = "gen5" | "gen6";
+export type AdapterLink = "gen4" | "gen5" | "gen6" | "gen5-aux";
+export type GpuLink = "gen4" | "gen5" | "gen6";
 
 export interface PathInputs {
   adapterA: AdapterLink;
@@ -233,6 +233,9 @@ export interface PathHop {
   label: string;
   gbps: number;
   limiting: boolean;
+  // For the pipe drawing: what the hop is and the link it runs on.
+  role: string;
+  link: string;
 }
 
 export interface PathRow {
@@ -252,6 +255,9 @@ export interface PathPlan {
   tensorGb: number;
   portGbps: number;
   portMs: number;
+  // The path's ceiling as a share of the port's rate, percent.
+  lineRateUsedPercent: number;
+  genFourGbps: number;
   genFiveGbps: number;
   genSixGbps: number;
   bothLinksGbps: number | null;

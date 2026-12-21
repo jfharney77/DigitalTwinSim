@@ -15,10 +15,12 @@ from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     ControllerAnatomy,
+    PackLifeResponse,
     ScenarioInfo,
     UseCase,
     WriteResponse,
 )
+from .pack import PACK_LIFE
 from .scenarios import INTROS, SCENARIOS, scenario_infos, simulate_scenario
 from .tour import TOUR_RESPONSE
 from .viz import VIZ
@@ -77,6 +79,14 @@ def get_write(level: int = Level, scenario: str | None = None) -> WriteResponse:
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """What can go wrong after the save, and what each ending costs."""
     return leveled_all(scenario_infos(), level)
+
+
+@app.get("/api/pack-life", response_model=PackLifeResponse)
+def get_pack_life(level: int = Level) -> PackLifeResponse:
+    """How long the energy pack keeps write-back on, by pack temperature and
+    charge policy (``app/pack.py``). Estimates throughout; the write trace
+    does not read it."""
+    return leveled(PACK_LIFE, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

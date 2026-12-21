@@ -35,6 +35,59 @@ enumerated would be a 404 there). An unknown id is a 404, never a guess.
 Tour signature step: `cpu-picks-the-coolant` (trace step 1, the matrix
 answer). The question sits on `two-processors-picked`, the beat before it.
 
+## The nearest air orders: `GET /api/nearest` (and `POST /api/nearest`)
+
+When the cell reads Require DLC, Not supported or No matrix row, the verdict
+card lists the nearest orders Dell's tables allow on air, and each line loads
+that order. `app/nearest.py` is a search of the same tables `verdict()` reads
+and nothing else: it enumerates every processor, chassis and class, keeps the
+air cells, and sorts them lexicographically by
+
+1. fewest things changed (processor, chassis, room class);
+2. cores (more first);
+3. drive bays lost;
+4. degrees the cell's inlet ceiling sits below the order's class maximum;
+5. fan tier (STD, HPR Silver, HPR Platinum);
+
+with ties in Table 37's column order. There are no weights, so no exchange
+rate between a core and a degree. `keep=` (comma-separated `cpu`, `chassis`,
+`class`) holds things fixed; the class is kept by default because the room is
+rarely the buyer's to change. `fullClass` in the answer is the cheapest move
+per set of changes whose cell allows the class maximum (35 °C at A2).
+
+For the default order (9755, 10 x 2.5-inch, A2) the list is the 9845 (160
+cores, 390 W), the 9825 and the 9745 in the same chassis, each on the HPR
+Silver fan with the room at most 30 °C, then the 9755 in the 16 x E3.S and
+the 8 x 2.5-inch (C02-02/03) chassis on the HPR Platinum fan at 30 °C. For
+the full 35 °C: the 32-core 9335 in the same chassis, or the 9845 in the
+16 x E3.S chassis on the HPR Platinum fan.
+
+What the list does not know: speed, price, and whether the buyer's drives fit
+another chassis. Cores are a count. A move to a chassis with a different
+drive type (2.5-inch, 3.5-inch, E3.S, none, read off the manual's column
+names) is marked and not ranked on it. A move onto one of the cells where
+Dell's two tables disagree carries the second reading.
+
+## What the map draws of the verdict
+
+On the trace page `ServerView` takes the order's cell as four layers
+(`frontend/src/verdictGlyphs.ts`); the anatomy and tour maps do not.
+
+- An inlet ruler under the front edge, 5 to 45 °C: the room class as a band
+  (Tables 27 to 29), the cell's ceiling as a tick, and the degrees a `**`
+  cell takes hatched, labelled "the room must stay at 30 °C or below".
+- A bar on each processor: its TDP on a 0 to 500 W scale with a tick at the
+  240 W line of the store's heat-sink label. The default 9755 runs 260 W past
+  it. The line is a label Dell's store prints, not a rule the twin applies.
+- The fan wall carries a band in one of three strengths and the fan type's
+  letter from Table 37 (S, V, P) with its name.
+- The coolant route dashed in the warning colour, labelled "Dell's table
+  requires liquid here", where the cell says Require DLC and no DLC module is
+  fitted yet (the first step of the default order). From the step that fits
+  the modules it is the solid path it was before.
+
+Every value drawn is the order's, an option's or the trace step's.
+
 ## Invariants (pinned in `backend/tests/`)
 
 - The tables are also held as a `twinkit.restrictions.Matrix`
@@ -57,6 +110,13 @@ answer). The question sits on `two-processors-picked`, the beat before it.
 - Twice the face height is exactly half the air speed on every step.
 - A refused order (forbidden class, or a processor with no matrix row) ends
   at the step that refuses it and powers nothing on.
+- Every move `nearest()` returns is an air cell by `verdict()`, with deltas
+  that are differences of the tables' own counts (all 480 orders, nothing
+  held fixed), and the ranking equals a second sort written in the test.
+- An order already on air gets no list; a capped (`**`) order gets only the
+  full-class one.
+- `ServerView` with no `verdict` prop draws the SVG it drew before the
+  layers (snapshot recorded from the earlier component).
 - Pure engine (AST-checked), deterministic, default trace pinned by digest.
 
 ## Sourced, illustrative, unpublished

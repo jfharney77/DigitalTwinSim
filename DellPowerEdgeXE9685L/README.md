@@ -246,3 +246,48 @@ opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
 The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
 
 - `hgx-b200-board`: An NVIDIA HGX B200 eight-GPU baseboard on a display table, in its air-cooled form with tall heatsinks. The XE9685L takes this class of baseboard with liquid cold plates where the heatsinks are; this is not a photo of the Dell server. Credit: Pokiiri · CC BY-SA 4.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg).
+
+## How warm the coolant can be (DCI-383)
+
+`GET /api/supply?supply_c=&foul=&layout=&cap=` and the panel under the load
+sweep answer the question the ledger does not: how warm may the supply be
+before the GPUs give up clock? A GPU's leakage grows with its own
+temperature, so the die temperature is the fixed point of a loop
+(`backend/app/supply.py`). With a clean plate on its own feed, full clocks
+hold up to 47.0 °C supply; a model that held the GPU at 1,000 W would read
+the die 4.3 K cool at 45 °C; near the 88 °C limit an extra watt counts 1.49
+times; above 59.6 °C there is no steady temperature at full clock; and a
+plate fouled to twice its convection resistance moves the limit to 33.2 °C.
+
+**Every input but the 1,000 W is an estimate**, and the panel says so beside
+each one and shows how far the answer moves with each. Two unknowns move it
+most. A summary of Dell's sled drawing counts four GPU coolant loops for
+eight GPUs: with two plates on a path the limit is 45.0 °C at the same total
+flow and 39.0 °C at half of it. And if 1,000 W is a ceiling the GPU enforces,
+full clock ends at 29.2 °C supply (the loss is 2.4 % at 40 °C).
+
+The derivation (four lemmas, the tables and what differs from the catalog
+item) is in [`spec_supply_temperature.md`](spec_supply_temperature.md).
+`tools/xe9685l_supply_tables.py` is a second implementation that imports
+nothing from the repo and reaches each figure another way (Lambert W,
+bisection, forward Euler); `backend/tests/test_supply.py` runs it and
+compares. The power-on trace, its scenarios and the load sweep do not read
+`supply.py`: `tests/golden_before_supply.json` holds their digests from
+before it existed and a test checks none moved.
+
+Read on 2026-12-18 for this:
+
+- ServnetUK's summary of Dell's technical guide (1,000 W a GPU; five coolant
+  loops on the sled, four through GPU plates): https://www.servnetuk.com/datasheet/dell-poweredge-xe9685l
+- NVIDIA, `nvidia-smi` manual (T.Limit is a margin, not a temperature, and at
+  zero "the GPU may optimize its clock"): https://docs.nvidia.com/deploy/nvidia-smi
+- NVIDIA, NVSentinel thermal-margin runbook (the slowdown threshold is a
+  per-SKU offset read from the GPU): https://docs.nvidia.com/nvsentinel/runbooks/gpu-thermal-margin.md
+- NVIDIA, liquid-cooling blog (Rubin-generation coolant "up to 45 degrees
+  Celsius"; another generation): https://blogs.nvidia.com/blog/liquid-cooling-ai-factories/
+- Dell, PowerRack blog (CDU "facility water inlet temperatures up to 40
+  degrees Celsius"; another rack): https://www.dell.com/en-us/blog/dell-powerrack-transforms-ai-infrastructure-with-scalable-compute-networking-storage/
+
+Dell's XE9685L spec sheet answered 403 and was not read. No B200 throttle
+temperature, leakage figure, cold-plate resistance, coolant flow or supply
+temperature class for this server was found.

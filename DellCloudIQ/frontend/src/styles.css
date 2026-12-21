@@ -796,3 +796,21 @@ select:hover {
     flex-wrap: nowrap;
   }
 }
+
+/* DCI-350: the backlog crossing the link at backfill, one notch after another.
+   Under reduced motion there is no animation and the step shows the end state. */
+@media (prefers-reduced-motion: no-preference) {
+  .backlog-arrived {
+    animation: backlog-arrive 0.45s ease-out both;
+  }
+}
+@keyframes backlog-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

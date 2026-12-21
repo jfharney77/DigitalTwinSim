@@ -620,3 +620,21 @@ select:hover {
 .wv-table tr.wv-shown { font-weight: 700; }
 .app.dell .wv-table { color: var(--dell-text); }
 .app.dell .wv-explain { color: var(--dell-text); font-size: 13px; }
+
+/* The cutover strip (CutoverPanel, DCI-329). Tokens only. */
+.co-figures { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 10px 0 14px; }
+.co-figures dt { font-size: 13px; color: var(--dell-muted); }
+.co-figures dd { margin: 0; font-size: 22px; font-weight: 500; color: var(--dell-text); }
+.co-figures dd.mini { font-size: 12px; font-weight: 400; color: var(--dell-muted); }
+.co-svg { width: 100%; height: auto; display: block; margin: 6px 0; }
+.co-band { fill: var(--dell-surface); }
+.co-band-0 { fill: var(--dell-border); opacity: 0.35; }
+.co-wave { fill: var(--dell-text); font-size: 12px; font-weight: 600; }
+.co-lane, .co-axis { fill: var(--dell-muted); font-size: 11px; }
+.co-block rect { fill: var(--dell-surface); stroke: var(--dell-muted); stroke-width: 1; }
+.co-block text { fill: var(--dell-text); font-size: 11px; font-weight: 600; pointer-events: none;
+  paint-order: stroke; stroke: var(--dell-surface); stroke-width: 5px; }
+.co-block rect.co-hatch { fill: url(#co-hatch); stroke: var(--dell-text); stroke-width: 1.5; }
+.co-hatch-line { stroke: var(--dell-muted); stroke-width: 1; opacity: 0.55; }
+.co-block.co-hot rect { stroke: var(--dell-blue); stroke-width: 2.5; }
+.co-table td, .co-table th { text-align: right; }

@@ -17,7 +17,10 @@
         ".flowpath-layer",
         ".tw-turbo svg",
         ".energy-panel svg.energy-curves",
-        ".energy-panel .energy-kwh"
+        ".energy-panel .energy-kwh",
+        ".spike-panel svg.trip-chart",
+        ".spike-panel .spike-table",
+        ".trip-cross"
       ],
       "text": [
         "Telemetry",
@@ -28,12 +31,33 @@
         "How long the processor's 250 W lasts",
         "What spare headroom costs",
         "(smallest that fits)",
-        "if left idle all year"
+        "if left idle all year",
+        "Spikes and the trip curve",
+        "1.64×",
+        "7.73×",
+        "shown below",
+        "Loosest protection that rides through Intel's test"
       ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
         "times": 3
+      }
+    },
+    {
+      "hash": "",
+      "name": "trip-curve-other-build",
+      "svg": true,
+      "visible": [
+        ".spike-panel svg.trip-chart"
+      ],
+      "text": [
+        "Spikes and the trip curve"
+      ],
+      "play": {
+        "click": ".spike-table button:text-is('Show')",
+        "watch": ".spike-figure figcaption",
+        "times": 1
       }
     },
     {

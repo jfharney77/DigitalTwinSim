@@ -41,7 +41,7 @@ fan duty.
 
 from __future__ import annotations
 
-from math import exp
+from math import exp, log
 
 from .anatomy import ANATOMY
 from .leveling import L
@@ -340,20 +340,45 @@ def rate_roof() -> RateRoof:
     )
 
 
-def steady_temp(module_watts: float, r_th: float = R_TH_FAN_C_PER_W) -> float:
+def steady_temp(module_watts: float, r_th: float = R_TH_FAN_C_PER_W,
+                ambient_c: float = AMBIENT_C) -> float:
     """The junction temperature a constant load settles at."""
-    return AMBIENT_C + r_th * module_watts
+    return ambient_c + r_th * module_watts
 
 
 def next_temp(previous: float, module_watts: float, minutes: float,
-              r_th: float = R_TH_FAN_C_PER_W) -> float:
+              r_th: float = R_TH_FAN_C_PER_W, ambient_c: float = AMBIENT_C) -> float:
     """First-order approach to the steady temperature over ``minutes``."""
-    target = steady_temp(module_watts, r_th)
+    target = steady_temp(module_watts, r_th, ambient_c)
     return target + (previous - target) * exp(-minutes / TAU_MINUTES)
 
 
 def is_throttled(temp_c: float) -> bool:
     return temp_c >= THROTTLE_TRIP_C
+
+
+def minutes_to_trip(start_c: float, module_watts: float, r_th: float,
+                    ambient_c: float = AMBIENT_C) -> float | None:
+    """Minutes for a constant load to carry the junction from ``start_c``
+    to the trip point, by the same first-order curve as :func:`next_temp`.
+    Zero if it starts there; ``None`` if the load settles below the trip."""
+    target = steady_temp(module_watts, r_th, ambient_c)
+    if start_c >= THROTTLE_TRIP_C:
+        return 0.0
+    if target <= THROTTLE_TRIP_C:
+        return None
+    return TAU_MINUTES * log((target - start_c) / (target - THROTTLE_TRIP_C))
+
+
+def hold_watts(r_th: float, ambient_c: float = AMBIENT_C) -> float:
+    """The module watts that settle exactly at the trip point: what a
+    heatsink of this resistance can carry in this room."""
+    return (THROTTLE_TRIP_C - ambient_c) / r_th
+
+
+def max_ambient_c(module_watts: float, r_th: float = R_TH_FAN_C_PER_W) -> float:
+    """The warmest room in which a constant load settles at the trip."""
+    return THROTTLE_TRIP_C - r_th * module_watts
 
 
 # ---- The session ----------------------------------------------------------

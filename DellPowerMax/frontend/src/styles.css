@@ -752,3 +752,90 @@ select:hover {
 .metro-service-stopped { color: var(--dell-error); font-weight: 600; }
 .metro-chosen { outline: 2px solid var(--dell-blue); outline-offset: -2px; }
 .metro-outcomes, .metro-counterfactual { width: 100%; }
+
+/* --- The pair, drawn over the floorplan (DCI-384). Diagram colours only:
+   the map is dark in both page themes. Nothing here moves. --- */
+.pm-pair {
+  pointer-events: none;
+}
+.pm-seam {
+  stroke: var(--txt-dim);
+  stroke-width: 0.22;
+  stroke-dasharray: 0.9 0.7;
+}
+.pm-tick {
+  fill: var(--txt);
+  stroke: var(--die);
+  stroke-width: 0.12;
+}
+.pm-tick-alone {
+  fill: var(--die);
+  stroke: var(--core-hot);
+  stroke-width: 0.25;
+}
+.pm-vault-path line {
+  stroke: var(--txt);
+  stroke-width: 0.35;
+}
+.pm-vault-path.pm-dashed line {
+  stroke-dasharray: 0.9 0.6;
+}
+.pm-vault-path path {
+  fill: var(--txt);
+}
+.pm-mirror polyline {
+  fill: none;
+  stroke: var(--mem-active);
+  stroke-width: 0.3;
+}
+.pm-mirror circle {
+  fill: var(--mem-active);
+}
+.pm-pip {
+  fill: none;
+  stroke: var(--txt-dim);
+  stroke-width: 0.15;
+}
+.pm-pip.pm-lit {
+  fill: var(--txt);
+  stroke: var(--die);
+}
+.pm-drive-link {
+  stroke: var(--txt-dim);
+  stroke-width: 0.3;
+}
+.pm-drive-link.pm-lit {
+  stroke: var(--txt);
+}
+.pair-legend {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.pair-legend li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+.pair-legend svg {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 18px;
+  margin-top: 1px;
+  background: var(--die);
+  border-radius: 2px;
+}
+.pair-legend .pm-seam,
+.pair-legend .pm-tick,
+.pair-legend .pm-vault-path line,
+.pair-legend .pm-mirror polyline,
+.pair-legend .pm-drive-link {
+  stroke-width: 1;
+}
+.pair-legend .pm-seam,
+.pair-legend .pm-vault-path.pm-dashed line {
+  stroke-dasharray: 3 2;
+}

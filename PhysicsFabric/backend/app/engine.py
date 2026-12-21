@@ -24,7 +24,7 @@ import math
 
 from twinkit import linkphy
 
-from . import buffer, rocecc
+from . import buffer, polarization, rocecc
 from . import ecmp as ecmp_model
 from .constants import GRAY_LINK_LEAF, GRAY_LINK_SPINE
 from .constants import value as C
@@ -74,6 +74,9 @@ def switch_power_w(cfg: FabricConfig, spines_alive: int) -> tuple[float, float, 
         + cfg.leaves * spines_alive        # leaf uplinks
         + cfg.leaves * cfg.endpoints_per_leaf
     )
+    if cfg.lag_members > 1:
+        # DCI-393: a LAG is that many wires, each with an optic at both ends.
+        ports += 2 * spines_alive * cfg.leaves * (cfg.lag_members - 1)
     optic_w = C("optic_cpo_w") if cfg.cpo_optics else C("optic_pluggable_w")
     optics = ports * optic_w
     asic = switches * C("asic_base_w")
@@ -446,6 +449,8 @@ def ecmp_state(
         flows = cfg.endpoints_per_leaf * flows_per_endpoint(cfg, wl)
     s = max(1, spines_alive)
     groups = 2 * cfg.leaves
+    if cfg.lag_members > 1:
+        return lag_ecmp_state(cfg, s, adaptive, flows)
     static = ecmp_model.imbalance(flows, s, groups)
     imb = (
         min(static, ecmp_model.adaptive_imbalance(flows, s, int(C("adaptive_chunks"))))
@@ -462,6 +467,86 @@ def ecmp_state(
         imbalance=round(imb, 6),
         adaptive=adaptive,
         p_no_collision=float(f"{ecmp_model.p_no_collision(flows, s, groups):.4g}"),
+    )
+
+
+def lag_ecmp_state(cfg: FabricConfig, s: int, adaptive: bool, flows: int) -> EcmpState:
+    """DCI-393: every spine reached over a LAG of ``lag_members`` wires. A
+    group's links are single wires; the leaf's LAG hash decides how many of
+    them the L uplink groups can reach and the spine's how many the L
+    downlink groups can. Fair share and imbalance are over all S x m wires,
+    and since a wire carries uplink_gbps / m the imbalance feeds the same
+    utilisation formula a single link does."""
+    m = cfg.lag_members
+    wires = s * m
+    d_up = polarization.gcd_stage(s, m, cfg.lag_hash)
+    d_down = polarization.gcd_stage(s, m, cfg.spine_lag_hash)
+    n_up, n_down = wires // d_up, wires // d_down
+    fair = flows / wires
+    worst = polarization.expected_max(flows, n_up, n_down, cfg.leaves)
+    static = worst / fair - 1.0 if flows > 0 else 0.0
+    # Adaptive routing places chunks by measured load on every wire, so it
+    # does not see the hash at all: the DCI-048 bound over all S x m wires.
+    imb = (
+        min(static, ecmp_model.adaptive_imbalance(flows, wires, int(C("adaptive_chunks"))))
+        if adaptive else static
+    )
+    even = polarization.p_even(flows, wires, n_up, n_down, cfg.leaves)
+    # What carries traffic now. Adaptive routing reaches every wire whatever
+    # the hash is; ``polarization_gcd`` stays the hash's own figure.
+    up_hash = "other-polynomial" if adaptive else cfg.lag_hash
+    down_hash = "other-polynomial" if adaptive else cfg.spine_lag_hash
+    used_up = 1.0 if adaptive else 1.0 / d_up
+    used_down = 1.0 if adaptive else 1.0 / d_down
+    return EcmpState(
+        flows_per_group=flows,
+        groups=2 * cfg.leaves,
+        links_per_group=wires,
+        fair_flows=round(fair, 3),
+        worst_link_flows=round(worst, 3),
+        imbalance_static=round(static, 6),
+        imbalance=round(imb, 6),
+        adaptive=adaptive,
+        p_no_collision=float(f"{even:.4g}"),
+        lag_members=m,
+        lag_hash=cfg.lag_hash,
+        spine_lag_hash=cfg.spine_lag_hash,
+        polarization_gcd=d_up,
+        downlink_polarization_gcd=d_down,
+        wires_used_fraction=round(used_up, 6),
+        downlink_wires_used_fraction=round(used_down, 6),
+        effective_links_per_group=n_up,
+        downlink_effective_links_per_group=n_down,
+        approximate=(
+            polarization.is_approximate(s, m, cfg.lag_hash)
+            or polarization.is_approximate(s, m, cfg.spine_lag_hash)
+        ),
+        lit_members=[list(x) for x in polarization.lit_members(s, m, up_hash)],
+        downlink_lit_members=[
+            list(x) for x in polarization.lit_members(s, m, down_hash)],
+    )
+
+
+def lag_reach_note(cfg: FabricConfig, spines_alive: int) -> str:
+    """DCI-393: what the leaf's LAG hash reaches with this many spines up, for
+    the log. The count changes with the spine count because gcd(S, m) does."""
+    m = cfg.lag_members
+    wires = spines_alive * m
+    d = polarization.gcd_stage(spines_alive, m, cfg.lag_hash)
+    g = math.gcd(spines_alive, m)
+    if d > 1:
+        return (
+            f"{spines_alive} spines, {m} wires each: the LAG hash reaches "
+            f"{wires // d} of a leaf's {wires} wires, gcd({spines_alive}, {m}) = {g}"
+        )
+    if cfg.lag_hash in ("same", "affine-seed"):
+        return (
+            f"{spines_alive} spines, {m} wires each: gcd({spines_alive}, {m}) = {g}, "
+            f"so the LAG hash reaches all {wires} of a leaf's wires"
+        )
+    return (
+        f"{spines_alive} spines, {m} wires each: the LAG hash is independent "
+        f"of the spine choice and reaches all {wires} of a leaf's wires"
     )
 
 
@@ -546,11 +631,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         t=t, severity="warning",
                         message="Spine lost — flows rerouted over survivors",
                     ))
+                    if cfg.lag_members > 1 and p != "e3200":
+                        log.append(LogEntry(
+                            t=t, severity="info", message=lag_reach_note(cfg, spines_alive)))
             elif ev.action == "restore-spine":
                 if spines_alive < cfg.spines:
                     spines_alive += 1
                     log.append(LogEntry(t=t, severity="info",
                                         message="Spine restored"))
+                    if cfg.lag_members > 1 and p != "e3200":
+                        log.append(LogEntry(
+                            t=t, severity="info", message=lag_reach_note(cfg, spines_alive)))
             elif ev.action == "kill-uplink":
                 dead_uplinks = min(dead_uplinks + 1, 1)
                 uplink_dead_until = t + C("stp_failover_s")
@@ -846,6 +937,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                             min(wl_pct, ml_pct * 2), 1
                         )
         else:
+            # DCI-393: with a polarized LAG a drawn link is its lit wires,
+            # which carry d times the mean over all the wires bought.
+            lit_scale = 1.0
+            if ecmp_now is not None and ecmp_now.wires_used_fraction is not None:
+                lit_scale = 1.0 / ecmp_now.wires_used_fraction
             for l_i in range(cfg.leaves):
                 for s_i in range(cfg.spines):
                     if s_i >= spines_alive:
@@ -864,6 +960,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                                 leaf_up[l_i] / max(spines_alive, 1)
                                 * link_demand_scale / cfg.uplink_gbps))
                             high = min(200.0, low * (1.0 + imb))
+                        if lit_scale != 1.0:
+                            low = min(200.0, low * lit_scale)
+                            high = max(high, low)
                         load = low + (high - low) * w * 0.6
                         if drain_now and l_i == GRAY_LINK_LEAF:
                             # Spread evenly: each survivor carries S/(S - 1)

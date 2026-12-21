@@ -86,7 +86,27 @@ export type LightPhase =
   | "movefibre"
   | "loopback"
   | "moduleswap"
-  | "verdict";
+  | "verdict"
+  | "fulltraffic"
+  | "trafficstop"
+  | "coldsoak"
+  | "burst"
+  | "hotsoak"
+  | "ringledger";
+
+// DCI-238: one build's 576 rings at one moment. The model's numbers.
+export interface RingSide {
+  asicWatts: number;
+  kelvin: number;
+  rampKPerS: number;
+  lagK: number;
+  heaterWatts: number;
+  lanesOutOfRange: number;
+  lanesFaded: number;
+  lanesFlipped: number;
+  worstPenaltyDb: number | null;
+  ringLockMarginK: number;
+}
 
 export interface LightState {
   step: number;
@@ -121,6 +141,8 @@ export interface LightState {
   crossedPorts: number[];
   // DCI-130: the resiliency model's result; null off its own step.
   resiliency: Resiliency | null;
+  // DCI-238: only the thermal scenario's steps carry this.
+  thermal?: { liquid: RingSide; air: RingSide };
 }
 
 export interface Arithmetic {
@@ -314,4 +336,89 @@ export interface DiagnosisResponse {
   }[];
   notes: string[];
   sources: SourceLink[];
+}
+
+// DCI-238: GET /api/ring-lock (backend/app/ringlock.py).
+export interface MechanismBar {
+  id: string;
+  label: string;
+  unit: string;
+  limit: number;
+  limitLabel: string;
+  liquid: number;
+  air: number;
+  liquidShare: number;
+  airShare: number;
+  basis: string;
+}
+
+export interface RingCase {
+  id: string;
+  label: string;
+  note: string;
+  linewidthPm: number;
+  biasPm: number;
+  flipK: number;
+  flipKUnheated: number;
+  reachK: number;
+  stiffness: number;
+  redSideLimitMw: number;
+  airOutOfRange: number;
+  airFaded: number;
+  airFlipped: number;
+  mechanisms: MechanismBar[];
+  curve: { kelvin: number; heated: number | null; unheated: number | null }[];
+}
+
+export interface RingLockResponse {
+  title: string;
+  summary: string;
+  verdict: string;
+  basis: string;
+  lanes: number;
+  budgetWatts: number;
+  liquidBandK: number;
+  airBandK: number;
+  liquidSinkAtReach: number;
+  airSinkAtReach: number;
+  worstRampKPerS: number;
+  cases: RingCase[];
+  powerRows: {
+    busMw: number;
+    flipK: number;
+    toleranceCoolingK: number;
+    toleranceWarmingK: number;
+    airOutOfRange: number;
+    airFaded: number;
+    airFlipped: number;
+  }[];
+  sweep: {
+    q: number;
+    driftPmPerK: number;
+    flipKUnheated: number;
+    reachK: number;
+    loopHzNeeded: number;
+    wattsShare: number;
+    liquidReachShare: number;
+    airReachShare: number;
+  }[];
+  heaterRows: {
+    label: string;
+    mwPerRing: number;
+    wattsAllRings: number;
+    budgetShare: number;
+    withinRange: boolean;
+  }[];
+  assumptions: string[];
+  constants: {
+    label: string;
+    unit: string;
+    value: number;
+    low: number;
+    high: number;
+    estimated: boolean;
+    source: string;
+    url: string;
+  }[];
+  sources: { label: string; url: string; settles: string }[];
 }

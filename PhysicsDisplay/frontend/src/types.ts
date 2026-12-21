@@ -1,10 +1,12 @@
 // Wire types for the display physics simulator. These mirror the pydantic
 // models in backend/app/models.py (snake_case → camelCase).
 
-export type PanelModel = "edge-27" | "miniled-32" | "ipsblack-40" | "ipsblack-27als";
+export type PanelModel =
+  | "edge-27" | "miniled-32" | "ipsblack-40" | "ipsblack-27als" | "ipsblack-27qhd"
+  | "va-34c";
 export type ContentProfile = "dark" | "mixed" | "bright" | "hdr";
 export type AlsRange = "low" | "mid" | "high";
-export type DownstreamPort = "tb4" | "usbc1" | "usbc2";
+export type DownstreamPort = "tb4" | "usbc1" | "usbc2" | "usba-bc" | "usba";
 
 export interface DisplayConfig {
   model: PanelModel;
@@ -17,6 +19,8 @@ export interface DisplayConfig {
   ambientLux?: number | null;
   autoBrightness?: boolean | null;
   alsRange?: AlsRange | null;
+  // DCI-312: eye to screen centre, cm. Absent, no viewing fields are served.
+  seatCm?: number | null;
 }
 
 export interface Lifecycle {
@@ -35,7 +39,8 @@ export type EventAction =
   | "standby"
   | "wake"
   | "set-ambient"
-  | "set-auto-brightness";
+  | "set-auto-brightness"
+  | "set-seat";
 
 export interface SimEvent {
   atS: number;
@@ -81,6 +86,98 @@ export interface SimState {
   // TI-032: only when HDR is held below the class's peak.
   peakNits?: number;
   limited?: boolean;
+  // DCI-397: only on a class with a listed native contrast. Luminances in
+  // nits; contrasts are N in "N:1". Low and High are the reflectance band.
+  whiteNits?: number;
+  reflectedNits?: number;
+  blackNits?: number;
+  contrastSeen?: number;
+  contrastSeenLow?: number;
+  contrastSeenHigh?: number;
+  contrastOrdinaryIps?: number;
+  // DCI-312: only when the scenario names a seat, on the curved VA class.
+  // Angles are degrees off the normal at the left or right edge (exact);
+  // contrasts are dark-room estimates; shares are 0 to 1 of the width.
+  seatCm?: number;
+  edgeAngleDeg?: number;
+  edgeContrast?: number;
+  shareAbove1500?: number;
+  flatEdgeAngleDeg?: number;
+  flatEdgeContrast?: number;
+  flatShareAbove1500?: number;
+}
+
+// DCI-312: GET /api/viewing.
+export interface ViewingRow {
+  seatCm: number;
+  flatAngleDeg: number;
+  curvedAngleDeg: number;
+  verticalAngleDeg: number;
+  flatContrast: number;
+  curvedContrast: number;
+  otherFlatContrast: number;
+  otherCurvedContrast: number;
+  flatShare: number;
+  curvedShare: number;
+}
+
+export interface ViewingProfile {
+  seatCm: number;
+  curved: number[];
+  flat: number[];
+}
+
+export interface ViewingResponse {
+  estimated: boolean;
+  equation: string;
+  note: string;
+  model: PanelModel;
+  product: string;
+  widthMm: number;
+  heightMm: number;
+  radiusMm: number;
+  halfAngleDeg: number;
+  sagittaMm: number;
+  nativeContrast: number;
+  phiHalfDeg: number;
+  otherContrast: number;
+  otherPhiHalfDeg: number;
+  threshold: number;
+  columns: number;
+  table: ViewingRow[];
+  profiles: ViewingProfile[];
+}
+
+// DCI-397: GET /api/contrast.
+export interface ContrastRow {
+  lux: number;
+  reflectedNits: number;
+  blackNits: number;
+  contrast: number;
+  ordinary: number;
+  advantage: number;
+  contrastLowReflectance: number;
+  contrastHighReflectance: number;
+}
+
+export interface ContrastResponse {
+  estimated: boolean;
+  equation: string;
+  note: string;
+  reflectance: number;
+  reflectanceLow: number;
+  reflectanceHigh: number;
+  ordinaryContrast: number;
+  classes: {
+    model: PanelModel;
+    whiteNits: number;
+    nativeContrast: number;
+    halfAdvantageLux: number;
+    halfAdvantageLuxLowReflectance: number;
+    halfAdvantageLuxHighReflectance: number;
+    table: ContrastRow[];
+    curve: ContrastRow[];
+  }[];
 }
 
 // TI-032: GET /api/hdr-window.

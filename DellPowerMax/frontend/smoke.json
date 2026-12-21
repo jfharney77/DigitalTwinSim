@@ -101,6 +101,64 @@
       }
     },
     {
+      "hash": "#step=4",
+      "name": "pair-vault",
+      "svg": true,
+      "visible": [
+        ".pm-pair .pm-vault-path.pm-dashed",
+        ".pm-pair .pm-tick[data-tick='vault-a']",
+        ".pm-pair .pm-tick[data-tick='cache-b']",
+        ".pm-pair g[data-symmetric='13'][data-powered='13']",
+        ".pm-pair[role='img'][aria-label*='13 of 13 powered steps']",
+        ".pair-legend"
+      ],
+      "text": [
+        "13 of 13",
+        "the vault is checked and nothing is restored from it"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "pair-drives",
+      "svg": true,
+      "visible": [
+        ".pm-pair .pm-pip.pm-lit",
+        ".pm-pair .pm-tick[data-tick='fabric-a']"
+      ],
+      "text": [
+        "9 / 14",
+        "48 drives in this configuration"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=10",
+      "name": "pair-mirror",
+      "svg": true,
+      "visible": [
+        ".pm-pair .pm-mirror polyline",
+        ".pm-pair .pm-mirror[data-via='fabric-a fabric-bus fabric-b']"
+      ],
+      "text": [
+        "11 / 14",
+        "mirrored to the partner node"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=battery-aging",
       "name": "battery-aging",
       "svg": true,

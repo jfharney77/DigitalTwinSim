@@ -177,7 +177,13 @@ def test_a_reader_counts_once_per_question_with_the_earlier_answer():
     the hosted site: one answer, the earlier one, under the directory name."""
     port_map = call("portMapFrom", json.loads((ROOT / "components.json").read_text()))
     assert port_map["localhost:5175"] == "DellPowerStore"
-    assert "localhost:5178" not in port_map, "a shared port must not be given a name"
+    # No two components share a port since the E3200 left 5178 (DCI-310)...
+    assert port_map["localhost:5178"] == "DellPowerMax"
+    # ...and a port that two do share must still not be given a name.
+    shared = call("portMapFrom", {"components": [
+        {"directory": "A", "frontendPort": 5999}, {"directory": "B", "frontendPort": 5999},
+        {"directory": "C", "frontendPort": 5998}]})
+    assert shared == {"localhost:5998": "C"}, "a shared port must not be given a name"
     reader = [entry(0, 1, at="2026-12-01", twin="localhost:5175"), entry(0, 0, at="2026-12-05")]
     result = call("analyse", [reader], {"portMap": port_map})
     (q,) = result["questions"]

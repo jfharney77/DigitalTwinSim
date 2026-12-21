@@ -10,6 +10,10 @@ from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, INDEX_INTRO, INDEX_INTRO_TITLE
+from .cadence import SCENARIO as CADENCE_SCENARIO
+from .cadence import SCENARIO_ID as CADENCE_ID
+from .cadence import plan as cadence_plan
+from .cadence import simulate_bulk_acl
 from .catalog import CATALOG
 from .engine import LEDGER, QUESTION, SCHEDULE, simulate
 from .indexhost import (
@@ -21,6 +25,9 @@ from .indexhost import (
 )
 from .leveling import leveled, leveled_all
 from .models import (
+    CadenceInputs,
+    CadencePlan,
+    CadenceResponse,
     CatalogCategory,
     IndexAnatomy,
     IndexResponse,
@@ -79,14 +86,32 @@ def recovery_response(scenario: str) -> RecoveryResponse:
     )
 
 
-@app.get("/api/index", response_model=IndexResponse | RecoveryResponse)
+def cadence_response() -> CadenceResponse:
+    """The bulk permission change (``app/cadence.py``, DCI-328)."""
+    return CadenceResponse(
+        trace=simulate_bulk_acl(),
+        clusters=LEDGER,
+        question=QUESTION,
+        schedule=SCHEDULE,
+        intro_title=INDEX_INTRO_TITLE,
+        intro=INDEX_INTRO,
+        scenario=CADENCE_SCENARIO,
+        cadence=cadence_plan(),
+    )
+
+
+@app.get(
+    "/api/index", response_model=IndexResponse | RecoveryResponse | CadenceResponse
+)
 def get_index(
     level: int = Level, scenario: str = DEFAULT_ID
-) -> IndexResponse | RecoveryResponse:
+) -> IndexResponse | RecoveryResponse | CadenceResponse:
     if scenario == DEFAULT_ID:
         return leveled(index_response(), level)
     if scenario in SCENARIO_MODE:
         return leveled(recovery_response(scenario), level)
+    if scenario == CADENCE_ID:
+        return leveled(cadence_response(), level)
     raise HTTPException(
         status_code=404,
         detail=f"unknown scenario {scenario!r}; see /api/scenarios",
@@ -95,7 +120,7 @@ def get_index(
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
-    return leveled_all(SCENARIOS, level)
+    return leveled_all([*SCENARIOS, CADENCE_SCENARIO], level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])
@@ -135,6 +160,24 @@ def get_sizing(
 @app.post("/api/sizing", response_model=SizingPlan)
 def post_sizing(inputs: SizingInputs, level: int = Level) -> SizingPlan:
     return leveled(plan(inputs), level)
+
+
+@app.get("/api/cadence", response_model=CadencePlan)
+def get_cadence(
+    period: float = Query(30, ge=5, le=1_440),
+    beta: float = Query(0.10, ge=0.01, le=0.60),
+    w: float = Query(150, ge=1, le=2_000),
+    level: int = Level,
+) -> CadencePlan:
+    """The export-cadence planner (``app/cadence.py``). Estimates."""
+    return leveled(cadence_plan(CadenceInputs(period=period, beta=beta, w=w)), level)
+
+
+# By body too, so the hosted site can answer any slider position in the
+# browser (see the note on POST /api/sizing).
+@app.post("/api/cadence", response_model=CadencePlan)
+def post_cadence(inputs: CadenceInputs, level: int = Level) -> CadencePlan:
+    return leveled(cadence_plan(inputs), level)
 
 
 @app.get("/api/tour", response_model=TourResponse)

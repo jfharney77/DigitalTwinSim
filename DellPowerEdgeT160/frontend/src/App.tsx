@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   fetchAnatomy,
   fetchCut,
+  fetchLossCurve,
+  fetchOdds,
   fetchOffice,
   fetchScenarios,
   fetchTour,
@@ -12,6 +14,8 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { TowerView } from "./components/TowerView";
 import { DowntimeBand } from "./components/DowntimeBand";
+import { LossCurve } from "./components/LossCurve";
+import { OddsPanel } from "./components/OddsPanel";
 import { duration } from "./components/PowerCut";
 import { hoursPerCell } from "./exposedGlyphs";
 import { DayControls } from "./components/DayControls";
@@ -38,6 +42,7 @@ import type {
   Restart,
 } from "./types";
 import { DEFAULT_CUT } from "./types";
+import type { LossCurveResponse, OddsResponse } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 function day(state: OfficeState): string {
@@ -158,6 +163,9 @@ export function App() {
     constants: Constant[];
   } | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
+  // DCI-368 and DCI-369: the odds and the fitted loss curve, beside the year.
+  const [odds, setOdds] = useState<OddsResponse | null>(null);
+  const [loss, setLoss] = useState<LossCurveResponse | null>(null);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -232,6 +240,22 @@ export function App() {
     fetchScenarios()
       .then(setScenarios)
       .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // The two panels under the builds and supplies tables. Their prose is
+  // leveled; their numbers are the same at every level.
+  useEffect(() => {
+    let stale = false;
+    Promise.all([fetchOdds(), fetchLossCurve()])
+      .then(([o, l]) => {
+        if (stale) return;
+        setOdds(o);
+        setLoss(l);
+      })
+      .catch((e) => !stale && setError(String(e)));
+    return () => {
+      stale = true;
+    };
   }, [level]);
 
   const pickCut = (next: CutChoice | null) => {
@@ -583,6 +607,7 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                {odds && <OddsPanel odds={odds} />}
                 <h3>The two supplies, at the loads this server runs at</h3>
                 <p className="mini">
                   The efficiency targets are Dell&apos;s, at 115 V AC, and its
@@ -590,7 +615,9 @@ export function App() {
                   twin&apos;s arithmetic on them for an illustrative idle and
                   office-hours load. Where a load is below 20% of the rating
                   the 20% target is held and the result is marked as a best
-                  case.
+                  case. The last kWh column uses the fitted loss curve
+                  described under this table instead, which is this
+                  twin&apos;s estimate.
                 </p>
                 <table>
                   <thead>
@@ -600,6 +627,7 @@ export function App() {
                       <th>Idle</th>
                       <th>Office hours</th>
                       <th>kWh in the year</th>
+                      <th>kWh on the fitted curve</th>
                       <th>Max heat, max current</th>
                     </tr>
                   </thead>
@@ -625,6 +653,10 @@ export function App() {
                           {r.yearKwh}
                           {r.yearKwhIsBestCase ? ", a best case" : ""}
                         </td>
+                        <td data-fitted-kwh={r.id}>
+                          {loss?.supplies.find((x) => x.id === r.id)?.yearKwhFitted ?? ""}
+                          {r.yearKwhIsBestCase ? ", an estimate" : ", unchanged"}
+                        </td>
                         <td>
                           {r.heatBtuPerHour} BTU/hr, {r.maxAmpsLowLine} A at
                           100-120 V
@@ -633,6 +665,7 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                {loss && <LossCurve loss={loss} />}
                 <h3>The same closet, by the ambient class ordered</h3>
                 <p className="mini">
                   The ranges and restrictions are Dell&apos;s, at or below

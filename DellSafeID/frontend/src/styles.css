@@ -680,3 +680,47 @@ select:hover {
 .retire-step p {
   margin: 4px 0 0;
 }
+
+/* --- Fingers and tries (DCI-290) --- */
+.policy-card svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  margin: 4px 0 10px;
+}
+.policy-read {
+  font-size: 14px;
+}
+.policy-bar {
+  fill: var(--dell-blue);
+  opacity: 0.3;
+}
+.policy-axis {
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.policy-tick {
+  fill: var(--dell-muted);
+  font-size: 10px;
+}
+.policy-label {
+  fill: var(--dell-text);
+  font-size: 12px;
+}
+.policy-mark {
+  stroke: var(--dell-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.policy-mark.policy-stranger {
+  stroke: var(--dell-blue);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.app.dell .policy-table td:last-child,
+.app.dell .policy-table th:last-child {
+  white-space: normal;
+}
+.app.dell .policy-fleet {
+  margin-top: 16px;
+}

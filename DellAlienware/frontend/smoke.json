@@ -9,12 +9,37 @@
         ".pp-desc",
         ".tw-traceviz",
         ".tw-ledgerflow",
-        ".tw-ch-plot"
+        ".tw-ch-plot",
+        ".pp-gauge"
       ],
       "text": [
         "Telemetry",
         "Summary",
         "Scenario"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#profile=aurora-16",
+      "name": "aurora-brick-coverage",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".brick-coverage",
+        ".brick-coverage table >> nth=1"
+      ],
+      "text": [
+        "Which adapter covers the game",
+        "130 W barrel",
+        "180 W barrel",
+        "5 W from the battery",
+        "covered, 48 W spare",
+        "If the graphics chip drew",
+        "the twin's estimate"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -124,7 +149,7 @@
         "13 / 20",
         "Plugged in, not charging",
         "battery over its charge temperature",
-        "46.5 °C"
+        "46.5 \u00b0C"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -186,6 +211,30 @@
       "play": {
         "click": ".lab-run",
         "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=hybrid-endurance&step=18",
+      "name": "scenario-hybrid-endurance",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pp-desc",
+        ".pp-gauge",
+        ".pp-elapsed",
+        ".pp-countdown"
+      ],
+      "text": [
+        "19 / 20",
+        "Pack reaches 20% after 133 minutes",
+        "+27.2 W from the pack",
+        "hybrid power lasted",
+        "estimates, not Dell figures"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
         "times": 1
       }
     }

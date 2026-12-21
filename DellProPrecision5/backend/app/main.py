@@ -16,10 +16,12 @@ from .catalog import CATALOG
 from .engine import LEDGER, SOLDERED_LEDGER, simulate
 from .fit import CARD_SIZES_GB, DEFAULT_CARD_GB, fit_table
 from .leveling import leveled, leveled_all
+from .memspeed import SSD_FAULT_GB_S, memspeed
 from .models import (
     CatalogCategory,
     FitResponse,
     LaptopAnatomy,
+    MemSpeedResponse,
     UpgradeResponse,
     UseCase,
 )
@@ -69,6 +71,18 @@ def get_fit(
     if gpu_gb not in CARD_SIZES_GB:
         raise HTTPException(422, f"gpu_gb must be one of {list(CARD_SIZES_GB)}")
     return leveled(fit_table(memory_gb, model_gb, gpu_gb), level)
+
+
+@app.get("/api/memspeed", response_model=MemSpeedResponse)
+def get_memspeed(
+    ssd_gb_s: float = Query(
+        SSD_FAULT_GB_S, gt=0, le=20, description="Page-fault read rate, GB/s (an estimate)."
+    ),
+    level: int = Level,
+) -> MemSpeedResponse:
+    """What 8533 MT/s costs against soldered memory, and what paging costs
+    (DCI-330). The upgrade trace is unchanged."""
+    return leveled(memspeed(ssd_gb_s), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

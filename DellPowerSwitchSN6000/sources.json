@@ -1,5 +1,20 @@
 [
  {
+  "url": "https://arxiv.org/abs/1806.08159",
+  "label": "Mittal et al. — Revisiting Network Support for RDMA (IRN, SIGCOMM 2018)",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "go-back-N: the receiver discards out-of-order packets and NACKs; the sender resends everything after the last acknowledged packet",
+   "selective retransmission keeps out-of-order packets and tracks them in a bitmap",
+   "in-flight packets bounded by the bandwidth-delay product (BDP-FC)"
+  ],
+  "citedIn": [
+   "backend/app/reorder.py"
+  ]
+ },
+ {
   "url": "https://arxiv.org/abs/2605.03702",
   "label": "Krebs, Amir, Landau Feibish, Silberstein — SprayCheck: finding gray failures in adaptive routing networks (arXiv 2605.03702)",
   "publisher": "arxiv.org",
@@ -67,13 +82,18 @@
  },
  {
   "url": "https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-514/Layer-3/Routing/Equal-Cost-Multipath-Load-Sharing/",
-  "label": "NVIDIA Cumulus Linux — Equal cost multipath and adaptive routing (paths chosen by queue occupancy and port utilization)",
+  "label": "NVIDIA Cumulus Linux 5.14 — Equal cost multipath and adaptive routing (paths chosen by queue occupancy and port utilization)",
   "publisher": "docs.nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "adaptive routing forwards packets to the less loaded path on a per packet basis",
+   "path chosen from queue occupancy and port utilization",
+   "the page says the Spectrum-4 switch does not support adaptive routing on 800G links"
+  ],
   "citedIn": [
-   "backend/app/scenarios.py"
+   "backend/app/scenarios.py",
+   "backend/app/reorder.py"
   ]
  },
  {
@@ -88,6 +108,45 @@
   ],
   "citedIn": [
    "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Ethernet_flow_control",
+  "label": "Wikipedia — Ethernet flow control",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "pause time is a 16-bit value, 0 to 65535, in quanta of 512 bit times"
+  ],
+  "citedIn": [
+   "backend/app/reorder.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/M/D/1_queue",
+  "label": "Wikipedia — M/D/1 queue",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "mean wait in queue rho / (2 mu (1 - rho))"
+  ],
+  "citedIn": [
+   "backend/app/reorder.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Pollaczek%E2%80%93Khinchine_formula",
+  "label": "Wikipedia — Pollaczek–Khinchine formula",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "waiting-time transform (1 - rho) s / (s - lambda (1 - g(s)))"
+  ],
+  "citedIn": [
+   "backend/app/reorder.py"
   ]
  },
  {

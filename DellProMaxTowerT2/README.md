@@ -109,6 +109,32 @@ test report for a Dell 500 W Platinum unit (H500ES240-00, 87.09% at 5% load,
 bounds the estimate and does not replace it. No tariff is assumed. The trace is
 unchanged.
 
+**Spikes and the trip curve** (DCI-273): a panel under the processor's two
+minutes, served by `GET /api/spikes` (`app/spikes.py`; derivation, tables and
+deviations in [`spec_spike_trip_curve.md`](spec_spike_trip_curve.md)). The fit
+test compares an average with a rating; this adds the time axis. The supply's
+over-power protection is modelled as a first-order filter with a trip point,
+1.2 times the rating through a 1 ms filter, **both estimates**, and for each of
+the five builds that fit the panel gives the largest multiple of the card's
+board power one spike may reach for 0.1, 1, 10 and 100 ms. The 500 W build
+(Core Ultra 9 285 + RTX PRO 4500) has the least room for a long surge, 1.64
+times, though the 360 W build runs closer to its rating on average; a 0.1 ms
+spike would need 7.73 times. Two published references are drawn beside it,
+both read from Intel's ATX Version 3 design guide, revision 2.1a: Table 3-3
+(what a supply must deliver and for how long, with a lower column for supplies
+of 450 W or less) and Table 3-1 (what PCI Express CEM 5.1 lets a card draw).
+A card using its whole allowance would trip the modelled protection on the
+500 W and 750 W builds at 1 ms and 10 ms. The same estimate would also shut a
+supply down during Intel's own test, so the panel shows a second estimated
+row, the loosest trip point that rides through that test (1.6 times above
+450 W, 1.35 at or below), under which no build trips. The two rows bracket
+the answer; Dell publishes neither the setting nor whether these supplies
+follow Intel's guide, and the panel says so. A sweep over nine settings, a
+spike-train check and a 12 V droop bound are below the chart.
+`tools/psu_trip_curve.py` is a second implementation that shares no code with
+the twin and steps the equations forward in time; `tests/test_spikes.py`
+compares the two. The trace, the matrix and the tour are unchanged.
+
 Tour: nine beats, 246 s, signature step `the-budget-holds` (pinned to the
 `peak` trace step; the script's figures are checked against the engine).
 
@@ -122,6 +148,10 @@ Tour: nine beats, 246 s, signature step `the-budget-holds` (pinned to the
 - Illustrative: per-step watts between those limits, the 90 W allowance for
   everything but the processor and card, the efficiency curve below 20% load
   (the programme certifies nothing there for Platinum), and all timings.
+- Estimates in the spike panel: the protection's trip point and time constant,
+  the first-order filter, and the 12 V capacitance other than the 3,300 µF
+  Intel's guide tests with. Published and read there: Intel's excursion table,
+  the PCI Express card allowance, the 12 V regulation band.
 - Unpublished, and said so in the copy: a Dell card-versus-supply table or a
   maximum graphics wattage per supply; how the 600 W card's 16-pin input is
   cabled from the 1,500 W supply's listed 6-pin and 8-pin connectors; the 750 W
@@ -130,7 +160,10 @@ Tour: nine beats, 246 s, signature step `the-budget-holds` (pinned to the
   supply can be retrofitted. `fit()` is therefore a necessary test (a sum of
   published maxima against a rating), not Dell's configurator.
 - Not modelled: per-rail current limits, connector counts as a fit rule,
-  transient spikes, standby power, dual-card and AMD Radeon Pro builds.
+  standby power, dual-card and AMD Radeon Pro builds. The power trace itself
+  holds every part at a flat figure; spikes are in the separate panel above,
+  on an estimated protection, and no card's spikes are measured. The supply's
+  fast cycle-by-cycle current limit is not modelled at all.
 - Left out because unconfirmed on Dell's own pages: GeForce RTX 5090 builds
   (reseller listings only).
 

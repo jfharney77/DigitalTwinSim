@@ -123,5 +123,48 @@
   "citedIn": [
    "backend/app/retire.py"
   ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/windows-hello-biometric-requirements",
+  "label": "Microsoft Learn: Windows Hello biometric requirements",
+  "publisher": "learn.microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "large area sensors FAR < 0.001 %",
+   "small area and swipe sensors FAR < 0.002 %",
+   "effective real-world FRR with antispoofing < 10 %"
+  ],
+  "citedIn": [
+   "backend/app/biometrics.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/faq",
+  "label": "Microsoft Learn: Windows Hello for Business FAQ",
+  "publisher": "learn.microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "biometric sign-in becomes temporarily unavailable after multiple unsuccessful attempts",
+   "the number of failed attempts allowed cannot be changed and is not stated",
+   "after three wrong PINs the prompt asks for a challenge phrase"
+  ],
+  "citedIn": [
+   "backend/app/biometrics.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows/security/hardware-security/tpm/tpm-fundamentals",
+  "label": "Microsoft Learn: TPM fundamentals",
+  "publisher": "learn.microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Windows configures TPM 2.0 to lock after 32 authorization failures and forget one every 10 minutes"
+  ],
+  "citedIn": [
+   "backend/app/biometrics.py"
+  ]
  }
 ]

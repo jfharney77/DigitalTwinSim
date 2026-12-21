@@ -1,0 +1,219 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "backup",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".clock-table",
+        ".processor-table",
+        ".measured-table",
+        ".tw-controls-bar",
+        ".build-controls",
+        ".backup-counters"
+      ],
+      "text": [
+        "Idle: twelve drives spinning, 140 TB stored",
+        "12.1 minutes",
+        "1.63 hours",
+        "6.87 days",
+        "disks, seeking",
+        "the arms are parked",
+        "This is the build the story plays.",
+        "256 IOPS on one thread"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=ingest",
+      "name": "phase-ingest",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".arm-pose"
+      ],
+      "text": [
+        "Ingest starts: 1.5 TB of new chunks arrive on 25 GbE",
+        "the arms sit together",
+        "6.91 of 8"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7-signature",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cpu-bound-now",
+        ".core-busy"
+      ],
+      "text": [
+        "Verify: 0.6 of 8 cores busy, the rest wait for the disks",
+        "the arms point every which way",
+        "0.6 of 8",
+        "3.51 days"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9-done",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Done: three clocks set by the disks, none by the processor",
+        "$3,393.59",
+        "6.95 days"
+      ]
+    },
+    {
+      "hash": "#scenario=as-tested-1gbe",
+      "name": "scenario-as-tested",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-basis",
+        ".clock-table"
+      ],
+      "text": [
+        "3.55 hours",
+        "2.36 hours",
+        "network link",
+        "limited by the system's 1GbE connection"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=default-read-thread&step=8",
+      "name": "scenario-default-read-thread",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Verify done: 140 TB in 13.33 days",
+        "is still running"
+      ]
+    },
+    {
+      "hash": "#scenario=one-mebibyte-strips&step=5",
+      "name": "scenario-wide-strips",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Restore done: 1 TB in 57.7 minutes",
+        "2.99 days"
+      ]
+    },
+    {
+      "hash": "#scenario=thirty-two-cores&step=7",
+      "name": "scenario-thirty-two-cores",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".core-mark"
+      ],
+      "text": [
+        "Verify: 0.6 of 32 cores busy, the rest wait for the disks",
+        "0.6 of 32"
+      ]
+    },
+    {
+      "hash": "#scenario=ten-gbe",
+      "name": "scenario-ten-gbe",
+      "svg": true,
+      "visible": [
+        ".clock-table"
+      ],
+      "text": [
+        "21.3 minutes",
+        "network link"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Technologies \u00b7 2U one-socket server",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "RAID controller and boot",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get",
+        "See it play"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A box of twelve drives"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-disks-set-the-clock",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The disks set the clock"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

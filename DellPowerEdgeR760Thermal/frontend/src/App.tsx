@@ -11,6 +11,7 @@ import {
 import { BuildPanel } from "./components/BuildPanel";
 import { CAP_DEFAULT_W, CAP_MAX_W, CAP_MIN_W, CAP_STEP_W, capAt } from "./powerCap";
 import { FanLoopPanel } from "./components/FanLoopPanel";
+import { RideThroughPanel } from "./components/RideThroughPanel";
 import { stillMovingText } from "./fanLoop";
 import { Instruments } from "./components/Instruments";
 import { airGrid, hottestText } from "./airField";
@@ -587,6 +588,27 @@ export function App() {
                 )}
                 {activeScenario.id === "fans-hunt" && (
                   <FanLoopPanel scenario={scenario} level={level} cursor={cursor} />
+                )}
+                {activeScenario.id === "cooling-stops" && (
+                  <RideThroughPanel
+                    scenario={scenario}
+                    level={level}
+                    cursor={cursor}
+                    playing={events.some((e) => e.action === "set-inlet")}
+                    onRoom={(room) => {
+                      // The played air belongs to the old settings.
+                      setEnvironment((env) => ({ ...env, room }));
+                      setEvents((evs) => evs.filter((e) => e.action !== "set-inlet"));
+                    }}
+                    onPlay={(inlet) => {
+                      setEvents((evs) => [
+                        ...evs.filter((e) => e.action !== "set-inlet"),
+                        ...(inlet ?? []),
+                      ]);
+                      setCursor(0);
+                      setRunning(true);
+                    }}
+                  />
                 )}
               </div>
             )}

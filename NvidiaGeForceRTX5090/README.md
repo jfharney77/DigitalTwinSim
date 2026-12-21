@@ -37,6 +37,32 @@ a current divider over even and uneven contacts: same total, same counter,
 two pins at 19.85 A. The longest stage of the trace is the hours at full
 power, because that is where this cost is paid.
 
+**Each pin's current, drawn (DCI-364).** Under the map on the trace page,
+`PinCurrentPanel` draws the `sharing` rows as six bars on a 20 A scale with a
+tick at the 9.2 A rating, a wire under each bar coloured by its heating, and
+the card's one reading beside them. A two-way toggle switches between even
+and uneven contacts: the bars move (7.82 A on each pin; 19.85 A on two and
+1.80 A on four) and the reading stays at 46.92 A. On the `full` and
+`sustained` steps the same marks appear on the map, a bar at each pin's foot
+and a wire down to the cable. Before any current flows the bars are empty and
+the panel says the sense pins set the limit first; on steps that carry less
+than full load the bars are outlines of the full-load figures.
+
+- Every amp value is the API's (`sharing[*].pinAmps`); `src/pinGlyphs.ts`
+  recomputes none. Its unit tests (`npm test`, Node's runner) read
+  `test/fixtures/sharing.json`, which `backend/tests/test_frontend_fixture.py`
+  keeps equal to `sharing_table()`.
+- Wire heat is the twin's arithmetic: each wire's current squared over the
+  even share's, assuming six equal wire resistances. A hot wire makes 6.44
+  times the even share's heat, a cold one 0.053 times, and the six together
+  2.18 times. The contacts themselves heat less when uneven (0.93 W against
+  2.20 W on the illustrative resistances), because the two that carry the
+  current are the good ones.
+- The resistances are illustrative, the panel says so, and for the uneven
+  case it also quotes the connector model's answer for the same contacts with
+  the wire in the path (10.7 A and 6.4 A).
+- The tour's map does not draw the marks, and no served answer changed.
+
 ## Run
 
 - `./scripts/start_all.sh` (backend :8094 background, frontend :5267

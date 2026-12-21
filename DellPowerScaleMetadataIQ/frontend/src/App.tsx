@@ -15,9 +15,11 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { IndexPathView } from "./components/IndexPathView";
+import { blindSummary } from "./blindWedges";
 import { IndexControls } from "./components/IndexControls";
 import { IndexCounters } from "./components/IndexCounters";
 import { HostRiskPanel } from "./components/HostRiskPanel";
+import { CadencePanel } from "./components/CadencePanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -27,6 +29,7 @@ import type {
   IndexAnatomy,
   ClusterLedger,
   IndexState,
+  CadencePlan,
   HostRisk,
   ScenarioInfo,
 } from "./types";
@@ -77,6 +80,9 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
   return null;
 }
 
+// The bulk permission change (DCI-328): the index is intact throughout.
+const BURST_SCENARIO = "bulk-acl";
+
 // #scenario=<id> picks an index-lost trace (DCI-245). An id the backend does
 // not know is answered with a 404, which the page shows.
 function scenarioFromHash(): string {
@@ -101,9 +107,11 @@ export function App() {
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [hostRisk, setHostRisk] = useState<HostRisk | null>(null);
+  const [cadence, setCadence] = useState<CadencePlan | null>(null);
   // The tour and the side-by-side view are about the main trace.
   const liveScenario = page === "index" ? scenario : DEFAULT_SCENARIO;
-  const lossRun = liveScenario !== DEFAULT_SCENARIO;
+  const burstRun = liveScenario === BURST_SCENARIO;
+  const lossRun = liveScenario !== DEFAULT_SCENARIO && !burstRun;
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
@@ -175,6 +183,7 @@ export function App() {
         if (stale) return;
         setError(null);
         setHostRisk(po.indexHost ?? null);
+        setCadence(po.cadence ?? null);
         setAnatomy(an);
         setTrace(po.trace);
         setViz(po.viz ?? null);
@@ -421,9 +430,17 @@ export function App() {
       {(page === "index" || page === "compare") && (
         <>
           <div className="an-hero">
-            <h2>{lossRun ? "What losing the index host costs" : intro?.title ?? ""}</h2>
+            <h2>
+              {burstRun
+                ? "One command, and a part of the index three hours old"
+                : lossRun
+                  ? "What losing the index host costs"
+                  : intro?.title ?? ""}
+            </h2>
             <p>
-              {lossRun
+              {burstRun
+                ? "The index is intact here. An administrator changes the permissions on every entry of one cluster, the next export has to send nearly the whole path, and the ticks that fire meanwhile find the job busy. Below the trace, a planner works out what the 30-minute schedule buys and what a different one would."
+                : lossRun
                 ? "The index answers questions without opening a directory on any cluster, but it lives on a host of its own. Here that host's disk fails. How long the directory walk is back depends on whether there was a backup or a second copy."
                 : intro?.body ?? ""}
             </p>
@@ -498,11 +515,30 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  // The wedges assume one age for all three clusters, which
+                  // the bulk permission change breaks; its table shows each.
+                  blind={state && !burstRun ? { clusters, trace, step: state } : undefined}
                 />
+              )}
+              {state && page !== "compare" && !burstRun && (
+                <p className="mini blind-note">
+                  {blindSummary(clusters, trace, state).join(" ")} The change
+                  rates and the export rate behind these are this twin's
+                  illustrative values, not Dell figures. One turn of the clock
+                  on the index is an hour.
+                </p>
               )}
               {state && (
                 <div className="poweron-desc">
                   <strong>{state.label}.</strong> {state.description}
+                  {(state.phase === "drift" || state.phase === "steady") && !burstRun && (
+                    <>
+                      {" "}
+                      <a className="sizing-link cadence-link" href={`#scenario=${BURST_SCENARIO}`}>
+                        What the 30-minute schedule buys, and what a burst does to it
+                      </a>
+                    </>
+                  )}
                   {state.phase === "baseline" && (
                     <>
                       {" "}
@@ -514,6 +550,9 @@ export function App() {
                 </div>
               )}
               {hostRisk && lossRun && <HostRiskPanel risk={hostRisk} />}
+              {cadence && burstRun && page !== "compare" && (
+                <CadencePanel initial={cadence} state={state} />
+              )}
               {question && (
                 <details className="sql-block">
                   <summary>The question this trace asks</summary>

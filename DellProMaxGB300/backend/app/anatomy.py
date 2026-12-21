@@ -377,7 +377,7 @@ ANATOMY = DeskAnatomy(
             x=6, y=42, w=20, h=8,
             description=L(
                 standard=(
-                    "Four M.2 NVMe SSDs, 4 TB each (PCIe Gen4, self-encrypting) "
+                    "Four M.2 NVMe SSDs, 4 TB each (PCIe Gen5, self-encrypting) "
                     "in the configuration Dell lists. The model lives here at "
                     "rest. Reading a few hundred gigabytes off these drives is "
                     "the longest stage in the trace, and coherent memory does "
@@ -394,7 +394,7 @@ ANATOMY = DeskAnatomy(
                     "come after the read. The read itself still has to happen."
                 ),
                 expert=(
-                    "Four 4 TB M.2 NVMe SSDs (PCIe Gen4, self-encrypting) per "
+                    "Four 4 TB M.2 NVMe SSDs (PCIe Gen5, self-encrypting) per "
                     "Dell's configuration. The read is the trace's longest stage; "
                     "coherent memory removes the copy after the read, not the "
                     "read."

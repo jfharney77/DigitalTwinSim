@@ -177,6 +177,27 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#policy",
+      "name": "policy",
+      "svg": true,
+      "visible": [
+        ".policy-card svg",
+        ".policy-fleet table"
+      ],
+      "text": [
+        "Fingers and tries",
+        "A stranger's finger: 1 in 5,000",
+        "Four-digit PIN: 1 in 2,000",
+        "not measured values for a Dell model",
+        "12.5"
+      ],
+      "play": {
+        "click": "input[aria-label='Fingers enrolled']",
+        "watch": ".policy-odds",
+        "times": 1
+      }
     }
   ]
 }

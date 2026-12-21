@@ -239,3 +239,119 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- A power cap across four sockets (DCI-253) ------------------------------
+# Served on its own route, GET /api/cap. Nothing above this line changed, and
+# the placement trace still states no wattage: every watt below is the twin's
+# estimate and is tagged so.
+
+CapPolicy = Literal["even", "by-load"]
+CapLoad = Literal["even", "hot-shard"]
+CapPlacement = Literal["interleaved", "numa-aware"]
+
+
+class CapAssumption(CamelModel):
+    """One constant the cap model rests on. ``tag`` is ``estimate`` for a
+    figure nobody publishes and ``twin`` for one derived from this twin's own
+    illustrative placement figures."""
+
+    symbol: str
+    name: str
+    value: float
+    unit: str
+    tag: Literal["estimate", "twin"]
+    note: str
+
+
+class SocketCap(CamelModel):
+    socket: int
+    load_share: float
+    clock_fraction: float
+    watts: float
+    #: Queries a second, where 1 is one socket at full clock, NUMA-aware.
+    rate: float
+    #: ``rate / load_share``.
+    service: float
+    at_floor: bool
+
+
+class CapState(CamelModel):
+    """One cap, one policy, one workload. ``label`` and ``description`` are
+    filled on the six worked steps and empty on grid rows."""
+
+    cap_watts: int
+    policy: CapPolicy
+    placement: CapPlacement
+    load: CapLoad
+    sockets: list[SocketCap]
+    #: The pace of the mix: the smallest ``service`` over the sockets.
+    service_level: float
+    #: ``service_level`` as a share of the same workload with no cap.
+    service_of_uncapped: float
+    watts_used: float
+    watts_unused: float
+    #: What splitting by load gains over the even split at this cap and
+    #: workload, from unrounded service levels. The same on both policies' rows.
+    by_load_gain_percent: float
+    label: str = ""
+    description: str = ""
+
+
+class CapEvenRow(CamelModel):
+    cap_watts: int
+    clock_fraction: float
+    aware_rate: float
+    interleaved_rate: float
+    interleaved_of_own_full: float
+
+
+class CapHotRow(CamelModel):
+    cap_watts: int
+    even_service: float
+    by_load_service: float
+    by_load_watts: list[float]
+    by_load_watts_used: float
+    gain_percent: float
+
+
+class CapSensitivityRow(CamelModel):
+    """With ``D / P_s`` at ``dynamic_to_static`` and a full socket still at
+    the same watts: what the cut costs at this twin's compute share, and the
+    compute share at which the cost crosses each line (``None`` when no share
+    in the swept range does)."""
+
+    dynamic_to_static: float
+    clock_fraction: float
+    cost_percent: float
+    compute_share_at_five_percent: float | None
+    compute_share_at_fifteen_percent: float | None
+
+
+class CapSensitivity(CamelModel):
+    from_watts: int
+    to_watts: int
+    cut_percent: float
+    compute_share_low: float
+    compute_share_high: float
+    #: Cost of the cut over the swept compute shares at this twin's D / P_s.
+    cost_percent_low: float
+    cost_percent_high: float
+    rows: list[CapSensitivityRow]
+
+
+class CapResponse(CamelModel):
+    intro_title: str
+    intro: str
+    assumptions: list[CapAssumption]
+    caveats: list[str]
+    full_watts: int
+    floor_watts: float
+    #: The smallest cap at which the by-load split still gives the hot-shard
+    #: mix its uncapped service.
+    hold_watts: float
+    steps: list[CapState]
+    grid: list[CapState]
+    even_table: list[CapEvenRow]
+    hot_table: list[CapHotRow]
+    sensitivity: CapSensitivity

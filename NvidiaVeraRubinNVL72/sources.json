@@ -1,5 +1,21 @@
 [
  {
+  "url": "https://arxiv.org/pdf/2407.21783",
+  "label": "Meta — The Llama 3 Herd of Models (arXiv 2407.21783), section 3.3.4 and Table 5: unexpected interruptions during a 54-day snapshot of Llama 3 405B pre-training",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "'During a 54-day snapshot period of pre-training, we experienced a total of 466 job interruptions. Of these, 47 were planned ... The remaining 419 were unexpected interruptions'",
+   "'Llama 3 405B is trained on up to 16K H100 GPUs'",
+   "'Approximately 78% of the unexpected interruptions are attributed to confirmed hardware issues ... or suspected hardware-related issues'; Table 5 lists 54 under Software Bug",
+   "used only as an anchor for an estimated tray failure rate (419 / 54 days / 16,384 GPUs x 4 GPUs); a different GPU, system and site, and not a figure for the Vera Rubin tray"
+  ],
+  "citedIn": [
+   "backend/app/spares.py"
+  ]
+ },
+ {
   "url": "https://blogs.nvidia.com/blog/gigawatt-ai-factories-ocp-vera-rubin",
   "label": "NVIDIA blog — gigawatt AI factories at the OCP Global Summit (October 13, 2025): central PCB midplane, 'modular expansion bays', editor's note on the change of name from NVL144 to NVL72",
   "publisher": "blogs.nvidia.com",

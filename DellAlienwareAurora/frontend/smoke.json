@@ -1,0 +1,140 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "budget",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".budget-bar",
+        ".fit-table",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".tw-hero-counter",
+        "[data-flow-legend]",
+        ".flowpath-layer",
+        "[data-build='265f-5080']"
+      ],
+      "text": [
+        "Telemetry",
+        "Every listed pairing, at both limits",
+        "What the 78 W rests on"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=both-limits",
+      "name": "phase-both-limits",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Both at their limits: 422 W of the 500",
+        "202 + 180 + 40 = 422 W",
+        "84.4%"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=4",
+      "name": "step-4",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "100 + 180 + 40 = 320 W",
+        "91.16%"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#supply",
+      "name": "supply",
+      "svg": true,
+      "visible": [
+        ".margin-map",
+        ".supply-facts",
+        ".chart-tolerance"
+      ],
+      "text": [
+        "Will the 500 W supply trip on a spike",
+        "Trips an hour, by trip point and filter",
+        "What one spike may reach"
+      ],
+      "play": {
+        "click": "button:text-is('A game running, 320 W')",
+        "watch": "[data-fact='trips']"
+      }
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A tower, drawn by where its watts go"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/a-known-build-closes-the-budget",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Both at their limits: 422 W of the 500",
+        "A known build closes the budget"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

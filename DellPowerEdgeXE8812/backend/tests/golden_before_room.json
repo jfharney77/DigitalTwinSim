@@ -1,0 +1,23 @@
+{
+ "note": "sha256 of every /api/poweron answer as accepted before DCI-403 added roomWattsLow, roomWattsHigh and facilityWatts. tests/test_room.py strips those three fields and must get these digests. Do not re-accept: a change here is a change to the bring-up itself.",
+ "routes": {
+  "GET /api/poweron": "716fff335c5094552b903892a484c23df173fc74e14c999c9daa779ef210d561",
+  "GET /api/poweron?scenario=nominal": "716fff335c5094552b903892a484c23df173fc74e14c999c9daa779ef210d561",
+  "GET /api/poweron?scenario=board-leak": "625fb01109f0fff798901abe01f29fbd9ca73b52c0e0bbb803439a5d50e123e0",
+  "GET /api/poweron?level=1": "adb5e5b1a7a090978220f2e84f9bcf66ac296d92ab3f01dd18b5ee888df951a3",
+  "GET /api/poweron?level=1&scenario=nominal": "adb5e5b1a7a090978220f2e84f9bcf66ac296d92ab3f01dd18b5ee888df951a3",
+  "GET /api/poweron?level=1&scenario=board-leak": "c2a4147d212d3bb3e545ddcc3cda229b5abab18101c415cce1bb67c9c794bb0c",
+  "GET /api/poweron?level=2": "b9adc9f387cc4c596e69f2fecd3f3b2206dafe25d35c2aa254dea77ffcfdb713",
+  "GET /api/poweron?level=2&scenario=nominal": "b9adc9f387cc4c596e69f2fecd3f3b2206dafe25d35c2aa254dea77ffcfdb713",
+  "GET /api/poweron?level=2&scenario=board-leak": "77f902121225722b58cd63f479cee4d3cf696840a0275676b3891cebc7510263",
+  "GET /api/poweron?level=3": "716fff335c5094552b903892a484c23df173fc74e14c999c9daa779ef210d561",
+  "GET /api/poweron?level=3&scenario=nominal": "716fff335c5094552b903892a484c23df173fc74e14c999c9daa779ef210d561",
+  "GET /api/poweron?level=3&scenario=board-leak": "625fb01109f0fff798901abe01f29fbd9ca73b52c0e0bbb803439a5d50e123e0",
+  "GET /api/poweron?level=4": "9db7065c38cb8d55b064b49ec802cf451f2c64752db9175ad22189058407f008",
+  "GET /api/poweron?level=4&scenario=nominal": "9db7065c38cb8d55b064b49ec802cf451f2c64752db9175ad22189058407f008",
+  "GET /api/poweron?level=4&scenario=board-leak": "ee46cbe633ce9700f87bfadd860ee779f3d2d9a1b525906dadaa6e0539ed4901",
+  "GET /api/poweron?level=5": "001a4e61ade29a45b5129dbee0e0296e4f137bd3336e2a746f1f9d2073db14e1",
+  "GET /api/poweron?level=5&scenario=nominal": "001a4e61ade29a45b5129dbee0e0296e4f137bd3336e2a746f1f9d2073db14e1",
+  "GET /api/poweron?level=5&scenario=board-leak": "7d3da37245514e47c75f788474ca9106cd79142a0479f2c3ef6f46d1c79232f2"
+ }
+}

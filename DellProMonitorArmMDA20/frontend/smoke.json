@@ -1,0 +1,172 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "session",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".fit-table",
+        ".figures-table",
+        ".arm-linkage",
+        ".arm-readout"
+      ],
+      "text": [
+        "Telemetry",
+        "Clamped to a 30 mm desk, both arms empty",
+        "Which monitors it takes",
+        "Whose numbers these are",
+        "monitors drifting",
+        "the twin's estimate"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=tension",
+      "name": "phase-tension",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".arm-spring",
+        ".arm-curve-spring"
+      ],
+      "text": [
+        "Tension set for 4.49 kg: the monitor stays where it is left",
+        "Carrying 4.49 kg: holds",
+        "1 holding + 0 drifting = 1 mounted"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=1",
+      "name": "step-1",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".arm-drift"
+      ],
+      "text": [
+        "First U2724D on the left arm, tension as it arrived: it rises",
+        "Carrying 4.49 kg: rises"
+      ]
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".arm-drift"
+      ],
+      "text": [
+        "A 10 kg monitor on the left arm at the old setting: it sinks",
+        "Moment on the clamp 89.0 N·m"
+      ]
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Both arms at Dell's 10 kg limit, fully forward",
+        "118.7 N·m",
+        "1187 N"
+      ]
+    },
+    {
+      "hash": "#phase=refused",
+      "name": "phase-refused",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".arm-offered"
+      ],
+      "text": [
+        "An Alienware 39 offered: refused on size"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro Dual Monitor Arm · MDA20",
+        "Sources",
+        "Not published",
+        "2.2 to 10 kg"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Load: what each arm balances",
+        "The twin's estimates",
+        "Published and not published",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get",
+        "Two 27-inch monitors side by side"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Two arms, one clamp",
+        "The spring sets the range"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-spring-sets-the-range",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current",
+        ".arm-spring"
+      ],
+      "text": [
+        "The spring sets the range",
+        "Tension set for 4.49 kg: the monitor stays where it is left"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

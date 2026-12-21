@@ -1,5 +1,21 @@
 [
  {
+  "url": "http://www.unstructureddatatips.com/onefs-re-protection-and-cluster-expansion/",
+  "label": "Nick Trimbee, OneFS Re-protection and Cluster Expansion, 2020 (a Dell engineer's own blog, not a Dell page; read 2026-12-18)",
+  "publisher": "unstructureddatatips.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "restriper goal 'Reprotect': change the protection level to more closely match the policy if the current cluster state allows wider striping or more mirrors",
+   "restriper goal 'Rebalance': balance utilization, and also address all conditions implied by Reprotect"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/overhead.py",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
   "url": "https://commons.wikimedia.org/wiki/File:Dell_PowerScale_F600_nodes_in_storage_cluster.jpg",
   "label": null,
   "publisher": "commons.wikimedia.org",
@@ -142,6 +158,40 @@
   "citedIn": [
    "README.md",
    "backend/app/protection.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerscale-onefs-job-engine-1",
+  "label": "Dell Info Hub, PowerScale OneFS Job Engine (MultiScan and AutoBalance after a node joins; read 2026-12-18)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "MultiScan, which combines AutoBalance and Collect, runs automatically after a group change that adds a device",
+   "AutoBalance balances free space: file-level rebalancing, and full-array rebalancing to within a 5 percent delta across nodes",
+   "the paper does not say whether existing files are rewritten at a wider stripe after nodes join"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/overhead.py",
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/unstructured-data-quick-tips-onefs-protection-overhead",
+  "label": "Dell Info Hub, Unstructured Data Quick Tips: OneFS Protection Overhead (the +2d:1n layouts and percentages; read 2026-12-18)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "+2d:1n is the recommended protection level for all current Gen6 configurations and is marked 'suggested' in the WebUI",
+   "+2d:1n layouts by node count: 4+2 at 3 nodes, 6+2 (25%) at 4, 8+2 (20%) at 5, 10+2 (17%) at 6, 12+2 at 7, 14+2 at 8, 16+2 (11%) from 9 to 30; rows published for 3-10, 12, 14, 16, 18, 20, 30",
+   "the overhead percentage is 'a very rough guide' that varies with quantities of small files"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/overhead.py",
+   "backend/app/scenarios.py"
   ]
  },
  {

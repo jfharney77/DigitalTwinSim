@@ -41,4 +41,5 @@ Each has negative cases in `twinkit/tests/test_testing_negative.py`; a new rule 
 - `DellPowerEdgeR6725` (migrated).
 - `PhysicsXR`'s XR7620 platform (`backend/app/xr7620_rules.py`). The technical guide is still refused; on 2026-12-10 the figures were re-read from the Installation and Service Manual's web pages (Table 49 followed over 48), and the twin says which cells are inferred.
 - Built on it from the start (2026-12-10): `DellPowerEdgeR360`, `DellPowerEdgeR470`, `DellPowerEdgeR660xs`, `DellPowerEdgeR760xd2`, `DellPowerEdgeR760xs`, `DellPowerEdgeR7625` and `DellPowerEdgeXR5610`. Most read Dell's tables through the manual's web pages; each README says which cells were read by eye and which through a summarising fetch.
+- Built on it from the start (2026-12-19): `DellPowerEdgeR860`.
 - `DellPowerEdgeR6715`, `DellPowerEdgeT160`, `DellPowerEdgeT560`, `DellPowerEdgeR570` and `DellPowerEdgeXE7740` are not migrated. Each has a pointer in its `CLAUDE.md` for the next change that touches its thermal rules.

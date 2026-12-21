@@ -700,3 +700,62 @@ select:hover {
 .circuit-table thead th {
   color: var(--txt-dim);
 }
+
+/* DCI-279: where the 240-second load comes from */
+.load-ctl {
+  border: 0;
+  padding: 0;
+  margin: 0 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+}
+.load-ctl legend {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.load-drop {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.load-over,
+.load-table td.over {
+  font-weight: 700;
+  color: var(--dell-error);
+}
+.load-stages {
+  margin: 8px 0 4px;
+}
+.load-stage {
+  display: grid;
+  grid-template-columns: 9em 1fr 3.5em;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.load-stage.longest {
+  font-weight: 700;
+}
+.load-stage-track {
+  display: block;
+  height: 8px;
+  border: 1px solid var(--dell-border);
+}
+.load-stage-bar {
+  display: block;
+  height: 100%;
+  background: var(--dell-disabled);
+}
+.load-stage-bar.is-load {
+  background: var(--dell-blue);
+}
+.load-stage-s {
+  text-align: right;
+}
+.load-table td:first-of-type {
+  white-space: nowrap;
+}

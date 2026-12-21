@@ -5,6 +5,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { RackView } from "./components/RackView";
+import { dwellProgress as dwellProgressOf } from "./coolantPaint";
 import { BringUpControls } from "./components/BringUpControls";
 import { BringUpCounters } from "./components/BringUpCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -113,11 +114,17 @@ export function App() {
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
+  // How far through the current state's dwell playback is, 0..1. It is 1
+  // whenever nobody is dwelling (stepped by hand, paused, a tour's cursor), so
+  // the map then draws the step's end state.
+  const dwellTotal = useRef(0);
+  const [dwellProgress, setDwellProgress] = useState(1);
   // Apply the #step=/#phase= deep-link only on the first load — a
   // reading-level refetch must not yank the cursor back.
   const hashApplied = useRef(false);
   const speedRef = useRef(speed);
   speedRef.current = speed;
+  const cursorRef = useRef(0);
   const traceRef = useRef<RackState[]>([]);
   traceRef.current = trace;
 
@@ -126,6 +133,9 @@ export function App() {
       clearInterval(timer.current);
       timer.current = null;
     }
+    dwell.current = 0;
+    dwellTotal.current = 0;
+    setDwellProgress(1);
     setRunning(false);
   }, []);
 
@@ -168,6 +178,7 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  cursorRef.current = cursor;
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -175,11 +186,14 @@ export function App() {
     setCursor((c) => (c >= trace.length - 1 ? 0 : c));
     setRunning(true);
     dwell.current = 0;
+    dwellTotal.current = 0;
+    setDwellProgress(1);
     const tick = () => {
       // Linger on long stages (the flood and purge) so their real-world cost
       // is visible.
       if (dwell.current > 1) {
         dwell.current -= 1;
+        setDwellProgress(dwellProgressOf(dwellTotal.current, dwell.current));
         return;
       }
       setCursor((c) => {
@@ -189,8 +203,16 @@ export function App() {
           return trace.length - 1;
         }
         dwell.current = Math.min(trace[next]?.cycleCost ?? 1, MAX_DWELL);
+        dwellTotal.current = dwell.current;
         return next;
       });
+      // The state just arrived at: its first tick of the dwell. Read the
+      // total from the trace here, not from the updater above, which React
+      // may run later.
+      const arrived = Math.min(cursorRef.current + 1, trace.length - 1);
+      const total = Math.min(trace[arrived]?.cycleCost ?? 1, MAX_DWELL);
+      setDwellProgress(arrived >= trace.length - 1 ? 1 : dwellProgressOf(total, total));
+      cursorRef.current = arrived;
     };
     const ms = Math.max(40, 600 / speedRef.current);
     timer.current = window.setInterval(tick, ms);
@@ -408,6 +430,19 @@ export function App() {
                 <RackView
                   anatomy={anatomy}
                   stopped={state?.secondsSinceFlowLost != null}
+                  coolant={
+                    state
+                      ? {
+                          phase: state.phase,
+                          riseC: state.coolantRiseC,
+                          branchRiseC: state.branchRiseC,
+                          liquidWatts: state.liquidWatts,
+                          flowLpm: state.flowLpm,
+                          flooded: state.switchesFlooded,
+                          dwellProgress,
+                        }
+                      : undefined
+                  }
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
@@ -454,8 +489,17 @@ export function App() {
               />
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step. The
-                first four steps are plumbing: the pipes turn blue and red
-                when coolant is moving, and the busbar stays dark. Only
+                first four steps are plumbing: the pipes turn blue when
+                coolant is moving, and the busbar stays dark. While the fill
+                step plays, the blue front climbs the supply manifold and
+                enters the switches from the bottom up; that order is this
+                page's illustration, since neither NVIDIA nor Dell publishes
+                a fill sequence. Once the switches draw power, the line
+                across each switch and the return manifold are coloured by
+                the step's coolant rise, and the bar on the right marks it
+                on a scale of 0 to 12 K. The rise is this page's estimate
+                from NVIDIA's flow and watts and a 30% propylene glycol
+                property table. Only
                 after flow is verified does the bar across the top go live,
                 and the cages at the bottom left, the links, light last.
                 Watch two rows of the telemetry: heat to air and fans in

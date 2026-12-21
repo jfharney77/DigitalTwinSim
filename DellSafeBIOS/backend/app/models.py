@@ -301,3 +301,36 @@ class ChallengeAnswer(CamelModel):
     designs: list[ChallengeDesign]
     sources: list[ChallengeSource]
     reach_region_ids: list[str]
+
+
+# --- the hash drawn on the map (DCI-336, app/evidence.py) -----------------------
+
+class BlockChange(CamelModel):
+    """One block of the modelled image and the byte offsets that differ from
+    the released image."""
+
+    name: str
+    size: int
+    changed: list[int]
+
+
+class StepEvidence(CamelModel):
+    """What the map draws about the hash at one trace step."""
+
+    step: int
+    phase: VerifyPhase
+    block_changes: list[BlockChange]
+    image_bytes: int
+    bytes_changed: int
+    # The whole 128-character digests; "" before the first measurement.
+    measured_digest_full: str
+    reference_digest_full: str
+    digest_cells: int
+    digest_bits: int
+    digest_cells_differing: int
+    digest_bits_differing: int
+
+
+class EvidenceResponse(CamelModel):
+    steps: list[StepEvidence]
+    note: str

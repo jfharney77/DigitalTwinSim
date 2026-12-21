@@ -274,3 +274,106 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- how warm the coolant can be (DCI-383, ``supply.py``) -----------------------
+
+class SupplyPlate(CamelModel):
+    """One GPU plate's steady state. Every figure but the inlet follows from
+    estimates (``SupplyResponse.constants``)."""
+
+    inlet_c: float
+    clock: float = Field(ge=0, le=1)
+    # None when no steady temperature exists even at the lowest clock.
+    die_c: float | None
+    gpu_watts: float | None
+    leakage_watts: float | None
+    loop_gain: float | None
+    # 1 / (1 - loop gain): how many times an extra watt counts.
+    amplification: float | None
+    # What a model with the GPU held at its full watts would report.
+    blind_die_c: float
+    state: Literal["full", "throttled", "over-limit", "runaway"]
+    limited_by: Literal["none", "temperature", "power cap", "runaway"]
+
+
+class SupplyLimits(CamelModel):
+    r_eff_k_per_w: float = Field(alias="rEffKPerW")
+    capacity_w_per_k: float = Field(alias="capacityWPerK")
+    leak_star_w: float
+    t_star_c: float
+    full_clock_limit_c: float
+    runaway_supply_c: float
+    floor_limit_c: float
+    blind_limit_c: float
+
+
+class SupplyCurvePoint(CamelModel):
+    supply_c: float
+    # The last plate on the path, which is the warmest.
+    clock: float
+    first_clock: float
+    die_c: float | None
+    gpu_watts: float | None
+    state: str
+
+
+class SupplyFoulingRow(CamelModel):
+    foul: float
+    r_eff_k_per_w: float = Field(alias="rEffKPerW")
+    leak_star_w: float
+    t_star_c: float
+    runaway_supply_c: float
+    full_clock_limit_c: float
+
+
+class SupplyLayoutRow(CamelModel):
+    id: str
+    label: str
+    plates_per_path: int
+    path_flow_lpm: float
+    full_clock_limit_c: float
+    runaway_supply_c: float
+
+
+class SupplySensitivityRow(CamelModel):
+    id: str
+    label: str
+    full_clock_limit_c: float
+    runaway_supply_c: float
+
+
+class SupplyConstant(CamelModel):
+    id: str
+    label: str
+    value: str
+    # "Dell, through a summary" | "Dow" | "estimate"
+    basis: str
+    note: str = ""
+
+
+class SupplyReference(CamelModel):
+    """A vendor's coolant temperature for another product, for scale."""
+
+    id: str
+    temperature_c: float
+    label: str
+    note: str
+    basis: str
+
+
+class SupplyResponse(CamelModel):
+    title: str
+    supply_c: float
+    foul: float
+    layout: str
+    cap: bool
+    plates: list[SupplyPlate]
+    limits: SupplyLimits
+    curve: list[SupplyCurvePoint]
+    fouling: list[SupplyFoulingRow]
+    layouts: list[SupplyLayoutRow]
+    sensitivity: list[SupplySensitivityRow]
+    constants: list[SupplyConstant]
+    references: list[SupplyReference]
+    notes: list[str]

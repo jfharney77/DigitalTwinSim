@@ -109,10 +109,22 @@
     {
       "hash": "#usecases",
       "name": "usecases",
+      "visible": [
+        ".plan-chart",
+        ".plan-detail",
+        ".plan-constants tr[data-basis='estimate']"
+      ],
       "text": [
         "Build sheet",
-        "What you get"
-      ]
+        "What you get",
+        "When to upgrade, and how long to hold the ports",
+        "At 129 s the chance that leaf B's tables are still not ready is 2.6%"
+      ],
+      "play": {
+        "click": ".plan-hour:nth-of-type(4)",
+        "watch": ".plan-hour-value",
+        "times": 1
+      }
     },
     {
       "hash": "#tour",

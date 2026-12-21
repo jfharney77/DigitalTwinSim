@@ -272,12 +272,14 @@
   "label": null,
   "publisher": "NVIDIA",
   "howRead": "opened",
-  "dateAccessed": "2026-12-10",
+  "dateAccessed": "2026-12-19",
   "supports": [
-   "RTX PRO 500 Blackwell laptop GPU: 1,792 CUDA cores, 6 GB, 96-bit, 35-75 W graphics power including Dynamic Boost"
+   "RTX PRO 500 Blackwell laptop GPU: 1,792 CUDA cores, 6 GB, 96-bit, 35-75 W graphics power including Dynamic Boost",
+   "RTX PRO 2000 Blackwell laptop GPU: 3,328 CUDA cores, 45-115 W; RTX PRO 1000: 2,560 CUDA cores, 35-115 W (re-read 2026-12-19); graphics power includes Dynamic Boost and varies by system"
   ],
   "citedIn": [
-   "README.md"
+   "README.md",
+   "backend/app/pmp14.py"
   ]
  },
  {
@@ -375,6 +377,144 @@
   ],
   "citedIn": [
    "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-laptops/spd/dellplus162n1laptopdb06250",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Dell 16 Plus 2-in-1 DB06250: $1,429.99 with Add to Cart, Core Ultra 5 226V, 64 Whr battery, 4.52 lb (2.05 kg), 16.99 x 356.78 x 250.60 mm",
+   "'LCD cover / base cover: Aluminium' and 'Bezel / palmrest cover: Plastic' (the plastic is not named, so the palm rest stays not-stated)",
+   "No adapter wattage, hinge range or vent location on the page"
+  ],
+  "citedIn": [
+   "backend/app/d16p.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/240960/intel-core-ultra-5-processor-226v-8m-cache-up-to-4-50-ghz/specifications.html",
+  "label": null,
+  "publisher": "Intel",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Core Ultra 5 226V: processor base power 17 W, maximum turbo power 37 W, minimum assured power 8 W"
+  ],
+  "citedIn": [
+   "backend/app/d16p.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-laptops/spd/dellpromaxpremium14laptopma14250",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Dell Pro Max 14 Premium MA14250: $5,032.00 as configured, Core Ultra 7 265H (45W), 72 Whr, 100/105/130 W adapters, 1.61 kg, 310.60 x 212.46 mm, peak height 19.72 mm (OLED) or 20.12 mm",
+   "RTX PRO 1000 is +$680 and RTX PRO 2000 +$980 over the base graphics, so the step between them is $300",
+   "No GPU power figure for this chassis; the page carried a 'technical issue' notice when read"
+  ],
+  "citedIn": [
+   "backend/app/pmp14.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-gb/shop/laptops/spd/dellproessential14laptoppv14250",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Dell Pro 14 Essential PV14250 (UK): 'Charger not included', 'This device charges at 27 - 53W', 'No AC Adapter'",
+   "£1,166.05 inc VAT (£971.71 ex) as configured, build-your-own from £1,022.21, Add to Basket; 54 Whr, 400 nits, 1.56 to 1.65 kg",
+   "Nothing on what the laptop does with a charger under 27 W"
+  ],
+  "citedIn": [
+   "backend/app/pv14.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-laptops/spd/dellproessential14laptoppv14250",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Dell Pro 14 Essential PV14250 (US): $1,349.00 with a buy button, 54 Wh battery only, 300 nits, 1.54 kg, power-adapter port listed"
+  ],
+  "citedIn": [
+   "backend/app/pv14.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/236795/intel-core-7-processor-150u-12m-cache-up-to-5-40-ghz/specifications.html",
+  "label": null,
+  "publisher": "Intel",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Core 7 150U: processor base power 15 W, maximum turbo power 55 W, minimum assured power 12 W"
+  ],
+  "citedIn": [
+   "backend/app/pv14.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-100w-usb-c-gan-ultra-slim-adapter/apd/492-bdnj/pc-accessories",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Requested 2026-12-19: redirected to the PC accessories category ('The page you tried cannot be found'); the UK and Irish 492-BDNM addresses did the same. No figure for the 100W USB-C GaN Ultra Slim Adapter was read; name, part, price, size, weight and ratings are quoted from the catalog item (DCI-282)"
+  ],
+  "citedIn": [
+   "backend/app/gan100.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/dellproprecision7t1pw7t1260",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Dell Pro Precision 7 T1 (PW7T1260): '15L tower design', 324.30 x 154.00 x 293.00 mm, 4.61 to 7.56 kg, $1,991.00 with Add to Cart (Core Ultra 5 245, 65W, integrated graphics), RTX A400 build $2,457.00, RTX A1000 build $2,774.00, build your own from $1,298.00",
+   "Slots: 1 full-height Gen4 PCIe x16, Gen3 x4 open-end, Gen3 x1, Gen3 x4 wired x2",
+   "The page lists no power supply wattage or efficiency class"
+  ],
+  "citedIn": [
+   "backend/app/pw7t1.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4000/",
+  "label": null,
+  "publisher": "NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "RTX PRO 4000 Blackwell: Max Power Consumption 145 W; 4.4 in H x 9.5 in L, single slot; active cooling; 24GB GDDR7"
+  ],
+  "citedIn": [
+   "backend/app/pw7t1.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/",
+  "label": null,
+  "publisher": "NVIDIA",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Comparison tables: RTX PRO 2000 Blackwell 70 W, RTX 2000 Ada 70W; RTX A1000 and RTX A400 50W, in an Ampere table whose merged columns leave the cell uncertain"
+  ],
+  "citedIn": [
+   "backend/app/pw7t1.py"
   ]
  }
 ]

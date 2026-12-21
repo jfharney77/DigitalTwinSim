@@ -259,3 +259,67 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- one dead SuperNIC: the decision read-out (DCI-344, app/nicfault.py) -------
+
+class NicFaultRequest(CamelModel):
+    """The panel's settings. Every one is the reader's estimate."""
+
+    phi: float = Field(0.25, ge=0, le=0.9)
+    overlap: bool = False
+    split: Literal["fixed", "even"] = "fixed"
+    window_h: float = Field(12.0, ge=0, le=720)
+    restart_h: float = Field(0.5, ge=0, le=48)
+    tray_h: float = Field(4.0, ge=0, le=168)
+    abort_h: float = Field(0.0, ge=0, le=48)
+    spare: bool = True
+
+
+class NicFaultChoice(CamelModel):
+    id: Literal["degrade", "spare", "tray"]
+    cost_h: float
+    available: bool
+
+
+class NicFaultAnswer(CamelModel):
+    """The three choices for one setting."""
+
+    phi: float
+    overlap: bool
+    split: str
+    shares_on_busiest_port: float
+    slowdown: float
+    loss_rate: float
+    # With overlap: the largest share that still loses nothing. Else None.
+    no_loss_ceiling: float | None = None
+    choices: list[NicFaultChoice]
+    best: str
+    # None: running degraded never costs as much. 0: it costs more at once.
+    break_even_spare_h: float | None = None
+    break_even_tray_h: float | None = None
+
+
+class NicFaultWorkedRow(CamelModel):
+    phi: float
+    loss_rate: float
+    break_even_spare_h: float | None = None
+    break_even_tray_h: float | None = None
+
+
+class NicFaultReroute(CamelModel):
+    dead_gpu: str
+    neighbour: str
+    path: list[str]
+    port: str
+
+
+class NicFaultTable(CamelModel):
+    """GET /api/nic-fault: the defaults, the worked table, each GPU's
+    reroute, and what was read."""
+
+    defaults: NicFaultRequest
+    rows: list[NicFaultWorkedRow]
+    reroutes: list[NicFaultReroute]
+    notes: list[str]
+    sources: list[SourceLink]

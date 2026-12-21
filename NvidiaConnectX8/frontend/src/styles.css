@@ -704,3 +704,40 @@ select:hover {
 .pcie-path .regcache-controls {
   margin: 8px 0;
 }
+
+/* The path as a pipe (DCI-359): outline is a hop's ceiling, fill is the flow. */
+.hop-pipe {
+  margin: 12px 0 4px;
+}
+.hop-pipe svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hop-pipe text {
+  font-size: 1.5px;
+  fill: var(--dell-text);
+}
+.hop-pipe .hp-role,
+.hop-pipe .hp-server {
+  fill: var(--dell-muted);
+}
+.hop-pipe .hp-ceiling {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 0.18;
+}
+.hop-pipe .hp-flow {
+  fill: var(--dell-blue);
+  fill-opacity: 0.55;
+}
+.hop-pipe .hp-limiting .hp-ceiling {
+  stroke: var(--dell-blue);
+  stroke-width: 0.4;
+}
+.hop-pipe .hp-limiting .hp-flow {
+  fill-opacity: 1;
+}
+.hop-pipe .hp-limiting .hp-rate {
+  font-weight: 700;
+}

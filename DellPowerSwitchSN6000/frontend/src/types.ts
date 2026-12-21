@@ -184,3 +184,110 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- Per-link loads (DCI-291): GET /api/linkloads ---------------------------
+
+export interface DemandPart {
+  spine: string;
+  percent: number;
+}
+
+export interface DemandSplit {
+  leaf: string;
+  parts: DemandPart[];
+  totalPercent: number;
+}
+
+export interface LinkLoadStep {
+  step: number;
+  phase: string;
+  linkLoadPercent: Record<string, number>;
+  pfcPausedLinks: string[];
+  demand: DemandSplit | null;
+  totalTbps: number;
+  note: string;
+}
+
+export interface LinkLoadsResponse {
+  bundleTbps: number;
+  bundleNote: string;
+  demandLeaf: string;
+  steps: LinkLoadStep[];
+}
+
+// --- The reorder wait (DCI-293): GET /api/spray ------------------------------
+
+export type SprayPolicy = "gbn" | "sr";
+export type SprayTimeout = "none" | "auto" | "fixed" | "custom";
+
+export interface SprayCase {
+  policy: SprayPolicy;
+  timeout: SprayTimeout;
+  windowMax: number;
+  pauseUs: number;
+  timeoutUs: number;
+  goodput: number;
+  spuriousRetxPerSec: number | null;
+  goodputAll: number;
+  fabricTbps: number;
+  collectiveMs: number;
+  windowNeeded: number | null;
+  bitmapBytes: number | null;
+  bandwidthUs: number;
+  recoveryUs: number;
+  dominant: "bandwidth" | "recovery" | "neither";
+}
+
+export interface GoodputPoint {
+  timeoutUs: number;
+  gbn: number;
+  sr244: number;
+  sr512: number;
+  sr1024: number;
+}
+
+export interface SkewRow {
+  pauseUs: number;
+  looseUs: number;
+  strictUs: number;
+}
+
+export interface SprayStep {
+  step: number;
+  phase: string;
+  sprayed: boolean;
+  reason: string;
+  slowLink: string | null;
+  fastLink: string | null;
+  slowLoadPercent: number | null;
+  fastLoadPercent: number | null;
+  pauseRateHz: number;
+  lossRatio: number;
+  tailPrefactor: number | null;
+  tailMeanUs: number | null;
+  skew: SkewRow[];
+  heavyStrictUs: number | null;
+  bestTimeoutGbnUs: number | null;
+  bestTimeoutSrUs: number | null;
+  cases: SprayCase[];
+  custom: SprayCase | null;
+  curve: GoodputPoint[];
+}
+
+export interface SprayResponse {
+  scenario: string;
+  frameNs: number;
+  rttUs: number;
+  windowFrames: number;
+  maxPauseUs: number;
+  messageFrames: number;
+  fixedTimeoutUs: SkewRow[];
+  policies: string[];
+  timeouts: string[];
+  windowCaps: number[];
+  pausesUs: number[];
+  intro: string;
+  estimateNote: string;
+  steps: SprayStep[];
+  sources: SourceLink[];
+}

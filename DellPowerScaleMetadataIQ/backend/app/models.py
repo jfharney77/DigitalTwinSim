@@ -352,3 +352,143 @@ class RecoveryResponse(IndexResponse):
     trace: list[RecoveryState]  # type: ignore[assignment]
     scenario: ScenarioInfo
     index_host: HostRisk
+
+
+# --- export cadence, staleness and bursts (app/cadence.py, DCI-328) -----------
+# Minutes here are fractions: the planner is continuous. The burst trace samples
+# the same schedule at whole minutes.
+
+CadencePhase = Literal[
+    "steady",      # every cluster indexed, a cycle just landed
+    "burst",       # one cluster changes every entry at once
+    "long-cycle",  # the next tick: one changelist is nearly the whole path
+    "others-land", # the other clusters' cycles land; the big one runs on
+    "skipped",     # ticks fire while the job is busy
+    "stale",       # the question is asked just before the big cycle lands
+    "landed",      # it lands, already hours old
+    "catch-up",    # the first tick that finds the job free
+    "recovered",   # the usual age again
+]
+
+
+class ClusterPart(CamelModel):
+    """One cluster's part of the index at one step of the burst trace."""
+
+    id: str
+    name: str
+    age_minutes: int
+    # The main trace's count: change rate x age.
+    rate_times_age_k: int = Field(ge=0)
+    # Distinct entries that differ from the index.
+    unique_k: int = Field(ge=0)
+    busy: bool
+    skipped_ticks: int = Field(ge=0)
+
+
+class CadenceState(IndexState):
+    """One step of the ``bulk-acl`` trace. ``index_age_minutes`` is the oldest
+    part's age, and ``changes_not_in_index_k`` is still rate x age, summed over
+    the clusters at their own ages."""
+
+    phase: CadencePhase  # type: ignore[assignment]
+    unique_changes_not_in_index_k: int = Field(ge=0)
+    skipped_ticks: int = Field(ge=0)
+    parts: list[ClusterPart]
+
+
+class CadenceInputs(CamelModel):
+    """What a reader may set on the planner."""
+
+    period: float = Field(30, ge=5, le=1_440)   # minutes between ticks
+    beta: float = Field(0.10, ge=0.01, le=0.60)  # share of time the job may run
+    w: float = Field(150, ge=1, le=2_000)        # minutes of age traded for the whole job share
+
+
+class CadenceCluster(CamelModel):
+    id: str
+    name: str
+    changes_per_minute_k: int
+    hot_share: float
+    hot_entries_k: int
+    unique_k: float
+    unique_ratio: float
+    cycle_minutes: float
+    mean_age_minutes: float
+    worst_age_minutes: float
+    job_share: float
+    min_period_minutes: float
+    best_period_minutes: float
+
+
+class CadencePeriodRow(CamelModel):
+    """One period, as the range across the three clusters."""
+
+    period: int
+    cycle_low: float
+    cycle_high: float
+    mean_age_low: float
+    mean_age_high: float
+    worst_age_low: float
+    worst_age_high: float
+    job_share_low: float
+    job_share_high: float
+
+
+class FleetAge(CamelModel):
+    id: Literal["aligned", "independent", "staggered"]
+    label: str
+    mean_age_minutes: float
+    worst_age_minutes: float
+    youngest_age_minutes: float
+    note: str
+
+
+class HostLoad(CamelModel):
+    arriving_k: float
+    ingest_k_per_minute: int
+    minutes: float
+    ratio: float
+    threshold: float
+    align: bool
+
+
+class BurstOutcome(CamelModel):
+    """The burst at the chosen period under one rule for a busy tick."""
+
+    rule: Literal["skip", "queue"]
+    label: str
+    changelist_k: float
+    cycle_minutes: float
+    lands_at: float
+    worst_age_minutes: float
+    ticks_missed: list[int]
+    recovered_at: float
+
+
+class CadencePlan(CamelModel):
+    inputs: CadenceInputs
+    clusters: list[CadenceCluster]
+    period_rows: list[CadencePeriodRow]
+    floor_minutes: float
+    weight_closed_form_minutes: float
+    fleet: list[FleetAge]
+    host: HostLoad
+    burst: list[BurstOutcome]
+    burst_entries_k: int
+    burst_missing_k: int
+    burst_rate_times_age_k: int
+    burst_times_too_low: float
+    intro: str
+    floor_note: str
+    fleet_note: str
+    burst_note: str
+    estimate_note: str
+    assumptions: list[SizingAssumption]
+
+
+class CadenceResponse(IndexResponse):
+    """``GET /api/index?scenario=bulk-acl``"""
+
+    trace: list[CadenceState]  # type: ignore[assignment]
+    scenario: ScenarioInfo
+    cadence: CadencePlan

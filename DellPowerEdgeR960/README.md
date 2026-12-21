@@ -10,7 +10,7 @@ It is the other end of `DellPowerEdgeR9810/` (one socket, nothing to cross). Spe
 scripts/dev.sh DellPowerEdgeR960        # backend :8120, frontend :5293
 ```
 
-Pages: the placement trace (`/`), the map (`#anatomy`), components and options (`#components`), use cases (`#usecases`) and the guided tour (`#tour`). `#phase=<name>` and `#step=N` open the trace at a step. The trace is served at `GET /api/placement?level=1..5`.
+Pages: the placement trace (`/`), the power cap (`#cap`), the map (`#anatomy`), components and options (`#components`), use cases (`#usecases`) and the guided tour (`#tour`). `#phase=<name>` and `#step=N` open the trace at a step. The trace is served at `GET /api/placement?level=1..5`.
 
 ## The trace
 
@@ -29,6 +29,17 @@ Pages: the placement trace (`/`), the map (`#anatomy`), components and options (
 
 The tour's signature step is `most-of-it-is-remote`, pinned to step 5. The beat before it asks the reader what share of accesses is local when pages are striped over four nodes.
 
+## A power cap across the four sockets (`#cap`, `GET /api/cap`)
+
+DCI-253. One cap on the four processors, two ways to split it (evenly, or by load), three workloads (even load NUMA-aware, even load interleaved, a hot shard on socket 4). The page draws each socket's clock and watts as two bars on the map; `#cap=<watts>,<even|by-load>,<even|interleaved|hot-shard>` links a choice. Derivation, proofs, tables and the differences from the catalog spec: [`spec_cap.md`](spec_cap.md).
+
+- **Every watt and timing share is an estimate**, tagged in the answer and on the page: 100 W static and 250 W dynamic a socket, a clock floor of 0.4, a compute share of 0.45, a hot socket with twice the load. Dell and Intel publish no per-socket power curve for this server. The interleaved memory term is the trace's own latency ratio (1.525 / 1.07, illustrative).
+- **Even load.** The rate is concave in a socket's watts, so the equal split is optimal: 1,400 to 1,000 W (29%) costs 7.7% NUMA-aware and 6.3% interleaved.
+- **Hot shard.** An even 1,000 W gives a service level of 0.4615 against 0.5 uncapped; by load, socket 4 keeps 350 W and the other three sit at 116 W, 698 W in all, and the service stays 0.5 down to 698 W (22.2% above the even cap at 700 W).
+- **Sensitivity.** Over a compute share of 0.2 to 0.7 and a dynamic-to-static ratio of 1.5 to 4 the 29% cut costs 3.1% to 14.4%.
+- **Checked twice.** `python3 tools/r960_cap_tables.py` works the tables by another method and shares no code; `tests/test_powercap_tool.py` compares the two. The law and the splits are `twinkit/dvfs.py`.
+- **Not claimed.** That iDRAC or the processors accept a cap target per socket. The page calls it a policy question. The placement trace still states no wattage.
+
 ## Invariants (all pytest, `backend/tests/`)
 
 - **Slots.** 64 slots = 4 sockets x 8 channels x 2 DIMMs per channel; 16 slots and 4 TB per socket; 256 GB per DIMM. The map draws the same sum: two banks of eight slots on four channels beside each socket, and no other region has memory.
@@ -41,6 +52,7 @@ The tour's signature step is `most-of-it-is-remote`, pinned to step 5. The beat 
 - **One placement model.** The share, latency and bandwidth arithmetic is `twinkit/numa.py`, shared with the R9810 and R7725; this twin passes its own rule (every shared access is remote).
 - **Memory ledger.** Used + free = online, online + not online = installed (16 TB) on every step. Used never exceeds online. No memory is online before it is trained. No data sits on an offline socket's memory.
 - **A socket offline removes exactly a quarter.** 4,096 GB and 60 cores, and that socket and its two banks are the only regions that go dark.
+- **Power cap** (`test_powercap.py`, `test_powercap_tool.py`): both tables to 0.001; equal split optimal under perturbation; service never falls as the cap rises; by load never below even; no split spends more than the cap; every assumption tagged; numbers identical at every reading level.
 - **Training is the longest stage**, by playback dwell only. The trace has no clock field and states no duration or wattage (a test rejects both in the prose).
 - **Sourcing.** Every cited URL is in `sources.json` with how it was read; a source that was not opened says so in its label; no accelerator model and no price appears; the socket links are labelled "to confirm".
 - **Tour.** The shared tour invariants, plus: the signature step pins the interleaved query step by label and quotes its numbers; the question sits on the beat before it; no beat lights a region the trace has dark; illustrative figures are labelled at every level.

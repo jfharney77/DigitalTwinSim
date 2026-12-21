@@ -2,16 +2,19 @@ import { useEffect, useState } from "react";
 import { DEFAULT_PATH, fetchPath } from "../api";
 import { useLevel } from "../level";
 import type { AdapterLink, GpuLink, PathInputs, PathPlan } from "../types";
+import { HopPipe } from "./HopPipe";
 
 // The slowest hop between the two GPUs' memories. Every number is computed by
 // the backend (app/pcie.py); the selects only send the inputs.
 
 const ADAPTERS: [AdapterLink, string][] = [
+  ["gen4", "Gen4 x16"],
   ["gen5", "Gen5 x16"],
   ["gen6", "Gen6 x16"],
   ["gen5-aux", "Gen5 x16 plus auxiliary x16"],
 ];
 const GPUS: [GpuLink, string][] = [
+  ["gen4", "Gen4 x16"],
   ["gen5", "Gen5 x16"],
   ["gen6", "Gen6 x16"],
 ];
@@ -100,6 +103,7 @@ export function PciePanel() {
       </div>
       <button onClick={() => setInputs(ALL_GEN6)}>Gen6 everywhere</button>{" "}
       <button onClick={() => setInputs(DEFAULT_PATH)}>Gen5 GPUs, Gen6 adapters</button>
+      <HopPipe plan={plan} />
       <ul>
         {plan.hops.map((h) => (
           <li key={h.id} className={h.limiting ? "limiting" : ""}>
@@ -110,7 +114,8 @@ export function PciePanel() {
       <p className="pcie-result">
         Path ceiling <strong>{plan.pathGbps} Gb/s</strong>: {plan.tensorGb} GB
         takes <strong>{plan.transferMs} ms</strong>. At the port's{" "}
-        {plan.portGbps} Gb/s it would take {plan.portMs} ms.
+        {plan.portGbps} Gb/s it would take {plan.portMs} ms. Line rate
+        used: <strong className="pcie-used">{plan.lineRateUsedPercent}%</strong>.
       </p>
       {plan.bothLinksGbps !== null && (
         <p>

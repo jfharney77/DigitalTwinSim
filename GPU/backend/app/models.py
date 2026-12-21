@@ -1290,3 +1290,155 @@ class MoeResponse(CamelModel):
     mac_total: int
     trace: list[SimState]
     info: MoeInfo
+
+
+# -- DCI-388: accumulator precision and summation order (app/numerics.py) -----
+
+AccDType = Literal["fp32", "fp16", "bf16"]
+
+
+class NumericsParams(CamelModel):
+    """How the replay rounds. The workload's dtype is the input format; these
+    are the accumulator's side. chunk_sum is a modelling switch ("sum each
+    step's ranks in fp32 first"), not a statement about any machine."""
+
+    acc_dtype: AccDType = "fp32"
+    chunk_sum: bool = False
+    # Split-K is analysed off the trace (the engine emits no such schedule):
+    # this many running sums per cell and an fp32 reduction. 1 = not asked.
+    split_k: int = Field(default=1, ge=1, le=16)
+
+
+class NumericsRequest(CamelModel):
+    """profile and workload as /api/simulate takes them: a single matmul on
+    one die whose dtype is fp32, fp16 or bf16."""
+
+    profile: GpuProfile
+    workload: Workload
+    numerics: NumericsParams = Field(default_factory=NumericsParams)
+
+
+class NumericsCell(CamelModel):
+    i: int
+    j: int
+    exact: float
+    rounded: float
+    rel_err: float  # |rounded - exact| / sum|x|
+
+
+class NumericsBound(CamelModel):
+    """A worst-case bound on |computed - exact| / sum|x| for this run's
+    order. None = the formula says nothing here (n u >= 1)."""
+
+    order: Literal["running", "chunked"]
+    additions: int  # rounded additions per cell in the accumulator's format
+    unit_roundoff: float  # u of the accumulator
+    value: float | None
+
+
+class NumericsStall(CamelModel):
+    """From `from_value` up, adding `term` leaves the accumulator unchanged."""
+
+    term: float
+    what: Literal["smallest", "mean", "largest"]
+    from_value: float
+
+
+class NumericsSplit(CamelModel):
+    workers: int
+    wrong_cells: int
+    max_rel_err: float
+
+
+class NumericsResponse(CamelModel):
+    """DCI-388: the trace's own additions, rounded. Every figure is computed
+    by the replay except `bound`, which is a formula. The per-state lists
+    align with the trace /api/simulate returns for the same body."""
+
+    input_dtype: AccDType
+    acc_dtype: AccDType
+    chunk_sum: bool
+    order: Literal["running", "chunked"]  # what the run really did
+    m: int
+    k: int
+    n: int
+    tile_size: int
+    states: int
+    max_step_ranks: int  # ranks the largest compute step took (1 = scalar)
+    c_exact: list[list[float]]
+    c_rounded: list[list[float]]
+    # partials[i][j][c]: the accumulator after the step that brought the cell
+    # to depth chunk_ends[c].
+    chunk_ends: list[int]
+    partials: list[list[list[float]]]
+    max_rel_err: list[float]  # per state: largest error among cells so far
+    wrong_cells: list[int]  # per state: cells whose accumulator is not exact
+    stalled_adds: list[int]  # per state: additions that changed nothing
+    cells: int
+    wrong_cells_final: int
+    stalled_adds_total: int
+    worst_rel_err: float
+    worst_cell: NumericsCell | None
+    products_rounded: int  # products fp32 could not hold exactly
+    terms_are_integers: bool
+    largest_exact: float  # the largest |C| cell, exact
+    integers_exact_to: int  # 2^p: every integer up to here is representable
+    bound: NumericsBound
+    stall: list[NumericsStall]
+    split: NumericsSplit | None = None
+    digest: str  # sha256 of c_rounded's bits
+
+
+class NumericsStudyRow(CamelModel):
+    """Mean of |computed - exact| / sum|x| over the trials, by order."""
+
+    k: int
+    fp32_running: float = Field(alias="fp32Running")
+    fp16_running: float = Field(alias="fp16Running")
+    bf16_running: float = Field(alias="bf16Running")
+    fp16_blocked16: float = Field(alias="fp16Blocked16")
+    fp16_blocked_sqrt: float = Field(alias="fp16BlockedSqrt")
+    fp16_chunk16_fp32: float = Field(alias="fp16Chunk16Fp32")
+    fp16_split16: float = Field(alias="fp16Split16")
+
+
+class NumericsBoundRow(CamelModel):
+    k: int
+    fp16_running: float | None = Field(alias="fp16Running")
+    fp16_blocked_sqrt: float | None = Field(alias="fp16BlockedSqrt")
+    fp16_chunk16_fp32: float | None = Field(alias="fp16Chunk16Fp32")
+    bf16_running: float | None = Field(alias="bf16Running")
+    fp32_running: float | None = Field(alias="fp32Running")
+
+
+class NumericsStagnationRow(CamelModel):
+    """A running sum of U x V terms (mean 1/4) inside one binade."""
+
+    acc: AccDType
+    from_value: float
+    to_value: float
+    spacing: float
+    lost: float  # chance a term is rounded away entirely
+    mean: float  # mean step, against the true 0.25
+    shortfall: float  # 1 - mean / 0.25
+
+
+class NumericsDrift(CamelModel):
+    acc: AccDType
+    k: int
+    exact_mean: float  # K / 4
+    model_end: float  # the mean-field walk's end value
+    measured_low: float  # the study's mean relative error for the same row
+
+
+class NumericsStudy(CamelModel):
+    """DCI-388: seeded sums past the twin's K <= 64. Estimates of typical
+    behaviour on the study's own data, not measurements of any machine."""
+
+    seed: int
+    trials: int
+    positive: list[NumericsStudyRow]  # U(0,1) x U(0,1), inputs rounded to bf16
+    centred: list[NumericsStudyRow]  # (2U-1) x (2U-1)
+    bounds: list[NumericsBoundRow]
+    stagnation: list[NumericsStagnationRow]
+    drift: list[NumericsDrift]

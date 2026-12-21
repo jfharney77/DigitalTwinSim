@@ -43,6 +43,7 @@ from .engine import (
     WORKLOAD_FRAC,
     _cc_rate,
 )
+from .endurance import ENDURANCE_ID, ENDURANCE_SCENARIO
 from .leveling import L
 from .models import (
     AdapterOption,
@@ -232,6 +233,7 @@ BASELINE_SCENARIO = TraceScenario(
 TRACE_SCENARIOS: dict[str, TraceScenario] = {
     BASELINE_ID: BASELINE_SCENARIO,
     SCENARIO_ID: DIAGNOSTIC_SCENARIO,
+    ENDURANCE_ID: ENDURANCE_SCENARIO,
 }
 
 

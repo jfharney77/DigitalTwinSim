@@ -19,6 +19,12 @@ function substituted(id: string, s: SimState): string {
       return s.ecmp
         ? `F = ${s.ecmp.flowsPerGroup}, S = ${s.ecmp.linksPerGroup}, ${s.ecmp.groups} groups: E[max] ${s.ecmp.worstLinkFlows.toFixed(2)} ÷ ${s.ecmp.fairFlows.toFixed(2)} → worst ${s.worstLinkPct.toFixed(0)}% vs mean ${s.meanLinkPct.toFixed(0)}%`
         : `worst ${s.worstLinkPct.toFixed(0)}% vs mean ${s.meanLinkPct.toFixed(0)}%`;
+    case "polarization": {
+      const e = s.ecmp;
+      if (!e || !e.lagMembers) return "no LAG on this build";
+      const spines = e.linksPerGroup / e.lagMembers;
+      return `S = ${spines}, m = ${e.lagMembers}: gcd ${e.polarizationGcd} up, ${e.downlinkPolarizationGcd} down → ${e.effectiveLinksPerGroup} and ${e.downlinkEffectiveLinksPerGroup} of ${e.linksPerGroup} wires reached; E[max] ${e.worstLinkFlows.toFixed(2)} vs fair ${e.fairFlows.toFixed(2)}`;
+    }
     case "lossless":
       return `drops ${s.droppedPps.toFixed(0)} pps · pauses ${s.pauseEventsS.toFixed(0)}/s · stalls ${s.stallUsPerS.toFixed(0)} µs/s`;
     case "gray-failure":
@@ -146,10 +152,30 @@ export function Instruments({
         <div className="stat ecmp-readout">
           <span title="Static ECMP: flows hashed onto equal-cost links, worst link in the fabric">hash collisions</span>
           <span>
-            {s.ecmp.flowsPerGroup} flows on {s.ecmp.linksPerGroup} links: worst{" "}
+            {s.ecmp.flowsPerGroup} flows on {s.ecmp.linksPerGroup} {s.ecmp.lagMembers ? "wires" : "links"}: worst{" "}
             {s.ecmp.worstLinkFlows.toFixed(1)} vs fair {s.ecmp.fairFlows.toFixed(1)}
             {s.ecmp.adaptive ? ` · adaptive leaves +${(100 * s.ecmp.imbalance).toFixed(1)}%` : ` · +${(100 * s.ecmp.imbalanceStatic).toFixed(0)}%`}
           </span>
+        </div>
+      )}
+      {s && s.ecmp && s.ecmp.lagMembers != null && (
+        <div className="lag-block">
+          <div
+            className="stat lag-readout"
+            data-gcd={s.ecmp.polarizationGcd ?? 1}
+            data-used={s.ecmp.wiresUsedFraction ?? 1}
+          >
+            <span title="Each spine link is a LAG; how many of a leaf's wires its hash can put a flow on">
+              LAG wires reached
+            </span>
+            <span>
+              {s.ecmp.adaptive
+                ? `all ${s.ecmp.linksPerGroup}, placed by load`
+                : `${s.ecmp.effectiveLinksPerGroup} of ${s.ecmp.linksPerGroup} up · ${s.ecmp.downlinkEffectiveLinksPerGroup} of ${s.ecmp.linksPerGroup} down`}
+              {s.ecmp.approximate ? " (at most; depends on the seed)" : ""}
+            </span>
+          </div>
+          <Info id="polarization" />
         </div>
       )}
       {s && s.affectedFlowPenaltyPct > 0 && (

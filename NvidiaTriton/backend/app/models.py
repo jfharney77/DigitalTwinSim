@@ -24,7 +24,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from twinkit.models import CamelModel
+from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
 
 RegionKind = Literal[
@@ -577,3 +577,122 @@ class ShapesResponse(CamelModel):
     # The input lengths the mixes draw from, in tokens, shortest first.
     shape_lengths: list[int]
     rows: list[ShapeRow]
+
+
+# --- prefill beside in-flight decode (DCI-303, app/prefill.py) ------------------
+
+
+class PrefillConfig(CamelModel):
+    """The roofline's inputs. ``hbm_bytes_per_s``, ``listed_flops`` (BFLOAT16
+    "with sparsity") and ``nvlink_bytes_per_s`` are NVIDIA's H100 SXM figures;
+    everything else is an estimate, ``dense_flops`` and ``mfu`` above all."""
+
+    params: int
+    flop_per_param: int
+    listed_flops: float
+    dense_flops: float
+    mfu: float
+    layers: int
+    d_model: int
+    batch: int
+    mean_reply: float
+    kv_bytes_per_token: int
+    hbm_bytes_per_s: int
+    kv_link_bytes_per_s: float
+    nvlink_bytes_per_s: float
+    # The longest prompt whose steady-state chunk hides under the memory
+    # time at full decode load, and the same with the memory time wrongly
+    # held at its 512-token value.
+    hidden_limit_tokens: float
+    hidden_limit_frozen_tokens: float
+    sim_requests: int
+    sim_load: float
+
+
+class PrefillRow(CamelModel):
+    """One prompt length at full decode load, closed form. Estimates."""
+
+    prompt_tokens: int
+    need_tokens_per_step: float
+    free_tokens_per_step: float
+    memory_ms: float
+    chunked_step_ms: float
+    # The other bound: memory time plus compute time, no overlap.
+    additive_step_ms: float
+    compute_bound: bool
+    chunked_requests_per_s: float
+    # A step that carries one whole prompt: what every decoding user waits.
+    whole_step_ms: float
+    # The split pool's decode step: the memory time unless decode alone is
+    # compute-bound.
+    split_step_ms: float
+    split_prefill_ms: float
+    prefill_gpus_per_decode_gpu: float
+    split_requests_per_s_per_gpu: float
+    kv_bytes: int
+    kv_link_ms: float
+    kv_nvlink_ms: float
+
+
+class PrefillSensitivity(CamelModel):
+    """How far the answer moves with the one compute estimate."""
+
+    mfu: float
+    free_tokens_at_512: float = camel("freeTokensAt512")
+    hidden_limit_tokens: float
+    chunked_step_ms_at_4096: float = camel("chunkedStepMsAt4096")
+    chunked_requests_per_s_at_4096: float = camel("chunkedRequestsPerSAt4096")
+    split_requests_per_s_per_gpu_at_4096: float = camel("splitRequestsPerSPerGpuAt4096")
+
+
+class PrefillRun(CamelModel):
+    """One seeded event simulation beside the closed form it checks.
+    ``load`` 1.0 is saturated; time-to-first-token fields are None there."""
+
+    mode: str
+    prompt_tokens: int
+    load: float
+    requests: int
+    decode_gpus: int
+    prefill_gpus: int
+    # Mean prompt tokens a step, and the fixed budget (None: what fits under
+    # the step's memory time, or the steady-state need if that is larger).
+    chunk_tokens: float
+    chunk_budget: int | None = None
+    mean_live_sequences: float
+    requests_per_s_per_gpu: float
+    closed_requests_per_s_per_gpu: float
+    # Saturated: requests served a second per GPU. Below that: the arrival
+    # rate the seed drew, beside the nominal one.
+    tpot_ms: float
+    p99_gap_ms: float
+    # None where no closed form is offered (a whole prompt in one step).
+    closed_tpot_ms: float | None = None
+    mean_ttft_ms: float | None = None
+    p99_ttft_ms: float | None = None
+    closed_mean_ttft_ms: float | None = None
+    requests_unfinished: int = Field(ge=0, le=0)
+
+
+class PrefillResume(CamelModel):
+    """What ``max_utilization``'s pauses cost once a resume is a prefill."""
+
+    batch_scheduler_policy: str
+    pauses: int
+    recomputed_tokens: int
+    mean_context_tokens: float
+    resume_ms: float
+    total_s: float
+    share_of_run: float
+
+
+class PrefillResponse(CamelModel):
+    """``GET /api/prefill``."""
+
+    note: str
+    finding: str
+    config: PrefillConfig
+    rows: list[PrefillRow]
+    sensitivity: list[PrefillSensitivity]
+    runs: list[PrefillRun]
+    resume: PrefillResume

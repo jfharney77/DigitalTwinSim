@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchFabric, fetchScenarios, fetchTour } from "./api";
+import {
+  fetchAnatomy,
+  fetchFabric,
+  fetchLinkLoads,
+  fetchScenarios,
+  fetchSpray,
+  fetchTour,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -15,11 +22,20 @@ import {
   pfcRowLabel,
 } from "./components/FabricCounters";
 import { LevelControl } from "./components/LevelControl";
+import { SprayPanel } from "./components/SprayPanel";
+import { choiceFromHash, choiceToHash } from "./spray";
+import type { SprayChoice } from "./spray";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { FabricAnatomy, FabricState, Scenario } from "./types";
+import type {
+  FabricAnatomy,
+  FabricState,
+  LinkLoadsResponse,
+  Scenario,
+  SprayResponse,
+} from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -146,6 +162,44 @@ export function App() {
   const [tour, setTour] = useState<TourResponse | null>(null);
   const [tourError, setTourError] = useState<string | null>(null);
   const level = useLevel();
+
+  // Per-link loads (healthy trace only) and the reorder model: both are
+  // served beside the trace, so the trace itself is what it always was.
+  const [linkLoads, setLinkLoads] = useState<LinkLoadsResponse | null>(null);
+  const [spray, setSpray] = useState<SprayResponse | null>(null);
+  const [sprayChoice, setSprayChoice] = useState<SprayChoice>(() =>
+    choiceFromHash(window.location.hash),
+  );
+  useEffect(() => {
+    let stale = false;
+    fetchLinkLoads()
+      .then((r) => !stale && setLinkLoads(r))
+      .catch(() => !stale && setLinkLoads(null));
+    return () => {
+      stale = true;
+    };
+  }, [level]);
+  useEffect(() => {
+    let stale = false;
+    setSpray(null);
+    if (scenario !== HEALTHY && scenario !== "gray-link") return;
+    fetchSpray(scenario)
+      .then((r) => !stale && setSpray(r))
+      .catch(() => !stale && setSpray(null));
+    return () => {
+      stale = true;
+    };
+  }, [scenario, level]);
+  // The choice rides in the hash (&spray=sr-fixed-512-5) without a
+  // hashchange, so a link carries it and the trace is not reloaded.
+  const pickSpray = useCallback((c: SprayChoice) => {
+    setSprayChoice(c);
+    const rest = window.location.hash
+      .replace(/^#/, "")
+      .split("&")
+      .filter((part) => part && !part.startsWith("spray="));
+    window.history.replaceState(null, "", `#${[...rest, choiceToHash(c)].join("&")}`);
+  }, []);
 
   const timer = useRef<number | null>(null);
   const dwell = useRef(0); // ticks remaining on the current (possibly slow) state
@@ -473,6 +527,14 @@ export function App() {
                   sick={state}
                   hot={state}
                   storm={state}
+                  loads={
+                    scenario === HEALTHY && linkLoads && linkLoads.steps[cursor]
+                      ? {
+                          ...linkLoads.steps[cursor],
+                          demandLeaf: linkLoads.demandLeaf,
+                        }
+                      : null
+                  }
                   overlay={
                     <FlowLayer
                       paths={anatomy.flowPaths?.filter((p) => !held.has(p.id))}
@@ -510,6 +572,11 @@ export function App() {
               {/* This paragraph carries the two numbers the diagram is
                   about, so it is leveled like the step prose beside it,
                   in the vocabulary each register has already set up. */}
+              {scenario === HEALTHY && linkLoads?.steps[cursor]?.note && (
+                <div className="mini an-hint link-load-note">
+                  {linkLoads.steps[cursor].note} {linkLoads.bundleNote}
+                </div>
+              )}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -586,6 +653,14 @@ export function App() {
                 <h2>{selectedRegion.label}</h2>
                 <p className="an-desc">{selectedRegion.description}</p>
               </section>
+            )}
+            {spray && spray.scenario === scenario && (
+              <SprayPanel
+                data={spray}
+                stepIndex={cursor}
+                choice={sprayChoice}
+                onChoice={pickSpray}
+              />
             )}
             {anatomy && (
               <section className="an-panel">

@@ -49,6 +49,42 @@
       ]
     },
     {
+      "hash": "#phase=sustained",
+      "name": "pin-currents",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pin-current-full",
+        ".pin-bar",
+        ".pin-marks",
+        ".pin-meter"
+      ],
+      "text": [
+        "Current on each 12 V pin",
+        "46.92 A",
+        "7.82",
+        "rating 9.2 A",
+        "one sum, six pins"
+      ],
+      "play": {
+        "click": "button:text-is('Uneven contacts')",
+        "watch": ".pin-current",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=cabled",
+      "name": "pin-currents-before-any-current",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pin-current-empty"
+      ],
+      "text": [
+        "No current yet: the sense pins set the limit before any current flows."
+      ]
+    },
+    {
       "hash": "#scenario=half-seated-connector",
       "name": "scenario-half-seated",
       "svg": true,

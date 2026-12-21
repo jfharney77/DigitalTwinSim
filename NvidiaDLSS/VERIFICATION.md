@@ -210,3 +210,29 @@ rendered frames.
   (`packages/twin-ui/test/fixtures/ledger-NvidiaDLSS.json`) is the old
   trace's numbers and belongs to another owner. Rewrite it with
   `VIZ_WRITE_FIXTURES=1`.
+
+## 2026-12-18: the pacing model (DCI-353)
+
+`GET /api/pacing` and `#pacing` were added. No trace number, scenario or
+tour step changed, and `one-pixel-in-sixteen` keeps its id and cursor.
+
+Re-read today, with curl and `mutool draw -F txt` for the two PDFs:
+
+- DLSS Frame Generation programming guide 310.7.0: RTX 5090 at 4k is still
+  1.72 ms (2x) and 3.32 ms (4x). New to the twin: "present this frame
+  immediately to minimize latency" for the first generated frame, and "Aim
+  for roughly equal temporal spacing between all presented frames". The
+  pacing model shows a batch's first frame at once for that reason, which
+  also matches the trace's three-interval hold-back.
+- DLSS programming guide 310.6.0: RTX 5090, Preset M, 3840x2160 is still
+  1.05 ms.
+- Streamline DLSS-G guide: the "SL pacer", FrameView's
+  `MsBetweenDisplayChange`, and "frame queue backup" when frames are
+  generated faster than a V-Synced display presents them.
+- NVIDIA's DLSS 4 Multi Frame Generation article: hardware Flip Metering
+  "shifts the frame pacing logic to the display engine".
+
+None of them gives a render-time spread, a predictor, a plan margin or a
+latency in milliseconds. Everything `/api/pacing` serves beyond the three
+per-frame times is the twin's estimate and is labelled so on the page.
+`spec_pacing.md` has the model and the differences from the catalog spec.

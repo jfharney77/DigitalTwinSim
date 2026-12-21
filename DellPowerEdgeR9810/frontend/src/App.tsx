@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   fetchAnatomy,
   fetchPlacement,
+  fetchBandwidth,
   fetchSnc,
   fetchTour,
   fetchYardstick,
@@ -12,9 +13,10 @@ import { UseCasePage } from "./components/UseCasePage";
 import { NodeView } from "./components/NodeView";
 import { PlacementControls } from "./components/PlacementControls";
 import { PlacementCounters } from "./components/PlacementCounters";
+import { BandwidthPanel } from "./components/BandwidthPanel";
 import { SncControl } from "./components/SncControl";
 import { YardstickPanel } from "./components/YardstickPanel";
-import type { SncModeId, SncResponse, YardstickResponse } from "./types";
+import type { BandwidthResponse, SncModeId, SncResponse, YardstickResponse } from "./types";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -101,6 +103,7 @@ export function App() {
   const [snc, setSnc] = useState<SncResponse | null>(null);
   const [sncMode, setSncMode] = useState<SncModeId>("off");
   const [yardstick, setYardstick] = useState<YardstickResponse | null>(null);
+  const [bandwidth, setBandwidth] = useState<BandwidthResponse | null>(null);
   // The tour's what-if beat shows the split; no other beat does.
   const [tourStep, setTourStep] = useState<string | null>(tourStart.current);
 
@@ -149,6 +152,12 @@ export function App() {
   useEffect(() => {
     fetchYardstick()
       .then(setYardstick)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  useEffect(() => {
+    fetchBandwidth()
+      .then(setBandwidth)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -396,6 +405,7 @@ export function App() {
               </div>
             </div>
             {yardstick && <YardstickPanel data={yardstick} />}
+            {bandwidth && <BandwidthPanel data={bandwidth} stepIndex={cursor} />}
           </div>
 
           <aside className="controls">

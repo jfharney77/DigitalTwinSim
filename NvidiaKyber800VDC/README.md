@@ -100,6 +100,26 @@ It is carried three ways:
     redundant feed. A first-order bound, not a protection study. NVIDIA has
     published no protection design for Kyber.
 
+- **The breaker's race (DCI-258, 19 December 2026):** the last section of the
+  "DC fault" page, from `GET /api/faultrace` (`preset=base|slow-sscb|mccb|54v`,
+  or `cap`, `loop`, `delay`, `breaker` for your own circuit). A solid-state
+  breaker trips when the current crosses 2,500 A and opens a delay later, so it
+  interrupts about the threshold plus V/L times the delay: 4.06 kA with 8.3 J
+  in the loop's inductance at the base case, against an unprotected peak of
+  40.4 kA. Changing the capacitance from 2 to 8 mF moves that by 0.13% and the
+  peak by 73%. A moulded-case breaker at 20 ms lets out all 1,280 J. The same
+  capacitors at 54 V peak at 2.7 kA, a seventh of that bus's rated current.
+  **Every circuit value and breaker timing is an estimate**; NVIDIA's and the
+  Open Compute Project's papers (both re-read 19 December 2026) give breaker
+  types and orders of magnitude and no Kyber circuit values. The model
+  (`backend/app/breaker_race.py`) is the closed form of the series RLC in all
+  three damping regimes; `tools/kyber_breaker_race.py` integrates the same
+  circuit step by step and the two agree to better than 0.5%. Derivation,
+  sources and the differences from the catalog item:
+  [`spec_fault_race.md`](spec_fault_race.md). The tour gained one beat,
+  `the-breakers-race`, after `direct-current-has-no-zero`. Tests:
+  `backend/tests/test_breaker_race.py`, `frontend/test/breakerRace.test.ts`.
+
 ## Trace
 
 Phases: `off → grid → rectify → protect → busway → rack → stepdown → load → steady`
@@ -149,7 +169,7 @@ map; storage hangs under the busway; protection sits between the rectifier
 and the busway; the step-down, regulator and GPUs share one column past
 both busbars.
 
-Tour (`backend/tests/test_tour.py`): eight beats, 222 s, signature
+Tour (`backend/tests/test_tour.py`): nine beats, 248 s, signature
 `same-megawatt-fewer-amps`; scripts at levels 1/3/5. The anatomy overview,
 the landing prose and all nine trace steps are authored at all five levels.
 

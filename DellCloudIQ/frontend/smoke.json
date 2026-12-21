@@ -60,14 +60,39 @@
         ".phase",
         ".poweron-desc",
         ".region-failed",
-        ".link-break"
+        ".link-break",
+        ".backlog-pile",
+        ".backlog-count",
+        ".age-tag-withheld"
       ],
       "text": [
         "The portal lists the array as not sending data",
         "listed: not sending data",
         "What this failure is based on",
-        "upload refused at the company proxy"
+        "upload refused at the company proxy",
+        "124,800 measurements waiting on this side",
+        "a real system may keep less",
+        "120 min old"
       ]
+    },
+    {
+      "hash": "#scenario=connected-no-data&phase=backfill",
+      "name": "scenario-connected-no-data-backfill",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".backlog-delivered",
+        ".backlog-arrived"
+      ],
+      "text": [
+        "31 batches delivered (161,200 measurements)",
+        "a real system may keep less"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
     },
     {
       "hash": "#capacity",

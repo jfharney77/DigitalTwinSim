@@ -60,3 +60,21 @@ changed is attribution and four statements of fact, listed below.
   Taipei 2026.
 - NVIDIA's "up to 5%", "up to 70%", "up to 30%" and "up to 200 kg"
   figures remain NVIDIA's claims. Neither white paper derives them.
+
+## Addendum, 19 December 2026: the breaker's race (DCI-258)
+
+Two sources re-read for what they say about fault current and breakers. PDFs
+downloaded with curl, text extracted with mutool.
+
+| Source | Date read | What it gives | What it does not |
+|---|---|---|---|
+| NVIDIA white paper, "800 VDC Architecture: Industry Alignment & Execution" (https://dam-cdn.nvd.orangelogic.com/AssetLink/7rj0u54stc41tk6s57dbs2p0qdte5874.pdf) | 2026-12-19 | SSCBs "interrupt current before the fault reaches its maximum value" and "isolate faults within sub-millisecond timeframes"; target ratings of 125 A (air-cooled, for 800 V to 54 V shelves) and 1,250 A ("likely utilizing liquid-cooled designs, for future native 800 VDC compute rack power interfaces"); MCCB "clearing time may be up to approximately 20 ms" at the 125 A branch; current limiting wanted at DC sources, capacitors included | Any bus capacitance, loop inductance, trip threshold, delay, or fault current |
+| Open Compute Project, LVDC white paper v1.1.0, 2 September 2026, section 7 (https://www.opencompute.org/documents/dcf-power-distribution-lvdc-white-paper-version-1-1-0-pdf) | 2026-12-19 | Rate of rise "in the order of several tens of A/µs has been experienced"; a simulated bolted short on a reference 800 V design: "about 1 kA/μs", peak "about 92 kA"; SSCB "breaking time in the order of microseconds", rated by di/dt "up to several hundreds A/µs"; mechanical breakers "about 1 ms ... to a few tens of milliseconds" | Kyber. Its reference design is a 4 MW system with batteries on the load bus |
+
+Every circuit value in `app/breaker_race.py` (2 to 8 mF, 0.5 to 2 µH, 5 mΩ,
+a 2,500 A trip, 1 to 10 µs of delay, 20 ms for a moulded-case breaker on a
+1,250 A feed, a rectifier limited to 1.5 times rated) is this twin's estimate
+and is tagged so on the page. The base loop's 800 A/µs is above the Open
+Compute Project's "several hundreds A/µs" for what a solid-state breaker can
+interrupt, which the page says. The 1,200 J per supply that the 4 mF estimate
+leans on is the catalog's figure and was not re-read today.

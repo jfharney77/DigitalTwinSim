@@ -433,6 +433,9 @@ CATALOG: list[CatalogCategory] = [
                             "This is the qualitative capability the SN6000 twin's "
                             "Ethernet fabric does not claim: not moving bytes faster, "
                             "but moving fewer bytes because the network did the math."
+                            " By this twin's estimates the gain is about 2 times for "
+                            "large messages and far more for small ones, for a job "
+                            "that gets an aggregation tree (the When SHARP pays page)."
                         ),
                         novice=(
                             "SHARP stands for Scalable Hierarchical Aggregation and "
@@ -453,6 +456,12 @@ CATALOG: list[CatalogCategory] = [
                             "SN6000 twin does not claim this ability. The gain is not "
                             "that bytes move faster. It is that fewer bytes move, "
                             "because the network did the sums."
+                            " How much faster depends on the job. This twin "
+                            "estimates about twice as fast for big batches of numbers "
+                            "and much more than that for small ones. A switch can do "
+                            "this for only a few jobs at a time, so a job has to be "
+                            "given a place first. The When SHARP pays page shows the "
+                            "sums."
                         ),
                         expert=(
                             "Builds a reduction tree through the switches: leaves sum "
@@ -462,6 +471,8 @@ CATALOG: list[CatalogCategory] = [
                             "step shows the counters crossing. NCCL and MPI offload "
                             "transparently. Fewer bytes, not faster bytes: what the "
                             "SN6000 twin's Ethernet fabric does not claim."
+                            " Estimated gain about 2x on large messages, more on "
+                            "small, given a tree slot."
                         ),
                     )
                 ),

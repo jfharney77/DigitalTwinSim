@@ -171,5 +171,81 @@
   "citedIn": [
    "backend/app/engine.py"
   ]
+ },
+ {
+  "url": "https://www.seagate.com/www-content/product-content/enterprise-hdd-fam/exos-x18/_shared/en-us/docs/100865854a.pdf",
+  "label": null,
+  "publisher": "seagate.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Exos X18 SATA Product Manual, 100865854 Rev. A, July 2020 (text extracted from the PDF; figures not read)",
+   "Track density 482 ktracks/in average; spindle speed 7200 RPM",
+   "Random Rotary Operating Vibration, 20-1500 Hz: 12.5 rads/s^2; 'greater than 90% throughput for sequential and random write operations' under 'shaped random' noise (the shape is in a figure that was not read)",
+   "Sustained data transfer rate 258 MiB/s (270 MB/s max) for 18 TB models; maximum drive-reported temperature 60 C; AFR 0.35% (rated, not field)",
+   "Not a Dell document: Dell names no drive model for the H710 or A310"
+  ],
+  "citedIn": [
+   "backend/app/vibration.py"
+  ]
+ },
+ {
+  "url": "https://www.backblaze.com/blog/what-smart-stats-indicate-hard-drive-failures/",
+  "label": null,
+  "publisher": "backblaze.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "The five SMART attributes Backblaze watches: 5, 187, 188, 197, 198",
+   "'Operational drives with one or more of our five SMART stats greater than zero: 4.2%'",
+   "'Failed drives with one or more of our five SMART stats greater than zero: 76.7%'",
+   "A 2016 post about Backblaze's own fleet, not Dell's drives"
+  ],
+  "citedIn": [
+   "backend/app/drivehealth.py"
+  ]
+ },
+ {
+  "url": "https://www.backblaze.com/blog/backblaze-drive-stats-for-2024/",
+  "label": null,
+  "publisher": "backblaze.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "'The 2024 AFR for all drives listed was 1.57%, this is down from 1.70% in 2023'"
+  ],
+  "citedIn": [
+   "backend/app/drivehealth.py"
+  ]
+ },
+ {
+  "url": "https://www.backblaze.com/blog/backblaze-drive-stats-for-q3-2025/",
+  "label": null,
+  "publisher": "backblaze.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "'last quarter's AFR was 1.36% compared with this quarter's 1.55%. (Interestingly, the 2024 yearly AFR was 1.57%.)'"
+  ],
+  "citedIn": [
+   "backend/app/drivehealth.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/onefs-smartfail",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "'While a device is quarantined, OneFS reprotects the data on the device by distributing the data to other devices'; after that it 'logically removes the device from the cluster'",
+   "'OneFS only automatically smartfails devices as a last resort'; nodes and drives can be smartfailed manually, and consulting Dell Technical Support first is 'strongly recommended'",
+   "FlexProtect 'runs at the highest job engine priority (value=1) and medium impact by default'",
+   "Names +2D:1N as the default protection",
+   "Names no SMART attribute or threshold OneFS acts on"
+  ],
+  "citedIn": [
+   "backend/app/drivehealth.py"
+  ]
  }
 ]

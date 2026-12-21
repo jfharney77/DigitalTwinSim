@@ -28,11 +28,22 @@ _EVENT_VALUE = {
 SPEC = TwinUnits(
     scenario_units={
         "SimEvent.value": lambda ev: _EVENT_VALUE.get(ev.action),
+        "DeviceConfig.shell_area_mm2": "mm^2",
     },
-    module_units={"engine": {"DT": "s", "CPU_FLOOR_W": "W", "DUST_WINDOW_S": "s"}},
+    module_units={"engine": {
+        "DT": "s", "CPU_FLOOR_W": "W", "DUST_WINDOW_S": "s",
+        # DCI-305 / DCI-282: the units of the plain numbers handed to and
+        # taken from twinkit/charge.py and app/adapter.py.
+        "ONE_W": "W", "ONE_WH": "Wh", "ONE_K": "K", "ONE_S": "s",
+    }},
     # ``ram_w_per_16gb`` is written "W" but is watts per 16 GB populated; the
     # engine's ``ram_gb / 16.0`` counts 16 GB modules.
-    constant_units={"ram_w_per_16gb": "W/(16 GB)"},
+    constant_units={
+        "ram_w_per_16gb": "W/(16 GB)",
+        # DCI-292: the reference shell's footprint, the same unit as
+        # DeviceConfig.shell_area_mm2 it divides by.
+        "skin_area_ref_mm2": "mm^2",
+    },
     literal_units={"engine": [
         ("+ C(\"ram_w_per_16gb\") * cfg.ram_gb / 16.0", 16.0, "GB/(16 GB)"),
         # Lap use preheats the intake air by a fixed 6 K (``preheat``).

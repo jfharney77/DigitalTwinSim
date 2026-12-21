@@ -24,9 +24,14 @@ export interface FabricConfig {
   // DCI-139. Absent means static slices and the engine's default alpha.
   bufferPolicy?: BufferPolicy;
   bufferAlpha?: number | null;
+  // DCI-393. Absent means one wire per spine link and an independent hash.
+  lagMembers?: number;
+  lagHash?: LagHash;
+  spineLagHash?: LagHash;
 }
 
 export type BufferPolicy = "static" | "dynamic";
+export type LagHash = "same" | "affine-seed" | "other-polynomial" | "bit-slice";
 
 export interface Workload {
   demandGbps: number;
@@ -155,6 +160,20 @@ export interface EcmpState {
   imbalance: number;
   adaptive: boolean;
   pNoCollision: number;
+  // DCI-393: present only when each spine link is a LAG. A group's links are
+  // then single wires and the fair count is over all of them.
+  lagMembers?: number | null;
+  lagHash?: LagHash | null;
+  spineLagHash?: LagHash | null;
+  polarizationGcd?: number | null;
+  downlinkPolarizationGcd?: number | null;
+  wiresUsedFraction?: number | null;
+  downlinkWiresUsedFraction?: number | null;
+  effectiveLinksPerGroup?: number | null;
+  downlinkEffectiveLinksPerGroup?: number | null;
+  approximate?: boolean | null;
+  litMembers?: number[][] | null;
+  downlinkLitMembers?: number[][] | null;
 }
 
 export interface CongestionEpisode {
@@ -360,4 +379,114 @@ export interface Explain {
   equation: string;
   inputs: string[];
   explanation: string;
+}
+
+// --- Lane health: the transmit laser's own readings (DCI-348) ---------------
+export type LaneCause =
+  | "healthy" | "wearing" | "rapid" | "past_headroom" | "path_loss" | "receiver" | "unexplained";
+export type LaneAction = "none" | "watch" | "swap_next_window" | "clean" | "drain_now";
+export type TrendState = "flat" | "down" | "up";
+
+export interface LaneHealth {
+  id: string;
+  label: string;
+  portTempC: number;
+  ageDays: number;
+  last: {
+    tHours: number;
+    moduleTempC: number;
+    biasMa: number;
+    txDbm: number;
+    rxFarDbm: number | null;
+    marginFarDb: number | null;
+  };
+  trends: {
+    bias: "flat" | "up" | "curving" | "pinned";
+    tx: TrendState;
+    rx: TrendState;
+    margin: TrendState;
+    biasRisePct: number;
+    txChangeDb: number;
+    rxChangeDb: number;
+    marginChangeDb: number;
+  };
+  fit: {
+    t0EffK: number;
+    sigmaCorr: number;
+    aRate: number;
+    mExp: number;
+    mFitted: boolean;
+    curvatureZ: number;
+    headroomUsed: number;
+    pCeiling30d: number;
+  };
+  verdict: {
+    cause: LaneCause;
+    action: LaneAction;
+    evidence: string[];
+    explanation: string;
+    daysToFail: number | null;
+    pFailBeforeWindow: number | null;
+    pFailBeforeFollowing: number | null;
+  };
+  biasTracePct: number[];
+}
+
+export interface LaneHealthReport {
+  moduleType: string;
+  recordDays: number;
+  readingsPerDay: number;
+  referenceTempC: number;
+  headroom: number;
+  lanes: LaneHealth[];
+  rules: { bias: string; tx: string; rx: string; margin: string; cause: LaneCause }[];
+  acceleration: { tempC: number; factor: number }[];
+  wearLaws: {
+    exponent: number;
+    basis: string;
+    ceilingMultipleFor1Db: number;
+    marginSlopeDbPerDay: number;
+    forecastTimesFaster: number;
+  }[];
+  detector: {
+    windowDays: number;
+    z: number;
+    k: number;
+    sigmaPct: number;
+    lanes: number;
+    caught: number;
+    missed: number;
+    warningP10Days: number;
+    warningP50Days: number;
+    warningP90Days: number;
+    falseAlarms: number;
+    falsePer1000LaneYears: number;
+    isDefault: boolean;
+  }[];
+  fleet: {
+    ageYears: number;
+    lanes: number;
+    pastCeiling: number;
+    reachNext30d: number;
+    hotOfPast: number;
+    suddenNext30d: number;
+  }[];
+  swap: {
+    jobGpus: number;
+    jobMinutesLost: number;
+    usdPerGpuHour: number;
+    jobCostUsd: number;
+    emergencyUsd: number;
+    labourUsd: number;
+    moduleUsd: number;
+    lifeShare: number;
+    pThreshold: number;
+    windowDays: number;
+  };
+  suddenFailurePerYear: number;
+  suddenNote: string;
+  forecastNote: string;
+  detectorNote: string;
+  assumptions: string[];
+  sources: string[];
 }

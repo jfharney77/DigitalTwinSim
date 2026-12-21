@@ -615,3 +615,20 @@ select:hover {
 .scenario-picker .mini {
   margin-top: 8px;
 }
+
+/* --- Address cards (DCI-306): the full strings beside the map --- */
+.address-panel ul {
+  margin: 2px 0 8px;
+  padding: 0;
+  list-style: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--dell-text);
+}
+.address-slot[data-look="held"] ul:not(.address-ghost-list) {
+  color: var(--dell-muted);
+}
+.address-ghost-list {
+  color: var(--dell-muted);
+}

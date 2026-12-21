@@ -209,3 +209,54 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- Rolling upgrade (DCI-285) ---
+
+export interface UpgradeRow {
+  link: number;
+  ram: number;
+  usedGb: number;
+  rho: number;
+  evacuateS: number;
+  perHostS: number;
+  clusterS: number;
+  rebootShare: number;
+}
+
+export interface UpgradeInput {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  basis: string;
+  note: string;
+}
+
+export interface UpgradeResponse {
+  request: import("./upgrade").Choice;
+  turn: import("./upgrade").Turn;
+  cluster: import("./upgrade").Cluster;
+  rows: UpgradeRow[];
+  question: {
+    prompt: string;
+    choices: string[];
+    answer: number;
+    fromS: number;
+    toS: number;
+    savedS: number;
+    savedShare: number;
+    explanation: string;
+  };
+  inputs: UpgradeInput[];
+  links: number[];
+  rams: number[];
+  dirtyRates: number[];
+  reboots: number[];
+  repairTimerS: number;
+  intro: string;
+  verdicts: { id: string; text: string }[];
+  floorNote: string;
+  precopyNote: string;
+  basis: string;
+  sources: { label: string; url: string }[];
+}

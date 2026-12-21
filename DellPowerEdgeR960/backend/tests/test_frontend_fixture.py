@@ -29,3 +29,21 @@ def test_the_fixture_is_the_engines_trace():
         FIXTURE.parent.mkdir(parents=True, exist_ok=True)
         FIXTURE.write_text(json.dumps(current(), indent=1) + "\n")
     assert json.loads(FIXTURE.read_text()) == current()
+
+
+# --- The power-cap page's fixture (DCI-253) ---------------------------------
+
+CAP_FIXTURE = FIXTURE.parent / "cap.json"
+
+
+def current_cap() -> dict:
+    from app.leveling import leveled
+    from app.powercap import response
+
+    return leveled(response(), 3).model_dump(by_alias=True)
+
+
+def test_the_cap_fixture_is_the_served_answer():
+    if os.environ.get("WRITE_FIXTURE"):
+        CAP_FIXTURE.write_text(json.dumps(current_cap(), indent=1) + "\n")
+    assert json.loads(CAP_FIXTURE.read_text()) == current_cap()

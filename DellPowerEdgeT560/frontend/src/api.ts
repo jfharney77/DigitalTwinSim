@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   DayResponse,
+  EveningResponse,
   HeatResponse,
   ListenerResponse,
   RoomId,
@@ -70,5 +71,13 @@ export async function fetchListener(
 export async function fetchRoomHeat(ua: number): Promise<HeatResponse> {
   const r = await apiFetch(`${url("/room")}&ua=${ua}`);
   if (!r.ok) throw new Error(`room ${r.status}`);
+  return r.json();
+}
+
+// DCI-379. The same fixed ua list as the card above; watts and c stay at the
+// backend's defaults, so every request has a snapshot on the hosted build.
+export async function fetchEvening(ua: number): Promise<EveningResponse> {
+  const r = await apiFetch(`${url("/evening")}&ua=${ua}`);
+  if (!r.ok) throw new Error(`evening ${r.status}`);
   return r.json();
 }

@@ -269,3 +269,60 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// Spare trays in the NVLink domain (DCI-263, GET /api/spares).
+export interface SpareRow {
+  traysUsed: number;
+  spares: number;
+  canRun: number;
+  tauHours: number;
+  waste: number;
+  goodput: number;
+}
+
+export interface SpareCase {
+  rateId: string;
+  failPerDay: number;
+  repairHours: number;
+  crews: number;
+  rows: SpareRow[];
+  bestTraysUsed: number;
+  downShares: number[];
+}
+
+export interface SpareCrossover {
+  rateId: string;
+  crews: number;
+  fromTrays: number;
+  toTrays: number;
+  repairHours: number | null;
+  ruleOfThumbHours: number;
+}
+
+export interface SparesResponse {
+  trays: number;
+  gpusPerTray: number;
+  title: string;
+  intro: string;
+  inputs: {
+    id: string;
+    label: string;
+    value: number;
+    unit: string;
+    basis: "source" | "derived" | "estimate";
+    note: string;
+    source: SourceLink | null;
+  }[];
+  rates: { id: string; label: string; multiplier: number; failPerDay: number; mtbfDays: number }[];
+  repairs: { hours: number; label: string }[];
+  crewChoices: number[];
+  defaultRateId: string;
+  defaultRepairHours: number;
+  defaultCrews: number;
+  cases: SpareCase[];
+  crossovers: SpareCrossover[];
+  custom: SpareCase | null;
+  question: { prompt: string; answer: string };
+  note: string;
+  limits: string[];
+}

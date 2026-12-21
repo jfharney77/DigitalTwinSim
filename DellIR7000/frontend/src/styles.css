@@ -644,3 +644,137 @@ select:hover {
   width: 2px;
   background: var(--core-hot);
 }
+
+/* The load-step page (DCI-248). */
+.step-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.step-chart-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 18px 0 4px;
+  color: var(--dell-text);
+}
+.step-grid {
+  stroke: var(--dell-border);
+  stroke-width: 1;
+}
+.step-tick,
+.step-mark-label {
+  fill: var(--dell-muted);
+  font-size: 11px;
+}
+.step-when {
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.step-mark {
+  stroke-width: 1.5;
+}
+.step-mark-limit {
+  stroke: var(--dell-error);
+  stroke-dasharray: 6 4;
+}
+.step-mark-target {
+  stroke: var(--dell-muted);
+  stroke-dasharray: 6 4;
+}
+.step-line {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1.25;
+  opacity: 0.55;
+  stroke-linejoin: round;
+}
+.step-line-selected {
+  stroke: var(--dell-blue);
+  stroke-width: 2.5;
+  opacity: 1;
+}
+.step-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 6px;
+}
+.step-key-line {
+  display: inline-block;
+  width: 22px;
+  border-top: 2px solid var(--dell-muted);
+  opacity: 0.55;
+}
+.step-key-selected {
+  border-top: 3px solid var(--dell-blue);
+  opacity: 1;
+}
+.step-key-when {
+  border-top: 1px dashed var(--dell-muted);
+  opacity: 1;
+}
+.step-readout {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.step-note {
+  margin-top: 16px;
+}
+.step-caveat {
+  margin-top: 14px;
+  line-height: 1.5;
+}
+.step-gap {
+  margin-top: 8px;
+}
+.step-table-wrap {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+.step-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.step-table th,
+.step-table td {
+  text-align: left;
+  padding: 7px 10px 7px 0;
+  vertical-align: top;
+  font-weight: 400;
+}
+.step-table thead th {
+  color: var(--dell-muted);
+  font-size: 12px;
+}
+.step-table tr.is-selected td,
+.step-table tr.is-selected th {
+  font-weight: 600;
+}
+.step-table button.step-row-pick:not(.primary),
+.step-table button.step-row-pick:not(.primary):hover {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--dell-blue);
+  cursor: pointer;
+  text-align: left;
+}
+.step-constant em {
+  font-style: normal;
+  color: var(--dell-muted);
+}
+.step-value {
+  white-space: nowrap;
+}
+.step-table-gap {
+  margin-top: 8px;
+}
+.step-key-target {
+  border-top: 2px dashed var(--dell-muted);
+  opacity: 1;
+}

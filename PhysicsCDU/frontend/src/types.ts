@@ -53,7 +53,11 @@ export type EventAction =
   | "utility-loss"
   | "chiller-restore"
   | "set-branch-fouling"
-  | "set-strainer";
+  | "set-strainer"
+  | "lose-tank-charge"
+  | "restore-tank-charge"
+  | "load-strainer"
+  | "clean-strainer";
 
 export interface SimEvent {
   atS: number;
@@ -126,7 +130,32 @@ export interface Scenario {
   economizer?: EconomizerRequest | null;
   /** Model the strainer and the pressure gauges (TI-045). */
   strainer?: Strainer | null;
+  /** Model the expansion tank and the loop's absolute pressure (DCI-318). */
+  loopPressure?: LoopPressure | null;
 }
+
+/** The expansion tank and the site (DCI-318). Every default is an estimate. */
+export interface LoopPressure {
+  siteAltitudeM: number;
+  /** Loop pressure at the tank's tee when filled, gauge, at 20 °C. */
+  tankFillKpaG: number;
+  tankGasL: number;
+  loopVolumeL: number;
+  tankLocation: "suction" | "discharge";
+  /** Height of the return manifold's top above the tank's tee. */
+  highPointM: number;
+  chargeLost: boolean;
+}
+
+export const DEFAULT_LOOP_PRESSURE: LoopPressure = {
+  siteAltitudeM: 0,
+  tankFillKpaG: 150,
+  tankGasL: 25,
+  loopVolumeL: 200,
+  tankLocation: "suction",
+  highPointM: 2.5,
+  chargeLost: false,
+};
 
 export interface Strainer {
   /** Strainer resistance over its clean value at the start of the run. */
@@ -203,6 +232,21 @@ export interface SimState {
   strainerDpKpa?: number;
   hxDpKpa?: number;
   pumpHeadKpa?: number;
+  /** Loop pressure (DCI-318); present only when the run models it. */
+  tankKpaG?: number;
+  suctionKpaAbs?: number;
+  vapourKpa?: number;
+  npshaM?: number;
+  npshrM?: number;
+  npshrQuadraticM?: number;
+  /** Absent while no pump is running. */
+  npshRatio?: number;
+  cavitating?: boolean;
+  /** The flow cavitation held the pumps to; absent when it did not. */
+  npshLimitedLpm?: number;
+  highPointKpaAbs?: number;
+  highPointBelowRoom?: boolean;
+  roomKpaAbs?: number;
   /** The manifold (DCI-068); present only when the run carries one. */
   bankFlowLpm?: number[];
   bankOutletC?: number[];
@@ -360,4 +404,26 @@ export interface LeakRun {
     tankLiquidL: number;
     dvDpLPerBar: number;
   }[];
+}
+
+// --- Suction pressure and cavitation (DCI-318), GET /api/npsh ---------------
+
+export interface NpshCase {
+  id: string;
+  label: string;
+  pAtmKpa: number;
+  tankKpaG: number;
+  suctionLossKpa: number;
+  returnC: number;
+  pumps: number;
+  npshaM: number;
+  npshrSpecM: number;
+  ratioSpec: number;
+  npshrM: number;
+  ratio: number;
+}
+
+export interface NpshTables {
+  constants: Record<string, ConstantInfo>;
+  cases: NpshCase[];
 }

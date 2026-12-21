@@ -100,6 +100,9 @@ def test_api_surface_snapshot() -> None:
         "/api/measurements",
         # DCI-208: the mixture-of-experts layer, its own route.
         "/api/moe",
+        # DCI-388: the rounded replay and its seeded study, two routes.
+        "/api/numerics",
+        "/api/numerics/study",
         # DCI-118: the droop what-if and the ladder list, 26 -> 28.
         "/api/pdn",
         "/api/pdn/ladders",

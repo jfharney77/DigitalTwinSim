@@ -219,7 +219,8 @@ def test_classes_without_a_sensor_ignore_auto_brightness():
                         ambient_lux=1000)
     assert _run(cfg, duration_s=10)[0][-1].brightness_pct == 75
     assert _levels(cfg).get("als") == "warning"
-    assert set(ALS_CLASSES) == {"ipsblack-40", "ipsblack-27als"}
+    # DCI-397: Dell's U2724D page lists an Ambient Light Sensor too.
+    assert set(ALS_CLASSES) == {"ipsblack-40", "ipsblack-27als", "ipsblack-27qhd"}
 
 
 def test_als_endpoint_says_estimate():

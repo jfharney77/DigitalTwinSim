@@ -1,5 +1,5 @@
 import { LIMITER_LABEL } from "./DiagnosticReadout";
-import { shortDuration } from "../duration";
+import { elapsedText, shortDuration } from "../duration";
 import type {
   ChargeStage,
   HybridRow,
@@ -60,6 +60,12 @@ export function PowerCounters({
         <span>step</span>
         <span>{stepCount > 0 ? `${stepIndex + 1} / ${stepCount}` : "—"}</span>
       </div>
+      {state?.elapsedS != null && (
+        <div className="stat pp-elapsed">
+          <span>elapsed</span>
+          <span>{elapsedText(state.elapsedS)}</span>
+        </div>
+      )}
       <div className="stat">
         <span>AC draw</span>
         <span>{w(state?.acW)}</span>
@@ -89,8 +95,12 @@ export function PowerCounters({
             <span>{Math.round(state.drainPctPerHour ?? 0)}% an hour</span>
           </div>
           <div className="stat">
-            <span>time to the 20% floor</span>
-            <span>{shortDuration(state.minutesToFloor)}</span>
+            <span>{state.elapsedS != null ? "hybrid power left" : "time to the 20% floor"}</span>
+            <span>
+              {state.elapsedS != null && state.minutesToFloor > 0
+                ? `about ${shortDuration(state.minutesToFloor)}`
+                : shortDuration(state.minutesToFloor)}
+            </span>
           </div>
         </>
       )}
@@ -149,6 +159,32 @@ export function PowerCounters({
                   : `≈${Math.round(summary.minutesTo80Pct)} min`}
               </span>
             </div>
+          )}
+          {summary.hybridMinutesToFloor !== undefined && (
+            <>
+              <div className="stat">
+                <span>energy from the pack to 20%</span>
+                <span>{summary.hybridWhToFloor} Wh</span>
+              </div>
+              <div className="stat">
+                <span>hybrid power lasted</span>
+                <span>{Math.round(summary.hybridMinutesToFloor)} min</span>
+              </div>
+              <div className="stat">
+                <span>with no discharge loss</span>
+                <span>{Math.round(summary.hybridMinutesIdeal ?? 0)} min</span>
+              </div>
+              <div className="stat">
+                <span>CPU and GPU after the floor</span>
+                <span>{((summary.throttleScale ?? 1) * 100).toFixed(1)}% of before</span>
+              </div>
+              <div className="mini">
+                The minutes assume {Math.round((summary.etaDischarge ?? 1) * 100)}% of
+                the energy leaving the cells reaches the system, and the pack's
+                rated watt-hours. Both efficiencies in this run (charging and
+                discharging) are the twin's estimates, not Dell figures.
+              </div>
+            </>
           )}
           {summary.notes.length > 0 && (
             <ul className="notes">

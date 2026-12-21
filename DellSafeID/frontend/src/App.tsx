@@ -5,6 +5,7 @@ import { fetchAnatomy, fetchSignIn, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { RetirePage } from "./components/RetirePage";
+import { PolicyPage } from "./components/PolicyPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { VaultView } from "./components/VaultView";
 import { tally } from "./linkGlyphs";
@@ -20,7 +21,7 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "day" | "anatomy" | "components" | "usecases" | "retire" | "tour";
+type Page = "day" | "anatomy" | "components" | "usecases" | "retire" | "policy" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -28,6 +29,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#retire")) return "retire";
+  if (h.startsWith("#policy")) return "policy";
   if (h.startsWith("#tour")) return "tour";
   return "day";
 }
@@ -38,6 +40,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   retire: "retire",
+  policy: "policy",
   tour: "tour",
 };
 
@@ -72,7 +75,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|retire|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|retire|policy|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -242,6 +245,12 @@ export function App() {
             Retire the laptop
           </button>
           <button
+            className={page === "policy" ? "active" : ""}
+            onClick={() => setPage("policy")}
+          >
+            Fingers and tries
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -263,6 +272,7 @@ export function App() {
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
       {page === "retire" && <RetirePage />}
+      {page === "policy" && <PolicyPage />}
 
       {page === "tour" && (
         <div className="tour-page">

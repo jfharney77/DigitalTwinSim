@@ -236,3 +236,149 @@ export interface PolicyBet {
   tracePoints: { day: number; readsPerDay: number; fitted: boolean }[];
   curves: ReadCurve[];
 }
+
+// Fan tones and the write rate (DCI-323): GET /api/vibration.
+export interface VibrationRow {
+  fanRpm: number;
+  bladePassHz: number;
+  accelRadPerSSq: number;
+  residualNm: number;
+  residualOverWriteLimit: number;
+  writeFraction: number;
+  readFraction: number;
+  writeCeilingMbps: number;
+}
+
+export type SkipChoiceKind = "demanded" | "hold-low" | "jump-high" | "hold-low-hot";
+
+export interface SkipChoice {
+  driveMaxC: number;
+  choice: SkipChoiceKind;
+  runRpm: number;
+  driveTempC: number;
+  writeFraction: number;
+  writeCeilingMbps: number;
+  fanPowerRatio: number;
+}
+
+export interface DemandRow extends VibrationRow {
+  inletC: number;
+  driveTempC: number;
+  choices: SkipChoice[];
+}
+
+export interface VibrationInput {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  basis: string;
+  sourced: boolean;
+}
+
+export interface VibrationResponse {
+  drive: string;
+  drives: { id: string; name: string; note: string }[];
+  forcing: number;
+  forcings: number[];
+  poolName: string;
+  poolDrives: number;
+  benchMbpsPerDrive: number;
+  benchCeilingMbps: number;
+  floor: number;
+  bandLowRpm: number | null;
+  bandHighRpm: number | null;
+  bandPowerRatio: number | null;
+  worst: VibrationRow;
+  peakAccelRmsRadPerSSq: number;
+  sweep: VibrationRow[];
+  demands: DemandRow[];
+  driveMaxOptions: number[];
+  fanMaxRpm: number;
+  revolutionMs: number;
+  feedForwardGain: number;
+  inputs: VibrationInput[];
+}
+
+// Drive health and the SmartFail choice (DCI-268): GET /api/drive-health.
+export interface HealthAnchor {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  basis: string;
+  sourced: boolean;
+}
+
+export type PolicyId = "wait" | "growth" | "any-flag";
+
+export interface PolicyRow {
+  id: PolicyId;
+  name: string;
+  unplanned: number;
+  retirements: number;
+  needless: number;
+}
+
+export interface DriveDecision {
+  drive: string;
+  node: number;
+  bay: number;
+  batch: string;
+  state: "F" | "G";
+  failProbability: number;
+  threshold: number;
+  decision: "watch" | "retire" | "smartfailing";
+  reason: string;
+}
+
+export interface DriveDay {
+  day: number;
+  states: string;
+  alarm: boolean;
+  batchEvents: number;
+  running: string | null;
+  decisions: DriveDecision[];
+}
+
+export interface HealthRun {
+  unplannedCost: number;
+  threshold: number;
+  costs: Record<string, number>;
+  cheapest: string;
+  smartfails: string[];
+  days: DriveDay[];
+}
+
+export interface ExposureRow {
+  windowHours: number;
+  largestDrive: boolean;
+  perFailure: number;
+  perYearWaiting: number;
+  perYearAnyFlag: number;
+  lotOfFifteen: number[];
+  wholeChassis: number[];
+}
+
+export interface DriveHealthResponse {
+  afr: string;
+  afrOptions: HealthAnchor[];
+  attributes: number[];
+  drives: number;
+  failIfFlagged: number;
+  failIfClean: number;
+  oddsRatio: number;
+  yearlyRates: Record<string, number>;
+  failBeforeEndOfLife: Record<string, number>;
+  policies: PolicyRow[];
+  crossovers: Record<string, number>;
+  ruleCrossovers: Record<string, number>;
+  batchBound: number;
+  batchFactors: number[];
+  suspectBatch: string;
+  suspectNode: number;
+  exposure: ExposureRow[];
+  unplannedCostDefault: number;
+  runs: HealthRun[];
+  anchors: HealthAnchor[];
+}

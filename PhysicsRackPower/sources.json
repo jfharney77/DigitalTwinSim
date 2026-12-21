@@ -13,6 +13,62 @@
   ]
  },
  {
+  "url": "https://dl.dell.com/manuals/all-products/esuprt_ser_stor_net/esuprt_poweredge/poweredge-t710_user%27s%20guide6_en-us.pdf",
+  "label": "Dell PowerEdge T710 information update (2012-06)",
+  "publisher": "Dell",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Maximum inrush current: 'the inrush current may reach 25 A per power supply for 10 ms or less' (1100 W supply)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/restart.py"
+  ]
+ },
+ {
+  "url": "https://download.schneider-electric.com/files?p_Doc_Ref=SPD_ASTE-6Z6K56_EN&p_enDocType=User+guide&p_File_Name=ASTE-6Z6K56_R0_EN.pdf",
+  "label": "APC Switched Rack PDU Installation and Quick-Start Manual",
+  "publisher": "Schneider Electric (APC)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Each outlet has its own Power On Delay, Power Off Delay and Reboot Duration",
+   "'Set up power sequencing to avoid inrush current at system start-up'"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/restart.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Circuit_breaker",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "The same B, C and D instantaneous bands, tabled for IEC 60898-1"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity",
+  "label": null,
+  "publisher": "Wikipedia",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Annealed copper resistivity 1.72e-8 ohm m at 20 C (0.0172 ohm mm2/m)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/coordination.py"
+  ]
+ },
+ {
   "url": "https://en.wikipedia.org/wiki/IEC_61000-3-2",
   "label": null,
   "publisher": "Wikipedia",
@@ -49,6 +105,20 @@
   ],
   "citedIn": [
    "README.md"
+  ]
+ },
+ {
+  "url": "https://library.e.abb.com/public/b5acf03b2a1f42e3b08ed2fc27672c30/What%20you%20need%20to%20know%20about%20MCB%20trip%20curves.pdf",
+  "label": null,
+  "publisher": "ABB",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Instantaneous trip bands of miniature circuit breaker curve types: B 3 to 5, C 5 to 10, D 10 to 20 times rated current, given as the standard's lower and upper thresholds"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/coordination.py"
   ]
  },
  {

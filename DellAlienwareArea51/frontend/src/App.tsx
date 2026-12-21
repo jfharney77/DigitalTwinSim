@@ -4,6 +4,8 @@ import { ScenarioPicker, SymptomTable } from "./components/ClogPanel";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { FanCurvePage } from "./components/FanCurvePage";
+import { SupplyPage } from "./components/SupplyPage";
 import { TowerView } from "./components/TowerView";
 import { AirflowControls } from "./components/AirflowControls";
 import { AirflowCounters, LayoutTable } from "./components/AirflowCounters";
@@ -29,7 +31,7 @@ const LAYOUT_CHIP: Record<string, string> = {
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "airflow" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "airflow" | "anatomy" | "components" | "usecases" | "tour" | "fancurves" | "supply";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -37,6 +39,8 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#fancurves")) return "fancurves";
+  if (h.startsWith("#supply")) return "supply";
   return "airflow";
 }
 
@@ -46,6 +50,8 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   tour: "tour",
+  fancurves: "fancurves",
+  supply: "supply",
 };
 
 // Deep-link into the guided tour: /#tour/<stepId>. Read once, at load.
@@ -85,7 +91,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|usecases|tour|fancurves|supply)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -310,6 +316,18 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "fancurves" ? "active" : ""}
+            onClick={() => setPage("fancurves")}
+          >
+            Fan curves
+          </button>
+          <button
+            className={page === "supply" ? "active" : ""}
+            onClick={() => setPage("supply")}
+          >
+            Power supply
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -328,6 +346,8 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "fancurves" && <FanCurvePage />}
+      {page === "supply" && <SupplyPage />}
 
       {page === "tour" && (
         <div className="tour-page">

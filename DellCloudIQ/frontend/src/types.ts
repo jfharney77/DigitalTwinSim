@@ -104,6 +104,8 @@ export interface PipelineResponse {
   trace: PipelineState[];
   viz?: Viz | null;
   scenario: string;
+  // Data points in one five-minute batch (illustrative): the pile's unit.
+  pointsPerInterval: number;
 }
 
 export interface ScenarioInfo {

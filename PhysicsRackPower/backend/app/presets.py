@@ -12,11 +12,13 @@ from __future__ import annotations
 
 from .leveling import L
 from .models import (
+    FeedBreaker,
     ConfigPreset,
     Environment,
     Explain,
     GeneratorConfig,
     GuidedScenario,
+    PowerOnProfile,
     RackConfig,
     RackLoad,
     Scenario,
@@ -634,6 +636,283 @@ GUIDED_SCENARIOS += [
 
 # --- Explain-mode entries -------------------------------------------------------
 
+# --- DCI-389: which breaker opens on a short ---------------------------------
+SHORT_C32 = BALANCED.model_copy(update={"feed_breaker": FeedBreaker(curve="C", amps=32)})
+SHORT_D63 = BALANCED.model_copy(update={"feed_breaker": FeedBreaker(curve="D", amps=63)})
+
+GUIDED_SCENARIOS += [
+    GuidedScenario(
+        id="short-in-a-cord",
+        title="A short in one cord",
+        narration=[
+            L(
+                novice=(
+                    "This rack has two layers of breakers. Each of the "
+                    "three phases in the power strip has its own 16-amp "
+                    "breaker, and one bigger 32-amp breaker upstream feeds "
+                    "the whole strip. One minute in, the power cord of the "
+                    "server called Web 1 is damaged and its two wires "
+                    "touch. That is a short circuit: about 590 amps tries "
+                    "to flow, dozens of times what the cord normally "
+                    "carries. You would hope only the small breaker for "
+                    "that phase opens, so the other servers stay on. But a "
+                    "breaker's fast trip works by current alone, and 590 "
+                    "amps is far above the level at which the big breaker "
+                    "is certain to trip too. Both open, and every server "
+                    "on the strip goes dark because of one cord."
+                ),
+                standard=(
+                    "Each phase has a C16 breaker in the PDU, and a C32 "
+                    "breaker feeds the PDU. At t=60 Web 1's cord shorts. "
+                    "The fault current is 230 V over the loop: 0.35 Ω of "
+                    "source plus 3 m of 2.5 mm² copper out and back, about "
+                    "588 A (the source and cable figures are estimates). A "
+                    "C-curve breaker may trip instantly from 5 times its "
+                    "rating and is sure to from 10 times: 80 to 160 A for "
+                    "the C16, 160 to 320 A for the C32. 588 A is above "
+                    "both bands, so both open. The C32's poles are linked, "
+                    "so the whole PDU goes dark, not one phase. The pair is "
+                    "selective only below 160 A."
+                ),
+                expert=(
+                    "C16 under C32, short at t=60. I_f = 230/(0.35 + "
+                    "0.041) ≈ 588 A (estimated loop). Bands 80 to 160 A "
+                    "and 160 to 320 A: both sure. Current selectivity "
+                    "limit 160 A; the PDU drops."
+                ),
+            ),
+        ],
+        question=(
+            "Raise the source impedance and watch the needle: how weak "
+            "does the source have to be before the 32-amp breaker stays "
+            "closed?"
+        ),
+        scenario=Scenario(
+            config=SHORT_C32, environment=Environment(), duration_s=180,
+            events=[SimEvent(at_s=60, action="short", index=0)],
+        ),
+    ),
+    GuidedScenario(
+        id="selective-feed",
+        title="A feed that waits",
+        narration=[
+            L(
+                novice=(
+                    "The same rack and the same damaged cord, with one "
+                    "change: the breaker feeding the power strip is now a "
+                    "63-amp one of a slower-reacting type, called a D "
+                    "curve. Its fast trip does not act below 630 amps. The "
+                    "short draws about 590 amps, just under that. So the "
+                    "small 16-amp breaker opens on its own and the big one "
+                    "waits. The two servers on that phase go dark and the "
+                    "other four keep running. The margin is small, about "
+                    "40 amps, and it rests on estimates of the wiring. A "
+                    "slightly stronger supply would push the short past "
+                    "630 amps, and then the big breaker might open after "
+                    "all."
+                ),
+                standard=(
+                    "Same short, with a D63 feeding the PDU. A D curve may "
+                    "trip instantly from 10 times its rating, so the feed's "
+                    "band starts at 630 A. The fault is about 588 A, below "
+                    "it by 42 A, so only the C16 opens: phase A is dark and "
+                    "B and C carry on. This is current selectivity, read "
+                    "from the bands alone. The margin depends on the "
+                    "estimated loop: a source of 0.32 Ω in place of 0.35 "
+                    "puts the fault inside the D63's band, where it may "
+                    "open, and the twin then plays the worse case. A "
+                    "maker's selectivity table could give a better limit; "
+                    "none was read."
+                ),
+                expert=(
+                    "C16 under D63: limit 10 × 63 = 630 A, fault ≈ 588 A, "
+                    "selective by 42 A on an estimated loop. Bands only; "
+                    "no energy selectivity claimed."
+                ),
+            ),
+        ],
+        question=(
+            "Lower the source impedance until the needle enters the feed's "
+            "band. What does the twin do with a breaker that only may trip?"
+        ),
+        scenario=Scenario(
+            config=SHORT_D63, environment=Environment(), duration_s=180,
+            events=[SimEvent(at_s=60, action="short", index=0)],
+        ),
+    ),
+]
+
+# --- DCI-300: the restore, not the outage ------------------------------------
+
+# Every supply at the defaults: Dell's 25 A for 10 ms or less, and the twin's
+# estimated boot draw (1.3 times steady for 90 s).
+_BOOT = PowerOnProfile()
+
+RESTORE_ALL_AT_ONCE = RackConfig(
+    loads=[
+        RackLoad(label=lbl, power_w=w, phase=ph, power_on=_BOOT)  # type: ignore[arg-type]
+        for lbl, w, ph in (
+            ("Switch 1", 150, "A"), ("Storage 1", 400, "A"), ("Web 1", 300, "A"),
+            ("Web 2", 300, "A"), ("App 1", 300, "A"), ("DB 1", 400, "B"),
+            ("DB 2", 400, "B"), ("App 2", 300, "B"),
+        )
+    ],
+    breaker_amps=16, ups_chemistry="vrla", ups_nameplate_wh=500,
+    ups_age_years=4, start_charge_pct=30,
+)
+
+RESTORE_STAGGERED = RESTORE_ALL_AT_ONCE.model_copy(update={"restart_plan": "staggered"})
+
+_RESTORE_EVENTS = [
+    SimEvent(at_s=30, action="utility-fail"),
+    SimEvent(at_s=240, action="utility-restore"),
+]
+
+GUIDED_SCENARIOS += [
+    GuidedScenario(
+        id="the-restore-not-the-outage",
+        title="The restore, not the outage",
+        narration=[
+            L(
+                novice=(
+                    "This rack loses mains power half a minute in. Its "
+                    "small, old battery carries it for about two and a half "
+                    "minutes and then runs out, so every server switches "
+                    "off. Nothing trips: the breakers have had an easy "
+                    "time. The trouble comes at four minutes, when the "
+                    "power returns. A server's power supply takes a large "
+                    "gulp of current for a hundredth of a second when it is "
+                    "first connected, up to 25 amps by Dell's figure. Five "
+                    "supplies share phase A, and all five gulp in the same "
+                    "instant: as much as 125 amps. The breaker on that "
+                    "phase opens instantly at 80 amps. So phase A trips at "
+                    "the moment power comes back, and its five machines "
+                    "stay dark until someone walks over and resets it. "
+                    "Phase B has three supplies, 75 amps, and just holds."
+                ),
+                plain=(
+                    "Mains power fails at 30 seconds and the old battery "
+                    "is empty at about 3 minutes, so the rack goes dark "
+                    "with every breaker still closed. Power returns at 4 "
+                    "minutes and every outlet comes on together. Each "
+                    "power supply can draw up to 25 amps for 10 "
+                    "milliseconds while it charges (Dell's figure for one "
+                    "supply). Phase A has five supplies, so up to 125 "
+                    "amps in one instant, and its 16-amp breaker trips "
+                    "instantly at 80. Phase B has three, 75 amps, and "
+                    "stays on. The outage tripped nothing. The restore "
+                    "tripped a phase."
+                ),
+                standard=(
+                    "Utility fails at t=30, the faded pack is flat at "
+                    "t=181 and the rack goes dark with no breaker open. "
+                    "Utility returns at t=240 and all eight outlets switch "
+                    "on together. Each supply's input capacitors charge in "
+                    "the same half-cycle: Dell prints up to 25 A per power "
+                    "supply for 10 ms or less. Phase A carries five "
+                    "supplies, 125 A coincident, against the C16's instant "
+                    "trip at 5 × 16 = 80 A (the low end of the C band, the "
+                    "twin's estimate). It trips at the restore instant. "
+                    "Phase B's three supplies reach 75 A and hold. The "
+                    "thermal release never sees a 10 ms event; the "
+                    "magnetic one decides. The survivors then boot at 1.3 "
+                    "times their steady draw for 90 s (estimates)."
+                ),
+                technical=(
+                    "Fail t=30, flat t=181, restore t=240 with zero outlet "
+                    "delay. Coincident inrush is the sum of the supplies' "
+                    "ceilings: 5 × 25 A = 125 A on phase A, 3 × 25 A = 75 A "
+                    "on B, against I_mag = 80 A. A opens magnetically; B "
+                    "holds by 5 A. Boot plateau 1.3 × for 90 s on B: "
+                    "1,430 W, 40% of rating, nowhere near the I²t line. "
+                    "The 25 A ceiling is Dell's; the 5 × threshold and the "
+                    "boot figures are estimates."
+                ),
+                expert=(
+                    "Cold restore, no sequencing: ΣI_pk 125 A on A against "
+                    "80 A instant trip, 75 A on B. A opens at t=240; B "
+                    "boots at 1.3 × for 90 s. Inrush 25 A/10 ms per supply "
+                    "(Dell); the rest estimated."
+                ),
+            ),
+        ],
+        question=(
+            "Phase B held with three supplies. How many may start together "
+            "if the planner wants a quarter of margin under the 80 A trip?"
+        ),
+        scenario=Scenario(
+            config=RESTORE_ALL_AT_ONCE, environment=Environment(),
+            duration_s=420, events=_RESTORE_EVENTS,
+        ),
+    ),
+    GuidedScenario(
+        id="staggered-restore",
+        title="Two seconds of patience",
+        narration=[
+            L(
+                novice=(
+                    "The same rack and the same outage, with one change: "
+                    "the power strip is told not to switch every outlet on "
+                    "at once. APC's switched strips let each outlet wait a "
+                    "set time after power returns. The twin works out the "
+                    "waits. It allows two supplies to start together on a "
+                    "phase, which keeps the gulp of current at 50 amps, "
+                    "well under the 80 that trips the breaker. The network "
+                    "switch and the storage box go first, since the "
+                    "servers need them. One second later two more servers "
+                    "start, and one second after that the last. The whole "
+                    "rack is switched on two seconds after power returns "
+                    "and no breaker trips. Two seconds is the entire cost."
+                ),
+                plain=(
+                    "Same rack, same outage, but the outlets come back in "
+                    "groups. The twin allows two supplies per group on a "
+                    "phase, one second apart: 50 amps at a time against "
+                    "an 80-amp instant trip. The switch and storage start "
+                    "first, then the servers. Phase A's five supplies "
+                    "take three groups, so the last outlet is on 2 "
+                    "seconds after power returns. Nothing trips."
+                ),
+                standard=(
+                    "The restart plan is staggered. The planner takes the "
+                    "instant trip, 80 A, a margin of 1.25 and the supply's "
+                    "25 A ceiling: k = floor(80 ÷ (1.25 × 25)) = 2 supplies "
+                    "per switching instant on a phase. Outlets go in "
+                    "groups of two, one second apart, network first, then "
+                    "storage, then compute. Phase A's five supplies need "
+                    "three groups and finish at +2 s; phase B's three need "
+                    "two and finish at +1 s. The largest group draws 50 A. "
+                    "No breaker opens, and the boot surge that follows is "
+                    "52% of rating on phase A. The per-outlet delay is "
+                    "APC's feature; the one-second step and the margin are "
+                    "estimates."
+                ),
+                technical=(
+                    "k = floor(I_mag ÷ (m · I_pk)) = floor(80 ÷ 31.25) = 2. "
+                    "Groups of two at 1 s: A restores in (ceil(5 ÷ 2) − 1) "
+                    "× 1 = 2 s, B in 1 s. Worst group 50 A. Boot plateaux "
+                    "overlap almost fully (2 s offset in 90 s), so the "
+                    "stagger buys nothing thermally and needs to buy "
+                    "nothing: 1,885 W on A is 52% of rating."
+                ),
+                expert=(
+                    "Staggered: k = 2 at m = 1.25, 1 s gap, role order. "
+                    "A on at +2 s, B at +1 s, worst group 50 A of 80 A. "
+                    "No trip."
+                ),
+            ),
+        ],
+        question=(
+            "Older supplies are said to draw 55 A each. Set that and read "
+            "k: how long does phase A take to come back then?"
+        ),
+        scenario=Scenario(
+            config=RESTORE_STAGGERED, environment=Environment(),
+            duration_s=420, events=_RESTORE_EVENTS,
+        ),
+    ),
+]
+
 EXPLAINS = [
     Explain(
         id="phase-current",
@@ -980,6 +1259,117 @@ EXPLAINS = [
             expert=(
                 "Utility: AC = P/η_pass + P_chg. Battery: P_batt·η_inv "
                 "= P. Asserted per tick."
+            ),
+        ),
+    ),
+    Explain(
+        id="selectivity",
+        title="Which breaker opens on a short",
+        equation="I_f = U₀ ÷ (Z_source + 2·L·ρ ÷ A); selective while I_f < lower band × feed rating",
+        inputs=["source impedance", "cord length and size", "both breakers' curve and rating"],
+        explanation=L(
+            novice=(
+                "A short circuit lets a very large current flow, limited "
+                "only by the wiring between the supply and the fault. That "
+                "current passes through two breakers in a row: the small "
+                "one for the phase and the bigger one feeding the whole "
+                "power strip. Each has a fast trip that acts on current "
+                "alone. The letter on a breaker says where it acts: a C "
+                "type may trip from 5 times its rating and is certain to "
+                "from 10 times, a D type from 10 and 20 times. If the short "
+                "is below the big breaker's starting point, only the small "
+                "one opens and the rest of the rack stays on. If it is "
+                "above, both can open. The supply and cable figures here "
+                "are estimates, so read the result as a shape, not a "
+                "measurement."
+            ),
+            standard=(
+                "The fault current is the phase voltage over the loop "
+                "impedance: the source plus the cord out and back (copper, "
+                "0.0172 Ω·mm²/m at 20 °C). Each breaker's magnetic release "
+                "has a band from its curve type: B 3 to 5, C 5 to 10, D 10 "
+                "to 20 times rating. Below the band it does not trip "
+                "instantly, inside it may, above it is sure to. The feed "
+                "cannot trip instantly below its lower edge, so that edge "
+                "is the selectivity limit: 160 A for a C32, 630 A for a "
+                "D63. Inside the feed's band the twin plays the worse case "
+                "and says so. This is current selectivity only; makers' "
+                "tables, which compare let-through energy, often allow "
+                "more, and none was read. The twin is on 230 V with IEC "
+                "curves; North American 208 V gear uses UL 489 breakers "
+                "with different curves."
+            ),
+            expert=(
+                "I_f = U₀/(Z_s + 2Lρ/A). Bands B 3 to 5, C 5 to 10, D 10 to "
+                "20 × In. I_s = lower band × In of the feed; 'may' is "
+                "played as open. Current selectivity only."
+            ),
+        ),
+    ),
+    Explain(
+        id="restore-inrush",
+        title="Why the restore trips the breaker",
+        equation="k = floor(I_mag ÷ (m × I_pk)); boot trips I²t when L ≥ √(1 + 60 ÷ T_boot)",
+        inputs=["breaker rating", "inrush per supply", "supplies per phase", "boot draw and length"],
+        explanation=L(
+            novice=(
+                "A power supply holds a small store of charge inside it. "
+                "After an outage that store is empty, and when power "
+                "returns the supply refills it in about a hundredth of a "
+                "second, drawing far more current than it does when "
+                "running. One supply doing this is harmless. A whole phase "
+                "of them doing it in the same instant can add up to more "
+                "than the breaker's fast trip allows, and the breaker "
+                "opens. So servers that came through the outage unharmed "
+                "are switched off by the power coming back. The cure is to "
+                "bring the outlets back a few at a time, a second apart. "
+                "After that each server runs a little above its normal "
+                "power while it starts up; that only matters on a phase "
+                "that was already almost full."
+            ),
+            plain=(
+                "When power returns every supply charges at once. Each "
+                "can draw up to 25 amps for 10 milliseconds (Dell's "
+                "figure). The breaker's fast trip acts at 5 times its "
+                "rating: 80 amps for a 16-amp breaker. With a quarter of "
+                "margin, two supplies may start together. Switching "
+                "outlets on in pairs a second apart keeps every group "
+                "under the trip. The slower trip, which works by heat, "
+                "does not notice 10 milliseconds; it only matters during "
+                "the boot, and only on a phase already near its rating."
+            ),
+            standard=(
+                "Inrush: each supply's input capacitors charge in the "
+                "first half-cycle, up to 25 A per supply for 10 ms or "
+                "less in Dell's manual. Supplies switched on in the same "
+                "instant add. The thermal release cannot respond in 10 "
+                "ms, so the magnetic one decides: the twin checks the "
+                "sum against 5 × rating, the low end of the C band. The "
+                "planner keeps a margin m = 1.25 under that, so k = "
+                "floor(80 ÷ (1.25 × I_pk)) supplies per instant: 3, 2 or "
+                "1 for 20, 30 or 50 A, and 2 for Dell's 25 A. Boot: the "
+                "I²t model trips when (L² − 1) × T reaches 60, so a 90 s "
+                "boot needs L ≥ 1.29 times rating; at a boot draw of 1.3 "
+                "times steady, only a phase at 99% of its rating in "
+                "steady state trips. Estimates: the 5 × threshold, the "
+                "margin, the one-second gap and both boot figures. Not "
+                "modelled: a restart within seconds, when a supply's "
+                "inrush limiter has not reset and the surge is larger."
+            ),
+            technical=(
+                "Magnetic check at each switching instant: ΣI_pk of the "
+                "group against I_mag = 5 × In (C band low end). Plan: k = "
+                "floor(I_mag ÷ (m · I_pk)), m = 1.25; groups of k every "
+                "1 s in role order; restore time (ceil(n ÷ k) − 1) × gap "
+                "on the busiest phase. Thermal: L_trip = √(1 + 60 ÷ "
+                "T_boot) = 1.291 at 90 s, so steady ≥ 0.993 × In at a 1.3 "
+                "× boot. I_pk 25 A / 10 ms is Dell's; hot-restart inrush "
+                "is not modelled."
+            ),
+            expert=(
+                "ΣI_pk vs 5 × In at switch-on; k = floor(I_mag ÷ 1.25·I_pk); "
+                "restore (ceil(n ÷ k) − 1)·gap. I²t boot trip needs L ≥ "
+                "1.291 for 90 s. Hot restart not modelled."
             ),
         ),
     ),

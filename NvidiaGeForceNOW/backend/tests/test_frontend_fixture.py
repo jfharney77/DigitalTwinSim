@@ -81,3 +81,57 @@ def test_the_fixture_is_small_and_carries_every_field_the_ring_reads():
     assert len(_text(data)) < 20_000
     for step in data["healthy"] + data["pathCollapses"]:
         assert set(step) == set(FIELDS)
+
+
+# ---- The rate ladder (DCI-308, frontend/src/ratecontrol.ts) --------------------
+
+RATE_FIXTURE = FIXTURE.with_name("ratecontrol.json")
+
+
+def build_ratecontrol() -> dict:
+    """What the page's copy of the frame loop must return: the default
+    answer's ladder in full, and a summary of the same run for every policy
+    at 36 settings."""
+    from app.ratecontrol import (
+        LADDER_CAPACITY, LADDER_FRAMES, LAGS_US, POLICIES, expand,
+        ratecontrol_response, run_policy,
+    )
+    from app.engine import BITRATE_4K
+
+    answer = ratecontrol_response().model_dump(by_alias=True)
+    caps = expand(LADDER_CAPACITY, LADDER_FRAMES)
+    cases = []
+    for policy in POLICIES:
+        for lag_us in LAGS_US:
+            for threshold in (6_000, 8_000, 12_000):
+                for pct in (60, 75, 90):
+                    r = run_policy(policy, caps, BITRATE_4K, lag_us,
+                                   threshold_us=threshold, backoff_pct=pct)
+                    cases.append({
+                        "policy": policy.id, "lagUs": lag_us, "thresholdUs": threshold,
+                        "backoffPct": pct, "late": r["late"],
+                        "lateSum": sum(r["late_frames"]),
+                        "meanRateBps": r["mean_rate_bps"], "peakUs": r["peak_us"],
+                        "backoffs": r["backoffs"], "steps": r["steps"],
+                        "lastChange": list(r["events"][-1]) if r["events"] else None,
+                    })
+    return {
+        "fps": answer["fps"],
+        "slackUs": answer["slackUs"],
+        "controller": answer["controller"],
+        "policies": answer["policies"],
+        "ladder": answer["ladder"],
+        "margins": answer["margins"],
+        "cases": cases,
+    }
+
+
+def test_the_saved_ladder_is_what_the_controller_emits():
+    data = build_ratecontrol()
+    assert len(data["cases"]) == 216
+    if os.environ.get("REGEN_FIXTURES"):
+        RATE_FIXTURE.write_text(_text(data), encoding="utf-8")
+    assert RATE_FIXTURE.exists(), "run with REGEN_FIXTURES=1 to save the ladder fixture"
+    assert RATE_FIXTURE.read_text(encoding="utf-8") == _text(data), (
+        "frontend/test/fixtures/ratecontrol.json is stale; regenerate with REGEN_FIXTURES=1"
+    )

@@ -11,11 +11,17 @@ import type { ModeState, PowerMode } from "../src/types.ts";
 
 const FX = JSON.parse(
   readFileSync(new URL("./fixtures/kit.json", import.meta.url), "utf8"),
-) as { modes: PowerMode[]; healthy: ModeState[]; modelDoesNotFit: ModeState[] };
+) as {
+  modes: PowerMode[];
+  healthy: ModeState[];
+  modelDoesNotFit: ModeState[];
+  fanStops: ModeState[];
+};
 
 const TRACES: [string, ModeState[]][] = [
   ["healthy", FX.healthy],
   ["model-does-not-fit", FX.modelDoesNotFit],
+  ["fan-stops", FX.fanStops],
 ];
 
 function row(rows: ClockRow[], regionId: string): ClockRow {
@@ -136,7 +142,7 @@ test("the off step has no bucket", () => {
   assert.equal(wattBucket(off), null);
 });
 
-test("on every powered step of both traces the segments sum to moduleWatts and stay under the rim", () => {
+test("on every powered step of every trace the segments sum to moduleWatts and stay under the rim", () => {
   let checked = 0;
   for (const [name, trace] of TRACES) {
     for (const s of trace) {
@@ -164,7 +170,7 @@ test("on every powered step of both traces the segments sum to moduleWatts and s
       checked += 1;
     }
   }
-  assert.equal(checked, 13); // 7 powered healthy steps and 6 powered failure steps
+  assert.equal(checked, 18); // 7 powered healthy steps, 6 of model-does-not-fit and 5 of fan-stops
 });
 
 test("a step whose columns miss moduleWatts throws, and names the step", () => {

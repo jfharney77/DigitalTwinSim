@@ -26,6 +26,20 @@
   ]
  },
  {
+  "url": "https://arxiv.org/abs/2507.00909",
+  "label": "Colangelo et al., Turning AI Data Centers into Grid-Interactive Assets: Results from a Field Demonstration in Phoenix, Arizona (2025), abstract",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "A 256-GPU cluster in a commercial hyperscale data center held a 25% reduction in cluster power for three hours during peak grid events, by software alone"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/curtail.py"
+  ]
+ },
+ {
   "url": "https://huggingface.co/meta-llama/Llama-3.1-405B",
   "label": null,
   "publisher": "huggingface.co",

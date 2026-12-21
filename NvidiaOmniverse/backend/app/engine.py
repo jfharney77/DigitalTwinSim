@@ -27,8 +27,8 @@ OpenUSD orders opinions by a rule known as LIVERPS — Local, Inherits,
 Variant sets, rElocates, References, Payloads, Specializes — strongest
 first, applied recursively. That is the spelling in the OpenUSD glossary and
 in the AOUSD Core Specification (1.0.1 and 1.1.0); older material, written
-before relocates existed, says LIVRPS. This engine implements four of those
-arcs, correctly:
+before relocates existed, says LIVRPS. This engine implements six of those
+arcs, every one but relocates:
 
 * **L, local**: the root layer and its sublayers, gathered depth-first in
   listed order, earlier entries stronger. The whole list is one layer
@@ -47,11 +47,29 @@ arcs, correctly:
   than references. Unloading (``UsdStage::Unload``) is state on the open
   stage, like muting: its prims and opinions leave the stage and no file is
   written.
+* **I, inherits**: a prim takes every opinion authored on another prim, its
+  class, beneath its own local ones and above everything else. The arc is
+  also *implied* in every layer stack that references the one that authored
+  it: that stack is read at the class path too, mapped through the
+  reference, and a class outside the referenced prim maps to itself. So a
+  layer of the cell can put an opinion on ``/_class_Robot`` and it beats the
+  asset's own value on every robot that came from the asset.
+* **S, specializes**: the same reach as inherits and the opposite strength.
+  Every opinion that arrives by a specializes arc, implied ones included, is
+  weaker than every opinion that arrives any other way, at every level of
+  referencing.
 
 The happy-path trace uses only L and R. V and P are exercised by the
-``variants-and-payloads`` scenario (``variants.py``). Between arcs, the arc
-type orders opinions first and depth in namespace second, as the Core
-Specification's "Strength Ordering" section states.
+``variants-and-payloads`` scenario (``variants.py``), I and S by
+``inherits-and-specializes`` (``classes.py``). Between arcs, the arc type
+orders opinions first and depth in namespace second, as the Core
+Specification's "Strength Ordering" section states; between two inherits at
+one depth an authored arc is ahead of an implied one. Specializes arcs are
+ordered by where they are met, strongest site first, which puts one that a
+referenced asset authors ahead of one the referencing prim authors itself.
+That last order is OpenUSD 26.11's behaviour, observed with
+``UsdProperty::GetPropertyStack``; the Core Specification's examples do not
+cover it.
 
 It also models **layer muting**, which is not an arc: a muted layer stays
 on disk and stays listed, and the stage composes as if it were absent. This
@@ -64,8 +82,10 @@ that setting a mute *is* a write to the root layer's file. The trace models
 OpenUSD's own behaviour, which Kit calls the "local" scope, and the ``mute``
 step says so.
 
-It omits inherits, relocates and specializes; references, payloads or
-selections authored inside a variant; fallback selections registered by an
+It omits relocates; references, payloads, inherits, specializes or
+selections authored inside a variant; the composition error OpenUSD reports
+for an inherit or specialize whose target has no spec, or for a cycle (a
+cycle here simply stops); fallback selections registered by an
 application; the session layer's selections; list-editing of reference lists (prepend, append, delete); time samples
 and value clips; layer offsets; instancing; the session layer; and
 metadata, whose resolution rules differ from attribute values (variant
@@ -121,13 +141,19 @@ class PrimSpec:
     attrs: tuple[tuple[str, Value], ...] = ()
     # (layer id, prim path in that layer)
     references: tuple[tuple[str, str], ...] = ()
-    # "def" where the prim is defined, "over" where a layer only overrides.
+    # "def" where the prim is defined, "over" where a layer only overrides,
+    # "class" for a prim that exists to be inherited or specialized.
     specifier: str = "over"
     variant_sets: tuple["VariantSet", ...] = ()
     # (set name, variant name): this layer's opinion on which variant.
     variant_selection: tuple[tuple[str, str], ...] = ()
     # (layer id, prim path in that layer), as references; may be unloaded.
     payloads: tuple[tuple[str, str], ...] = ()
+    # Prim paths in this layer's own namespace: the classes this prim
+    # inherits, and the base prims it specializes. Empty on every layer of
+    # the happy path, so those layers resolve exactly as they did.
+    inherits: tuple[str, ...] = ()
+    specializes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -167,6 +193,10 @@ ASSET = "layer-asset"
 # The robot's geometry, reached only through a payload. It is not a region of
 # the map: the UI draws it on the composed robot.
 GEOM = "layer-geom"
+# The safety officer's file in the ``inherits-and-specializes`` scenario
+# (``classes.py``). Not a region of the map either: the UI draws the class it
+# holds apart from the file rows.
+SAFETY = "layer-safety"
 
 FILE_NAMES = {
     ROOT: "cell.usda",
@@ -175,6 +205,7 @@ FILE_NAMES = {
     LAYOUT: "layout.usda",
     ASSET: "robot.usd",
     GEOM: "robot_geom.usdc",
+    SAFETY: "safety.usda",
 }
 
 CAD_TOOL = "tool-cad"
@@ -321,6 +352,12 @@ def serialize(layer: Layer, disk: Disk | None = None) -> str:
                 f"@./{names.get(lid, lid)}@<{path}>" for lid, path in spec.references
             )
             head += f" (references = [{refs}])"
+        # Written only where authored, so a file without these arcs has the
+        # text, and the digest, it always had.
+        if spec.inherits:
+            head += f" (inherits = [{', '.join(f'<{c}>' for c in spec.inherits)}])"
+        if spec.specializes:
+            head += f" (specializes = [{', '.join(f'<{c}>' for c in spec.specializes)}])"
         lines.append(head)
         lines.append("{")
         lines.extend(f"    {name} = {_fmt_value(v)}" for name, v in spec.attrs)
@@ -335,7 +372,7 @@ def _usda_attr(name: str, value: Value) -> str:
 
 def to_usda(layer: Layer) -> str:
     """The layer as real ``.usda``: nested prims, typed attributes, variant
-    sets and payload arcs. ``tests/test_usd_parity.py`` opens these files
+    sets, and payload, inherit and specialize arcs. ``tests/test_usd_parity.py`` opens these files
     with OpenUSD where the package is installed."""
     lines = ["#usda 1.0"]
     if layer.sublayers:
@@ -347,6 +384,10 @@ def to_usda(layer: Layer) -> str:
 
     def arcs(targets: tuple[tuple[str, str], ...]) -> str:
         items = [f"@./{FILE_NAMES[lid]}@<{path}>" for lid, path in targets]
+        return items[0] if len(items) == 1 else "[" + ", ".join(items) + "]"
+
+    def classes(paths: tuple[str, ...]) -> str:
+        items = [f"<{path}>" for path in paths]
         return items[0] if len(items) == 1 else "[" + ", ".join(items) + "]"
 
     def body(specs: tuple[PrimSpec, ...], parent: str, depth: int) -> None:
@@ -368,6 +409,10 @@ def to_usda(layer: Layer) -> str:
             if spec.variant_sets:
                 quoted = ", ".join(f'"{vs.name}"' for vs in spec.variant_sets)
                 meta.append(f"prepend variantSets = [{quoted}]")
+            if spec.inherits:
+                meta.append(f"inherits = {classes(spec.inherits)}")
+            if spec.specializes:
+                meta.append(f"specializes = {classes(spec.specializes)}")
             if spec.references:
                 meta.append(f"references = {arcs(spec.references)}")
             if spec.payloads:
@@ -520,7 +565,25 @@ Site = tuple[str, str, str]  # (layer id, path inside that layer, arc)
 Selections = dict[tuple[int, str], str]
 
 
-def _arc_sites(
+def _map_up(path: str, source: str, target: str) -> str:
+    """A class path carried from a referenced layer stack to the stack that
+    referenced it. A path at or under the referenced prim moves with it; any
+    other path maps to itself. That identity is what makes a class at the
+    root of an asset "global": ``/_class_Robot`` in robot.usd is
+    ``/_class_Robot`` in the cell (Core Specification, Inherits, Namespace
+    Mapping: "and all other paths to themselves")."""
+    if path == source or path.startswith(source + "/"):
+        return target + path[len(source) :]
+    return path
+
+
+#: One specializes arc: (levels above the prim, the base's path in the stack
+#: that reports it, the sites it contributes strongest first, the inherit
+#: arcs met inside the base).
+_Group = tuple[int, str, list[Site], list[tuple[int, str]]]
+
+
+def _node(
     disk: Disk,
     root: str,
     path: str,
@@ -528,13 +591,55 @@ def _arc_sites(
     arc: str,
     selections: Selections,
     unloaded: frozenset[int],
-) -> list[Site]:
-    """Strongest first for one layer stack, recursively across its arcs:
-    local, variants, references, payloads. Within one arc type the prim's own
-    arc is ahead of an ancestor's."""
+    trail: frozenset[tuple[str, str]],
+    implied: tuple[tuple[int, str], ...] = (),
+) -> tuple[list[Site], list[tuple[int, str]], list[_Group]]:
+    """One layer stack's sites for one path, and what the stack that
+    reached it has to know.
+
+    Returns ``(main, classes, groups)``. ``main`` is strongest first: local,
+    inherits, variants, references, payloads, each resolved by this same
+    function (LIVERP, without the S). ``classes`` lists every inherit arc met
+    here, so that a referencing stack can look for its own opinions at the
+    same class path: the implied inherit. ``groups`` holds the specializes
+    arcs, kept apart because they are weaker than everything in ``main`` at
+    every level above. ``implied`` names inherit arcs met further down that
+    apply here as well (a specialized base that inherits, seen again from the
+    stack that referenced it).
+
+    Between two arcs of one type the order is the Core Specification's: the
+    one authored deeper in namespace first, then an authored arc ahead of an
+    implied one, then listed order.
+    """
     stack = layer_stack(disk, root, muted)
-    sites: list[Site] = [(lid, path, arc) for lid in stack]
+    if not stack or (root, path) in trail:
+        return [], [], []
+    trail = trail | {(root, path)}
     ancestors = list(enumerate(_with_ancestors(path)))
+
+    def listed(kind: str, ancestor: str) -> tuple:
+        # Lists are explicit: the strongest layer that gives one decides.
+        for lid in stack:
+            spec = _spec(disk[lid], ancestor)
+            targets = getattr(spec, kind) if spec else ()
+            if targets:
+                return targets
+        return ()
+
+    # (levels up, 0 authored / 1 implied, class path)
+    inherit_arcs: list[tuple[int, int, str]] = [(u, 1, c) for u, c in implied]
+    # (levels up, base path, sites gathered below). Three lists, weakest
+    # last: OpenUSD orders the specializes arcs by where they were met, in
+    # strength order, so the ones met inside an inherited class or across a
+    # reference come before the ones this prim authors itself.
+    special_classes: list[_Group] = []
+    special_remote: list[_Group] = []
+    special_own: list[_Group] = []
+    for up, (ancestor, suffix) in ancestors:
+        inherit_arcs += [(up, 0, c + suffix) for c in listed("inherits", ancestor)]
+        special_own += [(up, c + suffix, [], []) for c in listed("specializes", ancestor)]
+
+    variant_sites: list[Site] = []
     for up, (ancestor, suffix) in ancestors:
         specs = [(lid, _spec(disk[lid], ancestor)) for lid in stack]
         names: list[str] = []
@@ -547,27 +652,91 @@ def _arc_sites(
             for lid, spec in specs:
                 for vs in spec.variant_sets if spec else ():
                     if vs.name == name and chosen in dict(vs.variants):
-                        sites.append(
+                        variant_sites.append(
                             (lid, f"{ancestor}{{{name}={chosen}}}{suffix}", "variant")
                         )
+
+    # References and payloads are walked before the inherits are placed,
+    # because the class arcs inside them are implied here, in the stronger
+    # inherit tier of this stack.
+    remote: list[Site] = []
     for kind in ("references", "payloads"):
         for up, (ancestor, suffix) in ancestors:
             if kind == "payloads" and up in unloaded:
                 continue
-            for lid in stack:
-                spec = _spec(disk[lid], ancestor)
-                targets = getattr(spec, kind) if spec else ()
-                if not targets:
-                    continue
-                for target_layer, target_path in targets:
-                    sites.extend(
-                        _arc_sites(
-                            disk, target_layer, target_path + suffix, muted,
-                            kind[:-1], selections, unloaded,
-                        )
+            for target_layer, target_path in listed(kind, ancestor):
+                main, classes, groups = _node(
+                    disk, target_layer, target_path + suffix, muted,
+                    kind[:-1], selections, unloaded, trail,
+                )
+                remote += main
+                inherit_arcs += [
+                    (u, 1, _map_up(c, target_path, ancestor)) for u, c in classes
+                ]
+                special_remote += [
+                    (
+                        u,
+                        _map_up(c, target_path, ancestor),
+                        below,
+                        [(v, _map_up(k, target_path, ancestor)) for v, k in inner],
                     )
-                break
-    return sites
+                    for u, c, below, inner in groups
+                ]
+
+    inherit_sites: list[Site] = []
+    met: list[tuple[int, str]] = []
+    for up, _, cpath in sorted(inherit_arcs, key=lambda a: a[:2]):
+        if (up, cpath) in met:
+            continue
+        main, classes, groups = _node(
+            disk, root, cpath, muted, "inherit", selections, unloaded, trail
+        )
+        inherit_sites += main
+        met.append((up, cpath))
+        met += [(up, c) for _, c in classes if (up, c) not in met]
+        special_classes += groups
+
+    out_groups: list[_Group] = []
+    for up, cpath, below, inner in special_classes + special_remote + special_own:
+        main, classes, groups = _node(
+            disk, root, cpath, muted, "specialize", selections, unloaded, trail,
+            implied=tuple(inner),
+        )
+        sites = [(lid, p, "specialize") for lid, p, _ in main] + below
+        # The base's own inherits stay in the weak tier with it, and its own
+        # specializes follow as arcs of their own.
+        out_groups.append((up, cpath, sites, classes))
+        out_groups += groups
+
+    main_sites = [(lid, path, arc) for lid in stack]
+    main_sites += inherit_sites + variant_sites + remote
+    return main_sites, met, out_groups
+
+
+def _arc_sites(
+    disk: Disk,
+    root: str,
+    path: str,
+    muted: frozenset[str],
+    arc: str,
+    selections: Selections,
+    unloaded: frozenset[int],
+) -> list[Site]:
+    """Strongest first for one layer stack, recursively across its arcs:
+    local, inherits, variants, references, payloads, and last of all, from
+    every level, specializes. Within one arc type the prim's own arc is ahead
+    of an ancestor's. A site reached twice counts once, at its stronger
+    place."""
+    main, _, groups = _node(
+        disk, root, path, muted, arc, selections, unloaded, frozenset()
+    )
+    out: list[Site] = []
+    seen: set[tuple[str, str]] = set()
+    for site in main + [s for _, _, sites, _ in groups for s in sites]:
+        if site[:2] not in seen:
+            seen.add(site[:2])
+            out.append(site)
+    return out
 
 
 def _unloaded_levels(path: str, unloaded: frozenset[str]) -> frozenset[int]:

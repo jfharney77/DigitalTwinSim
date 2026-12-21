@@ -82,6 +82,13 @@ def test_pi_never_hunts_more_and_costs_no_more_fan_energy(g, mode):
         # throttle seconds against 11, the same resting speed.
         assert e1 <= 1.04 * e0
         assert trace[-1].fan_rpm_pct == base[-1].fan_rpm_pct
+    elif g.id == "small-supply-holds-the-turbo":
+        # DCI-297: a 182 W burst on a tower cooler. Both PI laws answer the
+        # burst at once where the default law is still climbing when it
+        # ends: 101 J (scheduled) and 88.5 J (fixed) against 76.8 J over
+        # five minutes of four 6 W fans, and the same resting speed.
+        assert e1 <= 1.32 * e0
+        assert trace[-1].fan_rpm_pct == base[-1].fan_rpm_pct
     else:
         assert e1 <= 1.03 * e0 + 1e-9
     # On the 18-inch run the scheduled PI's path leaves the skin clamp on

@@ -39,13 +39,16 @@
       "svg": true,
       "visible": [
         ".machine-speed",
-        ".machine-panel .machine-standstill"
+        ".machine-panel .machine-standstill",
+        ".ledger-tag[data-ledger-tag='actuate'][data-state='bright']",
+        ".travel-ruler[data-mm='84'][data-wait-mm='60']"
       ],
       "text": [
         "Torque removed",
         "moving, torque off",
         "Machine after the stop",
-        "242 ms"
+        "242 ms",
+        "42 of 42 ms to torque off"
       ],
       "play": {
         "click": "button:text-is('Reset')",
@@ -74,10 +77,13 @@
       "name": "step-6",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".ledger-tag[data-ledger-tag='display'][data-state='bright']",
+        ".ledger-tag[data-ledger-tag='window'][data-state='dim']"
       ],
       "text": [
-        "The frame reaches the display: glass to glass"
+        "The frame reaches the display: glass to glass",
+        "46 of 46 ms to the display glass"
       ]
     },
     {
@@ -105,7 +111,10 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".region-hung >> nth=0"
+        ".region-hung >> nth=0",
+        ".ledger-tag[data-ledger-tag='lapse'][data-state='bright']",
+        ".ledger-tag[data-ledger-tag='infer'][data-state='bright']",
+        ".travel-ruler[data-mm='80']"
       ],
       "text": [
         "Torque removed; the AI stack never noticed",

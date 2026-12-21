@@ -33,6 +33,26 @@ diagram is the lesson.
 - **Data path** (`/`) — an AI job's data: mount, layout, parallel stripe
   fan-out, GPUs saturated at ~6 TB/s, checkpoint burst, tiering to object,
   steady training loop.
+  Drawn over the map on that page (DCI-356, `frontend/src/stripeGlyphs.ts`):
+  - **The one question.** On the `layout` step a token goes from the clients
+    to the metadata server and back, once. From then on it rests in a
+    "layout held" badge on the client block for as long as `layoutHeld` is
+    true.
+  - **Four pipes.** On every bulk step one pipe per streaming data server,
+    as wide as `throughputGbps / dataServersStreaming` (3,000 Gb/s each at
+    first stripe, 12,000 at full feed, 9,000 on the checkpoint, 2,000 while
+    tiering). The arrows point at the clients on a read, at the data servers
+    on the checkpoint's write, and at the object engine while tiering. The
+    metadata block reads "0 Gb/s of data" and no pipe reaches it. The flow
+    markers from `anatomy.flowPaths` ride inside the pipes and run backwards
+    on the write and follow the pipes to the object engine while tiering.
+  - **The sum bar.** Under the map, `throughputGbps` against Dell's "up to
+    6 TB/s of read performance per rack" (48,000 Gb/s, re-read 2026-12-18).
+    The reads meet the line at `feed` and `steady`. The checkpoint is drawn
+    outlined at 75% and labelled a write on an estimated rate: Dell's figure
+    is a read claim.
+  Each drawn server stands for a quarter of the rack's data servers, not one
+  machine, and the bar's caption says so.
 - **Inside the rack** (`/#anatomy`) — clients, fabric, the metadata server
   drawn above the path, four data servers with their NVMe, and the file /
   object / block protocol engines.
@@ -98,6 +118,13 @@ Frontend build: `cd frontend && npm run build`
   spec sheet returned 403). The same state at 0.5 TB/s, a comparison and not
   a product, takes 24 s. Only the storage write and commit are counted;
   gathering state from the GPUs often takes longer.
+
+- **The pipes are the trace** (`tests/test_stripe_fixtures.py`,
+  `frontend/test/stripeGlyphs.test.ts`, run with `npm test`): every bulk
+  step's throughput divides evenly by the servers streaming, the four shares
+  add back up to it, only the checkpoint points at the servers, no pipe at
+  its full width touches the metadata block, and the fixtures the frontend
+  tests draw from are what the backend serves.
 
 Counts, bandwidths, and timings are illustrative, anchored to Dell's
 Lightning and Exascale material (see anatomy `sources`); the 6 TB/s, 6×

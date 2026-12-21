@@ -24,6 +24,7 @@ from .engine import (
     simulate,
     simulate_clog,
 )
+from .fancurves import FanCurveResponse, fan_curve_response
 from .leveling import leveled, leveled_all
 from .models import (
     AirflowResponse,
@@ -33,6 +34,7 @@ from .models import (
     TowerAnatomy,
     UseCase,
 )
+from .supply import SupplyResponse, supply_response
 from .tour import TOUR_RESPONSE
 from .viz import CLOG_VIZ, VIZ
 from .usecases import USE_CASES
@@ -86,6 +88,22 @@ def get_airflow(
 def get_scenarios(level: int = Level) -> list[Scenario]:
     """The selectable traces, the normal session first."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/fancurves", response_model=FanCurveResponse)
+def get_fancurves(level: int = Level) -> FanCurveResponse:
+    """The same case solved with a fan curve per bank and a filter that
+    fills (DCI-309). A second answer beside the trace: ``/api/airflow`` does
+    not change. Every fan and filter figure is an estimate."""
+    return leveled(fan_curve_response(), level)
+
+
+@app.get("/api/supply", response_model=SupplyResponse)
+def get_supply(level: int = Level) -> SupplyResponse:
+    """Whether the supply trips on the card's millisecond spikes, how long it
+    holds through a mains dropout, and its own heat (DCI-333). Opt-in: the
+    trace does not read it."""
+    return leveled(supply_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -26,12 +26,15 @@
       "svg": true,
       "visible": [
         ".poweron-desc",
-        ".ttl table"
+        ".ttl table",
+        ".breach-badge",
+        ".confidence-strip[data-score='0'][data-reachable='0']"
       ],
       "text": [
         "while inside",
         "How long should a grant live?",
-        "The detection delay dominates"
+        "The detection delay dominates",
+        "inside, 0 reachable"
       ]
     },
     {
@@ -40,7 +43,8 @@
       "svg": true,
       "visible": [
         ".ttl table",
-        ".ttl-verdict"
+        ".ttl-verdict",
+        ".lease-bar[data-fraction='1'][data-ticks='0'] >> nth=0"
       ],
       "text": [
         "Exposure, no push",
@@ -49,10 +53,39 @@
       ]
     },
     {
+      "hash": "#phase=context",
+      "name": "evidence-context",
+      "svg": true,
+      "visible": [
+        ".confidence-strip[data-score='72'][data-reachable='0']"
+      ],
+      "text": [
+        "72 network, visibility",
+        "72% confident \u00b7 nothing reachable"
+      ]
+    },
+    {
+      "hash": "#phase=monitor",
+      "name": "lease-monitor",
+      "svg": true,
+      "visible": [
+        ".lease-bar[data-fraction='0.4'][data-ticks='25'] >> nth=3"
+      ],
+      "text": [
+        "the grant: 120 of 300 s left \u00b7 25 checks",
+        "88 all 7 pillars"
+      ]
+    },
+    {
       "hash": "#scenario=engine-down&phase=expiring",
       "name": "engine-down",
       "svg": true,
-      "visible": [".session-edges", ".outage-notes", ".outage-counters", ".tw-traceviz"],
+      "visible": [
+        ".session-edges",
+        ".outage-notes",
+        ".outage-counters",
+        ".tw-traceviz"
+      ],
       "text": [
         "The policy engine goes down",
         "Session A's lease runs out: 5 of 6 left",
@@ -69,7 +102,10 @@
       "hash": "#scenario=engine-down&phase=lockedout",
       "name": "engine-down-lockedout",
       "svg": true,
-      "visible": [".session-edges", ".ttl table"],
+      "visible": [
+        ".session-edges",
+        ".ttl table"
+      ],
       "text": [
         "Every lease has expired",
         "Longer grants ride out outages"
@@ -84,7 +120,10 @@
       "hash": "#scenario=engine-down&bypass=true&phase=inherited",
       "name": "engine-down-bypass",
       "svg": true,
-      "visible": [".session-edges", ".outage-counters"],
+      "visible": [
+        ".session-edges",
+        ".outage-counters"
+      ],
       "text": [
         "The intruder's host matches the rule too",
         "intruder admitted by the bypass rule",

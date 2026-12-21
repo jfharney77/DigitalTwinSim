@@ -8,6 +8,7 @@ import type {
   Explain,
   FanLoopResponse,
   GuidedScenario,
+  RideThroughResponse,
   Scenario,
   SimResponse,
   WorkloadPreset,
@@ -90,5 +91,17 @@ export async function fetchFanLoop(scenario: Scenario): Promise<FanLoopResponse>
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`fanloop ${r.status}`);
+  return r.json();
+}
+
+// When the cooling stops (DCI-283): the room this row stands in. A separate
+// request so /api/simulate stays exactly what it was.
+export async function fetchRideThrough(scenario: Scenario): Promise<RideThroughResponse> {
+  const r = await apiFetch(url("/ridethrough"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(scenario),
+  });
+  if (!r.ok) throw new Error(`ridethrough ${r.status}`);
   return r.json();
 }

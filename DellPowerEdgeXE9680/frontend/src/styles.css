@@ -676,3 +676,32 @@ select:hover {
   padding: 6px 10px;
   font: inherit;
 }
+
+/* --- DCI-376: the wall gauge under the map --- */
+.wall-gauge {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-text);
+}
+.wall-gauge-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.wall-gauge-bar {
+  display: inline-block;
+  height: 10px;
+  flex: none;
+}
+.wall-gauge-in {
+  background: var(--dell-blue);
+}
+.wall-gauge-out {
+  background: var(--dell-muted);
+}
+.wall-gauge-note {
+  margin: 6px 0 0;
+  color: var(--dell-muted);
+}

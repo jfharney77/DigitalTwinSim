@@ -295,6 +295,51 @@ class WrongOutputResponse(DriveResponse):
     wrong_accel_mm_s2: int
 
 
+# --- what the hold costs (DCI-354) --------------------------------------------
+
+HoldErrorKind = Literal["lateral", "headway"]
+
+
+class HoldCostRow(CamelModel):
+    """One manoeuvre the car might be in when the command hold begins, and
+    what holding the last command costs there. Estimates throughout."""
+
+    id: str
+    manoeuvre: str
+    # What the held command keeps, and what changes around it meanwhile.
+    frozen: str
+    # ``lateral``: millimetres off the planned line. ``headway``: millimetres
+    # of the gap to the car ahead.
+    error_kind: HoldErrorKind
+    error_mm: float = Field(ge=0)
+    at_budget_mm: float = Field(ge=0)
+    # What the error is a share of: the room beside the car in its lane, or
+    # the following gap.
+    of_mm: int = Field(gt=0)
+    share: float = Field(ge=0)
+    share_at_budget: float = Field(ge=0)
+    # Every input that is not the trace's, said as an estimate.
+    assumption: str
+
+
+class HoldCostResponse(CamelModel):
+    """``GET /api/holdcost``: the trace's hold and its budget, priced."""
+
+    speed_kph: int
+    speed_mps: float
+    hold_ms: int
+    budget_ms: int
+    headway_s: float
+    headway_gap_mm: int
+    lane_margin_mm: int
+    rows: list[HoldCostRow]
+    summary: str
+    note: str
+    # The cold-standby counterfactual as road, for scale.
+    contrast: Stat
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

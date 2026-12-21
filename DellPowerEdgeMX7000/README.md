@@ -237,3 +237,28 @@ August 2018 first look.
 The guided tour shows licensed photographs, fetched once through the pipeline in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md) (`images.json` is the manifest, `photos.lock.json` the record). Each caption says what the photo actually shows.
 
 - `m1000e-blades`: A Dell PowerEdge M1000e full of blade servers in 2008: the chassis generation the MX7000 replaced, not the MX7000 itself. The idea carried over: servers slide into numbered slots of a shared chassis and can be pulled out and replaced. Credit: ChrisDag · CC BY 2.0 · Wikimedia Commons. [Source](https://commons.wikimedia.org/wiki/File:Dell_M1000e_Blade_Servers.jpg).
+
+## Address cards on the chassis map (DCI-306)
+
+Each slot's profile block on the map lists the four addresses the slot keeps
+(two virtual MACs, two virtual WWPNs), shortened to fit; the "Addresses each
+slot keeps" panel has them in full. Nothing in the trace changed:
+`GET /api/addresses` (`backend/app/addresses.py`, pure) serves what each slot
+reserved, each sled's own factory addresses, and per step whether a slot's
+sled carries the profile; `frontend/src/addressCard.ts` (pure, `npm test`)
+turns a trace step into cards.
+
+- The four strings on a slot's card are the same on every step of both
+  scenarios. Only the look changes: a filled mark while the fabrics see the
+  address, a hollow mark while the slot holds it with its links down. Slot 3 is
+  hollow from the fault to the end of the deployment (steps 1 to 5) and filled
+  again from the login.
+- A presented address is tied by a thin line to the module that sees it: MAC
+  port n on Fabric A module n, WWPN port n on Fabric C module n. That port to
+  module pairing is this twin's drawing choice.
+- While a sled is seated without the slot's profile (steps 3 to 5 for
+  `MXB2077`), its own factory addresses are drawn struck through on its
+  mezzanine cards: what the fabrics would have seen without the profile.
+- `profileOnSled` is checked against each script's own `deployed` column and
+  by feeding it back through `presented_identities`.
+- Every address is illustrative, from the twin's pool and tag arithmetic.

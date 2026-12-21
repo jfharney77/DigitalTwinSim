@@ -1,0 +1,40 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-laptops/dell-chromebook-14-laptop/spd/chromebook-cc14260-laptop",
+  "label": "Dell US product page, Dell Chromebook 14 (CC14260), read 2026-12-19",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Model CC14260; Dell Price $570.00 for the base build",
+   "Intel Processor N150 (6MB cache, 4 cores, 4 threads, up to 3.60Ghz, 6W); the heading above it says up to .8 GHz",
+   "4GB LPDDR5 up to 6400 MT/s, integrated; 64GB eMMC; 8 GB builds +$100.00, 8 GB with 128GB UFS +$190.00, each also listed with touch",
+   "14-inch non-touch FHD+ (1920x1200) TN, anti-glare",
+   "3-cell, 45 Wh, ExpressCharge Capable, ExpressCharge Boost Capable",
+   "Long lifecycle battery, 3-year limited hardware warranty, +$20.00; no other terms",
+   "65W USB-C AC Adapter",
+   "2 USB 3.2 Gen 1 Type-C with DisplayPort Alt Mode and Power Delivery, 1 USB 3.2 Gen 1, headset jack, wedge lock slot",
+   "Intel AX211; 336.00 x 236.00 x 23.55 mm; starting weight 3.79 lbs (1.72 kg)",
+   "No battery-life hours and no drop or spill rating appear on the page"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000123069/how-to-troubleshoot-dell-laptop-battery-issues",
+  "label": "Dell KB 000123069, battery charge modes (ExpressCharge and ExpressCharge Boost figures), quoted as the Alienware twin cites it and not re-read",
+  "publisher": "dell.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "ExpressCharge: about 80% in an hour with the computer off (as DellAlienware/backend/app/usecases.py quotes it)",
+   "ExpressCharge Boost: 0 to 35% in roughly 20 minutes (as the same file quotes it)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
+  ]
+ }
+]

@@ -3,6 +3,7 @@ import {
   fetchAnatomy,
   fetchDrift,
   fetchIntent,
+  fetchMapNotes,
   fetchScenarios,
   fetchTour,
 } from "./api";
@@ -26,6 +27,7 @@ import type {
   FabricAnatomy,
   IntentInfo,
   IntentState,
+  MapNotes,
   ScenarioInfo,
 } from "./types";
 import { Legend } from "@twinsim/twin-ui";
@@ -116,6 +118,7 @@ export function App() {
   const [choice, setChoice] = useState(choiceFromHash);
   const [drift, setDrift] = useState<DriftState[]>([]);
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
+  const [mapNotes, setMapNotes] = useState<MapNotes | null>(null);
   const [viz, setViz] = useState<Viz | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -170,6 +173,14 @@ export function App() {
   useEffect(() => {
     fetchScenarios()
       .then(setScenarios)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // The words on the map's reading marks (DCI-351). The marks are drawn from
+  // the trace whether or not these have arrived.
+  useEffect(() => {
+    fetchMapNotes()
+      .then(setMapNotes)
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -379,6 +390,11 @@ export function App() {
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
                   links={state?.links}
+                  reading={
+                    state
+                      ? { status: state.validationStatus, notes: mapNotes }
+                      : undefined
+                  }
                 />
               )}
               aside={
@@ -430,6 +446,15 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   links={shown?.links}
+                  reading={
+                    shown
+                      ? {
+                          // The hand-fix scenario starts from a validated fabric.
+                          status: drifting ? null : (state?.validationStatus ?? null),
+                          notes: mapNotes,
+                        }
+                      : undefined
+                  }
                   port={
                     driftState
                       ? { link: driftState.portLink, state: driftState.portState }
@@ -455,6 +480,9 @@ export function App() {
                   }}
                 />
               )}
+              {state && !drifting && state.validationStatus === "stale" && mapNotes && (
+                <div className="mini reading-stale-note">{mapNotes.staleDetail}</div>
+              )}
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step. The
                 column on the left is the manager; the dashed green lines are
@@ -467,6 +495,7 @@ export function App() {
                 look like any other, which is the operator's position too.
                 Click a switch to read the configuration derived for it; the
                 full map lives under The manager and the fabric.
+                {mapNotes && ` ${mapNotes.hint}`}
                 {drifting &&
                   " In this scenario the cable from leaf 2 to spine 1 is drawn amber while its port flaps and dashed red while the port is shut."}
               </div>

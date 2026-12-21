@@ -9,11 +9,19 @@
         ".poweron-desc",
         ".tw-traceviz",
         ".tw-controls-bar",
-        ".tw-charts"
+        ".tw-charts",
+        ".boot-ribbon svg",
+        ".br-seg",
+        ".br-mark-reachable",
+        ".br-mark-console"
       ],
       "text": [
         "Telemetry",
-        "BMC domain draw"
+        "BMC domain draw",
+        "reachable, 62 s",
+        "console live, 80 s",
+        "illustrative timings and watts",
+        "80 s and 568 J"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -33,18 +41,36 @@
       ]
     },
     {
+      "hash": "#step=12",
+      "name": "ribbon-ready",
+      "svg": true,
+      "visible": [
+        ".boot-ribbon .br-seg-current",
+        ".br-playhead-text"
+      ],
+      "text": [
+        "t+80 s \u00b7 6 W \u00b7 568 J so far",
+        "Lifecycle Controller initializes, takes 25 s"
+      ]
+    },
+    {
       "hash": "#scenario=firmware-update-rollback",
       "name": "scenario-rollback",
       "svg": true,
       "visible": [
         ".phase",
         ".poweron-desc",
-        ".scenario-panel select"
+        ".scenario-panel select",
+        ".boot-ribbon svg",
+        ".br-mark-dark",
+        ".br-mark-back"
       ],
       "text": [
         "An update that fails",
         "management outage",
-        "on \u2014 workload running"
+        "on \u2014 workload running",
+        "management dark, 210 s",
+        "reachable again, 330 s"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -197,6 +223,26 @@
       ],
       "text": [
         "Where it lives"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "telemetry-budget",
+      "svg": true,
+      "visible": [
+        ".tm-panel",
+        ".tm-bar-row[data-limit='idrac-minimum']",
+        ".tm-bar-row[data-limit='network']",
+        ".tm-row-current",
+        ".tm-inputs-table"
+      ],
+      "text": [
+        "Telemetry budget",
+        "10 s from 1,000 servers fits",
+        "0.384%",
+        "read from Dell",
+        "estimate",
+        "What the figures rest on"
       ]
     },
     {

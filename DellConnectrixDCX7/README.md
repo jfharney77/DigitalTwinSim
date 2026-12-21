@@ -228,7 +228,78 @@ from Broadcom's Fabric OS 9.2.x
 [Peer Zoning](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885.html)
 and
 [comparison](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885/v26773654.html)
-pages (read through a summarising fetch). That unaffected nodes receive no RSCN
+pages (read through a summarising fetch on 2026-12-12, and opened directly on
+2026-12-19). That unaffected nodes receive no RSCN
 is from an older Brocade
 [zoning white paper](https://community.hpe.com/hpeb/attachments/hpeb/itrc-248/37355/1/326763.pdf);
 no current Fabric OS statement of the delivery scope was found.
+
+## Login ladder and directory cards (DCI-321)
+
+The map shows what each device knows. `GET /api/rungs` (pure module
+`backend/app/logins.py`) gives, for every phase of the trace, each device's
+rung (address, registered, zoned, session), its address, and for a host the
+targets the name server returned. `FabricView` joins it to the trace by phase
+and draws:
+
+- four rungs to the outside of every device, lit from the bottom. An array
+  port opens no session of its own, so its top rung counts the hosts logged in
+  to it (1 on the PowerMax port, 2 on the PowerStore port);
+- the address under each device from the `flogi` step on;
+- a card in each host from the `zoning` step on, listing only what the name
+  server told it. On the `probe` step the test host's card gains `s1`, struck
+  through and tagged "not in directory".
+
+`sees` is `engine.visible_targets` and `refused` is the engine's `PROBE`, so a
+card cannot disagree with the zoning rule. `tests/test_logins.py` checks that
+the rungs add up to the trace's own counters at every step.
+
+`GET /api/fabric` and the trace are unchanged: the rungs are a separate route,
+not a field on `FabricState`.
+
+**The addresses are an illustration.** Domain `01` is Fabric OS's factory
+domain ID (quoted, not re-read); the area is the port's index on the chassis
+counting 48 ports to a blade, which gives `01 00 00` to `01 02 00` for the
+hosts and `01 30 00`, `01 31 00` for the array ports. A real ED-DCX7 numbers
+areas by slot and addressing mode. The map says so under the diagram.
+
+## What zoning style costs the control plane (DCI-324)
+
+`GET /api/rscn?storm_hosts=` (pure module `backend/app/rscn.py`) counts a boot
+storm on a full chassis: 64 array ports log in, then the hosts one at a time,
+each host zoned to two array ports spread round-robin. A login sends one
+notification to every logged-in port that may talk to the newcomer; each
+notified port, and the newcomer, queries the name server and is returned the
+logged-in ports it may talk to.
+
+| Style, 320 hosts and 64 array ports | Zones | Notices, boot storm | Directory entries returned | Notices per host link bounce | Per array port bounce |
+|---|---|---|---|---|---|
+| One zone, every port | 1 | 73,536 | 18,874,240 | 766 | 766 |
+| One zone per host, with its 2 array ports | 320 | 672 | 4,864 | 4 | 22 |
+| One zone per host and array port | 640 | 640 | 4,160 | 4 | 20 |
+| One peer zone per array port | 64 | 640 | 4,160 | 4 | 20 |
+
+One zone sends about 115 times the notices. The module computes each row twice,
+by replaying the logins and by a closed form that never replays them, and
+`tests/test_rscn.py` requires the two to agree on the full chassis and on every
+fabric of up to 12 hosts and 6 array ports. The notice count does not depend on
+the login order (each pair that may talk is notified once, whichever logs in
+second); the entry count does.
+
+The zone-per-host row is above the peer row because a plain zone holding one
+host and two array ports lets those two ports hear each other. Broadcom's
+[comparison](https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Administering-Advanced-Zoning-AG/v26773885/v26773654.html)
+page says peer zoning's RSCN traffic "is the same as for single-initiator
+zoning"; on this model that is exact only with one host and one array port per
+zone. Both are shown.
+
+Estimates and limits:
+
+- The drain time assumes the active control processor answers 1,000
+  name-server queries a second. That rate is this twin's estimate. No Fabric
+  OS figure was found, and the panel labels it.
+- Counts are taken before any coalescing or suppression, for a serial login
+  order. A real fabric batches notifications and can suppress them per port.
+- Entries are counted, not bytes.
+- 384 ports is the chassis's port count as this README already states it; the
+  split into 320 hosts and 64 array ports is an example.

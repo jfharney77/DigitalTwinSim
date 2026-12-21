@@ -282,7 +282,9 @@ PLUG_IN_DIGEST = "8af618079aedaa701016e89ee1dc49c7857df75cce98636e9097527ebaddd6
 
 def test_plug_in_trace_numbers_are_byte_identical_to_before():
     h = hashlib.sha256()
-    for p in PROFILES.values():
+    # The two machines the digest was taken over. Profiles added since (the 16
+    # Aurora, DCI-342) are pinned by their own tests in test_aurora.py.
+    for p in (PROFILES["m18-r2"], PROFILES["area51-18"]):
         for a in p.adapters:
             for mode, load, start in itertools.product(
                 ["quiet", "fullSpeed"], ["idle", "gaming", "fullLoad"], [0, 30, 100]
@@ -296,6 +298,10 @@ def test_plug_in_trace_numbers_are_byte_identical_to_before():
                     # The hybrid clock (TI-006) is new and derived; every
                     # number that existed before it is still pinned.
                     d.pop("drainPctPerHour"), d.pop("minutesToFloor")
+                    # So are the battery clock (DCI-404, null with the clock
+                    # off) and the granted budget (DCI-401).
+                    assert d.pop("dtS") is None and d.pop("elapsedS") is None
+                    d.pop("budgetW"), d.pop("chargeCeilingW")
                     h.update(json.dumps(d, sort_keys=True).encode())
     assert h.hexdigest() == PLUG_IN_DIGEST
 
@@ -334,8 +340,8 @@ def test_endpoint_serves_the_walk_and_lists_scenarios():
                 "batteryReadout", "failedRegions", "chargeCapPct", "chargeMode"):
         assert key in first, key
     listed = client.get("/api/scenarios").json()
-    assert [s["id"] for s in listed] == [BASELINE_ID, SCENARIO_ID]
-    assert [s["kind"] for s in listed] == ["baseline", "failure"]
+    assert [s["id"] for s in listed] == [BASELINE_ID, SCENARIO_ID, "hybrid-endurance"]
+    assert [s["kind"] for s in listed] == ["baseline", "failure", "what-if"]
     assert client.post("/api/simulate?scenario=nope", json=body).status_code == 404
     # reading levels reach the walk
     easy = client.post(f"/api/simulate?scenario={SCENARIO_ID}&level=1", json=body)

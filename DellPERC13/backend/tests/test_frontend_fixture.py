@@ -58,3 +58,19 @@ def test_the_fixture_holds_the_frames_the_drawing_is_tested_on():
             s["writesOnDrives"] + s["writesInCache"] + s["writesInFlash"]
             + s["acknowledgedWritesLost"]
         )
+
+
+# --- GET /api/pack-life, for frontend/test/packLife.test.ts (DCI-363) -----
+
+PACK_FIXTURE = FIXTURE.parent / "pack-life.json"
+
+
+def test_the_saved_pack_life_is_what_the_backend_serves():
+    from app.pack import PACK_LIFE
+
+    data = PACK_LIFE.model_dump(by_alias=True)
+    if os.environ.get("REGEN_FIXTURES"):
+        PACK_FIXTURE.write_text(_text(data), encoding="utf-8")
+    assert PACK_FIXTURE.read_text(encoding="utf-8") == _text(data), (
+        "frontend/test/fixtures/pack-life.json is stale; see this file's docstring"
+    )

@@ -34,6 +34,8 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from twinkit import eightyplus
+
 
 class Constant(NamedTuple):
     value: float
@@ -154,15 +156,17 @@ def C(name: str) -> float:
     return CONSTANTS[name].value
 
 
-#: Copied from DellPowerEdgeR760Thermal/backend/app/constants.py
-#: (``PSU_EFFICIENCY_CURVE``): 80 PLUS Titanium minimums, an estimate there.
-PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = [
-    (0.0, 0.85),
-    (0.10, 0.90),
-    (0.20, 0.94),
-    (0.50, 0.96),
-    (1.00, 0.91),
-]
+#: The same curve as DellPowerEdgeR760Thermal/backend/app/constants.py
+#: (``PSU_EFFICIENCY_CURVE``): 80 PLUS Titanium minimums for a 230 V redundant
+#: supply, read from twinkit's table (DCI-275), and that twin's estimate at
+#: zero load. The same five points as when they were copied by hand.
+PSU_SUPPLY = eightyplus.SupplyCurve(
+    grade="titanium", input="230v-redundant",
+    light_load=((0.0, 0.85),),
+    light_load_source="estimate, as DellPowerEdgeR760Thermal: nothing is certified below 10 % load",
+    light_load_estimated=True,
+)
+PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = eightyplus.points(PSU_SUPPLY)
 
 N_DAYS = 60
 DEFAULT_SEED = 2026

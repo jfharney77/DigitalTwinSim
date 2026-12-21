@@ -39,9 +39,12 @@
   "url": "https://www.dell.com/en-us/shop/ipovw/networking-e3200-series",
   "label": "Dell PowerSwitch E3200 Series product page",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Lists the E3248PXE-ON among three 1RU models and 2167 Mpps for it",
+   "Does not state the port mix (48 Multigig, 4 x 25 GbE, 2 x 100 GbE), which the Wi-Fi planner takes from this twin's catalog"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -149,6 +152,75 @@
   ],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Wi-Fi_6",
+  "label": "Wi-Fi 6 (Wikipedia): rate table for MCS 0 to 11, 12.8 us symbol, 0.8 us guard interval",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "160 MHz, 0.8 us guard interval, one stream: 72, 144, 216, 288, 432, 576, 649, 721, 865, 961, 1081, 1201 Mb/s for MCS 0 to 11",
+   "12.8 us symbol, 0.8 us default guard interval"
+  ],
+  "citedIn": [
+   "backend/app/wifi_edge.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Wi-Fi_7",
+  "label": "Wi-Fi 7 (Wikipedia): 4096-QAM rates for MCS 12 and 13 at 160 and 320 MHz",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "MCS 12 and 13, 0.8 us guard interval, one stream: 1297 and 1441 Mb/s at 160 MHz, 2594 and 2882 Mb/s at 320 MHz",
+   "Block Ack window and A-MPDU sizes are not stated on the page"
+  ],
+  "citedIn": [
+   "backend/app/wifi_edge.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/IEEE_802.11e-2005",
+  "label": "IEEE 802.11e-2005 (Wikipedia): best-effort CWmin 15, CWmax 1023, AIFSN 3",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "AC_BE defaults with aCWmin 15 and aCWmax 1023: CWmin 15, CWmax 1023, AIFSN 3, TXOP 0",
+   "The page marks this table's accuracy as disputed"
+  ],
+  "citedIn": [
+   "backend/app/wifi_edge.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Short_Interframe_Space",
+  "label": "Short Interframe Space (Wikipedia): SIFS 16 us for 802.11ax and 802.11be",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "SIFS 16 us for 802.11a, n, ac (5 GHz), ax and be"
+  ],
+  "citedIn": [
+   "backend/app/wifi_edge.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/DCF_Interframe_Space",
+  "label": "DCF Interframe Space (Wikipedia): 9 us slot at 5 GHz",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Slot time 9 us and DIFS 34 us for 802.11a, n and ac at 5 GHz; DIFS = SIFS + 2 x slot",
+   "No 802.11ax or 802.11be row and no AIFS formula on the page"
+  ],
+  "citedIn": [
+   "backend/app/wifi_edge.py"
   ]
  }
 ]

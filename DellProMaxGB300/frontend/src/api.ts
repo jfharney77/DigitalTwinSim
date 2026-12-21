@@ -3,6 +3,7 @@ import type {
   PlacementResponse,
   CatalogCategory,
   CircuitResponse,
+  LoadResponse,
   InferenceResponse,
   DeskAnatomy,
   UseCase,
@@ -58,5 +59,11 @@ export async function fetchPlacement(): Promise<PlacementResponse> {
 export async function fetchCircuits(): Promise<CircuitResponse> {
   const r = await apiFetch(url("/circuits"));
   if (!r.ok) throw new Error(`circuits ${r.status}`);
+  return r.json();
+}
+
+export async function fetchLoad(): Promise<LoadResponse> {
+  const r = await apiFetch(url("/load"));
+  if (!r.ok) throw new Error(`load ${r.status}`);
   return r.json();
 }

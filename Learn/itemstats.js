@@ -39,8 +39,9 @@
   function keyOf(e) { return e.twin + "/" + e.tourId + "/" + e.stepId + "@" + e.qhash; }
 
   // components.json -> { "localhost:<frontendPort>": directory }. A port two
-  // components share (PowerMax and E3200 on 5178) is left out: the name
-  // would be a guess, and the raw "localhost:5178" stays in the table.
+  // components share (none today; PowerMax and E3200 did until 2026-12-19) is
+  // left out: the name would be a guess, and the raw "localhost:<port>" stays
+  // in the table.
   function portMapFrom(components) {
     var list = (components && components.components) || [];
     var seen = {}, out = {};

@@ -246,6 +246,30 @@ def get_generate(level: int = Level) -> GenerateResponse:
     return leveled(_generate(), level)
 
 
+# --- Prefill beside in-flight decode (DCI-303) ---------------------------------
+# app/prefill.py prices the prompt's own pass, which app/generate.py leaves
+# out: closed forms, a seeded event simulation that checks them, and what a
+# max_utilization resume costs. A route of its own, so GET /api/generate is
+# byte-identical.
+from .generate import MAX_UTIL  # noqa: E402
+from .models import PrefillResponse  # noqa: E402
+from .prefill import prefill_response  # noqa: E402
+
+
+@lru_cache(maxsize=1)
+def _prefill() -> PrefillResponse:
+    kv = next(k for k in _generate().kv if k.batch_scheduler_policy == MAX_UTIL)
+    return prefill_response(kv)
+
+
+@app.get("/api/prefill", response_model=PrefillResponse)
+def get_prefill(level: int = Level) -> PrefillResponse:
+    """A prompt run whole, in chunks beside decode steps, or on other GPUs:
+    step time, requests per GPU, token gap and time to first token. Every
+    figure is an estimate from a roofline model."""
+    return leveled(_prefill(), level)
+
+
 # --- Inputs of different shapes -----------------------------------------------
 # app/shapes.py runs the engine's scheduler over the trace's arrivals with a
 # shape on each request. Not a trace; ``GET /api/batch`` is untouched.

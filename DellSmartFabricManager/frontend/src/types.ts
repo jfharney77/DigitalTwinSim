@@ -290,3 +290,17 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// DCI-351: what the map's reading marks say, leveled (backend app/mapnotes.py).
+// Braces in the sentences are placeholders filled per cable or switch.
+export interface MapNotes {
+  staleTag: string;
+  staleDetail: string;
+  ghost: string;
+  unverified: string;
+  notch: string;
+  haloKnown: string;
+  haloUnknown: string;
+  haloPortDown: string;
+  hint: string;
+}

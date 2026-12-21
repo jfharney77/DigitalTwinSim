@@ -351,12 +351,70 @@ model configuration page), and the H100 SXM's 3.35 TB/s (H100 product page).
 (2 × 32 layers × 8 KV heads × 128 × 2 bytes = 131,072 bytes a token, a
 Llama-3-8B-like shape; the model card is gated and was not read), the
 512-token prompt, the reply lengths, `max_tokens` = 512, the cache size and
-the loads. **Not modelled:** prefill (the prompt's own pass), which flatters
-in-flight batching's time to first token and makes a resume free.
+the loads. **Not modelled in these runs:** prefill (the prompt's own pass),
+which flatters in-flight batching's time to first token and makes a resume
+free. The next section prices it.
 
 Sources: https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tensorrtllm_backend/docs/model_config.html
 and https://www.nvidia.com/en-us/data-center/h100/ (both read 2026-12-10).
 The tour gained a beat, `writes-without-waiting`, after the burst (nine in all).
+
+## Prefill: whole, chunked or split (DCI-303)
+
+The last section of `#generate`, served by `GET /api/prefill`
+(`backend/app/prefill.py`). `GET /api/generate` is unchanged. Derivation,
+tables and the differences from the catalog item: [`spec_prefill.md`](spec_prefill.md).
+
+A decode step is memory-bound (5.58 ms to read the weights and 32 caches) and
+its arithmetic is mostly idle; prefill is compute-bound. So a slice of a
+prompt can ride along with each decode step for nothing.
+
+- **512-token prompts cost nothing chunked.** 32 slots need 62 prompt tokens
+  a step (`B P / R`); about 174 fit under the step's memory time.
+- **From about 1,926 tokens the prompts set the step.** At 4,096 tokens one
+  GPU doing both serves 8.0 requests a second at 15.1 ms between tokens.
+- **Splitting buys the token gap, not throughput.** A split pool at 4,096
+  tokens holds 10.1 ms and serves 5.0 requests a second a GPU, with 1.42
+  prefill GPUs per decode GPU and 537 MB of cache to move per request. Split
+  never beats chunked on requests per GPU under this model, at any length.
+- **A whole prompt in one step** stalls every decoding user for 14.8 ms.
+- **A `max_utilization` resume** is a prefill of the paused context: 14.2 ms
+  each, 0.30 s over the 21 pauses of the tight-cache run.
+
+The page's token-gap buttons apply the rule to each row: chunk if the chunked
+step meets the target, split if only the decode step does.
+
+**Checked three ways.** `tools/triton_prefill_tables.py` recomputes every row
+in exact rationals with no code shared; a seeded event simulation in
+`prefill.py` steps the servers (requests per GPU within 2%, mean time to
+first token within 10% at loads up to 70%); and the catalog item's table is
+pinned within 1%. Invariants in `backend/tests/test_prefill.py`: the chunked
+step never falls as the prompt or the chunk grows; split requests per GPU
+never exceed chunked; a lone request's first token is never later whole than
+chunked at the need; every simulated request finishes.
+
+**Sourced** (NVIDIA's H100 page, H100 SXM column, read 2026-12-19): 3.35 TB/s,
+"BFLOAT16 Tensor Core * 1,979 teraFLOPS" with the footnote "* With sparsity",
+NVLink 900 GB/s. TensorRT-LLM's backend configuration lists
+`enable_chunked_context` (default false), and its documentation says chunks
+are batched with decode tokens; NVIDIA Dynamo's README names disaggregated
+prefill and decode. None of these pages gives a number this section uses
+beyond the three above.
+
+**Estimates, all of them:** the dense arithmetic rate (half the listed
+with-sparsity figure; the page gives no dense one), the 60% of it a prefill
+reaches (the limit moves from 979 to 3,234 tokens between 40% and 80%), 2 FLOP
+a parameter a token, the model's shape, complete overlap of memory and
+arithmetic (with none, the 512-token step is 8.13 ms), and the 400 Gb/s link.
+**Not built:** a graded lab, and a control for the 60%. **Not modelled:**
+attention's arithmetic during decode, cache reuse, KV block sizes, and
+anything a real scheduler or NVIDIA Dynamo's planner does.
+
+Sources: https://www.nvidia.com/en-us/data-center/h100/,
+https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tensorrtllm_backend/docs/model_config.html,
+https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/main/docs/source/legacy/advanced/gpt-attention.md,
+https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/main/docs/source/features/long-sequence.md
+and https://raw.githubusercontent.com/ai-dynamo/dynamo/main/README.md (all read 2026-12-19).
 
 ## Where research changed the brief
 

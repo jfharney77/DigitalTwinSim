@@ -176,6 +176,124 @@ class CreditLoopResponse(CamelModel):
     note: str
 
 
+# --- When SHARP pays, and who gets a tree (DCI-358, app/collective.py) --------
+
+CollectiveAlgorithm = Literal["ring", "rhd", "sharp"]
+
+
+class CollectiveConstant(CamelModel):
+    label: str
+    value: float
+    unit: str
+    basis: Literal["sourced", "assumption", "estimate"]
+    # Where a sourced value was read, or why an estimate has this size.
+    note: str
+
+
+class CollectiveCost(CamelModel):
+    """One all-reduce of ``bytes`` among ``p`` endpoints, three ways."""
+
+    p: int
+    bytes: int
+    ring_us: float
+    # None unless p is a power of two.
+    rhd_us: float | None
+    sharp_us: float
+    # The cheaper of the two the endpoints can run by themselves.
+    host: Literal["ring", "rhd"]
+    chosen: CollectiveAlgorithm
+    ring_over_sharp: float
+    rhd_over_sharp: float | None
+    # Best host algorithm over SHARP: what a tree is worth at this size.
+    speedup: float
+    # Payload reduced per second at one port.
+    host_gbps: float
+    sharp_gbps: float
+    # Larger than one streaming-aggregation message (NVIDIA's limit).
+    over_sat_max: bool
+
+
+class CollectiveSweep(CamelModel):
+    p: int
+    rows: list[CollectiveCost]
+
+
+class CollectiveLimit(CamelModel):
+    """The two lemmas at one job size."""
+
+    p: int
+    hops: int
+    tree_depth: int
+    # Host time over SHARP time as the message grows without bound.
+    limit_ratio: float
+    # Message size at which latency equals the per-byte cost.
+    ring_half_bytes: float
+    rhd_half_bytes: float | None
+    sharp_half_bytes: float
+
+
+class TraceFit(CamelModel):
+    """A job at which the model gives the trace's 2,900 / 1,600."""
+
+    p: int
+    against: Literal["ring", "rhd"]
+    bytes: float
+    # Ports in parallel needed for the model to reach the trace's Gb/s.
+    ports: float
+
+
+class TraceReading(CamelModel):
+    host_gbps: int
+    sharp_gbps: int
+    ratio: float
+    fits: list[TraceFit]
+    # The reading the twin adopts, and what the model gives for it.
+    endpoints: int
+    bucket_bytes: int
+    rails: int
+    model_host_gbps: float
+    model_sharp_gbps: float
+    unit: str
+
+
+class SharpJob(CamelModel):
+    id: str
+    endpoints: int
+    bucket_bytes: int
+    per_step: int
+    footprint: list[str]
+    saving_ms_per_step: float
+    saving_per_slot_ms: float
+
+
+class SharpAllocation(CamelModel):
+    id: str
+    title: str
+    capacity: dict[str, int]
+    jobs: list[SharpJob]
+    chosen: list[str]
+    saved_ms_per_step: float
+    greedy_chosen: list[str]
+    greedy_saved_ms: float
+    ratio_chosen: list[str]
+    ratio_saved_ms: float
+    # The exact answer over the worse of the two rules, percent.
+    gain_percent: float
+    summary: str
+
+
+class CollectiveResponse(CamelModel):
+    constants: list[CollectiveConstant]
+    unit: str
+    table: list[CollectiveCost]
+    sweeps: list[CollectiveSweep]
+    limits: list[CollectiveLimit]
+    trace: TraceReading
+    allocations: list[SharpAllocation]
+    capacity_note: str
+    note: str
+
+
 class FabricState(CamelModel):
     """One step of the fabric's life; pure data the renderer consumes.
 

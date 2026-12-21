@@ -68,3 +68,27 @@ def test_the_fixture_steps_the_node_tests_name_are_the_phases_they_expect():
     assert [trace[i]["phase"] for i in (5, 6, 7, 8, 9)] == [
         "mesh", "rebalance", "rebalance", "cutover", "repurpose",
     ]
+
+
+# DCI-314: the pace panel's helper tests (frontend/test/pace.test.ts) read the
+# table GET /api/pace serves.
+PACE_FIXTURE = FIXTURE.with_name("pace.json")
+
+
+def build_pace() -> dict:
+    from app.pace import PACE
+
+    body = PACE.model_dump(by_alias=True)
+    return {
+        k: body[k]
+        for k in ("floorPct", "capPct", "baseIopsThousands", "windowHours", "rows")
+    }
+
+
+def test_the_saved_pace_fixture_is_what_the_backend_emits():
+    data = build_pace()
+    if os.environ.get("REGEN_FIXTURES"):
+        PACE_FIXTURE.write_text(_text(data), encoding="utf-8")
+    assert PACE_FIXTURE.read_text(encoding="utf-8") == _text(data), (
+        "frontend/test/fixtures/pace.json is stale; see this file's docstring"
+    )

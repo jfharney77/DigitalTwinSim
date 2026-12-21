@@ -265,3 +265,43 @@ export interface StormResponse {
   notes: string[];
   sources: SourceLink[];
 }
+
+// DCI-349: GET /api/heldline (backend/app/heldline.py). Estimates.
+export interface HeldLineWait {
+  detectS: number;
+  deadShare: number;
+  meanWaitS: number;
+  worstWaitS: number;
+}
+
+export interface HeldLineRow {
+  keepaliveS: number;
+  firewall: string;
+  idleS: number;
+  held: boolean;
+  silent: HeldLineWait;
+  reset: HeldLineWait;
+}
+
+export interface HeldLineFirewall {
+  id: string;
+  name: string;
+  idleS: number;
+  confirmed: boolean;
+  resets: boolean;
+  source: string;
+  url: string;
+}
+
+export interface HeldLineResponse {
+  rows: HeldLineRow[];
+  chosen: HeldLineRow;
+  keepalives: number[];
+  firewalls: HeldLineFirewall[];
+  detectS: number;
+  reconnectS: number;
+  polling: { heartbeatS: number; meanWaitS: number; worstWaitS: number };
+  perConnection: string;
+  notes: string[];
+  sources: SourceLink[];
+}

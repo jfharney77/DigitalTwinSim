@@ -293,3 +293,29 @@ redraw), `DellIDRAC/` (the controller that wakes first), `PhysicsLifecycle/`
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## Port cages, the lock ring and sector badges (DCI-311)
+
+The bring-up page's map draws every SFP28 cage as its own cell, a lock ring
+beside the timing block and one badge per sector. Nothing in the trace
+changed: `GET /api/cages` (`backend/app/cages.py`, pure) serves each cage's
+job and the transport links per step, and `frontend/src/cageGlyphs.ts` (pure,
+`npm test`) turns a trace step into cells, ring and badges.
+
+- **Counts are the engine's**: 18 fronthaul (6 a sector), 2 transport, 4 spare,
+  24 in all, checked against `fronthaul_ports_needed(SITE)` and
+  `site_arithmetic()`. **Positions are a drawing choice**: fronthaul fills the
+  OCP cards first, then the embedded block; the twin has no per-port map and
+  Dell publishes none for this build. The page says so.
+- The ring closes in two halves: SyncE at step 4, PTP at step 5. Steps 4 and 5
+  light the same regions and now look different.
+- A badge reads "on air" only with the ring closed. In the timing-loss
+  scenarios the sectors stay on air with the ring open because the oscillator
+  holds the time, so the ring is drawn dashed in the hold colour and the badge
+  reads "on air, clock held". A sector on air with the ring open and no
+  holdover, or counted in `unsyncedSectors`, is drawn red; no served trace
+  produces one.
+- Transport cages are lit while `frequencyLocked` is true (both links carrying
+  SyncE), so they go hollow in the SyncE-lost steps.
+- The tour's map is unchanged: `SledView` draws none of this without its
+  `cells` prop.

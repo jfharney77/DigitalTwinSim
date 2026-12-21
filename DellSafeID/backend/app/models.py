@@ -313,3 +313,75 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- fingers, tries and the false-accept budget (DCI-290) ---------------------
+
+
+class BiometricSensor(CamelModel):
+    """One of Microsoft's reader classes. The rates are certification limits."""
+
+    id: str
+    label: str
+    definition: str
+    far_limit: float
+    frr_limit: float
+
+
+class ImpostorRow(CamelModel):
+    sensor: str
+    fingers: int
+    tries: int
+    probability: float
+    one_in: float
+
+
+class PinRow(CamelModel):
+    digits: int
+    tries: int
+    probability: float
+    one_in: float
+
+
+class FleetCase(CamelModel):
+    """A day of sign-ins for the fleet under one set of reject rates."""
+
+    id: str
+    label: str
+    frr_good: float
+    frr_bad: float
+    bad_day: float
+    average_frr: float
+    first_try_failures: float
+    fallbacks_clustered: float
+    fallbacks_independent: float
+    ratio: float
+
+
+class BiometricSource(CamelModel):
+    label: str
+    url: str
+    supports: str
+
+
+class BiometricsResponse(CamelModel):
+    sensors: list[BiometricSensor]
+    default_sensor: str
+    default_fingers: int
+    default_tries: int
+    max_fingers: int
+    max_tries: int
+    impostor: list[ImpostorRow]
+    pins: list[PinRow]
+    tpm_lock_failures: int
+    tpm_forget_minutes: int
+    pin_challenge_after: int
+    tpm_burst: PinRow
+    users: int
+    signins_per_day: int
+    fleet: list[FleetCase]
+    finding: str
+    floor: str
+    lockout: str
+    fleet_note: str
+    sources: list[BiometricSource]

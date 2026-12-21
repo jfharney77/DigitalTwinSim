@@ -230,7 +230,7 @@ def test_the_endpoint_serves_the_scenario_and_404s_on_an_unknown_one():
 
 def test_the_scenario_list_is_healthy_first_with_sources_on_the_failure():
     listed = TestClient(app).get("/api/scenarios").json()
-    assert [s["id"] for s in listed] == ["healthy", MODEL_DOES_NOT_FIT]
+    assert [s["id"] for s in listed] == ["healthy", MODEL_DOES_NOT_FIT, "fan-stops"]
     assert listed[0]["phases"] == [s.phase for s in simulate()]
     assert listed[1]["phases"] == MODEL_DOES_NOT_FIT_PHASES
     assert len(listed[1]["sources"]) == 3

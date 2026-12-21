@@ -1,0 +1,93 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/alienware-27-4k-qdoled-gaming-monitor-aw2725q/aw2725q_monitor/-",
+  "label": "Dell US product page, AW2725Q (panel, ports, power, layers, price; read 2026-12-18)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Dell Price $799.99 with Add to Cart; Estimated Value $899.99, Save $100.00",
+   "Quantum Dot OLED, viewable 26.7 inches, 3840 x 2160 at 240 Hz; vertical frequency 48 to 240 Hz on DisplayPort 1.4 and HDMI 2.1; 0.03 ms GTG",
+   "Pixel pitch 0.15300 mm x 0.15300 mm, 166 PPI; 250 nit, 1000 nit peak; 99% DCI-P3; 1.07 billion colours; VESA DisplayHDR True Black 400 and Dolby Vision",
+   "1 DisplayPort 1.4 (up to 3840 x 2160, 240 Hz, DSC, HDR); 2 HDMI (up to 3840 x 2160, 240 Hz, FRL, HDR, VRR), one with eARC; USB 5 Gbps hub with a 15 W USB-C port. The page does not mention DSC on HDMI",
+   "Operating 39.40 W, standby 500 mW, off 300 mW, maximum 190 W (no measuring conditions on the page)",
+   "The five layers named in its drawing: Graphite Film Heatsink, Oxide Backplane, Blue Self Emitting Layer, Quantum Dot Light Emitting Layer, Anti-reflective Film; 360-degree ventilation between panel and back housing",
+   "3 Years Limited Hardware and Advanced Exchange Service, 'Includes OLED burn-in'",
+   "Weight without stand and cables 9.48 lb (4.30 kg), with 14.97 lb (6.79 kg); VESA 100 x 100 (twinkit/mount.py)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/alienware-27-280hz-qdoled-gaming-monitor-aw2725d/aw2725d_monitor/-",
+  "label": "Dell US product page, AW2725D (panel, ports, power, price; read 2026-12-18)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Dell Price $549.99 with Add to Cart; no notice that the monitor is unavailable (DCI-352's stored copy of 2026-12-14 had one)",
+   "Quantum Dot OLED, viewable 26.7 inches, 2560 x 1440 at 280 Hz; pixel pitch 0.22920 mm, 111 PPI; 0.03 ms GTG; 99.3% DCI-P3",
+   "2 HDMI (up to QHD 2560 x 1440, 280 Hz, 10 bit, FRL, HDR, VRR); 1 DisplayPort 1.4 (up to QHD 2560 x 1440, 280 Hz, HDR, DSC, VRR)",
+   "Operating 25.30 W, maximum 120 W",
+   "Graphite film heatsink; 360-degree ventilation",
+   "Without stand 8.64 lb (3.92 kg), with stand 14.00 lb (6.35 kg); VESA 100 x 100 (twinkit/mount.py)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
+  ]
+ },
+ {
+  "url": "https://www.mediaexpert.pl/products/files/80/8050899/Instrukcja-obslugi-Monitor-DELL-AW2725D.pdf",
+  "label": "Dell AW2725D User's Guide, Rev. A00, in Polish, a retailer's copy (timing tables 7 and 8, DSC setting, power conditions; read 2026-12-18)",
+  "publisher": "mediaexpert.pl (Dell's document, hosted by a retailer)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Title page: Alienware 27 280 Hz QD-OLED, AW2725D, regulatory model AW2725Dt, May 2025, Rev. A00. The English guide on dell.com/support returned 403 and was not read",
+   "Preset display modes, tables 7 (DisplayPort) and 8 (HDMI): 2560 x 1440, 462.776 kHz, 279.961 Hz, pixel clock 1258.75 MHz",
+   "DSC menu item: default On, available for the DP input only",
+   "Power, table 9: 0.3 W off, 0.5 W standby, 25.3 W on mode (EU 2019/2021 and 2019/2013), 120 W maximum at maximum brightness and contrast with every USB port loaded, 24.16 W Pon (Energy Star)",
+   "White luminance 250 cd/m2 typical, 1000 cd/m2 HDR peak at 3% APL; pixel pitch 0.2292 mm, 111 PPI",
+   "A fan test in the self-diagnostics, about 2150 rpm: the AW2725D has a fan",
+   "Weight with stand and cables 6.35 kg, without stand 3.92 kg"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/profiles.py"
+  ]
+ },
+ {
+  "url": "https://vesa.org/featured-articles/vesa-publishes-displayport-standard-version-1-4/",
+  "label": "VESA, DisplayPort 1.4 published, 2016 (8.1 Gbps a lane, 32.4 Gbps, DSC up to 3:1)",
+  "publisher": "vesa.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "DP 1.3 raised the link to 32.4 Gbps, four lanes at 8.1 Gbps a lane; DP 1.4 keeps it",
+   "DSC 1.2 transport enables up to 3:1 compression and was deemed visually lossless in VESA membership testing",
+   "The 8b/10b coding behind the twin's 25.92 Gb/s is not on this page; it is from memory"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/link.py"
+  ]
+ },
+ {
+  "url": "https://www.hdmi.org/spec21sub/ultrahighspeedcable",
+  "label": "HDMI Licensing Administrator, Ultra High Speed HDMI Cable (up to 48 Gbps)",
+  "publisher": "hdmi.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "The Ultra High Speed HDMI Cable was introduced in the HDMI 2.1 Specification and supports up to 48Gbps maximum bandwidth",
+   "The 16b/18b coding behind the twin's 42.67 Gb/s is not on this page; it is from memory"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/link.py"
+  ]
+ }
+]

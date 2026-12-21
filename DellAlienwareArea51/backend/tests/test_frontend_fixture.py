@@ -15,6 +15,8 @@ from pathlib import Path
 
 from app.anatomy import ANATOMY
 from app.engine import FANS, LAYOUTS, REAR_FAN_CFM, VENT_K, layouts, simulate, simulate_clog, vent_split
+from app.fancurves import fan_curve_response
+from app.supply import supply_response
 
 FIXTURES = Path(__file__).resolve().parents[2] / "frontend" / "src" / "fixtures"
 
@@ -27,6 +29,9 @@ def build() -> dict:
         "trace.json": [s.model_dump(by_alias=True) for s in simulate()],
         "layouts.json": [r.model_dump(by_alias=True) for r in rows],
         "clog.json": [s.model_dump(by_alias=True) for s in simulate_clog()],
+        # DCI-309 and DCI-333: what the two chart helpers in charts.ts draw.
+        "fancurves.json": fan_curve_response().model_dump(by_alias=True),
+        "supply.json": supply_response().model_dump(by_alias=True),
         # What the layout rows do not carry: each bank's full-speed flow, the
         # direction each layout turns it, and the vent split at full speed.
         "fans.json": {

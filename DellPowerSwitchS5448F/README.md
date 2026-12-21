@@ -151,6 +151,38 @@ How it was read (all OS10; SONiC MC-LAG may differ and is not modelled):
   Elapsed times are illustrative apart from the 30 s heartbeat and 90 s
   delay-restore.
 
+## When to upgrade, and how long to hold the ports (DCI-378)
+
+`GET /api/plan` and the panel on the use-case page price two things the trace
+takes as given: the 90 s delay-restore and the hour. Too short a timer opens
+leaf B's ports before its tables are ready and drops the half of the traffic
+that hashes to it; too long a timer keeps the rack on leaf A's 2.4 Tb/s. The
+cost is convex in the timer and the best one is where
+`P(not ready at d) = 2E / (kappa D)`. The trace does not read any of this.
+
+Under the default estimates: 90 s leaves an 8.8% chance of opening early and
+2.9 s of expected drop; at the 15:00 peak the best timer is 129 s (7% cheaper
+than 90 s); at 03:00 the best timer runs to the 600 s ceiling and the upgrade
+costs 0.01 against 23.1 at 90 s. With 90 s at both hours the peak costs 19
+times the quiet hour; with each hour's own timer the ratio is about 40,000,
+and that figure rests on the tail of the demand estimate. At the peak, 90 s
+is the balance point only if a dropped bit is priced at 5.9 waiting bits.
+
+- Dell's (read 2026-12-18 on Dell's InfoHub VLT reference architecture
+  article): the 90 s default, what the timer waits for, the advice to raise
+  it on a scaled setup, and its example of 150 s. Dell gives no
+  synchronisation time and the page gives no permitted range.
+- From the engine: 2.4 Tb/s on one leaf and the 335 s the trace spends at
+  half capacity besides the timer (both illustrative there).
+- Estimates, labelled in the panel: demand by hour, its one-second spread,
+  the readiness time (lognormal, median 40 s), the weight of 20 on a dropped
+  bit, the 5 to 600 s bounds, the one-hour soak before leaf A.
+
+Derivation, the tables and the differences from the catalog spec:
+[`spec_window.md`](spec_window.md). `tools/vlt_window_tables.py` recomputes
+every number by a different method and `backend/tests/test_plan.py` compares
+the two and checks both by Monte Carlo.
+
 ## Sourced, illustrative, unpublished
 
 **Sourced** (Dell's S5448F-ON spec sheet, 2022, unless noted):
@@ -170,9 +202,11 @@ How it was read (all OS10; SONiC MC-LAG may differ and is not modelled):
   non-preemptive, the role not affecting data traffic, the optional
   `vlt-mac` and the port-channel flap without it, same OS10 version on both
   peers.
+- From Dell's VLT reference architecture article on dell.com/en-us/infohub,
+  **opened and read on 2026-12-18**: delay-restore default of 90 s and the
+  secondary holding its VLT port channels down until it expires.
 - From Dell's VLT reference architecture guide and upgrade videos, **read
-  only through search-result excerpts**: delay-restore default of 90 s and
-  the secondary holding its VLT port channels down until it expires; the
+  only through search-result excerpts**: the
   out-of-band management network recommended for the backup link; the
   secondary shutting its VLT ports when the VLTi fails with the heartbeat
   up; "upgrade one switch at a time starting with the secondary"; version

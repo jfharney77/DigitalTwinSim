@@ -10,10 +10,18 @@ from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, PACK_INTRO, PACK_INTRO_TITLE
+from .bounds import BOUND_ROWS, D_BOUND_NOTE
 from .catalog import CATALOG
 from .engine import D_LOSS_NOTE, comparison, losses, outcome, simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, NodeAnatomy, PackResponse, ScenarioInfo, UseCase
+from .models import (
+    BoundsResponse,
+    CatalogCategory,
+    NodeAnatomy,
+    PackResponse,
+    ScenarioInfo,
+    UseCase,
+)
 from .presets import DEFAULT_SCENARIO_ID, SCENARIO_INFOS, SCENARIOS
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -63,6 +71,15 @@ def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """Every trace this twin can play: a fleet, a processor, a power
     arrangement, and whether a spare is kept."""
     return leveled_all(SCENARIO_INFOS, level)
+
+
+@app.get("/api/bounds", response_model=BoundsResponse)
+def get_bounds(level: int = Level) -> BoundsResponse:
+    """A lower bound on the server count of every scenario, and how far
+    first fit sits above it (``app/bounds.py``). One answer for all of them,
+    keyed by scenario id; it takes no ``scenario`` so that it is one snapshot
+    per reading level, not one per scenario."""
+    return leveled(BoundsResponse(rows=BOUND_ROWS, note=D_BOUND_NOTE), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -38,15 +38,22 @@ from twinkit import breaker as brk
 from twinkit import harmonics as hx
 
 from . import battery as bat
+from . import coordination as coord
+from . import restart as rst
 from .constants import CONSTANTS
 from .constants import value as C
 from .models import (
+    Coordination,
+    CoordinationDevice,
     Feed,
     FeedState,
     GeneratorConfig,
     LogEntry,
     Phase,
     RackConfig,
+    Restart,
+    RestartBreaker,
+    RestartOutlet,
     Scenario,
     SimState,
     Summary,
@@ -299,6 +306,33 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     tripped: set[tuple[Feed, Phase]] = set()
     trip_heat: dict[tuple[Feed, Phase], float] = {k: 0.0 for k in keys}
     dark_reason = ""
+    # DCI-389: nothing below runs without a feed breaker or a ``short`` event.
+    # Plain numbers throughout: the fault loop is closed-form (coordination.py).
+    branch_dev = coord.Device(cfg.branch_curve, float(cfg.breaker_amps))
+    feed_dev = (
+        coord.Device(cfg.feed_breaker.curve, float(cfg.feed_breaker.amps))
+        if cfg.feed_breaker is not None else None
+    )
+    prospective_fault = coord.fault_current(
+        _plain("phase_voltage_v"), cfg.source_ohm, cfg.whip_length_m, cfg.whip_mm2)
+    feed_open: set[Feed] = set()
+    fault_on: dict[tuple[Feed, Phase], float] = {}   # a short still being fed
+    fault_new: set[tuple[Feed, Phase]] = set()       # arrived this tick
+    last_fault: coord.Outcome | None = None
+    last_fault_slot: int | None = None
+    last_branch_trip: str | None = None
+
+    # DCI-300: nothing below runs unless a load carries a power-on profile.
+    # Plain numbers and whole steps (restart.py); only the boot multiplier
+    # touches the watts.
+    restart_on = bool(rst.starters(cfg))
+    i_mag = _plain("breaker_magnetic_multiple") * float(cfg.breaker_amps)
+    start_step: dict[int, int] = {}      # slot -> step its outlet switches on
+    boot_end: dict[int, int] = {}        # slot -> first step back at steady draw
+    delays_used: dict[int, float] = {}
+    phases_at_restore: list[Phase] = [ld.phase for ld in cfg.loads]
+    restored_at: int | None = None
+    inrush_tripped: set[tuple[Feed, Phase]] = set()
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
@@ -339,6 +373,33 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         t=t, severity="info",
                         message="Utility restored — rack repowered from mains",
                     ))
+                    if restart_on:
+                        # Every supply was dead, so every one charges again.
+                        phases_at_restore = list(phase_of)
+                        if cfg.restart_plan == "staggered":
+                            delays_used = rst.plan(
+                                cfg, phases_at_restore, i_mag,
+                                _plain("restart_margin"), _plain("restart_gap_s"))
+                        else:
+                            delays_used = rst.own_delays(cfg)
+                        restored_at = t
+                        inrush_tripped = set()
+                        start_step = {
+                            i: step + int(round(d)) for i, d in delays_used.items()}
+                        boot_end = {
+                            i: start_step[i] + int(round(cfg.loads[i].power_on.boot_s))
+                            for i in start_step
+                        }
+                        last = max(delays_used.values(), default=0.0)
+                        log.append(LogEntry(
+                            t=t, severity="info",
+                            message=(
+                                "Restart: outlets switch on in groups, the last "
+                                f"{last:g} s after power returned"
+                                if last > 0 else
+                                "Restart: every outlet switches on together"
+                            ),
+                        ))
                 else:
                     log.append(LogEntry(
                         t=t, severity="info",
@@ -360,6 +421,38 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     message=f"PDU {ev.feed} supply restored (a tripped "
                             "breaker stays tripped)",
                 ))
+            elif ev.action == "short" and ev.index is not None \
+                    and 0 <= ev.index < len(cfg.loads):
+                ld = cfg.loads[ev.index]
+                f_short: Feed = "A"
+                if second:
+                    f_short = ev.feed or ("A" if ld.cords == 2 else ld.feed)
+                k_short = (f_short, phase_of[ev.index])
+                live_cord = (
+                    rack_powered and f_short not in failed
+                    and f_short not in feed_open and k_short not in tripped
+                    and (f_short == "A" or utility_on)
+                )
+                if live_cord:
+                    fault_on[k_short] = prospective_fault
+                    fault_new.add(k_short)
+                    last_fault_slot = ev.index
+                    log.append(LogEntry(
+                        t=t, severity="critical",
+                        message=(
+                            f"Short circuit on {ld.label}'s cord: about "
+                            f"{prospective_fault:.0f} A through phase "
+                            f"{k_short[1]} (estimate: {cfg.source_ohm:g} ohm "
+                            f"source, {cfg.whip_length_m:g} m of "
+                            f"{cfg.whip_mm2:g} mm2 copper)"
+                        ),
+                    ))
+                else:
+                    log.append(LogEntry(
+                        t=t, severity="info",
+                        message=f"Short on {ld.label}'s cord: the cord is "
+                                "already dead, so no current flows",
+                    ))
             elif ev.action == "move-load" and ev.index is not None and ev.phase:
                 if 0 <= ev.index < len(phase_of) and phase_of[ev.index] != ev.phase:
                     old = phase_of[ev.index]
@@ -425,11 +518,54 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         on_mains = utility_on or (well is not None and gen_share >= 1.0)
         energised: tuple[Feed, ...] = tuple(
             f for f in feeds
-            if f not in failed and rack_powered and (f == "A" or on_mains)
+            if f not in failed and f not in feed_open and rack_powered
+            and (f == "A" or on_mains)
         )
 
+        # DCI-300: an outlet not yet switched on draws nothing; a booting
+        # server draws its boot multiple. ``now_w`` is ``watts_of`` itself
+        # whenever no restart is in progress.
+        now_w = watts_of
+        if start_step:
+            now_w = list(watts_of)
+            for i, s0 in start_step.items():
+                if step < s0:
+                    now_w[i] = watts_of[i] * 0.0
+                elif step < boot_end[i]:
+                    now_w[i] = watts_of[i] * cfg.loads[i].power_on.boot_multiplier
+            # The inrush check, at the instant each group is switched on: the
+            # supplies' ceilings added, against the breaker's instant trip.
+            due = [i for i, s0 in start_step.items() if s0 == step]
+            for f in energised:
+                for p in PHASES:
+                    k_in = (f, p)
+                    if k_in in tripped:
+                        continue
+                    grp = [i for i in due
+                           if phase_of[i] == p and f in rst.cords_of(cfg, i)]
+                    peak = rst.coincident_peak(cfg, grp)
+                    if peak > i_mag:
+                        tripped.add(k_in)
+                        inrush_tripped.add(k_in)
+                        if breaker is not None:
+                            first_trip = t if first_trip is None else first_trip
+                        where_in = f"PDU {f} phase {p}" if second else f"Phase {p}"
+                        log.append(LogEntry(
+                            t=t, severity="critical",
+                            message=(
+                                f"{where_in} breaker tripped instantly on the "
+                                f"restore: {len(grp)} power supplies charging "
+                                f"together can draw {peak:.0f} A, over its "
+                                f"{i_mag:.0f} A instant trip"
+                                + ("" if second else
+                                   "; every load on the phase is dark")
+                            ),
+                        ))
+            if all(step >= e for e in boot_end.values()):
+                start_step = {}
+
         def draw() -> tuple[list[float], dict[Feed, dict[Phase, float]]]:
-            shares = split_loads(cfg, watts_of, phase_of, energised, tripped)
+            shares = split_loads(cfg, now_w, phase_of, energised, tripped)
             per_feed = {
                 f: {
                     p: sum(s.get(f, 0.0)
@@ -446,6 +582,86 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         for f, p in keys:
             k = (f, p)
             where = f"PDU {f} phase {p}" if second else f"Phase {p}"
+            if k in fault_on:
+                # DCI-389: a short on this branch. The magnetic releases answer
+                # from their bands; a fault below the branch's band is left to
+                # its thermal release, heated by the fault alone.
+                i_f = fault_on[k]
+                if k in fault_new:
+                    fault_new.discard(k)
+                    b_trip = coord.trip(branch_dev, i_f)
+                    last_branch_trip = b_trip
+                    last_fault = (
+                        coord.outcome(branch_dev, feed_dev, i_f)
+                        if feed_dev is not None else None
+                    )
+                    if last_fault is not None and last_fault.feed_opens:
+                        feed_open.add(f)
+                        lo_a, hi_a = coord.band_amps(feed_dev)
+                        log.append(LogEntry(
+                            t=t, severity="critical",
+                            message=(
+                                f"PDU {f} feed breaker ({feed_dev.name}) "
+                                + ("is sure to trip" if last_fault.feed_trip == "sure"
+                                   else "may trip" if last_fault.feed_trip == "may"
+                                   else "cannot be relied on to wait")
+                                + f" at {i_f:.0f} A (its band is {lo_a:.0f} to "
+                                f"{hi_a:.0f} A)"
+                                + (": the worse case is played, and it opens"
+                                   if last_fault.worst_case else ": it opens")
+                                + ". All three phases of the PDU are dark"
+                            ),
+                        ))
+                    elif last_fault is not None:
+                        log.append(LogEntry(
+                            t=t, severity="info",
+                            message=(
+                                f"PDU {f} feed breaker ({feed_dev.name}) "
+                                f"stays closed: {i_f:.0f} A is below its band, "
+                                f"which starts at {last_fault.limit_amps:.0f} A"
+                            ),
+                        ))
+                    if b_trip != "no":
+                        tripped.add(k)
+                        del fault_on[k]
+                        if breaker is not None:
+                            first_trip = t if first_trip is None else first_trip
+                        log.append(LogEntry(
+                            t=t, severity="critical",
+                            message=(
+                                f"{where} breaker ({branch_dev.name}) tripped "
+                                f"instantly on the short ({i_f:.0f} A)"
+                                + ("" if second else
+                                   "; every load on the phase is dark")
+                            ),
+                        ))
+                        if breaker is not None and k not in theta:
+                            theta[k] = brk.equilibrium(breaker, 0.0)
+                        continue
+                if k in fault_on:
+                    if f in feed_open:
+                        del fault_on[k]      # the feed cleared it
+                    else:
+                        x_f = i_f / branch_dev.amps
+                        trip_heat[k] += (x_f * x_f - 1.0) * DT
+                        if trip_heat[k] >= C("breaker_i2t_threshold"):
+                            tripped.add(k)
+                            del fault_on[k]
+                            if breaker is not None:
+                                first_trip = t if first_trip is None else first_trip
+                            log.append(LogEntry(
+                                t=t, severity="critical",
+                                message=(
+                                    f"{where} breaker ({branch_dev.name}) "
+                                    f"tripped on its thermal release: the "
+                                    f"{i_f:.0f} A short is below its magnetic "
+                                    "band"
+                                ),
+                            ))
+                    if breaker is not None and k not in theta:
+                        theta[k] = brk.equilibrium(breaker, 0.0)
+                    if breaker is None or k in tripped or f in feed_open:
+                        continue
             if breaker is not None:
                 # DCI-113: the two-body release, stepped exactly over the tick.
                 amps_now = feed_w[f][p] / (volts * pf)
@@ -509,6 +725,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
         # Recompute after any trip this tick so the trace never shows
         # watts flowing through an open breaker.
+        if feed_open:
+            energised = tuple(f for f in energised if f not in feed_open)
         live, feed_w = draw()
         # The UPS carries PDU A; PDU B is wall power that bypasses it.
         ups_w = sum(feed_w["A"].values())
@@ -648,6 +866,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             for p in PHASES
         }
         extra: dict = {}
+        if last_fault_slot is not None:
+            extra.update(
+                fault_amps=round(prospective_fault, 1),
+                fault_slot=last_fault_slot,
+                branch_trip=last_branch_trip,
+            )
+            if last_fault is not None:
+                extra.update(feed_trip=last_fault.feed_trip,
+                             selective=last_fault.selective)
+        if feed_dev is not None:
+            extra["feed_open"] = sorted(feed_open)
         if harm is not None:
             shape, cos1, _conflict = harm
             i1 = {p: feed_w[worst_feed][p] / (volts * cos1) for p in PHASES}
@@ -848,4 +1077,88 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         summary.first_trip_s = first_trip
         summary.mean_over_continuous = sorted(over_mean)
         summary.rms_over_continuous = sorted(over_rms)
+    if feed_dev is not None or last_fault_slot is not None:
+        b_lo, b_hi = coord.band_amps(branch_dev)
+        co = Coordination(
+            branch=CoordinationDevice(
+                name=branch_dev.name, curve=cfg.branch_curve,
+                rating_amps=branch_dev.amps, may_amps=b_lo, sure_amps=b_hi),
+            source_ohm=cfg.source_ohm,
+            cable_ohm=round(coord.cable_ohm(cfg.whip_length_m, cfg.whip_mm2), 5),
+            prospective_fault_amps=round(prospective_fault, 1),
+            shorted=last_fault_slot is not None,
+        )
+        if feed_dev is not None:
+            f_lo, f_hi = coord.band_amps(feed_dev)
+            co.feed = CoordinationDevice(
+                name=feed_dev.name, curve=cfg.feed_breaker.curve,
+                rating_amps=feed_dev.amps, may_amps=f_lo, sure_amps=f_hi)
+            co.limit_amps = coord.selectivity_limit(feed_dev)
+            co.limit_loop_ohm = round(coord.source_ohm_for_limit(
+                _plain("phase_voltage_v"), feed_dev), 4)
+        if last_fault_slot is not None:
+            co.fault_amps = round(prospective_fault, 1)
+            co.branch_trip = last_branch_trip
+        if last_fault is not None:
+            co.feed_trip = last_fault.feed_trip
+            co.selective = last_fault.selective
+            co.feed_opened = last_fault.feed_opens
+            co.worst_case_played = last_fault.worst_case
+            co.reason = last_fault.reason
+        summary.coordination = co
+    if restart_on:
+        summary.restart = _restart_report(
+            cfg, phases_at_restore, delays_used, i_mag, restored_at, inrush_tripped)
     return trace, log, summary
+
+
+def _restart_report(
+    cfg: RackConfig, phases: list[Phase], delays_used: dict[int, float],
+    i_mag: float, restored_at: int | None,
+    inrush_tripped: set[tuple[Feed, Phase]],
+) -> Restart:
+    """DCI-300: the restart as planned (before any restore: from the config's
+    own phases) and as it went."""
+    margin = _plain("restart_margin")
+    gap = _plain("restart_gap_s")
+    if restored_at is None:
+        delays_used = (
+            rst.plan(cfg, phases, i_mag, margin, gap)
+            if cfg.restart_plan == "staggered" else rst.own_delays(cfg)
+        )
+    outlets = [
+        RestartOutlet(
+            slot=i, label=cfg.loads[i].label, phase=phases[i],
+            role=rst.role_of(cfg.loads[i].label), delay_s=d,
+            inrush_peak_a=cfg.loads[i].power_on.inrush_peak_a,
+        )
+        for i, d in sorted(delays_used.items(), key=lambda kv: (kv[1], kv[0]))
+    ]
+    breakers = []
+    for (f, p), by_delay in sorted(rst.groups(cfg, phases, delays_used).items()):
+        members = [i for grp in by_delay.values() for i in grp]
+        worst = max(by_delay.values(), key=lambda grp: rst.coincident_peak(cfg, grp))
+        breakers.append(RestartBreaker(
+            feed=f, phase=p, supplies=len(members),
+            per_window=rst.supplies_per_window(
+                i_mag, max(cfg.loads[i].power_on.inrush_peak_a for i in members),
+                margin),
+            worst_group=len(worst),
+            worst_peak_a=round(rst.coincident_peak(cfg, worst), 1),
+            restore_s=max(by_delay),
+            tripped=(f, p) in inrush_tripped,
+        ))
+    boots = [cfg.loads[i].power_on.boot_s for i in delays_used]
+    return Restart(
+        plan=cfg.restart_plan,
+        magnetic_amps=i_mag, margin=margin, gap_s=gap,
+        boot_trip_multiple=(
+            round(rst.boot_trip_multiple(
+                _plain("breaker_i2t_threshold"), max(boots)), 3)
+            if cfg.breaker_model == "i2t" and boots and max(boots) > 0 else None
+        ),
+        outlets=outlets, breakers=breakers,
+        restore_s=max(delays_used.values(), default=0.0),
+        restored_at_s=restored_at,
+        tripped_on_restore=sorted({p for _, p in inrush_tripped}),
+    )

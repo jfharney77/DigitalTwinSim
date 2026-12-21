@@ -371,7 +371,7 @@ the file was added. A photograph shows on the tour beat named (behind the
 
 Searched on Commons, 2026-11-27 and 2026-11-30: "ConnectX-8", "ConnectX-7", "ConnectX-6", "ConnectX-5", "ConnectX-4", "ConnectX-3", "Mellanox ConnectX", "Mellanox MCX", "Mellanox network card", "OCP NIC 3.0" and the categories "Mellanox" and "NVIDIA ConnectX-7 SmartNIC". No photograph of a ConnectX-8 was found; the two photographs show earlier generations and are captioned as those.
 
-## The slot sets the rate (TI-066)
+## The slot sets the rate (TI-066, DCI-359)
 
 The trace moves 64 GB at the port's 800 Gb/s. The bytes also cross PCIe on
 both servers, so `backend/app/pcie.py` computes a ceiling for each of five
@@ -380,24 +380,45 @@ slowest. `GET /api/path` (and `POST`) serves it; the panel is at `#path` on the
 trace page. The trace itself is unchanged: its 640 ms assumes Gen6 x16 at both
 the GPU and the adapter on both servers, and the panel says so.
 
-| Link | Ceiling, one direction | 64 GB when it is the slowest hop |
-|---|---|---|
-| Gen5 x16 | 504 Gb/s | 1,016 ms |
-| Gen6 x16 | 944 Gb/s (1,024 raw, 236 of 256 FLIT bytes) | 640 ms, the port's limit |
+| Link | Ceiling, one direction | 64 GB when it is the slowest hop | Line rate used | With 256-byte payloads (estimate) |
+|---|---|---|---|---|
+| Gen4 x16 | 252 Gb/s | 2,031 ms | 32% | 230 Gb/s, 2,222 ms, 29% |
+| Gen5 x16 | 504 Gb/s | 1,016 ms | 63% | 461 Gb/s, 1,111 ms, 58% |
+| Gen6 x16 | 944 Gb/s (1,024 raw, 236 of 256 FLIT bytes) | 640 ms, the port's limit | 100% | 889 Gb/s, 640 ms, 100% |
+
+DCI-359 added the Gen4 row (NVIDIA gives the edge connector as "Gen6 (5.0 and
+4.0 compatible)"), the `lineRateUsedPercent` figure (the path's ceiling over
+the port's 800 Gb/s), and a drawing in the panel: the path as a pipe, each hop
+as thick as its ceiling and the flow as thick as the thinnest, so a PCIe hop
+that binds is drawn thinner than the wire (`frontend/src/hopPipe.ts`,
+`components/HopPipe.tsx`, `npm test`). It is drawn in the panel and not on the
+map, because the map plays the trace, which assumes Gen6 everywhere. The
+specification's `slot` and `gpuGen` inputs are this route's `adapterA`/`B` and
+`gpuA`/`B` (`gen4`, `gen5`, `gen6`, and `gen5-aux` for the adapter); the trace
+route takes no such input and is unchanged.
 
 The auxiliary card adds a second Gen5 x16 link (1,008 Gb/s together), which
 fills the port only for traffic that uses both.
 
-- **Read:** 32 GT/s with 128b/130b and 64 GT/s with 236 packet bytes in a
-  256-byte FLIT (a PCI-SIG director's presentation, not the specification);
-  the auxiliary card's Gen5 x16 link and Socket Direct (NVIDIA's manual).
+- **Read:** 16 and 32 GT/s with 128b/130b and 64 GT/s with 236 packet bytes
+  in a 256-byte FLIT (a PCI-SIG director's presentation, not the
+  specification); the auxiliary card's Gen5 x16 link, Socket Direct and the
+  Gen4 and Gen5 compatibility of the edge connector (NVIDIA's manual); the
+  PowerEdge XE9780's card slots as Gen5 x16 (Dell's product page), which is
+  why the Gen5 case is not hypothetical. All re-read on 2026-12-18.
+- **Where NVIDIA says more than the twin draws:** the manual says Socket
+  Direct "enables 800Gb/s or 400Gb/s connectivity for servers with PCIe Gen5
+  or Gen4 capability, respectively". The twin agrees for traffic that uses
+  both links (1,008 Gb/s together on Gen5) and keeps its own reading for one
+  GPU's one flow. A Gen4 server with the auxiliary card is not an option in
+  the panel.
 - **The twin's reading:** that one queue pair from one GPU uses one of the two
   Socket Direct links.
-- **Estimated:** the header bytes behind the payload-size input (24 on Gen5,
-  16 on Gen6). Off by default.
+- **Estimated:** the header bytes behind the payload-size input (24 on Gen4
+  and Gen5, 16 on Gen6). Off by default.
 - **Not modelled:** flow control and acknowledgements, network headers, and the
-  processor root complex between GPU and adapter. No GPU is named; the panel
-  speaks of link generations only.
+  processor root complex between GPU and adapter, or a PCIe switch a second
+  device shares. No GPU is named; the panel speaks of link generations only.
 
 ## Failure scenario: `registration-fails`
 

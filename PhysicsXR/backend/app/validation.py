@@ -400,4 +400,34 @@ def validate(scenario: Scenario) -> list[Validation]:
                    "de-rating, NEBS3 and NEBS3-H classes",
         ))
 
+    # --- Opt-in models: nothing is added while they are off ----------------
+    if cfg.airflow_model == "network":
+        out.append(Validation(
+            rule_id="airflow-network", level="warning",
+            message=(
+                "Network airflow model: a dead fan lets air run backwards "
+                "through its opening, and the duct behind it is starved. Its "
+                "fan curve, chassis resistances and reverse-flow losses are "
+                "estimates; no Dell fan curve was read."
+            ),
+            source="estimate — twinkit.fannetwork, spec_fan_network.md",
+        ))
+    if env.rh_pct is not None:
+        wet = env.rh_pct >= 60
+        out.append(Validation(
+            rule_id="site-air", level="warning" if wet else "ok",
+            message=(
+                f"Inlet air at {env.rh_pct:g}% relative humidity. "
+                + (
+                    "That is at or above 60%, where settled dust can go wet: "
+                    "a server left switched off here sits in that air. "
+                    if wet else
+                    "That is below the 60% line where settled dust can go wet. "
+                )
+                + "Lifetimes from the site-air model are illustrative."
+            ),
+            source="ASHRAE TC 9.9, 2011 Gaseous and Particulate Contamination "
+                   "Guidelines for Data Centers — relative humidity below 60%",
+        ))
+
     return out

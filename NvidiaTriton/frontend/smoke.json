@@ -258,14 +258,19 @@
       "visible": [
         ".slot-strip[data-strategy='V1']",
         ".generate-table",
-        ".generate-kv"
+        ".generate-kv",
+        ".prefill-table tr[data-decision='split']",
+        ".prefill-runs"
       ],
       "text": [
         "For a model that writes, the batch should not wait for its longest reply",
         "2,893 empty slot-steps",
         "guaranteed_no_evict",
         "max_utilization",
-        "prefill is not modelled"
+        "prefill is not modelled",
+        "What the prompt costs: whole, chunked or split",
+        "Split: 1.42 prefill GPUs per decode GPU",
+        "1,926 tokens at 60%"
       ],
       "play": {
         "click": "button:text-is('inflight_fused_batching')",

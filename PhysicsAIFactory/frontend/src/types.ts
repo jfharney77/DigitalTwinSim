@@ -118,12 +118,83 @@ export type EventAction =
   | "restore-storage"
   | "warm-day"
   | "end-warm-day"
-  | "fail-gpus";
+  | "fail-gpus"
+  | "curtail" // DCI-295: value is the fraction of facility MW to shed
+  | "end-curtail";
+
+export type CurtailMethod = "clock" | "shrink" | "stop";
 
 export interface SimEvent {
   atH: number;
   action: EventAction;
   value?: number | null;
+  // DCI-295, on "curtail" only. Absent means 0 minutes and "clock".
+  noticeMin?: number;
+  method?: CurtailMethod;
+}
+
+export interface CurtailState {
+  method: CurtailMethod;
+  targetMw: number;
+  deliveredMw: number;
+  met: boolean;
+  gpusIdled: number;
+  tokensLostB: number;
+}
+
+export interface CurtailSummary {
+  method: CurtailMethod;
+  requestedFraction: number;
+  noticeMin: number;
+  baselineMw: number;
+  targetMw: number;
+  peakDeliveredMw: number;
+  met: boolean;
+  hours: number;
+  facilityCutFraction: number;
+  gpuCutFraction: number;
+  baselineTokensPerS: number;
+  tokensLostB: number;
+  lostFactoryHours: number;
+  restarts: number;
+  rewindB: number;
+  checkpointedOnNotice: boolean;
+  minClockFraction: number;
+  clockFloorHit: boolean;
+  maxGpusIdled: number;
+}
+
+export interface CurtailRow {
+  method: CurtailMethod;
+  played: boolean;
+  met: boolean;
+  targetMw: number;
+  peakDeliveredMw: number;
+  facilityCutFraction: number;
+  gpuCutFraction: number;
+  tokensLostB: number;
+  lostFactoryHours: number;
+  restarts: number;
+  rewindB: number;
+  maxGpusIdled: number;
+  idledFraction: number;
+  minClockFraction: number;
+  clockFloorHit: boolean;
+}
+
+export interface CurtailReport {
+  requestedFraction: number;
+  noticeMin: number;
+  hours: number;
+  baselineMw: number;
+  rows: CurtailRow[];
+  cheapest: CurtailMethod | null;
+  clockForRequest: number | null;
+  speedForRequest: number | null;
+  idledForRequest: number;
+  clockFloorCut: number;
+  clockFloorSpeed: number;
+  about: string;
 }
 
 export interface Scenario {
@@ -175,6 +246,7 @@ export interface SimState {
   regionStatus: Record<string, number>;
   limitingRegions: string[];
   sparesFree?: number;
+  curtailment?: CurtailState; // DCI-295: while a curtailment is in force
   gpusInRepair?: number;
 }
 
@@ -197,6 +269,7 @@ export interface Summary {
   sdcDetected?: number;
   sdcEscaped?: number;
   spareShortfallH?: number;
+  curtailment?: CurtailSummary; // DCI-295: with a curtail event only
 }
 
 export interface SpareRow {
@@ -227,6 +300,7 @@ export interface SimResponse {
   summary: Summary;
   softErrors?: SoftErrorReport;
   spares?: SparesReport;
+  curtailment?: CurtailReport;
 }
 
 export type RegionKind =

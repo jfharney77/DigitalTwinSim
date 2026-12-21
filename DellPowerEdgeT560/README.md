@@ -233,6 +233,49 @@ illustrative figures. The model ignores sun, people, open doors and any change
 in server power, including past 35 °C. The trace's 28 °C stays scripted; the
 idle build's heat alone would settle there at UA 33 W/K.
 
+## After six: whose heat warms the room (DCI-379)
+
+The trace has the room at 28 °C two hours after the air conditioning stops.
+`backend/app/room.py` (pure, on top of `thermal.py`) asks the same one-node
+room how much of that the server's own watts account for, served by
+`GET /api/evening?watts=&ua=&c=&level=` (`ua` in W/K, `c` in kJ/K) and drawn
+by `AfterSixCard` under the heat-sink card. The office-day trace is untouched
+at level 3; the warm step's level-4 text gained one sentence pointing here.
+
+At the central estimates (UA 30 W/K, C 650 kJ/K, time constant 6.0 h):
+
+| | Idle, 165 W | Job left running, 285 W |
+|---|---|---|
+| Settles at | 28.5 °C | 32.5 °C |
+| At 20:00, two hours in | 24.6 °C | 25.7 °C |
+| Idle sound leaves category 1 (26.7 °C) | after 6.8 h | after 3.0 h |
+| Reaches 28 °C | after 14.4 h | after 4.5 h |
+
+Reaching 28 °C in the trace's two hours takes 531 W of steady heat, so about
+366 W has to come from the building. With the room storing 300 or 1,200 kJ/K
+that share is 127 W or 746 W, and the idle server reaches 28 °C after 6.7 or
+26.6 h.
+
+- **Dell's:** the quietest column's idle sound power, 4.3 B at 25 °C ambient
+  and 5.0 B at 28 °C (Technical Guide Rev. A02, Table 19, read from a
+  reseller's copy on 2026-12-18; Dell's own copy returned 403), and category
+  1's 4.7 B idle limit.
+- **The twin's reading:** the straight line between those two points, which
+  meets 4.7 B at 26.71 °C. Dell prints no curve and nothing cooler than 25 °C;
+  the twin holds 4.3 B from 23 to 25 °C. `idle_crossings()` never extends the
+  line past either point.
+- **Estimates with no source:** UA (30 W/K, the low end of the heat-sink
+  card's range; the slider offers 30 to 100) and C (650 kJ/K, band 300 to
+  1,200). The heat-sink card above keeps its own lighter room, three times the
+  air (196 kJ/K) at 50 W/K, so the two cards agree only when given the same
+  two numbers (`test_the_room_is_the_one_the_heat_sink_card_uses`).
+- **Different from the spec:** DCI-379 put Dell's cold point at the trace's
+  23 °C room and got 25.86 °C, 4.4 h idle and 2.2 h with a job running. Dell's
+  table heads the row 25 °C, which gives 26.71 °C, 6.8 h and 3.0 h. The panel
+  prints the 25.9 °C alternative beside its own. The spec's office was
+  4 x 3.5 m (37.8 m³); the twin's is the 5 x 4 x 2.7 m room of the other two
+  cards (54 m³, air alone 65.5 kJ/K). C is given directly, so no result moves.
+
 ## What it sounds like where you sit (DCI-120)
 
 Everything above judges **sound power**, which belongs to the machine. A

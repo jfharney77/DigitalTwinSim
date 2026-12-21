@@ -40,6 +40,29 @@
       }
     },
     {
+      "hash": "#phase=request",
+      "name": "phase-request-held-line",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".heldline",
+        ".heldline-readout",
+        ".heldline-firewall",
+        ".heldline-table"
+      ],
+      "text": [
+        "Line held: Dell's request arrives at once",
+        "Traffic on port 443 does not keep the 8443 line alive",
+        "estimates",
+        "What keeps the line held"
+      ],
+      "play": {
+        "click": "button:text-is('300 s')",
+        "watch": ".heldline-readout",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=9",
       "name": "step-9",
       "svg": true,
@@ -135,8 +158,15 @@
       "hash": "#scenario=drive-fails-during-gateway-restart&transport=trap&outage=480",
       "name": "restart-trap",
       "svg": true,
-      "visible": [".phase", ".restart-transport", ".restart-outage"],
-      "text": ["Watching — heartbeats go out, nothing comes in", "drive alerts sent · received · lost"],
+      "visible": [
+        ".phase",
+        ".restart-transport",
+        ".restart-outage"
+      ],
+      "text": [
+        "Watching — heartbeats go out, nothing comes in",
+        "drive alerts sent · received · lost"
+      ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
@@ -147,8 +177,12 @@
       "hash": "#scenario=drive-fails-during-gateway-restart&transport=redfish&outage=90",
       "name": "restart-redfish",
       "svg": true,
-      "visible": [".phase"],
-      "text": ["drive alerts sent · received · lost"],
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "drive alerts sent · received · lost"
+      ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",

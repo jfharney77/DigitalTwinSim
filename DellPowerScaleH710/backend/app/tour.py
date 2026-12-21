@@ -44,6 +44,7 @@ from twinkit.tour import (
 from .engine import FILE_PATH, pools
 from .leveling import L
 from .models import ClusterAnatomy
+from .vibration import vibration
 
 #: The step the tests pin: the product's one idea lives here.
 SIGNATURE_STEP_ID = "same-disks-half-the-processor"
@@ -81,6 +82,20 @@ def _photos() -> list[TourPhoto]:
 
 def _n(v: float) -> str:
     return f"{v:,.0f}"
+
+
+def _share(drive: str, forcing: float) -> str:
+    """Writes at the worst fan speed, as a share of the bench rate."""
+    share = vibration(drive, forcing).worst.write_fraction * 100
+    return f"{share:.0f}%" if share >= 10 else f"{share:.1f}%"
+
+
+#: The fan-tone beat's three figures, from ``vibration.py`` (DCI-323).
+_FAN = {
+    "fitted": _share("exos-x18", 3.0),
+    "doubled": _share("exos-x18", 6.0),
+    "bare": _share("no-feed-forward", 3.0),
+}
 
 
 def build_tour(anatomy: ClusterAnatomy) -> Tour:
@@ -243,6 +258,54 @@ def build_tour(anatomy: ClusterAnatomy) -> Tour:
             layer_reveal=_INSIDE,
             trace_cursor=_AT_POLICY_H,
             duration_ms=30_000,
+        ),
+        TourStep(
+            id="fans-and-the-disks",
+            title="A disk's speed is not only the disk's",
+            script=L(
+                novice=(
+                    "That move was a write onto sixty hard disks, and they "
+                    "share their box with its fans. A fan hums at a pitch set "
+                    "by its speed, and the hum shakes the trays the disks sit "
+                    "in. A disk that is nudged off its track while writing "
+                    "stops, waits one full turn and tries again. Reading can "
+                    "stand about twice the error, so reads carry on. How much "
+                    "this costs depends on numbers Dell does not publish, so "
+                    "the twin estimates them. With a disk matched to one "
+                    "maker's published tolerance, writes keep "
+                    f"{_FAN['fitted']} of their quiet speed at the worst fan "
+                    f"speed. Shake the box twice as hard and they keep "
+                    f"{_FAN['doubled']}. A disk with no vibration sensing would "
+                    f"keep {_FAN['bare']}. The page called The sixty disks "
+                    "shows the model."
+                ),
+                standard=(
+                    "That move was a write onto sixty drives sharing a chassis "
+                    "with its fans. A fan's blade-pass tone turns the drive "
+                    "carriers; a drive pushed off track mid-write waits a "
+                    "revolution and retries, and reads tolerate about twice "
+                    "the error. On this twin's estimates, a drive fitted to "
+                    "one maker's published vibration tolerance keeps "
+                    f"{_FAN['fitted']} of the bench write rate at the worst fan "
+                    f"speed, {_FAN['doubled']} if the chassis shakes twice as "
+                    f"hard, and {_FAN['bare']} with no vibration feed-forward. "
+                    "Dell publishes none of the inputs. The sixty disks page "
+                    "has the model."
+                ),
+                expert=(
+                    "The move wrote to sixty drives beside the fans. Blade-pass "
+                    "tone, carrier mode, servo residual, write-inhibit: "
+                    f"{_FAN['fitted']} of bench writes at the worst speed on a "
+                    f"drive fitted to a published tolerance, {_FAN['doubled']} "
+                    f"at twice the forcing, {_FAN['bare']} without "
+                    "feed-forward. Estimates; reads spared."
+                ),
+            ),
+            camera=frame("pool-h710", "cpu-h710", "media-h710", "cache-h710", "ceil-h710"),
+            region_ids=["pool-h710", "media-h710"],
+            layer_reveal=_INSIDE,
+            trace_cursor=_AT_POLICY_H,
+            duration_ms=26_000,
         ),
         TourStep(
             id="three-ceilings",

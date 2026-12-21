@@ -130,6 +130,46 @@
       ]
     },
     {
+      "hash": "#fancurves",
+      "name": "fan-curves",
+      "svg": true,
+      "visible": [
+        ".fan-curves .chart",
+        ".fan-table",
+        "[data-loading='10']"
+      ],
+      "text": [
+        "What the fans can push",
+        "Where the fans and the vents meet",
+        "Clean filter, 274 CFM",
+        "What was assumed"
+      ],
+      "play": {
+        "click": "button:text-is('30%')",
+        "watch": ".fan-table"
+      }
+    },
+    {
+      "hash": "#supply",
+      "name": "supply",
+      "svg": true,
+      "visible": [
+        ".margin-map",
+        ".supply-facts",
+        ".chart-tolerance"
+      ],
+      "text": [
+        "Will the supply trip on a spike",
+        "Trips an hour, by trip point and filter",
+        "2.1 an hour to 27 an hour",
+        "What one spike may reach"
+      ],
+      "play": {
+        "click": "button:text-is('1,500 W 80 PLUS Platinum')",
+        "watch": "[data-fact='trips']"
+      }
+    },
+    {
       "hash": "#tour",
       "name": "tour",
       "svg": true,

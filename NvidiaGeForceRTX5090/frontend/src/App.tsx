@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { DEFAULT_SCENARIO, SCENARIO_IDS, fetchAnatomy, fetchPower, fetchScenarios, fetchTour } from "./api";
+import { DEFAULT_SCENARIO, SCENARIO_IDS, fetchAnatomy, fetchConnector, fetchPower, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { CardView } from "./components/CardView";
+import type { PinMark } from "./components/CardView";
+import { PinCurrentPanel } from "./components/PinCurrentPanel";
+import { barLabel, evenShareAmps, panelMode, pinBars, ratingFraction, wireLook, wireTint } from "./pinGlyphs";
 import { PowerControls } from "./components/PowerControls";
 import { PsuTable } from "./components/PsuTable";
 import { PowerCounters, SenseTable, SharingTable } from "./components/PowerCounters";
@@ -109,6 +112,28 @@ export function App() {
   const [senseRows, setSenseRows] = useState<SenseRow[]>([]);
   const [sharing, setSharing] = useState<SharingRow[]>([]);
   const [psu, setPsu] = useState<PowerResponse | null>(null);
+  // Which sharing row the per-pin panel and the map's pin marks show.
+  const [contacts, setContacts] = useState("even");
+  const [withWire, setWithWire] = useState<{
+    goodAmps: number;
+    poorAmps: number;
+    wireMohm: number;
+    limitMohm: number;
+  } | null>(null);
+  useEffect(() => {
+    // Four numbers from the connector model, for the panel's caveat. The
+    // panel reads without them if the request fails.
+    fetchConnector()
+      .then((r) =>
+        setWithWire({
+          goodAmps: r.unevenGoodAmps,
+          poorAmps: r.unevenPoorAmps,
+          wireMohm: r.wireMohm,
+          limitMohm: r.llcrLimitMohm,
+        }),
+      )
+      .catch(() => setWithWire(null));
+  }, []);
   const [cursor, setCursor] = useState(0);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(8);
@@ -267,6 +292,22 @@ export function App() {
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
+
+  // The per-pin picture: the API's sharing rows, live on the steps that
+  // carry the load those rows describe.
+  const sharingRow = sharing.find((r) => r.id === contacts) ?? sharing[0] ?? null;
+  const evenAmps = evenShareAmps(sharing) ?? 0;
+  const pinMode = sharingRow ? panelMode(state?.connectorWatts, sharingRow) : "empty";
+  const pinMarks: PinMark[] | undefined =
+    sharingRow && pinMode === "full"
+      ? pinBars(sharingRow).map((b, i) => ({
+          fraction: b.fraction,
+          ratingFraction: ratingFraction(sharingRow.pinRatingAmps),
+          over: b.over,
+          ...wireLook(wireTint(sharingRow, evenAmps)[i]),
+          label: barLabel(b, sharingRow.pinRatingAmps),
+        }))
+      : undefined;
 
   return (
     <div className="app dell">
@@ -427,6 +468,18 @@ export function App() {
                       ? state.connectorWatts / state.activeLimitWatts
                       : 0
                   }
+                  pinMarks={pinMarks}
+                />
+              )}
+              {sharingRow && evenAmps > 0 && (
+                <PinCurrentPanel
+                  rows={sharing}
+                  contacts={contacts}
+                  onContacts={setContacts}
+                  mode={pinMode}
+                  stepAmps={state?.connectorAmps ?? 0}
+                  evenAmps={evenAmps}
+                  withWire={withWire}
                 />
               )}
               {state && (
@@ -450,7 +503,9 @@ export function App() {
                 dark share is headroom. Watch the order: the sense pins are
                 read while the six power pins are still dark. Then watch
                 what never lights: nothing sits between any one pin and the
-                single plane above them. Click a block to pin what it is;
+                single plane above them. At full power each pin also shows
+                its own current: a bar at its foot with a tick at the rating,
+                and a wire below coloured by its heat. Click a block to pin what it is;
                 the full tour lives under Guided tour.
               </div>
             </div>

@@ -1,6 +1,8 @@
 import type React from "react";
 import type { PlatformAnatomy, PlatformRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
+import { stitchLabel, stitchSummary } from "../seamStitches";
+import type { Stitch } from "../seamStitches";
 
 // Data-driven platform renderer: draws whatever regions the backend sends, so
 // a different map is data (anatomy.py), not code. The links are derived from
@@ -19,6 +21,11 @@ const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 
 const ENGINE_TOP_KINDS: RegionKind[] = ["orchestration", "storage", "lock"];
 
+// DCI-371. A closed stitch takes the control plane's lit colour, an open one
+// the colour the write path lights in: the two the map already uses.
+const STITCH_CLOSED = "#8f7fff";
+const STITCH_OPEN = "#c9a94f";
+
 export function PlatformView({
   anatomy,
   active,
@@ -29,6 +36,7 @@ export function PlatformView({
   regionLook,
   overlay,
   captions,
+  stitches,
 }: {
   anatomy: PlatformAnatomy;
   active?: Set<string>;
@@ -45,6 +53,10 @@ export function PlatformView({
   // outlines), and the two captions under the map when it is the other design.
   overlay?: React.ReactNode;
   captions?: string[];
+  // DCI-371: the seams crossed so far (seamStitches.ts). Lines go under the
+  // regions, knots and hand-off marks over them. Without the prop nothing is
+  // drawn and the map is as it was.
+  stitches?: Stitch[];
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -170,7 +182,7 @@ export function PlatformView({
     <svg
       {...a11yMap.svgProps}
       viewBox={viewBox}
-      aria-label={`${anatomy.name} platform map`}
+      aria-label={`${anatomy.name} platform map${stitches?.length ? "." + stitchSummary(stitches) : ""}`}
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -248,7 +260,64 @@ export function PlatformView({
           );
         })}
 
+      {/* Seam lines: under the regions, so they show only in the gaps. */}
+      {stitches?.map((s) =>
+        s.closed ? (
+          <line
+            key={`seam-line-${s.id}`}
+            className="seam-line"
+            x1={s.a.x + MARGIN}
+            y1={s.a.y + MARGIN}
+            x2={s.b.x + MARGIN}
+            y2={s.b.y + MARGIN}
+            stroke={STITCH_CLOSED}
+            strokeWidth={0.35}
+          />
+        ) : (
+          <g key={`seam-line-${s.id}`} className="seam-line" stroke={STITCH_OPEN} strokeWidth={0.35}>
+            {s.halves.map(([from, to], i) => (
+              <line
+                key={i}
+                x1={from.x + MARGIN}
+                y1={from.y + MARGIN}
+                x2={to.x + MARGIN}
+                y2={to.y + MARGIN}
+              />
+            ))}
+          </g>
+        ),
+      )}
+
       {anatomy.regions.map(renderRegion)}
+
+      {/* The knot that closes a seam, or the person who carries a value across it. */}
+      {stitches?.map((s) => {
+        const x = s.mid.x + MARGIN;
+        const y = s.mid.y + MARGIN;
+        return (
+          <g
+            key={`seam-mark-${s.id}`}
+            className={s.closed ? "seam-mark seam-closed" : "seam-mark seam-open"}
+            data-seam={s.id}
+            role="img"
+            aria-label={stitchLabel(s)}
+          >
+            <title>{stitchLabel(s)}</title>
+            {s.closed ? (
+              <circle cx={x} cy={y} r={0.7} fill={STITCH_CLOSED} />
+            ) : (
+              <>
+                <circle cx={x} cy={y} r={1.05} fill="#0d1420" stroke={STITCH_OPEN} strokeWidth={0.2} />
+                <circle cx={x} cy={y - 0.38} r={0.3} fill={STITCH_OPEN} />
+                <path
+                  d={`M ${x - 0.6} ${y + 0.62} a 0.6 0.55 0 0 1 1.2 0 z`}
+                  fill={STITCH_OPEN}
+                />
+              </>
+            )}
+          </g>
+        );
+      })}
 
       {overlay}
 

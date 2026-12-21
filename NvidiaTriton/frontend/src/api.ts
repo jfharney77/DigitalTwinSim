@@ -5,6 +5,7 @@ import type {
   CatalogCategory,
   FrontierResponse,
   GenerateResponse,
+  PrefillResponse,
   ShapesResponse,
   BatchResponse,
   PipelineAnatomy,
@@ -108,5 +109,14 @@ export async function fetchShapes(): Promise<ShapesResponse> {
 export async function fetchGenerate(): Promise<GenerateResponse> {
   const r = await apiFetch(url("/generate"));
   if (!r.ok) throw new Error(`generate ${r.status}`);
+  return r.json();
+}
+
+// Prefill beside in-flight decode (DCI-303): the panel under the KV table on
+// #generate. Estimates from a roofline model, with the simulation that
+// checks them.
+export async function fetchPrefill(): Promise<PrefillResponse> {
+  const r = await apiFetch(url("/prefill"));
+  if (!r.ok) throw new Error(`prefill ${r.status}`);
   return r.json();
 }

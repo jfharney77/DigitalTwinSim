@@ -38,6 +38,29 @@
       }
     },
     {
+      "hash": "#step=5",
+      "name": "estimate-burst",
+      "svg": true,
+      "visible": [
+        ".estimate-panel",
+        ".estimate-line.typical",
+        ".runtime-now",
+        ".runtime-typical"
+      ],
+      "text": [
+        "Time remaining, two ways",
+        "time left at this load",
+        "typical (last 30 min)",
+        "Averaging time: 30 min",
+        "At this load is for the next task"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".runtime-typical",
+        "times": 1
+      }
+    },
+    {
       "hash": "#step=4",
       "name": "step-4",
       "svg": true,
@@ -52,8 +75,15 @@
       "hash": "#machine=xps13",
       "name": "xps13",
       "svg": true,
-      "visible": [".phase", ".claim-line"],
-      "text": ["Lid opens on a 52 Wh pack", "Streams at about 3.06 W", "52 Wh pack is Dell's figure"],
+      "visible": [
+        ".phase",
+        ".claim-line"
+      ],
+      "text": [
+        "Lid opens on a 52 Wh pack",
+        "Streams at about 3.06 W",
+        "52 Wh pack is Dell's figure"
+      ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
@@ -64,8 +94,17 @@
       "hash": "#scenario=hot-bag",
       "name": "hot-bag",
       "svg": true,
-      "visible": [".phase", ".night-chart", ".night-left"],
-      "text": ["A night in a bag", "Night, hour 1: deep idle", "awake 94.4% of the night", "Lid closed on mains power"],
+      "visible": [
+        ".phase",
+        ".night-chart",
+        ".night-left"
+      ],
+      "text": [
+        "A night in a bag",
+        "Night, hour 1: deep idle",
+        "awake 94.4% of the night",
+        "Lid closed on mains power"
+      ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
@@ -76,14 +115,27 @@
       "hash": "#scenario=hot-bag&machine=xps13&deep=0",
       "name": "hot-bag-xps13-flat",
       "svg": true,
-      "visible": [".phase", ".night-chart"],
-      "text": ["Flat ", "hibernates after"]
+      "visible": [
+        ".phase",
+        ".night-chart"
+      ],
+      "text": [
+        "Flat ",
+        "hibernates after"
+      ]
     },
     {
       "hash": "#claims",
       "name": "claims",
-      "visible": [".claim-ledger"],
-      "text": ["3.059 W", "2.593 W", "Processor and everything else", "Ports by processor"]
+      "visible": [
+        ".claim-ledger"
+      ],
+      "text": [
+        "3.059 W",
+        "2.593 W",
+        "Processor and everything else",
+        "Ports by processor"
+      ]
     },
     {
       "hash": "#anatomy",

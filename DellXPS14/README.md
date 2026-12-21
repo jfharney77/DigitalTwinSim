@@ -74,7 +74,8 @@ Key invariants (enforced in `backend/tests/`):
   integral of package + platform watts over each step's duration; the day fits
   on one charge.
 - **Runtime is charge divided by draw** — `hoursRemaining =
-  batteryWhRemaining / systemWatts` on every step.
+  batteryWhRemaining / systemWatts` on every step. The averaged figure beside
+  it (DCI-375, below) is a second estimate and does not replace it.
 - **The burst is the honest cost** — the PL2 step holds the unique max
   `cycleCost` and the highest draw; one minute of it costs at least ten minutes
   of idle, and the whole burst (just over three minutes) costs more Wh than the
@@ -197,3 +198,49 @@ about 16.75 hours (Notebookcheck, Wi-Fi browsing) to 43 hours (1 Hz refresh,
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## Time remaining, two ways (DCI-375)
+
+`hoursRemaining` is the charge left divided by the draw right now. It answers
+"how long at exactly this load", and on this day it falls from 9.9 h to 1.4 h
+when the compile starts and returns to 17.8 h twenty minutes into the film.
+The Day page now shows a second figure beside it: the same charge divided by
+an exponentially weighted average of the draw, with a 30-minute averaging
+time. `backend/app/estimate.py` (pure) holds the arithmetic and
+`GET /api/estimate` (`machine=`, `scenario=`, `level=`) serves the table; the
+day trace is not changed. The page computes the same figures from the trace
+it already holds (`frontend/src/estimate.ts`), and `npm test` checks that file
+against the backend's answers.
+
+Over a stretch of `d` seconds at a constant `P` watts the average is updated
+exactly, `avg <- avg * exp(-d/tau) + P * (1 - exp(-d/tau))`, seeded with the
+first stretch's draw. Hours left at the end of each stretch of the XPS 14's
+day:
+
+| Stretch | Draw | Now | 5 min | 30 min | 60 min |
+|---|---|---|---|---|---|
+| lid | 1.8 W, 3 s | 38.9 | 38.9 | 38.9 | 38.9 |
+| boot | 35 W, 20 s | 2.0 | 17.7 | 32.2 | 35.2 |
+| idle | 3.2 W, 30 min | 21.3 | 21.3 | 24.2 | 27.7 |
+| call | 6.4 W, 45 min | 9.9 | 9.9 | 11.3 | 14.0 |
+| compile at PL2 | 45.5 W, 28 s | 1.4 | 6.4 | 10.1 | 13.0 |
+| compile at base power | 30 W, 170 s | 2.1 | 3.3 | 7.4 | 10.2 |
+| video | 3.4 W, 20 min | 17.8 | 16.4 | 10.2 | 11.5 |
+
+"Now" is the figure for the next task. Five minutes of averaging still falls
+to 3.3 h after a three-minute compile. Thirty minutes holds the compile to a
+dip of about a third (11.3 to 7.4 h) and then trails the film: 10.2 h where
+the film's own draw would last 17.8 h. Sixty minutes does not catch up
+within the day. No averaging time is right for both, so the page shows
+"at this load" and "typical (last 30 min)" side by side, with a slider from 0
+to 60 minutes under the map. The compile itself spends 1.58 Wh more than the
+film would have in the same 198 seconds, which is 0.47 h of film. Standby is
+shown in days (59.3 Wh at 0.15 W is 16.5 days).
+
+The page prints the trace's own two-place `hoursRemaining`, so the base-power
+row reads 2.0 h there (2.05 printed to one place) where the unrounded 2.054
+is 2.1 in the table above.
+
+All of this is an estimate on the twin's illustrative watts. Windows'
+battery figure uses its own averaging, which neither Dell nor Microsoft
+publishes; nothing here is a claim about what Windows shows.

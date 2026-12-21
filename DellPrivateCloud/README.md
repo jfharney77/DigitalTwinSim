@@ -93,6 +93,51 @@ waves get smaller: 48 hosts at 70% under an 80% ceiling, moving 40%, goes 6, 5,
 - **Unpublished:** how long a reset and reinstall takes for Nutanix.
 - **Not modelled:** memory and processor separately, overlapping licences.
 
+## The cutovers, wave by wave (the cutover planner, DCI-329)
+
+Also at the `switch` step, under the host plan: the restarts themselves
+(`backend/app/cutover.py`, `GET /api/cutover`). There is no live migration
+between hypervisors, so every machine in the tranche restarts once. The
+downtime counter reads zero because it counts services, and that zero is now
+computed: `engine.py` takes `workload_downtime_seconds` at `switch` and `mixed`
+from `cutover.SERVICE_DOWNTIME_SECONDS`, which is read off the plan's schedule
+(a test parses the engine and fails if either step types the number). The
+value is still 0, so the trace is byte-identical.
+
+The rule is one line: no two instances of a service share a wave, and a wave
+waits for the one before it. Services are disjoint cliques, so instance j goes
+to wave j and the fewest waves is the largest service's instance count. Extra
+constraints (a VM that must not share a wave with its database) fall back to
+DSatur colouring. Within a wave, cutovers go longest first onto the lanes.
+
+The illustrative tranche is 40 virtual machines: 14 redundant pairs, 3 triplets
+and 3 singletons (the load balancer is one of them: a pair behind a single load
+balancer is not redundant).
+
+| Wave | Machines | Cutover minutes | Time on 4 lanes | Cannot be under |
+|---|---|---|---|---|
+| 1 | 17 | 159 | 44 | 39.75 |
+| 2 | 17 | 150 | 40 | 37.5 |
+| 3 | 6 | 78 | 25 | 25 |
+
+109 minutes of cutovers inside one 240-minute window; service downtime 0 s;
+planned restarts for the three singletons 25 + 10 + 8 = 43 minutes (2,580 s),
+which the counter leaves out and the panel shows beside it. The step's other
+191 minutes are replication, conversion and testing.
+
+The naive plan (the first 20 machines on the list, then the rest) puts every
+instance of 10 services into the first batch and of the other 7 into the
+second. Whether they overlap depends on the lane order; as this list falls,
+9 services lose every instance at once for 62 minutes in total.
+
+- **Estimates, all of them:** 5 minutes fixed per cutover, 1 GB a minute of
+  final sync, each machine's delta, 4 lanes, the 240-minute window, the tranche
+  itself. The deltas were chosen so the totals match the catalog item's worked
+  example. Nothing here is a Dell or Nutanix figure.
+- **Not in the trace:** `planned_restart_seconds` is served by `/api/cutover`
+  only, and the `switch` step's prose is unchanged, so `/api/cloud` did not move.
+- **Not modelled:** licences, address changes, guest tools, order between tiers.
+
 ## Run
 
 ```

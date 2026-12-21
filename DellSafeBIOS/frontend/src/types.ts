@@ -195,3 +195,29 @@ export interface ChallengeAnswer {
   sources: { text: string; howRead: string; url: string }[];
   reachRegionIds: string[];
 }
+
+// The hash drawn on the map (DCI-336, backend/app/evidence.py).
+export interface BlockChange {
+  name: string;
+  size: number;
+  changed: number[];
+}
+
+export interface StepEvidence {
+  step: number;
+  phase: VerifyPhase;
+  blockChanges: BlockChange[];
+  imageBytes: number;
+  bytesChanged: number;
+  measuredDigestFull: string;
+  referenceDigestFull: string;
+  digestCells: number;
+  digestBits: number;
+  digestCellsDiffering: number;
+  digestBitsDiffering: number;
+}
+
+export interface EvidenceResponse {
+  steps: StepEvidence[];
+  note: string;
+}

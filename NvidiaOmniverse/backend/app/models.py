@@ -68,9 +68,19 @@ ComposePhase = Literal[
     "variant",    # the asset authors the speed only inside its variants
     "unload",     # the geometry payload is unloaded
     "deselect",   # the layer holding the selection is muted
+    # The inherits-and-specializes scenario's steps (classes.py).
+    "one-robot",     # the happy path at its mute step: one robot at 1.5 m/s
+    "second-robot",  # the layout layer references the same asset again
+    "class",         # the asset's robot inherits an empty class
+    "safety",        # one opinion on the class, in a new file in the stack
+    "mute-safety",   # that file is muted; the asset's value returns
+    "default",       # the gripper specializes a base that holds a default
+    "strip",         # the asset stops authoring the value; the default shows
 ]
 
-ArcKind = Literal["local", "variant", "reference", "payload"]
+ArcKind = Literal[
+    "local", "inherit", "variant", "reference", "payload", "specialize"
+]
 
 
 class Photo(CamelModel):
@@ -269,6 +279,70 @@ class VariantsState(ComposeState):
     opinions_unloaded: int = Field(ge=0)
 
 
+class SitedOpinion(Opinion):
+    """An opinion with the prim path it is authored at in its own file. For
+    an inherited or specialized opinion that path is the class, not the
+    robot."""
+
+    path: str
+
+
+class RobotReading(CamelModel):
+    """What the stage reads on one robot, and where each value came from."""
+
+    # The robot's path on the stage (``/Cell/Robot``) and its last element.
+    prim: str
+    name: str
+    # The composed speed limit, the layer that supplied it, and the arc the
+    # resolver reached that layer by.
+    max_speed: float | None = None
+    speed_layer: str | None = None
+    speed_arc: ArcKind | None = None
+    speed_opinions: list[SitedOpinion] = Field(default_factory=list)
+    # The same for ``factory:gripForce`` on the robot's gripper.
+    grip_force: float | None = None
+    grip_layer: str | None = None
+    grip_arc: ArcKind | None = None
+    grip_opinions: list[SitedOpinion] = Field(default_factory=list)
+
+
+class ClassesState(ComposeState):
+    """A step of the inherits-and-specializes trace. The inherited fields
+    read ``/Cell/Robot``; ``robots`` reads every robot in the cell.
+
+    With two prims referencing one asset an opinion can win on more than one
+    prim, so the ledger closes on opinions, not on values: authored ==
+    winning + shadowed + ignored, where ``opinions_winning`` counts the
+    opinions that are the composed value of at least one prim and
+    ``opinions_shadowed`` the ones the stage reaches that win nowhere.
+    ``values_resolved`` is the number of values on the stage."""
+
+    robots: list[RobotReading] = Field(default_factory=list)
+    # Robots whose composed speed limit or grip force differs from the step
+    # before (a robot that was not there before counts).
+    robots_changed: int = Field(ge=0)
+    # The class the asset's robot inherits, in the cell's namespace.
+    class_path: str
+    # True once robot.usd lists the class on its robot.
+    class_inherited: bool
+    # The one opinion on the class: its value and file, once written.
+    class_rule: float | None = None
+    class_rule_layer: str | None = None
+    class_rule_muted: bool = False
+    # Robots whose opinions on the speed limit include the class rule, and
+    # robots on which it is the strongest. Counted from the resolver.
+    class_rule_reaches: int = Field(ge=0)
+    class_rule_wins_on: int = Field(ge=0)
+    # The base prim the asset's gripper specializes, and its default.
+    default_path: str
+    default_specialized: bool
+    default_value: float | None = None
+    default_reaches: int = Field(ge=0)
+    default_wins_on: int = Field(ge=0)
+    prims_on_stage: int = Field(ge=0)
+    opinions_winning: int = Field(ge=0)
+
+
 class ScenarioInfo(CamelModel):
     """One trace this twin can play: the composition, or its failure."""
 
@@ -295,6 +369,14 @@ class VariantsResponse(CamelModel):
 
     scenario: ScenarioInfo
     trace: list[VariantsState]
+    viz: Viz | None = None
+
+
+class ClassesResponse(CamelModel):
+    """``GET /api/compose?scenario=inherits-and-specializes``."""
+
+    scenario: ScenarioInfo
+    trace: list[ClassesState]
     viz: Viz | None = None
 
 

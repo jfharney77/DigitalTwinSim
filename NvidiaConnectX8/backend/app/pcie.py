@@ -1,4 +1,4 @@
-"""The slot sets the rate: a ceiling for each hop of the path (TI-066).
+"""The slot sets the rate: a ceiling for each hop of the path (TI-066, DCI-359).
 
 The trace moves 64 GB at the port's 800 Gb/s. The same bytes also cross PCIe
 on both servers, between the GPU and the adapter, so the path runs at the
@@ -8,9 +8,14 @@ no timers, no randomness. The trace itself is untouched.
 
 What is read and what is assumed:
 
-* 32 GT/s with 128b/130b encoding (PCIe 5.0), 64 GT/s with 256-byte FLITs of
-  which 236 bytes carry transaction packets (PCIe 6.0): a PCI-SIG board
-  member's presentation (``SOURCES``).
+* 16 GT/s and 32 GT/s with 128b/130b encoding (PCIe 4.0 and 5.0), 64 GT/s
+  with 256-byte FLITs of which 236 bytes carry transaction packets (PCIe
+  6.0): a PCI-SIG board member's presentation (``SOURCES``).
+* The card's edge connector is "Gen6 (5.0 and 4.0 compatible)": NVIDIA's user
+  manual, so a Gen4 slot is a real case and it is modelled (DCI-359).
+* Dell lists the PowerEdge XE9780's card slots as Gen5 x16 (its product
+  page), so a plug-in card there links at Gen5. No GPU is named anywhere:
+  which GPUs link at Gen6 is not stated by a source this twin has read.
 * Socket Direct splits the card's 32 lanes into two x16 buses, the second one
   Gen5 through an auxiliary card, and the two can act as separate PCIe cards:
   NVIDIA's user manual. That one GPU's single flow therefore uses one of the
@@ -31,29 +36,34 @@ from .models import PathHop, PathInputs, PathPlan, PathRow, SourceLink
 
 LANES = 16
 #: Giga-transfers per second per lane.
-GT_PER_S = {5: 32, 6: 64}
-#: The share of the raw bits left for packets: 128b/130b line code on Gen5;
-#: on Gen6, 236 transaction-packet bytes of each 256-byte FLIT (the rest is
+GT_PER_S = {4: 16, 5: 32, 6: 64}
+#: The share of the raw bits left for packets. Specification values, read
+#: from the PCI-SIG presentation: 128b/130b line code on Gen4 and Gen5; on
+#: Gen6, 236 transaction-packet bytes of each 256-byte FLIT (the rest is
 #: data link, CRC and error-correction bytes).
-ENCODING = {5: (128, 130), 6: (236, 256)}
-#: Estimated bytes each transaction packet adds to its payload. Gen5: a 16
-#: byte header plus 8 bytes of framing and link CRC. Gen6: the header only,
-#: since the FLIT carries the CRC.
-HEADER_BYTES = {5: 24, 6: 16}
+ENCODING = {4: (128, 130), 5: (128, 130), 6: (236, 256)}
+#: ESTIMATES, not specification values read from a source: the bytes each
+#: transaction packet adds to its payload. Gen4 and Gen5: a 16 byte header
+#: plus 8 bytes of framing and link CRC. Gen6: the header only, since the
+#: FLIT carries the CRC.
+HEADER_BYTES = {4: 24, 5: 24, 6: 16}
 
 #: The generations of the links each adapter option gives, one entry a link.
-ADAPTER_LINKS = {"gen5": (5,), "gen6": (6,), "gen5-aux": (5, 5)}
+ADAPTER_LINKS = {"gen4": (4,), "gen5": (5,), "gen6": (6,), "gen5-aux": (5, 5)}
 ADAPTER_LABEL = {
+    "gen4": "Gen4 x16",
     "gen5": "Gen5 x16",
     "gen6": "Gen6 x16",
     "gen5-aux": "Gen5 x16 plus auxiliary x16",
 }
-GPU_GEN = {"gen5": 5, "gen6": 6}
-GPU_LABEL = {"gen5": "Gen5 x16", "gen6": "Gen6 x16"}
+#: Short forms for the drawing, where the long label does not fit.
+ADAPTER_SHORT = {**ADAPTER_LABEL, "gen5-aux": "Gen5 x16 + aux"}
+GPU_GEN = {"gen4": 4, "gen5": 5, "gen6": 6}
+GPU_LABEL = {"gen4": "Gen4 x16", "gen5": "Gen5 x16", "gen6": "Gen6 x16"}
 
 SOURCES = [
     SourceLink(
-        label="PCI-SIG board member D. Das Sharma, PCIe 6.0 specification, OFA Virtual Workshop 2022 (rates, encodings, 236 packet bytes in a 256-byte FLIT)",
+        label="PCI-SIG board member D. Das Sharma, PCIe 6.0 specification, OFA Virtual Workshop 2022 (rates and encodings of PCIe 4.0, 5.0 and 6.0; 236 packet bytes in a 256-byte FLIT)",
         url="https://www.openfabrics.org/wp-content/uploads/2022-workshop/2022-workshop-presentations/206_DDasSharma.pdf",
     ),
     SourceLink(
@@ -63,6 +73,14 @@ SOURCES = [
     SourceLink(
         label="NVIDIA, ConnectX-8 SuperNIC user manual, Specifications (auxiliary card link is PCIe Gen5 x16)",
         url="https://networking-docs.nvidia.com/connectx8hw/specifications",
+    ),
+    SourceLink(
+        label="NVIDIA, ConnectX-8 SuperNIC user manual, Supported Interfaces (the edge connector is PCIe Gen6, 5.0 and 4.0 compatible)",
+        url="https://networking-docs.nvidia.com/connectx8hw/supported-interfaces",
+    ),
+    SourceLink(
+        label="Dell, PowerEdge XE9780 product page (card slots listed as Gen5 x16)",
+        url="https://www.dell.com/en-us/shop/ipovw/poweredge-xe9780",
     ),
 ]
 
@@ -102,32 +120,39 @@ def hops(inputs: PathInputs) -> list[PathHop]:
     """The five hops, in the order the payload crosses them."""
     p = inputs.payload_bytes
 
-    def gpu(server: str, choice: str) -> tuple[str, str, float]:
+    def gpu(server: str, choice: str) -> tuple[str, str, float, str, str]:
         return (
             f"gpu-{server.lower()}",
             f"Server {server}: GPU link, {GPU_LABEL[choice]}",
             link_gbps(GPU_GEN[choice], p),
+            "GPU link",
+            GPU_LABEL[choice],
         )
 
-    def adapter(server: str, choice: str) -> tuple[str, str, float]:
+    def adapter(server: str, choice: str) -> tuple[str, str, float, str, str]:
         which = "one of two links" if len(ADAPTER_LINKS[choice]) > 1 else "one link"
         return (
             f"adapter-{server.lower()}",
             f"Server {server}: adapter link, {ADAPTER_LABEL[choice]} ({which})",
             adapter_gbps(choice, p)[0],
+            "Adapter link",
+            ADAPTER_SHORT[choice],
         )
 
     raw = [
         gpu("A", inputs.gpu_a),
         adapter("A", inputs.adapter_a),
-        ("port", "Network port and cable", float(LINK_GBPS)),
+        ("port", "Network port and cable", float(LINK_GBPS), "Port and cable", f"{LINK_GBPS} Gb/s"),
         adapter("B", inputs.adapter_b),
         gpu("B", inputs.gpu_b),
     ]
-    slowest = path_gbps([rate for _, _, rate in raw])
+    slowest = path_gbps([rate for _, _, rate, _, _ in raw])
     return [
-        PathHop(id=i, label=label, gbps=round(rate, 1), limiting=rate == slowest)
-        for i, label, rate in raw
+        PathHop(
+            id=i, label=label, gbps=round(rate, 1), limiting=rate == slowest,
+            role=role, link=link,
+        )
+        for i, label, rate, role, link in raw
     ]
 
 
@@ -180,6 +205,8 @@ def path_plan(inputs: PathInputs | None = None) -> PathPlan:
         tensor_gb=TENSOR_GB,
         port_gbps=LINK_GBPS,
         port_ms=path_ms(LINK_GBPS),
+        line_rate_used_percent=round(100 * rate / LINK_GBPS),
+        gen_four_gbps=round(pcie_gbps(4), 1),
         gen_five_gbps=round(pcie_gbps(5), 1),
         gen_six_gbps=round(pcie_gbps(6), 1),
         both_links_gbps=round(both, 1) if aux else None,
@@ -195,7 +222,11 @@ def path_plan(inputs: PathInputs | None = None) -> PathPlan:
                 "slowest part. A fifth-generation (Gen5) link with 16 lanes "
                 "carries about 504 billion bits a second, so it is slower "
                 "than the network. It does not help if only the card is "
-                "sixth generation: the graphics chip's own link must be too."
+                "sixth generation: the graphics chip's own link must be too. "
+                "An older fourth-generation (Gen4) link carries half of that "
+                "again, about 252. The card fits such older slots, and Dell "
+                "lists the card slots of one of its eight-GPU servers, the "
+                "XE9780, as Gen5."
             ),
             standard=(
                 "The payload crosses PCIe twice on the way: GPU to adapter on "
@@ -203,14 +234,20 @@ def path_plan(inputs: PathInputs | None = None) -> PathPlan:
                 "slowest of the port, the adapter's link and the GPU's link "
                 "at each end. A Gen5 x16 link is a ceiling of about 504 Gb/s, "
                 "below the 800 Gb/s port. A Gen5 GPU behind a Gen6 adapter is "
-                "still about 504 Gb/s, whatever slot the adapter is in. The "
-                "trace's 640 ms assumes a Gen6 x16 link at both the GPU and "
-                "the adapter on both servers."
+                "still about 504 Gb/s, whatever slot the adapter is in. A "
+                "Gen4 x16 link is about 252 Gb/s. NVIDIA gives the edge "
+                "connector as Gen6, compatible with 5.0 and 4.0, and Dell "
+                "lists the PowerEdge XE9780's card slots as Gen5 x16, so the "
+                "slower cases are real ones. The trace's 640 ms assumes a "
+                "Gen6 x16 link at both the GPU and the adapter on both "
+                "servers; the share of the port's 800 Gb/s a path can fill is "
+                "shown as line rate used."
             ),
             expert=(
                 "Path = min(port, adapter host link, GPU link), both ends. "
-                "Gen5 x16: 504 Gb/s ceiling. Gen6 x16: 944 after FLIT. The "
-                "640 ms trace assumes Gen6 at all four PCIe hops."
+                "Gen4 x16: 252 Gb/s ceiling. Gen5 x16: 504. Gen6 x16: 944 "
+                "after FLIT. The 640 ms trace assumes Gen6 at all four PCIe "
+                "hops."
             ),
         ),
         aux_note=L(
@@ -246,9 +283,13 @@ def path_plan(inputs: PathInputs | None = None) -> PathPlan:
             ),
             standard=(
                 "Ceilings, per direction: transfer rate x 16 lanes x the "
-                "encoding (128b/130b on Gen5; 236 packet bytes of each "
-                "256-byte FLIT on Gen6). The payload-size input takes off an "
-                "estimated header per packet (24 bytes on Gen5, 16 on Gen6). "
+                "encoding (128b/130b on Gen4 and Gen5; 236 packet bytes of "
+                "each 256-byte FLIT on Gen6). The payload-size input takes "
+                "off an estimated header per packet (24 bytes on Gen4 and "
+                "Gen5, 16 on Gen6): rate x payload / (payload + header). "
+                "With 256-byte payloads that is about 230, 461 and 889 Gb/s. "
+                "A switch between GPU and adapter that a second device "
+                "shares is not modelled either. "
                 "Flow control and acknowledgements are not counted, network "
                 "headers are ignored as in the trace, and a processor root "
                 "complex between GPU and adapter, which can cost more than "

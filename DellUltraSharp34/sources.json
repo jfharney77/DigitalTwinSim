@@ -1,0 +1,86 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-34-curved-thunderbolt-hub-monitor-u3425we/u3425we_monitor/-",
+  "label": "Dell US product page, U3425WE (panel, ports, daisy chain, power, weight, price; read 2026-12-19)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Dell Price $984.99, Estimated Value $1,049.99, Add to Cart",
+   "34.1-inch viewable, 3440 x 1440 at 120 Hz, IPS Black, 1900R, 300 cd/m2, 2000:1, 1.07 billion colors, pixel pitch 0.2325 mm, 110 ppi",
+   "Thunderbolt 4 upstream (DisplayPort 1.4 Alt mode, Power Delivery up to 90 W); Thunderbolt 4 downstream (15 W) for daisy chaining (Video + Data); USB Type-C upstream (data only); 2 x USB Type-C downstream (15 W); RJ45 2.5GbE; HDMI 2.1 (100 Hz, TMDS); DisplayPort 1.4 (120 Hz)",
+   "Number of USB Type-A 3.2 Gen 2 Downstream Ports 5; the page's other listings, '4 x USB Type-A + 1 x with BC1.2' and '3x + 1 + 1 BC1.2', also add to 5",
+   "Internal MST: two 1720x1440 displays; 'Daisy chaining multiple displays via a single cable requires Thunderbolt connectivity'",
+   "Power: 31.50 W operational, 0.5 W standby, 0.3 W off, 250 W maximum, 99 kWh",
+   "Weight 17.15 lb without stand, 23.83 lb with stand; VESA 100 x 100 mm (twinkit/mount.py)",
+   "The page does not give a daisy-chain resolution table, pixel clocks or bit depth by input; those are from the user's guide"
+  ],
+  "citedIn": [
+   "backend/app/catalog.py"
+  ]
+ },
+ {
+  "url": "https://inquirecontent2.ingrammicro.com/User-Manual/1081754978.pdf",
+  "label": "Dell UltraSharp 34 Curved Thunderbolt Hub Monitor U3425WE User's Guide, Rev. A01, 2024-04, a distributor's copy (read 2026-12-19; dell.com/support returned 403)",
+  "publisher": "ingrammicro.com (copy of a Dell document)",
+  "howRead": "mirror",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Daisy-chain table: host TBT4 or TBT3, primary 3440 x 1440 at 120 Hz, secondary 3440 x 1440 at 120 Hz over a Thunderbolt 4 passive or active cable and Not supported over a USB-C cable; host USB-C (MFDP), primary 120 Hz, secondary Not supported",
+   "Notes: 'Monitor daisy chain only via Thunderbolt port'; set the OSD 'Thunderbolt Daisy Chain' to 'Optimized' to get 3440 x 1440 at 120 Hz on both monitors",
+   "Preset timings: 3440 x 1440 at 120 Hz, 183.0 kHz, pixel clock 666.1 MHz (DP/Thunderbolt); 100 Hz, 538.4 MHz (HDMI only); 60 Hz, 319.8 MHz",
+   "Video bandwidth table: 8 Bits on every row; Thunderbolt 4 120 Hz; USB-C DP 1.4 High Resolution 120 Hz, High Data Speed 100 Hz; DP 1.2 60 Hz",
+   "Thunderbolt 4 upstream 40 Gbps, PD up to 90 W; downstream PD 15 W (5 V / 3 A)",
+   "USB: 5 Type-A downstream (4 rear, 1 bottom), 2 Type-C downstream, 1 Type-C upstream (data only)",
+   "Power: 0.3 W off, 0.5 W standby, 1.9 W networked standby, 31.5 W on, 250 W maximum (max brightness, maximum loading on all USB ports), 99 kWh",
+   "Weight without stand 7.78 kg (17.15 lb); internal MST 'Screen Partition (DP/TBT) 50%-50%'",
+   "Not in the guide: timings for the two halves in internal MST; what the Standard setting of Thunderbolt Daisy Chain gives the second monitor; whether the chain uses DSC"
+  ],
+  "citedIn": [
+   "backend/app/catalog.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/thunderbolt/tunnel.c",
+  "label": "Linux kernel, drivers/thunderbolt/tunnel.c (read 2026-12-19)",
+  "publisher": "kernel.org (GitHub mirror)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "tb_dp_bandwidth(): a DisplayPort tunnel's bandwidth is rate x lanes x 8/10 for 8b/10b rates; 'Tunneling removes the DP 8b/10b'",
+   "dp_bw[] table: 8100 x 4 = 25920, 5400 x 4 = 17280, 8100 x 2 = 12960, 2700 x 4 = 8640 Mb/s",
+   "This is one operating system's driver, not a statement by Dell or Intel about this monitor"
+  ],
+  "citedIn": [
+   "backend/app/chain.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Thunderbolt_%28interface%29",
+  "label": "Wikipedia, Thunderbolt (interface) (read 2026-12-19)",
+  "publisher": "wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Thunderbolt 3 and 4: 40 Gbit/s bidirectional",
+   "Intel's and the USB-IF's specifications were not read"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/DisplayPort",
+  "label": "Wikipedia, DisplayPort (read 2026-12-19)",
+  "publisher": "wikipedia.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "HBR3 over four lanes: 25.92 Gbit/s of payload; HBR2: 17.28 Gbit/s",
+   "VESA's standard was not read"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

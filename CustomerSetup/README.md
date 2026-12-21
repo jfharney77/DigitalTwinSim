@@ -75,6 +75,14 @@ works, but the liveness pings and shared localStorage behave uniformly only over
   changing a page's twin links, run `python3 CustomerSetup/scripts/cards.py`; labels live in
   `CustomerSetup/scripts/twin_names.json`. A new setup needs a card with
   `<!-- twins:<Folder> --><!-- /twins:<Folder> -->` and a table row first.
+- **Gallery miniatures and basis bars.** Each card's thumbnail is the page's own diagram,
+  shapes only, with the page's accent colours and its dashed blocks kept; under it a
+  three-part bar and a line of words count the page's basis tags (sourced, inferred,
+  representative). Both are generated: after changing a page's diagram or block table, run
+  `python3 CustomerSetup/scripts/thumbs.py`. A new setup needs
+  `<!-- thumb:<Folder> --><!-- /thumb:<Folder> -->` on its card first. The script refuses a
+  page without exactly one `<svg role="img">` whose `aria-label` says "diagram", and a
+  diagram element it does not know how to draw small.
 - **Scale badges.** Where a drawing shows fewer units than reality ("4 of ~1,500"),
   the ratio is on the SVG itself, so a screenshot can't mislead; representative blocks are
   drawn with dashed borders.
@@ -114,8 +122,9 @@ phase-span enrichment still reads out of the twin's JSON snapshot), relabels `ru
 `hosted` and drops the start-command hints. A block whose twin is not on the hosted site
 loses its `href` and gains a tooltip rather than pointing nowhere.
 
-Two consequences when editing a page. A `data-twin-start="<Directory>"` attribute is what
-disambiguates a shared port (PowerMax and E3200 both answer on 5178), so give every twin
+Two consequences when editing a page. A `data-twin-start="<Directory>"` attribute names
+the twin a link means whatever its port (no two twins share a port since the E3200 left
+5178 on 2026-12-19, but the resolver still prefers the attribute), so give every twin
 link one. And anything the page fetches itself must go through a `localhost` URL the
 resolver recognises, or it will not be answered on the hosted build —
 `e2e/static_pages.check.mjs` fails the build if a link is left pointing at localhost or a

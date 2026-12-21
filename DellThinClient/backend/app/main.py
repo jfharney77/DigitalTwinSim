@@ -13,10 +13,12 @@ from .call_panel import INTRO, INTRO_TITLE, SCENARIOS, table as call_table
 from .catalog import CATALOG
 from .drops_panel import DROPS
 from .engine import DEFAULT_SCENARIO, DEVICE_CONFIG_KB, simulate
+from .latency_panel import LATENCY
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     DropsResponse,
+    LatencyResponse,
     Mount,
     ScenarioInfo,
     SessionResponse,
@@ -95,6 +97,12 @@ def get_tour(level: int = Level) -> TourResponse:
 def get_drops(level: int = Level) -> DropsResponse:
     """A link drop against the broker's timers (DCI-184), at every slider stop."""
     return leveled(DROPS, level)
+
+
+@app.get("/api/latency", response_model=LatencyResponse)
+def get_latency(level: int = Level) -> LatencyResponse:
+    """A key press split into fixed work and fibre, and the reach of each budget (DCI-289)."""
+    return leveled(LATENCY, level)
 
 
 @app.get("/api/thermal", response_model=ThermalResponse)

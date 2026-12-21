@@ -573,6 +573,8 @@ export function App() {
                   selected={regionId}
                   onSelect={setRegionId}
                   rack={rackFill}
+                  // The step's watts, drawn on the parts (DCI-316).
+                  ledger={state ?? undefined}
                 />
               )}
               {state && (
@@ -599,7 +601,17 @@ export function App() {
                 never light. The strip below is the
                 rack: each tick is a mounting position, filled when a node
                 is racked and bright when it is at load, beside a bar of the
-                power budget in use. The counters to watch are DIMM slots
+                power budget in use. Each memory bank shows its watts over a
+                dashed bar of the same bank as DIMMs, the band between a bank
+                and its processor is as tall as the bandwidth it carries, and
+                the strip on the module&apos;s top edge splits the node&apos;s
+                watts into cores, memory and the rest, with a dashed length
+                for the extra the memory would draw in DIMM slots. On the
+                rack, the solid mark is how many nodes fit the budget, the
+                dashed mark is how many would fit with DIMMs, and the hatched
+                positions are the difference. Every DIMM figure is this
+                twin&apos;s yardstick, computed from NVIDIA&apos;s one-fifth
+                claim. The counters to watch are DIMM slots
                 and upgradable memory, both computed and both zero, and
                 nodes within the budget for this design and for the same
                 node with DIMMs. The power ratio is NVIDIA&apos;s claim; the

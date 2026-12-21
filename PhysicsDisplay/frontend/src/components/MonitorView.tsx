@@ -5,13 +5,18 @@ import {
   SCENES, ZONE_COLS, ZONE_COUNT, ZONE_ROWS, floorLevel, textGlyphs, zonePlan,
 } from "../scenes";
 import type { Scene } from "../scenes";
-import type { PanelMap, PanelModel, PanelRegion, SimState } from "../types";
+import type { PanelMap, PanelModel, PanelRegion, SimState, ViewingResponse } from "../types";
+import { ViewingStrip } from "./ViewingStrip";
 
 // DCI-062: the U4025QW class is a 5120 × 2160 (21:9) panel on a 2500R
 // curve. The map's screen region is already wider than 21:9 (it is a
 // stylized drawing for every class), so the class keeps it and the curve is
 // drawn as a slight bow in the top and bottom bezel, labelled as face-on.
-const CURVED: Partial<Record<PanelModel, boolean>> = { "ipsblack-40": true };
+// DCI-312: the S3425DW class is 3440 × 1440 on an 1800R curve, drawn the
+// same way. The value is the curve as Dell lists it, for the label.
+const CURVED: Partial<Record<PanelModel, string>> = {
+  "ipsblack-40": "2500R", "va-34c": "1800R",
+};
 
 // The monitor drawn face-on. The screen shows a small scene for the content
 // profile (src/scenes.ts) and, on the mini-LED class, the backlight behind
@@ -29,6 +34,8 @@ const CURVED: Partial<Record<PanelModel, boolean>> = { "ipsblack-40": true };
 // black (a drawing choice, so that lit zones still read behind black).
 const SHUTTER = 0.35;
 const PICTURE = "#f2f6ff";
+// How much stronger than life the room-light veil is drawn (DCI-397).
+const VEIL_GAIN = 40;
 
 function Picture({ scene, panel, aspect }: {
   scene: Scene; panel: PanelRegion; aspect: number;
@@ -73,10 +80,13 @@ interface Props {
   zoneFloor: number | null;
   selected: string | null;
   onSelect: (id: string | null) => void;
+  // DCI-312: GET /api/viewing; the strip under the panel is drawn only for
+  // the class it describes, when the trace carries a seat.
+  viewing?: ViewingResponse | null;
 }
 
 export function MonitorView({
-  anatomy, state, model, isMiniled, dimming, zoneFloor, selected, onSelect,
+  anatomy, state, model, isMiniled, dimming, zoneFloor, selected, onSelect, viewing,
 }: Props) {
   // The keyboard and screen-reader structure of the map (twin-ui: a11y/).
   const a11yMap = useAccessibleMap({ name: anatomy.name, regions: anatomy.regions, selected, onSelect });
@@ -112,6 +122,10 @@ export function MonitorView({
   const zy = (i: number) => (panel ? panel.y + Math.floor(i / ZONE_COLS) * zh : 0);
   const cells = plan ? plan.driven.map((_, i) => i) : [];
   const haloCount = plan ? plan.halo.filter(Boolean).length : 0;
+
+  const seen = state?.contrastSeen ?? null;
+  const veil = seen !== null && (state?.reflectedNits ?? 0) > 0
+    ? Math.min(0.6, VEIL_GAIN / seen) : 0;
 
   let caption = "";
   if (on && isMiniled && plan) {
@@ -220,6 +234,15 @@ export function MonitorView({
               )}
             </>
           )}
+          {/* DCI-397: the room's light on the screen, a grey veil over the
+              whole picture that lifts the black. Its opacity is 40 times
+              black over white as the viewer sees them (a drawing choice, so
+              a 1:311 veil is visible at all), capped at 0.6. */}
+          {on && veil > 0 && (
+            <rect className="room-veil" x={panel.x} y={panel.y}
+                  width={panel.w} height={panel.h}
+                  fill="#c9ced6" fillOpacity={veil} pointerEvents="none" />
+          )}
           {!on && (
             <text x={panel.x + panel.w / 2} y={panel.y + panel.h / 2}
                   textAnchor="middle" fontSize={2.6} fill="#3a4354"
@@ -262,7 +285,7 @@ export function MonitorView({
             {isMiniled
               ? `BACKLIGHT — 2,000 ZONES (drawn 200, 10× scale) · ${state?.zonesLit ?? 0} lit`
               : curved
-                ? "BACKLIGHT — EDGE STRIP · 21:9, 2500R (face-on)"
+                ? `BACKLIGHT — EDGE STRIP · 21:9, ${CURVED[model]} (face-on)`
                 : "BACKLIGHT — EDGE STRIP · all or nothing"}
           </text>
         </g>
@@ -303,9 +326,19 @@ export function MonitorView({
       ))}
     </svg>
     </MapFrame>
+    {viewing && viewing.model === model && on && (
+      <ViewingStrip data={viewing} state={state} />
+    )}
     {caption && (
       <div className="scene-caption">
         <span className="scene-caption-text">{caption}</span>
+        {on && seen !== null && (
+          <span className="scene-chip room-chip">
+            {veil > 0
+              ? `room light lifts the black: contrast ${Math.round(seen).toLocaleString("en-US")}:1 (the grey is drawn ${VEIL_GAIN}× too strong, to be visible)`
+              : `dark room: contrast ${Math.round(seen).toLocaleString("en-US")}:1, the panel's own`}
+          </span>
+        )}
         {haloCount > 0 && (
           <span className="scene-chip">
             halo: light from a lit zone spilling onto black (drawn, not modelled)

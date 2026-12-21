@@ -227,7 +227,8 @@
       "text": [
         "Full rack, leanest pumps",
         "Ride out a facility flow loss",
-        "A pump down on a warm day"
+        "A pump down on a warm day",
+        "The tank on the wrong side of the pumps"
       ]
     },
     {
@@ -248,6 +249,45 @@
         "watch": ".lab-results",
         "times": 1
       }
+    },
+    {
+      "hash": "#lab=tank-on-discharge",
+      "name": "lab-tank-on-discharge",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".suction-panel",
+        ".suction-ladder",
+        ".suction-ratio"
+      ],
+      "text": [
+        "Run and grade",
+        "Suction pressure"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=lost-charge-at-altitude",
+      "name": "scenario-lost-charge-at-altitude",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".suction-panel",
+        ".suction-ladder",
+        ".suction-ratio",
+        ".suction-verdict",
+        "select.suction-side"
+      ],
+      "text": [
+        "Suction pressure",
+        "Show the answer"
+      ]
     },
     {
       "hash": "#scenario=half-mated-qd",

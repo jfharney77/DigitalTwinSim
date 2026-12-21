@@ -39,6 +39,7 @@ from __future__ import annotations
 
 from .leveling import L
 from .models import NamespaceState
+from .overhead import PROTECTION, LedgerRow, TraceStep, ledger
 
 # Six drawn nodes. A real cluster runs from three nodes to 252, and the
 # namespace is one file system at every size in between.
@@ -96,7 +97,12 @@ def _node_fill(states: list[NamespaceState]) -> list[NamespaceState]:
             out.append(s)
             prev = {}
             continue
-        total = s.capacity_tb * s.used_percent / 100
+        # The reprotect scenario carries the unrounded raw figure; the
+        # default trace does not, and reads exactly as before.
+        total = (
+            s.on_disk_tb if s.on_disk_tb is not None
+            else s.capacity_tb * s.used_percent / 100
+        )
         mean = total / len(live)
         joined = [n for n in live if n not in prev]
         prev_total = sum(prev.values())
@@ -125,11 +131,175 @@ def _node_fill(states: list[NamespaceState]) -> list[NamespaceState]:
     return out
 
 
-def simulate() -> list[NamespaceState]:
+def simulate(reprotect_after_expand: bool = False) -> list[NamespaceState]:
     """A cluster's life: formed, striped, serving, outgrown, expanded,
     rebalanced, and serving again at larger scale — one namespace
-    throughout."""
-    return _node_fill(_states())
+    throughout.
+
+    ``reprotect_after_expand`` (DCI-394) is the other outcome of the
+    expansion: files written at four nodes are rewritten at the six-node
+    layout, so the same data takes less raw space. False, the default, is
+    the trace as it always was, byte for byte.
+    """
+    if not reprotect_after_expand:
+        return _node_fill(_states())
+    return _node_fill(_reprotected(_states()))
+
+
+def trace_steps(states: list[NamespaceState]) -> list[TraceStep]:
+    """The figures ``overhead.ledger`` prices, read off a trace."""
+    return [
+        TraceStep(s.step, s.nodes, s.capacity_tb, s.used_percent, s.rebalancing)
+        for s in states
+    ]
+
+
+def _reprotected(states: list[NamespaceState]) -> list[NamespaceState]:
+    """The same eight states with existing files rewritten at the wider
+    layout during the rebalance. Phases, regions, clocks and the two hero
+    counters are untouched; ``used_percent`` and the prose of the last two
+    states follow the ledger."""
+    rows: list[LedgerRow] = ledger(trace_steps(states), reprotect=True)
+    out: list[NamespaceState] = []
+    for s, r in zip(states, rows, strict=True):
+        if r.layout is None:
+            out.append(s)
+            continue
+        update: dict = {
+            "protection": PROTECTION,
+            "layout_data": r.layout.data,
+            "layout_fec": r.layout.fec,
+            "usable_tb": round(r.usable_tb, NODE_TB_DECIMALS),
+            "file_tb": round(r.file_tb, NODE_TB_DECIMALS),
+            "on_disk_tb": round(r.on_disk_tb, NODE_TB_DECIMALS),
+            "used_percent": round(r.used_percent),
+            "reprotected": r.reprotected,
+        }
+        if s.phase in _REPROTECT_TEXT:
+            update["label"], update["description"] = _REPROTECT_TEXT[s.phase]
+        out.append(s.model_copy(update=update))
+    return out
+
+
+# Prose for the two states the reprotect scenario changes. The figures are
+# the ledger's: 324 TB on disk at 6 + 2, 291.6 TB at 10 + 2, 307.8 TB halfway,
+# and 18 TB of raw space written by clients during the job.
+_REPROTECT_TEXT: dict[str, tuple[str, str]] = {
+    "rebalance": (
+        "Files are rewritten at the six-node layout — live",
+        L(
+            standard=(
+                "In this outcome the background restripe does two things at "
+                "once. It spreads data onto the new nodes, and it rewrites "
+                "each file it visits at the six-node layout: 10 data units "
+                "and 2 of protection where four nodes allowed 6 and 2. The "
+                "same 243 TB of files took 324 TB of raw space at 6 + 2 and "
+                "will take 291.6 TB at 10 + 2. Halfway through, the cluster "
+                "holds 307.8 TB, so used reads 51% and is still falling "
+                "with nothing deleted. This is slower than balancing alone, "
+                "because every stripe is written again, not only the share "
+                "that moves. Clients keep reading and writing the same "
+                "paths on every node throughout."
+            ),
+            novice=(
+                "In this version of the story the background job does two "
+                "things. It moves data onto the two new nodes, and it also "
+                "rewrites each file in the six-node pattern. With four "
+                "nodes, every 8 pieces of a file included 2 protection "
+                "pieces. With six nodes, every 12 pieces include 2. So the "
+                "same files need less disk once they are rewritten. The "
+                "files themselves add up to 243 TB. They took 324 TB of "
+                "disk before and will take 291.6 TB after. The picture "
+                "shows the job halfway: 307.8 TB is in use, the used "
+                "figure reads 51%, and it is still going down even though "
+                "nobody deleted anything. The job takes longer than just "
+                "moving data, because every file is written again. People "
+                "can open and save their files the whole time."
+            ),
+            plain=(
+                "Here the background restripe balances data onto the new "
+                "nodes and also rewrites each file at the six-node layout, "
+                "10 data units and 2 of protection, in place of 6 and 2. "
+                "The files total 243 TB. At 6 + 2 they took 324 TB of raw "
+                "space; at 10 + 2 they will take 291.6 TB. At the halfway "
+                "point drawn here the cluster holds 307.8 TB, so used "
+                "reads 51% and keeps falling, with nothing deleted. It is "
+                "slower than balancing alone because every stripe is "
+                "written again. Clients are served on every node "
+                "throughout."
+            ),
+            technical=(
+                "Restripe with reprotection: files are balanced onto the "
+                "new nodes and rewritten from 6 + 2 to 10 + 2 as they are "
+                "visited. 243 TB of file data: 324 TB on disk at 6 + 2, "
+                "291.6 TB at 10 + 2. At the halfway state drawn, 307.8 TB "
+                "on disk (51% of 600 TB) and falling. Every stripe is "
+                "rewritten, so the job writes more than a balance alone. "
+                "Protocol service continues on all nodes."
+            ),
+            expert=(
+                "Restripe plus reprotect, 6 + 2 to 10 + 2. 243 TB of files: "
+                "324 TB to 291.6 TB on disk; 307.8 TB (51%) at the halfway "
+                "state. Online."
+            ),
+        ),
+    ),
+    "served": (
+        "Serving at six nodes — the same files take less space",
+        L(
+            standard=(
+                "Steady state at six nodes, with every file at the six-node "
+                "layout. The 243 TB of files that took 324 TB of raw space "
+                "now take 291.6 TB, so 32.4 TB came back with nothing "
+                "deleted. Clients wrote another 15 TB of files during the "
+                "job, 18 TB on disk at 10 + 2, so the cluster holds "
+                "309.6 TB and used reads 52%, where the default trace ends "
+                "at 57%. Usable capacity is 500 TB of the 600 TB raw, "
+                "against 300 of 400 before: raw grew 1.5 times and usable "
+                "1.67 times. Still one namespace, and still no migration: "
+                "the rewrite was a background job on the same paths."
+            ),
+            novice=(
+                "Everything has settled at six nodes, and every file is now "
+                "stored in the six-node pattern. The files that were "
+                "already there add up to 243 TB. They used to take 324 TB "
+                "of disk and now take 291.6 TB. That gave back 32.4 TB, "
+                "and nobody deleted anything. While the job ran, people "
+                "saved another 15 TB of files, which take 18 TB of disk. "
+                "So the cluster now holds 309.6 TB and the used figure "
+                "reads 52%. In the first version of this story it ends at "
+                "57%. Of the 600 TB of disk, 500 TB can hold files. Before "
+                "the two nodes joined it was 300 of 400. The disk grew by "
+                "half, and the room for files grew by two thirds. There is "
+                "still one shared file system, and nobody had to plan a "
+                "move."
+            ),
+            plain=(
+                "Six nodes, and every file now sits at the six-node layout. "
+                "The 243 TB of existing files went from 324 TB on disk to "
+                "291.6 TB, which returned 32.4 TB without deleting "
+                "anything. Clients added 15 TB of files during the job "
+                "(18 TB on disk), so the cluster holds 309.6 TB and used "
+                "reads 52%; the default trace ends at 57%. Usable capacity "
+                "is 500 TB of 600 TB raw, up from 300 of 400. Raw grew 1.5 "
+                "times and usable 1.67 times. One namespace, no migration."
+            ),
+            technical=(
+                "Steady state, all files at 10 + 2. Existing 243 TB of file "
+                "data: 324 TB to 291.6 TB on disk, 32.4 TB reclaimed. "
+                "Ingest during the job: 15 TB of files, 18 TB on disk. "
+                "Total 309.6 TB, 52% of 600 TB (default trace: 57%). "
+                "Usable 500 TB against 300 TB before: raw x1.5, usable "
+                "x1.67. Namespaces 1, migrations 0."
+            ),
+            expert=(
+                "All files at 10 + 2. 324 TB to 291.6 TB, plus 18 TB "
+                "ingest: 309.6 TB, 52% (default 57%). Usable 300 TB to "
+                "500 TB."
+            ),
+        ),
+    ),
+}
 
 
 def _states() -> list[NamespaceState]:

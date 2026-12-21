@@ -168,10 +168,11 @@ Done means: `build_static.py --verify` clean, `smoke_static.sh <C>` green,
   browser afterwards). `VITE_PYODIDE_URL` at build time points the worker at a
   self-hosted copy for air-gapped sites. `smoke_static.sh` therefore needs
   network for physics apps; the narrative twins do not.
-- **Shared ports** (PowerMax and E3200 on 5178): the hosted resolver prefers a
-  link's `data-twin-start` directory, then whichever of the two is hosted. A
-  bare `http://localhost:5178/` link with no `data-twin-start` is ambiguous —
-  add the attribute in the source page when you hit one.
+- **Shared ports**: none since 2026-12-19, when the E3200 left 5178 (PowerMax
+  keeps it) for 5332. The hosted resolver still prefers a link's
+  `data-twin-start` directory over its port, so a link written before a twin
+  moved keeps resolving; a bare `http://localhost:<port>/` link resolves by
+  port alone.
 - **`window.__twinStatic`** exists only in static builds: `{ apiFetch,
   bodyKey }`, for the parity check and for debugging from the console.
 - **The smoke spec gained three env hooks**, all defaulting to the old

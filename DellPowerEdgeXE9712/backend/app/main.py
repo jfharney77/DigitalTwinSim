@@ -3,6 +3,8 @@ use cases, and narrated tour. All content is static data + a pure engine — no 
 
 from __future__ import annotations
 
+from typing import Optional
+
 from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
@@ -18,11 +20,13 @@ from .feeds import (
     SUPPLIES_PER_SHELF,
     feeds,
 )
+from .hold import DEFAULT_JOB_GPUS, DEFAULT_RESTART_MIN, SURVIVOR_GPUS, hold
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     FeedFailure,
     FeedsResponse,
+    HoldResponse,
     PowerOnResponse,
     RackAnatomy,
     ScenarioInfo,
@@ -82,6 +86,31 @@ def get_feeds(
             load_watts=load_watts,
             shelf_watts=shelf_watts,
             supplies_per_shelf=supplies_per_shelf,
+        ),
+        level,
+    )
+
+
+@app.get("/api/hold", response_model=HoldResponse)
+def get_hold(
+    level: int = Level,
+    restart_min: int = Query(DEFAULT_RESTART_MIN, ge=0, le=1_440),
+    job_gpus: int = Query(DEFAULT_JOB_GPUS, ge=1, le=SURVIVOR_GPUS),
+    whole_domain: bool = False,
+    # Optional[int], not "int | None": twinkit's static dispatcher only
+    # coerces the former.
+    wait_min: Optional[int] = Query(None, ge=1, le=100_000),
+) -> HoldResponse:
+    """Hold the rack or run the survivors (``app/hold.py``): idle GPU-hours
+    under each choice while the coolant-fault scenario's tray is repaired.
+    With no parameters: a 64-GPU job, a 15-minute move back, and the wait the
+    scenario's trace adds. Estimates; the trace is not changed."""
+    return leveled(
+        hold(
+            restart_min=restart_min,
+            job_gpus=job_gpus,
+            whole_domain=whole_domain,
+            wait_min=wait_min,
         ),
         level,
     )

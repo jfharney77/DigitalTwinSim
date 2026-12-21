@@ -92,6 +92,12 @@ export interface PowerOnState {
   fansInstalled: number;
   flowLpm: number;
   coolantRiseC: number;
+  // The rack boundary, not the trays': estimated heat reaching the room from
+  // the power shelves, the busbar and the rack's warm surfaces, as a range,
+  // and what the whole rack draws from the facility. Watts.
+  roomWattsLow?: number;
+  roomWattsHigh?: number;
+  facilityWatts?: number;
   gpusInDomain: number;
   domainsFused: number;
   fabricUp: boolean;

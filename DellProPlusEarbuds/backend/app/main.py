@@ -3,6 +3,8 @@ cases, and narrated tour. All content is static data + a pure engine, no state."
 
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import Query
 
 from twinkit.api import Level, make_app
@@ -18,7 +20,16 @@ from .models import (
     CatalogCategory,
     DayResponse,
     EarbudAnatomy,
+    MotionId,
+    RadioResponse,
     UseCase,
+)
+from .radio import CALL_MS
+from .radio_page import (
+    DEFAULT_BODY_DB,
+    DEFAULT_DISTANCE_M,
+    DEFAULT_MOTION,
+    radio_response,
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -59,6 +70,19 @@ def get_battery(
 ) -> BatteryResponse:
     """One earbud charge spent on music and calls (``app/battery.py``)."""
     return leveled(battery_response(media_h, call_h, simulate()), level)
+
+
+@app.get("/api/radio", response_model=RadioResponse)
+def get_radio(
+    motion: MotionId = DEFAULT_MOTION,
+    buffer: float = Query(CALL_MS, ge=20, le=300, description="audio held, ms"),
+    distance: float = Query(DEFAULT_DISTANCE_M, ge=0.5, le=200, description="metres"),
+    body: float = Query(DEFAULT_BODY_DB, ge=0, le=30, description="head and body loss, dB"),
+    looks: Literal["1", "4"] = "1",
+    level: int = Level,
+) -> RadioResponse:
+    """How often the audio cuts out, and how far it stays clean (``app/radio.py``)."""
+    return leveled(radio_response(motion, buffer, distance, body, int(looks)), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -12,6 +12,9 @@ import type {
   PoeReport,
   PoeRequest,
   UseCase,
+  WifiPage,
+  WifiReport,
+  WifiRequest,
 } from "./types";
 
 const BASE = "/api";
@@ -60,7 +63,7 @@ async function get<T>(path: string): Promise<T> {
   return r.json();
 }
 
-async function post<T>(path: string, body: PoeRequest): Promise<T> {
+async function post<T>(path: string, body: PoeRequest | WifiRequest): Promise<T> {
   const r = await apiFetch(url(path), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -76,3 +79,5 @@ export const fetchLabs = () => get<Lab[]>("/labs");
 export const planPoe = (body: PoeRequest) => post<PoeReport>("/poe/plan", body);
 export const gradeLab = (id: string, body: PoeRequest) =>
   post<LabResult>(`/labs/${id}/grade`, body);
+export const fetchWifi = () => get<WifiPage>("/wifi-edge");
+export const planWifi = (body: WifiRequest) => post<WifiReport>("/wifi-edge/plan", body);

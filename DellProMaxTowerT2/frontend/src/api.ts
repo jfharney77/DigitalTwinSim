@@ -1,8 +1,9 @@
 import { getLevel } from "./level";
 import type {
-  CatalogCategory,
   BudgetResponse,
+  CatalogCategory,
   EnergyResponse,
+  SpikesResponse,
   TowerAnatomy,
   UseCase,
 } from "./types";
@@ -60,5 +61,12 @@ export async function fetchTurbo(mode: string): Promise<TurboData> {
 export async function fetchEnergy(cpu: string, gpu: string): Promise<EnergyResponse> {
   const r = await apiFetch(`${url("/energy")}&cpu=${cpu}&gpu=${gpu}`);
   if (!r.ok) throw new Error(`energy ${r.status}`);
+  return r.json();
+}
+
+// Spikes and the trip curve (DCI-273). Separate from the power trace.
+export async function fetchSpikes(): Promise<SpikesResponse> {
+  const r = await apiFetch(url("/spikes"));
+  if (!r.ok) throw new Error(`spikes ${r.status}`);
   return r.json();
 }

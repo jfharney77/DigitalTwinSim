@@ -4,6 +4,8 @@ import type {
   RegionKind,
   SlotState,
 } from "../types";
+import { ROLE_WORDS, cardWords, tieRows, tieTargets } from "../addressCard";
+import type { SlotCard } from "../addressCard";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 
 // Data-driven chassis map: draws whatever regions the backend sends, so a
@@ -95,7 +97,12 @@ export function ChassisView({
   slotStates,
   sledTags,
   sledInHand,
+  cards,
 }: {
+  // DCI-306: each slot's four addresses, drawn in its profile; a seated
+  // sled's own addresses struck through on its cards. Omit and the map
+  // draws as before.
+  cards?: SlotCard[];
   anatomy: ChassisAnatomy;
   // What each sled is doing, sled 1 first; omit on pages with no trace.
   slotStates?: SlotState[];
@@ -156,7 +163,7 @@ export function ChassisView({
             slotStates.map((p, i) => `slot ${i + 1} ${SLED_TAG[p]}`).join(", ") +
             "."
           : ""
-      }`}
+      }${cards ? " Addresses: " + cards.map(cardWords).join(". ") + "." : ""}`}
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -306,6 +313,131 @@ export function ChassisView({
             });
         })()}
       </g>
+      {/* DCI-306: the addresses the slot keeps. The card sits in the slot's
+          profile and is never dimmed with the bay; a presented line is tied
+          to the module that sees it. */}
+      {cards && (
+        <g pointerEvents="none" className="address-cards">
+          {(() => {
+            const targets = tieTargets(anatomy.regions);
+            return cards.map((card) => {
+              const profile = anatomy.regions.find((r) => r.id === `profile-s${card.slot}`);
+              const mezz = anatomy.regions.find((r) => r.id === `mezz-s${card.slot}`);
+              const lane = lanes.find((l) => l.sled === card.slot);
+              if (!profile) return null;
+              const pLook = regionLook?.(profile.id);
+              const mLook = mezz ? regionLook?.(mezz.id) : undefined;
+              const lookStyle = (k?: { opacity: number; dx: number; dy: number }) =>
+                k ? { opacity: k.opacity, transform: `translate(${k.dx}px, ${k.dy}px)` } : undefined;
+              const rows = lane ? tieRows(lane, [...targets.vmac, ...targets.vwwpn]) : [];
+              return (
+                <g key={card.slot} className="address-card" data-slot={card.slot} data-look={card.held ? "held" : "presented"}>
+                  <g style={lookStyle(pLook)}>
+                    {card.lines.map((l, i) => {
+                      const y = ry(profile) + 4.6 + i * 1.35;
+                      const shown = l.look === "presented";
+                      return (
+                        <g key={l.text} className="address-line" data-look={l.look}>
+                          <rect
+                            x={rx(profile) + 0.55}
+                            y={y - 0.85}
+                            width={0.8}
+                            height={0.8}
+                            rx={0.15}
+                            fill={shown ? "var(--accent)" : "#0d1420"}
+                            stroke={shown ? "var(--accent)" : "#aab8cc"}
+                            strokeWidth={0.16}
+                          />
+                          <text
+                            x={rx(profile) + 1.7}
+                            y={y}
+                            fontSize={1.15}
+                            fill={shown ? "#f2f6fc" : "#aab8cc"}
+                            stroke="#0d1420"
+                            strokeWidth={0.35}
+                            strokeLinejoin="round"
+                            paintOrder="stroke"
+                          >
+                            {l.short}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </g>
+                  {mezz && card.ghost.length > 0 && (
+                    <g className="address-ghost" data-tag={card.ghostTag ?? ""} style={lookStyle(mLook)}>
+                      {card.ghost.map((l, i) => {
+                        const y = ry(mezz) + 4.7 + i * 1.3;
+                        return (
+                          <g key={l.text}>
+                            <text
+                              x={rx(mezz) + mezz.w / 2}
+                              y={y}
+                              textAnchor="middle"
+                              fontSize={1.05}
+                              fill="#f0b8b0"
+                              stroke="#0d1420"
+                              strokeWidth={0.35}
+                              strokeLinejoin="round"
+                              paintOrder="stroke"
+                            >
+                              {l.short}
+                            </text>
+                            <line
+                              x1={rx(mezz) + 0.4}
+                              x2={rx(mezz) + mezz.w - 0.4}
+                              y1={y - 0.36}
+                              y2={y - 0.36}
+                              stroke={ERROR}
+                              strokeWidth={0.12}
+                            />
+                          </g>
+                        );
+                      })}
+                    </g>
+                  )}
+                  {mezz &&
+                    rows.map((rowY, port) => {
+                      const ends = (["vmac", "vwwpn"] as const).flatMap((role) => {
+                        const line = card.lines.find((l) => l.role === role && l.port === port + 1);
+                        const target = targets[role][port];
+                        return line && target && line.look === "presented" ? [{ line, target }] : [];
+                      });
+                      if (ends.length === 0) return null;
+                      const far = Math.max(...ends.map((e) => rx(e.target) + e.target.w / 2));
+                      return (
+                        <g key={port} className="address-tie" style={lookStyle(mLook)}>
+                          <line
+                            x1={rx(mezz) + mezz.w}
+                            x2={far}
+                            y1={rowY + MARGIN}
+                            y2={rowY + MARGIN}
+                            stroke="var(--accent)"
+                            strokeWidth={0.16}
+                            opacity={0.8}
+                          />
+                          {ends.map((e) => (
+                            <circle
+                              key={e.line.text}
+                              cx={rx(e.target) + e.target.w / 2}
+                              cy={rowY + MARGIN}
+                              r={0.5}
+                              fill="var(--accent)"
+                              stroke="#0d1420"
+                              strokeWidth={0.14}
+                            >
+                              <title>{`${e.line.short} (${ROLE_WORDS[e.line.role]} port ${e.line.port}) seen on ${e.target.id}`}</title>
+                            </circle>
+                          ))}
+                        </g>
+                      );
+                    })}
+                </g>
+              );
+            });
+          })()}
+        </g>
+      )}
       {/* Each sled's own state, written in its own lane. */}
       {slotStates && (
         <g pointerEvents="none" className="sled-tags">

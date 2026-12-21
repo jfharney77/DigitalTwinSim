@@ -3,6 +3,8 @@ import type {
   CatalogCategory,
   ClusterAnatomy,
   ExpandResponse,
+  HealResponse,
+  MovePlanResponse,
   ScenarioInfo,
   UseCase,
 } from "./types";
@@ -54,5 +56,23 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The heal line on every step of a trace: how full each pool may be and
+// still re-protect a lost node. Its own route; the trace carries none of it.
+export async function fetchHeal(scenario?: string | null): Promise<HealResponse> {
+  const extra = scenario ? `&scenario=${encodeURIComponent(scenario)}` : "";
+  const r = await apiFetch(`${url("/heal")}${extra}`);
+  if (!r.ok) throw new Error(`heal ${r.status}`);
+  return r.json();
+}
+
+// The move planner. The hosted build holds a snapshot for each start hour
+// and target the page offers (frontend/static.json), so the page offers no
+// others.
+export async function fetchMovePlan(start: number, target: number): Promise<MovePlanResponse> {
+  const r = await apiFetch(`${url("/move-plan")}&start=${start}&target=${target}`);
+  if (!r.ok) throw new Error(`move-plan ${r.status}`);
   return r.json();
 }

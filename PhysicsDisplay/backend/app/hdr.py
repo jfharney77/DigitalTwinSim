@@ -3,7 +3,7 @@ screen that is bright. Pure data built from the engine at import."""
 
 from __future__ import annotations
 
-from .engine import CLASS_KEYS, class_value, hdr_window
+from .engine import CLASS_KEYS, NO_HDR_CLASSES, class_value, hdr_window
 from .leveling import L
 from .models import HdrWindow, HdrWindowClass, HdrWindowPoint
 
@@ -54,6 +54,6 @@ HDR_WINDOW = HdrWindow(
             dimming_on=_curve(model, True),
             dimming_off=_curve(model, False) if model == "miniled-32" else None,
         )
-        for model in CLASS_KEYS
+        for model in CLASS_KEYS if model not in NO_HDR_CLASSES
     ],
 )

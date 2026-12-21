@@ -219,6 +219,54 @@ def build_tour(anatomy: PathAnatomy) -> Tour:
             duration_ms=30_000,
         ),
         TourStep(
+            id="the-breakers-race",
+            title="The breaker's race",
+            script=L(
+                novice=(
+                    "What does that breaker have to beat? The bar has "
+                    "capacitors on it, parts that store electricity to "
+                    "keep the voltage steady. If the bar is shorted, they "
+                    "empty into the short. The current does not jump. It "
+                    "climbs like a ramp, and the ramp's steepness is the "
+                    "voltage divided by a property of the wiring called "
+                    "inductance. An electronic breaker cuts in a few "
+                    "millionths of a second after the current passes its "
+                    "limit, part-way up the ramp. So it is racing the "
+                    "ramp, not the size of the capacitors. A breaker with "
+                    "moving contacts is thousands of times slower, and by "
+                    "then the capacitors have emptied. The DC fault page "
+                    "works this through. Every number there is this "
+                    "model's estimate, because NVIDIA has published none."
+                ),
+                standard=(
+                    "What the breaker is racing. A short on this bus is "
+                    "fed first by the bus capacitors, and the current "
+                    "rises at the bus voltage divided by the loop's "
+                    "inductance. A solid-state breaker that trips at a "
+                    "threshold and opens a few microseconds later "
+                    "interrupts the threshold plus that slope times its "
+                    "delay. The size of the capacitor bank is not in "
+                    "that sum. A breaker that takes milliseconds opens "
+                    "after the capacitors have emptied into the fault. "
+                    "The race is against V over L, not against the "
+                    "capacitor. The DC fault page puts numbers on it, "
+                    "all of them this twin's estimates: NVIDIA publishes "
+                    "no circuit values for Kyber."
+                ),
+                expert=(
+                    "Fault di/dt = V/L. SSCB: I_open ≈ I_trip + (V/L)τ, "
+                    "no C in it. Millisecond devices pass ½CV². The race "
+                    "is against V/L. Numbers on the fault page are the "
+                    "twin's estimates."
+                ),
+            ),
+            camera=frame("protection", "busway", pad=3.0),
+            region_ids=["protection", "busway"],
+            layer_reveal=_OUTSIDE,
+            trace_cursor=3,
+            duration_ms=26_000,
+        ),
+        TourStep(
             id="storage-on-the-bus",
             title="Storage joins the bus with nothing in between",
             script=L(

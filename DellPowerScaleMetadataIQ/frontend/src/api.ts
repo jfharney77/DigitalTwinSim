@@ -1,5 +1,7 @@
 import { getLevel } from "./level";
 import type {
+  CadenceInputs,
+  CadencePlan,
   Counterfactual,
   CatalogCategory,
   IndexAnatomy,
@@ -84,5 +86,19 @@ export async function fetchSizing(inputs?: SizingInputs): Promise<SizingPlan> {
       })
     : await apiFetch(url("/sizing"));
   if (!r.ok) throw new Error(`sizing ${r.status}`);
+  return r.json();
+}
+
+// The export-cadence planner (DCI-328), on the same pattern: defaults by GET,
+// a moved slider by POST, answered by cadence.py in either place.
+export async function fetchCadence(inputs?: CadenceInputs): Promise<CadencePlan> {
+  const r = inputs
+    ? await apiFetch(url("/cadence"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(inputs),
+      })
+    : await apiFetch(url("/cadence"));
+  if (!r.ok) throw new Error(`cadence ${r.status}`);
   return r.json();
 }

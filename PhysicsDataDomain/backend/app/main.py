@@ -112,3 +112,50 @@ def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabRe
     if lab_id not in LABS_BY_ID:
         raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
     return leveled(grade_scenario(lab_id, scenario), level)
+
+
+# --- The cleaner's schedule and Retention Lock (DCI-294) -----------------------
+# A second trace beside /api/simulate: the same engine with space coming back
+# only on a clean day and deletes a lock can refuse. /api/simulate is untouched.
+from .cleaning import (  # noqa: E402
+    CleanPolicy,
+    CleanResponse,
+    CleanScenario,
+    clean_summary,
+    validate_cleaning,
+)
+from .cleaning_presets import CLEANING_GUIDE, CleaningGuide  # noqa: E402
+from .engine import resolve_capacity, simulate_cleaning  # noqa: E402
+
+
+@app.get("/api/cleaning", response_model=CleaningGuide)
+def get_cleaning(level: int = Level) -> CleaningGuide:
+    """The two guided cleaning scenarios, the default and weekly policies,
+    the sources and the assumptions."""
+    return leveled(CLEANING_GUIDE, level)
+
+
+def run_cleaning(body: CleanScenario) -> CleanResponse:
+    policy = body.cleaning
+    scenario = Scenario(**body.model_dump(exclude={"cleaning"}))
+    trace, log, summary, ledger = simulate_cleaning(scenario, policy)
+    # The same estate on the default policy: the line the buckets are read
+    # against, and the closed forms' two inputs.
+    base_trace, _l, _s, baseline = simulate_cleaning(scenario, CleanPolicy())
+    usable, _ceiling, _tier = resolve_capacity(scenario)
+    return CleanResponse(
+        validations=validate(scenario) + validate_cleaning(scenario, policy),
+        trace=trace,
+        log=log,
+        summary=summary,
+        ledger=ledger,
+        cleaning=clean_summary(
+            trace, ledger, base_trace, baseline, policy,
+            scenario.schedule.retention_days, usable,
+        ),
+    )
+
+
+@app.post("/api/cleaning/simulate", response_model=CleanResponse)
+def post_cleaning_simulate(body: CleanScenario) -> CleanResponse:
+    return run_cleaning(body)

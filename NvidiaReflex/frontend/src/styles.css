@@ -875,3 +875,26 @@ select:hover {
 .ceiling-scroll {
   overflow-x: auto;
 }
+
+/* The monitor and mouse what-if under the map (DCI-339, DCI-347). */
+.monitor-panel {
+  margin-top: 14px;
+}
+.monitor-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+  margin: 8px 0;
+}
+.monitor-pair .stat span:last-child {
+  font-size: 20px;
+  font-weight: 600;
+}
+.monitor-row-chosen td {
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .monitor-pair {
+    grid-template-columns: 1fr;
+  }
+}

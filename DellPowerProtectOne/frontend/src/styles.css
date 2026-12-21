@@ -753,3 +753,97 @@ select:hover {
   border-color: var(--dell-blue);
   color: var(--dell-on-blue);
 }
+
+/* DCI-371: the seam stitches' legend and key. On a narrow screen the map
+   keeps the knots and marks and drops the lines. */
+.app.dell .seam-legend {
+  margin-top: 8px;
+}
+.app.dell .seam-key {
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
+.app.dell .seam-key li {
+  margin-bottom: 4px;
+}
+@media (max-width: 420px) {
+  .seam-line {
+    display: none;
+  }
+}
+
+/* DCI-373: the week panel under the first full and the steady state. */
+.wk-panel {
+  margin-top: 16px;
+}
+.wk-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.wk-lead,
+.wk-reading {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.wk-panel .mini {
+  font-size: 11px;
+}
+.wk-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.app.dell .wk-pick button[aria-pressed="true"] {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+  font-weight: 700;
+}
+.wk-bars {
+  display: block;
+  width: 100%;
+  max-width: 860px;
+  height: auto;
+  margin: 8px 0;
+}
+.wk-bars text {
+  fill: var(--dell-text);
+  font-size: 11px;
+}
+.wk-bars .wk-tick {
+  fill: var(--dell-muted);
+}
+.wk-span {
+  fill: none;
+  stroke: var(--dell-text);
+  stroke-width: 1.2;
+}
+.wk-work {
+  fill: var(--dell-muted);
+  stroke: none;
+}
+.wk-job {
+  stroke: var(--dell-text);
+  stroke-width: 3;
+}
+.wk-over .wk-span {
+  stroke-dasharray: 5 3;
+}
+.wk-floor {
+  stroke: var(--dell-blue);
+  stroke-width: 2;
+}
+.wk-window {
+  stroke: var(--dell-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.app.dell .wk-panel a {
+  display: block;
+  font-size: 11px;
+  color: var(--dell-blue);
+}
+.wk-table {
+  margin-top: 6px;
+}

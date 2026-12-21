@@ -256,3 +256,55 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// GET /api/ledger: the click's ledger with a monitor and a mouse chosen
+// (DCI-339, DCI-347). The trace at /api/click is not changed by either.
+export interface MonitorRow {
+  id: string;
+  label: string;
+  basis: string;
+  note: string;
+  refreshHz: number;
+  vTotal: number;
+  lineTimeUs: number;
+  scanoutMs: number;
+  endToEndMs: number;
+  cfEndToEndMs: number;
+  changeMs: number;
+}
+
+export interface LedgerStage {
+  stage: string;
+  ms: number;
+  cfMs: number;
+  startMs: number;
+  endMs: number;
+  cfStartMs: number;
+  cfEndMs: number;
+  changed: boolean;
+}
+
+export interface LedgerResponse {
+  monitor: MonitorRow;
+  monitors: MonitorRow[];
+  mouseRateHz: number;
+  defaultMouseRateHz: number;
+  pollWaitMs: number;
+  worstPollWaitMs: number;
+  peripheralMs: number;
+  stages: LedgerStage[];
+  endToEndMs: number;
+  cfEndToEndMs: number;
+  savedMs: number;
+  stageSumMs: number;
+  changeMs: number;
+  traceEndToEndMs: number;
+  traceCfEndToEndMs: number;
+  monitorSpreadMs: number;
+  mouseSavedMs: number;
+  aimAgeMsWithFrameWarp: number;
+  summary: string;
+  scanNote: string;
+  mouseNote: string;
+  modelNote: string;
+}

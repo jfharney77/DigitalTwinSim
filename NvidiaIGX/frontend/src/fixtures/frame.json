@@ -1,0 +1,277 @@
+{
+ "frameLedger": [
+  {
+   "id": "capture",
+   "label": "Sensor exposure and readout",
+   "ms": 8,
+   "phase": "capture"
+  },
+  {
+   "id": "ingest",
+   "label": "Sensor Bridge, Ethernet, RDMA into memory",
+   "ms": 3,
+   "phase": "ingest"
+  },
+  {
+   "id": "preprocess",
+   "label": "Format conversion and resize on the GPU",
+   "ms": 3,
+   "phase": "preprocess"
+  },
+  {
+   "id": "infer",
+   "label": "Model inference",
+   "ms": 14,
+   "phase": "infer"
+  },
+  {
+   "id": "render",
+   "label": "Overlay composited by Holoviz",
+   "ms": 4,
+   "phase": "render"
+  },
+  {
+   "id": "display",
+   "label": "Scan-out and panel response",
+   "ms": 14,
+   "phase": "display"
+  }
+ ],
+ "stopLedger": [
+  {
+   "id": "window",
+   "label": "Heartbeat window runs out",
+   "ms": 30,
+   "phase": "detect"
+  },
+  {
+   "id": "decide",
+   "label": "Safety island decides to stop",
+   "ms": 1,
+   "phase": "stop"
+  },
+  {
+   "id": "output",
+   "label": "Safety MCU drives the safe-stop output",
+   "ms": 1,
+   "phase": "stop"
+  },
+  {
+   "id": "actuate",
+   "label": "Drive removes torque",
+   "ms": 10,
+   "phase": "safe"
+  }
+ ],
+ "trace": [
+  {
+   "step": 0,
+   "phase": "idle",
+   "label": "Running, safety chain armed",
+   "activeRegions": [
+    "ccplex",
+    "bmc",
+    "fsi",
+    "smcu",
+    "power"
+   ],
+   "hungRegions": [],
+   "stageMs": 0,
+   "glassToGlassMs": 0,
+   "stopLatencyMs": 0,
+   "elapsedMs": 0
+  },
+  {
+   "step": 1,
+   "phase": "capture",
+   "label": "The sensor exposes and reads out a frame",
+   "activeRegions": [
+    "camera",
+    "fsi",
+    "smcu",
+    "power"
+   ],
+   "hungRegions": [],
+   "stageMs": 8,
+   "glassToGlassMs": 8,
+   "stopLatencyMs": 0,
+   "elapsedMs": 8
+  },
+  {
+   "step": 2,
+   "phase": "ingest",
+   "label": "The frame crosses Ethernet into GPU-readable memory",
+   "activeRegions": [
+    "sensor-bridge",
+    "connectx",
+    "memory",
+    "fsi",
+    "smcu",
+    "power"
+   ],
+   "hungRegions": [],
+   "stageMs": 3,
+   "glassToGlassMs": 11,
+   "stopLatencyMs": 0,
+   "elapsedMs": 11
+  },
+  {
+   "step": 3,
+   "phase": "preprocess",
+   "label": "Holoscan operators prepare the frame",
+   "activeRegions": [
+    "ccplex",
+    "gpu",
+    "memory",
+    "fsi",
+    "smcu",
+    "power"
+   ],
+   "hungRegions": [],
+   "stageMs": 3,
+   "glassToGlassMs": 14,
+   "stopLatencyMs": 0,
+   "elapsedMs": 14
+  },
+  {
+   "step": 4,
+   "phase": "infer",
+   "label": "The model runs on the frame",
+   "activeRegions": [
+    "ccplex",
+    "gpu",
+    "memory",
+    "fsi",
+    "smcu",
+    "power"
+   ],
+   "hungRegions": [],
+   "stageMs": 14,
+   "glassToGlassMs": 28,
+   "stopLatencyMs": 0,
+   "elapsedMs": 28
+  },
+  {
+   "step": 5,
+   "phase": "render",
+   "label": "The overlay is drawn over the frame",
+   "activeRegions": [
+    "ccplex",
+    "dgpu",
+    "fsi",
+    "smcu",
+    "power"
+   ],
+   "hungRegions": [],
+   "stageMs": 4,
+   "glassToGlassMs": 32,
+   "stopLatencyMs": 0,
+   "elapsedMs": 32
+  },
+  {
+   "step": 6,
+   "phase": "display",
+   "label": "The frame reaches the display: glass to glass",
+   "activeRegions": [
+    "dgpu",
+    "display",
+    "fsi",
+    "smcu",
+    "power"
+   ],
+   "hungRegions": [],
+   "stageMs": 14,
+   "glassToGlassMs": 46,
+   "stopLatencyMs": 0,
+   "elapsedMs": 46
+  },
+  {
+   "step": 7,
+   "phase": "hang",
+   "label": "The next frame stalls: the AI stack stops answering",
+   "activeRegions": [
+    "camera",
+    "sensor-bridge",
+    "connectx",
+    "display",
+    "fsi",
+    "smcu",
+    "power"
+   ],
+   "hungRegions": [
+    "ccplex",
+    "gpu",
+    "memory",
+    "dgpu"
+   ],
+   "stageMs": 14,
+   "glassToGlassMs": 14,
+   "stopLatencyMs": 0,
+   "elapsedMs": 60
+  },
+  {
+   "step": 8,
+   "phase": "detect",
+   "label": "The heartbeat window runs out",
+   "activeRegions": [
+    "fsi",
+    "smcu",
+    "power"
+   ],
+   "hungRegions": [
+    "ccplex",
+    "gpu",
+    "memory",
+    "dgpu"
+   ],
+   "stageMs": 30,
+   "glassToGlassMs": 14,
+   "stopLatencyMs": 30,
+   "elapsedMs": 90
+  },
+  {
+   "step": 9,
+   "phase": "stop",
+   "label": "Safe stop asserted with the AI stack hung",
+   "activeRegions": [
+    "fsi",
+    "smcu",
+    "safe-stop",
+    "power"
+   ],
+   "hungRegions": [
+    "ccplex",
+    "gpu",
+    "memory",
+    "dgpu"
+   ],
+   "stageMs": 2,
+   "glassToGlassMs": 14,
+   "stopLatencyMs": 32,
+   "elapsedMs": 92
+  },
+  {
+   "step": 10,
+   "phase": "safe",
+   "label": "Torque removed",
+   "activeRegions": [
+    "fsi",
+    "smcu",
+    "safe-stop",
+    "machine",
+    "bmc",
+    "power"
+   ],
+   "hungRegions": [
+    "ccplex",
+    "gpu",
+    "memory",
+    "dgpu"
+   ],
+   "stageMs": 10,
+   "glassToGlassMs": 14,
+   "stopLatencyMs": 42,
+   "elapsedMs": 102
+  }
+ ]
+}

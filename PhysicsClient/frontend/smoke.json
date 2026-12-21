@@ -81,7 +81,7 @@
       ],
       "text": [
         "Pro Max 14: the adapter is the limit",
-        "Pro Max 14 \u00b7 100 W adapter"
+        "Pro Max 14 · 100 W adapter"
       ]
     },
     {
@@ -125,14 +125,17 @@
         ".intro-terms",
         "g.supply [data-supply='source'][data-id='battery']",
         ".engine-watts[data-engine='npu']",
-        ".boost-bar .boost-track"
+        ".boost-bar .boost-track",
+        ".leg-table svg.leg-bar .leg-bar-speed",
+        ".leg-table tbody[data-engine='cpu']"
       ],
       "text": [
         "Same model, three engines",
         "The bar on the CPU zone",
         "Results by engine",
         "tok/J (system watts)",
-        "which is loudest"
+        "which is loudest",
+        "Hatched: energy per token spent outside the engine"
       ]
     },
     {
@@ -261,7 +264,7 @@
       ],
       "text": [
         "The adapter in the box",
-        "Pro Max 18 \u00b7 165 W adapter"
+        "Pro Max 18 · 165 W adapter"
       ],
       "play": {
         "click": "button:text-is('Explain mode')",
@@ -289,6 +292,75 @@
       }
     },
     {
+      "hash": "#scenario=fold-it-back",
+      "name": "scenario-fold-it-back",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".device-panel[data-device='dell-16-plus-2in1']",
+        ".posture-chips button",
+        ".posture-live",
+        ".device-table",
+        ".rule-warning"
+      ],
+      "text": [
+        "Fold it back: the hinge sets the watts",
+        "Dell 16 Plus 2-in-1 (DB06250)",
+        "Share of desk budget",
+        "Above Intel's 8 W",
+        "Every share is this model's estimate"
+      ],
+      "play": {
+        "click": ".posture-chips button:text-is('Tablet, held')",
+        "watch": ".posture-live",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=same-watts-wider-chip",
+      "name": "scenario-same-watts-wider-chip",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".device-panel[data-device='pro-max-14-premium']",
+        ".clock-live",
+        ".lead-live",
+        ".compare-panel"
+      ],
+      "text": [
+        "Same watts, wider chip",
+        "Dell Pro Max 14 Premium (MA14250)",
+        "17% faster",
+        "Dell publishes no GPU power for",
+        "render rate now"
+      ]
+    },
+    {
+      "hash": "#scenario=charger-in-the-drawer",
+      "name": "scenario-charger-in-the-drawer",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".device-panel[data-device='pro-14-essential']",
+        "svg.window-bar .window-band",
+        "svg.window-bar .window-taken",
+        ".charger-chips button",
+        ".device-facts"
+      ],
+      "text": [
+        "The charger in the drawer",
+        "Dell Pro 14 Essential (PV14250)",
+        "Laptop takes",
+        "1 h 48 min",
+        "is not published"
+      ],
+      "play": {
+        "click": ".charger-chips button:text-is('100 W')",
+        "watch": ".window-note",
+        "times": 1
+      }
+    },
+    {
       "hash": "#run=1.hVHBat0wEPyXOSvg5zaB6urStNBAaAo-lB7W9tpPRF4JafVCMO_fi9zkNYVCj6PRzszubBiDzG6B3TCQKqfnz0xej_ejwh6axrw-90fYD43BeKS0cOph2_cVxnLvDz3s9bXBHNL6iUYNCRaeooYIgyWW70vsYQ91QGKBnclnNpDTyl0oUq0MYgpTqbYg71ieKDEMYi4dRRqdPvd7osYg0Xo7wL5rDfKRva_pI_n1G-c6LkGvspLyBIMiE6fsJv6bOBvkRycdxbuwc7mkmUauxFQSqQvyAHtoqx_LyaUgK9ekG2gdHIt2sG1rEOQrxctKkdP8ojiQJxn3ENGXZeHpi8BqKmyQQlg_DgQrxXuDrJS02y_7evizAZ9YNMP-2EBjDVRjsl49hfToA1Vh0gfYm8Zg3T1_q53Ilwu4fLbbXtal1-UtcDJzYhn5TzcvdHM-__y3yhuN_yn8Ag&t=70",
       "name": "shared-run",
       "svg": true,
@@ -300,13 +372,68 @@
       "text": [
         "Download CSV",
         "Copy link to this moment",
-        "t+70s \u00b7 budget-limited \u00b7 235 W \u00b7 100%"
+        "t+70s · budget-limited · 235 W · 100%"
       ],
       "play": {
         "click": ".run-share",
         "watch": ".run-tools",
         "times": 1
       }
+    },
+    {
+      "hash": "#scenario=an-hour-to-eighty",
+      "name": "scenario-an-hour-to-eighty",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".device-panel[data-device='charge-curve']",
+        "[data-block='charge-curve'] .charge-live",
+        ".device-facts"
+      ],
+      "text": [
+        "An hour to eighty percent",
+        "Charging in pack-relative rates",
+        "is 0.80 C",
+        "36.3 min",
+        "quoted from the DellAlienware twin"
+      ]
+    },
+    {
+      "hash": "#scenario=the-bricks-own-heat",
+      "name": "scenario-the-bricks-own-heat",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".device-panel[data-device='gan-100w-adapter']",
+        "svg.adapter-bar .adapter-out",
+        "svg.adapter-temp .adapter-warm",
+        "[data-block='adapter'] .adapter-live"
+      ],
+      "text": [
+        "The brick's own heat",
+        "Dell 100W USB-C GaN Ultra Slim Adapter (492-BDNJ)",
+        "lost in the adapter",
+        "Lying on a desk",
+        "not a safety rating"
+      ]
+    },
+    {
+      "hash": "#scenario=small-supply-holds-the-turbo",
+      "name": "scenario-small-supply-holds-the-turbo",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".device-panel[data-device='pro-precision-7-t1']",
+        "[data-block='allowance'] .supply-live",
+        ".device-facts"
+      ],
+      "text": [
+        "The small supply and the turbo",
+        "Dell Pro Precision 7 T1 (PW7T1260)",
+        "125 W: 57 W of turbo held",
+        "25 W: under base power, not a build",
+        "on a 360 W supply"
+      ]
     }
   ]
 }

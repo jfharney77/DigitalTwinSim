@@ -8,6 +8,8 @@ Changing a value here changes behavior without touching engine code.
 
 from __future__ import annotations
 
+from twinkit import eightyplus
+
 from .models import Constant
 
 CONSTANTS: dict[str, Constant] = {
@@ -240,13 +242,17 @@ CONSTANTS: dict[str, Constant] = {
 # specifications). The 20/50/100% points are the 80 PLUS Platinum 230 V
 # thresholds; the two light-load points are estimates. Linear
 # interpolation, flat beyond the ends.
-PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = [
-    (0.0, 0.85),
-    (0.10, 0.88),
-    (0.20, 0.90),
-    (0.50, 0.94),
-    (1.00, 0.91),
-]
+# The 20/50/100% points are read from twinkit's 80 PLUS table (DCI-275), row
+# Platinum, 230 V internal redundant; the list is the same five points as
+# before. The 10% estimate equals the 88% the programme prints as
+# "suggested" (not required) for that row.
+PSU_SUPPLY = eightyplus.SupplyCurve(
+    grade="platinum", input="230v-redundant",
+    light_load=((0.0, 0.85), (0.10, 0.88)),
+    light_load_source="estimate: Platinum certifies nothing below 20 % load",
+    light_load_estimated=True,
+)
+PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = eightyplus.points(PSU_SUPPLY)
 
 PSU_CURVE_SOURCE = (
     "estimate — Platinum-class approximation (Dell lists the MX7000 PSU "

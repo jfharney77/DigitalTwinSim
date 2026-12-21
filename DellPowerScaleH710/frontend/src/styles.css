@@ -780,3 +780,91 @@ select:hover {
 .app.dell .bet-out td {
   white-space: nowrap;
 }
+
+/* ---- The sixty disks: fan tones (DCI-323) -------------------------------- */
+.app.dell .disks-stage .sweep {
+  margin-top: 0;
+}
+.fan-band {
+  fill: var(--dell-text);
+  fill-opacity: 0.1;
+  stroke: none;
+}
+.bet-line.fan-read {
+  stroke: var(--dell-text);
+  stroke-dasharray: 6 5;
+  stroke-width: 1.5;
+}
+.bet-trace.fan-run {
+  stroke: var(--dell-blue);
+  stroke-width: 2.5;
+}
+.app.dell .fan-inputs {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.app.dell .fan-inputs summary {
+  cursor: pointer;
+  min-height: 36px;
+}
+.app.dell .bet-out td.fan-basis {
+  white-space: normal;
+  min-width: 260px;
+  overflow-wrap: anywhere;
+}
+
+/* ---- The sixty disks: drive health (DCI-268) ----------------------------- */
+.app.dell .drive-health h3 {
+  margin-top: 28px;
+}
+.app.dell .drive-health h3:first-child {
+  margin-top: 0;
+}
+.health-cell rect {
+  fill: none;
+  stroke: var(--dell-muted);
+  stroke-width: 1;
+}
+.app.dell .health-cell text {
+  font-weight: 700;
+  font-size: 15px;
+}
+.health-cell.health-F rect {
+  fill: var(--dell-text);
+  fill-opacity: 0.12;
+  stroke: var(--dell-text);
+}
+.health-cell.health-G rect {
+  fill: var(--dell-blue);
+  stroke: var(--dell-blue);
+}
+.app.dell .health-cell.health-G text {
+  fill: var(--dell-on-blue);
+}
+.health-cell.health-S rect {
+  stroke: var(--dell-blue);
+  stroke-width: 3;
+}
+.health-cell.health-R rect {
+  stroke: var(--dell-text);
+  stroke-dasharray: 4 3;
+}
+.app.dell .health-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  font-size: 14px;
+  color: var(--dell-text);
+}
+.app.dell .health-day label {
+  min-width: 56px;
+  font-weight: 500;
+}
+.app.dell .health-day input[type="range"] {
+  flex: 1 1 220px;
+  min-height: 36px;
+  accent-color: var(--dell-blue);
+}

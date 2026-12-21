@@ -6,6 +6,7 @@ import type {
   SwitchAnatomy,
   LightpathResponse,
   ResiliencyResponse,
+  RingLockResponse,
   Scenario,
   UseCase,
 } from "./types";
@@ -81,5 +82,11 @@ export async function fetchCounterfactual(): Promise<Counterfactual> {
 export async function fetchResiliency(): Promise<ResiliencyResponse> {
   const r = await apiFetch(url("/resiliency"));
   if (!r.ok) throw new Error(`resiliency ${r.status}`);
+  return r.json();
+}
+
+export async function fetchRingLock(): Promise<RingLockResponse> {
+  const r = await apiFetch(url("/ring-lock"));
+  if (!r.ok) throw new Error(`ring-lock ${r.status}`);
   return r.json();
 }

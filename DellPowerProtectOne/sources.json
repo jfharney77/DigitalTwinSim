@@ -105,5 +105,37 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-manager-dynamic-nas-protection-1",
+  "label": "Dell white paper H18883, PowerProtect Data Manager: Dynamic NAS Protection (Data Manager, not PowerProtect One)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "default slice size 200 GB or 1 million files, tolerance 30%; each slice serviced by one stream",
+   "eight streams per NAS asset by default, 1 to 256 allowed; 24 concurrent streams per Protection Engine",
+   "forever incremental backup and no periodic full"
+  ],
+  "citedIn": [
+   "README.md",
+   "spec_week.md",
+   "backend/app/week.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerprotect-data-manager-virtual-machine-backup-and-recovery-1",
+  "label": "Dell white paper, PowerProtect Data Manager: virtual machine backup and recovery (Data Manager, not PowerProtect One)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "a backup after the first reads only changed blocks and overlays them on the last copy to make a new full"
+  ],
+  "citedIn": [
+   "README.md",
+   "spec_week.md",
+   "backend/app/week.py"
+  ]
  }
 ]

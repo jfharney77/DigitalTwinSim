@@ -235,6 +235,48 @@ export interface DropsResponse {
   illustration: string;
 }
 
+// --- how far away the desktop can be (backend/app/latency_panel.py) ---------
+
+export interface LatencyBudget {
+  id: string;
+  ms: number;
+  jitterMs: number;
+  label: string;
+  basis: string;
+  url: string | null;
+}
+
+export interface LatencyResponse {
+  parts: { id: string; label: string; ms: number; why: string }[];
+  frameRates: number[];
+  defaultFps: number;
+  fibreMsPerKm: number;
+  routeFactor: number;
+  jitterMs: number;
+  traceRttMs: number;
+  defaultDistanceKm: number;
+  budgets: LatencyBudget[];
+  reach: { budget: string; fps: number; fixedMs: number; networkMs: number; fibreKm: number; reachKm: number }[];
+  frameRateCostKm: number;
+  vendorFrameRates: { vendor: string; fps: number | null; says: string; url: string | null }[];
+  microsoftNetworkRttMs: number;
+  microsoftReachKm: number;
+  microsoftUrl: string;
+  worked: {
+    distanceKm: number;
+    slowFps: number;
+    fastFps: number;
+    rttSlowMs: number;
+    rttFastMs: number;
+    savedMs: number;
+    sameAsKm: number;
+    answer: string;
+  };
+  finding: string;
+  defaultsNote: string;
+  caveat: string;
+}
+
 // --- the fanless box (backend/app/thermal.py) -------------------------------
 
 export type Mount = "flat" | "vertical" | "behind-monitor";

@@ -208,8 +208,10 @@ PINNED_SHA256 = {
         "09b27c3786943c28664dc64b55d403835725b9b9cd2483740651273ecf9b4d1f",
     # DCI-088 / 093 / 113 added these three guided scenarios; their traces
     # carry the opt-in fields too, which the digest pins with the rest.
+    # Re-pinned 2026-12-18 (DCI-380): meanAmps60S / rmsAmps60S became
+    # meanAmps60s / rmsAmps60s, the keys the frontend reads. Values unchanged.
     "guided:pulsing-gpus":
-        "90cfa6f79d0457375f6996c557250db4a50d36bdc3f3f5d04d8a24d92f0d061b",
+        "8d7a68f5dc0bc6fefb1fb7bff79f422d2084054943cf66add297b1f52e1d6434",
     "guided:the-neutral-that-should-be-zero":
         "c31cc1cd0c807ed52e56e192ab95343b248b735f609a3ed6e50aaf42c73c6a29",
     "guided:will-it-last-until-the-generator":
@@ -228,6 +230,17 @@ PINNED_SHA256 = {
     # same trace and the same digest as preset:lopsided below.
     "guided:plan-the-moves":
         "051c0b91a066731b46067ddfeccb68f9638b08c1ca60b823712570b4129f26dc",
+    # DCI-389: new scenarios, pinned as first built.
+    "guided:short-in-a-cord":
+        "045758ed37bb78ef257450787b1b6750ab82040473b080c11ead407cd8e58bc4",
+    # DCI-389: new scenarios, pinned as first built.
+    "guided:selective-feed":
+        "b9dcca0118b3d49526f26181d82b14c61b5dbd1aa7e5447f715e3a8bc3c13773",
+    # DCI-300: new scenarios, pinned as first built.
+    "guided:the-restore-not-the-outage":
+        "b3f8b5b1de2ec0906f51d6f38d2d3b4a66725300c63ba92735b4acb8c80157e2",
+    "guided:staggered-restore":
+        "293013429efb8d2e02728b46ed7bba5762ffd1f7fbed98cfb2956b567f8f2640",
     "guided:self-test-truth":
         "f4da50609efc5aa1aef437f5484a9e6d9d73297abdd1420ef514d84bd00d78f3",
     "labref:honest-front-panel":

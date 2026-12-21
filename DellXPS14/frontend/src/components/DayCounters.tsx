@@ -1,4 +1,5 @@
 import type { Cluster, DayPhase, DayState, MachineId, MachineInfo } from "../types";
+import { TYPICAL_TAU_MIN, fmtRuntime, typicalHours } from "../estimate";
 
 const PHASE_LABEL: Record<DayPhase, string> = {
   lid: "lid opening",
@@ -35,6 +36,7 @@ function fmtClock(s: number): string {
 
 export function DayCounters({
   state,
+  trace,
   stepIndex,
   stepCount,
   batteryWhFull,
@@ -44,6 +46,8 @@ export function DayCounters({
   onMachine,
 }: {
   state: DayState | null;
+  // The whole day, for the averaged estimate (DCI-375).
+  trace: DayState[];
   stepIndex: number;
   stepCount: number;
   batteryWhFull: number;
@@ -55,6 +59,7 @@ export function DayCounters({
   const p = info?.pCores ?? 4;
   const e = info?.eCores ?? 8;
   const lp = info?.lpCores ?? 4;
+  const typical = typicalHours(trace, TYPICAL_TAU_MIN)[stepIndex] ?? null;
   return (
     <div className="an-panel">
       <h2>Telemetry</h2>
@@ -119,11 +124,23 @@ export function DayCounters({
         </span>
       </div>
       <div className="stat">
-        <span>hours left at this draw</span>
-        <span className="hero">
-          {state && state.systemWatts > 0 ? `${state.hoursRemaining.toFixed(1)} h` : "—"}
+        <span>time left at this load</span>
+        <span className="hero runtime-now">
+          {state && state.systemWatts > 0 ? fmtRuntime(state.hoursRemaining) : "—"}
         </span>
       </div>
+      <div className="stat">
+        <span>typical (last {TYPICAL_TAU_MIN} min)</span>
+        <span className="runtime-typical">
+          {state && state.systemWatts > 0 ? fmtRuntime(typical) : "—"}
+        </span>
+      </div>
+      {state && state.systemWatts > 0 && (
+        <div className="mini runtime-sum runtime-rule">
+          At this load is for the next task. Typical is for the rest of the day. Both are
+          estimates.
+        </div>
+      )}
       {state && state.systemWatts === 0 && (
         <div className="mini runtime-sum">The pack is empty and nothing is drawn.</div>
       )}
@@ -149,8 +166,9 @@ export function DayCounters({
         P-cores awake reads zero in every light stretch: the low-power cores
         carry the work and the big cores are power-gated. In light stretches
         the package stays under {ceilingWatts} W. The battery falls by watts
-        times time, and the hours figure is the charge left divided by the
-        draw right now. The watts are illustrative
+        times time. Time left at this load is the charge left divided by the
+        draw right now; the typical figure divides it by
+        a {TYPICAL_TAU_MIN}-minute weighted average of the draw. The watts are illustrative
         {machine === "xps13" ? ", except where a step names Dell or Intel" : ""};
         the {batteryWhFull} Wh pack is Dell's figure.
       </div>

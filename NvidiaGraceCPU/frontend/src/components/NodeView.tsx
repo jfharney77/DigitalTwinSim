@@ -1,5 +1,17 @@
 import type { NodeAnatomy, NodeRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
+import {
+  RACK_POSITIONS,
+  YARDSTICK_NOTE,
+  bankReadout,
+  bankTags,
+  fmt,
+  gapCaption,
+  ledgerCaption,
+  ledgerStrip,
+  rackMarks,
+} from "../nodeGlyphs";
+import type { GlyphStep } from "../nodeGlyphs";
 
 // Data-driven node map renderer: draws whatever regions the backend sends,
 // so a different node is data (anatomy.py), not code — same principle as the
@@ -24,8 +36,7 @@ const KIND_ACTIVE_FILL = kindActiveFills(KINDS);
 const MODULE_PAD = 1.4;
 // Connections drawn between each memory bank and its processor.
 const LINES_PER_BANK = 5;
-// Mounting positions drawn in the rack strip (a 42-unit rack of 1U nodes).
-const RACK_POSITIONS = 42;
+// Mounting positions drawn in the rack strip: RACK_POSITIONS, from nodeGlyphs.
 
 export interface RackFill {
   racked: number;
@@ -45,6 +56,7 @@ export function NodeView({
   rack,
   overlay,
   moduleCaption,
+  ledger,
 }: {
   anatomy: NodeAnatomy;
   active?: Set<string>;
@@ -66,6 +78,11 @@ export function NodeView({
   // The line on the outline around the module. The compare view passes the
   // counterfactual's; without it the map prints its own, as before.
   moduleCaption?: string;
+  // The trace step whose watts are drawn on the map (DCI-316): a watt tag
+  // in each memory bank beside the DIMM yardstick's, connections as wide as
+  // the bandwidth, the node's ledger on the module outline and the two
+  // budget marks on the rack. Without it the map draws exactly as before.
+  ledger?: GlyphStep;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -76,9 +93,22 @@ export function NodeView({
     tourCamera,
   });
   const camera = tourCamera ?? panZoom.camera;
+  // Only memory on the module is wired straight to the processor beside it.
+  const banks = anatomy.regions.filter((r) => r.kind === "memory" && r.onModule);
+  const tags = ledger ? bankTags(ledger, banks.map((b) => b.id)) : [];
+  const tagOf = (id: string) => tags.find((t) => t.id === id);
+  const strip = ledger ? ledgerStrip(ledger) : null;
+  const marks = ledger ? rackMarks(ledger) : null;
+  // A screen reader hears each bank's watts after its name.
+  const spoken = ledger
+    ? anatomy.regions.map((r) => {
+        const t = tagOf(r.id);
+        return t ? { ...r, label: `${r.label}, ${bankReadout(t)}` } : r;
+      })
+    : anatomy.regions;
   const a11yMap = useAccessibleMap({
     name: anatomy.name,
-    regions: anatomy.regions,
+    regions: spoken,
     active,
     selected,
     onSelect,
@@ -91,8 +121,6 @@ export function NodeView({
   // The module outline: one box around everything flagged onModule.
   const onModule = anatomy.regions.filter((r) => r.onModule);
   const cpus = anatomy.regions.filter((r) => r.kind === "cpu");
-  // Only memory on the module is wired straight to the processor beside it.
-  const banks = anatomy.regions.filter((r) => r.kind === "memory" && r.onModule);
   const box =
     onModule.length > 0
       ? {
@@ -115,11 +143,38 @@ export function NodeView({
     const x1 = left ? bank.x + bank.w : bank.x;
     const x2 = left ? cpu.x : cpu.x + cpu.w;
     const lit = (active?.has(bank.id) ?? false) && (active?.has(cpu.id) ?? false);
+    // With the ledger, one band as tall as the bandwidth it carries.
+    if (ledger) return [];
     return Array.from({ length: LINES_PER_BANK }, (_, k) => {
       const y = bank.y + (bank.h * (k + 1)) / (LINES_PER_BANK + 1);
       return { key: `${bank.id}-${k}`, x1, x2, y, lit };
     });
   });
+  const bands = ledger
+    ? banks.flatMap((bank) => {
+        const cy = bank.y + bank.h / 2;
+        const cpu = [...cpus].sort(
+          (a, b) => Math.abs(a.y + a.h / 2 - cy) - Math.abs(b.y + b.h / 2 - cy),
+        )[0];
+        const tag = tagOf(bank.id);
+        if (!cpu || !tag) return [];
+        const left = bank.x < cpu.x;
+        const x1 = left ? bank.x + bank.w : cpu.x + cpu.w;
+        const x2 = left ? cpu.x : bank.x;
+        const lit = (active?.has(bank.id) ?? false) && (active?.has(cpu.id) ?? false);
+        return [{ id: bank.id, x: x1, w: x2 - x1, cy, h: bank.h * tag.bandFraction, lit, gbps: tag.gbps }];
+      })
+    : [];
+  // The ledger strip runs along the outline's top edge. Its full width is
+  // the same node with DIMMs, so the dashed overrun ends at the outline.
+  const stripBox =
+    box && strip && strip.segments.length > 0
+      ? (() => {
+          const x = box.x0 + MARGIN - MODULE_PAD;
+          const full = box.x1 - box.x0 + 2 * MODULE_PAD;
+          return { x, y: box.y0 + MARGIN - MODULE_PAD - 2.2, w: full / (1 + strip.dimmOverrun), full };
+        })()
+      : null;
   // A camera box maps to the same framing scaled down, so the whole-map box
   // reproduces the default viewBox exactly and a tween never jumps.
   const viewBox = camera
@@ -174,7 +229,8 @@ export function NodeView({
             />
             <text
               x={box.x0 + MARGIN - MODULE_PAD + 0.8}
-              y={box.y0 + MARGIN - MODULE_PAD - 0.2}
+              // With the ledger strip on the top edge, the caption sits above it.
+              y={box.y0 + MARGIN - MODULE_PAD - (stripBox ? 2.7 : 0.2)}
               fill={moduleLit ? "var(--accent)" : "#8fa3c0"}
               fontSize={1.25}
               letterSpacing={0.15}
@@ -348,6 +404,186 @@ export function NodeView({
           </g>
         );
       })}
+      {ledger && (
+        <>
+          {/* Connections as wide as the bandwidth they carry. */}
+          <g className="node-bands" pointerEvents="none">
+            {bands.map((b) =>
+              b.h > 0 ? (
+                <rect
+                  key={b.id}
+                  className={b.lit ? "node-band lit" : "node-band"}
+                  x={b.x + MARGIN}
+                  y={b.cy + MARGIN - b.h / 2}
+                  width={b.w}
+                  height={b.h}
+                  fill={b.lit ? "var(--accent)" : "#4a4066"}
+                  fillOpacity={b.lit ? 0.85 : 0.7}
+                >
+                  <title>{`${fmt(b.gbps)} GB/s between this bank and its processor`}</title>
+                </rect>
+              ) : (
+                <line
+                  key={b.id}
+                  className="node-band empty"
+                  x1={b.x + MARGIN}
+                  x2={b.x + b.w + MARGIN}
+                  y1={b.cy + MARGIN}
+                  y2={b.cy + MARGIN}
+                  stroke="#4a4066"
+                  strokeOpacity={0.7}
+                  strokeWidth={0.2}
+                />
+              ),
+            )}
+          </g>
+          {/* Each bank's watts, over a dashed bar of the same bank as DIMMs. */}
+          <g className="node-bank-tags" pointerEvents="none">
+            {banks.map((bank) => {
+              const t = tagOf(bank.id);
+              if (!t || t.watts <= 0) return null;
+              const x = rx(bank) + 0.8;
+              const w = bank.w - 1.6;
+              const y = ry(bank) + bank.h;
+              const st = KIND_STYLE.memory;
+              return (
+                <g key={bank.id} className="node-bank-tag">
+                  <title>{YARDSTICK_NOTE}</title>
+                  <text x={x} y={y - 7.9} fill={st.text} fontSize={1.05}>
+                    {`${fmt(t.gbps)} GB/s`}
+                  </text>
+                  <text className="node-bank-watts" x={x} y={y - 5.3} fill={st.text} fontSize={1.7} fontWeight={600}>
+                    {`${fmt(t.watts)} W`}
+                  </text>
+                  <rect
+                    className="node-bank-ghost"
+                    x={x}
+                    y={y - 4.4}
+                    width={w}
+                    height={1.1}
+                    fill="none"
+                    stroke={KIND_STYLE.ghost.stroke}
+                    strokeWidth={0.18}
+                    strokeDasharray="0.7 0.5"
+                  />
+                  <rect x={x} y={y - 4.4} width={w * t.barFraction} height={1.1} fill={st.stroke} />
+                  <text className="node-bank-dimm" x={x} y={y - 1.5} fill={st.text} fontSize={1.05}>
+                    {`DIMMs ${fmt(t.dimmWatts)} W`}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+          {/* The node's ledger on the module's top edge: cores, memory, rest,
+              and how much further the memory would reach in DIMM slots. */}
+          {stripBox && strip && (
+            <g className="node-ledger-strip" pointerEvents="none">
+              <title>{YARDSTICK_NOTE}</title>
+              {strip.segments.map((s) => (
+                <rect
+                  key={s.part}
+                  className={`node-ledger-${s.part}`}
+                  x={stripBox.x + stripBox.w * s.from}
+                  y={stripBox.y}
+                  width={stripBox.w * (s.to - s.from)}
+                  height={1.2}
+                  fill={
+                    s.part === "cores"
+                      ? KIND_STYLE.cpu.stroke
+                      : s.part === "memory"
+                        ? KIND_STYLE.memory.stroke
+                        : KIND_STYLE.power.stroke
+                  }
+                  stroke="#0d1420"
+                  strokeWidth={0.1}
+                />
+              ))}
+              {strip.dimmOverrun > 0 && (
+                <rect
+                  className="node-ledger-overrun"
+                  x={stripBox.x + stripBox.w}
+                  y={stripBox.y}
+                  width={stripBox.full - stripBox.w}
+                  height={1.2}
+                  fill="none"
+                  stroke={KIND_STYLE.ghost.stroke}
+                  strokeWidth={0.18}
+                  strokeDasharray="0.7 0.5"
+                />
+              )}
+              <text
+                className="node-ledger-caption"
+                x={stripBox.x + 0.8}
+                y={stripBox.y + 2.7}
+                fill="#8fa3c0"
+                fontSize={1.1}
+              >
+                {ledgerCaption(strip)}
+              </text>
+            </g>
+          )}
+          {/* The rack: how many nodes fit the budget, how many would with
+              DIMMs, and the positions between them hatched. */}
+          {marks && marks.fits > 0 &&
+            anatomy.regions
+              .filter((r) => r.kind === "rack")
+              .map((r) => {
+                const pitch = (r.w - 2) / RACK_POSITIONS;
+                const gap = pitch * 0.28;
+                const at = (n: number) => rx(r) + 1 + n * pitch - gap / 2;
+                const y0 = ry(r) + 3.6;
+                const y1 = ry(r) + r.h - 0.7;
+                const hatchId = `rack-gap-hatch-${r.id}`;
+                return (
+                  <g key={r.id} className="node-rack-marks" pointerEvents="none">
+                    <title>{YARDSTICK_NOTE}</title>
+                    <defs>
+                      <pattern id={hatchId} width={0.7} height={0.7} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                        <line x1={0} y1={0} x2={0} y2={0.7} stroke={KIND_STYLE.ghost.stroke} strokeWidth={0.22} />
+                      </pattern>
+                    </defs>
+                    {marks.gapNodes > 0 && (
+                      <rect
+                        className="node-rack-gap"
+                        x={at(marks.withDimms) + gap / 2}
+                        y={ry(r) + 4}
+                        width={at(marks.fits) - at(marks.withDimms) - gap}
+                        height={r.h - 5.2}
+                        fill={`url(#${hatchId})`}
+                      />
+                    )}
+                    <line className="node-rack-fits" x1={at(marks.fits)} x2={at(marks.fits)} y1={y0} y2={y1} stroke="var(--accent)" strokeWidth={0.25} />
+                    <line
+                      className="node-rack-dimms"
+                      x1={at(marks.withDimms)}
+                      x2={at(marks.withDimms)}
+                      y1={y0}
+                      y2={y1}
+                      stroke={KIND_STYLE.ghost.stroke}
+                      strokeWidth={0.25}
+                      strokeDasharray="0.7 0.5"
+                    />
+                    <text x={at(marks.fits) + 0.5} y={ry(r) + 3.4} fill="#8fa3c0" fontSize={1.05}>
+                      {`${marks.fits} fit`}
+                    </text>
+                    <text x={at(marks.withDimms) + 0.5} y={ry(r) + 3.4} fill={KIND_STYLE.ghost.text} fontSize={1.05}>
+                      {`${marks.withDimms} with DIMMs`}
+                    </text>
+                    <text
+                      className="node-rack-gap-caption"
+                      x={(at(marks.withDimms) + at(marks.fits)) / 2}
+                      y={ry(r) + r.h + 1.5}
+                      textAnchor="middle"
+                      fill="#8fa3c0"
+                      fontSize={1.15}
+                    >
+                      {gapCaption(marks)}
+                    </text>
+                  </g>
+                );
+              })}
+        </>
+      )}
       {/* Orientation, in the gap between the node and the rack strip. */}
       <text
         x={MARGIN}

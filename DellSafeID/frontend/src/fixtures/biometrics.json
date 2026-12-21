@@ -1,0 +1,146 @@
+{
+ "defaultFingers": 2,
+ "defaultSensor": "small",
+ "defaultTries": 5,
+ "finding": "The chip keeps the template safe. How often it says yes to the wrong finger is a policy choice. A reader's false accept rate is per comparison, and a stranger's touch is compared with every enrolled finger on every try, so fingers and tries multiply. Ten fingers and five tries on a small reader at Microsoft's limit is about 1 in 1,000, twice the odds of guessing a random four-digit PIN in the same five tries.",
+ "fleet": [
+  {
+   "averageFrr": 0.1,
+   "badDay": 0.0,
+   "fallbacksClustered": 0.08,
+   "fallbacksIndependent": 0.08,
+   "firstTryFailures": 800.0,
+   "frrBad": 0.1,
+   "frrGood": 0.1,
+   "id": "flat",
+   "label": "Every finger-day at Microsoft's 10 % ceiling",
+   "ratio": 1.0
+  },
+  {
+   "averageFrr": 0.0725,
+   "badDay": 0.05,
+   "fallbacksClustered": 12.502375,
+   "fallbacksIndependent": 0.016024,
+   "firstTryFailures": 580.0,
+   "frrBad": 0.5,
+   "frrGood": 0.05,
+   "id": "clustered",
+   "label": "Bad finger-days (estimates)",
+   "ratio": 780.212
+  }
+ ],
+ "fleetNote": "A sign-in falls back to the PIN when every allowed touch is rejected. If rejections were spread evenly, five in a row would almost never happen. They are not spread evenly: a dry, wet or cut finger fails all day. With 5 % of user-days bad at a 50 % reject rate and the rest at 5 %, the average is 7.25 % and the fleet sees about 12.5 PIN fallbacks a day, about 780 times what that average predicts. Size the help desk on bad days. The three rates are estimates; move them.",
+ "floor": "The rates are Microsoft's limits for a certified reader, not measured values for a Dell model. A reader must do better than the limit to be certified and may do much better. The sum also treats every comparison as independent, when a stranger brings the same fingers to every try. So these odds are the worst a certified reader is allowed to be, not what a given laptop does. Which class Dell's readers are certified in was not found on a page that could be read; the small-area default is an assumption.",
+ "impostor": [
+  {
+   "fingers": 1,
+   "oneIn": 100000.0,
+   "probability": 1e-05,
+   "sensor": "large",
+   "tries": 1
+  },
+  {
+   "fingers": 1,
+   "oneIn": 20000.4,
+   "probability": 4.9999e-05,
+   "sensor": "large",
+   "tries": 5
+  },
+  {
+   "fingers": 2,
+   "oneIn": 10000.45,
+   "probability": 9.99955e-05,
+   "sensor": "large",
+   "tries": 5
+  },
+  {
+   "fingers": 10,
+   "oneIn": 2000.49,
+   "probability": 0.00049987752,
+   "sensor": "large",
+   "tries": 5
+  },
+  {
+   "fingers": 2,
+   "oneIn": 5000.45,
+   "probability": 0.000199982001,
+   "sensor": "small",
+   "tries": 5
+  },
+  {
+   "fingers": 10,
+   "oneIn": 1000.49,
+   "probability": 0.000999510157,
+   "sensor": "small",
+   "tries": 5
+  }
+ ],
+ "lockout": "Microsoft says fingerprint sign-in becomes unavailable after multiple unsuccessful attempts and that the number cannot be changed by the user or the organisation. It does not publish the number, so the tries control is a what-if and five is this twin's example. The PIN is drawn at the same number of tries for a like-for-like comparison. Its real limit is the TPM's: Windows sets a TPM 2.0 to lock after 32 wrong authorisations and to forget one every 10 minutes, and 32 guesses at a random four-digit PIN is about 1 in 312.",
+ "maxFingers": 10,
+ "maxTries": 10,
+ "pinChallengeAfter": 3,
+ "pins": [
+  {
+   "digits": 4,
+   "oneIn": 2000.0,
+   "probability": 0.0005,
+   "tries": 5
+  },
+  {
+   "digits": 6,
+   "oneIn": 200000.0,
+   "probability": 5e-06,
+   "tries": 5
+  }
+ ],
+ "sensors": [
+  {
+   "definition": "a sensor matrix of 160 x 160 pixels or more at 320 dpi or greater",
+   "farLimit": 1e-05,
+   "frrLimit": 0.1,
+   "id": "large",
+   "label": "Large area"
+  },
+  {
+   "definition": "a sensor matrix of less than 160 x 160 pixels at 320 dpi or greater",
+   "farLimit": 2e-05,
+   "frrLimit": 0.1,
+   "id": "small",
+   "label": "Small area"
+  },
+  {
+   "definition": "a swipe sensor",
+   "farLimit": 2e-05,
+   "frrLimit": 0.1,
+   "id": "swipe",
+   "label": "Swipe"
+  }
+ ],
+ "signinsPerDay": 8,
+ "sources": [
+  {
+   "label": "Microsoft: Windows Hello biometric requirements",
+   "supports": "FAR under 0.001 % (large area) and 0.002 % (small area, swipe); effective FRR under 10 %",
+   "url": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/windows-hello-biometric-requirements"
+  },
+  {
+   "label": "Microsoft: Windows Hello for Business FAQ",
+   "supports": "biometric sign-in becomes unavailable after multiple failed attempts; the number is not published and cannot be changed",
+   "url": "https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/faq"
+  },
+  {
+   "label": "Microsoft: TPM fundamentals",
+   "supports": "Windows sets a TPM 2.0 to lock after 32 authorisation failures and to forget one every 10 minutes",
+   "url": "https://learn.microsoft.com/en-us/windows/security/hardware-security/tpm/tpm-fundamentals"
+  }
+ ],
+ "tpmBurst": {
+  "digits": 4,
+  "oneIn": 312.5,
+  "probability": 0.0032,
+  "tries": 32
+ },
+ "tpmForgetMinutes": 10,
+ "tpmLockFailures": 32,
+ "users": 1000
+}

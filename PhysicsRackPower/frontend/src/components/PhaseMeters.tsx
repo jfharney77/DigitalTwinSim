@@ -1,4 +1,6 @@
-import type { Explain, Feed, FeedState, Phase, SimState } from "../types";
+import type { Coordination, Explain, Feed, FeedState, Phase, RackLoad, Restart, SimState } from "../types";
+import { CoordStrip } from "./CoordStrip";
+import { RestartStrip } from "./RestartStrip";
 import { PhasorRose } from "./PhasorRose";
 import { PHASE_COLOR } from "./RackView";
 
@@ -127,6 +129,10 @@ export function PhaseMeters({
   breakerAmps,
   failedFeeds,
   onFeed,
+  coordination,
+  loads,
+  onShort,
+  restart,
 }: {
   state: SimState | null;
   explains: Explain[];
@@ -134,6 +140,10 @@ export function PhaseMeters({
   breakerAmps?: number; // from the scenario: the rose's outer ring
   failedFeeds?: Feed[]; // PDUs failed by an event up to the cursor
   onFeed?: (feed: Feed, fail: boolean) => void;
+  coordination?: Coordination; // DCI-389: only with a feed breaker or a short
+  loads?: RackLoad[];
+  onShort?: (slot: number) => void;
+  restart?: Restart; // DCI-300: only when a load has a power-on profile
 }) {
   const s = state;
   const tripped = new Set(s?.trippedPhases ?? []);
@@ -234,6 +244,27 @@ export function PhaseMeters({
         <Info
           id="harmonics"
           live={`fundamental ${neutral?.toFixed(2)} A → ${s.neutralRmsAmps.toFixed(2)} A RMS`}
+        />
+      )}
+      {coordination && (
+        <CoordStrip
+          coordination={coordination}
+          state={s}
+          loads={loads ?? []}
+          onShort={onShort}
+        />
+      )}
+      {coordination && (
+        <Info
+          id="selectivity"
+          live={`${Math.round(coordination.prospectiveFaultAmps)} A = 230 V ÷ (${coordination.sourceOhm.toFixed(2)} + ${coordination.cableOhm.toFixed(3)}) Ω`}
+        />
+      )}
+      {restart && <RestartStrip restart={restart} />}
+      {restart && restart.breakers.length > 0 && (
+        <Info
+          id="restore-inrush"
+          live={`k = floor(${Math.round(restart.magneticAmps)} ÷ (${restart.margin} × ${Math.max(...restart.outlets.map((o) => o.inrushPeakA))})) = ${Math.min(...restart.breakers.map((b) => b.perWindow))}`}
         />
       )}
       {s?.breakerTheta && (

@@ -1,1 +1,6 @@
-[]
+[
+  {
+    "target": "GPU/frontend/tests/$1.mjs",
+    "reason": "Not an import: '$1' is the regex back-reference in _load.mjs's replace() that rewrites './name' imports to './name.mjs'."
+  }
+]

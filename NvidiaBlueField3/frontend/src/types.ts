@@ -249,3 +249,64 @@ export interface SlowPathData {
     points: SlowPathPoint[];
   }[];
 }
+
+// GET /api/datapath: the data path priced in host cores (backend/app/datapath.py).
+export interface DataPathPoint {
+  loadPct: number;
+  offeredGbps: number;
+  packetsPerS: number;
+  switchingCores: number;
+  encryptionCores: number;
+  dataPathCores: number;
+  hostCoresNeeded: number;
+  tenantCores: number;
+  shortfallCores: number;
+  carriedShare: number;
+  droppedPacketsPerS: number;
+}
+
+export interface DataPathSwitchRate {
+  id: string;
+  label: string;
+  mppsPerCore: number;
+  kind: "measured" | "estimate";
+  basis: string;
+}
+
+export interface DataPathMix {
+  id: string;
+  label: string;
+  meanFrameBytes: number;
+  packetsPerSAtLineRate: number;
+  cryptoGbpsPerCore: number;
+  cases: { switchRateId: string; points: DataPathPoint[] }[];
+}
+
+export interface DataPathData {
+  title: string;
+  explain: string;
+  thirdCaseNote: string;
+  ratesNote: string;
+  limits: string;
+  vendorClaim: string;
+  vendorClaimCores: number;
+  lineRateGbps: number;
+  wireOverheadBytes: number;
+  hostCores: number;
+  dpuModeHostCores: number;
+  nicModeHostCores: number;
+  pipelineCores: number;
+  encryptedShare: number;
+  defaultMixId: string;
+  defaultLoadPct: number;
+  defaultSwitchRateId: string;
+  switchRates: DataPathSwitchRate[];
+  mixes: DataPathMix[];
+}
+
+/** Which position of the data-path panel is showing. */
+export interface DataPathChoice {
+  mixId: string;
+  loadPct: number;
+  rateId: string;
+}

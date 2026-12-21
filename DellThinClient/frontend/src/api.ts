@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   DropsResponse,
+  LatencyResponse,
   Mount,
   ScenarioId,
   ScenarioInfo,
@@ -69,5 +70,11 @@ export async function fetchDrops(): Promise<DropsResponse> {
 export async function fetchThermal(room: number, mount: Mount): Promise<ThermalResponse> {
   const r = await apiFetch(`${BASE}/thermal?level=${getLevel()}&room=${room}&mount=${mount}`);
   if (!r.ok) throw new Error(`thermal ${r.status}`);
+  return r.json();
+}
+
+export async function fetchLatency(): Promise<LatencyResponse> {
+  const r = await apiFetch(url("/latency"));
+  if (!r.ok) throw new Error(`latency ${r.status}`);
   return r.json();
 }

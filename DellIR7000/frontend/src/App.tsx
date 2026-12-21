@@ -7,6 +7,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { HeatLedgerNote } from "./components/HeatLedger";
+import { LoadStepPage } from "./components/LoadStepPage";
 import { RackView } from "./components/RackView";
 import { FlowLayer, FlowLegend } from "@twinsim/twin-ui";
 import { ThermalControls } from "./components/ThermalControls";
@@ -22,7 +23,7 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "thermal" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "thermal" | "loadstep" | "anatomy" | "components" | "usecases" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -30,11 +31,13 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
+  if (h.startsWith("#loadstep")) return "loadstep";
   return "thermal";
 }
 
 const PAGE_HASH: Record<Page, string> = {
   thermal: "",
+  loadstep: "loadstep",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -286,6 +289,12 @@ export function App() {
             Thermal bring-up
           </button>
           <button
+            className={page === "loadstep" ? "active" : ""}
+            onClick={() => setPage("loadstep")}
+          >
+            Load step
+          </button>
+          <button
             className={page === "anatomy" ? "active" : ""}
             onClick={() => setPage("anatomy")}
           >
@@ -319,6 +328,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "loadstep" && <LoadStepPage />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}

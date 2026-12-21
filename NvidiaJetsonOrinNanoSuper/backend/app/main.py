@@ -11,10 +11,12 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, MODE_INTRO, MODE_INTRO_TITLE
 from .catalog import CATALOG
+from .decode import decode_report
 from .engine import MEMORY_TOTAL_GB, THROTTLE_TRIP_C, mode_table, rate_roof
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    DecodeReport,
     KitAnatomy,
     PowerModeResponse,
     Scenario,
@@ -24,6 +26,9 @@ from .scenarios import HEALTHY, SCENARIOS, TRACES
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
+
+#: Built once: the report is a pure function of constants.
+DECODE_REPORT = decode_report()
 
 app = make_app(
     title="NVIDIA Jetson Orin Nano Super Inside",
@@ -70,6 +75,13 @@ def get_powermode(
 def get_scenarios(level: int = Level) -> list[Scenario]:
     """The selectable traces, healthy first, the failure with its sources."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/decode", response_model=DecodeReport)
+def get_decode(level: int = Level) -> DecodeReport:
+    """Where a token's time goes (``app/decode.py``): a second reading of
+    the 25 W rate, beside the trace's line. No trace number comes from it."""
+    return leveled(DECODE_REPORT, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

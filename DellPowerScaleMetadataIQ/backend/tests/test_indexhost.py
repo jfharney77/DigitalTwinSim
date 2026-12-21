@@ -93,7 +93,8 @@ def test_the_failure_starts_where_the_main_trace_ends():
 
 def test_routes():
     ids = [s["id"] for s in client.get("/api/scenarios").json()]
-    assert ids == [ih.DEFAULT_ID, *ih.SCENARIO_MODE]
+    # The last id is app/cadence.py's burst (DCI-328); it has its own tests.
+    assert ids[:-1] == [ih.DEFAULT_ID, *ih.SCENARIO_MODE]
     plain = client.get("/api/index").json()
     assert client.get(f"/api/index?scenario={ih.DEFAULT_ID}").json() == plain
     assert "scenario" not in plain

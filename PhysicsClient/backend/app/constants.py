@@ -439,6 +439,34 @@ CONSTANTS: dict[str, Constant] = {
         value=20, unit="s", source="estimate", estimated=True,
         blurb="How long overcurrent must persist before the desktop PSU trips.",
     ),
+    # --- Device-class rows (DCI-292) ----------------------------------------
+    "skin_area_ref_mm2": Constant(
+        value=71_145, unit="mm²",
+        source="the Dell Pro Max 14 (MC14250) footprint, 313.00 x 227.30 mm (dell.com, app/pm14.py); "
+               "estimate — that skin_r_th describes this shell is this model's choice",
+        estimated=True,
+        blurb="Footprint of the shell skin_r_th is taken to describe. A shell with a stated area gets skin_r_th x this / its area.",
+    ),
+    "dvfs_exponent": Constant(
+        value=2.5, unit="—",
+        source="estimate — dynamic power ~ N x f^a with a between 2 and 3; the suite's shared figure",
+        estimated=True,
+        blurb="How steeply a chip's power rises with its clock. Sets the clock a power cap allows.",
+    ),
+    "gpu_core_full_clock_w": Constant(
+        value=115 / 3328, unit="W",
+        source="estimate — NVIDIA's 115 W top figure for the RTX PRO 2000 Blackwell spread over its "
+               "3,328 CUDA cores; NVIDIA publishes no per-core power or clock ceiling",
+        estimated=True,
+        blurb="Watts one GPU core takes at the clock ceiling. Below cores x this, the GPU's clock is held down by its power.",
+    ),
+    "gpu_ref_cores": Constant(
+        value=2560, unit="—",
+        source="NVIDIA RTX PRO 1000 Blackwell, 2,560 CUDA cores (NVIDIA comparison page, app/pmp14.py); "
+               "its use as the 100 % mark is this model's",
+        estimated=False,
+        blurb="The core count whose render rate at the clock ceiling reads 100.",
+    ),
 }
 
 # Desktop PSU efficiency curve (load fraction → efficiency), 80 Plus
@@ -569,3 +597,48 @@ SKIN_EFFUSIVITY = effusivity(SKIN.k_w_mk, SKIN.rho_kg_m3, SKIN.c_j_kgk)
 def value(name: str) -> float:
     """Shorthand the engine uses; keeps call sites terse."""
     return CONSTANTS[name].value
+
+
+# --- Postures (DCI-317) -------------------------------------------------------
+# What each way of using a machine does to it. Every figure is this model's
+# estimate: Dell publishes no power limit by posture, and no Dell document
+# read for this model says where the Dell 16 Plus 2-in-1's vents are. The
+# "lap" factor is the on_lap_budget_factor the engine always had.
+
+class PostureRule(NamedTuple):
+    label: str
+    budget_factor: float      # share of the desk budget the silicon keeps
+    touched_surface: str      # "palmrest" | "bottom" | "none"
+    contact_minutes: float    # how long a person stays on that surface
+    intake_open: bool
+    needs_hinge: bool         # only a 360-degree hinge reaches it
+    source: str
+    estimated: bool
+
+
+_POSTURE_EST = "estimate — this model's; Dell publishes no power limit by posture"
+
+POSTURE_RULES: dict[str, PostureRule] = {
+    "desk": PostureRule("Laptop on a desk", 1.00, "palmrest", 30.0, True, False, _POSTURE_EST, True),
+    "lap": PostureRule(
+        "Laptop on a lap", CONSTANTS["on_lap_budget_factor"].value, "bottom", 30.0, False, False,
+        "estimate — the on_lap_budget_factor this model has always used", True,
+    ),
+    "tent": PostureRule("Tent", 1.00, "none", 0.0, True, True, _POSTURE_EST, True),
+    "stand": PostureRule(
+        "Stand, keyboard face down", 1.00, "none", 0.0, True, True,
+        _POSTURE_EST + "; assumes the intake is on the bottom cover, which then faces up", True,
+    ),
+    "tablet-held": PostureRule(
+        "Tablet, held", 0.55, "bottom", 20.0, False, True,
+        _POSTURE_EST + "; assumes the base cover's intake is pressed to the back of the lid", True,
+    ),
+    "tablet-flat": PostureRule(
+        "Tablet, flat on a table", 0.70, "none", 0.0, False, True,
+        _POSTURE_EST + "; taken as the lap figure, the intake being covered the same way", True,
+    ),
+}
+
+
+def posture_rule(posture: str) -> PostureRule:
+    return POSTURE_RULES[posture]

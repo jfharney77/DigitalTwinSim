@@ -8,6 +8,7 @@ import { UseCasePage } from "./components/UseCasePage";
 import { NodeView } from "./components/NodeView";
 import { PowerOnControls } from "./components/PowerOnControls";
 import { PowerOnCounters } from "./components/PowerOnCounters";
+import { NicFaultPanel } from "./components/NicFaultPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -505,6 +506,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            {scenario === "port-down" && <NicFaultPanel />}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

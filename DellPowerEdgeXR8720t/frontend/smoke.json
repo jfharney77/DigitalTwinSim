@@ -8,12 +8,17 @@
         ".phase",
         ".poweron-desc",
         ".tw-traceviz",
-        ".tw-ch-line"
+        ".tw-ch-line",
+        ".sled-cells .cage",
+        ".lock-ring[data-arc='0']",
+        ".cage-legend"
       ],
       "text": [
         "Telemetry",
         "Sled seated, no DC",
-        "Why one sled"
+        "Why one sled",
+        "Sector 1 fronthaul",
+        "clock not locked"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -38,12 +43,27 @@
       }
     },
     {
+      "hash": "#step=4",
+      "name": "step-4-half-ring",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".lock-ring[data-arc='0.5']",
+        ".cage-lit[data-job='transport']"
+      ],
+      "text": [
+        "SyncE only, no PTP"
+      ]
+    },
+    {
       "hash": "#step=8",
       "name": "step-8",
       "svg": true,
       "visible": [
         ".phase",
-        ".fronthaul-panel table"
+        ".fronthaul-panel table",
+        ".sector-badge[data-look='on-air']",
+        ".lock-ring[data-arc='1']"
       ],
       "text": [
         "Sectors on air",
@@ -59,7 +79,9 @@
       "visible": [
         ".phase",
         ".te-gauge",
-        ".scenario-picker"
+        ".scenario-picker",
+        ".sector-badge[data-look='holding']",
+        ".lock-ring[data-holdover='yes']"
       ],
       "text": [
         "Eight hours on the oven-controlled crystal",

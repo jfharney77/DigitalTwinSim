@@ -1,0 +1,1725 @@
+{
+ "9115/no-bp/A3": {
+  "coldPlates": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "order": {
+   "alternatives": [
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-a",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-b",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8xe3s",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "no-bp",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "4x35",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "20xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-a",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-b",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "no-bp",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "16xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "4x35",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "10x25",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "20xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-a",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 45
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-b",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 45
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "no-bp",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 45
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    }
+   ],
+   "ashrae": "A3",
+   "chassisId": "no-bp",
+   "chassisLabel": "No backplane",
+   "classMaxInletC": 40,
+   "conditions": [
+    "The HPR Silver fan is needed.",
+    "RDIMMs of 64 GB or more are not supported.",
+    "No GPU.",
+    "Two power supplies are required, and performance may be reduced if one fails.",
+    "No PCIe card over 25 W, and none that Dell has not qualified.",
+    "The OCP card needs 85 °C active optics or a DAC cable."
+   ],
+   "cpuCores": 16,
+   "cpuGroup": "C",
+   "cpuModel": "9115",
+   "cpuTdpWatts": 125,
+   "dimmGb": 32,
+   "dimmSlots": 24,
+   "dlcRequired": false,
+   "driveBays": 0,
+   "memoryGb": 768,
+   "psuMode": "1+1",
+   "psuWatts": 800,
+   "reason": "Air table for the No backplane chassis, A3 column: processors up to 240 W are supported, and this one is 125 W.",
+   "refused": false,
+   "verdict": {
+    "ashrae": "A3",
+    "chassisId": "no-bp",
+    "fan": "HPR Silver",
+    "kind": "air",
+    "maxInletC": 40
+   }
+  }
+ },
+ "9335/10x25/A2": {
+  "coldPlates": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "order": {
+   "alternatives": [
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-a",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-b",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8xe3s",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "no-bp",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "4x35",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "20xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-a",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-b",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "no-bp",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "16xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "20xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    }
+   ],
+   "ashrae": "A2",
+   "chassisId": "10x25",
+   "chassisLabel": "10 x 2.5-inch SAS/SATA",
+   "classMaxInletC": 35,
+   "conditions": [],
+   "cpuCores": 32,
+   "cpuGroup": "B",
+   "cpuModel": "9335",
+   "cpuTdpWatts": 210,
+   "dimmGb": 64,
+   "dimmSlots": 24,
+   "dlcRequired": false,
+   "driveBays": 10,
+   "memoryGb": 1536,
+   "psuMode": "1+1",
+   "psuWatts": 800,
+   "reason": "Table 37: EPYC 9335 in the 10 x 2.5-inch SAS/SATA chassis reads STD fan, supported at 35 °C.",
+   "refused": false,
+   "verdict": {
+    "ashrae": "A2",
+    "chassisId": "10x25",
+    "fan": "STD",
+    "kind": "air",
+    "maxInletC": 35
+   }
+  }
+ },
+ "9355/10x25/A2": {
+  "coldPlates": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "order": {
+   "alternatives": [
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-a",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-b",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "no-bp",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "4x35",
+     "conflict": {
+      "airKind": "air",
+      "airMaxInletC": 35,
+      "airTable": "Table 39",
+      "matrixKind": "air-restricted",
+      "matrixMaxInletC": 30,
+      "matrixTable": "Table 37",
+      "note": "Dell's Table 37 says: air, room at most 30 °C. Dell's Table 39 says: air, room at most 35 °C. The twin follows Table 37. Ask Dell before ordering."
+     },
+     "fan": "HPR Silver",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "20xe3s",
+     "conflict": {
+      "airKind": "air",
+      "airMaxInletC": 35,
+      "airTable": "Table 44",
+      "matrixKind": "air-restricted",
+      "matrixMaxInletC": 30,
+      "matrixTable": "Table 37",
+      "note": "Dell's Table 37 says: air, room at most 30 °C. Dell's Table 44 says: air, room at most 35 °C. The twin follows Table 37. Ask Dell before ordering."
+     },
+     "fan": "HPR Platinum",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    }
+   ],
+   "ashrae": "A2",
+   "chassisId": "10x25",
+   "chassisLabel": "10 x 2.5-inch SAS/SATA",
+   "classMaxInletC": 35,
+   "conditions": [],
+   "cpuCores": 32,
+   "cpuGroup": "A",
+   "cpuModel": "9355",
+   "cpuTdpWatts": 280,
+   "dimmGb": 64,
+   "dimmSlots": 24,
+   "dlcRequired": false,
+   "driveBays": 10,
+   "memoryGb": 1536,
+   "psuMode": "1+1",
+   "psuWatts": 1100,
+   "reason": "Table 37: EPYC 9355 in the 10 x 2.5-inch SAS/SATA chassis reads HPR Silver fan, supported at 35 °C.",
+   "refused": false,
+   "verdict": {
+    "ashrae": "A2",
+    "chassisId": "10x25",
+    "fan": "HPR Silver",
+    "kind": "air",
+    "maxInletC": 35
+   }
+  }
+ },
+ "9355/10x25/A3": {
+  "coldPlates": [
+   0,
+   0,
+   0
+  ],
+  "order": {
+   "alternatives": [
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-a",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-b",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "no-bp",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "4x35",
+     "conflict": {
+      "airKind": "air",
+      "airMaxInletC": 35,
+      "airTable": "Table 39",
+      "matrixKind": "air-restricted",
+      "matrixMaxInletC": 30,
+      "matrixTable": "Table 37",
+      "note": "Dell's Table 37 says: air, room at most 30 °C. Dell's Table 39 says: air, room at most 35 °C. The twin follows Table 37. Ask Dell before ordering."
+     },
+     "fan": "HPR Silver",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "20xe3s",
+     "conflict": {
+      "airKind": "air",
+      "airMaxInletC": 35,
+      "airTable": "Table 44",
+      "matrixKind": "air-restricted",
+      "matrixMaxInletC": 30,
+      "matrixTable": "Table 37",
+      "note": "Dell's Table 37 says: air, room at most 30 °C. Dell's Table 44 says: air, room at most 35 °C. The twin follows Table 37. Ask Dell before ordering."
+     },
+     "fan": "HPR Platinum",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    }
+   ],
+   "ashrae": "A3",
+   "chassisId": "10x25",
+   "chassisLabel": "10 x 2.5-inch SAS/SATA",
+   "classMaxInletC": 40,
+   "conditions": [],
+   "cpuCores": 32,
+   "cpuGroup": "A",
+   "cpuModel": "9355",
+   "cpuTdpWatts": 280,
+   "dimmGb": 32,
+   "dimmSlots": 24,
+   "dlcRequired": false,
+   "driveBays": 10,
+   "memoryGb": 768,
+   "psuMode": "",
+   "psuWatts": 0,
+   "reason": "Air table for the 10 x 2.5-inch SAS/SATA chassis, A3 column: a processor over 195 W is not supported, and this one is 280 W.",
+   "refused": true,
+   "verdict": {
+    "ashrae": "A3",
+    "chassisId": "10x25",
+    "fan": "",
+    "kind": "not-supported",
+    "maxInletC": null
+   }
+  }
+ },
+ "9455/10x25/A2": {
+  "coldPlates": [
+   0,
+   0,
+   0
+  ],
+  "order": {
+   "alternatives": [
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-listed",
+     "maxInletC": null
+    }
+   ],
+   "ashrae": "A2",
+   "chassisId": "10x25",
+   "chassisLabel": "10 x 2.5-inch SAS/SATA",
+   "classMaxInletC": 35,
+   "conditions": [],
+   "cpuCores": 48,
+   "cpuGroup": "",
+   "cpuModel": "9455",
+   "cpuTdpWatts": 300,
+   "dimmGb": 64,
+   "dimmSlots": 24,
+   "dlcRequired": false,
+   "driveBays": 10,
+   "memoryGb": 1536,
+   "psuMode": "",
+   "psuWatts": 0,
+   "reason": "Table 37 has no row for the EPYC 9455.",
+   "refused": true,
+   "verdict": {
+    "ashrae": "A2",
+    "chassisId": "10x25",
+    "fan": "",
+    "kind": "not-listed",
+    "maxInletC": null
+   }
+  }
+ },
+ "9755/10x25/A2": {
+  "coldPlates": [
+   0,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "order": {
+   "alternatives": [
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-a",
+     "fan": "HPR Platinum",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "dlc-required",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "no-bp",
+     "fan": "HPR Platinum",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "dlc-required",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "dlc-required",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "dlc-required",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    }
+   ],
+   "ashrae": "A2",
+   "chassisId": "10x25",
+   "chassisLabel": "10 x 2.5-inch SAS/SATA",
+   "classMaxInletC": 35,
+   "conditions": [],
+   "cpuCores": 128,
+   "cpuGroup": "G",
+   "cpuModel": "9755",
+   "cpuTdpWatts": 500,
+   "dimmGb": 64,
+   "dimmSlots": 24,
+   "dlcRequired": true,
+   "driveBays": 10,
+   "memoryGb": 1536,
+   "psuMode": "1+1",
+   "psuWatts": 1500,
+   "reason": "Table 37: EPYC 9755 in the 10 x 2.5-inch SAS/SATA chassis reads Require DLC.",
+   "refused": false,
+   "verdict": {
+    "ashrae": "A2",
+    "chassisId": "10x25",
+    "fan": "",
+    "kind": "dlc-required",
+    "maxInletC": null
+   }
+  }
+ },
+ "9845/10x25/A2": {
+  "coldPlates": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "order": {
+   "alternatives": [
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-a",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-b",
+     "fan": "HPR Silver",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "no-bp",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "4x35",
+     "conflict": {
+      "airKind": "air-restricted",
+      "airMaxInletC": 30,
+      "airTable": "Table 39",
+      "matrixKind": "dlc-required",
+      "matrixMaxInletC": null,
+      "matrixTable": "Table 37",
+      "note": "Dell's Table 37 says: Require DLC. Dell's Table 39 says: air, room at most 30 °C. The twin follows Table 37. Ask Dell before ordering."
+     },
+     "fan": "",
+     "kind": "dlc-required",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "HPR Silver",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "20xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    }
+   ],
+   "ashrae": "A2",
+   "chassisId": "10x25",
+   "chassisLabel": "10 x 2.5-inch SAS/SATA",
+   "classMaxInletC": 35,
+   "conditions": [],
+   "cpuCores": 160,
+   "cpuGroup": "E",
+   "cpuModel": "9845",
+   "cpuTdpWatts": 390,
+   "dimmGb": 64,
+   "dimmSlots": 24,
+   "dlcRequired": false,
+   "driveBays": 10,
+   "memoryGb": 1536,
+   "psuMode": "1+1",
+   "psuWatts": 1500,
+   "reason": "Table 37: EPYC 9845 in the 10 x 2.5-inch SAS/SATA chassis reads HPR Silver fan with the 30 °C mark.",
+   "refused": false,
+   "verdict": {
+    "ashrae": "A2",
+    "chassisId": "10x25",
+    "fan": "HPR Silver",
+    "kind": "air-restricted",
+    "maxInletC": 30
+   }
+  }
+ },
+ "9845/8x25-a/A2": {
+  "coldPlates": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "order": {
+   "alternatives": [
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-a",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8x25-b",
+     "fan": "HPR Silver",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "8xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "no-bp",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "4x35",
+     "conflict": {
+      "airKind": "air-restricted",
+      "airMaxInletC": 30,
+      "airTable": "Table 39",
+      "matrixKind": "dlc-required",
+      "matrixMaxInletC": null,
+      "matrixTable": "Table 37",
+      "note": "Dell's Table 37 says: Require DLC. Dell's Table 39 says: air, room at most 30 °C. The twin follows Table 37. Ask Dell before ordering."
+     },
+     "fan": "",
+     "kind": "dlc-required",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "HPR Silver",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A2",
+     "chassisId": "20xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A3",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-a",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8x25-b",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "8xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "no-bp",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "16xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "4x35",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "10x25",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    },
+    {
+     "ashrae": "A4",
+     "chassisId": "20xe3s",
+     "fan": "",
+     "kind": "not-supported",
+     "maxInletC": null
+    }
+   ],
+   "ashrae": "A2",
+   "chassisId": "8x25-a",
+   "chassisLabel": "8 x 2.5-inch, configurations C02-02 and C02-03",
+   "classMaxInletC": 35,
+   "conditions": [],
+   "cpuCores": 160,
+   "cpuGroup": "E",
+   "cpuModel": "9845",
+   "cpuTdpWatts": 390,
+   "dimmGb": 64,
+   "dimmSlots": 24,
+   "dlcRequired": false,
+   "driveBays": 8,
+   "memoryGb": 1536,
+   "psuMode": "1+1",
+   "psuWatts": 1500,
+   "reason": "Table 37: EPYC 9845 in the 8 x 2.5-inch, configurations C02-02 and C02-03 chassis reads HPR Platinum fan, supported at 35 °C.",
+   "refused": false,
+   "verdict": {
+    "ashrae": "A2",
+    "chassisId": "8x25-a",
+    "fan": "HPR Platinum",
+    "kind": "air",
+    "maxInletC": 35
+   }
+  }
+ }
+}

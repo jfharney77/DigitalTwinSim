@@ -6,24 +6,26 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import Query
+from fastapi import HTTPException, Query
 
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY
 from .catalog import CATALOG
-from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     ClusterAnatomy,
     NamespaceResponse,
+    OverheadResponse,
     ProtectionQuery,
     ProtectionResponse,
+    Scenario,
     UseCase,
 )
 from .protection import explore
+from .scenarios import HAPPY, SCENARIOS, overhead_response, trace_for
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -39,9 +41,18 @@ def get_anatomy(level: int = Level) -> ClusterAnatomy:
     return leveled(ANATOMY, level)
 
 
+# ``expand`` is the default: it answers exactly what /api/namespace answered
+# before scenarios existed. (The decorator stays on one line:
+# scripts/gen_components.py finds the trace route by scanning for it.)
 @app.get("/api/namespace", response_model=NamespaceResponse)
-def get_namespace(level: int = Level) -> NamespaceResponse:
-    return leveled(NamespaceResponse(viz=VIZ, trace=simulate()), level)
+def get_namespace(
+    level: int = Level,
+    scenario: str = Query(HAPPY, description="expand (default) or reprotect"),
+) -> NamespaceResponse:
+    if scenario not in {s.id for s in SCENARIOS}:
+        raise HTTPException(
+            status_code=404, detail=f"unknown scenario {scenario!r}; see /api/scenarios")
+    return leveled(NamespaceResponse(viz=VIZ, trace=trace_for(scenario)), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])
@@ -76,3 +87,16 @@ def get_protection(
 @app.post("/api/protection", response_model=ProtectionResponse)
 def post_protection(query: ProtectionQuery, level: int = Level) -> ProtectionResponse:
     return leveled(explore(query), level)
+
+
+@app.get("/api/scenarios", response_model=list[Scenario])
+def get_scenarios(level: int = Level) -> list[Scenario]:
+    return leveled_all(SCENARIOS, level)
+
+
+# What protection costs by node count (DCI-394): Dell's +2d:1n table, the
+# trace's eight steps priced under both outcomes of the expansion, and the
+# expansion's two background jobs. Declared after the trace route on purpose.
+@app.get("/api/overhead", response_model=OverheadResponse)
+def get_overhead(level: int = Level) -> OverheadResponse:
+    return leveled(overhead_response(), level)

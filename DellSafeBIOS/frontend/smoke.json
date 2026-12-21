@@ -92,12 +92,61 @@
       ]
     },
     {
+      "hash": "#phase=compare",
+      "name": "digest-clean-compare",
+      "svg": true,
+      "visible": [
+        ".evidence-layer",
+        ".digest-measured",
+        ".digest-reference",
+        ".digest-connector",
+        ".digest-caption"
+      ],
+      "text": [
+        "0 of 544 bytes changed · all 128 digest characters match"
+      ]
+    },
+    {
+      "hash": "#phase=tamper",
+      "name": "digest-tamper",
+      "svg": true,
+      "visible": [
+        ".evidence-layer",
+        ".byte-changed",
+        ".digest-caption"
+      ],
+      "text": [
+        "54 of 544 bytes changed (9.9%) · the last measurement was taken before the change, so its digest still matches"
+      ]
+    },
+    {
+      "hash": "#phase=mismatch",
+      "name": "digest-mismatch",
+      "svg": true,
+      "visible": [
+        ".evidence-layer",
+        ".byte-changed",
+        ".digest-diff",
+        ".digest-connector",
+        ".digest-caption"
+      ],
+      "text": [
+        "54 of 544 bytes changed (9.9%) · 260 of 512 digest bits differ (50.8%), 122 of 128 characters",
+        "illustrative 544 bytes"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
       "text": [
         "Overview",
-        "Dell SafeBIOS \u00b7 off-host BIOS verification with Dell Trusted Device",
+        "Dell SafeBIOS · off-host BIOS verification with Dell Trusted Device",
         "Sources"
       ]
     },

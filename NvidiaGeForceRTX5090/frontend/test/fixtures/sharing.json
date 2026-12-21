@@ -1,0 +1,58 @@
+[
+  {
+    "id": "even",
+    "name": "Six equal contacts",
+    "basis": "Illustrative resistances. The even share the pin rating assumes.",
+    "connectorWatts": 563,
+    "connectorAmps": 46.92,
+    "contactMilliohms": [
+      6.0,
+      6.0,
+      6.0,
+      6.0,
+      6.0,
+      6.0
+    ],
+    "pinAmps": [
+      7.82,
+      7.82,
+      7.82,
+      7.82,
+      7.82,
+      7.82
+    ],
+    "maxPinAmps": 7.82,
+    "pinRatingAmps": 9.2,
+    "pinsOverRating": 0,
+    "aboveSensedLimitWatts": 0,
+    "visibleToTheCard": false
+  },
+  {
+    "id": "uneven",
+    "name": "Two good contacts, four poor",
+    "basis": "Illustrative resistances, chosen to give the pattern der8auer measured on a Founders Edition (over 22 A in two wires, about 2 A in the rest). Not his values.",
+    "connectorWatts": 563,
+    "connectorAmps": 46.92,
+    "contactMilliohms": [
+      1.0,
+      1.0,
+      11.0,
+      11.0,
+      11.0,
+      11.0
+    ],
+    "pinAmps": [
+      19.85,
+      19.85,
+      1.8,
+      1.8,
+      1.8,
+      1.8
+    ],
+    "maxPinAmps": 19.85,
+    "pinRatingAmps": 9.2,
+    "pinsOverRating": 2,
+    "aboveSensedLimitWatts": 0,
+    "visibleToTheCard": false
+  }
+]

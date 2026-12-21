@@ -321,5 +321,62 @@
   "citedIn": [
    "backend/app/powercap.py"
   ]
+ },
+ {
+  "url": "https://dl.dell.com/manuals/common/dell-emc-idrac9-telemetry-streaming-basics.pdf",
+  "label": "Dell white paper: Telemetry Streaming with iDRAC9, What You Need to Get Started (Document 418, June 2020)",
+  "publisher": "dl.dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Minimum ReportInterval of 5 s is allowed; 60 s recommended for CUPS, PowerMetrics, CPUMemMetrics, ThermalMetrics and GPUMetrics",
+   "DevicePollFrequency 5 s and ReportInterval 60 s give 12 data instances a report",
+   "Datacenter licence for most reports",
+   "Sample PowerMetrics report (appendix C): nine MetricValues, measured at 179 bytes a value and 2,080 bytes a report as compact JSON"
+  ],
+  "citedIn": [
+   "backend/app/telemetry.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/manuals/common/dell-emc-telemetry-customreports-getstarted.pdf",
+  "label": "Dell white paper: Telemetry Streaming with iDRAC9, Custom Reports Get Started (Document 365/385, May 2021)",
+  "publisher": "dl.dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Minimum report interval of 10 s is allowed on iDRAC9 4.40 and later; 60 s recommended for SystemUsage, PowerMetrics, CPUMemMetrics, ThermalMetrics and GPUMetrics",
+   "A high report interval (2 hr) makes large reports"
+  ],
+  "citedIn": [
+   "backend/app/telemetry.py"
+  ]
+ },
+ {
+  "url": "https://github.com/dell/iDRAC-Telemetry-Reference-Tools",
+  "label": "Dell on GitHub: iDRAC Telemetry Reference Tools README (read as raw.githubusercontent.com/dell/iDRAC-Telemetry-Reference-Tools/main/README.md)",
+  "publisher": "github.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "24 report types; 262 metric ids counted in the README's list",
+   "A MetricDefinition carries a SensingInterval (PT60S in the example)"
+  ],
+  "citedIn": [
+   "backend/app/telemetry.py"
+  ]
+ },
+ {
+  "url": "https://www.vldb.org/pvldb/vol8/p1816-teller.pdf",
+  "label": "Pelkonen and others, Gorilla: A Fast, Scalable, In-Memory Time Series Database (VLDB 2015)",
+  "publisher": "vldb.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Compression from 16 bytes to an average of 1.37 bytes a data point, on Facebook's monitoring data"
+  ],
+  "citedIn": [
+   "backend/app/telemetry.py"
+  ]
  }
 ]

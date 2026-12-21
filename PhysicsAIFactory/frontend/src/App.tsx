@@ -11,6 +11,7 @@ import {
 import { BalancePanel } from "./components/BalancePanel";
 import { SoftErrorPanel } from "./components/SoftErrorPanel";
 import { SparesPanel } from "./components/SparesPanel";
+import { CurtailPanel } from "./components/CurtailPanel";
 import { BuildPanel } from "./components/BuildPanel";
 import { FactoryView } from "./components/FactoryView";
 import { Headline } from "./components/Headline";
@@ -541,6 +542,9 @@ export function App() {
           <StripCharts trace={shownTrace} cursor={cursor} />
           {result?.softErrors && <SoftErrorPanel report={result.softErrors} />}
           {result?.spares && <SparesPanel report={result.spares} />}
+          {result?.curtailment && (
+            <CurtailPanel report={result.curtailment} events={events} onEvents={setEvents} />
+          )}
           {/* Hidden while the labs are open: it would hand out graded answers. */}
           {!labsOpen && (
             <BalancePanel
@@ -580,6 +584,18 @@ export function App() {
             <div className="stat"><span>hours power-capped</span><span>{summary ? summary.powerCappedHours : "—"}</span></div>
             {summary?.spareShortfallH != null && (
               <div className="stat"><span>hours short of a spare</span><span>{summary.spareShortfallH}</span></div>
+            )}
+            {summary?.curtailment && (
+              <>
+                <div className="stat curtail-stat">
+                  <span>grid request met</span>
+                  <span>{summary.curtailment.met ? "yes" : "no"}</span>
+                </div>
+                <div className="stat">
+                  <span>tokens lost to the request</span>
+                  <span>{`${summary.curtailment.tokensLostB.toFixed(2)} B (${summary.curtailment.lostFactoryHours.toFixed(2)} h of output)`}</span>
+                </div>
+              </>
             )}
             <label className="field" style={{ marginTop: 8 }}>
               Run length · {durationH} h ({(durationH / 24).toFixed(0)} days)

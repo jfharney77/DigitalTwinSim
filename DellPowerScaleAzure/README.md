@@ -92,6 +92,33 @@ its row. `tests/test_anatomy.py` pins all of it. The map draws the
 customer-managed edition, because that is the one whose architecture Dell
 publishes.
 
+### The replication, drawn (DCI-280)
+
+On the main page the map also draws the numbers the counters print. Nothing is
+new arithmetic and the engine, models and served answers are unchanged:
+`frontend/src/replicationGlyphs.ts` divides them out of the trace step and the
+response's `arithmetic` block, and `HybridView` takes them through its `glyphs`
+prop.
+
+- **The pipe.** The WAN link's thickness is the 10 Gb/s circuit. While a sync
+  runs, 8 of 10 is filled and the other 2 Gb/s is hatched and labelled "left
+  for everything else". Idle, the pipe is empty.
+- **The seed gauge.** Beside the Azure namespace, a bar marked at half and at
+  108 TB: 54 TB and 15 h at step 5, 108 TB and 30 h at step 6. It never
+  overfills; the nightly changes show as "+2.16 TB a night" above it.
+- **The 24-hour ring.** From the first incremental sync, the outer circle is
+  one day, the solid arc on it is the night's 36 minutes (2.5 % of the ring,
+  9 degrees), and the hatched lap and a quarter inside is the 30-hour first
+  copy at the same scale.
+- **The lock.** On the Azure namespace while the copy holds data and cannot be
+  written (the same rule as the "Azure copy" counter). On a failover it comes
+  off while Azure takes writes; the gauge and ring are not drawn there.
+
+Tests: `cd frontend && npm test` (node --test, eight cases pinned to the trace
+saved by `backend/tests/test_frontend_fixture.py`; rewrite the fixture with
+`WRITE_FIXTURES=1`). The dataset, link share and change rate are illustrative,
+as everywhere in this twin.
+
 ## Guided tour
 
 `#tour` is nine beats (`backend/app/tour.py`, following

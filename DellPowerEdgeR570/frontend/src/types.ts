@@ -206,6 +206,10 @@ export interface Outcome {
   workloadsOffline: number;
   homelessOnWorstLoss: number;
   serversForNPlusOne: number;
+  // The fleet's totals over one server's limits, rounded up, and the
+  // resource that sets it. A lower bound; first fit can need more.
+  volumeBound: number;
+  volumeBoundBy: OpenedBy | null;
 }
 
 export interface ServerLoss {
@@ -258,4 +262,27 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
   scenarioId: string | null;
+}
+
+// GET /api/bounds (DCI-274): for every scenario, a number of servers no
+// packing can go below, and how far first fit sits above it. The spare a
+// scenario may keep is in neither count.
+export interface BoundRow {
+  scenarioId: string;
+  packedServers: number;
+  boundServers: number;
+  boundKind: "volume" | "big-item" | "none";
+  boundResource: OpenedBy | null;
+  volumeServers: number;
+  volumeResource: OpenedBy | null;
+  bigItemServers: number;
+  bigItemResource: OpenedBy | null;
+  serversAboveBound: number;
+  provedFewest: boolean;
+  sentence: string;
+}
+
+export interface BoundsResponse {
+  rows: BoundRow[];
+  note: string;
 }

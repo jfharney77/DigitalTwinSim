@@ -791,3 +791,28 @@ select:hover {
 .app.dell .cause-picker {
   width: 100%;
 }
+
+/* --- Why liquid: the micro-ring lock model (DCI-238) -------------------------- */
+.app.dell .ring-scroll {
+  overflow-x: auto;
+}
+.app.dell .ring-scroll th,
+.app.dell .ring-scroll td {
+  padding-right: 14px;
+}
+.app.dell .ring-constants {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--dell-text);
+  overflow-x: auto;
+}
+.app.dell .ring-constants summary {
+  cursor: pointer;
+  color: var(--dell-blue);
+}
+.app.dell .ring-rows {
+  margin-top: 10px;
+}
+.app.dell .ring-rows td + td {
+  white-space: nowrap;
+}

@@ -608,3 +608,31 @@ svg.access-traffic {
   height: auto;
   margin-top: 12px;
 }
+
+/* The power-cap page (DCI-253). */
+.cap-h {
+  margin: 22px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.cap-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cap-steps button {
+  padding: 8px 12px;
+  text-align: left;
+}
+.cap-table {
+  margin-top: 0;
+  overflow-x: auto;
+}
+.cap-field,
+.cap-policy,
+.cap-readout,
+.cap-note {
+  margin-top: 10px;
+}

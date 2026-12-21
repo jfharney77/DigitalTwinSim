@@ -374,3 +374,140 @@ every existing trace and golden digest is unchanged. `quiet-cost` rings 27 times
 constants are estimates and nothing here describes vendor firmware. The
 option is reachable through the API only; this app's build panel has no
 selector yet. Tests: `backend/tests/test_fan_loop.py`.
+
+## Device rows (DCI-317, DCI-292, DCI-287)
+
+Three products added as data. Each has a pure fact module exporting `SHEET`
+(`app/d16p.py`, `app/pmp14.py`, `app/pv14.py`), one row in `app/devices.py`,
+and a block appended to `CONFIG_PRESETS` and `GUIDED_SCENARIOS` in
+`presets.py`. `GET /api/devices` serves every sheet: the facts with where each
+came from, what Dell does not publish, and the row's arithmetic. The page shows
+the sheet of the selected preset in one panel under the map. To add a row, write
+the fact module, add it to `devices.py`, and append its presets; nothing else
+in the engine needs to know the product.
+
+Every new `DeviceConfig`, `Environment`, `SimEvent` and `SimState` field is
+left off the wire while unset, so the earlier presets and scenarios answer byte
+for byte as before.
+
+**Dell 16 Plus 2-in-1 (DB06250), scenario `fold-it-back`.** A convertible has
+a posture (`environment.posture`, or a `set-posture` event): desk, lap, tent,
+stand, tablet held, tablet flat. Each posture is a row of `POSTURE_RULES` in
+`constants.py`: a share of the desk budget, whether the intake is covered, and
+which surface a person touches. The sustained processor watts are the share
+times the 17 W desk budget: 17, 11.9 (lap and tablet flat) and 9.35 W (tablet
+held). The trace names the `governing_limit` on every tick.
+
+- Read on dell.com on 2026-12-19: $1,429.99, Core Ultra 5 226V, 64 Whr, 2.05 kg,
+  aluminium LCD and base covers, a plastic palm rest (the plastic is not named,
+  so the palm rest stays `not-stated`). Intel: 17 W base, 37 W turbo, 8 W
+  minimum assured.
+- Estimates: every posture share, the 65 W adapter, the 6 W for the rest of the
+  system, and which postures cover the intake. No Dell manual was read, so the
+  hinge range and vent positions are assumptions.
+- The budget applies at once, so Intel's 37 W turbo never shows in this run,
+  and the skin stays near room temperature: the posture budget, not the skin
+  cap, is what holds the processor.
+
+**Dell Pro Max 14 Premium (MA14250), scenario `same-watts-wider-chip`.** The
+RTX PRO 2000 has 3,328 cores against the RTX PRO 1000's 2,560 (NVIDIA, read
+2026-12-19). When power is the limit, clock goes as `(P / (N·w))^(1/α)` and
+render rate as `N × clock`, so at equal watts the wider chip leads by
+`1.3^(1 − 1/α)`: 1.17 at the model's α of 2.5, 1.14 at 2, 1.19 at 3, and 1.30
+only when neither is held down. `shell_area_mm2` scales the skin resistance by
+footprint: this shell is 92.8% of the Pro Max 14's.
+
+- Read on dell.com: $5,032.00 as configured, the two cards $300 apart, 72 Whr,
+  1.61 kg, 310.60 × 212.46 mm.
+- Estimates: α, the watts a core takes at full clock, and the 50 W GPU draw
+  (Dell publishes no GPU power for this chassis; both cards run at the same
+  watts here).
+- In a 22 °C room on a desk neither 14-inch shell reaches the 46 °C skin cap,
+  so the scenario runs in a 35 °C room. There the MA14250 is skin-limited from
+  267 s and the wider MC14250 shell from 418 s.
+
+**Dell Pro 14 Essential (PV14250), scenario `charger-in-the-drawer`.** The UK
+page says "Charger not included" and "This device charges at 27 - 53W".
+`sink_min_w` and `sink_max_w` make that a window: the laptop takes
+`min(charger, 53)` W, and nothing from a charger under 27 W. A 65 W and a
+100 W charger give identical traces. From 10% on a 30 W charger in office work
+the 54 Wh pack reaches 80% in about 108 minutes.
+
+- Read on dell.com: UK £1,166.05 inc VAT as configured; US $1,349.00 and for
+  sale, 54 Wh only. Intel Core 7 150U: 15 W base, 55 W turbo.
+- Estimates: 5 W for the rest of the system. What the laptop does under 27 W is
+  not published; taking nothing is this model's rule and is labelled so.
+- In a turbo burst on a 100 W charger the engine has the pack supply 7.1 W.
+  The spec's 12 W assumed 10 W for the rest of the system and is pinned as
+  arithmetic beside the engine's figure in `tests/test_device_rows.py`.
+
+## Charge curve, adapter heat, a small tower and the engine bars (DCI-305, DCI-282, DCI-297, DCI-286)
+
+Four additions. Every earlier preset and scenario answers byte for byte as
+before: each new mechanic is a config field left out of the wire while unset.
+
+**Charging in pack-relative rates (DCI-305).** `twinkit/charge.py` holds one
+charge rule: a constant rate that is a multiple of the pack's capacity, then a
+taper whose current falls exponentially to 5 % of the constant rate and ends.
+`DeviceConfig.charge_curve` (`standard`, `express`, `boost`) opts a build in,
+and the trace then carries `charge_stage`. Presets `charge-fixed-68wh` and
+`charge-express-68wh`, scenario `an-hour-to-eighty`.
+
+- Fixed 90 W on 68 Wh is 1.32 C: 80 % from empty in 36.3 minutes. The curve
+  gives 54.4 W and 60 minutes, for any pack size.
+- The express (0.8 C) and boost (1.05 C to 35 %) rates are fitted to two times
+  Dell states. They are quoted from the DellAlienware twin's citation of Dell
+  KB 000123069; dell.com/support returned 403 on 2026-12-19, so neither was
+  re-read. The standard rate (0.5 C), the 80 % knee, the 5 % termination share
+  and the temperature window are estimates.
+- **Regression note.** No existing trace moved. Only the two new presets use
+  the curve; every other laptop here still charges at `charge_rate_max_w` with
+  the linear taper. Moving them would change the charge watts and battery
+  level of every plugged-in run that starts below full, and is left to the
+  owner.
+- The pack's temperature is not modeled here, so the module's charge-inhibit
+  window never acts in this app.
+
+**The adapter's own heat (DCI-282).** `app/adapter.py` gives a named adapter a
+loss curve (`0.4 + 0.0402·P + 0.000428·P²` W), a wall draw and a one-lump
+surface temperature (`rise = loss / (h·A)`, first-order lag `m·c / (h·A)`).
+`DeviceConfig.adapter_id` and `adapter_placement` opt in; the trace carries
+`adapter_loss_w`, `adapter_wall_w` and `adapter_surface_c`. Presets
+`pm14-gan-desk` and `pm14-gan-cushion`, scenario `the-bricks-own-heat`.
+
+- At 100 W out: 8.70 W lost, 108.7 W at the wall (the flat 0.90 reads 111.1).
+  Rise 36.9 K with all faces free and 53.5 K on a desk; 13.1 and 18.9 K at
+  45 W. Time constants 21 and 30 minutes.
+- Nothing about the adapter was read from Dell: its product page redirected to
+  the accessories category on 2026-12-19. Name, part, price, size, weight and
+  ratings are quoted from the catalog item; the curve, the film coefficient,
+  the specific heat and the no-load draw are estimates.
+- The temperature is an energy balance, not a safety figure. No
+  over-temperature protection is modeled, so the cushion's steady figure
+  (about 128 °C at full load) is one a real adapter would not reach.
+
+**Dell Pro Precision 7 T1 (DCI-297).** The catalog item wants this machine
+inside `DellProMaxTowerT2`; this build could not edit that twin, so it is a
+device row here: `app/pw7t1.py`, presets `t1-office`, `t1-cad`, `t1-ai-max`,
+scenario `small-supply-holds-the-turbo`.
+
+- The ledger (rating less card less rest) at a 90 W rest: 270, 125, 170 and
+  25 W for the four supply and card pairs, so 57 W of the Core Ultra 9 285's
+  182 W turbo is held on the 360 W supply with the 145 W card, and the 260 W
+  supply with that card is refused. At a 50 W rest: 310, 165, 210 and 65 W.
+- 150 W of DC load: 164.0 W at the wall on 360 W Platinum, 177.4 W on 260 W
+  Bronze (80 PLUS minimums from `twinkit/eightyplus.py`), 26.8 kWh over 2,000
+  hours.
+- The simulator enforces no turbo limit from the supply. Its trace reads about
+  380 W of DC load in the burst on the 360 W supply, because its own rest is
+  about 31 W and its GPU bursts 15 % over its limit.
+- Read on 2026-12-19: dell.com's product page (size, weight, slots, prices,
+  65 W) and NVIDIA's pages (145 W, 70 W, 50 W). Quoted, not re-read: the two
+  supplies (a reseller's copy of Dell's sheet) and Intel's 182 W.
+
+**Bars on "Results by engine" (DCI-286).** `LegTable` draws a tokens-per-second
+bar and a tokens-per-joule bar per row on one scale per column, hatches the
+part of the efficiency bar spent outside the engine, and tags a finished row
+another finished row beats on all four columns (`frontend/src/legGlyphs.ts`).
+On `three-engines` the CPU row is beaten by the NPU; the platform takes 24 %
+of the GPU's tokens per joule, 49 % of the NPU's and 38 % of the CPU's.

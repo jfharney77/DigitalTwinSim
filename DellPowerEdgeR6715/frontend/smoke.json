@@ -32,12 +32,17 @@
       "name": "phase-onedpc",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".lane[data-channel='A'][data-gbps='41.6']",
+        ".sweep-track"
       ],
       "text": [
         "Twelve DIMMs: one on every channel",
         "768 GB",
-        "499.2 GB/s"
+        "499.2 GB/s",
+        "12 lanes at 41.6 GB/s each",
+        "1.54 s",
+        "No channel holds two DIMMs"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -50,11 +55,31 @@
       "name": "phase-odd",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".lane[data-channel='L'][data-gbps='32.0']",
+        ".lane[data-doubled] .lane-ring"
       ],
       "text": [
         "A thirteenth DIMM: not a build Dell allows",
-        "no: unbalanced"
+        "no: unbalanced",
+        "12 lanes at 32.0 GB/s each",
+        "Channel A holds two DIMMs, and that one channel sets the speed of all 12",
+        "2.17 s"
+      ]
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9-lanes",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".lane[data-channel='D'][data-empty]",
+        ".lane[data-channel='A'][data-gbps='32.0']"
+      ],
+      "text": [
+        "8 lanes at 32.0 GB/s each",
+        "4 channels are empty and carry nothing",
+        "4.00 s"
       ]
     },
     {
@@ -62,13 +87,16 @@
       "name": "step-11",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".lane[data-channel='F'][data-doubled]"
       ],
       "text": [
         "Twenty-four DIMMs: two on every channel",
         "1,536 GB",
         "384.0 GB/s",
-        "4,000 MT/s"
+        "4,000 MT/s",
+        "4.00 s",
+        "ceiling, not a measurement"
       ]
     },
     {
@@ -83,13 +111,13 @@
       "text": [
         "Upgrade the memory: keep the DIMMs or pull them",
         "builds that hold at least 1,024 GB",
-        "16 × 64 GB",
+        "16 \u00d7 64 GB",
         "256.0 GB/s",
-        "12 × 96 GB",
+        "12 \u00d7 96 GB",
         "kept modules may have to move"
       ],
       "play": {
-        "click": "button:text-is('12 × 96 GB')",
+        "click": "button:text-is('12 \u00d7 96 GB')",
         "watch": ".up-chosen",
         "times": 1
       }
@@ -100,7 +128,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell PowerEdge R6715 · 1U one-socket server",
+        "Dell PowerEdge R6715 \u00b7 1U one-socket server",
         "Sources"
       ]
     },

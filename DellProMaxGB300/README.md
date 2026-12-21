@@ -158,6 +158,47 @@ architecture matches), `GPU/` (decode is its memory-bound roofline regime),
 `DellPowerSwitchSN6000/` and `DellQuantumX800/` (where ConnectX-8 usually
 lives), `DellIR7000/` (liquid cooling at facility scale).
 
+## Where the 240-second load comes from (DCI-279, `GET /api/load`)
+
+The trace's map stage reads 480 GB in 240 s, which is 2.0 GB/s. That is the
+pace of a loader that maps the file and faults it in a page at a time. It is
+not the pace of the drives. `backend/app/load.py` (pure) makes the load a small
+model:
+
+    load seconds = model size / min(drive layout rate, loader rate) + 220 GB / 900 GB/s
+
+| Loader and layout | Rate | 480 GB takes | Set by | Longest wait before the first token |
+|---|---|---|---|---|
+| Memory-mapped, page faults (the trace) | 2.0 GB/s | 240.2 s | the loader | the load, 240 s |
+| Parallel reads, one drive | 11.4 GB/s | 42.3 s | one drive | the boot, 90 s |
+| Parallel reads, four drives striped | 45.6 GB/s | 10.8 s | four drives | the boot, 90 s |
+
+Peak LPDDR5X is the system's 16 GB, plus the weights placed there, plus the
+page cache the loader still holds: 276 GB for every loader that drops pages
+once they are copied, 496 GB (the whole pool, nothing to spare) for the
+page-fault loader that keeps them, and 756 GB, which does not fit, for a
+buffered parallel reader that keeps them. A direct reader holds no cache.
+
+- **Sourced (Dell's product page, read 2026-12-19):** four 4 TB M.2 2280 PCIe
+  **Gen5** x4 TLC self-encrypting drives, configured RAID 1 on SSD1 and SSD2
+  and no RAID on SSD3 and SSD4. NVIDIA's DGX Station page says "4x M.2 Gen 5
+  Slots". The catalog and the map said Gen4 until this pass.
+- **Arithmetic:** a Gen5 x4 link carries 32 GT/s x 4 x 128/130 = 15.75 GB/s.
+- **Estimates:** one drive's sequential read (12 GB/s; Dell names no drive
+  model), the page-fault pace (2.0 GB/s, chosen to reproduce the trace), 95 %
+  efficiency for parallel readers, 16 GB kept by the system. The four-drive
+  stripe is a what-if, not Dell's configuration.
+- **The spec's figures** assumed Gen4 x4 drives at 7.0 GB/s: about 72 s from
+  one drive and 18 s from four. `tests/test_load.py` pins those beside the
+  Gen5 ones; the lesson holds on either.
+
+The default row is the trace, so `/api/inference` and its golden digest do not
+move; the route serves all twelve rows and the panel under the circuit check
+picks one. The trace's own map-step text still says the read is the longest
+stage "off even very fast drives" at level 1: it is left as it was to keep the
+default trace byte-identical, and the panel and the storage catalog entry
+carry the correction. Frontend tests: `cd frontend && npm test`.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

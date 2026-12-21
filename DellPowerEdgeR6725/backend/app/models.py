@@ -180,6 +180,65 @@ class Order(CamelModel):
         return _omit_agreement(handler(self))
 
 
+ChangeKind = Literal["cpu", "chassis", "class"]
+
+
+class Move(CamelModel):
+    """One other order Dell's tables allow on air, and what moving to it
+    changes (``app/nearest.py``). Every field is a table lookup or a
+    difference of two counts."""
+
+    cpu_model: str
+    cpu_cores: int
+    cpu_tdp_watts: int
+    chassis_id: str
+    chassis_label: str
+    drive_bays: int
+    ashrae: str
+    cell: VerdictCell
+    # Against the order asked about: positive is more.
+    cores_delta: int
+    bays_delta: int
+    # The cell's inlet ceiling: 30 for a ** cell, else the class maximum.
+    inlet_cap_c: int
+    changes: list[ChangeKind]
+    # The chassis takes a different drive type (2.5-inch, 3.5-inch, E3.S, none).
+    drive_type_changed: bool
+    # One sentence naming the table the cell was read from.
+    note: str
+
+
+class NearestResponse(CamelModel):
+    """``/api/nearest``: the order asked about, and the nearest air orders."""
+
+    cpu: str
+    chassis: str
+    ashrae: str
+    verdict: VerdictCell
+    class_max_inlet_c: int
+    # What was held fixed in the search.
+    keep: list[ChangeKind]
+    # Ranked, cheapest first. Empty when the order is already on air.
+    moves: list[Move]
+    # The cheapest move per set of changes whose cell allows the class
+    # maximum. Empty when the order already does.
+    full_class: list[Move]
+    # Leveled prose: how the list is ranked, and why cores do not decide.
+    ranking: str
+    explain_title: str
+    explain: str
+
+
+class NearestRequest(CamelModel):
+    """The body of ``POST /api/nearest``. Defaults are the default order,
+    with the room class held fixed."""
+
+    cpu: str = "9755"
+    chassis: str = "10x25"
+    ashrae: str = "A2"
+    keep: list[str] = Field(default_factory=lambda: ["class"])
+
+
 class CoolingState(CamelModel):
     """One step of the trace; pure data the renderer consumes."""
 

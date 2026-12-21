@@ -89,7 +89,152 @@ capacity and firmware trimming GPU power early are not modelled. The battery
 level moving between trace steps is a drawing, not a time. The failure walk
 carries no clock.
 
+## The battery clock and the hybrid-endurance trace (DCI-404)
+
+On the plug-in trace the battery level moves by a constant per step (0.2% per
+watt on a bulk-charge step, 0.02% per watt on a running step that charges,
+0.03% per watt on a hybrid step, +2% for precharge, +3% for the taper), so a
+step has no length. `simulate(..., clock=True)` gives every step one:
+`CLOCK_DT_S` in `engine.py`, in seconds, and the level then moves by one rule,
+`clock_delta_pct`:
+
+    delta % = 100 x (eta_c x chargeW - batteryW / eta_d) x dt_s / 3600 / pack Wh
+
+`eta_c` and `eta_d` are 0.95 each. **Both are the twin's estimates**; Dell does
+not publish the power path's efficiency. Each state then carries `dtS` and
+`elapsedS`. With the clock off both are null and the trace is what it was
+(`test_plug_in_trace_numbers_are_byte_identical_to_before`).
+
+The durations are derived from the per-step constants on the m18 R2's 97 Wh
+pack, so the clocked trace shows the same percents there to 0.1%: bulk charge
+735.2 s, taper 350.1 s, precharge 918.9 s, a running step that charges 73.5 s,
+a hybrid step 99.5 s. The last two differ because the old constants did; the
+clock shows that as two step lengths and no longer as two rates. The steps
+before the charge (1 to 2 s) are illustrative.
+
+`/#scenario=hybrid-endurance` (`POST /api/simulate?scenario=hybrid-endurance`,
+`app/endurance.py`) is a fixed script on that clock: the m18 R2, 280 W adapter,
+Performance mode, full load, from 40%. It ignores the request's machine and
+dials. The system wants 307.2 W, the pack supplies 27.2 W from 85.4%, and the
+trace stops at 30, 60, 90 and 120 minutes of hybrid power, at the floor, and on
+the throttled state:
+
+- 65.4% of 97 Wh is 63.44 Wh to the 20% floor.
+- At 27.2 W through the estimated 95% discharge path that is 132.9 minutes;
+  with no loss, 139.9 minutes (the figure the plug-in trace's own countdown
+  shows, which assumes no loss).
+- At the floor the EC scales CPU and GPU by 0.9036: 133.4 to 120.6 W and 148.8
+  to 134.4 W, 280 W from the adapter.
+
+Its summary adds `hybridWhToFloor`, `hybridMinutesToFloor`,
+`hybridMinutesIdeal`, `throttleScale` and `etaDischarge`. Full load is a stress
+test held for two hours, which is not how most people use the machine, and the
+times use the pack's rated watt-hours: a hot or aged pack holds less.
+
+## The budget drawing (DCI-401)
+
+Every state of the plug-in and endurance traces carries `budgetW`, what the EC
+has granted (0 until the handshake is over, then the adapter's rating, or
+`idleW + 25 + 10` W for an adapter it cannot identify: 60 W on the m18 R2), and
+`chargeCeilingW`, the rate the charger would take with no budget limit (0 while
+charging is disabled). The failure walk carries neither.
+
+`PowerPathView` draws them when it is given the adapter
+(`frontend/src/budgetGlyphs.ts`, pure, with Vitest cases): a bar under the
+brick as long as the rating and filled to `acW`; the part of `systemW` past the
+rating continuing in amber ("+27.2 W from the pack"); the rating the EC
+withholds from an unrecognized adapter hatched; every flow as wide as its
+watts on one scale (0.25 viewBox units plus 2.0 at 400 W); an outline of the
+full charge rate behind a charge flow the budget has squeezed; and the identity
+`adapter = system + charge - pack` written with the step's numbers.
+
 Dell KB 000143915, written for older Alienware models (15 R3 to m17), says those
 machines "may show 5% of battery discharge/hr". The twin quotes it as Dell's
 wording beside the computed rate; the 20% floor in the same article is the one
 the twin uses.
+
+## The Alienware 16 Aurora and the coverage read-out (DCI-342)
+
+Two more profiles in `backend/app/catalog.py`: `aurora-16` (RTX 5060, 6-cell
+96 Wh, 130 W or 180 W adapter) and `aurora-16-60wh` (RTX 4050, 3-cell 60 Wh,
+130 W adapter). `/#profile=aurora-16` opens the plug-in trace on one, and a
+read-out under the drawing answers which adapter covers the game.
+
+`GET /api/coverage` returns one entry per catalog profile
+(`engine.coverage_table`): for each recognized adapter, the graphics watts it
+covers beside the processor, the shortfall under the game and at full load in
+Full Speed mode, the hours a full pack lasts at that shortfall
+(`0.8 x Wh / shortfall`, to the twin's 20% hybrid floor), and the watts left
+to charge during a game. `sweep` works the same sum over 50 to 100 W of
+graphics, and marks the points Dell's limits rule out.
+`engine.coverage(profile, adapter, cpu_w, gpu_w)` is the one sum behind all of
+it, and the trace's running states make the same sum, so the two agree
+(`tests/test_aurora.py`).
+
+What the numbers say:
+
+| Adapter | Game (132 W) | Full load (135 W) | Left to charge in a game |
+|---|---|---|---|
+| 130 W | 2 W from the pack | 5 W from the pack (15.4 h on 96 Wh, 9.6 h on 60 Wh) | none |
+| 180 W | covered, 48 W spare | covered, 45 W spare | 48 W |
+
+One mode down (Performance) the 130 W adapter covers the game with 14.8 W
+spare. The difference between the two adapters under Dell's limits is whether
+the pack charges while a game runs, and a few watts at the very top.
+
+**Dell's figures, read 2026-12-19** from the US product page and its five
+configuration pages (`sources.json`):
+
+- 130 W and 180 W adapters. The 130 W one is "required for configurations
+  with NVIDIA GeForce RTX 3050 and 4050 graphics", the 180 W one "required
+  for configurations with NVIDIA GeForce RTX 5070 graphics". Nothing is said
+  for the RTX 5050 and 5060, so `aurora-16` offers both.
+- 3-cell 60 Whr on the RTX 4050 build; 6-cell 96 Whr on the RTX 5050, 5060
+  and 5070 builds.
+- "Up to 115W" Total Performance Power ("the combined maximum of TGP and
+  TDP"), "Up to 85W" Total Graphics Power, "Up to 45W" CPU Thermal Design
+  Power. The engine holds the two chips to 115 W together for these profiles
+  (`engine.COMBINED_CAP_W`); no other profile has a combined cap.
+- Intel's page for the Core 7 240H: 45 W base power, 115 W maximum turbo
+  power. The turbo figure is not used: Dell's 115 W is for both chips.
+
+**The twin's estimates**, labelled in the catalog text and the UI:
+
+- 20 W for the rest of the machine (`idle_w`).
+- Each build's graphics power. Dell gives only the 85 W ceiling, and both
+  profiles run at it, which is the worst case for the small adapter.
+- How the 115 W cap is split when both chips ask for more: in proportion.
+- The adapters' 19.5 V, their current and the barrel plug with an ID pin,
+  taken from Dell's other barrel adapters. The trace's handshake prose rests
+  on this.
+- The packs' voltage, and a standard (not ExpressCharge) charge rate.
+
+**Not read:** Dell's owner's manual for the AC16250 (dell.com/support answers
+403), which is where the adapter, battery and GPU tables are. The anatomy
+`aurora-16` is therefore a schematic on the 18-inch floorplan, not a traced
+interior, and its overview says so.
+
+**Where this differs from the spec.** The spec took Intel's 115 W turbo power
+for the processor and swept graphics to 100 W, which gives a 35 W shortfall
+and 2.2 hours on 96 Wh. Dell's page caps both chips at 115 W together, so the
+largest shortfall the engine produces is 5 W. The spec's arithmetic is pinned
+beside the real figures in `test_the_specs_tables_are_arithmetic_dells_limits_rule_out`.
+
+## The charge rate beside the shared rule (DCI-305)
+
+`twinkit/charge.py` holds one laptop charge rule in pack-relative rates. This
+twin is not ported to it. The engine still charges at a fixed 90 W
+(ExpressCharge) or 60 W (standard), and `backend/tests/test_shared_charge.py`
+pins what that is on each pack and what the shared rule would give:
+
+| Profile | Pack | Fixed rate | As a C-rate | Empty to 80 % | Shared rule |
+|---|---|---|---|---|---|
+| `m18-r2` | 97 Wh | 90 W | 0.93 C | 51.7 min | 60 min (77.6 W) |
+| `area51-18` | 96 Wh | 90 W | 0.94 C | 51.2 min | 60 min (76.8 W) |
+| `aurora-16` | 96 Wh | 60 W | 0.62 C | 76.8 min | 96 min (48 W, standard, an estimate) |
+| `aurora-16-60wh` | 60 Wh | 60 W | 1.00 C | 48.0 min | 96 min (30 W, standard, an estimate) |
+
+A port would move every charging step's watts, the summary's
+`minutesTo80Pct` and the golden store, so it waits for the owner. The engine's
+comment that 90 W was "inferred from about 80 % in an hour on a 97 Wh pack" is
+off by its own arithmetic: that is 77.6 W.

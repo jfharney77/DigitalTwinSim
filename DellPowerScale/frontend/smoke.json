@@ -92,6 +92,52 @@
       ]
     },
     {
+      "hash": "#step=5",
+      "name": "namespace-protection-cost-addnode",
+      "svg": true,
+      "visible": [
+        ".oh-card[data-scenario='expand']",
+        ".oh-table tr.oh-here[data-nodes='6']",
+        ".ns-gauge-fec[data-fec-pct='25']",
+        "[data-cost='usable']",
+        "[data-cost='stale']"
+      ],
+      "text": [
+        "What protection costs",
+        "500 TB (10 + 2)",
+        "holds 473 TB as laid out",
+        "291.6 TB",
+        "48.6%",
+        "about 40.5 h"
+      ],
+      "play": {
+        "click": "[data-scenario-button='reprotect']",
+        "watch": ".oh-summary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=reprotect&step=7",
+      "name": "namespace-scenario-reprotect",
+      "svg": true,
+      "visible": [
+        ".oh-card[data-scenario='reprotect']",
+        ".ns-gauge[data-gauge-node='node-1'][data-gauge-pct='52']",
+        ".ns-gauge-fec[data-fec-pct='16.7']"
+      ],
+      "text": [
+        "8 / 8",
+        "the same files take less space",
+        "309.6 TB: 258 files, 51.6 protection",
+        "Six nodes, same data: why did the cluster get emptier?"
+      ],
+      "play": {
+        "click": "[data-scenario-button='expand']",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

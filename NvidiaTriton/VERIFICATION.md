@@ -100,3 +100,28 @@ The error a rejected client receives was not read and is not quoted. The
 limit of 16, the surge, the timings, the order of events at one instant and
 the same limit on the unbatched copy are the twin's own and are labelled so
 in the scenario's copy.
+
+## Prefill: whole, chunked or split (added 2026-12-19, DCI-303)
+
+Fetched with `curl` and read as raw text or as page HTML with the tags
+stripped.
+
+| Source | Outcome | URL actually read | What it settled |
+|---|---|---|---|
+| NVIDIA H100 product page | confirmed, and one input relabelled | https://www.nvidia.com/en-us/data-center/h100/ | H100 SXM column: "GPU Memory Bandwidth 3.35TB/s", "BFLOAT16 Tensor Core * 1,979 teraFLOPS", "TF32 Tensor Core * 989 teraFLOPS", "NVIDIA NVLink™: 900GB/s"; footnote "* With sparsity". The page gives no dense BFLOAT16 figure, so the 989.5 teraFLOPS this section uses (half) is an estimate, not NVIDIA's. |
+| TensorRT-LLM backend model configuration | confirmed | https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tensorrtllm_backend/docs/model_config.html | `enable_chunked_context`: "Set to true to enable context chunking. (default= false )". No chunk size or timing. |
+| TensorRT-LLM `gpt-attention.md` (legacy docs, `main`) | confirmed | https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/main/docs/source/legacy/advanced/gpt-attention.md | "This feature splits the context into several chunks. In this way, the context chunks can be batched with more tokens during the generation phase, which is expected to increase the total throughput." Needs the paged KV cache; chunk sizes are multiples of the cache block. |
+| TensorRT-LLM `long-sequence.md` (`main`) | confirmed | https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/main/docs/source/features/long-sequence.md | "Chunked context allows TensorRT LLM to divide the input tokens into smaller chunks and batch those chunks with the decode requests"; `enable_chunked_prefill` in the `LLM` API; `tokens_per_block` defaults to 32. |
+| NVIDIA Dynamo README (`main`) | confirmed | https://raw.githubusercontent.com/ai-dynamo/dynamo/main/README.md | "Disaggregated Prefill/Decode: Separates prefill and decode into independently scalable GPU pools". No ratio or timing. |
+
+No trace number, phase, tour step id or existing served answer changed;
+`GET /api/generate` is byte-identical. The section is a roofline model: the
+step formula, the 60% utilisation, the model's shape, the overlap assumption
+and the 400 Gb/s link are the twin's own and are labelled estimates in the
+code, the route's prose at every reading level and the page.
+
+Not verified: how TensorRT-LLM sizes or schedules context chunks; any
+measured prefill or decode rate on an H100; Dynamo's disaggregated-serving
+design page (two guessed raw paths returned 404 and the documentation site
+was not opened); whether a prefill worker's first token is returned before
+the cache moves (the twin counts the first token after the trip).

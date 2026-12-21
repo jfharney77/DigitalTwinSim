@@ -1,5 +1,18 @@
 [
  {
+  "url": "https://cloud.google.com/nat/docs/tune-nat-configuration",
+  "label": "Google Cloud: Tune NAT configuration (timeouts)",
+  "publisher": "cloud.google.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "TCP Established Connection Idle Timeout default 1,200 seconds (20 minutes)"
+  ],
+  "citedIn": [
+   "backend/app/heldline.py"
+  ]
+ },
+ {
   "url": "https://developer.dell.com/apis/2978/versions/5.xx/docs/1Eventing.md",
   "label": "Dell: iDRAC Redfish API, Alerts (delivery retry attempts and interval)",
   "publisher": "developer.dell.com",
@@ -12,6 +25,78 @@
   ],
   "citedIn": [
    "backend/app/restart.py"
+  ]
+ },
+ {
+  "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html",
+  "label": "AWS: Troubleshoot NAT gateways (Internet connection drops after 350 seconds)",
+  "publisher": "docs.aws.amazon.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "a connection idle for 350 seconds or more times out",
+   "the NAT gateway returns an RST to a resource behind it that tries to continue, and no FIN"
+  ],
+  "citedIn": [
+   "backend/app/heldline.py"
+  ]
+ },
+ {
+  "url": "https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html",
+  "label": "OASIS: MQTT Version 3.1.1, section 3.1.2.10 Keep Alive",
+  "publisher": "docs.oasis-open.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "the client must send a control packet within each Keep Alive period, a PINGREQ if nothing else",
+   "a client with no PINGRESP within a reasonable amount of time should close the connection",
+   "the server disconnects after one and a half Keep Alive periods of silence",
+   "the actual Keep Alive value is application specific, typically a few minutes"
+  ],
+  "citedIn": [
+   "backend/app/heldline.py"
+  ]
+ },
+ {
+  "url": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html",
+  "label": "OASIS: MQTT Version 5.0, section 3.1.2.10 Keep Alive",
+  "publisher": "docs.oasis-open.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "the same keep-alive rules as 3.1.1",
+   "a Server Keep Alive on CONNACK replaces the client's value"
+  ],
+  "citedIn": [
+   "backend/app/heldline.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-tcp-idle-timeout",
+  "label": "Microsoft: Configure TCP reset and idle timeout for Azure Load Balancer",
+  "publisher": "learn.microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "idle timeout default 4 minutes for all rule types",
+   "range 4 to 100 minutes (rules) and 4 to 120 minutes (outbound rules)"
+  ],
+  "citedIn": [
+   "backend/app/heldline.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-resource",
+  "label": "Microsoft: Azure NAT Gateway resource",
+  "publisher": "learn.microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "TCP idle timeout configurable 4 to 120 minutes, default 4 minutes",
+   "an idle flow is dropped silently; a TCP reset is sent only when traffic is next seen on it"
+  ],
+  "citedIn": [
+   "backend/app/heldline.py"
   ]
  },
  {
@@ -168,6 +253,19 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.rfc-editor.org/rfc/rfc5382.txt",
+  "label": "IETF RFC 5382: NAT Behavioral Requirements for TCP, REQ-5",
+  "publisher": "rfc-editor.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "a NAT's established connection idle-timeout must not be less than 2 hours 4 minutes"
+  ],
+  "citedIn": [
+   "backend/app/heldline.py"
   ]
  }
 ]

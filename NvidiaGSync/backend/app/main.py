@@ -13,6 +13,7 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, FRAMES_INTRO, FRAMES_INTRO_TITLE
 from .blur import blur_model
+from .lcresponse import lc_response_model
 from .overdrive import TAU_MS, TAU_MS_MAX, TAU_MS_MIN, overdrive_model
 from .catalog import CATALOG
 from .engine import (
@@ -34,6 +35,7 @@ from .models import (
     ChainAnatomy,
     FixedRefreshRow,
     FramesResponse,
+    LcResponseModel,
     OverdriveModel,
     ScenarioFramesResponse,
     ScenarioInfo,
@@ -168,6 +170,13 @@ def get_overdrive(
             detail=f"unknown scenario {scenario!r}; see /api/scenarios",
         )
     return leveled(overdrive_model(frames, tau_ms, transition, policy), level)
+
+
+@app.get("/api/lcresponse", response_model=LcResponseModel)
+def get_lcresponse(level: int = Level) -> LcResponseModel:
+    """A VA cell's grey-to-grey matrix, one-frame overdrive and the
+    variable-refresh study, from the director equation (estimates)."""
+    return leveled(lc_response_model(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

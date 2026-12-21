@@ -34,18 +34,20 @@
   "label": null,
   "publisher": "docs.nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-12-10",
+  "dateAccessed": "2026-12-19",
   "supports": [
    "batching_strategy: 'Set to inflight_fused_batching when enabling in-flight batching support'; 'To disable in-flight batching, set to V1'",
    "triton_max_batch_size: 'The maximum batch size that the Triton model instance will run with'; the runtime batch for tensorrt_llm can be larger",
    "max_tokens_in_paged_kv_cache: 'The maximum size of the KV cache in number of tokens'; unspecified means 'infinite'",
    "kv_cache_free_gpu_mem_fraction: fraction of GPU memory after loading the model that may hold the KV cache (default 0.9)",
    "batch_scheduler_policy: max_utilization 'greedily pack as many requests as possible', with pause/resume overhead when KV cache limits are reached; guaranteed_no_evict (default) guarantees 'a started request is never paused'",
-   "The page does not say how a V1 batch is formed or released"
+   "The page does not say how a V1 batch is formed or released",
+   "enable_chunked_context: 'Set to true to enable context chunking. (default= false )' (re-read 2026-12-19); no chunk size or timing is given"
   ],
   "citedIn": [
    "README.md",
-   "backend/app/generate.py"
+   "backend/app/generate.py",
+   "backend/app/prefill.py"
   ]
  },
  {
@@ -173,14 +175,17 @@
   "label": null,
   "publisher": "nvidia.com",
   "howRead": "opened",
-  "dateAccessed": "2026-12-10",
+  "dateAccessed": "2026-12-19",
   "supports": [
    "GPU memory bandwidth: H100 SXM 3.35 TB/s, H100 NVL 3.9 TB/s",
-   "GPU memory: H100 SXM 80 GB, H100 NVL 94 GB"
+   "GPU memory: H100 SXM 80 GB, H100 NVL 94 GB",
+   "Product specifications, H100 SXM: 'BFLOAT16 Tensor Core * 1,979 teraFLOPS', 'TF32 Tensor Core * 989 teraFLOPS'; footnote '* With sparsity'. No dense BFLOAT16 figure is given (re-read 2026-12-19)",
+   "Interconnect, H100 SXM: 'NVIDIA NVLink: 900GB/s', 'PCIe Gen5: 128GB/s'"
   ],
   "citedIn": [
    "README.md",
-   "backend/app/generate.py"
+   "backend/app/generate.py",
+   "backend/app/prefill.py"
   ]
  },
  {
@@ -197,6 +202,51 @@
   "citedIn": [
    "README.md",
    "backend/app/shapes.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/main/docs/source/legacy/advanced/gpt-attention.md",
+  "label": "TensorRT-LLM documentation (legacy) — GPT attention: chunked context",
+  "publisher": "github.com/NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Chunked Context: 'This feature splits the context into several chunks. In this way, the context chunks can be batched with more tokens during the generation phase, which is expected to increase the total throughput.'",
+   "Needs the FMHA paged KV cache; except for the last, a chunk is an integer multiple of the KV cache block size"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/prefill.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/NVIDIA/TensorRT-LLM/main/docs/source/features/long-sequence.md",
+  "label": "TensorRT-LLM documentation — long sequences: chunked context",
+  "publisher": "github.com/NVIDIA",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "'Chunked context allows TensorRT LLM to divide the input tokens into smaller chunks and batch those chunks with the decode requests.'",
+   "enable_chunked_prefill in the LLM API; max_num_tokens an integer multiple of tokens_per_block (default 32)"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/prefill.py"
+  ]
+ },
+ {
+  "url": "https://raw.githubusercontent.com/ai-dynamo/dynamo/main/README.md",
+  "label": "NVIDIA Dynamo README — disaggregated prefill and decode",
+  "publisher": "github.com/ai-dynamo",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "'Disaggregated Prefill/Decode: Separates prefill and decode into independently scalable GPU pools'",
+   "No prefill-to-decode ratio or timing is given"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/prefill.py"
   ]
  }
 ]

@@ -1,5 +1,6 @@
 import { getLevel } from "./level";
 import type {
+  BiometricsResponse,
   CatalogCategory,
   RetireResponse,
   SignInResponse,
@@ -54,5 +55,11 @@ export async function fetchRetire(actions: string[]): Promise<RetireResponse> {
   const q = actions.length ? `&actions=${actions.join(",")}` : "";
   const r = await apiFetch(`${url("/retire")}${q}`);
   if (!r.ok) throw new Error(`retire ${r.status}`);
+  return r.json();
+}
+
+export async function fetchBiometrics(): Promise<BiometricsResponse> {
+  const r = await apiFetch(url("/biometrics"));
+  if (!r.ok) throw new Error(`biometrics ${r.status}`);
   return r.json();
 }

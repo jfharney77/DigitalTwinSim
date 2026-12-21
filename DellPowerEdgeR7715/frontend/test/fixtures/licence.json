@@ -1,0 +1,651 @@
+{
+ "amd-clocks": {
+  "workUnit": "core-GHz",
+  "lines": [
+   {
+    "id": "9015",
+    "model": "EPYC 9015",
+    "cores": 8,
+    "intercept": 94.137737,
+    "slope": 0.253165,
+    "onEnvelope": false
+   },
+   {
+    "id": "9115",
+    "model": "EPYC 9115",
+    "cores": 16,
+    "intercept": 57.26411,
+    "slope": 0.30303,
+    "onEnvelope": false
+   },
+   {
+    "id": "9135",
+    "model": "EPYC 9135",
+    "cores": 16,
+    "intercept": 45.659743,
+    "slope": 0.235294,
+    "onEnvelope": false
+   },
+   {
+    "id": "9175f",
+    "model": "EPYC 9175F",
+    "cores": 16,
+    "intercept": 46.335371,
+    "slope": 0.21978,
+    "onEnvelope": true
+   },
+   {
+    "id": "9255",
+    "model": "EPYC 9255",
+    "cores": 24,
+    "intercept": 34.290599,
+    "slope": 0.25,
+    "onEnvelope": false
+   },
+   {
+    "id": "9275f",
+    "model": "EPYC 9275F",
+    "cores": 24,
+    "intercept": 32.061736,
+    "slope": 0.222222,
+    "onEnvelope": false
+   },
+   {
+    "id": "9335",
+    "model": "EPYC 9335",
+    "cores": 32,
+    "intercept": 27.179141,
+    "slope": 0.25,
+    "onEnvelope": false
+   },
+   {
+    "id": "9355p",
+    "model": "EPYC 9355P",
+    "cores": 32,
+    "intercept": 24.795796,
+    "slope": 0.238095,
+    "onEnvelope": false
+   },
+   {
+    "id": "9375f",
+    "model": "EPYC 9375F",
+    "cores": 32,
+    "intercept": 25.978924,
+    "slope": 0.227273,
+    "onEnvelope": false
+   },
+   {
+    "id": "9455",
+    "model": "EPYC 9455",
+    "cores": 48,
+    "intercept": 18.999746,
+    "slope": 0.243902,
+    "onEnvelope": false
+   },
+   {
+    "id": "9475f",
+    "model": "EPYC 9475F",
+    "cores": 48,
+    "intercept": 18.474384,
+    "slope": 0.227273,
+    "onEnvelope": false
+   },
+   {
+    "id": "9535",
+    "model": "EPYC 9535",
+    "cores": 64,
+    "intercept": 18.50779,
+    "slope": 0.285714,
+    "onEnvelope": false
+   },
+   {
+    "id": "9555p",
+    "model": "EPYC 9555P",
+    "cores": 64,
+    "intercept": 14.213058,
+    "slope": 0.238095,
+    "onEnvelope": false
+   },
+   {
+    "id": "9575f",
+    "model": "EPYC 9575F",
+    "cores": 64,
+    "intercept": 15.524384,
+    "slope": 0.222222,
+    "onEnvelope": true
+   },
+   {
+    "id": "9655p",
+    "model": "EPYC 9655P",
+    "cores": 96,
+    "intercept": 9.706479,
+    "slope": 0.243902,
+    "onEnvelope": true
+   },
+   {
+    "id": "9745",
+    "model": "EPYC 9745",
+    "cores": 128,
+    "intercept": 10.124598,
+    "slope": 0.289855,
+    "onEnvelope": false
+   },
+   {
+    "id": "9825",
+    "model": "EPYC 9825",
+    "cores": 144,
+    "intercept": 9.408717,
+    "slope": 0.30303,
+    "onEnvelope": false
+   },
+   {
+    "id": "9845",
+    "model": "EPYC 9845",
+    "cores": 160,
+    "intercept": 8.7545,
+    "slope": 0.307692,
+    "onEnvelope": true
+   }
+  ],
+  "crossovers": [
+   {
+    "licencePerCoreYear": 14.92,
+    "fromId": "9845",
+    "toId": "9655p"
+   },
+   {
+    "licencePerCoreYear": 268.35,
+    "fromId": "9655p",
+    "toId": "9575f"
+   },
+   {
+    "licencePerCoreYear": 12617.1,
+    "fromId": "9575f",
+    "toId": "9175f"
+   }
+  ],
+  "steps": [
+   {
+    "licence": 0.0,
+    "best": "9845",
+    "bestCostPerWork": 8.75
+   },
+   {
+    "licence": 10.0,
+    "best": "9845",
+    "bestCostPerWork": 11.83
+   },
+   {
+    "licence": 20.0,
+    "best": "9655p",
+    "bestCostPerWork": 14.58
+   },
+   {
+    "licence": 100.0,
+    "best": "9655p",
+    "bestCostPerWork": 34.1
+   },
+   {
+    "licence": 300.0,
+    "best": "9575f",
+    "bestCostPerWork": 82.19
+   },
+   {
+    "licence": 1000.0,
+    "best": "9575f",
+    "bestCostPerWork": 237.75
+   },
+   {
+    "licence": 2000.0,
+    "best": "9575f",
+    "bestCostPerWork": 459.97
+   },
+   {
+    "licence": 5000.0,
+    "best": "9575f",
+    "bestCostPerWork": 1126.64
+   },
+   {
+    "licence": 15000.0,
+    "best": "9175f",
+    "bestCostPerWork": 3343.04
+   }
+  ]
+ },
+ "with-liquid": {
+  "workUnit": "core-GHz",
+  "lines": [
+   {
+    "id": "9015",
+    "model": "EPYC 9015",
+    "cores": 8,
+    "intercept": 94.137737,
+    "slope": 0.253165,
+    "onEnvelope": false
+   },
+   {
+    "id": "9115",
+    "model": "EPYC 9115",
+    "cores": 16,
+    "intercept": 57.26411,
+    "slope": 0.30303,
+    "onEnvelope": false
+   },
+   {
+    "id": "9135",
+    "model": "EPYC 9135",
+    "cores": 16,
+    "intercept": 45.659743,
+    "slope": 0.235294,
+    "onEnvelope": false
+   },
+   {
+    "id": "9175f",
+    "model": "EPYC 9175F",
+    "cores": 16,
+    "intercept": 49.261058,
+    "slope": 0.21978,
+    "onEnvelope": true
+   },
+   {
+    "id": "9255",
+    "model": "EPYC 9255",
+    "cores": 24,
+    "intercept": 34.290599,
+    "slope": 0.25,
+    "onEnvelope": false
+   },
+   {
+    "id": "9275f",
+    "model": "EPYC 9275F",
+    "cores": 24,
+    "intercept": 34.033866,
+    "slope": 0.222222,
+    "onEnvelope": false
+   },
+   {
+    "id": "9335",
+    "model": "EPYC 9335",
+    "cores": 32,
+    "intercept": 27.179141,
+    "slope": 0.25,
+    "onEnvelope": false
+   },
+   {
+    "id": "9355p",
+    "model": "EPYC 9355P",
+    "cores": 32,
+    "intercept": 26.380543,
+    "slope": 0.238095,
+    "onEnvelope": false
+   },
+   {
+    "id": "9375f",
+    "model": "EPYC 9375F",
+    "cores": 32,
+    "intercept": 27.491637,
+    "slope": 0.227273,
+    "onEnvelope": false
+   },
+   {
+    "id": "9455",
+    "model": "EPYC 9455",
+    "cores": 48,
+    "intercept": 20.082012,
+    "slope": 0.243902,
+    "onEnvelope": false
+   },
+   {
+    "id": "9475f",
+    "model": "EPYC 9475F",
+    "cores": 48,
+    "intercept": 19.48286,
+    "slope": 0.227273,
+    "onEnvelope": false
+   },
+   {
+    "id": "9535",
+    "model": "EPYC 9535",
+    "cores": 64,
+    "intercept": 19.458638,
+    "slope": 0.285714,
+    "onEnvelope": false
+   },
+   {
+    "id": "9555p",
+    "model": "EPYC 9555P",
+    "cores": 64,
+    "intercept": 15.005432,
+    "slope": 0.238095,
+    "onEnvelope": false
+   },
+   {
+    "id": "9575f",
+    "model": "EPYC 9575F",
+    "cores": 64,
+    "intercept": 16.263932,
+    "slope": 0.222222,
+    "onEnvelope": true
+   },
+   {
+    "id": "9655p",
+    "model": "EPYC 9655P",
+    "cores": 96,
+    "intercept": 10.247612,
+    "slope": 0.243902,
+    "onEnvelope": true
+   },
+   {
+    "id": "9745",
+    "model": "EPYC 9745",
+    "cores": 128,
+    "intercept": 10.606912,
+    "slope": 0.289855,
+    "onEnvelope": false
+   },
+   {
+    "id": "9825",
+    "model": "EPYC 9825",
+    "cores": 144,
+    "intercept": 9.856929,
+    "slope": 0.30303,
+    "onEnvelope": false
+   },
+   {
+    "id": "9845",
+    "model": "EPYC 9845",
+    "cores": 160,
+    "intercept": 9.164096,
+    "slope": 0.307692,
+    "onEnvelope": true
+   }
+  ],
+  "crossovers": [
+   {
+    "licencePerCoreYear": 16.99,
+    "fromId": "9845",
+    "toId": "9655p"
+   },
+   {
+    "licencePerCoreYear": 277.5,
+    "fromId": "9655p",
+    "toId": "9575f"
+   },
+   {
+    "licencePerCoreYear": 13512.32,
+    "fromId": "9575f",
+    "toId": "9175f"
+   }
+  ],
+  "steps": [
+   {
+    "licence": 0.0,
+    "best": "9845",
+    "bestCostPerWork": 9.16
+   },
+   {
+    "licence": 10.0,
+    "best": "9845",
+    "bestCostPerWork": 12.24
+   },
+   {
+    "licence": 20.0,
+    "best": "9655p",
+    "bestCostPerWork": 15.13
+   },
+   {
+    "licence": 100.0,
+    "best": "9655p",
+    "bestCostPerWork": 34.64
+   },
+   {
+    "licence": 300.0,
+    "best": "9575f",
+    "bestCostPerWork": 82.93
+   },
+   {
+    "licence": 1000.0,
+    "best": "9575f",
+    "bestCostPerWork": 238.49
+   },
+   {
+    "licence": 2000.0,
+    "best": "9575f",
+    "bestCostPerWork": 460.71
+   },
+   {
+    "licence": 5000.0,
+    "best": "9575f",
+    "bestCostPerWork": 1127.38
+   },
+   {
+    "licence": 15000.0,
+    "best": "9175f",
+    "bestCostPerWork": 3345.96
+   }
+  ]
+ },
+ "cube-root": {
+  "workUnit": "relative unit",
+  "lines": [
+   {
+    "id": "9015",
+    "model": "EPYC 9015",
+    "cores": 8,
+    "intercept": 310.889147,
+    "slope": 0.497423,
+    "onEnvelope": false
+   },
+   {
+    "id": "9115",
+    "model": "EPYC 9115",
+    "cores": 16,
+    "intercept": 195.84789,
+    "slope": 0.626713,
+    "onEnvelope": false
+   },
+   {
+    "id": "9135",
+    "model": "EPYC 9135",
+    "cores": 16,
+    "intercept": 151.651719,
+    "slope": 0.485286,
+    "onEnvelope": false
+   },
+   {
+    "id": "9175f",
+    "model": "EPYC 9175F",
+    "cores": 16,
+    "intercept": 123.37644,
+    "slope": 0.394805,
+    "onEnvelope": true
+   },
+   {
+    "id": "9255",
+    "model": "EPYC 9255",
+    "cores": 24,
+    "intercept": 115.731922,
+    "slope": 0.555513,
+    "onEnvelope": false
+   },
+   {
+    "id": "9275f",
+    "model": "EPYC 9275F",
+    "cores": 24,
+    "intercept": 94.153845,
+    "slope": 0.451938,
+    "onEnvelope": false
+   },
+   {
+    "id": "9335",
+    "model": "EPYC 9335",
+    "cores": 32,
+    "intercept": 93.362599,
+    "slope": 0.597521,
+    "onEnvelope": false
+   },
+   {
+    "id": "9355p",
+    "model": "EPYC 9355P",
+    "cores": 32,
+    "intercept": 82.172997,
+    "slope": 0.525907,
+    "onEnvelope": false
+   },
+   {
+    "id": "9375f",
+    "model": "EPYC 9375F",
+    "cores": 32,
+    "intercept": 77.722287,
+    "slope": 0.497423,
+    "onEnvelope": false
+   },
+   {
+    "id": "9455",
+    "model": "EPYC 9455",
+    "cores": 48,
+    "intercept": 60.917036,
+    "slope": 0.584804,
+    "onEnvelope": false
+   },
+   {
+    "id": "9475f",
+    "model": "EPYC 9475F",
+    "cores": 48,
+    "intercept": 54.239566,
+    "slope": 0.5207,
+    "onEnvelope": true
+   },
+   {
+    "id": "9535",
+    "model": "EPYC 9535",
+    "cores": 64,
+    "intercept": 50.285905,
+    "slope": 0.64366,
+    "onEnvelope": false
+   },
+   {
+    "id": "9555p",
+    "model": "EPYC 9555P",
+    "cores": 64,
+    "intercept": 46.681299,
+    "slope": 0.597521,
+    "onEnvelope": false
+   },
+   {
+    "id": "9575f",
+    "model": "EPYC 9575F",
+    "cores": 64,
+    "intercept": 44.773775,
+    "slope": 0.573104,
+    "onEnvelope": true
+   },
+   {
+    "id": "9655p",
+    "model": "EPYC 9655P",
+    "cores": 96,
+    "intercept": 34.168786,
+    "slope": 0.656041,
+    "onEnvelope": true
+   },
+   {
+    "id": "9745",
+    "model": "EPYC 9745",
+    "cores": 128,
+    "intercept": 28.205711,
+    "slope": 0.722066,
+    "onEnvelope": true
+   },
+   {
+    "id": "9825",
+    "model": "EPYC 9825",
+    "cores": 144,
+    "intercept": 26.336438,
+    "slope": 0.758489,
+    "onEnvelope": false
+   },
+   {
+    "id": "9845",
+    "model": "EPYC 9845",
+    "cores": 160,
+    "intercept": 24.55003,
+    "slope": 0.785601,
+    "onEnvelope": true
+   }
+  ],
+  "crossovers": [
+   {
+    "licencePerCoreYear": 57.54,
+    "fromId": "9845",
+    "toId": "9745"
+   },
+   {
+    "licencePerCoreYear": 90.31,
+    "fromId": "9745",
+    "toId": "9655p"
+   },
+   {
+    "licencePerCoreYear": 127.87,
+    "fromId": "9655p",
+    "toId": "9575f"
+   },
+   {
+    "licencePerCoreYear": 180.63,
+    "fromId": "9575f",
+    "toId": "9475f"
+   },
+   {
+    "licencePerCoreYear": 549.16,
+    "fromId": "9475f",
+    "toId": "9175f"
+   }
+  ],
+  "steps": [
+   {
+    "licence": 0.0,
+    "best": "9845",
+    "bestCostPerWork": 24.55
+   },
+   {
+    "licence": 60.0,
+    "best": "9745",
+    "bestCostPerWork": 71.53
+   },
+   {
+    "licence": 100.0,
+    "best": "9655p",
+    "bestCostPerWork": 99.77
+   },
+   {
+    "licence": 130.0,
+    "best": "9575f",
+    "bestCostPerWork": 119.28
+   },
+   {
+    "licence": 190.0,
+    "best": "9475f",
+    "bestCostPerWork": 153.17
+   },
+   {
+    "licence": 550.0,
+    "best": "9175f",
+    "bestCostPerWork": 340.52
+   },
+   {
+    "licence": 1000.0,
+    "best": "9175f",
+    "bestCostPerWork": 518.18
+   },
+   {
+    "licence": 2000.0,
+    "best": "9175f",
+    "bestCostPerWork": 912.99
+   },
+   {
+    "licence": 5000.0,
+    "best": "9175f",
+    "bestCostPerWork": 2097.4
+   }
+  ]
+ }
+}

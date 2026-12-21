@@ -810,3 +810,64 @@ select:hover {
 .fs-key.fs-parity {
   background: var(--dell-muted);
 }
+
+/* --- What protection costs (DCI-394) --------------------------------------- */
+.oh-card {
+  margin-top: 20px;
+}
+.oh-card h2 {
+  margin-top: 0;
+}
+.oh-intro,
+.oh-summary {
+  line-height: 1.5;
+  max-width: 76ch;
+}
+.oh-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.oh-table-wrap {
+  overflow-x: auto;
+}
+.oh-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.oh-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 6px;
+}
+.oh-table th,
+.oh-table td {
+  text-align: left;
+  padding: 4px 10px 4px 0;
+  font-weight: 400;
+  vertical-align: top;
+}
+.oh-table thead th,
+.oh-table .oh-here th,
+.oh-table .oh-here td {
+  font-weight: 600;
+}
+.oh-pick {
+  margin-top: 16px;
+}
+.oh-pick h3 {
+  margin: 0 0 8px;
+}
+.oh-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.oh-sources {
+  padding-left: 18px;
+}
+.ns-gauge-fec {
+  pointer-events: none;
+}

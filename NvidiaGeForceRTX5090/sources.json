@@ -1,10 +1,10 @@
 [
  {
   "url": "https://cdrdv2-public.intel.com/336521/336521_Rev2p1a.pdf",
-  "label": "Intel — ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide, rev. 2.1a (ATX 3.1), November 2023: Table 3-6 sense-pin limits, 9.2 A per power pin, 75 W slot and 600 W connector, 7.0 A per 8-pin contact (opened 2026-11-25; reproduces PCIe CEM 5.1, which is not public and was not read)",
+  "label": "Intel — ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide, rev. 2.1a (ATX 3.1), November 2023: Table 3-6 sense-pin limits, 9.2 A per power pin, 75 W slot and 600 W connector, 7.0 A per 8-pin contact (opened 2026-11-25, re-read 2026-12-18 for the 9.2 A pin rating; reproduces PCIe CEM 5.1, which is not public and was not read)",
   "publisher": "cdrdv2-public.intel.com",
   "howRead": "opened",
-  "dateAccessed": "2026-12-12",
+  "dateAccessed": "2026-12-18",
   "supports": [
    "sense-pin table (Table 3-6)",
    "9.2 A per power pin",
@@ -40,10 +40,10 @@
  },
  {
   "url": "https://hackaday.com/2025/02/24/the-importance-of-current-balancing-with-multi-wire-power-inputs",
-  "label": "Hackaday — current balancing with multi-wire power inputs: der8auer's measurement, the 3090 Ti's shunts; it quotes 9.5 A per pin where Intel's guide says 9.2 A (opened)",
+  "label": "Hackaday — current balancing with multi-wire power inputs: der8auer's measurement, the 3090 Ti's shunts; it quotes 9.5 A per pin where Intel's guide says 9.2 A (opened; re-read 2026-12-18)",
   "publisher": "hackaday.com",
   "howRead": "opened",
-  "dateAccessed": "2026-11-25",
+  "dateAccessed": "2026-12-18",
   "supports": [
    "der8auer: over 22 A in two wires, about 2 A in the rest, 150 °C",
    "3090 Ti's three shunted groups",

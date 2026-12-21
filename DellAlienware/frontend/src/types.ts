@@ -41,6 +41,52 @@ export interface LaptopProfile {
   description: string;
 }
 
+// --- Which adapter covers the machine (GET /api/coverage) ---
+
+export interface Coverage {
+  cpuW: number;
+  gpuW: number;
+  systemW: number;
+  headroomW: number;
+  shortfallW: number;
+  hoursToFloor: number | null; // null when the adapter covers the draw
+}
+
+export interface CoverageRow {
+  adapterId: string;
+  adapterName: string;
+  adapterW: number;
+  graphicsCoveredW: number;
+  graphicsRoomW: number;
+  game: Coverage;
+  fullLoad: Coverage;
+  chargeWGame: number;
+}
+
+export interface CoverageSweepPoint {
+  gpuW: number;
+  withinLimits: boolean;
+  cells: { adapterId: string; shortfallW: number; hoursToFloor: number | null }[];
+}
+
+export interface ProfileCoverage {
+  profileId: string;
+  profileName: string;
+  family: string;
+  gpu: string;
+  restW: number;
+  cpuBaseW: number;
+  gpuMaxW: number;
+  gpuCeilingW: number;
+  combinedCapW: number | null;
+  batteryWh: number;
+  floorPct: number;
+  thermalMode: ThermalMode;
+  rows: CoverageRow[];
+  sweep: CoverageSweepPoint[];
+  note: string;
+}
+
 // --- Simulation ---
 
 // The hybrid-power clock for one adapter at the chosen mode and workload,
@@ -113,6 +159,15 @@ export interface PowerState {
   // The hybrid-power clock; null when not hybrid, absent on the failure walk.
   drainPctPerHour?: number | null;
   minutesToFloor?: number | null;
+  // The battery clock: seconds this step stands for and seconds since the
+  // first. Null on the plug-in trace, set on hybrid-endurance.
+  dtS?: number | null;
+  elapsedS?: number | null;
+  // What the EC has granted on this step (0 before the handshake is over) and
+  // the rate the charger would take with no budget limit. Absent on the
+  // failure walk.
+  budgetW?: number | null;
+  chargeCeilingW?: number | null;
   // Present only on the charging-diagnostics trace: what the owner can read
   // off the machine, and the single reason the charge is below the full rate.
   chargeLimiter?: ChargeLimiter;
@@ -148,7 +203,7 @@ export interface DiagnosticCheck {
 export interface TraceScenario {
   id: string;
   title: string;
-  kind: "baseline" | "failure";
+  kind: "baseline" | "failure" | "what-if";
   summary: string;
   phases: PowerPhase[];
   heroLabel: string;
@@ -169,6 +224,13 @@ export interface Summary {
   minutesTo80Pct: number | null; // illustrative ExpressCharge estimate
   drainPctPerHour?: number | null; // last hybrid state of the trace
   minutesToFloor?: number | null;
+  // Only on the hybrid-endurance trace: the clock's answer. The minutes use
+  // etaDischarge, the engine's estimate; the ideal figure assumes no loss.
+  hybridWhToFloor?: number;
+  hybridMinutesToFloor?: number;
+  hybridMinutesIdeal?: number;
+  throttleScale?: number;
+  etaDischarge?: number;
   notes: string[];
 }
 
@@ -178,7 +240,7 @@ export interface SimulateResponse {
   adapter: AdapterOption;
   summary: Summary;
   trace: PowerState[];
-  traceScenario?: TraceScenario; // only on a failure trace
+  traceScenario?: TraceScenario; // on a failure or what-if trace
   // Optional drawing declarations (backend/app/viz.py); plug-in trace only.
   viz?: Viz | null;
   hybridTable?: HybridRow[]; // empty on the failure walk

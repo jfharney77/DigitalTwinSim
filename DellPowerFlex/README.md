@@ -192,6 +192,34 @@ data, second copies, spare, free and lost space.
   every step" holds from the first I/O step on (the pool serves nothing while
   it is being built).
 
+## Chunk shelves on the pool map (DCI-326)
+
+The pool page draws a small chunk layout inside the six node blocks, from the
+default trace alone. It is a frontend layer (`frontend/src/chunkShelf.ts`,
+pure, tested in `frontend/test/chunkShelf.test.ts`); no backend file or served
+answer changed.
+
+- **30 chunks, 60 copies.** Two chunks for each of the 15 pairs of nodes, so
+  every node holds 10 copies. Each node's shelf has 12 slots, 10 filled.
+- **Failure (68%).** Node 6's ten copies are hatched and their ten partners,
+  two on each survivor, carry an amber ring: the only copy. The ring count is
+  `round(30 x (100 - protectedPercent) / 100)`, read from the trace.
+- **Rebuild (89%).** The rebuild mesh becomes ten directed arcs: survivor
+  `i` sends its two single-copy chunks to survivors `i + 1` and `i + 2`. Each
+  pair of survivors is used once and every survivor sends two and receives
+  two. Seven arcs are solid (landed) and three dashed (in flight), and every
+  survivor has finished at least one.
+- **Healed (100%).** Every survivor shows 12 of 12 slots. The bar under each
+  node keeps the state before the failure: 2 of 12 slots free, the 1/6 the
+  pool needed so five nodes could absorb the sixth's copies.
+
+This is a teaching layout, not PowerFlex's placement algorithm; a real pool
+spreads far more chunks with a balanced, randomised placement, and the page
+says so. The layout's own share after one loss is 66.7% protected against the
+engine's 68%; both give 10 of 30, and a test pins that. The shelves are drawn
+for the one-node trace only, not for "A second node, a week later", and not in
+the guided tour.
+
 ## Honesty notes
 
 - Six nodes are drawn; a real pool runs from three to past two thousand,

@@ -7,6 +7,7 @@ import type {
   ScenarioInfo,
   TraceResponse,
   SiteAnatomy,
+  WindowKnobs,
   UseCase,
 } from "./types";
 
@@ -38,10 +39,30 @@ export const DEFAULT_KNOBS: EncryptedKnobs = {
   reEncrypt: false,
 };
 
+// The replication-window scenarios (DCI-395). Their defaults are the plain
+// GET; another link or overrun policy is posted to the engine.
+export const WINDOW_SCENARIOS = ["ten-gig-vault", "big-change"];
+
+export const DEFAULT_WINDOW_KNOBS: WindowKnobs = { linkGbps: 10, onOverrun: "extend" };
+
 export async function fetchLifecycle(
   scenario: string = DEFAULT_SCENARIO,
   knobs: EncryptedKnobs = DEFAULT_KNOBS,
+  windowKnobs: WindowKnobs = DEFAULT_WINDOW_KNOBS,
 ): Promise<TraceResponse> {
+  if (
+    WINDOW_SCENARIOS.includes(scenario) &&
+    (windowKnobs.linkGbps !== DEFAULT_WINDOW_KNOBS.linkGbps ||
+      windowKnobs.onOverrun !== DEFAULT_WINDOW_KNOBS.onOverrun)
+  ) {
+    const p = await apiFetch(url("/lifecycle/window"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ preset: scenario, ...windowKnobs }),
+    });
+    if (!p.ok) throw new Error(`lifecycle ${p.status}`);
+    return p.json();
+  }
   // The default knobs are the plain GET (a static snapshot can answer it);
   // any other choice is posted to the engine.
   const changed = (Object.keys(DEFAULT_KNOBS) as (keyof EncryptedKnobs)[]).some(

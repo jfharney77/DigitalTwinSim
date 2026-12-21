@@ -13,13 +13,36 @@
         "A GPU-bound game, before the click",
         "waiting in render queue",
         "Same click, other settings",
-        "not the stage times added together"
+        "not the stage times added together",
+        "The same click on another monitor or mouse",
+        "Mouse report rate"
       ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
         "times": 3
       }
+    },
+    {
+      "hash": "#monitor=aw2525hm-dp",
+      "name": "monitor-320",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".monitor-panel",
+        ".scanout-caption",
+        ".monitor-pick"
+      ],
+      "text": [
+        "The same click on another monitor or mouse",
+        "22.832 ms (0.668 ms sooner)",
+        "1.332 ms",
+        "this monitor",
+        "1267 lines a frame",
+        "1.9 ms",
+        "16.5 ms",
+        "Alienware AW2525HM over DisplayPort, 320 Hz"
+      ]
     },
     {
       "hash": "#phase=queue",

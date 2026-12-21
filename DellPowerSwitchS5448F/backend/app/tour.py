@@ -433,7 +433,9 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
                     "that it could only throw away. So the rack spends "
                     "another minute and a half at half capacity, in "
                     "return for leaf B coming back without dropping "
-                    "anything."
+                    "anything. Ninety seconds is only the setting it "
+                    "arrives with. The use-case page works out a better "
+                    "one for each hour of the day."
                 ),
                 standard=(
                     "Leaf B rejoins as secondary on the new version, and "
@@ -443,9 +445,14 @@ def build_tour(anatomy: FabricAnatomy) -> Tour:
                     "routes to the spines converge. A leaf that is up is "
                     "not yet a leaf that is forwarding, so bonds stay at "
                     "one member. The half-capacity window is longer than "
-                    "the reload on purpose."
+                    "the reload on purpose. The 90 seconds is a default, "
+                    "not a requirement: the use-case page prices a timer "
+                    "and an hour for this upgrade."
                 ),
-                expert="B rejoins; delay-restore 90 s holds VLT LAGs down during sync.",
+                expert=(
+                    "B rejoins; delay-restore 90 s (default, tunable; see the "
+                    "use-case page) holds VLT LAGs down during sync."
+                ),
             ),
             camera=pair_frame,
             region_ids=["leaf-a", "vlti", "heartbeat", "leaf-b"],

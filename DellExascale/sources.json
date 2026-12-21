@@ -36,9 +36,13 @@
   "url": "https://www.dell.com/en-us/blog/dell-ai-data-platform-introduces-only-4-in-1-storage-for-ai/",
   "label": "Dell — Exascale 4-in-1 storage: personalities, R7725xd, 800 GbE, PowerFlex in 1H 2027",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "'Running the Lightning File System personality, Exascale delivers up to 6 TB/s of read performance per rack across sequential and random workloads' (page text, footnote 3)",
+   "Footnote 3: 'Based on internal analysis of sequential and random read I/O for Lightning File System, February 2026. Actual results may vary.'",
+   "No write rate on the page (searched for 'write'); the sum bar's line is therefore a read line only (DCI-356)"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]
@@ -69,9 +73,12 @@
   "url": "https://www.prnewswire.com/news-releases/dell-ai-data-platform-with-nvidia-supercharges-enterprise-ai-with-breakthrough-data-orchestration-and-storage-innovations-302715096.html",
   "label": "Dell press release, 16 March 2026 — Lightning FS, Exascale Storage, PowerScale pNFS claims and dates",
   "publisher": "prnewswire.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "'Exascale delivers read performance up to 6TB/second per rack' (page text, footnote 11)",
+   "Lightning File System 'up to 150 GB/second per rack' (the release's wording, footnote 7: 'Based on internal analysis of sequential and random read I/O. Actual results may vary. Feb. 2026')"
+  ],
   "citedIn": [
    "backend/app/anatomy.py"
   ]

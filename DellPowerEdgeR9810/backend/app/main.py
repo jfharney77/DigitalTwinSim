@@ -7,10 +7,12 @@ from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, PLACEMENT_INTRO, PLACEMENT_INTRO_TITLE
+from .bandwidth import bandwidth_response
 from .catalog import CATALOG
 from .engine import simulate, snc, yardstick_response
 from .leveling import leveled, leveled_all
 from .models import (
+    BandwidthResponse,
     CatalogCategory,
     NodeAnatomy,
     PlacementResponse,
@@ -58,6 +60,13 @@ def get_yardstick(level: int = Level) -> YardstickResponse:
     """What the one-socket zero is worth (TI-115): the two-socket cross share
     against how much data is shared and how many threads have moved."""
     return leveled(yardstick_response(), level)
+
+
+@app.get("/api/bandwidth", response_model=BandwidthResponse)
+def get_bandwidth(level: int = Level) -> BandwidthResponse:
+    """Memory bandwidth per core and loaded latency (DCI-385): the trace's
+    workload against this machine's bus and the R770's. Estimates labelled."""
+    return leveled(bandwidth_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

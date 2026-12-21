@@ -44,6 +44,10 @@ from app.engine import ALL_FRAMES  # noqa: E402
 from app.overdrive import overdrive_model  # noqa: E402
 
 overdrive_model(ALL_FRAMES)
+# The director-model strip's copy (DCI-313).
+from app.lcresponse import lc_response_model  # noqa: E402
+
+lc_response_model()
 
 
 def test_levels_are_one_to_five():

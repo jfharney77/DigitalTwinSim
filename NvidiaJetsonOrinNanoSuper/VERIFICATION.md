@@ -116,3 +116,14 @@ returned no posts). Pages read as raw text with `curl`:
   SUPER; Gemma 3 1B 40.8 and 44.3. Lists the 25 W GPU clock as about 820 MHz.
 
 No trace number changed.
+
+## Re-read on 2026-12-19 for DCI-343 and DCI-345
+
+Fetched with `curl` and read as raw page text or JSON.
+
+| Source | URL | What it settled |
+|---|---|---|
+| NVIDIA JetPack 6.2 post (row 4 above) | same URL | How the LLM rates were measured: "measured with INT4 quantization using MLC API", and "Model performance will be influenced by throttling behavior". It gives no prompt, output length, runtime version, or the power mode of the "original" column. Table 4 for the Orin Nano 8GB, original to Super: Llama 3.1 8B 14.00 to 19.10, Llama 3.2 3B 27.70 to 43.10, Qwen 2.5 7B 14.20 to 21.80, Gemma 2 2B 21.5 to 35.0, Gemma 2 9B 7.20 to 9.20, Phi-3.5 3.8B 24.70 to 38.10, SmolLM2 1.7B 41.00 to 64.50. |
+| Llama 3.2 3B config | https://huggingface.co/unsloth/Llama-3.2-3B-Instruct/resolve/main/config.json (a mirror; Meta's repository returned 401) | 28 layers, 8 key-value heads, head dimension 128, hidden size 3,072, 24 attention heads, vocabulary 128,256, tied embeddings. The catalog item's remembered figures were right. |
+| MLC's 4-bit weights | https://huggingface.co/mlc-ai/Llama-3.2-3B-Instruct-q4f16_1-MLC/tree/main (file sizes through the listing API) | 58 weight files, 1,807,423,488 bytes; quantization `q4f16_1`. The catalog item assumed 1.6 GB. Whether NVIDIA's benchmark used these files is not stated anywhere read. |
+| Jetson Linux Developer Guide r36.4.3 (row 1 above) | same URL | Thermal Specifications table for the Orin NX / Nano series: software throttling 99.0 C, hardware throttling 103.0 C, software shutdown 104.5 C, hardware shutdown 105.0 C. So 99 C is the throttle point and not a shutdown limit. Software throttling is clock throttling through cooling devices at a passive trip point under the `step_wise` governor, not a watt cap. The device-tree example's sentence gives the GPU trip as 99.5 C; the table says 99.0 C. |

@@ -7,6 +7,7 @@ import type {
   BrandMap,
   ConfigPreset,
   DeviceMap,
+  DevicesResponse,
   Explain,
   GuidedScenario,
   PageIntro,
@@ -121,5 +122,13 @@ export async function ageProfile(profile: AgingProfile): Promise<AgingResult> {
     throw new Error(typeof body?.detail === "string" ? body.detail : "This day cannot be run on that charge mode.");
   }
   if (!r.ok) throw new Error(`age ${r.status}`);
+  return r.json();
+}
+
+// Device sheets (DCI-317, DCI-292, DCI-287): each added product's figures,
+// sources and worked arithmetic.
+export async function fetchDevices(): Promise<DevicesResponse> {
+  const r = await apiFetch(`${BASE}/devices`);
+  if (!r.ok) throw new Error(`devices ${r.status}`);
   return r.json();
 }

@@ -64,3 +64,11 @@ export async function fetchTour(): Promise<TourResponse> {
   if (!r.ok) throw new Error(`tour ${r.status}`);
   return r.json();
 }
+
+// Spare trays in the NVLink domain (DCI-263). One answer carries every case
+// the panel offers, so only the level goes to the backend.
+export async function fetchSpares(): Promise<import("./types").SparesResponse> {
+  const r = await apiFetch(url("/spares"));
+  if (!r.ok) throw new Error(`spares ${r.status}`);
+  return r.json();
+}

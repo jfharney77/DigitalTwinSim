@@ -26,7 +26,7 @@ from twinkit.units import MATH_SHIM, Q, TwinUnits, check_engine, shortened
 
 # ``twinkit.linkphy`` is named whole: it moved out of the app (DCI-033), and
 # ``check_engine`` imports a dotted name as written.
-MODULES = ("engine", "twinkit.linkphy", "rocecc", "ecmp")
+MODULES = ("engine", "twinkit.linkphy", "rocecc", "ecmp", "polarization")
 
 SPEC = TwinUnits(
     scenario_units={

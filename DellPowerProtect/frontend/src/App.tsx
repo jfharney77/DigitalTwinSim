@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   DEFAULT_KNOBS,
   DEFAULT_SCENARIO,
+  DEFAULT_WINDOW_KNOBS,
+  WINDOW_SCENARIOS,
   ENCRYPTED_SCENARIO,
   fetchAnatomy,
   fetchLifecycle,
@@ -19,6 +21,9 @@ import {
   EncryptedControls,
   EncryptedCounters,
 } from "./components/EncryptedPanels";
+import { WindowControls, WindowCounters } from "./components/WindowPanels";
+import { gapNote } from "./windowText";
+import type { FlowPhase } from "./siteMarks";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
@@ -31,6 +36,7 @@ import type {
   ScenarioInfo,
   SiteAnatomy,
   TraceState,
+  WindowKnobs,
 } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
@@ -101,6 +107,32 @@ function knobsHash(k: EncryptedKnobs): string {
   );
 }
 
+// The replication-window knobs: #scenario=big-change&link=25&overrun=stop
+function windowKnobsFromHash(): WindowKnobs {
+  const p = hashParams();
+  return {
+    linkGbps: p.get("link") === "25" ? 25 : DEFAULT_WINDOW_KNOBS.linkGbps,
+    onOverrun: p.get("overrun") === "stop" ? "stop" : "extend",
+  };
+}
+
+function windowHash(scenario: string, k: WindowKnobs): string {
+  return (
+    `#scenario=${scenario}` +
+    (k.linkGbps !== DEFAULT_WINDOW_KNOBS.linkGbps ? `&link=${k.linkGbps}` : "") +
+    (k.onOverrun !== DEFAULT_WINDOW_KNOBS.onOverrun ? `&overrun=${k.onOverrun}` : "")
+  );
+}
+
+// The window traces have their own phases; the map's marks speak the main
+// trace's. A sync is a replication, and the copy is locked once one is done.
+function flowPhase(s: TraceState): FlowPhase {
+  if (s.activeRegions.includes("gap")) return "replicate";
+  if (s.phase === "ready") return "dedupe";
+  if (s.phase === "change") return "attack"; // production busy, nothing crosses
+  return "airgap";
+}
+
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const p = hashParams();
@@ -142,6 +174,7 @@ export function App() {
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [scenario, setScenario] = useState<string>(scenarioFromHash);
   const [knobs, setKnobs] = useState<EncryptedKnobs>(knobsFromHash);
+  const [windowKnobs, setWindowKnobs] = useState<WindowKnobs>(windowKnobsFromHash);
   const scenarioRef = useRef(scenario);
   scenarioRef.current = scenario;
   const traceRef = useRef<TraceState[]>([]);
@@ -181,7 +214,7 @@ export function App() {
     let stale = false;
     Promise.all([
       fetchAnatomy(),
-      fetchLifecycle(activeScenario, knobs),
+      fetchLifecycle(activeScenario, knobs, windowKnobs),
       fetchScenarios(),
     ])
       .then(([an, lc, sc]) => {
@@ -204,7 +237,16 @@ export function App() {
     return () => {
       stale = true;
     };
-  }, [level, activeScenario, knobs]);
+  }, [level, activeScenario, knobs, windowKnobs]);
+
+  const chooseWindowKnobs = useCallback(
+    (next: WindowKnobs) => {
+      stop();
+      setWindowKnobs(next);
+      window.history.replaceState(null, "", windowHash(scenarioRef.current, next));
+    },
+    [stop],
+  );
 
   const chooseKnobs = useCallback(
     (next: EncryptedKnobs) => {
@@ -224,6 +266,7 @@ export function App() {
       setRegionId(null);
       setScenario(id);
       setKnobs(DEFAULT_KNOBS);
+      setWindowKnobs(DEFAULT_WINDOW_KNOBS);
       window.history.replaceState(
         null,
         "",
@@ -247,6 +290,12 @@ export function App() {
         setKnobs((k) => {
           const h = knobsFromHash();
           return knobsHash(h) === knobsHash(k) ? k : h;
+        });
+      }
+      if (nextPage === "lifecycle" && WINDOW_SCENARIOS.includes(next)) {
+        setWindowKnobs((k) => {
+          const h = windowKnobsFromHash();
+          return h.linkGbps === k.linkGbps && h.onOverrun === k.onOverrun ? k : h;
         });
       }
       if (nextPage === "lifecycle" && next !== scenarioRef.current) {
@@ -281,8 +330,45 @@ export function App() {
   const state = trace[cursor] ?? null;
   const scenarioInfo = scenarios.find((s) => s.id === scenario) ?? null;
   const isEncrypted = page === "lifecycle" && scenario === ENCRYPTED_SCENARIO;
+  const isWindow = page === "lifecycle" && WINDOW_SCENARIOS.includes(scenario);
   const isCleaning =
-    page === "lifecycle" && scenario !== DEFAULT_SCENARIO && !isEncrypted;
+    page === "lifecycle" &&
+    scenario !== DEFAULT_SCENARIO &&
+    !isEncrypted &&
+    !isWindow;
+  // What the map's data-path marks need (DCI-391). The main trace gives its
+  // own phase; a window trace is translated; the other scenarios draw none.
+  const windowState = isWindow && state?.gapOpenHours !== undefined ? state : null;
+  const isMain = page === "lifecycle" && scenario === DEFAULT_SCENARIO;
+  const mainState =
+    isMain && state && trace.some((t) => t.phase === "restored")
+      ? (state as LifecycleState)
+      : null;
+  const crossed = trace.find((t) => t.phase === "replicate");
+  const maxLogicalTb = trace.reduce((m, t) => Math.max(m, t.logicalTb), 0);
+  const gapIsOpen = state?.activeRegions.includes("gap") ?? false;
+  const marks = mainState
+    ? {
+        phase: mainState.phase,
+        logicalTb: mainState.logicalTb,
+        storedTb: mainState.storedTb,
+        maxLogicalTb,
+        // The vault holds the copy that crossed, not production's later growth.
+        vaultLogicalTb: crossed?.logicalTb,
+        vaultStoredTb: crossed?.storedTb,
+        gapNote: gapNote(gapIsOpen),
+      }
+    : windowState
+      ? {
+          phase: flowPhase(windowState),
+          logicalTb: windowState.logicalTb,
+          storedTb: windowState.storedTb,
+          maxLogicalTb,
+          vaultLogicalTb: null,
+          vaultStoredTb: windowState.vaultTb,
+          gapNote: gapNote(gapIsOpen, windowState.gapOpenHours),
+        }
+      : {};
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -454,9 +540,14 @@ export function App() {
       {page === "lifecycle" && (
         <>
           <div className="an-hero">
-            {isEncrypted ? (
+            {isEncrypted || isWindow ? (
               <>
-                <h2>{scenarioInfo?.title ?? "Encrypted backups fill the appliance"}</h2>
+                <h2>
+                  {scenarioInfo?.title ??
+                    (isWindow
+                      ? "How long the gap stays open"
+                      : "Encrypted backups fill the appliance")}
+                </h2>
                 <p>{scenarioInfo?.intro}</p>
               </>
             ) : isCleaning ? (
@@ -500,6 +591,7 @@ export function App() {
                   failed={new Set(state?.failedRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  {...marks}
                 />
               )}
               {state && (
@@ -517,7 +609,15 @@ export function App() {
                   setCursor(i);
                 }}
               />
-              {isEncrypted ? (
+              {isWindow ? (
+                <div className="mini an-hint">
+                  The line across the air gap is broken while the gap is
+                  closed and joined, with moving dashes, while a sync is
+                  crossing; the gap block says how long it was open. The bar in
+                  each Data Domain is what it keeps after deduplication. Click
+                  a block to pin what it is.
+                </div>
+              ) : isEncrypted ? (
                 <div className="mini an-hint">
                   Highlighted blocks are the parts doing work at this step. The
                   vault and the air gap stay dark: the gap has not opened since
@@ -537,8 +637,12 @@ export function App() {
                   Watch the air gap: it lights only during replication and
                   recovery — both opened from the vault side — and at the
                   attack step the entire right half of the map stays dark.
-                  Click a block to pin what it is. Inside the vault describes
-                  every block, and Guided tour narrates the whole story.
+                  The arrows are the data's path: faint until a step uses them,
+                  and the line across the gap is broken while it is closed. The
+                  two bars in each Data Domain are what was written and what is
+                  kept after deduplication, at one scale. Click a block to pin
+                  what it is. Inside the vault describes every block, and
+                  Guided tour narrates the whole story.
                 </div>
               )}
             </div>
@@ -562,7 +666,22 @@ export function App() {
             {isEncrypted && (
               <EncryptedControls knobs={knobs} onChange={chooseKnobs} />
             )}
-            {isEncrypted ? (
+            {isWindow && (
+              <WindowControls
+                knobs={windowKnobs}
+                showOverrun={scenario === "big-change"}
+                onChange={chooseWindowKnobs}
+              />
+            )}
+            {isWindow ? (
+              <WindowCounters
+                state={state}
+                trace={trace}
+                stepIndex={cursor}
+                stepCount={trace.length}
+                scenario={scenarioInfo}
+              />
+            ) : isEncrypted ? (
               <EncryptedCounters
                 state={state}
                 stepIndex={cursor}

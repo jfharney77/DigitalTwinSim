@@ -329,6 +329,73 @@ class CeilingClickResponse(ScenarioClickResponse):
     ceiling: CeilingStudy
 
 
+class MonitorRow(CamelModel):
+    """One monitor's scanout, and the click with only that stage changed."""
+
+    id: str
+    label: str
+    #: "constant", "reduced blanking" or "tightest fit".
+    basis: str
+    note: str
+    #: 0 for the trace's constant, which has no timing.
+    refresh_hz: int = camel("refreshHz", ge=0)
+    v_total: int = camel("vTotal", ge=0)
+    line_time_us: float = camel("lineTimeUs", ge=0)
+    scanout_ms: float = camel("scanoutMs", ge=0)
+    end_to_end_ms: float = camel("endToEndMs", ge=0)
+    cf_end_to_end_ms: float = camel("cfEndToEndMs", ge=0)
+    #: Against the trace's 2 ms constant, at this response's mouse rate.
+    change_ms: float = camel("changeMs")
+
+
+class LedgerStage(CamelModel):
+    """One stage of the recomputed click, Reflex on beside Reflex off."""
+
+    stage: str
+    ms: float = Field(ge=0)
+    cf_ms: float = camel("cfMs", ge=0)
+    start_ms: float = camel("startMs", ge=0)
+    end_ms: float = camel("endMs", ge=0)
+    cf_start_ms: float = camel("cfStartMs", ge=0)
+    cf_end_ms: float = camel("cfEndMs", ge=0)
+    #: True where the what-if changed this stage's duration.
+    changed: bool = False
+
+
+class LedgerResponse(CamelModel):
+    """The click's ledger with the monitor and the mouse chosen (DCI-339,
+    DCI-347). With neither chosen it is the trace's own ledger."""
+
+    monitor: MonitorRow
+    monitors: list[MonitorRow]
+    mouse_rate_hz: int = camel("mouseRateHz", gt=0)
+    default_mouse_rate_hz: int = camel("defaultMouseRateHz", gt=0)
+    #: Average wait for the next report at that rate, and with the mouse's
+    #: own 1 ms the peripheral stage.
+    poll_wait_ms: float = camel("pollWaitMs", ge=0)
+    worst_poll_wait_ms: float = camel("worstPollWaitMs", ge=0)
+    peripheral_ms: float = camel("peripheralMs", ge=0)
+    stages: list[LedgerStage]
+    end_to_end_ms: float = camel("endToEndMs", ge=0)
+    cf_end_to_end_ms: float = camel("cfEndToEndMs", ge=0)
+    saved_ms: float = camel("savedMs")
+    stage_sum_ms: float = camel("stageSumMs", ge=0)
+    #: Against the trace's click (23.5 ms): negative is sooner.
+    change_ms: float = camel("changeMs")
+    #: The trace's own figures, for the comparison.
+    trace_end_to_end_ms: float = camel("traceEndToEndMs", ge=0)
+    trace_cf_end_to_end_ms: float = camel("traceCfEndToEndMs", ge=0)
+    #: Slowest monitor's scanout less the fastest's: what the monitor can buy.
+    monitor_spread_ms: float = camel("monitorSpreadMs", ge=0)
+    #: What going from the default mouse rate to this one takes off the wait.
+    mouse_saved_ms: float = camel("mouseSavedMs")
+    aim_age_ms_with_frame_warp: float = camel("aimAgeMsWithFrameWarp", ge=0)
+    summary: str
+    scan_note: str = camel("scanNote")
+    mouse_note: str = camel("mouseNote")
+    model_note: str = camel("modelNote")
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

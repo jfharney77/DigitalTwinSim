@@ -54,6 +54,8 @@ from . import ser
 from .constants import value as C
 from .dvfs import clock_fraction, speed
 from .models import (
+    CurtailState,
+    CurtailSummary,
     LogEntry,
     Scenario,
     SimState,
@@ -145,6 +147,39 @@ def soft_error_report(scenario: Scenario) -> SoftErrorReport | None:
         keep_ok=keep is not None and pol.keep_verified >= keep,
         escape_prob=round(ser.escape_prob(q, windows), 4),
         note=note,
+    )
+
+
+def float_mw(mw: float) -> str:
+    """Megawatts for a log line."""
+    return f"{mw:.3f}"
+
+
+def _curtail_summary(tally: dict | None) -> CurtailSummary | None:
+    """DCI-295: the curtailment ledger as the summary reports it."""
+    if tally is None:
+        return None
+    hour_tokens = tally["base_tps"] * 3600.0
+    return CurtailSummary(
+        method=tally["method"],
+        requested_fraction=tally["frac"],
+        notice_min=tally["notice"],
+        baseline_mw=round(tally["base_mw"], 4),
+        target_mw=round(tally["target"], 4),
+        peak_delivered_mw=round(tally["peak"], 4),
+        met=tally["met"],
+        hours=tally["hours"],
+        facility_cut_fraction=round(1.0 - tally["peak"] / tally["base_mw"], 4),
+        gpu_cut_fraction=round(1.0 - tally["min_gpu"] / tally["base_gpu"], 4),
+        baseline_tokens_per_s=round(tally["base_tps"], 1),
+        tokens_lost_b=round(tally["lost"] / 1e9, 3),
+        lost_factory_hours=round(tally["lost"] / hour_tokens, 3),
+        restarts=tally["restarts"],
+        rewind_b=round(tally["rewind"] / 1e9, 3),
+        checkpointed_on_notice=tally["checkpointed"],
+        min_clock_fraction=round(tally["min_phi"], 4),
+        clock_floor_hit=tally["floor"],
+        max_gpus_idled=tally["idled"],
     )
 
 
@@ -272,6 +307,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     hw_share = mtbf_cluster_h / (cfg.resilience.gpu_mtbf_h / max(n_gpus, 1))
     hw_due = 1.0 - hw_share
 
+    # DCI-295: a utility curtailment. ``curt`` is None unless one is in
+    # force, and every line that reads it is skipped, so a run without the
+    # event is the run this engine always produced.
+    curt: dict | None = None
+    curt_restart = False          # a restart charge is due this hour
+    curt_tally: dict | None = None
+    prev_facility_mw = 0.0
+    prev_gpu_mw = 0.0
+    prev_tps = 0.0
+    prev_online = 0
+
     trace: list[SimState] = []
     log: list[LogEntry] = []
     ei = 0
@@ -322,6 +368,63 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     message=(f"{lost} GPUs failed — {rollback_phrase(rolled)}; "
                              f"repair ~{repair_h} h{covered}"),
                 ))
+            elif ev.action == "curtail" and ev.value is not None and prev_tps > 0:
+                frac = max(0.0, min(1.0, ev.value))
+                target_mw = min(cfg.facility.mw_budget, (1.0 - frac) * prev_facility_mw)
+                curt = {"method": ev.method, "target": target_mw, "floor_logged": False}
+                if curt_tally is None:
+                    curt_tally = {
+                        "hours": 0, "lost": 0.0 * prev_tps, "rewind": 0.0 * prev_tps,
+                        "restarts": 0, "met": True, "peak": 0.0 * prev_facility_mw,
+                        "min_gpu": prev_gpu_mw, "min_phi": 1.0, "floor": False,
+                        "idled": 0, "checkpointed": False,
+                    }
+                curt_tally.update(
+                    method=ev.method, frac=frac, notice=ev.notice_min,
+                    base_mw=prev_facility_mw, base_gpu=prev_gpu_mw,
+                    base_tps=prev_tps, target=target_mw)
+                log.append(LogEntry(
+                    t_h=t, severity="warning",
+                    message=(
+                        f"Utility asks for {100 * frac:g}% less load"
+                        + (f", {ev.notice_min} min notice" if ev.notice_min else ", no notice")
+                        + f": hold {float_mw(target_mw)} MW (was {float_mw(prev_facility_mw)} MW), "
+                        + {"clock": "met by slowing every GPU's clock",
+                           "shrink": "met by idling part of the job's GPUs",
+                           "stop": "met by stopping the job"}[ev.method]
+                    ),
+                ))
+                if ev.method != "clock":
+                    # The job is interrupted. With enough notice to write a
+                    # checkpoint it loses nothing; without, it goes back to
+                    # the last one.
+                    write_h = (job.state_gb_per_gpu * prev_online
+                               / max(cfg.data.storage_gbps * storage_frac, 1e-9)) / 3600.0
+                    if ev.notice_min > 0 and ev.notice_min / 60.0 >= write_h:
+                        tokens_at_ckpt = tokens_total
+                        curt_tally["checkpointed"] = True
+                        log.append(LogEntry(
+                            t_h=t, severity="info",
+                            message="Checkpoint written in the notice window — nothing to rewind",
+                        ))
+                    else:
+                        rolled_t = tokens_total - tokens_at_ckpt
+                        tokens_total = tokens_at_ckpt
+                        curt_tally["rewind"] += rolled_t
+                        curt_tally["lost"] += rolled_t
+                        log.append(LogEntry(
+                            t_h=t, severity="warning",
+                            message=("No time to checkpoint — "
+                                     f"{rollback_phrase(rolled_t / 1e9)}"),
+                        ))
+                    if ev.method == "shrink":
+                        curt_restart = True
+            elif ev.action == "end-curtail" and curt is not None:
+                if curt["method"] != "clock":
+                    curt_restart = True      # back to full size from a checkpoint
+                curt = None
+                log.append(LogEntry(t_h=t, severity="info",
+                                    message="Curtailment over — the utility releases the site"))
 
         # Repairs coming back.
         still = []
@@ -407,6 +510,20 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                              f"last clean verified checkpoint ({rolled:.1f} B tokens)"),
                 ))
 
+            restarted = False
+            if curt_restart:
+                # DCI-295: restarting the job at its new size costs the same
+                # stall a failure restart does.
+                curt_restart = False
+                restarted = True
+                stall_frac = max(stall_frac, min(1.0, restart_h / DT_H))
+                curt_tally["restarts"] += 1
+                log.append(LogEntry(
+                    t_h=t, severity="info",
+                    message=(f"Job restarted from its checkpoint at its new size — "
+                             f"{cfg.resilience.restart_min} min restart"),
+                ))
+
             demand_gbps = online * job.data_gbps_per_gpu
             data_util = 1.0 if demand_gbps <= 0 else min(1.0, supply_gbps / demand_gbps)
 
@@ -434,6 +551,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             ckpt_frac = 0.0
             u0 = 0.0
             power_k = 1.0
+            restarted = False
 
         # --- Power, with the facility cap as load shedding ----------------
         fabric_mw = online * C("fabric_kw_per_gpu") / 1000.0
@@ -444,6 +562,34 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         idle_spares = max(0, free_spares()) if spare_on and t >= install_end else 0
         spare_mw = idle_spares * idle_w / 1e6
 
+        # DCI-295: the budget this hour, and how many of the online GPUs the
+        # job runs on. Outside a curtailment these are the facility's budget
+        # and every online GPU.
+        budget_mw = cfg.facility.mw_budget
+        active = online
+        use_clock = clock_cap
+        if curt is not None and phase == "train":
+            if curt["method"] == "clock":
+                budget_mw = curt["target"]
+                use_clock = True
+            elif curt["method"] == "stop":
+                active = 0
+            else:
+                # Shrink: the most GPUs that fit under the target while the
+                # rest sit at idle draw (an idle GPU still draws its idle
+                # share, so more must be parked than the cut suggests).
+                # Sized for the job running, not for the part of this hour
+                # a restart leaves it stalled.
+                u_run = u0 / (1.0 - stall_frac) if stall_frac < 1.0 else u0
+                pu_s = min(1.0, u_run * power_k)
+                gpu_room = (curt["target"] / pue) / (1.0 + of) - fixed_mw - spare_mw
+                dyn_room_w = gpu_room * 1e6 - online * idle_w
+                per_gpu_w = (peak_w - idle_w) * pu_s
+                if per_gpu_w > 0:
+                    active = max(0, min(online, int(dyn_room_w / per_gpu_w)))
+            if active == 0:
+                u0 = u0 * 0.0        # a stopped job offers no work
+
         def it_of(u: float, phi: float = 1.0) -> tuple[float, float, float]:
             # u is token utilization; min() only guards float noise. The
             # clock scales the dynamic part only, and only when phi < 1, so
@@ -451,7 +597,10 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             pu = min(1.0, u * power_k)
             if phi < 1.0:
                 pu *= phi ** alpha
-            gpu_mw = online * (idle_w + (peak_w - idle_w) * pu) / 1e6 + spare_mw
+            if active == online:
+                gpu_mw = online * (idle_w + (peak_w - idle_w) * pu) / 1e6 + spare_mw
+            else:
+                gpu_mw = (online * idle_w + active * (peak_w - idle_w) * pu) / 1e6 + spare_mw
             other_mw = of * (gpu_mw + fixed_mw)
             return gpu_mw, other_mw, (gpu_mw + fixed_mw + other_mw)
 
@@ -460,13 +609,13 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         capped = False
         u = u0
         phi = 1.0
-        if facility_mw > cfg.facility.mw_budget and online > 0:
+        if facility_mw > budget_mw and online > 0:
             # Shed load so facility == budget. The budget solve is the same
             # in both modes; they differ in what gives.
-            it_allowed = cfg.facility.mw_budget / pue
+            it_allowed = budget_mw / pue
             gpu_allowed = it_allowed / (1.0 + of) - fixed_mw - spare_mw
             dyn_allowed_w = gpu_allowed * 1e6 / online - idle_w
-            if clock_cap:
+            if use_clock:
                 # Clock first, holding the offered work u0.
                 pu0 = min(1.0, u0 * power_k)
                 clamp = dyn_allowed_w / ((peak_w - idle_w) * pu0) if pu0 > 0 else 1.0
@@ -481,6 +630,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         u_max = (dyn_allowed_w / (peak_w - idle_w) / power_k
                                  / (phi_floor ** alpha))
                         u = max(0.0, min(u0, u_max))
+                        if curt is not None and not curt["floor_logged"]:
+                            curt["floor_logged"] = True
+                            log.append(LogEntry(
+                                t_h=t, severity="warning",
+                                message=(
+                                    "The clock alone could not carry this cut: "
+                                    f"at its floor ({phi_floor:g} of full) the GPUs "
+                                    "still draw too much, so the rest is shed by "
+                                    "holding work back"
+                                ),
+                            ))
             else:
                 u_max = dyn_allowed_w / (peak_w - idle_w) / power_k
                 u_capped = max(0.0, min(u0, u_max))
@@ -492,7 +652,13 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 facility_mw = it_mw * pue
                 if phase == "train":
                     power_capped_hours += 1
-                    if not was_capped:
+                    if not was_capped and curt is not None:
+                        log.append(LogEntry(
+                            t_h=t, severity="warning",
+                            message=(f"Curtailment in force — GPU clocks at "
+                                     f"{phi:.3f} of full"),
+                        ))
+                    elif not was_capped:
                         log.append(LogEntry(
                             t_h=t, severity="warning",
                             message=(f"Facility at budget ({cfg.facility.mw_budget:g} MW) "
@@ -511,7 +677,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             was_capped = capped
 
         # --- Tokens ---------------------------------------------------------
-        tokens_per_s = online * job.tokens_per_gpu_s * u if phase == "train" else 0.0
+        tokens_per_s = active * job.tokens_per_gpu_s * u if phase == "train" else 0.0
         if phi < 1.0:
             tokens_per_s *= speed(phi, job.mem_bound_fraction)
         tokens_total += tokens_per_s * 3600.0 * DT_H
@@ -530,6 +696,33 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 w = int((t - train_start) / window_h)
                 if w not in window_tokens:
                     window_tokens[w] = tokens_total
+
+        # DCI-295: the curtailment's ledger for this hour.
+        curt_state = None
+        if curt_tally is not None and (curt is not None or restarted):
+            curt_tally["lost"] += max(0.0 * prev_tps, curt_tally["base_tps"] - tokens_per_s) \
+                * 3600.0 * DT_H
+        if curt is not None and phase == "train":
+            met_now = facility_mw <= curt["target"] * (1.0 + 1e-9)
+            curt_tally["hours"] += 1
+            curt_tally["met"] = curt_tally["met"] and met_now
+            curt_tally["peak"] = max(curt_tally["peak"], facility_mw)
+            curt_tally["min_gpu"] = min(curt_tally["min_gpu"], gpu_mw)
+            curt_tally["min_phi"] = min(curt_tally["min_phi"], phi)
+            curt_tally["floor"] = curt_tally["floor"] or curt["floor_logged"]
+            curt_tally["idled"] = max(curt_tally["idled"], online - active)
+            curt_state = CurtailState(
+                method=curt["method"],
+                target_mw=round(curt["target"], 4),
+                delivered_mw=round(facility_mw, 4),
+                met=met_now,
+                gpus_idled=online - active,
+                tokens_lost_b=round(curt_tally["lost"] / 1e9, 3),
+            )
+        prev_facility_mw = facility_mw
+        prev_gpu_mw = gpu_mw
+        prev_tps = tokens_per_s
+        prev_online = online
 
         # --- Cost -------------------------------------------------------------
         cost_usd += (facility_mw * 1000.0 * cfg.costs.usd_per_kwh + capex_usd_per_h) * DT_H
@@ -617,6 +810,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             limiting_regions=limiting,
             spares_free=free_spares() if spare_on else None,
             gpus_in_repair=sum(count for _, count in repairs) if spare_on else None,
+            curtailment=curt_state,
         ))
 
     summary = Summary(
@@ -634,5 +828,6 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         sdc_detected=sdc_detected if sdc_on else None,
         sdc_escaped=(sdc_escaped + len(sdc_pending)) if sdc_on else None,
         spare_shortfall_h=spare_shortfall_h if spare_on else None,
+        curtailment=_curtail_summary(curt_tally),
     )
     return trace, log, summary

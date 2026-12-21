@@ -221,3 +221,48 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- fingers, tries and the false-accept budget (backend/app/biometrics_panel.py) ---
+
+export interface FleetCase {
+  id: string;
+  label: string;
+  frrGood: number;
+  frrBad: number;
+  badDay: number;
+  averageFrr: number;
+  firstTryFailures: number;
+  fallbacksClustered: number;
+  fallbacksIndependent: number;
+  ratio: number;
+}
+
+export interface PinRow {
+  digits: number;
+  tries: number;
+  probability: number;
+  oneIn: number;
+}
+
+export interface BiometricsResponse {
+  sensors: { id: string; label: string; definition: string; farLimit: number; frrLimit: number }[];
+  defaultSensor: string;
+  defaultFingers: number;
+  defaultTries: number;
+  maxFingers: number;
+  maxTries: number;
+  impostor: { sensor: string; fingers: number; tries: number; probability: number; oneIn: number }[];
+  pins: PinRow[];
+  tpmLockFailures: number;
+  tpmForgetMinutes: number;
+  pinChallengeAfter: number;
+  tpmBurst: PinRow;
+  users: number;
+  signinsPerDay: number;
+  fleet: FleetCase[];
+  finding: string;
+  floor: string;
+  lockout: string;
+  fleetNote: string;
+  sources: { label: string; url: string; supports: string }[];
+}

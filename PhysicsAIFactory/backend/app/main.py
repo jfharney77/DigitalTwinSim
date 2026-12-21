@@ -77,7 +77,15 @@ def _run(scenario: Scenario, level: int = 3) -> SimResponse:
         summary=summary,
         soft_errors=soft_error_report(scenario),
         spares=_leveled_spares(scenario, level),
+        curtailment=_leveled_curtailment(scenario, level),
     )
+
+
+def _leveled_curtailment(scenario: Scenario, level: int):
+    from .curtail import report as curtail_report
+
+    report = curtail_report(scenario)
+    return None if report is None else leveled(report, level)
 
 
 def _leveled_spares(scenario: Scenario, level: int):

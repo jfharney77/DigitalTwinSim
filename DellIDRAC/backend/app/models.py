@@ -471,3 +471,91 @@ class PowerCapResponse(CamelModel):
     license: str
     basis: str
     sources: list[SourceLink]
+
+
+# --- Telemetry streaming budget (DCI-284) ------------------------------------
+# What a reporting interval costs on the wire, at the collector and on disk.
+# Beside the bring-up, like the power cap: no BringUpState carries any of it.
+
+
+class TelemetryRequest(CamelModel):
+    interval: int = Field(10, ge=1, le=300)  # seconds between reports
+    fleet: int = Field(1000, ge=1, le=100000)  # servers streaming to one collector
+    # Seconds between device polls. Unset: one sample of each metric a report.
+    poll: int | None = Field(None, ge=1, le=300)
+    level: int = Field(3, ge=1, le=5)
+
+
+class TelemetryInput(CamelModel):
+    """One number the model runs on, and where it came from."""
+
+    id: str
+    label: str
+    value: float
+    unit: str
+    basis: str  # estimate | measured | published | read from Dell
+    note: str
+
+
+class TelemetryLimit(CamelModel):
+    id: str  # idrac-minimum | storage | parse | network
+    name: str
+    used: float
+    capacity: float
+    unit: str
+    share: float  # used / capacity; over 1 means the limit is broken
+    breaks_at_s: float  # the interval below which this limit is broken
+    binds: bool  # broken at the interval asked for
+
+
+class TelemetryBudget(CamelModel):
+    interval_s: int
+    sample_period_s: int  # the shorter of the poll and the report interval
+    samples_per_report: int  # of each metric
+    settable: bool  # at or above the minimum the later Dell paper allows
+    per_server_mbps: float
+    switch_mbps: float
+    uplink_share: float
+    samples_per_s: float
+    json_mb_per_s: float
+    json_tb_per_day: float
+    collector_cores: float
+    stored_gb_per_day: float
+    retained_gb: float
+    wire_to_stored: float
+    limits: list[TelemetryLimit]  # the first to break comes first
+    binding_limit: str  # the limit that breaks first as the interval shortens
+    verdict_id: str  # which entry of the response's verdicts applies
+
+
+class TelemetryFloor(CamelModel):
+    id: str
+    seconds: int
+    what: str
+    source: SourceLink
+
+
+class TelemetryVerdict(CamelModel):
+    id: str
+    text: str
+
+
+class TelemetryResponse(CamelModel):
+    request: TelemetryRequest
+    budget: TelemetryBudget
+    rows: list[TelemetryBudget]  # the same fleet at each interval offered
+    intervals: list[int]
+    fleets: list[int]
+    inputs: list[TelemetryInput]
+    floors: list[TelemetryFloor]
+    metric_ids_listed: int
+    reports_listed: int
+    daily_model_interval_s: int
+    # Prose, at the reading level asked for.
+    intro: str
+    verdicts: list[TelemetryVerdict]
+    poll_note: str
+    daily_note: str
+    license: str
+    basis: str
+    sources: list[SourceLink]

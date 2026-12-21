@@ -196,3 +196,87 @@ export interface SweepResponse {
   serversPerRack: number;
   notes: string[];
 }
+
+// How warm the coolant can be (DCI-383, backend/app/supply.py).
+export interface SupplyPlate {
+  inletC: number;
+  clock: number;
+  dieC: number | null;
+  gpuWatts: number | null;
+  leakageWatts: number | null;
+  loopGain: number | null;
+  amplification: number | null;
+  blindDieC: number;
+  state: "full" | "throttled" | "over-limit" | "runaway";
+  limitedBy: "none" | "temperature" | "power cap" | "runaway";
+}
+export interface SupplyLimits {
+  rEffKPerW: number;
+  capacityWPerK: number;
+  leakStarW: number;
+  tStarC: number;
+  fullClockLimitC: number;
+  runawaySupplyC: number;
+  floorLimitC: number;
+  blindLimitC: number;
+}
+export interface SupplyCurvePoint {
+  supplyC: number;
+  clock: number;
+  firstClock: number;
+  dieC: number | null;
+  gpuWatts: number | null;
+  state: string;
+}
+export interface SupplyFoulingRow {
+  foul: number;
+  rEffKPerW: number;
+  leakStarW: number;
+  tStarC: number;
+  runawaySupplyC: number;
+  fullClockLimitC: number;
+}
+export interface SupplyLayoutRow {
+  id: string;
+  label: string;
+  platesPerPath: number;
+  pathFlowLpm: number;
+  fullClockLimitC: number;
+  runawaySupplyC: number;
+}
+export interface SupplySensitivityRow {
+  id: string;
+  label: string;
+  fullClockLimitC: number;
+  runawaySupplyC: number;
+}
+export interface SupplyConstant {
+  id: string;
+  label: string;
+  value: string;
+  basis: string;
+  note: string;
+}
+export interface SupplyReference {
+  id: string;
+  temperatureC: number;
+  label: string;
+  note: string;
+  basis: string;
+}
+export interface SupplyResponse {
+  title: string;
+  supplyC: number;
+  foul: number;
+  layout: string;
+  cap: boolean;
+  plates: SupplyPlate[];
+  limits: SupplyLimits;
+  curve: SupplyCurvePoint[];
+  fouling: SupplyFoulingRow[];
+  layouts: SupplyLayoutRow[];
+  sensitivity: SupplySensitivityRow[];
+  constants: SupplyConstant[];
+  references: SupplyReference[];
+  notes: string[];
+}

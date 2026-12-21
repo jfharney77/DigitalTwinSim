@@ -688,6 +688,21 @@ select:hover {
   height: 0;
   border-top: 2px dashed;
 }
+.after-six-headline {
+  margin: 10px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.room-heat-key i.after-six-swatch {
+  height: 10px;
+  opacity: 0.35;
+}
+.after-six-band-table {
+  margin-top: 14px;
+}
+.app.dell .after-six-headline {
+  color: var(--dell-text);
+}
 .app.dell .room-heat-slider {
   color: var(--dell-text);
 }

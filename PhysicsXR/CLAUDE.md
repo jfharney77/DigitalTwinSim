@@ -109,6 +109,23 @@ Key points beyond the R760Thermal pattern:
   `REGEN_FIXTURES=1 pytest tests/test_spares.py -k prebaked` rewrites them
   after a guided scenario or lab start changes. `MODEL.md` has the model.
 
+- **Network airflow (DCI-298)**: `airflow_model: "network"` swaps the linear
+  dead-fan rule for `twinkit/fannetwork.py` through `backend/app/fanwall.py`
+  (normalised, plain numbers: the units check runs the engine on quantities,
+  so percent and CFM conversions stay in the engine). Healthy network equals
+  linear exactly, and fouling is mapped so dust costs the same in both; keep
+  both true. All constants are estimates. `spec_fan_network.md`.
+- **Site air (DCI-288)**: `rh_pct` on the environment turns on
+  `backend/app/siteair.py`, which annotates the trace and summary **after**
+  the engine (called from `main.py`); the engine must not compute humidity.
+  Copper and silver carry different humidity exponents on purpose (ASHRAE's
+  2011 paper). Lifetimes are illustrative and must keep that label.
+  `spec_corrosion.md`.
+- Both are opt-in and omitted from the wire at their defaults; an existing
+  trace must not change. After changing either, run
+  `twinkit/tests/test_fannetwork.py` and `test_corrosion.py`: each compares
+  the library with an independent implementation under `tools/`.
+
 ### ports.json entry (merge by hand)
 
 ```json

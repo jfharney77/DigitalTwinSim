@@ -318,3 +318,137 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- Per-link loads (DCI-291) --------------------------------------------------
+# Served on GET /api/linkloads, beside the trace and never in it: the healthy
+# trace stays byte-identical, and FabricState.paused_links already means the
+# pause storm's ordered list.
+
+class DemandPart(CamelModel):
+    spine: str
+    percent: int
+
+
+class DemandSplit(CamelModel):
+    """The two uplinks into one leaf, read as one demand in percent of a link."""
+
+    leaf: str
+    parts: list[DemandPart]
+    total_percent: int
+
+
+class LinkLoadStep(CamelModel):
+    step: int
+    phase: str
+    # Load on each drawn leaf-spine line, percent, keyed "<leaf id>:<spine id>"
+    # like hot_link; the busier direction. Empty before traffic starts.
+    link_load_percent: dict[str, int] = Field(default_factory=dict)
+    # Drawn uplinks whose senders PFC is pausing on this step.
+    pfc_paused_links: list[str] = Field(default_factory=list)
+    demand: DemandSplit | None = None
+    # Sum of the loads times the bundle size: closes on fabric_tbps.
+    total_tbps: float = 0.0
+    note: str = ""
+
+
+class LinkLoadsResponse(CamelModel):
+    # What one drawn line carries at 100 %: eight 800 Gb/s ports (an estimate).
+    bundle_tbps: float
+    bundle_note: str
+    demand_leaf: str
+    steps: list[LinkLoadStep]
+
+
+# --- The reorder wait (DCI-293) -------------------------------------------------
+
+class SprayCase(CamelModel):
+    """One NIC choice on one step. Every NIC value is an option, not a claim."""
+
+    policy: Literal["gbn", "sr"]
+    timeout: Literal["none", "auto", "fixed", "custom"]
+    window_max: int
+    pause_us: float
+    # The reorder wait in use, µs. 0 is the old trace's limit: a receiver
+    # that is told of a loss at once.
+    timeout_us: float
+    # Share of the link's rate that survives the gray member's losses.
+    goodput: float
+    # Late frames mistaken for lost ones; None at timeout 0 (not modelled there).
+    spurious_retx_per_sec: int | None = None
+    # goodput with the spurious resends charged as well.
+    goodput_all: float
+    fabric_tbps: int
+    collective_ms: int
+    # Selective repeat: outstanding frames the wait needs, and its PSN bitmap.
+    window_needed: int | None = None
+    bitmap_bytes: int | None = None
+    # One message of message_frames frames over the slow member: µs spent
+    # sending frames again, and µs spent waiting for a recovery.
+    bandwidth_us: float
+    recovery_us: float
+    dominant: Literal["bandwidth", "recovery", "neither"]
+
+
+class GoodputPoint(CamelModel):
+    timeout_us: float
+    gbn: float
+    sr244: float
+    sr512: float
+    sr1024: float
+
+
+class SkewRow(CamelModel):
+    """The timeout that keeps late frames under 1 in 1,000 (loose) and under
+    1 in 100,000 (strict), for one pause length."""
+
+    pause_us: float
+    loose_us: float
+    strict_us: float
+
+
+class SprayStep(CamelModel):
+    step: int
+    phase: str
+    # False where no flow is sprayed over two paths (no traffic, or the
+    # second path has been withdrawn); every field below is then empty.
+    sprayed: bool = False
+    reason: str = ""
+    slow_link: str | None = None
+    fast_link: str | None = None
+    slow_load_percent: int | None = None
+    fast_load_percent: int | None = None
+    pause_rate_hz: float = 0.0
+    # Frame loss ratio on the slow member (from its margin; twinkit.linkphy).
+    loss_ratio: float = 0.0
+    # P(skew > t) = tail_prefactor exp(-t / tail_mean_us), pauses aside.
+    tail_prefactor: float | None = None
+    tail_mean_us: float | None = None
+    skew: list[SkewRow] = Field(default_factory=list)
+    # The same 1e-5 timeout under the heavy-traffic tail the spec proposed.
+    heavy_strict_us: float | None = None
+    best_timeout_gbn_us: float | None = None
+    best_timeout_sr_us: float | None = None
+    cases: list[SprayCase] = Field(default_factory=list)
+    custom: SprayCase | None = None
+    curve: list[GoodputPoint] = Field(default_factory=list)
+
+
+class SprayResponse(CamelModel):
+    scenario: str
+    frame_ns: float
+    rtt_us: float
+    window_frames: int
+    max_pause_us: float
+    message_frames: int
+    # One NIC setting for the whole fabric: the congestion step's 1e-5
+    # timeout, per pause length.
+    fixed_timeout_us: list[SkewRow]
+    policies: list[str]
+    timeouts: list[str]
+    window_caps: list[int]
+    pauses_us: list[float]
+    intro: str
+    estimate_note: str
+    steps: list[SprayStep]
+    sources: list[SourceLink] = Field(default_factory=list)

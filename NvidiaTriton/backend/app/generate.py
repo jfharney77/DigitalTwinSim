@@ -26,7 +26,8 @@ the model card was not read, it is gated), the 512-token prompt and the reply
 lengths (uniform on 16 to 512 tokens) are illustrative. Prefill (the prompt's
 own pass) is not modelled: every request's first decode step is its first
 token, which flatters in-flight batching's time to first token, and a paused
-sequence resumes at no cost, which flatters ``max_utilization``.
+sequence resumes at no cost, which flatters ``max_utilization``. ``app/prefill.py``
+(DCI-303) prices both on a route of its own; nothing here changes.
 
 With ``max_tokens_in_paged_kv_cache`` set, the cache bounds the live
 sequences' context. ``guaranteed_no_evict`` admits a request only if its

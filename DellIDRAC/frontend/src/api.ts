@@ -9,6 +9,7 @@ import type {
   ScenarioId,
   ScenarioInfo,
   SubsystemMap,
+  TelemetryResponse,
   UseCase,
 } from "./types";
 
@@ -72,5 +73,13 @@ export async function fetchPowerCap(
     body: JSON.stringify({ ...inputs, level: getLevel() }),
   });
   if (!r.ok) throw new Error(`powercap ${r.status}`);
+  return r.json();
+}
+
+// The defaults, once per reading level. The panel moves its sliders with
+// src/telemetry.ts, so no request carries an interval or a fleet size.
+export async function fetchTelemetry(): Promise<TelemetryResponse> {
+  const r = await apiFetch(url("/telemetry"));
+  if (!r.ok) throw new Error(`telemetry ${r.status}`);
   return r.json();
 }

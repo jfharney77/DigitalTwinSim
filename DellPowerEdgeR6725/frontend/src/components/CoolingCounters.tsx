@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { CoolingState, Options, Order, OrderRequest, VerdictCell } from "../types";
+import type { CoolingState, NearestResponse, Options, Order, OrderRequest, VerdictCell } from "../types";
+import { NearestOrders } from "./NearestOrders";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -25,11 +26,17 @@ export function CoolingCounters({
   state,
   stepIndex,
   stepCount,
+  nearest,
+  onOrder,
 }: {
   order: Order | null;
   state: CoolingState | null;
   stepIndex: number;
   stepCount: number;
+  // The nearest air orders for this order (GET /api/nearest); drawn only
+  // where the list is not empty, and only with a way to load one.
+  nearest?: NearestResponse | null;
+  onOrder?: (o: OrderRequest) => void;
 }) {
   return (
     <div className="an-panel">
@@ -44,6 +51,7 @@ export function CoolingCounters({
           {order.conflict && (
             <p className="mini verdict-conflict">{order.conflict.note}</p>
           )}
+          {onOrder && <NearestOrders nearest={nearest ?? null} onOrder={onOrder} />}
         </>
       )}
       <div className="stat">

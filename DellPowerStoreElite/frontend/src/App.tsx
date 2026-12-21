@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchJoin, fetchTour } from "./api";
+import { fetchAnatomy, fetchJoin, fetchPace, fetchTour } from "./api";
 import { AnatomyPage } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { ChassisView } from "./components/ChassisView";
 import { JoinControls } from "./components/JoinControls";
 import { JoinCounters } from "./components/JoinCounters";
+import { PacePanel } from "./components/PacePanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { readout } from "./chassisGlyphs";
-import type { ChassisAnatomy, JoinState, RegionKind } from "./types";
+import type { ChassisAnatomy, JoinState, PaceResponse, RegionKind } from "./types";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
@@ -140,6 +141,15 @@ export function App() {
         }
       })
       .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // The pace estimate (DCI-314) sits beside the trace and never drives it;
+  // if it cannot be read, the trace page simply has no pace panel.
+  const [pace, setPace] = useState<PaceResponse | null>(null);
+  useEffect(() => {
+    fetchPace()
+      .then(setPace)
+      .catch(() => setPace(null));
   }, [level]);
 
   // The tour is fetched the first time its page opens, and again when the
@@ -392,6 +402,7 @@ export function App() {
                 part is described under Inside the cluster, and the Guided
                 tour narrates the join beat by beat.
               </div>
+              {pace && <PacePanel pace={pace} />}
             </div>
           </div>
 

@@ -1,0 +1,425 @@
+{
+ "name": "Exascale Storage + Lightning File System",
+ "width": 100.0,
+ "height": 72.0,
+ "regions": [
+  {
+   "id": "clients",
+   "kind": "client",
+   "label": "GPU compute racks",
+   "x": 1.0,
+   "y": 14.0,
+   "w": 16.0,
+   "h": 34.0
+  },
+  {
+   "id": "fabric",
+   "kind": "fabric",
+   "label": "Scale-out fabric",
+   "x": 19.0,
+   "y": 14.0,
+   "w": 12.0,
+   "h": 34.0
+  },
+  {
+   "id": "metadata",
+   "kind": "metadata",
+   "label": "Metadata server",
+   "x": 33.0,
+   "y": 1.0,
+   "w": 42.0,
+   "h": 10.0
+  },
+  {
+   "id": "fanout",
+   "kind": "fabric",
+   "label": "Parallel stripe fan-out",
+   "x": 33.0,
+   "y": 14.0,
+   "w": 9.0,
+   "h": 34.0
+  },
+  {
+   "id": "data-ds1",
+   "kind": "dataserver",
+   "label": "Data server 1",
+   "x": 44.0,
+   "y": 14.0,
+   "w": 22.0,
+   "h": 10.0
+  },
+  {
+   "id": "media-ds1",
+   "kind": "media",
+   "label": "NVMe",
+   "x": 68.0,
+   "y": 14.0,
+   "w": 12.0,
+   "h": 10.0
+  },
+  {
+   "id": "data-ds2",
+   "kind": "dataserver",
+   "label": "Data server 2",
+   "x": 44.0,
+   "y": 25.0,
+   "w": 22.0,
+   "h": 10.0
+  },
+  {
+   "id": "media-ds2",
+   "kind": "media",
+   "label": "NVMe",
+   "x": 68.0,
+   "y": 25.0,
+   "w": 12.0,
+   "h": 10.0
+  },
+  {
+   "id": "data-ds3",
+   "kind": "dataserver",
+   "label": "Data server 3",
+   "x": 44.0,
+   "y": 36.0,
+   "w": 22.0,
+   "h": 10.0
+  },
+  {
+   "id": "media-ds3",
+   "kind": "media",
+   "label": "NVMe",
+   "x": 68.0,
+   "y": 36.0,
+   "w": 12.0,
+   "h": 10.0
+  },
+  {
+   "id": "data-ds4",
+   "kind": "dataserver",
+   "label": "Data server 4",
+   "x": 44.0,
+   "y": 47.0,
+   "w": 22.0,
+   "h": 10.0
+  },
+  {
+   "id": "media-ds4",
+   "kind": "media",
+   "label": "NVMe",
+   "x": 68.0,
+   "y": 47.0,
+   "w": 12.0,
+   "h": 10.0
+  },
+  {
+   "id": "protocol-file",
+   "kind": "protocol",
+   "label": "File \u2014 PowerScale / Lightning",
+   "x": 1.0,
+   "y": 51.0,
+   "w": 30.0,
+   "h": 8.0
+  },
+  {
+   "id": "protocol-object",
+   "kind": "protocol",
+   "label": "Object \u2014 ObjectScale",
+   "x": 1.0,
+   "y": 61.0,
+   "w": 30.0,
+   "h": 8.0
+  },
+  {
+   "id": "protocol-block",
+   "kind": "protocol",
+   "label": "Block \u2014 PowerFlex (planned)",
+   "x": 33.0,
+   "y": 61.0,
+   "w": 30.0,
+   "h": 8.0
+  },
+  {
+   "id": "mgmt",
+   "kind": "management",
+   "label": "Management & telemetry",
+   "x": 65.0,
+   "y": 61.0,
+   "w": 34.0,
+   "h": 8.0
+  }
+ ],
+ "flowPaths": [
+  {
+   "id": "media-ds1",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     70.0,
+     21.0
+    ],
+    [
+     64.0,
+     21.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "stripe-ds1",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     46.0,
+     21.0
+    ],
+    [
+     40.0,
+     21.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "fabric-ds1",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     35.0,
+     21.0
+    ],
+    [
+     29.0,
+     21.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "clients-ds1",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     21.0,
+     21.0
+    ],
+    [
+     15.0,
+     21.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "media-ds2",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     70.0,
+     32.0
+    ],
+    [
+     64.0,
+     32.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "stripe-ds2",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     46.0,
+     32.0
+    ],
+    [
+     40.0,
+     32.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "fabric-ds2",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     35.0,
+     32.0
+    ],
+    [
+     29.0,
+     32.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "clients-ds2",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     21.0,
+     32.0
+    ],
+    [
+     15.0,
+     32.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "media-ds3",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     70.0,
+     43.0
+    ],
+    [
+     64.0,
+     43.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "stripe-ds3",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     46.0,
+     43.0
+    ],
+    [
+     40.0,
+     43.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "fabric-ds3",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     35.0,
+     43.0
+    ],
+    [
+     29.0,
+     43.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "clients-ds3",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     21.0,
+     43.0
+    ],
+    [
+     15.0,
+     43.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "media-ds4",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     70.0,
+     54.0
+    ],
+    [
+     64.0,
+     54.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "stripe-ds4",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     46.0,
+     54.0
+    ],
+    [
+     40.0,
+     46.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "fabric-ds4",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     35.0,
+     46.0
+    ],
+    [
+     29.0,
+     46.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  },
+  {
+   "id": "clients-ds4",
+   "kind": "data",
+   "label": "File data (read direction drawn)",
+   "points": [
+    [
+     21.0,
+     46.0
+    ],
+    [
+     15.0,
+     46.0
+    ]
+   ],
+   "rateKey": "throughputGbps",
+   "unit": "Gb/s"
+  }
+ ]
+}

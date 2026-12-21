@@ -291,5 +291,62 @@
    "README.md",
    "backend/app/calls.py"
   ]
+ },
+ {
+  "url": "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/policies/reference/ica-policy-settings/visual-display-policy-settings.html",
+  "label": "Citrix: Visual display policy settings",
+  "publisher": "docs.citrix.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Target frame rate: by default, the maximum is 30 frames per second"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/latency.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/frame-rate-limited-to-30-fps",
+  "label": "Microsoft Learn: Frame rate is limited to 30 FPS in Windows-based remote sessions",
+  "publisher": "learn.microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "RDP does not exceed 30 frames per second by default",
+   "DWMFRAMEINTERVAL = 15 on the session host sets the maximum to 60"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/latency.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites",
+  "label": "Microsoft Learn: Prerequisites for Azure Virtual Desktop",
+  "publisher": "learn.microsoft.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "round-trip time from the client's network to the Azure region should be less than 150 ms"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/latency.py"
+  ]
+ },
+ {
+  "url": "https://www.nngroup.com/articles/response-times-3-important-limits/",
+  "label": "Nielsen Norman Group: Response Times, the 3 Important Limits",
+  "publisher": "nngroup.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "0.1 second is about the limit for the user to feel the system reacts instantaneously"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/latency.py"
+  ]
  }
 ]

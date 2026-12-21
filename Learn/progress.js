@@ -212,6 +212,20 @@
           if (safeId(id) && isObject(v[id])) out.modules[id] = cleanModule(v[id], "modules." + id, dropped);
           else dropped.push("modules." + id);
         });
+      } else if (k === "gates" && isObject(v)) {
+        // DCI-335: a reader's answer to a skipped module's question, by track.
+        out.gates = {};
+        keysOf(v).forEach(function (t) {
+          if (!(safeId(t) && isObject(v[t]))) { dropped.push("gates." + t); return; }
+          out.gates[t] = {};
+          keysOf(v[t]).forEach(function (id) {
+            var g = v[t][id], p = "gates." + t + "." + id;
+            if (safeId(id) && isObject(g) && isIndex(g.predicted, 0) && typeof g.right === "boolean") {
+              out.gates[t][id] = { predicted: g.predicted, right: g.right };
+              keysOf(g).forEach(function (f) { if (f !== "predicted" && f !== "right") dropped.push(p + "." + f); });
+            } else dropped.push(p);
+          });
+        });
       } else dropped.push(k);
     });
     return { progress: out, dropped: dropped };
@@ -493,6 +507,8 @@
     put(out, "track", first(a.track, b.track));
     put(out, "learner", first(a.learner, b.learner));
     put(out, "modules", mergeMaps(a.modules, b.modules, mergeModule));
+    // A gate answered here stays as answered here; one only the file holds is added.
+    put(out, "gates", mergeMaps(a.gates, b.gates, function (x, y) { return mergeMaps(x, y, first); }));
     return out;
   }
 

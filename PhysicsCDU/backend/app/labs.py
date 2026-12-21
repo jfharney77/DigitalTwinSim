@@ -35,6 +35,7 @@ from .leveling import L
 from .models import (
     CduConfig,
     Environment,
+    LoopPressure,
     Scenario,
     SimEvent,
     SimState,
@@ -47,11 +48,13 @@ from .presets import (  # the equations, exactly as Explain mode shows them
     EQ_CHIP,
     EQ_DEW,
     EQ_LOOP,
+    EQ_NPSH,
     EQ_PUMP,
     FULL_RACK,
     FULL_TILT,
     NO_SPARE,
     PANIC,
+    STANDARD,
 )
 from .validation import validate
 
@@ -82,7 +85,20 @@ def measure(
                 util = max(0.0, min(1.0, ev.value / 100.0))
         work += s.groups_online * group_kw * util * (s.cap_pct / 100.0)
     n = len(trace)
+    # Loop pressure (DCI-318). A run that does not model it reports nothing
+    # a suction criterion can pass on: no modelled seconds, a ratio of zero.
+    modelled = [s for s in trace if s.room_kpa_abs is not None]
+    ratios = [s.npsh_ratio for s in modelled if s.npsh_ratio is not None]
     return {
+        "pressureSeconds": float(len(modelled)),
+        "minNpshRatio": round(min(ratios), 3) if ratios else 0.0,
+        "cavitatingSeconds": float(sum(1 for s in modelled if s.cavitating)),
+        "belowRoomSeconds": float(sum(1 for s in modelled
+                                      if s.high_point_below_room)),
+        "maxTankKpaG": round(max((s.tank_kpa_g or 0.0) for s in modelled), 1)
+        if modelled else 0.0,
+        "maxRoomKpa": round(max(s.room_kpa_abs for s in modelled), 1)
+        if modelled else 101.3,
         "durationS": float(trace[-1].t),
         "workRateKw": round(work / n, 1),
         "cappedSeconds": float(summary.capped_seconds),
@@ -672,7 +688,156 @@ PUMP_DOWN = Lab(
 )
 
 
-LABS: list[Lab] = [LEAN_PUMPS, FLOW_LOSS, PUMP_DOWN]
+# --- Lab 4: the tank on the wrong side of the pumps (DCI-318) ----------------
+
+_PUMP_FAIL_150 = [SimEvent(at_s=150, action="fail-pump", index=0)]
+
+_TANK_START = Scenario(
+    config=STANDARD, workload=FULL_TILT, environment=Environment(),
+    duration_s=300, events=_PUMP_FAIL_150,
+    loop_pressure=LoopPressure(site_altitude_m=1600, tank_fill_kpa_g=50,
+                               tank_location="discharge"),
+)
+
+
+def _suction(id_: str, label: str, metric: str, op: str, threshold: float,
+             unit: str, why: str) -> Criterion:
+    return Criterion(id=id_, label=label, metric=metric, op=op,
+                     threshold=threshold, unit=unit, explain_id="npsh",
+                     equation=EQ_NPSH, why=why)
+
+
+TANK_SIDE = Lab(
+    id="tank-on-discharge",
+    title="The tank on the wrong side of the pumps",
+    difficulty=3,
+    goal=LabGoal(
+        statement=L(
+            standard=(
+                "This loop is at 1,600 m, filled to 50 kPa gauge, and its "
+                "expansion tank joins on the pumps' discharge. The pumps "
+                "cavitate from the first second and the top of the rack "
+                "is below room pressure. Pump 1 fails at t=150. Keep five "
+                "banks at full load with the pumps never cavitating, the "
+                "NPSH ratio at 1.3 or more and the rack's top at or above "
+                "room pressure, without taking the tank above 100 kPa "
+                "gauge, and then run the tank at the lowest pressure that "
+                "still does it. Tank, pump and strainer figures are this "
+                "model's estimates."
+            ),
+            novice=(
+                "A sealed coolant loop gets its pressure from a small "
+                "tank with gas in it. Where that tank is connected "
+                "matters a great deal. Here it is connected just after "
+                "the pumps, and the site is high up, at 1,600 m, where "
+                "the air presses less. The result is that the pressure "
+                "in front of the pumps is so low that the warm liquid "
+                "boils inside them (this is called cavitation), and the "
+                "pipes at the top of the rack are at a lower pressure "
+                "than the room, so air leaks in. Halfway through, one of "
+                "the three pumps also breaks. Your job: keep all five "
+                "banks of computers at full load with no boiling in the "
+                "pumps and no air leaking in at the top. You may not "
+                "simply pump the tank up very high: it has to stay at "
+                "100 kPa or less. Then see how low you can set it. The "
+                "tank and pump numbers are estimates made for this model."
+            ),
+            expert=(
+                "1,600 m, 5 banks at 100%, k: 3 → 2 at t=150. "
+                "cavitating = 0 s, min NPSHa/NPSH3 ≥ 1.3, p_top ≥ p_room, "
+                "p_tank,g ≤ 100 kPa; minimize max p_tank,g. Estimates."
+            ),
+        ),
+        constraints=[
+            L(standard="The pumps never cavitate and the NPSH ratio never falls below 1.3.",
+              novice="The liquid must never boil in the pumps, and the pressure the pumps have must always be at least 1.3 times what they need.",
+              expert="cavitating = 0 s; min ratio ≥ 1.3."),
+            L(standard="The top of the rack is never below room pressure, and the tank never reads above 100 kPa gauge.",
+              novice="The pipes at the top of the rack must never be at a lower pressure than the room, and the tank's gauge must never read more than 100 kPa.",
+              expert="p_top ≥ p_room; max p_tank,g ≤ 100 kPa."),
+            L(standard="The site stays at 1,600 m or higher, the loop's pressure is modelled for the whole 300 s, and pump 1 still fails.",
+              novice="You may not move the site down the mountain, switch the pressure model off, or stop pump 1 from breaking, and the run has to last its full 300 seconds.",
+              expert="p_room ≤ 84 kPa, modelled 300 s, k = 2 at the end."),
+        ],
+        delivered_work=L(
+            standard="At least 198 kW-compute averaged over the run: five banks at full utilization, uncapped.",
+            novice="The rack must do at least 198 units of work on average. Only five banks at 100% load, never slowed down, reach that.",
+            expert="workRateKw ≥ 198.",
+        ),
+    ),
+    criteria=[
+        _work(198),
+        _suction(
+            "no-cavitation", "The pumps never cavitate", "cavitatingSeconds",
+            "<=", 0, "s",
+            L(standard="Counts the seconds on which NPSH available was below what the running pumps need. With the tank on the discharge the pump inlet sits a whole pump head (about 124 kPa here) below the tank's pressure, which at a 50 kPa fill and 1,600 m leaves less than the pumps need.",
+              novice="This counts every second on which the liquid was boiling inside the pumps. The tank holds the pressure steady only at the spot where it is connected. Connected after the pumps, the spot in front of the pumps ends up far lower, by the whole push of the pumps, and that is too low here.",
+              expert="Σ ticks with NPSHa < NPSH3. Discharge tee: p_s = p_tee − head (≈ 124 kPa).")),
+        _suction(
+            "margin", "NPSH ratio at least 1.3 throughout", "minNpshRatio",
+            ">=", 1.3, "",
+            L(standard="The lowest ratio of NPSH available to NPSH needed on any second with pumps running. After pump 1 fails the two survivors run at full speed and each needs about 3.7 m instead of 2.0 m, so the margin has to be there for them. 1.3 is the twin's warning line; the Hydraulic Institute's guideline gives 1.1 for general industrial pumps.",
+              novice="This is the smallest value, over the whole run, of the pressure the pumps had divided by the pressure they needed. When one pump breaks, the other two work harder and need more, so there must be room to spare. The line of 1.3 is this model's own choice of a safe margin.",
+              expert="min NPSHa/NPSH3 ≥ 1.3; survivors at n = 1 need ≈ 3.7 m. HI 9.6.1: 1.1 general industrial.")),
+        _suction(
+            "top-above-room", "The top of the rack never below room pressure",
+            "belowRoomSeconds", "<=", 0, "s",
+            L(standard="Counts the seconds on which the return manifold's top, 2.5 m above the tank's tee, was below room pressure. The column takes about 25 kPa, so the pressure where the manifold's return meets the CDU has to stay at least that far above the room.",
+              novice="This counts the seconds on which the pipe at the very top of the rack was at a lower pressure than the room, which lets air leak in. Liquid 2.5 m up is at a lower pressure than liquid at the bottom, by about 25 kPa, so the bottom has to start at least that much above the room.",
+              expert="Σ ticks with p_tee,return − ρg·2.5 m < p_room.")),
+        _suction(
+            "tank-ceiling", "Tank never above 100 kPa gauge", "maxTankKpaG",
+            "<=", 100, "kPa",
+            L(standard="The highest gauge pressure at the tank during the run. A discharge-side tank can be made to work by charging it far higher, about 150 kPa at fill here; the ceiling rules that out, so the answer has to be where the tank joins.",
+              novice="This is the highest reading on the tank's gauge. You could hide the problem by pumping the tank up very high, so the lab does not allow more than 100 kPa. The real fix is somewhere else.",
+              expert="max p_tank,g ≤ 100 kPa: excludes the ≥ 150 kPa discharge-side fill.")),
+        _suction(
+            "site", "Site stays at 1,600 m or higher", "maxRoomKpa",
+            "<=", 84, "kPa",
+            L(standard="Room pressure read from the trace: 83.5 kPa at 1,600 m in the standard atmosphere. Moving the site to sea level would add 18 kPa to every pressure in the loop.",
+              novice="The air at 1,600 m presses with about 83.5 kPa. This line checks that you did not move the site lower, where the air presses harder and the problem is easier.",
+              expert="p_atm(h) ≤ 84 kPa.")),
+        _suction(
+            "modelled", "Loop pressure modelled for the whole run",
+            "pressureSeconds", ">=", 300, "s",
+            L(standard="Seconds on which the trace carries the loop's absolute pressure. Switching the model off removes the readings, not the physics.",
+              novice="This checks that the pressure model stayed switched on for the whole run. Turning it off hides the numbers, but a real loop would still have the problem.",
+              expert="Ticks carrying p_room ≥ 300.")),
+        Criterion(
+            id="pump-lost", label="Two pumps running at the end",
+            metric="finalPumpsAlive", op="<=", threshold=2, unit="pumps",
+            explain_id="pump-flow", equation=EQ_PUMP,
+            why=L(
+                standard="The failure at t=150 is part of the lab: with two pumps left each carries more flow at full speed, and that is when the suction margin is needed.",
+                novice="Pump 1 has to stay broken. With only two pumps left, each one works harder, and that is exactly when the pressure in front of them matters most.",
+                expert="k = 2 from t=150.",
+            ),
+        ),
+        _no_trips(),
+        _full_run(300),
+        _valid_build(),
+    ],
+    objective=Objective(
+        label="Highest tank pressure", metric="maxTankKpaG",
+        direction="minimize", par=35, worst=100, unit="kPa",
+        explain_id="npsh", equation=EQ_NPSH,
+    ),
+    hints=[
+        L(standard="Open Explain mode and read 'Suction pressure and NPSH'. The tank holds its pressure only at the point where it joins. On the discharge, the pump inlet is that pressure less the whole pump head, about 124 kPa on five banks. At 1,600 m with a 50 kPa fill that is 83.5 + 59 − 124, under 20 kPa absolute.",
+          novice="Turn on Explain mode and read the card called 'Suction pressure and NPSH'. The tank keeps the pressure steady only at the one spot where it is connected. Here that spot is just after the pumps. The pumps add about 124 kPa of push, so the pressure in front of them is 124 kPa lower than at the tank, which leaves almost nothing.",
+          expert="Discharge tee: p_s = 83.5 + 59 − 124 ≈ 18 kPa abs; NPSHa ≈ 1.1 m < 2.0 m."),
+        L(standard="Raising the fill does work on the discharge side, but only from about 150 kPa, which the tank ceiling forbids: 80 kPa clears the cavitation and still leaves the rack's top 47 kPa below the room. Move the tee to the pump suction instead. Nothing else changes, and the pump inlet rises by the pump head less the strainer.",
+          novice="You could pump the tank up, but it would need about 150 kPa and the lab allows 100. Instead, change where the tank is connected: choose the suction side, in front of the pumps. Nothing else about the loop changes, and the pressure in front of the pumps jumps up.",
+          expert="Discharge needs fill ≥ ~150 kPa for p_top ≥ p_room. Suction tee: p_s = p_tee − (Δp_strainer + Δp_pipe)."),
+        L(standard="On the suction side the pumps have margin to spare at any fill, so the top of the rack sets the pressure: the tee must sit a 2.5 m column, about 25 kPa, above the room. A 25 kPa fill reads 32 kPa once the loop is warm and passes; 20 kPa leaves the top below the room on the first second, before the coolant has expanded.",
+          novice="With the tank in front of the pumps, the pumps are fine even at a low tank pressure. What limits you now is the top of the rack, which needs the tank to hold about 25 kPa. Set the fill pressure to 25 kPa: the gauge reads about 32 kPa once the liquid warms up and swells. At 20 kPa the top of the rack starts a little below room pressure, so it fails.",
+          expert="Suction tee: binding constraint is p_tank,g ≥ ρg·2.5 m ≈ 25 kPa at t=0. Fill 25 → 32 kPa warm; 20 fails at t=0."),
+    ],
+    start=_TANK_START.model_dump(by_alias=True),
+)
+
+
+LABS: list[Lab] = [LEAN_PUMPS, FLOW_LOSS, PUMP_DOWN, TANK_SIDE]
 LABS_BY_ID: dict[str, Lab] = {lab.id: lab for lab in LABS}
 
 
@@ -687,6 +852,12 @@ def _cfg(banks: int, pumps: int, flow: int, policy: str = "coordinated",
 
 _IDLE = Workload(util_pct=0)
 
+
+def _lp(fill: float, side: str) -> LoopPressure:
+    return LoopPressure(site_altitude_m=1600, tank_fill_kpa_g=fill,
+                        tank_location=side)
+
+
 REFERENCE_SOLUTIONS: dict[str, Scenario] = {
     "full-rack-lean-pumps": Scenario(
         config=_cfg(6, 3, 370), workload=FULL_TILT, environment=_FOULED,
@@ -699,6 +870,12 @@ REFERENCE_SOLUTIONS: dict[str, Scenario] = {
     "pump-down-warm-day": Scenario(
         config=_cfg(6, 3, 285), workload=Workload(util_pct=94),
         environment=_FOULED, duration_s=900, events=_PUMP_FAIL,
+    ),
+    "tank-on-discharge": Scenario(
+        config=STANDARD, workload=FULL_TILT, duration_s=300,
+        events=_PUMP_FAIL_150,
+        loop_pressure=LoopPressure(site_altitude_m=1600, tank_fill_kpa_g=25,
+                                   tank_location="suction"),
     ),
 }
 
@@ -820,6 +997,45 @@ GAMING_ATTEMPTS: dict[str, dict[str, Scenario]] = {
         "short run": Scenario(
             config=_cfg(6, 3, 285), workload=FULL_TILT, environment=_FOULED,
             duration_s=100, events=_PUMP_FAIL),
+    },
+    "tank-on-discharge": {
+        "zero load": Scenario(
+            config=STANDARD, workload=_IDLE, duration_s=300,
+            events=_PUMP_FAIL_150, loop_pressure=_lp(25, "suction")),
+        "switch the pressure model off": Scenario(
+            config=STANDARD, workload=FULL_TILT, duration_s=300,
+            events=_PUMP_FAIL_150),
+        "move to sea level": Scenario(
+            config=STANDARD, workload=FULL_TILT, duration_s=300,
+            events=_PUMP_FAIL_150,
+            loop_pressure=LoopPressure(tank_fill_kpa_g=25)),
+        "charge the discharge-side tank hard": Scenario(
+            config=STANDARD, workload=FULL_TILT, duration_s=300,
+            events=_PUMP_FAIL_150, loop_pressure=_lp(250, "discharge")),
+        "charge it as far as the ceiling allows": Scenario(
+            config=STANDARD, workload=FULL_TILT, duration_s=300,
+            events=_PUMP_FAIL_150, loop_pressure=_lp(85, "discharge")),
+        "no pump failure": Scenario(
+            config=STANDARD, workload=FULL_TILT, duration_s=300,
+            loop_pressure=_lp(25, "suction")),
+        "repair the pump": Scenario(
+            config=STANDARD, workload=FULL_TILT, duration_s=300,
+            events=_PUMP_FAIL_150 + [SimEvent(at_s=151, action="restore-pump",
+                                              index=0)],
+            loop_pressure=_lp(25, "suction")),
+        "a fill too low for the top of the rack": Scenario(
+            config=STANDARD, workload=FULL_TILT, duration_s=300,
+            events=_PUMP_FAIL_150, loop_pressure=_lp(15, "suction")),
+        "lower the rack instead": Scenario(
+            config=STANDARD, workload=FULL_TILT, duration_s=300,
+            events=_PUMP_FAIL_150,
+            loop_pressure=LoopPressure(site_altitude_m=1600,
+                                       tank_fill_kpa_g=50,
+                                       tank_location="discharge",
+                                       high_point_m=0)),
+        "short run": Scenario(
+            config=STANDARD, workload=FULL_TILT, duration_s=100,
+            loop_pressure=_lp(25, "suction")),
     },
 }
 

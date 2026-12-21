@@ -358,42 +358,54 @@ CATALOG: list[CatalogCategory] = [
         id="storage",
         name="Storage",
         blurb=(
-            "Where models live at rest. Its speed sets how long the map "
-            "stage takes, and coherent memory cannot change that."
+            "Where models live at rest. The drives set the fastest a model "
+            "can load; how the software reads the file decides how close a "
+            "load gets to that, and coherent memory changes neither."
         ),
         limits="Up to four M.2 NVMe drives in Dell's listed configuration.",
         region_ids=["nvme", "pcie-lanes"],
         options=[
             CatalogOption(
                 id="nvme-16tb",
-                name="4× 4 TB M.2 NVMe (16 TB), Gen4, self-encrypting",
-                summary="Room for dozens of large checkpoints; the map stage is bounded by these drives.",
+                name="4× 4 TB M.2 NVMe (16 TB), Gen5, self-encrypting",
+                summary="Room for dozens of large checkpoints; the loader, not these drives, sets the trace's 240-second load.",
                 details=L(
                     standard=(
-                        "Four 4 TB M.2 2280 PCIe Gen4 x4 TLC SSDs with "
-                        "self-encryption, as Dell lists the configuration. A "
-                        "~480 GB model takes minutes to read even from four "
-                        "drives, which is why the map is the trace's longest "
-                        "stage, and why keeping a model resident between "
-                        "sessions is worth planning for."
+                        "Four 4 TB M.2 2280 PCIe Gen5 x4 TLC SSDs with "
+                        "self-encryption, as Dell lists the configuration, "
+                        "with the first two mirrored (RAID 1) and the other "
+                        "two on their own. The trace reads a ~480 GB model in "
+                        "240 seconds, which is 2 GB/s: the pace of a loader "
+                        "that pages the file in, not of the drives. On this "
+                        "twin's estimate one drive streams about 12 GB/s, so "
+                        "a loader that reads in parallel takes well under a "
+                        "minute. The load panel on the main page works it "
+                        "through. Keeping a model resident between sessions "
+                        "is still worth planning for."
                     ),
                     novice=(
                         "The machine's long-term storage is four solid-state "
                         "drives of 4 TB each, which encrypt what they hold. That "
-                        "is the configuration as Dell lists it. Models are kept "
-                        "here when they are not in use. A model of around 480 GB "
-                        "takes minutes to read, even from four drives at once. "
-                        "That is why loading the model is the longest stage in "
-                        "this twin's trace. It is also why it is worth planning "
-                        "to keep a model loaded in memory from one working "
-                        "session to the next."
+                        "is the configuration as Dell lists it. Two of the four "
+                        "hold the same data, so one can fail safely, and the "
+                        "other two work alone. Models are kept here when they "
+                        "are not in use. In this twin's walk-through, loading a "
+                        "model of around 480 GB takes four minutes. The drives "
+                        "are not the reason. The loading program in the "
+                        "walk-through asks for the file one small piece at a "
+                        "time. We estimate that a program asking for many "
+                        "pieces at once would finish in under a minute. The "
+                        "load panel on the main page shows the sums. It is "
+                        "still worth planning to keep a model loaded in memory "
+                        "from one working session to the next."
                     ),
                     expert=(
-                        "Four 4 TB M.2 2280 PCIe Gen4 x4 TLC self-encrypting "
-                        "SSDs, per Dell's configuration. A ~480 GB model takes "
-                        "minutes to read even from four drives, hence the map as "
-                        "the trace's longest stage and the value of keeping a "
-                        "model resident."
+                        "Four 4 TB M.2 2280 PCIe Gen5 x4 TLC self-encrypting "
+                        "SSDs, per Dell's configuration: RAID 1 on two, no RAID "
+                        "on two. The trace's 240 s for ~480 GB is 2 GB/s, an "
+                        "mmap fault rate; parallel reads from one drive "
+                        "(estimated 12 GB/s) take about 42 s. See the load "
+                        "panel."
                     ),
                 ),
             ),

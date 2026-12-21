@@ -1,0 +1,282 @@
+{
+ "arithmetic": {
+  "datasetTb": 108.0,
+  "dailyChangePercent": 2.0,
+  "linkGbps": 10.0,
+  "effectiveGbps": 8.0,
+  "fullSyncHours": 30.0,
+  "incrementalMinutes": 36
+ },
+ "trace": [
+  {
+   "step": 0,
+   "phase": "onprem",
+   "elapsedMinutes": 0,
+   "namespaces": 0,
+   "replicatedPercent": 0,
+   "transferredTb": 0.0,
+   "linkGbps": 0.0,
+   "transferMinutes": 0,
+   "targetWritable": false
+  },
+  {
+   "step": 1,
+   "phase": "deploy",
+   "elapsedMinutes": 20,
+   "namespaces": 0,
+   "replicatedPercent": 0,
+   "transferredTb": 0.0,
+   "linkGbps": 0.0,
+   "transferMinutes": 0,
+   "targetWritable": false
+  },
+  {
+   "step": 2,
+   "phase": "form",
+   "elapsedMinutes": 45,
+   "namespaces": 1,
+   "replicatedPercent": 0,
+   "transferredTb": 0.0,
+   "linkGbps": 0.0,
+   "transferMinutes": 0,
+   "targetWritable": false
+  },
+  {
+   "step": 3,
+   "phase": "serve",
+   "elapsedMinutes": 60,
+   "namespaces": 1,
+   "replicatedPercent": 0,
+   "transferredTb": 0.0,
+   "linkGbps": 0.0,
+   "transferMinutes": 0,
+   "targetWritable": false
+  },
+  {
+   "step": 4,
+   "phase": "pair",
+   "elapsedMinutes": 75,
+   "namespaces": 1,
+   "replicatedPercent": 0,
+   "transferredTb": 0.0,
+   "linkGbps": 0.0,
+   "transferMinutes": 0,
+   "targetWritable": false
+  },
+  {
+   "step": 5,
+   "phase": "replicate",
+   "elapsedMinutes": 975,
+   "namespaces": 1,
+   "replicatedPercent": 50,
+   "transferredTb": 54.0,
+   "linkGbps": 8.0,
+   "transferMinutes": 900,
+   "targetWritable": false
+  },
+  {
+   "step": 6,
+   "phase": "replicate",
+   "elapsedMinutes": 1875,
+   "namespaces": 1,
+   "replicatedPercent": 100,
+   "transferredTb": 108.0,
+   "linkGbps": 8.0,
+   "transferMinutes": 900,
+   "targetWritable": false
+  },
+  {
+   "step": 7,
+   "phase": "incremental",
+   "elapsedMinutes": 3315,
+   "namespaces": 1,
+   "replicatedPercent": 100,
+   "transferredTb": 110.16,
+   "linkGbps": 8.0,
+   "transferMinutes": 36,
+   "targetWritable": false
+  },
+  {
+   "step": 8,
+   "phase": "attach",
+   "elapsedMinutes": 3330,
+   "namespaces": 1,
+   "replicatedPercent": 100,
+   "transferredTb": 110.16,
+   "linkGbps": 0.0,
+   "transferMinutes": 0,
+   "targetWritable": false
+  },
+  {
+   "step": 9,
+   "phase": "steady",
+   "elapsedMinutes": 4755,
+   "namespaces": 1,
+   "replicatedPercent": 100,
+   "transferredTb": 112.32,
+   "linkGbps": 8.0,
+   "transferMinutes": 36,
+   "targetWritable": false
+  }
+ ],
+ "failover": {
+  "outage": [
+   {
+    "step": 0,
+    "phase": "fail",
+    "elapsedMinutes": 0,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 112.32,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": false
+   },
+   {
+    "step": 1,
+    "phase": "allow_writes",
+    "elapsedMinutes": 0,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 112.32,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": true
+   },
+   {
+    "step": 2,
+    "phase": "azure_work",
+    "elapsedMinutes": 4320,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 112.32,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": true
+   },
+   {
+    "step": 3,
+    "phase": "return",
+    "elapsedMinutes": 4320,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 112.32,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": true
+   },
+   {
+    "step": 4,
+    "phase": "reverse_sync",
+    "elapsedMinutes": 4428,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 118.8,
+    "linkGbps": 8.0,
+    "transferMinutes": 108,
+    "targetWritable": true
+   },
+   {
+    "step": 5,
+    "phase": "quiesce",
+    "elapsedMinutes": 4428,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 118.8,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": false
+   },
+   {
+    "step": 6,
+    "phase": "home",
+    "elapsedMinutes": 4428,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 118.8,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": false
+   }
+  ],
+  "cluster-lost": [
+   {
+    "step": 0,
+    "phase": "fail",
+    "elapsedMinutes": 0,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 112.32,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": false
+   },
+   {
+    "step": 1,
+    "phase": "allow_writes",
+    "elapsedMinutes": 0,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 112.32,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": true
+   },
+   {
+    "step": 2,
+    "phase": "azure_work",
+    "elapsedMinutes": 4320,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 112.32,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": true
+   },
+   {
+    "step": 3,
+    "phase": "return",
+    "elapsedMinutes": 4320,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 112.32,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": true
+   },
+   {
+    "step": 4,
+    "phase": "reverse_sync",
+    "elapsedMinutes": 6228,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 226.8,
+    "linkGbps": 8.0,
+    "transferMinutes": 1908,
+    "targetWritable": true
+   },
+   {
+    "step": 5,
+    "phase": "quiesce",
+    "elapsedMinutes": 6228,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 226.8,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": false
+   },
+   {
+    "step": 6,
+    "phase": "home",
+    "elapsedMinutes": 6228,
+    "namespaces": 1,
+    "replicatedPercent": 100,
+    "transferredTb": 226.8,
+    "linkGbps": 0.0,
+    "transferMinutes": 0,
+    "targetWritable": false
+   }
+  ]
+ }
+}

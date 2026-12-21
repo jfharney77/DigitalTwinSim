@@ -31,6 +31,7 @@ https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/multimedia/webcam-com
 
 from __future__ import annotations
 
+from .latency import TRACE_RTT_MS
 from .leveling import L
 
 OFFLOADED = "call-offloaded"
@@ -67,7 +68,7 @@ _DESK = ["monitor", "soc", "thinos", "link", "gateway", "desktop", "hosts"]
 def _step(**over) -> dict:
     base = dict(
         powered=True, link=True, status="active", typed=0, save=False,
-        input=INPUT_KBPS, rtt=28.0, paused=0,
+        input=INPUT_KBPS, rtt=TRACE_RTT_MS, paused=0,
     )
     base.update(over)
     return base

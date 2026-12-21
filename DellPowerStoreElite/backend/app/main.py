@@ -11,7 +11,8 @@ from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .engine import simulate
 from .leveling import leveled, leveled_all
-from .models import CatalogCategory, ChassisAnatomy, JoinResponse, UseCase
+from .models import CatalogCategory, ChassisAnatomy, JoinResponse, PaceResponse, UseCase
+from .pace import PACE
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
 from .viz import VIZ
@@ -30,6 +31,13 @@ def get_anatomy(level: int = Level) -> ChassisAnatomy:
 @app.get("/api/join", response_model=JoinResponse)
 def get_join(level: int = Level) -> JoinResponse:
     return leveled(JoinResponse(viz=VIZ, trace=simulate()), level)
+
+
+@app.get("/api/pace", response_model=PaceResponse)
+def get_pace(level: int = Level) -> PaceResponse:
+    """How fast the copy may run under the service floor (DCI-314). An
+    estimate served beside the trace; ``/api/join`` does not read it."""
+    return leveled(PACE, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

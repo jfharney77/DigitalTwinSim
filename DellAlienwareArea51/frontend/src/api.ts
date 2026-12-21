@@ -2,7 +2,9 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   AirflowResponse,
+  FanCurveResponse,
   Scenario,
+  SupplyResponse,
   TowerAnatomy,
   UseCase,
 } from "./types";
@@ -55,5 +57,19 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// DCI-309: the same case with fan curves and filling filters.
+export async function fetchFanCurves(): Promise<FanCurveResponse> {
+  const r = await apiFetch(url("/fancurves"));
+  if (!r.ok) throw new Error(`fancurves ${r.status}`);
+  return r.json();
+}
+
+// DCI-333: the supply against the card's millisecond spikes.
+export async function fetchSupply(): Promise<SupplyResponse> {
+  const r = await apiFetch(url("/supply"));
+  if (!r.ok) throw new Error(`supply ${r.status}`);
   return r.json();
 }

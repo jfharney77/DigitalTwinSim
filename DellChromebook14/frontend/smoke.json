@@ -1,0 +1,80 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "day",
+      "svg": true,
+      "visible": [".phase", ".day-desc", ".scenario-chips", ".cart-status", ".slot-out", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-charts"],
+      "text": ["Scenario", "Telemetry", "Browsing and documents", "17.1 Wh, 38.0%", "1,263 W, 10.5 A", "Cart empty: the laptops are in class."],
+      "play": {"click": "button:text-is('Step')", "watch": ".pack-pct", "times": 3}
+    },
+    {
+      "hash": "#phase=charge",
+      "name": "phase-charge",
+      "svg": true,
+      "visible": [".phase", ".cart-line", ".slot-charge"],
+      "text": ["The cart charges all 30 on ExpressCharge", "1,263 W", "Inside the 80% figure.", "Cart: 30 charging, 0 full, 0 waiting. 1,263 W of 1,440 W."]
+    },
+    {
+      "hash": "#scenario=year-three&phase=charge",
+      "name": "scenario-year-three",
+      "svg": true,
+      "visible": [".phase", ".slot-charge"],
+      "text": ["The cart charges 30 worn packs on ExpressCharge", "8.1 Wh, 22.5%", "36.0 Wh"]
+    },
+    {
+      "hash": "#scenario=boost-whole-cart&phase=charge",
+      "name": "scenario-boost-whole-cart",
+      "svg": true,
+      "visible": [".phase", ".cart-over", ".cart-status-over"],
+      "text": ["The cart charges all 30 on Boost", "1,658 W", "13.8 A", "Over the 80% figure, under the breaker's rating.", "15 min"],
+      "play": {"click": "button:text-is('Step')", "watch": ".cart-w", "times": 1}
+    },
+    {
+      "hash": "#scenario=boost-in-banks&phase=charge",
+      "name": "scenario-boost-in-banks",
+      "svg": true,
+      "visible": [".phase", ".slot-charge", ".slot-wait"],
+      "text": ["The cart charges on Boost, 15 at a time", "829 W", "Cart: 15 charging, 0 full, 15 waiting.", "210 min"]
+    },
+    {
+      "hash": "#cart",
+      "name": "cart",
+      "visible": [".day-table", ".health-table", ".mode-table", ".calc", ".finding"],
+      "text": ["The day and the cart, as two tables", "27.9", "8.1 Wh, 22.5%", "1,263 W, 10.5 A", "1,658 W, 13.8 A", "47.25 W", "Boost saves about six minutes a pack", "Where Dell's page disagrees with itself"],
+      "play": {"click": "button:text-is('Banks of 15')", "watch": ".calc-cart", "times": 1}
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell Chromebook 14 and a charging cart, schematic", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Charge mode", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["A class set on one socket", "A laptop bought thirty at a time"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/one-circuit-thirty-chargers",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current", ".slot-charge"],
+      "text": ["One circuit, thirty chargers", "1,263 W"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

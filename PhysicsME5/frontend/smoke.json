@@ -264,6 +264,30 @@
         "watch": ".run-tools",
         "times": 1
       }
+    },
+    {
+      "hash": "#drive-model",
+      "name": "drive-model",
+      "svg": true,
+      "visible": [
+        ".dm-panel",
+        ".dm-chart",
+        ".dm-pick button.active",
+        ".nav-drive-model.active"
+      ],
+      "text": [
+        "Scattered reads on spinning drives",
+        "2 MiB chunks on 64 KiB strips with 16 readers: 236 MB/s",
+        "8.8 times slower than streaming",
+        "80 IOPS in the twin · 78 derived",
+        "168 published · 162.7 model",
+        "the simulation is what is drawn"
+      ],
+      "play": {
+        "click": ".dm-pick button:text-is('1 MiB')",
+        "watch": ".dm-cell",
+        "times": 1
+      }
     }
   ]
 }

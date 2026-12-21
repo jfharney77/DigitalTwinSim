@@ -6,7 +6,15 @@ import type {
   RackConfig,
   Validation,
 } from "../types";
-import { BREAKER_AMP_TIERS, UPS_WH_TIERS } from "../types";
+import {
+  BREAKER_AMP_TIERS,
+  DEFAULT_POWER_ON,
+  FEED_AMP_TIERS,
+  INRUSH_PEAK_TIERS,
+  UPS_WH_TIERS,
+  WHIP_MM2_TIERS,
+} from "../types";
+import type { BreakerCurve } from "../types";
 import { PHASE_COLOR } from "./RackView";
 
 // The build panel: per-slot watts + phase feed, breaker rating, and the
@@ -34,6 +42,10 @@ export function ConfigPanel({
     const loads = config.loads.map((ld, j) => (j === i ? { ...ld, ...patch } : ld));
     onChange({ ...config, loads });
   };
+  // DCI-300: the restart is modelled when any load carries a power-on profile.
+  const restartOn = config.loads.some((ld) => ld.powerOn);
+  const inrushPeak =
+    config.loads.find((ld) => ld.powerOn)?.powerOn?.inrushPeakA ?? DEFAULT_POWER_ON.inrushPeakA;
 
   return (
     <div className="an-panel">
@@ -174,6 +186,123 @@ export function ConfigPanel({
           </select>
         </label>
       ))}
+
+      {allowSecondFeed && (
+        <>
+          <div className="mini" style={{ margin: "6px 0 2px" }}>Restart after an outage</div>
+          <label className="field">
+            When power returns to a dark rack
+            <select
+              className="restart-plan"
+              value={restartOn ? (config.restartPlan ?? "all-at-once") : ""}
+              onChange={(e) => {
+                const v = e.target.value;
+                const profile = config.loads.find((ld) => ld.powerOn)?.powerOn ?? DEFAULT_POWER_ON;
+                onChange({
+                  ...config,
+                  restartPlan: v === "staggered" ? "staggered" : "all-at-once",
+                  loads: config.loads.map((ld) => ({ ...ld, powerOn: v ? profile : null })),
+                });
+              }}
+            >
+              <option value="">loads reappear (no inrush modelled)</option>
+              <option value="all-at-once">every outlet switches on together</option>
+              <option value="staggered">outlets staggered by the planner</option>
+            </select>
+          </label>
+          {restartOn && (
+            <label className="field">
+              Inrush per power supply
+              <select
+                className="restart-inrush"
+                value={inrushPeak}
+                onChange={(e) =>
+                  onChange({
+                    ...config,
+                    loads: config.loads.map((ld) => ({
+                      ...ld,
+                      powerOn: { ...(ld.powerOn ?? DEFAULT_POWER_ON), inrushPeakA: +e.target.value },
+                    })),
+                  })
+                }
+              >
+                {INRUSH_PEAK_TIERS.map((a) => (
+                  <option key={a} value={a}>
+                    {a === 25 ? "25 A for 10 ms (Dell manual)" : `${a} A (what-if)`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div className="mini" style={{ margin: "6px 0 2px" }}>Short circuit</div>
+          <label className="field">
+            Feed breaker (upstream of the PDU)
+            <select
+              value={config.feedBreaker ? `${config.feedBreaker.curve}${config.feedBreaker.amps}` : ""}
+              onChange={(e) => {
+                const v = e.target.value;
+                onChange({
+                  ...config,
+                  feedBreaker: v
+                    ? { curve: v[0] as BreakerCurve, amps: +v.slice(1) }
+                    : null,
+                });
+              }}
+            >
+              <option value="">not modelled</option>
+              {(["B", "C", "D"] as BreakerCurve[]).flatMap((c) =>
+                FEED_AMP_TIERS.map((a) => (
+                  <option key={`${c}${a}`} value={`${c}${a}`}>{`${c}${a} (type ${c}, ${a} A)`}</option>
+                )),
+              )}
+            </select>
+          </label>
+          {config.feedBreaker && (
+            <>
+              <label className="field">
+                Phase breaker curve
+                <select
+                  value={config.branchCurve ?? "C"}
+                  onChange={(e) =>
+                    onChange({ ...config, branchCurve: e.target.value as BreakerCurve })
+                  }
+                >
+                  {(["B", "C", "D"] as BreakerCurve[]).map((c) => (
+                    <option key={c} value={c}>{`type ${c}`}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                Source impedance {(config.sourceOhm ?? 0.35).toFixed(2)} Ω (estimate)
+                <input
+                  type="range" min={0.05} max={2} step={0.01}
+                  value={config.sourceOhm ?? 0.35}
+                  onChange={(e) => onChange({ ...config, sourceOhm: +e.target.value })}
+                />
+              </label>
+              <label className="field">
+                Cord length {config.whipLengthM ?? 3} m (estimate)
+                <input
+                  type="range" min={0.5} max={50} step={0.5}
+                  value={config.whipLengthM ?? 3}
+                  onChange={(e) => onChange({ ...config, whipLengthM: +e.target.value })}
+                />
+              </label>
+              <label className="field">
+                Cord copper (estimate)
+                <select
+                  value={config.whipMm2 ?? 2.5}
+                  onChange={(e) => onChange({ ...config, whipMm2: +e.target.value })}
+                >
+                  {WHIP_MM2_TIERS.map((a) => (
+                    <option key={a} value={a}>{`${a} mm²`}</option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
+        </>
+      )}
 
       <div className="rules">
         {validations.map((v) => (

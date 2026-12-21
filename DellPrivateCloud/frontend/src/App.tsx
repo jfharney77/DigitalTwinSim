@@ -7,6 +7,7 @@ import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { StackView } from "./components/StackView";
 import { WavePanel } from "./components/WavePanel";
+import { CutoverPanel } from "./components/CutoverPanel";
 import { CloudControls } from "./components/CloudControls";
 import { CloudCounters } from "./components/CloudCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -379,6 +380,7 @@ export function App() {
               {state?.phase === "switch" && (
                 <WavePanel level={level} onStrip={setHostStrip} />
               )}
+              {state?.phase === "switch" && <CutoverPanel level={level} />}
               <TraceViz
                 viz={viz}
                 trace={trace}

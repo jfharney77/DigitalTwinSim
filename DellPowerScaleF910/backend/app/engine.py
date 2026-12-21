@@ -147,6 +147,27 @@ def next_node_usable_tb(nodes: int, drives: int, drive_tb: float) -> float | Non
     )
 
 
+def heal_line_tb(raw_tb: float, nodes: int) -> float:
+    """Usable space left after one node is lost, at the twin's +2d:1n bound.
+
+    A pool of N like nodes with raw space R keeps R (N - 1) / N of it when a
+    node is lost, and ``usable_fraction`` of N - 1 nodes is (N - 2) / (N - 1),
+    so what is left for file data is R (N - 2) / N. The pool can re-protect
+    the lost node's data on the survivors only while its file data is at or
+    under that line. 0 when the pool has fewer than three nodes: it was never
+    a pool.
+
+    This is the twin's derivation, as ``usable_fraction`` is, and a best
+    case: it ignores metadata, reserve space and the layout OneFS really
+    chooses. For N = 3 the survivors are two nodes, under Dell's three-node
+    minimum for a pool, and no page read says what OneFS lays out there (see
+    ``app/heal.py``).
+    """
+    if nodes < MIN_NODES_PER_POOL:
+        return 0.0
+    return round(raw_tb * (nodes - 2) / nodes, 2)
+
+
 def node_count_table() -> list[NodeCountRow]:
     """Raw, usable and raw per usable TB for an F910 pool of three to six."""
     rows = []

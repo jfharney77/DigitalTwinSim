@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   FixedShareResponse,
+  PacingResponse,
   PixelsResponse,
   PipelineAnatomy,
   ScenarioInfo,
@@ -34,6 +35,12 @@ export const SCENARIO_IDS = [DEFAULT_SCENARIO, "input-starved", FIXED_SHARE_SCEN
 export async function fetchFixedShare(): Promise<FixedShareResponse> {
   const r = await apiFetch(url("/fixedshare"));
   if (!r.ok) throw new Error(`fixedshare ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPacing(): Promise<PacingResponse> {
+  const r = await apiFetch(url("/pacing"));
+  if (!r.ok) throw new Error(`pacing ${r.status}`);
   return r.json();
 }
 

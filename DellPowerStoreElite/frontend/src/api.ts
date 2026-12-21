@@ -5,6 +5,7 @@ import type {
   CatalogCategory,
   ChassisAnatomy,
   JoinResponse,
+  PaceResponse,
   UseCase,
 } from "./types";
 
@@ -44,5 +45,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchPace(): Promise<PaceResponse> {
+  const r = await apiFetch(url("/pace"));
+  if (!r.ok) throw new Error(`pace ${r.status}`);
   return r.json();
 }

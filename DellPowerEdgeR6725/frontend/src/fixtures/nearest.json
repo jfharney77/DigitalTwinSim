@@ -1,0 +1,484 @@
+{
+ "9355/10x25/A3": {
+  "ashrae": "A3",
+  "chassis": "10x25",
+  "classMaxInletC": 40,
+  "cpu": "9355",
+  "explain": "Table 37's rows are groups by TDP and cTDP range, not by core count. The 160-core EPYC 9845 is a 390 W part in group E (320 to 400 W); the 128-core 9755 is a 500 W part in group G (450 to 500 W). The list says what the table allows and nothing about the two parts' speed or price.",
+  "explainTitle": "Why the bigger processor fits",
+  "fullClass": [
+   {
+    "ashrae": "A3",
+    "baysDelta": 0,
+    "cell": {
+     "ashrae": "A3",
+     "chassisId": "10x25",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    "changes": [
+     "cpu"
+    ],
+    "chassisId": "10x25",
+    "chassisLabel": "10 x 2.5-inch SAS/SATA",
+    "coresDelta": -16,
+    "cpuCores": 16,
+    "cpuModel": "9115",
+    "cpuTdpWatts": 125,
+    "driveBays": 10,
+    "driveTypeChanged": false,
+    "inletCapC": 40,
+    "note": "Table 42, A3 column, EPYC 9115 in 10 x 2.5-inch SAS/SATA: HPR Silver fan, 40 °C; the fan is the stronger of that table's and Table 37's."
+   },
+   {
+    "ashrae": "A3",
+    "baysDelta": 6,
+    "cell": {
+     "ashrae": "A3",
+     "chassisId": "16xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    "changes": [
+     "cpu",
+     "chassis"
+    ],
+    "chassisId": "16xe3s",
+    "chassisLabel": "16 x EDSFF E3.S NVMe",
+    "coresDelta": 0,
+    "cpuCores": 32,
+    "cpuModel": "9335",
+    "cpuTdpWatts": 210,
+    "driveBays": 16,
+    "driveTypeChanged": true,
+    "inletCapC": 40,
+    "note": "Table 43, A3 column, EPYC 9335 in 16 x EDSFF E3.S NVMe: HPR Silver fan, 40 °C; the fan is the stronger of that table's and Table 37's."
+   }
+  ],
+  "keep": [
+   "class"
+  ],
+  "moves": [
+   {
+    "ashrae": "A3",
+    "baysDelta": 0,
+    "cell": {
+     "ashrae": "A3",
+     "chassisId": "10x25",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    "changes": [
+     "cpu"
+    ],
+    "chassisId": "10x25",
+    "chassisLabel": "10 x 2.5-inch SAS/SATA",
+    "coresDelta": -16,
+    "cpuCores": 16,
+    "cpuModel": "9115",
+    "cpuTdpWatts": 125,
+    "driveBays": 10,
+    "driveTypeChanged": false,
+    "inletCapC": 40,
+    "note": "Table 42, A3 column, EPYC 9115 in 10 x 2.5-inch SAS/SATA: HPR Silver fan, 40 °C; the fan is the stronger of that table's and Table 37's."
+   },
+   {
+    "ashrae": "A3",
+    "baysDelta": 0,
+    "cell": {
+     "ashrae": "A3",
+     "chassisId": "10x25",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    "changes": [
+     "cpu"
+    ],
+    "chassisId": "10x25",
+    "chassisLabel": "10 x 2.5-inch SAS/SATA",
+    "coresDelta": -24,
+    "cpuCores": 8,
+    "cpuModel": "9015",
+    "cpuTdpWatts": 125,
+    "driveBays": 10,
+    "driveTypeChanged": false,
+    "inletCapC": 40,
+    "note": "Table 42, A3 column, EPYC 9015 in 10 x 2.5-inch SAS/SATA: HPR Silver fan, 40 °C; the fan is the stronger of that table's and Table 37's."
+   },
+   {
+    "ashrae": "A3",
+    "baysDelta": 6,
+    "cell": {
+     "ashrae": "A3",
+     "chassisId": "16xe3s",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    "changes": [
+     "cpu",
+     "chassis"
+    ],
+    "chassisId": "16xe3s",
+    "chassisLabel": "16 x EDSFF E3.S NVMe",
+    "coresDelta": 0,
+    "cpuCores": 32,
+    "cpuModel": "9335",
+    "cpuTdpWatts": 210,
+    "driveBays": 16,
+    "driveTypeChanged": true,
+    "inletCapC": 40,
+    "note": "Table 43, A3 column, EPYC 9335 in 16 x EDSFF E3.S NVMe: HPR Silver fan, 40 °C; the fan is the stronger of that table's and Table 37's."
+   },
+   {
+    "ashrae": "A3",
+    "baysDelta": 12,
+    "cell": {
+     "ashrae": "A3",
+     "chassisId": "20xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    "changes": [
+     "cpu",
+     "chassis"
+    ],
+    "chassisId": "20xe3s",
+    "chassisLabel": "20 x EDSFF E3.S NVMe + 2 rear",
+    "coresDelta": 0,
+    "cpuCores": 32,
+    "cpuModel": "9335",
+    "cpuTdpWatts": 210,
+    "driveBays": 22,
+    "driveTypeChanged": true,
+    "inletCapC": 40,
+    "note": "Table 44, A3 column, EPYC 9335 in 20 x EDSFF E3.S NVMe + 2 rear: HPR Platinum fan, 40 °C; the fan is the stronger of that table's and Table 37's."
+   },
+   {
+    "ashrae": "A3",
+    "baysDelta": -2,
+    "cell": {
+     "ashrae": "A3",
+     "chassisId": "8x25-a",
+     "fan": "HPR Silver",
+     "kind": "air",
+     "maxInletC": 40
+    },
+    "changes": [
+     "cpu",
+     "chassis"
+    ],
+    "chassisId": "8x25-a",
+    "chassisLabel": "8 x 2.5-inch, configurations C02-02 and C02-03",
+    "coresDelta": 0,
+    "cpuCores": 32,
+    "cpuModel": "9335",
+    "cpuTdpWatts": 210,
+    "driveBays": 8,
+    "driveTypeChanged": false,
+    "inletCapC": 40,
+    "note": "Table 40, A3 column, EPYC 9335 in 8 x 2.5-inch, configurations C02-02 and C02-03: HPR Silver fan, 40 °C; the fan is the stronger of that table's and Table 37's."
+   }
+  ],
+  "ranking": "Ranked by fewest changes, then cores, then drive bays lost, then degrees of inlet lost, then fan tier. Each criterion only breaks ties in the one before; no core is traded against a degree.",
+  "verdict": {
+   "ashrae": "A3",
+   "chassisId": "10x25",
+   "fan": "",
+   "kind": "not-supported",
+   "maxInletC": null
+  }
+ },
+ "9755/10x25/A2": {
+  "ashrae": "A2",
+  "chassis": "10x25",
+  "classMaxInletC": 35,
+  "cpu": "9755",
+  "explain": "Table 37's rows are groups by TDP and cTDP range, not by core count. The 160-core EPYC 9845 is a 390 W part in group E (320 to 400 W); the 128-core 9755 is a 500 W part in group G (450 to 500 W). The list says what the table allows and nothing about the two parts' speed or price.",
+  "explainTitle": "Why the bigger processor fits",
+  "fullClass": [
+   {
+    "ashrae": "A2",
+    "baysDelta": 0,
+    "cell": {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    "changes": [
+     "cpu"
+    ],
+    "chassisId": "10x25",
+    "chassisLabel": "10 x 2.5-inch SAS/SATA",
+    "coresDelta": -96,
+    "cpuCores": 32,
+    "cpuModel": "9335",
+    "cpuTdpWatts": 210,
+    "driveBays": 10,
+    "driveTypeChanged": false,
+    "inletCapC": 35,
+    "note": "Table 37, EPYC 9335 in 10 x 2.5-inch SAS/SATA: STD fan, 35 °C."
+   },
+   {
+    "ashrae": "A2",
+    "baysDelta": 6,
+    "cell": {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    "changes": [
+     "cpu",
+     "chassis"
+    ],
+    "chassisId": "16xe3s",
+    "chassisLabel": "16 x EDSFF E3.S NVMe",
+    "coresDelta": 32,
+    "cpuCores": 160,
+    "cpuModel": "9845",
+    "cpuTdpWatts": 390,
+    "driveBays": 16,
+    "driveTypeChanged": true,
+    "inletCapC": 35,
+    "note": "Table 37, EPYC 9845 in 16 x EDSFF E3.S NVMe: HPR Platinum fan, 35 °C."
+   }
+  ],
+  "keep": [
+   "class"
+  ],
+  "moves": [
+   {
+    "ashrae": "A2",
+    "baysDelta": 0,
+    "cell": {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "HPR Silver",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    "changes": [
+     "cpu"
+    ],
+    "chassisId": "10x25",
+    "chassisLabel": "10 x 2.5-inch SAS/SATA",
+    "coresDelta": 32,
+    "cpuCores": 160,
+    "cpuModel": "9845",
+    "cpuTdpWatts": 390,
+    "driveBays": 10,
+    "driveTypeChanged": false,
+    "inletCapC": 30,
+    "note": "Table 37, EPYC 9845 in 10 x 2.5-inch SAS/SATA: HPR Silver fan, max 30 °C."
+   },
+   {
+    "ashrae": "A2",
+    "baysDelta": 0,
+    "cell": {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "HPR Silver",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    "changes": [
+     "cpu"
+    ],
+    "chassisId": "10x25",
+    "chassisLabel": "10 x 2.5-inch SAS/SATA",
+    "coresDelta": 16,
+    "cpuCores": 144,
+    "cpuModel": "9825",
+    "cpuTdpWatts": 390,
+    "driveBays": 10,
+    "driveTypeChanged": false,
+    "inletCapC": 30,
+    "note": "Table 37, EPYC 9825 in 10 x 2.5-inch SAS/SATA: HPR Silver fan, max 30 °C."
+   },
+   {
+    "ashrae": "A2",
+    "baysDelta": 0,
+    "cell": {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "HPR Silver",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    "changes": [
+     "cpu"
+    ],
+    "chassisId": "10x25",
+    "chassisLabel": "10 x 2.5-inch SAS/SATA",
+    "coresDelta": 0,
+    "cpuCores": 128,
+    "cpuModel": "9745",
+    "cpuTdpWatts": 400,
+    "driveBays": 10,
+    "driveTypeChanged": false,
+    "inletCapC": 30,
+    "note": "Table 37, EPYC 9745 in 10 x 2.5-inch SAS/SATA: HPR Silver fan, max 30 °C."
+   },
+   {
+    "ashrae": "A2",
+    "baysDelta": 6,
+    "cell": {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    "changes": [
+     "chassis"
+    ],
+    "chassisId": "16xe3s",
+    "chassisLabel": "16 x EDSFF E3.S NVMe",
+    "coresDelta": 0,
+    "cpuCores": 128,
+    "cpuModel": "9755",
+    "cpuTdpWatts": 500,
+    "driveBays": 16,
+    "driveTypeChanged": true,
+    "inletCapC": 30,
+    "note": "Table 37, EPYC 9755 in 16 x EDSFF E3.S NVMe: HPR Platinum fan, max 30 °C."
+   },
+   {
+    "ashrae": "A2",
+    "baysDelta": -2,
+    "cell": {
+     "ashrae": "A2",
+     "chassisId": "8x25-a",
+     "fan": "HPR Platinum",
+     "kind": "air-restricted",
+     "maxInletC": 30
+    },
+    "changes": [
+     "chassis"
+    ],
+    "chassisId": "8x25-a",
+    "chassisLabel": "8 x 2.5-inch, configurations C02-02 and C02-03",
+    "coresDelta": 0,
+    "cpuCores": 128,
+    "cpuModel": "9755",
+    "cpuTdpWatts": 500,
+    "driveBays": 8,
+    "driveTypeChanged": false,
+    "inletCapC": 30,
+    "note": "Table 37, EPYC 9755 in 8 x 2.5-inch, configurations C02-02 and C02-03: HPR Platinum fan, max 30 °C."
+   }
+  ],
+  "ranking": "Ranked by fewest changes, then cores, then drive bays lost, then degrees of inlet lost, then fan tier. Each criterion only breaks ties in the one before; no core is traded against a degree.",
+  "verdict": {
+   "ashrae": "A2",
+   "chassisId": "10x25",
+   "fan": "",
+   "kind": "dlc-required",
+   "maxInletC": null
+  }
+ },
+ "9845/10x25/A2": {
+  "ashrae": "A2",
+  "chassis": "10x25",
+  "classMaxInletC": 35,
+  "cpu": "9845",
+  "explain": "Table 37's rows are groups by TDP and cTDP range, not by core count. The 160-core EPYC 9845 is a 390 W part in group E (320 to 400 W); the 128-core 9755 is a 500 W part in group G (450 to 500 W). The list says what the table allows and nothing about the two parts' speed or price.",
+  "explainTitle": "Why the bigger processor fits",
+  "fullClass": [
+   {
+    "ashrae": "A2",
+    "baysDelta": 6,
+    "cell": {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    "changes": [
+     "chassis"
+    ],
+    "chassisId": "16xe3s",
+    "chassisLabel": "16 x EDSFF E3.S NVMe",
+    "coresDelta": 0,
+    "cpuCores": 160,
+    "cpuModel": "9845",
+    "cpuTdpWatts": 390,
+    "driveBays": 16,
+    "driveTypeChanged": true,
+    "inletCapC": 35,
+    "note": "Table 37, EPYC 9845 in 16 x EDSFF E3.S NVMe: HPR Platinum fan, 35 °C."
+   },
+   {
+    "ashrae": "A2",
+    "baysDelta": 0,
+    "cell": {
+     "ashrae": "A2",
+     "chassisId": "10x25",
+     "fan": "STD",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    "changes": [
+     "cpu"
+    ],
+    "chassisId": "10x25",
+    "chassisLabel": "10 x 2.5-inch SAS/SATA",
+    "coresDelta": -128,
+    "cpuCores": 32,
+    "cpuModel": "9335",
+    "cpuTdpWatts": 210,
+    "driveBays": 10,
+    "driveTypeChanged": false,
+    "inletCapC": 35,
+    "note": "Table 37, EPYC 9335 in 10 x 2.5-inch SAS/SATA: STD fan, 35 °C."
+   },
+   {
+    "ashrae": "A2",
+    "baysDelta": 6,
+    "cell": {
+     "ashrae": "A2",
+     "chassisId": "16xe3s",
+     "fan": "HPR Platinum",
+     "kind": "air",
+     "maxInletC": 35
+    },
+    "changes": [
+     "cpu",
+     "chassis"
+    ],
+    "chassisId": "16xe3s",
+    "chassisLabel": "16 x EDSFF E3.S NVMe",
+    "coresDelta": -16,
+    "cpuCores": 144,
+    "cpuModel": "9825",
+    "cpuTdpWatts": 390,
+    "driveBays": 16,
+    "driveTypeChanged": true,
+    "inletCapC": 35,
+    "note": "Table 37, EPYC 9825 in 16 x EDSFF E3.S NVMe: HPR Platinum fan, 35 °C."
+   }
+  ],
+  "keep": [
+   "class"
+  ],
+  "moves": [],
+  "ranking": "Ranked by fewest changes, then cores, then drive bays lost, then degrees of inlet lost, then fan tier. Each criterion only breaks ties in the one before; no core is traded against a degree.",
+  "verdict": {
+   "ashrae": "A2",
+   "chassisId": "10x25",
+   "fan": "HPR Silver",
+   "kind": "air-restricted",
+   "maxInletC": 30
+  }
+ }
+}

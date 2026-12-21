@@ -128,12 +128,44 @@
       }
     },
     {
+      "hash": "#scenario=inference--e-core-144--single-800&phase=packed",
+      "name": "volume-bound-beside-the-count",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pack-compare-shown",
+        ".pack-bound",
+        ".pack-fewest",
+        ".pack-proof"
+      ],
+      "text": [
+        "Packed: 6 servers",
+        "Totals alone would need",
+        "4 servers, by watts",
+        "6, the fewest",
+        "6, proved by the watts per workload",
+        "so no two fit together"
+      ]
+    },
+    {
+      "hash": "#scenario=inference--e-core-144--single-800--spare&phase=packed",
+      "name": "fewest-with-a-spare",
+      "svg": true,
+      "visible": [
+        ".pack-fewest",
+        ".pack-proof"
+      ],
+      "text": [
+        "7: 6 is the fewest, plus a spare"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,
       "text": [
         "Overview",
-        "PowerEdge R570 \u00b7 2U server with one Xeon 6 socket",
+        "PowerEdge R570 · 2U server with one Xeon 6 socket",
         "Sources"
       ]
     },

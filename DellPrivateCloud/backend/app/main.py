@@ -16,6 +16,7 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY
 from .catalog import CATALOG
+from .cutover import CUTOVER_RESPONSE, CutoverResponse
 from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import CatalogCategory, CloudAnatomy, CloudResponse, UseCase
@@ -83,3 +84,11 @@ def get_waves(level: int = Level) -> WaveResponse:
 def post_waves(inputs: WaveInputs, level: int = Level) -> WaveResponse:
     """The same plan with the reader's own load, ceiling, share and wave length."""
     return leveled(plan_waves(inputs), level)
+
+
+@app.get("/api/cutover", response_model=CutoverResponse)
+def get_cutover(level: int = Level) -> CutoverResponse:
+    """The switch step's cutovers as waves: no two instances of a service in
+    one wave, service downtime read off the schedule, and the singletons'
+    planned restarts beside it (DCI-329). The trace is unchanged."""
+    return leveled(CUTOVER_RESPONSE, level)

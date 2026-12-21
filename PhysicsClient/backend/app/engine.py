@@ -31,11 +31,15 @@ import math
 
 from twinkit.fancontrol import FanLoop, central_difference, settling_speed
 from twinkit.fancontrol import step as fan_step
+from twinkit import charge as charge_model
+
+from . import adapter as brick
 
 from .constants import (
     PSU_CLASS_CURVES,
     PSU_EFFICIENCY_CURVE,
     SKIN_EFFUSIVITY,
+    posture_rule,
     shell_effusivity,
     value as C,
 )
@@ -54,6 +58,13 @@ DT = 1.0  # sim timestep, seconds
 
 CPU_FLOOR_W = 8.0  # the allocator never starves the CPU below this
 DUST_WINDOW_S = 60  # the dust comparison averages this much of the run
+# The units of the plain numbers the shared helpers (twinkit/charge.py,
+# app/adapter.py) take and return. Dividing by one strips a unit and
+# multiplying puts it back, so the units check follows the hand-over.
+ONE_W = 1.0
+ONE_WH = 1.0
+ONE_K = 1.0
+ONE_S = 1.0
 
 
 
@@ -129,6 +140,55 @@ def contact_temp_c(
     return (e_surface * t_surface + e_skin * t_skin) / (e_surface + e_skin)
 
 
+def desk_budget_w(cfg: DeviceConfig) -> float:
+    """The balanced-mode budget on a desk: the chassis's own figure where the
+    device states one, otherwise the 16-inch estimate and its GPU tier."""
+    if cfg.chassis_budget_w is not None:
+        return cfg.chassis_budget_w
+    return C("budget_laptop_base_w") + C("budget_per_gpu_tier_w") * cfg.gpu_tgp_w
+
+
+def sink_available_w(cfg: DeviceConfig, charger_w: float) -> float:
+    """What the laptop takes from a charger of ``charger_w`` (DCI-287): nothing
+    under its floor, no more than its ceiling. With neither set, the rating."""
+    if cfg.sink_min_w is not None and charger_w < cfg.sink_min_w:
+        return charger_w * 0.0
+    if cfg.sink_max_w is not None and charger_w > cfg.sink_max_w:
+        return cfg.sink_max_w
+    return charger_w
+
+
+def skin_resistance(cfg: DeviceConfig) -> float:
+    """A laptop's skin resistance, K/W (DCI-292): the reference figure, scaled
+    by footprint where the shell's area is stated. Thickness is not modeled."""
+    if cfg.shell_area_mm2 is None:
+        return C("skin_r_th")
+    return C("skin_r_th") * (C("skin_area_ref_mm2") / cfg.shell_area_mm2)
+
+
+def skin_ceiling_w(cfg: DeviceConfig, ambient_c: float) -> float:
+    """Internal heat at which the skin sits exactly on its cap, on a desk."""
+    return (C("skin_cap_c") - ambient_c) / skin_resistance(cfg)
+
+
+def capped_clock(cores: float, power_w: float) -> float:
+    """The share of its clock ceiling a GPU of ``cores`` holds at ``power_w``
+    (DCI-292). Dynamic power goes as cores x clock^a, so at a fixed power a
+    wider chip runs each core slower: clock = (P / (N x w))^(1/a), never
+    above 1."""
+    full = cores * C("gpu_core_full_clock_w")
+    if power_w >= full:
+        return 1.0
+    if power_w <= 0:
+        return 0.0
+    return (power_w / full) ** (1.0 / C("dvfs_exponent"))
+
+
+def render_rate_pct(cores: float, power_w: float) -> float:
+    """Cores x clock, where gpu_ref_cores at the clock ceiling reads 100."""
+    return 100.0 * (cores / C("gpu_ref_cores")) * capped_clock(cores, power_w)
+
+
 def thermal_budget_w(cfg: DeviceConfig, env: Environment) -> float:
     """Sustained heat the chassis can dissipate — the laptop's shared
     ceiling. Desktops have separate towers of fin per component; modeled
@@ -137,12 +197,16 @@ def thermal_budget_w(cfg: DeviceConfig, env: Environment) -> float:
     CPU throttle."""
     if cfg.form_factor != "laptop":
         return 10_000.0
-    budget = C("budget_laptop_base_w") + C("budget_per_gpu_tier_w") * cfg.gpu_tgp_w
+    budget = desk_budget_w(cfg)
     if env.perf_mode == "quiet":
         budget *= C("budget_quiet_factor")
     elif env.perf_mode == "performance":
         budget *= C("budget_perf_factor")
-    if env.on_lap:
+    if env.posture is not None:
+        # The posture rule replaces the lap rule (DCI-317); "lap" carries the
+        # same factor.
+        budget *= posture_rule(env.posture).budget_factor
+    elif env.on_lap:
         budget *= C("on_lap_budget_factor")
     if env.dust_pct:
         # What the chassis can shed with the fans flat out: less air through
@@ -185,6 +249,41 @@ def missing_engine_note(wl: Workload, has_npu: bool, has_gpu: bool) -> str | Non
     return None
 
 
+def posture_note(cfg: DeviceConfig, env: Environment) -> str:
+    """The log line for a change of posture (DCI-317): what it is, what is
+    under the person's skin, and the silicon budget it leaves."""
+    r = posture_rule(env.posture)
+    material = {
+        "palmrest": cfg.shell.palm_rest, "bottom": cfg.shell.underside,
+    }.get(r.touched_surface, "not-stated")
+    surface = {"palmrest": "palm rest", "bottom": "base cover"}.get(r.touched_surface)
+    if surface is None:
+        touch = "nothing held for long"
+    elif material == "not-stated":
+        touch = f"{surface} against the skin, material not stated"
+    else:
+        touch = f"{material} {surface} against the skin"
+    air = "intake open" if r.intake_open else "intake covered"
+    return (
+        f"Posture: {r.label} — {touch}, {air}; silicon budget "
+        f"{float(thermal_budget_w(cfg, env)):.1f} W of {float(desk_budget_w(cfg)):.1f} W "
+        f"(factor {r.budget_factor:g}, an estimate)"
+    )
+
+
+def sink_note(cfg: DeviceConfig, charger_w: float) -> str:
+    """The log line for what a charger gives a laptop with a charging window."""
+    took = sink_available_w(cfg, charger_w)
+    if took <= 0:
+        return (
+            f"{float(charger_w):g} W charger is under this laptop's {float(cfg.sink_min_w):g} W floor — "
+            "the model takes nothing from it; what the real machine does is not published"
+        )
+    if took < charger_w:
+        return f"{float(charger_w):g} W charger: this laptop takes {float(took):g} W of it, its ceiling"
+    return f"{float(charger_w):g} W charger: inside this laptop's charging window, all of it is used"
+
+
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
     cfg = scenario.config
     env = scenario.environment.model_copy()
@@ -209,11 +308,37 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         + C("ram_w_per_16gb") * cfg.ram_gb / 16.0
         + C("nvme_w_each") * cfg.nvme_count
     )
+    if cfg.rest_w is not None:
+        # A device that states its own rest-of-system draw.
+        base_w = cfg.rest_w
+    # A posture run (DCI-317): the scenario names a posture at some point.
+    posture_run = env.posture is not None or any(
+        e.action == "set-posture" for e in events
+    )
+    if posture_run and env.posture is None:
+        env.posture = "lap" if env.on_lap else "desk"
+    if env.posture is not None:
+        env.on_lap = env.posture == "lap"
+    has_sink = cfg.sink_min_w is not None or cfg.sink_max_w is not None
+    # A pack on the shared charge curve (DCI-305), in pack-relative rates.
+    curve = (
+        charge_model.MODES[cfg.charge_curve]
+        if (cfg.charge_curve is not None and laptop) else None
+    )
+    # A named power brick (DCI-282): its own loss curve and temperature.
+    brick_spec = (
+        brick.ADAPTERS.get(cfg.adapter_id)
+        if (cfg.adapter_id is not None and laptop) else None
+    )
+    brick_place = cfg.adapter_placement or brick.DEFAULT_PLACEMENT
+    t_brick = env.ambient_c
     # A built-in panel is one more load on the same supply (DCI-162).
     has_panel = aio or cfg.panel_w > 0
     reserve_pct = C("battery_shutdown_pct")
     was_capped = False
     capacity_wh = cfg.battery_wh * cfg.battery_health_pct / 100.0
+    # What the pack holds today, as the shared helper's plain number.
+    pack = charge_model.Pack(float(capacity_wh / ONE_WH))
     room = env.room_dba if env.room_dba is not None else C("room_dba")
     dusty_run = env.dust_pct > 0
     airflow = airflow_factor(env.dust_pct)
@@ -244,6 +369,8 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
     trace: list[SimState] = []
     log: list[LogEntry] = []
+    if has_sink and laptop:
+        log.append(LogEntry(t=0, severity="info", message=sink_note(cfg, charger_w)))
     start_note = missing_engine_note(wl, bool(npu_max), bool(tgp))
     if start_note:
         log.append(LogEntry(
@@ -295,8 +422,18 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 env.ambient_c = ev.value
                 log.append(LogEntry(t=t, severity="info",
                                     message=f"Ambient set to {ev.value:g} °C"))
+            elif ev.action == "set-posture" and ev.posture is not None:
+                env.posture = ev.posture
+                env.on_lap = ev.posture == "lap"
+                log.append(LogEntry(
+                    t=t,
+                    severity="info" if posture_rule(ev.posture).budget_factor >= 1 else "warning",
+                    message=posture_note(cfg, env),
+                ))
             elif ev.action == "set-on-lap" and ev.value is not None:
                 env.on_lap = ev.value >= 1
+                if posture_run:
+                    env.posture = "lap" if env.on_lap else "desk"
                 log.append(LogEntry(
                     t=t, severity="warning" if env.on_lap else "info",
                     message="Moved onto a lap — bottom intake blocked"
@@ -310,6 +447,12 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 charger_w = ev.value
                 log.append(LogEntry(t=t, severity="info",
                                     message=f"Charger swapped: {ev.value:g} W"))
+                if has_sink and laptop:
+                    took = sink_available_w(cfg, charger_w)
+                    log.append(LogEntry(
+                        t=t, severity="warning" if took <= 0 else "info",
+                        message=sink_note(cfg, charger_w),
+                    ))
             elif ev.action == "clean-filter" and env.dust_pct > 0:
                 env.dust_pct = 0.0
                 airflow = 1.0
@@ -319,6 +462,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         # What is left of the PL2 window as this tick starts (DCI-101): the
         # full window on a load step, 0 on the tick PL1 binds.
         boost_at_tick = max(0.0, boost_left)
+
+        # What the laptop takes from the charger (DCI-287); the rating itself
+        # where the device states no charging window.
+        supply_w = sink_available_w(cfg, charger_w)
+        rule = posture_rule(env.posture) if (env.posture is not None and laptop) else None
+        # The intake is covered: on a lap, or in a posture that closes it.
+        covered = laptop and (env.on_lap or (rule is not None and not rule.intake_open))
+        pl1_bound = False
 
         if powered_on:
             # --- Demands under the current power limits -------------------
@@ -345,6 +496,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             was_boosting = boosting
             cpu_idle = C("cpu_idle_fraction") * pl1
             cpu_demand = min(_demand(cpu_idle, pl2, cpu_util), max(pl_limit, cpu_idle))
+            pl1_bound = _demand(cpu_idle, pl2, cpu_util) >= pl_limit
             gpu_idle = C("gpu_idle_fraction") * tgp
             gpu_full = tgp * (C("gpu_boost_multiplier") if boosting else 1.0)
             gpu_demand = _demand(gpu_idle, gpu_full, gpu_util) * gpu_clamp * skin_clamp if tgp else 0.0
@@ -378,25 +530,25 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # silicon is scaled to what the adapter can carry. The rule is
             # this model's, not a vendor's firmware.
             if (
-                laptop and plugged and system_w > charger_w
+                laptop and plugged and system_w > supply_w
                 and 100.0 * energy_wh / capacity_wh <= reserve_pct
             ):
                 capped = True
                 silicon = cpu_w + gpu_w + npu_w
-                headroom = charger_w - (base_w + fan_w)
+                headroom = supply_w - (base_w + fan_w)
                 # An adapter that cannot even carry the platform: power off.
                 starved = headroom < 0
                 k = max(0.0, headroom) / silicon if silicon > 0 else 0.0
                 cpu_w, gpu_w, npu_w = cpu_w * k, gpu_w * k, npu_w * k
                 system_w = cpu_w + gpu_w + npu_w + base_w + fan_w
                 if not starved:
-                    system_w = min(system_w, charger_w)
+                    system_w = min(system_w, supply_w)
                 if not was_capped:
                     log.append(LogEntry(
                         t=t, severity="warning",
                         message=(
                             f"Battery at its {reserve_pct:g}% reserve — CPU and GPU "
-                            f"cut to fit the {charger_w:g} W adapter"
+                            f"cut to fit the {supply_w:g} W adapter"
                         ),
                     ))
             was_capped = capped
@@ -408,10 +560,19 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             eff = 1.0
             if laptop:
                 if plugged:
-                    if system_w <= charger_w:
+                    if system_w <= supply_w:
                         adapter_dc = system_w
-                        surplus = charger_w - system_w
-                        if energy_wh < capacity_wh:
+                        surplus = supply_w - system_w
+                        if energy_wh < capacity_wh and curve is not None:
+                            # The shared rule: a C-rate below the knee, an
+                            # exponential taper above it, never more than
+                            # the adapter has left.
+                            ask = ONE_W * charge_model.requested_power_w(
+                                pack, float(100.0 * energy_wh / capacity_wh), curve
+                            )
+                            charge_w = min(surplus, ask)
+                            adapter_dc += charge_w
+                        elif energy_wh < capacity_wh:
                             pct = 100.0 * energy_wh / capacity_wh
                             taper = 1.0
                             if pct > C("charge_taper_pct"):
@@ -424,11 +585,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                     else:
                         # Undersized charger: the pack covers the deficit
                         # even though the machine is plugged in.
-                        adapter_dc = charger_w
-                        batt_out = system_w - charger_w
+                        adapter_dc = supply_w
+                        batt_out = system_w - supply_w
                 else:
                     batt_out = system_w
                 eff = C("charger_efficiency") if adapter_dc > 0 else 1.0
+                if brick_spec is not None and adapter_dc > 0:
+                    # The brick's own curve in place of the flat figure.
+                    eff = brick.efficiency(brick_spec, float(adapter_dc / ONE_W))
                 ac_w = adapter_dc / eff if adapter_dc > 0 else 0.0
                 # Battery bookkeeping.
                 if batt_out > 0:
@@ -467,7 +631,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             internal_heat = (ac_w if aio else system_w) + extra_heat
 
             cool = 0.35 + 0.65 * (rpm / 100.0) * airflow    # fan term, less dust
-            preheat = 6.0 if (env.on_lap and laptop) else 0.0
+            preheat = 6.0 if covered else 0.0
             if aio:
                 # The panel warms the air the CPU's heat sink is given.
                 preheat = panel_w * C("aio_panel_preheat_r")
@@ -486,9 +650,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 env.ambient_c + preheat + gpu_w * r_gpu / cool
                 if tgp else env.ambient_c
             )
-            lap_block = 1.0 - (0.45 if (env.on_lap and laptop) else 0.0)
+            lap_block = 1.0 - (0.45 if covered else 0.0)
             if laptop:
-                r_skin = C("skin_r_th")
+                r_skin = skin_resistance(cfg)
             else:
                 r_skin = C("skin_r_th_aio") if aio else C("skin_r_th_desktop")
             t_skin_ss = env.ambient_c + internal_heat * r_skin / lap_block
@@ -539,7 +703,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             was_skin = skin_clamp < 1.0
             governed = t_skin
             by_feel = False
-            if cfg.skin_cap_mode == "contact" and not (env.on_lap and laptop):
+            if cfg.skin_cap_mode == "contact" and not covered:
                 e_palm = shell_effusivity(cfg.shell.palm_rest)
                 if e_palm is not None:
                     governed = contact_temp_c(
@@ -603,6 +767,22 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             t_skin += (env.ambient_c - t_skin) * DT / C("skin_tau")
             batt_pct = 100.0 * energy_wh / capacity_wh if laptop else 100.0
 
+        # --- The power brick's own heat (DCI-282) -------------------------
+        brick_out = (
+            float(adapter_dc / ONE_W) if (brick_spec is not None and powered_on) else 0.0
+        )
+        if brick_spec is not None:
+            # One lump: its loss leaves through the faces left in air.
+            rise = ONE_K * brick.surface_rise_k(brick_spec, brick_out, brick_place)
+            tau = ONE_S * brick.tau_s(brick_spec, brick_place)
+            t_brick += (env.ambient_c + rise - t_brick) * DT / tau
+        stage = None
+        if curve is not None:
+            if charge_w > 0:
+                stage = charge_model.stage(float(batt_pct), curve)
+            else:
+                stage = "done" if float(batt_pct) >= 100.0 else "idle"
+
         # --- Derived readouts --------------------------------------------
         if not powered_on:
             pl_state: PlState = "idle"
@@ -621,6 +801,25 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
         cpu_throttling = cpu_clamp < 1.0
         gpu_throttling = gpu_clamp < 1.0
+        governing = None
+        if rule is not None:
+            # Which limit holds the CPU on this tick (DCI-317).
+            if not powered_on:
+                governing = "off"
+            elif skin_clamp < 1.0:
+                governing = "skin-cap"
+            elif cpu_throttling:
+                governing = "junction"
+            elif capped:
+                governing = "adapter"
+            elif budget_limited:
+                governing = "posture-budget" if rule.budget_factor < 1.0 else "chassis-budget"
+            elif boosting:
+                governing = "turbo"
+            elif pl1_bound:
+                governing = "base-power"
+            else:
+                governing = "workload"
         if powered_on and (cpu_throttling or gpu_throttling or skin_clamp < 1.0):
             throttle_seconds += 1
 
@@ -661,9 +860,13 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         # What the hand feels on the surface it is on: the underside on a
         # lap, otherwise the palm rest (the tower's side panel).
         on_lap = env.on_lap and laptop
-        e_touch = shell_effusivity(
-            cfg.shell.underside if on_lap else cfg.shell.palm_rest
-        )
+        touched = cfg.shell.underside if on_lap else cfg.shell.palm_rest
+        if rule is not None:
+            # The posture says which surface is under the skin, if any.
+            touched = {
+                "palmrest": cfg.shell.palm_rest, "bottom": cfg.shell.underside,
+            }.get(rule.touched_surface, "not-stated")
+        e_touch = shell_effusivity(touched)
         skin_contact = (
             contact_temp_c(t_skin, C("skin_ref_c"), e_touch, SKIN_EFFUSIVITY)
             if e_touch is not None else None
@@ -746,6 +949,35 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             region_temps=region_temps,
             panel_power_w=round(panel_w, 1) if has_panel else None,
             airflow_pct=round(rpm * airflow, 1) if dusty_run else None,
+            posture=env.posture if rule is not None else None,
+            posture_budget_w=(
+                round(thermal_budget_w(cfg, env), 2) if rule is not None else None
+            ),
+            touched_material=(
+                (touched if touched != "not-stated" else None) if rule is not None else None
+            ),
+            governing_limit=governing,
+            gpu_clock_pct=(
+                round(100.0 * capped_clock(cfg.gpu_cores, gpu_w), 1)
+                if cfg.gpu_cores is not None else None
+            ),
+            render_rate_pct=(
+                round(render_rate_pct(cfg.gpu_cores, gpu_w) if (wl.gpu_pct > 0 and not inferring) else 0.0, 1)
+                if cfg.gpu_cores is not None else None
+            ),
+            adapter_available_w=(
+                round(supply_w if plugged else 0.0, 1) if (has_sink and laptop) else None
+            ),
+            charge_stage=stage,
+            adapter_loss_w=(
+                round(ONE_W * brick.loss_w(brick_spec, brick_out), 2)
+                if brick_spec is not None else None
+            ),
+            adapter_wall_w=(
+                round(ONE_W * brick.wall_w(brick_spec, brick_out), 1)
+                if brick_spec is not None else None
+            ),
+            adapter_surface_c=round(t_brick, 2) if brick_spec is not None else None,
         ))
 
     minute = int(60 / DT)

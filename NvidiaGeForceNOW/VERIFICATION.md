@@ -57,3 +57,11 @@ otherwise. Web search was used only to find URLs. No trace number changed.
 - The Cinematic setting's 60 fps limit: one hands-on article from 2025; NVIDIA does not state it and it may have changed.
 - That the fallback rig is RTX 4080-class.
 - Why NVIDIA's FAQ says January 15, 2026 where its earlier statement said January 1.
+
+## Addendum, 2026-12-19: the rate controller (DCI-308)
+
+`backend/app/ratecontrol.py`, `GET /api/ratecontrol` and the panel under the map were added. No NVIDIA page was read for them, because none describes GeForce NOW's rate control: the feedback lag, the jitter, the threshold, the back-off, the dwell, the margin and the two-state path are labelled estimates or choices in the code, the answer and the panel, and no sentence attributes a controller setting to NVIDIA. The capacities, bitrates and slack are the trace's existing illustrative figures.
+
+- One source was read on 2026-12-19: the IETF draft `draft-ietf-rmcat-gcc-02` (Google Congestion Control), opened in full. It supports only the comparison "backs off to 0.85 of the measured incoming rate; at most 8% a second on the way up". It says nothing about GeForce NOW.
+- No engine constant, phase, step count, cycle cost, trace step or tour step id changed; `/api/stream` is byte-identical and the trace still shows 9 and 38 late frames.
+- Open: the same 2 ms of jitter is a Gaussian σ in `ratecontrol.py` and an exponential mean in `jitter.py`. Both readings are shown; neither is sourced.

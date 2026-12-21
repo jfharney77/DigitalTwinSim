@@ -58,6 +58,14 @@ from .index_model import (
     restore_ceiling,
     segment_miss_rate,
 )
+from .cleaning import (
+    SPACE_ALERT_PCT,
+    CleanDay,
+    CleanPolicy,
+    is_clean_day,
+    next_clean_in_days,
+    retry_active,
+)
 from .models import (
     Appliance,
     LogEntry,
@@ -105,6 +113,26 @@ def _gbps(bytes_per_s: float | None) -> float | None:
 
 
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
+    trace, log, summary, _ledger = _simulate(scenario, None)
+    return trace, log, summary
+
+
+def simulate_cleaning(
+    scenario: Scenario, policy: CleanPolicy,
+) -> tuple[list[SimState], list[LogEntry], Summary, list[CleanDay]]:
+    """The same run with the cleaner on a schedule and Retention Lock
+    (DCI-294). Space comes back only on a clean day, a delete the lock
+    refuses moves the generation to ``held_by_lock``, and a lock that ends
+    with nobody re-sending the delete leaves it ``orphaned_by_lock``. The
+    fourth value is the per-day ledger, whose four buckets add up to the
+    trace's ``physical_tb``. A default ``CleanPolicy`` gives ``simulate``'s
+    trace exactly."""
+    return _simulate(scenario, policy)
+
+
+def _simulate(
+    scenario: Scenario, policy: CleanPolicy | None,
+) -> tuple[list[SimState], list[LogEntry], Summary, list[CleanDay]]:
     ds = scenario.dataset
     appliance = APPLIANCES[scenario.appliance]
     retention = scenario.schedule.retention_days
@@ -159,6 +187,19 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     history: list[float] = []  # stranded old-version physical, one per older gen
     # The same strandings in logical TB: with the image, the unique chunks.
     history_logical: list[float] = []
+    # The generation each history entry dies with (DCI-294): the newest
+    # backup that still needs those old versions.
+    history_born: list[int] = []
+    # Cleaning-policy buckets, each entry [generation, physical, logical].
+    # All three stay empty on the default path.
+    reclaimable: list[list[float]] = []
+    held: list[list[float]] = []
+    orphaned: list[list[float]] = []
+    ledger: list[CleanDay] = []
+    lock_logged = False
+    orphan_logged = False
+    retry_logged = False
+    space_alerted = False
     # The log, one segment per day that wrote anything, as fractions of the
     # image: [size, still-live clean part, still-live ciphertext part,
     # chunks per container]. Ciphertext at rest is never rewritten.
@@ -341,6 +382,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 todays_stranded = image_clean_phys + image_enc_phys
                 history.append(todays_stranded)
                 history_logical.append(full)
+                history_born.append(day - 1)
             if host_encrypted:
                 image_clean_phys = 0.0
                 image_enc_phys = full
@@ -397,6 +439,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
             history.append(stranded)
             history_logical.append(churn_logical + newly_logical)
+            history_born.append(day - 1)
             todays_stranded = stranded
             todays_novel = churn_novel + rw_novel
             changed_logical = churn_logical + newly_logical
@@ -424,12 +467,78 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 ])
             chain_depth += 1
 
-        if day >= 2:
+        refused_today = 0
+        clean_ran = policy is not None and is_clean_day(
+            day, policy.clean_every_days, policy.clean_weekday,
+        )
+        if day >= 2 and policy is not None:
+            # DCI-294. 1: the application expires what left the retention
+            # window. A lock still standing refuses the delete.
+            while len(history) > retention - 1:
+                entry = [history_born.pop(0), history.pop(0), history_logical.pop(0)]
+                if day - entry[0] < policy.lock_days:
+                    held.append(entry)
+                    refused_today += 1
+                else:
+                    reclaimable.append(entry)
+            if refused_today and not lock_logged:
+                lock_logged = True
+                log.append(LogEntry(
+                    day=day, severity="warning",
+                    message=f"Retention Lock refused the delete of backup "
+                            f"{int(held[0][0])}: it is {retention} days old "
+                            f"and locked for {policy.lock_days}. The catalog "
+                            "lists it as expired; the appliance still holds it",
+                ))
+            # 2: locks that have run out. The appliance does not delete the
+            # file; it goes only if the delete is sent again.
+            retrying = retry_active(policy, day)
+            while held and day - held[0][0] >= policy.lock_days:
+                (reclaimable if retrying else orphaned).append(held.pop(0))
+            if orphaned and not orphan_logged:
+                orphan_logged = True
+                log.append(LogEntry(
+                    day=day, severity="warning",
+                    message=f"The lock on backup {int(orphaned[0][0])} has "
+                            "ended and nobody sent its delete again: no "
+                            "clean will reclaim it",
+                ))
+            if retrying and orphaned:
+                if not retry_logged:
+                    retry_logged = True
+                    log.append(LogEntry(
+                        day=day, severity="info",
+                        message=f"Deletes re-sent for {len(orphaned)} "
+                                "backups whose locks had ended: the next "
+                                "clean can reclaim them",
+                    ))
+                reclaimable.extend(orphaned)
+                orphaned = []
+            # 3: the scheduled clean. Whole, as on the default path.
+            if clean_ran:
+                for entry in reclaimable:
+                    gc_reclaimed += entry[1]
+                reclaimable = []
+            if gc_reclaimed > 0 and not gc_started:
+                gc_started = True
+                log.append(LogEntry(
+                    day=day, severity="info",
+                    message=(
+                        f"Retention window full ({retention} generations) — "
+                        "cleaning now reclaims expired chunks"
+                        if policy.clean_every_days == 1 else
+                        f"First clean with something to reclaim: "
+                        f"{gc_reclaimed * (1.0 + ovh):.2f} TB of expired "
+                        "backups, freed today and not on the days they expired"
+                    ),
+                ))
+        elif day >= 2:
             # Cleaning: generations aging out of retention free their
             # stranded old versions.
             while len(history) > retention - 1:
                 gc_reclaimed += history.pop(0)
                 history_logical.pop(0)
+                history_born.pop(0)
             if gc_reclaimed > 0 and not gc_started:
                 gc_started = True
                 log.append(LogEntry(
@@ -439,8 +548,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 ))
 
         retained = min(day, retention)
+        catalog_generations = retained
+        # Backups whose delete was refused are still files on the appliance.
+        retained += len(held) + len(orphaned)
         logical = retained * full
-        physical_data = image_clean_phys + image_enc_phys + sum(history)
+        reclaimable_phys = sum(e[1] for e in reclaimable)
+        held_phys = sum(e[1] for e in held)
+        orphaned_phys = sum(e[1] for e in orphaned)
+        physical_data = (
+            image_clean_phys + image_enc_phys + sum(history)
+            + reclaimable_phys + held_phys + orphaned_phys
+        )
         physical = physical_data * (1.0 + ovh)
         ratio = (logical / physical) if physical > 0 else 0.0
         capacity_used = 100.0 * physical / usable
@@ -543,7 +661,15 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
 
         # The fingerprint index and the three ingest ceilings (DCI-053).
         image_logical = full if day >= 1 else 0.0
-        unique_chunks = (image_logical + sum(history_logical)) * 1e12 / chunk_bytes
+        # Chunks nothing has cleaned are still in the index (DCI-294).
+        waiting_logical = (
+            sum(e[2] for e in reclaimable) + sum(e[2] for e in held)
+            + sum(e[2] for e in orphaned)
+        )
+        unique_chunks = (
+            (image_logical + sum(history_logical) + waiting_logical)
+            * 1e12 / chunk_bytes
+        )
         index_gb = unique_chunks * entry_bytes / 1e9
         bits_per_chunk = vector_bits / unique_chunks if unique_chunks > 0 else 0.0
         fpr = bloom_fpr(bits_per_chunk, hashes) if unique_chunks > 0 else 0.0
@@ -656,6 +782,39 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             region_load=region_load,
         ))
 
+        if policy is not None:
+            space_alert = capacity_used >= SPACE_ALERT_PCT
+            if space_alert and not space_alerted:
+                space_alerted = True
+                log.append(LogEntry(
+                    day=day, severity="warning",
+                    message=f"Space alert: the store is at "
+                            f"{capacity_used:.1f}% of {usable:g} TB, past the "
+                            f"{SPACE_ALERT_PCT:g}% warning threshold. The "
+                            f"catalog lists {catalog_generations} backups; "
+                            f"the appliance holds {retained}",
+                ))
+            ledger.append(CleanDay(
+                day=day,
+                live_tb=round(
+                    (image_clean_phys + image_enc_phys + sum(history)) * (1.0 + ovh), 4,
+                ),
+                reclaimable_tb=round(reclaimable_phys * (1.0 + ovh), 4),
+                held_by_lock_tb=round(held_phys * (1.0 + ovh), 4),
+                orphaned_by_lock_tb=round(orphaned_phys * (1.0 + ovh), 4),
+                reclaimed_tb=round(gc_reclaimed * (1.0 + ovh), 4),
+                clean_ran=clean_ran,
+                next_clean_in_days=next_clean_in_days(
+                    day, policy.clean_every_days, policy.clean_weekday,
+                ),
+                catalog_generations=catalog_generations,
+                appliance_generations=retained,
+                deletes_refused=refused_today,
+                held_generations=len(held),
+                orphaned_generations=len(orphaned),
+                space_alert=space_alert,
+            ))
+
     last = trace[-1]
     summary = Summary(
         final_ratio=last.dedupe_ratio,
@@ -671,4 +830,4 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
         summary_vector_gb=round(vector_bits / 8e9, 2),
         lpc_containers=round(lpc_containers, 0),
     )
-    return trace, log, summary
+    return trace, log, summary, ledger

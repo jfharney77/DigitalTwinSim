@@ -30,12 +30,19 @@
       "name": "phase-load",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".node-bank-tags .node-bank-watts >> nth=0",
+        ".node-ledger-strip .node-ledger-memory",
+        ".node-rack-marks .node-rack-gap",
+        ".node-band.lit >> nth=0"
       ],
       "text": [
         "Full load: the memory is on the module and draws 32 W",
         "468 + 32 + 100 = 600 W",
-        "33 (with DIMMs: 27)"
+        "33 (with DIMMs: 27)",
+        "cores 468 W · memory 32 W · rest 100 W · as DIMMs +128 W",
+        "6 nodes, 864 cores the slots would cost",
+        "27 with DIMMs"
       ],
       "play": {
         "click": "button:text-is('Step')",

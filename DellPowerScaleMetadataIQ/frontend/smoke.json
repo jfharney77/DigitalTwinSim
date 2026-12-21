@@ -41,10 +41,15 @@
       "name": "step-4",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".blind-build[data-slowest]",
+        ".blind-wedge[data-cluster='c2']",
+        ".blind-note"
       ],
       "text": [
-        "The honest cost: 786,135 batches cross before the index can answer anything"
+        "The honest cost: 786,135 batches cross before the index can answer anything",
+        "The slowest, sgp-archive, sets the 310-minute wait",
+        "2,480 k unseen"
       ]
     },
     {
@@ -60,14 +65,33 @@
       ]
     },
     {
+      "hash": "#step=9",
+      "name": "step-9-unseen",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".blind-wedge[data-largest][data-cluster='c2']",
+        ".blind-clock[data-age='28']"
+      ],
+      "text": [
+        "224 k unseen",
+        "most unseen",
+        "28 min old",
+        "aus-media holds most of what the index cannot see",
+        "420 thousand in all"
+      ]
+    },
+    {
       "hash": "#step=10",
       "name": "step-10",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".blind-clock[data-age='4']"
       ],
       "text": [
-        "The next cycle narrows the gap to 4 minutes, not to zero"
+        "The next cycle narrows the gap to 4 minutes, not to zero",
+        "never under 4 min"
       ]
     },
     {
@@ -76,7 +100,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell PowerScale MetadataIQ · metadata index path",
+        "Dell PowerScale MetadataIQ \u00b7 metadata index path",
         "Sources"
       ]
     },
@@ -180,14 +204,25 @@
       "hash": "#scenario=index-lost&phase=fallback",
       "name": "index-lost",
       "svg": true,
-      "visible": [".scenario-pick select", ".host-risk", ".index-copies"],
-      "text": ["60 million directories", "60,000,000", "310 min"]
+      "visible": [
+        ".scenario-pick select",
+        ".host-risk",
+        ".index-copies"
+      ],
+      "text": [
+        "60 million directories",
+        "60,000,000",
+        "310 min"
+      ]
     },
     {
       "hash": "#scenario=index-lost-restore",
       "name": "index-lost-restore",
       "svg": true,
-      "visible": [".scenario-pick select", ".host-risk"],
+      "visible": [
+        ".scenario-pick select",
+        ".host-risk"
+      ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".poweron-desc",
@@ -198,8 +233,68 @@
       "hash": "#scenario=index-lost-replica&phase=fallback",
       "name": "index-lost-replica",
       "svg": true,
-      "visible": [".host-risk"],
-      "text": ["still walks nothing"]
+      "visible": [
+        ".host-risk"
+      ],
+      "text": [
+        "still walks nothing"
+      ]
+    },
+    {
+      "hash": "#scenario=bulk-acl&phase=stale",
+      "name": "bulk-acl-stale",
+      "svg": true,
+      "visible": [
+        ".scenario-pick select",
+        ".cadence",
+        ".cadence-parts tr[data-cluster='c1']",
+        ".cadence-band-row[data-band='fleet']",
+        ".cadence-burst tr[data-rule='queue']",
+        ".unique-unseen",
+        ".skipped-ticks",
+        ".cadence-period"
+      ],
+      "text": [
+        "A question is answered from permissions that are 173 minutes old",
+        "420,173 k",
+        "486 times more",
+        "4 ticks skipped",
+        "3.1 to 33.1 min, 18.1 on average",
+        "over the budget until 30.5 min",
+        "173.0 min",
+        "What is assumed"
+      ]
+    },
+    {
+      "hash": "#scenario=bulk-acl",
+      "name": "bulk-acl-play",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".cadence-align button[aria-pressed='true']"
+      ],
+      "text": [
+        "One command, and a part of the index three hours old",
+        "the youngest any arrangement gives"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".poweron-desc",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=bulk-acl&phase=recovered",
+      "name": "bulk-acl-align",
+      "svg": true,
+      "visible": [
+        ".cadence-fleet"
+      ],
+      "play": {
+        "click": "button:text-is('Staggered by a third of the period')",
+        "watch": ".cadence-fleet",
+        "times": 1
+      }
     }
   ]
 }

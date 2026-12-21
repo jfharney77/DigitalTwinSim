@@ -93,6 +93,34 @@
       }
     },
     {
+      "hash": "#scenario=cooling-stops",
+      "name": "scenario-cooling-stops",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".ride-through-panel .ride-through-chart path.ride-through-none",
+        ".ride-through-panel .ride-through-chart path.ride-through-fans-and-pumps",
+        ".ride-through-line[data-line='a2']",
+        ".ride-through-variants tr[data-on-ups='fans'] .ride-through-peak",
+        "select.ride-through-ups",
+        "select.ride-through-restart",
+        ".ride-through-gauge"
+      ],
+      "text": [
+        "When the cooling stops",
+        "Room ride-through",
+        "38.5 \u00b0C",
+        "32.1 \u00b0C",
+        "23.8 \u00b0C",
+        "Smallest loop that holds 27 \u00b0C"
+      ],
+      "play": {
+        "click": ".ride-through-start",
+        "watch": ".ride-through-play",
+        "times": 1
+      }
+    },
+    {
       "hash": "#scenario=350w-problem",
       "name": "scenario-350w-problem",
       "svg": true,

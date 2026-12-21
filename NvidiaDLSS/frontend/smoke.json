@@ -110,7 +110,8 @@
       "text": [
         "Frames made by frame generation: 177 frames a second",
         "Pixels filled in by Super Resolution: 367,027,200 pixels a second",
-        "faster means more, not a measured velocity"
+        "faster means more, not a measured velocity",
+        "When render times wobble"
       ]
     },
     {
@@ -175,6 +176,25 @@
         "watch": ".phase",
         "times": 1
       }
+    },
+    {
+      "hash": "#pacing",
+      "name": "pacing",
+      "svg": true,
+      "visible": [
+        ".pacing-table",
+        ".pacing-chart svg",
+        ".pacing-checks"
+      ],
+      "text": [
+        "When render times wobble",
+        "236 for 240 is the edge of the cliff",
+        "28.82 (30.87)",
+        "drop frames that are late",
+        "Formulas against the simulation",
+        "Held back with no wobble (3 intervals)",
+        "12.65 ms"
+      ]
     },
     {
       "hash": "#anatomy",

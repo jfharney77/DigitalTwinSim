@@ -10290,13 +10290,13 @@ window.COURSE = {
      "module": "M3"
     },
     {
-     "module": "M5"
-    },
-    {
      "module": "M4",
      "only": [
       "DellPowerEdgeXE9712"
      ]
+    },
+    {
+     "module": "M5"
     },
     {
      "module": "E1"
@@ -10348,9 +10348,6 @@ window.COURSE = {
      "module": "M2"
     },
     {
-     "module": "M10"
-    },
-    {
      "module": "M7",
      "only": [
       "DellPowerScale"
@@ -10361,6 +10358,9 @@ window.COURSE = {
      "only": [
       "DellPowerProtect"
      ]
+    },
+    {
+     "module": "M10"
     }
    ]
   },

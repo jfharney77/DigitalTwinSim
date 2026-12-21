@@ -14,6 +14,7 @@ from twinkit.tour import TourResponse
 from .anatomy import ANATOMY
 from .catalog import CATALOG
 from .curve import policy_bet
+from .drivehealth import AFR_DEFAULT, drive_health
 from .engine import (
     COLD_DAYS,
     CONSTANTS,
@@ -30,13 +31,16 @@ from .models import (
     AccessTimeResponse,
     CatalogCategory,
     ClusterAnatomy,
+    DriveHealthResponse,
     NamespaceResponse,
     PolicyBet,
     ScenarioInfo,
     UseCase,
+    VibrationResponse,
 )
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
+from .vibration import DRIVE_DEFAULT, FORCING_DEFAULT, vibration
 from .viz import VIZ, VIZ_ATIME_OFF
 
 app = make_app(
@@ -85,6 +89,25 @@ def get_policy(
     """What a pair of thresholds costs under two read curves (DCI-235). All
     numbers, no prose, so it takes no reading level."""
     return policy_bet(young, cold, curve)
+
+
+@app.get("/api/vibration", response_model=VibrationResponse)
+def get_vibration(
+    drive: Literal["exos-x18", "no-feed-forward"] = DRIVE_DEFAULT,
+    forcing: Literal["3", "6", "12"] = str(int(FORCING_DEFAULT)),
+) -> VibrationResponse:
+    """What the fans' blade-pass tone does to the H710 pool's write rate
+    (DCI-323). All numbers, no prose, so it takes no reading level. Every
+    input but the ones marked sourced is an estimate."""
+    return vibration(drive, float(forcing))
+
+
+@app.get("/api/drive-health", response_model=DriveHealthResponse)
+def get_drive_health(afr: Literal["1.36", "1.55", "1.57"] = AFR_DEFAULT) -> DriveHealthResponse:
+    """Which drives to SmartFail before they fail, priced (DCI-268). ``afr``
+    is a fleet failure rate Backblaze reports, in percent a year. Every other
+    input but Backblaze's two fractions is an estimate."""
+    return drive_health(afr)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

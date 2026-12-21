@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellPowerSwitchS3248T anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="54.3" y="26" width="211.4" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="81.8" y="66.2" width="156.5" height="31.7" rx="2" fill="#87e8a2"/>
+<rect x="58.5" y="110.6" width="63.4" height="57.1" rx="2" fill="#59626e"/>
+<rect x="128.3" y="110.6" width="63.4" height="57.1" rx="2" fill="#59626e"/>
+<rect x="198.1" y="110.6" width="63.4" height="57.1" rx="2" fill="#59626e"/>
+<rect x="105" y="30.2" width="84.6" height="14.8" rx="2" fill="#70bbfb"/>
+<rect x="210.7" y="30.2" width="50.7" height="14.8" rx="2" fill="#87e8a2"/>
+<rect x="58.5" y="66.2" width="19" height="31.7" rx="2" fill="#f25751"/>
+<rect x="242.5" y="66.2" width="19" height="31.7" rx="2" fill="#f25751"/>
+<rect x="126.2" y="50.3" width="42.3" height="9.5" rx="2" fill="#87e8a2"/>
+</g>
+</svg>

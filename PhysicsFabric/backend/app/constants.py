@@ -4,6 +4,13 @@ from __future__ import annotations
 
 from .models import Constant
 
+_MODULIGHT = ("Vilokkinen, Savolainen and Sipilä, Reliability analysis of AlGaInAs lasers at 1.3 µm, "
+              "Electronics Letters 40(23), 2004, "
+              "https://modulight.com/pdf/Reliability_analysis_of_AlGaInAs_lasers_at_1.3_m.pdf")
+_DFB_ML = ("Abdelli, Rafique, Grießer and Pachnicke, Lifetime Prediction of 1550 nm DFB Laser using "
+           "Machine learning Techniques (2020), "
+           "https://arxiv.org/pdf/2203.14762")
+
 _DCQCN = ("Zhu et al., Congestion Control for Large-Scale RDMA Deployments, SIGCOMM 2015, "
           "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf")
 
@@ -276,6 +283,111 @@ CONSTANTS: dict[str, Constant] = {
                 "frame loss ratio is about 6e-12 and no job has felt it yet"),
         estimated=True,
         blurb="At or below this margin a lane should be drained.",
+    ),
+    # --- The transmit laser, read from the module's diagnostics (DCI-348) ---
+    # Used by app/lanehealth.py through twinkit.laserlife; the engine and the
+    # trace do not read them. What was read and what was not:
+    # PhysicsFabric/spec_laserlife.md.
+    "ea_laser_ev": Constant(
+        value=0.40, unit="V",
+        source=(f"{_MODULIGHT}: \"Telcordia default activation energy of Ea = 0.4 eV\", "
+                "citing GR-468-CORE Issue 1 (1998). GR-468 itself was not read. Read 2026-12-19"),
+        estimated=False,
+        blurb=("Activation energy of gradual laser wear, 0.40 eV, written per unit charge (volts) "
+               "because the shared unit vocabulary has no electronvolt."),
+    ),
+    "t_ref_c": Constant(
+        value=50.0, unit="°C",
+        source="modeling choice: the temperature every bias reading and every hour of wear is referred to",
+        estimated=False,
+        blurb="Reference temperature for corrected bias and equivalent hours.",
+    ),
+    "apc_headroom": Constant(
+        value=0.5, unit="fraction",
+        source=(f"estimate: taken equal to the 50% rise that {_MODULIGHT} (threshold current) and "
+                f"{_DFB_ML} (operating current) use as end of life. How much current a given "
+                "module's driver can still add is the module maker's figure and was not found"),
+        estimated=True,
+        blurb="Share of its starting bias the driver can still add before the current is at its ceiling.",
+    ),
+    "m_gradual": Constant(
+        value=0.5, unit="—",
+        source=("estimate: a square-root wear law, rise = A t^0.5. Both life tests read for this "
+                "item extrapolate linearly (exponent 1); the report gives both"),
+        estimated=True,
+        blurb="Exponent of the gradual wear law.",
+    ),
+    "t0_laser_k": Constant(
+        value=60.0, unit="K",
+        source=(f"estimate for an InGaAsP laser. {_MODULIGHT} measures 81 K and 92 K on AlGaInAs "
+                "lasers at 1.3 µm. It sets the synthetic readings only: the analysis fits each "
+                "module's own value from its first 14 days"),
+        estimated=True,
+        blurb="Characteristic temperature the synthetic lasers' bias follows.",
+    ),
+    "rapid_window_days": Constant(
+        value=28, unit="days",
+        source="estimate: detector tuning from the seeded simulation (tools/fabric_laser_tables.py, seed 3480)",
+        estimated=True,
+        blurb="Days of corrected bias the curvature test fits.",
+    ),
+    "rapid_z": Constant(
+        value=5.0, unit="—",
+        source="estimate: detector tuning from the same simulation; curvature over its standard error",
+        estimated=True,
+        blurb="Curvature statistic above which a day counts toward a rapid-degradation flag.",
+    ),
+    "rapid_k": Constant(
+        value=3, unit="days",
+        source="estimate: detector tuning from the same simulation; one day alone alarms on noise",
+        estimated=True,
+        blurb="Days in a row the curvature statistic must stay above the line.",
+    ),
+    "rapid_fail_rise": Constant(
+        value=0.3, unit="fraction",
+        source="estimate: the size of the accelerating term at which the twin's defective laser stops lasing",
+        estimated=True,
+        blurb="Extra rise in bias at which a rapidly degrading laser is taken to fail.",
+    ),
+    "margin_db_per_optical_db": Constant(
+        value=2.0, unit="—",
+        source=("estimate: the textbook limit, not a measurement. A PIN receiver limited by thermal noise has "
+                "SNR proportional to optical power squared. A shot-noise-limited receiver gives 1"),
+        estimated=True,
+        blurb="Electrical margin lost per dB of light lost.",
+    ),
+    "sudden_failure_per_year": Constant(
+        value=0.005, unit="fraction per year",
+        source=("estimate: lasers that stop with no trend in bias beforehand. No field rate was "
+                "found; this is not an industry figure"),
+        estimated=True,
+        blurb="Share of lanes a year that fail with no warning in the bias.",
+    ),
+    "maintenance_window_days": Constant(
+        value=14, unit="days",
+        source="estimate: one planned maintenance window every two weeks",
+        estimated=True,
+        blurb="Days between planned maintenance windows.",
+    ),
+    "wear_watch_rise": Constant(
+        value=0.02, unit="fraction",
+        source="estimate: policy default, a lane whose corrected bias rose 2% over the record is on watch",
+        estimated=True,
+        blurb="Rise in corrected bias over the record that puts a lane on watch.",
+    ),
+    "lane_trend_z": Constant(
+        value=4.0, unit="—",
+        source="estimate: dead-band for a trend in power or margin, in standard errors of its own scatter",
+        estimated=True,
+        blurb="Standard errors a change must exceed to count as a trend.",
+    ),
+    "p_swap_threshold": Constant(
+        value=0.1726, unit="probability",
+        source=("derived from estimates: (labour $150 + 5% of a $1,200 module) / (a 1,024-GPU job "
+                "losing 25 minutes at $2.50 a GPU-hour, $1,067, + $150 for an emergency swap). "
+                "Every dollar figure is illustrative"),
+        estimated=True,
+        blurb="Chance of failing before the next chance to swap above which a planned swap is cheaper.",
     ),
     "gray_goodput_floor": Constant(
         value=0.01, unit="fraction", source="divergence guard on the FCT readout: modeling choice",

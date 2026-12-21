@@ -114,12 +114,18 @@
       "svg": true,
       "visible": [
         ".pcie-path",
-        ".pcie-table"
+        ".pcie-table",
+        ".hop-pipe svg",
+        ".hp-limiting",
+        ".pcie-used"
       ],
       "text": [
         "The slot sets the rate",
         "504.1 Gb/s",
-        "1016 ms"
+        "1016 ms",
+        "Line rate used",
+        "63%",
+        "Gen4 x16"
       ],
       "play": {
         "click": "button:text-is('Gen6 everywhere')",

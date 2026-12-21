@@ -735,3 +735,101 @@ select:hover {
   margin: 0;
   padding-left: 18px;
 }
+
+/* --- Per-pin current: six bars, the wire heat and the card's one reading --- */
+.pin-current {
+  margin: 16px 0 4px;
+}
+.pin-current h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.pin-toggle {
+  display: flex;
+  gap: 8px;
+}
+.pin-toggle button {
+  min-height: 32px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--dell-text);
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.app.dell .pin-toggle button.active {
+  background: var(--dell-blue);
+  color: var(--dell-on-blue);
+  border-color: var(--dell-blue);
+}
+.app.dell .pin-toggle button:focus-visible {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 1px;
+}
+.pin-status {
+  margin: 8px 0 4px;
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+.pin-current svg {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+}
+.pin-current svg text {
+  font-size: 9px;
+  fill: var(--dell-muted);
+}
+.pin-current svg .pin-value {
+  fill: var(--dell-text);
+}
+.pin-current svg .pin-meter-value {
+  font-size: 18px;
+  font-weight: 500;
+  fill: var(--dell-text);
+}
+.pin-axis {
+  fill: none;
+  stroke: var(--dell-border);
+}
+.pin-track {
+  fill: none;
+  stroke: var(--dell-border);
+  stroke-width: 0.5;
+}
+.pin-bar {
+  fill: var(--dell-blue);
+}
+.pin-bar-over {
+  fill: var(--dell-error);
+}
+.pin-current-partial .pin-bar {
+  fill: none;
+  stroke: var(--dell-blue);
+  stroke-dasharray: 3 2;
+}
+.pin-current-partial .pin-bar-over {
+  stroke: var(--dell-error);
+}
+.pin-rating {
+  fill: none;
+  stroke: var(--dell-error);
+  stroke-dasharray: 3 3;
+}
+.pin-wire {
+  stroke: var(--dell-border);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.pin-meter {
+  fill: none;
+  stroke: var(--dell-border);
+}
+.pin-current .mini {
+  margin-top: 6px;
+}

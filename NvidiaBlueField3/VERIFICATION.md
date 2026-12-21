@@ -168,3 +168,49 @@ Checks run: see the DCI-020 report. `python3 -m pytest -q -p no:cacheprovider Nv
   flow-programming rate appeared in a search summary; it was not opened and
   is not used. The 20 µs per new flow stays the twin's estimate.
 
+## The data path in host cores (DCI-400), 2026-12-17
+
+- Read: Robin Jarry (Red Hat), "OvS DPDK Conntrack Benchmarking", 28
+  September 2022 (`people.redhat.com/~rjarry/posts/conntrack-benchmarking/`,
+  raw HTML, tags stripped locally). Xeon Gold 5118 at 2.30 GHz, Intel X710,
+  one PMD core, one queue per port. OVS 3.0.0, long-lived connections: 1.8 M
+  packets/s with the conntrack flows, 4.2 M with `action=normal` (2.17.2: 1.4 M
+  and 4.7 M). Short-lived connections with conntrack: 334.9 K packets/s. The
+  author says the numbers "should be taken with a grain of salt". No overlay
+  encapsulation in any run.
+- Read: Intel, "DPDK v25.11 Intel Cryptodev Performance Report", test date
+  March 2026 (`fast.dpdk.org/doc/perf/DPDK_25_11_Intel_crypto_performance_report.pdf`,
+  text extracted locally with mutool). Test Case 3, AESNI-MB PMD, 1C1T, Intel
+  IPsec-mb 2.0.1, Xeon Platinum 8468H. AES-GCM-128 in Gb/s by buffer size:
+  64 B 13.65, 256 B 34.94, 512 B 51.74, 1,024 B 64.11, 1,500 B 73.26, 2,048 B
+  82.00, 4,096 B 91.27, IMIX 39.02. The IMIX command line is buffers of 64,
+  590 and 1,514 bytes at 28:16:4, which is 7:4:1. AES-GCM-256 at the same
+  sizes: 12.37, 58.59 at 1,500 B, 34.60 at IMIX.
+- Read: Mellanox, "ASAP2" solution brief, 2019
+  (`network.nvidia.com/files/doc-2020/sb-asap2.pdf`, text extracted locally).
+  ASAP2 is supported "in ConnectX-5 NICs along with BlueField SmartNICs";
+  33 M packets/s for one flow and "about 18 mpps with 60,000 flows performing
+  VXLAN encap/decap", "three to ten times higher than DPDK-accelerated OVS".
+  It gives no core count for the software side, so no per-core rate is taken
+  from it.
+- Re-read: NVIDIA's 12 April 2021 announcement. "One BlueField-3 DPU delivers
+  the equivalent data center services of up to 300 CPU cores" is still there.
+  It names no traffic, services or processor.
+- Read, not used for any figure: Tu et al., "Revisiting the Open vSwitch
+  Dataplane Ten Years Later", SIGCOMM 2021 (PDF from conferences.sigcomm.org):
+  its per-core numbers are for forwarding without tunnels or connection
+  tracking (7.1 M packets/s, one flow, AF_XDP, estimated), and its DPDK
+  figures are in charts. Red Hat's blog on offloading to BlueField-2: host
+  CPU use fell 70% on a 25 Gb/s Geneve link, figures in images.
+- Not found: a measured per-core rate for a software switch doing overlay
+  encapsulation and connection tracking together. Two web searches; the
+  developers.redhat.com copy of the conntrack article returned 403 and the
+  2016 Mellanox blog the brief links is gone (the Wayback copy did not load).
+  The 3 M packets/s default stays the twin's estimate.
+- Not checked: whether a BlueField-3's pipeline itself reaches 595.2 M
+  packets/s of 64-byte frames with all three tasks on.
+- Arithmetic recomputed: 400 Gb/s is 32,509,753 / 130,947,185 / 595,238,095
+  packets/s at 1,518 B / the 7:4:1 mix (mean 361.83 B) / 64 B. The catalogue
+  item's packet rates and switching cores agree; its encryption cores do not
+  (see the README).
+

@@ -18,7 +18,7 @@ from typing import Any, ClassVar, Literal
 
 from pydantic import Field, model_serializer
 
-from twinkit.models import CamelModel
+from twinkit.models import CamelModel, camel
 
 
 class _Optional(CamelModel):
@@ -78,10 +78,23 @@ LOAD_SLOTS = 8  # fixed rack elevation: eight 1U/2U slots, 0 W = empty
 Feed = Literal["A", "B"]
 
 
+class PowerOnProfile(CamelModel):
+    """DCI-300: what one of a server's power supplies does when its outlet is
+    switched on. The inrush pair is the figure Dell's manuals print per power
+    supply; the boot pair is the twin's estimate."""
+
+    inrush_peak_a: float = Field(25, ge=0, le=200)   # per supply
+    inrush_ms: float = Field(10, ge=0, le=1000)      # the stated window
+    boot_multiplier: float = Field(1.3, ge=1, le=3)  # boot draw / steady draw
+    boot_s: float = Field(90, ge=0, le=900)          # length of the boot plateau
+
+
 class RackLoad(_Optional):
     """One server (or 0 W empty slot) plugged into a phase feed."""
 
-    _OPTIONAL: ClassVar[dict[str, Any]] = {"cords": 2, "feed": "A"}
+    _OPTIONAL: ClassVar[dict[str, Any]] = {
+        "cords": 2, "feed": "A", "power_on": None, "on_delay_s": 0.0,
+    }
 
     label: str = "Server"
     power_w: float = Field(300, ge=0, le=2000)
@@ -90,11 +103,30 @@ class RackLoad(_Optional):
     # (on the same phase letter), the load split evenly. One cord: ``feed``.
     cords: Literal[1, 2] = 2
     feed: Feed = "A"
+    # DCI-300. None: the load reappears at its steady watts, as it always did.
+    power_on: PowerOnProfile | None = None
+    # The outlet's own power-on delay, read with restart_plan "all-at-once".
+    on_delay_s: float = Field(0.0, ge=0, le=600)
 
 
+RestartPlan = Literal["all-at-once", "staggered"]
 Harmonics = Literal["off", "pf-consistent", "class-d-limit"]
 BatteryModel = Literal["linear", "kibam"]
 BreakerModel = Literal["i2t", "thermal"]
+
+
+BreakerCurve = Literal["B", "C", "D"]
+TripLevel = Literal["sure", "may", "no"]
+FEED_AMP_TIERS = [32, 40, 50, 63]
+
+
+class FeedBreaker(CamelModel):
+    """DCI-389: the breaker that feeds a PDU, above its three phase breakers.
+    One device with linked poles: when it opens, all three phases of the PDU
+    go dark (the twin's assumption for a three-phase PDU's supply)."""
+
+    curve: BreakerCurve = "C"
+    amps: int = 32                 # one of FEED_AMP_TIERS
 
 
 class GeneratorConfig(CamelModel):
@@ -121,6 +153,9 @@ class RackConfig(_Optional):
         "harmonics": "off", "battery_model": "linear", "generator": None,
         "breaker_model": "i2t", "breaker_preload_pct": None,
         "second_feed": False,
+        "feed_breaker": None, "branch_curve": "C", "source_ohm": 0.35,
+        "whip_length_m": 3.0, "whip_mm2": 2.5,
+        "restart_plan": "all-at-once",
     }
 
     loads: list[RackLoad] = Field(
@@ -148,6 +183,19 @@ class RackConfig(_Optional):
     # TI-046: a second PDU (B) with its own breakers of the same rating. The
     # UPS backs PDU A only; PDU B is fed straight from the utility.
     second_feed: bool = False
+    # DCI-389: the breaker above each PDU (None: not modelled, and a short
+    # then opens only the phase breaker), the phase breakers' curve letter,
+    # and the fault loop a ``short`` event is computed from. The three loop
+    # defaults are estimates.
+    feed_breaker: FeedBreaker | None = None
+    branch_curve: BreakerCurve = "C"
+    source_ohm: float = Field(0.35, ge=0.02, le=2.0)
+    whip_length_m: float = Field(3.0, ge=0.5, le=50.0)
+    whip_mm2: float = Field(2.5, ge=1.5, le=10.0)
+    # DCI-300: how the outlets come back when power returns to a dark rack.
+    # "all-at-once" uses each load's own on_delay_s (zero unless set);
+    # "staggered" uses the planner's delays (restart.plan).
+    restart_plan: RestartPlan = "all-at-once"
 
 
 class Environment(CamelModel):
@@ -162,6 +210,7 @@ EventAction = Literal[
     "self-test",        # UPS measures true capacity; prediction corrected
     "fail-feed",        # TI-046: feed = the PDU that loses its supply
     "restore-feed",
+    "short",            # DCI-389: index = the slot whose cord shorts
 ]
 
 
@@ -225,6 +274,8 @@ class SimState(_Optional):
             "bound_charge_pct", "max_power_w", "end_reason", "generator_state",
             "breaker_theta", "trip_eta_s", "mean_amps_60s", "rms_amps_60s",
             "feeds",
+            "fault_amps", "fault_slot", "branch_trip", "feed_trip",
+            "selective", "feed_open",
         )
     }
 
@@ -284,13 +335,97 @@ class SimState(_Optional):
     # --- DCI-113, breaker_model "thermal" only -------------------------------
     breaker_theta: dict[str, float] | None = None   # theta / k^2, 1 = trip
     trip_eta_s: dict[str, float | None] | None = None  # None: never at this current
-    mean_amps_60s: dict[str, float] | None = None
-    rms_amps_60s: dict[str, float] | None = None
+    mean_amps_60s: dict[str, float] | None = camel("meanAmps60s", default=None)
+    rms_amps_60s: dict[str, float] | None = camel("rmsAmps60s", default=None)
     # --- TI-046, second_feed only --------------------------------------------
     # With two PDUs the top-level phase watts and amps are both PDUs' together,
     # the phase percent is the higher of the two breakers', and the neutral,
     # harmonic and thermal-breaker readouts are the worse PDU's.
     feeds: dict[str, FeedState] | None = None
+    # --- DCI-389, from a ``short`` event on -----------------------------------
+    # The prospective fault current of the latest short, the slot it was on,
+    # each breaker's instantaneous answer to it, and whether only the phase
+    # breaker opened. ``feed_trip`` and ``selective`` need a feed breaker.
+    fault_amps: float | None = None
+    fault_slot: int | None = None
+    branch_trip: TripLevel | None = None
+    feed_trip: TripLevel | None = None
+    selective: bool | None = None
+    # PDUs whose feed breaker is open (feed_breaker configured only).
+    feed_open: list[Feed] | None = None
+
+
+class CoordinationDevice(CamelModel):
+    """One breaker's instantaneous band in amps: it may trip from ``may_amps``
+    and is sure to at ``sure_amps``."""
+
+    name: str
+    curve: BreakerCurve
+    rating_amps: float
+    may_amps: float
+    sure_amps: float
+
+
+class Coordination(CamelModel):
+    """DCI-389: the two breakers' bands and the fault they were asked about.
+    Present when a feed breaker is configured or a short happened."""
+
+    branch: CoordinationDevice
+    feed: CoordinationDevice | None = None
+    limit_amps: float | None = None       # selective below this
+    limit_loop_ohm: float | None = None   # the loop impedance that gives it
+    source_ohm: float
+    cable_ohm: float
+    prospective_fault_amps: float         # at this source and cable
+    shorted: bool
+    fault_amps: float | None = None       # the short that happened
+    branch_trip: TripLevel | None = None
+    feed_trip: TripLevel | None = None
+    selective: bool | None = None
+    feed_opened: bool = False
+    worst_case_played: bool = False
+    reason: str = ""
+
+
+class RestartOutlet(CamelModel):
+    """One outlet's place in the restart."""
+
+    slot: int
+    label: str
+    phase: Phase
+    role: str                  # network, storage or compute, from the label
+    delay_s: float
+    inrush_peak_a: float
+
+
+class RestartBreaker(CamelModel):
+    """One phase breaker at the restore: how many supplies it feeds, how many
+    may start together, and the largest group it was asked to start."""
+
+    feed: Feed
+    phase: Phase
+    supplies: int
+    per_window: int            # k = floor(I_mag / (margin x I_pk))
+    worst_group: int           # most supplies switched on in one instant
+    worst_peak_a: float        # their inrush ceilings, added
+    restore_s: float           # last group's delay on this breaker
+    tripped: bool              # opened on inrush at the restore
+
+
+class Restart(CamelModel):
+    """DCI-300: the restart as planned and, if power came back to a dark rack,
+    as it went. Present when any load has a power-on profile."""
+
+    plan: RestartPlan
+    magnetic_amps: float       # the instant trip the engine checks against
+    margin: float              # the planner's margin on it (estimate)
+    gap_s: float
+    boot_trip_multiple: float | None = None   # I2t: load x rating a plateau must reach
+    outlets: list[RestartOutlet]
+    breakers: list[RestartBreaker]
+    restore_s: float           # whole rack switched on after this many seconds
+    restored_at_s: int | None = None          # when power returned, if it did
+    tripped_on_restore: list[Phase] = Field(default_factory=list)
 
 
 class LogEntry(CamelModel):
@@ -304,7 +439,8 @@ class Summary(_Optional):
         name: None for name in (
             "runtime_linear_min", "runtime_kibam_min", "ride_through_margin_s",
             "worst_breaker_theta", "first_trip_s", "mean_over_continuous",
-            "rms_over_continuous", "worst_failover_pct",
+            "rms_over_continuous", "worst_failover_pct", "coordination",
+            "restart",
         )
     }
 
@@ -329,6 +465,10 @@ class Summary(_Optional):
     rms_over_continuous: list[Phase] | None = None
     # TI-046 (second_feed): the highest failover percent on any tick.
     worst_failover_pct: float | None = None
+    # DCI-389 (a feed breaker or a short).
+    coordination: Coordination | None = None
+    # DCI-300 (a load with a power-on profile).
+    restart: Restart | None = None
 
 
 class SimResponse(CamelModel):

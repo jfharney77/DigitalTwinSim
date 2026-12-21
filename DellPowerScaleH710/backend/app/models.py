@@ -342,3 +342,174 @@ class PolicyBet(CamelModel):
     read_seconds: dict[str, float]
     trace_points: list[ReadPoint]
     curves: list[ReadCurve]
+
+
+# --- fan tones and the write rate (DCI-323, vibration.py) ---------------------
+
+
+class VibrationInput(CamelModel):
+    """One number the vibration model uses. ``sourced`` is true only for a
+    figure read from the page ``basis`` names; everything else is an
+    estimate and the UI says so."""
+
+    id: str
+    label: str
+    value: float
+    unit: str
+    basis: str
+    sourced: bool
+
+
+class VibrationRow(CamelModel):
+    fan_rpm: int
+    blade_pass_hz: float
+    accel_rad_per_s_sq: float  # rotational acceleration at the drive
+    residual_nm: float         # off-track amplitude the servo leaves
+    residual_over_write_limit: float
+    write_fraction: float      # of the bench rate
+    read_fraction: float
+    write_ceiling_mbps: float  # the H710 pool's disk ceiling times write_fraction
+
+
+class SkipChoice(CamelModel):
+    """What a fan curve that skips the band does with one demanded speed."""
+
+    drive_max_c: float
+    # hold-low-hot: the far edge is past the fans' top speed, so the near
+    # edge is held with the drives over the limit.
+    choice: Literal["demanded", "hold-low", "jump-high", "hold-low-hot"]
+    run_rpm: int
+    drive_temp_c: float
+    write_fraction: float
+    write_ceiling_mbps: float
+    fan_power_ratio: float  # against running the demanded speed
+
+
+class DemandRow(VibrationRow):
+    inlet_c: float  # the inlet temperature that demands this speed
+    drive_temp_c: float
+    choices: list[SkipChoice]
+
+
+class VibrationOption(CamelModel):
+    id: str
+    name: str
+    note: str
+
+
+class VibrationResponse(CamelModel):
+    drive: str
+    drives: list[VibrationOption]
+    forcing: float            # rad/s^2 at 6,000 rpm, before the carrier's gain peaks
+    forcings: list[float]
+    pool_name: str
+    pool_drives: int
+    bench_mbps_per_drive: float
+    bench_ceiling_mbps: float
+    floor: float              # the fraction that defines the band
+    band_low_rpm: int | None  # None: writes never fall below the floor
+    band_high_rpm: int | None
+    band_power_ratio: float | None  # fan power at the high edge over the low
+    worst: VibrationRow
+    peak_accel_rms_rad_per_s_sq: float  # the worst tone, as an RMS figure
+    sweep: list[VibrationRow]
+    demands: list[DemandRow]
+    drive_max_options: list[float]
+    fan_max_rpm: int
+    revolution_ms: float
+    feed_forward_gain: float
+    inputs: list[VibrationInput]
+
+
+# --- drive health and the SmartFail choice (DCI-268, drivehealth.py) ----------
+
+
+class HealthAnchor(CamelModel):
+    """One input. ``sourced`` only for a figure read from the page ``basis``
+    names; the rest are estimates."""
+
+    id: str
+    label: str
+    value: float
+    unit: str
+    basis: str
+    sourced: bool
+
+
+class PolicyRow(CamelModel):
+    """Events per chassis per year, with the fleet settled under the policy."""
+
+    id: Literal["wait", "growth", "any-flag"]
+    name: str
+    unplanned: float
+    retirements: float
+    needless: float  # retirements of drives that would have reached end of life
+
+
+class DriveDecision(CamelModel):
+    drive: str
+    node: int
+    bay: int
+    batch: str
+    state: Literal["F", "G"]
+    fail_probability: float  # of failing before end of life
+    threshold: float
+    decision: Literal["watch", "retire", "smartfailing"]
+    reason: str
+
+
+class DriveDay(CamelModel):
+    day: int
+    # One letter per drive, node 1 bay 1 first: H clean, F flagged, G growing,
+    # S SmartFail running, R replaced.
+    states: str
+    alarm: bool
+    batch_events: int
+    running: str | None
+    decisions: list[DriveDecision]
+
+
+class HealthRun(CamelModel):
+    """Everything that depends on the cost of an unplanned rebuild."""
+
+    unplanned_cost: float  # u, in drives
+    threshold: float
+    costs: dict[str, float]  # policy id -> drives per chassis per year
+    cheapest: str
+    smartfails: list[str]
+    days: list[DriveDay]
+
+
+class ExposureRow(CamelModel):
+    """Chance that two more drives fail inside one rebuild window."""
+
+    window_hours: float
+    largest_drive: bool
+    per_failure: float
+    per_year_waiting: float
+    per_year_any_flag: float
+    lot_of_fifteen: list[float]  # one per batch factor
+    whole_chassis: list[float]
+
+
+class DriveHealthResponse(CamelModel):
+    afr: str
+    afr_options: list[HealthAnchor]
+    attributes: list[int]
+    drives: int
+    fail_if_flagged: float
+    fail_if_clean: float
+    odds_ratio: float
+    yearly_rates: dict[str, float]
+    fail_before_end_of_life: dict[str, float]
+    policies: list[PolicyRow]
+    crossovers: dict[str, float]
+    rule_crossovers: dict[str, float]
+    batch_bound: int
+    batch_factors: list[float]
+    suspect_batch: str
+    suspect_node: int
+    exposure: list[ExposureRow]
+    unplanned_cost_default: float
+    runs: list[HealthRun]
+    anchors: list[HealthAnchor]

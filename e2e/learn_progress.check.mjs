@@ -95,7 +95,7 @@ async function axe(page, where) {
 const origin = await profile();
 {
   const page = await open(origin, `/Learn/modules/${first.id.toLowerCase()}.html#track=full`, false);
-  const predict = page.locator("section.predict:not(.failure)").first();
+  const predict = page.locator("section.predict:not(.failure):not(.gate)").first();
   await predict.locator(".option").first().click();
   await predict.locator("button.primary").click();
   await predict.locator("button", { hasText: "Show the answer" }).click();

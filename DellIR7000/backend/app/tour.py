@@ -447,6 +447,47 @@ def build_tour(anatomy: RackAnatomy) -> Tour:
             duration_ms=28_000,
         ),
         TourStep(
+            id="between-the-steps",
+            title="The step between the steps",
+            script=L(
+                novice=(
+                    "At every load you have seen, the pumps were already moving "
+                    "the right amount of liquid. Getting from one load to the "
+                    "next is the hard part. A job can take the rack from a "
+                    "quarter of its power, or less, to all of it in about a second. A "
+                    "thermometer on the return pipe finds out late, because the "
+                    "warmer liquid has to travel there first. The rack's own "
+                    "power meter knows at once. The Load step page plays that "
+                    "second five ways, on the twin's own estimates."
+                ),
+                standard=(
+                    "The flow was right at every step; the step between them "
+                    "is the hard part. If the load goes from under a quarter of 264 kW "
+                    "to all of it in a second, a controller watching the return temperature "
+                    "learns of it one pipe-length late, while the power shelf "
+                    "reads it at once. The Load step page plays that second "
+                    "under five pump strategies, on estimated constants."
+                ),
+                expert=(
+                    "Flow was right at each step; the transient is the hard "
+                    "part. Return-temperature feedback sees a load step one "
+                    "transport delay late; power telemetry does not. See Load "
+                    "step (estimates)."
+                ),
+            ),
+            # The whole loop at steady state: the shelf that meters the load,
+            # the pumps that must answer it, the sensors that hear of it late.
+            camera=whole_map(anatomy),
+            region_ids=[
+                "power-shelf", "coldplate-b1", "coldplate-b2", "coldplate-b3",
+                "coldplate-b4", "manifold-supply", "manifold-return", "door",
+                "cdu", "facility", "sensors",
+            ],
+            layer_reveal=_LOOP,
+            trace_cursor=7,
+            duration_ms=26_000,
+        ),
+        TourStep(
             id="reassemble",
             title="Balanced, and staying that way",
             script=L(

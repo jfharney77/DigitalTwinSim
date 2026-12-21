@@ -1,12 +1,5 @@
 # DellCircularDesign
 
-## What's missing
-
-- The root `CLAUDE.md` has no DellCircularDesign section yet.
-- No `CustomerSetup/` page uses the twin yet.
-
-Status in `components.json`: **partial**. See [`docs/LIFECYCLE.md`](../docs/LIFECYCLE.md).
-
 A digital twin of Dell's circular design and Asset Recovery Services. Every
 other twin's trace ends at a steady state. This one closes: a product's
 materials go through manufacture, service, repair and recovery, and come back
@@ -66,6 +59,14 @@ With no cobalt back from the shredded stream the mass rate is still 94.6%.
 - **Balance row:** "Everything else" takes the mass left over, and its yield is
   what makes the reclaimed column equal 3,350 kg. That total forces high bulk
   yields (88% overall from the reclaimed stream).
+
+## Status
+
+`built` in `components.json` since 2026-12-18 (DCI-355; the rule is in
+[`docs/LIFECYCLE.md`](../docs/LIFECYCLE.md)). Guidance for working in this
+directory, with each invariant and the test that asserts it, is in
+[`CLAUDE.md`](CLAUDE.md). No `CustomerSetup/` page draws this twin yet; the
+status does not require one.
 
 ## Test and build
 

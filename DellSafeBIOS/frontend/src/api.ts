@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   ChallengeAnswer,
+  EvidenceResponse,
   VerifyResponse,
   ScenarioInfo,
   WindowAnswer,
@@ -83,5 +84,16 @@ export async function fetchWindow(body: {
 export async function fetchChallenge(): Promise<ChallengeAnswer> {
   const r = await apiFetch(url("/challenge"));
   if (!r.ok) throw new Error(`challenge ${r.status}`);
+  return r.json();
+}
+
+// The bytes and digests the map draws (DCI-336). No prose, so no level.
+export async function fetchEvidence(
+  scenario: string = BASELINE,
+): Promise<EvidenceResponse> {
+  const q =
+    scenario === BASELINE ? "" : `?scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(`${BASE}/evidence${q}`);
+  if (!r.ok) throw new Error(`evidence ${r.status}`);
   return r.json();
 }

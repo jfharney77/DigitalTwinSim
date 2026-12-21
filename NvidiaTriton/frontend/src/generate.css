@@ -49,3 +49,15 @@
   padding: 3px 10px 3px 0;
   font-weight: normal;
 }
+
+/* Prefill: whole, chunked or split (DCI-303). */
+.app.dell .prefill-panel {
+  margin-top: 28px;
+}
+.app.dell .prefill-table tr[data-decision="split"] .prefill-decision,
+.app.dell .prefill-table tr[data-decision="neither"] .prefill-decision {
+  font-weight: 600;
+}
+.app.dell .prefill-table tr[data-decision="neither"] .prefill-decision {
+  color: var(--dell-muted);
+}

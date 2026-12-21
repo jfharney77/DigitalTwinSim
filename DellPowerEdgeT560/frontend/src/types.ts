@@ -292,3 +292,60 @@ export interface HeatResponse {
   notes: string[];
   sources: { label: string; url: string }[];
 }
+
+// DCI-379: GET /api/evening.
+export interface EveningCase {
+  id: string;
+  name: string;
+  basis: string;
+  watts: number;
+  steadyRiseK: number;
+  steadyC: number;
+  hoursToCrossing: number | null;
+  hoursToWarm: number | null;
+  tempAtTraceC: number;
+  overLimit: boolean;
+  tempsC: number[];
+}
+
+export interface EveningBand {
+  capacityKjK: number;
+  central: boolean;
+  timeConstantHours: number;
+  idleHoursToCrossing: number | null;
+  idleHoursToWarm: number | null;
+  workingHoursToCrossing: number | null;
+  workingHoursToWarm: number | null;
+  heatForTraceW: number;
+  buildingShareW: number;
+  idleTempsC: number[];
+}
+
+export interface EveningResponse {
+  ua: number;
+  capacityKjK: number;
+  startC: number;
+  warmC: number;
+  limitC: number;
+  traceMinutes: number;
+  airVolumeM3: number;
+  airCapacityKjK: number;
+  timeConstantHours: number;
+  column: string;
+  coldPointC: number;
+  coldBels: number;
+  warmBels: number;
+  categoryLimitBels: number;
+  crossingC: number | null;
+  crossingFromStartC: number | null;
+  heatForTraceW: number;
+  buildingShareW: number;
+  serverRiseAtTraceK: number;
+  hours: number[];
+  cases: EveningCase[];
+  band: EveningBand[];
+  title: string;
+  intro: string;
+  notes: string[];
+  sources: { label: string; url: string }[];
+}

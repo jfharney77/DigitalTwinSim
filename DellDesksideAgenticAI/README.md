@@ -120,6 +120,34 @@ it also supports, batches. The trace is unchanged.
 - [Ollama FAQ](https://raw.githubusercontent.com/ollama/ollama/main/docs/faq.mdx)
 - [vLLM documentation](https://docs.vllm.ai/en/latest/)
 
+## The run kept on the map (`GET /api/crossings`)
+
+The map keeps the record of the task, so a reader who arrives at the last step
+can read the whole run off it:
+
+- **A dart per tool call, kept.** `fs.read` and `fs.write` are solid and end on
+  the tools; `net.post` is dashed in the error colour and stops at the edge of
+  the desk with a cross. The current step's dart is bright and earlier ones are
+  dimmed. At every step the number of darts is `actionsRequested` and the
+  number dashed is `actionsRefused`. More than eight calls would be summarised.
+- **The desk's token tally**, a bar in the model block: 2,400 read and 600
+  generated at `plan`, 25,200 and 2,400 at `draft`, 29,400 and 3,300 at
+  `result`. A bar of no width at the edge carries `tokensSentToCloud`, 0.
+- **What would have crossed.** From the refused step on, two dashed, empty
+  bands run from the edge of the desk across the hosted API: 19,800 tokens if
+  outbound posts were allowed (`OPEN_EGRESS_POLICY`, the payload of the refused
+  post) and 29,400 if inference were hosted (`HOSTED_INFERENCE_POLICY`, every
+  prompt token). A band is as thick as the tally bar is long for the same
+  number of tokens. Nothing solid is drawn across the edge on any step.
+
+`backend/app/crossings.py` runs the engine under the two other policies and
+serves the totals with the explain entry "Why two dashed bands and no solid
+one" at five levels. It is its own route, so `/api/agent` and the trace are
+byte-identical. `frontend/src/callDarts.ts` is the pure layout, tested with
+`npm test` on a fixture `backend/tests/test_crossings.py` keeps equal to the
+engine. All token counts are the engine's illustrative ones; none is a
+vendor's figure.
+
 ## Invariants (backend/tests)
 
 Engine (`test_engine.py`):

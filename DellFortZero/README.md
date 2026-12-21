@@ -184,3 +184,32 @@ the other twins.
 ## Photos
 
 None. The subject is software or a service, and Wikimedia Commons, searched by product name on 2026-11-27, holds no openly licensed image of it. A photograph of some other hardware would not show the product, so the tour keeps the schematic (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## The lease and the evidence on the map (DCI-341)
+
+The access trace's two counters that carry the lesson are drawn on the pillar
+map. Nothing in the backend changed; `frontend/src/leaseGlyphs.ts` is a pure
+helper and `PillarView` draws the overlays only when it is given the access
+trace (the anatomy page, the tour and the engine-down scenario draw as
+before, pinned by a snapshot recorded from the earlier component).
+
+- **Confidence strip** beside the policy engine, filled to `trustScore`, with
+  a notch where it rose and the pillars that joined since the last rise
+  listed inside the engine: 45 (identity, device), 72 (network, visibility),
+  88 (all seven). It is grey with a dashed outline while `resourcesReachable`
+  is 0, so the `context` step reads "72% confident · nothing reachable". A
+  dashed mark shows the confidence the grant was ruled at while a lease runs.
+  The notches clear when the lease runs out.
+- **Lease bar** in each pillar the grant step lights (identity, device,
+  workload, data): the remaining `trustTtlSeconds` over the lifetime at the
+  grant, with one tick per verification since the grant on the spent part.
+  300 s and no ticks at `grant`, 120 s and 25 ticks at `monitor` (one every
+  7.2 s over 180 s, the trace's own arithmetic), gone at `expire`. It is one
+  grant, drawn where its evidence came from, and its label says so.
+- **Breach badge** inside the network pillar at `breach` and `contained`:
+  "inside, 0 reachable", the count read from the trace. No line leaves it.
+
+No overlay is a boundary: `leaseGlyphs.test.ts` measures every box at every
+step against the 40% cap `test_nothing_is_drawn_as_a_perimeter` sets for
+regions, and checks each is inside one block or in the gap beside the engine.
+The timings stay illustrative.

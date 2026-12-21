@@ -82,6 +82,79 @@ export interface NamespaceState {
   // Per-node fill, keyed by node region id (node_used_tb / node_capacity_tb).
   nodeUsedTb?: Record<string, number>;
   nodeCapacityTb?: Record<string, number>;
+  // DCI-394: set only by the reprotect scenario's trace.
+  protection?: string;
+  layoutData?: number;
+  layoutFec?: number;
+  usableTb?: number;
+  fileTb?: number;
+  onDiskTb?: number;
+  reprotected?: boolean;
+}
+
+export interface Scenario {
+  id: string;
+  title: string;
+  kind: "happy" | "what-if";
+  summary: string;
+  hero: string;
+  sources: { label: string; url: string }[];
+}
+
+export interface OverheadLedgerRow {
+  step: number;
+  nodes: number;
+  rawTb: number;
+  layoutData: number | null;
+  layoutFec: number | null;
+  usableTb: number;
+  fileTb: number;
+  onDiskTb: number;
+  usedPercent: number;
+  protectionTb: number;
+  staleFileTb: number;
+  holdsAsLaidOutTb: number;
+  reprotected: boolean;
+}
+
+export interface OverheadResponse {
+  protection: string;
+  intro: string;
+  guideNote: string;
+  restripeNote: string;
+  hoursNote: string;
+  table: {
+    nodes: number;
+    dataUnits: number;
+    fecUnits: number;
+    dellOverhead: string;
+    usableSharePct: number;
+  }[];
+  ledgers: Record<string, OverheadLedgerRow[]>;
+  expansion: {
+    oldNodes: number;
+    newNodes: number;
+    oldLayout: string;
+    newLayout: string;
+    rawBeforeTb: number;
+    rawAfterTb: number;
+    usableBeforeTb: number;
+    usableAfterTb: number;
+    usableIfLayoutStayedTb: number;
+    fileTb: number;
+    keptOnDiskTb: number;
+    keptPercent: number;
+    reprotectedOnDiskTb: number;
+    reprotectedPercent: number;
+    freedTb: number;
+    movedTb: number;
+    rewrittenTb: number;
+    writeRatio: number;
+    movedHours: number;
+    rewrittenHours: number;
+    assumedGbPerS: number;
+  };
+  sources: { label: string; url: string }[];
 }
 
 export interface NamespaceResponse {

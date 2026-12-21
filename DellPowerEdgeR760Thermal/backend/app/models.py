@@ -127,6 +127,33 @@ RecirculationMode = Literal["fixed", "aisle"]
 AISLE_DEFAULTS = {"row_servers": 20, "supply_ratio": 1.0, "leak_area_m2": 0.03}
 
 
+# DCI-283. What the room's cooling plant leaves running on the UPS when it
+# stops: nothing, the cooling units' fans, or the fans and the chilled-water
+# pumps. The chiller itself is never on the UPS.
+OnUps = Literal["none", "fans", "fans-and-pumps"]
+# What stands behind the room's surfaces: a conducting slab of concrete or
+# plasterboard, a sink that never warms (optimistic), or nothing.
+EnvelopeKind = Literal["concrete", "gypsum", "fixed", "none"]
+
+
+class RoomSettings(CamelModel):
+    """The room the row stands in, and one loss of cooling (DCI-283). Read
+    by ``POST /api/ridethrough`` only: the engine ignores it, so a scenario
+    that carries one simulates exactly as it does without. Every default is
+    an estimate (``room_constants.ROOM_CONSTANTS``)."""
+
+    volume_m3: float = Field(72.0, ge=20, le=5000)
+    envelope_m2: float = Field(108.0, ge=0, le=10000)
+    envelope: EnvelopeKind = "concrete"
+    coil_water_l: float = Field(50.0, ge=5, le=1000)
+    loop_water_m3: float = Field(0.5, ge=0, le=20)
+    on_ups: OnUps = "none"
+    # The cooling stops this many seconds into the run and comes back
+    # ``restart_after_s`` later (None: it does not come back).
+    stop_at_s: int = Field(120, ge=30, le=7000)
+    restart_after_s: int | None = Field(600, ge=30, le=7200)
+
+
 class Environment(CamelModel):
     inlet_c: float = Field(22, ge=15, le=45)
     altitude_m: int = Field(0, ge=0, le=3000)
@@ -143,6 +170,9 @@ class Environment(CamelModel):
     supply_ratio: float = Field(1.0, ge=0.2, le=1.3)
     # One equivalent orifice for every gap in the containment, m².
     leak_area_m2: float = Field(0.03, ge=0.0, le=0.5)
+    # The room and one loss of cooling (DCI-283). None: no room, and the
+    # key is left off the wire.
+    room: RoomSettings | None = None
 
     @model_serializer(mode="wrap")
     def _omit_default_aisle(self, handler):
@@ -159,6 +189,9 @@ class Environment(CamelModel):
                         "leak_area_m2", "recirculationMode", "rowServers",
                         "supplyRatio", "leakAreaM2"):
                 data.pop(key, None)
+        # DCI-283: an environment with no room serializes as it did before.
+        if self.room is None:
+            data.pop("room", None)
         return data
 
 
@@ -527,4 +560,107 @@ class FanLoopResponse(CamelModel):
     scenario: Scenario
     runs: list[FanLoopRun]
     prediction: FanLoopPrediction
+    note: str
+
+
+# --- The room when the cooling stops (DCI-283) ------------------------------
+
+class RoomNumbers(CamelModel):
+    """The room as the model sees it, from the settings and the estimates."""
+
+    racks: int
+    air_kj_per_k: float
+    metal_kj_per_k: float
+    metal_w_per_k: float
+    coil_kj_per_k: float
+    loop_kj_per_k: float
+    coil_w_per_k: float
+    pump_w_per_k: float
+    envelope_w_per_k: float       # film × area: what a surface that never warmed would take
+    coil_water_c: float           # before the event
+    loop_water_c: float           # before the event
+
+
+class RoomLine(CamelModel):
+    id: str
+    label: str
+    temp_c: float
+
+
+class RoomCrossing(CamelModel):
+    line: str
+    # Seconds after the cooling stopped; None: not reached.
+    after_s: float | None
+
+
+class RoomServerResponse(CamelModel):
+    """What the engine's server did when its inlet followed the room's air."""
+
+    throttle_after_s: int | None
+    shutdown_after_s: int | None
+    shutdown_reason: str
+    peak_fan_rpm_pct: float
+    peak_row_heat_w: float
+
+
+class RideThroughVariant(CamelModel):
+    on_ups: OnUps
+    # One value per second of the run.
+    air_c: list[float]
+    metal_c: list[float]
+    coil_water_c: list[float]
+    loop_water_c: list[float]
+    row_heat_w: list[float]
+    # Seconds until the air reaches the next line at its present rate of
+    # rise; None while it is not rising or is over every line.
+    ride_through_s: list[float | None]
+    peak_air_c: float
+    peak_after_s: int
+    # In this run, with its restart and the servers' own response.
+    crossings: list[RoomCrossing]
+    # With no restart and the row's heat held at its pre-event value.
+    unbroken: list[RoomCrossing]
+    server: RoomServerResponse
+    # Largest change in the air between the last two passes of the room
+    # and the engine, K: how well the two agree.
+    coupling_residual_k: float
+
+
+class RoomSensitivity(CamelModel):
+    """Time to the 35 °C line, unbroken, with one estimate moved."""
+
+    id: str
+    label: str
+    low: str
+    high: str
+    low_s: float | None
+    high_s: float | None
+
+
+class RideThroughResponse(CamelModel):
+    scenario: Scenario
+    settings: RoomSettings
+    row_servers: int
+    server_heat_w: float
+    row_heat_w: float
+    supply_c: float
+    stop_at_s: int
+    restart_at_s: int | None
+    room: RoomNumbers
+    lines: list[RoomLine]
+    variants: list[RideThroughVariant]
+    # The selected variant's time to 35 °C: base, and the shortest and
+    # longest any one moved estimate gives.
+    base_s: float | None
+    shortest_s: float | None
+    longest_s: float | None
+    sensitivity: list[RoomSensitivity]
+    # Smallest loop that keeps the air under the recommended line through
+    # this restart with fans and pumps on the UPS; None with no restart or
+    # if no loop up to 20 m³ does it.
+    min_loop_m3: float | None
+    # The selected variant as a scenario the simulator can play: the room's
+    # air as timed set-inlet events.
+    coupled_scenario: Scenario
+    constants: dict[str, Constant]
     note: str

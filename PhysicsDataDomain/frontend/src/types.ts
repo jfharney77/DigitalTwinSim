@@ -201,3 +201,74 @@ export interface Explain {
   inputs: string[];
   explanation: string;
 }
+
+// --- The cleaner's schedule and Retention Lock (DCI-294) --------------------
+// Served by GET /api/cleaning and POST /api/cleaning/simulate; /api/simulate
+// knows none of it.
+
+export interface CleanPolicy {
+  cleanEveryDays: number;
+  cleanWeekday: number;
+  lockDays: number;
+  deleteRetry: "never" | "daily";
+  retryFromDay: number | null;
+}
+
+export interface CleanScenario extends Scenario {
+  cleaning?: CleanPolicy;
+}
+
+export interface CleanDay {
+  day: number;
+  liveTb: number;
+  reclaimableTb: number;
+  heldByLockTb: number;
+  orphanedByLockTb: number;
+  reclaimedTb: number;
+  cleanRan: boolean;
+  nextCleanInDays: number;
+  catalogGenerations: number;
+  applianceGenerations: number;
+  deletesRefused: number;
+  heldGenerations: number;
+  orphanedGenerations: number;
+  spaceAlert: boolean;
+  dailyCleanTb: number;
+}
+
+export interface CleanSummary {
+  steadyTb: number;
+  expiredPerDayTb: number;
+  peakPhysicalTb: number;
+  peakDay: number;
+  spaceAlertPct: number;
+  spaceAlertDay: number;
+  finalOrphanedGenerations: number;
+  finalHeldGenerations: number;
+  closedFormSawtoothPeakTb: number;
+  closedFormLockOverhangTb: number;
+  closedFormDaysToAlert: number | null;
+  closedFormAlertDay: number | null;
+}
+
+export interface CleanResponse extends SimResponse {
+  ledger: CleanDay[];
+  cleaning: CleanSummary;
+}
+
+export interface CleanGuided {
+  id: string;
+  title: string;
+  narration: string[];
+  question: string;
+  scenario: CleanScenario & { cleaning: CleanPolicy };
+}
+
+export interface CleaningGuide {
+  scenarios: CleanGuided[];
+  defaultPolicy: CleanPolicy;
+  weeklyPolicy: CleanPolicy;
+  spaceAlertPct: number;
+  sources: { label: string; url: string; howRead: string }[];
+  assumptions: string[];
+}

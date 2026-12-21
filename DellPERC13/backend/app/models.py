@@ -252,3 +252,137 @@ class UseCase(CamelModel):
     narrative: list[str]
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- The energy pack's life (app/pack.py, DCI-363) -------------------------
+
+
+class PackCell(CamelModel):
+    """One calibration of the pack model. Every number is an estimate or a
+    reading of a cell maker's datasheet, never Dell's; ``basis`` says which,
+    keyed by the field's wire name."""
+
+    id: str
+    label: str
+    c0_f: float = camel("c0F")
+    esr0_mohm: float = camel("esr0Mohm")
+    v_rated: float = camel("vRated")
+    cells_in_series: int = camel("cellsInSeries")
+    v_min_stack: float = camel("vMinStack")
+    efficiency: float
+    save_watts: float = camel("saveWatts")
+    ref_temp_c: float = camel("refTempC")
+    tau_eol_h: float = camel("tauEolH")
+    temp_doubling_c: float = camel("tempDoublingC")
+    volt_doubling_v: float = camel("voltDoublingV")
+    fade_at_eol: float = camel("fadeAtEol")
+    esr_growth_at_eol: float = camel("esrGrowthAtEol")
+    basis: dict[str, str]
+
+
+class PackAge(CamelModel):
+    """The pack at one learn cycle."""
+
+    years: float
+    fade_fraction: float = camel("fadeFraction")
+    capacitance_f: float = camel("capacitanceF")
+    esr_mohm: float = camel("esrMohm")
+    charge_v_per_cell: float = camel("chargeVPerCell")
+    usable_j: float = camel("usableJ")
+    arm_j: float = camel("armJ")
+    write_back: bool = camel("writeBack")
+
+
+class PackLifeRow(CamelModel):
+    """Years of write-back under one policy at one pack temperature."""
+
+    policy: str
+    policy_label: str = camel("policyLabel")
+    pack_c: float = camel("packC")
+    guard: float
+    years_of_write_back: float = camel("yearsOfWriteBack")
+    final_charge_v: float = camel("finalChargeV")
+    # True when write-back was still on at the end of the horizon, so the
+    # figure is a floor and the UI prints it with a plus sign.
+    beyond_horizon: bool = camel("beyondHorizon")
+
+
+class PackUsableRow(CamelModel):
+    charge_v_per_cell: float = camel("chargeVPerCell")
+    usable_j: float = camel("usableJ")
+    # The same pack with no internal resistance (the spec's Lemma 1).
+    ideal_j: float = camel("idealJ")
+    write_back: bool = camel("writeBack")
+
+
+class PackBestFixed(CamelModel):
+    pack_c: float = camel("packC")
+    guard: float
+    charge_v_per_cell: float = camel("chargeVPerCell")
+    years: float
+
+
+class PackGuardRow(CamelModel):
+    guard: float
+    least_charge_new_v: float = camel("leastChargeNewV")
+    years_of_write_back: float = camel("yearsOfWriteBack")
+    beats_best_fixed: bool = camel("beatsBestFixed")
+
+
+class PackTwinCheck(CamelModel):
+    """The trace's two flat pack figures beside what the model gives."""
+
+    trace_new_j: float = camel("traceNewJ")
+    model_new_j: float = camel("modelNewJ")
+    trace_aged_fraction: float = camel("traceAgedFraction")
+    model_eol_fraction: float = camel("modelEolFraction")
+    trace_aged_j: float = camel("traceAgedJ")
+    pack_c: float = camel("packC")
+    # When a pack held at full charge is down to the trace's aged figure.
+    years_to_trace_aged: float = camel("yearsToTraceAged")
+
+
+class PackForecast(CamelModel):
+    """A replacement date projected from the first learn cycles."""
+
+    id: str
+    label: str
+    pack_c: float = camel("packC")
+    measured_years: float = camel("measuredYears")
+    # What the model's own constants predict with no measurement.
+    nameplate_years: float = camel("nameplateYears")
+    # What a fit to the measured capacitance and resistance predicts.
+    fitted_years: float = camel("fittedYears")
+    # What the simulated pack actually did.
+    actual_years: float = camel("actualYears")
+
+
+class PackCalibration(CamelModel):
+    cell: PackCell
+    rows: list[PackLifeRow]
+    note: str
+
+
+class PackLifeResponse(CamelModel):
+    title: str
+    intro: str
+    basis: str
+    arm_j: float = camel("armJ")
+    guard: float
+    learn_days: int = camel("learnDays")
+    horizon_years: float = camel("horizonYears")
+    # Where learnDays, guard and horizonYears come from, keyed by wire name.
+    policy_basis: dict[str, str] = camel("policyBasis")
+    cell: PackCell
+    usable_new: list[PackUsableRow] = camel("usableNew")
+    least_charge_new_v: float = camel("leastChargeNewV")
+    rows: list[PackLifeRow]
+    best_fixed: PackBestFixed = camel("bestFixed")
+    best_fixed_same_guard: PackBestFixed = camel("bestFixedSameGuard")
+    guard_rows: list[PackGuardRow] = camel("guardRows")
+    break_even_guard: float = camel("breakEvenGuard")
+    trajectory: list[PackAge]
+    twin_check: PackTwinCheck = camel("twinCheck")
+    forecasts: list[PackForecast]
+    alternative: PackCalibration
+    notes: list[str]

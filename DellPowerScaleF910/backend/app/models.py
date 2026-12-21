@@ -22,7 +22,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from twinkit.models import CamelModel
+from twinkit.models import CamelModel, camel
 from twinkit.viz import Viz
 
 RegionKind = Literal[
@@ -262,3 +262,193 @@ class UseCase(CamelModel):
     # a use case that does not compare pool sizes.
     node_table: list[NodeCountRow] = Field(default_factory=list)
     node_table_note: str = ""
+
+
+# --- the heal line (DCI-319): served by /api/heal, never on the trace ---------
+
+
+class HealTableRow(CamelModel):
+    """One pool size: how full it may be and still re-protect a lost node."""
+
+    nodes: int
+    # Share of usable space the pool may hold and still heal, (N-2)/(N-1).
+    heal_share_percent: float
+    # The same row if the stripe stops widening at 16+2 (the twin's
+    # ``MAX_WIDENING_NODES`` assumption); differs only past nine nodes.
+    capped_share_percent: float
+    # Nodes left after the loss, and whether that is under Dell's pool minimum.
+    survivors: int
+    survivors_below_pool_minimum: bool
+
+
+class PoolHeal(CamelModel):
+    """One node pool on one step, asked: can it lose a node and heal?"""
+
+    pool_id: str
+    model: str
+    nodes: int
+    provisioned: bool
+    raw_tb: float
+    usable_tb: float
+    used_tb: int
+    # Raw space on the survivors, and the usable space they give at the
+    # twin's bound: the heal line. 0 while unprovisioned.
+    raw_after_tb: float
+    heal_line_tb: float
+    heal_line_percent: float
+    # heal line minus file data; negative means the pool cannot re-protect.
+    heal_margin_tb: float
+    # None while the pool is not provisioned (it holds no data to heal).
+    can_heal: bool | None
+    survivors: int
+    survivors_below_pool_minimum: bool
+    # Dell's default Virtual Hot Spare reserve, one virtual drive, in raw TB,
+    # and the file data past which it denies new writes (twin's arithmetic).
+    vhs_reserve_tb: float
+    writes_denied_above_tb: float
+    # Dell's "15 to 20% free" for clusters of three to seven nodes, as TB of
+    # file data on this pool; null outside that range or while unprovisioned.
+    dell_free_band_low_tb: float | None = None
+    dell_free_band_high_tb: float | None = None
+
+
+class HealStep(CamelModel):
+    step: int
+    phase: ExpandPhase
+    pools: list[PoolHeal]
+    # The provisioned pool with the least margin, and that margin.
+    worst_pool_id: str
+    worst_margin_tb: float
+    all_can_heal: bool
+    reading: str
+
+
+class HealSource(CamelModel):
+    """A sentence from a Dell page and what the twin takes from it."""
+
+    label: str
+    url: str
+    quote: str
+    settles: str
+
+
+class HealResponse(CamelModel):
+    scenario_id: str
+    title: str
+    protection: str
+    explanation: str
+    # Every figure not quoted from Dell is the twin's derivation.
+    derivation: str
+    table: list[HealTableRow]
+    steps: list[HealStep]
+    sources: list[HealSource]
+
+
+# --- the move planner (DCI-243): served by /api/move-plan ---------------------
+
+Provenance = Literal["sourced", "twin's", "assumption"]
+
+
+class MoveConstant(CamelModel):
+    id: str
+    label: str
+    value: float
+    unit: str
+    provenance: Provenance
+    note: str
+
+
+class MoveLevel(CamelModel):
+    """A Job Engine impact policy as a share of the bottleneck."""
+
+    id: str
+    phi: float
+    rate_gbps: float
+    tb_per_hour: float
+    hours_for_move: float
+    provenance: Provenance
+    note: str
+
+
+class LoadBand(CamelModel):
+    """One client-load band of the assumed day, and what fits beside it."""
+
+    id: str
+    label: str
+    hours: str
+    client_load: float
+    phi_max: float
+    best_level: str
+    p99_ms: float = camel("p99Ms")
+    # 99th percentile with HIGH running, for the comparison the panel draws.
+    p99_high_ms: float | None = camel("p99HighMs", default=None)
+
+
+class MoveHour(CamelModel):
+    # Hours since the plan's start, and the clock hour 0-23.
+    index: int
+    hour: int
+    client_load: float
+    level: str
+    phi: float
+    tb_this_hour: float
+    tb_so_far: float
+    # Clients' 99th-percentile read latency while the job runs in this hour.
+    p99_ms: float | None = camel("p99Ms", default=None)
+    over_target: bool = False
+    # Why nothing moved: "", "clients", "rebuild", "window" or "done".
+    idle_reason: str = ""
+
+
+class MovePlan(CamelModel):
+    id: str
+    title: str
+    rule: str
+    hours: list[MoveHour]
+    finished: bool
+    total_h: float | None
+    finishes_at: str | None
+    # Calendar days after the start day on which it finishes.
+    finish_day: int | None
+    nights: int | None
+    breaks_target: bool
+    # True if some hour ran clients plus job at or past the whole bottleneck:
+    # the queue has no steady state and the worst p99 is not a number.
+    saturated: bool = False
+    worst_p99_ms: float | None = camel("worstP99Ms", default=None)
+    paused_hours: int
+    moved_tb: float
+
+
+class TailBracket(CamelModel):
+    """The same question with a burstier read: an M/G/1 queue whose service
+    time is a two-phase hyperexponential of squared coefficient of variation
+    ``cv2`` (1 is the M/M/1 the planner uses). Exact for that distribution."""
+
+    cv2: float = camel("cv2")
+    # 99th percentile with nothing else on the server, ms.
+    idle_p99_ms: float = camel("idleP99Ms")
+    # False when the idle server already misses the target.
+    attainable: bool
+    load_limit: float
+    night_phi_max: float
+    night_level: str
+    nights_for_move: int | None
+
+
+class MovePlanResponse(CamelModel):
+    start_hour: int
+    target_p99_ms: float = camel("targetP99Ms")
+    move_tb: int
+    r_max_gbps: float
+    bound_by: str
+    write_amplification: float
+    constants: list[MoveConstant]
+    levels: list[MoveLevel]
+    profile: list[float]
+    bands: list[LoadBand]
+    plans: list[MovePlan]
+    brackets: list[TailBracket]
+    reading: str
+    caveat: str
+    sources: list[HealSource]

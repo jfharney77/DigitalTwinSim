@@ -1,0 +1,151 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "budget",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".paper-sum svg",
+        ".fit-bars",
+        ".menu-table",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".tw-hero-counter",
+        "[data-flow-legend]",
+        ".flowpath-layer"
+      ],
+      "text": [
+        "Telemetry",
+        "Under the desk, switched off",
+        "Why this pair",
+        "90 W over",
+        "510 W spare",
+        "Every graphics option Dell lists, and the smallest supply that holds it",
+        "Dual RTX PRO 6000 Blackwell (600W), not listed",
+        "Two 600 W cards beside each processor",
+        "this twin's estimate"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=second-600",
+      "name": "phase-second-600",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".paper-sum .paper-over",
+        ".paper-sum .paper-verdict"
+      ],
+      "text": [
+        "A second 600 W card: 1,590 W against the 1,500 W supply",
+        "On paper: Xeon 658X + two RTX PRO 6000 (600 W each)",
+        "1,590 W",
+        "90 W over",
+        "1,500 W supply",
+        "Dell's graphics list has no such option.",
+        "leaves 50 W of the supply"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=dual-max-q",
+      "name": "phase-dual-max-q",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".paper-sum svg"
+      ],
+      "text": [
+        "Two 300 W Max-Q cards: 990 W, and Dell lists the pair",
+        "Dell lists this build.",
+        "510 W spare"
+      ]
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The same render on the pair: 990 W again",
+        "2 × 300 W"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro Precision 9 T2 · Xeon tower workstation",
+        "Sources",
+        "read 2026-12-18"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Power supply",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The supply picks the pair",
+        "A Xeon tower, drawn by where its power goes"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-supply-picks-the-pair",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "A second 600 W card: 1,590 W against the 1,500 W supply",
+        "The supply picks the pair"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

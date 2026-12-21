@@ -298,3 +298,191 @@ class EnergyResponse(CamelModel):
     title: str
     intro: str
     notes: str
+
+
+# --- Spikes and the trip curve (DCI-273). Additive; the trace does not use it. --
+
+
+class SpikeEstimate(CamelModel):
+    """One input the spike arithmetic rests on, and where it came from."""
+
+    name: str
+    value: float
+    unit: str
+    estimated: bool
+    source: str
+
+
+class EnvelopeRow(CamelModel):
+    """One row of Intel's power-excursion table (ATX 3 guide, Table 3-3)."""
+
+    duration_ms: float
+    small_percent: float  # supplies of 450 W or less, or without a 12V-2x6
+    large_percent: float  # supplies over 450 W with a 12V-2x6
+    duty_percent: float
+
+
+class SpikeColumn(CamelModel):
+    """One build at one spike length."""
+
+    duration_ms: float
+    #: Largest card multiple one spike of this length may reach before the
+    #: modelled protection trips. None: no height trips in this time.
+    protection_multiple: float | None
+    #: Largest card multiple inside Intel's envelope, for the column of the
+    #: table the supply's rating selects, and the percent of rating it is.
+    envelope_percent: float
+    envelope_multiple: float
+    #: The other column of Intel's table, where the rating admits both
+    #: readings (over 450 W, if the supply had no 12V-2x6 connector).
+    envelope_other_percent: float | None = None
+    envelope_other_multiple: float | None = None
+    #: What PCI Express CEM 5.1 lets a card average over this interval, as a
+    #: multiple of its sustained power.
+    card_allowance: float
+    #: Which of the two supply references is the lower at this length.
+    binding: Literal["protection", "envelope"]
+    #: True when a card using its whole allowance would trip the modelled
+    #: protection, and when it would leave Intel's envelope.
+    allowance_trips_protection: bool
+    allowance_outside_envelope: bool
+
+
+class SpikeCurvePoint(CamelModel):
+    duration_ms: float
+    protection_multiple: float | None
+    envelope_multiple: float
+    card_allowance: float
+
+
+class CriticalDuration(CamelModel):
+    multiple: float
+    #: How long a spike of this height lasts before the trip. None: never.
+    duration_ms: float | None
+
+
+class TrainPeak(CamelModel):
+    """A card that spikes again and again while its average stays at board
+    power: what the protection sees on the first spike and once settled."""
+
+    multiple: float
+    spike_ms: float
+    period_ms: float
+    low_multiple: float
+    first_peak_watts: float
+    settled_peak_watts: float
+    settled_percent_of_rating: float
+    trips: bool
+
+
+class SpikeBuild(CamelModel):
+    psu_id: str
+    psu_name: str
+    psu_rating_watts: int
+    cpu_id: str
+    cpu_name: str
+    cpu_peak_watts: int
+    gpu_id: str
+    gpu_name: str
+    gpu_peak_watts: int
+    rest_watts: int
+    base_watts: int
+    load_percent: float
+    #: Trip point less the steady load: the surplus the protection tolerates
+    #: for ever.
+    margin_watts: float
+    steady_multiple: float
+    envelope_column: Literal["small", "large"]
+    #: Which column of the card table applies: total card power for cards
+    #: over 75 W, the slot's 12 V rail for the rest.
+    card_column: Literal["total", "slot"]
+    fitted: bool
+    columns: list[SpikeColumn]
+    curve: list[SpikeCurvePoint]
+    critical: list[CriticalDuration]
+    trains: list[TrainPeak]
+    #: The lowest trip point that would ride through Intel's test with the
+    #: same filter, for this supply's column of the table, and the trip curve
+    #: at the four lengths under that looser protection.
+    passing_threshold: float
+    passing_multiples: list[float | None]
+    passing_allowance_trips: bool
+    finding: str
+
+
+class SweepCell(CamelModel):
+    psu_id: str
+    cpu_id: str
+    gpu_id: str
+    multiples: list[float | None]
+
+
+class SweepRow(CamelModel):
+    """The table again under one other guess at the protection."""
+
+    threshold: float
+    tau_ms: float
+    is_default: bool
+    #: Would a supply with this protection ride through Intel's test cycle,
+    #: for each column of the table?
+    passes_small_test: bool
+    passes_large_test: bool
+    cells: list[SweepCell]
+
+
+class ExcursionTestPeak(CamelModel):
+    """What the modelled protection sees during one row of Intel's test."""
+
+    duration_ms: float
+    duty_percent: float
+    small_peak: float  # multiples of rating
+    large_peak: float
+    small_trips: bool
+    large_trips: bool
+
+
+class MinimumThreshold(CamelModel):
+    tau_ms: float
+    small: float
+    large: float
+
+
+class SurgeExample(CamelModel):
+    psu_rating_watts: int
+    multiple: float
+    duration_ms: float
+    base_watts: int
+    spike_watts: float
+    filtered_peak_watts: float
+    threshold_watts: float
+    trips: bool
+    text: str
+
+
+class DroopRow(CamelModel):
+    capacitance_microfarads: float
+    volts: float
+    within_regulation: bool
+    estimated: bool
+
+
+class SpikesResponse(CamelModel):
+    title: str
+    intro: str
+    threshold: float
+    tau_ms: float
+    durations_ms: list[float]
+    builds: list[SpikeBuild]
+    envelope: list[EnvelopeRow]
+    envelope_source: str
+    card_source: str
+    sweep: list[SweepRow]
+    test_peaks: list[ExcursionTestPeak]
+    minimum_thresholds: list[MinimumThreshold]
+    surge: SurgeExample
+    droop_surplus_watts: float
+    droop_duration_ms: float
+    droop_limit_volts: float
+    droop: list[DroopRow]
+    estimates: list[SpikeEstimate]
+    notes: str

@@ -168,3 +168,53 @@ trace:
 Dell figure. The layout is `frontend/src/chassisGlyphs.ts`, tested with
 `npm test` against `frontend/test/fixtures/join.json`, which
 `backend/tests/test_frontend_fixture.py` keeps equal to the engine.
+
+## How fast the copy may run (DCI-314, estimate)
+
+`GET /api/pace` (`backend/app/pace.py`, pure) connects three things the trace
+sets by hand: the 85 % service floor, the copy's speed and the copy's
+duration. The panel under the trace draws it with a copy-priority slider.
+`/api/join` does not read it, and the trace is byte-identical.
+
+The model treats the prior array as one shared server of capacity μ. Hosts
+keep Q I/Os outstanding and the copy runs at c MB/s, each MB/s costing k
+IOPS-equivalents. Then served IOPS is `X = Q(μ − kc)/(1 + Q)`, so
+`X/X0 = 1 − u` with `u = kc/μ`: the queue depth cancels. A floor on service is
+therefore a cap on the copy's share of the array (85 % → 15 %), the share
+sets the rate (`c = uμ/k`) and the rate sets the hours.
+
+| Copy share | Hosts on the prior array | Copy rate | 240 TB (reduced 5:1) | 1,200 TB (unreduced) |
+|---|---|---|---|---|
+| 2 % | 245K IOPS | 250 MB/s | 266.7 h | 1,333.3 h |
+| 8 % | 230K IOPS | 1,000 MB/s | 66.7 h | 333.3 h |
+| 15 % (cap) | 212.5K IOPS | 1,875 MB/s | 35.6 h | 177.8 h |
+
+**What this means for the trace's "hours".** The trace's clock gives the copy
+20,880 s (5.8 hours). Moving 240 TB in that window needs 11,494 MB/s, which is
+92 % of the array under these estimates, against a cap of 15 %. So the window
+and the floor cannot both hold: at the cap the copy takes about 35.6 hours
+(about a day and a half), six times the trace's window, and a week if the data
+crosses unreduced. The trace's clock was always labelled illustrative and is
+unchanged; read its "hours" as "the longest stage", not as a duration to plan
+on. The trace also charges the copy nothing (its served IOPS never fall below
+250K and rise to 300K as volumes land on the Elite); the pace model is the
+prior array alone at the start of the copy.
+
+Sourced, read 2026-12-19:
+
+- Dell's Elite launch blog: the data reduction guarantee rises "from 5:1 to
+  6:1". The 5:1 is used for the moved data. The catalog item assumed 4:1
+  (300 TB, 44 h at the cap, 115 % for the window); `tests/test_pace.py` pins
+  that table beside the 5:1 one.
+- Dell's clustering and high availability paper (H18157.12, PowerStoreOS 5.0,
+  on the Info Hub): a migration uses asynchronous replication technology, and
+  sessions can be paused, resumed or deleted. It names no rate or priority
+  setting and does not say whether the copy sends reduced data, so the slider
+  is the model's and both cases are shown.
+
+Estimates: μ = 400,000 IOPS-equivalents (no Dell performance figure for a
+named prior model was read), k = 32 IOPS-equivalents per MB/s, the 1,200 TB
+estate (the trace's own figure), that the estate reduces at the guaranteed
+5:1, and the floor itself. They move the hours by large factors; the result
+to keep is the structure. A real array may hold a copy back by host latency
+and not by a fixed share; the model treats the two as one.

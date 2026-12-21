@@ -192,3 +192,154 @@ export interface UseCase {
   nodeTable: NodeCountRow[];
   nodeTableNote: string;
 }
+
+// --- the heal line (/api/heal) -------------------------------------------
+
+export interface HealTableRow {
+  nodes: number;
+  healSharePercent: number;
+  cappedSharePercent: number;
+  survivors: number;
+  survivorsBelowPoolMinimum: boolean;
+}
+
+export interface PoolHeal {
+  poolId: string;
+  model: string;
+  nodes: number;
+  provisioned: boolean;
+  rawTb: number;
+  usableTb: number;
+  usedTb: number;
+  rawAfterTb: number;
+  healLineTb: number;
+  healLinePercent: number;
+  healMarginTb: number;
+  canHeal: boolean | null;
+  survivors: number;
+  survivorsBelowPoolMinimum: boolean;
+  vhsReserveTb: number;
+  writesDeniedAboveTb: number;
+  dellFreeBandLowTb: number | null;
+  dellFreeBandHighTb: number | null;
+}
+
+export interface HealStep {
+  step: number;
+  phase: ExpandPhase;
+  pools: PoolHeal[];
+  worstPoolId: string;
+  worstMarginTb: number;
+  allCanHeal: boolean;
+  reading: string;
+}
+
+export interface HealSource {
+  label: string;
+  url: string;
+  quote: string;
+  settles: string;
+}
+
+export interface HealResponse {
+  scenarioId: string;
+  title: string;
+  protection: string;
+  explanation: string;
+  derivation: string;
+  table: HealTableRow[];
+  steps: HealStep[];
+  sources: HealSource[];
+}
+
+// --- the move planner (/api/move-plan) -----------------------------------
+
+export type Provenance = "sourced" | "twin's" | "assumption";
+
+export interface MoveConstant {
+  id: string;
+  label: string;
+  value: number;
+  unit: string;
+  provenance: Provenance;
+  note: string;
+}
+
+export interface MoveLevel {
+  id: string;
+  phi: number;
+  rateGbps: number;
+  tbPerHour: number;
+  hoursForMove: number;
+  provenance: Provenance;
+  note: string;
+}
+
+export interface LoadBand {
+  id: string;
+  label: string;
+  hours: string;
+  clientLoad: number;
+  phiMax: number;
+  bestLevel: string;
+  p99Ms: number;
+  p99HighMs: number | null;
+}
+
+export interface MoveHour {
+  index: number;
+  hour: number;
+  clientLoad: number;
+  level: string;
+  phi: number;
+  tbThisHour: number;
+  tbSoFar: number;
+  p99Ms: number | null;
+  overTarget: boolean;
+  idleReason: string;
+}
+
+export interface MovePlan {
+  id: string;
+  title: string;
+  rule: string;
+  hours: MoveHour[];
+  finished: boolean;
+  totalH: number | null;
+  finishesAt: string | null;
+  finishDay: number | null;
+  nights: number | null;
+  breaksTarget: boolean;
+  saturated: boolean;
+  worstP99Ms: number | null;
+  pausedHours: number;
+  movedTb: number;
+}
+
+export interface TailBracket {
+  cv2: number;
+  idleP99Ms: number;
+  attainable: boolean;
+  loadLimit: number;
+  nightPhiMax: number;
+  nightLevel: string;
+  nightsForMove: number | null;
+}
+
+export interface MovePlanResponse {
+  startHour: number;
+  targetP99Ms: number;
+  moveTb: number;
+  rMaxGbps: number;
+  boundBy: string;
+  writeAmplification: number;
+  constants: MoveConstant[];
+  levels: MoveLevel[];
+  profile: number[];
+  bands: LoadBand[];
+  plans: MovePlan[];
+  brackets: TailBracket[];
+  reading: string;
+  caveat: string;
+  sources: HealSource[];
+}

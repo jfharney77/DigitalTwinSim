@@ -159,6 +159,42 @@
         "watch": ".tour-caption",
         "times": 1
       }
+    },
+    {
+      "hash": "#cap",
+      "name": "cap",
+      "svg": true,
+      "visible": [
+        ".cap-overlay",
+        ".cap-readout"
+      ],
+      "text": [
+        "Power cap",
+        "service 0.4615",
+        "What the model assumes",
+        "estimate",
+        "1,000 W shared evenly, hot shard on socket 4",
+        "policy question"
+      ],
+      "play": {
+        "click": "button:text-is('By load')",
+        "watch": ".cap-readout",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#cap=700,by-load,hot-shard",
+      "name": "cap-by-load",
+      "svg": true,
+      "visible": [
+        ".cap-overlay"
+      ],
+      "text": [
+        "service 0.5 \u00b7 100% of uncapped",
+        "698 W of 700 W",
+        "22.2%",
+        "outside the range"
+      ]
     }
   ]
 }

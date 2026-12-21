@@ -708,3 +708,13 @@ label.field.cfg-row:has(select) .cfg-label { flex: none; }
 .spares-table th { font-weight: 600; }
 .spares-table th:first-child, .spares-table td:first-child { text-align: left; }
 .spares-table tr.spares-chosen td { font-weight: 700; }
+
+/* DCI-295: the curtailment table. */
+.curtail-met { font-weight: 600; margin-bottom: 6px; }
+.curtail-controls { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 6px; }
+.curtail-controls select { margin-left: 6px; }
+.curtail-table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.curtail-table th, .curtail-table td { padding: 3px 4px; text-align: left; vertical-align: top; }
+.curtail-table th { font-weight: 600; }
+.curtail-table tr.curtail-played td { font-weight: 700; }
+.curtail-ratio { font-weight: 400; }

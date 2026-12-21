@@ -1,0 +1,200 @@
+{
+ "the-restore-not-the-outage": {
+  "plan": "all-at-once",
+  "magneticAmps": 80.0,
+  "margin": 1.25,
+  "gapS": 1.0,
+  "bootTripMultiple": 1.291,
+  "outlets": [
+   {
+    "slot": 0,
+    "label": "Switch 1",
+    "phase": "A",
+    "role": "network",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 1,
+    "label": "Storage 1",
+    "phase": "A",
+    "role": "storage",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 2,
+    "label": "Web 1",
+    "phase": "A",
+    "role": "compute",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 3,
+    "label": "Web 2",
+    "phase": "A",
+    "role": "compute",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 4,
+    "label": "App 1",
+    "phase": "A",
+    "role": "compute",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 5,
+    "label": "DB 1",
+    "phase": "B",
+    "role": "compute",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 6,
+    "label": "DB 2",
+    "phase": "B",
+    "role": "compute",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 7,
+    "label": "App 2",
+    "phase": "B",
+    "role": "compute",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   }
+  ],
+  "breakers": [
+   {
+    "feed": "A",
+    "phase": "A",
+    "supplies": 5,
+    "perWindow": 2,
+    "worstGroup": 5,
+    "worstPeakA": 125.0,
+    "restoreS": 0.0,
+    "tripped": true
+   },
+   {
+    "feed": "A",
+    "phase": "B",
+    "supplies": 3,
+    "perWindow": 2,
+    "worstGroup": 3,
+    "worstPeakA": 75.0,
+    "restoreS": 0.0,
+    "tripped": false
+   }
+  ],
+  "restoreS": 0.0,
+  "restoredAtS": 240,
+  "trippedOnRestore": [
+   "A"
+  ]
+ },
+ "staggered-restore": {
+  "plan": "staggered",
+  "magneticAmps": 80.0,
+  "margin": 1.25,
+  "gapS": 1.0,
+  "bootTripMultiple": 1.291,
+  "outlets": [
+   {
+    "slot": 0,
+    "label": "Switch 1",
+    "phase": "A",
+    "role": "network",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 1,
+    "label": "Storage 1",
+    "phase": "A",
+    "role": "storage",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 5,
+    "label": "DB 1",
+    "phase": "B",
+    "role": "compute",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 6,
+    "label": "DB 2",
+    "phase": "B",
+    "role": "compute",
+    "delayS": 0.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 2,
+    "label": "Web 1",
+    "phase": "A",
+    "role": "compute",
+    "delayS": 1.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 3,
+    "label": "Web 2",
+    "phase": "A",
+    "role": "compute",
+    "delayS": 1.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 7,
+    "label": "App 2",
+    "phase": "B",
+    "role": "compute",
+    "delayS": 1.0,
+    "inrushPeakA": 25.0
+   },
+   {
+    "slot": 4,
+    "label": "App 1",
+    "phase": "A",
+    "role": "compute",
+    "delayS": 2.0,
+    "inrushPeakA": 25.0
+   }
+  ],
+  "breakers": [
+   {
+    "feed": "A",
+    "phase": "A",
+    "supplies": 5,
+    "perWindow": 2,
+    "worstGroup": 2,
+    "worstPeakA": 50.0,
+    "restoreS": 2.0,
+    "tripped": false
+   },
+   {
+    "feed": "A",
+    "phase": "B",
+    "supplies": 3,
+    "perWindow": 2,
+    "worstGroup": 2,
+    "worstPeakA": 50.0,
+    "restoreS": 1.0,
+    "tripped": false
+   }
+  ],
+  "restoreS": 2.0,
+  "restoredAtS": 240,
+  "trippedOnRestore": []
+ }
+}

@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node --test test/streamBands.test.mjs"
+    "test": "node --test test/streamBands.test.mjs test/cleanLedger.test.mjs"
   },
   "dependencies": {
     "@twinsim/twin-ui": "file:../../packages/twin-ui",

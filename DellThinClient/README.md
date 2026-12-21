@@ -226,6 +226,47 @@ as standing in air 10 K warmer. A 2 mm plastic face spreads heat about 6 mm and
 works at 8 % of a face at pad temperature. `python3 tools/passive_tables.py`
 regenerates the spreading and watts tables with a finite-difference fin.
 
+## Where the desktop can live
+
+`latency.py` splits the trace's 28 ms "key press to changed pixel" into work
+that costs the same at any distance and time in the fibre (DCI-289), and the
+panel under the session trace (`#reach`) draws it. The engine's work steps
+now read their 28.0 from this module; the trace is byte-identical.
+
+    rtt   = fixed + 2 x route factor x distance x 5 us/km
+    fixed = input 1 + render 3 + encode 5 + decode 3 + half a frame
+
+Half a frame at 60 frames a second is 8.33 ms, so fixed is 20.33 ms and the
+28 ms leaves 7.67 ms of fibre: about 767 km of cable, about 511 km on the map
+at a route factor of 1.5.
+
+| Budget | Frame rate | Fixed | Left for the network | Reach on the map |
+|---|---|---|---|---|
+| 28 ms (trace, no jitter allowance) | 60 | 20.33 ms | 7.67 ms | 511 km |
+| 50 ms (5 ms kept for jitter) | 60 | 20.33 ms | 24.67 ms | 1,644 km |
+| 100 ms (5 ms kept for jitter) | 60 | 20.33 ms | 74.67 ms | 4,978 km |
+| 28 ms | 30 | 28.67 ms | none | nowhere |
+| 50 ms | 30 | 28.67 ms | 16.33 ms | 1,089 km |
+| 100 ms | 30 | 28.67 ms | 66.33 ms | 4,422 km |
+
+Dropping the host to 30 frames a second costs 8.33 ms, the same as 556 km.
+
+- **Sourced (read 2026-12-19):** Citrix's target frame rate defaults to a
+  30 fps maximum; RDP is limited to 30 fps unless `DWMFRAMEINTERVAL` is set on
+  the session host; Microsoft asks for a network round trip under 150 ms to
+  the Azure region (the network alone: 10,000 km at this route factor);
+  Nielsen's 0.1 s is a usability heuristic. So the 28 ms assumes a host tuned
+  to 60 fps: at the vendors' default the fixed work alone is more than 28 ms.
+- **Estimates:** every part of the fixed work, the 5 ms jitter allowance, the
+  route factor, and the 50 ms typing budget. All move on sliders. 5 us/km
+  follows from a fibre index near 1.47.
+- **Not read:** Omnissa Blast's frame-rate default.
+- **Not built:** the spec's graded lab. This twin has no labs; the 1,200 km
+  question is answered in the panel instead.
+
+The spec's own table (530, 1,670, 5,000, 1,130, 4,470 km) rounds the half
+frame to 8 ms; `tests/test_latency.py` pins both tables.
+
 Cross-references: `DellProMaxPlus/` (the inverse: everything stays on the
 device), `DellNativeEdge/` (the same check-in-and-take-policy idea for edge
 servers), `DellFortZero/` (identity as one pillar of an access decision),

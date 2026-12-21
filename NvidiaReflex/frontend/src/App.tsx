@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { DEFAULT_SCENARIO, SCENARIO_IDS, fetchAnatomy, fetchClick, fetchScenarios, fetchTour } from "./api";
+import { DEFAULT_SCENARIO, SCENARIO_IDS, fetchAnatomy, fetchClick, fetchLedger, fetchScenarios, fetchTour } from "./api";
+import { DEFAULT_MONITOR, DEFAULT_MOUSE_RATE_HZ, MOUSE_RATES_HZ, scanoutCaption } from "./ledgerQuery";
+import { MonitorPanel } from "./components/MonitorPanel";
+import type { LedgerResponse } from "./types";
 import { AnatomyPage, KIND_LABEL, KIND_SWATCH } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -58,6 +61,12 @@ function hashParams(): Record<string, string> {
   return out;
 }
 
+// #monitor=<id> opens the click page with that monitor chosen.
+function monitorFromHash(): string {
+  const m = window.location.hash.match(/^#monitor=([a-z0-9-]+)$/i);
+  return m ? m[1] : DEFAULT_MONITOR;
+}
+
 function scenarioFromHash(): string {
   const s = hashParams().scenario;
   return s && SCENARIO_IDS.includes(s) ? s : DEFAULT_SCENARIO;
@@ -111,6 +120,10 @@ export function App() {
   const [modes, setModes] = useState<ModeRow[]>([]);
   const [jitter, setJitter] = useState<JitterStudy | null>(null);
   const [ceiling, setCeiling] = useState<CeilingStudy | null>(null);
+  // The monitor and mouse what-if: a second, small request beside the trace.
+  const [monitor, setMonitor] = useState<string>(monitorFromHash);
+  const [mouseRate, setMouseRate] = useState<number>(DEFAULT_MOUSE_RATE_HZ);
+  const [ledger, setLedger] = useState<LedgerResponse | null>(null);
   // The mode-table row on the clock strip; none means the trace's own.
   const [modeId, setModeId] = useState<string | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -131,6 +144,13 @@ export function App() {
   // the happy path.
   const appliedFor = useRef<string | null>(null);
   const liveScenario = page === "day" ? scenario : DEFAULT_SCENARIO;
+
+  useEffect(() => {
+    if (page !== "day") return;
+    fetchLedger(monitor, mouseRate)
+      .then(setLedger)
+      .catch((e) => setError(String(e)));
+  }, [level, monitor, mouseRate, page]);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const traceRef = useRef<ClickState[]>([]);
@@ -435,6 +455,7 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  scanoutCaption={scanoutCaption(ledger?.monitor ?? null)}
                 />
               )}
               {state && (
@@ -452,6 +473,7 @@ export function App() {
               )}
               {jitter && <JitterPanel study={jitter} />}
               {ceiling && <CeilingPanel study={ceiling} />}
+              {ledger && <MonitorPanel ledger={ledger} />}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -485,6 +507,12 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              monitors={ledger?.monitors}
+              monitor={monitor}
+              onMonitor={setMonitor}
+              mouseRates={MOUSE_RATES_HZ}
+              mouseRate={mouseRate}
+              onMouseRate={setMouseRate}
             />
             <ClickCounters
               chosen={modeId}

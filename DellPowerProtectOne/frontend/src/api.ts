@@ -7,6 +7,7 @@ import type {
   PlatformAnatomy,
   PolicyResponse,
   UseCase,
+  WeekResponse,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -67,5 +68,12 @@ export async function fetchUpdateWindow(overlapMin: number): Promise<UpdateWindo
 export async function fetchHistory(): Promise<HistoryResponse> {
   const r = await apiFetch(url("/history"));
   if (!r.ok) throw new Error(`history ${r.status}`);
+  return r.json();
+}
+
+// DCI-373. The panel sends no parameters, so a static snapshot answers it.
+export async function fetchWeek(): Promise<WeekResponse> {
+  const r = await apiFetch(url("/week"));
+  if (!r.ok) throw new Error(`week ${r.status}`);
   return r.json();
 }

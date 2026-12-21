@@ -2,6 +2,7 @@ import { getLevel } from "./level";
 import type {
   CatalogCategory,
   FitResponse,
+  MemSpeedResponse,
   UpgradeResponse,
   LaptopAnatomy,
   UseCase,
@@ -33,6 +34,12 @@ export async function fetchUpgrade(): Promise<UpgradeResponse> {
 export async function fetchFit(): Promise<FitResponse> {
   const r = await apiFetch(url("/fit"));
   if (!r.ok) throw new Error(`fit ${r.status}`);
+  return r.json();
+}
+
+export async function fetchMemSpeed(): Promise<MemSpeedResponse> {
+  const r = await apiFetch(url("/memspeed"));
+  if (!r.ok) throw new Error(`memspeed ${r.status}`);
   return r.json();
 }
 

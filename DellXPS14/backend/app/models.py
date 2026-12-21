@@ -235,6 +235,44 @@ class DayResponse(CamelModel):
         return data
 
 
+class EstimateColumn(CamelModel):
+    """One averaging time's answer at the end of a stretch (DCI-375)."""
+
+    tau_minutes: int
+    # The averaged draw, and the charge left divided by it. ``hours`` is
+    # null when nothing is drawn.
+    draw_watts: float
+    hours: float | None = None
+
+
+class EstimateRow(CamelModel):
+    step: int
+    phase: DayPhase
+    label: str
+    system_watts: float
+    duration_seconds: int
+    battery_wh_remaining: float
+    columns: list[EstimateColumn]
+
+
+class EstimateResponse(CamelModel):
+    """Time remaining two ways across the day. All estimates."""
+
+    machine: str
+    battery_wh_full: float
+    # The averaging time shown as "typical", and every column's.
+    typical_tau_minutes: int
+    taus_minutes: list[int]
+    rows: list[EstimateRow]
+    # The standby stretch as days at its own draw; null when the day asked
+    # for has no single standby stretch.
+    standby_days: float | None = None
+    # Hours of runtime at the playback draw that the compile burst spent.
+    burst_cost_hours: float | None = None
+    basis: str = "estimate"
+    note: str
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

@@ -116,5 +116,47 @@
    "backend/app/scenarios.py",
    "README.md"
   ]
+ },
+ {
+  "url": "https://folk.ntnu.no/skoge/publications/2003/tuningPID/finalpaper.pdf",
+  "label": "Skogestad, Simple analytic rules for model reduction and PID controller tuning (J. Process Control 13, 2003)",
+  "publisher": "folk.ntnu.no (the author's copy)",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "The SIMC PI settings used for the load-step page's two feedback tunings: Kc = (1/k) τ1/(τc + θ), τI = min(τ1, 4(τc + θ)), the recommended τc = θ, and the half rule (section 2.1) that splits the pump lag between the dead time and the time constant. Says nothing about Dell or about liquid cooling."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/transient.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Affinity_laws",
+  "label": "Wikipedia: Affinity laws",
+  "publisher": "wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Pump shaft power goes as the cube of speed and flow as speed at fixed impeller diameter, assuming constant efficiency: the (90/395)³ pump-power comparison on the load-step page."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/transient.py"
+  ]
+ },
+ {
+  "url": "https://en.wikipedia.org/wiki/Table_of_specific_heat_capacities",
+  "label": "Wikipedia: Table of specific heat capacities",
+  "publisher": "wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Copper, solid: 0.385 J/(g·K), the figure used for the cold plates' share of the loop's heat capacity. The mass of copper it multiplies is an estimate."
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/transient.py"
+  ]
  }
 ]

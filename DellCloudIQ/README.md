@@ -150,6 +150,23 @@ API: `GET /api/pipeline?scenario=connected-no-data` (no parameter returns the
 healthy trace, as before; an unknown id is a 404) and `GET /api/scenarios`.
 The guided tour narrates the healthy trace only.
 
+**On the map (DCI-350).** While the scenario plays, `PlatformView` draws what
+the counters only numbered. A column of notches stands on the customer's side
+of the gateway-to-cloud link, one per five-minute batch waiting
+(`backlogPoints / pointsPerInterval`: 1, 1, 3, 24, 30 on `collect`, `blocked`,
+`starved`, `stale`, `repair`); past twelve it folds into groups of six with a
+count. Each cloud block (ingest, analytics, insights) carries "newest data N
+min old" while `minutesWithoutData > 0`, in the failed tint while `scoreState`
+withholds the score. At `backfill` the notches stand on the cloud's side with
+"31 batches delivered (161,200 measurements)", the count read from that step's
+rise in `dataPoints`. The caption keeps "a real system may keep less" at every
+reading level. `GET /api/pipeline` gained `pointsPerInterval` (5,200,
+illustrative) so the frontend copies no constant; the trace itself is
+unchanged. The arithmetic and layout are `frontend/src/backlogGlyphs.ts`
+(`npm test`), fed by a fixture `backend/tests/test_frontend_fixture.py` keeps
+equal to the engine. With no `state` prop, or on a step with nothing waiting
+and nothing stale, the map's SVG is the same markup as before.
+
 See `initial_spec.md` for architecture, data models, and invariants. Content
 is grounded in Dell's AIOps product page and support docs, cited in the
 Architecture page's sources.

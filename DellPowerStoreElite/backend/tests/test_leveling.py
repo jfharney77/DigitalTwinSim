@@ -10,6 +10,7 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.usecases  # noqa: F401
 import app.tour  # noqa: F401
+import app.pace  # noqa: F401  (DCI-314: the pace panel's leveled prose)
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (

@@ -4,6 +4,8 @@ import type {
   CatalogCategory,
   CutChoice,
   CutResponse,
+  LossCurveResponse,
+  OddsResponse,
   ScenarioInfo,
   OfficeResponse,
   TowerAnatomy,
@@ -42,6 +44,20 @@ export async function fetchCut(choice: CutChoice): Promise<CutResponse> {
   if (choice.restart !== DEFAULT_CUT.restart) extra += `&restart=${choice.restart}`;
   const r = await apiFetch(url("/office") + extra);
   if (!r.ok) throw new Error(`power cut ${r.status}`);
+  return r.json();
+}
+
+// DCI-369: the loss curve fitted below 20% load, beside the held figure.
+export async function fetchLossCurve(): Promise<LossCurveResponse> {
+  const r = await apiFetch(url("/losscurve"));
+  if (!r.ok) throw new Error(`loss curve ${r.status}`);
+  return r.json();
+}
+
+// DCI-368: the odds behind the scripted year.
+export async function fetchOdds(): Promise<OddsResponse> {
+  const r = await apiFetch(url("/odds"));
+  if (!r.ok) throw new Error(`odds ${r.status}`);
   return r.json();
 }
 

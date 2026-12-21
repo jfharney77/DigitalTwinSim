@@ -293,6 +293,58 @@ in a thousand is m · ln 1000, rounded up to whole frames.
 - The tour gained a beat at the `steady` step, `ping-is-the-mean`: "Ping is
   the mean, the buffer pays for the tail".
 
+## Rate control on a path that changes (DCI-308)
+
+`backend/app/ratecontrol.py` (pure) is the controller the trace implies. The
+trace reacts to its capacity drop by a script (twelve frames at 42 Mbit/s,
+then 18, and it never comes back); the controller detects the drop from the
+reported queue wait, backs off to a share of the measured delivery rate, and
+climbs back in steps bounded so that a step that turns out too large is
+caught before any frame is late. Derivations, the proof of the step bound and
+the table of differences from the catalog spec are in
+[`spec_ratecontrol.md`](spec_ratecontrol.md).
+
+| On the trace's drop, 42 onto 24 Mbit/s | Late frames |
+|---|---|
+| Trace today: react after 12 frames | 38 |
+| Detect over 8 ms, 20 ms lag, back off to 75% | 10 |
+| Back off to 90% / 60% | 21 / 7 |
+| Detect over 16 ms | 14 |
+
+- `GET /api/ratecontrol` serves the tables, the frontier and the ladder for
+  the default settings. `/api/stream`, the trace and its 9 and 38 are
+  unchanged. The panel under the map draws the ladder (bitrate against what
+  the path carries, late frames marked) and reruns it for the reader's
+  settings in `frontend/src/ratecontrol.ts`; `#rate=<policy>,<threshold
+  ms>,<back-off %>,<lag ms>` links a setting (`#rate=jump-250ms,8,75,20`).
+- The step bound is (slack − threshold) / ((lag + 2) frames): 24% at an 8 ms
+  threshold and a 20 ms lag. The catalog spec's bound, (slack − threshold) /
+  lag, is 40% and makes 773 late frames over the 1,752-run sweep where the
+  bound here makes none. The climb takes 0.7 of the bound; at an 8 ms threshold
+  the proved margin is 0.725 at the worst lag. At a 12 ms threshold and a lag
+  of 30 or 40 ms the proved margin is under 0.7, the climb does make late
+  frames, and the panel says so.
+- On a path that stays at 24 Mbit/s the bounded climb averages 22.0 Mbit/s
+  with no late frame (holding gives 18.0); a plain 1.4 ladder makes 168 to 384
+  in ten seconds and jumping straight back to 42 Mbit/s makes 340 to 748.
+- Three implementations agree: the backend's, `tools/geforce_now_rate_tables.py`
+  (shares no code; `python3 tools/geforce_now_rate_tables.py` prints every
+  table) and the page's. `tests/test_ratecontrol_tool.py` compares the first
+  two rate for rate with jitter on; `frontend/test/ratecontrol.test.ts` holds
+  the third to 216 saved runs.
+- **Estimates and choices, all of them:** the 20 ms feedback lag, the 2 ms
+  jitter (a Gaussian σ here; `jitter.py` reads the same 2 ms as an
+  exponential mean, and on that reading one report over 8 ms fires twice a
+  second, which the panel shows beside the Gaussian figure), the threshold,
+  the back-off, the dwell, the quiet level, the margin, the two-state path
+  and the weight in the probing comparison. The capacities, bitrates and
+  slack are the trace's illustrative figures. NVIDIA does not describe
+  GeForce NOW's rate control and nothing here is attributed to it. The one
+  source read is the IETF draft of Google Congestion Control, for scale only.
+- Not built: a filter that needs several reports in a row, memory of the last
+  measured capacity (the climb saws between 18 and 28.6 Mbit/s on a steady 24
+  Mbit/s path), resolution and frame-rate changes, and a tour beat.
+
 ## The month's data against a cap (TI-073)
 
 `backend/app/datacap.py` (pure) turns each stream rung into gigabytes:

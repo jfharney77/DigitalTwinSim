@@ -178,10 +178,25 @@
   "dateAccessed": "2026-12-05",
   "supports": [
    "Nonrecoverable read errors per bits read: 1 sector per 10E15 (hdd_ure_bits)",
-   "datasheet AFR 0.35%, MTBF 2,500,000 hours"
+   "datasheet AFR 0.35%, MTBF 2,500,000 hours",
+   "re-read 2026-12-19 (DCI-278): Spindle Speed 7200RPM; Max. Sustained Transfer Rate OD 285 MB/s; Random Read/Write 4K QD16 WCD 168/550 IOPS; Average Latency 4.16 ms; no seek time and no inner-zone rate printed"
   ],
   "citedIn": [
-   "backend/app/constants.py"
+   "backend/app/constants.py",
+   "backend/app/hddmodel.py"
+  ]
+ },
+ {
+  "url": "https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/data-center-drives/ultrastar-dc-hc500-series/data-sheet-ultrastar-dc-hc560.pdf",
+  "label": null,
+  "publisher": "westerndigital.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Ultrastar DC HC560 20 TB: 7200 RPM; latency average 4.16 ms; sustained transfer rate 291 MB/s max; Random Read 4KB QD=32 212 IOPS; no seek time printed (DCI-278, checked against the model's 198.5)"
+  ],
+  "citedIn": [
+   "backend/app/hddmodel.py"
   ]
  },
  {

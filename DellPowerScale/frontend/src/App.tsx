@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnatomy, fetchNamespace, fetchTour } from "./api";
+import { fetchAnatomy, fetchNamespace, fetchOverhead, fetchScenarios, fetchTour } from "./api";
+import { OverheadPanel } from "./components/OverheadPanel";
+import {
+  HAPPY_SCENARIO,
+  fecShare,
+  ledgerRow,
+  scenarioFromHash,
+  scenarioHash,
+  stepFromHash,
+} from "./overhead";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -14,7 +23,7 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ClusterAnatomy, NamespaceState, } from "./types";
+import type { ClusterAnatomy, NamespaceState, OverheadResponse, Scenario } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -32,18 +41,10 @@ function pageFromHash(): Page {
 }
 
 // Deep-link into the trace: #step=N (clamped) or #phase=<name> (first
-// matching state). Returns null when the hash names neither.
+// matching state), alone or after #scenario=<id>&. Null when the hash names
+// neither. The parsing lives in overhead.ts, where it is unit-tested.
 function initialStepFromHash(states: { phase: string }[]): number | null {
-  if (states.length === 0) return null;
-  const h = window.location.hash;
-  const step = h.match(/#step=(\d+)$/);
-  if (step) return Math.min(Number(step[1]), states.length - 1);
-  const phase = h.match(/#phase=([a-z0-9_-]+)$/i);
-  if (phase) {
-    const i = states.findIndex((s) => s.phase === phase[1]);
-    return i >= 0 ? i : null;
-  }
-  return null;
+  return stepFromHash(window.location.hash, states);
 }
 
 const PAGE_HASH: Record<Page, string> = {
@@ -89,6 +90,12 @@ export function App() {
   const [tourError, setTourError] = useState<string | null>(null);
   const tourStart = useRef<string | null>(tourStepFromHash());
   const level = useLevel();
+  // DCI-394: which outcome of the expansion plays, and the priced steps.
+  const [scenario, setScenario] = useState<string>(() =>
+    scenarioFromHash(window.location.hash),
+  );
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
+  const [overhead, setOverhead] = useState<OverheadResponse | null>(null);
 
   const traceRef = useRef<NamespaceState[]>([]);
   traceRef.current = trace;
@@ -111,7 +118,7 @@ export function App() {
   // The trace is pure data from the backend engine; fetch it once and play
   // it back here — the clock lives in the frontend, never in the engine.
   useEffect(() => {
-    Promise.all([fetchAnatomy(), fetchNamespace()])
+    Promise.all([fetchAnatomy(), fetchNamespace(scenario)])
       .then(([an, ns]) => {
         setAnatomy(an);
         setTrace(ns.trace);
@@ -122,8 +129,39 @@ export function App() {
           if (start !== null) setCursor(start);
         }
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => {
+        // A mistyped #scenario= is not an outage: play the default trace.
+        if (scenario !== HAPPY_SCENARIO && /404/.test(String(e))) {
+          setScenario(HAPPY_SCENARIO);
+          return;
+        }
+        setError(String(e));
+      });
+  }, [level, scenario]);
+
+  // The protection ledger and the scenario list are extras: the trace plays
+  // without them, so a failure here only leaves the cost rows out.
+  useEffect(() => {
+    Promise.all([fetchOverhead(), fetchScenarios()])
+      .then(([oh, sc]) => {
+        setOverhead(oh);
+        setScenarios(sc);
+      })
+      .catch(() => {
+        setOverhead(null);
+        setScenarios([]);
+      });
   }, [level]);
+
+  // Both traces have the same steps, so the cursor stays where it is.
+  const chooseScenario = useCallback((id: string) => {
+    setScenario(id);
+    window.history.replaceState(
+      null,
+      "",
+      scenarioHash(id) || window.location.pathname + window.location.search,
+    );
+  }, []);
 
   // The tour is fetched the first time its page opens, and again when the
   // reading level changes (the narration is leveled server-side).
@@ -136,6 +174,7 @@ export function App() {
   }, [level, tourWanted]);
 
   const state = trace[cursor] ?? null;
+  const cost = ledgerRow(overhead, scenario, cursor);
   const done = cursor >= trace.length - 1 && trace.length > 0;
 
   const run = useCallback(() => {
@@ -180,6 +219,9 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setPage(pageFromHash());
+      if (pageFromHash() === "namespace") {
+        setScenario(scenarioFromHash(window.location.hash));
+      }
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -387,6 +429,7 @@ export function App() {
                   rebalancing={state?.rebalancing ?? false}
                   nodeUsedTb={state?.nodeUsedTb}
                   nodeCapacityTb={state?.nodeCapacityTb}
+                  fecShare={cost ? fecShare(cost) : undefined}
                   selected={regionId}
                   onSelect={setRegionId}
                 />
@@ -434,6 +477,15 @@ export function App() {
                 )}
               </div>
             </div>
+            {overhead && (
+              <OverheadPanel
+                overhead={overhead}
+                scenarios={scenarios}
+                scenario={scenario}
+                nodes={state?.nodes ?? 0}
+                onScenario={chooseScenario}
+              />
+            )}
           </div>
 
           <aside className="controls">
@@ -453,6 +505,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
               level={level}
+              cost={cost}
             />
             {selectedRegion && (
               <section className="an-panel">

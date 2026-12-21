@@ -3,6 +3,7 @@ import type {
   CatalogCategory,
   FabricAnatomy,
   FabricResponse,
+  PlanResponse,
   ScenarioInfo,
   UseCase,
 } from "./types";
@@ -56,5 +57,13 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// DCI-378: the upgrade window at its default estimates. One request; the
+// sensitivity rows are inside the answer, so the hosted build needs no engine.
+export async function fetchPlan(): Promise<PlanResponse> {
+  const r = await apiFetch(url("/plan"));
+  if (!r.ok) throw new Error(`plan ${r.status}`);
   return r.json();
 }

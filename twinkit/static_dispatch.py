@@ -50,7 +50,9 @@ def _is_model(tp: Any) -> bool:
 
 
 def route_params(route: Any) -> dict[str, dict[str, Any]]:
-    """``{name: {"kind": "query"|"path"|"body", "type": tp, "default": d, "required": bool}}``."""
+    """``{name: {"kind": "query"|"path"|"body", "type": tp, "default": d, "required": bool,
+    "wire": str}}``. ``wire`` is the name a URL uses: ``Query(alias=...)`` when
+    there is one, else the Python name."""
     hints = _hints(route.endpoint)
     in_path = set(re.findall(r"{(\w+)", route.path))
     out: dict[str, dict[str, Any]] = {}
@@ -67,7 +69,7 @@ def route_params(route: Any) -> dict[str, dict[str, Any]]:
             pass
         kind = "body" if _is_model(tp) else "path" if name in in_path else "query"
         out[name] = {"kind": kind, "type": tp, "default": default, "required": required,
-                     "bounds": p.default}
+                     "bounds": p.default, "wire": getattr(p.default, "alias", None) or name}
     return out
 
 
@@ -144,7 +146,7 @@ def dispatch(app: Any, method: str, path: str, query: dict[str, str] | None = No
             except ValidationError as exc:
                 return 422, {"detail": json.loads(exc.json(include_url=False))}
             continue
-        raw = path_values.get(name) if spec["kind"] == "path" else query.get(name)
+        raw = path_values.get(name) if spec["kind"] == "path" else query.get(spec["wire"], query.get(name))
         if raw is None:
             if spec["required"]:
                 return 422, {"detail": f"missing parameter {name!r}"}

@@ -19,6 +19,7 @@ import { AssembleControls } from "./components/AssembleControls";
 import { AssembleCounters } from "./components/AssembleCounters";
 import { FaultComparison } from "./components/FaultComparison";
 import { WearBudget } from "./components/WearBudget";
+import { SparesPanel } from "./components/SparesPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -487,6 +488,7 @@ export function App() {
                 }}
               />
               {wear && <WearBudget wear={wear} state={state} />}
+              <SparesPanel />
               <div className="mini an-hint">
                 Highlighted blocks are the parts being worked on at this step.
                 The outline is the tray. The small marks where a module

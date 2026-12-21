@@ -302,3 +302,134 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// DCI-369: the fitted loss curve below 20% load (GET /api/losscurve).
+export interface LossResidual {
+  loadPercent: number;
+  dcWatts: number;
+  publishedPercent: number;
+  fittedPercent: number;
+  gapPoints: number;
+}
+
+export interface LossLoad {
+  id: string;
+  name: string;
+  dcWatts: number;
+  loadPercent: number;
+  published: boolean;
+  holdEfficiencyPercent: number;
+  holdWallWatts: number;
+  fittedEfficiencyPercent: number;
+  fittedWallWatts: number;
+}
+
+export interface LossCurveRow {
+  id: string;
+  name: string;
+  efficiencyClass: string;
+  ratedWatts: number;
+  fixedWatts: number;
+  proportionalPercent: number;
+  squarePerKilowatt: number;
+  exact: boolean;
+  heldAtZero: string[];
+  peakEfficiencyWatts: number;
+  residuals: LossResidual[];
+  loads: LossLoad[];
+  yearKwhHold: number;
+  yearKwhFitted: number;
+  yearKwhHoldUnrounded: number;
+  yearKwhFittedUnrounded: number;
+}
+
+export interface LossCurveResponse {
+  introTitle: string;
+  intro: string;
+  supplies: LossCurveRow[];
+  savingKwhHold: number;
+  savingKwhFitted: number;
+  savingKwhHoldUnrounded: number;
+  savingKwhFittedUnrounded: number;
+  worstGapPoints: number;
+  notes: string[];
+  constants: Constant[];
+}
+
+// DCI-368: the odds behind the scripted year (GET /api/odds).
+export interface OddsWait {
+  id: string;
+  name: string;
+  meanHours: number;
+  medianHours: number;
+  minHours: number;
+  maxHours: number;
+  shareOverScriptedPercent: number;
+  shareOverTwoDaysPercent: number;
+  shareOverADayPercent: number;
+}
+
+export interface OddsWeekHour {
+  hour: number;
+  day: string;
+  hourOfDay: number;
+  nbdWaitHours: number;
+  onSiteWaitHours: number;
+}
+
+export interface OddsPartRow {
+  part: string;
+  failuresPerYearPercent: number;
+  temperatureFactor: number;
+  meanOutageHours: number;
+  shareLongPercent: number;
+  expectedHours: number;
+}
+
+export interface OddsBuildRow {
+  id: string;
+  name: string;
+  repair: string;
+  singlePoints: string[];
+  eventsPerYear: number;
+  expectedUnplannedHours: number;
+  expectedPlannedHours: number;
+  longOutageOneYearPercent: number;
+  longOutageFiveYearPercent: number;
+  twoOrMoreEventsPercent: number;
+  scriptedUnplannedHours: number;
+  traced: boolean;
+  rank: number;
+}
+
+export interface OddsUreRow {
+  capacityTb: number;
+  driveClass: string;
+  unreadablePercent: number;
+  perYearPercent: number;
+}
+
+export interface OddsMirror {
+  windowHours: number;
+  firstFailuresPerYearPercent: number;
+  secondFailurePerMillion: number;
+  secondFailurePerYearPerMillion: number;
+  defaultCapacityTb: number;
+  unreadable: OddsUreRow[];
+  note: string;
+}
+
+export interface OddsResponse {
+  introTitle: string;
+  intro: string;
+  longOutageHours: number;
+  scriptedWaitHours: number;
+  scriptNote: string;
+  rankNote: string;
+  waits: OddsWait[];
+  week: OddsWeekHour[];
+  parts: OddsPartRow[];
+  builds: OddsBuildRow[];
+  mirror: OddsMirror;
+  constants: Constant[];
+}

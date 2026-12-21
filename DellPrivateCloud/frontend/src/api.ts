@@ -8,6 +8,7 @@ import type {
   PlanInputs,
   PlanResponse,
   UseCase,
+  CutoverResponse,
   WaveInputs,
   WaveResponse,
 } from "./types";
@@ -83,5 +84,12 @@ export async function fetchWaves(inputs?: WaveInputs): Promise<WaveResponse> {
       : undefined,
   );
   if (!r.ok) throw new Error(`waves ${r.status}`);
+  return r.json();
+}
+
+// The cutover planner (DCI-329): the switch step's restarts as waves.
+export async function fetchCutover(): Promise<CutoverResponse> {
+  const r = await apiFetch(url("/cutover"));
+  if (!r.ok) throw new Error(`cutover ${r.status}`);
   return r.json();
 }

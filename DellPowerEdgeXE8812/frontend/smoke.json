@@ -45,10 +45,14 @@
       "name": "step-9",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        "[data-room-range]"
       ],
       "text": [
         "Steady state — still no fans",
+        "to the room (estimate)",
+        "0.5 to 8.6 kW",
+        "fans in the trays",
         "4 drawn boards stand for 36 NVL4 domains",
         "Branch width: the board's watts, now 8,330 W"
       ]

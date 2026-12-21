@@ -43,12 +43,24 @@ Every tick also reports what the fans would draw for the same airflow
 through a clean filter (``fan_power_clean_w``, DCI-071). The airflow model
 is linear in rpm with a resistance penalty, not a fan curve meeting a system
 curve, so the watts the dust adds are this model's figure, not a measured one.
+
+That linear rule is the default. ``airflow_model="network"`` (DCI-298) swaps
+it for fan curves meeting the chassis's resistance (``fanwall.py`` on
+``twinkit.fannetwork``): a dead fan lets air run backwards through its
+opening, the duct behind it is starved and the other duct gains a little.
+With every fan healthy the network moves the linear rule's air.
+
+``environment.rh_pct`` (DCI-288) turns on the site-air read-outs. The engine
+does not compute them: ``siteair.py`` adds them to a finished trace, so
+nothing in the power or heat arithmetic can read them.
 """
 
 from __future__ import annotations
 
 from twinkit.fancontrol import FanLoop, central_difference, settling_speed
 from twinkit.fancontrol import step as fan_step
+
+from .fanwall import BLANK, EMPTY, FLAP, LIVE, MIN_ZONE_CFM, STOPPED, FanWallModel
 
 from .constants import BATTERY_DISCHARGE_CURVE, PSU_EFFICIENCY_CURVE, value as C
 from .models import (
@@ -251,7 +263,9 @@ def fan_loop(cfg: ServerConfig) -> FanLoop:
 def steady_c(cfg: ServerConfig, env: Environment, rpm: float, alive_fans: int,
              fouling: float, fan_cfm: float | None, inlet_c: float,
              powers: tuple[float, float, float, float, float, float],
-             sockets: int, n_gpu: int, owner: str) -> float:
+             sockets: int, n_gpu: int, owner: str,
+             net: FanWallModel | None = None,
+             fan_states: tuple[str, ...] = ()) -> float:
     """The steady temperature of ``owner`` ("cpu", "accel" or "gpu") at a
     held fan speed: the tick's own zone arithmetic as a function of rpm, so
     the scheduled PI can differentiate it (DCI-098). With the tick's rpm it
@@ -259,10 +273,16 @@ def steady_c(cfg: ServerConfig, env: Environment, rpm: float, alive_fans: int,
     cpu_w, dimm_w, drive_w, gpu_w, accel_w, io_w = powers
     cp = C("air_cp")
     xr7620 = is_xr7620(cfg)
-    m_dot, _ = _airflow_kgps(cfg, env, rpm, alive_fans, fouling, fan_cfm)
+    if net is None:
+        m_dot, _ = _airflow_kgps(cfg, env, rpm, alive_fans, fouling, fan_cfm)
+        m_a = m_dot * C("lane_a_share")
+        m_b = m_dot * (1.0 - C("lane_a_share"))
+    else:
+        m_dot, _, _, m_zone, _, _ = _network_air(
+            cfg, net, env, fan_states, fouling, rpm,
+            C("fan_cfm") if fan_cfm is None else fan_cfm)
+        m_a, m_b = m_zone[0], m_zone[1]
     front_out = inlet_c + drive_w / (m_dot * cp)
-    m_a = m_dot * C("lane_a_share")
-    m_b = m_dot * (1.0 - C("lane_a_share"))
     if xr7620:
         lane_a_out = front_out + (cpu_w + dimm_w) / (m_dot * cp)
         lane_b_out = lane_a_out + (gpu_w + accel_w + io_w) / (m_dot * cp)
@@ -274,6 +294,10 @@ def steady_c(cfg: ServerConfig, env: Environment, rpm: float, alive_fans: int,
     if owner == "accel":
         return lane_b_out + (accel_w / max(cfg.accels_single_wide, 1)) * C("accel_r_th")
     if xr7620:
+        if net is not None:
+            # The socket behind the weaker duct: half the heat, its own air.
+            return (front_out + ((cpu_w + dimm_w) / sockets) / (min(m_a, m_b) * cp)
+                    + (cpu_w / sockets) * C("cpu_r_th"))
         return lane_a_out + (cpu_w / sockets) * C("cpu_r_th")
     return lane_a_out + cpu_w * C("cpu_r_th")
 
@@ -295,6 +319,37 @@ def _airflow_kgps(cfg: ServerConfig, env: Environment, rpm_pct: float,
     )
     m_dot = max(cfm, 1.0) * C("cfm_to_m3s") * density  # floor avoids div-by-0
     return m_dot, cfm
+
+
+def _air_density(env: Environment) -> float:
+    return C("air_density_sl") * (
+        1.0 - C("altitude_density_per_km") * env.altitude_m / 1000.0
+    )
+
+
+def _network_air(cfg: ServerConfig, net: FanWallModel, env: Environment,
+                 fan_states: tuple[str, ...], fouling: float, rpm_pct: float,
+                 fan_cfm: float):
+    """(mass flow kg/s, total CFM, per-duct CFM, per-duct mass flow kg/s,
+    back-flow CFM, the wall's ZoneAir).
+
+    The network model's counterpart of ``_airflow_kgps``. One unit of the
+    network's flow is one fan's CFM at 100% rpm less the drive cage's
+    penalty, and flows scale with the common fan speed. A duct with no live
+    fan carries air backwards. Its parts are cooled by that reverse flow as
+    if it were front air, which is generous: in a cabinet it is exhaust."""
+    penalty = min(0.05, cfg.drives * C("drive_airflow_penalty"))
+    # The share of its clean air the healthy wall keeps behind this filter:
+    # the linear rule's own figure, so dust costs the same in both models.
+    left = max(0.0, 1.0 - penalty - fouling) / (1.0 - penalty)
+    air = net.air(fan_states, float(left))
+    unit = fan_cfm * (1.0 - penalty) * (rpm_pct / 100.0)
+    cfm = unit * air.total
+    zone_cfm = tuple(unit * q for q in air.zones)
+    k = C("cfm_to_m3s") * _air_density(env)
+    m_dot = max(cfm, 1.0) * k
+    m_zone = tuple(max(abs(q), MIN_ZONE_CFM) * k for q in zone_cfm)
+    return m_dot, cfm, zone_cfm, m_zone, unit * air.backflow, air
 
 
 def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
@@ -322,6 +377,11 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
     # Fan loop (DCI-098): None runs the default integral law inline.
     loop = None if cfg.fan_controller == "integral" else fan_loop(cfg)
     e_prev: float | None = None
+    # The fan wall as a network (DCI-298): None runs the linear rule.
+    net = FanWallModel(cfg) if cfg.airflow_model == "network" else None
+    fan_states = [LIVE] * n_fans
+    zone_air = None
+    dead_state = FLAP if cfg.fan_backflow == "flap" else STOPPED
 
     # Mutable machine state.
     powered_on = True
@@ -387,9 +447,14 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 wl = ev.workload.model_copy()
                 log.append(LogEntry(t=t, severity="info", message="Workload changed"))
             elif ev.action == "kill-fan" and ev.index is not None:
-                if ev.index not in dead_fans and len(dead_fans) < n_fans:
+                # The network model needs a real fan to stop; the linear
+                # rule has always taken one out for any index it is handed.
+                if (ev.index not in dead_fans and len(dead_fans) < n_fans
+                        and (net is None or 0 <= ev.index < n_fans)):
                     dead_fans.add(ev.index)
                     alive_fans -= 1
+                    if 0 <= ev.index < n_fans:
+                        fan_states[ev.index] = dead_state
                     log.append(LogEntry(
                         t=t, severity="warning",
                         message=f"Fan {ev.index + 1} failed — survivors ramping",
@@ -398,8 +463,49 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 if ev.index in dead_fans:
                     dead_fans.discard(ev.index)
                     alive_fans += 1
+                    if 0 <= ev.index < n_fans:
+                        fan_states[ev.index] = LIVE
                     log.append(LogEntry(t=t, severity="info",
                                         message=f"Fan {ev.index + 1} replaced"))
+            elif ev.action == "pull-fan" and ev.index is not None:
+                # Only a dead fan can be pulled, and only the network model
+                # knows the difference between a stopped rotor and a hole.
+                if ev.index in dead_fans and 0 <= ev.index < n_fans:
+                    if net is None:
+                        log.append(LogEntry(
+                            t=t, severity="info",
+                            message=f"Fan {ev.index + 1} pulled — the linear airflow "
+                                    "model counts only the fans turning, so nothing changes",
+                        ))
+                    elif fan_states[ev.index] != EMPTY:
+                        fan_states[ev.index] = EMPTY
+                        log.append(LogEntry(
+                            t=t, severity="warning",
+                            message=f"Fan {ev.index + 1} pulled and its slot left open — "
+                                    "more air now runs back through the hole. Leave a "
+                                    "dead fan in, or fit a blank",
+                        ))
+            elif ev.action == "fit-blank" and ev.index is not None:
+                if ev.index in dead_fans and 0 <= ev.index < n_fans:
+                    if net is None:
+                        log.append(LogEntry(
+                            t=t, severity="info",
+                            message=f"Blank fitted over fan {ev.index + 1} — the linear "
+                                    "airflow model counts only the fans turning, so "
+                                    "nothing changes",
+                        ))
+                    elif fan_states[ev.index] != BLANK:
+                        fan_states[ev.index] = BLANK
+                        log.append(LogEntry(
+                            t=t, severity="info",
+                            message=f"Blank fitted over fan {ev.index + 1} — the "
+                                    "back-flow path is closed",
+                        ))
+            elif ev.action == "set-humidity" and ev.value is not None:
+                if env.rh_pct is not None:
+                    env.rh_pct = max(1.0, min(100.0, ev.value))
+                    log.append(LogEntry(t=t, severity="info",
+                                        message=f"Inlet air now {env.rh_pct:g}% relative humidity"))
             elif ev.action == "kill-psu":
                 if alive_psus > 0:
                     alive_psus -= 1
@@ -501,10 +607,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             fan_w = alive_fans * fan_pmax * (rpm / 100.0) ** 3
             # The same airflow through a clean filter (DCI-071): a what-if
             # beside the bill, not a term in it.
-            fan_clean_w = clean_filter_fan_power(
-                rpm, alive_fans, min(0.05, cfg.drives * C("drive_airflow_penalty")),
-                fouling, floor, fan_pmax,
-            )
+            if net is None:
+                fan_clean_w = clean_filter_fan_power(
+                    rpm, alive_fans, min(0.05, cfg.drives * C("drive_airflow_penalty")),
+                    fouling, floor, fan_pmax,
+                )
+            else:
+                penalty0 = min(0.05, cfg.drives * C("drive_airflow_penalty"))
+                rpm0 = rpm * net.clean_speed_ratio(
+                    tuple(fan_states),
+                    float(max(0.0, 1.0 - penalty0 - fouling) / (1.0 - penalty0)))
+                fan_clean_w = alive_fans * fan_pmax * (max(floor, rpm0) / 100.0) ** 3
             fan_at_cap = rpm >= FAN_CEILING_PCT
             dc = cpu_w + accel_w + dimm_w + drive_w + io_w + plat_w + fan_w
             if n_gpu:
@@ -588,13 +701,19 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                 overcurrent_s = 0
 
             # --- Airflow & zone temperatures -----------------------------
-            m_dot, cfm = _airflow_kgps(cfg, env, rpm, alive_fans, fouling,
-                                       fan_cfm if xr7620 else None)
+            if net is None:
+                m_dot, cfm = _airflow_kgps(cfg, env, rpm, alive_fans, fouling,
+                                           fan_cfm if xr7620 else None)
+                # Lane split after the fan wall.
+                m_a = m_dot * C("lane_a_share")
+                m_b = m_dot * (1.0 - C("lane_a_share"))
+            else:
+                # Each duct's own air, from the network (DCI-298).
+                m_dot, cfm, duct_cfm, m_zone, back_cfm, zone_air = _network_air(
+                    cfg, net, env, tuple(fan_states), fouling, rpm, fan_cfm)
+                m_a, m_b = m_zone[0], m_zone[1]
             # Front zone: filter, then drives, heat the intake air first.
             front_out = inlet_eff + drive_w / (m_dot * cp)
-            # Lane split after the fan wall.
-            m_a = m_dot * C("lane_a_share")
-            m_b = m_dot * (1.0 - C("lane_a_share"))
             if xr7620:
                 # One stream, front to back: the processors and memory heat
                 # all of it, and the card zone behind them inhales that.
@@ -612,7 +731,16 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             # sled the DIMM bank is immediately upstream of it, so the
             # CPU sees the lane's full preheat (the airflow reality the
             # short chassis makes stark).
-            if xr7620:
+            if xr7620 and net is not None:
+                # Two sockets side by side, each behind its own three fans.
+                # The read-out is the socket behind the weaker duct: half
+                # the processors' and memory's heat into that duct's air.
+                t_cpu_ss = (
+                    front_out
+                    + ((cpu_w + dimm_w) / sockets) / (min(m_a, m_b) * cp)
+                    + (cpu_w / sockets) * C("cpu_r_th")
+                )
+            elif xr7620:
                 t_cpu_ss = lane_a_out + (cpu_w / sockets) * C("cpu_r_th")
             else:
                 t_cpu_ss = lane_a_out + cpu_w * C("cpu_r_th")
@@ -682,7 +810,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
                         cfg, env, u, alive_fans, fouling,
                         fan_cfm if xr7620 else None, inlet_eff,
                         (cpu_w, dimm_w, drive_w, gpu_w, accel_w, io_w),
-                        sockets, n_gpu, _owner,
+                        sockets, n_gpu, _owner, net, tuple(fan_states),
                     )
                 g_hat = 0.0
                 if loop.mode == "pi":
@@ -755,6 +883,7 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             eff = 0.0
             load_frac = 0.0
             cfm = 0.0
+            zone_air = None
             input_a = 0.0
             if on_battery:
                 psu_v = 0.0 if disconnected else batt_v
@@ -802,6 +931,17 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             v_pct = 100.0 * psu_v / C("dc_nominal_v")
             cable_w = input_a * input_a * cfg.cable_ohm
 
+        # Network airflow read-outs (DCI-298); absent on the linear model.
+        zone_cfm = backflow_cfm = shortfall_pct = None
+        if net is not None:
+            if zone_air is not None:
+                zone_cfm = {zid: round(q, 1) for zid, q in zip(net.ids, duct_cfm)}
+                backflow_cfm = round(back_cfm, 1)
+                shortfall_pct = round(zone_air.shortfall_pct, 1)
+            else:
+                zone_cfm = {zid: 0.0 for zid in net.ids}
+                backflow_cfm = shortfall_pct = 0.0
+
         trace.append(SimState(
             t=t,
             powered_on=powered_on,
@@ -845,6 +985,9 @@ def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summar
             battery_voltage_v=None if batt_v is None else round(batt_v, 3),
             battery_pct=None if batt_pct is None else round(batt_pct, 3),
             cable_loss_w=None if cable_w is None else round(cable_w, 2),
+            zone_cfm=zone_cfm,
+            backflow_cfm=backflow_cfm,
+            near_zone_shortfall_pct=shortfall_pct,
         ))
 
     last = trace[-1]

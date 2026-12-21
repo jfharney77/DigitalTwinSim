@@ -54,3 +54,14 @@ claim stands), `corrected` (the source was read and the twin was changed),
 | SlashGear | https://www.slashgear.com/1902896/rtx-5090-how-much-power-can-pull-nvidia-geforce-gpu | 901.1 W under 1 ms and 738 W up to 10 ms, attributed to Igor's Lab. |
 | Igor's Lab, power page | not re-read: HTTP 403 | The 900 W figure rests on the 2026-11-25 reading. |
 | TechPowerUp's write-up of the same | not read: HTTP 403 | Nothing is taken from it. |
+
+## 2026-12-18 (per-pin current panel, DCI-364)
+
+| Source | URL read | What it settled |
+|---|---|---|
+| Intel ATX 3.1 guide, rev. 2.1a, section 5.2.2.4.3 | https://cdrdv2-public.intel.com/336521/336521_Rev2p1a.pdf (downloaded, text extracted) | "Power Pin Current Rating: (Excluding sideband contacts) 9.2 A per pin/position with a limit of a 30 °C T-Rise", the figure the panel's tick is drawn at. |
+| Hackaday | https://hackaday.com/2025/02/24/the-importance-of-current-balancing-with-multi-wire-power-inputs | der8auer's pattern as the sharing table's basis line states it: over 22 A in two of the six 12 V wires, around 2 A in the others, 150 °C at the supply end. |
+
+Nothing in the engine changed. The panel draws `sharing_table()`'s amps; the
+heat ratios (6.44, 0.053, 2.18) are this twin's arithmetic on them and are
+labelled so on the page.

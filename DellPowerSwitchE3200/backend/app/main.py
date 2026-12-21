@@ -1,5 +1,5 @@
 """FastAPI app: serves the E3200-ON switch anatomy, boot trace, catalog, and
-use cases, narrated tour, the PoE planner and its lab. All content is static
+use cases, narrated tour, the PoE planner and its lab, and the Wi-Fi access-point planner. All content is static
 data + a pure engine — no state."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY
 from .catalog import CATALOG
-from .engine import SCENARIOS, simulate
+from .engine import SCENARIOS, WIFI_EDGE, simulate
 from .labs import LABS, LABS_BY_ID, grade_scenario
 from .leveling import leveled, leveled_all
 from .models import (
@@ -23,16 +23,19 @@ from .models import (
     PoeBootResponse,
     ReloadBootResponse,
     UseCase,
+    WifiBootResponse,
 )
 from .poe import EXPLAINS, Explain, PoePage, PoeReport, PoeRequest, poe_page, report
 from .tour import TOUR_RESPONSE
+from .wifi_edge import WifiPage, WifiReport, WifiRequest, wifi_page
+from .wifi_edge import report as wifi_report
 from .usecases import USE_CASES
 from .reload import RELOAD, assumption, device_groups, planner
 from .viz import RELOAD_VIZ, VIZ
 
 app = make_app(
     title="PowerSwitch E3200-ON Inside",
-    frontend_port=5178,
+    frontend_port=5332,
 )
 
 
@@ -46,7 +49,7 @@ def get_anatomy(level: int = Level) -> ChassisAnatomy:
 @app.get("/api/boot", response_model=None)
 def get_boot(
     level: int = Level, scenario: str | None = None
-) -> BootResponse | PoeBootResponse | ReloadBootResponse:
+) -> BootResponse | PoeBootResponse | ReloadBootResponse | WifiBootResponse:
     if scenario is None:
         return leveled(BootResponse(viz=VIZ, trace=simulate()), level)
     if scenario not in {s.id for s in SCENARIOS}:
@@ -57,6 +60,8 @@ def get_boot(
             viz=RELOAD_VIZ, trace=simulate(scenario), devices=groups,
             assumption=assumption(), planner=planner(groups),
         ), level)
+    if scenario == WIFI_EDGE:
+        return leveled(WifiBootResponse(viz=VIZ, trace=simulate(scenario)), level)
     return leveled(PoeBootResponse(viz=VIZ, trace=simulate(scenario)), level)
 
 
@@ -73,6 +78,18 @@ def get_poe(level: int = Level) -> PoePage:
 @app.post("/api/poe/plan", response_model=PoeReport)
 def post_poe_plan(request: PoeRequest, level: int = Level) -> PoeReport:
     return leveled(report(request), level)
+
+
+@app.get("/api/wifi-edge", response_model=WifiPage)
+def get_wifi_edge(level: int = Level) -> WifiPage:
+    """The Wi-Fi access-point planner's opening answer, its presets and the
+    fixed tables beside it (DCI-338). Every figure is a model estimate."""
+    return leveled(wifi_page(), level)
+
+
+@app.post("/api/wifi-edge/plan", response_model=WifiReport)
+def post_wifi_edge_plan(request: WifiRequest, level: int = Level) -> WifiReport:
+    return leveled(wifi_report(request), level)
 
 
 @app.get("/api/explain", response_model=list[Explain])

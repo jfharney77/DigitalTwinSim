@@ -198,3 +198,66 @@ export interface PlanResponse {
   assumptions: { label: string; value: string; basis: "twin" | "estimate" }[];
   notes: string[];
 }
+
+// The cutover planner (DCI-329), from GET /api/cutover.
+export interface CutoverSlot {
+  vm: string;
+  service: string;
+  code: string;
+  instances: number;
+  wave: number;
+  lane: number;
+  startMin: number;
+  endMin: number;
+  minutes: number;
+}
+
+export interface CutoverWave {
+  wave: number;
+  vms: number;
+  cutoverMinutes: number;
+  makespanMin: number;
+  lowerBoundMin: number;
+  startMin: number;
+  endMin: number;
+  window: number;
+}
+
+export interface CutoverPlan {
+  lanes: number;
+  windowMin: number;
+  method: string;
+  waves: CutoverWave[];
+  slots: CutoverSlot[];
+  totalMin: number;
+  windows: number;
+  fitsOneWindow: boolean;
+  everyWaveFitsAWindow: boolean;
+}
+
+export interface CutoverResponse {
+  title: string;
+  explanation: string;
+  naiveText: string;
+  scope: string;
+  vms: number;
+  services: number;
+  pairs: number;
+  triplets: number;
+  singletons: number;
+  plan: CutoverPlan;
+  serviceDowntimeSeconds: number;
+  plannedRestartSeconds: number;
+  plannedRestarts: { service: string; vm: string; minutes: number; note: string }[];
+  naive: {
+    batch: number;
+    batchSizes: number[];
+    servicesWholePerBatch: number[];
+    servicesWholeTotal: number;
+    serviceDowntimeSeconds: number;
+    servicesDark: number;
+    worstService: string;
+    worstMinutes: number;
+  };
+  assumptions: { label: string; value: string }[];
+}

@@ -240,3 +240,18 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+class AddressesResponse(CamelModel):
+    """What each slot holds and what each sled's own cards carry (DCI-306,
+    ``app/addresses.py``). Served beside the trace, never inside it."""
+
+    # Slot 1 first: the pool identities the slot's profile reserved.
+    reserved: list[list[str]]
+    # One per line of a slot's list: "vmac" or "vwwpn".
+    roles: list[str]
+    # Service tag to that sled's own factory addresses.
+    factory: dict[str, list[str]]
+    # Scenario id to, per step, whether each slot's sled carries the profile.
+    profile_on_sled: dict[str, list[list[bool]]]
+    illustrative: bool = True

@@ -3,6 +3,7 @@
   "scenario": ["slow", "stuck"],
   "style": ["one-zone", "single-initiator", "single-initiator-single-target", "peer"],
   "hosts": ["64"],
-  "targets": ["4"]
+  "targets": ["4"],
+  "storm_hosts": ["8", "16", "32", "64", "128", "192", "256"]
  }
 }

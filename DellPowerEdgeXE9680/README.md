@@ -88,3 +88,35 @@ N+N at this load: three give 8,400 W against the trace's 11,000 W.
   11.5 kW for the H100 build, which four supplies (11,200 W) do not cover.
 - **Estimate:** the non-GPU watts (11,000 less 8 x 700) and the 375 W per GPU
   that follows from it. Neither is a Dell setting.
+
+## The chassis wall on the map (DCI-376)
+
+With the trace's two counters passed in (`wall`), `ChassisView` draws four
+things over the regions, none of which takes a click:
+
+- a fence around the eight GPUs and the NVSwitch, dashed until
+  `gpusInDomain` reaches 8 and solid after, with one pip per GPU on its top
+  edge and the label "NVLink domain: N" in the gap between the GPU rows;
+- one NVLink spoke from each GPU into the NVSwitch, lit with the fence;
+- one rail from each GPU to its own NIC, lit as `nicsUp` counts up, broken
+  where it would run through another block's label;
+- two bars at the rear wall, and the same two under the map with their
+  arithmetic, once a NIC is up.
+
+The geometry is `frontend/src/wallGeometry.ts` (pure; `npm test` runs
+`frontend/test/wallGeometry.test.ts` on a fixture saved from the anatomy and
+the trace). Nothing new comes from the engine. The two rates are the engine's
+`NVLINK_GBPS_BIDIR` (900 GB/s per GPU, both directions, H100 and H200 boards)
+and `NIC_GBITS` (400 Gb/s line rate, one direction);
+`backend/tests/test_wall_constants.py` fails if the frontend's copies or the
+fixture drift.
+
+Arithmetic: 400 Gb/s is 50 GB/s each way, 100 GB/s both ways, so one GPU has
+900 / 100 = 9 times inside what it has out. Eight GPUs: 7,200 GB/s inside
+against 800 GB/s out. A rail's stroke is a spoke's divided by that ratio. The
+out figure is line rate: usable RDMA throughput is lower, and InfiniBand at
+400 Gb/s differs again. A B200 board's 1,800 GB/s would make it 18 to 1; the
+drawing shows the H100/H200 figure the trace's copy uses and says so.
+
+Without `wall` (the anatomy, components and use-case pages) the map draws as
+it did before.

@@ -321,6 +321,115 @@ class FixedShareResponse(CamelModel):
     columns: list[FixedShareColumn]
 
 
+class PacingMetrics(CamelModel):
+    """One pacing run (DCI-353). Latency is the mean time from a frame's
+    content instant to its display; judder is the RMS of that time about its
+    mean. Estimates, like everything ``/api/pacing`` serves."""
+
+    latency_ms: float
+    judder_ms: float
+    p99_ms: float = camel("p99Ms")
+    judder_px: float
+    dropped_share: float
+    shown_per_s: float
+
+
+class PacingRow(CamelModel):
+    id: str
+    label: str
+    pacer: str
+    multiplier: int
+    mean_ms: float
+    cv: float
+    # The least time the panel needs for a batch over the mean interval.
+    utilisation: float
+    vrr: PacingMetrics
+    fixed: PacingMetrics
+    basis: str
+
+
+class PacingPoint(CamelModel):
+    cv: float
+    latency_ms: float
+    judder_ms: float
+    dropped_share: float
+
+
+class PacingCurve(CamelModel):
+    id: str
+    label: str
+    points: list[PacingPoint]
+
+
+class PacingCheck(CamelModel):
+    """A closed form beside the simulated figure it should predict."""
+
+    id: str
+    label: str
+    formula: str
+    closed: float
+    simulated: float
+    unit: str
+    # (closed - simulated) / simulated.
+    difference: float
+    note: str
+
+
+class PacingRunLength(CamelModel):
+    frames: int
+    every_ms: float
+    short_ms: float
+
+
+class PacingInputs(CamelModel):
+    multiplier: int
+    render_ms: float
+    upscale_ms: float
+    generate_ms: float
+    mean_ms: float
+    rendered_per_s: float
+    shown_per_s: float
+    panel_hz: int
+    slot_ms: float
+    utilisation: float
+    # The rendered frame's wait with no wobble: M - 1 output intervals.
+    hold_back_intervals: int
+    hold_back_ms: float
+    cv: float
+    alpha: float
+    plan_short: float
+    cap_fps: int
+    seed: int
+    frames: int
+    warmup: int
+    pan_px_per_s: int
+
+
+class PacingSource(CamelModel):
+    label: str
+    url: str
+
+
+class PacingResponse(CamelModel):
+    """``GET /api/pacing`` (DCI-353): the pace step with a render-time
+    wobble. Not part of any trace."""
+
+    title: str
+    intro: str
+    lessons: list[str]
+    run_length_note: str
+    assumptions: str
+    inputs: PacingInputs
+    rows: list[PacingRow]
+    curves: list[PacingCurve]
+    checks: list[PacingCheck]
+    run_lengths: list[PacingRunLength]
+    # The plan-5%-short row with correlated render times; ``cv`` carries the
+    # correlation.
+    correlated: list[PacingPoint]
+    sources: list[PacingSource]
+
+
 class PixelsResponse(CamelModel):
     trace: list[PixelState]
     # Optional drawing declarations (twinkit.viz): which trace fields the

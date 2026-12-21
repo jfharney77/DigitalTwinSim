@@ -199,6 +199,11 @@ select:hover {
   line-height: 1.6;
 }
 
+/* DCI-351: why the gate is shut, under the map while the reading is stale. */
+.reading-stale-note {
+  margin-top: 10px;
+}
+
 /* --- Chassis anatomy page --- */
 .an-hint {
   margin-top: 10px;

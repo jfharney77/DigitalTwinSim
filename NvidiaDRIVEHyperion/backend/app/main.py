@@ -17,6 +17,7 @@ from .models import (
     CatalogCategory,
     DoubleFaultResponse,
     DriveResponse,
+    HoldCostResponse,
     ScenarioInfo,
     UseCase,
     VehicleAnatomy,
@@ -32,6 +33,7 @@ from .doublefault import (
     simulate_double_fault,
 )
 from . import wrongoutput
+from .holdcost import hold_cost_response
 from .viz import DOUBLE_FAULT_VIZ, VIZ, WRONG_OUTPUT_VIZ
 
 app = make_app(
@@ -116,6 +118,13 @@ def get_drive(
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The traces this twin can play: the happy path and its failure."""
     return leveled_all([*SCENARIOS, wrongoutput.SCENARIO], level)
+
+
+@app.get("/api/holdcost", response_model=HoldCostResponse)
+def get_hold_cost(level: int = Level) -> HoldCostResponse:
+    """What the trace's command hold costs in four manoeuvres (DCI-354).
+    Beside the trace, which it does not change."""
+    return leveled(hold_cost_response(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

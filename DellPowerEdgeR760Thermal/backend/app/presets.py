@@ -16,6 +16,7 @@ from .models import (
     Environment,
     Explain,
     GuidedScenario,
+    RoomSettings,
     Scenario,
     ServerConfig,
     SimEvent,
@@ -481,6 +482,75 @@ GUIDED_SCENARIOS = [
                 SimEvent(at_s=600, action="set-leak-area", value=0.01),
                 SimEvent(at_s=900, action="set-supply-ratio", value=0.6),
             ],
+        ),
+    ),
+    GuidedScenario(
+        id="cooling-stops",
+        title="When the cooling stops",
+        narration=[
+            L(
+                novice=(
+                    "Twenty of these servers share one small room, and "
+                    "together they give off about 14 kilowatts of heat, as "
+                    "much as seven kitchen ovens. Two minutes into this "
+                    "run the room's cooling plant stops, and it takes ten "
+                    "minutes to restart. The servers keep working the "
+                    "whole time. The panel below shows the room's air in "
+                    "three cases. With nothing on the battery backup, the "
+                    "air passes 27 °C in under a minute and 35 °C after "
+                    "about six and a half minutes, and it reaches about "
+                    "38 °C before the cooling returns. That is slower than "
+                    "the air alone would manage, because the metal of the "
+                    "servers and the walls soak up heat too. With the "
+                    "cooling units' fans kept running on the backup, the "
+                    "cold water still sitting in them takes heat as well, "
+                    "and the air peaks near 32 °C. With the water pumps "
+                    "kept running too, all the cold water in the pipes "
+                    "joins in, and the air stays under 24 °C. Every size "
+                    "and weight of this room is a guess, so the panel also "
+                    "shows how far the answer moves when a guess is "
+                    "halved or doubled."
+                ),
+                standard=(
+                    "Balanced build under HPC as one of a row of twenty: "
+                    "14.3 kW into a 72 m³ room supplied at 22 °C. The "
+                    "cooling plant stops at t=120 s and restarts 600 s "
+                    "later. The room's air holds 87 kJ/K, so alone it "
+                    "would warm at 0.16 K/s. The panel below runs a lumped "
+                    "room (air, server and rack metal, coil water, loop "
+                    "water, a concrete envelope) three ways. Nothing on "
+                    "the UPS: 27 °C after 48 s, 35 °C after 6.4 min, a "
+                    "peak of 38.5 °C. Cooling-unit fans on the UPS, so "
+                    "the 50 L in the coils still takes heat: 27 °C after "
+                    "4.6 min, a peak of 32.1 °C. Fans and pumps on the "
+                    "UPS, so the 0.5 m³ loop takes it: a peak of 23.8 °C. "
+                    "The row's own fans speed up as the room warms, which "
+                    "adds up to 0.9 kW to the heat. All room constants "
+                    "are estimates; the range in the panel moves each one "
+                    "at a time. The chassis view above still holds the "
+                    "inlet at 22 °C unless you play the room's air into "
+                    "it from the panel."
+                ),
+                expert=(
+                    "20 × 713 W = 14.3 kW, 72 m³, supply 22 °C; plant off "
+                    "at 120 s for 600 s. Ca 87 kJ/K, Cs 396 kJ/K, coil "
+                    "50 L, loop 0.5 m³, concrete behind a 4 W/(m²·K) film. "
+                    "No UPS: 27 °C at 48 s, 35 °C at 6.4 min, peak "
+                    "38.5 °C. CRAH fans: 27 °C at 4.6 min, peak 32.1 °C. "
+                    "Fans and pumps: peak 23.8 °C. Server fan power adds "
+                    "up to 0.9 kW. All room constants estimates."
+                ),
+            ),
+        ],
+        question=(
+            "The panel says how small the chilled-water loop can be: with "
+            "fans and pumps on the UPS, would a 0.1 m³ loop keep the air "
+            "under 27 °C through this ten-minute restart?"
+        ),
+        scenario=Scenario(
+            config=BALANCED, workload=HPC,
+            environment=Environment(room=RoomSettings()),
+            duration_s=1500,
         ),
     ),
     GuidedScenario(

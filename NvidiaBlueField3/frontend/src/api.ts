@@ -1,6 +1,7 @@
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  DataPathData,
   TenantResponse,
   DpuAnatomy,
   Scenario,
@@ -37,6 +38,12 @@ export async function fetchTenant(scenario = "healthy"): Promise<TenantResponse>
 export async function fetchSlowPath(): Promise<SlowPathData> {
   const r = await apiFetch(url("/slowpath"));
   if (!r.ok) throw new Error(`slowpath ${r.status}`);
+  return r.json();
+}
+
+export async function fetchDataPath(): Promise<DataPathData> {
+  const r = await apiFetch(url("/datapath"));
+  if (!r.ok) throw new Error(`datapath ${r.status}`);
   return r.json();
 }
 

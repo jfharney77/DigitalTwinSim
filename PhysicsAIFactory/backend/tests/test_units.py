@@ -29,6 +29,7 @@ _EVENT_VALUE = {
     "degrade-storage": "%",
     "warm-day": "1",       # a PUE increment
     "fail-gpus": "1",
+    "curtail": "1",        # DCI-295: a fraction of facility MW
 }
 
 SPEC = TwinUnits(
@@ -68,6 +69,9 @@ SPEC = TwinUnits(
         "mw_budget": "MW",
         # Billions of tokens, not bytes.
         "tokens_total_b": "1e9",
+        # DCI-295: billions of tokens again.
+        "tokens_lost_b": "1e9",
+        "rewind_b": "1e9",
         # Dollars per million tokens; millions of dollars.
         "usd_per_mtok": "USD/1000000",
         "cost_usd_m": "1000000 USD",

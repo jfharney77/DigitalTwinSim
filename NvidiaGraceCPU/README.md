@@ -53,6 +53,7 @@ The idea is carried three ways:
 |---|---|
 | Hero counters | `dimmSlots` exists to be 0, and `memoryUpgradableGb` is 0 because of it. Both are computed by the memory model (`upgradable_gb`, `service_unit`, `memory_watts`), which returns 20 slots and 4,640 GB for the counterfactual. `nodesWithinBudget` is computed for both (33 and 27). |
 | Geometry | Every memory region is flagged `on_module` and sits directly beside its own processor; the module outline (the bounding box of the on-module regions) encloses nothing else; no region kind exists for a DIMM slot. |
+| Map | `NodeView` draws the step's own watts on the parts (DCI-316, `frontend/src/nodeGlyphs.ts`): each LPDDR5X bank shows its watts over a dashed bar of the same bank as DIMMs (8 W against 40 W at full load, 2 W against 10 W at idle), the band between a bank and its processor is as tall as the bandwidth it carries (250 GB/s a bank, half the bank's height), a strip on the module's top edge splits the node into cores, memory and rest (468 / 32 / 100 W) with a dashed 128 W length for the memory in DIMM slots, and the rack strip marks 33 and 27 nodes with the six positions between them hatched ("6 nodes, 864 cores the slots would cost"). Every DIMM figure is the engine's `cf` yardstick, which rests on NVIDIA's one-fifth claim; the marks say so on hover. The compare view and the tour draw the map without these layers. |
 | Tour | Signature step `memory-on-the-module`, pinned to the `load` trace step ("Full load: the memory is on the module and draws 32 W"). |
 
 ## Compare side by side

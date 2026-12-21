@@ -12,9 +12,9 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, model_serializer
 
-from twinkit.models import CamelModel
+from twinkit.models import CamelModel, camel
 
 
 # --- Constants (served to the UI so there is no second copy) -------------
@@ -29,18 +29,36 @@ class Constant(CamelModel):
 
 # --- Configuration ---------------------------------------------------------
 
-PanelModel = Literal["edge-27", "miniled-32", "ipsblack-40", "ipsblack-27als"]
+PanelModel = Literal["edge-27", "miniled-32", "ipsblack-40", "ipsblack-27als",
+                     "ipsblack-27qhd", "va-34c"]
 ContentProfile = Literal["dark", "mixed", "bright", "hdr"]
 AlsRange = Literal["low", "mid", "high"]
-DownstreamPort = Literal["tb4", "usbc1", "usbc2"]
+# "usba-bc" and "usba" (DCI-312): the S3425DW's two USB-A ports, one with
+# Battery Charging 1.2.
+DownstreamPort = Literal["tb4", "usbc1", "usbc2", "usba-bc", "usba"]
 
 # Fields added after the first two classes (DCI-062, DCI-132) default to
 # None and are left off the wire while None, so every scenario, preset and
 # trace that does not use them serializes byte for byte as before.
-_ABSENT = {"exclude_if": lambda v: v is None}
+# A serializer does it, not Field(exclude_if=...): the pydantic that ships
+# with Pyodide has no exclude_if, so the hosted page served them as null.
+_ABSENT = {"default": None}
 
 
-class DisplayConfig(CamelModel):
+class _OmitsAbsent(CamelModel):
+    """Leaves every field that defaults to None off the wire while it is None."""
+
+    @model_serializer(mode="wrap")
+    def _omit_absent(self, handler):
+        data = handler(self)
+        for name, field in type(self).model_fields.items():
+            if field.default is None and getattr(self, name) is None:
+                data.pop(name, None)
+                data.pop(field.alias, None)
+        return data
+
+
+class DisplayConfig(_OmitsAbsent):
     model: PanelModel = "edge-27"
     brightness_pct: int = Field(75, ge=0, le=100)
     content: ContentProfile = "mixed"
@@ -56,13 +74,16 @@ class DisplayConfig(CamelModel):
     # DCI-062: loads on the monitor's own downstream ports, W per port.
     # Each is clamped to its port's rating; a class without the port
     # delivers nothing on it (and validation says so).
-    downstream_w: dict[DownstreamPort, Annotated[float, Field(ge=0, le=100)]] | None = Field(
-        None, **_ABSENT)
+    downstream_w: dict[DownstreamPort, Annotated[float, Field(ge=0, le=100)]] | None = Field(**_ABSENT)
     # DCI-132: the room's light and the ambient light sensor. Only classes
     # whose Dell page lists an ambient light sensor follow it.
-    ambient_lux: float | None = Field(None, ge=0, le=100000, **_ABSENT)
-    auto_brightness: bool | None = Field(None, **_ABSENT)
-    als_range: AlsRange | None = Field(None, **_ABSENT)
+    ambient_lux: float | None = Field(ge=0, le=100000, **_ABSENT)
+    auto_brightness: bool | None = Field(**_ABSENT)
+    als_range: AlsRange | None = Field(**_ABSENT)
+    # DCI-312: how far the viewer's eyes are from the centre of the screen,
+    # cm, on the screen's axis. Absent, the trace carries no viewing fields.
+    # Only a class with a listed curvature and contrast answers it.
+    seat_cm: float | None = Field(ge=30, le=200, **_ABSENT)
 
 
 class Lifecycle(CamelModel):
@@ -84,6 +105,7 @@ EventAction = Literal[
     "wake",
     "set-ambient",          # value = lux in the room (DCI-132)
     "set-auto-brightness",  # value = 0/1 (DCI-132)
+    "set-seat",             # value = cm from the screen's centre (DCI-312)
 ]
 
 
@@ -115,7 +137,7 @@ class Validation(CamelModel):
 
 # --- Simulation output ------------------------------------------------------
 
-class SimState(CamelModel):
+class SimState(_OmitsAbsent):
     """One sim tick. The power identity asserted every tick in the tests:
     electronics + backlight + hub_out + downstream + hub_loss == dc,
     ac == dc / η (downstream is 0 when absent)."""
@@ -138,12 +160,127 @@ class SimState(CamelModel):
     # Running energy for this trace, Wh at the wall.
     cumulative_wh: float
     # Present only when the scenario uses them (left off the wire otherwise).
-    downstream_w: float | None = Field(None, **_ABSENT)   # DCI-062: leaves over cables
-    ambient_lux: float | None = Field(None, **_ABSENT)    # DCI-132: the room
-    auto_brightness_pct: float | None = Field(None, **_ABSENT)  # sensor-set drive
+    downstream_w: float | None = Field(**_ABSENT)   # DCI-062: leaves over cables
+    ambient_lux: float | None = Field(**_ABSENT)    # DCI-132: the room
+    auto_brightness_pct: float | None = Field(**_ABSENT)  # sensor-set drive
     # TI-032: only when HDR is held below the class's peak.
-    peak_nits: float | None = Field(None, **_ABSENT)   # cd/m2 achieved
-    limited: bool | None = Field(None, **_ABSENT)
+    peak_nits: float | None = Field(**_ABSENT)   # cd/m2 achieved
+    limited: bool | None = Field(**_ABSENT)
+    # DCI-397: what the viewer sees, on a class with a listed native contrast.
+    # Luminances in cd/m2; the contrasts are white over black, as N in "N:1".
+    white_nits: float | None = Field(**_ABSENT)      # the panel's white
+    reflected_nits: float | None = Field(**_ABSENT)  # the room, on every pixel
+    black_nits: float | None = Field(**_ABSENT)      # panel black + reflected
+    contrast_seen: float | None = Field(**_ABSENT)
+    # The same at the two ends of the reflectance band (an estimate).
+    contrast_seen_low: float | None = Field(**_ABSENT)    # most reflective
+    contrast_seen_high: float | None = Field(**_ABSENT)   # least reflective
+    # An ordinary IPS panel (an estimate) at the same white in the same room.
+    contrast_ordinary_ips: float | None = Field(**_ABSENT)
+    # DCI-312: only when the scenario names a seat, on a class with a listed
+    # curvature. Angles are degrees off the screen's normal at its left or
+    # right edge; contrasts are dark-room figures from the angle law (an
+    # estimate); the share is the part of the width at 1,500:1 or better.
+    # ``flat_*`` is a flat panel of the same width from the same seat.
+    seat_cm: float | None = Field(**_ABSENT)
+    edge_angle_deg: float | None = Field(**_ABSENT)
+    edge_contrast: float | None = Field(**_ABSENT)
+    share_above_1500: float | None = camel("shareAbove1500", **_ABSENT)
+    flat_edge_angle_deg: float | None = Field(**_ABSENT)
+    flat_edge_contrast: float | None = Field(**_ABSENT)
+    flat_share_above_1500: float | None = camel("flatShareAbove1500", **_ABSENT)
+
+
+# --- Where you sit (DCI-312) --------------------------------------------------
+
+class ViewingRow(CamelModel):
+    seat_cm: float
+    flat_angle_deg: float
+    curved_angle_deg: float
+    vertical_angle_deg: float
+    flat_contrast: float
+    curved_contrast: float
+    other_flat_contrast: float
+    other_curved_contrast: float
+    flat_share: float
+    curved_share: float
+
+
+class ViewingProfile(CamelModel):
+    seat_cm: float
+    curved: list[int]
+    flat: list[int]
+
+
+class ViewingResponse(CamelModel):
+    estimated: bool
+    equation: str
+    note: str
+    model: PanelModel
+    product: str
+    width_mm: float
+    height_mm: float
+    radius_mm: float
+    half_angle_deg: float
+    sagitta_mm: float
+    native_contrast: float
+    phi_half_deg: float
+    other_contrast: float
+    other_phi_half_deg: float
+    threshold: float
+    columns: int
+    table: list[ViewingRow]
+    profiles: list[ViewingProfile]
+
+
+class NameplateCheck(CamelModel):
+    """Every port at its rating, HDR, speakers at rated output: the worst
+    case the twin can build, against Dell's maximum."""
+
+    model: PanelModel
+    ports_w: float
+    speakers_w: float
+    backlight_w: float
+    electronics_w: float
+    dc_w: float
+    ac_w: float
+    max_ac_w: float
+    within: bool
+
+
+# --- Contrast in a lit room (DCI-397) -----------------------------------------
+
+class ContrastRow(CamelModel):
+    lux: float
+    reflected_nits: float
+    black_nits: float
+    contrast: float
+    ordinary: float
+    advantage: float
+    contrast_low_reflectance: float
+    contrast_high_reflectance: float
+
+
+class ContrastClass(CamelModel):
+    model: PanelModel
+    white_nits: float
+    native_contrast: float
+    half_advantage_lux: float
+    half_advantage_lux_low_reflectance: float
+    half_advantage_lux_high_reflectance: float
+    table: list[ContrastRow]
+    curve: list[ContrastRow]
+
+
+class ContrastResponse(CamelModel):
+    estimated: bool
+    equation: str
+    note: str
+    reflectance: float
+    reflectance_low: float
+    reflectance_high: float
+    ordinary_contrast: float
+    classes: list[ContrastClass]
 
 
 # --- HDR window curve (TI-032) ----------------------------------------------
@@ -155,13 +292,13 @@ class HdrWindowPoint(CamelModel):
     limited: bool
 
 
-class HdrWindowClass(CamelModel):
+class HdrWindowClass(_OmitsAbsent):
     model: PanelModel
     peak_nits: float
     ceiling_w: float
     dimming_on: list[HdrWindowPoint]
     # The mini-LED class only: an edge strip has nothing to switch off.
-    dimming_off: list[HdrWindowPoint] | None = Field(None, **_ABSENT)
+    dimming_off: list[HdrWindowPoint] | None = Field(**_ABSENT)
 
 
 class HdrWindow(CamelModel):

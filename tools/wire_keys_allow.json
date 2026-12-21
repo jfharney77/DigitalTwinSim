@@ -1,0 +1,123 @@
+{
+  "_comment": "Violations tools/check_wire_keys.py finds that are known (DCI-380). Each entry names the component, the rule (case or snake), the served key and a reason. 'existing at 2026-12-18' marks a mismatch that was there when the check was added and has not been fixed: the fix is an explicit camel(...) alias on the Python field, with the golden store re-accepted. An entry that matches nothing fails the check, so remove the entry in the commit that fixes the field.",
+  "allow": [
+    {
+      "component": "DellPowerEdgeR7725",
+      "rule": "case",
+      "key": "bindsFraction15W",
+      "reason": "existing at 2026-12-18: ThermalSummary.binds_fraction_15w has no alias and types.ts declares bindsFraction15w; no component reads the key today"
+    },
+    {
+      "component": "DellPowerEdgeR7725",
+      "rule": "case",
+      "key": "bindsFraction20W",
+      "reason": "existing at 2026-12-18: ThermalSummary.binds_fraction_20w has no alias and types.ts declares bindsFraction20w; no component reads the key today"
+    },
+    {
+      "component": "DellProRugged12Tablet",
+      "rule": "case",
+      "key": "convectionWm2K",
+      "reason": "existing at 2026-12-18: ShiftState.convection_wm2k has no alias and types.ts declares convectionWm2k; no component reads the key today"
+    },
+    {
+      "component": "GPU",
+      "rule": "case",
+      "key": "smid",
+      "reason": "Deliberate: BlockRecord.smid and ProgressCount.smid are the CUDA probe's ingest format (the hardware calls it smid). The smId the frontend declares is a different, served type (SmActivity, BlockSpan)."
+    },
+    {
+      "component": "GPU",
+      "rule": "snake",
+      "key": "stream_gbps",
+      "reason": "Deliberate: GET /api/measurements is a dictionary keyed by metric id (MeasurementMetric), and the frontend reads measured[\"stream_gbps\"]. The key is data, not a field name."
+    },
+    {
+      "component": "*",
+      "rule": "snake",
+      "route": "GET /api/constants",
+      "reason": "Read with --answers. The constants registry is a dictionary keyed by the Python constant's name (NAME -> value, unit, source), so the keys are data; the frontends list them as given."
+    },
+    {
+      "component": "PhysicsCDU",
+      "rule": "snake",
+      "route": "GET /api/economizer/stations",
+      "reason": "Read with --answers. The answer repeats registry constants under their Python names, as /api/constants does."
+    },
+    {
+      "component": "PhysicsCDU",
+      "rule": "snake",
+      "route": "GET /api/leak/constants",
+      "reason": "Read with --answers. A constants registry keyed by the Python constant's name."
+    },
+    {
+      "component": "PhysicsCDU",
+      "rule": "snake",
+      "route": "GET /api/manifold",
+      "reason": "Read with --answers. The answer repeats registry constants under their Python names, as /api/constants does."
+    },
+    {
+      "component": "PhysicsCDU",
+      "rule": "snake",
+      "route": "GET /api/strainer",
+      "reason": "Read with --answers. The answer repeats registry constants under their Python names, as /api/constants does."
+    },
+    {
+      "component": "PhysicsXR",
+      "rule": "snake",
+      "route": "GET /api/spares",
+      "reason": "Read with --answers. The answer carries its constants keyed by their Python names, as /api/constants does."
+    },
+    {
+      "component": "PhysicsXR",
+      "rule": "snake",
+      "route": "POST /api/spares",
+      "reason": "Read with --answers. The answer carries its constants keyed by their Python names, as /api/constants does."
+    },
+    {
+      "component": "compose",
+      "rule": "snake",
+      "route": "GET /api/chains",
+      "reason": "Read with --answers. Link parameters are keyed by the name the executor reads (node_loss, at_h, racks_per_cdu); they are shown as given, not read as fields."
+    },
+    {
+      "component": "compose",
+      "rule": "snake",
+      "route": "GET /api/run",
+      "reason": "Read with --answers. The closed-loop run reports each seam's carried quantities under the engine-side names (cap_pct, liquid_kw)."
+    },
+    {
+      "component": "DellCyberDetect",
+      "rule": "snake",
+      "route": "GET /api/restore",
+      "reason": "existing at 2026-12-18 (read with --answers): restore.py builds the search summary by hand with snake_case keys (max_scans, naive_dirty_share); no model describes it."
+    },
+    {
+      "component": "DellSafeBIOS",
+      "rule": "snake",
+      "key": "boot_check",
+      "route": "GET /api/window",
+      "reason": "existing at 2026-12-18 (read with --answers): window.py's documented block is a hand-built dictionary and BlindWindowPanel.tsx reads documented.boot_check."
+    },
+    {
+      "component": "NvidiaNIM",
+      "rule": "snake",
+      "key": "max_tokens",
+      "route": "GET /api/startup",
+      "reason": "Read with --answers. The trace shows an OpenAI-style request body, and max_tokens is that API's own field name."
+    },
+    {
+      "component": "PhysicsLifecycle",
+      "rule": "case",
+      "key": "secondlife",
+      "route": "GET /api/simulate",
+      "reason": "Read with --answers. 'secondlife' is a map region's id used as a dictionary key (heat by region); summary.secondLife is a different, declared field."
+    },
+    {
+      "component": "PhysicsLifecycle",
+      "rule": "case",
+      "key": "secondlife",
+      "route": "POST /api/simulate",
+      "reason": "Read with --answers. 'secondlife' is a map region's id used as a dictionary key (heat by region); summary.secondLife is a different, declared field."
+    }
+  ]
+}

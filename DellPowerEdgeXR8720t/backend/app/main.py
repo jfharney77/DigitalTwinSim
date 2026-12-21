@@ -9,8 +9,9 @@ from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, CELLSITE_INTRO, CELLSITE_INTRO_TITLE
+from .cages import cage_jobs, transport_links_up
 from .catalog import CATALOG
-from .engine import site_arithmetic
+from .engine import SITE, site_arithmetic
 from .leveling import leveled, leveled_all
 from .holdover import (
     BUDGET_SOURCE,
@@ -24,6 +25,7 @@ from .holdover import (
     table,
 )
 from .models import (
+    CagesResponse,
     CatalogCategory,
     CellSiteResponse,
     HoldoverResponse,
@@ -111,6 +113,19 @@ def get_holdover() -> HoldoverResponse:
             "an inference from this model, not a Microchip or Dell figure."
         ),
         sources=SOURCES,
+    )
+
+
+@app.get("/api/cages", response_model=CagesResponse)
+def get_cages() -> CagesResponse:
+    """Each cage's job and the transport links per step (DCI-311)."""
+    return CagesResponse(
+        cage_jobs=cage_jobs(),
+        sectors=SITE["sectors"],
+        transport_links_up={
+            sid: [transport_links_up(s) for s in simulate_scenario(sid)]
+            for sid in [sc.id for sc in SCENARIOS]
+        },
     )
 
 

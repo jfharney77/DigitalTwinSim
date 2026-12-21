@@ -204,6 +204,26 @@
       "text": [
         "No fan, so the case decides"
       ]
+    },
+    {
+      "hash": "#reach",
+      "name": "reach",
+      "svg": true,
+      "visible": [
+        ".reach-panel svg",
+        ".reach-budgets"
+      ],
+      "text": [
+        "Where can the desktop live?",
+        "Key press to changed pixel: 28 ms",
+        "28 ms: 510 km",
+        "Citrix HDX"
+      ],
+      "play": {
+        "click": ".reach-panel summary",
+        "watch": ".reach-panel details",
+        "times": 1
+      }
     }
   ]
 }

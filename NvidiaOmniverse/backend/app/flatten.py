@@ -21,8 +21,9 @@ installed. NVIDIA's USD Composer lists a "Save Flattened As" menu item
 what it does beyond that one-line description is not modelled, and no other
 application was checked.
 
-The resolver is a subset, so this flatten is too: it has no inherits,
-specializes, instancing or time samples to carry or to drop. The file name,
+The resolver is a subset, so this flatten is too: it has no instancing or
+time samples to carry or to drop, and it has not been compared with OpenUSD
+on a stage that uses inherits or specializes. The file name,
 who runs the flatten, every value and every time are this twin's own.
 
 Same purity rule as the engine (AST-checked in ``tests/test_flatten.py``).
@@ -147,9 +148,10 @@ FLATTENED = ScenarioInfo(
         "resolved values into it and removes most composition metadata, "
         "keeping only the selected variants. Tried with usd-core 26.11: muted "
         "layers and unloaded payloads are not carried. This twin's resolver "
-        "is a subset, so inherits, specializes and time samples are not "
-        "modelled. The file name, who runs it, and every value and time are "
-        "illustrative."
+        "is a subset: time samples are not modelled, and this flatten has "
+        "not been compared with OpenUSD on a stage with inherits or "
+        "specializes. The file name, who runs it, and every value and time "
+        "are illustrative."
     ),
     sources=[_USD_FLATTEN, _COMPOSER_MENU],
 )

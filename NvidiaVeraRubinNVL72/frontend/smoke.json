@@ -221,7 +221,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "NVIDIA Vera Rubin NVL72 \u00b7 compute tray",
+        "NVIDIA Vera Rubin NVL72 · compute tray",
         "Tray layout drawn",
         "Not counted",
         "Sources"
@@ -303,6 +303,27 @@
       "play": {
         "click": "button:text-is('Isometric')",
         "watch": ".an-card",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "spares",
+      "svg": true,
+      "visible": [
+        ".spares-panel",
+        ".spares-table tr.spares-best[data-trays='17']",
+        ".spares-inputs"
+      ],
+      "text": [
+        "How many trays to hold back as spares",
+        "Every rate here is an estimate",
+        "Why can't the job borrow a tray from the next rack?",
+        "Using all 18 would give 88.42%"
+      ],
+      "play": {
+        "click": ".spares-repair button:nth-of-type(1)",
+        "watch": ".spares-verdict",
         "times": 1
       }
     }

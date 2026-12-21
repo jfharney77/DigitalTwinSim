@@ -51,7 +51,13 @@ and not modelled.
 ## What it shows
 
 - **Federated query** (`/`) — the trace: idle, parse, plan, pushdown, three
-  scans, the engine-side join, the result, the closed ledger.
+  scans, the engine-side join, the result, the closed ledger. The map carries
+  the ledger: once a source is read its scan paths are as wide as the gigabytes
+  it moved (48, 0.32 and 90 GB; the 0.32 GB is drawn at a hairline minimum and
+  labelled), a bar on each source splits the table into what never left and
+  what moved (4,752, 19.68 and 0 GB never left), and the warehouse copy is a
+  dashed bar that reads "0 of 4,910 GB copied" on every step. The bars' lengths
+  are on a shared log scale; the split inside each is the true share.
 - **Inside the lakehouse** (`/#anatomy`) — client, coordinator and catalog,
   four workers, the network strip, three sources with object storage under
   the lake table, and the warehouse copy drawn dashed and never lit.
@@ -61,10 +67,11 @@ and not modelled.
 - **Use cases** (`/#usecases`) — joining the lake to a live database without
   an ETL project; finding and fixing the one source that ships everything; a
   governed SQL endpoint for analysts and AI agents.
-- **Guided tour** (`/#tour`) — nine narrated beats; signature step
+- **Guided tour** (`/#tour`) — ten narrated beats; signature step
   `query-travels-to-data`.
 
-Deep links: `#phase=<name>`, `#step=N`, `#tour/<stepId>`.
+Deep links: `#phase=<name>`, `#step=N`, `#tour/<stepId>`, `#small-files`,
+`#exchange`, `#joins`, `#returns=iceberg`.
 
 ## Small files (opt-in, `#small-files`)
 
@@ -124,6 +131,114 @@ Frontend build: `cd frontend && npm run build`
 Vite proxies `/api` to `http://localhost:8058`. The trace endpoint is
 `GET /api/query`, returning `QueryResponse`: the trace, the per-source
 `ledger` it is computed from, and the `sql` text.
+
+## Where the join happens (opt-in, `#joins`)
+
+The panel above prices one join order. `backend/app/joins.py`
+(`GET /api/joins`) asks which order and distribution the planner picks, over
+all eight plans: two orders that avoid a cross join, each join partitioned or
+broadcast. `spec_join.md` has the model, three lemmas with proofs, the tables
+and the differences from the catalog spec; `tools/lakehouse_join_tables.py`
+recomputes every table without the backend, and `tests/test_joins.py` compares
+the two to the byte.
+
+- Written order, (orders + customers) then returns: 400 M rows between the
+  joins. The other order, (orders + returns) then customers: 5 M.
+- The returns table has no statistics in this scenario (another system wrote
+  the CSV files and nobody ran `ANALYZE`), so the planner keeps the written
+  order. Under Trino's 100 MB broadcast cap every join is partitioned: 46.2 GB
+  between workers. With statistics it would run the other order: 36.72 GB.
+- Customers (0.32 GB), returns (0.48 GB) and the 5 M joined rows (0.16 GB) are
+  all over 100 MB, so both orders re-deal the 48 GB of orders. With statistics
+  and a 2 GB cap the planner broadcasts the returns: 1.8 GB between workers,
+  at 1.92 GB of hash table on every worker.
+- Raising the cap alone, without statistics, gives 10.92 GB: customers are
+  broadcast, the order stays, and the join that touches returns is partitioned.
+- A broadcast sends less while the build side is under probe / (W - 1): 16 GB
+  against the orders. One worker's 19.2 GB holds a broadcast of 600 M returns
+  rows.
+
+The map draws the plan that runs at the join step: a bar in each worker for the
+hash tables it holds and a band between workers as wide as the traffic. The
+panel's three switches choose among twelve settings the one answer carries, so
+they work with no backend.
+
+From the documentation, opened on 2026-12-17: the fall back to the written
+order and to partitioned joins without statistics, the 100 MB cap, the
+right-hand table as the build side, which sides Trino may swap, when a Hive
+table has statistics, the 30% memory default, and spill (one level, off by
+default, described as legacy).
+
+- https://trino.io/docs/current/optimizer/cost-based-optimizations.html
+- https://trino.io/docs/current/admin/properties-general.html
+- https://trino.io/docs/current/optimizer/statistics.html
+- https://trino.io/docs/current/connector/hive.html
+- https://trino.io/docs/current/admin/spill.html
+- https://trino.io/docs/current/admin/properties-spilling.html
+- https://trino.io/docs/current/admin/properties-task.html
+- https://dell.starburst.io/latest/optimizer/cost-based-optimizations.html
+- https://dell.starburst.io/latest/admin/properties-general.html
+
+Estimates, labelled in the code and on the page: 8 B a returns row after
+projection (the panel above keeps the 150 B row, so its totals are larger),
+32 B a joined row, 24 B of hash overhead a row, the 64 GB heap, a spill fan-out
+of 16, an even spread of rows, and choosing by bytes on the wire alone. The
+multi-pass spill count is the textbook Grace hash join's, not Trino's. Dynamic
+filtering is not modelled, and the model has no timing.
+
+## Fix the source once (opt-in, `#returns=iceberg`)
+
+The trace's honest cost is the CSV table. `backend/app/rewrite.py`
+(`GET /api/rewrite`) plays the same query after that one table is rewritten
+once as an Iceberg table partitioned by `reason`, and prices the rewrite. The
+"Returns table read by the query" switch in the playback panel swaps the trace,
+the ledger, the SQL and the map; `engine.simulate()` and `/api/query` are not
+touched.
+
+| | CSV files, as traced | Iceberg, partitioned by reason |
+|---|---|---|
+| Rows read from returns | 600 M | 60 M |
+| Bytes a row that cross | 150 | 8 (estimate) |
+| Returns moved | 90 GB | 0.48 GB |
+| Query total moved | 138.32 GB | 48.8 GB |
+| Rows discarded at the engine | 540 M | 0 |
+| Query time, at the twin's pace | 70.5 s | 27.6 s |
+| Returns at rest | 90 GB | 18 GB (estimate) |
+| Copied to a warehouse first | 0 GB | 0 GB |
+
+- The rewrite reads 90 GB once at the CSV pace (43 s) and writes about 18 GB at
+  an estimated 2 GB/s (9 s): 52 s. Each later query saves 42.9 s and 89.52 GB,
+  so it is paid back after 1.21 queries, during the second run. The answer
+  also gives the payback at 0.5, 1 and 4 GB/s; it is the second run at each.
+- Scan times use the pace the default trace shows (48 GB in 8.4 s for the
+  lake, 90 GB in 43 s for CSV). Every other step keeps its time. The join keeps
+  its 13 s although it no longer filters 600 M rows, so the saving is
+  understated, and by time the join is the longest step afterwards. By bytes
+  the orders scan is what is left: 48 of 48.8 GB.
+- The rewrite is a copy of one table inside the lake, shown as such, and the
+  warehouse counter stays 0 in both modes. The old system keeps exporting CSV:
+  one day's rows (about 548,000, estimate) are 0.08 GB to append.
+- The map replaces the CSV block, in place, with the new table
+  (`src-returns`, kind `lake`). The join and small-files panels price the CSV
+  design and close while this trace shows.
+
+Estimates, labelled in the answer and on the page with their values: 8 B a
+row crossing (`order_id` only, the same figure the join panels use), 30 B a
+row at rest in Parquet, the 2 GB/s write pace, and three years of daily
+exports. Dynamic filtering on `order_id` is named as the next lever and not
+modelled.
+
+From the documentation, opened on 2026-12-19: Trino's `system.migrate` moves a
+Hive table to Iceberg in place only when its files are Parquet, ORC or Avro
+(Dell's build documents the same rule), so a CSV table has to be written
+again, for example with `CREATE TABLE AS` and the `partitioning` property;
+dynamic filtering skips data a join would discard. Dell's own material on
+table maintenance was not read for this.
+
+- https://trino.io/docs/current/connector/iceberg.html
+- https://dell.starburst.io/latest/connector/iceberg.html
+- https://trino.io/docs/current/sql/create-table-as.html
+- https://trino.io/docs/current/admin/dynamic-filtering.html
 
 ## Key invariants (backend/tests/)
 

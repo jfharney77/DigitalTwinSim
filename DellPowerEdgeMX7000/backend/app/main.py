@@ -8,11 +8,13 @@ from fastapi import HTTPException, Query
 from twinkit.api import Level, make_app
 from twinkit.tour import TourResponse
 
+from . import addresses
 from .anatomy import ANATOMY, REPLACE_INTRO, REPLACE_INTRO_TITLE
 from .catalog import CATALOG
 from .engine import TEST_BY_SWAPPING, simulate
 from .leveling import leveled, leveled_all
 from .models import (
+    AddressesResponse,
     CatalogCategory,
     ChassisAnatomy,
     ReplaceResponse,
@@ -69,6 +71,23 @@ def get_replace(
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The selectable traces, the replacement first."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/addresses", response_model=AddressesResponse)
+def get_addresses() -> AddressesResponse:
+    """What each slot holds and what each sled's own cards carry (DCI-306)."""
+    traces = {
+        sc.id: simulate(None if sc.id == BASELINE else sc.id) for sc in SCENARIOS
+    }
+    return AddressesResponse(
+        reserved=addresses.reserved(),
+        roles=addresses.roles(),
+        factory=addresses.factory(list(traces.values())),
+        profile_on_sled={
+            sid: [addresses.profile_on_sled(s) for s in trace]
+            for sid, trace in traces.items()
+        },
+    )
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -9,6 +9,7 @@ import { PowerCapPage } from "./components/PowerCapPage";
 import { BlockView } from "./components/BlockView";
 import { BringUpControls } from "./components/BringUpControls";
 import { BringUpCounters } from "./components/BringUpCounters";
+import { BootRibbon } from "./components/BootRibbon";
 import { PrognosisCounters, PrognosisPanel } from "./components/PrognosisPanel";
 import { MemFaultCounters, MemFaultPanel } from "./components/MemFaultPanel";
 import { LevelControl } from "./components/LevelControl";
@@ -517,6 +518,14 @@ export function App() {
                   failedTag="B REJECTED"
                   selected={regionId}
                   onSelect={setRegionId}
+                />
+              )}
+              {anatomy && (
+                <BootRibbon
+                  trace={trace}
+                  cursor={cursor}
+                  regions={anatomy.regions}
+                  width={anatomy.width}
                 />
               )}
               {state && (

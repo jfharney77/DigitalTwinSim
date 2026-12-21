@@ -732,3 +732,82 @@ select:hover {
   display: block;
   color: var(--dell-blue);
 }
+
+/* --- DCI-374: hold the rack or run the survivors --- */
+.hold-panel {
+  margin-top: 16px;
+}
+.hold-panel h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.hold-panel p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.hold-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
+}
+.hold-inputs label.field {
+  min-width: 240px;
+}
+.hold-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.hold-panel .hold-verdict {
+  font-size: 15px;
+  font-weight: 500;
+}
+.hold-bars {
+  max-width: 760px;
+  font-size: 13px;
+}
+.hold-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 110px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.hold-track {
+  position: relative;
+  display: flex;
+  height: 16px;
+}
+.hold-bar {
+  display: block;
+  height: 100%;
+}
+.hold-bar-hold {
+  background: var(--dell-muted);
+}
+.hold-bar-waiting {
+  background: var(--dell-blue);
+}
+.hold-bar-moving {
+  background: var(--dell-blue);
+  opacity: 0.55;
+}
+.hold-even {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--dell-text);
+}
+.hold-panel .hold-note {
+  color: var(--dell-muted);
+  font-size: 12px;
+}
+.hold-note a {
+  display: block;
+  color: var(--dell-blue);
+}

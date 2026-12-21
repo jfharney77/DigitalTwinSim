@@ -1,5 +1,6 @@
 import type { ConfigPreset, DeviceConfig, ShellMaterial, SkinCapMode, Validation } from "../types";
 import { MATERIAL_LABEL } from "../feel";
+import { isDeviceRow } from "../deviceRows";
 import { AgingPanel } from "./AgingPanel";
 import {
   AIO_PL2_W,
@@ -29,6 +30,12 @@ export function withProduct(config: DeviceConfig, product: DeviceConfig["product
     };
   }
   const next: DeviceConfig = { ...config, product, fanCount: null };
+  if (isDeviceRow(config)) {
+    // Leaving an added product's row: back to the tier menus' own figures.
+    for (const k of ["restW", "chassisBudgetW", "convertible", "shellAreaMm2", "gpuCores",
+      "sinkMinW", "sinkMaxW", "cpuPl2W"] as const) delete next[k];
+    Object.assign(next, { cpuPl1W: 55, gpuTgpW: 140, batteryWh: 90, chargerW: 240 });
+  }
   if (config.formFactor === "aio") {
     Object.assign(next, {
       formFactor: "laptop", cpuPl1W: 55, gpuTgpW: 140, ramGb: 32, psuCapacityW: 1000,
@@ -71,7 +78,8 @@ export function BuildPanel({
 
   const set = (patch: Partial<DeviceConfig>) => {
     const next = { ...config, ...patch };
-    if (next.formFactor === "aio") {
+    if (next.formFactor === "aio" || isDeviceRow(next)) {
+      // One machine with its own figures: the tier menus do not apply.
       onChange(next);
       return;
     }
@@ -87,6 +95,10 @@ export function BuildPanel({
   const shell = config.shell ?? { palmRest: "not-stated" as const, underside: "not-stated" as const };
   const materials = Object.keys(MATERIAL_LABEL) as ShellMaterial[];
   const problems = validations.filter((v) => v.level !== "ok");
+  const row = isDeviceRow(config);
+  const chargers = config.sinkMaxW != null ? [20, 30, 45, 65, 100]
+    : CHARGER_W.includes(config.chargerW) ? CHARGER_W
+    : [...CHARGER_W, config.chargerW].sort((a, b) => a - b);
 
   return (
     <div className="an-panel">
@@ -158,7 +170,25 @@ export function BuildPanel({
           </div>
         </>
       )}
-      {!aio && (<>
+      {row && (
+        <>
+          <Row label="CPU base power">
+            <span>{config.cpuPl1W} W{config.cpuPl2W != null ? `, turbo ${config.cpuPl2W} W` : ""}</span>
+          </Row>
+          <Row label="GPU">
+            <span>
+              {config.gpuTgpW === 0 ? "integrated" : `${config.gpuTgpW} W (estimate)`}
+              {config.gpuCores != null ? `, ${config.gpuCores.toLocaleString("en-US")} cores` : ""}
+            </span>
+          </Row>
+          <div className="mini device-row-note">
+            This build is one product's own figures, so the tier menus are fixed.
+            The map and photo are the simulator's Pro Max interior, not this product's.
+            Choose another product to get the menus back.
+          </div>
+        </>
+      )}
+      {!aio && !row && (<>
       <Row label={laptop ? "CPU PL1 tier" : "CPU tier"}>
         <select value={config.cpuPl1W} onChange={(e) => set({ cpuPl1W: +e.target.value })}>
           {cpuTiers.map((t) => (
@@ -195,11 +225,13 @@ export function BuildPanel({
       {laptop && (
         <>
           <Row label="Battery">
+            {row ? <span>{config.batteryWh} Wh</span> : (
             <select value={config.batteryWh} onChange={(e) => set({ batteryWh: +e.target.value })}>
               {BATTERY_WH.map((b) => (
                 <option key={b} value={b}>{b} Wh</option>
               ))}
             </select>
+            )}
           </Row>
           <Row label={`Battery health (${config.batteryHealthPct}%)`}>
             <input
@@ -211,7 +243,7 @@ export function BuildPanel({
           <AgingPanel onHealth={(pct) => set({ batteryHealthPct: pct })} />
           <Row label="Charger">
             <select value={config.chargerW} onChange={(e) => set({ chargerW: +e.target.value })}>
-              {CHARGER_W.map((c) => (
+              {chargers.map((c) => (
                 <option key={c} value={c}>{c} W</option>
               ))}
             </select>

@@ -8,6 +8,7 @@ import { NamespaceControls } from "./components/NamespaceControls";
 import { NamespaceCounters } from "./components/NamespaceCounters";
 import { CeilingSweep } from "./components/CeilingSweep";
 import { PolicyBetPanel } from "./components/PolicyBetPanel";
+import { DisksPage } from "./components/DisksPage";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz } from "@twinsim/twin-ui";
@@ -29,10 +30,11 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "namespace" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "namespace" | "disks" | "anatomy" | "components" | "usecases" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
+  if (h.startsWith("#disks")) return "disks";
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
@@ -70,6 +72,7 @@ function initialStepFromHash(states: { phase: string }[]): number | null {
 
 const PAGE_HASH: Record<Page, string> = {
   namespace: "",
+  disks: "disks",
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
@@ -102,7 +105,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(disks|anatomy|components|usecases|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -280,6 +283,12 @@ export function App() {
             One file, three pools
           </button>
           <button
+            className={page === "disks" ? "active" : ""}
+            onClick={() => setPage("disks")}
+          >
+            The sixty disks
+          </button>
+          <button
             className={page === "anatomy" ? "active" : ""}
             onClick={() => setPage("anatomy")}
           >
@@ -313,6 +322,7 @@ export function App() {
         <ThemeToggle />
       </header>
 
+      {page === "disks" && <DisksPage level={level} />}
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}

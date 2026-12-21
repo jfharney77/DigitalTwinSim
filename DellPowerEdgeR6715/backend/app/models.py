@@ -78,6 +78,13 @@ class Stat(CamelModel):
     value: str
 
 
+class ChannelSlots(CamelModel):
+    """One memory channel and the two slot regions on it, first slot first."""
+
+    channel: str
+    slot_ids: list[str]
+
+
 class ServerAnatomy(CamelModel):
     """The server drawn as a block map. ``width``/``height`` set the viewBox."""
 
@@ -90,6 +97,10 @@ class ServerAnatomy(CamelModel):
     width: float
     height: float
     regions: list[ServerRegion]
+    # The twelve channels, A to L, as pairs of slot region ids, and the region
+    # every channel runs to (DCI-366: the map draws a lane along each).
+    channels: list[ChannelSlots] = Field(default_factory=list)
+    processor_region_id: str = ""
     stats: list[Stat]
     sources: list[SourceLink] = Field(default_factory=list)
     overview: str

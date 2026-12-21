@@ -160,6 +160,60 @@ class JoinResponse(CamelModel):
     viz: Viz | None = None
 
 
+class PaceRow(CamelModel):
+    """One copy share on the pace table (DCI-314). Every figure is the
+    shared-server estimate in ``pace.py``, not a measurement."""
+
+    copy_share_pct: int
+    # Hosts on the prior array, thousands of IOPS and percent of baseline.
+    host_iops_thousands: float
+    host_share_pct: float
+    copy_rate_mb_per_s: float
+    # Hours to move the estate if the copy sends reduced data, and if not.
+    reduced_hours: float
+    unreduced_hours: float
+
+
+class PaceWindow(CamelModel):
+    """What the trace's own copy window would ask of the prior array."""
+
+    moved_tb: float
+    needs_rate_mb_per_s: float
+    needs_share_pct: float
+    fits: bool
+
+
+class PaceConstant(CamelModel):
+    name: str
+    value: str
+    estimated: bool
+    source: str
+    url: str | None = None
+
+
+class PaceResponse(CamelModel):
+    """``GET /api/pace``: how fast the rebalance may copy under the service
+    floor. An estimate beside the trace; the trace does not read it."""
+
+    title: str
+    intro: str
+    verdict: str
+    trace_note: str
+    model_note: str
+    floor_pct: int
+    cap_pct: int
+    base_iops_thousands: int
+    estate_tb: int
+    reduction: float
+    reduced_tb: float
+    window_seconds: int
+    window_hours: float
+    window_reduced: PaceWindow
+    window_unreduced: PaceWindow
+    rows: list[PaceRow]
+    constants: list[PaceConstant]
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

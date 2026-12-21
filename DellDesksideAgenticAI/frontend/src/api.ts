@@ -3,6 +3,7 @@ import type {
   AgentResponse,
   CapacityResponse,
   CatalogCategory,
+  CrossingsResponse,
   StackAnatomy,
   TraversalAttempt,
   UseCase,
@@ -58,5 +59,12 @@ export async function fetchCapacity(): Promise<CapacityResponse> {
 export async function fetchTraversal(): Promise<TraversalAttempt> {
   const r = await apiFetch(url("/traversal"));
   if (!r.ok) throw new Error(`traversal ${r.status}`);
+  return r.json();
+}
+
+// DCI-301. No parameters, so a hosted copy with no backend answers it.
+export async function fetchCrossings(): Promise<CrossingsResponse> {
+  const r = await apiFetch(url("/crossings"));
+  if (!r.ok) throw new Error(`crossings ${r.status}`);
   return r.json();
 }

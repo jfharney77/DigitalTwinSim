@@ -26,6 +26,23 @@
       }
     },
     {
+      "name": "Dell15Laptop",
+      "directory": "Dell15Laptop",
+      "family": "client",
+      "status": "built",
+      "description": "A 15.6-inch laptop sold with one 16 GB memory module in two slots: one module is one channel, so the graphics are named Intel UHD and read 41.6 GB/s where two modules would be named Iris Xe and read 83.2, and Dell's manual lists no two-module DDR5 build.",
+      "backendPort": 8155,
+      "frontendPort": 5328,
+      "traceEndpoint": "/api/channels",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "Dell15Laptop/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "Dell27Plus4K",
       "directory": "Dell27Plus4K",
       "family": "client",
@@ -60,6 +77,40 @@
       }
     },
     {
+      "name": "DellAlienware25",
+      "directory": "DellAlienware25",
+      "family": "client",
+      "status": "built",
+      "description": "A 320 Hz monitor that runs at 255 Hz over HDMI: the port's ceiling on the pixel clock sets the refresh rate, and the refresh rate sets how fast the picture is drawn, on the twin's estimate of the timing.",
+      "backendPort": 8158,
+      "frontendPort": 5331,
+      "traceEndpoint": "/api/link",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellAlienware25/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellAlienware27QDOLED",
+      "directory": "DellAlienware27QDOLED",
+      "family": "client",
+      "status": "built",
+      "description": "Two 26.7-inch QD-OLED gaming monitors on one pan that speeds up: the 4K 240 Hz AW2725Q shows 1.5 times finer detail standing still, the QHD 280 Hz AW2725D shows more above about 55 mm/s, and the 4K panel asks the GPU for 1.93 times the pixels a second.",
+      "backendPort": 8156,
+      "frontendPort": 5329,
+      "traceEndpoint": "/api/pan",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellAlienware27QDOLED/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellAlienwareArea51",
       "directory": "DellAlienwareArea51",
       "family": "client",
@@ -70,10 +121,27 @@
       "traceEndpoint": "/api/airflow",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellAlienwareArea51/spec_psu.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellAlienwareArea51/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellAlienwareAurora",
+      "directory": "DellAlienwareAurora",
+      "family": "client",
+      "status": "built",
+      "description": "A mid-size gaming desktop sold with an RTX 5060 Ti on a 500 W supply where NVIDIA's page asks for 600 W: on the twin's estimates the known build closes at 422 W of the 500, and Dell lists no supply for the RTX 5070 and 5080 builds.",
+      "backendPort": 8164,
+      "frontendPort": 5337,
+      "traceEndpoint": "/api/budget",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellAlienwareAurora/frontend/public/thumb.svg"
       }
     },
     {
@@ -95,10 +163,44 @@
       }
     },
     {
+      "name": "DellAlienwareProMouse",
+      "directory": "DellAlienwareProMouse",
+      "family": "client",
+      "status": "built",
+      "description": "A wireless gaming mouse whose two battery figures, 32 hours at 4 kHz and 120 at 1 kHz, fix a line in report rate: 4 kHz saves 0.375 ms of average wait for 3.75 times the drain, and Dell's 0.25 ms is the whole report interval, not the average wait.",
+      "backendPort": 8157,
+      "frontendPort": 5330,
+      "traceEndpoint": "/api/click",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellAlienwareProMouse/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellChromebook14",
+      "directory": "DellChromebook14",
+      "family": "client",
+      "status": "built",
+      "description": "A classroom Chromebook with a 45 Wh pack and a 30-unit charging cart on one 15 A circuit: on the twin's estimated school day the pack ends at 38% new and 22.5% at 80% health, ExpressCharge on all 30 draws 1,263 W of the 1,440 W the circuit carries at 80%, and Boost on all 30 asks 1,658 W for up to 20 minutes, over that figure and under the breaker's 1,800 W.",
+      "backendPort": 8162,
+      "frontendPort": 5335,
+      "traceEndpoint": "/api/day",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellChromebook14/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellCircularDesign",
       "directory": "DellCircularDesign",
       "family": "lifecycle",
-      "status": "partial",
+      "status": "built",
       "description": "A product's material ledger, which closes rather than ends.",
       "backendPort": 8024,
       "frontendPort": 5197,
@@ -191,7 +293,7 @@
       "traceEndpoint": "/api/query",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellDataLakehouse/spec_join.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellDataLakehouse/frontend/public/thumb.svg"
@@ -276,7 +378,7 @@
       "traceEndpoint": "/api/thermal",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellIR7000/spec_transient.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellIR7000/frontend/public/thumb.svg"
@@ -365,7 +467,7 @@
       "traceEndpoint": "/api/write",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPERC13/spec_pack_ageing.md",
       "thumbnail": {
         "kind": "photo",
         "src": "DellPERC13/frontend/public/photos/perc-4e-dc-bbu-640.webp",
@@ -493,6 +595,23 @@
       }
     },
     {
+      "name": "DellPowerEdgeR5715",
+      "directory": "DellPowerEdgeR5715",
+      "family": "server",
+      "status": "built",
+      "description": "A 2U one-socket backup target with twelve 20 TB hard drives in RAID 6: the 8-core processor is enough and the disks set three clocks, about 12 minutes to land a night's new data, about an hour and a half to restore 1 TB and about a week to check every stored chunk, on the twin's drive estimates.",
+      "backendPort": 8163,
+      "frontendPort": 5336,
+      "traceEndpoint": "/api/backup",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR5715/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerEdgeR660xs",
       "directory": "DellPowerEdgeR660xs",
       "family": "server",
@@ -507,6 +626,23 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeR660xs/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeR6615",
+      "directory": "DellPowerEdgeR6615",
+      "family": "server",
+      "status": "built",
+      "description": "A 1U one-socket AMD server with twelve DIMM slots on twelve channels: 192 GB and 3 TB have the same 460.8 GB/s ceiling, so module size is the only capacity choice, and because no slot is ever spare, growing a full board means taking every module out.",
+      "backendPort": 8173,
+      "frontendPort": 5346,
+      "traceEndpoint": "/api/populate",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR6615/frontend/public/thumb.svg"
       }
     },
     {
@@ -714,6 +850,23 @@
       }
     },
     {
+      "name": "DellPowerEdgeR7715",
+      "directory": "DellPowerEdgeR7715",
+      "family": "server",
+      "status": "built",
+      "description": "One AMD EPYC 9005 socket in 2U with 18 processors on Dell's menu, where a per-core software licence picks the part: on AMD's all-core clocks and Dell's listed prices the 160-core 9845 is cheapest per unit of work with no licence, the 64-core 9575F from about $268 per core per year, and the 16-core 9175F only above about $12,600 (the twin's model).",
+      "backendPort": 8161,
+      "frontendPort": 5334,
+      "traceEndpoint": "/api/licence",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR7715/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerEdgeR7725",
       "directory": "DellPowerEdgeR7725",
       "family": "server",
@@ -748,6 +901,23 @@
       }
     },
     {
+      "name": "DellPowerEdgeR860",
+      "directory": "DellPowerEdgeR860",
+      "family": "server",
+      "status": "built",
+      "description": "Four sockets and 64 DIMMs folded into 2U on two power supplies instead of four: redundant means one supply carries the whole box, a build that fits one 2,400 W supply at 200 to 240 V does not fit it at 100 to 120 V, and Dell rates the 1,800 W and 2,800 W supplies for 200 to 240 V only.",
+      "backendPort": 8172,
+      "frontendPort": 5345,
+      "traceEndpoint": "/api/feed",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeR860/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerEdgeR960",
       "directory": "DellPowerEdgeR960",
       "family": "server",
@@ -758,7 +928,7 @@
       "traceEndpoint": "/api/placement",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerEdgeR960/spec_cap.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeR960/frontend/public/thumb.svg"
@@ -809,7 +979,7 @@
       "traceEndpoint": "/api/office",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerEdgeT160/spec_odds.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeT160/frontend/public/thumb.svg"
@@ -894,7 +1064,7 @@
       "traceEndpoint": "/api/poweron",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerEdgeXE8812/spec_room.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeXE8812/frontend/public/thumb.svg"
@@ -929,7 +1099,7 @@
       "traceEndpoint": "/api/poweron",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerEdgeXE9685L/spec_supply_temperature.md",
       "thumbnail": {
         "kind": "photo",
         "src": "DellPowerEdgeXE9685L/frontend/public/photos/hgx-b200-board-640.webp",
@@ -1091,6 +1261,23 @@
       }
     },
     {
+      "name": "DellPowerProtectDM5500",
+      "directory": "DellPowerProtectDM5500",
+      "family": "resilience",
+      "status": "built",
+      "description": "A 2U backup appliance with three capacities that differ: drives fitted, terabytes Dell allows and terabytes licensed. Ten more drives are worth nothing until a 3.84 TB cache SSD is in slot 3, and the last licence step is 16 TB because 256 does not divide by 12.",
+      "backendPort": 8174,
+      "frontendPort": 5347,
+      "traceEndpoint": "/api/capacity",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerProtectDM5500/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerProtectOne",
       "directory": "DellPowerProtectOne",
       "family": "resilience",
@@ -1101,7 +1288,7 @@
       "traceEndpoint": "/api/policy",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerProtectOne/spec_week.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerProtectOne/frontend/public/thumb.svg"
@@ -1190,7 +1377,7 @@
       "traceEndpoint": "/api/expand",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerScaleF910/spec_move_schedule.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerScaleF910/frontend/public/thumb.svg"
@@ -1207,7 +1394,7 @@
       "traceEndpoint": "/api/namespace",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerScaleH710/spec_drive_health.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerScaleH710/frontend/public/thumb.svg"
@@ -1224,7 +1411,7 @@
       "traceEndpoint": "/api/index",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerScaleMetadataIQ/spec_cadence.md",
       "thumbnail": {
         "kind": "photo",
         "src": "DellPowerScaleMetadataIQ/frontend/public/photos/powerscale-f600-nodes-640.webp",
@@ -1271,8 +1458,8 @@
       "family": "network",
       "status": "built",
       "description": "A campus switch booting through ONIE into a disaggregated network OS.",
-      "backendPort": 8005,
-      "frontendPort": 5178,
+      "backendPort": 8159,
+      "frontendPort": 5332,
       "traceEndpoint": "/api/boot",
       "aliases": [],
       "decision": null,
@@ -1280,6 +1467,40 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerSwitchE3200/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerSwitchN2248PX",
+      "directory": "DellPowerSwitchN2248PX",
+      "family": "network",
+      "status": "built",
+      "description": "A 48-port multigigabit PoE campus switch whose wall outlet sets its PoE budget: one 1,600 W supply gives 1,274 W for devices on a 200 to 240 V circuit and 624 W on 100 to 120 V, and losing a supply under full load is a choice of which ports go dark.",
+      "backendPort": 8150,
+      "frontendPort": 5323,
+      "traceEndpoint": "/api/outlet",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerSwitchN2248PX/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerSwitchS3248T",
+      "directory": "DellPowerSwitchS3248T",
+      "family": "network",
+      "status": "built",
+      "description": "A 1GbE out-of-band management switch whose ports run out before its bandwidth: Dell's port speeds add to 288 Gb/s, half its 576 Gb/s fabric figure, 39 management ports from three racks leave nine free, and every iDRAC still answers while the data fabric is down.",
+      "backendPort": 8169,
+      "frontendPort": 5342,
+      "traceEndpoint": "/api/oob",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerSwitchS3248T/frontend/public/thumb.svg"
       }
     },
     {
@@ -1300,6 +1521,40 @@
       }
     },
     {
+      "name": "DellPowerSwitchS5224F",
+      "directory": "DellPowerSwitchS5224F",
+      "family": "network",
+      "status": "built",
+      "description": "A 1U 25GbE top-of-rack switch with 24 server ports and only four 100 GbE ports up: 1.5:1 alone becomes 3:1 when two of the four carry the VLT pair link, so the uplink count, not the speed, sets the rack's way out, and redundancy is paid for out of it.",
+      "backendPort": 8148,
+      "frontendPort": 5321,
+      "traceEndpoint": "/api/pair",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerSwitchS5224F/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerSwitchS5232F",
+      "directory": "DellPowerSwitchS5232F",
+      "family": "network",
+      "status": "built",
+      "description": "A 1U 100GbE spine whose 32 ports are the size of the fabric: two spines hold 16 leaves and four hold 32 at the same 3:1, losing one spine takes half a leaf's uplink with two and a quarter with four, and Dell's pages print three packet rates for the one switch.",
+      "backendPort": 8170,
+      "frontendPort": 5343,
+      "traceEndpoint": "/api/row",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerSwitchS5232F/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPowerSwitchS5448F",
       "directory": "DellPowerSwitchS5448F",
       "family": "network",
@@ -1310,7 +1565,7 @@
       "traceEndpoint": "/api/pair",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerSwitchS5448F/spec_window.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerSwitchS5448F/frontend/public/thumb.svg"
@@ -1327,7 +1582,7 @@
       "traceEndpoint": "/api/fabric",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellPowerSwitchSN6000/spec_spray_reorder.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerSwitchSN6000/frontend/public/thumb.svg"
@@ -1348,6 +1603,23 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerSwitchSN6600/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerSwitchZ9432F",
+      "directory": "DellPowerSwitchZ9432F",
+      "family": "network",
+      "status": "built",
+      "description": "A 1U 400GbE spine where the fans' direction decides which optics fit: Dell allows 15 W in all 32 ports and four 20 W ports only with I/O-to-PSU airflow, so the optics alone can reach 480 to 500 W, and a reverse-airflow switch refuses every high-power optic.",
+      "backendPort": 8149,
+      "frontendPort": 5322,
+      "traceEndpoint": "/api/optics",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerSwitchZ9432F/frontend/public/thumb.svg"
       }
     },
     {
@@ -1420,6 +1692,40 @@
       }
     },
     {
+      "name": "DellPro5WirelessHeadset",
+      "directory": "DellPro5WirelessHeadset",
+      "family": "client",
+      "status": "built",
+      "description": "An office headset whose battery is a part you change: Dell's four run times become four currents on one 750 mAh pack, and on the twin's fade estimate a call-heavy week takes the pack to 80% in about four and a half years, more from age than from charging.",
+      "backendPort": 8152,
+      "frontendPort": 5325,
+      "traceEndpoint": "/api/pack",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPro5WirelessHeadset/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPro5WirelessSpeakerphone",
+      "directory": "DellPro5WirelessSpeakerphone",
+      "family": "client",
+      "status": "built",
+      "description": "A battery speakerphone for a meeting table whose 2.5 m pickup range is not its reach: in three estimated rooms every seat past about half a metre is heard mostly as room echo, and an echo canceller with an assumed 128 ms filter leaves the far end's own voice about 11 dB down in an untreated room.",
+      "backendPort": 8160,
+      "frontendPort": 5333,
+      "traceEndpoint": "/api/meeting",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPro5WirelessSpeakerphone/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellPro7Webcam",
       "directory": "DellPro7Webcam",
       "family": "client",
@@ -1434,6 +1740,40 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPro7Webcam/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellProKM555",
+      "directory": "DellProKM555",
+      "family": "client",
+      "status": "built",
+      "description": "A keyboard on two AAA cells and a mouse on one AA under one battery claim: Dell's up to 36 months is about 42 \u00b5A from the keyboard and 95 \u00b5A from the mouse on the twin's cell estimates, the keyboard's life is set by the hours it stays awake and not by typing, and the mouse runs out first once it moves more than about half an hour a day.",
+      "backendPort": 8167,
+      "frontendPort": 5340,
+      "traceEndpoint": "/api/week",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProKM555/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellProKM746",
+      "directory": "DellProKM746",
+      "family": "client",
+      "status": "built",
+      "description": "A keyboard and mouse that run on supercapacitors, not batteries: Dell's three months fixes about 0.2 Wh in the keyboard's cell on the twin's estimates, five seconds of charge buy a day only from the cut-off voltage, and the cell's own leakage takes about a sixth of the run time.",
+      "backendPort": 8153,
+      "frontendPort": 5326,
+      "traceEndpoint": "/api/charge",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProKM746/frontend/public/thumb.svg"
       }
     },
     {
@@ -1532,10 +1872,27 @@
       "traceEndpoint": "/api/budget",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellProMaxTowerT2/spec_spike_trip_curve.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellProMaxTowerT2/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellProMonitorArmMDA20",
+      "directory": "DellProMonitorArmMDA20",
+      "family": "client",
+      "status": "built",
+      "description": "A dual monitor arm whose weight range is a spring range: each arm balances 2.2 to 10 kg, a monitor more than about 0.4 kg off the tension setting drifts at mid-height, and two 10 kg monitors at full reach put about 119 N\u00b7m on the desk clamp, on the twin's estimates of the arm's geometry.",
+      "backendPort": 8147,
+      "frontendPort": 5320,
+      "traceEndpoint": "/api/mount",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProMonitorArmMDA20/frontend/public/thumb.svg"
       }
     },
     {
@@ -1566,7 +1923,7 @@
       "traceEndpoint": "/api/day",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellProPlusEarbuds/spec_radio.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellProPlusEarbuds/frontend/public/thumb.svg"
@@ -1608,6 +1965,40 @@
       }
     },
     {
+      "name": "DellProPrecision9T2",
+      "directory": "DellProPrecision9T2",
+      "family": "client",
+      "status": "built",
+      "description": "A Xeon 6 tower whose option list is the evidence for a power limit: Dell sells the 600 W RTX PRO 6000 alone and pairs it only as the 300 W Max-Q, and two 600 W cards beside the 250 W Xeon would leave 50 W of the 1,500 W supply for everything else.",
+      "backendPort": 8151,
+      "frontendPort": 5324,
+      "traceEndpoint": "/api/budget",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProPrecision9T2/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellProPremiumHeadset",
+      "directory": "DellProPremiumHeadset",
+      "family": "client",
+      "status": "built",
+      "description": "A boomless office headset whose 80-hour and 26-hour run times are one 750 mAh battery at different currents: a call costs about 16 to 17 mA more than music and noise cancelling about 3, and Dell's fifteen minutes on the dock puts back 112.5 mAh, two thirds of a working day.",
+      "backendPort": 8166,
+      "frontendPort": 5339,
+      "traceEndpoint": "/api/day",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProPremiumHeadset/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellProRugged12Tablet",
       "directory": "DellProRugged12Tablet",
       "family": "client",
@@ -1643,6 +2034,23 @@
       }
     },
     {
+      "name": "DellProTower",
+      "directory": "DellProTower",
+      "family": "client",
+      "status": "built",
+      "description": "A 14.6-litre business tower sold with a 180 W Bronze or a 360 W Platinum supply: the same order is built on both, the smaller one leaves about 80 W for a graphics card and refuses a 145 W one, and at the same DC load the Bronze supply keeps more of the wall's watts as heat.",
+      "backendPort": 8171,
+      "frontendPort": 5344,
+      "traceEndpoint": "/api/build",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellProTower/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellQuantumX800",
       "directory": "DellQuantumX800",
       "family": "network",
@@ -1653,7 +2061,7 @@
       "traceEndpoint": "/api/fabric",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "DellQuantumX800/spec_collective.md",
       "thumbnail": {
         "kind": "map",
         "src": "DellQuantumX800/frontend/public/thumb.svg"
@@ -1781,6 +2189,57 @@
       }
     },
     {
+      "name": "DellUltraSharp326K",
+      "directory": "DellUltraSharp326K",
+      "family": "client",
+      "status": "built",
+      "description": "A 32-inch 6K monitor whose pixels stop being separable at 390 mm from the eye, against 624 mm for a 32-inch 4K panel: at a desk both pass the 20/20 line, so 6K pays as a 3072 x 1728 workspace drawn four pixels to the dot, and the same picture is compressed on the Thunderbolt 4 cable and not on Mini DisplayPort at UHBR13.5.",
+      "backendPort": 8165,
+      "frontendPort": 5338,
+      "traceEndpoint": "/api/chair",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellUltraSharp326K/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellUltraSharp34",
+      "directory": "DellUltraSharp34",
+      "family": "client",
+      "status": "built",
+      "description": "Two 34-inch monitors, a 2.5GbE port and a USB hub on one Thunderbolt 4 cable: Dell's guide lists the second monitor at 120 Hz only from a Thunderbolt host and only with the Optimized setting, and on the twin's arithmetic two 8-bit streams take 32 of the link's 40 Gb/s, so the hub's USB gives way and neither panel does.",
+      "backendPort": 8168,
+      "frontendPort": 5341,
+      "traceEndpoint": "/api/chain",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellUltraSharp34/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellUltraSharp49",
+      "directory": "DellUltraSharp49",
+      "family": "client",
+      "status": "built",
+      "description": "A 49-inch dual-QHD monitor on one USB-C cable whose four fast pairs are spent two ways: Dell's guide lists 8-bit colour over USB-C under either USB-C Prioritization setting, a DisplayPort 1.2 laptop must choose between 60 Hz and a USB 3 hub, and the 10-bit picture with a full-speed 2.5GbE port takes a DisplayPort cable and a second USB-C cable.",
+      "backendPort": 8154,
+      "frontendPort": 5327,
+      "traceEndpoint": "/api/link",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellUltraSharp49/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "DellUltraSharp52",
       "directory": "DellUltraSharp52",
       "family": "client",
@@ -1895,7 +2354,7 @@
       "traceEndpoint": "/api/pixels",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "NvidiaDLSS/spec_pacing.md",
       "thumbnail": {
         "kind": "photo",
         "src": "NvidiaDLSS/frontend/public/photos/rtx5090-palit-card-640.webp",
@@ -1913,7 +2372,7 @@
       "traceEndpoint": "/api/drive",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "NvidiaDRIVEHyperion/spec_hold_cost.md",
       "thumbnail": {
         "kind": "photo",
         "src": "NvidiaDRIVEHyperion/frontend/public/photos/drive-px-2015-640.webp",
@@ -1931,7 +2390,7 @@
       "traceEndpoint": "/api/frames",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "NvidiaGSync/spec_lc_response.md",
       "thumbnail": {
         "kind": "map",
         "src": "NvidiaGSync/frontend/public/thumb.svg"
@@ -1948,7 +2407,7 @@
       "traceEndpoint": "/api/stream",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "NvidiaGeForceNOW/spec_ratecontrol.md",
       "thumbnail": {
         "kind": "photo",
         "src": "NvidiaGeForceNOW/frontend/public/photos/shield-tv-2017-640.webp",
@@ -2037,7 +2496,7 @@
       "traceEndpoint": "/api/powermode",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "NvidiaJetsonOrinNanoSuper/spec_decode.md",
       "thumbnail": {
         "kind": "photo",
         "src": "NvidiaJetsonOrinNanoSuper/frontend/public/photos/orin-nx-module-640.webp",
@@ -2055,7 +2514,7 @@
       "traceEndpoint": "/api/powerpath",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "NvidiaKyber800VDC/spec_fault_race.md",
       "thumbnail": {
         "kind": "photo",
         "src": "NvidiaKyber800VDC/frontend/public/photos/gb200-nvl72-rack-640.webp",
@@ -2128,7 +2587,7 @@
         "NvidiaSpectrumXPhotonics"
       ],
       "decision": null,
-      "spec": null,
+      "spec": "NvidiaQuantumXPhotonics/spec_ring_lock.md",
       "thumbnail": {
         "kind": "photo",
         "src": "NvidiaQuantumXPhotonics/frontend/public/photos/quantum-x800-opened-640.webp",
@@ -2182,7 +2641,7 @@
       "traceEndpoint": "/api/batch",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "NvidiaTriton/spec_prefill.md",
       "thumbnail": {
         "kind": "photo",
         "src": "NvidiaTriton/frontend/public/photos/hgx-b200-board-640.webp",
@@ -2202,7 +2661,7 @@
         "NvidiaVeraRubinNVL144"
       ],
       "decision": null,
-      "spec": null,
+      "spec": "NvidiaVeraRubinNVL72/spec_spares.md",
       "thumbnail": {
         "kind": "photo",
         "src": "NvidiaVeraRubinNVL72/frontend/public/photos/gb200-tray-cables-640.webp",
@@ -2339,7 +2798,7 @@
       "traceEndpoint": "/api/simulate",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "PhysicsFabric/spec_laserlife.md",
       "thumbnail": {
         "kind": "map",
         "src": "PhysicsFabric/frontend/public/thumb.svg"
@@ -2390,7 +2849,7 @@
       "traceEndpoint": "/api/simulate",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "PhysicsME5/spec_hdd_positioning.md",
       "thumbnail": {
         "kind": "map",
         "src": "PhysicsME5/frontend/public/thumb.svg"
@@ -2475,7 +2934,7 @@
       "traceEndpoint": "/api/simulate",
       "aliases": [],
       "decision": null,
-      "spec": null,
+      "spec": "PhysicsXR/spec_corrosion.md",
       "thumbnail": {
         "kind": "map",
         "src": "PhysicsXR/frontend/public/thumb.svg"

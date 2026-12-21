@@ -1,6 +1,6 @@
 import { TraceHeroCounters } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import type { Arithmetic, LightPhase, LightState } from "../types";
+import type { Arithmetic, LightPhase, LightState, RingSide } from "../types";
 
 const PHASE_LABEL: Record<LightPhase, string> = {
   dark: "dark — racked and cabled",
@@ -29,6 +29,12 @@ const PHASE_LABEL: Record<LightPhase, string> = {
   loopback: "loopback test",
   moduleswap: "laser module out",
   verdict: "verdict",
+  fulltraffic: "full traffic",
+  trafficstop: "traffic stops",
+  coldsoak: "idle, settled",
+  burst: "traffic returns",
+  hotsoak: "full load, settled",
+  ringledger: "what liquid buys",
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
@@ -143,7 +149,8 @@ export function LightpathCounters({
           </div>
         </>
       )}
-      {failing && !hunt && s && (
+      {s?.thermal && <RingRows liquid={s.thermal.liquid} air={s.thermal.air} />}
+      {failing && !hunt && s && !s.thermal && (
         <>
           <div className="stat">
             <span>failed laser module</span>
@@ -243,5 +250,39 @@ export function LightpathCounters({
         sub-assembly is this twin's arithmetic. Timings are illustrative.
       </div>
     </div>
+  );
+}
+
+// DCI-238: the 576 rings in both builds, on the thermal scenario only.
+function RingRows({ liquid, air }: { liquid: RingSide; air: RingSide }) {
+  const rows: [string, (r: RingSide) => string][] = [
+    ["ASIC power (estimate)", (r) => `${n(r.asicWatts)} W`],
+    ["rings against set-up", (r) => `${r.kelvin > 0 ? "+" : ""}${r.kelvin.toFixed(1)} K`],
+    ["lock lag", (r) => (r.rampKPerS ? `${r.lagK.toFixed(3)} K` : "—")],
+    ["all 576 heaters", (r) => `${r.heaterWatts.toFixed(2)} W`],
+    ["heaters at an end", (r) => n(r.lanesOutOfRange)],
+    ["worst loss", (r) => (r.worstPenaltyDb === null ? "inverted" : `${r.worstPenaltyDb.toFixed(2)} dB`)],
+    ["lanes inverted", (r) => n(r.lanesFlipped)],
+    ["lock margin, cooling", (r) => `${r.ringLockMarginK.toFixed(1)} K`],
+  ];
+  return (
+    <table className="cmp-table ring-rows">
+      <thead>
+        <tr>
+          <th>the rings, modelled</th>
+          <th>liquid</th>
+          <th>air</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, f]) => (
+          <tr key={label}>
+            <td>{label}</td>
+            <td className="cmp-ours">{f(liquid)}</td>
+            <td>{f(air)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

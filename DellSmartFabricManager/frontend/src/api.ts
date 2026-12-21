@@ -6,6 +6,7 @@ import type {
   ScenarioInfo,
   FabricAnatomy,
   IntentResponse,
+  MapNotes,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
@@ -64,5 +65,11 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+export async function fetchMapNotes(): Promise<MapNotes> {
+  const r = await apiFetch(url("/mapnotes"));
+  if (!r.ok) throw new Error(`mapnotes ${r.status}`);
   return r.json();
 }

@@ -81,3 +81,14 @@ def get_tour(level: int = Level) -> TourResponse:
     Pure data built once at import (``app/tour.py``); the frontend player owns
     the clock."""
     return leveled(TOUR_RESPONSE, level)
+
+
+# DCI-301: what two other configurations would have sent across the edge.
+from .crossings import CROSSINGS, CrossingsResponse  # noqa: E402
+
+
+@app.get("/api/crossings", response_model=CrossingsResponse)
+def get_crossings(level: int = Level) -> CrossingsResponse:
+    """The desk's zero beside the same task under two other policies. Not the
+    trace, which is unchanged."""
+    return leveled(CROSSINGS, level)

@@ -2,6 +2,7 @@ import { apiFetch } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
   CatalogCategory,
+  CollectiveResponse,
   CreditLoopResponse,
   FabricAnatomy,
   FabricResponse,
@@ -41,6 +42,12 @@ export async function fetchCatalog(): Promise<CatalogCategory[]> {
 export async function fetchCreditLoop(): Promise<CreditLoopResponse> {
   const r = await apiFetch(url("/creditloop"));
   if (!r.ok) throw new Error(`creditloop ${r.status}`);
+  return r.json();
+}
+
+export async function fetchCollective(): Promise<CollectiveResponse> {
+  const r = await apiFetch(url("/collective"));
+  if (!r.ok) throw new Error(`collective ${r.status}`);
   return r.json();
 }
 

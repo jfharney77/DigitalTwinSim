@@ -1,5 +1,23 @@
 [
  {
+  "url": "https://infohub.delltechnologies.com/en-us/l/dell-powerstore-clustering-and-high-availability/migration-11/",
+  "label": "Dell Info Hub — PowerStore: Clustering and High Availability (H18157.12, PowerStoreOS 5.0), migration",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "\"the storage resource and its data are transferred to the new appliance within the cluster by using asynchronous replication technology.\"",
+   "\"After the data transfer is complete, the host switches paths automatically to the destination appliance and the migration job is complete.\"",
+   "\"Administrators can pause, resume, or delete any active migration sessions through PowerStore Manager, REST API, or PSTCLI.\" Table 7: \"Synchronizing: Background data copy is in progress\".",
+   "Revision history: \"July 2026 H18157.12 PowerStoreOS 5.0 updates PowerStore Gen 3 (1500, 5500, and 9500) Clustering updates\"; \"A cluster must be running PowerStoreOS 5.0 or later to support PowerStore Gen 3 appliances.\"",
+   "Finding (DCI-314): the page text contains no throttle, rate, QoS or priority setting for a migration, and does not say whether the copy sends reduced or rehydrated data. pace.py therefore shows both cases, and its copy-share slider is the model's, not a PowerStore control.",
+   "How read: curl of the Info Hub URL returned HTTP 200 on 2026-12-19 (the whole paper on one page); text extracted from the HTML and searched. The delltechnologies.com PDF of the same paper and the dell.com support manual page for migrating storage resources returned HTTP 403 and were not read."
+  ],
+  "citedIn": [
+   "backend/app/pace.py"
+  ]
+ },
+ {
   "url": "https://www.datacenterdynamics.com/en/news/dell-announces-powerstore-elite-storage-platform-unveils-18th-generation-of-poweredge-servers/",
   "label": "DCD — Dell announces PowerStore Elite storage platform",
   "publisher": "datacenterdynamics.com",
@@ -14,11 +32,17 @@
   "url": "https://www.dell.com/en-us/blog/introducing-powerstore-elite-built-to-lead-in-an-unpredictable-world/",
   "label": "Dell blog — Introducing PowerStore Elite (100 GbE, 2x ports)",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "\"The same platform improvements also raise our industry-leading data reduction guarantee from 5:1 to 6:1\"; footnote 5 compares \"PowerStore 9500 assuming a 6:1 data reduction rate (DRR) versus PowerStore 9200T assuming a 5:1 DRR\".",
+   "\"up to: 3x the IOPS\", \"3x the throughput\", \"3x the density\"; \"up to 5.8 PB of effective capacity in a single 3U appliance\".",
+   "Finding (DCI-314): the guarantee for the generation before Elite is 5:1, not the 4:1 the catalog item assumed. pace.py uses 5:1 for the moved data; that this estate reduces at the guaranteed rate is the twin's assumption.",
+   "How read: curl of the Dell URL returned HTTP 200 on 2026-12-19; text extracted from the HTML."
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/pace.py"
   ]
  },
  {

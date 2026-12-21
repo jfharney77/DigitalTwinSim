@@ -8,6 +8,7 @@ import {
   type ProductMediaWire,
   fetchAnatomy,
   fetchConfigPresets,
+  fetchDevices,
   fetchExplain,
   fetchIntro,
   fetchScenarios,
@@ -20,6 +21,8 @@ import { ProductGallery } from "./components/ProductGallery";
 import { DeviceView } from "./components/DeviceView";
 import { Instruments } from "./components/Instruments";
 import { ComparePanel } from "./components/ComparePanel";
+import { DevicePanel } from "./components/DevicePanel";
+import { sheetFor } from "./deviceRows";
 import { LegTable } from "./components/LegTable";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -32,6 +35,7 @@ import type {
   ConfigPreset,
   DeviceConfig,
   DeviceMap,
+  DeviceSheet,
   Environment,
   Explain,
   GuidedScenario,
@@ -127,6 +131,12 @@ return () => window.removeEventListener("hashchange", onHash);
   const [workload, setWorkload] = useState<Workload>(DEFAULT_WORKLOAD);
   const [environment, setEnvironment] = useState<Environment>(DEFAULT_ENV);
   const [events, setEvents] = useState<SimEvent[]>([]);
+  // Sheets for the added products (DCI-317, DCI-292, DCI-287). The page works
+  // without them: a failed fetch only hides the product's own panel.
+  const [deviceSheets, setDeviceSheets] = useState<DeviceSheet[]>([]);
+  useEffect(() => {
+    fetchDevices().then((r) => setDeviceSheets(r.devices)).catch(() => setDeviceSheets([]));
+  }, []);
   const [durationS, setDurationS] = useState(1200);
 
   const [result, setResult] = useState<SimResponse | null>(null);
@@ -267,6 +277,14 @@ return () => window.removeEventListener("hashchange", onHash);
         ? "gpu"
         : "cpu"
     : null;
+
+  // The added product on screen, if any, and the charger in force at the
+  // cursor (a timed set-charger overrules the build's).
+  const deviceSheet = sheetFor(config, deviceSheets, configPresets);
+  const chargerNowW = [...events]
+    .filter((e) => e.action === "set-charger" && e.value != null && e.atS <= (state?.t ?? 0))
+    .sort((a, b) => a.atS - b.atS)
+    .pop()?.value ?? config.chargerW;
 
   const nowEvent = (e: Omit<SimEvent, "atS">) => {
     setEvents((evs) => [...evs, { atS: state?.t ?? 0, ...e }]);
@@ -531,6 +549,11 @@ return () => window.removeEventListener("hashchange", onHash);
             }}
             onPreset={(p) => {
               setConfig(p.config);
+              // A posture belongs to the run that set it; a clamshell has none.
+              if (environment.posture != null && !p.config.convertible) {
+                const { posture: _posture, ...rest } = environment;
+                setEnvironment(rest);
+              }
               setEvents([]);
               setActiveScenario(null);
               setComparePresetId(p.comparePresetId ?? "");
@@ -643,6 +666,19 @@ return () => window.removeEventListener("hashchange", onHash);
               </div>
             )}
           </div>
+          {deviceSheet && (
+            <DevicePanel
+              sheet={deviceSheet}
+              config={config}
+              state={state}
+              ghost={ghost?.trace[cursor] ?? null}
+              ghostName={configPresets.find((p) => p.id === comparePresetId)?.name ?? null}
+              chargerNowW={chargerNowW}
+              roomC={scenario.environment.ambientC}
+              onPosture={(p) => nowEvent({ action: "set-posture", posture: p })}
+              onCharger={(w) => nowEvent({ action: "set-charger", value: w })}
+            />
+          )}
           <div className="an-panel">
             <h2>Event log</h2>
             <div className="event-log">
@@ -771,12 +807,16 @@ return () => window.removeEventListener("hashchange", onHash);
             )}
             {config.formFactor === "laptop" && (
               <div className="btnrow">
-                <button onClick={() => nowEvent({ action: "set-on-lap", value: 1 })}>
-                  Move on-lap now
-                </button>
-                <button onClick={() => nowEvent({ action: "set-on-lap", value: 0 })}>
-                  Back on desk
-                </button>
+                {!config.convertible && (
+                  <>
+                    <button onClick={() => nowEvent({ action: "set-on-lap", value: 1 })}>
+                      Move on-lap now
+                    </button>
+                    <button onClick={() => nowEvent({ action: "set-on-lap", value: 0 })}>
+                      Back on desk
+                    </button>
+                  </>
+                )}
                 <button onClick={() => nowEvent({ action: "unplug" })}>
                   Unplug now
                 </button>
@@ -821,6 +861,15 @@ return () => window.removeEventListener("hashchange", onHash);
                   b: Math.max(...ghost.trace.map((s) => s.skinTempC)),
                   unit: "°C",
                 },
+                // DCI-292: only where both builds state a GPU core count.
+                ...(state?.renderRatePct != null && ghost.trace[cursor]?.renderRatePct != null
+                  ? [{
+                      label: "render rate now",
+                      a: state.renderRatePct,
+                      b: ghost.trace[cursor].renderRatePct as number,
+                      unit: "",
+                    }]
+                  : []),
               ]}
             />
           )}

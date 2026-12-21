@@ -6,6 +6,7 @@ import type {
   FirstRunResponse,
   ScenarioInfo,
   TwoNodeRow,
+  UpgradeResponse,
   UseCase,
 } from "./types";
 import type { TourResponse } from "@twinsim/twin-ui";
@@ -78,5 +79,13 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// The defaults, once per reading level. The page moves its sliders with
+// src/upgrade.ts, so no request carries a link speed or a memory size.
+export async function fetchUpgrade(): Promise<UpgradeResponse> {
+  const r = await apiFetch(url("/upgrade"));
+  if (!r.ok) throw new Error(`upgrade ${r.status}`);
   return r.json();
 }

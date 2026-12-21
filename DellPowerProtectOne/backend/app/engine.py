@@ -59,6 +59,7 @@ SEAMS: tuple[Seam, ...] = (
     Seam(
         id="identity-twice",
         phase="identity",
+        regions=("access", "protection-store"),
         title="Identity configured twice",
         separately=(
             "Directory, roles and second factor are set up in Data Manager "
@@ -70,6 +71,7 @@ SEAMS: tuple[Seam, ...] = (
     Seam(
         id="register-storage",
         phase="provision",
+        regions=("policy-engine", "su-policy"),
         title="Storage registered with credentials",
         separately=(
             "A DD Boost user is created on the Data Domain and its address "
@@ -81,6 +83,7 @@ SEAMS: tuple[Seam, ...] = (
     Seam(
         id="third-party-target",
         phase="open",
+        regions=("third-party", "su-open"),
         title="A target for another backup tool",
         separately=(
             "The storage unit and DD Boost user for a third-party tool are "
@@ -95,6 +98,7 @@ SEAMS: tuple[Seam, ...] = (
     Seam(
         id="two-dashboards",
         phase="watch",
+        regions=("dashboard", "protection-store"),
         title="Jobs in one place, capacity in another",
         separately=(
             "Job results are in Data Manager; capacity, storage health and "
@@ -106,6 +110,7 @@ SEAMS: tuple[Seam, ...] = (
     Seam(
         id="lock-and-retention",
         phase="change",
+        regions=("policy-engine", "retention-lock"),
         title="Lock mode and retention period must agree",
         separately=(
             "Retention-lock mode is enabled on the Data Domain; the "
@@ -117,6 +122,7 @@ SEAMS: tuple[Seam, ...] = (
     Seam(
         id="two-updates",
         phase="update",
+        regions=("updater", "appliance"),
         title="Two upgrade packages and a compatibility matrix",
         separately=(
             "Each product is upgraded on its own, in an order and at "

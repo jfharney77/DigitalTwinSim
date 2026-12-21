@@ -98,3 +98,8 @@ Key points beyond the R760Thermal pattern:
   `fail-controller` / `restore-controller`. With `read_cache_tb = 0` every
   cache field is zero and every old trace is unchanged
   (`tests/test_trace_pins.py`). Lab four, `smallest-read-cache`.
+- **Drive model (DCI-278).** `app/hddmodel.py` (pure) serves `GET /api/drive-model`
+  from `twinkit/hdd.py`: seek curve, zoning, SPTF queueing, fork-join chunk reads
+  on RAID 6. The simulated tables are pinned in the module (`recompute_*` rebuild
+  them); `tools/hdd_stripe_tables.py` is the independent check. The engine does
+  not read it and no constant moved. Read `spec_hdd_positioning.md` first.

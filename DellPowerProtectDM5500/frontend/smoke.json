@@ -1,0 +1,189 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "capacity",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-charts",
+        ".tw-hero-counter",
+        ".slots",
+        ".capacity-strip",
+        ".ladder-card",
+        ".ladder-track",
+        ".builds-table",
+        ".scenario-panel"
+      ],
+      "text": [
+        "Telemetry",
+        "One 2U box, 13 drives in 24 slots, dark",
+        "Order of work",
+        "What it takes to reach a size",
+        "3.84 TB cache SSD in slot 3, 10 more 12 TB drives"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=cache",
+      "name": "phase-cache",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".slot-cache"
+      ],
+      "text": [
+        "Slot 3 gets a cache SSD first; the allowance stays at 24 TB",
+        "3.84 TB"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=drives",
+      "name": "phase-drives",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Ten drives later: 216 TB fitted, 96 allowed, 24 licensed"
+      ]
+    },
+    {
+      "hash": "#phase=enclosure-3",
+      "name": "phase-enclosure-3",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".enclosure-drive"
+      ],
+      "text": [
+        "The third enclosure, and a last step of 16 TB",
+        "Licences bought at this step: 204, 216, 228, 240, 256 TB."
+      ]
+    },
+    {
+      "hash": "#scenario=drives-before-cache",
+      "name": "scenario-drives-first",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-panel"
+      ],
+      "text": [
+        "Ten drives fitted before the cache SSD add nothing to the allowance"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=drives-before-cache&phase=drives",
+      "name": "scenario-drives-idle",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".slot-idle"
+      ],
+      "text": [
+        "Ten more drives go in first; Dell still allows 24 TB",
+        "12 TB idle"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".open-questions"
+      ],
+      "text": [
+        "Overview",
+        "PowerProtect DM5500 · one box, three capacities",
+        "Open question: how raw terabytes become usable ones",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "visible": [
+        ".builds-table"
+      ],
+      "text": [
+        "Categories",
+        "The builds side by side",
+        "Second cache SSD",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get",
+        "Six terabytes over the line"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Three capacities in one backup box",
+        "How big is it?"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/cache-before-the-25th-terabyte",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Slot 3 gets a cache SSD first; the allowance stays at 24 TB",
+        "The 25th terabyte waits for a drive that holds none of it"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/a-last-step-of-sixteen",
+      "name": "tour-last-step",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A last step of sixteen"
+      ]
+    }
+  ]
+}

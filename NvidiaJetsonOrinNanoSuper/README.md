@@ -111,7 +111,7 @@ Rate, energy and heat:
 - The thermal steady state is hotter, under the 99 C trip point, and is the
   unique longest stage (`cycleCost` max).
 - With the fan stopped the 25 W row would throttle and the 15 W row would
-  not.
+  not. The `fan-stops` scenario plays it (`tests/test_fan_stops.py`).
 
 Memory:
 
@@ -186,6 +186,73 @@ Some models under 360M parameters ran no slower at 25 W. That post lists the
 25 W GPU clock as about 820 MHz where NVIDIA's table says 918, so it settles
 nothing. Reading all the weights once per token is an approximation, and the
 81% and 84% efficiencies are derived here, not published.
+
+## Where a token's time goes (DCI-343)
+
+A second reading of the 25 W rate, drawn under the trace page and served by
+`GET /api/decode`. The trace still uses the line and still says 39.2 tokens/s
+and "1.4 times"; nothing in it comes from this model. Whether the model
+should replace the line is the owner's decision.
+
+One token's time is bytes over memory bandwidth plus work over GPU clock
+(plus work over CPU clock, which the fit puts at zero). The bytes are the
+1.81 GB of MLC's 4-bit weight files; the work is fitted to NVIDIA's two
+published rates, held within 0.8%.
+
+| Row | Memory | GPU | Token | Rate | Trace's line | NVIDIA |
+|---|---|---|---|---|---|---|
+| 15 W | 26.5 ms | 9.6 ms | 36.0 ms | 27.8 | 27.7 | 27.7 (original configuration) |
+| 25 W | 17.7 ms | 6.4 ms | 24.0 ms | 41.6 (41.2 to 41.8) | 39.2 | none |
+| MAXN SUPER | 17.7 ms | 5.7 ms | 23.4 ms | 42.8 | 43.1 | 43.1 |
+
+The 25 W row raises the memory clock and the GPU clock by the same 1.50, so
+the rate is 1.50 times the 15 W rate whatever the split between the two
+terms. About 73% of the gain is the memory clock. On the trace's
+illustrative watts a token costs 10% more energy at 25 W by this model and
+17% by the line. A context slider adds the attention cache to the bytes
+read (114,688 bytes per token of context): 35.0 tokens/s at 25 W with 4,096
+tokens held.
+
+All of it is an estimate. NVIDIA publishes no 25 W rate for this model. The
+two published rates fit exactly only at 1.37 GB read per token, less than
+the 1.81 GB of weight files, and the twin cannot tell whether fewer bytes
+are read or the two figures were measured differently. If memory and GPU
+time overlap, the same two points give 40.7. The derivation, the second
+implementation (`tools/jetson_decode_fit.py`) and the differences from the
+catalog item are in [`spec_decode.md`](spec_decode.md).
+
+## When it goes wrong: `fan-stops` (DCI-345)
+
+`GET /api/powermode?scenario=fan-stops` (`#scenario=fan-stops`) opens at the
+25 W row's steady state and stops the fan. Five steps:
+
+| Step | Minutes after the fan stops | Module | Junction | Throttled |
+|---|---|---|---|---|
+| steady, fan running | | 24.0 W | 70.6 C | no |
+| fan-stop | 0 | 24.0 W | 70.6 C | no |
+| climb | 2.0 | 24.0 W | 88.1 C | no |
+| trip | 4.7 | held to 21.7 W | 99.0 C | yes |
+| retreat, 15 W row | 14.7 | 14.5 W | 75.2 C, settling at 74.3 | no |
+
+On the trip step the module is 3.3 W under its 25 W budget and throttled:
+the budget is a cap software keeps, and the heatsink decides whether the
+module can stay at it. `hardwareChanged` and `wattsOverModeBudget` are 0 on
+every step. The engine gained three pure helpers, `minutes_to_trip`,
+`hold_watts` and `max_ambient_c`, and `steady_temp` / `next_temp` take an
+optional room temperature (25 C by default, so nothing else moved). With the
+fan running the 25 W row holds in a room up to 53.4 C, and settles at 85.6 C
+in a 40 C enclosure.
+
+Sourced (NVIDIA's developer guide, re-read 2026-12-19): software throttling
+at 99.0 C, hardware throttling at 103.0 C, shutdown at 104.5 and 105.0 C,
+and that software throttling steps clocks at a passive trip point. The
+guide's device-tree example gives the GPU's trip as 99.5 C where its table
+gives 99.0 C; the twin uses the table and the step text shows both.
+Illustrative: 1.9 and 3.4 C/W, the three-minute time constant, the 25 C
+room, every watt. This twin's assumption: the 34.3 tokens/s on the trip
+step, which reads the trace's line at a GPU clock cut in proportion to the
+GPU's watts. The room temperature is not a served parameter: the step text
+is written against the 25 C figures.
 
 ## When it goes wrong: `model-does-not-fit`
 

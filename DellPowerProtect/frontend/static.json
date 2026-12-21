@@ -1,0 +1,10 @@
+{
+  "postBodies": {
+    "/api/lifecycle/window": [
+      { "preset": "ten-gig-vault", "linkGbps": 25, "onOverrun": "extend" },
+      { "preset": "big-change", "linkGbps": 10, "onOverrun": "stop" },
+      { "preset": "big-change", "linkGbps": 25, "onOverrun": "extend" },
+      { "preset": "big-change", "linkGbps": 25, "onOverrun": "stop" }
+    ]
+  }
+}

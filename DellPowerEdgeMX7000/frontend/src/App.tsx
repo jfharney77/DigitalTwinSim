@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BASELINE,
   SWAP,
+  fetchAddresses,
   fetchAnatomy,
   fetchReplace,
   fetchScenarios,
@@ -20,7 +21,9 @@ import type { Viz } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { ReplaceState, ChassisAnatomy, ScenarioInfo } from "./types";
+import { cardsFor } from "./addressCard";
+import { AddressPanel } from "./components/AddressPanel";
+import type { AddressesResponse, ReplaceState, ChassisAnatomy, ScenarioInfo } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -85,6 +88,11 @@ export function App() {
   const activeScenario = page === "tour" ? BASELINE : scenario;
   // Which scenario the trace on screen belongs to; null until it arrives.
   const [loaded, setLoaded] = useState<string | null>(null);
+  // DCI-306: what each slot holds. Addresses only, so fetched once.
+  const [addressBook, setAddressBook] = useState<AddressesResponse | null>(null);
+  useEffect(() => {
+    fetchAddresses().then(setAddressBook).catch(() => setAddressBook(null));
+  }, []);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
     // checked explicitly, since every hash starts with "#" + "".
@@ -248,6 +256,11 @@ export function App() {
   }, [speed]);
 
   const swapping = loaded === SWAP;
+  // DCI-306: the address cards. Built only when the address book has a row
+  // for the step on screen; otherwise the map draws as it did before.
+  const onSled = loaded ? addressBook?.profileOnSled[loaded]?.[cursor] : undefined;
+  const cards =
+    addressBook && state && onSled ? cardsFor(state, addressBook, onSled) : undefined;
 
   const selectedRegion =
     anatomy?.regions.find((r) => r.id === regionId) ?? null;
@@ -336,6 +349,7 @@ export function App() {
                   camera={stage.viewBox}
                   regionLook={stage.regionLook}
                   slotStates={state?.slotStates}
+                  cards={cards}
                 />
               )}
               aside={
@@ -387,6 +401,7 @@ export function App() {
                   slotStates={state?.slotStates}
                   sledTags={swapping ? state?.sledTags : undefined}
                   sledInHand={swapping ? state?.sledInHand : undefined}
+                  cards={cards}
                 />
               )}
               {state && (
@@ -412,6 +427,14 @@ export function App() {
                 outlined in red{swapping
                   ? ". The service tag drawn in a bay is the sled itself: it moves between bays while the profiles stay still."
                   : ", and the other three lanes do not change."}{" "}
+                The four short lines in each profile are the addresses the
+                slot keeps (two virtual MACs, two virtual WWPNs, shortened;
+                the panel at the right has them in full). A filled mark is an
+                address the fabrics see now, joined by a thin line to the
+                module that sees it; a hollow mark is one the slot is holding
+                while its links are down. Addresses struck through on a
+                sled&apos;s cards are that sled&apos;s own, which the profile
+                replaces. Every address is illustrative.{" "}
                 The tall strips are the I/O modules: the cards meet Fabrics
                 A and B directly, and Fabric C across the main distribution
                 board. Click a block to pin what it is; the full tour lives
@@ -455,6 +478,7 @@ export function App() {
               stepIndex={cursor}
               stepCount={trace.length}
             />
+            {cards && <AddressPanel cards={cards} />}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

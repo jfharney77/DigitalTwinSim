@@ -60,6 +60,51 @@
       }
     },
     {
+      "hash": "#joins",
+      "name": "joins",
+      "svg": true,
+      "visible": [
+        ".jp-panel table tbody tr",
+        ".qp-join .qp-band",
+        ".qp-join .qp-build"
+      ],
+      "text": [
+        "Which join plan runs",
+        "46.2 GB between workers",
+        "The join happens at the engine",
+        "0.61 GB held"
+      ],
+      "play": {
+        "click": ".jp-switches label:has-text('ANALYZE')",
+        "watch": ".jp-ran-gb",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#returns=iceberg",
+      "name": "returns-iceberg",
+      "svg": true,
+      "visible": [
+        ".rw-panel table tbody tr",
+        ".rw-payback",
+        ".rw-stat",
+        ".rw-switch input:checked",
+        ".an-region[data-kind='lake'] >> nth=1"
+      ],
+      "text": [
+        "Returns rewritten once as Iceberg, partitioned by reason",
+        "1.21 queries: during the second run",
+        "reads 90 GB, writes 18 GB, 52 s",
+        "Data at rest in two systems, the returns rewritten into the lake",
+        "0 of 4,838 GB copied"
+      ],
+      "play": {
+        "click": ".rw-switch label:has-text('CSV files')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
       "hash": "#phase=pushdown",
       "name": "phase-pushdown",
       "svg": true,
@@ -80,10 +125,15 @@
       "name": "step-6",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".qp-pipe[data-source='returns']",
+        ".qp-home[data-source='returns'] .qp-home-moved",
+        ".qp-ghost-bar"
       ],
       "text": [
-        "The honest cost: the CSV source ships every row"
+        "The honest cost: the CSV source ships every row",
+        "90 GB moved, 65.1% of traffic",
+        "0 of 4,910 GB copied"
       ]
     },
     {
@@ -103,7 +153,7 @@
       "svg": true,
       "text": [
         "Overview",
-        "Dell Data Lakehouse · federated query path",
+        "Dell Data Lakehouse \u00b7 federated query path",
         "Sources"
       ]
     },

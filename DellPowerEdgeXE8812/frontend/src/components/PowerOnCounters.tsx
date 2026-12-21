@@ -1,3 +1,4 @@
+import { fmtRange } from "../roomRange.ts";
 import type { PowerOnPhase, PowerOnState } from "../types";
 
 const PHASE_LABEL: Record<PowerOnPhase, string> = {
@@ -21,6 +22,16 @@ const PHASE_LABEL: Record<PowerOnPhase, string> = {
 function fmtWatts(w: number): string {
   return w >= 10_000 ? `${Math.round(w / 100) / 10} kW` : `${w} W`;
 }
+
+const ROOM_TITLE =
+  "An estimate for the whole rack, not a Dell figure. Low end: the power " +
+  "shelves' conversion loss goes into the coolant, and the rack's skin is " +
+  "loosely coupled to it (5 W/m²K, an estimate). High end: the shelves are " +
+  "air-cooled, and the skin is as warm as the coolant. Both ends include the " +
+  "busbar's loss. Estimates behind it: shelves 97.5% efficient at full load " +
+  "and 94% at a tenth, a 50 V busbar of 20 micro-ohms, a painted rack " +
+  "0.6 by 1.2 by 2.2 m in a row, coolant supplied at 40 °C, still room air " +
+  "at 25 °C. Dell has published none of these for this rack.";
 
 export function PowerOnCounters({
   state,
@@ -55,9 +66,15 @@ export function PowerOnCounters({
         <span>{state ? fmtWatts(state.airWatts) : "0 W"}</span>
       </div>
       <div className="stat">
-        <span>fans installed</span>
+        <span>fans in the trays</span>
         <span>{state ? state.fansInstalled : 0}</span>
       </div>
+      {state?.roomWattsLow !== undefined && state.roomWattsHigh !== undefined && (
+        <div className="stat" data-room-range title={ROOM_TITLE}>
+          <span>to the room (estimate)</span>
+          <span style={{ whiteSpace: "nowrap" }}>{fmtRange(state.roomWattsLow, state.roomWattsHigh)}</span>
+        </div>
+      )}
       <div className="stat">
         <span>coolant flow</span>
         <span>{state ? `${state.flowLpm} L/min` : "0 L/min"}</span>
@@ -94,6 +111,14 @@ export function PowerOnCounters({
         flowing before the first watt. Load, flow, and temperature rise are
         illustrative, sized to Dell's figure of more than 300 kW per rack;
         this platform is announced, not shipping.
+      </div>
+      <div className="mini" style={{ marginTop: 8 }}>
+        IT load, heat into liquid and heat into air are drawn around the
+        trays. "To the room" is drawn around the whole rack: the power shelves' conversion loss, the busbar,
+        and the rack's warm outer surfaces. It is an estimate, and its range
+        is set by how the shelves are cooled, which Dell has not published.
+        If they are air-cooled they have fans of their own, so zero fans
+        describes the trays.
       </div>
     </div>
   );

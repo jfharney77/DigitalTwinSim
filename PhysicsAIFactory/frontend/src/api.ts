@@ -58,9 +58,11 @@ export async function fetchExplain(): Promise<Explain[]> {
 }
 
 export async function simulate(scenario: Scenario): Promise<SimResponse> {
-  // Only the spares table carries prose, so only then is a level sent.
+  // Only the spares table and the curtailment table (DCI-295) carry prose,
+  // so only then is a level sent.
   const spares = scenario.config.resilience.spareGpus != null;
-  const r = await apiFetch(spares ? url("/simulate") : `${BASE}/simulate`, {
+  const curtailed = scenario.events.some((e) => e.action === "curtail");
+  const r = await apiFetch(spares || curtailed ? url("/simulate") : `${BASE}/simulate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(scenario),

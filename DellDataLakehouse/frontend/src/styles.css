@@ -784,3 +784,98 @@ select:hover {
   display: block;
   color: var(--dell-blue);
 }
+
+/* DCI-398: the join-plan panel. */
+.jp-panel {
+  margin-top: 16px;
+  font-size: 12px;
+}
+.jp-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.jp-totals {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.jp-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  margin: 10px 0;
+}
+.app.dell .jp-panel select {
+  width: auto;
+}
+.jp-panel table {
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+.jp-panel th,
+.jp-panel td {
+  text-align: left;
+  vertical-align: top;
+  padding: 3px 18px 3px 0;
+}
+.app.dell .jp-panel tr.jp-used td {
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.app.dell .jp-panel tr.jp-best td:last-child {
+  font-weight: 700;
+}
+.app.dell .jp-panel a {
+  display: block;
+  color: var(--dell-blue);
+}
+
+/* DCI-304: the rewritten-returns panel and the "returns as" switch. */
+.rw-panel {
+  margin-top: 16px;
+  font-size: 12px;
+}
+.rw-panel h3 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.rw-panel h4 {
+  font-size: 12px;
+  margin: 14px 0 4px;
+}
+.rw-totals {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.rw-panel table {
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+.rw-panel th,
+.rw-panel td {
+  text-align: left;
+  vertical-align: top;
+  padding: 3px 18px 3px 0;
+}
+.app.dell .rw-panel tr.rw-used td {
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.app.dell .rw-panel a {
+  display: block;
+  color: var(--dell-blue);
+}
+.rw-switch {
+  border: 0;
+  padding: 0;
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+.rw-switch legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+.rw-switch label {
+  display: block;
+  line-height: 1.7;
+}

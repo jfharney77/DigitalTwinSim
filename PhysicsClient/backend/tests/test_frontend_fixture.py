@@ -43,7 +43,13 @@ EXTRA = {
 # Guided scenarios the drawing needs no frames from, left out so the file stays
 # small: the all-in-one is covered above, and the 90-minute adapter run adds
 # nothing the drawing has not seen.
-NOT_SAVED = {"label-says-65w", "adapter-in-the-box", "dusty-after-two-years"}
+NOT_SAVED = {
+    "label-says-65w", "adapter-in-the-box", "dusty-after-two-years",
+    # Device-class rows (DCI-317, 292, 287): supplies the drawing has seen.
+    "fold-it-back", "same-watts-wider-chip", "charger-in-the-drawer",
+    # DCI-305, 282, 297: long charge and adapter runs, and a second tower.
+    "an-hour-to-eighty", "the-bricks-own-heat", "small-supply-holds-the-turbo",
+}
 
 
 def _entry(scenario: Scenario, guided: bool) -> dict:

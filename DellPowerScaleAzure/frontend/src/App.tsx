@@ -525,6 +525,11 @@ export function App() {
                       ? (id) => ({ opacity: down.has(id) ? 0.25 : 1, dx: 0, dy: 0 })
                       : undefined
                   }
+                  glyphs={
+                    state && arithmetic
+                      ? { state, arithmetic, seed: liveScenario === null }
+                      : undefined
+                  }
                   overlay={
                     <FlowLayer
                       paths={flowPaths}

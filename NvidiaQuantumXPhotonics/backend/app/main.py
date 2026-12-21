@@ -19,11 +19,13 @@ from .models import (
     DiagnosisResponse,
     LightpathResponse,
     ResiliencyResponse,
+    RingLockResponse,
     Scenario,
     SwitchAnatomy,
     UseCase,
 )
 from .resiliency import RESILIENCY
+from .ringlock import RING_LOCK
 from .scenarios import HEALTHY, ONE_PORT_DARK, SCENARIO_TITLES, SCENARIOS, TRACES
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -107,6 +109,14 @@ def get_resiliency(level: int = Level) -> ResiliencyResponse:
     (``app/availability.py``): the estimated rates, the part counts, the
     result at the defaults and the break-even table."""
     return leveled(RESILIENCY, level)
+
+
+@app.get("/api/ring-lock", response_model=RingLockResponse)
+def get_ring_lock(level: int = Level) -> RingLockResponse:
+    """Why liquid, asked of a micro-ring lock model (``app/ringlock.py``):
+    three mechanisms against their limits for three rings, the sweep, and
+    every constant with its range and source."""
+    return leveled(RING_LOCK, level)
 
 
 @app.get("/api/tour", response_model=TourResponse)

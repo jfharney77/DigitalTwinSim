@@ -213,3 +213,112 @@ export interface EnergyResponse {
   intro: string;
   notes: string;
 }
+
+// GET /api/spikes (DCI-273): how high and how long a card may spike before a
+// modelled over-power protection trips. The protection is an estimate.
+export interface SpikeColumn {
+  durationMs: number;
+  protectionMultiple: number | null;
+  envelopePercent: number;
+  envelopeMultiple: number;
+  envelopeOtherPercent: number | null;
+  envelopeOtherMultiple: number | null;
+  cardAllowance: number;
+  binding: "protection" | "envelope";
+  allowanceTripsProtection: boolean;
+  allowanceOutsideEnvelope: boolean;
+}
+
+export interface SpikeCurvePoint {
+  durationMs: number;
+  protectionMultiple: number | null;
+  envelopeMultiple: number;
+  cardAllowance: number;
+}
+
+export interface TrainPeak {
+  multiple: number;
+  spikeMs: number;
+  periodMs: number;
+  lowMultiple: number;
+  firstPeakWatts: number;
+  settledPeakWatts: number;
+  settledPercentOfRating: number;
+  trips: boolean;
+}
+
+export interface SpikeBuild {
+  psuId: string;
+  psuName: string;
+  psuRatingWatts: number;
+  cpuId: string;
+  cpuName: string;
+  cpuPeakWatts: number;
+  gpuId: string;
+  gpuName: string;
+  gpuPeakWatts: number;
+  restWatts: number;
+  baseWatts: number;
+  loadPercent: number;
+  marginWatts: number;
+  steadyMultiple: number;
+  envelopeColumn: "small" | "large";
+  cardColumn: "total" | "slot";
+  fitted: boolean;
+  columns: SpikeColumn[];
+  curve: SpikeCurvePoint[];
+  critical: { multiple: number; durationMs: number | null }[];
+  trains: TrainPeak[];
+  passingThreshold: number;
+  passingMultiples: (number | null)[];
+  passingAllowanceTrips: boolean;
+  finding: string;
+}
+
+export interface SweepRow {
+  threshold: number;
+  tauMs: number;
+  isDefault: boolean;
+  passesSmallTest: boolean;
+  passesLargeTest: boolean;
+  cells: { psuId: string; cpuId: string; gpuId: string; multiples: (number | null)[] }[];
+}
+
+export interface SpikesResponse {
+  title: string;
+  intro: string;
+  threshold: number;
+  tauMs: number;
+  durationsMs: number[];
+  builds: SpikeBuild[];
+  envelope: { durationMs: number; smallPercent: number; largePercent: number; dutyPercent: number }[];
+  envelopeSource: string;
+  cardSource: string;
+  sweep: SweepRow[];
+  testPeaks: {
+    durationMs: number;
+    dutyPercent: number;
+    smallPeak: number;
+    largePeak: number;
+    smallTrips: boolean;
+    largeTrips: boolean;
+  }[];
+  minimumThresholds: { tauMs: number; small: number; large: number }[];
+  surge: {
+    psuRatingWatts: number;
+    multiple: number;
+    durationMs: number;
+    baseWatts: number;
+    spikeWatts: number;
+    filteredPeakWatts: number;
+    thresholdWatts: number;
+    trips: boolean;
+    text: string;
+  };
+  droopSurplusWatts: number;
+  droopDurationMs: number;
+  droopLimitVolts: number;
+  droop: { capacitanceMicrofarads: number; volts: number; withinRegulation: boolean; estimated: boolean }[];
+  estimates: { name: string; value: number; unit: string; estimated: boolean; source: string }[];
+  notes: string;
+}

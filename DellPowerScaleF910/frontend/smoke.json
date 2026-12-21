@@ -12,7 +12,10 @@
         ".tw-traceviz .tw-tl",
         ".tw-traceviz .tw-charts",
         ".pool-table",
-        ".scenario-switch button[aria-pressed='true']"
+        ".scenario-switch button[aria-pressed='true']",
+        ".heal-gauge.over .heal-tick",
+        ".heal-card .heal-share-table",
+        ".heal-table"
       ],
       "text": [
         "Telemetry",
@@ -20,7 +23,10 @@
         "Four F600 nodes, one node pool, 81% full",
         "1 / 7",
         "184.32 TB",
-        "Where the file data sits"
+        "Where the file data sits",
+        "Can this pool lose a node?",
+        "no: F600 pool 27.12 TB over",
+        "122.88 TB, 66.7%"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -57,12 +63,15 @@
       "name": "expand-step-last",
       "svg": true,
       "visible": [
-        ".phase"
+        ".phase",
+        ".heal-gauge .heal-tick"
       ],
       "text": [
         "7 / 7",
         "One namespace over two pools",
-        "90 of 90 TB"
+        "90 of 90 TB",
+        "yes: F600 pool 62.88 TB under",
+        "368.64 TB, 50%"
       ],
       "play": {
         "click": "button:text-is('Reset')",
@@ -86,6 +95,33 @@
       "play": {
         "click": "button:text-is('Three F910 nodes')",
         "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#planner",
+      "name": "planner",
+      "svg": true,
+      "visible": [
+        ".mp-chart .mp-medium",
+        ".mp-chart .mp-finish",
+        ".mp-plan-table tbody tr",
+        ".mp-band-table",
+        ".mp-level-table",
+        ".mp-constant"
+      ],
+      "text": [
+        "When can the 90 TB move run?",
+        "04:56",
+        "6.94",
+        "Estimates",
+        "What is assumed",
+        "Use 10 percent or less of Job Engine allocated resources",
+        "idle p99 is 5.37 ms: no level fits"
+      ],
+      "play": {
+        "click": "button:text-is('Target 8 ms')",
+        "watch": ".mp-plan-table",
         "times": 1
       }
     },

@@ -26,11 +26,13 @@ from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
     FixedShareResponse,
+    PacingResponse,
     PipelineAnatomy,
     PixelsResponse,
     ScenarioInfo,
     UseCase,
 )
+from .pacing import pacing
 from .scenarios import (
     DEFAULT_SCENARIO_ID,
     FIXED_SHARE_ID,
@@ -117,6 +119,13 @@ def get_fixed_share(level: int = Level) -> FixedShareResponse:
         ),
         level,
     )
+
+
+@app.get("/api/pacing", response_model=PacingResponse)
+def get_pacing(level: int = Level) -> PacingResponse:
+    """The pace step with render times that wobble (DCI-353): a seeded
+    simulation beside its closed forms. Estimates; not part of any trace."""
+    return leveled(pacing(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

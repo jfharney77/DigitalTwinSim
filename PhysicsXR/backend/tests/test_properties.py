@@ -21,6 +21,7 @@ from fastapi.testclient import TestClient
 from hypothesis import given
 from hypothesis import strategies as st
 
+from app import siteair
 from app.constants import value as C
 from app.engine import FAN_CEILING_PCT, double_wide_cards, fan_wall, simulate
 from app.main import app
@@ -86,6 +87,11 @@ ACTIONS = {
         "value": st.floats(0, 100, allow_nan=False),
         "seconds": st.one_of(st.none(), st.floats(1, 120, allow_nan=False)),
     },
+    # DCI-298: what is done with a dead fan's opening.
+    "pull-fan": {"index": FAN},
+    "fit-blank": {"index": FAN},
+    # DCI-288: relative humidity of the inlet air, in percent.
+    "set-humidity": {"value": st.floats(1, 100, allow_nan=False)},
 }
 
 SCENARIOS = scenarios(
@@ -105,6 +111,10 @@ ROUND_TOL = 0.5
 SIGNED = (
     "inlet_effective_c", "cpu_temp_c", "accel_temp_c", "gpu_temp_c", "drive_temp_c",
     "exhaust_c", "region_temps",
+    # DCI-298: a duct whose fans are all dead carries air backwards.
+    "zone_cfm",
+    # DCI-288: a dew point is a temperature.
+    "dew_point_c",
 )
 
 
@@ -171,7 +181,7 @@ def check_every_tick(scenario: Scenario) -> None:
                 )
                 if s.powered_on:
                     assert s.input_voltage_v >= C("dc_psu_min_v")
-                    assert s.battery_voltage_v > C("dc_disconnect_v")
+                    assert s.battery_voltage_v > C("dc_disconnect_v") - 0.0006  # reported to 1 mV
 
             # Heat balance on the air. The exhaust rise is (DC minus what the
             # CPU and accelerator masses are storing) over mass flow times cp,
@@ -230,6 +240,22 @@ def check_every_tick(scenario: Scenario) -> None:
             assert s.storage_perf_lost_pct == 0, f"t={s.t}: vibration taxed a drive with no heads"
         if not cfg.accels_single_wide:
             assert s.accel_power_w == 0, f"t={s.t}: accelerator watts with none fitted"
+        # DCI-298: on the network model the ducts' air is the box's air, and
+        # the read-outs exist exactly when the model is on.
+        assert (s.zone_cfm is not None) == (cfg.airflow_model == "network")
+        if s.zone_cfm is not None:
+            assert_close(
+                sum(s.zone_cfm.values()), s.airflow_cfm, 0.16,
+                "duct airflows vs total airflow", at=s.t,
+            )
+            assert 0 <= s.near_zone_shortfall_pct, f"t={s.t}: negative shortfall"
+            assert s.backflow_cfm >= 0, f"t={s.t}: back-flow {s.backflow_cfm}"
+            if s.alive_fans == fans:
+                assert s.backflow_cfm == 0 and s.near_zone_shortfall_pct == 0, (
+                    f"t={s.t}: a healthy wall with back-flow or a starved duct"
+                )
+        # DCI-288: the engine itself knows nothing about humidity.
+        assert s.board_rh_pct is None and s.dew_point_c is None and s.condensing is None
         # No event repairs a PSU: the count only falls.
         assert 0 <= s.alive_psus <= psus, f"t={s.t}: PSUs rose to {s.alive_psus}"
         psus = s.alive_psus
@@ -243,6 +269,32 @@ def check_every_tick(scenario: Scenario) -> None:
     )
     assert summary.shutdown == (not trace[-1].powered_on)
     assert summary.steady_dc_w == trace[-1].dc_power_w
+
+    # DCI-288: site air is added after the engine, exactly when the scenario
+    # carries a humidity, and it changes nothing the engine reported.
+    aired, with_air = siteair.annotate(scenario, trace, summary)
+    if scenario.environment.rh_pct is None:
+        assert aired is trace and with_air is summary
+        return
+    assert with_air.model_copy(update={"site_air": None}) == summary
+    for before, after in zip(trace, aired):
+        assert after.model_copy(update={
+            "board_rh_pct": None, "dew_point_c": None, "condensing": None,
+        }) == before
+        assert 0 < after.board_rh_pct <= 100, f"t={after.t}: board humidity"
+        assert after.dew_point_c <= after.inlet_effective_c + 0.011, (
+            f"t={after.t}: dew point {after.dew_point_c} above the air"
+        )
+        if not after.powered_on:
+            continue
+        # A powered board is never more humid than the air that came in.
+        assert after.board_rh_pct <= siteair._rh_at(
+            siteair.humidity_steps(scenario), after.t) + 0.051
+    air = with_air.site_air
+    assert 0 <= air.loss_five_years_pct <= 100
+    for metal in air.metals:
+        assert 0 < metal.on_ratio, f"{metal.metal}: board rate ratio {metal.on_ratio}"
+        assert metal.board_rate_a_month <= metal.coupon_rate_a_month * max(1.0, metal.on_ratio) + 0.051
     assert bool(summary.shutdown_reason) or not summary.shutdown
     assert all(0 <= e.t <= scenario.duration_s for e in log)
 

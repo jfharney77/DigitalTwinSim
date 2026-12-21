@@ -55,8 +55,57 @@ retention of selected copies
 read through a summary). Nothing read describes PowerProtect One. The strip
 counts copies, not deduplicated capacity.
 
+**Which night each weekly full runs on** (`backend/app/week.py`, `GET /api/week`,
+DCI-373, shown on the trace's `protect` and `steady` steps; derivation in
+[`spec_week.md`](spec_week.md)). The trace runs one first full and then nightly
+incrementals. The panel asks what happens if the policy also wants a full of
+all 240 assets once a week, on an illustrative estate of 63.8 TB (seed 371)
+written through 16 streams at 468 GB an hour each. A night is at least its work
+divided by the streams and at least its single longest job, so:
+
+- all 240 fulls on Sunday take 8.55 h and overrun an 8 h window;
+- seven nights of 9.1 TB each still run from 3.11 to 5.89 h, because one
+  2,759 GB NAS share holds one stream for 5.89 h, and no placement shortens
+  that night;
+- slicing NAS shares at 200 GB moves the floor to the largest database
+  (1,242 GB, 2.65 h), and an hour-aware schedule then keeps every night between
+  2.35 and 2.65 h.
+
+A plan is called optimal only when its busiest night equals a bound no schedule
+can beat. `tools/ppo_week_tables.py` shares no code with the backend: it
+regenerates the estate, packs the week under the floor by first-fit-decreasing
+to prove the floor is reached, brackets every night's schedule (longest job
+first is proved optimal on 36 of 63 nights and is within 3 minutes on the
+rest), and tries every assignment of 120 small estates (the hour-aware schedule
+is optimal on 116 and at worst 2.7% over). **Sourced** (read 2026-12-18): Dell's
+Dynamic NAS Protection white paper gives the 200 GB slice with one stream a
+slice, and says NAS backups are forever incremental with no periodic full
+(<https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-manager-dynamic-nas-protection-1>);
+Dell's virtual machine white paper says a backup after the first moves only
+changed blocks
+(<https://www.dell.com/en-us/infohub/articles/powerprotect-data-manager-virtual-machine-backup-and-recovery-1>).
+Both describe Data Manager, not PowerProtect One. The panel therefore has a
+third choice, databases only, which is the closest to those papers: same
+2.65 h floor, and even all 40 database fulls on one night fit at 2.95 h.
+**Estimates:** the estate, the change rates, the 16 streams, the 468 GB an hour
+and the 8 h window. Stream limits by Data Domain model are in Dell support
+articles that returned 403 and are not quoted. **Unsourced and so not done:**
+splitting a database job.
+
+**The six seams on the map** (DCI-371). Each `Seam` names the two regions it
+joins (`regions`, this twin's reading like the seam list itself).
+`frontend/src/seamStitches.ts` turns the seams crossed so far into stitches: a
+line between the two regions' nearest edge midpoints, drawn under the regions,
+and a mark in the middle of the longest stretch no region covers. On the
+PowerProtect One map the mark is a knot; on the two-product map of the
+side-by-side view the line is broken and the mark is a person. The count drawn
+is the step's `cfHandoffs` or the helper throws. `#compare=<step>` opens the
+side-by-side view on a step. The marks are not tab stops (the shared map hook
+owns the tab order); their text is in the map's accessible name and in a list
+under the charts.
+
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,window,history,main}.py + tests/
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,window,history,week,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{PlatformView,AnatomyPage,
            CatalogPage,UseCasePage,PolicyControls,PolicyCounters,WindowPanel,RetentionStrip,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh

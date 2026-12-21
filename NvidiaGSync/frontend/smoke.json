@@ -20,6 +20,21 @@
       }
     },
     {
+      "hash": "#phase=low",
+      "name": "lc-response",
+      "svg": true,
+      "visible": [
+        ".lc-curve",
+        ".lc-matrix"
+      ],
+      "text": [
+        "Where the time constant comes from",
+        "118 ms",
+        "Read between three rates",
+        "none of the 4 from black does"
+      ]
+    },
+    {
       "hash": "",
       "name": "frames",
       "svg": true,

@@ -7,6 +7,7 @@ import { EarbudView } from "./components/EarbudView";
 import { DayControls } from "./components/DayControls";
 import { DayCounters } from "./components/DayCounters";
 import { BatteryPanel } from "./components/BatteryPanel";
+import { RadioPage } from "./components/RadioPage";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle, TraceHeroCounters, TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
@@ -18,12 +19,13 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "day" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "day" | "anatomy" | "components" | "radio" | "usecases" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
+  if (h.startsWith("#radio")) return "radio";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#tour")) return "tour";
   return "day";
@@ -33,6 +35,7 @@ const PAGE_HASH: Record<Page, string> = {
   day: "",
   anatomy: "anatomy",
   components: "components",
+  radio: "radio",
   usecases: "usecases",
   tour: "tour",
 };
@@ -65,7 +68,7 @@ function heardOnStage(state: EarbudState | null, lit: Set<string>): Set<string> 
 }
 
 export function App() {
-  // Deep-linkable pages: /#anatomy, /#components, /#usecases.
+  // Deep-linkable pages: /#anatomy, /#components, /#radio, /#usecases.
   const [page, setPage] = useState<Page>(pageFromHash);
   useEffect(() => {
     // Only overwrite the hash for top-level switches; the landing page is
@@ -74,7 +77,7 @@ export function App() {
     const h = window.location.hash;
     const onPage = want
       ? h.startsWith(`#${want}`)
-      : !/^#(anatomy|components|usecases|tour)/.test(h);
+      : !/^#(anatomy|components|radio|usecases|tour)/.test(h);
     if (!onPage) window.location.hash = want;
     document.body.classList.add("dell-body");
   }, [page]);
@@ -236,6 +239,12 @@ export function App() {
             Features
           </button>
           <button
+            className={page === "radio" ? "active" : ""}
+            onClick={() => setPage("radio")}
+          >
+            Why it cuts out
+          </button>
+          <button
             className={page === "usecases" ? "active" : ""}
             onClick={() => setPage("usecases")}
           >
@@ -259,6 +268,7 @@ export function App() {
 
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
+      {page === "radio" && <RadioPage level={level} />}
       {page === "usecases" && <UseCasePage />}
 
       {page === "tour" && (

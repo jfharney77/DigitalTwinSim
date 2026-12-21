@@ -1,6 +1,7 @@
 import type { MapRegion, FabricMap, SimState } from "../types";
 import { MapFrame, useAccessibleMap } from "@twinsim/twin-ui";
 import { beadRadius, flowTicks, hatchMarks, hatchSpacing, type Segment } from "../linkGlyphs";
+import { lagDescription, lagSummary, lagWires } from "../lagWires";
 
 // Label ink: black or white, whichever contrasts more with the fill under it.
 // One of the two always reaches 4.58:1 on any opaque colour, so a label stays
@@ -52,6 +53,8 @@ export function loadColor(pct: number): string {
 // DCI-106: what a link carries besides its load colour.
 const AMBER = "#e8c33d";
 const PANEL = "#0d1420";
+// DCI-393: a LAG member no flow is ever hashed onto.
+const DARK_WIRE = "#8494aa";
 // Where along a link, from its upper end, the bead and the FEC label sit: the
 // two strips of the link gap the WORST LINK block leaves open.
 const BEAD_AT = 0.16;
@@ -235,13 +238,17 @@ export function FabricView({
   const H = anatomy.height + 2 * MARGIN;
   const rx = (r: MapRegion) => r.x + MARGIN;
   const ry = (r: MapRegion) => r.y + MARGIN;
+  // DCI-393: with a LAG each spine link is drawn as its wires, and the map
+  // gains one legend row and one sentence in its accessible name.
+  const lag = lagSummary(state?.ecmp);
+  const lagNote = lagDescription(lag);
 
   return (
     <MapFrame map={a11yMap}>
     <svg
       {...a11yMap.svgProps}
-      viewBox={`0 0 ${W} ${H + 12.6}`}
-      aria-label={`${anatomy.name} load map`}
+      viewBox={`0 0 ${W} ${H + 12.6 + (lag ? 2.6 : 0)}`}
+      aria-label={lagNote ? `${anatomy.name} load map. ${lagNote}` : `${anatomy.name} load map`}
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -278,23 +285,68 @@ export function FabricView({
           const spines = new Set(entries.map(([k]) => k.split("-")[1])).size;
           const leafX = (i: number) => M + 8 + ((i + 0.5) * 84) / leaves;
           const spineX = (j: number) => M + 20 + ((j + 0.5) * 60) / spines;
+          const whole = (li: number, sj: number): Segment => (
+            { x1: spineX(sj), y1: M + 10, x2: leafX(li), y2: M + 22 }
+          );
+          const litUp = state.ecmp?.litMembers ?? null;
+          const litDown = state.ecmp?.downlinkLitMembers ?? null;
+          const wiresOf = (li: number, sj: number) =>
+            lag ? lagWires(whole(li, sj), lag.members, litUp?.[sj], litDown?.[sj]) : null;
+          // Where a link's glyphs sit: on its first wire that carries flows.
+          const carrier = (li: number, sj: number): Segment =>
+            wiresOf(li, sj)?.find((w) => w.state !== "dark")?.seg ?? whole(li, sj);
           return (
             <g>
               {entries.map(([k, v]) => {
                 const [li, sj] = k.split("-").map((t) => parseInt(t.slice(1)));
                 const isWorst = v === worst && v > 0;
                 const dead = v === 0;
-                const link: Segment = { x1: spineX(sj), y1: M + 10, x2: leafX(li), y2: M + 22 };
+                const wires = wiresOf(li, sj);
+                const link = carrier(li, sj);
                 return (
                   <g key={k}>
-                    <line
-                      x1={link.x1} y1={link.y1} x2={link.x2} y2={link.y2}
-                      stroke={dead ? "#2a3a52" : loadColor(v)}
-                      strokeWidth={isWorst ? 1.4 : 0.55}
-                      opacity={dead ? 0.5 : 0.9}
-                    >
-                      <title>{`${k}: ${v.toFixed(0)}%`}</title>
-                    </line>
+                    {wires ? (
+                      <g
+                        className="lag-wires" data-link={k} data-members={wires.length}
+                        data-dark={dead ? 0 : wires.filter((w) => w.state === "dark").length}
+                      >
+                        {wires.map((w) => {
+                          const dark = !dead && w.state === "dark";
+                          const hot = isWorst && w.seg === link;
+                          return (
+                            <line
+                              key={w.member}
+                              className={dead ? "lag-wire dead" : `lag-wire ${w.state}`}
+                              data-member={w.member}
+                              x1={w.seg.x1} y1={w.seg.y1} x2={w.seg.x2} y2={w.seg.y2}
+                              stroke={dead ? "#2a3a52" : dark ? DARK_WIRE : loadColor(v)}
+                              strokeWidth={hot ? 1.0 : dark ? 0.2 : 0.32}
+                              strokeDasharray={dark ? "0.5 0.7" : undefined}
+                              opacity={dead ? 0.5 : dark ? 0.75 : 0.95}
+                            >
+                              <title>
+                                {dead
+                                  ? `${k} wire ${w.member}: 0%`
+                                  : dark
+                                    ? `${k} wire ${w.member}: no flow is ever hashed onto this wire`
+                                    : `${k} wire ${w.member}: ${v.toFixed(0)}%${
+                                        w.state === "one-way" ? (w.up ? ", flows going up only" : ", flows coming down only") : ""
+                                      }`}
+                              </title>
+                            </line>
+                          );
+                        })}
+                      </g>
+                    ) : (
+                      <line
+                        x1={link.x1} y1={link.y1} x2={link.x2} y2={link.y2}
+                        stroke={dead ? "#2a3a52" : loadColor(v)}
+                        strokeWidth={isWorst ? 1.4 : 0.55}
+                        opacity={dead ? 0.5 : 0.9}
+                      >
+                        <title>{`${k}: ${v.toFixed(0)}%`}</title>
+                      </line>
+                    )}
                     {isWorst && v > 90 && (
                       <line
                         x1={link.x1} y1={link.y1} x2={link.x2} y2={link.y2}
@@ -313,7 +365,7 @@ export function FabricView({
                 return (
                   <QueueBead
                     key={k} id={k} pct={v} mult={queue[k]}
-                    link={{ x1: spineX(sj), y1: M + 10, x2: leafX(li), y2: M + 22 }}
+                    link={carrier(li, sj)}
                   />
                 );
               })}
@@ -460,6 +512,13 @@ export function FabricView({
           <text className="glyph-legend" x={MARGIN} y={H + 9.6} fill="#8494aa" fontSize={1.7}>
             bead = queue delay from load · hatch = frame loss
             {state.ecmp ? " · ticks = flows on the worst link, bracket = fair share" : ""}
+          </text>
+        )}
+        {lag && (
+          <text className="lag-legend" x={MARGIN} y={H + 14.6} fill="#8494aa" fontSize={1.7}>
+            {lag.dark > 0
+              ? `thin lines = LAG wires · gray dashed = never chosen by the hash (${lag.dark} of ${lag.wires} a leaf)`
+              : `thin lines = LAG wires · all ${lag.wires} a leaf carry flows`}
           </text>
         )}
       </g>

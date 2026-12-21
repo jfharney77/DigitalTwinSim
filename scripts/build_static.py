@@ -147,8 +147,9 @@ def main() -> int:
             continue
         axes = []
         ok = True
-        for name, spec in params.items():
-            values = enumerated.get(name)
+        for python_name, spec in params.items():
+            name = spec["wire"]  # what the page's URL says (Query(alias=...))
+            values = enumerated.get(name, enumerated.get(python_name))
             if values is None:
                 if spec["required"]:
                     warnings.append(f"{route.path}: required param {name!r} has no values (static.json params)")
@@ -161,7 +162,7 @@ def main() -> int:
                 axes.append(head + [(name, v) for v in values])
         if not ok:
             continue
-        index["get"][route.path] = sorted(params)
+        index["get"][route.path] = sorted(p["wire"] for p in params.values())
         for combo in itertools.product(*axes):
             query = {k: v for k, v in combo if v is not None}
             status, payload = dispatch(app, "GET", route.path, query)

@@ -49,8 +49,8 @@ MAX_TICKS = 300
 # (DCI-062) is a dict, so its strategy is stated here.
 DOMAIN: dict = {
     "DisplayConfig.downstream_w": st.none() | st.dictionaries(
-        st.sampled_from(["tb4", "usbc1", "usbc2"]),
-        st.floats(0, 100, allow_nan=False), max_size=3),
+        st.sampled_from(["tb4", "usbc1", "usbc2", "usba-bc", "usba"]),
+        st.floats(0, 100, allow_nan=False), max_size=5),
 }
 
 # What each event sets, and so what range its payload has.
@@ -64,6 +64,7 @@ ACTIONS = {
     "wake": {},
     "set-ambient": {"value": like(DisplayConfig, "ambient_lux").map(lambda v: float(v or 0))},
     "set-auto-brightness": {"value": st.sampled_from([0.0, 1.0])},
+    "set-seat": {"value": st.floats(30, 200, allow_nan=False)},  # DCI-312
 }
 
 SCENARIOS = scenarios(

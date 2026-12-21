@@ -5,6 +5,7 @@ import type {
   CatalogCategory,
   DataCapResponse,
   JitterResponse,
+  RateControlResponse,
   StreamResponse,
   StackAnatomy,
   UseCase,
@@ -78,5 +79,13 @@ export async function fetchJitter(path: string): Promise<JitterResponse> {
 export async function fetchDataCap(): Promise<DataCapResponse> {
   const r = await apiFetch(url("/datacap"));
   if (!r.ok) throw new Error(`datacap ${r.status}`);
+  return r.json();
+}
+
+// The rate controller (DCI-308). One answer for the default settings; the
+// panel reruns the frame loop for the reader's (ratecontrol.ts).
+export async function fetchRateControl(): Promise<RateControlResponse> {
+  const r = await apiFetch(url("/ratecontrol"));
+  if (!r.ok) throw new Error(`ratecontrol ${r.status}`);
   return r.json();
 }

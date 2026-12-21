@@ -143,6 +143,43 @@ The bring-up treats the eight switches as identical branches.
   the same day found no Dell material saying whether its CDU holds flow or
   pressure.
 
+## The warm side and the fill front on the map (DCI-381)
+
+`RackView` takes an optional `coolant` prop (the step's `coolantRiseC`,
+`branchRiseC`, `liquidWatts`, `flowLpm`, `switchesFlooded` and the playback's
+dwell progress). The bring-up page passes it; the tour and the anatomy page do
+not, and without it the map is drawn as before.
+
+- **Graded branches.** A line across each switch runs from the supply blue to
+  a colour taken from that branch's rise on a fixed 0 to 12 K scale; the return
+  stub, the return manifold and the lines after it take the same colour. With
+  no watts (fill, verify) the return side is blue. On the starved-branch step
+  each line takes its own `branchRiseC`.
+- **The fill front.** While playback dwells on `fill`, the loop is drawn grey
+  with a blue front that climbs the supply manifold (the first 30% of the
+  dwell) and then enters the switches one at a time from the bottom, reaching
+  the last on the dwell's last tick. Stepping by hand draws the end state. The
+  order is an illustration: neither NVIDIA nor Dell publishes a fill sequence,
+  and the page says so.
+- **The rise scale.** A 0 to 12 K bar beside the return manifold with a tick
+  at `coolantRiseC` and a label such as "+8.7 K at 26.4 kW, 45.6 L/min".
+
+The rises are the engine's, not the spec's hand-worked table:
+
+| Step | Rack watts | Spec (3.80 kJ/(kg K)) | Engine (`twinkit.fluids`, 3.903 kJ/(kg K) at 40 °C) |
+|---|---|---|---|
+| power | 960 | about 0.3 K | 0.3 K |
+| nos | 6,080 | about 2.1 K | 2.0 K |
+| linktrain | 23,392 | about 7.9 K | 7.7 K |
+| traffic, steady | 26,400 | about 9.0 K | 8.7 K |
+
+All of them are estimates: NVIDIA's flow and watts, and Dow's 30% propylene
+glycol table standing in for PG25. The 12 K scale top is the twin's choice
+(the starved-switch page's first limit). The helper is
+`frontend/src/coolantPaint.ts`, tested by `npm test` against
+`frontend/test/fixtures/rise.json`, which
+`backend/tests/test_frontend_fixture.py` keeps equal to the engine.
+
 ## Pumps stop (TI-062)
 
 `GET /api/bringup?scenario=flow-lost` (`#scenario=flow-lost`) is the healthy

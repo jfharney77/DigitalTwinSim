@@ -654,3 +654,26 @@ select:hover {
   background: var(--txt);
 }
 .datacap-panel a { color: inherit; }
+
+/* The rate controller on a path that changes (DCI-308). */
+.ratecontrol-panel { margin-top: 28px; font-size: 12px; line-height: 1.6; }
+.ratecontrol-panel h2 { font-size: 16px; font-weight: 500; margin: 0 0 8px; }
+.ratecontrol-panel h3 { font-size: 13px; font-weight: 500; margin: 18px 0 4px; }
+.ratecontrol-panel p { margin: 8px 0 0; }
+.ratecontrol-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px 16px;
+  margin: 12px 0;
+}
+.ratecontrol-fields select { width: 100%; }
+.ladder { margin-top: 8px; }
+.ladder-capacity { fill: var(--dell-muted); fill-opacity: 0.18; }
+.ladder-rate { fill: none; stroke: var(--dell-blue); stroke-width: 2; stroke-linejoin: round; }
+.ladder-axis, .ladder-tick { stroke: var(--dell-muted); stroke-width: 1; }
+.ladder-late { fill: var(--dell-error); }
+.ladder-label { fill: var(--dell-text); font-size: 10px; font-variant-numeric: tabular-nums; }
+.ladder-key { font-size: 11px; }
+.ratecontrol-table { width: 100%; border-collapse: collapse; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.ratecontrol-table th, .ratecontrol-table td { text-align: left; padding: 3px 8px 3px 0; font-weight: normal; vertical-align: top; }
+.ratecontrol-panel a { color: inherit; }

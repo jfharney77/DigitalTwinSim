@@ -384,6 +384,66 @@
         "watch": ".phase",
         "times": 1
       }
+    },
+    {
+      "hash": "#sim",
+      "name": "sim-rank-slice",
+      "svg": true,
+      "visible": [
+        ".panels .slice-legend"
+      ],
+      "text": [
+        "Bracket: the columns of A and rows of B this step multiplies."
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#systolic",
+      "name": "sim-systolic",
+      "svg": true,
+      "visible": [
+        ".pe-panel[data-cells='256'][data-beats='46']",
+        "svg.pe-grid .pe-cell",
+        ".pe-scrub input"
+      ],
+      "text": [
+        "Inside the MMA step",
+        "of 46",
+        "grid busy 34.8% (illustrative)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".pe-now",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#numerics",
+      "name": "sim-numerics",
+      "svg": true,
+      "visible": [
+        ".num-panel[data-wrong='210'][data-cells='256']",
+        "svg.num-strip .th-die",
+        ".panels .numerics-legend",
+        ".num-acc"
+      ],
+      "text": [
+        "Numerics",
+        "cells off the exact sum, now (computed)",
+        "worst case (formula)",
+        "210 of 256",
+        "exact 500, bf16 accumulator gives 496",
+        "Fingerprint of C"
+      ],
+      "play": {
+        "click": "button.num-longer",
+        "watch": ".num-panel",
+        "times": 1
+      }
     }
   ]
 }

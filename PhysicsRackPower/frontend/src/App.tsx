@@ -520,7 +520,9 @@ export function App() {
             add in the neutral), loads with different power factors, PDU
             metering electronics (~5 W),
             battery internal resistance under load, and depth-of-discharge
-            limits. Fade rates and trip curves are estimates — every
+            limits. On a short circuit: a UPS inverter's own fault limit, the
+            feed breaker's thermal release, let-through energy and any
+            maker's selectivity table. Fade rates and trip curves are estimates — every
             constant carries a source tag in the backend's constants table.
           </div>
         </div>
@@ -536,6 +538,10 @@ export function App() {
             onFeed={(feed, fail) =>
               addEvent({ action: fail ? "fail-feed" : "restore-feed", feed })
             }
+            coordination={result?.summary.coordination}
+            loads={config.loads}
+            onShort={(index) => addEvent({ action: "short", index })}
+            restart={result?.summary.restart}
           />
           {/* The planner would answer the phase-balance lab, so it is
               hidden while the labs are open (DCI-069). */}

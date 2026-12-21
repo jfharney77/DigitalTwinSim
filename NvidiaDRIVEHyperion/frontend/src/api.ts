@@ -3,6 +3,7 @@ import type {
   ScenarioInfo,
   CatalogCategory,
   DriveResponse,
+  HoldCostResponse,
   VehicleAnatomy,
   UseCase,
 } from "./types";
@@ -70,5 +71,12 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchScenarios(): Promise<ScenarioInfo[]> {
   const r = await apiFetch(url("/scenarios"));
   if (!r.ok) throw new Error(`scenarios ${r.status}`);
+  return r.json();
+}
+
+// What the trace's command hold costs in four manoeuvres (DCI-354).
+export async function fetchHoldCost(): Promise<HoldCostResponse> {
+  const r = await apiFetch(url("/holdcost"));
+  if (!r.ok) throw new Error(`holdcost ${r.status}`);
   return r.json();
 }

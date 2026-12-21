@@ -192,3 +192,32 @@ export interface ArbitingRule {
   cannotCatch: string;
   locates: boolean;
 }
+
+// What the command hold costs (DCI-354), from backend/app/holdcost.py.
+export interface HoldCostRow {
+  id: string;
+  manoeuvre: string;
+  frozen: string;
+  errorKind: "lateral" | "headway";
+  errorMm: number;
+  atBudgetMm: number;
+  ofMm: number;
+  share: number;
+  shareAtBudget: number;
+  assumption: string;
+}
+
+export interface HoldCostResponse {
+  speedKph: number;
+  speedMps: number;
+  holdMs: number;
+  budgetMs: number;
+  headwayS: number;
+  headwayGapMm: number;
+  laneMarginMm: number;
+  rows: HoldCostRow[];
+  summary: string;
+  note: string;
+  contrast: Stat;
+  sources: SourceLink[];
+}

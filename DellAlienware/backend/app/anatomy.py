@@ -775,6 +775,202 @@ AREA51_18_ANATOMY = Anatomy(
     ),
 )
 
+# ---------------------------------------------------------------------------
+# Alienware 16 Aurora (AC16250) — a schematic, not a traced interior (DCI-342)
+# ---------------------------------------------------------------------------
+# Dell's owner's manual (the only place its interior is drawn) answers 403, so
+# nothing here is traced from the machine. The blocks sit where the 18-inch
+# floorplan puts them, because that is the vocabulary the trace lights. Each
+# description keeps to what Dell's product page says about the part and marks
+# what the twin assumes.
+
+_AURORA_FAN = (
+    "One of two fans. Dell's page says they pull air in from the top and the "
+    "bottom and push it out through four vents. Where each fan sits in this "
+    "drawing is schematic."
+)
+_AURORA_REGIONS: dict[str, tuple[str, str]] = {
+    "fan-left": ("Fan · left", _AURORA_FAN),
+    "fan-right": ("Fan · right", _AURORA_FAN),
+    "heatpipes": (
+        "Heat pipes",
+        "Three copper heat pipes carry heat from the processor and the "
+        "graphics chip to the fans (Dell's product page). Dell calls the "
+        "airflow structure around them the Cryo-Chamber.",
+    ),
+    "dc-in": (
+        "DC-in jack",
+        "The power-adapter port, on the rear edge beside the two USB-C "
+        "ports and HDMI in Dell's ports view. The twin assumes a barrel plug "
+        "at 19.5 V with an ID pin, as on Dell's other barrel adapters; "
+        "Dell's manual for this machine was not read.",
+    ),
+    "cpu": (
+        "CPU",
+        "Intel Core 7 240H, 10 cores. Dell's page allows it up to 45 W in "
+        "this chassis, which is also Intel's base power for the part. A Core "
+        "9 270H is sold on the RTX 5070 build.",
+    ),
+    "gpu": (
+        "GPU die",
+        "GeForce RTX 4050, 5050, 5060 or 5070 by build. Dell's page allows "
+        "up to 85 W of graphics power and 115 W for the processor and "
+        "graphics together. It does not give each chip's own figure.",
+    ),
+    "vram": (
+        "GPU memory",
+        "8 GB of GDDR7 on the RTX 50-series builds and 6 GB of GDDR6 on the "
+        "RTX 4050 (Dell's configuration pages).",
+    ),
+    "ec": (
+        "Embedded controller",
+        "The always-on controller that reads the adapter, sets the power "
+        "budget and runs the fans. Assumed to do the same job here as on the "
+        "18-inch machines.",
+    ),
+    "charger": (
+        "Charger · power path",
+        "The circuit that routes adapter power to the system and the "
+        "battery, and lets the battery help when the adapter falls short. "
+        "On the 130 W adapter that is where the last few watts of a full "
+        "load come from.",
+    ),
+    "dimm": (
+        "SO-DIMM slots",
+        "Two user-upgradeable DDR5 SO-DIMM slots (Dell's product page); "
+        "builds ship with 16 GB or 32 GB.",
+    ),
+    "ssd": (
+        "M.2 SSD slots",
+        "Two PCIe Gen 4 SSD slots (Dell's product page). The listed builds "
+        "ship one M.2 2230 drive.",
+    ),
+    "wlan": (
+        "Wi-Fi module",
+        "MediaTek MT7925 Wi-Fi 7 with Bluetooth (Dell's product page).",
+    ),
+    "io-left": (
+        "I/O · left",
+        "Left edge, per Dell's ports view: Ethernet, one USB-A port and the "
+        "headset jack.",
+    ),
+    "io-right": (
+        "I/O · rear",
+        "Rear edge, per Dell's ports view: one USB-A port, two USB-C ports "
+        "(one with Power Delivery), HDMI 2.1 and the power-adapter port. The "
+        "drawing keeps this block where the 18-inch floorplan has its right "
+        "ports.",
+    ),
+    "battery": (
+        "Battery · 60 or 96 Wh",
+        "A 3-cell 60 Wh pack on the RTX 4050 build and a 6-cell 96 Wh pack "
+        "on the others (Dell's configuration pages). Below 20% the twin "
+        "stops it helping the adapter; that floor is the twin's rule.",
+    ),
+}
+
+
+def _regions_aurora_16() -> list[Region]:
+    """The 18-inch blocks, relabelled and redescribed for the 16 Aurora."""
+    return [
+        r.model_copy(
+            update={
+                "label": _AURORA_REGIONS[r.id][0],
+                "description": _AURORA_REGIONS[r.id][1],
+            }
+        )
+        for r in _regions_18_inch(vram="GDDR7")
+    ]
+
+
+_DELL_AURORA_16_URL = "https://www.dell.com/en-us/shop/laptop-computers/spd/alienware16auroraac16250"
+_INTEL_240H_URL = "https://www.intel.com/content/www/us/en/products/sku/241653/intel-core-7-processor-240h-24m-cache-up-to-5-20-ghz/specifications.html"
+
+AURORA_16_ANATOMY = Anatomy(
+    id="aurora-16",
+    name="Alienware 16 Aurora",
+    vendor="Dell (Alienware)",
+    platform="16″ gaming laptop · Core 7 240H + RTX 4050 to 5070",
+    year=2025,
+    width=100,
+    height=62,
+    overview=L(
+        novice=(
+            "This is Dell's lowest-priced 16-inch Alienware. The drawing is "
+            "a diagram and not a tracing of the real inside: it puts the "
+            "same parts in the same places as the 18-inch laptops so you "
+            "can follow the power the same way. What matters here is how "
+            "small the power adapter is. The big laptops come with 280 or "
+            "360 watts. This one comes with 130 or 180. Dell lets the "
+            "processor and the graphics chip draw 115 watts between them, "
+            "and the screen, memory and fans need about 20 more, which is "
+            "the twin's estimate. That is 135 watts, a little more than the "
+            "small adapter can give, so the battery fills the gap."
+        ),
+        plain=(
+            "The 16 Aurora is Dell's entry 16-inch Alienware. This floorplan "
+            "is a schematic: the blocks sit where the 18-inch machines have "
+            "them, and it was not traced from the Aurora. The part to watch "
+            "is the adapter. It is 130 W or 180 W, against 280 W or 360 W on "
+            "the 18-inch models. Dell caps the processor and graphics "
+            "together at 115 W, and with about 20 W for the rest of the "
+            "machine (the twin's estimate) the laptop can ask for 135 W, "
+            "which is 5 W more than the smaller adapter supplies."
+        ),
+        standard=(
+            "Dell's entry 16-inch Alienware, drawn as a schematic on the "
+            "18-inch floorplan and not traced from the machine. Dell's page "
+            "caps CPU and GPU together at 115 W (85 W TGP and 45 W CPU "
+            "ceilings) and lists 130 W and 180 W adapters. With an estimated "
+            "20 W for the rest, the worst case is 135 W: 5 W over the small "
+            "brick, 45 W under the large one."
+        ),
+        technical=(
+            "Entry 16-inch Alienware; schematic on the 18-inch floorplan, "
+            "not traced. Dell: 115 W combined CPU and GPU cap, 85 W TGP and "
+            "45 W CPU ceilings, 130 W or 180 W adapter. Estimated 20 W rest "
+            "gives a 135 W worst case, 5 W over the 130 W brick."
+        ),
+        expert=(
+            "16 Aurora, schematic layout. 115 W combined cap (85 W TGP, 45 "
+            "W CPU), 130 W or 180 W brick; 135 W worst case with an "
+            "estimated 20 W rest."
+        ),
+    ),
+    regions=_regions_aurora_16(),
+    stats=[
+        Stat(label="Adapter", value="130 W or 180 W (Dell's product page)"),
+        Stat(label="Adapter volts and plug", value="19.5 V barrel assumed · manual not read"),
+        Stat(label="Battery", value="3-cell 60 Wh or 6-cell 96 Wh"),
+        Stat(label="CPU and GPU together", value="up to 115 W (Dell's figure)"),
+        Stat(label="GPU power", value="up to 85 W · per-build figure unpublished"),
+        Stat(label="CPU", value="Core 7 240H · up to 45 W"),
+        Stat(label="Rest of the machine", value="about 20 W (the twin's estimate)"),
+        Stat(label="Cooling", value="2 fans · 3 copper heat pipes · 4 vents"),
+    ],
+    sources=[
+        SourceLink(
+            label="Dell — Alienware 16 Aurora (AC16250) product page: adapters, batteries, 115 W / 85 W / 45 W limits",
+            url=_DELL_AURORA_16_URL,
+        ),
+        SourceLink(
+            label="Intel — Core 7 240H specifications: 45 W base power, 115 W maximum turbo power",
+            url=_INTEL_240H_URL,
+        ),
+    ],
+    photo=Photo(
+        url="/alienware-interior.jpg",
+        caption=(
+            "The same service photo, and not a 16 Aurora: "
+            + _INTERIOR_SHOWS + " It is here as a key to the drawing's "
+            "blocks. The 16 Aurora's own interior was not photographed or "
+            "traced for this twin."
+        ),
+        credit="Dell Alienware service photo",
+        hotspots=_INTERIOR_HOTSPOTS,
+    ),
+)
+
 ANATOMIES: dict[str, Anatomy] = {
-    a.id: a for a in (M18_R2_ANATOMY, AREA51_18_ANATOMY)
+    a.id: a for a in (M18_R2_ANATOMY, AREA51_18_ANATOMY, AURORA_16_ANATOMY)
 }

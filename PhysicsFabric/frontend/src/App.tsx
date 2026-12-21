@@ -7,6 +7,7 @@ import {
   fetchExplain,
   fetchIntro,
   fetchBuffer,
+  fetchLaneHealth,
   fetchLinkHealth,
   fetchScenarios,
   fetchWorkloadPresets,
@@ -35,6 +36,7 @@ import type {
   FabricMap,
   GuidedScenario,
   BufferReport,
+  LaneHealthReport,
   LinkHealthReport,
   Pattern,
   Scenario,
@@ -66,7 +68,8 @@ const PRODUCT_PRESET: Record<FabricConfig["product"], string> = {
 
 // Deep link to a guided scenario: /#scenario=<id> (ids from
 // GET /api/scenarios: wire-a-floor, uplink-down, hash-collision,
-// lossless-vs-drop, ib-vs-ethernet, sharp, gray-failure, drain-or-keep).
+// lossless-vs-drop, ib-vs-ethernet, sharp, gray-failure, drain-or-keep,
+// lag-polarized).
 // Returns null when the hash names no scenario. An optional &t=<seconds>
 // opens the scenario paused at that tick: /#scenario=drain-or-keep&t=300.
 const SCENARIO_HASH = /#scenario=([a-z0-9_-]+)(?:&t=(\d+))?$/i;
@@ -189,6 +192,11 @@ return () => {
   useEffect(() => {
     fetchLinkHealth().then(setLinkReport).catch(() => setLinkReport(null));
   }, []);
+  // DCI-348: the transmit side. Its verdict prose is leveled, so it refetches.
+  const [laneReport, setLaneReport] = useState<LaneHealthReport | null>(null);
+  useEffect(() => {
+    fetchLaneHealth().then(setLaneReport).catch(() => setLaneReport(null));
+  }, [level]);
 
   // DCI-139: static slices against the dynamic threshold for this build.
   // Asked only for lossless Ethernet, and only for the five settings the
@@ -549,7 +557,7 @@ return () => {
             Flow-level fluid model, no packets. Port counts and per-model
             specs are estimates pending Dell spec sheets. Narrated
             companions: DellPowerSwitchSN6000 (:5185), DellQuantumX800
-            (:5202), DellPowerSwitchE3200 (:5178). The endpoints band is
+            (:5202), DellPowerSwitchE3200 (:5332). The endpoints band is
             PhysicsCompute's XE9680s; the incast pattern is
             PhysicsStorage's fan-out reads.
           </div>
@@ -700,6 +708,7 @@ return () => {
           {dc && (
             <LinkHealthPanel
               report={linkReport}
+              lanes={laneReport}
               health={state?.linkHealth ?? null}
               advice={state?.drainAdvice ?? null}
               grayLink={state?.grayLink ?? null}

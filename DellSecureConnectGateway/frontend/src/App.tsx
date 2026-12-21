@@ -14,6 +14,7 @@ import { ApprovalTable } from "./components/ApprovalTable";
 import { StormPage } from "./components/StormPage";
 import { COVERAGE_NAMES, SupportControls } from "./components/SupportControls";
 import { SupportCounters } from "./components/SupportCounters";
+import { HeldLineReadout, HeldLineTable, useHeldLine } from "./components/HeldLine";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { TraceViz, TraceHeroCounters } from "@twinsim/twin-ui";
@@ -195,6 +196,11 @@ export function App() {
     state && "alertsSent" in state ? (state as RestartState) : null;
   const faultNote =
     !restartState && state?.phase === "alert" ? (scenarios[0]?.faultStepNote ?? null) : null;
+
+  // DCI-349: the held-line read-out belongs to the request step of the usual
+  // telling and of an approval variant, not to the restart scenario.
+  const onRequestStep = page === "support" && state?.phase === "request" && !restartState;
+  const heldLine = useHeldLine(onRequestStep);
 
   const chooseRestart = (r: RestartChoice | null) => {
     stop();
@@ -472,6 +478,11 @@ export function App() {
                 </div>
               )}
             </div>
+            {onRequestStep && heldLine.data && (
+              <div className="an-card">
+                <HeldLineTable choice={heldLine} />
+              </div>
+            )}
             <div className="an-card">
               <ApprovalTable />
             </div>
@@ -510,6 +521,7 @@ export function App() {
               stepCount={trace.length}
               coverageName={variant ? COVERAGE_NAMES[variant.coverage] : null}
             />
+            {onRequestStep && <HeldLineReadout choice={heldLine} />}
             {selectedRegion && (
               <section className="an-panel">
                 <h2>{selectedRegion.label}</h2>

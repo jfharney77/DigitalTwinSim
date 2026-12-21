@@ -8,14 +8,16 @@
         ".phase",
         ".poweron-desc",
         ".tw-traceviz",
-        ".tw-ch-line"
+        ".tw-ch-line",
+        ".wall-fence"
       ],
       "text": [
         "Telemetry",
         "Racked and cabled, dark",
         "Supplies against the draw",
         "8,400 W",
-        "16,800 W"
+        "16,800 W",
+        "NVLink domain: 0"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -50,6 +52,21 @@
         "Burn-in passed",
         "short 2,600 W",
         "one feed lost"
+      ]
+    },
+    {
+      "hash": "#phase=fabric",
+      "name": "wall-fabric",
+      "svg": true,
+      "visible": [
+        ".wall-fence-closed",
+        ".wall-gauge",
+        ".wall-gauge-bars"
+      ],
+      "text": [
+        "NVLink domain: 8",
+        "Inside: 8 × 900 GB/s = 7.2 TB/s",
+        "Out: 8 × 400 Gb/s = 0.8 TB/s both ways"
       ]
     },
     {

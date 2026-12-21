@@ -11,6 +11,8 @@ changes behavior without touching engine code (spec §9.5).
 
 from __future__ import annotations
 
+from twinkit import eightyplus
+
 from .models import Constant
 
 CONSTANTS: dict[str, Constant] = {
@@ -507,13 +509,15 @@ CONSTANTS: dict[str, Constant] = {
 # R760 with both Titanium (700/1100/1800/2800 W) and Platinum (800/1400/
 # 2400 W) supplies; the model applies the one Titanium curve to every
 # capacity — a labeled simplification.
-PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = [
-    (0.0, 0.85),
-    (0.10, 0.90),
-    (0.20, 0.94),
-    (0.50, 0.96),
-    (1.00, 0.91),
-]
+# The certified points are read from twinkit's 80 PLUS table (DCI-275), not
+# typed here; the list is the same five points as before.
+PSU_SUPPLY = eightyplus.SupplyCurve(
+    grade="titanium", input="230v-redundant",
+    light_load=((0.0, 0.85),),
+    light_load_source="estimate: the programme certifies nothing below 10 % load",
+    light_load_estimated=True,
+)
+PSU_EFFICIENCY_CURVE: list[tuple[float, float]] = eightyplus.points(PSU_SUPPLY)
 
 PSU_CURVE_SOURCE = (
     "estimate — 80 PLUS Titanium 230 V redundant minimums (90/94/96/91% at "

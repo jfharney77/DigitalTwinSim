@@ -5,6 +5,7 @@ import { fetchAnatomy, fetchFabric, fetchScenarios, fetchTour } from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { CableLengthPage } from "./components/CableLengthPage";
+import { CollectivePage } from "./components/CollectivePage";
 import { UseCasePage } from "./components/UseCasePage";
 import { FabricView } from "./components/FabricView";
 import { FabricControls } from "./components/FabricControls";
@@ -19,7 +20,7 @@ import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "fabric" | "anatomy" | "components" | "usecases" | "cable" | "tour";
+type Page = "fabric" | "anatomy" | "components" | "usecases" | "cable" | "collective" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
@@ -27,6 +28,7 @@ function pageFromHash(): Page {
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
   if (h.startsWith("#cable")) return "cable";
+  if (h.startsWith("#collective")) return "collective";
   if (h.startsWith("#tour")) return "tour";
   return "fabric";
 }
@@ -37,6 +39,7 @@ const PAGE_HASH: Record<Page, string> = {
   components: "components",
   usecases: "usecases",
   cable: "cable",
+  collective: "collective",
   tour: "tour",
 };
 
@@ -307,6 +310,12 @@ export function App() {
             Cable length
           </button>
           <button
+            className={page === "collective" ? "active" : ""}
+            onClick={() => setPage("collective")}
+          >
+            When SHARP pays
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -326,6 +335,7 @@ export function App() {
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
       {page === "cable" && <CableLengthPage />}
+      {page === "collective" && <CollectivePage />}
 
       {page === "tour" && (
         <div className="tour-page">

@@ -9,6 +9,7 @@ import {
   fetchWorkloadPresets,
   simulate,
 } from "./api";
+import { FanWallPanel, SiteAirPanel } from "./components/AirPanels";
 import { BatteryStrip } from "./components/BatteryStrip";
 import { BuildPanel } from "./components/BuildPanel";
 import { Instruments } from "./components/Instruments";
@@ -18,7 +19,9 @@ import { SparesPanel } from "./components/SparesPanel";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { ThermalChassisView } from "./components/ThermalChassisView";
+import { fanStates } from "./fanWall";
 import { fetchLabs, labFromHash } from "./labs";
+import { withSiteAir } from "./siteAir";
 import type { Lab } from "./labs";
 import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -217,18 +220,25 @@ export function App() {
     return () => clearInterval(id);
   }, [running, speed, trace.length]);
 
-  // Dead fans at the current cursor, derived from the event list.
+  const fanCount = anatomy ? anatomy.regions.filter((r) => r.kind === "cooling").length : 4;
+
+  // Dead fans at the current cursor, derived from the event list. A pulled
+  // or blanked fan is still not turning.
   const deadFans = useMemo(() => {
     const dead = new Set<number>();
-    const t = state?.t ?? 0;
-    for (const e of events) {
-      if (e.atS <= t && e.index != null) {
-        if (e.action === "kill-fan") dead.add(e.index);
-        if (e.action === "restore-fan") dead.delete(e.index);
-      }
-    }
+    fanStates(events, state?.t ?? 0, Math.max(fanCount, 8)).forEach((st, i) => {
+      if (st !== "live") dead.add(i);
+    });
     return dead;
-  }, [events, state]);
+  }, [events, state, fanCount]);
+
+  const fanAction = useCallback(
+    (action: SimEvent["action"], index: number) => {
+      const t = state?.t ?? 0;
+      setEvents((evs) => [...evs, { atS: t, action, index }]);
+    },
+    [state],
+  );
 
   const toggleFan = useCallback(
     (index: number) => {
@@ -584,7 +594,9 @@ export function App() {
             What we don't model: CFD, per-core DVFS, cold starts (Dell's
             guide sets 0 °C minimums for the CPU and memory and requires
             the Heater Manager option to start below +5 °C — the real
-            reason for the lower rating), condensation, corrosion, filter media chemistry, and, on
+            reason for the lower rating), filter media chemistry, liquid water once it has
+            condensed (the optional site-air model flags the dew point and estimates
+            corrosion; its lifetimes are illustrative), and, on
             the −48 V battery feed, temperature, hysteresis and supply restart (its limits
             are estimates, and the sag button belongs to the AC line). PSU
             conversion loss vents outside the front-to-back path. The rated
@@ -699,6 +711,60 @@ export function App() {
                 <option value="vehicle">Vehicle (the rack is moving)</option>
               </select>
             </label>
+            <label className="field site-air-toggle">
+              <span>
+                <input
+                  type="checkbox"
+                  checked={environment.rhPct !== undefined}
+                  onChange={(e) => setEnvironment(withSiteAir(environment, e.target.checked))}
+                />{" "}
+                Model the site's humidity and corrosive gases
+              </span>
+            </label>
+            {environment.rhPct !== undefined && (
+              <>
+                <label className="field">
+                  Relative humidity outside {environment.rhPct}%
+                  <input
+                    type="range" min={5} max={100} value={environment.rhPct}
+                    onChange={(e) => setEnvironment({ ...environment, rhPct: +e.target.value })}
+                  />
+                  <span className="mini">ASHRAE's guideline asks for under 60%</span>
+                </label>
+                <label className="field">
+                  Silver coupon {environment.silverRateAMonth ?? 150} Å/month
+                  <input
+                    type="range" min={0} max={3000} step={50}
+                    value={environment.silverRateAMonth ?? 150}
+                    onChange={(e) => setEnvironment({ ...environment, silverRateAMonth: +e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  Copper coupon {environment.copperRateAMonth ?? 250} Å/month
+                  <input
+                    type="range" min={0} max={3000} step={50}
+                    value={environment.copperRateAMonth ?? 250}
+                    onChange={(e) => setEnvironment({ ...environment, copperRateAMonth: +e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  Chemical filter removes {Math.round((environment.chemFilterEff ?? 0) * 100)}% of the gases
+                  <input
+                    type="range" min={0} max={95} step={5}
+                    value={Math.round((environment.chemFilterEff ?? 0) * 100)}
+                    onChange={(e) => setEnvironment({ ...environment, chemFilterEff: +e.target.value / 100 })}
+                  />
+                </label>
+                <label className="field">
+                  Powered {Math.round((environment.poweredFraction ?? 1) * 100)}% of the time
+                  <input
+                    type="range" min={0} max={100} step={5}
+                    value={Math.round((environment.poweredFraction ?? 1) * 100)}
+                    onChange={(e) => setEnvironment({ ...environment, poweredFraction: +e.target.value / 100 })}
+                  />
+                </label>
+              </>
+            )}
             <div className="btnrow">
               {config.feed !== "dc48" && (
                 <button onClick={sagNow}>Sag the feed (65%, 10 s)</button>
@@ -719,10 +785,18 @@ export function App() {
           <Instruments
             state={state}
             summary={result?.summary ?? null}
-            fanCount={anatomy ? anatomy.regions.filter((r) => r.kind === "cooling").length : 4}
+            fanCount={fanCount}
             explains={explains}
             explainOn={explainOn}
           />
+          <FanWallPanel
+            state={state}
+            events={events}
+            fanCount={fanCount}
+            backflow={config.fanBackflow ?? "stopped"}
+            onFanAction={fanAction}
+          />
+          <SiteAirPanel state={state} summary={result?.summary ?? null} />
           <SparesPanel
             plan={sparesPlan}
             site={site}

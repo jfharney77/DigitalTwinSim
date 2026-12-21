@@ -12,6 +12,7 @@ import app.usecases  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 import app.scenarios  # noqa: F401  (the failure scenario's prose)
 import app.datacap  # noqa: F401  (the data-cap panel's note)
+import app.ratecontrol  # noqa: F401  (the rate controller's note, DCI-308)
 from app.anatomy import ANATOMY
 from app.engine import simulate
 from app.leveling import (

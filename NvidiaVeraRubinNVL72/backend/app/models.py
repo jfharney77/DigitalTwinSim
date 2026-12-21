@@ -425,3 +425,101 @@ class UseCase(CamelModel):
     narrative: list[str]  # paragraphs
     config: list[UseCaseItem]
     outcomes: list[Stat] = Field(default_factory=list)
+
+
+# --- Spare trays in the NVLink domain (DCI-263, app/spares.py) --------------
+
+
+class SpareInput(CamelModel):
+    """One input of the spares model, with what it rests on."""
+
+    id: str
+    label: str
+    value: float
+    unit: str
+    # "source": a figure read from the linked page. "derived": arithmetic on
+    # sourced figures, for a different machine. "estimate": this twin's.
+    basis: Literal["source", "derived", "estimate"]
+    note: str
+    source: SourceLink | None = None
+
+
+class SpareRate(CamelModel):
+    id: str
+    label: str
+    multiplier: float
+    fail_per_day: float
+    mtbf_days: float
+
+
+class SpareRepair(CamelModel):
+    hours: float
+    label: str
+
+
+class SpareRow(CamelModel):
+    """A job laid out on ``trays_used`` of the rack's trays."""
+
+    trays_used: int
+    spares: int
+    # A(m): share of time at least ``trays_used`` trays are up.
+    can_run: float
+    # Young's first-order checkpoint interval, hours.
+    tau_hours: float
+    # W(m): share of running time spent on checkpoints, lost work and restarts.
+    waste: float
+    # G(m) = (m/n) A(m) (1 - W(m)): useful work as a share of the whole rack.
+    goodput: float
+
+
+class SpareCase(CamelModel):
+    rate_id: str
+    fail_per_day: float
+    repair_hours: float
+    crews: int
+    rows: list[SpareRow]
+    # The trays_used with the highest goodput.
+    best_trays_used: int
+    # Share of time 0, 1, 2 and 3 trays are down.
+    down_shares: list[float]
+
+
+class SpareCrossover(CamelModel):
+    """The repair time at which holding one more tray back starts to pay."""
+
+    rate_id: str
+    crews: int
+    from_trays: int
+    to_trays: int
+    # None when goodput never crosses between 1 and 2,000 hours.
+    repair_hours: float | None
+    # The small-rho rule of thumb for the same crossover, for comparison.
+    rule_of_thumb_hours: float
+
+
+class SpareQuestion(CamelModel):
+    prompt: str
+    answer: str
+
+
+class SparesResponse(CamelModel):
+    """``GET /api/spares``: every figure is an estimate built on the inputs."""
+
+    trays: int
+    gpus_per_tray: int
+    title: str
+    intro: str
+    inputs: list[SpareInput]
+    rates: list[SpareRate]
+    repairs: list[SpareRepair]
+    crew_choices: list[int]
+    default_rate_id: str
+    default_repair_hours: float
+    default_crews: int
+    cases: list[SpareCase]
+    crossovers: list[SpareCrossover]
+    # The case for the caller's own query parameters, when any was sent.
+    custom: SpareCase | None = None
+    question: SpareQuestion
+    note: str
+    limits: list[str]

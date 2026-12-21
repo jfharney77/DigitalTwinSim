@@ -180,7 +180,14 @@ EventAction = Literal[
     "warm-day",          # value = PUE penalty added (e.g. 0.2)
     "end-warm-day",
     "fail-gpus",         # value = extra GPUs lost at this hour
+    "curtail",           # DCI-295: value = fraction of facility MW to shed (0..1)
+    "end-curtail",
 ]
+
+# How a curtailment is met (DCI-295). "clock": every GPU slows (DCI-084's
+# cap). "shrink": an elastic job drops enough GPUs to idle. "stop": the job
+# stops and every GPU idles.
+CurtailMethod = Literal["clock", "shrink", "stop"]
 
 
 class SimEvent(CamelModel):
@@ -189,6 +196,22 @@ class SimEvent(CamelModel):
     at_h: int = Field(ge=0)
     action: EventAction
     value: float | None = None
+    # DCI-295, read on "curtail" only: minutes of warning before ``at_h``,
+    # and how the request is met.
+    notice_min: int = Field(0, ge=0, le=1440)
+    method: CurtailMethod = "clock"
+
+    @model_serializer(mode="wrap")
+    def _omit_curtail_defaults(self, handler: SerializerFunctionWrapHandler):
+        # Left off the wire at the defaults so every scenario that does not
+        # curtail stays byte-identical.
+        data = handler(self)
+        for keys, default in ((("noticeMin", "notice_min"), 0),
+                              (("method",), "clock")):
+            for k in keys:
+                if k in data and data[k] == default:
+                    del data[k]
+        return data
 
 
 class Scenario(CamelModel):
@@ -213,6 +236,42 @@ class Validation(CamelModel):
 # --- Simulation output ------------------------------------------------------
 
 Phase = Literal["procure", "install", "bringup", "train"]
+
+
+class CurtailState(CamelModel):
+    """DCI-295: one hour of a curtailment in force."""
+
+    method: CurtailMethod
+    target_mw: float               # what the utility's request allows
+    delivered_mw: float            # facility draw this hour
+    met: bool
+    gpus_idled: int                # shrink and stop: GPUs parked at idle draw
+    tokens_lost_b: float           # billions, since the request began
+
+
+class CurtailSummary(CamelModel):
+    """DCI-295: the run's curtailment, summed. With several requests the
+    request fields describe the last one and the losses add."""
+
+    method: CurtailMethod
+    requested_fraction: float      # of facility MW
+    notice_min: int
+    baseline_mw: float             # facility draw the hour before
+    target_mw: float
+    peak_delivered_mw: float       # highest facility draw while in force
+    met: bool                      # at or under the target every hour
+    hours: int
+    facility_cut_fraction: float   # delivered, against the baseline
+    gpu_cut_fraction: float        # GPU power delivered, against the hour before
+    baseline_tokens_per_s: float
+    tokens_lost_b: float
+    lost_factory_hours: float      # tokens lost / one baseline hour of tokens
+    restarts: int
+    rewind_b: float                # tokens rolled back to the last checkpoint
+    checkpointed_on_notice: bool
+    min_clock_fraction: float
+    clock_floor_hit: bool
+    max_gpus_idled: int
 
 
 class SimState(CamelModel):
@@ -256,11 +315,14 @@ class SimState(CamelModel):
     # TI-083, with a spare count only (absent otherwise).
     spares_free: int | None = None
     gpus_in_repair: int | None = None
+    # DCI-295, while a curtailment is in force only (absent otherwise).
+    curtailment: CurtailState | None = None
 
     @model_serializer(mode="wrap")
     def _omit_spares(self, handler: SerializerFunctionWrapHandler):
         return _omit_none(handler(self), ("sparesFree", "gpusInRepair",
-                                          "spares_free", "gpus_in_repair"))
+                                          "spares_free", "gpus_in_repair",
+                                          "curtailment"))
 
 
 class LogEntry(CamelModel):
@@ -284,12 +346,15 @@ class Summary(CamelModel):
     sdc_escaped: int | None = None
     # TI-083, with a spare count only: training hours spent short of GPUs.
     spare_shortfall_h: int | None = None
+    # DCI-295, with a curtail event only.
+    curtailment: CurtailSummary | None = None
 
     @model_serializer(mode="wrap")
     def _omit_sdc(self, handler: SerializerFunctionWrapHandler):
         return _omit_none(handler(self), ("sdcEvents", "sdcDetected", "sdcEscaped",
                                           "sdc_events", "sdc_detected", "sdc_escaped",
-                                          "spareShortfallH", "spare_shortfall_h"))
+                                          "spareShortfallH", "spare_shortfall_h",
+                                          "curtailment"))
 
 
 def _omit_none(data: dict, keys: tuple[str, ...]) -> dict:
@@ -351,6 +416,44 @@ class SparesReport(CamelModel):
     about: str
 
 
+class CurtailRow(CamelModel):
+    """One way of meeting the same request (DCI-295)."""
+
+    method: CurtailMethod
+    played: bool                   # the method the trace on screen uses
+    met: bool
+    target_mw: float
+    peak_delivered_mw: float
+    facility_cut_fraction: float
+    gpu_cut_fraction: float
+    tokens_lost_b: float
+    lost_factory_hours: float
+    restarts: int
+    rewind_b: float
+    max_gpus_idled: int
+    idled_fraction: float          # of the GPUs online
+    min_clock_fraction: float
+    clock_floor_hit: bool
+
+
+class CurtailReport(CamelModel):
+    """The three methods on one request, and the per-GPU closed forms."""
+
+    requested_fraction: float
+    notice_min: int
+    hours: int
+    baseline_mw: float
+    rows: list[CurtailRow]
+    cheapest: CurtailMethod | None      # fewest tokens lost among those that met it
+    # Per GPU at full utilization, from the constants (estimates).
+    clock_for_request: float | None     # clock that cuts GPU power by the fraction
+    speed_for_request: float | None
+    idled_for_request: float            # share of GPUs to idle for the same cut
+    clock_floor_cut: float              # deepest GPU-power cut the clock carries
+    clock_floor_speed: float
+    about: str
+
+
 class SimResponse(CamelModel):
     validations: list[Validation]
     trace: list[SimState]
@@ -358,10 +461,12 @@ class SimResponse(CamelModel):
     summary: Summary
     soft_errors: SoftErrorReport | None = None
     spares: SparesReport | None = None
+    curtailment: CurtailReport | None = None
 
     @model_serializer(mode="wrap")
     def _omit_soft(self, handler: SerializerFunctionWrapHandler):
-        return _omit_none(handler(self), ("softErrors", "soft_errors", "spares"))
+        return _omit_none(handler(self), ("softErrors", "soft_errors", "spares",
+                                          "curtailment"))
 
 
 # --- Factory map (the block diagram) ----------------------------------------

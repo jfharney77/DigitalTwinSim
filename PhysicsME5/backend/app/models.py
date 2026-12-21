@@ -20,7 +20,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from twinkit.models import CamelModel
+from twinkit.models import CamelModel, camel
 
 
 # --- Constants (served to the UI so there is no second copy) -------------
@@ -233,7 +233,7 @@ class DurabilityOption(CamelModel):
     usable_tb: float
     mttdl_years: float
     mttdl_years_no_ure: float
-    p_loss_5y: float
+    p_loss_5y: float = camel("pLoss5y")
 
 
 class Durability(CamelModel):
@@ -259,10 +259,10 @@ class Durability(CamelModel):
     mttdl_years_no_ure: float
     mttdl_years_correlated: float   # failures `correlated_factor` times likelier mid-rebuild
     correlated_factor: float
-    p_loss_1y: float
-    p_loss_5y: float
-    p_loss_1y_no_ure: float
-    p_loss_5y_no_ure: float
+    p_loss_1y: float = camel("pLoss1y")
+    p_loss_5y: float = camel("pLoss5y")
+    p_loss_1y_no_ure: float = camel("pLoss1yNoUre")
+    p_loss_5y_no_ure: float = camel("pLoss5yNoUre")
     ure_share: float                # share of losses that are the URE path
     dominant: Literal["ure", "failure"]
     dominant_text: str              # the dominant loss path, in words

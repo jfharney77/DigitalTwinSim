@@ -1,0 +1,14 @@
+/* RscnPanel.tsx: Dell clean design, no dividers or filled highlights. */
+.rscn-panel { margin: 16px 0; }
+.rscn-panel h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--dell-text, var(--txt)); }
+.rscn-lead, .rscn-desc { font-size: 0.9rem; max-width: 72ch; }
+.rscn-size { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 0.85rem; margin: 8px 0; }
+.rscn-size input { width: 220px; max-width: 220px; flex: 0 0 220px; }
+.rscn-table { border-collapse: collapse; font-size: 0.85rem; margin: 8px 0; width: 100%; }
+.rscn-table caption { text-align: left; font-size: 0.8rem; color: var(--dell-muted, var(--txt-dim)); padding-bottom: 4px; }
+.rscn-table th, .rscn-table td { padding: 3px 12px 3px 0; text-align: left; font-weight: normal; vertical-align: middle; }
+.rscn-table thead th { color: var(--dell-muted, var(--txt-dim)); }
+.rscn-table td.rscn-num { white-space: nowrap; }
+.rscn-bar { display: inline-block; height: 0.6rem; min-width: 2px; vertical-align: middle; background: var(--dell-blue, var(--accent)); }
+.rscn-bar.rscn-entries { background: var(--dell-muted, var(--txt-dim)); }
+.rscn-track { display: inline-block; width: 110px; margin-right: 8px; vertical-align: middle; }

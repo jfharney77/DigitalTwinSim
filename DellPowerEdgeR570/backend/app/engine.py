@@ -802,6 +802,7 @@ def outcome(scenario: Scenario, trace: list[PackState] | None = None) -> Outcome
     }
     binding = max(RESOURCES, key=lambda r: (counts[r], -RESOURCES.index(r)))
     worst = max((len(loss.homeless) for loss in losses(scenario)), default=0)
+    bound, bound_by = volume_bound(scenario)
     return Outcome(
         scenario_id=scenario.id,
         processor_id=scenario.processor.id,
@@ -816,7 +817,33 @@ def outcome(scenario: Scenario, trace: list[PackState] | None = None) -> Outcome
         workloads_offline=last.workloads_offline,
         homeless_on_worst_loss=worst,
         servers_for_n_plus_one=n_plus_one(scenario),
+        volume_bound=bound,
+        volume_bound_by=bound_by,
     )
+
+
+def volume_bound(scenario: Scenario) -> tuple[int, OpenedBy | None]:
+    """The fewest servers the fleet's totals alone would need, and the
+    resource that sets it.
+
+    For each resource, the total the placeable workloads ask for is divided by
+    what one empty server offers (for watts, one supply's rating less the
+    empty server's draw) and rounded up; the bound is the largest of the
+    four. No packing by any method can use fewer servers. It can need more,
+    because a workload cannot be split across two: that gap is indivisibility,
+    not a fault of first fit. Ties name the first resource in ``RESOURCES``.
+    """
+    offered = _empty_free(scenario)
+    placeable = [w for w in expand(scenario) if fits(w, offered)]
+    best, by = 0, None
+    for r in RESOURCES:
+        total = sum(_needs(w)[r] for w in placeable)
+        if total <= 0:
+            continue
+        need = -(-total // offered[r])
+        if need > best:
+            best, by = need, r
+    return best, by
 
 
 def comparison(scenario: Scenario) -> list[Outcome]:

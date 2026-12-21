@@ -22,6 +22,60 @@
   ]
  },
  {
+  "url": "https://edc.intel.com/content/www/us/en/design/ipla/software-development-platforms/client/platforms/alder-lake-desktop/atx-version-3-0-multi-rail-desktop-platform-power-supply-design-guide/2.1a/capacitive-load-recommended/",
+  "label": "Intel — ATX Version 3 design guide, rev. 2.1a, Capacitive Load (Table 4-7: 3,300 µF on each 12 V output)",
+  "publisher": "edc.intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "the 3,300 µF row of the droop bound, a test load and not a supply's capacitance"
+  ],
+  "citedIn": [
+   "backend/app/spikes.py"
+  ]
+ },
+ {
+  "url": "https://edc.intel.com/content/www/us/en/design/ipla/software-development-platforms/client/platforms/alder-lake-desktop/atx-version-3-0-multi-rail-desktop-platform-power-supply-design-guide/2.1a/dc-voltage-regulation-required/",
+  "label": "Intel — ATX Version 3 design guide, rev. 2.1a, DC Voltage Regulation (Table 4-2: +12 V +5% / −7%, 11.20 to 12.60 V)",
+  "publisher": "edc.intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "the 0.80 V the 12 V output may sit low"
+  ],
+  "citedIn": [
+   "backend/app/spikes.py"
+  ]
+ },
+ {
+  "url": "https://edc.intel.com/content/www/us/en/design/ipla/software-development-platforms/client/platforms/alder-lake-desktop/atx-version-3-0-multi-rail-desktop-platform-power-supply-design-guide/2.1a/pcie-add-in-card-power-excursions/",
+  "label": "Intel — ATX Version 3 design guide, rev. 2.1a, PCIe Add-in Card Power Excursions (Table 3-1, reproducing PCI Express CEM 5.1: total card power over 75 W, 3× to 100 µs then 4 − 0.2171 ln T; the slot's 12 V rail, 2.5× then 3.25 − 0.1628 ln T; 1× from 1 s)",
+  "publisher": "edc.intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "the card excursion allowance, both columns"
+  ],
+  "citedIn": [
+   "backend/app/spikes.py"
+  ]
+ },
+ {
+  "url": "https://edc.intel.com/content/www/us/en/design/ipla/software-development-platforms/client/platforms/alder-lake-desktop/atx-version-3-0-multi-rail-desktop-platform-power-supply-design-guide/2.1a/psu-power-excursion/",
+  "label": "Intel — ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide, rev. 2.1a, PSU Power Excursion (Table 3-3: 150 / 145 / 135 / 110% for supplies of 450 W or less or without a 12V-2x6, 200 / 180 / 160 / 120% above 450 W with one, for 100 µs / 1 ms / 10 ms / 100 ms at 5 / 8 / 12.5 / 25% duty; Table 3-4: the RMS rest levels for 1,000 W)",
+  "publisher": "edc.intel.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "the excursion envelope and its two columns",
+   "the test duty cycles (5%, not the 10% of earlier revisions)",
+   "the RMS rule for the rest level"
+  ],
+  "citedIn": [
+   "backend/app/spikes.py"
+  ]
+ },
+ {
   "url": "https://www.clearesult.com/80plus/program-details",
   "label": "80 PLUS programme — certification levels (Platinum, 115 V: 90 / 92 / 89% at 20 / 50 / 100% load)",
   "publisher": "clearesult.com",

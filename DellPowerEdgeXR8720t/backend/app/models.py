@@ -403,3 +403,16 @@ class ReachResponse(CamelModel):
     direct: list[PoolRow]
     aggregated: list[PoolRow]
     sources: list[SourceLink]
+
+
+class CagesResponse(CamelModel):
+    """Each SFP28 cage's job, and the transport links per step (DCI-311,
+    ``app/cages.py``). Served beside the trace, never inside it."""
+
+    # Region id to one job per cage: "fh-1".."fh-3", "transport" or "spare".
+    cage_jobs: dict[str, list[str]]
+    sectors: int
+    # Scenario id (including "baseline") to transport links up on each step.
+    transport_links_up: dict[str, list[int]]
+    # The positions are the twin's drawing choice; the counts are the engine's.
+    order_is_illustrative: bool = True

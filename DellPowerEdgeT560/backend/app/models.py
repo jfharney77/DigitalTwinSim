@@ -376,6 +376,78 @@ class HeatResponse(CamelModel):
     sources: list[SourceLink] = Field(default_factory=list)
 
 
+# --- DCI-379: after six. Served by /api/evening; nothing in the office-day
+# trace reads it. ----------------------------------------------------------------
+
+class EveningCase(CamelModel):
+    """One thing the server might be doing after the air conditioning stops."""
+
+    id: str
+    name: str
+    basis: str
+    watts: float                        # wall watts (illustrative)
+    steady_rise_k: float                # watts / UA
+    steady_c: float
+    # Hours until the idle sound figure leaves category 1 on the twin's line
+    # between Dell's two points; None: the room never gets that warm.
+    hours_to_crossing: float | None = None
+    hours_to_warm: float | None = None  # to the trace's 28 °C; None: never
+    temp_at_trace_c: float              # after the trace's own two hours
+    over_limit: bool                    # the settled room is past 35 °C
+    temps_c: list[float] = Field(default_factory=list)  # one per ``hours``
+
+
+class EveningBand(CamelModel):
+    """The same evening with a lighter or a heavier room: the thermal mass is
+    the least certain input, so every time is shown at each."""
+
+    capacity_kj_k: float
+    central: bool
+    time_constant_hours: float
+    idle_hours_to_crossing: float | None = None
+    idle_hours_to_warm: float | None = None
+    working_hours_to_crossing: float | None = None
+    working_hours_to_warm: float | None = None
+    # The steady heat that takes this room from start to 28 °C in the trace's
+    # two hours, and what is left of it after the idle server's watts.
+    heat_for_trace_w: float
+    building_share_w: float
+    idle_temps_c: list[float] = Field(default_factory=list)
+
+
+class EveningResponse(CamelModel):
+    ua: float                 # W/K, an estimate
+    capacity_kj_k: float      # kJ/K, an estimate (the central one)
+    start_c: float
+    warm_c: int               # the trace's evening temperature
+    limit_c: int              # Dell's continuous operating limit
+    trace_minutes: int        # how long the trace gives the room to get there
+    air_volume_m3: float
+    air_capacity_kj_k: float
+    time_constant_hours: float
+    # Dell's two idle sound points for the trace's column, and the limit.
+    column: str
+    cold_point_c: float
+    cold_bels: float
+    warm_bels: float
+    category_limit_bels: float
+    # The twin's reading: the line between Dell's two points meets the limit
+    # here. ``crossing_from_start_c`` is the other reading, with the cold
+    # figure placed at the room's own starting temperature.
+    crossing_c: float | None = None
+    crossing_from_start_c: float | None = None
+    heat_for_trace_w: float
+    building_share_w: float
+    server_rise_at_trace_k: float   # the idle server's own rise in that time
+    hours: list[float]
+    cases: list[EveningCase]
+    band: list[EveningBand]
+    title: str
+    intro: str
+    notes: list[str] = Field(default_factory=list)
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
 class CatalogOption(CamelModel):
     id: str
     name: str

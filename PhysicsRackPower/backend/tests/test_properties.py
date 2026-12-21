@@ -26,6 +26,7 @@ from app.engine import RUNTIME_CAP_MIN, battery_capacity_fraction, simulate
 from app.main import app
 from app.models import (
     BREAKER_AMP_TIERS,
+    FEED_AMP_TIERS,
     LOAD_SLOTS,
     UPS_WH_TIERS,
     RackLoad,
@@ -63,6 +64,9 @@ DOMAIN = {
     # tests in test_battery.py. Harmonics and the thermal breaker are drawn.
     "RackConfig.battery_model": st.just("linear"),
     "RackConfig.generator": st.none(),
+    # DCI-389: the feed breaker's rating is validated as a rule, like the
+    # phase breakers'.
+    "FeedBreaker.amps": st.sampled_from(FEED_AMP_TIERS),
 }
 
 SLOT = st.integers(0, LOAD_SLOTS - 1)
@@ -76,6 +80,7 @@ ACTIONS = {
     "self-test": {},
     "fail-feed": {"feed": like(SimEvent, "feed")},
     "restore-feed": {"feed": like(SimEvent, "feed")},
+    "short": {"index": SLOT},
 }
 
 SCENARIOS = scenarios(

@@ -7,6 +7,7 @@ import { ClaimsPage } from "./components/ClaimsPage";
 import { BoardView } from "./components/BoardView";
 import { DayControls } from "./components/DayControls";
 import { DayCounters } from "./components/DayCounters";
+import { EstimatePanel } from "./components/EstimatePanel";
 import { LevelControl } from "./components/LevelControl";
 import { DEEP_SHARES, NightChart, NightPanel } from "./components/Night";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -466,6 +467,7 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              <EstimatePanel trace={trace} cursor={cursor} />
               <div className="mini an-hint">
                 {shown === "xps13"
                   ? "The board drawing is the XPS 14's package. The XPS 13's Core 5 320 is a different chip whose layout this twin has not read, so blocks it does not have are faded. Click a block to pin what it is (the descriptions are the XPS 14's)."
@@ -494,6 +496,7 @@ export function App() {
             />
             <DayCounters
               state={state}
+              trace={trace}
               stepIndex={cursor}
               stepCount={trace.length}
               batteryWhFull={budget.full}

@@ -41,6 +41,25 @@
       }
     },
     {
+      "hash": "#phase=fault",
+      "name": "hold-cost",
+      "svg": true,
+      "visible": [
+        ".holdcost table",
+        ".holdcost tr[data-hold-row='lead-brakes'][data-kind='headway']",
+        ".holdcost tr[data-hold-row='lane-change'][data-kind='lateral']"
+      ],
+      "text": [
+        "What the 120 ms hold costs, by what the car was doing",
+        "0.07 mm",
+        "0.62 mm",
+        "3.0 m, 0.12 s",
+        "5.0 m, 0.20 s",
+        "6% of the 50 m gap",
+        "500 m of road"
+      ]
+    },
+    {
       "hash": "#phase=mrm",
       "name": "phase-mrm",
       "svg": true,

@@ -218,3 +218,25 @@ export interface TraversalAttempt {
   note: string;
   sources: SourceLink[];
 }
+
+// DCI-301: what two other configurations would have sent across the edge.
+export interface CounterfactualSend {
+  policyId: string;
+  label: string;
+  lines: string[];
+  tokensSent: number;
+  firstStep: number;
+  what: string;
+}
+
+export interface CrossingsResponse {
+  deskTokensSent: number;
+  deskPromptTokensRead: number;
+  deskTokensGenerated: number;
+  counterfactualSent: CounterfactualSend[];
+  scaleTokens: number;
+  unenforcedTokensSent: number;
+  unenforcedActionsOutsidePolicy: number;
+  explainTitle: string;
+  explain: string;
+}

@@ -891,3 +891,34 @@ select:hover {
   font-weight: 700;
   color: var(--dell-blue);
 }
+
+/* DCI-258: the breaker's race, a section of the DC fault page. It reuses the
+   swing and fault classes; these are spacing and weight only. */
+.race {
+  margin-top: 28px;
+}
+.race h4 {
+  margin: 18px 0 6px;
+}
+.race-lead {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dell-text);
+  margin: 4px 0;
+}
+.race-chart {
+  max-width: 760px;
+  margin-top: 16px;
+}
+.race-ledger {
+  max-width: 900px;
+}
+.race-inputs td:last-child {
+  max-width: 520px;
+}
+.race .swing-stats {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.race .stat span:last-child {
+  white-space: nowrap;
+}

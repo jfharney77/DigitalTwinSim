@@ -48,6 +48,29 @@ Two curves pass through the trace's first two figures, 400 reads a day on day 0 
 
 Everything here is illustrative: the two points come from this twin's invented timeline, the waits from its illustrative ceilings. Partial reads, caching and concurrency are left out.
 
+## Do the fans slow the disks? (DCI-323)
+
+`twinkit/vibration.py` holds the chain: fan speed, blade-pass tone, the drive carrier's mode, the servo's rejection, the write-inhibit limit, and a revolution lost for every wedge outside it. `backend/app/vibration.py` applies it to the H710 pool's disk ceiling, `GET /api/vibration?drive=exos-x18|no-feed-forward&forcing=3|6|12` serves it, and the Fan tones tab of **The sixty disks** (`#disks`) draws it. The trace, the read ceilings and every scenario are unchanged. Derivation and the deviations from the catalog spec: [`spec_fan_vibration.md`](spec_fan_vibration.md).
+
+- **The catalog spec's drive** (every input an estimate, no vibration feed-forward): writes are under 90% of the bench rate from 6,368 to 11,480 fan rpm, 1.2% at 7,784 rpm, a pool write ceiling of 146 MB/s against 12,000. Reads stay above 99.96%.
+- **A drive fitted to a published tolerance**, the default. Seagate's Exos X18 manual gives 482,000 tracks per inch and more than 90% of write throughput at 12.5 rad/s² of random rotary vibration. One gain is fitted to that. At the spec's fan forcing this drive keeps 98% at the worst speed and there is no band. Double the forcing and it falls to 78%; four times, 6.3%.
+- So the cliff needs a chassis that shakes its drives harder than the manual's test, or a drive without feed-forward. The fan forcing has no published basis and is the reader's input.
+- A fan curve that skips the band holds its low edge while the drives stay under their limit, and otherwise jumps to the high edge: 5.86 times the fan power edge to edge on the spec's drive. Where the high edge is past the fans' top speed it holds low and says the drives are over the limit.
+
+Every speed moves with the carrier's natural frequency and the blade count. Dell publishes no fan count, fan speed or vibration figure for the chassis and names no drive.
+
+## Which drives to retire before they fail (DCI-268)
+
+`backend/app/drivehealth.py` is a three-state drive model (clean, flagged, flag growing) fitted to two fractions Backblaze published, a cost for each kind of mistake, an exposure calculation and a SmartFail scheduler. `GET /api/drive-health?afr=1.36|1.55|1.57` serves it and the Drive health tab (`#disks/health`) draws it. Derivation and deviations: [`spec_drive_health.md`](spec_drive_health.md).
+
+- A flag (any of SMART 5, 187, 188, 197, 198 above zero) raises a drive's chance of failing within the year from 0.39% to 22.6% at Backblaze's 2024 fleet rate of 1.57%.
+- Per chassis per year, with the fleet settled under each policy: waiting, 0.94 unplanned failures; retiring when a flag grows, 0.46 unplanned and 0.57 retirements, 0.09 of them needless; retiring on any flag, 0.23 unplanned and 1.28 retirements, 0.53 needless.
+- Retiring on growth beats waiting once an unplanned rebuild costs more than 0.22 of a drive; retiring on any flag beats retiring on growth above 1.39 drives.
+- Two more drives failing inside a 33.3-hour rebuild is about 1 in 164,000 per failure, so early retirement buys rebuild impact, not durability. A lot of fifteen failing ten times faster makes it about ten times likelier, and a whole chassis of one lot about a hundred times.
+- What OneFS does by itself, from Dell's SmartFail article: it "only automatically smartfails devices as a last resort". The policy here is the twin's.
+
+The split of flagged drives into static and growing, the tenfold rate of a growing drive, the five-year life and all three costs are estimates. **No rate was fitted to drive data**: `tools/h710_smart_backtest.py --fit DIR` can fit Backblaze's daily files, and has been checked only against days the model generated.
+
 ## The model
 
 A sequential read striped across the `n` nodes of a pool is capped by the least of three ceilings:
@@ -99,6 +122,8 @@ The lesson rests on a ratio that is sourced (16 cores to 8 on identical drives),
 - Trace, engine purity, determinism, leveling and viz checks from `twinkit`.
 - Read curves (`tests/test_curve.py`): both fits pass exactly through both points; the integrals match a numeric sum; from day 30 on the long tail never costs less than the exponential; the thresholds in `target_pool` are untouched.
 - The default trace is pinned by digest (`tests/test_trace_pin.py`).
+- Fan tones (`tests/test_vibration.py`, `twinkit/tests/test_vibration.py`): write share is in (0, 1] and never rises with the residual; reads never do worse than writes, because the read limit is twice the write limit; the residual is linear in the forcing; the closed form is within 0.02 of a wedge-by-wedge count; a skip-band controller never runs inside the band; `twinkit/vibration.py` and `tools/h710_vibration_tables.py` agree.
+- Drive health (`tests/test_drivehealth.py`): the calibrated rates give back the fleet rate and the 76.7% share; true retirements under "any flag" equal the flagged share of failures; costs are lines in the rebuild cost and the three crossovers are in one order; the scheduler never runs two SmartFails at once and never two back to back on one node; closed forms, the tool's linear solves and its simulation agree.
 
 ## Sourced, illustrative, unpublished
 
@@ -106,6 +131,7 @@ All Dell pages were read on 2026-12-05 through a fetch tool that returns a model
 
 **Sourced (Dell product pages, identical on both unless noted)**
 
+- Read on 2026-12-19, not Dell's: Seagate's Exos X18 SATA manual (track density, spindle speed, rotary vibration tolerance, maximum temperature), Backblaze's 2016 SMART post (five attributes, 76.7% and 4.2%) and its 2024 and Q3 2025 drive-stats reports (1.57%, 1.55%, 1.36%). Dell's SmartFail article was read through a summarising fetch.
 - 60 HDD drives (3.5 in.) per chassis; 15 per node; four nodes per chassis.
 - HDD sizes 2, 4, 8, 12, 16, 20, 24 TB; chassis 120 TB to 1.4 PB.
 - Cluster: 1 to 63 chassis, 4 to 252 nodes, "120 TB to 75 PB".
@@ -130,6 +156,7 @@ All Dell pages were read on 2026-12-05 through a fetch tool that returns a model
 
 - `hdd_seq_mbps` 200, `nvme_seq_mbps` 3000, `mbps_per_core` 250, and therefore every MB/s and every read time.
 - The cluster itself: 3 F910 nodes, one chassis of each hard-disk node, 16 TB drives, the file, its size, the reads per day, the used capacity per pool.
+- Every input of the fan-tone model except the fitted drive's track pitch and spindle speed, and every input of the drive-health model except Backblaze's two fractions and fleet rates. Both routes list their inputs with a `sourced` flag.
 - The policy rules and their thresholds, and the move back to the H710 pool on access. The paper lists Access Time as a criterion and shows only moves toward the archive tier.
 
 **Not opened**
@@ -147,4 +174,6 @@ All Dell pages were read on 2026-12-05 through a fetch tool that returns a model
 
 - No photographs: none are licensed for these products. The template's two photo tests were deleted for that reason and replaced by `test_no_photographs*`.
 - No failure scenario and no labs.
+- DCI-323: no `hot-aisle-write` trace scenario. The hot-aisle case is a row of the fan-tone panel, because the trace has no write path or fan to put it on. No feed-forward figure, fan count or carrier measurement was found; a two-tone model was not built.
+- DCI-268: the backtest against Backblaze's daily data was not run, so nothing is fitted. A batch alarm retires flagged drives of that lot; it does not price the lot's exposure, which would need a value for the data.
 - `frontend/public/thumb.svg` is still the generator's copy of the template map; it needs `python3 scripts/gen_thumbnails.py DellPowerScaleH710`, which is a root script.

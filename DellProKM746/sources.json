@@ -1,0 +1,34 @@
+[
+  {
+    "url": "https://www.dell.com/en-us/shop/keyboardsmice/apd/dell-pro-7-rechargeable-compact-keyboard-and-mouse-km746-us-english/f05j2/-",
+    "label": "Dell Pro 7 Rechargeable Compact Keyboard and Mouse (KM746), US product page",
+    "publisher": "dell.com",
+    "howRead": "opened",
+    "dateAccessed": "2026-12-18",
+    "supports": [
+      "\"Battery Included: N.A (Supercapacitor Rechargeable)\"",
+      "\"The keyboard lasts up to 3 months, and the mouse lasts 1.5 months on a full charge. Turbo charge in just five seconds for a full day's use.\"",
+      "spec table: Maximum Battery Run Time Keyboard/Keypad 3 Month and Pointing Device 2 Month (the page disagrees with its own copy on the mouse)",
+      "Keyboard/Keypad Minimum Charging Current 700 mA, Maximum 820 mA",
+      "Pointing Device Minimum Charging Current 500 mA",
+      "Pointing Device Maximum Charging Power 11 W in the table and \"tbd in P3\" under Additional Information",
+      "Charging Interface USB Type C",
+      "Dell Secure Link USB Receiver (WR3), 128-bit AES, USB Type A",
+      "Bluetooth 6.0, 2.40 GHz",
+      "optical, 1600 dpi adjustable from 400 to 6000, 5 buttons, 3 programmable",
+      "scissor keys, 9 programmable keys, no backlight",
+      "keyboard 512.5 g, 14.21 x 4.78 x 0.82 in",
+      "mouse 79.45 g including the 1.7 g dongle",
+      "71% post-consumer recycled plastic (keyboard 72%, mouse 64%)",
+      "3 Year Limited Hardware with Advanced Exchange Service",
+      "package contents (USB-C to USB-C cable, receiver, documentation)",
+      "Dell Price $94.99 with Add to Cart. The page gives no capacitance, cell voltage, cut-off, leakage, power draw or full-charge time.",
+      "How it was read: fetched with curl on 2026-12-18 (HTTP 200) and read as text; the catalog item DCI-367 had recorded $89.99 from a copy stored on 2026-11-07, and the live page read $94.99"
+    ],
+    "citedIn": [
+      "backend/app/cell.py"
+    ],
+    "lastStatus": 200,
+    "lastChecked": "2026-12-18"
+  }
+]

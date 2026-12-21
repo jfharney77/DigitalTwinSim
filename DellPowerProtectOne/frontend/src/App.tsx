@@ -10,6 +10,8 @@ import { UseCasePage } from "./components/UseCasePage";
 import { PlatformView } from "./components/PlatformView";
 import { PolicyControls } from "./components/PolicyControls";
 import { WindowPanel } from "./components/WindowPanel";
+import { WeekPanel } from "./components/WeekPanel";
+import { READING, crossedSeams, stitches } from "./seamStitches";
 import { RetentionStrip } from "./components/RetentionStrip";
 import { PolicyCounters } from "./components/PolicyCounters";
 import { LevelControl } from "./components/LevelControl";
@@ -54,7 +56,8 @@ function tourStepFromHash(): string | null {
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const h = window.location.hash;
-  const step = h.match(/^#step=(\d+)$/);
+  // #compare=N opens the side-by-side view on step N.
+  const step = h.match(/^#(?:step|compare)=(\d+)$/);
   if (step) return Math.min(Number(step[1]), states.length - 1);
   const phase = h.match(/^#phase=([a-z0-9_-]+)$/i);
   if (phase) {
@@ -165,6 +168,18 @@ export function App() {
     ),
   );
   const done = cursor >= trace.length - 1 && trace.length > 0;
+  // DCI-371: the seams crossed so far, as stitches on the map. Closed on this
+  // platform's map, open on the two-product map of the compare view.
+  const phases = trace.map((s) => s.phase);
+  const closedStitches =
+    anatomy && state
+      ? stitches(anatomy.regions, seams, phases, cursor, state.cfHandoffs, "platform")
+      : undefined;
+  const openStitches =
+    cf && state
+      ? stitches(cf.anatomy.regions, seams, phases, cursor, state.cfHandoffs, "separate")
+      : undefined;
+  const seamsSoFar = state ? crossedSeams(seams, phases, cursor) : [];
 
   const run = useCallback(() => {
     if (timer.current !== null || trace.length === 0) return;
@@ -375,6 +390,7 @@ export function App() {
                           active={new Set(state?.activeRegions ?? [])}
                           selected={regionId}
                           onSelect={setRegionId}
+                          stitches={closedStitches}
                           overlay={
                             <DiffOutline
                               regions={anatomy.regions}
@@ -395,6 +411,7 @@ export function App() {
                           selected={regionId}
                           onSelect={setRegionId}
                           captions={cf.captions}
+                          stitches={openStitches}
                           overlay={
                             <DiffOutline
                               regions={cf.anatomy.regions}
@@ -413,7 +430,17 @@ export function App() {
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  stitches={closedStitches}
                 />
+              )}
+              {anatomy && (
+                <p className="mini seam-legend">
+                  Stitches: places two separately deployed products must agree
+                  ({READING}). A knot is a seam this platform closes; on the
+                  two-product map of the side-by-side view the same stitch is
+                  open, with a person where a value is carried across.{" "}
+                  {seamsSoFar.length} of {seams.length || 6} drawn at this step.
+                </p>
               )}
               {state && (
                 <div className="poweron-desc">
@@ -422,6 +449,9 @@ export function App() {
               )}
               {state?.phase === "change" && <RetentionStrip level={level} />}
               {state?.phase === "update" && <WindowPanel level={level} />}
+              {(state?.phase === "protect" || state?.phase === "steady") && (
+                <WeekPanel level={level} />
+              )}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -431,6 +461,15 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {seamsSoFar.length > 0 && (
+                <ul className="mini seam-key">
+                  {seamsSoFar.map((s) => (
+                    <li key={s.id}>
+                      <strong>{s.title}.</strong> Two products: {s.separately} Here: {s.here}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step. The
                 band across the top is the one control plane, lit on every

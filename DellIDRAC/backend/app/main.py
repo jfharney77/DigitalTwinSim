@@ -16,6 +16,7 @@ from .leveling import leveled, leveled_all
 from .memhistory import model as memfault_model
 from .powercap import powercap
 from .predictive import prognosis
+from .telemetry import telemetry
 from .models import (
     BringUpResponse,
     CatalogCategory,
@@ -23,6 +24,8 @@ from .models import (
     PowerCapResponse,
     ScenarioInfo,
     SubsystemMap,
+    TelemetryRequest,
+    TelemetryResponse,
     UseCase,
 )
 from .scenarios import DEFAULT_SCENARIO, SCENARIOS
@@ -97,6 +100,21 @@ def get_powercap(
 @app.post("/api/powercap", response_model=PowerCapResponse)
 def post_powercap(request: PowerCapRequest) -> PowerCapResponse:
     return leveled(powercap(request), request.level)
+
+
+# What a telemetry reporting interval costs (DCI-284). One GET: the page
+# fetches the defaults once and moves its two sliders with the same arithmetic
+# in the browser (frontend/src/telemetry.ts, pinned to this model by a fixture),
+# so the hosted site needs nothing but the snapshot.
+@app.get("/api/telemetry", response_model=TelemetryResponse)
+def get_telemetry(
+    level: int = Level,
+    interval: int = Query(10, ge=1, le=300),
+    fleet: int = Query(1000, ge=1, le=100000),
+    poll: int | None = Query(None, ge=1, le=300),
+) -> TelemetryResponse:
+    request = TelemetryRequest(interval=interval, fleet=fleet, poll=poll, level=level)
+    return leveled(telemetry(request), level)
 
 
 @app.get("/api/scenarios", response_model=list[ScenarioInfo])

@@ -16,6 +16,7 @@ from .models import (
     Environment,
     Explain,
     GuidedScenario,
+    LoopPressure,
     Scenario,
     SimEvent,
     Strainer,
@@ -917,6 +918,107 @@ GUIDED_SCENARIOS = [
             ],
         ),
     ),
+    GuidedScenario(
+        id="lost-charge-at-altitude",
+        title="A lost tank charge at 1,600 m",
+        narration=[
+            L(
+                novice=(
+                    "A pump can only pull liquid in if the liquid arriving "
+                    "at it is under enough pressure. If the pressure there "
+                    "gets too low, the warm liquid starts to boil inside "
+                    "the pump, even though it is nowhere near 100 °C. The "
+                    "bubbles collapse against the metal, which is noisy, "
+                    "wears the pump out and makes it push less. This is "
+                    "called cavitation. In a sealed loop the only thing "
+                    "that sets the pressure is a small tank with a cushion "
+                    "of gas in it. This run is at 1,600 m, where the air "
+                    "itself presses less than at the coast, and the liquid "
+                    "comes back from the rack at about 54 °C. Three things "
+                    "then go wrong one after another: the tank loses its "
+                    "gas, the strainer (a sieve in front of the pumps) "
+                    "fills with dirt, and one of the three pumps stops. "
+                    "Watch the panel named Suction pressure. Every figure "
+                    "in it about the pumps and the tank is this model's "
+                    "estimate, not a published one."
+                ),
+                plain=(
+                    "Pumps need the liquid at their inlet to stay well "
+                    "above the pressure at which it would boil. The gap, "
+                    "measured in metres of liquid, is the NPSH available, "
+                    "and each pump has an NPSH it needs. In a closed loop "
+                    "the expansion tank sets the pressure, so the tank's "
+                    "gas charge is most of that gap. Here the site is at "
+                    "1,600 m and the coolant returns at about 54 °C. At "
+                    "t=60 the tank loses its charge, at t=120 the strainer "
+                    "loads to four times its clean resistance, and at "
+                    "t=300 pump 1 fails. Follow the ratio of available to "
+                    "needed in the Suction pressure panel. The pump, tank "
+                    "and strainer figures are estimates."
+                ),
+                standard=(
+                    "NPSH available is the tank's pressure plus the "
+                    "atmosphere's, less the strainer and suction pipe, "
+                    "less the coolant's vapour pressure at the return "
+                    "temperature, in metres of coolant. This loop runs a "
+                    "45 °C supply at 1,600 m, so the return is about "
+                    "54 °C. The charge is lost at t=60, the strainer "
+                    "loads to 4× at t=120 and pump 1 fails at t=300. Each "
+                    "step alone leaves the pumps working. Watch which one "
+                    "takes the ratio under the twin's 1.3 warning line "
+                    "and which takes it under 1. Every pump, tank and "
+                    "strainer figure is an estimate: Dell publishes no "
+                    "C7000 suction data."
+                ),
+                technical=(
+                    "NPSHa = (p_atm + p_tank − Δp_strainer − Δp_pipe − "
+                    "p_v(T_return)) / ρg, against NPSH3 per running pump "
+                    "from a floor-plus-quadratic curve. 1,600 m, 45 °C "
+                    "supply, return about 54 °C. Charge lost at t=60, "
+                    "strainer 4× at t=120, pump 1 failed at t=300. Read "
+                    "the ratio after each event and the flow the "
+                    "cavitating survivors still hold. Estimates "
+                    "throughout."
+                ),
+                expert=(
+                    "1,600 m, T_ret ≈ 54 °C. p_tank → 0 at t=60, K_s × 4 "
+                    "at t=120, k: 3 → 2 at t=300. Track NPSHa/NPSH3 and "
+                    "the break-off flow. Estimates."
+                ),
+            ),
+        ],
+        question="Which of the three faults takes the pumps below the "
+                 "1.3 margin line, which one makes them cavitate, and what "
+                 "does the tank's charge alone turn out to be worth?",
+        answer=(
+            "With the tank charged the pumps have 23.9 m of NPSH against "
+            "the 2.0 m each needs, a ratio of 12. Losing the charge at "
+            "t=60 takes 182 kPa off the suction and leaves 5.5 m, a ratio "
+            "of 2.8: the charge was worth 18 m, more than every other "
+            "term together, and the pumps still run. From that moment the "
+            "top of the rack is 25 kPa below the room. The strainer at 4× "
+            "takes another 30 kPa at t=120: 2.5 m against 2.2 m, a ratio "
+            "of 1.16, under the 1.3 line. When pump 1 fails at t=300 the "
+            "two survivors run at 100% and each needs 3.5 m: the ratio "
+            "falls to 0.92 and they cavitate, holding 303 L/min where "
+            "they would have pushed 311. In this model the cost is 8 "
+            "L/min and about 0.3 K of silicon; in a real pump it is also "
+            "noise and eroded vanes, which the twin does not model. The "
+            "pump need, the strainer and the tank are estimates, and a "
+            "pure flow-squared law for the need would have said 3.8 m."
+        ),
+        scenario=Scenario(
+            config=CduConfig(tray_groups=5, pumps=3, min_supply_c=45),
+            workload=FULL_TILT, environment=Environment(),
+            duration_s=600,
+            loop_pressure=LoopPressure(site_altitude_m=1600),
+            events=[
+                SimEvent(at_s=60, action="lose-tank-charge"),
+                SimEvent(at_s=120, action="load-strainer"),
+                SimEvent(at_s=300, action="fail-pump", index=0),
+            ],
+        ),
+    ),
 ]
 
 # --- Explain-mode entries ------------------------------------------------------
@@ -927,6 +1029,7 @@ EQ_PUMP = "Q_max(k) = Q₁ × k^0.65 · P_pump = k × P_max × speed³"
 EQ_CHIP = "T_chip = T_supply + ΔT/2 + q_bank × R_th(flow)"
 EQ_DEW = "T_supply ≥ max(setpoint, dew point + 2 K)"
 EQ_STRAINER = "Δp_strainer = m × 10 kPa × (flow / 340)² · head = Δp_strainer + Δp_exchanger + Δp_rack"
+EQ_NPSH = "NPSHa = (p_atm + p_tank − Δp_suction − p_v(T_return)) / ρg · ratio = NPSHa / NPSH3"
 
 EXPLAINS = [
     Explain(
@@ -1189,6 +1292,58 @@ EXPLAINS = [
                 "CDU at 340). Q_max(k) derated by √((1+r/k²)/(1+x+r/k²)), "
                 "x = (m−1)·10/(60 + 50·(340/n/60)²), r = 3.8. Alarm at K_s/K_s0 ≥ 2. "
                 "Fouling is thermal only; gauges assumed."
+            ),
+        ),
+    ),
+    Explain(
+        id="npsh",
+        title="Suction pressure and NPSH",
+        equation=EQ_NPSH,
+        inputs=["tank charge", "altitude", "strainer", "return temperature",
+                "NPSH ratio"],
+        explanation=L(
+            novice=(
+                "Warm liquid boils if the pressure on it falls low enough, "
+                "and the lowest pressure in the whole loop is at the "
+                "mouth of the pumps. The loop is sealed, so its pressure "
+                "comes from a small tank with a cushion of gas, added to "
+                "the weight of the air outside. The strainer in front of "
+                "the pumps takes some of that pressure away, and warmer "
+                "liquid boils more easily. What is left over, measured as "
+                "a height of liquid, is what the pumps have to work with. "
+                "Each pump needs a certain amount, and a pump working "
+                "harder needs more. Divide what is there by what is "
+                "needed: above 1.3 is comfortable, below 1 the liquid "
+                "boils inside the pump. The tank and pump figures are "
+                "estimates made for this model."
+            ),
+            standard=(
+                "The tank fixes the loop's pressure only where it joins. "
+                "Joined at the pump suction, the inlet sits at room "
+                "pressure plus the tank's gauge pressure, less the "
+                "strainer and the suction pipe (both as flow squared). "
+                "Subtract the coolant's vapour pressure at the return "
+                "temperature and divide by ρg for NPSH available. Each "
+                "pump needs NPSH3, the figure at which its head has "
+                "already fallen 3%: 2.0 m at the design point here, with "
+                "a floor that follows speed squared and a part that "
+                "follows flow squared, the shape of a measured curve. The "
+                "twin warns below a ratio of 1.3 and calls the pumps "
+                "cavitating below 1, where it holds the flow to the point "
+                "at which need meets supply. Joined on the discharge, the "
+                "same tank leaves the inlet a whole pump head lower. The "
+                "top of the rack sits ρg × its height below the tee, and "
+                "below room pressure it draws air in. The Hydraulic "
+                "Institute's guideline gives 1.1 for general industrial "
+                "pumps; the pump, tank, strainer and vent figures are "
+                "estimates, and Dell publishes none for the C7000."
+            ),
+            expert=(
+                "p_s = p_atm(h) + p_tank,g − (m·10 + 5)(Q/340)² kPa "
+                "(suction tee); p_s = p_tee − head (discharge tee). p_v = "
+                "0.905·p_sat,water (Raoult). NPSH3 = 3.85·(0.410 n² + "
+                "0.590 (q/170)²) m. Break-off flow where NPSHa = NPSH3. "
+                "p_top = p_tee − ρg·z. Estimates except p_atm, p_sat, ρ."
             ),
         ),
     ),

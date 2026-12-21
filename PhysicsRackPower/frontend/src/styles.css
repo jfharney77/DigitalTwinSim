@@ -817,3 +817,40 @@ select:hover {
     margin-left: 0;
   }
 }
+
+/* DCI-389: the two-breaker band strip. */
+.coord-strip { margin: 10px 0 6px; }
+.coord-svg { display: block; width: 100%; height: auto; margin: 4px 0; }
+.coord-track { fill: var(--die); stroke: var(--line); stroke-width: 0.5; }
+.coord-hatch { stroke: var(--dell-warning); stroke-width: 2.4; }
+.coord-sure { fill: var(--dell-error); opacity: 0.8; }
+.coord-name { font-size: 9px; fill: var(--txt); }
+.coord-needle { stroke: var(--dell-text); stroke-width: 1.5; }
+.coord-needle-label { font-size: 9px; font-weight: 600; fill: var(--dell-text); }
+.coord-tick { font-size: 8px; fill: var(--dell-text); }
+.coord-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 4px; }
+.coord-key i { display: inline-block; width: 12px; height: 8px; vertical-align: baseline; margin-right: 4px; }
+.coord-key-may { background: repeating-linear-gradient(45deg, var(--dell-warning) 0 2px, transparent 2px 4px); }
+.coord-key-sure { background: var(--dell-error); opacity: 0.8; }
+.coord-key i.coord-key-needle { width: 2px; height: 10px; background: var(--dell-text); }
+.coord-verdict { margin: 4px 0; line-height: 1.45; }
+.coord-short-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.coord-short-row select { flex: 1; min-width: 0; }
+
+/* DCI-300: the restart strip (inrush per phase against the instant trip). */
+.restart-strip { margin: 10px 0 6px; }
+.restart-svg { display: block; width: 100%; height: auto; margin: 4px 0; }
+.restart-track { fill: var(--die); stroke: var(--line); stroke-width: 0.5; }
+.restart-bar { fill: var(--dell-blue); opacity: 0.85; }
+.restart-row.over .restart-bar { fill: var(--dell-error); }
+.restart-name { font-size: 9px; fill: var(--dell-text); }
+.restart-trip-line { stroke: var(--dell-error); stroke-width: 1.5; }
+.restart-plan-line { stroke: var(--txt); stroke-width: 1; stroke-dasharray: 3 2; }
+.restart-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 4px; }
+.restart-key i { display: inline-block; width: 2px; height: 10px; vertical-align: baseline; margin-right: 5px; }
+.restart-key-trip { background: var(--dell-error); }
+.restart-key-plan { background: var(--dell-text); opacity: 0.6; }
+.restart-verdict { margin: 4px 0; line-height: 1.45; }
+.restart-groups { list-style: none; margin: 6px 0; padding: 0; font-size: 12px; }
+.restart-groups li { display: flex; gap: 10px; padding: 1px 0; }
+.restart-delay { min-width: 34px; font-variant-numeric: tabular-nums; color: var(--dell-text); font-weight: 600; }

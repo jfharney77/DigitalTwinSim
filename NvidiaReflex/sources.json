@@ -191,5 +191,20 @@
   "citedIn": [
    "backend/app/anatomy.py"
   ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/alienware-25-320hz-gaming-monitor-aw2525hm/aw2525hm_monitor/-",
+  "label": "Dell US product page, AW2525HM (the two refresh rates by port, for the scanout what-if; read 2026-12-19)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Maximum Preset Resolution 1920 x 1080 at 255Hz (HDMI) and 1920 x 1080 at 320Hz (DisplayPort)",
+   "HDMI ports: 'Supports up to FHD 1920 x 1080, 255 Hz, TMDS'",
+   "No timing table is on the page: the v total, line time and time to mid-screen in monitors.py are the twin's estimates (twinkit/displaytiming.py)"
+  ],
+  "citedIn": [
+   "backend/app/monitors.py"
+  ]
  }
 ]

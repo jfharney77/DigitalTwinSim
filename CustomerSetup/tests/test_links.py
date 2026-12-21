@@ -112,7 +112,9 @@ def _scan_twin_ports():
 def test_ports_registry():
     """ports.json at the repo root is the port registry: it must match what is
     actually on disk, every vite proxy default must point at its own backend,
-    and no port may be shared beyond the registry's knownCollisions."""
+    and no port may be shared. knownCollisions was the list of historical
+    exceptions; the last one (PowerMax / E3200 on 8005/5178) was retired on
+    2026-12-19 (DCI-310), so the key must now be absent or empty."""
     problems = []
     reg_path = ROOT / "ports.json"
     if not reg_path.exists():
@@ -138,15 +140,20 @@ def test_ports_registry():
                 f"but its backend runs on :{ports.get('backend')}"
             )
 
-    known = {k: sorted(v) for k, v in reg.get("knownCollisions", {}).items()}
+    if reg.get("knownCollisions"):
+        problems.append(
+            "ports.json: knownCollisions must stay empty, found "
+            f"{sorted(reg['knownCollisions'])}; give the twin its own pair "
+            "(scripts/new_twin.py's allocate_ports) instead of listing it"
+        )
     coll = defaultdict(list)
     for name, ports in actual.items():
         for kind in ("frontend", "backend"):
             if kind in ports:
                 coll[f"{kind}:{ports[kind]}"].append(name)
     for key, names in sorted(coll.items()):
-        if len(names) > 1 and known.get(key) != sorted(names):
-            problems.append(f"NEW port collision {key}: {sorted(names)}")
+        if len(names) > 1:
+            problems.append(f"port collision {key}: {sorted(names)}")
     if problems:
         _fail(problems)
 
@@ -621,6 +628,200 @@ def test_changed_twin_links_make_the_lists_stale():
         edited = {**pages, "F1Soft": changed}
         assert cards.render_index(index, edited, names) != index
         assert cards.render_readme(readme, edited, names) != readme
+
+
+# ---- DCI-331: the gallery's miniatures and basis bars ----------------------
+
+def _thumbs():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("thumbs", SETUP_DIR / "scripts" / "thumbs.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _card(index, folder):
+    card = re.search(rf'<a class="card" href="{re.escape(folder)}/setup.html">.*?</a>', index, re.S)
+    assert card, f"{folder}: no gallery card"
+    return card[0]
+
+
+def _diagram(page_html):
+    """A page's diagram <svg>, read here without thumbs.py's parser."""
+    return re.search(r'<svg[^>]*role="img"[^>]*>.*?</svg>', page_html, re.S)[0]
+
+
+def test_gallery_thumbs_are_current():
+    """Every card's miniature and basis bar are what scripts/thumbs.py writes
+    from the page today, so a diagram edited without regenerating fails here."""
+    import contextlib
+    import io
+
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = _thumbs().main(["--check"])
+    if code:
+        _fail(["run python3 CustomerSetup/scripts/thumbs.py:"] + out.getvalue().splitlines())
+
+
+def test_basis_bar_matches_pages():
+    """A card's bar and its line of words carry the page's own tag counts.
+    Counted here from the page's block table, not through thumbs.py."""
+    index = INDEX.read_text()
+    problems = []
+    for page in SETUP_PAGES:
+        folder = page.parent.name
+        tags = re.findall(r'<span class="basis (sourced|inferred|representative)"', page.read_text())
+        want = {b: tags.count(b) for b in ("sourced", "inferred", "representative")}
+        card = _card(index, folder)
+        bar = re.search(r'<div class="basis-bar"[^>]*>(.*?)</div>', card, re.S)
+        line = re.search(r'<div class="basis-line">(.*?)</div>', card, re.S)
+        if not bar or not line:
+            problems.append(f"{folder}: no basis bar or no line of words")
+            continue
+        grown = {b: int(n) for b, n in re.findall(r'<span class="([a-z]+)" style="flex-grow: (\d+)"></span>', bar[1])}
+        if grown != {b: n for b, n in want.items() if n}:
+            problems.append(f"{folder}: bar segments {grown}, page tags {want}")
+        said = {b: int(n) for n, b in re.findall(r"(\d+) (sourced|inferred|representative)", line[1])}
+        if said != want:
+            problems.append(f"{folder}: the words say {said}, page tags {want}")
+        if not tags:
+            problems.append(f"{folder}: no basis tags on the page")
+    if problems:
+        _fail(["run python3 CustomerSetup/scripts/thumbs.py:"] + problems)
+
+
+def test_thumbs_are_the_pages_own_diagrams():
+    """A miniature has the page's viewBox and one shape for each shape the
+    page draws, keeps no words, and is hidden from assistive technology (the
+    card's heading, line of words and one-idea line describe it). No colour is
+    typed into index.html: every literal there is one the page itself declares."""
+    index = INDEX.read_text()
+    shapes = ("rect", "line", "path", "polyline", "polygon", "circle", "ellipse")
+    problems = []
+    for page in SETUP_PAGES:
+        folder = page.parent.name
+        page_html = page.read_text()
+        diagram = _diagram(page_html)
+        thumb = re.search(r'<div class="thumb">(<svg.*?</svg>)</div>', _card(index, folder), re.S)
+        if not thumb:
+            problems.append(f"{folder}: no miniature")
+            continue
+        mini = thumb[1]
+        box = re.search(r'viewBox="([^"]+)"', diagram)[1]
+        if f'viewBox="{box}"' not in mini:
+            problems.append(f"{folder}: miniature viewBox is not the page's {box}")
+        for tag in shapes:
+            on_page, drawn = len(re.findall(rf"<{tag}[\s>/]", diagram)), len(re.findall(rf"<{tag}[\s>/]", mini))
+            if on_page != drawn:
+                problems.append(f"{folder}: page draws {on_page} <{tag}>, miniature {drawn}")
+        if re.search(r"<(text|tspan|title)[\s>]|data-|\son[a-z]+=", mini):
+            problems.append(f"{folder}: miniature kept text, data-* or an event attribute")
+        if 'aria-hidden="true"' not in mini:
+            problems.append(f"{folder}: miniature is not aria-hidden")
+        declared = set(re.findall(r"#[0-9a-fA-F]{3,8}\b", re.search(r"<style[^>]*>(.*?)</style>", page_html, re.S)[1]))
+        typed = set(re.findall(r"#[0-9a-fA-F]{3,8}\b", _card(index, folder))) - declared
+        if typed:
+            problems.append(f"{folder}: card carries colours the page does not declare: {sorted(typed)}")
+    if "#" in re.sub(r'<a class="card".*?</a>', "", index, flags=re.S).replace("&#", ""):
+        problems.append("index.html: a colour literal outside the generated cards")
+    if problems:
+        _fail(problems)
+
+
+def test_dashed_blocks_stay_dashed_in_the_thumbnail():
+    """A block the page draws dashed (how the pages mark a representative or
+    notional block) is dashed in the miniature, one for one, and every stroke
+    is wide enough to survive the reduction."""
+    thumbs = _thumbs()
+    index = INDEX.read_text()
+    problems, dashed_total = [], 0
+    for page in SETUP_PAGES:
+        folder = page.parent.name
+        on_page = re.findall(r'stroke-dasharray="([^"]+)"', _diagram(page.read_text()))
+        mini = re.search(r'<div class="thumb">(<svg.*?</svg>)</div>', _card(index, folder), re.S)[1]
+        drawn = re.findall(r'stroke-dasharray="([^"]+)"', mini)
+        dashed_total += len(on_page)
+        want = [" ".join(thumbs._num(float(n) * thumbs.DASH_SCALE) for n in d.split()) for d in on_page]
+        if drawn != want:
+            problems.append(f"{folder}: page dashes {on_page}, miniature {drawn}")
+        widths = [float(w) for w in re.findall(r'stroke-width="([^"]+)"', mini)]
+        if not widths or min(widths) < thumbs.MIN_STROKE:
+            problems.append(f"{folder}: a stroke under {thumbs.MIN_STROKE} page units")
+    if not dashed_total:
+        problems.append("no page draws a dashed block: this test compared nothing")
+    if problems:
+        _fail(problems)
+
+
+def test_a_changed_page_makes_its_card_stale():
+    """Moving a shape, dashing a block or retagging a row changes what
+    thumbs.py would write; a page with no diagram, or two, is refused."""
+    thumbs = _thumbs()
+    pages = thumbs.read_pages()
+    index = INDEX.read_text()
+    assert thumbs.render_index(index, pages) == index
+    page = pages["F1Soft"]
+    edits = {
+        "a moved shape": page.replace('width="1060" height="520"', 'width="1060" height="519"', 1),
+        "a retagged row": page.replace('class="basis sourced"', 'class="basis inferred"', 1),
+        "a dashed block": re.sub(r'(<rect [^>]*stroke="var\(--pool\)")', r'\1 stroke-dasharray="6 4"', page, count=1),
+    }
+    for what, edited in edits.items():
+        assert edited != page, f"the test's edit for {what} no longer applies to F1Soft"
+        assert thumbs.render_index(index, {**pages, "F1Soft": edited}) != index, f"{what} left the card unchanged"
+    for what, broken in {
+        "no diagram": page.replace('role="img"', 'role="presentation"'),
+        "two diagrams": page.replace("</svg>", '</svg><svg viewBox="0 0 10 10" role="img" aria-label="legend diagram"><rect/></svg>', 1),
+        "an element it cannot draw": page.replace("</svg>", "<image/></svg>", 1),
+    }.items():
+        try:
+            thumbs.render_index(index, {**pages, "F1Soft": broken})
+        except thumbs.DiagramError as e:
+            assert "F1Soft" in str(e), what
+        else:
+            raise AssertionError(f"thumbs.py accepted a page with {what}")
+
+
+def _luminance(hex_colour):
+    h = hex_colour.lstrip("#")
+    rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def _contrast(a, b):
+    hi, lo = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_basis_bar_stands_out_on_the_card():
+    """WCAG 2: each bar segment is a non-text mark on the white card (1.4.11,
+    3:1) and the line of words under it is small text (4.5:1). The segment
+    colours are the tokens the pages' own basis tags are written in."""
+    css = (SETUP_DIR / "shared" / "setup.css").read_text()
+    tokens = dict(re.findall(r"(--[a-z-]+):\s*(#[0-9a-fA-F]{6});", css))
+
+    def colour_of(selector):
+        rule = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
+        assert rule, f"setup.css has no rule for {selector}"
+        names = re.findall(r"var\((--[a-z-]+)\)", rule[1])
+        assert names and names[0] in tokens, f"{selector} names no colour token"
+        return tokens[names[0]]
+
+    card = re.search(r"\.card\s*\{[^}]*background:\s*(#[0-9a-fA-F]{3,6})", css)[1]
+    card = "#" + "".join(c * 2 for c in card[1:]) if len(card) == 4 else card
+    problems = []
+    for basis in ("sourced", "inferred", "representative"):
+        ratio = _contrast(colour_of(f".card .basis-bar .{basis}"), card)
+        if ratio < 3:
+            problems.append(f"{basis} segment on the card: {ratio:.2f}:1, wanted 3:1")
+    ratio = _contrast(colour_of(".card .basis-line"), card)
+    if ratio < 4.5:
+        problems.append(f"basis words on the card: {ratio:.2f}:1, wanted 4.5:1")
+    if problems:
+        _fail(problems)
 
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]

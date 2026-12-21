@@ -683,3 +683,6 @@ select:hover {
 .challenge-panel .ch-sources {
   padding-left: 16px;
 }
+
+/* DCI-336: the line under the map that states the avalanche. */
+.digest-caption { margin: 8px 0 0; line-height: 1.5; }

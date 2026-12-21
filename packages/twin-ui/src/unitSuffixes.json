@@ -155,8 +155,10 @@
         "cost_usd_m": "1000000 USD",
         "mw_budget": "MW",
         "region_status": "%",
+        "rewind_b": "1e9",
         "storage_demand_gbps": "GB/s",
         "storage_supply_gbps": "GB/s",
+        "tokens_lost_b": "1e9",
         "tokens_total_b": "1e9",
         "usd_per_mtok": "USD/1000000"
       },
@@ -181,20 +183,30 @@
         "dew_margin_c": "K",
         "fac_dt_c": "K",
         "flow_spread_pct": "%",
+        "high_point_kpa_abs": "kPa",
         "hot_end_gap_c": "K",
         "hx_dp_kpa": "kPa",
         "manifold_dp_kpa": "kPa",
         "manifold_hydraulic_w": "W",
+        "npsh_limited_lpm": "L/min",
+        "npsha_m": "m",
+        "npshr_m": "m",
+        "npshr_quadratic_m": "m",
         "pump_head_kpa": "kPa",
         "region_temps": "°C",
+        "room_kpa_abs": "kPa",
         "strainer_dp_kpa": "kPa",
-        "t": "s"
+        "suction_kpa_abs": "kPa",
+        "t": "s",
+        "tank_kpa_g": "kPa",
+        "vapour_kpa": "kPa"
       },
       "unitless": [
         "hottest_bank",
         "hx_effectiveness",
         "hx_ntu",
         "manifold_epsilon",
+        "npsh_ratio",
         "worst_bank"
       ]
     },
@@ -286,14 +298,28 @@
       "suffixes": {},
       "fieldUnits": {
         "annual_kwh": "kWh/year",
+        "black_nits": "cd/m^2",
         "embodied_kg": "kgCO2e",
         "lifetime_kg": "kgCO2e",
         "peak_nits": "cd/m^2",
+        "reflected_nits": "cd/m^2",
+        "seat_cm": "cm",
         "t": "s",
-        "use_kg": "kgCO2e"
+        "use_kg": "kgCO2e",
+        "white_nits": "cd/m^2"
       },
       "unitless": [
+        "contrast_ordinary_ips",
+        "contrast_seen",
+        "contrast_seen_high",
+        "contrast_seen_low",
+        "edge_angle_deg",
+        "edge_contrast",
+        "flat_edge_angle_deg",
+        "flat_edge_contrast",
+        "flat_share_above_1500",
         "lit_fraction",
+        "share_above_1500",
         "zones_lit"
       ]
     },

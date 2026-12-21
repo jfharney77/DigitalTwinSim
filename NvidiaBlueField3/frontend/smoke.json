@@ -201,6 +201,25 @@
       ]
     },
     {
+      "hash": "#phase=fastpath",
+      "name": "data-path-in-host-cores",
+      "svg": true,
+      "visible": [
+        ".datapath",
+        ".datapath-slider",
+        ".datapath-bar",
+        ".mode-what-if"
+      ],
+      "text": [
+        "What the pipeline is worth in host cores",
+        "31.7 of the host's 64 cores go to infrastructure",
+        "3 million per core (the twin's estimate)",
+        "39.02 Gb/s per core (Intel's measurement, encryption alone)",
+        "up to 300 CPU cores",
+        "the twin's what-if, not a mode"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

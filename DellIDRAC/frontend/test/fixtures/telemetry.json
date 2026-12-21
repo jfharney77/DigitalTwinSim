@@ -1,0 +1,4068 @@
+{
+ "inputs": {
+  "metrics": 400.0,
+  "bytes-per-value": 250.0,
+  "servers-per-switch": 48.0,
+  "uplink": 1.0,
+  "parse-rate": 100.0,
+  "collector-cores": 8.0,
+  "stored-bytes": 1.37,
+  "retention": 30.0,
+  "disk": 2.0
+ },
+ "floorS": 10,
+ "intervals": [
+  1,
+  5,
+  10,
+  15,
+  30,
+  60,
+  120,
+  300
+ ],
+ "fleets": [
+  48,
+  100,
+  500,
+  1000,
+  5000,
+  10000,
+  50000,
+  100000
+ ],
+ "grid": [
+  {
+   "fleet": 48,
+   "budget": {
+    "intervalS": 1,
+    "samplePeriodS": 1,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.8,
+    "switchMbps": 38.4,
+    "uplinkShare": 0.0384,
+    "samplesPerS": 19200.0,
+    "jsonMbPerS": 4.8,
+    "jsonTbPerDay": 0.4147,
+    "collectorCores": 0.048,
+    "storedGbPerDay": 2.273,
+    "retainedGb": 68.18,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 1.0,
+      "unit": "s",
+      "share": 10.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 38.4,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.0384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 68.18,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.03409,
+      "breaksAtS": 0.0341,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.048,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.006,
+      "breaksAtS": 0.006,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 48,
+   "budget": {
+    "intervalS": 5,
+    "samplePeriodS": 5,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.16,
+    "switchMbps": 7.68,
+    "uplinkShare": 0.00768,
+    "samplesPerS": 3840.0,
+    "jsonMbPerS": 0.96,
+    "jsonTbPerDay": 0.0829,
+    "collectorCores": 0.0096,
+    "storedGbPerDay": 0.455,
+    "retainedGb": 13.64,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 5.0,
+      "unit": "s",
+      "share": 2.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 7.68,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00768,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 13.636,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.006818,
+      "breaksAtS": 0.0341,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0096,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.0012,
+      "breaksAtS": 0.006,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 48,
+   "budget": {
+    "intervalS": 10,
+    "samplePeriodS": 10,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.08,
+    "switchMbps": 3.84,
+    "uplinkShare": 0.00384,
+    "samplesPerS": 1920.0,
+    "jsonMbPerS": 0.48,
+    "jsonTbPerDay": 0.0415,
+    "collectorCores": 0.0048,
+    "storedGbPerDay": 0.227,
+    "retainedGb": 6.82,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 10.0,
+      "unit": "s",
+      "share": 1.0,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 3.84,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 6.818,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.003409,
+      "breaksAtS": 0.0341,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0048,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.0006,
+      "breaksAtS": 0.006,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 48,
+   "budget": {
+    "intervalS": 15,
+    "samplePeriodS": 15,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0533,
+    "switchMbps": 2.56,
+    "uplinkShare": 0.00256,
+    "samplesPerS": 1280.0,
+    "jsonMbPerS": 0.32,
+    "jsonTbPerDay": 0.0276,
+    "collectorCores": 0.0032,
+    "storedGbPerDay": 0.152,
+    "retainedGb": 4.55,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 15.0,
+      "unit": "s",
+      "share": 0.666667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 2.56,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00256,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 4.5453,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.002273,
+      "breaksAtS": 0.0341,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0032,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.0004,
+      "breaksAtS": 0.006,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 48,
+   "budget": {
+    "intervalS": 30,
+    "samplePeriodS": 30,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0267,
+    "switchMbps": 1.28,
+    "uplinkShare": 0.00128,
+    "samplesPerS": 640.0,
+    "jsonMbPerS": 0.16,
+    "jsonTbPerDay": 0.0138,
+    "collectorCores": 0.0016,
+    "storedGbPerDay": 0.076,
+    "retainedGb": 2.27,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 30.0,
+      "unit": "s",
+      "share": 0.333333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 1.28,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 2.2727,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.001136,
+      "breaksAtS": 0.0341,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0016,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.0002,
+      "breaksAtS": 0.006,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 48,
+   "budget": {
+    "intervalS": 60,
+    "samplePeriodS": 60,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0133,
+    "switchMbps": 0.64,
+    "uplinkShare": 0.00064,
+    "samplesPerS": 320.0,
+    "jsonMbPerS": 0.08,
+    "jsonTbPerDay": 0.0069,
+    "collectorCores": 0.0008,
+    "storedGbPerDay": 0.038,
+    "retainedGb": 1.14,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 60.0,
+      "unit": "s",
+      "share": 0.166667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.64,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00064,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 1.1363,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.000568,
+      "breaksAtS": 0.0341,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0008,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.0001,
+      "breaksAtS": 0.006,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 48,
+   "budget": {
+    "intervalS": 120,
+    "samplePeriodS": 120,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0067,
+    "switchMbps": 0.32,
+    "uplinkShare": 0.00032,
+    "samplesPerS": 160.0,
+    "jsonMbPerS": 0.04,
+    "jsonTbPerDay": 0.0035,
+    "collectorCores": 0.0004,
+    "storedGbPerDay": 0.019,
+    "retainedGb": 0.57,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 120.0,
+      "unit": "s",
+      "share": 0.083333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.32,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00032,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 0.5682,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.000284,
+      "breaksAtS": 0.0341,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0004,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 5e-05,
+      "breaksAtS": 0.006,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 48,
+   "budget": {
+    "intervalS": 300,
+    "samplePeriodS": 300,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0027,
+    "switchMbps": 0.128,
+    "uplinkShare": 0.000128,
+    "samplesPerS": 64.0,
+    "jsonMbPerS": 0.016,
+    "jsonTbPerDay": 0.0014,
+    "collectorCores": 0.0002,
+    "storedGbPerDay": 0.008,
+    "retainedGb": 0.23,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 300.0,
+      "unit": "s",
+      "share": 0.033333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.128,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.000128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 0.2273,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.000114,
+      "breaksAtS": 0.0341,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0002,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 2e-05,
+      "breaksAtS": 0.006,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 100,
+   "budget": {
+    "intervalS": 1,
+    "samplePeriodS": 1,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.8,
+    "switchMbps": 38.4,
+    "uplinkShare": 0.0384,
+    "samplesPerS": 40000.0,
+    "jsonMbPerS": 10.0,
+    "jsonTbPerDay": 0.864,
+    "collectorCores": 0.1,
+    "storedGbPerDay": 4.735,
+    "retainedGb": 142.04,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 1.0,
+      "unit": "s",
+      "share": 10.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 142.0416,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.071021,
+      "breaksAtS": 0.071,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 38.4,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.0384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.1,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.0125,
+      "breaksAtS": 0.0125,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 100,
+   "budget": {
+    "intervalS": 5,
+    "samplePeriodS": 5,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.16,
+    "switchMbps": 7.68,
+    "uplinkShare": 0.00768,
+    "samplesPerS": 8000.0,
+    "jsonMbPerS": 2.0,
+    "jsonTbPerDay": 0.1728,
+    "collectorCores": 0.02,
+    "storedGbPerDay": 0.947,
+    "retainedGb": 28.41,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 5.0,
+      "unit": "s",
+      "share": 2.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 28.4083,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.014204,
+      "breaksAtS": 0.071,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 7.68,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00768,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.02,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.0025,
+      "breaksAtS": 0.0125,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 100,
+   "budget": {
+    "intervalS": 10,
+    "samplePeriodS": 10,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.08,
+    "switchMbps": 3.84,
+    "uplinkShare": 0.00384,
+    "samplesPerS": 4000.0,
+    "jsonMbPerS": 1.0,
+    "jsonTbPerDay": 0.0864,
+    "collectorCores": 0.01,
+    "storedGbPerDay": 0.473,
+    "retainedGb": 14.2,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 10.0,
+      "unit": "s",
+      "share": 1.0,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 14.2042,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.007102,
+      "breaksAtS": 0.071,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 3.84,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.01,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.00125,
+      "breaksAtS": 0.0125,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 100,
+   "budget": {
+    "intervalS": 15,
+    "samplePeriodS": 15,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0533,
+    "switchMbps": 2.56,
+    "uplinkShare": 0.00256,
+    "samplesPerS": 2666.67,
+    "jsonMbPerS": 0.6667,
+    "jsonTbPerDay": 0.0576,
+    "collectorCores": 0.0067,
+    "storedGbPerDay": 0.316,
+    "retainedGb": 9.47,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 15.0,
+      "unit": "s",
+      "share": 0.666667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 9.4694,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.004735,
+      "breaksAtS": 0.071,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 2.56,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00256,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0067,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.000833,
+      "breaksAtS": 0.0125,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 100,
+   "budget": {
+    "intervalS": 30,
+    "samplePeriodS": 30,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0267,
+    "switchMbps": 1.28,
+    "uplinkShare": 0.00128,
+    "samplesPerS": 1333.33,
+    "jsonMbPerS": 0.3333,
+    "jsonTbPerDay": 0.0288,
+    "collectorCores": 0.0033,
+    "storedGbPerDay": 0.158,
+    "retainedGb": 4.73,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 30.0,
+      "unit": "s",
+      "share": 0.333333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 4.7347,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.002367,
+      "breaksAtS": 0.071,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 1.28,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0033,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.000417,
+      "breaksAtS": 0.0125,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 100,
+   "budget": {
+    "intervalS": 60,
+    "samplePeriodS": 60,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0133,
+    "switchMbps": 0.64,
+    "uplinkShare": 0.00064,
+    "samplesPerS": 666.67,
+    "jsonMbPerS": 0.1667,
+    "jsonTbPerDay": 0.0144,
+    "collectorCores": 0.0017,
+    "storedGbPerDay": 0.079,
+    "retainedGb": 2.37,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 60.0,
+      "unit": "s",
+      "share": 0.166667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 2.3674,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.001184,
+      "breaksAtS": 0.071,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.64,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00064,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0017,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.000208,
+      "breaksAtS": 0.0125,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 100,
+   "budget": {
+    "intervalS": 120,
+    "samplePeriodS": 120,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0067,
+    "switchMbps": 0.32,
+    "uplinkShare": 0.00032,
+    "samplesPerS": 333.33,
+    "jsonMbPerS": 0.0833,
+    "jsonTbPerDay": 0.0072,
+    "collectorCores": 0.0008,
+    "storedGbPerDay": 0.039,
+    "retainedGb": 1.18,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 120.0,
+      "unit": "s",
+      "share": 0.083333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 1.1837,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.000592,
+      "breaksAtS": 0.071,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.32,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00032,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0008,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.000104,
+      "breaksAtS": 0.0125,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 100,
+   "budget": {
+    "intervalS": 300,
+    "samplePeriodS": 300,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0027,
+    "switchMbps": 0.128,
+    "uplinkShare": 0.000128,
+    "samplesPerS": 133.33,
+    "jsonMbPerS": 0.0333,
+    "jsonTbPerDay": 0.0029,
+    "collectorCores": 0.0003,
+    "storedGbPerDay": 0.016,
+    "retainedGb": 0.47,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 300.0,
+      "unit": "s",
+      "share": 0.033333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 0.4735,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.000237,
+      "breaksAtS": 0.071,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.128,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.000128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0003,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 4.2e-05,
+      "breaksAtS": 0.0125,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 500,
+   "budget": {
+    "intervalS": 1,
+    "samplePeriodS": 1,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.8,
+    "switchMbps": 38.4,
+    "uplinkShare": 0.0384,
+    "samplesPerS": 200000.0,
+    "jsonMbPerS": 50.0,
+    "jsonTbPerDay": 4.32,
+    "collectorCores": 0.5,
+    "storedGbPerDay": 23.674,
+    "retainedGb": 710.21,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 1.0,
+      "unit": "s",
+      "share": 10.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 710.208,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.355104,
+      "breaksAtS": 0.3551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.5,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.0625,
+      "breaksAtS": 0.0625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 38.4,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.0384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 500,
+   "budget": {
+    "intervalS": 5,
+    "samplePeriodS": 5,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.16,
+    "switchMbps": 7.68,
+    "uplinkShare": 0.00768,
+    "samplesPerS": 40000.0,
+    "jsonMbPerS": 10.0,
+    "jsonTbPerDay": 0.864,
+    "collectorCores": 0.1,
+    "storedGbPerDay": 4.735,
+    "retainedGb": 142.04,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 5.0,
+      "unit": "s",
+      "share": 2.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 142.0416,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.071021,
+      "breaksAtS": 0.3551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.1,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.0125,
+      "breaksAtS": 0.0625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 7.68,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00768,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 500,
+   "budget": {
+    "intervalS": 10,
+    "samplePeriodS": 10,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.08,
+    "switchMbps": 3.84,
+    "uplinkShare": 0.00384,
+    "samplesPerS": 20000.0,
+    "jsonMbPerS": 5.0,
+    "jsonTbPerDay": 0.432,
+    "collectorCores": 0.05,
+    "storedGbPerDay": 2.367,
+    "retainedGb": 71.02,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 10.0,
+      "unit": "s",
+      "share": 1.0,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 71.0208,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.03551,
+      "breaksAtS": 0.3551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.05,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.00625,
+      "breaksAtS": 0.0625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 3.84,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 500,
+   "budget": {
+    "intervalS": 15,
+    "samplePeriodS": 15,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0533,
+    "switchMbps": 2.56,
+    "uplinkShare": 0.00256,
+    "samplesPerS": 13333.33,
+    "jsonMbPerS": 3.3333,
+    "jsonTbPerDay": 0.288,
+    "collectorCores": 0.0333,
+    "storedGbPerDay": 1.578,
+    "retainedGb": 47.35,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 15.0,
+      "unit": "s",
+      "share": 0.666667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 47.3472,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.023674,
+      "breaksAtS": 0.3551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0333,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.004167,
+      "breaksAtS": 0.0625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 2.56,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00256,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 500,
+   "budget": {
+    "intervalS": 30,
+    "samplePeriodS": 30,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0267,
+    "switchMbps": 1.28,
+    "uplinkShare": 0.00128,
+    "samplesPerS": 6666.67,
+    "jsonMbPerS": 1.6667,
+    "jsonTbPerDay": 0.144,
+    "collectorCores": 0.0167,
+    "storedGbPerDay": 0.789,
+    "retainedGb": 23.67,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 30.0,
+      "unit": "s",
+      "share": 0.333333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 23.6736,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.011837,
+      "breaksAtS": 0.3551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0167,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.002083,
+      "breaksAtS": 0.0625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 1.28,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 500,
+   "budget": {
+    "intervalS": 60,
+    "samplePeriodS": 60,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0133,
+    "switchMbps": 0.64,
+    "uplinkShare": 0.00064,
+    "samplesPerS": 3333.33,
+    "jsonMbPerS": 0.8333,
+    "jsonTbPerDay": 0.072,
+    "collectorCores": 0.0083,
+    "storedGbPerDay": 0.395,
+    "retainedGb": 11.84,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 60.0,
+      "unit": "s",
+      "share": 0.166667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 11.8368,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.005918,
+      "breaksAtS": 0.3551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0083,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.001042,
+      "breaksAtS": 0.0625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.64,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00064,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 500,
+   "budget": {
+    "intervalS": 120,
+    "samplePeriodS": 120,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0067,
+    "switchMbps": 0.32,
+    "uplinkShare": 0.00032,
+    "samplesPerS": 1666.67,
+    "jsonMbPerS": 0.4167,
+    "jsonTbPerDay": 0.036,
+    "collectorCores": 0.0042,
+    "storedGbPerDay": 0.197,
+    "retainedGb": 5.92,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 120.0,
+      "unit": "s",
+      "share": 0.083333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 5.9184,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.002959,
+      "breaksAtS": 0.3551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0042,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.000521,
+      "breaksAtS": 0.0625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.32,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00032,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 500,
+   "budget": {
+    "intervalS": 300,
+    "samplePeriodS": 300,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0027,
+    "switchMbps": 0.128,
+    "uplinkShare": 0.000128,
+    "samplesPerS": 666.67,
+    "jsonMbPerS": 0.1667,
+    "jsonTbPerDay": 0.0144,
+    "collectorCores": 0.0017,
+    "storedGbPerDay": 0.079,
+    "retainedGb": 2.37,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 300.0,
+      "unit": "s",
+      "share": 0.033333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 2.3674,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.001184,
+      "breaksAtS": 0.3551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0017,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.000208,
+      "breaksAtS": 0.0625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.128,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.000128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 1000,
+   "budget": {
+    "intervalS": 1,
+    "samplePeriodS": 1,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.8,
+    "switchMbps": 38.4,
+    "uplinkShare": 0.0384,
+    "samplesPerS": 400000.0,
+    "jsonMbPerS": 100.0,
+    "jsonTbPerDay": 8.64,
+    "collectorCores": 1.0,
+    "storedGbPerDay": 47.347,
+    "retainedGb": 1420.42,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 1.0,
+      "unit": "s",
+      "share": 10.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 1420.416,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.710208,
+      "breaksAtS": 0.7102,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 1.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.125,
+      "breaksAtS": 0.125,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 38.4,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.0384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 1000,
+   "budget": {
+    "intervalS": 5,
+    "samplePeriodS": 5,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.16,
+    "switchMbps": 7.68,
+    "uplinkShare": 0.00768,
+    "samplesPerS": 80000.0,
+    "jsonMbPerS": 20.0,
+    "jsonTbPerDay": 1.728,
+    "collectorCores": 0.2,
+    "storedGbPerDay": 9.469,
+    "retainedGb": 284.08,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 5.0,
+      "unit": "s",
+      "share": 2.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 284.0832,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.142042,
+      "breaksAtS": 0.7102,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.2,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.025,
+      "breaksAtS": 0.125,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 7.68,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00768,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 1000,
+   "budget": {
+    "intervalS": 10,
+    "samplePeriodS": 10,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.08,
+    "switchMbps": 3.84,
+    "uplinkShare": 0.00384,
+    "samplesPerS": 40000.0,
+    "jsonMbPerS": 10.0,
+    "jsonTbPerDay": 0.864,
+    "collectorCores": 0.1,
+    "storedGbPerDay": 4.735,
+    "retainedGb": 142.04,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 10.0,
+      "unit": "s",
+      "share": 1.0,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 142.0416,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.071021,
+      "breaksAtS": 0.7102,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.1,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.0125,
+      "breaksAtS": 0.125,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 3.84,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 1000,
+   "budget": {
+    "intervalS": 15,
+    "samplePeriodS": 15,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0533,
+    "switchMbps": 2.56,
+    "uplinkShare": 0.00256,
+    "samplesPerS": 26666.67,
+    "jsonMbPerS": 6.6667,
+    "jsonTbPerDay": 0.576,
+    "collectorCores": 0.0667,
+    "storedGbPerDay": 3.156,
+    "retainedGb": 94.69,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 15.0,
+      "unit": "s",
+      "share": 0.666667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 94.6944,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.047347,
+      "breaksAtS": 0.7102,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0667,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.008333,
+      "breaksAtS": 0.125,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 2.56,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00256,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 1000,
+   "budget": {
+    "intervalS": 30,
+    "samplePeriodS": 30,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0267,
+    "switchMbps": 1.28,
+    "uplinkShare": 0.00128,
+    "samplesPerS": 13333.33,
+    "jsonMbPerS": 3.3333,
+    "jsonTbPerDay": 0.288,
+    "collectorCores": 0.0333,
+    "storedGbPerDay": 1.578,
+    "retainedGb": 47.35,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 30.0,
+      "unit": "s",
+      "share": 0.333333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 47.3472,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.023674,
+      "breaksAtS": 0.7102,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0333,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.004167,
+      "breaksAtS": 0.125,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 1.28,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 1000,
+   "budget": {
+    "intervalS": 60,
+    "samplePeriodS": 60,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0133,
+    "switchMbps": 0.64,
+    "uplinkShare": 0.00064,
+    "samplesPerS": 6666.67,
+    "jsonMbPerS": 1.6667,
+    "jsonTbPerDay": 0.144,
+    "collectorCores": 0.0167,
+    "storedGbPerDay": 0.789,
+    "retainedGb": 23.67,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 60.0,
+      "unit": "s",
+      "share": 0.166667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 23.6736,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.011837,
+      "breaksAtS": 0.7102,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0167,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.002083,
+      "breaksAtS": 0.125,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.64,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00064,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 1000,
+   "budget": {
+    "intervalS": 120,
+    "samplePeriodS": 120,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0067,
+    "switchMbps": 0.32,
+    "uplinkShare": 0.00032,
+    "samplesPerS": 3333.33,
+    "jsonMbPerS": 0.8333,
+    "jsonTbPerDay": 0.072,
+    "collectorCores": 0.0083,
+    "storedGbPerDay": 0.395,
+    "retainedGb": 11.84,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 120.0,
+      "unit": "s",
+      "share": 0.083333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 11.8368,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.005918,
+      "breaksAtS": 0.7102,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0083,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.001042,
+      "breaksAtS": 0.125,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.32,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00032,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 1000,
+   "budget": {
+    "intervalS": 300,
+    "samplePeriodS": 300,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0027,
+    "switchMbps": 0.128,
+    "uplinkShare": 0.000128,
+    "samplesPerS": 1333.33,
+    "jsonMbPerS": 0.3333,
+    "jsonTbPerDay": 0.0288,
+    "collectorCores": 0.0033,
+    "storedGbPerDay": 0.158,
+    "retainedGb": 4.73,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 300.0,
+      "unit": "s",
+      "share": 0.033333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 4.7347,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.002367,
+      "breaksAtS": 0.7102,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0033,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.000417,
+      "breaksAtS": 0.125,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.128,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.000128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 5000,
+   "budget": {
+    "intervalS": 1,
+    "samplePeriodS": 1,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.8,
+    "switchMbps": 38.4,
+    "uplinkShare": 0.0384,
+    "samplesPerS": 2000000.0,
+    "jsonMbPerS": 500.0,
+    "jsonTbPerDay": 43.2,
+    "collectorCores": 5.0,
+    "storedGbPerDay": 236.736,
+    "retainedGb": 7102.08,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 1.0,
+      "unit": "s",
+      "share": 10.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 7102.08,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 3.55104,
+      "breaksAtS": 3.551,
+      "binds": true
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 5.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.625,
+      "breaksAtS": 0.625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 38.4,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.0384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 5000,
+   "budget": {
+    "intervalS": 5,
+    "samplePeriodS": 5,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.16,
+    "switchMbps": 7.68,
+    "uplinkShare": 0.00768,
+    "samplesPerS": 400000.0,
+    "jsonMbPerS": 100.0,
+    "jsonTbPerDay": 8.64,
+    "collectorCores": 1.0,
+    "storedGbPerDay": 47.347,
+    "retainedGb": 1420.42,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 5.0,
+      "unit": "s",
+      "share": 2.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 1420.416,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.710208,
+      "breaksAtS": 3.551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 1.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.125,
+      "breaksAtS": 0.625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 7.68,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00768,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 5000,
+   "budget": {
+    "intervalS": 10,
+    "samplePeriodS": 10,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.08,
+    "switchMbps": 3.84,
+    "uplinkShare": 0.00384,
+    "samplesPerS": 200000.0,
+    "jsonMbPerS": 50.0,
+    "jsonTbPerDay": 4.32,
+    "collectorCores": 0.5,
+    "storedGbPerDay": 23.674,
+    "retainedGb": 710.21,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 10.0,
+      "unit": "s",
+      "share": 1.0,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 710.208,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.355104,
+      "breaksAtS": 3.551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.5,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.0625,
+      "breaksAtS": 0.625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 3.84,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 5000,
+   "budget": {
+    "intervalS": 15,
+    "samplePeriodS": 15,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0533,
+    "switchMbps": 2.56,
+    "uplinkShare": 0.00256,
+    "samplesPerS": 133333.33,
+    "jsonMbPerS": 33.3333,
+    "jsonTbPerDay": 2.88,
+    "collectorCores": 0.3333,
+    "storedGbPerDay": 15.782,
+    "retainedGb": 473.47,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 15.0,
+      "unit": "s",
+      "share": 0.666667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 473.472,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.236736,
+      "breaksAtS": 3.551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.3333,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.041667,
+      "breaksAtS": 0.625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 2.56,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00256,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 5000,
+   "budget": {
+    "intervalS": 30,
+    "samplePeriodS": 30,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0267,
+    "switchMbps": 1.28,
+    "uplinkShare": 0.00128,
+    "samplesPerS": 66666.67,
+    "jsonMbPerS": 16.6667,
+    "jsonTbPerDay": 1.44,
+    "collectorCores": 0.1667,
+    "storedGbPerDay": 7.891,
+    "retainedGb": 236.74,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 30.0,
+      "unit": "s",
+      "share": 0.333333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 236.736,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.118368,
+      "breaksAtS": 3.551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.1667,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.020833,
+      "breaksAtS": 0.625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 1.28,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 5000,
+   "budget": {
+    "intervalS": 60,
+    "samplePeriodS": 60,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0133,
+    "switchMbps": 0.64,
+    "uplinkShare": 0.00064,
+    "samplesPerS": 33333.33,
+    "jsonMbPerS": 8.3333,
+    "jsonTbPerDay": 0.72,
+    "collectorCores": 0.0833,
+    "storedGbPerDay": 3.946,
+    "retainedGb": 118.37,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 60.0,
+      "unit": "s",
+      "share": 0.166667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 118.368,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.059184,
+      "breaksAtS": 3.551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0833,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.010417,
+      "breaksAtS": 0.625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.64,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00064,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 5000,
+   "budget": {
+    "intervalS": 120,
+    "samplePeriodS": 120,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0067,
+    "switchMbps": 0.32,
+    "uplinkShare": 0.00032,
+    "samplesPerS": 16666.67,
+    "jsonMbPerS": 4.1667,
+    "jsonTbPerDay": 0.36,
+    "collectorCores": 0.0417,
+    "storedGbPerDay": 1.973,
+    "retainedGb": 59.18,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 120.0,
+      "unit": "s",
+      "share": 0.083333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 59.184,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.029592,
+      "breaksAtS": 3.551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0417,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.005208,
+      "breaksAtS": 0.625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.32,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00032,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 5000,
+   "budget": {
+    "intervalS": 300,
+    "samplePeriodS": 300,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0027,
+    "switchMbps": 0.128,
+    "uplinkShare": 0.000128,
+    "samplesPerS": 6666.67,
+    "jsonMbPerS": 1.6667,
+    "jsonTbPerDay": 0.144,
+    "collectorCores": 0.0167,
+    "storedGbPerDay": 0.789,
+    "retainedGb": 23.67,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 300.0,
+      "unit": "s",
+      "share": 0.033333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 23.6736,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.011837,
+      "breaksAtS": 3.551,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0167,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.002083,
+      "breaksAtS": 0.625,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.128,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.000128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 10000,
+   "budget": {
+    "intervalS": 1,
+    "samplePeriodS": 1,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.8,
+    "switchMbps": 38.4,
+    "uplinkShare": 0.0384,
+    "samplesPerS": 4000000.0,
+    "jsonMbPerS": 1000.0,
+    "jsonTbPerDay": 86.4,
+    "collectorCores": 10.0,
+    "storedGbPerDay": 473.472,
+    "retainedGb": 14204.16,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 1.0,
+      "unit": "s",
+      "share": 10.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 14204.16,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 7.10208,
+      "breaksAtS": 7.1021,
+      "binds": true
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 10.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 1.25,
+      "breaksAtS": 1.25,
+      "binds": true
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 38.4,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.0384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 10000,
+   "budget": {
+    "intervalS": 5,
+    "samplePeriodS": 5,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.16,
+    "switchMbps": 7.68,
+    "uplinkShare": 0.00768,
+    "samplesPerS": 800000.0,
+    "jsonMbPerS": 200.0,
+    "jsonTbPerDay": 17.28,
+    "collectorCores": 2.0,
+    "storedGbPerDay": 94.694,
+    "retainedGb": 2840.83,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 5.0,
+      "unit": "s",
+      "share": 2.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 2840.832,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 1.420416,
+      "breaksAtS": 7.1021,
+      "binds": true
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 2.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.25,
+      "breaksAtS": 1.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 7.68,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00768,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "idrac-minimum"
+   }
+  },
+  {
+   "fleet": 10000,
+   "budget": {
+    "intervalS": 10,
+    "samplePeriodS": 10,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.08,
+    "switchMbps": 3.84,
+    "uplinkShare": 0.00384,
+    "samplesPerS": 400000.0,
+    "jsonMbPerS": 100.0,
+    "jsonTbPerDay": 8.64,
+    "collectorCores": 1.0,
+    "storedGbPerDay": 47.347,
+    "retainedGb": 1420.42,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 10.0,
+      "unit": "s",
+      "share": 1.0,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 1420.416,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.710208,
+      "breaksAtS": 7.1021,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 1.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.125,
+      "breaksAtS": 1.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 3.84,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 10000,
+   "budget": {
+    "intervalS": 15,
+    "samplePeriodS": 15,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0533,
+    "switchMbps": 2.56,
+    "uplinkShare": 0.00256,
+    "samplesPerS": 266666.67,
+    "jsonMbPerS": 66.6667,
+    "jsonTbPerDay": 5.76,
+    "collectorCores": 0.6667,
+    "storedGbPerDay": 31.565,
+    "retainedGb": 946.94,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 15.0,
+      "unit": "s",
+      "share": 0.666667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 946.944,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.473472,
+      "breaksAtS": 7.1021,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.6667,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.083333,
+      "breaksAtS": 1.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 2.56,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00256,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 10000,
+   "budget": {
+    "intervalS": 30,
+    "samplePeriodS": 30,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0267,
+    "switchMbps": 1.28,
+    "uplinkShare": 0.00128,
+    "samplesPerS": 133333.33,
+    "jsonMbPerS": 33.3333,
+    "jsonTbPerDay": 2.88,
+    "collectorCores": 0.3333,
+    "storedGbPerDay": 15.782,
+    "retainedGb": 473.47,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 30.0,
+      "unit": "s",
+      "share": 0.333333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 473.472,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.236736,
+      "breaksAtS": 7.1021,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.3333,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.041667,
+      "breaksAtS": 1.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 1.28,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 10000,
+   "budget": {
+    "intervalS": 60,
+    "samplePeriodS": 60,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0133,
+    "switchMbps": 0.64,
+    "uplinkShare": 0.00064,
+    "samplesPerS": 66666.67,
+    "jsonMbPerS": 16.6667,
+    "jsonTbPerDay": 1.44,
+    "collectorCores": 0.1667,
+    "storedGbPerDay": 7.891,
+    "retainedGb": 236.74,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 60.0,
+      "unit": "s",
+      "share": 0.166667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 236.736,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.118368,
+      "breaksAtS": 7.1021,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.1667,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.020833,
+      "breaksAtS": 1.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.64,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00064,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 10000,
+   "budget": {
+    "intervalS": 120,
+    "samplePeriodS": 120,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0067,
+    "switchMbps": 0.32,
+    "uplinkShare": 0.00032,
+    "samplesPerS": 33333.33,
+    "jsonMbPerS": 8.3333,
+    "jsonTbPerDay": 0.72,
+    "collectorCores": 0.0833,
+    "storedGbPerDay": 3.946,
+    "retainedGb": 118.37,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 120.0,
+      "unit": "s",
+      "share": 0.083333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 118.368,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.059184,
+      "breaksAtS": 7.1021,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0833,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.010417,
+      "breaksAtS": 1.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.32,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00032,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 10000,
+   "budget": {
+    "intervalS": 300,
+    "samplePeriodS": 300,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0027,
+    "switchMbps": 0.128,
+    "uplinkShare": 0.000128,
+    "samplesPerS": 13333.33,
+    "jsonMbPerS": 3.3333,
+    "jsonTbPerDay": 0.288,
+    "collectorCores": 0.0333,
+    "storedGbPerDay": 1.578,
+    "retainedGb": 47.35,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 300.0,
+      "unit": "s",
+      "share": 0.033333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 47.3472,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.023674,
+      "breaksAtS": 7.1021,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.0333,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.004167,
+      "breaksAtS": 1.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.128,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.000128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "idrac-minimum",
+    "verdictId": "fits"
+   }
+  },
+  {
+   "fleet": 50000,
+   "budget": {
+    "intervalS": 1,
+    "samplePeriodS": 1,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.8,
+    "switchMbps": 38.4,
+    "uplinkShare": 0.0384,
+    "samplesPerS": 20000000.0,
+    "jsonMbPerS": 5000.0,
+    "jsonTbPerDay": 432.0,
+    "collectorCores": 50.0,
+    "storedGbPerDay": 2367.36,
+    "retainedGb": 71020.8,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 71020.8,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 35.5104,
+      "breaksAtS": 35.5104,
+      "binds": true
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 1.0,
+      "unit": "s",
+      "share": 10.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 50.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 6.25,
+      "breaksAtS": 6.25,
+      "binds": true
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 38.4,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.0384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "storage"
+   }
+  },
+  {
+   "fleet": 50000,
+   "budget": {
+    "intervalS": 5,
+    "samplePeriodS": 5,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.16,
+    "switchMbps": 7.68,
+    "uplinkShare": 0.00768,
+    "samplesPerS": 4000000.0,
+    "jsonMbPerS": 1000.0,
+    "jsonTbPerDay": 86.4,
+    "collectorCores": 10.0,
+    "storedGbPerDay": 473.472,
+    "retainedGb": 14204.16,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 14204.16,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 7.10208,
+      "breaksAtS": 35.5104,
+      "binds": true
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 5.0,
+      "unit": "s",
+      "share": 2.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 10.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 1.25,
+      "breaksAtS": 6.25,
+      "binds": true
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 7.68,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00768,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "storage"
+   }
+  },
+  {
+   "fleet": 50000,
+   "budget": {
+    "intervalS": 10,
+    "samplePeriodS": 10,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.08,
+    "switchMbps": 3.84,
+    "uplinkShare": 0.00384,
+    "samplesPerS": 2000000.0,
+    "jsonMbPerS": 500.0,
+    "jsonTbPerDay": 43.2,
+    "collectorCores": 5.0,
+    "storedGbPerDay": 236.736,
+    "retainedGb": 7102.08,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 7102.08,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 3.55104,
+      "breaksAtS": 35.5104,
+      "binds": true
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 10.0,
+      "unit": "s",
+      "share": 1.0,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 5.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.625,
+      "breaksAtS": 6.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 3.84,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "storage"
+   }
+  },
+  {
+   "fleet": 50000,
+   "budget": {
+    "intervalS": 15,
+    "samplePeriodS": 15,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0533,
+    "switchMbps": 2.56,
+    "uplinkShare": 0.00256,
+    "samplesPerS": 1333333.33,
+    "jsonMbPerS": 333.3333,
+    "jsonTbPerDay": 28.8,
+    "collectorCores": 3.3333,
+    "storedGbPerDay": 157.824,
+    "retainedGb": 4734.72,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 4734.72,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 2.36736,
+      "breaksAtS": 35.5104,
+      "binds": true
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 15.0,
+      "unit": "s",
+      "share": 0.666667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 3.3333,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.416667,
+      "breaksAtS": 6.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 2.56,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00256,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "storage"
+   }
+  },
+  {
+   "fleet": 50000,
+   "budget": {
+    "intervalS": 30,
+    "samplePeriodS": 30,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0267,
+    "switchMbps": 1.28,
+    "uplinkShare": 0.00128,
+    "samplesPerS": 666666.67,
+    "jsonMbPerS": 166.6667,
+    "jsonTbPerDay": 14.4,
+    "collectorCores": 1.6667,
+    "storedGbPerDay": 78.912,
+    "retainedGb": 2367.36,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 2367.36,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 1.18368,
+      "breaksAtS": 35.5104,
+      "binds": true
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 30.0,
+      "unit": "s",
+      "share": 0.333333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 1.6667,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.208333,
+      "breaksAtS": 6.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 1.28,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "storage"
+   }
+  },
+  {
+   "fleet": 50000,
+   "budget": {
+    "intervalS": 60,
+    "samplePeriodS": 60,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0133,
+    "switchMbps": 0.64,
+    "uplinkShare": 0.00064,
+    "samplesPerS": 333333.33,
+    "jsonMbPerS": 83.3333,
+    "jsonTbPerDay": 7.2,
+    "collectorCores": 0.8333,
+    "storedGbPerDay": 39.456,
+    "retainedGb": 1183.68,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 1183.68,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.59184,
+      "breaksAtS": 35.5104,
+      "binds": false
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 60.0,
+      "unit": "s",
+      "share": 0.166667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.8333,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.104167,
+      "breaksAtS": 6.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.64,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00064,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "fits-downstream-first"
+   }
+  },
+  {
+   "fleet": 50000,
+   "budget": {
+    "intervalS": 120,
+    "samplePeriodS": 120,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0067,
+    "switchMbps": 0.32,
+    "uplinkShare": 0.00032,
+    "samplesPerS": 166666.67,
+    "jsonMbPerS": 41.6667,
+    "jsonTbPerDay": 3.6,
+    "collectorCores": 0.4167,
+    "storedGbPerDay": 19.728,
+    "retainedGb": 591.84,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 591.84,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.29592,
+      "breaksAtS": 35.5104,
+      "binds": false
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 120.0,
+      "unit": "s",
+      "share": 0.083333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.4167,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.052083,
+      "breaksAtS": 6.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.32,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00032,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "fits-downstream-first"
+   }
+  },
+  {
+   "fleet": 50000,
+   "budget": {
+    "intervalS": 300,
+    "samplePeriodS": 300,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0027,
+    "switchMbps": 0.128,
+    "uplinkShare": 0.000128,
+    "samplesPerS": 66666.67,
+    "jsonMbPerS": 16.6667,
+    "jsonTbPerDay": 1.44,
+    "collectorCores": 0.1667,
+    "storedGbPerDay": 7.891,
+    "retainedGb": 236.74,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 236.736,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.118368,
+      "breaksAtS": 35.5104,
+      "binds": false
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 300.0,
+      "unit": "s",
+      "share": 0.033333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.1667,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.020833,
+      "breaksAtS": 6.25,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.128,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.000128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "fits-downstream-first"
+   }
+  },
+  {
+   "fleet": 100000,
+   "budget": {
+    "intervalS": 1,
+    "samplePeriodS": 1,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.8,
+    "switchMbps": 38.4,
+    "uplinkShare": 0.0384,
+    "samplesPerS": 40000000.0,
+    "jsonMbPerS": 10000.0,
+    "jsonTbPerDay": 864.0,
+    "collectorCores": 100.0,
+    "storedGbPerDay": 4734.72,
+    "retainedGb": 142041.6,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 142041.6,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 71.0208,
+      "breaksAtS": 71.0208,
+      "binds": true
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 100.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 12.5,
+      "breaksAtS": 12.5,
+      "binds": true
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 1.0,
+      "unit": "s",
+      "share": 10.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 38.4,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.0384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "storage"
+   }
+  },
+  {
+   "fleet": 100000,
+   "budget": {
+    "intervalS": 5,
+    "samplePeriodS": 5,
+    "samplesPerReport": 1,
+    "settable": false,
+    "perServerMbps": 0.16,
+    "switchMbps": 7.68,
+    "uplinkShare": 0.00768,
+    "samplesPerS": 8000000.0,
+    "jsonMbPerS": 2000.0,
+    "jsonTbPerDay": 172.8,
+    "collectorCores": 20.0,
+    "storedGbPerDay": 946.944,
+    "retainedGb": 28408.32,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 28408.32,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 14.20416,
+      "breaksAtS": 71.0208,
+      "binds": true
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 20.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 2.5,
+      "breaksAtS": 12.5,
+      "binds": true
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 5.0,
+      "unit": "s",
+      "share": 2.0,
+      "breaksAtS": 10.0,
+      "binds": true
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 7.68,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00768,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "storage"
+   }
+  },
+  {
+   "fleet": 100000,
+   "budget": {
+    "intervalS": 10,
+    "samplePeriodS": 10,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.08,
+    "switchMbps": 3.84,
+    "uplinkShare": 0.00384,
+    "samplesPerS": 4000000.0,
+    "jsonMbPerS": 1000.0,
+    "jsonTbPerDay": 86.4,
+    "collectorCores": 10.0,
+    "storedGbPerDay": 473.472,
+    "retainedGb": 14204.16,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 14204.16,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 7.10208,
+      "breaksAtS": 71.0208,
+      "binds": true
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 10.0,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 1.25,
+      "breaksAtS": 12.5,
+      "binds": true
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 10.0,
+      "unit": "s",
+      "share": 1.0,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 3.84,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00384,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "storage"
+   }
+  },
+  {
+   "fleet": 100000,
+   "budget": {
+    "intervalS": 15,
+    "samplePeriodS": 15,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0533,
+    "switchMbps": 2.56,
+    "uplinkShare": 0.00256,
+    "samplesPerS": 2666666.67,
+    "jsonMbPerS": 666.6667,
+    "jsonTbPerDay": 57.6,
+    "collectorCores": 6.6667,
+    "storedGbPerDay": 315.648,
+    "retainedGb": 9469.44,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 9469.44,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 4.73472,
+      "breaksAtS": 71.0208,
+      "binds": true
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 6.6667,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.833333,
+      "breaksAtS": 12.5,
+      "binds": false
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 15.0,
+      "unit": "s",
+      "share": 0.666667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 2.56,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00256,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "storage"
+   }
+  },
+  {
+   "fleet": 100000,
+   "budget": {
+    "intervalS": 30,
+    "samplePeriodS": 30,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0267,
+    "switchMbps": 1.28,
+    "uplinkShare": 0.00128,
+    "samplesPerS": 1333333.33,
+    "jsonMbPerS": 333.3333,
+    "jsonTbPerDay": 28.8,
+    "collectorCores": 3.3333,
+    "storedGbPerDay": 157.824,
+    "retainedGb": 4734.72,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 4734.72,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 2.36736,
+      "breaksAtS": 71.0208,
+      "binds": true
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 3.3333,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.416667,
+      "breaksAtS": 12.5,
+      "binds": false
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 30.0,
+      "unit": "s",
+      "share": 0.333333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 1.28,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "storage"
+   }
+  },
+  {
+   "fleet": 100000,
+   "budget": {
+    "intervalS": 60,
+    "samplePeriodS": 60,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0133,
+    "switchMbps": 0.64,
+    "uplinkShare": 0.00064,
+    "samplesPerS": 666666.67,
+    "jsonMbPerS": 166.6667,
+    "jsonTbPerDay": 14.4,
+    "collectorCores": 1.6667,
+    "storedGbPerDay": 78.912,
+    "retainedGb": 2367.36,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 2367.36,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 1.18368,
+      "breaksAtS": 71.0208,
+      "binds": true
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 1.6667,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.208333,
+      "breaksAtS": 12.5,
+      "binds": false
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 60.0,
+      "unit": "s",
+      "share": 0.166667,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.64,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00064,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "storage"
+   }
+  },
+  {
+   "fleet": 100000,
+   "budget": {
+    "intervalS": 120,
+    "samplePeriodS": 120,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0067,
+    "switchMbps": 0.32,
+    "uplinkShare": 0.00032,
+    "samplesPerS": 333333.33,
+    "jsonMbPerS": 83.3333,
+    "jsonTbPerDay": 7.2,
+    "collectorCores": 0.8333,
+    "storedGbPerDay": 39.456,
+    "retainedGb": 1183.68,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 1183.68,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.59184,
+      "breaksAtS": 71.0208,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.8333,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.104167,
+      "breaksAtS": 12.5,
+      "binds": false
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 120.0,
+      "unit": "s",
+      "share": 0.083333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.32,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.00032,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "fits-downstream-first"
+   }
+  },
+  {
+   "fleet": 100000,
+   "budget": {
+    "intervalS": 300,
+    "samplePeriodS": 300,
+    "samplesPerReport": 1,
+    "settable": true,
+    "perServerMbps": 0.0027,
+    "switchMbps": 0.128,
+    "uplinkShare": 0.000128,
+    "samplesPerS": 133333.33,
+    "jsonMbPerS": 33.3333,
+    "jsonTbPerDay": 2.88,
+    "collectorCores": 0.3333,
+    "storedGbPerDay": 15.782,
+    "retainedGb": 473.47,
+    "wireToStored": 182.5,
+    "limits": [
+     {
+      "id": "storage",
+      "name": "Disk for kept samples",
+      "used": 473.472,
+      "capacity": 2000.0,
+      "unit": "GB",
+      "share": 0.236736,
+      "breaksAtS": 71.0208,
+      "binds": false
+     },
+     {
+      "id": "parse",
+      "name": "Collector cores to parse",
+      "used": 0.3333,
+      "capacity": 8.0,
+      "unit": "cores",
+      "share": 0.041667,
+      "breaksAtS": 12.5,
+      "binds": false
+     },
+     {
+      "id": "idrac-minimum",
+      "name": "iDRAC's shortest interval",
+      "used": 10.0,
+      "capacity": 300.0,
+      "unit": "s",
+      "share": 0.033333,
+      "breaksAtS": 10.0,
+      "binds": false
+     },
+     {
+      "id": "network",
+      "name": "Management uplink",
+      "used": 0.128,
+      "capacity": 1000.0,
+      "unit": "Mb/s",
+      "share": 0.000128,
+      "breaksAtS": 0.0384,
+      "binds": false
+     }
+    ],
+    "bindingLimit": "storage",
+    "verdictId": "fits-downstream-first"
+   }
+  }
+ ]
+}

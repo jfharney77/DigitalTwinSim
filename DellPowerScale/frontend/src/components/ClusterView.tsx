@@ -33,6 +33,7 @@ export function ClusterView({
   regionLook,
   nodeUsedTb,
   nodeCapacityTb,
+  fecShare,
 }: {
   anatomy: ClusterAnatomy;
   active?: Set<string>;
@@ -52,6 +53,10 @@ export function ClusterView({
   // gauge. Without them the map draws exactly as before.
   nodeUsedTb?: Record<string, number>;
   nodeCapacityTb?: Record<string, number>;
+  // DCI-394: the share of what each node holds that is protection (FEC),
+  // 0 to 1, drawn as a band at the foot of every gauge. The twin spreads
+  // protection evenly, so one share serves all nodes. Absent: no band.
+  fecShare?: number;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -158,7 +163,10 @@ export function ClusterView({
         const fill = r.kind === "node" ? gauge(r.id) : null;
         const fillText = fill
           ? `${Math.round(fill.pct)}% full, ${tb(fill.used)} of ${tb(fill.cap)} TB` +
-            (meanPct !== null ? `, cluster mean ${Math.round(meanPct)}%` : "")
+            (meanPct !== null ? `, cluster mean ${Math.round(meanPct)}%` : "") +
+            (fecShare && fill.used > 0
+              ? `, of which ${tb(fill.used * fecShare)} TB is protection`
+              : "")
           : null;
         // Fit the label to the region: shrink to fit horizontally, fall back
         // to a rotated label for tall-narrow blocks, else tooltip only.
@@ -246,6 +254,7 @@ export function ClusterView({
                 h={r.h - 6.2}
                 pct={fill.pct}
                 meanPct={meanPct}
+                fecShare={fecShare ?? 0}
                 title={`${r.label}: ${fillText}`}
               />
             )}
@@ -291,6 +300,21 @@ export function ClusterView({
       >
         ONE NAMESPACE — no volume boundaries below it
       </text>
+      {fecShare !== undefined && fecShare > 0 && (
+        <g className="ns-fec-key" pointerEvents="none">
+          <rect
+            x={W - MARGIN - 30.5}
+            y={H + 1.2}
+            width={1.6}
+            height={1.6}
+            fill="var(--txt-bright)"
+            opacity={0.55}
+          />
+          <text x={W - MARGIN - 28.2} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.1}>
+            protection (FEC), {Math.round(1000 * fecShare) / 10}% of each fill
+          </text>
+        </g>
+      )}
     </svg>
     </MapFrame>
   );
@@ -313,6 +337,7 @@ function NodeGauge({
   h,
   pct,
   meanPct,
+  fecShare,
   title,
 }: {
   id: string;
@@ -322,6 +347,7 @@ function NodeGauge({
   h: number;
   pct: number;
   meanPct: number | null;
+  fecShare: number;
   title: string;
 }) {
   // Offset of the mean line below the top of the track, in map units.
@@ -353,6 +379,22 @@ function NodeGauge({
         fill="var(--mem-active)"
         style={{ transform: `scaleY(${pct / 100})` }}
       />
+      {/* The protection band: the foot of the fill, scaled from the same
+          origin as the fill so the two move together. */}
+      {fecShare > 0 && (
+        <rect
+          className="ns-gauge-fill ns-gauge-fec"
+          data-fec-pct={Math.round(1000 * fecShare) / 10}
+          x={x}
+          y={y}
+          width={w}
+          height={h}
+          rx={0.4}
+          fill="var(--txt-bright)"
+          opacity={0.55}
+          style={{ transform: `scaleY(${(pct / 100) * fecShare})` }}
+        />
+      )}
       {meanDy !== null && (
         <line
           className="ns-gauge-mean"

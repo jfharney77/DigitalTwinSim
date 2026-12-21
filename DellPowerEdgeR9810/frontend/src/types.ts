@@ -210,3 +210,60 @@ export interface YardstickResponse {
   pinning: string;
   note: string;
 }
+
+// --- bandwidth per core and loaded latency (GET /api/bandwidth, DCI-385) ----
+
+export interface BandwidthMachine {
+  id: "r9810" | "r770";
+  label: string;
+  status: "announced" | "shipping";
+  sockets: number;
+  channels: number;
+  mts: number;
+  cores: number;
+  peakGbs: number;
+  perCoreGbs: number;
+  sustainedGbs: number;
+  utilisation: number;
+  loadedLatencyNs: number;
+  allCoresDemandGbs: number;
+  allCoresUtilisation: number;
+  allCoresLatencyNs: number;
+}
+
+export interface BandwidthPoint {
+  utilisationPercent: number;
+  latencyNs: number;
+}
+
+export interface BandwidthSaturation {
+  targetPercent: number;
+  demandGbs: number;
+  threadsNeeded: number;
+  cores: number;
+  reachable: boolean;
+  accessesPerCoreMToTarget: number;
+  accessesPerCoreMToCeiling: number;
+  rateMultiple: number;
+}
+
+export interface BandwidthResponse {
+  machines: BandwidthMachine[];
+  threads: number;
+  accessesPerThreadM: number;
+  lineBytes: number;
+  demandGbs: number;
+  etaPercent: number;
+  idleLatencyNs: number;
+  serviceNs: number;
+  curve: BandwidthPoint[];
+  saturation: BandwidthSaturation;
+  steps: { step: number; memoryDemandGbs: number; memoryUtilisation: number }[];
+  familyCores: number;
+  familyPerCoreGbs: number;
+  sums: { label: string; expression: string; value: string }[];
+  verdict: string;
+  note: string;
+  demandNote: string;
+  moduleNote: string;
+}

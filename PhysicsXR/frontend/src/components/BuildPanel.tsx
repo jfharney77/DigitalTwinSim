@@ -48,6 +48,11 @@ export function BuildPanel({
       delete next.batteryAh;
       delete next.batteryStartPct;
     }
+    // The linear airflow rule is the default, and the request says nothing.
+    if (next.airflowModel !== "network") {
+      delete next.airflowModel;
+      delete next.fanBackflow;
+    }
     onChange(next);
   };
   const dc = config.feed === "dc48";
@@ -178,6 +183,27 @@ export function BuildPanel({
           {psuSizes.map((c) => <option key={c} value={c}>{c} W</option>)}
         </select>
       </Row>
+
+      <Row label="Airflow behind the fans">
+        <select
+          value={config.airflowModel ?? "linear"}
+          onChange={(e) => set({ airflowModel: e.target.value as "linear" | "network" })}
+        >
+          <option value="linear">One shared stream (simple rule)</option>
+          <option value="network">Ducts and back-flow (estimate)</option>
+        </select>
+      </Row>
+      {config.airflowModel === "network" && (
+        <Row label="A fan that stops">
+          <select
+            value={config.fanBackflow ?? "stopped"}
+            onChange={(e) => set({ fanBackflow: e.target.value as "stopped" | "flap" })}
+          >
+            <option value="stopped">Leaks back through its rotor</option>
+            <option value="flap">Has a back-flow flap</option>
+          </select>
+        </Row>
+      )}
 
       <Row label="Feed">
         <select

@@ -38,12 +38,16 @@ wattage, every repair, swap and restore time, the closet temperature, the
 split of the year into working and idle hours, and the days on which
 things fail. Not published by Dell and not invented here: efficiency below
 20% load. The engine holds the 20% figure there and sets
-``efficiency_published`` False, which makes the kWh a best case.
+``efficiency_published`` False, which makes the kWh a best case. A fitted
+loss curve is available as ``loss_model="fitted"`` (DCI-369) and is served by
+``/api/losscurve``; the trace does not use it.
 """
 
 from __future__ import annotations
 
 from typing import NamedTuple
+
+from twinkit.psuloss import LossFit, efficiency as fitted_efficiency, fit_loss
 
 from .leveling import L
 from .models import AmbientRow, Build, BuildRow, Constant, OfficeState, PsuRow
@@ -90,30 +94,52 @@ def load_percent(psu: str, dc_watts: int) -> float:
     return 100.0 * dc_watts / PSU_SPECS[psu].rated_watts
 
 
-def efficiency(psu: str, dc_watts: int) -> tuple[float, bool]:
+#: The loads of Dell's three targets, as shares of the rating.
+TARGET_LOADS = (20.0, 50.0, 100.0)
+
+#: What the engine does below 20% load. "hold" keeps the 20% target, which is
+#: what the trace and every table of ``/api/office`` use. "fitted" follows a
+#: fixed + proportional + I²R loss curve fitted to Dell's three targets
+#: (DCI-369, ``twinkit/psuloss.py``): the twin's fit, not a Dell figure.
+LOSS_MODELS = ("hold", "fitted")
+
+LOSS_FITS: dict[str, LossFit] = {
+    psu: fit_loss(spec.rated_watts, list(zip(TARGET_LOADS, spec.targets)))
+    for psu, spec in PSU_SPECS.items()
+}
+
+
+def efficiency(psu: str, dc_watts: int, loss_model: str = "hold") -> tuple[float, bool]:
     """Efficiency in percent at this DC load, and whether Dell publishes it.
 
     Straight lines between Dell's three targets. Below 20% load the table is
-    blank, so the 20% figure is held and the second value is False: real
+    blank, so the second value is False there. With ``loss_model="hold"``
+    (the default, and what the trace uses) the 20% figure is held: real
     supplies lose efficiency as load falls, so this flatters the supply and
-    the larger one most. A load above the rating is a build error.
+    the larger one most. With ``loss_model="fitted"`` the fitted loss curve
+    is used below 20% and the published lines from 20% up. A load above the
+    rating is a build error.
     """
+    if loss_model not in LOSS_MODELS:
+        raise ValueError(f"unknown loss model {loss_model!r}")
     spec = PSU_SPECS[psu]
     load = load_percent(psu, dc_watts)
     if load > 100.0:
         raise ValueError(f"{dc_watts} W is more than the {spec.name} supply is rated for")
     at20, at50, at100 = spec.targets
     if load < FIRST_PUBLISHED_LOAD:
+        if loss_model == "fitted" and dc_watts > 0:
+            return fitted_efficiency(dc_watts, LOSS_FITS[psu]), False
         return at20, False
     if load <= 50.0:
         return at20 + (at50 - at20) * (load - 20.0) / 30.0, True
     return at50 + (at100 - at50) * (load - 50.0) / 50.0, True
 
 
-def wall_watts_for(psu: str, dc_watts: int) -> int:
+def wall_watts_for(psu: str, dc_watts: int, loss_model: str = "hold") -> int:
     if dc_watts == 0:
         return 0
-    eff, _ = efficiency(psu, dc_watts)
+    eff, _ = efficiency(psu, dc_watts, loss_model)
     return round(dc_watts * 100.0 / eff)
 
 
@@ -462,11 +488,11 @@ def run(build: Build) -> list[dict]:
     return out
 
 
-def year_kwh(psu: str, *, servers: int = 1) -> int:
+def year_kwh(psu: str, *, servers: int = 1, loss_model: str = "hold") -> int:
     """A duty-weighted year: working hours at the office load, the rest
     idle. A second server standing by idles all year."""
-    work = wall_watts_for(psu, sum(LOAD_WORK))
-    idle = wall_watts_for(psu, sum(LOAD_IDLE))
+    work = wall_watts_for(psu, sum(LOAD_WORK), loss_model)
+    idle = wall_watts_for(psu, sum(LOAD_IDLE), loss_model)
     wh = WORK_HOURS_PER_YEAR * work + IDLE_HOURS_PER_YEAR * idle
     wh += (servers - 1) * HOURS_PER_YEAR * idle
     return round(wh / 1000)

@@ -27,9 +27,11 @@ from .models import (
     PowerOnResponse,
     ScenarioInfo,
     ServerAnatomy,
+    SupplyResponse,
     SweepResponse,
     UseCase,
 )
+from .supply import LAYOUTS, supply_response
 from .sweep import sweep
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -95,6 +97,24 @@ def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
 def get_sweep(level: int = Level) -> SweepResponse:
     """The liquid and air watts at every GPU load (``sweep.py``)."""
     return leveled(sweep(), level)
+
+
+@app.get("/api/supply", response_model=SupplyResponse)
+def get_supply(
+    level: int = Level,
+    supply_c: float = Query(40.0, ge=10.0, le=80.0, description="Coolant supply temperature, °C"),
+    foul: float = Query(1.0, ge=1.0, le=4.0, description="Multiplier on the plate's convection resistance"),
+    layout: str = Query("parallel", description="parallel, series or series-low-flow"),
+    cap: int = Query(0, ge=0, le=1, description="1 holds each GPU to 1,000 W"),
+) -> SupplyResponse:
+    """How warm the coolant can be before the GPUs give up clock
+    (``supply.py``). Estimates throughout; the power-on trace does not read it."""
+    if layout not in LAYOUTS:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown layout {layout!r}; one of {', '.join(LAYOUTS)}",
+        )
+    return leveled(supply_response(supply_c, foul, layout, bool(cap)), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

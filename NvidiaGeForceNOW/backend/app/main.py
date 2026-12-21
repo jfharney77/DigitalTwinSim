@@ -14,7 +14,8 @@ from .datacap import ALLOWANCE_HOURS, DEFAULT_CAP_GB, DEFAULT_OTHER_GB, datacap_
 from .engine import arithmetic
 from .jitter import PATHS, jitter_response
 from .leveling import leveled, leveled_all
-from .models import DataCapResponse, JitterResponse
+from .models import DataCapResponse, JitterResponse, RateControlResponse
+from .ratecontrol import ratecontrol_response
 from .models import CatalogCategory, Scenario, StackAnatomy, StreamResponse, UseCase
 from .scenarios import HEALTHY, SCENARIOS, TRACES
 from .tour import TOUR_RESPONSE
@@ -74,6 +75,15 @@ def get_jitter(
             detail=f"unknown path {path!r}; one of {', '.join(PATHS)}",
         )
     return leveled(jitter_response(path), level)
+
+
+@app.get("/api/ratecontrol", response_model=RateControlResponse)
+def get_ratecontrol(level: int = Level) -> RateControlResponse:
+    """A rate controller for the stream on a path that changes (DCI-308):
+    detect the drop from queue delay, back off below the measured capacity,
+    climb back in bounded steps. Lag, jitter and every setting are estimates
+    or choices; ``/api/stream`` is unchanged."""
+    return leveled(ratecontrol_response(), level)
 
 
 @app.get("/api/datacap", response_model=DataCapResponse)

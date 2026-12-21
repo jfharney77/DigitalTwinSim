@@ -1,0 +1,176 @@
+{
+ "lines": [
+  {
+   "id": "r6615",
+   "machine": "PowerEdge R6615",
+   "how": "12 modules, one per channel",
+   "twinDirectory": "",
+   "twinPort": 0,
+   "points": [
+    {
+     "dimms": 12,
+     "dimmGb": 16,
+     "capacityGb": 192,
+     "mts": 4800,
+     "ceilingGbs": 460.8,
+     "basis": "read"
+    },
+    {
+     "dimms": 12,
+     "dimmGb": 32,
+     "capacityGb": 384,
+     "mts": 4800,
+     "ceilingGbs": 460.8,
+     "basis": "read"
+    },
+    {
+     "dimms": 12,
+     "dimmGb": 64,
+     "capacityGb": 768,
+     "mts": 4800,
+     "ceilingGbs": 460.8,
+     "basis": "read"
+    },
+    {
+     "dimms": 12,
+     "dimmGb": 96,
+     "capacityGb": 1152,
+     "mts": 4800,
+     "ceilingGbs": 460.8,
+     "basis": "quoted"
+    },
+    {
+     "dimms": 12,
+     "dimmGb": 128,
+     "capacityGb": 1536,
+     "mts": 4800,
+     "ceilingGbs": 460.8,
+     "basis": "quoted"
+    },
+    {
+     "dimms": 12,
+     "dimmGb": 256,
+     "capacityGb": 3072,
+     "mts": 4800,
+     "ceilingGbs": 460.8,
+     "basis": "derived"
+    }
+   ]
+  },
+  {
+   "id": "r6715-one",
+   "machine": "PowerEdge R6715",
+   "how": "12 modules, one per channel",
+   "twinDirectory": "DellPowerEdgeR6715",
+   "twinPort": 5287,
+   "points": [
+    {
+     "dimms": 12,
+     "dimmGb": 16,
+     "capacityGb": 192,
+     "mts": 5200,
+     "ceilingGbs": 499.2,
+     "basis": "twin"
+    },
+    {
+     "dimms": 12,
+     "dimmGb": 32,
+     "capacityGb": 384,
+     "mts": 5200,
+     "ceilingGbs": 499.2,
+     "basis": "twin"
+    },
+    {
+     "dimms": 12,
+     "dimmGb": 64,
+     "capacityGb": 768,
+     "mts": 5200,
+     "ceilingGbs": 499.2,
+     "basis": "twin"
+    },
+    {
+     "dimms": 12,
+     "dimmGb": 96,
+     "capacityGb": 1152,
+     "mts": 5200,
+     "ceilingGbs": 499.2,
+     "basis": "twin"
+    },
+    {
+     "dimms": 12,
+     "dimmGb": 128,
+     "capacityGb": 1536,
+     "mts": 5200,
+     "ceilingGbs": 499.2,
+     "basis": "twin"
+    },
+    {
+     "dimms": 12,
+     "dimmGb": 256,
+     "capacityGb": 3072,
+     "mts": 5200,
+     "ceilingGbs": 499.2,
+     "basis": "twin"
+    }
+   ]
+  },
+  {
+   "id": "r6715-two",
+   "machine": "PowerEdge R6715",
+   "how": "24 modules, two per channel",
+   "twinDirectory": "DellPowerEdgeR6715",
+   "twinPort": 5287,
+   "points": [
+    {
+     "dimms": 24,
+     "dimmGb": 16,
+     "capacityGb": 384,
+     "mts": 4400,
+     "ceilingGbs": 422.4,
+     "basis": "twin"
+    },
+    {
+     "dimms": 24,
+     "dimmGb": 32,
+     "capacityGb": 768,
+     "mts": 4000,
+     "ceilingGbs": 384.0,
+     "basis": "twin"
+    },
+    {
+     "dimms": 24,
+     "dimmGb": 64,
+     "capacityGb": 1536,
+     "mts": 4000,
+     "ceilingGbs": 384.0,
+     "basis": "twin"
+    },
+    {
+     "dimms": 24,
+     "dimmGb": 96,
+     "capacityGb": 2304,
+     "mts": 4000,
+     "ceilingGbs": 384.0,
+     "basis": "twin"
+    },
+    {
+     "dimms": 24,
+     "dimmGb": 128,
+     "capacityGb": 3072,
+     "mts": 4000,
+     "ceilingGbs": 384.0,
+     "basis": "twin"
+    },
+    {
+     "dimms": 24,
+     "dimmGb": 256,
+     "capacityGb": 6144,
+     "mts": 4000,
+     "ceilingGbs": 384.0,
+     "basis": "twin"
+    }
+   ]
+  }
+ ],
+ "note": "The R6715 figures are read from that twin, which took them from Dell's R6715 manual. All of them are ceilings, channels x MT/s x 8 bytes, not measurements."
+}

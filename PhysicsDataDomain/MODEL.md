@@ -278,3 +278,22 @@ disagreements are in the appliance's `source` in `constants.py` and in
 Table 3's usable figures are used as printed. They are not derived from raw
 TB: the 256 TBu at four shelves is below what the lower tiers' ratio would
 predict.
+
+## The cleaning schedule (DCI-294): what is still left out
+
+`engine.simulate_cleaning` puts the cleaner on a schedule and adds Retention
+Lock (README, "The cleaner's schedule and Retention Lock"). Two things about
+cleaning are still not modelled, with or without a policy:
+
+- **The 50% throttle.** A clean reclaims everything reclaimable on the day it
+  runs. A real clean takes hours at the default throttle and may need
+  repeating, so the real peak before a clean is a little higher than
+  `S + d(c - 1)`.
+- **Cleaning defragmentation.** The cleaner's copy-forward still does not
+  re-pack the log, so the lookup and restore figures are unchanged by the
+  schedule, and a daily clean carries no fragmentation cost.
+
+Chunks waiting for a clean, held by a lock or orphaned stay in the
+fingerprint index (`unique_chunks_m`, `index_gb`), and backups the lock kept
+count in `generations_retained` and `logical_tb`: they are still files on
+the appliance. Deleted backups waiting for the clean do not.

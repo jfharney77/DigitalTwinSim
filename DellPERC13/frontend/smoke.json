@@ -203,9 +203,20 @@
     {
       "hash": "#usecases",
       "name": "usecases",
+      "visible": [
+        ".pack-life[data-policies='4']",
+        ".pack-chart .pack-series[data-policy='just-enough']",
+        ".pack-chart .pack-series[data-policy='fixed-2.7']"
+      ],
       "text": [
         "Build sheet",
-        "What you get"
+        "What you get",
+        "When the pack stops covering the save",
+        "Estimated years of write-back, reference pack, learn cycle every 24 hours",
+        "15.35",
+        "6.81",
+        "what-if",
+        "no capacity, cell count, charge voltage or save time"
       ]
     },
     {

@@ -61,6 +61,38 @@ Liquid before silicon, tested twice:
   Re-forming a smaller partition from the survivors is a real fabric-manager
   capability and is not modelled.
 
+**What the hold costs (DCI-374).** `backend/app/hold.py` (pure) and
+`GET /api/hold` (`restart_min=`, `job_gpus=`, `whole_domain=`, `wait_min=`)
+price the first fault's policy; the panel under the map in this scenario
+draws it. With *G* = 72 GPUs, *T* the repair wait, *g* the GPUs the
+survivors' job uses and *R* the time to move the job back to 72:
+
+- hold loses *G · T*;
+- running the survivors loses *(G − g) · T + G · R*;
+- running wins when *R < (g / G) · T*.
+
+*T* is read from the traces: the faulted bring-up is ready 5,530 s (92.2 min)
+after the nominal one. *g* = 64 (a power of two that fits in the 68 survivors)
+and *R* = 15 min are assumptions, shown as such and adjustable.
+
+| Move back *R* | Hold | Survivors | Saving |
+|---|---|---|---|
+| 5 min | 110.6 GPU-h | 18.3 GPU-h | 92.3 GPU-h |
+| 15 min | 110.6 GPU-h | 30.3 GPU-h | 80.3 GPU-h |
+| 45 min | 110.6 GPU-h | 66.3 GPU-h | 44.3 GPU-h |
+| 81.9 min | 110.6 GPU-h | 110.6 GPU-h | 0 (break-even, 64/72 of the wait) |
+
+A job that needs the whole 72-GPU domain cannot run on 68, so for it the
+survivors' option does not exist and the hold is forced; the panel has a
+switch for that. A 15-minute move back pays only for waits over 16.9 minutes.
+The same sum applies to the leak under load with the service wait in place of
+*T*; the twin states no service wait, so it gives no figure. Everything here
+is an estimate in idle GPU-hours: a second fault during the move, and what a
+job loses by running smaller, are not counted. That a partition of chosen GPUs
+can be formed is from NVIDIA's NMX-Controller gRPC API (CreatePartition takes
+GPU UIDs or locations); it gives no time for it, and the twin does not
+simulate it. No trace changed.
+
 Invariants (`backend/tests/test_scenarios.py`): no GPU draws power without
 verified flow on its branch (`gpusPowered <= 4 × branchesVerified`, both
 scenarios); `gpusInDomain` is only ever 0 or 72; power drops before temperature

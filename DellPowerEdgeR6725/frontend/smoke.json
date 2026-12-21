@@ -10,12 +10,19 @@
         ".tw-traceviz",
         ".tw-ch-line",
         ".verdict-grid",
-        ".tw-controls-bar"
+        ".tw-controls-bar",
+        ".inlet-ruler",
+        ".coolant-needed",
+        ".cpu-bar",
+        ".nearest-list"
       ],
       "text": [
         "Two EPYC 9755 processors picked",
         "Require DLC",
-        "The order"
+        "The order",
+        "Nearest air orders",
+        "EPYC 9845 (160 cores, 390 W) in 10 x 2.5-inch SAS/SATA at A2",
+        "260 W over the 240 W line"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -69,6 +76,29 @@
         "click": "button:text-is('Step')",
         "watch": ".phase",
         "times": 2
+      }
+    },
+    {
+      "hash": "#order=9845/10x25/A2",
+      "name": "order-capped",
+      "svg": true,
+      "visible": [
+        ".verdict-air-restricted",
+        ".inlet-gap",
+        ".inlet-ceiling",
+        ".fan-tier-1",
+        ".nearest-list"
+      ],
+      "text": [
+        "HPR Silver fan · max 30 °C",
+        "the room must stay at 30 °C or below",
+        "V · HPR Silver fan",
+        "On air for the full 35 °C of A2"
+      ],
+      "play": {
+        "click": "button.nearest-move >> nth=0",
+        "watch": ".verdict",
+        "times": 1
       }
     },
     {

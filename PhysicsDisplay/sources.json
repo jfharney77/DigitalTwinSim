@@ -24,6 +24,20 @@
   ]
  },
  {
+  "url": "https://en.wikipedia.org/wiki/Viewing_angle",
+  "label": "Wikipedia: Viewing angle",
+  "publisher": "en.wikipedia.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Some LCD makers report the viewing angle as the angle where the contrast ratio still exceeds 5:1 or 10:1, so a 178 degree figure says little about contrast at 20 or 30 degrees",
+   "It gives no contrast-against-angle measurement; va_phi_half_deg and ips_phi_half_deg stay estimates"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
   "url": "https://i.dell.com/sites/csdocuments/CorpComm_Docs/en/carbon-footprint-latitude-7490.pdf",
   "label": null,
   "publisher": "i.dell.com",
@@ -131,6 +145,44 @@
    "backend/app/anatomy.py",
    "backend/app/constants.py",
    "backend/app/link.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-s-34-usb-c-monitor-s3425dw/s3425dw_monitor/-",
+  "label": "Dell S 34 USB-C Monitor - S3425DW (US product page, Tech Specs; package contents name it '34 Plus USB-C Monitor - S3425DW')",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Panel Technology Vertical Alignment (VA); Curved Screen Yes, Curvature 1800R; Diagonal Size 34\"; Maximum Resolution 3440 x 1440; Standard Refresh Rate 120 Hz; Pixel Pitch 0.23175 mm x 0.23175 mm; Native Contrast Ratio 3,000:1; Brightness 300 Nit (read live)",
+   "Horizontal and Vertical Viewing Angle 178 degrees; Backlight Technology LED Edgelight System; HDR10 under Features; no ambient light sensor, reflectance or contrast-against-angle figure on the page (read live)",
+   "Operating Power Consumption 31 W; Standby 300 mW; Off-Mode 300 mW; Maximum Power Consumption 175 W; Energy Efficiency Class F (SDR), G (HDR); 'ON Mode Energy Consumption per 1000Hour' printed as 31 kW (SDR) and 40 kW (HDR), read by the twin as kWh (read live)",
+   "1 USB-C 5Gbps upstream port (DisplayPort 1.4 Alternate Mode, Power Delivery up to 65 W); 1 USB-C 5Gbps downstream port (Power Delivery up to 15 W); 1 USB 5Gbps Type-A downstream port; 1 USB 5Gbps Type-A downstream port with Battery Charging 1.2; Speaker Output Power 2 x 5 W (read live)",
+   "Weight with stand and cables 20.68 lb (9.38 kg); without stand and cables 15.23 lb (6.91 kg); VESA Mount Standard 100 x 100 (the twinkit.mount record)",
+   "va_electronics_w, va_backlight_max_w, va_hdr_boost, va_usba_bc_w, va_usba_w, va_phi_half_deg and ips_phi_half_deg are estimates, not from this page",
+   "Also on the page and not used: Dell Price $379.99 (list $419.99); 95% DCI-P3, 99% sRGB; 1 ms GTG (Extreme), 3 ms (Fast), 5 ms; Vertical Frequency 48 Hz to 120 Hz; AMD FreeSync Premium. Dell's support pages for the User's Guide answered HTTP 403 on 2026-12-19 and were not read"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-27-monitor-u2724d/u2724d_monitor/-",
+  "label": "Dell UltraSharp 27 Monitor - U2724D (US product page, Tech Specs)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-17",
+  "supports": [
+   "Maximum Resolution 2560 x 1440; Standard Refresh Rate 120 Hz; Panel Technology In-plane Switching (IPS) Black Technology; Native Contrast Ratio 2,000:1; Brightness 350 Nit (read live)",
+   "Operating Power Consumption 23.90 W; Standby 500 mW; Off-Mode 300 mW; Maximum 85 W; Energy Consumption per Year 54.4 kWh; ENERGY STAR 8.0. No test luminance or duty cycle is stated for any of them (read live)",
+   "Backlight Technology: LED Edgelight System; High Dynamic Range (HDR) Ready: No; Ambient Light Sensor listed under Features; Surface Treatment Anti-glare, Glass Hardness 3H (read live)",
+   "1 x USB-Type C upstream port (data only); 1 x USB Type-C downstream port with power charging (15W) (read live)",
+   "Not on the page: reflectance, haze, a brightness-to-luminance curve. Dell's support pages for the User's Guide answered HTTP 403 on 2026-12-17 and were not read",
+   "qhd_electronics_w, qhd_backlight_max_w, screen_reflectance (and its band) and ordinary_ips_contrast are estimates, not from this page",
+   "Also on the page and not used: Dell Price $439.99; 100% sRGB, 100% BT.709, 98% DCI-P3; 5 ms GtG (Fast), 8 ms GtG; pixel pitch 0.2331 mm"
+  ],
+  "citedIn": [
+   "backend/app/constants.py"
   ]
  },
  {

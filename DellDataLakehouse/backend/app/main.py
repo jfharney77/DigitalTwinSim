@@ -14,6 +14,8 @@ from .compaction import DEFAULT_LOAD, CompactionResponse, TableLoad, answer
 from .engine import LEDGER, SQL, simulate
 from .exchange import MEMORY_LIMIT_GB, ExchangeResponse, Plan
 from .exchange import answer as exchange_answer
+from .joins import BROADCAST_CAP_MB, DEFAULT_STATS, JoinsResponse
+from .joins import answer as joins_answer
 from .leveling import L, leveled, leveled_all
 from .models import CatalogCategory, LakehouseAnatomy, QueryResponse, UseCase
 from .tour import TOUR_RESPONSE
@@ -124,3 +126,27 @@ def get_exchange(
     """TI-069, opt-in: what the two joins move between workers."""
     asked = {k: v for k, v in (("customers", customers), ("returns", returns)) if v}
     return leveled(exchange_answer(asked, limit_gb), level)
+
+
+@app.get("/api/joins", response_model=JoinsResponse)
+def get_joins(
+    level: int = Level,
+    returns_stats: bool = Query(DEFAULT_STATS["returns"]),
+    broadcast_cap_mb: int = Query(BROADCAST_CAP_MB, ge=1, le=100_000),
+    per_node_memory_gb: float = Query(MEMORY_LIMIT_GB, ge=0.05, le=512),
+) -> JoinsResponse:
+    """DCI-398, opt-in: which join order and distribution the planner picks."""
+    return leveled(joins_answer(returns_stats, broadcast_cap_mb, per_node_memory_gb), level)
+
+
+# DCI-304, opt-in: the same query after the CSV table is rewritten once.
+from .rewrite import REWRITE_RESPONSE, RewriteResponse  # noqa: E402
+
+
+@app.get("/api/rewrite", response_model=RewriteResponse)
+def get_rewrite(level: int = Level) -> RewriteResponse:
+    """The counterfactual trace, its ledger and map, and the rewrite's payback.
+
+    No parameters: the page switches between this answer and ``/api/query``,
+    so a hosted copy with no backend shows both."""
+    return leveled(REWRITE_RESPONSE, level)

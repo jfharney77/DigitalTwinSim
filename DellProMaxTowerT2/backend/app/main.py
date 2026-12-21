@@ -17,7 +17,15 @@ from .catalog import CATALOG
 from .energy import DEFAULT_CPU, DEFAULT_GPU, energy_response
 from .engine import efficiency_curve, fit_matrix, simulate
 from .leveling import leveled, leveled_all
-from .models import BudgetResponse, CatalogCategory, EnergyResponse, TowerAnatomy, UseCase
+from .models import (
+    BudgetResponse,
+    CatalogCategory,
+    EnergyResponse,
+    SpikesResponse,
+    TowerAnatomy,
+    UseCase,
+)
+from .spikes import SPIKES_RESPONSE
 from .tour import TOUR_RESPONSE
 from .turbo import turbo_response
 from .viz import VIZ
@@ -73,6 +81,13 @@ def get_turbo(mode: Literal["fixed", "budget"] = "fixed", level: int = Level) ->
     """The processor's first two minutes (DCI-173). Additive: ``fixed`` is the
     flat 250 W the power trace uses."""
     return leveled(turbo_response(mode), level)
+
+
+@app.get("/api/spikes", response_model=SpikesResponse)
+def get_spikes(level: int = Level) -> SpikesResponse:
+    """How high and how long a card may spike before a modelled over-power
+    protection trips (DCI-273). Additive: the power trace does not use it."""
+    return leveled(SPIKES_RESPONSE, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchFault } from "../api";
 import { useLevel } from "../level";
 import type { FaultResponse, FaultSample } from "../types";
+import { BreakerRace } from "./BreakerRace";
 
 // A short on one rack's 800 V branch (TI-044). Every number here is a field of
 // GET /api/fault (backend app/fault.py and app/fault_presets.py); the page
@@ -447,6 +448,8 @@ export function FaultPage() {
           <li key={l}>{l}</li>
         ))}
       </ul>
+
+      <BreakerRace />
     </div>
   );
 }

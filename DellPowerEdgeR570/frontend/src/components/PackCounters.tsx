@@ -1,4 +1,5 @@
-import type { PackPhase, PackState } from "../types";
+import type { BoundRow, PackPhase, PackState } from "../types";
+import { fewestText } from "../volumeBound";
 
 const PHASE_LABEL: Record<PackPhase, string> = {
   fleet: "fleet listed, no servers",
@@ -14,10 +15,15 @@ export function PackCounters({
   state,
   stepIndex,
   stepCount,
+  bound,
+  boundNote,
 }: {
   state: PackState | null;
   stepIndex: number;
   stepCount: number;
+  // This scenario's row of GET /api/bounds, once loaded.
+  bound: BoundRow | null;
+  boundNote: string;
 }) {
   const rows: [string, string][] = state
     ? [
@@ -50,6 +56,17 @@ export function PackCounters({
           <span>{value}</span>
         </div>
       ))}
+      {bound && (
+        <>
+          <div className="stat pack-proof-stat">
+            <span>fewest servers possible, without a spare</span>
+            <span>{fewestText(bound)}</span>
+          </div>
+          <div className="mini pack-proof" style={{ marginTop: 8 }}>
+            {bound.sentence} {boundNote}
+          </div>
+        </>
+      )}
       <div className="mini" style={{ marginTop: 8 }}>
         Stranded means bought and unusable: free capacity on a server that
         no workload still waiting could fit on. Cores in use, stranded and

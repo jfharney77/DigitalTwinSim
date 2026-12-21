@@ -102,6 +102,24 @@
       ]
     },
     {
+      "hash": "#phase=warm",
+      "name": "after-six",
+      "svg": true,
+      "visible": [
+        ".after-six-plot",
+        ".after-six-headline",
+        ".after-six-band-table"
+      ],
+      "text": [
+        "After six: whose heat warms the room",
+        "24.6 °C by 20:00, not 28 °C",
+        "about 366 W from the building",
+        "6.8 h (00:46)",
+        "the twin's line between Dell's two points",
+        "366 W of 531 W"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

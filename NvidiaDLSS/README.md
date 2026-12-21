@@ -182,6 +182,68 @@ Key invariants (enforced in `backend/tests/`):
 Tour: 8 beats, 250 s, signature step **`one-pixel-in-sixteen`**, pinned to the
 `generate` step (the step whose label and ledger make the same claim).
 
+## 236 for 240 is the edge of the cliff
+
+The `pace` step spaces 236 frames over 240 slots and treats every rendered
+frame as taking the same 16.87 ms. `GET /api/pacing` and the **Frame pacing**
+page (`#pacing`) ask what happens when the render interval wobbles
+(DCI-353). The pacer plans each batch of four from an average of earlier
+intervals, before it knows when the next rendered frame will arrive, and the
+error turns into a queue, uneven spacing or dropped frames. Nothing in the
+trace or in a scenario changes: this is a separate route.
+
+**Every figure is an estimate from the twin's own model.** NVIDIA publishes
+the 1.05 ms and 3.32 ms model times inside the 16.87 ms, the order of a batch
+(three generated frames, then the rendered one), and that frames should be
+presented with roughly equal spacing. It publishes no render-time spread, no
+predictor and no latency. The 10% wobble, the predictor and its weight of
+0.25, the 5% plan margin and the 225 a second cap are assumptions.
+
+Seed 351, 20,000 rendered frames, 10% wobble. Variable refresh, fixed 240 Hz
+in brackets. Latency is the mean time from a frame's content instant to its
+display; judder is the RMS of that time about its mean.
+
+| Operating point | Pacer | Latency ms | Judder ms | Dropped |
+|---|---|---|---|---|
+| 4X as in the trace (237 a second) | show every frame | 28.82 (30.87) | 8.34 (8.52) | 0 |
+| same | plan 5% short | 19.61 (21.62) | 7.88 (7.90) | 0 |
+| same | drop frames that are late | 13.76 (14.74) | 1.00 (1.45) | 1.78% |
+| 4X capped at 225 a second | plan 5% short | 14.25 (16.32) | 1.55 (1.95) | 0 |
+| 4X, a limiter that waits | plan 5% short | 13.23 (15.31) | 0.42 (1.27) | 0 |
+| 3X at the same rendered rate | plan 5% short | 11.85 (13.93) | 1.26 (1.74) | 0 |
+| 4X, no wobble | show every frame | 12.65 (14.74) | 0 (1.20) | 0 |
+
+- With no wobble the latency is the trace's hold-back: three output
+  intervals, 12.65 ms at 59.28 rendered frames a second (the trace prints
+  12.712 ms because it counts 59 whole frames).
+- At 236 of 240 the panel is a queue at 98.8% utilisation. A late frame
+  starts a backlog that drains at the panel's 4.167 ms minimum interval.
+  Planning short does not help much, because the plan already asks for less
+  than the panel allows.
+- Headroom fixes it: a cap 6% under the panel, or 3X, brings judder from
+  about 8 ms to about 1.5 ms and drops nothing.
+- **The show-every-frame row grows with run length.** Its planned service
+  time equals the arrival mean, so it has no steady state. The growth is
+  slow, like the square root of the logarithm of the run: 26.61 ms at 2,000
+  frames, 28.82 at 20,000, 29.26 at 100,000. The plan-5%-short row settles.
+- The frames the drop-late pacer loses are rendered frames (99% of them): a
+  batch ends on its rendered frame.
+- Correlated render times make every queueing row worse. The table uses
+  independent draws; with a 0.8 correlation between neighbours the
+  plan-5%-short row is 64.51 ms and 50.82 ms.
+
+Four closed forms are tested against the simulation, not just stated
+(`backend/tests/test_pacing.py`): the predictor's miss (1.803 ms against
+1.798), judder with no carry-over (0.844 against 0.842), Kingman's backlog
+with the panel as the server (6.83 ms against 7.03), and the fixed-refresh
+floor (2.083 ms and 1.203 ms, both exact to three places).
+[`spec_pacing.md`](spec_pacing.md) has the model, the derivations, what
+would falsify it and a table of where the built figures differ from the
+catalog spec, whose own table reproduces only with the first frame of each
+batch delayed one interval. `tools/dlss_pacing_tables.py` is a second
+implementation that imports nothing from the twin; the two agree on every
+row.
+
 ## When it goes wrong: `input-starved`
 
 `GET /api/pixels?scenario=input-starved` serves a second trace
@@ -343,6 +405,10 @@ invented. What changed:
   Dynamic Multi Frame Generation would choose 6X in the heavier scene, and the
   rule the failure scenario gives it; what a panel does with 236 frames in
   240 slots.
+- **Estimates, labelled on the page (DCI-353)**: everything `/api/pacing`
+  serves except the three per-frame times. The render-time wobble, the
+  predictor, the plan margin, the cap and the pan speed are assumptions, and
+  the latencies and judder are what the twin's model makes of them.
 - **Not published by NVIDIA in anything read, and not invented**: any latency
   figure per multiplier; frame generation run times at 5X or 6X; Dynamic
   mode's lowest multiplier and its switching rule; the derivation of 15 of 16

@@ -738,3 +738,98 @@ select:hover {
   font-size: 12px;
   line-height: 1.5;
 }
+
+/* Spikes and the trip curve (DCI-273) */
+.spike-panel {
+  margin-top: 20px;
+}
+.spike-panel h3 {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 6px;
+  color: var(--dell-text);
+}
+.spike-intro,
+.spike-finding {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-text);
+  margin: 0 0 10px;
+}
+.spike-panel .mini {
+  margin: 8px 0;
+}
+.spike-scroll {
+  overflow-x: auto;
+}
+.spike-table {
+  margin: 8px 0;
+}
+.spike-table caption {
+  text-align: left;
+  caption-side: top;
+  padding-bottom: 4px;
+}
+.spike-table th,
+.spike-table td {
+  vertical-align: middle;
+}
+.spike-table tbody th {
+  font-weight: 400;
+  color: var(--dell-text);
+}
+.spike-table .spike-shown th,
+.spike-table .spike-shown td {
+  font-weight: 500;
+}
+.spike-table button {
+  padding: 2px 10px;
+}
+.spike-figure {
+  margin: 12px 0 8px;
+}
+.trip-chart {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+}
+.trip-grid {
+  stroke: var(--dell-muted);
+  stroke-width: 0.5;
+  stroke-opacity: 0.35;
+}
+.trip-line {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.trip-protection {
+  stroke: var(--dell-blue);
+  stroke-width: 2.2;
+}
+.trip-envelope {
+  stroke: var(--dell-text);
+  stroke-dasharray: 6 4;
+}
+.trip-card {
+  stroke: var(--dell-error);
+  stroke-dasharray: 1.5 3.5;
+  stroke-linecap: round;
+}
+.trip-cross {
+  fill: none;
+  stroke: var(--dell-error);
+  stroke-width: 1.6;
+}
+.trip-key span {
+  width: 22px;
+  height: 0;
+  vertical-align: middle;
+  border-top: 2px solid var(--dell-blue);
+}
+.trip-key .trip-key-envelope {
+  border-top: 2px dashed var(--dell-text);
+}
+.trip-key .trip-key-card {
+  border-top: 2px dotted var(--dell-error);
+}

@@ -106,7 +106,7 @@ E3200 = FabricMap(
         {"label": "Dell N3200-ON/E3200-ON Installation Guide — PoE budget specifications (E3248P-ON: 1440 W on two PSUs, 713–813 W on one)",
          "url": "https://www.dell.com/support/manuals/en-us/networking-n3200-series/n3200-on_e3200-on_install_pub/poe-budget-specifications?guid=guid-20cfc11e-210e-4984-85ad-82e8110525d1&lang=en-us"},
         {"label": "DellPowerSwitchE3200 twin — the same switch's boot story",
-         "url": "http://localhost:5178/"},
+         "url": "http://localhost:5332/"},
     ],
 )
 

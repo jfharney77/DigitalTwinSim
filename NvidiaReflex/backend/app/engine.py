@@ -247,6 +247,8 @@ def ledger(
     driver: float = DRIVER_MS,
     gpu: float = GPU_MS,
     consumer: float | None = None,
+    scanout_ms: float = SCANOUT_MS,
+    peripheral_ms: float = PERIPHERAL_MS,
 ) -> dict:
     """The click's stages for one mode: each stage's duration under its own
     name, and each stage's start and end on one clock (ms since the click)
@@ -259,11 +261,16 @@ def ledger(
 
     ``consumer`` is how long whatever takes frames is busy with each one, when
     that is longer than the GPU's own ``gpu`` ms: a display's refresh period or
-    a frame cap's (``ceiling.py``). The render stage still lasts ``gpu``."""
+    a frame cap's (``ceiling.py``). The render stage still lasts ``gpu``.
+
+    ``scanout_ms`` and ``peripheral_ms`` replace the two constants for a
+    what-if (``ledger_study.py``): a monitor's own time to mid-screen
+    (DCI-339) and a mouse's own report wait (DCI-347). Left alone, the row is
+    the trace's."""
     taken_every = gpu if consumer is None else max(gpu, consumer)
     t = frame_timing(mode, cpu_span(sim, submit, driver), taken_every)
     row: dict = {
-        "peripheral": PERIPHERAL_MS,
+        "peripheral": peripheral_ms,
         # An average click lands half-way between two input samples, and the
         # game samples once per frame in every mode.
         "sample": t.period / 2,
@@ -272,7 +279,7 @@ def ledger(
         "driver": driver,
         "queue": t.back_pressure + t.queue,
         "render": gpu,
-        "scanout": SCANOUT_MS,
+        "scanout": scanout_ms,
         "photons": DISPLAY_MS,
         # Not stages: carried for the counters.
         "_back_pressure": t.back_pressure,
@@ -296,7 +303,7 @@ def ledger(
     # stage is a point at the moment the GPU takes the frame.
     spans["queue"] = (min(ready, g0), g0)
     spans["render"] = (g0, g0 + gpu)
-    spans["scanout"] = (spans["render"][1], spans["render"][1] + SCANOUT_MS)
+    spans["scanout"] = (spans["render"][1], spans["render"][1] + scanout_ms)
     spans["photons"] = (spans["scanout"][1], spans["scanout"][1] + DISPLAY_MS)
     row["_spans"] = spans
     return row
@@ -332,12 +339,14 @@ def overlap_with_previous(row: dict, stage: str) -> float:
     return max(0.0, spans[prev][1] - spans[stage][0])
 
 
-def aim_age_with_frame_warp() -> float:
+def aim_age_with_frame_warp(
+    scanout_ms: float = SCANOUT_MS, peripheral_ms: float = PERIPHERAL_MS
+) -> float:
     """The modelled age of a camera movement if a late warp re-reads the
     mouse just before scanout: the mouse, the warp pass, scanout and the
     monitor. The twin's arithmetic on a stand-in warp cost, not a
     measurement and not NVIDIA's figure."""
-    return PERIPHERAL_MS + WARP_MS + SCANOUT_MS + DISPLAY_MS
+    return peripheral_ms + WARP_MS + scanout_ms + DISPLAY_MS
 
 
 _MODE_ROWS = [

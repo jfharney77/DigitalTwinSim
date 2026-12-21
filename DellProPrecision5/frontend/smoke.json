@@ -9,7 +9,8 @@
         ".poweron-desc",
         ".tw-traceviz",
         ".tw-ch-line",
-        ".fit-table"
+        ".fit-table",
+        ".memspeed-pass"
       ],
       "text": [
         "Telemetry",
@@ -17,7 +18,11 @@
         "mainboards replaced",
         "Capacity buys fit, not speed",
         "136.5 GB/s",
-        "3.4 tokens/s ceiling"
+        "3.4 tokens/s ceiling",
+        "What the module's speed costs, and what paging costs",
+        "module is 11.1% slower",
+        "module is 14.3% faster",
+        "about 82 to 137 times longer"
       ],
       "play": {
         "click": "button:text-is('Step')",

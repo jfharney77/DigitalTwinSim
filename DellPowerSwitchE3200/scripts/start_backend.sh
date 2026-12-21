@@ -41,4 +41,4 @@ fi
 export PYTHONPATH="$(cd "$ROOT/.." && pwd)${PYTHONPATH:+:$PYTHONPATH}"
 
 # app/main.py exposes `app`
-exec uvicorn app.main:app --reload --host 0.0.0.0 --port 8005
+exec uvicorn app.main:app --reload --host 0.0.0.0 --port 8159

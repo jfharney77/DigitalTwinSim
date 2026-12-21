@@ -306,3 +306,85 @@ export interface OverdriveModel {
   limits: string;
   sources: { label: string; url: string }[];
 }
+
+// GET /api/lcresponse (DCI-313): a VA cell from its director equation.
+export interface LcTransition {
+  start: number;
+  end: number;
+  ms: number;
+}
+
+export interface LcOverdriven {
+  start: number;
+  end: number;
+  volts: number;
+  lands: boolean;
+  residualPercent: number;
+  ms: number | null;
+}
+
+export interface LcHeld {
+  start: number;
+  end: number;
+  target: number;
+  reached: number;
+  voltsShort: number;
+  voltsLong: number;
+}
+
+export interface LcVrr {
+  start: number;
+  end: number;
+  target: number;
+  shortTableMiss: number;
+  oneTableVolts: number;
+  oneTableMiss: number;
+  twoTableMiss: number;
+  lineMiss: number;
+  threePointMiss: number;
+}
+
+export interface LcCeiling {
+  start: number;
+  end: number;
+  lands: boolean;
+  volts: number;
+  residualPercent: number;
+}
+
+export interface LcRefinement {
+  key: string;
+  label: string;
+  thresholdVolts: number;
+  darkGreyVolts: number;
+  whiteVolts: number;
+  darkRiseMs: number;
+  fullRiseMs: number;
+  fullFallMs: number;
+  heldReached: number;
+}
+
+export interface LcResponseModel {
+  title: string;
+  note: string;
+  limits: string;
+  shortHz: number;
+  longHz: number;
+  ceilingHz: number;
+  thresholdVolts: number;
+  elasticTimeMs: number;
+  darkGreyTimeConstantMs: number;
+  levels: number[];
+  levelVolts: number[];
+  levelPercentOfWhite: number[];
+  constants: { name: string; value: string }[];
+  plain: LcTransition[];
+  overdriven: LcOverdriven[];
+  held: LcHeld[];
+  vrr: LcVrr[];
+  ceiling: LcCeiling[];
+  refinements: LcRefinement[];
+  curveShort: number[][];
+  curveLong: number[][];
+  sources: { label: string; url: string }[];
+}

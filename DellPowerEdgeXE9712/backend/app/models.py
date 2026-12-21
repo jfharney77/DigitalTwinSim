@@ -192,6 +192,47 @@ class FeedsResponse(CamelModel):
     sources: list[SourceLink]
 
 
+HoldVerdict = Literal["hold", "run-survivors", "even"]
+
+
+class HoldRow(CamelModel):
+    """Running the survivors, for one job size and one move-back time
+    (DCI-374). GPU-hours of idle silicon; estimates."""
+
+    job_gpus: int
+    restart_minutes: float
+    # The GPUs the job cannot use, for the whole wait.
+    waiting_gpu_hours: float
+    # The whole rack, while the job moves back to 72.
+    moving_gpu_hours: float
+    survivors_gpu_hours: float
+    # Hold minus survivors: positive when running the survivors wins.
+    saving_gpu_hours: float
+    verdict: HoldVerdict
+
+
+class HoldResponse(CamelModel):
+    gpus: int
+    survivor_gpus: int
+    job_gpus: int
+    whole_domain: bool
+    wait_seconds: float
+    wait_minutes: float
+    restart_minutes: float
+    hold_gpu_hours: float
+    # Null for a job that needs the whole domain: there is no such option.
+    result: HoldRow | None = None
+    verdict: HoldVerdict
+    breakeven_restart_minutes: float | None = None
+    breakeven_wait_minutes: float | None = None
+    grid: list[HoldRow]
+    basis: str = "estimate"
+    intro: str
+    whole_domain_reason: str
+    assumptions: list[str]
+    sources: list[SourceLink]
+
+
 class ScenarioInfo(CamelModel):
     """One selectable trace. ``sources`` carry the product documentation the
     failure behaviour is modelled on; ``hero`` names the number to watch."""

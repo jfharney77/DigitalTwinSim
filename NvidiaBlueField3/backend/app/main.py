@@ -11,10 +11,12 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY, TENANT_INTRO, TENANT_INTRO_TITLE
 from .catalog import CATALOG
+from .datapath import response as datapath_response
 from .engine import DPU_ARM_CORES, HOST_CORES, mode_rows
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    DataPathResponse,
     DpuAnatomy,
     Scenario,
     SlowPathResponse,
@@ -71,6 +73,15 @@ def get_slowpath(level: int = Level) -> SlowPathResponse:
     """How long a connection must be for the free Arm cores to keep the link
     full: every slider position, computed by ``app/slowpath.py``."""
     return leveled(slowpath_response(), level)
+
+
+@app.get("/api/datapath", response_model=DataPathResponse)
+def get_datapath(level: int = Level) -> DataPathResponse:
+    """What the card's pipeline is worth in host cores: the three data-path
+    tasks priced as host software at every load, packet mix and assumed
+    switching rate, computed by ``app/datapath.py``. A what-if beside the
+    mode table; the trace does not read it."""
+    return leveled(datapath_response(), level)
 
 
 @app.get("/api/scenarios", response_model=list[Scenario])

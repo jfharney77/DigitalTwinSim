@@ -7,6 +7,7 @@ import {
   WRONG_SCENARIO,
   fetchAnatomy,
   fetchDrive,
+  fetchHoldCost,
   fetchScenarios,
   fetchTour,
 } from "./api";
@@ -16,13 +17,14 @@ import { UseCasePage } from "./components/UseCasePage";
 import { VehicleView } from "./components/VehicleView";
 import { DriveControls } from "./components/DriveControls";
 import { DriveCounters } from "./components/DriveCounters";
+import { HoldCostTable } from "./components/HoldCostTable";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
 import type { ScenarioInfo } from "./types";
-import type { ArbitingRule, DriveState, Stat, VehicleAnatomy } from "./types";
+import type { ArbitingRule, DriveState, HoldCostResponse, Stat, VehicleAnatomy } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -213,6 +215,15 @@ export function App() {
       stale = true;
     };
   }, [level, liveScenario, rule, stop]);
+
+  // The hold-cost table sits beside the default trace's fault and handover
+  // steps. Without it the trace still plays.
+  const [holdCost, setHoldCost] = useState<HoldCostResponse | null>(null);
+  useEffect(() => {
+    fetchHoldCost()
+      .then(setHoldCost)
+      .catch(() => setHoldCost(null));
+  }, [level]);
 
   useEffect(() => {
     fetchScenarios()
@@ -497,6 +508,11 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {holdCost &&
+                scenario === DEFAULT_SCENARIO &&
+                (state?.phase === "fault" || state?.phase === "handover") && (
+                  <HoldCostTable cost={holdCost} />
+                )}
               {scenarioInfo && (
                 <div className="scenario-basis">
                   <p>

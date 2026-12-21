@@ -1,0 +1,176 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "build",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fit-table",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".tw-hero-counter",
+        "[data-flow-legend]",
+        ".flowpath-layer",
+        ".order-settings",
+        ".order-parts",
+        ".heat-curve svg"
+      ],
+      "text": [
+        "Telemetry",
+        "The order, added up",
+        "Every card on both supplies",
+        "Heat left in the supply, by DC load",
+        "180 W Bronze supply"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=supply",
+      "name": "phase-supply",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The supply picks the card",
+        "80 W for a card"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=full",
+      "name": "phase-full",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".heat-now"
+      ],
+      "text": [
+        "Full load: what stays in the supply",
+        "supply keeps 32.1 W as heat and the 360 W Platinum supply would keep 14.3 W"
+      ]
+    },
+    {
+      "hash": "#card=rtx-5060",
+      "name": "refused",
+      "svg": true,
+      "visible": [
+        ".order-refused",
+        ".fit-table"
+      ],
+      "text": [
+        "Order refused",
+        "65 W short",
+        "The order, added up"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#card=rtx-5060&supply=360",
+      "name": "large-supply",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".heat-curve svg"
+      ],
+      "text": [
+        "360 W Platinum supply",
+        "headroom under 360 W"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 5
+      }
+    },
+    {
+      "hash": "#step=3",
+      "name": "step-3",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Idle at the desktop"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro Tower · business tower desktop",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Power supply (the choice that decides the rest)",
+        "Where it lives",
+        "it decides which graphics card you can order"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The supply picks the card",
+        "A business tower with two supplies on the order form"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-supply-picks-the-card",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The supply picks the card",
+        "80 W for a card"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

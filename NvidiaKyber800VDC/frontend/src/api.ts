@@ -108,3 +108,11 @@ export async function fetchFault(inductanceUh: number): Promise<FaultResponse> {
   if (!r.ok) throw new Error(`fault ${r.status}`);
   return r.json();
 }
+
+// The breaker's race (DCI-258). One answer carries every capacitance,
+// inductance and delay the section offers, so only the level is sent.
+export async function fetchFaultRace(): Promise<import("./types").BreakerRaceResponse> {
+  const r = await apiFetch(url("/faultrace"));
+  if (!r.ok) throw new Error(`faultrace ${r.status}`);
+  return r.json();
+}

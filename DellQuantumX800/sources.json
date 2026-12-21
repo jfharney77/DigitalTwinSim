@@ -36,6 +36,50 @@
   ]
  },
  {
+  "url": "https://networking-docs.nvidia.com/sharpum/3.16.0/general-information",
+  "label": "NVIDIA SHARP 3.16.0 release notes, general information (tree limits per switch generation)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Quantum: up to 126 aggregation trees in the subnet (63 low latency, 63 streaming); one active streaming tree per switch",
+   "Quantum-2: up to 1023 trees (511 and 511); several streaming operations per switch, one active tree per port",
+   "Quantum-3 (XDR Q34xx-RA) is listed with a firmware version and no capability row"
+  ],
+  "citedIn": [
+   "backend/app/collective.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sharpum/3.16.0/nvidia-sharp-collective-library",
+  "label": "NVIDIA SHARP 3.16.0 collective library flags (streaming aggregation limits)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "the largest message the streaming (SAT) protocol supports is 1073741792 bytes, 32 B less than 1 GB",
+   "SHARP_COLL_SAT_THRESHOLD, the message size from which streaming is used, defaults to 16384",
+   "low-latency payload per outstanding transaction is 128 to 1024"
+  ],
+  "citedIn": [
+   "backend/app/collective.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sharpum/3.16.0/using-nvidia-sharp-with-nvidia-nccl",
+  "label": "NVIDIA SHARP 3.16.0, using SHARP with NCCL (one streaming flow per HCA rail)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "NCCL creates an aggregation streaming flow per HCA rail on systems with several HCAs",
+   "streaming aggregation is supported on a single NCCL communicator"
+  ],
+  "citedIn": [
+   "backend/app/collective.py"
+  ]
+ },
+ {
   "url": "https://networking-docs.nvidia.com/ufmenterpriseappliancesw/170/high+availability",
   "label": "NVIDIA UFM Enterprise Appliance, high availability (master and standby)",
   "publisher": "networking-docs.nvidia.com",
@@ -99,11 +143,15 @@
   "url": "https://www.nvidia.com/en-us/networking/products/infiniband/quantum-x800/",
   "label": "NVIDIA Quantum-X800 InfiniBand platform",
   "publisher": "nvidia.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "the Quantum-X800 switch provides 144 ports of 800 Gb/s",
+   "hardware-based in-network computing with SHARP v4"
+  ],
   "citedIn": [
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/collective.py"
   ]
  }
 ]

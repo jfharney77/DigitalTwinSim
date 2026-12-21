@@ -13,11 +13,13 @@ from .catalog import CATALOG
 from .drift import HAND_FIX, HEALTHY, POLICIES, SCENARIOS, drift_response
 from .engine import INTENT_INFO, simulate
 from .leveling import leveled, leveled_all
+from .mapnotes import MAP_NOTES
 from .models import (
     CatalogCategory,
     DriftResponse,
     FabricAnatomy,
     IntentResponse,
+    MapNotes,
     ScenarioInfo,
     UseCase,
 )
@@ -69,6 +71,14 @@ def get_intent(
 def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
     """The selectable traces, and the policies the hand-fix one offers."""
     return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/mapnotes", response_model=MapNotes)
+def get_mapnotes(level: int = Level) -> MapNotes:
+    """What the map's reading marks say (DCI-351): the stale tag, the ghost of
+    a stale reading, the unverified cable, the blueprint ticks and the
+    isolation ring. Words only; the map places the marks from the trace."""
+    return leveled(MAP_NOTES, level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

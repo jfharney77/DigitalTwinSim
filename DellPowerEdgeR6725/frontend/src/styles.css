@@ -711,3 +711,46 @@ select:hover {
     max-width: 120px;
   }
 }
+
+/* --- The nearest air orders, under a refusal (DCI-299) --- */
+.nearest-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.app.dell .nearest-move {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.4;
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+}
+.nearest-what {
+  color: var(--dell-muted);
+}
+.nearest-order {
+  color: var(--dell-text);
+  font-weight: 500;
+}
+.nearest-cost {
+  color: var(--dell-text);
+  font-weight: 400;
+}
+.nearest-ranking {
+  margin: 4px 0;
+}
+.nearest-explain {
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+.nearest-explain summary {
+  cursor: pointer;
+  color: var(--dell-text);
+}

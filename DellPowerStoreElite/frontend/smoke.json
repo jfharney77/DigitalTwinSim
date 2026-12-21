@@ -58,6 +58,26 @@
     },
     {
       "hash": "#step=5",
+      "name": "pace",
+      "svg": true,
+      "visible": [
+        ".pace-panel .pace-hours",
+        ".pace-panel input[type=range]",
+        ".pace-panel .pace-constants"
+      ],
+      "text": [
+        "How fast the copy may run (estimate)",
+        "Copy priority: 15% of the prior array (the cap)",
+        "212.5K IOPS (85% of 250K)",
+        "1.88 GB/s",
+        "35.6 hours",
+        "7.4 days (177.8 hours)",
+        "92% of the array",
+        "Prior array capacity: 400,000 IOPS-equivalents (estimate)"
+      ]
+    },
+    {
+      "hash": "#step=5",
       "name": "join-step-before-copy",
       "svg": true,
       "visible": [

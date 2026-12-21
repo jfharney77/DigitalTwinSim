@@ -1,0 +1,1695 @@
+{
+ "streams": 16,
+ "gbPerHour": 468.0,
+ "sliceGb": 200,
+ "windowH": 8.0,
+ "grahamFactor": 1.3125,
+ "nights": [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday"
+ ],
+ "totalTb": 63.761,
+ "incrementalTb": 1.844,
+ "kinds": [
+  {
+   "id": "vm",
+   "label": "virtual machine",
+   "plural": "virtual machines",
+   "count": 180,
+   "totalGb": 18536.037,
+   "largestGb": 904.91,
+   "changePct": 3,
+   "splittable": false,
+   "foreverIncremental": true
+  },
+  {
+   "id": "db",
+   "label": "database",
+   "plural": "databases",
+   "count": 40,
+   "totalGb": 20891.327,
+   "largestGb": 1241.61,
+   "changePct": 5,
+   "splittable": false,
+   "foreverIncremental": false
+  },
+  {
+   "id": "nas",
+   "label": "NAS share",
+   "plural": "NAS shares",
+   "count": 20,
+   "totalGb": 24333.555,
+   "largestGb": 2758.639,
+   "changePct": 1,
+   "splittable": true,
+   "foreverIncremental": true
+  }
+ ],
+ "modes": [
+  {
+   "id": "every-asset",
+   "label": "Every asset, one stream each",
+   "basis": "The twin's what-if: a classic weekly full of everything, no job split.",
+   "fullKinds": [
+    "vm",
+    "db",
+    "nas"
+   ],
+   "slicing": false,
+   "fulls": 240,
+   "fullTb": 63.761
+  },
+  {
+   "id": "nas-sliced",
+   "label": "Every asset, NAS shares sliced at 200 GB",
+   "basis": "The same weekly fulls, with each NAS share cut into slices the way Dell's Dynamic NAS Protection paper describes. That paper also says NAS shares need no periodic full, so this is still a what-if.",
+   "fullKinds": [
+    "vm",
+    "db",
+    "nas"
+   ],
+   "slicing": true,
+   "fulls": 240,
+   "fullTb": 63.761
+  },
+  {
+   "id": "databases-only",
+   "label": "Databases only: VMs and NAS shares stay incremental",
+   "basis": "What Dell's papers describe for Data Manager: after the first full, VM and NAS backups move only changes. Weekly database fulls are the twin's assumption.",
+   "fullKinds": [
+    "db"
+   ],
+   "slicing": false,
+   "fulls": 40,
+   "fullTb": 20.891
+  }
+ ],
+ "schedules": [
+  {
+   "id": "one-night",
+   "label": "All on Sunday"
+  },
+  {
+   "id": "by-bytes",
+   "label": "Even by bytes"
+  },
+  {
+   "id": "by-hours",
+   "label": "Even by hours"
+  }
+ ],
+ "plans": [
+  {
+   "id": "every-asset/one-night",
+   "mode": "every-asset",
+   "schedule": "one-night",
+   "nights": [
+    {
+     "night": 0,
+     "name": "Sunday",
+     "fulls": 240,
+     "fullGb": 63760.919,
+     "jobs": 240,
+     "makespanH": 8.5455,
+     "workBoundH": 8.5151,
+     "jobBoundH": 5.8945,
+     "binding": "work",
+     "limiter": {
+      "assetId": "nas-003",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 2758.639,
+      "what": "full",
+      "jobH": 5.8945
+     },
+     "gapH": 0.0304,
+     "overWindowH": 0.5455
+    },
+    {
+     "night": 1,
+     "name": "Monday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 2,
+     "name": "Tuesday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 3,
+     "name": "Wednesday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 4,
+     "name": "Thursday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 5,
+     "name": "Friday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 6,
+     "name": "Saturday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    }
+   ],
+   "busiestH": 8.5455,
+   "quietestH": 0.2473,
+   "busiestNight": 0,
+   "floorH": 5.8945,
+   "floorWorkH": 1.4275,
+   "floorJobH": 5.8945,
+   "floorBinding": "longest-job",
+   "floorLimiter": {
+    "assetId": "nas-003",
+    "kind": "nas",
+    "kindLabel": "NAS share",
+    "sizeGb": 2758.639,
+    "what": "full",
+    "jobH": 5.8945
+   },
+   "gapH": 2.6509,
+   "atFloor": false,
+   "fitsWindow": false,
+   "swapsAccepted": 0,
+   "swapEvaluations": 0,
+   "stoppedBy": ""
+  },
+  {
+   "id": "every-asset/by-bytes",
+   "mode": "every-asset",
+   "schedule": "by-bytes",
+   "nights": [
+    {
+     "night": 0,
+     "name": "Sunday",
+     "fulls": 33,
+     "fullGb": 9099.823,
+     "jobs": 240,
+     "makespanH": 5.8945,
+     "workBoundH": 1.4282,
+     "jobBoundH": 5.8945,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-003",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 2758.639,
+      "what": "full",
+      "jobH": 5.8945
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 1,
+     "name": "Monday",
+     "fulls": 35,
+     "fullGb": 9118.938,
+     "jobs": 240,
+     "makespanH": 4.9832,
+     "workBoundH": 1.4233,
+     "jobBoundH": 4.9832,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-012",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 2332.16,
+      "what": "full",
+      "jobH": 4.9832
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 2,
+     "name": "Tuesday",
+     "fulls": 34,
+     "fullGb": 9100.056,
+     "jobs": 240,
+     "makespanH": 4.0475,
+     "workBoundH": 1.4241,
+     "jobBoundH": 4.0475,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-007",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 1894.216,
+      "what": "full",
+      "jobH": 4.0475
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 3,
+     "name": "Wednesday",
+     "fulls": 35,
+     "fullGb": 9118.864,
+     "jobs": 240,
+     "makespanH": 3.8953,
+     "workBoundH": 1.4315,
+     "jobBoundH": 3.8953,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-019",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 1822.985,
+      "what": "full",
+      "jobH": 3.8953
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 4,
+     "name": "Thursday",
+     "fulls": 34,
+     "fullGb": 9100.163,
+     "jobs": 240,
+     "makespanH": 3.7455,
+     "workBoundH": 1.4238,
+     "jobBoundH": 3.7455,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-020",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 1752.876,
+      "what": "full",
+      "jobH": 3.7455
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 5,
+     "name": "Friday",
+     "fulls": 35,
+     "fullGb": 9123.148,
+     "jobs": 240,
+     "makespanH": 3.1293,
+     "workBoundH": 1.4301,
+     "jobBoundH": 3.1293,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-006",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 1464.503,
+      "what": "full",
+      "jobH": 3.1293
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 6,
+     "name": "Saturday",
+     "fulls": 34,
+     "fullGb": 9099.927,
+     "jobs": 240,
+     "makespanH": 3.1118,
+     "workBoundH": 1.4316,
+     "jobBoundH": 3.1118,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-016",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 1456.329,
+      "what": "full",
+      "jobH": 3.1118
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    }
+   ],
+   "busiestH": 5.8945,
+   "quietestH": 3.1118,
+   "busiestNight": 0,
+   "floorH": 5.8945,
+   "floorWorkH": 1.4275,
+   "floorJobH": 5.8945,
+   "floorBinding": "longest-job",
+   "floorLimiter": {
+    "assetId": "nas-003",
+    "kind": "nas",
+    "kindLabel": "NAS share",
+    "sizeGb": 2758.639,
+    "what": "full",
+    "jobH": 5.8945
+   },
+   "gapH": 0.0,
+   "atFloor": true,
+   "fitsWindow": true,
+   "swapsAccepted": 0,
+   "swapEvaluations": 0,
+   "stoppedBy": ""
+  },
+  {
+   "id": "every-asset/by-hours",
+   "mode": "every-asset",
+   "schedule": "by-hours",
+   "nights": [
+    {
+     "night": 0,
+     "name": "Sunday",
+     "fulls": 1,
+     "fullGb": 2758.639,
+     "jobs": 240,
+     "makespanH": 5.8945,
+     "workBoundH": 0.611,
+     "jobBoundH": 5.8945,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-003",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 2758.639,
+      "what": "full",
+      "jobH": 5.8945
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 1,
+     "name": "Monday",
+     "fulls": 1,
+     "fullGb": 2332.16,
+     "jobs": 240,
+     "makespanH": 4.9832,
+     "workBoundH": 0.5546,
+     "jobBoundH": 4.9832,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-012",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 2332.16,
+      "what": "full",
+      "jobH": 4.9832
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 2,
+     "name": "Tuesday",
+     "fulls": 1,
+     "fullGb": 1894.216,
+     "jobs": 240,
+     "makespanH": 4.0475,
+     "workBoundH": 0.4967,
+     "jobBoundH": 4.0475,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-007",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 1894.216,
+      "what": "full",
+      "jobH": 4.0475
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 3,
+     "name": "Wednesday",
+     "fulls": 1,
+     "fullGb": 1822.985,
+     "jobs": 240,
+     "makespanH": 3.8953,
+     "workBoundH": 0.4873,
+     "jobBoundH": 3.8953,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-019",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 1822.985,
+      "what": "full",
+      "jobH": 3.8953
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 4,
+     "name": "Thursday",
+     "fulls": 1,
+     "fullGb": 1752.876,
+     "jobs": 240,
+     "makespanH": 3.7455,
+     "workBoundH": 0.478,
+     "jobBoundH": 3.7455,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "nas-020",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 1752.876,
+      "what": "full",
+      "jobH": 3.7455
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 5,
+     "name": "Friday",
+     "fulls": 141,
+     "fullGb": 26581.308,
+     "jobs": 240,
+     "makespanH": 3.6833,
+     "workBoundH": 3.6824,
+     "jobBoundH": 3.1293,
+     "binding": "work",
+     "limiter": {
+      "assetId": "nas-006",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 1464.503,
+      "what": "full",
+      "jobH": 3.1293
+     },
+     "gapH": 0.0009,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 6,
+     "name": "Saturday",
+     "fulls": 94,
+     "fullGb": 26618.735,
+     "jobs": 240,
+     "makespanH": 3.6832,
+     "workBoundH": 3.6826,
+     "jobBoundH": 3.1118,
+     "binding": "work",
+     "limiter": {
+      "assetId": "nas-016",
+      "kind": "nas",
+      "kindLabel": "NAS share",
+      "sizeGb": 1456.329,
+      "what": "full",
+      "jobH": 3.1118
+     },
+     "gapH": 0.0006,
+     "overWindowH": 0.0
+    }
+   ],
+   "busiestH": 5.8945,
+   "quietestH": 3.6832,
+   "busiestNight": 0,
+   "floorH": 5.8945,
+   "floorWorkH": 1.4275,
+   "floorJobH": 5.8945,
+   "floorBinding": "longest-job",
+   "floorLimiter": {
+    "assetId": "nas-003",
+    "kind": "nas",
+    "kindLabel": "NAS share",
+    "sizeGb": 2758.639,
+    "what": "full",
+    "jobH": 5.8945
+   },
+   "gapH": 0.0,
+   "atFloor": true,
+   "fitsWindow": true,
+   "swapsAccepted": 0,
+   "swapEvaluations": 0,
+   "stoppedBy": "floor"
+  },
+  {
+   "id": "nas-sliced/one-night",
+   "mode": "nas-sliced",
+   "schedule": "one-night",
+   "nights": [
+    {
+     "night": 0,
+     "name": "Sunday",
+     "fulls": 240,
+     "fullGb": 63760.919,
+     "jobs": 353,
+     "makespanH": 8.5469,
+     "workBoundH": 8.5151,
+     "jobBoundH": 2.653,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "full",
+      "jobH": 2.653
+     },
+     "gapH": 0.0318,
+     "overWindowH": 0.5469
+    },
+    {
+     "night": 1,
+     "name": "Monday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 2,
+     "name": "Tuesday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 3,
+     "name": "Wednesday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 4,
+     "name": "Thursday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 5,
+     "name": "Friday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 6,
+     "name": "Saturday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    }
+   ],
+   "busiestH": 8.5469,
+   "quietestH": 0.2473,
+   "busiestNight": 0,
+   "floorH": 2.653,
+   "floorWorkH": 1.4275,
+   "floorJobH": 2.653,
+   "floorBinding": "longest-job",
+   "floorLimiter": {
+    "assetId": "db-008",
+    "kind": "db",
+    "kindLabel": "database",
+    "sizeGb": 1241.61,
+    "what": "full",
+    "jobH": 2.653
+   },
+   "gapH": 5.8939,
+   "atFloor": false,
+   "fitsWindow": false,
+   "swapsAccepted": 0,
+   "swapEvaluations": 0,
+   "stoppedBy": ""
+  },
+  {
+   "id": "nas-sliced/by-bytes",
+   "mode": "nas-sliced",
+   "schedule": "by-bytes",
+   "nights": [
+    {
+     "night": 0,
+     "name": "Sunday",
+     "fulls": 33,
+     "fullGb": 9099.823,
+     "jobs": 258,
+     "makespanH": 2.3513,
+     "workBoundH": 1.4282,
+     "jobBoundH": 2.3513,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-022",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1100.428,
+      "what": "full",
+      "jobH": 2.3513
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 1,
+     "name": "Monday",
+     "fulls": 35,
+     "fullGb": 9118.938,
+     "jobs": 251,
+     "makespanH": 2.3697,
+     "workBoundH": 1.4233,
+     "jobBoundH": 2.3697,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-015",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1109.022,
+      "what": "full",
+      "jobH": 2.3697
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 2,
+     "name": "Tuesday",
+     "fulls": 34,
+     "fullGb": 9100.056,
+     "jobs": 255,
+     "makespanH": 2.5341,
+     "workBoundH": 1.4241,
+     "jobBoundH": 2.5341,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-006",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1185.946,
+      "what": "full",
+      "jobH": 2.5341
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 3,
+     "name": "Wednesday",
+     "fulls": 35,
+     "fullGb": 9118.864,
+     "jobs": 258,
+     "makespanH": 1.9311,
+     "workBoundH": 1.4315,
+     "jobBoundH": 1.9311,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-013",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 903.765,
+      "what": "full",
+      "jobH": 1.9311
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 4,
+     "name": "Thursday",
+     "fulls": 34,
+     "fullGb": 9100.163,
+     "jobs": 256,
+     "makespanH": 2.653,
+     "workBoundH": 1.4238,
+     "jobBoundH": 2.653,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "full",
+      "jobH": 2.653
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 5,
+     "name": "Friday",
+     "fulls": 35,
+     "fullGb": 9123.148,
+     "jobs": 256,
+     "makespanH": 2.2479,
+     "workBoundH": 1.4301,
+     "jobBoundH": 2.2479,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-030",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1052.03,
+      "what": "full",
+      "jobH": 2.2479
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 6,
+     "name": "Saturday",
+     "fulls": 34,
+     "fullGb": 9099.927,
+     "jobs": 259,
+     "makespanH": 1.9336,
+     "workBoundH": 1.4316,
+     "jobBoundH": 1.9336,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "vm-063",
+      "kind": "vm",
+      "kindLabel": "virtual machine",
+      "sizeGb": 904.91,
+      "what": "full",
+      "jobH": 1.9336
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    }
+   ],
+   "busiestH": 2.653,
+   "quietestH": 1.9311,
+   "busiestNight": 4,
+   "floorH": 2.653,
+   "floorWorkH": 1.4275,
+   "floorJobH": 2.653,
+   "floorBinding": "longest-job",
+   "floorLimiter": {
+    "assetId": "db-008",
+    "kind": "db",
+    "kindLabel": "database",
+    "sizeGb": 1241.61,
+    "what": "full",
+    "jobH": 2.653
+   },
+   "gapH": 0.0,
+   "atFloor": true,
+   "fitsWindow": true,
+   "swapsAccepted": 0,
+   "swapEvaluations": 0,
+   "stoppedBy": ""
+  },
+  {
+   "id": "nas-sliced/by-hours",
+   "mode": "nas-sliced",
+   "schedule": "by-hours",
+   "nights": [
+    {
+     "night": 0,
+     "name": "Sunday",
+     "fulls": 2,
+     "fullGb": 4000.249,
+     "jobs": 253,
+     "makespanH": 2.653,
+     "workBoundH": 0.7685,
+     "jobBoundH": 2.653,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "full",
+      "jobH": 2.653
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 1,
+     "name": "Monday",
+     "fulls": 2,
+     "fullGb": 3518.106,
+     "jobs": 251,
+     "makespanH": 2.5341,
+     "workBoundH": 0.7051,
+     "jobBoundH": 2.5341,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-006",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1185.946,
+      "what": "full",
+      "jobH": 2.5341
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 2,
+     "name": "Tuesday",
+     "fulls": 2,
+     "fullGb": 3003.238,
+     "jobs": 249,
+     "makespanH": 2.3697,
+     "workBoundH": 0.6374,
+     "jobBoundH": 2.3697,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-015",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1109.022,
+      "what": "full",
+      "jobH": 2.3697
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 3,
+     "name": "Wednesday",
+     "fulls": 44,
+     "fullGb": 4494.953,
+     "jobs": 249,
+     "makespanH": 2.3513,
+     "workBoundH": 0.8305,
+     "jobBoundH": 2.3513,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-022",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1100.428,
+      "what": "full",
+      "jobH": 2.3513
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 4,
+     "name": "Thursday",
+     "fulls": 109,
+     "fullGb": 16238.95,
+     "jobs": 253,
+     "makespanH": 2.3513,
+     "workBoundH": 2.351,
+     "jobBoundH": 2.2479,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-030",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1052.03,
+      "what": "full",
+      "jobH": 2.2479
+     },
+     "gapH": 0.0003,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 5,
+     "name": "Friday",
+     "fulls": 44,
+     "fullGb": 16294.512,
+     "jobs": 260,
+     "makespanH": 2.3508,
+     "workBoundH": 2.3499,
+     "jobBoundH": 1.9336,
+     "binding": "work",
+     "limiter": {
+      "assetId": "vm-063",
+      "kind": "vm",
+      "kindLabel": "virtual machine",
+      "sizeGb": 904.91,
+      "what": "full",
+      "jobH": 1.9336
+     },
+     "gapH": 0.0008,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 6,
+     "name": "Saturday",
+     "fulls": 37,
+     "fullGb": 16210.911,
+     "jobs": 278,
+     "makespanH": 2.3513,
+     "workBoundH": 2.3503,
+     "jobBoundH": 1.9311,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-013",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 903.765,
+      "what": "full",
+      "jobH": 1.9311
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    }
+   ],
+   "busiestH": 2.653,
+   "quietestH": 2.3508,
+   "busiestNight": 0,
+   "floorH": 2.653,
+   "floorWorkH": 1.4275,
+   "floorJobH": 2.653,
+   "floorBinding": "longest-job",
+   "floorLimiter": {
+    "assetId": "db-008",
+    "kind": "db",
+    "kindLabel": "database",
+    "sizeGb": 1241.61,
+    "what": "full",
+    "jobH": 2.653
+   },
+   "gapH": 0.0,
+   "atFloor": true,
+   "fitsWindow": true,
+   "swapsAccepted": 0,
+   "swapEvaluations": 0,
+   "stoppedBy": "floor"
+  },
+  {
+   "id": "databases-only/one-night",
+   "mode": "databases-only",
+   "schedule": "one-night",
+   "nights": [
+    {
+     "night": 0,
+     "name": "Sunday",
+     "fulls": 40,
+     "fullGb": 20891.327,
+     "jobs": 240,
+     "makespanH": 2.9468,
+     "workBoundH": 2.8967,
+     "jobBoundH": 2.653,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "full",
+      "jobH": 2.653
+     },
+     "gapH": 0.0501,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 1,
+     "name": "Monday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 2,
+     "name": "Tuesday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 3,
+     "name": "Wednesday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 4,
+     "name": "Thursday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 5,
+     "name": "Friday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 6,
+     "name": "Saturday",
+     "fulls": 0,
+     "fullGb": 0.0,
+     "jobs": 240,
+     "makespanH": 0.2473,
+     "workBoundH": 0.2463,
+     "jobBoundH": 0.1327,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "incremental",
+      "jobH": 0.1327
+     },
+     "gapH": 0.001,
+     "overWindowH": 0.0
+    }
+   ],
+   "busiestH": 2.9468,
+   "quietestH": 0.2473,
+   "busiestNight": 0,
+   "floorH": 2.653,
+   "floorWorkH": 0.6249,
+   "floorJobH": 2.653,
+   "floorBinding": "longest-job",
+   "floorLimiter": {
+    "assetId": "db-008",
+    "kind": "db",
+    "kindLabel": "database",
+    "sizeGb": 1241.61,
+    "what": "full",
+    "jobH": 2.653
+   },
+   "gapH": 0.2938,
+   "atFloor": false,
+   "fitsWindow": true,
+   "swapsAccepted": 0,
+   "swapEvaluations": 0,
+   "stoppedBy": ""
+  },
+  {
+   "id": "databases-only/by-bytes",
+   "mode": "databases-only",
+   "schedule": "by-bytes",
+   "nights": [
+    {
+     "night": 0,
+     "name": "Sunday",
+     "fulls": 6,
+     "fullGb": 3001.891,
+     "jobs": 240,
+     "makespanH": 2.653,
+     "workBoundH": 0.6271,
+     "jobBoundH": 2.653,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "full",
+      "jobH": 2.653
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 1,
+     "name": "Monday",
+     "fulls": 5,
+     "fullGb": 2907.787,
+     "jobs": 240,
+     "makespanH": 2.5341,
+     "workBoundH": 0.6152,
+     "jobBoundH": 2.5341,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-006",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1185.946,
+      "what": "full",
+      "jobH": 2.5341
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 2,
+     "name": "Tuesday",
+     "fulls": 6,
+     "fullGb": 3016.1,
+     "jobs": 240,
+     "makespanH": 2.3697,
+     "workBoundH": 0.6289,
+     "jobBoundH": 2.3697,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-015",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1109.022,
+      "what": "full",
+      "jobH": 2.3697
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 3,
+     "name": "Wednesday",
+     "fulls": 6,
+     "fullGb": 3018.716,
+     "jobs": 240,
+     "makespanH": 2.3513,
+     "workBoundH": 0.6292,
+     "jobBoundH": 2.3513,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-022",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1100.428,
+      "what": "full",
+      "jobH": 2.3513
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 4,
+     "name": "Thursday",
+     "fulls": 6,
+     "fullGb": 3017.049,
+     "jobs": 240,
+     "makespanH": 2.2479,
+     "workBoundH": 0.629,
+     "jobBoundH": 2.2479,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-030",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1052.03,
+      "what": "full",
+      "jobH": 2.2479
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 5,
+     "name": "Friday",
+     "fulls": 5,
+     "fullGb": 2909.271,
+     "jobs": 240,
+     "makespanH": 1.9311,
+     "workBoundH": 0.6154,
+     "jobBoundH": 1.9311,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-013",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 903.765,
+      "what": "full",
+      "jobH": 1.9311
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 6,
+     "name": "Saturday",
+     "fulls": 6,
+     "fullGb": 3020.513,
+     "jobs": 240,
+     "makespanH": 1.8558,
+     "workBoundH": 0.6295,
+     "jobBoundH": 1.8558,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-037",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 868.534,
+      "what": "full",
+      "jobH": 1.8558
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    }
+   ],
+   "busiestH": 2.653,
+   "quietestH": 1.8558,
+   "busiestNight": 0,
+   "floorH": 2.653,
+   "floorWorkH": 0.6249,
+   "floorJobH": 2.653,
+   "floorBinding": "longest-job",
+   "floorLimiter": {
+    "assetId": "db-008",
+    "kind": "db",
+    "kindLabel": "database",
+    "sizeGb": 1241.61,
+    "what": "full",
+    "jobH": 2.653
+   },
+   "gapH": 0.0,
+   "atFloor": true,
+   "fitsWindow": true,
+   "swapsAccepted": 0,
+   "swapEvaluations": 0,
+   "stoppedBy": ""
+  },
+  {
+   "id": "databases-only/by-hours",
+   "mode": "databases-only",
+   "schedule": "by-hours",
+   "nights": [
+    {
+     "night": 0,
+     "name": "Sunday",
+     "fulls": 1,
+     "fullGb": 1241.61,
+     "jobs": 240,
+     "makespanH": 2.653,
+     "workBoundH": 0.4038,
+     "jobBoundH": 2.653,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-008",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1241.61,
+      "what": "full",
+      "jobH": 2.653
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 1,
+     "name": "Monday",
+     "fulls": 1,
+     "fullGb": 1185.946,
+     "jobs": 240,
+     "makespanH": 2.5341,
+     "workBoundH": 0.3967,
+     "jobBoundH": 2.5341,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-006",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1185.946,
+      "what": "full",
+      "jobH": 2.5341
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 2,
+     "name": "Tuesday",
+     "fulls": 1,
+     "fullGb": 1109.022,
+     "jobs": 240,
+     "makespanH": 2.3697,
+     "workBoundH": 0.387,
+     "jobBoundH": 2.3697,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-015",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1109.022,
+      "what": "full",
+      "jobH": 2.3697
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 3,
+     "name": "Wednesday",
+     "fulls": 1,
+     "fullGb": 1100.428,
+     "jobs": 240,
+     "makespanH": 2.3513,
+     "workBoundH": 0.3859,
+     "jobBoundH": 2.3513,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-022",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1100.428,
+      "what": "full",
+      "jobH": 2.3513
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 4,
+     "name": "Thursday",
+     "fulls": 1,
+     "fullGb": 1052.03,
+     "jobs": 240,
+     "makespanH": 2.2479,
+     "workBoundH": 0.3797,
+     "jobBoundH": 2.2479,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-030",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 1052.03,
+      "what": "full",
+      "jobH": 2.2479
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 5,
+     "name": "Friday",
+     "fulls": 7,
+     "fullGb": 1969.636,
+     "jobs": 240,
+     "makespanH": 1.9311,
+     "workBoundH": 0.4961,
+     "jobBoundH": 1.9311,
+     "binding": "longest-job",
+     "limiter": {
+      "assetId": "db-013",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 903.765,
+      "what": "full",
+      "jobH": 1.9311
+     },
+     "gapH": 0.0,
+     "overWindowH": 0.0
+    },
+    {
+     "night": 6,
+     "name": "Saturday",
+     "fulls": 28,
+     "fullGb": 13232.655,
+     "jobs": 240,
+     "makespanH": 1.9268,
+     "workBoundH": 1.9251,
+     "jobBoundH": 1.8558,
+     "binding": "work",
+     "limiter": {
+      "assetId": "db-037",
+      "kind": "db",
+      "kindLabel": "database",
+      "sizeGb": 868.534,
+      "what": "full",
+      "jobH": 1.8558
+     },
+     "gapH": 0.0017,
+     "overWindowH": 0.0
+    }
+   ],
+   "busiestH": 2.653,
+   "quietestH": 1.9268,
+   "busiestNight": 0,
+   "floorH": 2.653,
+   "floorWorkH": 0.6249,
+   "floorJobH": 2.653,
+   "floorBinding": "longest-job",
+   "floorLimiter": {
+    "assetId": "db-008",
+    "kind": "db",
+    "kindLabel": "database",
+    "sizeGb": 1241.61,
+    "what": "full",
+    "jobH": 2.653
+   },
+   "gapH": 0.0,
+   "atFloor": true,
+   "fitsWindow": true,
+   "swapsAccepted": 0,
+   "swapEvaluations": 0,
+   "stoppedBy": "floor"
+  }
+ ],
+ "rule": "",
+ "note": "",
+ "sources": [
+  {
+   "label": "Dell white paper, PowerProtect Data Manager: Dynamic NAS Protection (slices of 200 GB or 1 million files, one stream a slice; forever incremental)",
+   "url": "https://www.dell.com/en-us/infohub/articles/dell-powerprotect-data-manager-dynamic-nas-protection-1"
+  },
+  {
+   "label": "Dell white paper, PowerProtect Data Manager: virtual machine backup and recovery (a later backup moves only changed blocks)",
+   "url": "https://www.dell.com/en-us/infohub/articles/powerprotect-data-manager-virtual-machine-backup-and-recovery-1"
+  }
+ ]
+}

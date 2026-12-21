@@ -785,3 +785,120 @@ times as long as the arithmetic. The page's slider stops at N = 8.
 
 Not modelled: launch latency (it matters for matrices this small), Grace hosts
 on NVLink-C2C, and copies overlapping compute. Move data once, use it many times.
+
+## The slice a step consumes, and the C grid's contract (DCI-386, DCI-390)
+
+On a compute step the matrix panels bracket the columns of A and the rows of B
+the step multiplies, `[k − r, k)` inside the active tiles, and tag them
+(`column k 5`, `rows k 33–48`, counted from 1 so the last number is the `k`
+the counters show). The C panel's label reads `+= rank-r`. A scalar step is
+one outer product; a tensor step is `ranksPerStep` of them at once. The helper
+is `frontend/src/rankSlice.ts`, and its MAC count for a step equals the
+engine's `macDone` increment on every compute state of every fixture trace.
+
+The C grid replays the trace to find each cell's depth
+(`frontend/src/cellDepths.ts`). The sum of those depths equals `macDone` at
+every cursor. That is checked on fifteen real engine traces (serial,
+double-buffered, tensor, rectangular, ragged, column-major tile order, host
+operands) kept in `frontend/tests/fixtures/traces.json`:
+
+```
+cd GPU/backend  && .venv/bin/python scripts/dump_fixture_traces.py   # refresh after an engine change
+cd GPU/frontend && npm test                                          # node --test tests/*.test.mjs
+```
+
+`backend/tests/test_fixture_traces.py` fails while the fixture is stale. The
+replay caps a depth at K, so a state that over-counts past K is not caught by
+the sum alone; the fixture freshness test is what covers that case.
+
+## Inside the MMA step: a grid of multiply-add cells (DCI-360)
+
+On a tensor run (`#systolic` opens one: H100, N = 16, fp16) a panel under the
+die opens the MMA step that spec_23 paints as one colour. It is a generic
+output-stationary systolic array, R × C cells for the C tile the step works
+on (at most `mmaM` × `mmaN`). Row i of A enters from the left i beats late,
+column j of B enters from the top j beats late, every value moves one cell a
+beat, and cell (i, j) multiplies rank k on beat k + i + j. A K-deep product
+therefore takes K + R + C − 2 beats and each cell is busy for K of them.
+
+| Case | Grid | Ranks before the grid empties | Beats | Grid busy |
+|---|---|---|---|---|
+| N = 8, no tiling | 8 × 8 | 8 | 22 | 36.4% |
+| N = 16, no tiling | 16 × 16 | 16 | 46 | 34.8% |
+| N = 64, tile 16, serial | 16 × 16 | 16, at every step | 46 | 34.8% |
+| N = 64, tile 16, double-buffered | 16 × 16 | 64 (four steps) | 94 | 68.1% |
+| N = 64, tile 8, double-buffered | 8 × 8 | 64 (eight steps of 8) | 78 | 82.1% |
+| N = 32, no tiling | 16 × 16, one of four | 32 (two steps) | 62 | 51.6% |
+| N = 64, tile 32, serial | 16 × 16, one of four | 32 (two steps per load) | 62 | 51.6% |
+
+All of it is illustrative. NVIDIA does not document its tensor cores as
+systolic arrays; the panel's info note says so, and names matrix engines such
+as Google's TPU as the kind of hardware that is drawn this way (a statement
+from the catalog spec, not re-read from a source for this build).
+
+- `frontend/src/systolic.ts` is pure and computes every figure above from the
+  trace; none is typed into the panel. `tests/systolic.test.mjs` checks it
+  against a second model that shares no code with it: a grid of registers that
+  shifts A right and B down each beat, multiplies what meets, and must
+  reproduce A·B, the beat count, the busy cell-beats and the rank every cell
+  works on at every beat.
+- A run of MMA steps on one output tile with no other state between them
+  streams: the grid keeps its sums and the beat counter runs across the run.
+  Double-buffered traces stream through a whole tile. Serial traces stream
+  too when a k-tile is deeper than `mmaK` (tile 32 holds two 16-rank chunks
+  per load), which the catalog spec did not expect.
+- A tile larger than `mmaM` × `mmaN` takes several grids; the first is drawn
+  and the caption says how many there are.
+- Beats are sub-ticks of one trace state. While the run plays, the panel reads
+  the wall clock between two ticks of the playback clock in `App.tsx`; paused,
+  a slider steps beats. The cursor, the trace and the engine are untouched,
+  and under reduced motion the panel does not animate.
+- Between MMA steps the panel stays up and shows the last one finished (or the
+  first one empty), so the page does not jump at every load. Scalar runs never
+  show it. Two-die runs and fused attention ops do not show it either, as the
+  matrix panels do not.
+- Not built: a guided-lesson tour step. The GPU tour (spec_18) replays CUDA
+  recordings on the Live tab and has no simulator state to stand on.
+
+## What the dtype does to the answer: accumulator precision and summation order (DCI-388)
+
+The C panel showed exact sums in every dtype. `#numerics` turns on a replay
+(`POST /api/numerics`, `backend/app/numerics.py`) that rounds every addition
+the trace makes, in the trace's own order, in a chosen accumulator format
+(fp32, fp16 or bf16; the workload's dtype is the input format). C then shows
+what that accumulator holds, a cell off the exact sum carries a corner mark,
+and the Numerics panel gives the counts, the largest error, a worst-case
+bound and the running sum of the worst cell. `/api/simulate` is untouched:
+the replay is a separate route that reads the trace and never changes it.
+
+What it shows, all computed and pinned in `backend/tests/test_numerics.py`:
+
+- On the twin's operands (whole numbers 1 to 9) a bf16 accumulator is wrong
+  in 210 of 256 cells at N = 16, 919 of 1,024 at N = 32 and 4,047 of 4,096 at
+  N = 64 (worst 0.80%, 1.29%, 2.74%). An fp16 accumulator is exact up to
+  N = 64, because the largest cell is 1,866 and fp16 holds every whole
+  number up to 2,048.
+- Tile size, double buffering, tile order and the L2 never change C: each
+  cell's ranks arrive in order whatever the schedule, so the fingerprint in
+  the panel does not move.
+- "Sum each step's ranks first" (a modelling switch, not a claim about any
+  GPU) does change it on the tensor path: at N = 64 the worst error falls
+  from 2.74% to 0.58%. With that switch on, a tile under 16 ranks shortens
+  the steps and C changes with the tile size.
+- `GET /api/numerics/study` carries seeded sums up to K = 4,096: a running
+  fp16 sum of positive terms ends 7.0% low, the same sum in sqrt(K) blocks
+  0.075%, and bf16 75% low. These are estimates on the study's own data.
+
+Sourced: nothing. The format parameters and the bound are from memory and
+are checked against the C library's conversions and against exact rational
+arithmetic. Estimated or illustrative: the study (seed 388, 12 trials) and
+the mean-step stagnation model. Not modelled: int8, fp8 and fp4 (refused),
+`mlp_step` and `llm_decode`, fused multiply-add, and any real accumulator's
+width. The derivation, the deviations from the catalog spec and the open
+decisions are in `spec_34_accumulator_numerics.md`; the second implementation
+is `tools/accumulator_tables.py`.
+
+The C grid looks its rounded values up in the backend's partial sums at the
+depth `cellDepths` gives. `frontend/tests/numerics.test.mjs` checks that
+lookup against the replay's own counts on `frontend/tests/fixtures/numerics.json`
+(`backend/scripts/dump_numerics_fixture.py`, kept fresh by the backend test).

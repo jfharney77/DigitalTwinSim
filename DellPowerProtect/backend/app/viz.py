@@ -93,3 +93,15 @@ ENCRYPTED_VIZ = Viz(
     ],
     timeline=TimelineSpec(),
 )
+
+
+# The replication-window scenarios (DCI-395): how long the gap was open at
+# the latest sync, and where the vault's copy stands against production's.
+WINDOW_VIZ = Viz(
+    charts=[
+        ChartSpec(fields=["gapOpenHours"], unit="h", labels=["gap open at the latest sync"]),
+        ChartSpec(fields=["storedTb", "vaultTb"], unit="TB", labels=["stored on production", "held in the vault"]),
+        ChartSpec(fields=["waitingTb", "windowCarriesTb"], unit="TB", labels=["waiting to cross", "one window carries"]),
+    ],
+    timeline=TimelineSpec(),
+)

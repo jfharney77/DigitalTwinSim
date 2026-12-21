@@ -710,3 +710,110 @@ select:hover {
 .scenario-pick select {
   width: 100%;
 }
+
+/* DCI-370: the sentence under the map that says what the wedges show. */
+.blind-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+
+/* --- Export cadence, staleness and bursts (DCI-328) --- */
+.cadence {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.cadence h3 {
+  margin: 18px 0 6px;
+  font-size: 16px;
+}
+.cadence h3:first-child {
+  margin-top: 0;
+}
+.app.dell .cadence .cmp-table {
+  table-layout: auto;
+}
+.app.dell .cadence .cmp-table th:first-child {
+  width: auto;
+}
+.app.dell .cadence .cmp-table th,
+.app.dell .cadence .cmp-table td {
+  padding: 3px 8px;
+  vertical-align: top;
+}
+.cadence-bands {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.cadence-band-row {
+  display: grid;
+  grid-template-columns: 92px minmax(120px, 1fr) 250px;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+}
+.cadence-band-label {
+  color: var(--dell-muted);
+}
+.cadence-band-row[data-band="fleet"] .cadence-band-label {
+  color: var(--dell-text);
+  font-weight: 500;
+}
+.cadence-band-track {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--die);
+}
+.cadence-band-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 7px;
+  background: var(--dell-blue);
+  opacity: 0.45;
+}
+.cadence-band-row[data-band="fleet"] .cadence-band-fill {
+  opacity: 0.85;
+}
+.cadence-band-mean {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--dell-text);
+}
+.cadence-band-text {
+  font-variant-numeric: tabular-nums;
+}
+.cadence-align {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+.cadence-fleet {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cadence-assumptions {
+  margin-top: 14px;
+}
+.cadence-assumptions summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--dell-blue);
+}
+.app.dell .cadence-assumptions .cmp-table td {
+  text-align: left;
+}
+@media (max-width: 720px) {
+  .cadence-band-row {
+    grid-template-columns: 80px 1fr;
+  }
+  .cadence-band-text {
+    grid-column: 1 / -1;
+  }
+}

@@ -4,11 +4,13 @@ import type {
   PowerOnResponse,
   ScenarioInfo,
   ServerAnatomy,
+  SupplyResponse,
   SweepResponse,
   UseCase,
 } from "./types";
 import { apiFetch } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
+import { supplyQuery } from "./supplyChart";
 
 const BASE = "/api";
 
@@ -62,5 +64,18 @@ export async function fetchTour(): Promise<TourResponse> {
 export async function fetchSweep(): Promise<SweepResponse> {
   const r = await apiFetch(url("/sweep"));
   if (!r.ok) throw new Error(`sweep ${r.status}`);
+  return r.json();
+}
+
+// How warm the coolant can be (DCI-383). The default view sends only the
+// level, which is the request a static build holds a snapshot of.
+export async function fetchSupply(
+  supplyC: number,
+  foul: number,
+  layout: string,
+  cap: boolean,
+): Promise<SupplyResponse> {
+  const r = await apiFetch(url("/supply") + supplyQuery(supplyC, foul, layout, cap));
+  if (!r.ok) throw new Error(`supply ${r.status}`);
   return r.json();
 }

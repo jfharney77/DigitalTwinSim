@@ -23,8 +23,8 @@ from fastapi.testclient import TestClient
 from hypothesis import Phase, given, settings
 from hypothesis import strategies as st
 
-from app.constants import value as C
-from app.engine import CPU_FLOOR_W, simulate, thermal_budget_w
+from app.constants import POSTURE_RULES, value as C
+from app.engine import CPU_FLOOR_W, simulate, sink_available_w, thermal_budget_w
 from app.main import app
 from app.models import (
     BATTERY_WH,
@@ -84,6 +84,7 @@ ACTIONS = {
     "set-mode": {"mode": like(Environment, "perf_mode")},
     "set-charger": {"value": st.sampled_from(CHARGER_W).map(float)},
     "clean-filter": {},
+    "set-posture": {"posture": st.sampled_from(sorted(POSTURE_RULES))},
 }
 
 SCENARIOS = scenarios(
@@ -149,6 +150,13 @@ def check_every_tick(scenario: Scenario) -> None:
     ei = 0
     env = scenario.environment.model_copy()
     plugged = env.plugged_in
+    posture_run = env.posture is not None or any(e.action == "set-posture" for e in events)
+    if posture_run and env.posture is None:
+        env.posture = "lap" if env.on_lap else "desk"
+    if env.posture is not None:
+        env.on_lap = env.posture == "lap"
+    charger_w = float(cfg.charger_w)
+    has_sink = cfg.sink_min_w is not None or cfg.sink_max_w is not None
     was_on = True
     prev_pct = float(env.start_charge_pct) if laptop else 100.0
     for s in trace:
@@ -161,6 +169,13 @@ def check_every_tick(scenario: Scenario) -> None:
                 plugged = True
             elif ev.action == "set-on-lap" and ev.value is not None:
                 env.on_lap = ev.value >= 1
+                if posture_run:
+                    env.posture = "lap" if env.on_lap else "desk"
+            elif ev.action == "set-posture" and ev.posture is not None:
+                env.posture = ev.posture
+                env.on_lap = ev.posture == "lap"
+            elif ev.action == "set-charger" and ev.value is not None:
+                charger_w = ev.value
             elif ev.action == "set-mode" and ev.mode is not None:
                 env.perf_mode = ev.mode
             elif ev.action == "clean-filter":
@@ -256,6 +271,40 @@ def check_every_tick(scenario: Scenario) -> None:
         assert s.skin_contact_long_c == s.skin_temp_c
         touched = cfg.shell.underside if (env.on_lap and laptop) else cfg.shell.palm_rest
         assert s.on_lap == (env.on_lap and laptop)
+        if posture_run and laptop:
+            # DCI-317: the posture names the surface, and the budget it leaves.
+            rule = POSTURE_RULES[env.posture]
+            touched = {"palmrest": cfg.shell.palm_rest, "bottom": cfg.shell.underside}.get(
+                rule.touched_surface, "not-stated")
+            assert s.posture == env.posture
+            assert s.touched_material == (None if touched == "not-stated" else touched)
+            assert_close(s.posture_budget_w, budget, 0.0051, "posture budget", at=s.t)
+            assert s.governing_limit in {
+                "off", "skin-cap", "junction", "adapter", "posture-budget",
+                "chassis-budget", "turbo", "base-power", "workload",
+            }
+            if s.governing_limit == "posture-budget":
+                assert rule.budget_factor < 1 and s.pl_state == "budget-limited"
+        else:
+            assert s.posture is None and s.governing_limit is None
+        # DCI-292: a capped clock is never above its ceiling.
+        if cfg.gpu_cores is None:
+            assert s.gpu_clock_pct is None and s.render_rate_pct is None
+        else:
+            assert 0 <= s.gpu_clock_pct <= 100
+            assert s.render_rate_pct <= 100 * cfg.gpu_cores / C("gpu_ref_cores") + 0.051
+        # DCI-287: the laptop never takes more than its ceiling from the
+        # charger, and nothing from one under its floor.
+        if has_sink and laptop:
+            took = sink_available_w(cfg, charger_w) if plugged else 0.0
+            assert_close(s.adapter_available_w, took, 0.051, "what the laptop takes", at=s.t)
+            assert adapter_dc <= took + 0.2 + s.ac_input_w * 5.1e-5, f"t={s.t}: over the charging window"
+            if cfg.sink_max_w is not None:
+                assert took <= cfg.sink_max_w
+            if cfg.sink_min_w is not None and charger_w < cfg.sink_min_w:
+                assert took == 0 and s.ac_input_w == 0
+        else:
+            assert s.adapter_available_w is None
         if touched == "not-stated":
             assert s.skin_contact_c is None
         else:

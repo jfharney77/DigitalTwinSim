@@ -10,6 +10,7 @@ import app.anatomy  # noqa: F401  (import for the side effect of registering)
 import app.catalog  # noqa: F401
 import app.labs  # noqa: F401
 import app.poe  # noqa: F401
+import app.wifi_edge  # noqa: F401
 import app.tour  # noqa: F401  (the tour's narration is leveled prose too)
 import app.usecases  # noqa: F401
 from app.anatomy import ANATOMY

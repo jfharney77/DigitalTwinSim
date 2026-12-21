@@ -104,6 +104,8 @@ export interface Seam {
   title: string;
   separately: string;
   here: string;
+  // The two map regions the seam joins (DCI-371).
+  regions: [string, string];
 }
 
 export interface PolicyResponse {
@@ -223,6 +225,94 @@ export interface HistoryResponse {
   horizon: number;
   stepSentence: string;
   plans: HistoryPlan[];
+  note: string;
+  sources: { label: string; url: string }[];
+}
+
+// DCI-373: GET /api/week.
+export interface WeekLimiter {
+  assetId: string;
+  kind: string;
+  kindLabel: string;
+  sizeGb: number;
+  what: "full" | "slice" | "incremental";
+  jobH: number;
+}
+
+export interface WeekNight {
+  night: number;
+  name: string;
+  fulls: number;
+  fullGb: number;
+  jobs: number;
+  makespanH: number;
+  workBoundH: number;
+  jobBoundH: number;
+  binding: "work" | "longest-job";
+  limiter: WeekLimiter;
+  gapH: number;
+  overWindowH: number;
+}
+
+export interface WeekPlan {
+  id: string;
+  mode: string;
+  schedule: string;
+  assignment: number[];
+  nights: WeekNight[];
+  busiestH: number;
+  quietestH: number;
+  busiestNight: number;
+  floorH: number;
+  floorWorkH: number;
+  floorJobH: number;
+  floorBinding: "work" | "longest-job";
+  floorLimiter: WeekLimiter;
+  gapH: number;
+  atFloor: boolean;
+  fitsWindow: boolean;
+  swapsAccepted: number;
+  swapEvaluations: number;
+  stoppedBy: string;
+}
+
+export interface WeekMode {
+  id: string;
+  label: string;
+  basis: string;
+  fullKinds: string[];
+  slicing: boolean;
+  fulls: number;
+  fullTb: number;
+}
+
+export interface WeekKind {
+  id: string;
+  label: string;
+  plural: string;
+  count: number;
+  totalGb: number;
+  largestGb: number;
+  changePct: number;
+  splittable: boolean;
+  foreverIncremental: boolean;
+}
+
+export interface WeekResponse {
+  streams: number;
+  gbPerHour: number;
+  sliceGb: number;
+  windowH: number;
+  grahamFactor: number;
+  nights: string[];
+  totalTb: number;
+  incrementalTb: number;
+  kinds: WeekKind[];
+  assets: { id: string; kind: string; sizeGb: number }[];
+  modes: WeekMode[];
+  schedules: { id: string; label: string }[];
+  plans: WeekPlan[];
+  rule: string;
   note: string;
   sources: { label: string; url: string }[];
 }

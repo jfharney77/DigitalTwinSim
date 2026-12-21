@@ -1,6 +1,7 @@
 import { getLevel } from "./level";
 import type {
   BlurModel,
+  LcResponseModel,
   OverdriveModel,
   CatalogCategory,
   FramesResponse,
@@ -99,5 +100,12 @@ export async function fetchOverdrive(
   if (full) q += "&transition=full";
   const r = await apiFetch(q);
   if (!r.ok) throw new Error(`overdrive ${r.status}`);
+  return r.json();
+}
+
+// The director-model strip (DCI-313).
+export async function fetchLcResponse(): Promise<LcResponseModel> {
+  const r = await apiFetch(url("/lcresponse"));
+  if (!r.ok) throw new Error(`lcresponse ${r.status}`);
   return r.json();
 }

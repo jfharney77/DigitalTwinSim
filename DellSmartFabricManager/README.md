@@ -63,6 +63,7 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
   `./DellSmartFabricManager/scripts/stop_all.sh`.
 - Backend tests: `cd DellSmartFabricManager/backend && . .venv/bin/activate && python -m pytest -q`
 - Frontend typecheck/build: `cd DellSmartFabricManager/frontend && npm run build`
+- Frontend unit tests (the map's reading marks): `cd DellSmartFabricManager/frontend && npm test`
 - Vite proxies `/api` to `http://localhost:8083`. The trace endpoint is
   `GET /api/intent`, returning `IntentResponse` (the trace, the intent's
   nine values, and the configuration derived for each switch).
@@ -295,3 +296,44 @@ the manager's last reading (`observed*`), never from the cabled truth.
   (about 10 s): moves = misplaced ends, swaps = `n − c`, the replay ends on the
   blueprint, and where some start avoids a dark leaf (checked independently) the
   chosen one does.
+
+## What the manager last saw, on the map (DCI-351)
+
+The map draws both views of the cabling, where before it drew one. Everything
+is read from fields the default trace already carried; the trace and every
+existing route are unchanged.
+
+- **A ghost for a stale reading.** Where a link's `observed*` end differs from
+  its `cabled*` end, the cable is drawn in a neutral grey at the port it is on
+  (unverified) and the reading is a faded, dashed red line to the port it was
+  read on. On the default trace that is the `recable` step only, for two links:
+  leaf 3 Eth1/2 (read at spine 1 Eth1/4, now at spine 2 Eth1/3) and leaf 4
+  Eth1/1 (read at spine 2 Eth1/3, now at spine 1 Eth1/4). Before this the step
+  drew two dashed red cables at ports that were correct.
+- **A tag in the validation block** while `validationStatus` is `stale`, with
+  the leveled sentence under the map.
+- **A blueprint tick on every spine port**, labelled with the leaf it expects
+  (`L3` is leaf 3). All eight ports are assigned, so a crossed cable still
+  lands on a tick; it is the label that shows it is another leaf's.
+- **A band around a leaf whose usable uplinks reach one spine**: leaf 3 and
+  leaf 4 on steps 0 to 5, nobody after. It is computed from `cabledSpine` and
+  equals `leavesOneFailureFromIsolation` on all eleven steps. On steps 0 to 4
+  it is dashed, because the manager has read nothing and cannot know. In the
+  hand-fix scenario the shut port is left out, so leaf 2 is ringed while its
+  port to spine 1 is shut, which equals that scenario's counter too.
+
+Where things live: `frontend/src/linkGlyphs.ts` (pure: tones, ghosts, ticks,
+one-spine leaves), `FabricView`'s optional `reading` prop, and
+`GET /api/mapnotes?level=` (`backend/app/mapnotes.py`, pure), which serves only
+the marks' words at the five reading levels. Tests:
+`frontend/src/linkGlyphs.test.ts` and `components/FabricViewReading.test.tsx`
+count the marks on every step; `components/FabricView.test.tsx` checks that
+without the prop the SVG is byte-identical to the one drawn before the change
+(20 saved digests); `backend/tests/test_frontend_fixture.py` keeps the saved
+trace equal to the engine; `backend/tests/test_mapnotes.py` checks the words.
+Run the frontend tests with `npm test` in `frontend/`.
+
+Drawn differently from the catalog item: the isolation mark is a 0.9-unit
+translucent band, not a 0.3-unit ring, because the leaves stand 1 unit apart
+and a lit switch already has a 0.5-unit outline that hid the thin ring; the
+ghost is at 45% opacity, not 35%; and the ticks carry a leaf label.

@@ -1,0 +1,79 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "channels",
+      "svg": true,
+      "visible": [".phase", ".day-desc", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-charts", ".tw-controls-bar", ".tw-ledgerflow", ".roofline", ".scenario-chips", ".left-on-table"],
+      "text": ["Scenario", "Telemetry", "As sold: one 16 GB module, one slot empty", "41.6 GB/s", "Intel UHD Graphics", "SODIMM slot 2: empty"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=render",
+      "name": "phase-render",
+      "svg": true,
+      "visible": [".phase", ".roofline"],
+      "text": ["The pass on one channel: 416 GFLOP/s", "memory-bound", "Intel UHD Graphics"]
+    },
+    {
+      "hash": "#phase=render2",
+      "name": "phase-render2",
+      "svg": true,
+      "visible": [".phase", ".left-on-table"],
+      "text": ["The same pass on two channels: 832 GFLOP/s", "Intel Iris Xe Graphics", "0 GB/s", "SODIMM slot 2: 8 GB"]
+    },
+    {
+      "hash": "#scenario=data-only-type-c",
+      "name": "scenario-4400",
+      "svg": true,
+      "visible": [".phase", ".scenario-summary"],
+      "text": ["35.2 GB/s", "4400 MT/s"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 2}
+    },
+    {
+      "hash": "#scenario=compute-bound-pass&phase=render2",
+      "name": "scenario-compute-bound",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["The same pass on two channels: 1,996.8 GFLOP/s", "compute-bound", "Intel Iris Xe Graphics"]
+    },
+    {
+      "hash": "#layouts",
+      "name": "layouts",
+      "visible": [".layouts-table", ".layout-findings", ".layout-what-if"],
+      "text": ["What Dell lists", "51.2 GB/s", "only for Brazil", "No: the twin's what-if", "Where the sources differ", "What was not read"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell 15 (DC15250), schematic", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Memory layout", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["The laptop as listed", "The second stick is the graphics card"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/second-stick-is-the-graphics-card",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["The second stick is the graphics card", "The same pass on two channels: 832 GFLOP/s"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

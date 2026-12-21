@@ -69,6 +69,63 @@
       ]
     },
     {
+      "hash": "#loadstep",
+      "name": "loadstep",
+      "svg": true,
+      "visible": [
+        ".step-chart",
+        "[data-selected-line='feedforward']",
+        ".step-table"
+      ],
+      "text": [
+        "What the pumps do when the load steps",
+        "Peak rise 12.31 K",
+        "Above 15 K: never",
+        "estimate"
+      ],
+      "play": {
+        "click": "button:text-is('Feedback, tuned at 60 kW')",
+        "watch": ".step-readout",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#loadstep/pi-light",
+      "name": "loadstep-feedback",
+      "svg": true,
+      "visible": [
+        "[data-selected-line='pi-light']"
+      ],
+      "text": [
+        "Peak rise 18.81 K",
+        "Above 15 K: 19.1 s"
+      ]
+    },
+    {
+      "hash": "#loadstep/pi-full&case=light",
+      "name": "loadstep-ringing",
+      "svg": true,
+      "visible": [
+        "[data-selected-line='pi-full']"
+      ],
+      "text": [
+        "Peak rise 12.83 K",
+        "not settled"
+      ]
+    },
+    {
+      "hash": "#loadstep/feedforward&delay=5",
+      "name": "loadstep-late-telemetry",
+      "svg": true,
+      "visible": [
+        "[data-selected-line='feedforward']"
+      ],
+      "text": [
+        "Peak rise 15.79 K",
+        "Above 15 K: 3.6 s"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

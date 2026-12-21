@@ -11,11 +11,13 @@ from twinkit.tour import TourResponse
 
 from .anatomy import ANATOMY
 from .catalog import CATALOG
+from .collective import collective
 from .creditloop import credit_loop
 from .engine import simulate
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
+    CollectiveResponse,
     CreditLoopResponse,
     FabricAnatomy,
     FabricResponse,
@@ -67,6 +69,13 @@ def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
 def get_credit_loop(level: int = Level) -> CreditLoopResponse:
     """Credits in flight and the throughput ceiling by cable length (DCI-250)."""
     return leveled(credit_loop(), level)
+
+
+@app.get("/api/collective", response_model=CollectiveResponse)
+def get_collective(level: int = Level) -> CollectiveResponse:
+    """Ring, halving-doubling and SHARP costed by job and message size, and
+    which jobs get the switches' aggregation trees (DCI-358). Estimates."""
+    return leveled(collective(), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

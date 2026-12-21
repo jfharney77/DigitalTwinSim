@@ -293,6 +293,132 @@ until the owner chooses. Readouts per phase: `breakerTheta`, `tripEtaS`,
 `meanAmps60s`, `rmsAmps60s`. Guided scenario `pulsing-gpus`: a 60-second mean
 of 14.20 A (89%) and an RMS of 15.16 A (95%).
 
+## Which breaker opens on a short (DCI-389)
+
+Off by default. `RackConfig.feed_breaker` (`{curve, amps}`) puts one breaker
+upstream of the PDU, and a `short` event (`index` is the slot) shorts that
+load's cord. The twin then asks which of the two breakers in series opens:
+the phase breaker alone (one phase dark) or the feed breaker as well (the
+whole PDU dark). The code is `backend/app/coordination.py` (pure, plain
+numbers); the panel is `frontend/src/components/CoordStrip.tsx`, with its
+geometry and wording in `frontend/src/coordStrip.ts`.
+
+**The model.**
+
+- Fault current: `I_f = U0 / (Z_source + 2 L rho / A)`. `U0` is the 230 V
+  phase voltage. The cord is counted out and back.
+- Each breaker has an instantaneous band from its curve type: below the band
+  it does not trip instantly, inside it may, above it is sure to.
+- The pair is selective for a fault below the feed breaker's band, so the
+  limit is `I_s = lower multiple x feed rating`. Inside the band the feed
+  breaker may trip; the twin plays that as the feed opening, and the log, the
+  summary (`worstCasePlayed`) and the panel all say so.
+- A fault under the phase breaker's own band is left to its existing thermal
+  release, heated by the fault current.
+
+**Sourced.**
+
+- Bands: B 3 to 5, C 5 to 10, D 10 to 20 times rated current. Read on
+  2026-12-18 in ABB's technical article "What you need to know about
+  miniature circuit breaker trip curves" (https://library.e.abb.com/public/b5acf03b2a1f42e3b08ed2fc27672c30/What%20you%20need%20to%20know%20about%20MCB%20trip%20curves.pdf),
+  which gives them as the standard's thresholds, and in Wikipedia's "Circuit
+  breaker" (https://en.wikipedia.org/wiki/Circuit_breaker), which tables the same three for IEC 60898-1. The text of
+  IEC 60898-1 itself was not read.
+- Copper: 1.72e-8 ohm m at 20 C for annealed copper, Wikipedia's "Electrical
+  resistivity and conductivity" (https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity), so 0.0172 ohm mm2/m.
+
+**Estimates, labelled in the UI.** Source impedance 0.35 ohm, cord 3 m of
+2.5 mm2 copper, feed breaker tiers 32, 40, 50 and 63 A. The selectivity rule
+is the twin's, built from the bands. No maker's selectivity table was read
+(Schneider's and Siemens' pages returned 403), and those tables often give a
+higher limit than the bands alone, because a small breaker limits the energy
+it lets through.
+
+**Worked values**, each pinned in `backend/tests/test_coordination.py`. The
+phase breaker is C16 throughout and the source is 0.35 ohm.
+
+| Feed | Cord | Fault | Feed band | Result |
+|---|---|---|---|---|
+| C32 | 3 m | 588 A | 160 to 320 A | both open, PDU dark |
+| C32 | 10 m | 472 A | 160 to 320 A | both open, PDU dark |
+| D32 | 3 m | 588 A | 320 to 640 A | may trip, played as PDU dark |
+| C63 | 3 m | 588 A | 315 to 630 A | may trip, played as PDU dark |
+| D63 | 3 m | 588 A | 630 to 1,260 A | selective, by 42 A |
+
+C16 under C32 is selective only when the whole loop is 1.44 ohm or more
+(230 V / 160 A). The spec this was built from used 0.0175 ohm mm2/m and so
+wrote 587 A, 469 A and a 43 A margin; with the copper figure read here they
+are 587.8 A, 471.7 A and 42.2 A. A source of 0.32 ohm instead of 0.35 puts
+the fault at 637 A, inside the D63's band: the margin is thin.
+
+Guided scenarios `short-in-a-cord` (C32: 2,000 W falls to 0 W) and
+`selective-feed` (D63: 2,000 W falls to 1,300 W), Explain entry
+`selectivity`, validation rules `selectivity`, `feed-breaker` and
+`fault-source`.
+
+**Not modelled.** The feed breaker is one device with linked poles, so it
+takes all three phases; a feed protected phase by phase would lose one. The
+fault current comes from the utility source as if the UPS were on bypass: a
+UPS inverter limits fault current, often to a few times its rating, and may
+not trip either breaker instantly. Also left out: the feed breaker's thermal
+release, let-through energy and time selectivity, arc impedance, a short
+between two phases, and UL 489 breakers on 120/208 V, whose trip bands are
+set by the maker and not by a curve letter. With two PDUs a short takes the
+shorted cord's PDU; dual-corded servers move to the other.
+
+## Restart after an outage (DCI-300)
+
+Opt-in: a load with a `powerOn` profile (`RackLoad.power_on`), and
+`RackConfig.restart_plan` (`all-at-once` or `staggered`). With neither, a
+restored load reappears at its steady watts, as it always did, and no shipped
+trace moves. The transient is played when the utility returns to a rack that
+went dark on an empty battery; a restore that finds the rack still up has
+none.
+
+- **Inrush against the instant trip.** At the instant a group of outlets is
+  switched on, the engine adds the supplies' inrush ceilings on each phase
+  breaker and opens the breaker if the sum exceeds 5 × its rating (80 A at
+  16 A). The tick stays one second: this is a check, not a finer clock.
+- **How many may start together.** `k = floor(I_mag ÷ (m × I_pk))` with
+  m = 1.25:
+
+  | I_pk per supply | 20 A | 25 A (Dell) | 30 A | 50 A | 55 A |
+  |---|---|---|---|---|---|
+  | k on a 16 A breaker | 3 | 2 | 2 | 1 | 1 |
+
+- **The boot surge.** From its switch-on a server draws 1.3 × its steady
+  watts for 90 s. The I²t breaker trips when (L² − 1) × T reaches 60, so a
+  90 s boot needs L ≥ √(1 + 60 ÷ 90) = 1.291 × rating: a phase at 99.3% of
+  its rating or more in steady state. The thermal breaker (DCI-113) is
+  slower: a phase at 100% of rating boots at 130% for 90 s and reaches 0.70
+  of its trip line (0.40 from cold) and does not trip.
+- **The schedule** (`backend/app/restart.py`, pure): per phase breaker,
+  groups of k one second apart, network first, then storage, then compute
+  (read from the load's label), heavier boxes first. The busiest phase is
+  back after `(ceil(n ÷ k) − 1) × gap`: eight supplies at k = 2 take 3 s.
+  `Summary.restart` carries the schedule and each breaker's worst group;
+  `frontend/src/components/RestartStrip.tsx` draws it.
+
+Guided scenarios `the-restore-not-the-outage` (five supplies on phase A,
+125 A, trips; three on phase B, 75 A, holds) and `staggered-restore` (the same
+rack back in 2 s, worst group 50 A), Explain entry `restore-inrush`.
+
+Sourced: 25 A per power supply for 10 ms or less, from Dell's PowerEdge T710
+information update
+(https://dl.dell.com/manuals/all-products/esuprt_ser_stor_net/esuprt_poweredge/poweredge-t710_user%27s%20guide6_en-us.pdf),
+a 2012 tower standing in for current servers, whose manuals returned 403;
+a per-outlet Power On Delay and "power sequencing to avoid inrush current",
+from APC's Switched Rack PDU Installation and Quick-Start Manual
+(https://download.schneider-electric.com/files?p_Doc_Ref=SPD_ASTE-6Z6K56_EN&p_enDocType=User+guide&p_File_Name=ASTE-6Z6K56_R0_EN.pdf).
+Both read 2026-12-19. Estimates: the 5 × instant trip, the 1.25 margin, the
+one-second gap (the smallest delay APC accepts was not read), the boot
+multiple and the boot length. The 55 A in the what-if list is reported for
+older Dell supplies and was not re-read. Not checked: that the switched PDUs
+Dell lists today are this APC family. Not modelled: a restart within seconds
+(an inrush limiter that has not reset), supplies whose peaks do not coincide,
+the 5 to 10 × spread of a real C curve, a generator repowering a dark rack,
+and a PDU B that returns while PDU A never dropped.
+
 ## What we don't model
 
 Transfer-time gaps (the few-millisecond line-interactive switchover — APC quotes 6 ms
@@ -327,6 +453,11 @@ UI badges estimate-derived readouts.
   2026 revision
   (https://csb-battery.com/wp-content/uploads/2026/03/CSB-Datasheet-HR1234W-01312026.pdf)
   — constant-current and constant-power tables, internal resistance.
+- ABB, "What you need to know about miniature circuit breaker trip curves"
+  (https://library.e.abb.com/public/b5acf03b2a1f42e3b08ed2fc27672c30/What%20you%20need%20to%20know%20about%20MCB%20trip%20curves.pdf)
+  and Wikipedia, "Circuit breaker" (https://en.wikipedia.org/wiki/Circuit_breaker) — the B, C and D instantaneous
+  bands. Wikipedia, "Electrical resistivity and conductivity"
+  (https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity) — annealed copper. All read 2026-12-18.
 - On NFPA 110, all secondary: Caterpillar EP News
   (https://www.cat.com/en_AU/by-industry/electric-power/Articles/ep-news/ep-news-nfpa-110-2016-design-considerations.html)
   and Cummins (https://www.cummins.com/sites/default/files/2019-04/FAQ_NFPA%20110%20Time%20to%20Readiness.pdf)

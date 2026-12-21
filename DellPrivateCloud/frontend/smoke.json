@@ -79,6 +79,23 @@
       }
     },
     {
+      "hash": "#phase=switch",
+      "name": "estate-switch-cutover",
+      "svg": true,
+      "visible": [
+        ".co .co-svg .co-block",
+        ".co .co-table tbody tr"
+      ],
+      "text": [
+        "The cutovers, wave by wave",
+        "Wave 1: 17 machines, 44 min",
+        "Wave 3: 6 machines, 25 min",
+        "Planned restarts",
+        "43 min",
+        "109 min"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

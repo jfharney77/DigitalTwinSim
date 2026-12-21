@@ -257,6 +257,33 @@
       ]
     },
     {
+      "hash": "#scenario=thermal&phase=coldsoak",
+      "name": "ring-lock",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".ring-panel",
+        ".ring-bars",
+        ".ring-curve",
+        ".ring-rows",
+        ".ring-light",
+        ".ring-sweep"
+      ],
+      "text": [
+        "Idle and settled: 4 K below set-up",
+        "Why liquid: what a ring model says",
+        "NVIDIA publishes no Q",
+        "liquid 7.9 of 19.8 K",
+        "air 27.8 of 19.8 K",
+        "14.69 K of cooling solid, 3.84 K dashed"
+      ],
+      "play": {
+        "click": "button:text-is('Z-shaped ring, 200 Gb/s')",
+        "watch": ".ring-note",
+        "times": 1
+      }
+    },
+    {
       "hash": "#usecases",
       "name": "usecases",
       "text": [

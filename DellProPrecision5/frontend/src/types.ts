@@ -172,3 +172,50 @@ export interface FitResponse {
   gpuGb: number;
   rows: FitRow[];
 }
+
+export interface SpeedPeer {
+  label: string;
+  capacity: string;
+  mtps: number;
+  peakGbPerS: number;
+  isThisModule: boolean;
+  modulePenaltyPercent: number;
+}
+
+export interface WorkloadRow {
+  label: string;
+  memoryShare: number;
+  shareIsEstimate: boolean;
+  timesLonger: number;
+  rateLossPercent: number;
+}
+
+export interface PassRow {
+  label: string;
+  memoryGb: number;
+  mtps: number;
+  soldered: boolean;
+  pagedGb: number;
+  secondsBest: number;
+  secondsLru: number;
+  timesSlowerBest: number;
+  timesSlowerLru: number;
+  secondsOneFaultAtATime: number | null;
+  estimate: boolean;
+}
+
+export interface MemSpeedResponse {
+  title: string;
+  intro: string;
+  note: string;
+  moduleMtps: number;
+  busBits: number;
+  workingSetGb: number;
+  ssdFaultGbPerS: number;
+  ssdFaultRateIsDefault: boolean;
+  ssdOneFaultGbPerS: number;
+  referencePassSeconds: number;
+  peers: SpeedPeer[];
+  workloads: WorkloadRow[];
+  passes: PassRow[];
+}

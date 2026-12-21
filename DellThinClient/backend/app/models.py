@@ -297,6 +297,78 @@ class DropsResponse(CamelModel):
     illustration: str
 
 
+# --- how far away the desktop can be (DCI-289) --------------------------------
+
+
+class LatencyPart(CamelModel):
+    """One piece of the distance-free work. Every one is an estimate."""
+
+    id: str
+    label: str
+    ms: float
+    why: str
+
+
+class LatencyBudget(CamelModel):
+    id: str
+    ms: float
+    jitter_ms: float
+    label: str
+    basis: str
+    url: str | None = None
+
+
+class ReachRow(CamelModel):
+    budget: str
+    fps: int
+    fixed_ms: float
+    network_ms: float
+    fibre_km: float
+    reach_km: float
+
+
+class VendorFrameRate(CamelModel):
+    vendor: str
+    fps: int | None
+    says: str
+    url: str | None = None
+
+
+class LatencyWorked(CamelModel):
+    """The 1,200 km question: move the desktop, or raise the frame rate?"""
+
+    distance_km: float
+    slow_fps: int
+    fast_fps: int
+    rtt_slow_ms: float
+    rtt_fast_ms: float
+    saved_ms: float
+    same_as_km: float
+    answer: str
+
+
+class LatencyResponse(CamelModel):
+    parts: list[LatencyPart]
+    frame_rates: list[int]
+    default_fps: int
+    fibre_ms_per_km: float
+    route_factor: float
+    jitter_ms: float
+    trace_rtt_ms: float
+    default_distance_km: float
+    budgets: list[LatencyBudget]
+    reach: list[ReachRow]
+    frame_rate_cost_km: float
+    vendor_frame_rates: list[VendorFrameRate]
+    microsoft_network_rtt_ms: float
+    microsoft_reach_km: float
+    microsoft_url: str
+    worked: LatencyWorked
+    finding: str
+    defaults_note: str
+    caveat: str
+
+
 # --- the fanless box (DCI-213) -------------------------------------------------
 
 Mount = Literal["flat", "vertical", "behind-monitor"]

@@ -245,6 +245,71 @@ class EncryptedRequest(CamelModel):
     re_encrypt: bool = False
 
 
+# --- Scenario: the vault replication window (DCI-395) ----------------------
+
+WindowPhase = Literal[
+    "ready",    # production holds a deduplicated month; the vault is empty
+    "seed",     # the first copy crosses: every unique terabyte, once
+    "sealed",   # the gap is closed again and the copy is locked
+    "daily",    # an ordinary day's sync: only that day's new data crosses
+    "steady",   # the gap closed for the rest of the day
+    "normal",   # (big change) an ordinary day's sync, for comparison
+    "change",   # a large part of the estate is rewritten in one day
+    "sync",     # that day's sync: run to the end, or stopped at the window
+    "catchup",  # a later day's sync while the vault's copy is behind
+    "settled",  # an ordinary day again
+    "behind",   # the trace ends with the vault still behind
+]
+
+OverrunPolicy = Literal["extend", "stop"]
+
+
+class WindowState(LifecycleState):
+    """One step of a replication-window trace. Two ledgers close:
+
+    ``waiting_tb == stored_tb - vault_tb``
+    ``gap_open_hours == transfer_hours + setup_min / 60`` on a step that syncs
+    """
+
+    phase: WindowPhase  # type: ignore[assignment]
+    elapsed_hours: float  # type: ignore[assignment]
+    # The inputs, echoed so the page can show each beside the result.
+    link_gbps: float       # the replication link's line rate
+    eta: float             # share of it that carries data (estimate)
+    setup_min: float       # minutes to open, verify and close (estimate)
+    window_h: float        # the window the operator allows (estimate)
+    on_overrun: OverrunPolicy
+    # The latest sync, carried on the steps after it until the next one.
+    gap_open_hours: float   # how long the gap was open
+    transfer_hours: float   # the part of that spent moving data
+    exposure_pct: float     # gap_open_hours as a share of the 24 h period
+    unique_tb_sent: float   # what crossed in it
+    sync_stopped: bool = False  # the window stopped it before the end
+    # Where the copy stands at this step.
+    vault_tb: float         # unique data the vault holds
+    waiting_tb: float       # unique data on production not yet in the vault
+    window_carries_tb: float  # the most one window carries on this link
+    syncs_stopped: int = 0  # syncs the window has stopped so far
+
+
+class WindowResponse(CamelModel):
+    scenario: str
+    trace: list[WindowState]
+    viz: Viz | None = None
+
+
+class WindowRequest(CamelModel):
+    """The replication-window knobs. The defaults are the GET presets."""
+
+    preset: Literal["ten-gig-vault", "big-change"] = "ten-gig-vault"
+    link_gbps: float = Field(10.0, ge=1.0, le=100.0)
+    eta: float = Field(0.9, ge=0.5, le=1.0)
+    setup_min: float = Field(5.0, ge=0.0, le=30.0)
+    window_h: float = Field(1.0, ge=0.5, le=24.0)
+    change_pct: float = Field(10.0, ge=1.0, le=100.0)
+    on_overrun: OverrunPolicy = "extend"
+
+
 class ScenarioInfo(CamelModel):
     """One selectable trace on the lifecycle endpoint."""
 

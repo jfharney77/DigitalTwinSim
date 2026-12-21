@@ -121,6 +121,41 @@ def get_usecases(level: int = Level) -> list[UseCase]:
     return leveled_all(USE_CASES, level)
 
 
+# --- Spare trays in the NVLink domain (DCI-263) ------------------------------
+# A separate route and model. app/spares.py is pure; the trace is not touched.
+from fastapi import Query  # noqa: E402
+
+from . import spares as _spares  # noqa: E402
+from .models import SparesResponse  # noqa: E402
+
+
+@app.get("/api/spares", response_model=SparesResponse)
+def get_spares(
+    level: int = Level,
+    failPerDay: float | None = Query(None, gt=0, le=1.0),
+    repairHours: float | None = Query(None, ge=0.1, le=2000.0),
+    crews: int | None = Query(None, ge=1, le=18),
+    checkpointMin: float | None = Query(None, gt=0, le=120.0),
+    restartMin: float | None = Query(None, ge=0, le=600.0),
+) -> SparesResponse:
+    """A job on 18, 17, 16 or 15 of the rack's trays: the share of time it
+    can run, its checkpoint waste and its goodput, for two failure rates,
+    five repair times and one or two crews. Send any of the five inputs and
+    ``custom`` carries the same table for them. Every rate is an estimate."""
+    sent = (failPerDay, repairHours, crews, checkpointMin, restartMin)
+    custom = None
+    if any(v is not None for v in sent):
+        base = _spares.SpareInputs()
+        custom = _spares.SpareInputs(
+            tray_fail_per_day=base.tray_fail_per_day if failPerDay is None else failPerDay,
+            repair_hours=base.repair_hours if repairHours is None else repairHours,
+            crews=base.crews if crews is None else crews,
+            checkpoint_min=base.checkpoint_min if checkpointMin is None else checkpointMin,
+            restart_min=base.restart_min if restartMin is None else restartMin,
+        )
+    return leveled(_spares.spares_response(custom), level)
+
+
 @app.get("/api/tour", response_model=TourResponse)
 def get_tour(level: int = Level) -> TourResponse:
     """The narrated tour: steps, the region-to-layer map, and the map bounds.

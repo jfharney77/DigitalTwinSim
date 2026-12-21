@@ -1,0 +1,59 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "link",
+      "svg": true,
+      "visible": [".phase", ".day-desc", ".tw-traceviz", ".scan"],
+      "text": ["Telemetry", "Monitor on mains, no computer", "Modes and what they cost the port", "Where each port runs out", "246 Hz"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#phase=hdmi_ask_320",
+      "name": "phase-refused",
+      "svg": true,
+      "visible": [".phase", ".clock-gauge"],
+      "text": ["320 Hz does not fit HDMI: 135.1% of the port", "810.88 MHz asked, 600 carried", "refused", "no picture"]
+    },
+    {
+      "hash": "#phase=hdmi_255",
+      "name": "phase-hdmi-255",
+      "svg": true,
+      "visible": [".phase", ".clock-gauge-fill", ".scan-line"],
+      "text": ["599.76 of 600 MHz", "top half drawn in 1.801 ms", "99.96%", "1176 (96 blank, 0.320 ms)", "tightest fit (estimate)"]
+    },
+    {
+      "hash": "#phase=dp_320",
+      "name": "phase-dp-320",
+      "svg": true,
+      "visible": [".phase", ".clock-gauge-fill", ".scan-line"],
+      "text": ["19.46 of 25.92 Gb/s", "top half drawn in 1.332 ms", "75.1%", "2.466 µs"]
+    },
+    {
+      "hash": "#step=7",
+      "name": "ten-bit",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["24.33 of 25.92 Gb/s", "93.9%"]
+    },
+    { "hash": "#anatomy", "name": "anatomy", "svg": true, "text": ["Overview", "Alienware 25 320Hz Gaming Monitor · AW2525HM", "Sources"] },
+    { "hash": "#components", "name": "components", "text": ["Categories", "The three inputs", "Where it lives"] },
+    { "hash": "#usecases", "name": "usecases", "text": ["Build sheet", "What you get"] },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["Where each hertz comes from", "One PC, one monitor"],
+      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+    },
+    {
+      "hash": "#tour/the-port-sets-the-hertz",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["The port sets the hertz"],
+      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    }
+  ]
+}

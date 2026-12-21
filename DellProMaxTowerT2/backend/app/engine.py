@@ -31,6 +31,8 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from twinkit import eightyplus
+
 from .leveling import L
 from .models import BudgetState, EfficiencyPoint, FitRow
 
@@ -108,11 +110,10 @@ REST_ALLOWANCE_W = 90
 SLOT_LIMIT_W = 75
 AUX_LIMIT_W = 600
 
-# 80 PLUS Platinum minimum efficiency at 115 V: 20%, 50% and 100% load.
-CERTIFIED_POINTS: tuple[tuple[float, float], ...] = (
-    (0.20, 0.90),
-    (0.50, 0.92),
-    (1.00, 0.89),
+# 80 PLUS Platinum minimum efficiency at 115 V: 20%, 50% and 100% load
+# (90, 92 and 89%), read from twinkit's table (DCI-275), not typed here.
+CERTIFIED_POINTS: tuple[tuple[float, float], ...] = tuple(
+    eightyplus.points(eightyplus.SupplyCurve("platinum", "115v-internal"))
 )
 # Below 20% the programme certifies nothing for Platinum; these points are
 # an illustrative estimate of how a large supply behaves when barely loaded.

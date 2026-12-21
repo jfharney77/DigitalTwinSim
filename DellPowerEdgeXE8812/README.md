@@ -82,7 +82,8 @@ What is sourced and what is not:
   176 cores = 2 × 88); 36 boards per rack (144 ÷ 4).
 - Not published, so not invented: boards per tray, NICs per board, NVL4
   board link topology, in-rack vs in-row CDU, sensor layout, power-shelf
-  cooling. The heat ledger counts the load delivered to the trays.
+  cooling. The heat ledger counts the load delivered to the trays; the
+  rack-boundary estimate is in "What still reaches the room" below.
 - Illustrative: every wattage, flow, temperature and timing in the trace.
 
 Sources:
@@ -144,6 +145,73 @@ opened 2026-12-10). The table is not extrapolated outside 10 to 120 °C.
   10.3.
 - `python3 tools/fluid_audit.py --check` fails if a density or specific heat
   is typed into a backend again.
+
+## What still reaches the room (DCI-403)
+
+The ledger above is drawn around the trays. `backend/app/room.py` draws a
+second one around the whole rack and counts what crosses it into the room:
+the power shelves' conversion loss (if the shelves are air-cooled), the
+busbar's resistance, and convection and radiation from the rack's warm outer
+surfaces. Each step carries `roomWattsLow`, `roomWattsHigh` and
+`facilityWatts`; the Telemetry panel shows the range as "to the room, whole
+rack (estimate)". `airWatts` is still the trays' and still 0.
+
+| Full load, 40 °C supply, in a row, 25 °C still air | To the room | Share of 307.8 kW |
+|---|---|---|
+| Shelves liquid-cooled, loose skin coupling | 461 W | 0.15 % |
+| Shelves liquid-cooled, skin at coolant temperature (upper bound) | 915 W | 0.30 % |
+| Shelves air-cooled, 97.5 % | 8,158 to 8,611 W | 2.7 to 2.8 % |
+| Shelves air-cooled at 96 %, end of a row | 13,931 W of 312.6 kW | 4.46 % |
+
+Dell has not said how the shelves are cooled, so the counter reads
+0.5 to 8.6 kW. If they are air-cooled they have fans, and `fansInstalled = 0`
+describes the trays, which is how the counter is now labelled.
+
+- The derivation (shelf loss, a surface balance with one root and an upper
+  bound that needs no coupling, a busbar with 36 taps, why the coolant rise
+  stays where it is), the correlations and their ranges, a moving-air
+  sensitivity and every table are in [`spec_room.md`](spec_room.md), with a
+  list of where the built numbers differ from the catalog item's.
+- `python3 tools/xe8812_room_tables.py` recomputes every table with no code
+  shared with the backend; `tests/test_room.py` runs it and compares, to a
+  milliwatt. `tests/golden_before_room.json` pins every `/api/poweron` answer
+  with the three new fields taken out, so the bring-up itself has not moved.
+- Air properties come from `twinkit/air.py`: the Engineering ToolBox's
+  [dry air table](https://www.engineeringtoolbox.com/dry-air-properties-d_973.html),
+  opened 2026-12-17, rows from 250 to 400 K.
+- **Every other input is an estimate, not a Dell figure:** rack outline
+  0.6 × 1.2 × 2.2 m, emissivity 0.9, 25 °C still air, 40 °C supply, a 50 V
+  busbar of 20 µΩ fed from one end, shelves at 97.5 % from half load up, a
+  5 W/(m²·K) coupling at the low end.
+
+What was read for it, all on 2026-12-17, and what each settled:
+
+- Dell's June 2026 release, on a [syndicated copy](https://iconnect007.com/article/150500/dell-ai-factory-with-nvidia-advances-supercomputingclass-infrastructure/150497/pcb):
+  "ORv3-style rack with up to 144 GPUs, 300kW+ power support and 100% direct
+  liquid cooled CPUs and GPUs". It says nothing about the shelves, the busbar,
+  the rack's size or the coolant temperature.
+- Dell's [XE8712 page](https://www.dell.com/en-us/shop/ipovw/poweredge-xe8712),
+  for the IR7000 rack and not this one: a 33 kW shelf of six 5,500 W supplies
+  that "supplies up to 54 VDC" through a busbar; IR7044 750 mm wide, 1,200 mm
+  deep, 2,286 mm tall. Shelf cooling is not stated.
+- Dell's [PowerRack blog](https://www.dell.com/en-us/blog/dell-powerrack-transforms-ai-infrastructure-with-scalable-compute-networking-storage/):
+  the PowerCool CDU C7000 supports "facility water inlet temperatures up to
+  40 degrees Celsius". Written about NVL72; the XE8812 is not named.
+- NVIDIA's [liquid cooling post](https://blogs.nvidia.com/blog/liquid-cooling-ai-factories/):
+  Rubin-generation coolant "up to 45 degrees Celsius", leaving a chip at
+  "roughly 55 degrees"; "no fans anywhere in the system", with power shelves
+  not mentioned.
+- OCP's [Open Rack V3 HPR V2 72 kW power shelf specification](https://www.opencompute.org/documents/open-rack-v3-hpr-v2-72kw-power-shelf-spec-v1-0-0-pdf/):
+  50 V output, "Airflow direction: Front-to-back", fan modules. A generic
+  Open Rack shelf, air-cooled.
+- Advanced Energy's [5.5 kW Open Rack V3 supply](https://www.advancedenergy.com/getmedia/a0b372ed-7676-4d99-ae69-810fe673007f/ENG-50V-5-5-kW-OPEN-RACK-V3-HPR-PSU-06-27-26-Logo-without-R.pdf):
+  "Peak efficiency 97.5%", "96.5% from 30 to 100% load", "Cooling via
+  internal fan". One vendor's supply, the basis of the efficiency estimate.
+- Flex's [power shelf for Vera Rubin NVL72](https://flex.com/resources/power-shelf-for-nvidia-vera-rubin-nvl72):
+  110 kW, "variable-speed fans". Not Dell's shelf and not NVL4.
+- Not read: Dell's PowerRack rack-specifications sheet and IR7000
+  specification sheet, which answered 403. They are where a shelf's cooling
+  and the rack's dimensions would be.
 
 ## Photos
 

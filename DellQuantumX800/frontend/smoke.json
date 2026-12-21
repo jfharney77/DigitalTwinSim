@@ -282,6 +282,34 @@
       "text": [
         "A longer cable holds more credit"
       ]
+    },
+    {
+      "hash": "#collective",
+      "name": "collective",
+      "svg": true,
+      "visible": [
+        "[data-collective-panel]",
+        ".coll-bars [data-gain-row]",
+        "[data-collective-verdict]",
+        "[data-allocation='biggest-first-fails'] [data-job='B'][data-picked='yes']",
+        "[data-allocation='per-slot-fails']",
+        "[data-trace-reading]",
+        ".uc-build table tbody tr"
+      ],
+      "text": [
+        "When SHARP pays, and who gets it",
+        "12 times",
+        "B and C, 18.29 ms",
+        "48% more",
+        "56% more",
+        "1,664 to 3,026 Gb/s",
+        "estimate"
+      ],
+      "play": {
+        "click": "button:text-is('8 endpoints')",
+        "watch": "[data-collective-verdict]",
+        "times": 1
+      }
     }
   ]
 }

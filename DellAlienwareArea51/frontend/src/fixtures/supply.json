@@ -1,0 +1,5241 @@
+{
+ "assumptions": [
+  {
+   "basis": "NVIDIA's RTX 5090 specifications.",
+   "label": "Card power",
+   "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
+   "value": "575 W total graphics power; 1,000 W required system power"
+  },
+  {
+   "basis": "Intel ATX12VO design guide 2.0, Table 3-3, supplies over 450 W with the 16-pin connector.",
+   "label": "Excursions a supply must ride out",
+   "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/psu-power-excursion/",
+   "value": "120% for 100 ms, 160% for 10 ms, 180% for 1 ms, 200% for 100 µs"
+  },
+  {
+   "basis": "PCI Express CEM 5.0, as reproduced in Intel's guide (Table 3-1).",
+   "label": "What a card may draw",
+   "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/pcie-add-in-card-power-excursions/",
+   "value": "3 times its sustained power for up to 100 µs, falling to 1 time over one second"
+  },
+  {
+   "basis": "Intel ATX12VO design guide 2.0.",
+   "label": "Hold-up required",
+   "url": "https://edc.intel.com/content/www/us/en/design/products-and-solutions/processors-and-chipsets/alder-lake-s/atx12vo-12v-only-desktop-power-supply-design-guide/2.0/voltage-hold-up-time-required/",
+   "value": "17 ms at full load"
+  },
+  {
+   "basis": "80 PLUS minimums at 115 V, joined by straight lines. A real unit does at least this well.",
+   "label": "Efficiency",
+   "url": "https://en.wikipedia.org/wiki/80_Plus",
+   "value": "Gold 87 / 90 / 87%, Platinum 90 / 92 / 89% at 20 / 50 / 100% load"
+  },
+  {
+   "basis": "Estimate. No millisecond capture of this card was read. The pessimistic set uses 1.8 times.",
+   "label": "Spikes",
+   "url": "",
+   "value": "20 a second; peak 1.4 times the card's rating (median); length 0.5 ms (median)"
+  },
+  {
+   "basis": "Unpublished for both supplies. One first-order filter is a simplification.",
+   "label": "Trip point and filter",
+   "url": "",
+   "value": "Not assumed: the lowest trip point passing Intel's test, for filters of 1 to 20 ms"
+  },
+  {
+   "basis": "Estimate sized from Intel's requirement.",
+   "label": "Bulk capacitor",
+   "url": "",
+   "value": "The smallest that holds the full rating for 17 ms (390 V down to 300 V, 95% DC-DC stage)"
+  }
+ ],
+ "cardW": 575,
+ "caveat": "The rates count spikes one at a time. Spikes that overlap, or follow each other inside the filter's memory, add trips the formula does not see: about 1.7 times as many with a 1 ms filter in the worked case in spec_psu.md, and fewer with slower filters. A real protection circuit is not a single first-order filter, and a supply may limit peak current as well. Read the figures as a margin, not as a promise about a machine.",
+ "holdUpRequiredMs": 17.0,
+ "intro": "The airflow session counts steady watts. A graphics card also draws short spikes above its rated power, a fraction of a millisecond to a few milliseconds long, and a power supply protects itself by shutting down when a filtered reading of its output passes a trip point. Neither Dell nor anyone else publishes that trip point or how fast the filter is, so this page does not guess one. For each filter speed it takes the lowest trip point that would still pass Intel's published excursion test, and shows how often spikes of an assumed size would trip it. The spike sizes are estimates.",
+ "lesson": "Supply size decides it. At 1,000 W, the size NVIDIA asks for with this card, a supply that passes Intel's test cannot be tripped by any single spike the card is allowed to draw, and the same holds at 1,500 W with room to spare. The 850 W supply is at 91% of its rating at the session's peak, and on the least forgiving settings Intel allows it would trip between 2 and 27 times an hour on these spike estimates. A slower filter or a higher trip point removes those trips, which is why the answer is drawn as a map and not one number.",
+ "loads": [
+  {
+   "dcW": 770.0,
+   "id": "session-peak",
+   "name": "The session's peak step",
+   "note": "120 W processor, 575 W card, 75 W for the rest: the trace's peak, taken as the supply's DC load."
+  },
+  {
+   "dcW": 812.0,
+   "id": "both-limits",
+   "name": "Processor and card at their limits",
+   "note": "162 W at the socket and 575 W at the card together, which the session never plays."
+  }
+ ],
+ "options": [
+  {
+   "bulkUf": 490.0,
+   "dellOption": true,
+   "envelope": {
+    "cardLimit": [
+     {
+      "ms": 0.05,
+      "percent": 225.9
+     },
+     {
+      "ms": 0.0706,
+      "percent": 225.9
+     },
+     {
+      "ms": 0.0998,
+      "percent": 225.9
+     },
+     {
+      "ms": 0.141,
+      "percent": 220.9
+     },
+     {
+      "ms": 0.1992,
+      "percent": 215.8
+     },
+     {
+      "ms": 0.2814,
+      "percent": 210.7
+     },
+     {
+      "ms": 0.3976,
+      "percent": 205.6
+     },
+     {
+      "ms": 0.5618,
+      "percent": 200.5
+     },
+     {
+      "ms": 0.7937,
+      "percent": 195.5
+     },
+     {
+      "ms": 1.1214,
+      "percent": 190.4
+     },
+     {
+      "ms": 1.5843,
+      "percent": 185.3
+     },
+     {
+      "ms": 2.2383,
+      "percent": 180.2
+     },
+     {
+      "ms": 3.1623,
+      "percent": 175.2
+     },
+     {
+      "ms": 4.4677,
+      "percent": 170.1
+     },
+     {
+      "ms": 6.3121,
+      "percent": 165.0
+     },
+     {
+      "ms": 8.9178,
+      "percent": 159.9
+     },
+     {
+      "ms": 12.5992,
+      "percent": 154.9
+     },
+     {
+      "ms": 17.8004,
+      "percent": 149.8
+     },
+     {
+      "ms": 25.1487,
+      "percent": 144.7
+     },
+     {
+      "ms": 35.5305,
+      "percent": 139.6
+     },
+     {
+      "ms": 50.198,
+      "percent": 134.6
+     },
+     {
+      "ms": 70.9206,
+      "percent": 129.5
+     },
+     {
+      "ms": 100.1978,
+      "percent": 124.4
+     },
+     {
+      "ms": 141.5612,
+      "percent": 119.3
+     },
+     {
+      "ms": 200.0,
+      "percent": 114.3
+     }
+    ],
+    "filterMs": 5.0,
+    "intelRows": [
+     {
+      "ms": 100.0,
+      "percent": 120.0
+     },
+     {
+      "ms": 10.0,
+      "percent": 160.0
+     },
+     {
+      "ms": 1.0,
+      "percent": 180.0
+     },
+     {
+      "ms": 0.1,
+      "percent": 200.0
+     }
+    ],
+    "loadId": "session-peak",
+    "oppPercent": 147.7,
+    "sampledTrips": 0,
+    "spikes": [
+     {
+      "ms": 0.3648,
+      "percent": 106.0,
+      "trips": false
+     },
+     {
+      "ms": 0.4785,
+      "percent": 123.7,
+      "trips": false
+     },
+     {
+      "ms": 0.4035,
+      "percent": 105.8,
+      "trips": false
+     },
+     {
+      "ms": 6.2789,
+      "percent": 117.2,
+      "trips": false
+     },
+     {
+      "ms": 2.3807,
+      "percent": 106.2,
+      "trips": false
+     },
+     {
+      "ms": 0.3715,
+      "percent": 122.4,
+      "trips": false
+     },
+     {
+      "ms": 0.6338,
+      "percent": 128.7,
+      "trips": false
+     },
+     {
+      "ms": 1.0608,
+      "percent": 106.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1077,
+      "percent": 154.2,
+      "trips": false
+     },
+     {
+      "ms": 1.5088,
+      "percent": 117.2,
+      "trips": false
+     },
+     {
+      "ms": 0.6756,
+      "percent": 87.5,
+      "trips": false
+     },
+     {
+      "ms": 0.5752,
+      "percent": 126.7,
+      "trips": false
+     },
+     {
+      "ms": 0.9354,
+      "percent": 138.3,
+      "trips": false
+     },
+     {
+      "ms": 0.4851,
+      "percent": 120.6,
+      "trips": false
+     },
+     {
+      "ms": 0.4843,
+      "percent": 129.8,
+      "trips": false
+     },
+     {
+      "ms": 0.0751,
+      "percent": 102.1,
+      "trips": false
+     },
+     {
+      "ms": 0.5106,
+      "percent": 117.9,
+      "trips": false
+     },
+     {
+      "ms": 1.2898,
+      "percent": 118.3,
+      "trips": false
+     },
+     {
+      "ms": 0.589,
+      "percent": 105.2,
+      "trips": false
+     },
+     {
+      "ms": 0.5578,
+      "percent": 112.7,
+      "trips": false
+     },
+     {
+      "ms": 1.2621,
+      "percent": 106.4,
+      "trips": false
+     },
+     {
+      "ms": 0.4403,
+      "percent": 122.7,
+      "trips": false
+     },
+     {
+      "ms": 1.0555,
+      "percent": 170.3,
+      "trips": false
+     },
+     {
+      "ms": 0.1076,
+      "percent": 127.2,
+      "trips": false
+     },
+     {
+      "ms": 0.1754,
+      "percent": 175.5,
+      "trips": false
+     },
+     {
+      "ms": 0.5351,
+      "percent": 101.3,
+      "trips": false
+     },
+     {
+      "ms": 1.1018,
+      "percent": 138.8,
+      "trips": false
+     },
+     {
+      "ms": 0.6112,
+      "percent": 138.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4418,
+      "percent": 104.7,
+      "trips": false
+     },
+     {
+      "ms": 0.1943,
+      "percent": 104.5,
+      "trips": false
+     },
+     {
+      "ms": 1.0598,
+      "percent": 114.4,
+      "trips": false
+     },
+     {
+      "ms": 2.4467,
+      "percent": 132.8,
+      "trips": false
+     },
+     {
+      "ms": 0.173,
+      "percent": 112.2,
+      "trips": false
+     },
+     {
+      "ms": 9.7972,
+      "percent": 109.3,
+      "trips": false
+     },
+     {
+      "ms": 0.1554,
+      "percent": 106.0,
+      "trips": false
+     },
+     {
+      "ms": 0.7529,
+      "percent": 119.8,
+      "trips": false
+     },
+     {
+      "ms": 0.6042,
+      "percent": 150.2,
+      "trips": false
+     },
+     {
+      "ms": 0.0777,
+      "percent": 153.7,
+      "trips": false
+     },
+     {
+      "ms": 0.1652,
+      "percent": 109.3,
+      "trips": false
+     },
+     {
+      "ms": 0.6974,
+      "percent": 140.2,
+      "trips": false
+     },
+     {
+      "ms": 0.106,
+      "percent": 116.9,
+      "trips": false
+     },
+     {
+      "ms": 0.6022,
+      "percent": 102.4,
+      "trips": false
+     },
+     {
+      "ms": 0.8676,
+      "percent": 86.9,
+      "trips": false
+     },
+     {
+      "ms": 0.1209,
+      "percent": 120.4,
+      "trips": false
+     },
+     {
+      "ms": 1.2325,
+      "percent": 105.9,
+      "trips": false
+     },
+     {
+      "ms": 0.0956,
+      "percent": 110.0,
+      "trips": false
+     },
+     {
+      "ms": 0.7473,
+      "percent": 107.1,
+      "trips": false
+     },
+     {
+      "ms": 1.1918,
+      "percent": 118.3,
+      "trips": false
+     },
+     {
+      "ms": 1.2265,
+      "percent": 104.4,
+      "trips": false
+     },
+     {
+      "ms": 0.8564,
+      "percent": 120.4,
+      "trips": false
+     },
+     {
+      "ms": 5.1671,
+      "percent": 136.9,
+      "trips": false
+     },
+     {
+      "ms": 0.2277,
+      "percent": 111.2,
+      "trips": false
+     },
+     {
+      "ms": 0.4861,
+      "percent": 103.8,
+      "trips": false
+     },
+     {
+      "ms": 0.7609,
+      "percent": 101.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1935,
+      "percent": 119.9,
+      "trips": false
+     },
+     {
+      "ms": 0.2431,
+      "percent": 106.5,
+      "trips": false
+     },
+     {
+      "ms": 0.7183,
+      "percent": 122.8,
+      "trips": false
+     },
+     {
+      "ms": 3.716,
+      "percent": 107.4,
+      "trips": false
+     },
+     {
+      "ms": 1.4749,
+      "percent": 98.2,
+      "trips": false
+     },
+     {
+      "ms": 1.5825,
+      "percent": 124.9,
+      "trips": false
+     },
+     {
+      "ms": 1.1075,
+      "percent": 118.0,
+      "trips": false
+     },
+     {
+      "ms": 0.1974,
+      "percent": 157.2,
+      "trips": false
+     },
+     {
+      "ms": 0.3774,
+      "percent": 121.8,
+      "trips": false
+     },
+     {
+      "ms": 0.6549,
+      "percent": 108.5,
+      "trips": false
+     },
+     {
+      "ms": 0.3305,
+      "percent": 122.4,
+      "trips": false
+     },
+     {
+      "ms": 0.0967,
+      "percent": 91.1,
+      "trips": false
+     },
+     {
+      "ms": 0.2475,
+      "percent": 120.1,
+      "trips": false
+     },
+     {
+      "ms": 0.5372,
+      "percent": 113.1,
+      "trips": false
+     },
+     {
+      "ms": 0.0945,
+      "percent": 95.4,
+      "trips": false
+     },
+     {
+      "ms": 0.1855,
+      "percent": 96.3,
+      "trips": false
+     },
+     {
+      "ms": 0.2025,
+      "percent": 90.6,
+      "trips": false
+     },
+     {
+      "ms": 0.6621,
+      "percent": 138.7,
+      "trips": false
+     },
+     {
+      "ms": 1.357,
+      "percent": 169.2,
+      "trips": false
+     },
+     {
+      "ms": 0.925,
+      "percent": 108.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1362,
+      "percent": 127.4,
+      "trips": false
+     },
+     {
+      "ms": 0.6899,
+      "percent": 124.0,
+      "trips": false
+     },
+     {
+      "ms": 0.5606,
+      "percent": 108.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4787,
+      "percent": 118.4,
+      "trips": false
+     },
+     {
+      "ms": 0.1452,
+      "percent": 114.5,
+      "trips": false
+     },
+     {
+      "ms": 0.5774,
+      "percent": 90.4,
+      "trips": false
+     },
+     {
+      "ms": 0.3421,
+      "percent": 121.2,
+      "trips": false
+     },
+     {
+      "ms": 0.3707,
+      "percent": 120.0,
+      "trips": false
+     },
+     {
+      "ms": 5.3675,
+      "percent": 121.0,
+      "trips": false
+     },
+     {
+      "ms": 0.4052,
+      "percent": 112.0,
+      "trips": false
+     },
+     {
+      "ms": 0.2056,
+      "percent": 163.2,
+      "trips": false
+     },
+     {
+      "ms": 0.4593,
+      "percent": 103.2,
+      "trips": false
+     },
+     {
+      "ms": 0.8771,
+      "percent": 120.7,
+      "trips": false
+     },
+     {
+      "ms": 0.2981,
+      "percent": 133.0,
+      "trips": false
+     },
+     {
+      "ms": 0.3235,
+      "percent": 117.5,
+      "trips": false
+     },
+     {
+      "ms": 0.5034,
+      "percent": 115.8,
+      "trips": false
+     },
+     {
+      "ms": 0.2541,
+      "percent": 114.8,
+      "trips": false
+     },
+     {
+      "ms": 0.1039,
+      "percent": 87.1,
+      "trips": false
+     },
+     {
+      "ms": 1.1733,
+      "percent": 110.9,
+      "trips": false
+     },
+     {
+      "ms": 0.189,
+      "percent": 96.9,
+      "trips": false
+     },
+     {
+      "ms": 0.1872,
+      "percent": 114.8,
+      "trips": false
+     },
+     {
+      "ms": 0.3857,
+      "percent": 112.9,
+      "trips": false
+     },
+     {
+      "ms": 0.4058,
+      "percent": 118.4,
+      "trips": false
+     },
+     {
+      "ms": 0.7204,
+      "percent": 119.4,
+      "trips": false
+     },
+     {
+      "ms": 0.2288,
+      "percent": 98.1,
+      "trips": false
+     },
+     {
+      "ms": 0.148,
+      "percent": 121.5,
+      "trips": false
+     },
+     {
+      "ms": 0.3582,
+      "percent": 112.6,
+      "trips": false
+     },
+     {
+      "ms": 1.7489,
+      "percent": 98.9,
+      "trips": false
+     },
+     {
+      "ms": 0.807,
+      "percent": 123.8,
+      "trips": false
+     },
+     {
+      "ms": 0.2145,
+      "percent": 107.5,
+      "trips": false
+     },
+     {
+      "ms": 0.5108,
+      "percent": 100.7,
+      "trips": false
+     },
+     {
+      "ms": 0.5683,
+      "percent": 95.8,
+      "trips": false
+     },
+     {
+      "ms": 0.5961,
+      "percent": 141.3,
+      "trips": false
+     },
+     {
+      "ms": 0.9239,
+      "percent": 117.3,
+      "trips": false
+     },
+     {
+      "ms": 1.352,
+      "percent": 144.9,
+      "trips": false
+     },
+     {
+      "ms": 0.7979,
+      "percent": 118.8,
+      "trips": false
+     },
+     {
+      "ms": 3.1806,
+      "percent": 133.5,
+      "trips": false
+     },
+     {
+      "ms": 0.6078,
+      "percent": 92.2,
+      "trips": false
+     },
+     {
+      "ms": 0.3566,
+      "percent": 135.2,
+      "trips": false
+     },
+     {
+      "ms": 0.0842,
+      "percent": 118.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4153,
+      "percent": 129.1,
+      "trips": false
+     },
+     {
+      "ms": 0.2627,
+      "percent": 143.5,
+      "trips": false
+     },
+     {
+      "ms": 1.2045,
+      "percent": 123.4,
+      "trips": false
+     },
+     {
+      "ms": 0.0406,
+      "percent": 105.2,
+      "trips": false
+     },
+     {
+      "ms": 0.3745,
+      "percent": 116.9,
+      "trips": false
+     },
+     {
+      "ms": 1.0412,
+      "percent": 132.6,
+      "trips": false
+     },
+     {
+      "ms": 1.0446,
+      "percent": 121.9,
+      "trips": false
+     },
+     {
+      "ms": 0.3638,
+      "percent": 126.9,
+      "trips": false
+     },
+     {
+      "ms": 1.3104,
+      "percent": 103.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4381,
+      "percent": 103.9,
+      "trips": false
+     },
+     {
+      "ms": 0.7376,
+      "percent": 120.4,
+      "trips": false
+     },
+     {
+      "ms": 1.409,
+      "percent": 114.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1533,
+      "percent": 143.5,
+      "trips": false
+     },
+     {
+      "ms": 0.3438,
+      "percent": 116.0,
+      "trips": false
+     },
+     {
+      "ms": 0.1398,
+      "percent": 116.7,
+      "trips": false
+     },
+     {
+      "ms": 0.9693,
+      "percent": 106.4,
+      "trips": false
+     },
+     {
+      "ms": 0.081,
+      "percent": 110.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1127,
+      "percent": 106.9,
+      "trips": false
+     },
+     {
+      "ms": 0.2416,
+      "percent": 109.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4193,
+      "percent": 115.4,
+      "trips": false
+     },
+     {
+      "ms": 0.3211,
+      "percent": 104.9,
+      "trips": false
+     },
+     {
+      "ms": 0.4833,
+      "percent": 107.5,
+      "trips": false
+     },
+     {
+      "ms": 0.5723,
+      "percent": 100.5,
+      "trips": false
+     },
+     {
+      "ms": 0.2441,
+      "percent": 135.9,
+      "trips": false
+     },
+     {
+      "ms": 2.7697,
+      "percent": 113.5,
+      "trips": false
+     },
+     {
+      "ms": 0.8088,
+      "percent": 130.7,
+      "trips": false
+     },
+     {
+      "ms": 2.0888,
+      "percent": 145.7,
+      "trips": false
+     },
+     {
+      "ms": 0.2177,
+      "percent": 105.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2578,
+      "percent": 105.5,
+      "trips": false
+     },
+     {
+      "ms": 0.6889,
+      "percent": 122.0,
+      "trips": false
+     },
+     {
+      "ms": 1.4063,
+      "percent": 105.7,
+      "trips": false
+     },
+     {
+      "ms": 0.6267,
+      "percent": 125.5,
+      "trips": false
+     },
+     {
+      "ms": 1.0475,
+      "percent": 106.5,
+      "trips": false
+     },
+     {
+      "ms": 1.2629,
+      "percent": 122.7,
+      "trips": false
+     },
+     {
+      "ms": 0.4382,
+      "percent": 99.5,
+      "trips": false
+     },
+     {
+      "ms": 0.656,
+      "percent": 99.2,
+      "trips": false
+     },
+     {
+      "ms": 0.6103,
+      "percent": 160.5,
+      "trips": false
+     },
+     {
+      "ms": 0.7226,
+      "percent": 128.5,
+      "trips": false
+     },
+     {
+      "ms": 0.8497,
+      "percent": 130.7,
+      "trips": false
+     },
+     {
+      "ms": 1.1554,
+      "percent": 116.1,
+      "trips": false
+     },
+     {
+      "ms": 0.3239,
+      "percent": 135.5,
+      "trips": false
+     },
+     {
+      "ms": 1.2317,
+      "percent": 115.6,
+      "trips": false
+     },
+     {
+      "ms": 0.8255,
+      "percent": 116.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1626,
+      "percent": 111.3,
+      "trips": false
+     },
+     {
+      "ms": 0.3968,
+      "percent": 130.2,
+      "trips": false
+     },
+     {
+      "ms": 0.9988,
+      "percent": 129.4,
+      "trips": false
+     },
+     {
+      "ms": 1.2881,
+      "percent": 120.0,
+      "trips": false
+     },
+     {
+      "ms": 1.4095,
+      "percent": 116.0,
+      "trips": false
+     },
+     {
+      "ms": 0.1988,
+      "percent": 105.5,
+      "trips": false
+     },
+     {
+      "ms": 0.5963,
+      "percent": 101.8,
+      "trips": false
+     },
+     {
+      "ms": 0.7431,
+      "percent": 115.1,
+      "trips": false
+     },
+     {
+      "ms": 0.2386,
+      "percent": 103.8,
+      "trips": false
+     },
+     {
+      "ms": 0.7875,
+      "percent": 115.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1577,
+      "percent": 125.8,
+      "trips": false
+     },
+     {
+      "ms": 0.0743,
+      "percent": 126.7,
+      "trips": false
+     },
+     {
+      "ms": 1.1864,
+      "percent": 104.1,
+      "trips": false
+     },
+     {
+      "ms": 0.5287,
+      "percent": 110.2,
+      "trips": false
+     },
+     {
+      "ms": 0.5296,
+      "percent": 99.9,
+      "trips": false
+     },
+     {
+      "ms": 0.3024,
+      "percent": 128.3,
+      "trips": false
+     },
+     {
+      "ms": 0.0887,
+      "percent": 132.4,
+      "trips": false
+     },
+     {
+      "ms": 0.2366,
+      "percent": 130.2,
+      "trips": false
+     },
+     {
+      "ms": 0.8052,
+      "percent": 130.9,
+      "trips": false
+     },
+     {
+      "ms": 3.8097,
+      "percent": 141.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1251,
+      "percent": 111.5,
+      "trips": false
+     },
+     {
+      "ms": 2.8848,
+      "percent": 118.6,
+      "trips": false
+     },
+     {
+      "ms": 0.7101,
+      "percent": 133.1,
+      "trips": false
+     },
+     {
+      "ms": 1.0887,
+      "percent": 105.7,
+      "trips": false
+     },
+     {
+      "ms": 0.1634,
+      "percent": 109.3,
+      "trips": false
+     },
+     {
+      "ms": 0.0726,
+      "percent": 85.0,
+      "trips": false
+     },
+     {
+      "ms": 2.3828,
+      "percent": 116.2,
+      "trips": false
+     },
+     {
+      "ms": 0.912,
+      "percent": 132.8,
+      "trips": false
+     },
+     {
+      "ms": 0.3356,
+      "percent": 132.2,
+      "trips": false
+     },
+     {
+      "ms": 0.5607,
+      "percent": 120.9,
+      "trips": false
+     },
+     {
+      "ms": 0.8163,
+      "percent": 127.2,
+      "trips": false
+     },
+     {
+      "ms": 0.1311,
+      "percent": 102.7,
+      "trips": false
+     },
+     {
+      "ms": 0.8136,
+      "percent": 107.5,
+      "trips": false
+     },
+     {
+      "ms": 0.471,
+      "percent": 108.2,
+      "trips": false
+     },
+     {
+      "ms": 0.5389,
+      "percent": 119.4,
+      "trips": false
+     },
+     {
+      "ms": 0.6266,
+      "percent": 118.8,
+      "trips": false
+     },
+     {
+      "ms": 0.5415,
+      "percent": 104.7,
+      "trips": false
+     },
+     {
+      "ms": 0.3738,
+      "percent": 98.2,
+      "trips": false
+     },
+     {
+      "ms": 0.6569,
+      "percent": 120.2,
+      "trips": false
+     },
+     {
+      "ms": 1.2095,
+      "percent": 140.6,
+      "trips": false
+     },
+     {
+      "ms": 0.8287,
+      "percent": 121.2,
+      "trips": false
+     },
+     {
+      "ms": 0.128,
+      "percent": 132.0,
+      "trips": false
+     },
+     {
+      "ms": 0.1303,
+      "percent": 142.4,
+      "trips": false
+     },
+     {
+      "ms": 0.6518,
+      "percent": 135.4,
+      "trips": false
+     },
+     {
+      "ms": 0.3482,
+      "percent": 111.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2943,
+      "percent": 128.4,
+      "trips": false
+     },
+     {
+      "ms": 0.1083,
+      "percent": 127.3,
+      "trips": false
+     },
+     {
+      "ms": 1.9754,
+      "percent": 111.3,
+      "trips": false
+     },
+     {
+      "ms": 0.4157,
+      "percent": 150.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2732,
+      "percent": 114.0,
+      "trips": false
+     },
+     {
+      "ms": 1.0034,
+      "percent": 127.0,
+      "trips": false
+     },
+     {
+      "ms": 1.536,
+      "percent": 120.1,
+      "trips": false
+     },
+     {
+      "ms": 0.8961,
+      "percent": 143.5,
+      "trips": false
+     },
+     {
+      "ms": 0.6634,
+      "percent": 121.4,
+      "trips": false
+     },
+     {
+      "ms": 1.3651,
+      "percent": 126.9,
+      "trips": false
+     },
+     {
+      "ms": 0.2605,
+      "percent": 125.9,
+      "trips": false
+     },
+     {
+      "ms": 2.8366,
+      "percent": 139.8,
+      "trips": false
+     },
+     {
+      "ms": 0.4554,
+      "percent": 124.0,
+      "trips": false
+     },
+     {
+      "ms": 0.2763,
+      "percent": 131.8,
+      "trips": false
+     },
+     {
+      "ms": 0.4562,
+      "percent": 96.3,
+      "trips": false
+     },
+     {
+      "ms": 1.2706,
+      "percent": 96.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2752,
+      "percent": 92.4,
+      "trips": false
+     },
+     {
+      "ms": 0.2326,
+      "percent": 123.1,
+      "trips": false
+     },
+     {
+      "ms": 1.6168,
+      "percent": 146.6,
+      "trips": false
+     },
+     {
+      "ms": 0.816,
+      "percent": 123.1,
+      "trips": false
+     },
+     {
+      "ms": 0.9462,
+      "percent": 111.5,
+      "trips": false
+     },
+     {
+      "ms": 1.0604,
+      "percent": 130.8,
+      "trips": false
+     },
+     {
+      "ms": 2.2044,
+      "percent": 112.7,
+      "trips": false
+     },
+     {
+      "ms": 1.8101,
+      "percent": 114.7,
+      "trips": false
+     },
+     {
+      "ms": 0.7224,
+      "percent": 111.0,
+      "trips": false
+     },
+     {
+      "ms": 1.7215,
+      "percent": 115.8,
+      "trips": false
+     },
+     {
+      "ms": 0.7794,
+      "percent": 119.7,
+      "trips": false
+     },
+     {
+      "ms": 0.3586,
+      "percent": 112.2,
+      "trips": false
+     },
+     {
+      "ms": 0.4485,
+      "percent": 101.2,
+      "trips": false
+     },
+     {
+      "ms": 1.4098,
+      "percent": 146.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1987,
+      "percent": 122.6,
+      "trips": false
+     },
+     {
+      "ms": 1.6799,
+      "percent": 127.2,
+      "trips": false
+     },
+     {
+      "ms": 2.2101,
+      "percent": 106.6,
+      "trips": false
+     },
+     {
+      "ms": 0.6079,
+      "percent": 156.8,
+      "trips": false
+     },
+     {
+      "ms": 0.413,
+      "percent": 113.7,
+      "trips": false
+     },
+     {
+      "ms": 0.733,
+      "percent": 114.2,
+      "trips": false
+     },
+     {
+      "ms": 0.4446,
+      "percent": 108.6,
+      "trips": false
+     },
+     {
+      "ms": 0.708,
+      "percent": 88.5,
+      "trips": false
+     }
+    ],
+    "tolerance": [
+     {
+      "ms": 0.05,
+      "percent": 5835.3
+     },
+     {
+      "ms": 0.0706,
+      "percent": 4165.1
+     },
+     {
+      "ms": 0.0998,
+      "percent": 2983.0
+     },
+     {
+      "ms": 0.141,
+      "percent": 2146.2
+     },
+     {
+      "ms": 0.1992,
+      "percent": 1554.0
+     },
+     {
+      "ms": 0.2814,
+      "percent": 1134.9
+     },
+     {
+      "ms": 0.3976,
+      "percent": 838.3
+     },
+     {
+      "ms": 0.5618,
+      "percent": 628.4
+     },
+     {
+      "ms": 0.7937,
+      "percent": 480.0
+     },
+     {
+      "ms": 1.1214,
+      "percent": 375.1
+     },
+     {
+      "ms": 1.5843,
+      "percent": 301.1
+     },
+     {
+      "ms": 2.2383,
+      "percent": 249.0
+     },
+     {
+      "ms": 3.1623,
+      "percent": 212.5
+     },
+     {
+      "ms": 4.4677,
+      "percent": 187.3
+     },
+     {
+      "ms": 6.3121,
+      "percent": 170.3
+     },
+     {
+      "ms": 8.9178,
+      "percent": 159.3
+     },
+     {
+      "ms": 12.5992,
+      "percent": 152.8
+     },
+     {
+      "ms": 17.8004,
+      "percent": 149.4
+     },
+     {
+      "ms": 25.1487,
+      "percent": 148.1
+     },
+     {
+      "ms": 35.5305,
+      "percent": 147.8
+     },
+     {
+      "ms": 50.198,
+      "percent": 147.8
+     },
+     {
+      "ms": 70.9206,
+      "percent": 147.7
+     },
+     {
+      "ms": 100.1978,
+      "percent": 147.7
+     },
+     {
+      "ms": 141.5612,
+      "percent": 147.7
+     },
+     {
+      "ms": 200.0,
+      "percent": 147.7
+     }
+    ]
+   },
+   "id": "gold-850",
+   "loads": [
+    {
+     "bestTripsPerHour": 2.084793855750457,
+     "dcW": 770.0,
+     "efficiencyPercent": 87.56,
+     "frontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 160.0,
+       "pessimisticTripsPerHour": 2772.304149903771,
+       "tripsPerHour": 26.708134362085335
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 159.4,
+       "pessimisticTripsPerHour": 417.31076544024313,
+       "tripsPerHour": 4.83431123003347
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 147.7,
+       "pessimisticTripsPerHour": 58.446403636679044,
+       "tripsPerHour": 2.084793855750457
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 127.7,
+       "pessimisticTripsPerHour": 117.00348968997243,
+       "tripsPerHour": 9.312256218035326
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 119.7,
+       "pessimisticTripsPerHour": 27.60433667126549,
+       "tripsPerHour": 3.337192715565839
+      }
+     ],
+     "heatW": 109.3,
+     "holdUpMs": 18.8,
+     "loadId": "session-peak",
+     "loadPercent": 90.6,
+     "oppPercentForTarget": 149.7,
+     "wallW": 879.3,
+     "worstTripsPerHour": 26.708134362085335
+    },
+    {
+     "bestTripsPerHour": 6.793210696773705,
+     "dcW": 812.0,
+     "efficiencyPercent": 87.27,
+     "frontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 160.0,
+       "pessimisticTripsPerHour": 3881.152395084651,
+       "tripsPerHour": 57.76775800527908
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 159.4,
+       "pessimisticTripsPerHour": 886.6102640705717,
+       "tripsPerHour": 13.690706597821928
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 147.7,
+       "pessimisticTripsPerHour": 173.2503169218737,
+       "tripsPerHour": 6.793210696773705
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 127.7,
+       "pessimisticTripsPerHour": 247.55107992873883,
+       "tripsPerHour": 22.152731714707766
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 119.7,
+       "pessimisticTripsPerHour": 78.67323295213856,
+       "tripsPerHour": 9.629682914348164
+      }
+     ],
+     "heatW": 118.5,
+     "holdUpMs": 17.8,
+     "loadId": "both-limits",
+     "loadPercent": 95.5,
+     "oppPercentForTarget": 154.6,
+     "wallW": 930.5,
+     "worstTripsPerHour": 57.76775800527908
+    }
+   ],
+   "marginMap": {
+    "filterMs": [
+     1.0,
+     2.0,
+     5.0,
+     10.0,
+     20.0
+    ],
+    "loadId": "session-peak",
+    "oppPercents": [
+     110.0,
+     120.0,
+     130.0,
+     140.0,
+     150.0,
+     160.0,
+     180.0,
+     200.0
+    ],
+    "rows": [
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 14625.028803779272
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 5318.939940431449
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 1709.2284111097424
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 483.8412960794997
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 121.6375090185764
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 26.686333432179644
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 6089.5179803398605
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 1789.0592435213387
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 495.1140102967701
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 125.4953256594137
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 28.46877126573823
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 4.008510643015322
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 1156.9017199692623
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 248.3040308197167
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 54.86904986395085
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 11.191918275325493
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 216.9217399175683
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 35.742356195735354
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 6.124358475783905
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.33898984673465277
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 27.383312293253596
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 3.1235708834454843
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.19235988241327312
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ]
+    ]
+   },
+   "name": "850 W 80 PLUS Gold",
+   "note": "One of Dell's two supplies for this chassis. It is under the 1,000 W NVIDIA asks for with this card; which supply Dell fits with the RTX 5090 was not read.",
+   "ratedW": 850.0,
+   "tier": "gold"
+  },
+  {
+   "bulkUf": 576.0,
+   "dellOption": false,
+   "envelope": {
+    "cardLimit": [
+     {
+      "ms": 0.05,
+      "percent": 192.0
+     },
+     {
+      "ms": 0.0706,
+      "percent": 192.0
+     },
+     {
+      "ms": 0.0998,
+      "percent": 192.0
+     },
+     {
+      "ms": 0.141,
+      "percent": 187.7
+     },
+     {
+      "ms": 0.1992,
+      "percent": 183.4
+     },
+     {
+      "ms": 0.2814,
+      "percent": 179.1
+     },
+     {
+      "ms": 0.3976,
+      "percent": 174.8
+     },
+     {
+      "ms": 0.5618,
+      "percent": 170.5
+     },
+     {
+      "ms": 0.7937,
+      "percent": 166.2
+     },
+     {
+      "ms": 1.1214,
+      "percent": 161.8
+     },
+     {
+      "ms": 1.5843,
+      "percent": 157.5
+     },
+     {
+      "ms": 2.2383,
+      "percent": 153.2
+     },
+     {
+      "ms": 3.1623,
+      "percent": 148.9
+     },
+     {
+      "ms": 4.4677,
+      "percent": 144.6
+     },
+     {
+      "ms": 6.3121,
+      "percent": 140.3
+     },
+     {
+      "ms": 8.9178,
+      "percent": 136.0
+     },
+     {
+      "ms": 12.5992,
+      "percent": 131.6
+     },
+     {
+      "ms": 17.8004,
+      "percent": 127.3
+     },
+     {
+      "ms": 25.1487,
+      "percent": 123.0
+     },
+     {
+      "ms": 35.5305,
+      "percent": 118.7
+     },
+     {
+      "ms": 50.198,
+      "percent": 114.4
+     },
+     {
+      "ms": 70.9206,
+      "percent": 110.1
+     },
+     {
+      "ms": 100.1978,
+      "percent": 105.8
+     },
+     {
+      "ms": 141.5612,
+      "percent": 101.4
+     },
+     {
+      "ms": 200.0,
+      "percent": 97.1
+     }
+    ],
+    "filterMs": 5.0,
+    "intelRows": [
+     {
+      "ms": 100.0,
+      "percent": 120.0
+     },
+     {
+      "ms": 10.0,
+      "percent": 160.0
+     },
+     {
+      "ms": 1.0,
+      "percent": 180.0
+     },
+     {
+      "ms": 0.1,
+      "percent": 200.0
+     }
+    ],
+    "loadId": "session-peak",
+    "oppPercent": 147.7,
+    "sampledTrips": 0,
+    "spikes": [
+     {
+      "ms": 0.3648,
+      "percent": 90.1,
+      "trips": false
+     },
+     {
+      "ms": 0.4785,
+      "percent": 105.1,
+      "trips": false
+     },
+     {
+      "ms": 0.4035,
+      "percent": 90.0,
+      "trips": false
+     },
+     {
+      "ms": 6.2789,
+      "percent": 99.6,
+      "trips": false
+     },
+     {
+      "ms": 2.3807,
+      "percent": 90.2,
+      "trips": false
+     },
+     {
+      "ms": 0.3715,
+      "percent": 104.0,
+      "trips": false
+     },
+     {
+      "ms": 0.6338,
+      "percent": 109.4,
+      "trips": false
+     },
+     {
+      "ms": 1.0608,
+      "percent": 90.2,
+      "trips": false
+     },
+     {
+      "ms": 0.1077,
+      "percent": 131.1,
+      "trips": false
+     },
+     {
+      "ms": 1.5088,
+      "percent": 99.6,
+      "trips": false
+     },
+     {
+      "ms": 0.6756,
+      "percent": 74.3,
+      "trips": false
+     },
+     {
+      "ms": 0.5752,
+      "percent": 107.7,
+      "trips": false
+     },
+     {
+      "ms": 0.9354,
+      "percent": 117.6,
+      "trips": false
+     },
+     {
+      "ms": 0.4851,
+      "percent": 102.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4843,
+      "percent": 110.3,
+      "trips": false
+     },
+     {
+      "ms": 0.0751,
+      "percent": 86.8,
+      "trips": false
+     },
+     {
+      "ms": 0.5106,
+      "percent": 100.2,
+      "trips": false
+     },
+     {
+      "ms": 1.2898,
+      "percent": 100.6,
+      "trips": false
+     },
+     {
+      "ms": 0.589,
+      "percent": 89.4,
+      "trips": false
+     },
+     {
+      "ms": 0.5578,
+      "percent": 95.8,
+      "trips": false
+     },
+     {
+      "ms": 1.2621,
+      "percent": 90.4,
+      "trips": false
+     },
+     {
+      "ms": 0.4403,
+      "percent": 104.3,
+      "trips": false
+     },
+     {
+      "ms": 1.0555,
+      "percent": 144.7,
+      "trips": false
+     },
+     {
+      "ms": 0.1076,
+      "percent": 108.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1754,
+      "percent": 149.1,
+      "trips": false
+     },
+     {
+      "ms": 0.5351,
+      "percent": 86.1,
+      "trips": false
+     },
+     {
+      "ms": 1.1018,
+      "percent": 117.9,
+      "trips": false
+     },
+     {
+      "ms": 0.6112,
+      "percent": 117.7,
+      "trips": false
+     },
+     {
+      "ms": 0.4418,
+      "percent": 89.0,
+      "trips": false
+     },
+     {
+      "ms": 0.1943,
+      "percent": 88.8,
+      "trips": false
+     },
+     {
+      "ms": 1.0598,
+      "percent": 97.2,
+      "trips": false
+     },
+     {
+      "ms": 2.4467,
+      "percent": 112.9,
+      "trips": false
+     },
+     {
+      "ms": 0.173,
+      "percent": 95.3,
+      "trips": false
+     },
+     {
+      "ms": 9.7972,
+      "percent": 92.9,
+      "trips": false
+     },
+     {
+      "ms": 0.1554,
+      "percent": 90.1,
+      "trips": false
+     },
+     {
+      "ms": 0.7529,
+      "percent": 101.9,
+      "trips": false
+     },
+     {
+      "ms": 0.6042,
+      "percent": 127.6,
+      "trips": false
+     },
+     {
+      "ms": 0.0777,
+      "percent": 130.7,
+      "trips": false
+     },
+     {
+      "ms": 0.1652,
+      "percent": 92.9,
+      "trips": false
+     },
+     {
+      "ms": 0.6974,
+      "percent": 119.2,
+      "trips": false
+     },
+     {
+      "ms": 0.106,
+      "percent": 99.4,
+      "trips": false
+     },
+     {
+      "ms": 0.6022,
+      "percent": 87.0,
+      "trips": false
+     },
+     {
+      "ms": 0.8676,
+      "percent": 73.9,
+      "trips": false
+     },
+     {
+      "ms": 0.1209,
+      "percent": 102.4,
+      "trips": false
+     },
+     {
+      "ms": 1.2325,
+      "percent": 90.0,
+      "trips": false
+     },
+     {
+      "ms": 0.0956,
+      "percent": 93.5,
+      "trips": false
+     },
+     {
+      "ms": 0.7473,
+      "percent": 91.0,
+      "trips": false
+     },
+     {
+      "ms": 1.1918,
+      "percent": 100.6,
+      "trips": false
+     },
+     {
+      "ms": 1.2265,
+      "percent": 88.7,
+      "trips": false
+     },
+     {
+      "ms": 0.8564,
+      "percent": 102.4,
+      "trips": false
+     },
+     {
+      "ms": 5.1671,
+      "percent": 116.4,
+      "trips": false
+     },
+     {
+      "ms": 0.2277,
+      "percent": 94.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4861,
+      "percent": 88.2,
+      "trips": false
+     },
+     {
+      "ms": 0.7609,
+      "percent": 86.2,
+      "trips": false
+     },
+     {
+      "ms": 0.1935,
+      "percent": 101.9,
+      "trips": false
+     },
+     {
+      "ms": 0.2431,
+      "percent": 90.5,
+      "trips": false
+     },
+     {
+      "ms": 0.7183,
+      "percent": 104.4,
+      "trips": false
+     },
+     {
+      "ms": 3.716,
+      "percent": 91.2,
+      "trips": false
+     },
+     {
+      "ms": 1.4749,
+      "percent": 83.5,
+      "trips": false
+     },
+     {
+      "ms": 1.5825,
+      "percent": 106.2,
+      "trips": false
+     },
+     {
+      "ms": 1.1075,
+      "percent": 100.3,
+      "trips": false
+     },
+     {
+      "ms": 0.1974,
+      "percent": 133.6,
+      "trips": false
+     },
+     {
+      "ms": 0.3774,
+      "percent": 103.6,
+      "trips": false
+     },
+     {
+      "ms": 0.6549,
+      "percent": 92.2,
+      "trips": false
+     },
+     {
+      "ms": 0.3305,
+      "percent": 104.1,
+      "trips": false
+     },
+     {
+      "ms": 0.0967,
+      "percent": 77.4,
+      "trips": false
+     },
+     {
+      "ms": 0.2475,
+      "percent": 102.0,
+      "trips": false
+     },
+     {
+      "ms": 0.5372,
+      "percent": 96.2,
+      "trips": false
+     },
+     {
+      "ms": 0.0945,
+      "percent": 81.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1855,
+      "percent": 81.9,
+      "trips": false
+     },
+     {
+      "ms": 0.2025,
+      "percent": 77.0,
+      "trips": false
+     },
+     {
+      "ms": 0.6621,
+      "percent": 117.9,
+      "trips": false
+     },
+     {
+      "ms": 1.357,
+      "percent": 143.8,
+      "trips": false
+     },
+     {
+      "ms": 0.925,
+      "percent": 92.2,
+      "trips": false
+     },
+     {
+      "ms": 0.1362,
+      "percent": 108.3,
+      "trips": false
+     },
+     {
+      "ms": 0.6899,
+      "percent": 105.4,
+      "trips": false
+     },
+     {
+      "ms": 0.5606,
+      "percent": 92.2,
+      "trips": false
+     },
+     {
+      "ms": 0.4787,
+      "percent": 100.6,
+      "trips": false
+     },
+     {
+      "ms": 0.1452,
+      "percent": 97.3,
+      "trips": false
+     },
+     {
+      "ms": 0.5774,
+      "percent": 76.8,
+      "trips": false
+     },
+     {
+      "ms": 0.3421,
+      "percent": 103.0,
+      "trips": false
+     },
+     {
+      "ms": 0.3707,
+      "percent": 102.0,
+      "trips": false
+     },
+     {
+      "ms": 5.3675,
+      "percent": 102.8,
+      "trips": false
+     },
+     {
+      "ms": 0.4052,
+      "percent": 95.2,
+      "trips": false
+     },
+     {
+      "ms": 0.2056,
+      "percent": 138.7,
+      "trips": false
+     },
+     {
+      "ms": 0.4593,
+      "percent": 87.7,
+      "trips": false
+     },
+     {
+      "ms": 0.8771,
+      "percent": 102.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2981,
+      "percent": 113.0,
+      "trips": false
+     },
+     {
+      "ms": 0.3235,
+      "percent": 99.9,
+      "trips": false
+     },
+     {
+      "ms": 0.5034,
+      "percent": 98.5,
+      "trips": false
+     },
+     {
+      "ms": 0.2541,
+      "percent": 97.6,
+      "trips": false
+     },
+     {
+      "ms": 0.1039,
+      "percent": 74.0,
+      "trips": false
+     },
+     {
+      "ms": 1.1733,
+      "percent": 94.3,
+      "trips": false
+     },
+     {
+      "ms": 0.189,
+      "percent": 82.4,
+      "trips": false
+     },
+     {
+      "ms": 0.1872,
+      "percent": 97.6,
+      "trips": false
+     },
+     {
+      "ms": 0.3857,
+      "percent": 96.0,
+      "trips": false
+     },
+     {
+      "ms": 0.4058,
+      "percent": 100.6,
+      "trips": false
+     },
+     {
+      "ms": 0.7204,
+      "percent": 101.5,
+      "trips": false
+     },
+     {
+      "ms": 0.2288,
+      "percent": 83.4,
+      "trips": false
+     },
+     {
+      "ms": 0.148,
+      "percent": 103.3,
+      "trips": false
+     },
+     {
+      "ms": 0.3582,
+      "percent": 95.7,
+      "trips": false
+     },
+     {
+      "ms": 1.7489,
+      "percent": 84.1,
+      "trips": false
+     },
+     {
+      "ms": 0.807,
+      "percent": 105.2,
+      "trips": false
+     },
+     {
+      "ms": 0.2145,
+      "percent": 91.3,
+      "trips": false
+     },
+     {
+      "ms": 0.5108,
+      "percent": 85.6,
+      "trips": false
+     },
+     {
+      "ms": 0.5683,
+      "percent": 81.4,
+      "trips": false
+     },
+     {
+      "ms": 0.5961,
+      "percent": 120.1,
+      "trips": false
+     },
+     {
+      "ms": 0.9239,
+      "percent": 99.7,
+      "trips": false
+     },
+     {
+      "ms": 1.352,
+      "percent": 123.1,
+      "trips": false
+     },
+     {
+      "ms": 0.7979,
+      "percent": 101.0,
+      "trips": false
+     },
+     {
+      "ms": 3.1806,
+      "percent": 113.5,
+      "trips": false
+     },
+     {
+      "ms": 0.6078,
+      "percent": 78.3,
+      "trips": false
+     },
+     {
+      "ms": 0.3566,
+      "percent": 114.9,
+      "trips": false
+     },
+     {
+      "ms": 0.0842,
+      "percent": 100.7,
+      "trips": false
+     },
+     {
+      "ms": 0.4153,
+      "percent": 109.7,
+      "trips": false
+     },
+     {
+      "ms": 0.2627,
+      "percent": 121.9,
+      "trips": false
+     },
+     {
+      "ms": 1.2045,
+      "percent": 104.9,
+      "trips": false
+     },
+     {
+      "ms": 0.0406,
+      "percent": 89.5,
+      "trips": false
+     },
+     {
+      "ms": 0.3745,
+      "percent": 99.3,
+      "trips": false
+     },
+     {
+      "ms": 1.0412,
+      "percent": 112.7,
+      "trips": false
+     },
+     {
+      "ms": 1.0446,
+      "percent": 103.6,
+      "trips": false
+     },
+     {
+      "ms": 0.3638,
+      "percent": 107.9,
+      "trips": false
+     },
+     {
+      "ms": 1.3104,
+      "percent": 88.0,
+      "trips": false
+     },
+     {
+      "ms": 0.4381,
+      "percent": 88.3,
+      "trips": false
+     },
+     {
+      "ms": 0.7376,
+      "percent": 102.3,
+      "trips": false
+     },
+     {
+      "ms": 1.409,
+      "percent": 97.0,
+      "trips": false
+     },
+     {
+      "ms": 0.1533,
+      "percent": 122.0,
+      "trips": false
+     },
+     {
+      "ms": 0.3438,
+      "percent": 98.6,
+      "trips": false
+     },
+     {
+      "ms": 0.1398,
+      "percent": 99.2,
+      "trips": false
+     },
+     {
+      "ms": 0.9693,
+      "percent": 90.5,
+      "trips": false
+     },
+     {
+      "ms": 0.081,
+      "percent": 93.9,
+      "trips": false
+     },
+     {
+      "ms": 0.1127,
+      "percent": 90.9,
+      "trips": false
+     },
+     {
+      "ms": 0.2416,
+      "percent": 93.1,
+      "trips": false
+     },
+     {
+      "ms": 0.4193,
+      "percent": 98.1,
+      "trips": false
+     },
+     {
+      "ms": 0.3211,
+      "percent": 89.2,
+      "trips": false
+     },
+     {
+      "ms": 0.4833,
+      "percent": 91.4,
+      "trips": false
+     },
+     {
+      "ms": 0.5723,
+      "percent": 85.5,
+      "trips": false
+     },
+     {
+      "ms": 0.2441,
+      "percent": 115.5,
+      "trips": false
+     },
+     {
+      "ms": 2.7697,
+      "percent": 96.5,
+      "trips": false
+     },
+     {
+      "ms": 0.8088,
+      "percent": 111.1,
+      "trips": false
+     },
+     {
+      "ms": 2.0888,
+      "percent": 123.9,
+      "trips": false
+     },
+     {
+      "ms": 0.2177,
+      "percent": 89.8,
+      "trips": false
+     },
+     {
+      "ms": 0.2578,
+      "percent": 89.7,
+      "trips": false
+     },
+     {
+      "ms": 0.6889,
+      "percent": 103.7,
+      "trips": false
+     },
+     {
+      "ms": 1.4063,
+      "percent": 89.8,
+      "trips": false
+     },
+     {
+      "ms": 0.6267,
+      "percent": 106.7,
+      "trips": false
+     },
+     {
+      "ms": 1.0475,
+      "percent": 90.5,
+      "trips": false
+     },
+     {
+      "ms": 1.2629,
+      "percent": 104.3,
+      "trips": false
+     },
+     {
+      "ms": 0.4382,
+      "percent": 84.6,
+      "trips": false
+     },
+     {
+      "ms": 0.656,
+      "percent": 84.3,
+      "trips": false
+     },
+     {
+      "ms": 0.6103,
+      "percent": 136.4,
+      "trips": false
+     },
+     {
+      "ms": 0.7226,
+      "percent": 109.2,
+      "trips": false
+     },
+     {
+      "ms": 0.8497,
+      "percent": 111.1,
+      "trips": false
+     },
+     {
+      "ms": 1.1554,
+      "percent": 98.7,
+      "trips": false
+     },
+     {
+      "ms": 0.3239,
+      "percent": 115.2,
+      "trips": false
+     },
+     {
+      "ms": 1.2317,
+      "percent": 98.2,
+      "trips": false
+     },
+     {
+      "ms": 0.8255,
+      "percent": 99.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1626,
+      "percent": 94.6,
+      "trips": false
+     },
+     {
+      "ms": 0.3968,
+      "percent": 110.7,
+      "trips": false
+     },
+     {
+      "ms": 0.9988,
+      "percent": 110.0,
+      "trips": false
+     },
+     {
+      "ms": 1.2881,
+      "percent": 102.0,
+      "trips": false
+     },
+     {
+      "ms": 1.4095,
+      "percent": 98.6,
+      "trips": false
+     },
+     {
+      "ms": 0.1988,
+      "percent": 89.7,
+      "trips": false
+     },
+     {
+      "ms": 0.5963,
+      "percent": 86.6,
+      "trips": false
+     },
+     {
+      "ms": 0.7431,
+      "percent": 97.9,
+      "trips": false
+     },
+     {
+      "ms": 0.2386,
+      "percent": 88.2,
+      "trips": false
+     },
+     {
+      "ms": 0.7875,
+      "percent": 98.2,
+      "trips": false
+     },
+     {
+      "ms": 0.1577,
+      "percent": 107.0,
+      "trips": false
+     },
+     {
+      "ms": 0.0743,
+      "percent": 107.7,
+      "trips": false
+     },
+     {
+      "ms": 1.1864,
+      "percent": 88.5,
+      "trips": false
+     },
+     {
+      "ms": 0.5287,
+      "percent": 93.6,
+      "trips": false
+     },
+     {
+      "ms": 0.5296,
+      "percent": 84.9,
+      "trips": false
+     },
+     {
+      "ms": 0.3024,
+      "percent": 109.0,
+      "trips": false
+     },
+     {
+      "ms": 0.0887,
+      "percent": 112.5,
+      "trips": false
+     },
+     {
+      "ms": 0.2366,
+      "percent": 110.7,
+      "trips": false
+     },
+     {
+      "ms": 0.8052,
+      "percent": 111.3,
+      "trips": false
+     },
+     {
+      "ms": 3.8097,
+      "percent": 120.3,
+      "trips": false
+     },
+     {
+      "ms": 0.1251,
+      "percent": 94.8,
+      "trips": false
+     },
+     {
+      "ms": 2.8848,
+      "percent": 100.8,
+      "trips": false
+     },
+     {
+      "ms": 0.7101,
+      "percent": 113.1,
+      "trips": false
+     },
+     {
+      "ms": 1.0887,
+      "percent": 89.9,
+      "trips": false
+     },
+     {
+      "ms": 0.1634,
+      "percent": 92.9,
+      "trips": false
+     },
+     {
+      "ms": 0.0726,
+      "percent": 72.3,
+      "trips": false
+     },
+     {
+      "ms": 2.3828,
+      "percent": 98.8,
+      "trips": false
+     },
+     {
+      "ms": 0.912,
+      "percent": 112.8,
+      "trips": false
+     },
+     {
+      "ms": 0.3356,
+      "percent": 112.4,
+      "trips": false
+     },
+     {
+      "ms": 0.5607,
+      "percent": 102.7,
+      "trips": false
+     },
+     {
+      "ms": 0.8163,
+      "percent": 108.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1311,
+      "percent": 87.3,
+      "trips": false
+     },
+     {
+      "ms": 0.8136,
+      "percent": 91.4,
+      "trips": false
+     },
+     {
+      "ms": 0.471,
+      "percent": 92.0,
+      "trips": false
+     },
+     {
+      "ms": 0.5389,
+      "percent": 101.5,
+      "trips": false
+     },
+     {
+      "ms": 0.6266,
+      "percent": 101.0,
+      "trips": false
+     },
+     {
+      "ms": 0.5415,
+      "percent": 89.0,
+      "trips": false
+     },
+     {
+      "ms": 0.3738,
+      "percent": 83.4,
+      "trips": false
+     },
+     {
+      "ms": 0.6569,
+      "percent": 102.1,
+      "trips": false
+     },
+     {
+      "ms": 1.2095,
+      "percent": 119.5,
+      "trips": false
+     },
+     {
+      "ms": 0.8287,
+      "percent": 103.0,
+      "trips": false
+     },
+     {
+      "ms": 0.128,
+      "percent": 112.2,
+      "trips": false
+     },
+     {
+      "ms": 0.1303,
+      "percent": 121.0,
+      "trips": false
+     },
+     {
+      "ms": 0.6518,
+      "percent": 115.1,
+      "trips": false
+     },
+     {
+      "ms": 0.3482,
+      "percent": 94.8,
+      "trips": false
+     },
+     {
+      "ms": 0.2943,
+      "percent": 109.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1083,
+      "percent": 108.2,
+      "trips": false
+     },
+     {
+      "ms": 1.9754,
+      "percent": 94.6,
+      "trips": false
+     },
+     {
+      "ms": 0.4157,
+      "percent": 128.0,
+      "trips": false
+     },
+     {
+      "ms": 0.2732,
+      "percent": 96.9,
+      "trips": false
+     },
+     {
+      "ms": 1.0034,
+      "percent": 107.9,
+      "trips": false
+     },
+     {
+      "ms": 1.536,
+      "percent": 102.1,
+      "trips": false
+     },
+     {
+      "ms": 0.8961,
+      "percent": 122.0,
+      "trips": false
+     },
+     {
+      "ms": 0.6634,
+      "percent": 103.2,
+      "trips": false
+     },
+     {
+      "ms": 1.3651,
+      "percent": 107.8,
+      "trips": false
+     },
+     {
+      "ms": 0.2605,
+      "percent": 107.1,
+      "trips": false
+     },
+     {
+      "ms": 2.8366,
+      "percent": 118.9,
+      "trips": false
+     },
+     {
+      "ms": 0.4554,
+      "percent": 105.4,
+      "trips": false
+     },
+     {
+      "ms": 0.2763,
+      "percent": 112.0,
+      "trips": false
+     },
+     {
+      "ms": 0.4562,
+      "percent": 81.9,
+      "trips": false
+     },
+     {
+      "ms": 1.2706,
+      "percent": 82.1,
+      "trips": false
+     },
+     {
+      "ms": 0.2752,
+      "percent": 78.5,
+      "trips": false
+     },
+     {
+      "ms": 0.2326,
+      "percent": 104.6,
+      "trips": false
+     },
+     {
+      "ms": 1.6168,
+      "percent": 124.6,
+      "trips": false
+     },
+     {
+      "ms": 0.816,
+      "percent": 104.6,
+      "trips": false
+     },
+     {
+      "ms": 0.9462,
+      "percent": 94.8,
+      "trips": false
+     },
+     {
+      "ms": 1.0604,
+      "percent": 111.1,
+      "trips": false
+     },
+     {
+      "ms": 2.2044,
+      "percent": 95.8,
+      "trips": false
+     },
+     {
+      "ms": 1.8101,
+      "percent": 97.5,
+      "trips": false
+     },
+     {
+      "ms": 0.7224,
+      "percent": 94.3,
+      "trips": false
+     },
+     {
+      "ms": 1.7215,
+      "percent": 98.4,
+      "trips": false
+     },
+     {
+      "ms": 0.7794,
+      "percent": 101.7,
+      "trips": false
+     },
+     {
+      "ms": 0.3586,
+      "percent": 95.3,
+      "trips": false
+     },
+     {
+      "ms": 0.4485,
+      "percent": 86.1,
+      "trips": false
+     },
+     {
+      "ms": 1.4098,
+      "percent": 124.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1987,
+      "percent": 104.2,
+      "trips": false
+     },
+     {
+      "ms": 1.6799,
+      "percent": 108.1,
+      "trips": false
+     },
+     {
+      "ms": 2.2101,
+      "percent": 90.6,
+      "trips": false
+     },
+     {
+      "ms": 0.6079,
+      "percent": 133.3,
+      "trips": false
+     },
+     {
+      "ms": 0.413,
+      "percent": 96.6,
+      "trips": false
+     },
+     {
+      "ms": 0.733,
+      "percent": 97.1,
+      "trips": false
+     },
+     {
+      "ms": 0.4446,
+      "percent": 92.3,
+      "trips": false
+     },
+     {
+      "ms": 0.708,
+      "percent": 75.2,
+      "trips": false
+     }
+    ],
+    "tolerance": [
+     {
+      "ms": 0.05,
+      "percent": 7187.3
+     },
+     {
+      "ms": 0.0706,
+      "percent": 5120.1
+     },
+     {
+      "ms": 0.0998,
+      "percent": 3656.9
+     },
+     {
+      "ms": 0.141,
+      "percent": 2621.3
+     },
+     {
+      "ms": 0.1992,
+      "percent": 1888.3
+     },
+     {
+      "ms": 0.2814,
+      "percent": 1369.6
+     },
+     {
+      "ms": 0.3976,
+      "percent": 1002.5
+     },
+     {
+      "ms": 0.5618,
+      "percent": 742.7
+     },
+     {
+      "ms": 0.7937,
+      "percent": 559.0
+     },
+     {
+      "ms": 1.1214,
+      "percent": 429.2
+     },
+     {
+      "ms": 1.5843,
+      "percent": 337.5
+     },
+     {
+      "ms": 2.2383,
+      "percent": 273.0
+     },
+     {
+      "ms": 3.1623,
+      "percent": 227.9
+     },
+     {
+      "ms": 4.4677,
+      "percent": 196.8
+     },
+     {
+      "ms": 6.3121,
+      "percent": 175.7
+     },
+     {
+      "ms": 8.9178,
+      "percent": 162.0
+     },
+     {
+      "ms": 12.5992,
+      "percent": 153.9
+     },
+     {
+      "ms": 17.8004,
+      "percent": 149.8
+     },
+     {
+      "ms": 25.1487,
+      "percent": 148.2
+     },
+     {
+      "ms": 35.5305,
+      "percent": 147.8
+     },
+     {
+      "ms": 50.198,
+      "percent": 147.8
+     },
+     {
+      "ms": 70.9206,
+      "percent": 147.7
+     },
+     {
+      "ms": 100.1978,
+      "percent": 147.7
+     },
+     {
+      "ms": 141.5612,
+      "percent": 147.7
+     },
+     {
+      "ms": 200.0,
+      "percent": 147.7
+     }
+    ]
+   },
+   "id": "reference-1000",
+   "loads": [
+    {
+     "bestTripsPerHour": 0.0,
+     "dcW": 770.0,
+     "efficiencyPercent": 88.38,
+     "frontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 160.0,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 159.4,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 147.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 127.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 119.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      }
+     ],
+     "heatW": 101.2,
+     "holdUpMs": 22.1,
+     "loadId": "session-peak",
+     "loadPercent": 77.0,
+     "oppPercentForTarget": 127.2,
+     "wallW": 871.2,
+     "worstTripsPerHour": 0.0
+    },
+    {
+     "bestTripsPerHour": 0.0,
+     "dcW": 812.0,
+     "efficiencyPercent": 88.13,
+     "frontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 160.0,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 159.4,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 147.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 127.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 119.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      }
+     ],
+     "heatW": 109.4,
+     "holdUpMs": 20.9,
+     "loadId": "both-limits",
+     "loadPercent": 81.2,
+     "oppPercentForTarget": 131.4,
+     "wallW": 921.4,
+     "worstTripsPerHour": 0.0
+    }
+   ],
+   "marginMap": {
+    "filterMs": [
+     1.0,
+     2.0,
+     5.0,
+     10.0,
+     20.0
+    ],
+    "loadId": "session-peak",
+    "oppPercents": [
+     110.0,
+     120.0,
+     130.0,
+     140.0,
+     150.0,
+     160.0,
+     180.0,
+     200.0
+    ],
+    "rows": [
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 1833.7895620804866
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 413.7752164660104
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 79.21514769157106
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 11.806366209712957
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 535.2025799899691
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 106.10044587556477
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 17.711187535948596
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 60.0187710500681
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 9.12683914537573
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 6.8329840114634735
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.25320758772144075
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ]
+    ]
+   },
+   "name": "1,000 W (NVIDIA's required system power)",
+   "note": "Not a Dell option. The size NVIDIA's page asks for, given the Gold efficiency points so it can be compared.",
+   "ratedW": 1000.0,
+   "tier": "gold"
+  },
+  {
+   "bulkUf": 864.0,
+   "dellOption": true,
+   "envelope": {
+    "cardLimit": [
+     {
+      "ms": 0.05,
+      "percent": 128.0
+     },
+     {
+      "ms": 0.0706,
+      "percent": 128.0
+     },
+     {
+      "ms": 0.0998,
+      "percent": 128.0
+     },
+     {
+      "ms": 0.141,
+      "percent": 125.1
+     },
+     {
+      "ms": 0.1992,
+      "percent": 122.3
+     },
+     {
+      "ms": 0.2814,
+      "percent": 119.4
+     },
+     {
+      "ms": 0.3976,
+      "percent": 116.5
+     },
+     {
+      "ms": 0.5618,
+      "percent": 113.6
+     },
+     {
+      "ms": 0.7937,
+      "percent": 110.8
+     },
+     {
+      "ms": 1.1214,
+      "percent": 107.9
+     },
+     {
+      "ms": 1.5843,
+      "percent": 105.0
+     },
+     {
+      "ms": 2.2383,
+      "percent": 102.1
+     },
+     {
+      "ms": 3.1623,
+      "percent": 99.3
+     },
+     {
+      "ms": 4.4677,
+      "percent": 96.4
+     },
+     {
+      "ms": 6.3121,
+      "percent": 93.5
+     },
+     {
+      "ms": 8.9178,
+      "percent": 90.6
+     },
+     {
+      "ms": 12.5992,
+      "percent": 87.8
+     },
+     {
+      "ms": 17.8004,
+      "percent": 84.9
+     },
+     {
+      "ms": 25.1487,
+      "percent": 82.0
+     },
+     {
+      "ms": 35.5305,
+      "percent": 79.1
+     },
+     {
+      "ms": 50.198,
+      "percent": 76.3
+     },
+     {
+      "ms": 70.9206,
+      "percent": 73.4
+     },
+     {
+      "ms": 100.1978,
+      "percent": 70.5
+     },
+     {
+      "ms": 141.5612,
+      "percent": 67.6
+     },
+     {
+      "ms": 200.0,
+      "percent": 64.8
+     }
+    ],
+    "filterMs": 5.0,
+    "intelRows": [
+     {
+      "ms": 100.0,
+      "percent": 120.0
+     },
+     {
+      "ms": 10.0,
+      "percent": 160.0
+     },
+     {
+      "ms": 1.0,
+      "percent": 180.0
+     },
+     {
+      "ms": 0.1,
+      "percent": 200.0
+     }
+    ],
+    "loadId": "session-peak",
+    "oppPercent": 147.7,
+    "sampledTrips": 0,
+    "spikes": [
+     {
+      "ms": 0.3648,
+      "percent": 60.0,
+      "trips": false
+     },
+     {
+      "ms": 0.4785,
+      "percent": 70.1,
+      "trips": false
+     },
+     {
+      "ms": 0.4035,
+      "percent": 60.0,
+      "trips": false
+     },
+     {
+      "ms": 6.2789,
+      "percent": 66.4,
+      "trips": false
+     },
+     {
+      "ms": 2.3807,
+      "percent": 60.2,
+      "trips": false
+     },
+     {
+      "ms": 0.3715,
+      "percent": 69.4,
+      "trips": false
+     },
+     {
+      "ms": 0.6338,
+      "percent": 72.9,
+      "trips": false
+     },
+     {
+      "ms": 1.0608,
+      "percent": 60.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1077,
+      "percent": 87.4,
+      "trips": false
+     },
+     {
+      "ms": 1.5088,
+      "percent": 66.4,
+      "trips": false
+     },
+     {
+      "ms": 0.6756,
+      "percent": 49.6,
+      "trips": false
+     },
+     {
+      "ms": 0.5752,
+      "percent": 71.8,
+      "trips": false
+     },
+     {
+      "ms": 0.9354,
+      "percent": 78.4,
+      "trips": false
+     },
+     {
+      "ms": 0.4851,
+      "percent": 68.3,
+      "trips": false
+     },
+     {
+      "ms": 0.4843,
+      "percent": 73.5,
+      "trips": false
+     },
+     {
+      "ms": 0.0751,
+      "percent": 57.9,
+      "trips": false
+     },
+     {
+      "ms": 0.5106,
+      "percent": 66.8,
+      "trips": false
+     },
+     {
+      "ms": 1.2898,
+      "percent": 67.0,
+      "trips": false
+     },
+     {
+      "ms": 0.589,
+      "percent": 59.6,
+      "trips": false
+     },
+     {
+      "ms": 0.5578,
+      "percent": 63.9,
+      "trips": false
+     },
+     {
+      "ms": 1.2621,
+      "percent": 60.3,
+      "trips": false
+     },
+     {
+      "ms": 0.4403,
+      "percent": 69.5,
+      "trips": false
+     },
+     {
+      "ms": 1.0555,
+      "percent": 96.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1076,
+      "percent": 72.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1754,
+      "percent": 99.4,
+      "trips": false
+     },
+     {
+      "ms": 0.5351,
+      "percent": 57.4,
+      "trips": false
+     },
+     {
+      "ms": 1.1018,
+      "percent": 78.6,
+      "trips": false
+     },
+     {
+      "ms": 0.6112,
+      "percent": 78.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4418,
+      "percent": 59.3,
+      "trips": false
+     },
+     {
+      "ms": 0.1943,
+      "percent": 59.2,
+      "trips": false
+     },
+     {
+      "ms": 1.0598,
+      "percent": 64.8,
+      "trips": false
+     },
+     {
+      "ms": 2.4467,
+      "percent": 75.2,
+      "trips": false
+     },
+     {
+      "ms": 0.173,
+      "percent": 63.6,
+      "trips": false
+     },
+     {
+      "ms": 9.7972,
+      "percent": 61.9,
+      "trips": false
+     },
+     {
+      "ms": 0.1554,
+      "percent": 60.1,
+      "trips": false
+     },
+     {
+      "ms": 0.7529,
+      "percent": 67.9,
+      "trips": false
+     },
+     {
+      "ms": 0.6042,
+      "percent": 85.1,
+      "trips": false
+     },
+     {
+      "ms": 0.0777,
+      "percent": 87.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1652,
+      "percent": 61.9,
+      "trips": false
+     },
+     {
+      "ms": 0.6974,
+      "percent": 79.5,
+      "trips": false
+     },
+     {
+      "ms": 0.106,
+      "percent": 66.2,
+      "trips": false
+     },
+     {
+      "ms": 0.6022,
+      "percent": 58.0,
+      "trips": false
+     },
+     {
+      "ms": 0.8676,
+      "percent": 49.2,
+      "trips": false
+     },
+     {
+      "ms": 0.1209,
+      "percent": 68.2,
+      "trips": false
+     },
+     {
+      "ms": 1.2325,
+      "percent": 60.0,
+      "trips": false
+     },
+     {
+      "ms": 0.0956,
+      "percent": 62.4,
+      "trips": false
+     },
+     {
+      "ms": 0.7473,
+      "percent": 60.7,
+      "trips": false
+     },
+     {
+      "ms": 1.1918,
+      "percent": 67.1,
+      "trips": false
+     },
+     {
+      "ms": 1.2265,
+      "percent": 59.1,
+      "trips": false
+     },
+     {
+      "ms": 0.8564,
+      "percent": 68.2,
+      "trips": false
+     },
+     {
+      "ms": 5.1671,
+      "percent": 77.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2277,
+      "percent": 63.0,
+      "trips": false
+     },
+     {
+      "ms": 0.4861,
+      "percent": 58.8,
+      "trips": false
+     },
+     {
+      "ms": 0.7609,
+      "percent": 57.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1935,
+      "percent": 67.9,
+      "trips": false
+     },
+     {
+      "ms": 0.2431,
+      "percent": 60.4,
+      "trips": false
+     },
+     {
+      "ms": 0.7183,
+      "percent": 69.6,
+      "trips": false
+     },
+     {
+      "ms": 3.716,
+      "percent": 60.8,
+      "trips": false
+     },
+     {
+      "ms": 1.4749,
+      "percent": 55.7,
+      "trips": false
+     },
+     {
+      "ms": 1.5825,
+      "percent": 70.8,
+      "trips": false
+     },
+     {
+      "ms": 1.1075,
+      "percent": 66.9,
+      "trips": false
+     },
+     {
+      "ms": 0.1974,
+      "percent": 89.1,
+      "trips": false
+     },
+     {
+      "ms": 0.3774,
+      "percent": 69.0,
+      "trips": false
+     },
+     {
+      "ms": 0.6549,
+      "percent": 61.5,
+      "trips": false
+     },
+     {
+      "ms": 0.3305,
+      "percent": 69.4,
+      "trips": false
+     },
+     {
+      "ms": 0.0967,
+      "percent": 51.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2475,
+      "percent": 68.0,
+      "trips": false
+     },
+     {
+      "ms": 0.5372,
+      "percent": 64.1,
+      "trips": false
+     },
+     {
+      "ms": 0.0945,
+      "percent": 54.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1855,
+      "percent": 54.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2025,
+      "percent": 51.4,
+      "trips": false
+     },
+     {
+      "ms": 0.6621,
+      "percent": 78.6,
+      "trips": false
+     },
+     {
+      "ms": 1.357,
+      "percent": 95.9,
+      "trips": false
+     },
+     {
+      "ms": 0.925,
+      "percent": 61.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1362,
+      "percent": 72.2,
+      "trips": false
+     },
+     {
+      "ms": 0.6899,
+      "percent": 70.3,
+      "trips": false
+     },
+     {
+      "ms": 0.5606,
+      "percent": 61.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4787,
+      "percent": 67.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1452,
+      "percent": 64.9,
+      "trips": false
+     },
+     {
+      "ms": 0.5774,
+      "percent": 51.2,
+      "trips": false
+     },
+     {
+      "ms": 0.3421,
+      "percent": 68.7,
+      "trips": false
+     },
+     {
+      "ms": 0.3707,
+      "percent": 68.0,
+      "trips": false
+     },
+     {
+      "ms": 5.3675,
+      "percent": 68.6,
+      "trips": false
+     },
+     {
+      "ms": 0.4052,
+      "percent": 63.4,
+      "trips": false
+     },
+     {
+      "ms": 0.2056,
+      "percent": 92.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4593,
+      "percent": 58.5,
+      "trips": false
+     },
+     {
+      "ms": 0.8771,
+      "percent": 68.4,
+      "trips": false
+     },
+     {
+      "ms": 0.2981,
+      "percent": 75.4,
+      "trips": false
+     },
+     {
+      "ms": 0.3235,
+      "percent": 66.6,
+      "trips": false
+     },
+     {
+      "ms": 0.5034,
+      "percent": 65.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2541,
+      "percent": 65.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1039,
+      "percent": 49.4,
+      "trips": false
+     },
+     {
+      "ms": 1.1733,
+      "percent": 62.8,
+      "trips": false
+     },
+     {
+      "ms": 0.189,
+      "percent": 54.9,
+      "trips": false
+     },
+     {
+      "ms": 0.1872,
+      "percent": 65.1,
+      "trips": false
+     },
+     {
+      "ms": 0.3857,
+      "percent": 64.0,
+      "trips": false
+     },
+     {
+      "ms": 0.4058,
+      "percent": 67.1,
+      "trips": false
+     },
+     {
+      "ms": 0.7204,
+      "percent": 67.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2288,
+      "percent": 55.6,
+      "trips": false
+     },
+     {
+      "ms": 0.148,
+      "percent": 68.9,
+      "trips": false
+     },
+     {
+      "ms": 0.3582,
+      "percent": 63.8,
+      "trips": false
+     },
+     {
+      "ms": 1.7489,
+      "percent": 56.1,
+      "trips": false
+     },
+     {
+      "ms": 0.807,
+      "percent": 70.2,
+      "trips": false
+     },
+     {
+      "ms": 0.2145,
+      "percent": 60.9,
+      "trips": false
+     },
+     {
+      "ms": 0.5108,
+      "percent": 57.0,
+      "trips": false
+     },
+     {
+      "ms": 0.5683,
+      "percent": 54.3,
+      "trips": false
+     },
+     {
+      "ms": 0.5961,
+      "percent": 80.1,
+      "trips": false
+     },
+     {
+      "ms": 0.9239,
+      "percent": 66.5,
+      "trips": false
+     },
+     {
+      "ms": 1.352,
+      "percent": 82.1,
+      "trips": false
+     },
+     {
+      "ms": 0.7979,
+      "percent": 67.3,
+      "trips": false
+     },
+     {
+      "ms": 3.1806,
+      "percent": 75.7,
+      "trips": false
+     },
+     {
+      "ms": 0.6078,
+      "percent": 52.2,
+      "trips": false
+     },
+     {
+      "ms": 0.3566,
+      "percent": 76.6,
+      "trips": false
+     },
+     {
+      "ms": 0.0842,
+      "percent": 67.1,
+      "trips": false
+     },
+     {
+      "ms": 0.4153,
+      "percent": 73.2,
+      "trips": false
+     },
+     {
+      "ms": 0.2627,
+      "percent": 81.3,
+      "trips": false
+     },
+     {
+      "ms": 1.2045,
+      "percent": 69.9,
+      "trips": false
+     },
+     {
+      "ms": 0.0406,
+      "percent": 59.6,
+      "trips": false
+     },
+     {
+      "ms": 0.3745,
+      "percent": 66.2,
+      "trips": false
+     },
+     {
+      "ms": 1.0412,
+      "percent": 75.2,
+      "trips": false
+     },
+     {
+      "ms": 1.0446,
+      "percent": 69.1,
+      "trips": false
+     },
+     {
+      "ms": 0.3638,
+      "percent": 71.9,
+      "trips": false
+     },
+     {
+      "ms": 1.3104,
+      "percent": 58.7,
+      "trips": false
+     },
+     {
+      "ms": 0.4381,
+      "percent": 58.9,
+      "trips": false
+     },
+     {
+      "ms": 0.7376,
+      "percent": 68.2,
+      "trips": false
+     },
+     {
+      "ms": 1.409,
+      "percent": 64.6,
+      "trips": false
+     },
+     {
+      "ms": 0.1533,
+      "percent": 81.3,
+      "trips": false
+     },
+     {
+      "ms": 0.3438,
+      "percent": 65.7,
+      "trips": false
+     },
+     {
+      "ms": 0.1398,
+      "percent": 66.1,
+      "trips": false
+     },
+     {
+      "ms": 0.9693,
+      "percent": 60.3,
+      "trips": false
+     },
+     {
+      "ms": 0.081,
+      "percent": 62.6,
+      "trips": false
+     },
+     {
+      "ms": 0.1127,
+      "percent": 60.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2416,
+      "percent": 62.0,
+      "trips": false
+     },
+     {
+      "ms": 0.4193,
+      "percent": 65.4,
+      "trips": false
+     },
+     {
+      "ms": 0.3211,
+      "percent": 59.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4833,
+      "percent": 60.9,
+      "trips": false
+     },
+     {
+      "ms": 0.5723,
+      "percent": 57.0,
+      "trips": false
+     },
+     {
+      "ms": 0.2441,
+      "percent": 77.0,
+      "trips": false
+     },
+     {
+      "ms": 2.7697,
+      "percent": 64.3,
+      "trips": false
+     },
+     {
+      "ms": 0.8088,
+      "percent": 74.1,
+      "trips": false
+     },
+     {
+      "ms": 2.0888,
+      "percent": 82.6,
+      "trips": false
+     },
+     {
+      "ms": 0.2177,
+      "percent": 59.8,
+      "trips": false
+     },
+     {
+      "ms": 0.2578,
+      "percent": 59.8,
+      "trips": false
+     },
+     {
+      "ms": 0.6889,
+      "percent": 69.1,
+      "trips": false
+     },
+     {
+      "ms": 1.4063,
+      "percent": 59.9,
+      "trips": false
+     },
+     {
+      "ms": 0.6267,
+      "percent": 71.1,
+      "trips": false
+     },
+     {
+      "ms": 1.0475,
+      "percent": 60.4,
+      "trips": false
+     },
+     {
+      "ms": 1.2629,
+      "percent": 69.5,
+      "trips": false
+     },
+     {
+      "ms": 0.4382,
+      "percent": 56.4,
+      "trips": false
+     },
+     {
+      "ms": 0.656,
+      "percent": 56.2,
+      "trips": false
+     },
+     {
+      "ms": 0.6103,
+      "percent": 91.0,
+      "trips": false
+     },
+     {
+      "ms": 0.7226,
+      "percent": 72.8,
+      "trips": false
+     },
+     {
+      "ms": 0.8497,
+      "percent": 74.1,
+      "trips": false
+     },
+     {
+      "ms": 1.1554,
+      "percent": 65.8,
+      "trips": false
+     },
+     {
+      "ms": 0.3239,
+      "percent": 76.8,
+      "trips": false
+     },
+     {
+      "ms": 1.2317,
+      "percent": 65.5,
+      "trips": false
+     },
+     {
+      "ms": 0.8255,
+      "percent": 66.0,
+      "trips": false
+     },
+     {
+      "ms": 0.1626,
+      "percent": 63.1,
+      "trips": false
+     },
+     {
+      "ms": 0.3968,
+      "percent": 73.8,
+      "trips": false
+     },
+     {
+      "ms": 0.9988,
+      "percent": 73.3,
+      "trips": false
+     },
+     {
+      "ms": 1.2881,
+      "percent": 68.0,
+      "trips": false
+     },
+     {
+      "ms": 1.4095,
+      "percent": 65.7,
+      "trips": false
+     },
+     {
+      "ms": 0.1988,
+      "percent": 59.8,
+      "trips": false
+     },
+     {
+      "ms": 0.5963,
+      "percent": 57.7,
+      "trips": false
+     },
+     {
+      "ms": 0.7431,
+      "percent": 65.2,
+      "trips": false
+     },
+     {
+      "ms": 0.2386,
+      "percent": 58.8,
+      "trips": false
+     },
+     {
+      "ms": 0.7875,
+      "percent": 65.5,
+      "trips": false
+     },
+     {
+      "ms": 0.1577,
+      "percent": 71.3,
+      "trips": false
+     },
+     {
+      "ms": 0.0743,
+      "percent": 71.8,
+      "trips": false
+     },
+     {
+      "ms": 1.1864,
+      "percent": 59.0,
+      "trips": false
+     },
+     {
+      "ms": 0.5287,
+      "percent": 62.4,
+      "trips": false
+     },
+     {
+      "ms": 0.5296,
+      "percent": 56.6,
+      "trips": false
+     },
+     {
+      "ms": 0.3024,
+      "percent": 72.7,
+      "trips": false
+     },
+     {
+      "ms": 0.0887,
+      "percent": 75.0,
+      "trips": false
+     },
+     {
+      "ms": 0.2366,
+      "percent": 73.8,
+      "trips": false
+     },
+     {
+      "ms": 0.8052,
+      "percent": 74.2,
+      "trips": false
+     },
+     {
+      "ms": 3.8097,
+      "percent": 80.2,
+      "trips": false
+     },
+     {
+      "ms": 0.1251,
+      "percent": 63.2,
+      "trips": false
+     },
+     {
+      "ms": 2.8848,
+      "percent": 67.2,
+      "trips": false
+     },
+     {
+      "ms": 0.7101,
+      "percent": 75.4,
+      "trips": false
+     },
+     {
+      "ms": 1.0887,
+      "percent": 59.9,
+      "trips": false
+     },
+     {
+      "ms": 0.1634,
+      "percent": 61.9,
+      "trips": false
+     },
+     {
+      "ms": 0.0726,
+      "percent": 48.2,
+      "trips": false
+     },
+     {
+      "ms": 2.3828,
+      "percent": 65.8,
+      "trips": false
+     },
+     {
+      "ms": 0.912,
+      "percent": 75.2,
+      "trips": false
+     },
+     {
+      "ms": 0.3356,
+      "percent": 74.9,
+      "trips": false
+     },
+     {
+      "ms": 0.5607,
+      "percent": 68.5,
+      "trips": false
+     },
+     {
+      "ms": 0.8163,
+      "percent": 72.1,
+      "trips": false
+     },
+     {
+      "ms": 0.1311,
+      "percent": 58.2,
+      "trips": false
+     },
+     {
+      "ms": 0.8136,
+      "percent": 60.9,
+      "trips": false
+     },
+     {
+      "ms": 0.471,
+      "percent": 61.3,
+      "trips": false
+     },
+     {
+      "ms": 0.5389,
+      "percent": 67.6,
+      "trips": false
+     },
+     {
+      "ms": 0.6266,
+      "percent": 67.3,
+      "trips": false
+     },
+     {
+      "ms": 0.5415,
+      "percent": 59.3,
+      "trips": false
+     },
+     {
+      "ms": 0.3738,
+      "percent": 55.6,
+      "trips": false
+     },
+     {
+      "ms": 0.6569,
+      "percent": 68.1,
+      "trips": false
+     },
+     {
+      "ms": 1.2095,
+      "percent": 79.7,
+      "trips": false
+     },
+     {
+      "ms": 0.8287,
+      "percent": 68.7,
+      "trips": false
+     },
+     {
+      "ms": 0.128,
+      "percent": 74.8,
+      "trips": false
+     },
+     {
+      "ms": 0.1303,
+      "percent": 80.7,
+      "trips": false
+     },
+     {
+      "ms": 0.6518,
+      "percent": 76.7,
+      "trips": false
+     },
+     {
+      "ms": 0.3482,
+      "percent": 63.2,
+      "trips": false
+     },
+     {
+      "ms": 0.2943,
+      "percent": 72.8,
+      "trips": false
+     },
+     {
+      "ms": 0.1083,
+      "percent": 72.1,
+      "trips": false
+     },
+     {
+      "ms": 1.9754,
+      "percent": 63.1,
+      "trips": false
+     },
+     {
+      "ms": 0.4157,
+      "percent": 85.3,
+      "trips": false
+     },
+     {
+      "ms": 0.2732,
+      "percent": 64.6,
+      "trips": false
+     },
+     {
+      "ms": 1.0034,
+      "percent": 71.9,
+      "trips": false
+     },
+     {
+      "ms": 1.536,
+      "percent": 68.1,
+      "trips": false
+     },
+     {
+      "ms": 0.8961,
+      "percent": 81.3,
+      "trips": false
+     },
+     {
+      "ms": 0.6634,
+      "percent": 68.8,
+      "trips": false
+     },
+     {
+      "ms": 1.3651,
+      "percent": 71.9,
+      "trips": false
+     },
+     {
+      "ms": 0.2605,
+      "percent": 71.4,
+      "trips": false
+     },
+     {
+      "ms": 2.8366,
+      "percent": 79.2,
+      "trips": false
+     },
+     {
+      "ms": 0.4554,
+      "percent": 70.3,
+      "trips": false
+     },
+     {
+      "ms": 0.2763,
+      "percent": 74.7,
+      "trips": false
+     },
+     {
+      "ms": 0.4562,
+      "percent": 54.6,
+      "trips": false
+     },
+     {
+      "ms": 1.2706,
+      "percent": 54.7,
+      "trips": false
+     },
+     {
+      "ms": 0.2752,
+      "percent": 52.3,
+      "trips": false
+     },
+     {
+      "ms": 0.2326,
+      "percent": 69.8,
+      "trips": false
+     },
+     {
+      "ms": 1.6168,
+      "percent": 83.1,
+      "trips": false
+     },
+     {
+      "ms": 0.816,
+      "percent": 69.7,
+      "trips": false
+     },
+     {
+      "ms": 0.9462,
+      "percent": 63.2,
+      "trips": false
+     },
+     {
+      "ms": 1.0604,
+      "percent": 74.1,
+      "trips": false
+     },
+     {
+      "ms": 2.2044,
+      "percent": 63.8,
+      "trips": false
+     },
+     {
+      "ms": 1.8101,
+      "percent": 65.0,
+      "trips": false
+     },
+     {
+      "ms": 0.7224,
+      "percent": 62.9,
+      "trips": false
+     },
+     {
+      "ms": 1.7215,
+      "percent": 65.6,
+      "trips": false
+     },
+     {
+      "ms": 0.7794,
+      "percent": 67.8,
+      "trips": false
+     },
+     {
+      "ms": 0.3586,
+      "percent": 63.6,
+      "trips": false
+     },
+     {
+      "ms": 0.4485,
+      "percent": 57.4,
+      "trips": false
+     },
+     {
+      "ms": 1.4098,
+      "percent": 83.0,
+      "trips": false
+     },
+     {
+      "ms": 0.1987,
+      "percent": 69.5,
+      "trips": false
+     },
+     {
+      "ms": 1.6799,
+      "percent": 72.1,
+      "trips": false
+     },
+     {
+      "ms": 2.2101,
+      "percent": 60.4,
+      "trips": false
+     },
+     {
+      "ms": 0.6079,
+      "percent": 88.8,
+      "trips": false
+     },
+     {
+      "ms": 0.413,
+      "percent": 64.4,
+      "trips": false
+     },
+     {
+      "ms": 0.733,
+      "percent": 64.7,
+      "trips": false
+     },
+     {
+      "ms": 0.4446,
+      "percent": 61.5,
+      "trips": false
+     },
+     {
+      "ms": 0.708,
+      "percent": 50.1,
+      "trips": false
+     }
+    ],
+    "tolerance": [
+     {
+      "ms": 0.05,
+      "percent": 9741.2
+     },
+     {
+      "ms": 0.0706,
+      "percent": 6924.0
+     },
+     {
+      "ms": 0.0998,
+      "percent": 4930.0
+     },
+     {
+      "ms": 0.141,
+      "percent": 3518.7
+     },
+     {
+      "ms": 0.1992,
+      "percent": 2519.8
+     },
+     {
+      "ms": 0.2814,
+      "percent": 1812.8
+     },
+     {
+      "ms": 0.3976,
+      "percent": 1312.5
+     },
+     {
+      "ms": 0.5618,
+      "percent": 958.6
+     },
+     {
+      "ms": 0.7937,
+      "percent": 708.2
+     },
+     {
+      "ms": 1.1214,
+      "percent": 531.2
+     },
+     {
+      "ms": 1.5843,
+      "percent": 406.4
+     },
+     {
+      "ms": 2.2383,
+      "percent": 318.5
+     },
+     {
+      "ms": 3.1623,
+      "percent": 257.0
+     },
+     {
+      "ms": 4.4677,
+      "percent": 214.5
+     },
+     {
+      "ms": 6.3121,
+      "percent": 185.8
+     },
+     {
+      "ms": 8.9178,
+      "percent": 167.2
+     },
+     {
+      "ms": 12.5992,
+      "percent": 156.2
+     },
+     {
+      "ms": 17.8004,
+      "percent": 150.6
+     },
+     {
+      "ms": 25.1487,
+      "percent": 148.4
+     },
+     {
+      "ms": 35.5305,
+      "percent": 147.8
+     },
+     {
+      "ms": 50.198,
+      "percent": 147.8
+     },
+     {
+      "ms": 70.9206,
+      "percent": 147.7
+     },
+     {
+      "ms": 100.1978,
+      "percent": 147.7
+     },
+     {
+      "ms": 141.5612,
+      "percent": 147.7
+     },
+     {
+      "ms": 200.0,
+      "percent": 147.7
+     }
+    ]
+   },
+   "id": "platinum-1500",
+   "loads": [
+    {
+     "bestTripsPerHour": 0.0,
+     "dcW": 770.0,
+     "efficiencyPercent": 91.92,
+     "frontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 160.0,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 159.4,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 147.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 127.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 119.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      }
+     ],
+     "heatW": 67.7,
+     "holdUpMs": 33.1,
+     "loadId": "session-peak",
+     "loadPercent": 51.3,
+     "oppPercentForTarget": 100.0,
+     "wallW": 837.7,
+     "worstTripsPerHour": 0.0
+    },
+    {
+     "bestTripsPerHour": 0.0,
+     "dcW": 812.0,
+     "efficiencyPercent": 91.75,
+     "frontier": [
+      {
+       "filterMs": 1.0,
+       "minOppPercent": 160.0,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 2.0,
+       "minOppPercent": 159.4,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 5.0,
+       "minOppPercent": 147.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 10.0,
+       "minOppPercent": 127.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      },
+      {
+       "filterMs": 20.0,
+       "minOppPercent": 119.7,
+       "pessimisticTripsPerHour": 0.0,
+       "tripsPerHour": 0.0
+      }
+     ],
+     "heatW": 73.0,
+     "holdUpMs": 31.4,
+     "loadId": "both-limits",
+     "loadPercent": 54.1,
+     "oppPercentForTarget": 100.0,
+     "wallW": 885.0,
+     "worstTripsPerHour": 0.0
+    }
+   ],
+   "marginMap": {
+    "filterMs": [
+     1.0,
+     2.0,
+     5.0,
+     10.0,
+     20.0
+    ],
+    "loadId": "session-peak",
+    "oppPercents": [
+     110.0,
+     120.0,
+     130.0,
+     140.0,
+     150.0,
+     160.0,
+     180.0,
+     200.0
+    ],
+    "rows": [
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ],
+     [
+      {
+       "passesExcursionTest": false,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      },
+      {
+       "passesExcursionTest": true,
+       "tripsPerHour": 0.0
+      }
+     ]
+    ]
+   },
+   "name": "1,500 W 80 PLUS Platinum",
+   "note": "Dell's larger supply for this chassis.",
+   "ratedW": 1500.0,
+   "tier": "platinum"
+  }
+ ],
+ "requiredSystemW": 1000,
+ "targetTripsPerHour": 0.0001,
+ "title": "Will the supply trip on a spike",
+ "traceHeatW": 770,
+ "traceRestW": 75
+}

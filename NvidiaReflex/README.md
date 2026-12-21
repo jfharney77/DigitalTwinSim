@@ -80,6 +80,65 @@ and saves nothing.
   waiting for the display, placed ahead of the GPU. A deeper swap chain would
   make the saving larger.
 
+## The monitor and the mouse (`GET /api/ledger`, DCI-339 and DCI-347)
+
+The trace's scanout is a constant, `SCANOUT_MS = 2.0`, and its mouse reports
+1,000 times a second. `GET /api/ledger?monitor=<id>&mouseRateHz=<n>` runs the
+same `engine.ledger` with those two stages replaced and sets the result beside
+the trace's 23.5 ms and 40 ms. The trace at `/api/click` is not changed: both
+arguments are optional on `ledger()` and default to the constants, and with
+no parameter `/api/ledger` reproduces the trace's figures exactly (tested).
+
+**Scanout from the monitor's timing.** On a variable-refresh display the
+panel waits for the frame, then draws it top to bottom at its top line rate,
+whatever the frame rate. So:
+
+```
+scanout to mid-screen = (v_active / 2) x line time
+line time             = 1 / (v_total x max refresh)
+```
+
+from `twinkit/displaytiming.py`, shared with `DellAlienware25`. All of these
+are estimates from standard video timing (1920 x 1080, VESA reduced blanking
+version 2; the HDMI row is the tightest fit under TMDS's 600 MHz):
+
+| Monitor (`monitor=`) | V total | Line time | To mid-screen | Click to photons, Reflex on | Against the trace |
+|---|---|---|---|---|---|
+| the trace's constant (`constant`) | — | — | 2.000 ms | 23.5 ms | — |
+| 144 Hz (`144`) | 1,157 | 6.00 µs | 3.241 ms | 24.74 ms | 1.24 ms later |
+| 240 Hz (`240`) | 1,215 | 3.43 µs | 1.852 ms | 23.35 ms | 0.15 ms sooner |
+| AW2525HM over HDMI, 255 Hz (`aw2525hm-hdmi`) | 1,176 | 3.33 µs | 1.801 ms | 23.30 ms | 0.20 ms sooner |
+| AW2525HM over DisplayPort, 320 Hz (`aw2525hm-dp`) | 1,267 | 2.47 µs | 1.332 ms | 22.83 ms | 0.67 ms sooner |
+
+The two savings side by side, both estimates: **going from a 144 Hz monitor
+to a 320 Hz one takes 1.9 ms off this click; turning Reflex on takes 16.5 ms
+off it.** Reflex saves the same 16.5 ms on every monitor, because the monitor
+comes after the queue. The twin's 100 fps game never reaches any of these
+refresh rates, and a test checks that scanout does not move with the frame
+rate while the frame rate is under the monitor's ceiling.
+
+The derived figure is the timing's floor. A monitor may scan below its top
+line rate in variable-refresh mode or add processing delay; neither is
+modelled, and none of this is a measurement. 255 Hz and 320 Hz are the rates
+Dell lists for the AW2525HM by port (page read 2026-12-19); the 144 Hz and
+240 Hz rows are no particular monitor.
+
+**The mouse's report rate.** `mouseRateHz` (125 to 8,000, default 1,000)
+replaces the 0.5 ms report wait with `twinkit.reportrate.avg_wait_ms(rate)`.
+At 4,000 Hz the click is 0.375 ms sooner, the figure `DellAlienwareProMouse`
+teaches. The mouse's own 1 ms stays illustrative.
+
+In the UI the Monitor and Mouse report rate selects sit in Playback, the
+panel under the map shows the recomputed ledger and the table above, and the
+scanout box carries the chosen monitor's milliseconds. `#monitor=<id>` opens
+the page with a monitor chosen. The hosted build has snapshots for the four
+monitors and for 4,000 and 8,000 Hz (`frontend/static.json`).
+
+Not done here: the default trace still uses 2 ms (the spec's option 1). The
+honest default would be the derived 1.852 ms, which moves every figure after
+the GPU by 0.148 ms and needs the trace's prose and goldens rewritten. Panel
+response (`DISPLAY_MS`) is untouched; DCI-313 owns it.
+
 ## The model: intervals, not a sum
 
 - Each stage has a duration and a span `(start, end)` in milliseconds since
@@ -123,7 +182,8 @@ scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
 - Vite proxies `/api` → `http://localhost:8107` (override with `API_TARGET`).
   Trace endpoint is `GET /api/click` returning `ClickResponse` (the trace, the
   two end-to-end totals, the saving, and the `modes` contrast table); also
-  `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
+  `/api/ledger` (the monitor and mouse what-if, above), `/api/anatomy`,
+  `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
   `/api/health`. Pages: `/` (one click), `#anatomy`, `#components`,
   `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N`
   deep links.
@@ -141,7 +201,7 @@ Phase order: `idle → peripheral → sample → simulate → submit → driver 
 | 5 | driver | driver builds command buffers, 0.5 ms alongside submission | 1 / 1 | 9.5 to 10.5 | 9.5 to 10.5 | 10.5 / 10.5 |
 | 6 | queue | hand-off: no wait with Reflex; 6 blocked + 10 queued without | 0 / 16 | at 10.0 | 10.5 to 26.5 | 10.5 / 26.5 |
 | 7 | render | GPU render (max dwell); 0.5 ms alongside the driver with Reflex | 10 / 10 | 10.0 to 20.0 | 26.5 to 36.5 | 20 / 36.5 |
-| 8 | scanout | to mid-screen on a 240 Hz variable-refresh monitor | 2 / 2 | 20.0 to 22.0 | 36.5 to 38.5 | 22 / 38.5 |
+| 8 | scanout | to mid-screen on a 240 Hz variable-refresh monitor; the trace keeps a rounded 2 ms, and `GET /api/ledger?monitor=` derives it from a monitor's timing (below) | 2 / 2 | 20.0 to 22.0 | 36.5 to 38.5 | 22 / 38.5 |
 | 9 | photons | display processing and pixel response | 1.5 / 1.5 | 22.0 to 23.5 | 38.5 to 40.0 | 23.5 / 40 |
 | 10 | warp | epilogue: Frame Warp, announced and not released | 0 / 0 | — | — | 23.5 / 40 |
 

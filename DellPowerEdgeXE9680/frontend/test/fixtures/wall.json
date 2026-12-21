@@ -1,0 +1,225 @@
+{
+ "regions": [
+  {
+   "id": "nvme-bay",
+   "label": "NVMe bay",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 8.0,
+   "h": 56.0
+  },
+  {
+   "id": "fan-bank-a",
+   "label": "Fan wall A",
+   "x": 9.0,
+   "y": 0.0,
+   "w": 10.0,
+   "h": 27.0
+  },
+  {
+   "id": "fan-bank-b",
+   "label": "Fan wall B",
+   "x": 9.0,
+   "y": 29.0,
+   "w": 10.0,
+   "h": 27.0
+  },
+  {
+   "id": "gpu-g1",
+   "label": "SXM GPU 1",
+   "x": 20.0,
+   "y": 1.0,
+   "w": 9.0,
+   "h": 26.0
+  },
+  {
+   "id": "gpu-g2",
+   "label": "SXM GPU 2",
+   "x": 30.0,
+   "y": 1.0,
+   "w": 9.0,
+   "h": 26.0
+  },
+  {
+   "id": "gpu-g3",
+   "label": "SXM GPU 3",
+   "x": 40.0,
+   "y": 1.0,
+   "w": 9.0,
+   "h": 26.0
+  },
+  {
+   "id": "gpu-g4",
+   "label": "SXM GPU 4",
+   "x": 50.0,
+   "y": 1.0,
+   "w": 9.0,
+   "h": 26.0
+  },
+  {
+   "id": "gpu-g5",
+   "label": "SXM GPU 5",
+   "x": 20.0,
+   "y": 29.0,
+   "w": 9.0,
+   "h": 26.0
+  },
+  {
+   "id": "gpu-g6",
+   "label": "SXM GPU 6",
+   "x": 30.0,
+   "y": 29.0,
+   "w": 9.0,
+   "h": 26.0
+  },
+  {
+   "id": "gpu-g7",
+   "label": "SXM GPU 7",
+   "x": 40.0,
+   "y": 29.0,
+   "w": 9.0,
+   "h": 26.0
+  },
+  {
+   "id": "gpu-g8",
+   "label": "SXM GPU 8",
+   "x": 50.0,
+   "y": 29.0,
+   "w": 9.0,
+   "h": 26.0
+  },
+  {
+   "id": "nvswitch",
+   "label": "NVSwitch",
+   "x": 60.0,
+   "y": 1.0,
+   "w": 6.0,
+   "h": 54.0
+  },
+  {
+   "id": "host-cpus",
+   "label": "2\u00d7 Xeon + 32 DIMM",
+   "x": 68.0,
+   "y": 1.0,
+   "w": 14.0,
+   "h": 34.0
+  },
+  {
+   "id": "idrac",
+   "label": "iDRAC",
+   "x": 68.0,
+   "y": 37.0,
+   "w": 14.0,
+   "h": 8.0
+  },
+  {
+   "id": "psu-bank",
+   "label": "6\u00d7 PSU",
+   "x": 68.0,
+   "y": 47.0,
+   "w": 14.0,
+   "h": 8.0
+  },
+  {
+   "id": "nic-g1",
+   "label": "NIC \u00b7 GPU 1",
+   "x": 84.0,
+   "y": 1.0,
+   "w": 15.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g2",
+   "label": "NIC \u00b7 GPU 2",
+   "x": 84.0,
+   "y": 8.0,
+   "w": 15.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g3",
+   "label": "NIC \u00b7 GPU 3",
+   "x": 84.0,
+   "y": 15.0,
+   "w": 15.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g4",
+   "label": "NIC \u00b7 GPU 4",
+   "x": 84.0,
+   "y": 22.0,
+   "w": 15.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g5",
+   "label": "NIC \u00b7 GPU 5",
+   "x": 84.0,
+   "y": 29.0,
+   "w": 15.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g6",
+   "label": "NIC \u00b7 GPU 6",
+   "x": 84.0,
+   "y": 36.0,
+   "w": 15.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g7",
+   "label": "NIC \u00b7 GPU 7",
+   "x": 84.0,
+   "y": 43.0,
+   "w": 15.0,
+   "h": 6.0
+  },
+  {
+   "id": "nic-g8",
+   "label": "NIC \u00b7 GPU 8",
+   "x": 84.0,
+   "y": 50.0,
+   "w": 15.0,
+   "h": 6.0
+  }
+ ],
+ "trace": [
+  {
+   "phase": "off",
+   "gpusInDomain": 0,
+   "nicsUp": 0
+  },
+  {
+   "phase": "power",
+   "gpusInDomain": 0,
+   "nicsUp": 0
+  },
+  {
+   "phase": "post",
+   "gpusInDomain": 0,
+   "nicsUp": 0
+  },
+  {
+   "phase": "gpuinit",
+   "gpusInDomain": 0,
+   "nicsUp": 0
+  },
+  {
+   "phase": "fuse",
+   "gpusInDomain": 8,
+   "nicsUp": 0
+  },
+  {
+   "phase": "fabric",
+   "gpusInDomain": 8,
+   "nicsUp": 8
+  },
+  {
+   "phase": "ready",
+   "gpusInDomain": 8,
+   "nicsUp": 8
+  }
+ ]
+}

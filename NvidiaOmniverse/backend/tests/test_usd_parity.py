@@ -123,3 +123,55 @@ def test_flatten_matches_openusd_on_random_stacks(tmp_path):
         muted = frozenset(x for x in (SIM, LAYOUT) if rng.random() < 0.2)
         unloaded = frozenset({ROBOT}) if rng.random() < 0.3 else frozenset()
         _compare_flat(random_disk(seed), muted, unloaded, folder, seed)
+
+
+def _compare_order(disk, muted, attrs, folder, label):
+    """Not only the winner: every opinion OpenUSD lists for an attribute, in
+    OpenUSD's order (``UsdProperty::GetPropertyStack``), against
+    ``opinions_on``."""
+    from pathlib import Path
+
+    from app.engine import FILE_NAMES, opinions_on
+
+    stage, paths = _open(disk, folder)
+    for lid in muted:
+        stage.MuteLayer(Sdf.Layer.Find(paths[lid]).identifier)
+    theirs = {str(p.GetPath()) for p in stage.TraverseAll()}
+    assert theirs == set(stage_prims(disk, ROOT, muted)), label
+    for path in sorted(theirs):
+        prim = stage.GetPrimAtPath(path)
+        for name in attrs:
+            attr = prim.GetAttribute(name)
+            stack = [
+                (Path(spec.layer.identifier).name, str(spec.path.GetPrimPath()), spec.default)
+                for spec in (attr.GetPropertyStack() if attr else [])
+            ]
+            ours = [
+                (FILE_NAMES[lid], p, value)
+                for lid, p, _, value in opinions_on(disk, ROOT, path, name, muted)
+            ]
+            assert stack == ours, (label, path, name)
+
+
+def test_inherits_and_specializes_read_the_same_in_openusd_in_the_same_order(tmp_path):
+    from app.classes import states_on_disk as class_states
+
+    names = ("factory:maxSpeed", "factory:gripForce", "physics:mass", "factory:beltSpeed")
+    for n, (step, disk, _, _, muted) in enumerate(class_states()):
+        folder = tmp_path / str(n)
+        folder.mkdir()
+        _compare(disk, muted, frozenset(), names, folder, step["phase"])
+        _compare_order(disk, muted, names, folder, step["phase"])
+
+
+def test_random_class_stacks_read_the_same_in_openusd_in_the_same_order(tmp_path):
+    import random
+
+    from .random_stacks import random_class_disk
+
+    rng = random.Random(399)
+    for seed in range(400):
+        folder = tmp_path / str(seed)
+        folder.mkdir()
+        muted = frozenset(x for x in (SIM, LAYOUT) if rng.random() < 0.2)
+        _compare_order(random_class_disk(seed), muted, ATTRS, folder, seed)

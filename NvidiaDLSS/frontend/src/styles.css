@@ -652,3 +652,65 @@ select:hover {
 .ladder-pointer {
   margin: 8px 0 0;
 }
+
+/* --- When render times wobble (DCI-353) --- */
+.pacing .an-card + .an-card {
+  margin-top: 16px;
+}
+.pacing h2 {
+  margin: 0 0 8px;
+}
+.pacing-scroll {
+  overflow-x: auto;
+}
+.pacing-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.pacing-chart {
+  margin: 0;
+}
+.pacing-chart figcaption {
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.pacing-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.pacing-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 8px 0;
+  padding: 0;
+  font-size: 12px;
+}
+.pacing-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pacing-legend svg {
+  width: 36px;
+  height: 8px;
+}
+.pacing-lessons p {
+  margin: 0 0 10px;
+  max-width: 72ch;
+}
+.pacing-sources {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+.app.dell .pacing-sources a,
+.app.dell .pace-link {
+  color: var(--dell-blue);
+}
+.pacing td.num {
+  white-space: nowrap;
+}

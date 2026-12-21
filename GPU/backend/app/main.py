@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import functools
 
 from fastapi import Body, HTTPException, Query
 try:
@@ -33,6 +34,7 @@ from .tour import LessonTour, build_tour
 from .tune import autotune
 from .pipeline import simulate_pipeline
 from .moe import MAX_TOKENS as MOE_MAX_TOKENS, simulate_moe
+from . import numerics as numerics_mod
 
 TOURS_DIR = Path(__file__).resolve().parent.parent / "tours" / "lessons"
 from .llm import analyze_llm, llm_mac_total, simulate_llm, with_attention
@@ -46,6 +48,9 @@ from .models import (
     HostLinkEntry,
     MoeRequest,
     MoeResponse,
+    NumericsRequest,
+    NumericsResponse,
+    NumericsStudy,
     PdnLadder,
     PdnRequest,
     PdnView,
@@ -594,6 +599,115 @@ def post_moe(req: MoeRequest, level: int = Level) -> MoeResponse:
         trace=trace,
         info=info.model_copy(update={"notes": [resolve(x, level) for x in info.notes]}),
     )
+
+
+@app.post("/api/numerics", response_model=NumericsResponse)
+def post_numerics(req: NumericsRequest) -> NumericsResponse:
+    """DCI-388: the trace /api/simulate returns for this body, replayed with
+    rounded arithmetic. A separate route, so no existing answer changes."""
+    profile, workload, params = req.profile, req.workload, req.numerics
+    if workload.kind != "matmul" or workload.gpus != 1:
+        raise HTTPException(
+            status_code=422,
+            detail="the numerics replay reads a single matmul on one die",
+        )
+    if workload.dtype not in numerics_mod.FORMATS:
+        raise HTTPException(
+            status_code=422,
+            detail=(f"no rounding model for {workload.dtype}: the replay takes "
+                    "fp32, fp16 or bf16 inputs (fp8, fp4 and int8 need "
+                    "saturation and scaling rules it does not have)"),
+        )
+    resp = _simulate(SimulateRequest(profile=profile, workload=workload))
+    if params.split_k > resp.k:
+        raise HTTPException(status_code=422, detail="splitK cannot exceed K")
+    acc = params.acc_dtype
+    r = numerics_mod.replay(resp.trace, resp.a, resp.b, resp.tile_size,
+                            workload.dtype, acc, params.chunk_sum)
+    chunked = params.chunk_sum and r["max_step_ranks"] > 1
+    steps = len(r["chunk_ends"])
+    if chunked:
+        # a k-tile can cut a step short, so count the steps the trace took
+        # rather than take
+        # (bound_blocked's ceil(K / block)); a step's fp32 sum is not a
+        # value of a narrower accumulator, so every one of those adds rounds
+        go = numerics_mod.gamma(numerics_mod.roundings(steps, acc, acc == "fp32"), acc)
+        gi = numerics_mod.gamma(r["max_step_ranks"] - 1, "fp32")
+        bound = None if go is None or gi is None else (1 + gi) * (1 + go) - 1
+    else:
+        bound = numerics_mod.bound_running(resp.k, acc)
+    ah, bh = r["inputs"]
+    products = sorted(
+        abs(ah[i][kk] * bh[kk][j])
+        for i in range(resp.m) for kk in range(resp.k) for j in range(resp.n)
+    )
+    nonzero = [p for p in products if p]
+    stall = []
+    if nonzero:
+        for what, term in (("smallest", nonzero[0]),
+                           ("mean", sum(nonzero) / len(nonzero)),
+                           ("largest", nonzero[-1])):
+            stall.append({"term": term, "what": what,
+                          "from_value": numerics_mod.stall_from(acc, term)})
+    worst = None
+    if r["worst_cell"] is not None:
+        i, j = r["worst_cell"]
+        worst = {"i": i, "j": j, "exact": r["c_exact"][i][j],
+                 "rounded": r["c_rounded"][i][j], "rel_err": r["worst_rel_err"]}
+    split = (numerics_mod.split_k_cells(ah, bh, acc, params.split_k)
+             if params.split_k > 1 else None)
+    return NumericsResponse(
+        input_dtype=workload.dtype, acc_dtype=acc, chunk_sum=params.chunk_sum,
+        order="chunked" if chunked else "running",
+        m=resp.m, k=resp.k, n=resp.n, tile_size=resp.tile_size,
+        states=len(resp.trace), max_step_ranks=r["max_step_ranks"],
+        c_exact=r["c_exact"], c_rounded=r["c_rounded"],
+        chunk_ends=r["chunk_ends"], partials=r["partials"],
+        max_rel_err=r["max_rel_err"], wrong_cells=r["wrong_cells"],
+        stalled_adds=r["stalled_adds"], cells=resp.m * resp.n,
+        wrong_cells_final=r["wrong_cells_final"],
+        stalled_adds_total=r["stalled_adds_total"],
+        worst_rel_err=r["worst_rel_err"], worst_cell=worst,
+        products_rounded=r["products_rounded"],
+        terms_are_integers=r["terms_are_integers"],
+        largest_exact=r["largest_exact"],
+        integers_exact_to=numerics_mod.integers_exact_to(acc),
+        bound={"order": "chunked" if chunked else "running",
+               "additions": numerics_mod.roundings(
+                   steps if chunked else resp.k, acc, acc == "fp32"),
+               "unit_roundoff": numerics_mod.unit_roundoff(acc), "value": bound},
+        stall=stall, split=split, digest=r["digest"],
+    )
+
+
+@functools.lru_cache(maxsize=1)
+def _numerics_study() -> NumericsStudy:
+    positive = numerics_mod.study(False)
+    low = {row["k"]: row for row in positive}
+    return NumericsStudy(
+        seed=numerics_mod.STUDY_SEED, trials=numerics_mod.STUDY_TRIALS,
+        positive=positive, centred=numerics_mod.study(True),
+        bounds=numerics_mod.bound_rows(),
+        stagnation=[
+            {"acc": r["acc"], "from_value": r["from"], "to_value": r["to"],
+             "spacing": r["spacing"], "lost": r["lost"], "mean": r["mean"],
+             "shortfall": r["shortfall"]}
+            for r in numerics_mod.stagnation_rows()
+        ],
+        drift=[
+            {"acc": fmt, "k": k, "exact_mean": k / 4,
+             "model_end": numerics_mod.drift(k, fmt),
+             "measured_low": low[k][f"{fmt}Running"]}
+            for fmt in ("fp16", "bf16") for k in (1024, 4096)
+        ],
+    )
+
+
+@app.get("/api/numerics/study", response_model=NumericsStudy)
+def get_numerics_study() -> NumericsStudy:
+    """DCI-388: seeded sums up to K = 4,096 in each order, the worst-case
+    bounds beside them and the stagnation arithmetic. Computed once."""
+    return _numerics_study()
 
 
 def _simulate(req: SimulateRequest) -> SimulateResponse:

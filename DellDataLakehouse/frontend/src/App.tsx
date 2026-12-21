@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchQuery, fetchTour, fetchCounterfactual, fetchCompaction, fetchExchange } from "./api";
+import { fetchAnatomy, fetchQuery, fetchTour, fetchCounterfactual, fetchCompaction, fetchExchange, fetchJoins, fetchRewrite } from "./api";
 import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
 import type { Counterfactual } from "./types";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
@@ -13,6 +13,12 @@ import { CompactionPanel } from "./components/CompactionPanel";
 import type { CompactionInputs } from "./components/CompactionPanel";
 import { ExchangePanel } from "./components/ExchangePanel";
 import type { ExchangeInputs } from "./components/ExchangePanel";
+import { JoinPlanPanel, defaultSwitches, presetFor } from "./components/JoinPlanPanel";
+import type { JoinSwitches } from "./components/JoinPlanPanel";
+import { scannedSources } from "./bytesMarks";
+import { RewritePanel } from "./components/RewritePanel";
+import { ICEBERG_HASH, modeFromHash, pickView } from "./rewriteView";
+import type { ReturnsMode } from "./rewriteView";
 import { QueryCounters } from "./components/QueryCounters";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -25,6 +31,8 @@ import type {
   SourceLedger,
   CompactionResponse,
   ExchangeResponse,
+  JoinsResponse,
+  RewriteResponse,
 } from "./types";
 import { Legend } from "@twinsim/twin-ui";
 
@@ -62,7 +70,7 @@ function tourStepFromHash(): string | null {
 function initialStepFromHash(states: { phase: string }[]): number | null {
   if (states.length === 0) return null;
   const h = window.location.hash;
-  if (h === "#exchange") {
+  if (h === "#exchange" || h === "#joins") {
     const i = states.findIndex((s) => s.phase === "join");
     return i >= 0 ? i : null;
   }
@@ -211,7 +219,71 @@ export function App() {
     };
   }, [exchangeOpen, plans, level]);
 
-  const state = trace[cursor] ?? null;
+  // DCI-398: which join plan runs. Fetched with the page, because the map
+  // draws the plan on the workers at the join step; the panel is off until
+  // asked for (#joins). The switches pick one of the answer's own presets.
+  const [joinsOpen, setJoinsOpen] = useState(() => window.location.hash === "#joins");
+  const [joins, setJoins] = useState<JoinsResponse | null>(null);
+  const [switches, setSwitches] = useState<JoinSwitches | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetchJoins()
+      .then((d) => live && setJoins(d))
+      .catch((e) => live && setError(String(e)));
+    return () => {
+      live = false;
+    };
+  }, [level]);
+
+  // DCI-304: the same query with the returns read from a rewritten Iceberg
+  // table (#returns=iceberg). The answer is fetched the first time it is asked
+  // for; until it arrives the default trace stays on screen. Both traces have
+  // the same steps, so the cursor holds across the switch.
+  const [returnsAs, setReturnsAs] = useState<ReturnsMode>(() => modeFromHash(window.location.hash));
+  const [rewritten, setRewritten] = useState<RewriteResponse | null>(null);
+  const rewriteWanted = returnsAs === "iceberg" || rewritten !== null;
+  useEffect(() => {
+    if (!rewriteWanted) return;
+    let live = true;
+    fetchRewrite()
+      .then((d) => live && setRewritten(d))
+      .catch((e) => live && setError(String(e)));
+    return () => {
+      live = false;
+    };
+  }, [level, rewriteWanted]);
+  const asIceberg = returnsAs === "iceberg" && rewritten !== null;
+  const baseTrace = trace;
+  const shown = pickView(returnsAs, { trace: baseTrace, ledger, sql, anatomy }, rewritten);
+  const shownTrace = shown.trace;
+  const shownLedger = shown.ledger;
+  const shownAnatomy = shown.anatomy;
+  const chooseReturns = (mode: ReturnsMode) => {
+    setReturnsAs(mode);
+    if (mode === "iceberg") {
+      // The join and small-files panels price the CSV design.
+      setSmallFiles(false);
+      setExchangeOpen(false);
+      setJoinsOpen(false);
+      window.location.hash = ICEBERG_HASH;
+    } else if (window.location.hash === ICEBERG_HASH) {
+      window.location.hash = "";
+    }
+  };
+
+  // The tour and the side-by-side view always follow the default trace.
+  const state = (page === "tour" || page === "compare" ? trace : shownTrace)[cursor] ?? null;
+  const joinPreset = joins ? presetFor(joins, switches ?? defaultSwitches(joins)) : null;
+  const ranPlan = joins?.plans.find((p) => p.id === joinPreset?.ran) ?? null;
+  const joinMarks =
+    joins && ranPlan && state?.phase === "join" && !asIceberg
+      ? {
+          shuffledGb: ranPlan.shuffledGb,
+          buildGbPerWorker: ranPlan.peakGbPerWorker,
+          maxShuffledGb: Math.max(...joins.plans.map((p) => p.shuffledGb)),
+          maxBuildGbPerWorker: Math.max(...joins.plans.map((p) => p.peakGbPerWorker)),
+        }
+      : null;
   // What is lit in the other design's pane: what the trace lights, plus each
   // promoted part whose litWith regions are lit, minus the parts that design
   // does not have (they are dashed there and stay dark).
@@ -221,6 +293,9 @@ export function App() {
     ),
   );
   const done = cursor >= trace.length - 1 && trace.length > 0;
+  // The dwell follows whichever trace is showing; both have the same steps.
+  const dwellTrace = useRef<QueryState[]>([]);
+  dwellTrace.current = shownTrace;
 
   const run = useCallback(() => {
     if (timer.current !== null || trace.length === 0) return;
@@ -240,7 +315,7 @@ export function App() {
           stop();
           return trace.length - 1;
         }
-        dwell.current = Math.min(trace[next]?.cycleCost ?? 1, MAX_DWELL);
+        dwell.current = Math.min(dwellTrace.current[next]?.cycleCost ?? 1, MAX_DWELL);
         return next;
       });
     };
@@ -266,6 +341,9 @@ export function App() {
       setPage(pageFromHash());
       setSmallFiles(window.location.hash === "#small-files");
       setExchangeOpen(window.location.hash === "#exchange");
+      setJoinsOpen(window.location.hash === "#joins");
+      if (/^#(small-files|exchange|joins|compare)/.test(window.location.hash)) setReturnsAs("csv");
+      else if (window.location.hash === ICEBERG_HASH) setReturnsAs("iceberg");
       const start = initialStepFromHash(traceRef.current);
       if (start !== null) {
         stop();
@@ -285,7 +363,7 @@ export function App() {
   }, [speed]);
 
   const selectedRegion =
-    anatomy?.regions.find((r) => r.id === regionId) ?? null;
+    (page === "tour" ? anatomy : shownAnatomy)?.regions.find((r) => r.id === regionId) ?? null;
 
   return (
     <div className="app dell">
@@ -410,7 +488,10 @@ export function App() {
             <button
               className="poweron-tour-link compare-toggle"
               aria-pressed={page === "compare"}
-              onClick={() => setPage(page === "compare" ? "query" : "compare")}
+              onClick={() => {
+                setReturnsAs("csv");
+                setPage(page === "compare" ? "query" : "compare");
+              }}
             >
               {page === "compare" ? "Back to the single map" : "Compare side by side"}
             </button>{" "}
@@ -420,7 +501,9 @@ export function App() {
               onClick={() => {
                 window.location.hash = smallFiles ? "" : "small-files";
                 setSmallFiles(!smallFiles);
+                setReturnsAs("csv");
                 setExchangeOpen(false);
+                setJoinsOpen(false);
               }}
             >
               {smallFiles ? "Hide small files" : "Small files in the lake table"}
@@ -431,10 +514,25 @@ export function App() {
               onClick={() => {
                 window.location.hash = exchangeOpen ? "" : "exchange";
                 setExchangeOpen(!exchangeOpen);
+                setReturnsAs("csv");
                 setSmallFiles(false);
+                setJoinsOpen(false);
               }}
             >
               {exchangeOpen ? "Hide join traffic" : "What the join moves"}
+            </button>{" "}
+            <button
+              className="poweron-tour-link"
+              aria-pressed={joinsOpen}
+              onClick={() => {
+                window.location.hash = joinsOpen ? "" : "joins";
+                setJoinsOpen(!joinsOpen);
+                setReturnsAs("csv");
+                setSmallFiles(false);
+                setExchangeOpen(false);
+              }}
+            >
+              {joinsOpen ? "Hide the join plan" : "Which join plan runs"}
             </button>
           </div>
           <div className="stage">
@@ -488,12 +586,16 @@ export function App() {
                   }}
                 />
               )}
-              {anatomy && page !== "compare" && (
+              {shownAnatomy && page !== "compare" && (
                 <QueryPathView
-                  anatomy={anatomy}
+                  anatomy={shownAnatomy}
                   active={new Set(state?.activeRegions ?? [])}
                   selected={regionId}
                   onSelect={setRegionId}
+                  ledger={shownLedger.length > 0 ? shownLedger : undefined}
+                  scanned={scannedSources(state, shownLedger)}
+                  copiedGb={state?.copiedToWarehouseGb ?? 0}
+                  join={joinMarks}
                 />
               )}
               {state && (
@@ -501,21 +603,29 @@ export function App() {
                   <strong>{state.label}.</strong> {state.description}
                 </div>
               )}
+              {asIceberg && rewritten && page !== "compare" && <RewritePanel data={rewritten} />}
               {exchangeOpen && exchange && (
                 <ExchangePanel data={exchange} inputs={plans} onInputs={setPlans} />
+              )}
+              {joinsOpen && joins && (
+                <JoinPlanPanel
+                  data={joins}
+                  switches={switches ?? defaultSwitches(joins)}
+                  onSwitches={setSwitches}
+                />
               )}
               {smallFiles && compaction && (
                 <CompactionPanel data={compaction} inputs={inputs} onInputs={setInputs} />
               )}
-              {sql && (
+              {shown.sql && (
                 <details className="sql-block">
                   <summary>The query this trace follows</summary>
-                  <pre>{sql}</pre>
+                  <pre>{shown.sql}</pre>
                 </details>
               )}
               <TraceViz
                 viz={viz}
-                trace={trace}
+                trace={shownTrace}
                 cursor={cursor}
                 onCursor={(i) => {
                   stop();
@@ -525,9 +635,14 @@ export function App() {
               <div className="mini an-hint">
                 Highlighted blocks are the parts doing work at this step.
                 Watch the network strip in the middle: it lights only while
-                rows are crossing, and the heavy lines show which source the
-                workers are reading. The dashed box under the engine is the
-                warehouse copy; no step lights it. The three scans are drawn
+                rows are crossing. Once a source has been read, its lines are
+                as wide as the gigabytes it moved, and the bar on its left
+                edge splits the table into what never left and what moved.
+                The bars' lengths are on a log scale, because the tables span
+                20 GB to 4,800 GB. At the join step each worker shows the hash
+                tables it holds and the band between workers is the traffic
+                of the plan that runs. The dashed box under the engine is the
+                warehouse copy; no step lights it and its bar stays empty. The three scans are drawn
                 one after another so each can be read. Click a block to pin
                 what it is; the full map lives under Inside the lakehouse.
               </div>
@@ -545,10 +660,13 @@ export function App() {
               onPause={stop}
               onStep={step}
               onReset={reset}
+              returnsAs={page === "compare" ? undefined : returnsAs}
+              onReturnsAs={chooseReturns}
             />
             <QueryCounters
               state={state}
-              ledger={ledger}
+              ledger={shownLedger}
+              rewrite={asIceberg ? rewritten?.rewrite : undefined}
               lakeNote={smallFiles ? compaction?.ledgerNote : undefined}
               betweenWorkersGb={
                 exchangeOpen && exchange && state
@@ -558,7 +676,7 @@ export function App() {
                   : undefined
               }
               stepIndex={cursor}
-              stepCount={trace.length}
+              stepCount={shownTrace.length}
             />
             {selectedRegion && (
               <section className="an-panel">
@@ -569,7 +687,7 @@ export function App() {
             {anatomy && (
               <section className="an-panel">
                 <Legend
-                  regions={anatomy?.regions ?? []}
+                  regions={shownAnatomy?.regions ?? []}
                   kindLabel={(k) => (KIND_LABEL as Record<string, string>)[k] ?? k}
                 />
               </section>

@@ -483,6 +483,10 @@ export function App() {
                   admitted={down?.edges.some((e) => e.intruder && e.via === "rule")}
                   selected={regionId}
                   onSelect={setRegionId}
+                  // The lease and the evidence, on the access trace only: the
+                  // outage scenario's states are another model.
+                  trace={state ? (trace as AccessState[]) : undefined}
+                  cursor={cursor}
                 />
               )}
               {down && <SessionEdges state={down} />}

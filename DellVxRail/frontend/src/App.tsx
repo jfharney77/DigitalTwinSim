@@ -11,6 +11,7 @@ import {
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
+import { UpgradePage } from "./components/UpgradePage";
 import { ClusterView } from "./components/ClusterView";
 import { FirstRunControls } from "./components/FirstRunControls";
 import { FirstRunCounters, clockLabel } from "./components/FirstRunCounters";
@@ -33,13 +34,14 @@ import { Legend } from "@twinsim/twin-ui";
 const NODE_ADD_SCENARIO = "node-add-mismatch";
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
 
-type Page = "firstrun" | "anatomy" | "components" | "usecases" | "tour";
+type Page = "firstrun" | "anatomy" | "components" | "usecases" | "upgrade" | "tour";
 
 function pageFromHash(): Page {
   const h = window.location.hash;
   if (h.startsWith("#anatomy")) return "anatomy";
   if (h.startsWith("#components")) return "components";
   if (h.startsWith("#usecases")) return "usecases";
+  if (h.startsWith("#upgrade")) return "upgrade";
   if (h.startsWith("#tour")) return "tour";
   return "firstrun";
 }
@@ -83,6 +85,7 @@ const PAGE_HASH: Record<Page, string> = {
   anatomy: "anatomy",
   components: "components",
   usecases: "usecases",
+  upgrade: "upgrade",
   tour: "tour",
 };
 
@@ -381,6 +384,12 @@ export function App() {
             Use cases
           </button>
           <button
+            className={page === "upgrade" ? "active" : ""}
+            onClick={() => setPage("upgrade")}
+          >
+            Upgrade
+          </button>
+          <button
             className={page === "tour" ? "active" : ""}
             onClick={() => setPage("tour")}
           >
@@ -399,6 +408,7 @@ export function App() {
       {page === "anatomy" && <AnatomyPage />}
       {page === "components" && <CatalogPage />}
       {page === "usecases" && <UseCasePage />}
+      {page === "upgrade" && <UpgradePage />}
 
       {page === "tour" && (
         <div className="tour-page">

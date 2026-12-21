@@ -181,3 +181,84 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// DCI-378: the upgrade window (GET /api/plan). Every figure but the 90 s
+// default and the port speeds is an estimate, and `basis` says which.
+export type Clamp = "none" | "floor" | "ceiling";
+
+export interface PlanConstant {
+  id: string;
+  label: string;
+  value: string;
+  basis: "engine" | "dell" | "estimate";
+  why: string;
+}
+
+export interface UpgradePlan {
+  hour: number;
+  demandTbps: number;
+  excessGbps: number;
+  targetP: number;
+  delayRestoreS: number;
+  clamp: Clamp;
+  balanceS: number | null;
+  pBlackhole: number;
+  deferredTb: number;
+  blackholedTb: number;
+  weightedCost: number;
+  defaultDeferredTb: number;
+  defaultBlackholedTb: number;
+  defaultCost: number;
+  savingPercent: number;
+}
+
+export interface LeafPair {
+  hourB: number;
+  hourA: number;
+  hoursApart: number;
+  weightedCost: number;
+}
+
+export interface KappaRow {
+  kappa: number;
+  peakDelayS: number;
+  peakClamp: Clamp;
+  peakCost: number;
+  bestHour: number;
+  bestCost: number;
+}
+
+export interface MedianRow {
+  medianS: number;
+  defaultPBlackhole: number;
+  defaultBlackholeS: number;
+  peakDelayS: number;
+  peakClamp: Clamp;
+}
+
+export interface PlanResponse {
+  title: string;
+  note: string;
+  constants: PlanConstant[];
+  demand: { hours: number[]; cv: number; source: string };
+  readiness: { medianS: number; logSd: number; meanS: number; source: string };
+  kappa: number;
+  oneLeafTbps: number;
+  fixedSingleLeafS: number;
+  defaultDelayS: number;
+  delayMinS: number;
+  delayMaxS: number;
+  defaultPBlackhole: number;
+  defaultBlackholeS: number;
+  rows: UpgradePlan[];
+  bestHour: number;
+  peakHour: number;
+  peakOverBest: number;
+  peakOverBestAtDefault: number;
+  defaultOptimalKappaAtPeak: number | null;
+  soakHours: number;
+  sameNight: LeafPair;
+  nextDay: LeafPair;
+  kappaStrip: KappaRow[];
+  medianStrip: MedianRow[];
+}

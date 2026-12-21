@@ -177,3 +177,95 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- A power cap across four sockets (DCI-253): GET /api/cap ---------------
+// Every watt and timing share is the twin's estimate.
+
+export type CapPolicy = "even" | "by-load";
+export type CapLoad = "even" | "hot-shard";
+export type CapPlacement = "interleaved" | "numa-aware";
+
+export interface CapAssumption {
+  symbol: string;
+  name: string;
+  value: number;
+  unit: string;
+  tag: "estimate" | "twin";
+  note: string;
+}
+
+export interface SocketCap {
+  socket: number;
+  loadShare: number;
+  clockFraction: number;
+  watts: number;
+  rate: number;
+  service: number;
+  atFloor: boolean;
+}
+
+export interface CapState {
+  capWatts: number;
+  policy: CapPolicy;
+  placement: CapPlacement;
+  load: CapLoad;
+  sockets: SocketCap[];
+  serviceLevel: number;
+  serviceOfUncapped: number;
+  wattsUsed: number;
+  wattsUnused: number;
+  byLoadGainPercent: number;
+  label: string;
+  description: string;
+}
+
+export interface CapEvenRow {
+  capWatts: number;
+  clockFraction: number;
+  awareRate: number;
+  interleavedRate: number;
+  interleavedOfOwnFull: number;
+}
+
+export interface CapHotRow {
+  capWatts: number;
+  evenService: number;
+  byLoadService: number;
+  byLoadWatts: number[];
+  byLoadWattsUsed: number;
+  gainPercent: number;
+}
+
+export interface CapSensitivityRow {
+  dynamicToStatic: number;
+  clockFraction: number;
+  costPercent: number;
+  computeShareAtFivePercent: number | null;
+  computeShareAtFifteenPercent: number | null;
+}
+
+export interface CapSensitivity {
+  fromWatts: number;
+  toWatts: number;
+  cutPercent: number;
+  computeShareLow: number;
+  computeShareHigh: number;
+  costPercentLow: number;
+  costPercentHigh: number;
+  rows: CapSensitivityRow[];
+}
+
+export interface CapResponse {
+  introTitle: string;
+  intro: string;
+  assumptions: CapAssumption[];
+  caveats: string[];
+  fullWatts: number;
+  floorWatts: number;
+  holdWatts: number;
+  steps: CapState[];
+  grid: CapState[];
+  evenTable: CapEvenRow[];
+  hotTable: CapHotRow[];
+  sensitivity: CapSensitivity;
+}

@@ -5,7 +5,9 @@ import type {
   CatalogCategory,
   FabricAnatomy,
   FabricResponse,
+  LinkLoadsResponse,
   Scenario,
+  SprayResponse,
   UseCase,
 } from "./types";
 
@@ -59,5 +61,22 @@ export async function fetchUseCases(): Promise<UseCase[]> {
 export async function fetchTour(): Promise<TourResponse> {
   const r = await apiFetch(url("/tour"));
   if (!r.ok) throw new Error(`tour ${r.status}`);
+  return r.json();
+}
+
+// Per-link loads for the healthy trace (DCI-291): beside the trace, not in it.
+export async function fetchLinkLoads(): Promise<LinkLoadsResponse> {
+  const r = await apiFetch(url("/linkloads"));
+  if (!r.ok) throw new Error(`linkloads ${r.status}`);
+  return r.json();
+}
+
+// The reorder model (DCI-293). Only the scenario is sent: every NIC choice
+// the panel offers is already a case in the answer, so a hosted copy with no
+// backend can serve it from a snapshot.
+export async function fetchSpray(scenario = "healthy"): Promise<SprayResponse> {
+  const q = scenario === "healthy" ? "" : `&scenario=${encodeURIComponent(scenario)}`;
+  const r = await apiFetch(url("/spray") + q);
+  if (!r.ok) throw new Error(`spray ${r.status}`);
   return r.json();
 }

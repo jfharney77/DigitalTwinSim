@@ -626,3 +626,168 @@ class FaultResponse(CamelModel):
     selectivity_note: str
     provenance: list[FaultProvenance]
     limits: list[str]
+
+
+# --- The breaker's race (DCI-258, app/breaker_race.py) ----------------------
+
+
+class RaceInput(CamelModel):
+    """One input of the race, tagged with what it rests on."""
+
+    id: str
+    label: str
+    value: float
+    unit: str
+    # "source": a published figure. "derived": computed from this twin's own
+    # engine. "estimate": this twin's, with nothing published behind it.
+    tag: Literal["source", "derived", "estimate"]
+    note: str
+
+
+class RaceSample(CamelModel):
+    t: float
+    amps: float
+    cap_volts: float
+
+
+class RaceOpening(CamelModel):
+    """A trip-and-delay breaker at the instant it interrupts."""
+
+    delay_us: float
+    trip_us: float
+    open_us: float
+    open_amps: float
+    # I_trip + (V/L) x delay: the straight-line estimate.
+    linear_amps: float
+    inductor_joules: float
+    cap_released_joules: float
+    resistor_joules: float
+    cap_volts: float
+    let_through: float
+
+
+class RaceSlow(CamelModel):
+    """A mechanical breaker that opens after the capacitors have emptied."""
+
+    open_ms: float
+    peak_amps: float
+    cap_let_through: float
+    rectifier_let_through: float
+    energy_joules: float
+
+
+class RaceCell(CamelModel):
+    """One choice of bus capacitance and loop inductance."""
+
+    cap_mf: float
+    loop_uh: float
+    regime: Literal["underdamped", "critical", "overdamped"]
+    slope_amps_per_us: float
+    z_ohms: float
+    damping: float
+    peak_amps: float
+    peak_us: float
+    stored_joules: float
+    samples: list[RaceSample]
+    sscb: list[RaceOpening]
+    mccb: RaceSlow
+
+
+class RaceSpread(CamelModel):
+    """How far the opening current moves when only the capacitance changes."""
+
+    loop_uh: float
+    delay_us: float
+    least_amps: float
+    most_amps: float
+    spread_percent: float
+    # The unprotected peak over the same capacitances, for contrast.
+    least_peak_amps: float
+    most_peak_amps: float
+
+
+class RaceLowVoltage(CamelModel):
+    """The same capacitors and loop on the 54 V bus."""
+
+    volts: int
+    rated_amps: float
+    trip_amps: float
+    peak_amps: float
+    peak_us: float
+    stored_joules: float
+    peak_share_of_rated: float
+    energy_share: float
+    reaches_trip: bool
+
+
+class RaceStep(CamelModel):
+    t: float
+    amps: float
+    cap_volts: float
+    energy_to_fault_joules: float
+    inductor_joules: float
+
+
+class RaceRun(CamelModel):
+    """One preset, or the caller's own circuit and breaker, played through."""
+
+    id: str
+    label: str
+    volts: float
+    cap_mf: float
+    loop_uh: float
+    ohms: float
+    breaker: Literal["sscb", "mccb"]
+    trip_amps: float
+    delay_us: float
+    peak_amps: float
+    peak_us: float
+    # None when the current never reaches the trip threshold.
+    open_us: float | None
+    open_amps: float | None
+    inductor_joules_at_open: float | None
+    let_through: float
+    energy_to_fault_joules: float
+    steps: list[RaceStep]
+    summary: str
+
+
+class RaceOtherCircuit(CamelModel):
+    """The DC fault page's own circuit through the same breaker."""
+
+    cap_mf: float
+    loop_uh: float
+    ohms: float
+    peak_amps: float
+    peak_us: float
+    opening: RaceOpening
+
+
+class BreakerRaceResponse(CamelModel):
+    """``GET /api/faultrace``."""
+
+    title: str
+    intro: str
+    bus_volts: int
+    rated_amps: float
+    trip_amps: float
+    cap_choices_mf: list[float]
+    loop_choices_uh: list[float]
+    delay_choices_us: list[float]
+    default_cap_mf: float
+    default_loop_uh: float
+    default_delay_us: float
+    mccb_open_ms: float
+    cells: list[RaceCell]
+    spreads: list[RaceSpread]
+    low_voltage: RaceLowVoltage
+    low_voltage_note: str
+    page_circuit: RaceOtherCircuit
+    page_circuit_note: str
+    presets: list[str]
+    run: RaceRun
+    inputs: list[RaceInput]
+    caption: str
+    lesson: str
+    provenance: list[FaultProvenance]
+    limits: list[str]

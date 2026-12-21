@@ -61,6 +61,23 @@ export interface Environment {
   rowServers?: number;
   supplyRatio?: number;
   leakAreaM2?: number;
+  // The room and one loss of cooling (DCI-283). Absent: no room. Read by
+  // POST /api/ridethrough only; the engine ignores it.
+  room?: RoomSettings | null;
+}
+
+export type OnUps = "none" | "fans" | "fans-and-pumps";
+export type EnvelopeKind = "concrete" | "gypsum" | "fixed" | "none";
+
+export interface RoomSettings {
+  volumeM3: number;
+  envelopeM2: number;
+  envelope: EnvelopeKind;
+  coilWaterL: number;
+  loopWaterM3: number;
+  onUps: OnUps;
+  stopAtS: number;
+  restartAfterS: number | null;
 }
 
 export type EventAction =
@@ -323,5 +340,87 @@ export interface FanLoopResponse {
   scenario: Scenario;
   runs: FanLoopRun[];
   prediction: FanLoopPrediction;
+  note: string;
+}
+
+// --- When the cooling stops (DCI-283) ---------------------------------------
+
+export interface RoomNumbers {
+  racks: number;
+  airKjPerK: number;
+  metalKjPerK: number;
+  metalWPerK: number;
+  coilKjPerK: number;
+  loopKjPerK: number;
+  coilWPerK: number;
+  pumpWPerK: number;
+  envelopeWPerK: number;
+  coilWaterC: number;
+  loopWaterC: number;
+}
+
+export interface RoomLine {
+  id: string;
+  label: string;
+  tempC: number;
+}
+
+export interface RoomCrossing {
+  line: string;
+  afterS: number | null;
+}
+
+export interface RoomServerResponse {
+  throttleAfterS: number | null;
+  shutdownAfterS: number | null;
+  shutdownReason: string;
+  peakFanRpmPct: number;
+  peakRowHeatW: number;
+}
+
+export interface RideThroughVariant {
+  onUps: OnUps;
+  airC: number[];
+  metalC: number[];
+  coilWaterC: number[];
+  loopWaterC: number[];
+  rowHeatW: number[];
+  rideThroughS: (number | null)[];
+  peakAirC: number;
+  peakAfterS: number;
+  crossings: RoomCrossing[];
+  unbroken: RoomCrossing[];
+  server: RoomServerResponse;
+  couplingResidualK: number;
+}
+
+export interface RoomSensitivity {
+  id: string;
+  label: string;
+  low: string;
+  high: string;
+  lowS: number | null;
+  highS: number | null;
+}
+
+export interface RideThroughResponse {
+  scenario: Scenario;
+  settings: RoomSettings;
+  rowServers: number;
+  serverHeatW: number;
+  rowHeatW: number;
+  supplyC: number;
+  stopAtS: number;
+  restartAtS: number | null;
+  room: RoomNumbers;
+  lines: RoomLine[];
+  variants: RideThroughVariant[];
+  baseS: number | null;
+  shortestS: number | null;
+  longestS: number | null;
+  sensitivity: RoomSensitivity[];
+  minLoopM3: number | null;
+  coupledScenario: Scenario;
+  constants: Record<string, ConstantInfo>;
   note: string;
 }

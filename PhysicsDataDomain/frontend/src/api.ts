@@ -2,6 +2,9 @@ import { apiFetch } from "@twinsim/twin-ui";
 import { getLevel } from "./level";
 import type {
   Appliance,
+  CleanResponse,
+  CleanScenario,
+  CleaningGuide,
   DatasetPreset,
   Explain,
   GuidedScenario,
@@ -55,5 +58,23 @@ export async function simulate(scenario: Scenario): Promise<SimResponse> {
     body: JSON.stringify(scenario),
   });
   if (!r.ok) throw new Error(`simulate ${r.status}`);
+  return r.json();
+}
+
+// The cleaner on a schedule, with Retention Lock (DCI-294): a second trace
+// beside /api/simulate, same engine, plus the per-day space ledger.
+export async function fetchCleaning(): Promise<CleaningGuide> {
+  const r = await apiFetch(url("/cleaning"));
+  if (!r.ok) throw new Error(`cleaning ${r.status}`);
+  return r.json();
+}
+
+export async function simulateCleaning(body: CleanScenario): Promise<CleanResponse> {
+  const r = await apiFetch(`${BASE}/cleaning/simulate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`cleaning simulate ${r.status}`);
   return r.json();
 }

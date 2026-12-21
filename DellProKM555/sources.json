@@ -1,0 +1,34 @@
+[
+  {
+    "url": "https://www.dell.com/en-us/shop/keyboardsmice/apd/dell-pro-5-silent-compact-keyboard-and-mouse-km555-english-us/05v5m/-",
+    "label": "Dell Pro 5 Silent Compact Keyboard and Mouse (KM555), US product page (Dell part 05v5m)",
+    "publisher": "dell.com",
+    "howRead": "opened",
+    "dateAccessed": "2026-12-19",
+    "supports": [
+      "page title: \"Dell Pro 5 Silent Compact Keyboard and Mouse - KM555 - English-US\"; spec table Product Name \"Pro Compact Silent Keyboard and Mouse - KM555\"; the page notes that the product name has been updated",
+      "\"Up to 36 months of battery life\", one figure for the pair",
+      "footnote to that figure: \"Based on Dell analysis of battery life usage model calculations, Apr 2024. Results vary depending on use, operating conditions and other factors.\"",
+      "package contents: \"2 x AAA Batteries for Keyboard\", \"1 x AA for Mouse\", Dell Secure Link USB Receiver - WR3, documentation",
+      "spec table: Battery Included Yes; Battery Size Supported AA, AAA; Power Source Battery",
+      "Keyboard/Keypad Wireless Technology Bluetooth/RF, 2.40 GHz; Bluetooth Version 5.1; Wireless Receiver Interface USB Type A",
+      "\"you can effortlessly connect and switch between two devices via Bluetooth and RF dongle (Dell Secure Link USB Receiver - WR3)\"",
+      "\"Smart Connect automatically toggles between RF and Bluetooth\", footnote \"Feature applies during initial pairing only.\"",
+      "keyboard: Keyswitch Technology Plunger; Quiet Keys; Compact with numeric keypad; Spill Resistant; Anti-fade; Copilot key; \"up to 18 programmable shortcuts\" in the copy and Number of Hot Keys 6 in the table",
+      "mouse: Movement Detection Optical; Movement Resolution 4020 dpi, \"Adjustable DPI (up to 4020)\"; 3 buttons; scroll wheel (programmable); ambidextrous",
+      "low battery LED indicator on the keyboard and on the mouse; on/off switch on each",
+      "keyboard 14.32 oz, 1.02 x 15.71 x 5 in; mouse 2.36 oz, 1.50 x 2.36 x 4.13 in",
+      "\"Engineered with up to 64% post-consumer recycled plastic\"; footnote \"Based on internal analysis, May 2024. Keyboard made with 70% post-consumer recycled plastic and mouse made with 54% post-consumer recycled plastic.\"; spec table 70% and 54%",
+      "Limited Warranty 3 Year, Advanced Exchange Service",
+      "Dell Peripheral Manager for DPI and polling rate, Windows 10 and 11 only",
+      "Dell Price $49.99 with Add to Cart, no estimated value shown",
+      "Not on the page: cell chemistry or capacity, any current, the usage model behind the 36 months, a low-battery threshold, a sleep timeout, a sound level, the mouse's circuit",
+      "How it was read: fetched with curl on 2026-12-19 (HTTP 200) and read as text, footnotes included. The catalog item DCI-307 had recorded $34.99 (estimated value $49.99) and the name \"Dell Pro Compact Silent Keyboard and Mouse\" from a copy stored on 2026-10-05; the live page read $49.99 and \"Dell Pro 5 Silent Compact Keyboard and Mouse\". The user's guide was not read: Dell's support pages refuse this build's requests with HTTP 403."
+    ],
+    "citedIn": [
+      "backend/app/cells.py"
+    ],
+    "lastStatus": 200,
+    "lastChecked": "2026-12-19"
+  }
+]

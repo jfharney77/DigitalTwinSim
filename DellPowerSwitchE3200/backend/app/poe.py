@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import ConfigDict, Field, model_validator
 
 from twinkit.models import CamelModel
 from twinkit.poe import (
@@ -48,6 +48,10 @@ class PortGroup(CamelModel):
 
 
 class PoeRequest(CamelModel):
+    # Unknown fields are refused, so another planner's body (the Wi-Fi one)
+    # is never read as an all-defaults PoE request.
+    model_config = ConfigDict(**CamelModel.model_config, extra="forbid")
+
     groups: list[PortGroup] = Field(default_factory=list, max_length=PORTS)
     bundles: int = Field(1, ge=1, le=8)
     ambient_c: float = Field(40, ge=0, le=60)

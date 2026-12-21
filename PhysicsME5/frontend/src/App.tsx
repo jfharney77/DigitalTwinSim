@@ -15,6 +15,8 @@ import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { StripCharts } from "./components/StripCharts";
 import { fetchLabs, labFromHash } from "./labs";
+import { DriveModelPanel } from "./components/DriveModelPanel";
+import { isDriveModelHash } from "./driveModel";
 import type { Lab } from "./labs";
 import { RunTools, useSharedRun } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
@@ -90,6 +92,13 @@ export function App() {
   // Graded labs (#labs, #lab=<id>): held by id so a level refetch re-levels.
   const [labs, setLabs] = useState<Lab[]>([]);
   const [labsOpen, setLabsOpen] = useState(() => labFromHash().open);
+  // The drive model (#drive-model): its own panel, nothing to do with the run.
+  const [driveModelOpen, setDriveModelOpen] = useState(() => isDriveModelHash(window.location.hash));
+  useEffect(() => {
+    const onHash = () => setDriveModelOpen(isDriveModelHash(window.location.hash));
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const [activeLabId, setActiveLabId] = useState<string | null>(() => labFromHash().id);
   const activeLab = labs.find((l) => l.id === activeLabId) ?? null;
   const activeScenario = scenarios.find((g) => g.id === activeScenarioId) ?? null;
@@ -315,6 +324,15 @@ export function App() {
           >
             Labs
           </button>
+          <button
+            className={driveModelOpen ? "active nav-drive-model" : "nav-drive-model"}
+            onClick={() => {
+              setDriveModelOpen(!driveModelOpen);
+              writeHash(driveModelOpen ? "" : "#drive-model");
+            }}
+          >
+            Drive model
+          </button>
         </nav>
         <span className="sub">
           {state
@@ -336,6 +354,15 @@ export function App() {
           say so.
         </p>
       </div>
+
+      {driveModelOpen && (
+        <DriveModelPanel
+          onClose={() => {
+            setDriveModelOpen(false);
+            writeHash("");
+          }}
+        />
+      )}
 
       {labsOpen && (
         <LabPanel

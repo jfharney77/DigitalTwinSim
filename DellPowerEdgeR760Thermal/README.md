@@ -229,3 +229,59 @@ margins and the scheduling rule are in
   `frontend/test/fanLoop.test.ts`.
 
 Under the playback controls, **Download CSV** saves the run on screen (one row per tick, units in the headers) and **Copy link to this moment** copies a `#run=` link that reopens this exact run at this tick.
+
+## When the cooling stops (DCI-283)
+
+The guided scenario `cooling-stops` and `POST /api/ridethrough` answer what
+an air-cooled room's operator asks after a power blip: how long until the
+inlets cross a line, and what has to be on the UPS to cover a chiller
+restart. The engine is not changed and never reads the room: a scenario may
+carry `environment.room` (volume, envelope, coil and loop water, what is on
+the UPS, when the cooling stops and restarts) and simulates exactly as it
+does without it.
+
+The room is five lumps (`twinkit/roomthermal.py`): air, server and rack
+metal, the water in the coils (coupled only while the cooling units' fans
+run), the water in the rest of the loop (only while the pumps run) and a
+conducting envelope. The row's heat is the engine's own wall watts times
+`row_servers`. The route runs it for nothing, fans, and fans and pumps on
+the UPS, feeds the room's air back to the engine as `set-inlet` events until
+the two agree, and serves the times to 27, 32, 35 and 55 °C, the servers'
+response, a one-at-a-time sensitivity sweep and the smallest loop that
+holds 27 °C through the restart.
+
+Balanced build under HPC, twenty servers (14.3 kW), 72 m³, cooling off for
+ten minutes:
+
+| On the UPS | 27 °C | 35 °C | Peak | 35 °C with no restart |
+|---|---|---|---|---|
+| nothing | 48 s | 6.4 min | 38.5 °C | 6.8 min |
+| cooling-unit fans | 4.6 min | not reached | 32.1 °C | 14.2 min |
+| fans and pumps (0.5 m³ loop) | not reached | not reached | 23.8 °C | 75.8 min |
+
+Invariants (`backend/tests/test_ridethrough.py`,
+`twinkit/tests/test_roomthermal.py`):
+
+- an environment with no room serializes as before, and the engine's trace
+  for a scenario with a room equals the trace without it;
+- the explicit step matches the exact modal solution within 1 % at every
+  line, and an independent integration (`tools/room_ridethrough_tables.py`:
+  rises instead of absolute temperatures, Runge-Kutta, a semi-infinite wall
+  by Duhamel's integral) matches both within 1 %;
+- energy is conserved when nothing leaves the room; the pre-event state is
+  a fixed point while the chiller removes the load;
+- each thing added to the UPS lengthens every time;
+- the room and the engine agree to 0.05 K when the passes stop.
+
+Sourced, estimated, not modelled:
+
+| | |
+|---|---|
+| Sourced | Nothing new was read for this block. The 27 and 35 °C lines are the twin's existing ASHRAE constants; the 32 °C A1 line is quoted, not re-read. |
+| Estimates | Every room figure (`backend/app/room_constants.py`): volume, surface, film coefficient, metal per server, rack steel, metal-to-air coupling, coil and loop water, both water approaches, chiller capacity and ramp, concrete and plasterboard properties. The panel shows the range one moved estimate gives. |
+| Not modelled | Hot and cold sides of the room (one mixed air node, so fans-off times are an upper bound), a containment door opening, the aisle's supply flow stopping with the cooling units' fans, water transport delay, humidity. No graded lab: the result is not in the engine's trace. |
+
+Derivation, the three routes to each number and the deviations from the
+catalog spec (its water rows are a one-lump limit; this model gives 75.8
+minutes where it prints 51, and 0.12 m³ where it prints 0.26):
+`spec_room_ride_through.md`.

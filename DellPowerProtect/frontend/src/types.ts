@@ -138,12 +138,52 @@ export interface EncryptedKnobs {
   reEncrypt: boolean;
 }
 
+// The replication-window scenarios (DCI-395); see backend/app/replication.py.
+export type WindowPhase =
+  | "ready"
+  | "seed"
+  | "sealed"
+  | "daily"
+  | "steady"
+  | "normal"
+  | "change"
+  | "sync"
+  | "catchup"
+  | "settled"
+  | "behind";
+
+export type OverrunPolicy = "extend" | "stop";
+
+export interface WindowFields {
+  linkGbps: number;
+  eta: number;
+  setupMin: number;
+  windowH: number;
+  onOverrun: OverrunPolicy;
+  gapOpenHours: number;
+  transferHours: number;
+  exposurePct: number;
+  uniqueTbSent: number;
+  syncStopped: boolean;
+  vaultTb: number;
+  waitingTb: number;
+  windowCarriesTb: number;
+  syncsStopped: number;
+}
+
+// The knobs the page offers; the rest of the request keeps its defaults.
+export interface WindowKnobs {
+  linkGbps: number;
+  onOverrun: OverrunPolicy;
+}
+
 // One playable step of any trace: the ledger fields are present only in the
 // failure scenarios.
 export type TraceState = Omit<LifecycleState, "phase"> & {
-  phase: LifecyclePhase | CleaningPhase | EncryptedPhase;
+  phase: LifecyclePhase | CleaningPhase | EncryptedPhase | WindowPhase;
 } & Partial<CleaningFields> &
-  Partial<EncryptedFields>;
+  Partial<EncryptedFields> &
+  Partial<WindowFields>;
 
 export interface TraceResponse {
   scenario?: string;

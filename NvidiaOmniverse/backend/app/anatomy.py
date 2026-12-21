@@ -134,18 +134,18 @@ ANATOMY = StageAnatomy(
             "stage. The map shows a root layer with three sublayers in "
             "strength order, an asset layer reached by a reference arc, the "
             "composition step, and the stage. The engine implements local "
-            "(sublayer), variant-set, reference and payload strength "
-            "ordering and layer muting, a correct subset of LIVERPS, and "
-            "omits inherits, relocates and specializes. The main trace uses "
-            "only sublayers and references; variants and payloads have a "
-            "scenario of their own. The main trace follows one "
+            "(sublayer), inherit, variant-set, reference, payload and "
+            "specialize strength ordering and layer muting, every arc of "
+            "LIVERPS but relocates. The main trace uses only sublayers and "
+            "references; variants and payloads have a scenario of their "
+            "own, and so do inherits and specializes. The main trace follows one "
             "attribute through three opinions and a mute against a SHA-256 "
             "ledger of every layer file."
         ),
         expert=(
             "Omniverse libraries and Kit over OpenUSD. One stage: root "
             "layer, three sublayers, one referenced asset. Resolver models "
-            "L, V, R and P of LIVERPS plus muting. One attribute, three opinions, "
+            "L, I, V, R, P and S of LIVERPS (no relocates) plus muting. One attribute, three opinions, "
             "a mute; per-layer digest ledger shows zero foreign writes."
         ),
     ),
@@ -685,10 +685,10 @@ ANATOMY = StageAnatomy(
             label="Strength order",
             value="LIVERPS (LIVRPS in material older than relocates)",
         ),
-        Stat(label="Arcs this twin models", value="Local (sublayers), Variant sets, References, Payloads; plus layer muting"),
+        Stat(label="Arcs this twin models", value="Local (sublayers), Inherits, Variant sets, References, Payloads, Specializes; plus layer muting"),
         Stat(
             label="Arcs omitted",
-            value="Inherits, Relocates, Specializes",
+            value="Relocates",
         ),
         Stat(
             label="Omniverse libraries",

@@ -9,19 +9,41 @@
         ".poweron-desc",
         ".heat-split",
         "[data-flow-legend]",
-        ".share-panel svg"
+        ".share-panel svg",
+        ".supply-panel svg"
       ],
       "text": [
         "Liquid and air at every GPU load",
         "Dell, full load",
         "Telemetry",
         "Racked in the IR5000, dark",
-        "One rack at full load"
+        "One rack at full load",
+        "How warm the coolant can be",
+        "What the answer rests on"
       ],
       "play": {
         "click": "button:text-is('Step')",
         "watch": ".phase",
         "times": 3
+      }
+    },
+    {
+      "hash": "",
+      "name": "supply-water",
+      "visible": [
+        ".supply-panel .supply-clock",
+        ".supply-readout"
+      ],
+      "text": [
+        "Full clocks hold up to 47.0 °C supply",
+        "full clocks up to 47.0 °C",
+        "Dell, through a summary",
+        "estimate"
+      ],
+      "play": {
+        "click": "button:text-is('1,000 W is a ceiling')",
+        "watch": ".supply-readout",
+        "times": 1
       }
     },
     {

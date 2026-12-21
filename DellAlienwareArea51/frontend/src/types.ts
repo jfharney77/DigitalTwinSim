@@ -180,3 +180,162 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- DCI-309: fan curves and filling filters (backend/app/fancurves.py) ---
+
+export interface BankFlow {
+  id: string;
+  direction: "in" | "out";
+  cfm: number;
+  filterDropPa: number;
+}
+
+export interface CaseBalance {
+  layout: string;
+  speedPercent: number;
+  loading: number;
+  loadingName: string;
+  pressurePa: number;
+  fanInCfm: number;
+  fanOutCfm: number;
+  passiveOutCfm: number;
+  unfilteredInCfm: number;
+  throughCfm: number;
+  exhaustRiseK: number;
+  banks: BankFlow[];
+  positive: boolean;
+}
+
+export interface TodayRow {
+  speedPercent: number;
+  pressurePa: number;
+  intakeCfm: number;
+  exhaustRiseK: number;
+}
+
+export interface CurvePoint {
+  pressurePa: number;
+  cfm: number;
+}
+
+export interface IntakeCurve {
+  loading: number;
+  loadingName: string;
+  points: CurvePoint[];
+  operating: CurvePoint;
+}
+
+export interface Assumption {
+  label: string;
+  value: string;
+  basis: string;
+  url?: string;
+}
+
+export interface FanCurveResponse {
+  title: string;
+  intro: string;
+  lesson: string;
+  heatW: number;
+  ventK: number;
+  today: TodayRow[];
+  asBuilt: CaseBalance[];
+  layouts: CaseBalance[];
+  curves: IntakeCurve[];
+  ventCurve: CurvePoint[];
+  assumptions: Assumption[];
+  caveat: string;
+}
+
+// --- DCI-333: the supply on a millisecond clock (backend/app/supply.py) ---
+
+export interface FrontierPoint {
+  filterMs: number;
+  minOppPercent: number;
+  tripsPerHour: number;
+  pessimisticTripsPerHour: number;
+}
+
+export interface SupplyLoadRow {
+  loadId: string;
+  dcW: number;
+  loadPercent: number;
+  wallW: number;
+  heatW: number;
+  efficiencyPercent: number;
+  holdUpMs: number;
+  frontier: FrontierPoint[];
+  worstTripsPerHour: number;
+  bestTripsPerHour: number;
+  oppPercentForTarget: number;
+}
+
+export interface MapCell {
+  tripsPerHour: number;
+  passesExcursionTest: boolean;
+}
+
+export interface MarginMap {
+  loadId: string;
+  oppPercents: number[];
+  filterMs: number[];
+  rows: MapCell[][];
+}
+
+export interface EnvelopePoint {
+  ms: number;
+  percent: number;
+}
+
+export interface SpikeDot {
+  ms: number;
+  percent: number;
+  trips: boolean;
+}
+
+export interface Envelope {
+  loadId: string;
+  filterMs: number;
+  oppPercent: number;
+  tolerance: EnvelopePoint[];
+  cardLimit: EnvelopePoint[];
+  intelRows: EnvelopePoint[];
+  spikes: SpikeDot[];
+  sampledTrips: number;
+}
+
+export interface SupplyOption {
+  id: string;
+  name: string;
+  ratedW: number;
+  tier: string;
+  dellOption: boolean;
+  note: string;
+  bulkUf: number;
+  loads: SupplyLoadRow[];
+  marginMap: MarginMap;
+  envelope: Envelope;
+}
+
+export interface SupplyLoad {
+  id: string;
+  name: string;
+  dcW: number;
+  note: string;
+}
+
+export interface SupplyResponse {
+  title: string;
+  intro: string;
+  lesson: string;
+  cardW: number;
+  requiredSystemW: number;
+  holdUpRequiredMs: number;
+  targetTripsPerHour: number;
+  loads: SupplyLoad[];
+  options: SupplyOption[];
+  assumptions: Assumption[];
+  caveat: string;
+  traceHeatW: number;
+  traceRestW: number;
+}

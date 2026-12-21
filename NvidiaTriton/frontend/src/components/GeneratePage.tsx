@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchGenerate } from "../api";
 import { useLevel } from "../level";
 import type { GenerateResponse, GenerateRun, SlotStrip } from "../types";
+import { PrefillPanel } from "./PrefillPanel";
 import "../generate.css";
 
 // In-flight batching for a model that generates (#generate, DCI-119). The
@@ -173,7 +174,8 @@ export function GeneratePage() {
             max_tokens_in_paged_kv_cache = {n(c.kvTokens)}: room for{" "}
             {n(c.kvTokens / (c.promptTokens + c.maxTokens))} requests at their
             largest context. A paused sequence resumes at no cost here, because
-            prefill is not modelled, which flatters max_utilization.
+            prefill is not modelled, which flatters max_utilization. The last
+            section prices the prompt’s pass and a resume.
           </p>
           <div className="generate-table-wrap" tabIndex={0} role="region" aria-label="KV cache policies">
             <table className="generate-table generate-kv">
@@ -216,6 +218,8 @@ export function GeneratePage() {
             completion’s slot use is {pct(c.expectedOccupancy8)} at 8 and{" "}
             {pct(c.expectedOccupancy32)} at 32.
           </p>
+
+          <PrefillPanel />
         </div>
       </div>
     </>

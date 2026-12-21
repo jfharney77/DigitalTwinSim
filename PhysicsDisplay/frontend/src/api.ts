@@ -3,6 +3,7 @@ import { getLevel } from "./level";
 import type {
   AlsResponse,
   ConstantsResponse,
+  ContrastResponse,
   InputsResponse,
   Explain,
   GuidedScenario,
@@ -11,6 +12,7 @@ import type {
   PanelMap,
   Scenario,
   SimResponse,
+  ViewingResponse,
 } from "./types";
 
 const BASE = "/api";
@@ -76,5 +78,17 @@ export async function fetchLink(): Promise<Record<string, InputsResponse>> {
 export async function fetchAls(): Promise<AlsResponse> {
   const r = await apiFetch(`${BASE}/als`);
   if (!r.ok) throw new Error(`als ${r.status}`);
+  return r.json();
+}
+
+export async function fetchContrast(): Promise<ContrastResponse> {
+  const r = await apiFetch(`${BASE}/contrast`);
+  if (!r.ok) throw new Error(`contrast ${r.status}`);
+  return r.json();
+}
+
+export async function fetchViewing(): Promise<ViewingResponse> {
+  const r = await apiFetch(`${BASE}/viewing`);
+  if (!r.ok) throw new Error(`viewing ${r.status}`);
   return r.json();
 }

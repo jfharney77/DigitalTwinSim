@@ -646,6 +646,19 @@ select:hover {
 .fit-table tr.fit-own td {
   font-weight: 700;
 }
+/* Speed against paging (DCI-330): three small tables in the same dress. */
+.memspeed .fit-scroll {
+  margin-bottom: 14px;
+}
+.memspeed caption {
+  text-align: left;
+  padding: 0 0 2px;
+  color: var(--txt);
+  font-weight: 600;
+}
+.app.dell .memspeed caption {
+  color: var(--dell-text);
+}
 .app.dell .fit {
   color: var(--dell-text);
   font-size: 14px;

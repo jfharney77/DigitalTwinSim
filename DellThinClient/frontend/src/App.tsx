@@ -9,6 +9,7 @@ import { StackView } from "./components/StackView";
 import { SessionControls } from "./components/SessionControls";
 import { SessionCounters } from "./components/SessionCounters";
 import { DropsPanel } from "./components/DropsPanel";
+import { LatencyPanel } from "./components/LatencyPanel";
 import { CallPanel } from "./components/CallPanel";
 import { LevelControl } from "./components/LevelControl";
 import { ThemeToggle } from "@twinsim/twin-ui";
@@ -422,6 +423,8 @@ export function App() {
               {callTable && <CallPanel table={callTable} scenario={scenario} />}
               {/* The drop panel is about the recorded session's 40 s drop. */}
               {scenario === "session" && <DropsPanel />}
+              {/* The reach panel splits the recorded session's 28 ms. */}
+              {scenario === "session" && <LatencyPanel />}
               {scenario === "session" ? (
                 <div className="mini an-hint">
                   Highlighted blocks are the parts doing work at this step.

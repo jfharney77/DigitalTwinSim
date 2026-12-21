@@ -193,6 +193,65 @@
       ]
     },
     {
+      "hash": "#scenario=inherits-and-specializes",
+      "name": "scenario-classes",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note",
+        ".robot-col"
+      ],
+      "text": [
+        "One robot, and the cell's own limit on it",
+        "1 / 7",
+        "Robot speed limit",
+        "1.5 m/s · sim.usda · local (L)",
+        "class not declared"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 6
+      }
+    },
+    {
+      "hash": "#scenario=inherits-and-specializes&phase=safety",
+      "name": "scenario-classes-safety",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-note",
+        ".class-chip-on",
+        ".fan-wins",
+        ".fan-shadowed"
+      ],
+      "text": [
+        "One opinion on the class reaches both robots and wins on one",
+        "4 / 7",
+        "1.0 m/s · safety.usda · inherited (I)",
+        "1.5 m/s · sim.usda · local (L)",
+        "2, wins on 1",
+        "safety.usda · safety officer"
+      ]
+    },
+    {
+      "hash": "#scenario=inherits-and-specializes&phase=strip",
+      "name": "scenario-classes-strip",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".default-chip-on",
+        ".fan-wins"
+      ],
+      "text": [
+        "The CAD file drops its own value, and the default shows",
+        "7 / 7",
+        "100 · robot.usd · specialized (S)",
+        "100 · reaches 2, wins on 2"
+      ]
+    },
+    {
       "hash": "#anatomy",
       "name": "anatomy",
       "svg": true,

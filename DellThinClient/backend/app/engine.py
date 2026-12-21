@@ -29,6 +29,7 @@ from __future__ import annotations
 
 from .calls import NOT_OFFLOADED, OFFLOADED, call_steps
 from .drops import WORKED, classify
+from .latency import TRACE_RTT_MS
 from .leveling import L
 from .models import SessionState
 
@@ -400,7 +401,7 @@ def _steps() -> list[dict]:
             active_regions=["thinos", "soc", "monitor", "link", "gateway", "desktop", "hosts", "profile-store"],
             powered=True, link=True, status="active",
             writes=[("profile", 1.5), ("frame", FRAME_MB)], typed=0, save=False,
-            pixels=6.0, input=2.0, rtt=28.0, paused=0, cost=2,
+            pixels=6.0, input=2.0, rtt=TRACE_RTT_MS, paused=0, cost=2,
         ),
         dict(
             phase="work",
@@ -467,7 +468,7 @@ def _steps() -> list[dict]:
             active_regions=["keyboard-mouse", "monitor", "soc", "thinos", "link", "gateway", "desktop", "hosts"],
             powered=True, link=True, status="active",
             writes=[("recovery", 0.4), ("frame", FRAME_MB)], typed=1800, save=False,
-            pixels=1.2, input=12.0, rtt=28.0, paused=0, cost=2,
+            pixels=1.2, input=12.0, rtt=TRACE_RTT_MS, paused=0, cost=2,
         ),
         dict(
             phase="work",
@@ -527,7 +528,7 @@ def _steps() -> list[dict]:
             active_regions=["keyboard-mouse", "monitor", "soc", "thinos", "link", "gateway", "desktop", "hosts", "profile-store"],
             powered=True, link=True, status="active",
             writes=[("document", 2.4), ("frame", FRAME_MB)], typed=0, save=True,
-            pixels=1.5, input=4.0, rtt=28.0, paused=0, cost=2,
+            pixels=1.5, input=4.0, rtt=TRACE_RTT_MS, paused=0, cost=2,
         ),
         dict(
             phase="work",
@@ -582,7 +583,7 @@ def _steps() -> list[dict]:
             active_regions=["keyboard-mouse", "monitor", "soc", "thinos", "link", "gateway", "desktop", "hosts"],
             powered=True, link=True, status="active",
             writes=[("recovery", 0.2), ("frame", FRAME_MB)], typed=900, save=False,
-            pixels=1.2, input=12.0, rtt=28.0, paused=0, cost=2,
+            pixels=1.2, input=12.0, rtt=TRACE_RTT_MS, paused=0, cost=2,
         ),
         dict(
             phase="drop",
@@ -709,7 +710,7 @@ def _steps() -> list[dict]:
             active_regions=["thinos", "soc", "monitor", "link", "broker", "gateway", "desktop", "hosts"],
             powered=True, link=True, status="active",
             writes=[("frame", FRAME_MB)], typed=0, save=False,
-            pixels=5.0, input=2.0, rtt=28.0, paused=0, cost=2,
+            pixels=5.0, input=2.0, rtt=TRACE_RTT_MS, paused=0, cost=2,
         ),
         dict(
             phase="powerloss",

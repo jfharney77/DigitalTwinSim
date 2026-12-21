@@ -21,6 +21,8 @@ from .coverage import (
     simulate_request,
 )
 from .engine import simulate
+from . import heldline
+from .heldline import HeldLineResponse
 from .leveling import leveled, leveled_all
 from .models import (
     CatalogCategory,
@@ -120,6 +122,24 @@ def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
 def get_coverage() -> CoverageResponse:
     """The approval wait across a week, per coverage preset (estimates)."""
     return coverage_table()
+
+
+@app.get("/api/heldline", response_model=HeldLineResponse)
+def get_heldline(
+    level: int = Level,
+    keepalive: Optional[int] = None,
+    idle: Optional[str] = None,
+) -> HeldLineResponse:
+    """What keeps the 8443 line held (DCI-349): the whole table, and the row
+    for one keep-alive and one firewall preset. Estimates; the trace is not
+    touched."""
+    keepalive = heldline.DEFAULT_KEEPALIVE_S if keepalive is None else keepalive
+    idle = idle or heldline.DEFAULT_FIREWALL
+    if keepalive not in heldline.KEEPALIVE_CHOICES_S:
+        raise HTTPException(404, f"unknown keep-alive {keepalive!r}")
+    if idle not in heldline.FIREWALLS:
+        raise HTTPException(404, f"unknown firewall {idle!r}")
+    return leveled(heldline.heldline_response(keepalive, idle), level)
 
 
 @app.get("/api/storm", response_model=StormResponse)

@@ -1,0 +1,184 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "licence",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".lc-chart",
+        ".cost-table",
+        ".tw-controls-bar",
+        ".licence-controls"
+      ],
+      "text": [
+        "No licence: the 160-core EPYC 9845 is cheapest per unit of work",
+        "All eighteen processors at $0 a core a year",
+        "EPYC 9845 (cheapest)",
+        "$14.92, $268.35, $12,617"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=licence-is-the-server",
+      "name": "phase-licence-is-the-server",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".licence-share"
+      ],
+      "text": [
+        "$2,000 a core: the licence is 96.6% of the yearly cost",
+        "96.6%",
+        "EPYC 9575F (cheapest)",
+        "$128,000"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".heatsink-fit"
+      ],
+      "text": [
+        "no winner fits the default heat sink",
+        "does not fit: 320 W",
+        "EPYC 9175F (cheapest)"
+      ]
+    },
+    {
+      "hash": "#licence=100",
+      "name": "licence-100",
+      "svg": true,
+      "visible": [
+        ".cost-table",
+        ".lc-chart"
+      ],
+      "text": [
+        "All eighteen processors at $100 a core a year",
+        "EPYC 9655P (cheapest)"
+      ]
+    },
+    {
+      "hash": "#scenario=cube-root",
+      "name": "scenario-cube-root",
+      "svg": true,
+      "visible": [
+        ".lc-chart",
+        ".licence-counters",
+        ".phase",
+        ".tw-traceviz"
+      ],
+      "text": [
+        "No licence (estimate): the 160-core EPYC 9845 wins",
+        "Every figure on this chart is an estimate",
+        "$57.54, $90.31, $127.87, $180.63, $549.16"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=cube-root&step=5",
+      "name": "scenario-cube-root-550",
+      "svg": true,
+      "visible": [
+        ".cost-table"
+      ],
+      "text": [
+        "$550 a core (estimate): the 16-core EPYC 9175F wins",
+        "EPYC 9175F (cheapest)",
+        "Per-core rate (estimate)"
+      ]
+    },
+    {
+      "hash": "#scenario=with-liquid",
+      "name": "scenario-with-liquid",
+      "svg": true,
+      "visible": [
+        ".lc-chart",
+        ".scenario-basis"
+      ],
+      "text": [
+        "$16.99, $277.50, $13,512",
+        "liquid cooling"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Technologies \u00b7 2U one-socket server",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Processor cooling and fans",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get",
+        "See it on the curve"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One socket, eighteen processors"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/the-licence-is-the-server",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The licence is the server"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

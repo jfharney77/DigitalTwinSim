@@ -113,3 +113,14 @@ def post_lab_grade(lab_id: str, scenario: Scenario, level: int = Level) -> LabRe
     if lab_id not in LABS_BY_ID:
         raise HTTPException(status_code=404, detail=f"unknown lab {lab_id!r}")
     return leveled(grade_scenario(lab_id, scenario), level)
+
+
+# --- Drive model (DCI-278) ---------------------------------------------------
+# app/hddmodel.py is pure and built once at import; this is its HTTP edge.
+from .hddmodel import DRIVE_MODEL, DriveModel  # noqa: E402
+
+
+@app.get("/api/drive-model", response_model=DriveModel)
+def get_drive_model(level: int = Level) -> DriveModel:
+    """A 7,200 rpm drive's positioning model and chunk reads on RAID 6."""
+    return leveled(DRIVE_MODEL, level)

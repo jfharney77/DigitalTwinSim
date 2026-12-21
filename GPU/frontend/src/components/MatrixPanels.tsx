@@ -1,44 +1,14 @@
 import { useMemo, type CSSProperties } from "react";
 import type { SimState } from "../types";
+import { cellDepths } from "../cellDepths";
 import { expectedFetches, fetchCounts, fetchEvents } from "../fetchCounts";
+import { rankSlice, sliceMarks, sliceTag } from "../rankSlice";
+import { cellNote, roundedAt, type Partials } from "../numerics";
 
 // Renders A (M×K), B (K×N), C (M×N) (spec_02, rectangular per spec_22) with
 // tiling overlays (spec_03). With tiling, C fills in tile-by-tile, so each cell
 // tracks its own accumulation depth: we replay the trace up to the cursor and
 // record, per cell, the highest k reached so far — capped at K, the shared dim.
-
-function tileSpan(index: number, tileSize: number, axis: number): [number, number] {
-  const start = index * tileSize;
-  return [start, Math.min(start + tileSize, axis)];
-}
-
-// Per-cell accumulation depth (0..K) at the current cursor, over the M×N output.
-function cellDepths(
-  trace: SimState[],
-  cursor: number,
-  mRows: number,
-  nCols: number,
-  kDepth: number,
-  tileSize: number,
-): number[][] {
-  const depth: number[][] = Array.from({ length: mRows }, () =>
-    Array(nCols).fill(0),
-  );
-  for (let idx = 0; idx <= cursor && idx < trace.length; idx++) {
-    const s = trace[idx];
-    if (s.tileRow === null || s.tileCol === null) continue;
-    const [r0, r1] = tileSpan(s.tileRow, tileSize, mRows);
-    const [c0, c1] = tileSpan(s.tileCol, tileSize, nCols);
-    if (s.phase === "compute") {
-      for (let i = r0; i < r1; i++)
-        for (let j = c0; j < c1; j++) depth[i][j] = Math.min(s.k, kDepth);
-    } else if (s.phase === "writeback") {
-      for (let i = r0; i < r1; i++)
-        for (let j = c0; j < c1; j++) depth[i][j] = kDepth;
-    }
-  }
-  return depth;
-}
 
 function partialValue(a: number[][], b: number[][], i: number, j: number, k: number): number {
   let sum = 0;
@@ -67,6 +37,9 @@ function Grid({
   cellTitle,
   fetch,
   fetchMax = 0,
+  marks,
+  tag,
+  tagTitle,
 }: {
   title: string;
   values: number[][];
@@ -77,6 +50,11 @@ function Grid({
   // DCI-014: per-element fetch counts; the tint scales with count / fetchMax.
   fetch?: number[][];
   fetchMax?: number;
+  // DCI-386: extra classes for the cells of the slice this step consumes, and
+  // a short tag for the label line ("columns k 5"). Both absent off compute.
+  marks?: (i: number, j: number) => string;
+  tag?: string | null;
+  tagTitle?: string;
 }) {
   const cols = values[0]?.length ?? 0;
   // Rectangular shapes can get wide (spec_22): shrink cells past 8 columns
@@ -85,7 +63,14 @@ function Grid({
   return (
     <div className="matrix">
       <div className="matrix-label">
-        {title} · {values.length}×{cols}
+        <span>
+          {title} · {values.length}×{cols}
+        </span>
+        {tag && (
+          <span className="slice-tag" title={tagTitle}>
+            {tag}
+          </span>
+        )}
       </div>
       <div
         className={`matrix-grid${compact}`}
@@ -103,10 +88,11 @@ function Grid({
               fetch && fetchMax > 0 && f > 0
                 ? ({ "--fetch": (f / fetchMax).toFixed(3) } as CSSProperties)
                 : undefined;
+            const mark = marks?.(i, j) ?? "";
             return (
               <div
                 key={`${i}-${j}`}
-                className={`cell ${cellClass?.(i, j) ?? ""}${edge}${tint ? " fetched" : ""}`}
+                className={`cell ${cellClass?.(i, j) ?? ""}${edge}${tint ? " fetched" : ""}${mark ? ` ${mark}` : ""}`}
                 title={cellTitle?.(i, j)}
                 style={tint}
                 data-fetch={fetch ? f : undefined}
@@ -130,6 +116,7 @@ export function MatrixPanels({
   aLabel = "A",
   bLabel = "B",
   cLabel = "C",
+  numerics = null,
 }: {
   a: number[][]; // M×K
   b: number[][]; // K×N
@@ -139,6 +126,9 @@ export function MatrixPanels({
   aLabel?: string;
   bLabel?: string;
   cLabel?: string;
+  // DCI-388: the accumulator's partial sums from POST /api/numerics. When
+  // present, C shows what that accumulator holds instead of the exact sum.
+  numerics?: (Partials & { accDtype: string }) | null;
 }) {
   // DCI-014: the fetch events depend only on the trace; the counts on the cursor.
   const events = useMemo(() => fetchEvents(trace), [trace]);
@@ -189,7 +179,23 @@ export function MatrixPanels({
   // Loading -> streaming into fast memory (blue); computing -> resident & reused (amber).
   const opClass = phase === "load" ? "op-loading" : "op-active";
 
-  const cValue = (i: number, j: number) => partialValue(a, b, i, j, depth[i][j]);
+  const cExact = (i: number, j: number) => partialValue(a, b, i, j, depth[i][j]);
+  const cValue = (i: number, j: number) =>
+    (numerics && roundedAt(numerics, i, j, depth[i][j])) ?? cExact(i, j);
+  const cWrong = (i: number, j: number) => !!numerics && cValue(i, j) !== cExact(i, j);
+  let wrongNow = 0;
+  if (numerics)
+    for (let i = 0; i < mRows; i++) for (let j = 0; j < nCols; j++) if (cWrong(i, j)) wrongNow++;
+
+  // DCI-386: the outer products this step adds. Columns [k0, k1) of the active
+  // A tile times rows [k0, k1) of the active B tile, into the active C tile.
+  const slice = rankSlice(state, t, mRows, nCols);
+  const kSpan: [number, number] | null = slice ? [slice.k0, slice.k1] : null;
+  const products =
+    slice && (slice.ranks === 1 ? "one outer product" : `${slice.ranks} outer products at once`);
+  const sliceTitle = slice
+    ? `This step multiplies ${slice.ranks === 1 ? "column" : "columns"} ${sliceTag(slice)} of ${aLabel} by ${slice.ranks === 1 ? "row" : "rows"} ${sliceTag(slice)} of ${bLabel}: ${products}, ${slice.macs.toLocaleString("en-US")} multiply-adds.`
+    : undefined;
 
   return (
     <div className="panels">
@@ -202,6 +208,9 @@ export function MatrixPanels({
         cellTitle={(i, j) => fetchTitle(`${aLabel}[${i}][${j}]`, fetched.a[i][j])}
         fetch={fetched.a}
         fetchMax={fetchMax}
+        marks={slice && kSpan ? (i, j) => sliceMarks(slice.rows, kSpan, i, j) : undefined}
+        tag={slice && `${slice.ranks === 1 ? "column" : "columns"} ${sliceTag(slice)}`}
+        tagTitle={sliceTitle}
       />
       <span className="panels-op">×</span>
       <Grid
@@ -213,6 +222,9 @@ export function MatrixPanels({
         cellTitle={(i, j) => fetchTitle(`${bLabel}[${i}][${j}]`, fetched.b[i][j])}
         fetch={fetched.b}
         fetchMax={fetchMax}
+        marks={slice && kSpan ? (i, j) => sliceMarks(kSpan, slice.cols, i, j) : undefined}
+        tag={slice && `${slice.ranks === 1 ? "row" : "rows"} ${sliceTag(slice)}`}
+        tagTitle={sliceTitle}
       />
       <span className="panels-op">=</span>
       <Grid
@@ -222,11 +234,33 @@ export function MatrixPanels({
         tiled={tiled}
         cellClass={(i, j) => {
           const d = depth[i][j];
-          const base = d >= kDepth ? "c-done" : d > 0 ? "c-partial" : "c-blank";
+          const base = `${d >= kDepth ? "c-done" : d > 0 ? "c-partial" : "c-blank"}${cWrong(i, j) ? " c-wrong" : ""}`;
           return inActiveC(i, j) ? `${base} c-active` : base;
         }}
-        cellTitle={(i, j) => formula(a, b, i, j, depth[i][j])}
+        cellTitle={(i, j) => {
+          const sum = formula(a, b, i, j, depth[i][j]);
+          const off = cWrong(i, j)
+            ? `\n${cellNote(cExact(i, j), cValue(i, j), numerics?.accDtype ?? "")}`
+            : "";
+          return slice && inActiveC(i, j) ? `${sum}${off}\n${sliceTitle}` : `${sum}${off}`;
+        }}
+        tag={slice && `+= rank-${slice.ranks}`}
+        tagTitle={sliceTitle}
       />
+      {numerics && (
+        <p className="fetch-legend numerics-legend" data-wrong={wrongNow}>
+          {`${cLabel} shows what a ${numerics.accDtype} accumulator holds. A marked corner is a cell off the exact sum; hover it for both values.`}
+        </p>
+      )}
+      <p
+        className="fetch-legend slice-legend"
+        data-ranks={slice?.ranks}
+        data-macs={slice?.macs}
+        data-k0={slice?.k0}
+        data-k1={slice?.k1}
+      >
+        {`Bracket: the columns of ${aLabel} and rows of ${bLabel} this step multiplies.`}
+      </p>
       <p className="fetch-legend" data-a={expected.a} data-b={expected.b}>
         {tiled
           ? `At tile size ${t}, each ${aLabel} element is fetched ${times(expected.a)} and each ${bLabel} element ${times(expected.b)}. `

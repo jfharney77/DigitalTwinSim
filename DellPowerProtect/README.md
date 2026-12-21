@@ -143,6 +143,67 @@ appliance; nightly re-encryption is a what-if. No detection threshold is
 claimed. A client that sends whole files would send more over the network, but
 unchanged segments would still deduplicate.
 
+## Scenario: how long the air gap stays open (DCI-395)
+
+`/#scenario=ten-gig-vault` and `/#scenario=big-change` play two traces from
+`backend/app/replication.py`, whose times come from one division in
+`backend/app/window.py`:
+
+    T_open = U / (eta * B) + T_setup      exposure = T_open / 24 h
+    U_max(W) = eta * B * (W - T_setup)
+
+`U` is unique (deduplicated) data to send, `B` the link's line rate, `eta` the
+share of it that carries data, `T_setup` the time to open, verify and close,
+`W` the window. The main trace is untouched: it still moves its 25 TB in one
+fixed hour, which the scenario states would need 55.6 Gb/s of useful rate.
+
+| | value | from |
+|---|---|---|
+| First copy, 25 TB at 10 Gb/s | 6.17 h transfer, 6.26 h with setup | arithmetic |
+| The same at 25 Gb/s | 2.47 h transfer | arithmetic |
+| An ordinary day, 1 TB at 10 Gb/s | 889 s; 19.8 min with setup; 1.4% of the day (1.0% without setup) | arithmetic |
+| One 1 h window at 10 Gb/s carries | 3.71 TB unique, about 74 TB written at 20:1 | arithmetic |
+| Big change: 10% of the 100 TB estate | 11 TB to cross; 2.8 h if the sync runs to the end (11.7% of the day) | arithmetic |
+| The same with the window held | 3.71 TB a day crosses; the vault is current again on day 3 | arithmetic |
+
+- **Sourced (Dell's Cyber Recovery reference architecture, H18661.4, read
+  2026-12-18):** the replication link is 10 Gb/s preferred and supported up to
+  25 Gb/s; Cyber Recovery has "replication window enforcement that stops a
+  sync operation if it runs longer than the replication window"; after the
+  initial synchronization each sync copies only new and changed segments.
+- **From the engine:** 25 TB stored after a month, 20 TB written and 1 TB
+  kept a day, a 100 TB estate, 20:1.
+- **Estimates, shown beside the result on the page:** 90% of the line rate
+  carries data, 5 minutes of setup, a one-hour window, one sync a day, and
+  rewritten data that deduplicates against nothing (the worst case). The twin
+  also assumes a stopped sync's data is kept and the next sync continues; the
+  page read does not say.
+- The division is this twin's arithmetic, not Dell's sizing method.
+
+`POST /api/lifecycle/window` takes `preset`, `linkGbps`, `eta`, `setupMin`,
+`windowH`, `changePct` and `onOverrun` (`extend` or `stop`); the page offers
+the link (10 or 25 Gb/s) and, on `big-change`, the overrun policy:
+`#scenario=big-change&link=25&overrun=stop`. Invariants
+(`backend/tests/test_window.py`, `test_replication_scenario.py`): `waiting =
+stored - vault` on every step, `gap open = transfer + setup` on every sync, a
+stopped sync is open for exactly the window and carries exactly `U_max`, the
+gap is active on sync steps only, and a 512-case sweep of the inputs.
+
+## The data path on the map (DCI-391)
+
+On the lifecycle page `SiteView` also draws, from fields the trace already
+sends: one arrow per hop of the story (faint until both of its ends, and the
+gap if it crosses one, are active on a step whose phase moves that kind of
+data), the line across the gap broken while it is closed, a written-over-kept
+pair of bars in each Data Domain at one scale with the ratio under it, and a
+padlock and "locked" on the vault from the `airgap` step on. The rules are in
+`frontend/src/siteMarks.ts` and `frontend/test/siteMarks.test.ts` holds them
+to the engine's trace (`test/fixtures/trace.json`). Without the `phase` prop
+the map draws what it drew before, byte for byte
+(`test/fixtures/siteview_plain.svg`; rewrite it with `node
+test/makeSnapshot.mjs` only when the plain drawing is meant to change), so the
+anatomy page and the tour are unchanged. `npm test` runs both files.
+
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).

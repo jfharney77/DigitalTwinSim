@@ -12,6 +12,7 @@ from __future__ import annotations
 from twinkit import harmonics as hx
 
 from . import battery as bat
+from . import coordination as coord
 from .constants import value as C
 from .engine import (
     PHASES,
@@ -23,7 +24,7 @@ from .engine import (
     neutral_current,
     normal_watts,
 )
-from .models import Scenario, Validation
+from .models import FEED_AMP_TIERS, Scenario, Validation
 
 
 def validate(scenario: Scenario) -> list[Validation]:
@@ -169,6 +170,7 @@ def validate(scenario: Scenario) -> list[Validation]:
     out.extend(_harmonics_rules(scenario, harmonic_w))
     out.extend(_battery_rules(scenario, outage_w))
     out.extend(_breaker_rms_rule(scenario))
+    out.extend(_selectivity_rule(scenario))
     return out
 
 
@@ -331,6 +333,68 @@ def _battery_rules(scenario: Scenario, phase_w: dict[str, float]) -> list[Valida
                 source="NFPA 110 Type 10 (10 s), cyclic cranking 3 x 15 s "
                        "with 15 s rests; secondary sources, see README",
             ))
+    return out
+
+
+def _selectivity_rule(scenario: Scenario) -> list[Validation]:
+    """DCI-389, only with a feed breaker or a ``short`` event: would a short
+    on a cord open the phase breaker alone? Judged from the two breakers'
+    instantaneous bands and the scenario's fault loop, without the engine."""
+    cfg = scenario.config
+    shorts = any(e.action == "short" for e in scenario.events)
+    if cfg.feed_breaker is None and not shorts:
+        return []
+    out: list[Validation] = []
+    i_f = coord.fault_current(
+        C("phase_voltage_v"), cfg.source_ohm, cfg.whip_length_m, cfg.whip_mm2)
+    loop = (f"{cfg.source_ohm:g} ohm of source and {cfg.whip_length_m:g} m of "
+            f"{cfg.whip_mm2:g} mm2 copper (estimates)")
+    src = ("instantaneous bands of IEC 60898-1 curve types as ABB gives them "
+           "(B 3 to 5, C 5 to 10, D 10 to 20 times rating); current "
+           "selectivity only, no maker's selectivity table read")
+    branch = coord.Device(cfg.branch_curve, float(cfg.breaker_amps))
+    if cfg.feed_breaker is None:
+        out.append(Validation(
+            rule_id="selectivity", level="ok",
+            message=(
+                f"A short on a cord draws about {i_f:.0f} A through "
+                f"{loop}. No feed breaker is modelled, so only the "
+                f"{branch.name} phase breaker answers it."
+            ),
+            source=src,
+        ))
+    else:
+        feed = coord.Device(cfg.feed_breaker.curve, float(cfg.feed_breaker.amps))
+        if cfg.feed_breaker.amps not in FEED_AMP_TIERS:
+            out.append(Validation(
+                rule_id="feed-breaker", level="error",
+                message=f"Feed breaker rating {feed.amps:g} A is not a "
+                        f"stocked tier ({', '.join(str(a) for a in FEED_AMP_TIERS)} A).",
+                source="the twin's feed breaker tiers (preferred IEC ratings)",
+            ))
+        o = coord.outcome(branch, feed, i_f)
+        out.append(Validation(
+            rule_id="selectivity", level="ok" if o.selective else "warning",
+            message=(
+                f"{branch.name} under {feed.name} is selective only below "
+                f"{o.limit_amps:.0f} A. A short on a cord draws about "
+                f"{i_f:.0f} A through {loop}: "
+                + ("only the phase breaker opens."
+                   if o.selective else
+                   f"{o.reason}, and the whole PDU goes dark, not one phase.")
+            ),
+            source=src,
+        ))
+    if shorts:
+        out.append(Validation(
+            rule_id="fault-source", level="ok",
+            message=(
+                "The fault current is computed from the utility source, as "
+                "if the UPS passed it through its bypass. A UPS inverter "
+                "limits fault current, which this twin does not model."
+            ),
+            source="model limit; see README",
+        ))
     return out
 
 

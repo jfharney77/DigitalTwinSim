@@ -1,5 +1,19 @@
 [
  {
+  "url": "https://arxiv.org/pdf/2609.36690",
+  "label": "Huang and others, Hewlett Packard Labs and Texas A&M, arXiv 2609.36690v1 (Sept 29, 2026): co-design of silicon microring modulators beyond 200 Gb/s per lane",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Loaded Q 2,500 and 3,700; 54.6 pm/K; heater 160 and 73 pm/mW; typical 0 to 8 mW heater range; bias 0.80 half linewidths blue",
+   "Self-heating 920 pm at 11.3 mW; fold-over at 1.8 and 2.6 mW; blue side self-stabilising"
+  ],
+  "citedIn": [
+   "backend/app/ring_constants.py"
+  ]
+ },
+ {
   "url": "https://blog.apnic.net/2025/05/07/co-packaged-optics-a-deep-dive/",
   "label": "APNIC Blog (Sharada Yeluri), May 7, 2025 — Co-packaged optics: a deep dive (324 fibres per package, replaceable modules at manufacturing test)",
   "publisher": "blog.apnic.net",
@@ -69,6 +83,19 @@
   ],
   "citedIn": [
    "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://eng.ox.ac.uk/media/11vdkdtb/itzikk_evolution-of-switches-power-consumption.pdf",
+  "label": "Kiselevsky, Evolution of switches power consumption, Carbon Aware Networks Workshop 2023",
+  "publisher": "eng.ox.ac.uk",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Example device: 16% leakage, 47% idle, 36% dynamic activity of maximum power"
+  ],
+  "citedIn": [
+   "backend/app/ring_constants.py"
   ]
  },
  {
@@ -205,6 +232,19 @@
   ]
  },
  {
+  "url": "https://networking-docs.nvidia.com/xdrswitcheshw/1.6/liquid-cooling-system",
+  "label": "NVIDIA XDR switch user manual v1.6, Liquid-Cooling System (last updated December 8, 2026)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Q3450-LD coolant inlet 17 to 45 °C, return up to 55 °C, 4.3 LPM at 10 PSI"
+  ],
+  "citedIn": [
+   "backend/app/ring_constants.py"
+  ]
+ },
+ {
   "url": "https://nvidianews.nvidia.com/news/nvidia-spectrum-x-co-packaged-optics-networking-switches-ai-factories",
   "label": "NVIDIA newsroom, Mar 18, 2025 — NVIDIA Announces Spectrum-X Photonics, Co-Packaged Optics Networking Switches",
   "publisher": "nvidianews.nvidia.com",
@@ -213,6 +253,71 @@
   "supports": [],
   "citedIn": [
    "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12078904/",
+  "label": "Wu and others, Frontiers of Optoelectronics (2025): liquid-cooling thermal management for high-bandwidth co-packaged optics",
+  "publisher": "pmc.ncbi.nlm.nih.gov",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "About 0.1 nm of micro-ring drift per °C; separate coolers for switch chip and optics"
+  ],
+  "citedIn": [
+   "backend/app/ring_constants.py"
+  ]
+ },
+ {
+  "url": "https://pmg.mit.edu/documents/2012Timurdogan-3.pdf",
+  "label": "Timurdogan and others, MIT, CLEO 2012: automated wavelength recovery for microring resonators",
+  "publisher": "pmg.mit.edu",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "A digital lock with a 200 µs settling time"
+  ],
+  "citedIn": [
+   "backend/app/ring_constants.py"
+  ]
+ },
+ {
+  "url": "https://queensu.ca/physics/shastrilab/sites/shastwww/files/uploaded_files/publications/conferences/2024_Lederman_CLEO.pdf",
+  "label": "Lederman and others, Princeton, CLEO 2024: silicon micro-ring weight stabilization with nonlinear self-heating",
+  "publisher": "queensu.ca",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Blue-side self-heating nearly halves sensitivity to heat; time constant of hundreds of nanoseconds"
+  ],
+  "citedIn": [
+   "backend/app/ring_constants.py"
+  ]
+ },
+ {
+  "url": "https://re.public.polimi.it/bitstream/11311/1037077/2/11311-1037077_Sampietro.pdf",
+  "label": "Politecnico di Milano (Sampietro group): wavelength locking of silicon microring resonators for a 4 x 10 Gb/s transmitter",
+  "publisher": "re.public.polimi.it",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "A lock answering in under 60 ms that follows about 10 °C/s"
+  ],
+  "citedIn": [
+   "backend/app/ring_constants.py"
+  ]
+ },
+ {
+  "url": "https://semiengineering.com/thermal-co-simulation-testing-of-co-packaged-optics/",
+  "label": "GUC and Ayar Labs, Semiconductor Engineering: thermal co-simulation testing of co-packaged optics",
+  "publisher": "semiengineering.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "Cold-plate targets of 0.008 K/W for the ASIC and 0.15 K/W for the optical engine; an air heat sink missed the specification; static power only"
+  ],
+  "citedIn": [
+   "backend/app/ring_constants.py"
   ]
  },
  {

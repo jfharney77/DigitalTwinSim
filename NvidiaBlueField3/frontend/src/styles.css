@@ -690,3 +690,103 @@ select:hover {
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+
+/* The data path priced in host cores (DCI-400). */
+.datapath {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.datapath h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.datapath-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.datapath-inputs .field {
+  flex: 1 1 220px;
+}
+.datapath-inputs .field > span {
+  display: block;
+}
+.datapath-bar {
+  display: flex;
+  margin-top: 12px;
+  height: 14px;
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+  background: var(--dell-surface);
+  overflow: hidden;
+}
+.datapath-bar span {
+  display: block;
+  height: 100%;
+}
+.datapath .seg-control {
+  background: var(--dell-muted);
+}
+.datapath .seg-switching {
+  background: var(--dell-blue);
+}
+/* Striped, so the two data-path tasks differ by more than colour. */
+.datapath .seg-encryption {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--dell-blue) 0 3px,
+    var(--dell-surface) 3px 6px
+  );
+}
+.datapath .seg-tenant {
+  background: var(--dell-surface);
+}
+.datapath-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.datapath-key .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+}
+.datapath-key .seg-short {
+  border-style: dashed;
+  border-color: var(--dell-text);
+  background: transparent;
+}
+.datapath-verdict {
+  margin: 8px 0;
+}
+.datapath-table {
+  max-width: 520px;
+}
+.datapath-table td:last-child,
+.datapath-table th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.datapath-readout {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 16px;
+}
+.datapath-readout dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 560px) {
+  .datapath-readout {
+    grid-template-columns: 1fr;
+  }
+}

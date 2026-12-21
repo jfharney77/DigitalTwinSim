@@ -731,3 +731,32 @@ select:hover {
 .od-bar.on {
   opacity: 1;
 }
+
+/* --- Director-model strip (DCI-313) --------------------------------------- */
+.lc-table {
+  width: 100%;
+  max-width: 640px;
+  margin: 10px 0 6px;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.lc-table caption {
+  text-align: left;
+  font-weight: 500;
+  padding-bottom: 4px;
+}
+.lc-table th,
+.lc-table td {
+  text-align: left;
+  padding: 2px 8px 2px 0;
+  vertical-align: top;
+  font-weight: 400;
+}
+.lc-table thead th {
+  color: var(--dell-muted);
+}
+.lc-long {
+  stroke-dasharray: 5 3;
+  opacity: 0.55;
+}

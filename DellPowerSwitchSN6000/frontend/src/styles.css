@@ -623,3 +623,38 @@ select:hover {
   font-variant-numeric: tabular-nums;
   color: var(--dell-text);
 }
+
+/* --- Reorder wait panel (DCI-293) ------------------------------------------ */
+.spray-panel .spray-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px 0 4px;
+}
+.spray-panel .spray-controls {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.spray-panel .spray-policy {
+  display: flex;
+  gap: 6px;
+}
+.spray-panel .spray-policy button {
+  flex: 1;
+}
+.spray-panel .spray-controls label {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--dell-text);
+}
+.spray-panel .spray-controls select {
+  width: 100%;
+}
+.spray-panel .spray-note {
+  margin-top: 10px;
+}
+.spray-panel .stat span:first-child {
+  flex: 0 1 46%;
+}

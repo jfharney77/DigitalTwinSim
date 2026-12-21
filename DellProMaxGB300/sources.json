@@ -92,12 +92,15 @@
   "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/dellpromaxwithgb300fct6263",
   "label": "Dell — Dell Pro Max with GB300 (FCT6263) configuration and tech specs",
   "publisher": "dell.com",
-  "howRead": "unrecorded",
-  "dateAccessed": null,
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-19",
+  "supports": [
+   "DCI-279: storage option '16TB, 4x4TB M.2 2280 SSD with DRAM M.2 2280 PCIe Gen5x4 NVMe TLC SED' (and an 8 TB 4x2TB option); storage configuration 'RAID 1 for SSD1 and SSD2, No RAID for SSD3 and SSD4'; no drive model or read rate named"
+  ],
   "citedIn": [
    "README.md",
-   "backend/app/anatomy.py"
+   "backend/app/anatomy.py",
+   "backend/app/load.py"
   ]
  },
  {
@@ -105,9 +108,10 @@
   "label": "NVIDIA — DGX Station (GB300): 252 GB HBM3e, 496 GB LPDDR5X, NVLink-C2C 900 GB/s, 1,600 W",
   "publisher": "nvidia.com",
   "howRead": "summarised",
-  "dateAccessed": "2026-12-12",
+  "dateAccessed": "2026-12-19",
   "supports": [
-   "TI-013: \"1,600 W | 20A circuit required\" under Total System Power"
+   "TI-013: \"1,600 W | 20A circuit required\" under Total System Power",
+   "DCI-279: re-read 2026-12-19, 'Storage 4x M.2 Gen 5 Slots'"
   ],
   "citedIn": [
    "README.md",

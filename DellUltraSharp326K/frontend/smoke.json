@@ -1,0 +1,66 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "chair",
+      "svg": true,
+      "visible": [".phase", ".day-desc", ".tw-traceviz", ".chair-ruler", ".pixel-angle"],
+      "text": ["Telemetry", "Monitor on mains, chair pulled in close", "Where each panel's pixels merge", "What each connection carries", "What 6K buys at a desk", "eye at 300 mm"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#phase=link_thunderbolt",
+      "name": "phase-thunderbolt",
+      "svg": true,
+      "visible": [".phase", ".link-gauge", ".link-gauge-fill"],
+      "text": ["41.36 of 25.92 Gb/s", "compressed to fit (DSC)", "Thunderbolt 4"]
+    },
+    {
+      "hash": "#phase=link_mini_dp",
+      "name": "phase-mini-dp",
+      "svg": true,
+      "visible": [".phase", ".link-gauge-fill"],
+      "text": ["41.36 of 52.22 Gb/s", "sent uncompressed", "Mini DisplayPort"]
+    },
+    {
+      "hash": "#phase=pixels_vanish",
+      "name": "phase-pixels-vanish",
+      "svg": true,
+      "visible": [".phase", ".chair-ruler"],
+      "text": ["At 390 mm a pixel is one arc minute: the pixels merge", "eye at 390 mm", "one pixel: 1.00′", "pixels merge", "390 mm (15 in)"]
+    },
+    {
+      "hash": "#phase=desk",
+      "name": "phase-desk",
+      "svg": true,
+      "visible": [".phase", ".chair-ruler"],
+      "text": ["eye at 635 mm", "97.7 px per degree", "61.0, merged", "56.4, separable"]
+    },
+    {
+      "hash": "#step=9",
+      "name": "scaling",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["3072 x 1728", "1.44 times the area", "2.67 W / 3.68 W / 4.04 W"]
+    },
+    { "hash": "#anatomy", "name": "anatomy", "svg": true, "text": ["Overview", "Dell UltraSharp 32 6K Monitor · U3224KB", "Sources"] },
+    { "hash": "#components", "name": "components", "text": ["Categories", "Where you sit", "Where it lives"] },
+    { "hash": "#usecases", "name": "usecases", "text": ["Build sheet", "What you get"] },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["Pixels at the chair", "One desk, one chair"],
+      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 }
+    },
+    {
+      "hash": "#tour/resolution-is-an-angle",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current", ".chair-ruler"],
+      "text": ["Resolution is an angle"],
+      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    }
+  ]
+}

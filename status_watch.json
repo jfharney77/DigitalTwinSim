@@ -2,6 +2,14 @@
  "_comment": "Claims about products that were announced, not shipping, or of unconfirmed status when a twin was written. `checked` is the date the claim was last researched (null where the build date is not recorded); `recheckBy` is when to look again. List what is due with: python3 scripts/status_watch.py. The script only reminds; rechecking is web research. When a status changes, update the twin's copy, set `checked`, move `recheckBy`, and append the old wording to `history`.",
  "entries": [
   {
+   "twin": "PhysicsClient",
+   "claim": "Dell Pro Precision 7 T1 row: the RTX PRO 2000 and 4000 Blackwell cards were marked \"coming soon\" in the sheet the catalog item read. Neither Dell's sheet nor NVIDIA's pages were re-read for this row.",
+   "checked": null,
+   "recheckBy": "2027-03-19",
+   "basis": "backend/app/pw7t1.py; DCI-297",
+   "history": []
+  },
+  {
    "twin": "NvidiaKyber800VDC",
    "claim": "Kyber and full-scale 800 V DC are announced, not in volume service. NVIDIA dated them to 2027; a slip to 2028 was reported in July 2026 and NVIDIA said its roadmap is intact.",
    "checked": "2026-11-25",

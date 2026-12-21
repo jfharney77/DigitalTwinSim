@@ -13,6 +13,7 @@ import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
 import { DiagnosisPanel } from "./components/DiagnosisPanel";
+import { RingLockPanel } from "./components/RingLockPanel";
 import { LightpathView } from "./components/LightpathView";
 import { CompareView, DiffOutline, counterfactualActive, diffRegions } from "@twinsim/twin-ui";
 import type { Counterfactual } from "./types";
@@ -65,6 +66,8 @@ const HEALTHY = "healthy";
 // TI-067: the fault-finding scenario and the cause it starts with.
 const HUNT = "one-port-dark";
 const DEFAULT_CAUSE = "connector";
+// DCI-238: the scenario that moves the package's temperature; nothing fails.
+const THERMAL = "thermal";
 
 // The hash that names a trace.
 function scenarioHash(scenario: string, cause: string): string {
@@ -472,6 +475,12 @@ export function App() {
               Guided tour
             </button>{" "}
             <button
+              className="poweron-tour-link ring-link"
+              onClick={() => pickScenario(scenario === THERMAL ? HEALTHY : THERMAL)}
+            >
+              {scenario === THERMAL ? "Back to the light path" : "Why liquid?"}
+            </button>{" "}
+            <button
               className="poweron-tour-link compare-toggle"
               aria-pressed={page === "compare"}
               onClick={() => setPage(page === "compare" ? "fabric" : "compare")}
@@ -548,7 +557,9 @@ export function App() {
               )}
               {failing && activeScenario && activeScenario.sources.length > 0 && (
                 <div className="mini an-hint scenario-sources">
-                  How this failure behaves is drawn from:{" "}
+                  {scenario === THERMAL
+                    ? "The model behind this trace was built from:"
+                    : "How this failure behaves is drawn from:"}{" "}
                   {activeScenario.sources.map((src, i) => (
                     <span key={src.url}>
                       {i > 0 ? "; " : ""}
@@ -558,7 +569,9 @@ export function App() {
                     </span>
                   ))}
                   .{" "}
-                  {hunting
+                  {scenario === THERMAL
+                    ? "The package, the lock speed and the timings are this twin's estimates."
+                    : hunting
                     ? "The procedure, the port drawn and the timings are this twin's reading."
                     : "Timings, and what the ports do while the module is out, are this twin's reading."}
                 </div>
@@ -566,6 +579,7 @@ export function App() {
               {hunting && diagnosis && (
                 <DiagnosisPanel diagnosis={diagnosis} cause={cause} stepIndex={cursor} />
               )}
+              {scenario === THERMAL && <RingLockPanel />}
               <TraceViz
                 viz={viz}
                 trace={trace}
@@ -580,6 +594,12 @@ export function App() {
                   Highlighted blocks are where the technician is working, not
                   where the fault is. The ASIC package and the liquid loop
                   never light: nothing in this procedure opens the box.
+                </div>
+              ) : scenario === THERMAL ? (
+                <div className="mini an-hint">
+                  Highlighted blocks are the parts whose temperature is moving:
+                  the ASIC, the optical sub-assemblies that hold the rings, and
+                  the liquid loop when the supply moves too.
                 </div>
               ) : failing ? (
                 <div className="mini an-hint">

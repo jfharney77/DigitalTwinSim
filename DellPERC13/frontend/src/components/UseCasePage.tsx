@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchAnatomy, fetchCatalog, fetchUseCases } from "../api";
 import { useLevel } from "../level";
 import { ControllerView } from "./ControllerView";
+import { PackLifePanel } from "./PackLifePanel";
 import type {
   CatalogCategory,
   ControllerAnatomy,
@@ -123,6 +124,7 @@ export function UseCasePage() {
             </table>
           </div>
         )}
+        {uc && <PackLifePanel />}
       </div>
 
       <aside className="controls">

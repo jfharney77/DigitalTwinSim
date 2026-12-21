@@ -37,7 +37,8 @@ def _drop_none(d, keys):  # type: ignore[no-untyped-def]
     return d
 
 
-_SCENARIO_OPTIONAL = ("manifold", "economizer", "strainer")
+_SCENARIO_OPTIONAL = ("manifold", "economizer", "strainer", "loop_pressure",
+                      "loopPressure")
 _SIMSTATE_OPTIONAL = (
     "bank_flow_lpm", "bankFlowLpm", "bank_outlet_c", "bankOutletC",
     "bank_chip_c", "bankChipC", "manifold_dp_kpa", "manifoldDpKpa",
@@ -45,6 +46,12 @@ _SIMSTATE_OPTIONAL = (
     "manifoldEpsilon", "worst_bank", "worstBank", "hottest_bank",
     "hottestBank", "flow_spread_pct", "flowSpreadPct", "strainer_dp_kpa",
     "strainerDpKpa", "hx_dp_kpa", "hxDpKpa", "pump_head_kpa", "pumpHeadKpa",
+    "tank_kpa_g", "tankKpaG", "suction_kpa_abs", "suctionKpaAbs",
+    "vapour_kpa", "vapourKpa", "npsha_m", "npshaM", "npshr_m", "npshrM",
+    "npshr_quadratic_m", "npshrQuadraticM", "npsh_ratio", "npshRatio",
+    "cavitating", "npsh_limited_lpm", "npshLimitedLpm",
+    "high_point_kpa_abs", "highPointKpaAbs", "high_point_below_room",
+    "highPointBelowRoom", "room_kpa_abs", "roomKpaAbs",
 )
 _SUMMARY_OPTIONAL = ("economizer",)
 
@@ -130,6 +137,33 @@ class Strainer(CamelModel):
     multiplier: float = Field(1.0, ge=1, le=20)
 
 
+TankLocation = Literal["suction", "discharge"]
+
+
+class LoopPressure(CamelModel):
+    """Model the loop's absolute pressure (DCI-318, ``npsh.py``): the
+    expansion tank, where it is piped, the site's altitude, and from them
+    the pumps' suction pressure, NPSH and the pressure at the top of the
+    rack. Absent, the trace carries none of it and is the trace from before
+    it existed. Every default is an estimate (``/api/npsh``). The strainer
+    is the strainer model's (TI-045): this adds no second one."""
+
+    site_altitude_m: float = Field(0, ge=0, le=4000)
+    # Loop pressure at the tank's tee when filled, gauge, at 20 °C.
+    tank_fill_kpa_g: float = Field(150, ge=0, le=400)
+    # Gas in the tank at fill.
+    tank_gas_l: float = Field(25, ge=1, le=200)
+    # Coolant in the loop (the twin's loop_volume_l constant is 200).
+    loop_volume_l: float = Field(200, ge=20, le=2000)
+    # Where the tank joins the loop: at the pump suction (upstream of the
+    # strainer), or on the pump's discharge.
+    tank_location: TankLocation = "suction"
+    # Height of the return manifold's top above the tank's tee.
+    high_point_m: float = Field(2.5, ge=0, le=6)
+    # The run starts with the tank's gas charge already gone.
+    charge_lost: bool = False
+
+
 class Workload(CamelModel):
     """One dial: how hard the trays are computing."""
 
@@ -175,6 +209,12 @@ EventAction = Literal[
     "chiller-restore",
     "set-branch-fouling",   # index = bank, value = resistance multiplier (manifold)
     "set-strainer",         # value = strainer resistance over clean, 1–20
+    # Loop pressure (DCI-318). The strainer pair are set-strainer by another
+    # name: load = value× clean (4 if no value), clean = 1×.
+    "lose-tank-charge",
+    "restore-tank-charge",
+    "load-strainer",
+    "clean-strainer",
 ]
 
 
@@ -226,6 +266,8 @@ class Scenario(CamelModel):
     economizer: "EconomizerRequest | None" = None
     # Opt-in (TI-045): the strainer and the CDU's pressure gauges.
     strainer: Strainer | None = None
+    # Opt-in (DCI-318): the expansion tank and the loop's absolute pressure.
+    loop_pressure: LoopPressure | None = None
 
     @model_serializer(mode="wrap")
     def _drop_absent(self, handler):  # type: ignore[no-untyped-def]
@@ -365,6 +407,28 @@ class SimState(CamelModel):
     strainer_dp_kpa: float | None = None
     hx_dp_kpa: float | None = None
     pump_head_kpa: float | None = None
+    # Loop pressure (DCI-318); absent unless the scenario carries
+    # ``loopPressure``. Gauge pressure at the tank's tee, absolute pressure
+    # at the pumps' inlet, the coolant's vapour pressure at the return
+    # temperature, NPSH available and needed (per running pump, measured
+    # shape; and the pure flow-squared law as an upper bound), their ratio
+    # at the flow the controller asked for, and whether that is below 1.
+    tank_kpa_g: float | None = None
+    suction_kpa_abs: float | None = None
+    vapour_kpa: float | None = None
+    npsha_m: float | None = None
+    npshr_m: float | None = None
+    npshr_quadratic_m: float | None = None
+    npsh_ratio: float | None = None
+    cavitating: bool | None = None
+    # The flow the pumps were held to by cavitation this tick (None when
+    # they were not).
+    npsh_limited_lpm: float | None = None
+    # Absolute pressure at the top of the return manifold, the room's, and
+    # whether the top is below the room (vents and seals then draw air in).
+    high_point_kpa_abs: float | None = None
+    high_point_below_room: bool | None = None
+    room_kpa_abs: float | None = None
 
     @model_serializer(mode="wrap")
     def _drop_absent(self, handler):  # type: ignore[no-untyped-def]

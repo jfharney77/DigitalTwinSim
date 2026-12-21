@@ -184,3 +184,118 @@ export interface UseCase {
   config: UseCaseItem[];
   outcomes: Stat[];
 }
+
+// --- GET /api/pack-life (backend/app/pack.py, DCI-363) ---------------------
+
+export interface PackCell {
+  id: string;
+  label: string;
+  c0F: number;
+  esr0Mohm: number;
+  vRated: number;
+  cellsInSeries: number;
+  vMinStack: number;
+  efficiency: number;
+  saveWatts: number;
+  refTempC: number;
+  tauEolH: number;
+  tempDoublingC: number;
+  voltDoublingV: number;
+  fadeAtEol: number;
+  esrGrowthAtEol: number;
+  // Where each number comes from, keyed by the field names above.
+  basis: Record<string, string>;
+}
+
+export interface PackAge {
+  years: number;
+  fadeFraction: number;
+  capacitanceF: number;
+  esrMohm: number;
+  chargeVPerCell: number;
+  usableJ: number;
+  armJ: number;
+  writeBack: boolean;
+}
+
+export interface PackLifeRow {
+  policy: string;
+  policyLabel: string;
+  packC: number;
+  guard: number;
+  yearsOfWriteBack: number;
+  finalChargeV: number;
+  beyondHorizon: boolean;
+}
+
+export interface PackUsableRow {
+  chargeVPerCell: number;
+  usableJ: number;
+  idealJ: number;
+  writeBack: boolean;
+}
+
+export interface PackBestFixed {
+  packC: number;
+  guard: number;
+  chargeVPerCell: number;
+  years: number;
+}
+
+export interface PackGuardRow {
+  guard: number;
+  leastChargeNewV: number;
+  yearsOfWriteBack: number;
+  beatsBestFixed: boolean;
+}
+
+export interface PackTwinCheck {
+  traceNewJ: number;
+  modelNewJ: number;
+  traceAgedFraction: number;
+  modelEolFraction: number;
+  traceAgedJ: number;
+  packC: number;
+  yearsToTraceAged: number;
+}
+
+export interface PackForecast {
+  id: string;
+  label: string;
+  packC: number;
+  measuredYears: number;
+  nameplateYears: number;
+  fittedYears: number;
+  actualYears: number;
+}
+
+export interface PackCalibration {
+  cell: PackCell;
+  rows: PackLifeRow[];
+  note: string;
+}
+
+export interface PackLifeResponse {
+  title: string;
+  intro: string;
+  basis: string;
+  armJ: number;
+  guard: number;
+  learnDays: number;
+  horizonYears: number;
+  // Where learnDays, guard and horizonYears come from.
+  policyBasis: Record<string, string>;
+  cell: PackCell;
+  usableNew: PackUsableRow[];
+  leastChargeNewV: number;
+  rows: PackLifeRow[];
+  bestFixed: PackBestFixed;
+  bestFixedSameGuard: PackBestFixed;
+  guardRows: PackGuardRow[];
+  breakEvenGuard: number;
+  trajectory: PackAge[];
+  twinCheck: PackTwinCheck;
+  forecasts: PackForecast[];
+  alternative: PackCalibration;
+  notes: string[];
+}

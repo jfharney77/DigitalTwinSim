@@ -35,7 +35,7 @@ a second T160 standing by), on both supplies, and on all three ambient
 classes at the same closet temperature.
 
 ```
-backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,viz,main}.py + tests/
+backend/   app/{models,anatomy,engine,powercut,losscurve,odds,catalog,usecases,leveling,tour,viz,main}.py + tests/
 frontend/  src/{api,types,level}.ts, App.tsx, components/{TowerView,AnatomyPage,
            CatalogPage,UseCasePage,DayControls,YearCounters,LevelControl}.tsx
 scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
@@ -144,6 +144,57 @@ and the page says the socket is outside the chassis.
 - **Unknown:** what S160 does to the mirror after a hard stop. No Dell
   document read describes it (the S160 guide PDF returned 403), so the array
   reads "mirror state unknown".
+
+## Below 20% load: the fitted loss curve (DCI-369)
+
+`GET /api/losscurve` puts a second answer beside the held 20% figure.
+`twinkit/psuloss.py` fits L(P) = a + bP + cP² (fixed, proportional, I²R; no
+coefficient negative) to Dell's three targets, and
+`engine.efficiency(psu, watts, loss_model="fitted")` uses it below 20% load
+only. `loss_model="hold"` is the default and is what the trace and every table
+of `/api/office` use, so nothing there moved.
+
+- 300 W Bronze: a = 8.61 W, b = 4.73%, c = 0.000478 /W, through all three
+  targets. 500 W Platinum: the curve through all three has b = −0.0074, so b
+  is held at zero and a = 8.78 W, c = 0.000212 /W by least squares; the gaps
+  at 20 / 50 / 100% are +0.18, −0.09 and +0.01 point.
+- 500 W at the 60 W idle: 86.3% and 69.5 W at the wall (held: 90%, 66.7 W).
+  Standby, 6 W: about 15 W at the wall on either supply (held: about 7 W),
+  likely too high because the curve has no burst mode.
+- The year on whole watts: 737 and 698 kWh, so the larger supply saves 39 kWh
+  (held: 737 and 678, 59 kWh). From unrounded watts: 738.4 and 695.6, 42.8 kWh
+  (held: 61.9).
+- The 300 W figures do not move: its idle is exactly 20% of its rating.
+- Dell's targets are the 80 PLUS Bronze and Platinum minimums at 115 V
+  (<https://www.clearesult.com/80plus/80plus-psu-ratings-explained>, read
+  2026-12-18), so the curve is a fit to minimums. It is the twin's estimate
+  and the page says so.
+
+## The odds behind the scripted year (DCI-368)
+
+`GET /api/odds` (`backend/app/odds.py`, pure) keeps the scripted year as the
+story and puts the distribution beside it: a fault at any moment of the week,
+estimated failure rates, expected hours, the chance of an outage over 24 hours
+in one and five years for seven builds, and what the mirror is exposed to.
+[`spec_odds.md`](spec_odds.md) has the derivation, the results and the
+differences from the catalog spec; `tools/t160_odds_tables.py` recomputes
+every figure without the backend.
+
+- The wait is integrated over the week exactly, in fractions: a
+  next-business-day part takes 344/7 = 49.14 h on average, 13 faults in 14
+  wait longer than the trace's 23 h, and the longest wait is 92 h.
+- Expected outage is under two hours a year for every build. The builds are
+  ranked by the five-year chance of an outage over 24 h: none on four-hour
+  service, 2.0% with a second server, 4.0% with a spare supply, 7.5% as
+  traced, 14.2% with one drive.
+- The system board is a single point in the odds. The trace's counter and the
+  map still leave it out.
+- Every rate, repair time and calendar rule is an estimate. The one figure
+  read from a source, Backblaze's 1.41% drive failure rate
+  (<https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data>,
+  read 2026-12-18), is shown beside the 1.5% estimate and not used.
+- Left out: public holidays, wear-out, overlapping faults (bounded on the
+  page) and a standby server that is itself broken.
 
 ## What is sourced, what is illustrative, what is unpublished
 

@@ -9,7 +9,8 @@ default to "nothing is wrong") and the same arithmetic functions.
 ``tests/test_scenarios.py`` runs the engine's purity check against this
 module too. Scenario resolution lives in ``main.py``.
 
-There are two. ``one-port-dark`` (TI-067) starts from a single dark port and
+There are three. ``thermal`` (DCI-238, ``thermal.py``) fails nothing: it
+moves the package's temperature and follows the micro-rings. ``one-port-dark`` (TI-067) starts from a single dark port and
 finds the part: one procedure, five possible causes (``diagnosis.py``), and a
 step's text depends on what has been observed by then, not on the cause.
 ``laser-source-fails``: one of the eighteen external laser source (ELS)
@@ -76,6 +77,8 @@ from .engine import (
 )
 from .leveling import L
 from .models import LightState, Scenario, SourceLink
+from .ring_constants import SOURCES as RING_SOURCES
+from .thermal import THERMAL, THERMAL_PHASES, simulate_thermal
 
 HEALTHY = "healthy"
 LASER_SOURCE_FAILS = "laser-source-fails"
@@ -1191,6 +1194,73 @@ SCENARIOS: list[Scenario] = [
         phases=ONE_PORT_DARK_PHASES,
         sources=DIAGNOSIS_SOURCES,
     ),
+    Scenario(
+        id=THERMAL,
+        name="Why liquid: holding the rings",
+        summary=L(
+            novice=(
+                "The tiny rings that write data onto the light drift as "
+                "they warm and cool. Watch their heaters keep up, here and "
+                "in an air-cooled version."
+            ),
+            standard=(
+                "The micro-rings through the widest temperature swing they "
+                "see, cooled by liquid and by air. Nothing fails."
+            ),
+            expert="Ring lock through a full traffic step, liquid against air.",
+        ),
+        intro=L(
+            novice=(
+                "NVIDIA says it cools this switch with liquid because its "
+                "modulators, tiny silicon rings, drift with temperature. "
+                "This trace shows what that means. All the data stops, the "
+                "chips cool, the data comes back, and the chips warm. Each "
+                "ring has a heater that tries to hold it still. The same "
+                "numbers are worked out for a version cooled by air, which "
+                "NVIDIA does not sell. Nothing breaks. Every ring and heat "
+                "figure is this twin's model, not NVIDIA's."
+            ),
+            standard=(
+                "NVIDIA's stated reason for liquid is that the micro-ring "
+                "modulators shift with temperature. This trace puts a model "
+                "behind the words: traffic stops and returns, the package "
+                "cools and warms, and 576 heaters try to hold 576 rings "
+                "still, in this switch and in an air-cooled one that does "
+                "not exist. The ring is from a published review and the "
+                "package figures are estimates. None is NVIDIA's."
+            ),
+            expert=(
+                "Ring lock through a traffic step, liquid against a "
+                "hypothetical air build. Literature ring, estimated package."
+            ),
+        ),
+        telemetry_note=L(
+            novice=(
+                "The two columns are this switch and the same switch cooled "
+                "by air. Kelvins are the same size as degrees Celsius. All "
+                "of it is the model's, with its guesses listed below the map."
+            ),
+            standard=(
+                "Liquid against air, from the same functions. The lock "
+                "margin is how much further the worst ring could cool, with "
+                "its lock lost, before its bits invert."
+            ),
+            expert="Margin = unlocked cooling to slope reversal.",
+        ),
+        playback_hint=L(
+            novice=(
+                "Press Step and watch the heater row and the rows under it. "
+                "The panel under the map shows which limit is reached first."
+            ),
+            standard=(
+                "Step through the swing; the panel under the map holds each "
+                "mechanism against its limit."
+            ),
+            expert="Fixed trace.",
+        ),
+        phases=THERMAL_PHASES,
+        sources=[SourceLink(label=a, url=b) for a, b, _ in RING_SOURCES],
+    ),
 ]
 
 SCENARIO_TITLES = {
@@ -1204,10 +1274,16 @@ SCENARIO_TITLES = {
         standard="One port is dark, and there is no module to swap",
         expert="One port down: isolation without a pluggable",
     ),
+    THERMAL: L(
+        novice="Can the tiny rings keep up when the switch warms and cools?",
+        standard="Traffic stops, the package cools, and 576 rings must not move",
+        expert="Ring lock through a full traffic step",
+    ),
 }
 
 TRACES = {
     HEALTHY: simulate,
     LASER_SOURCE_FAILS: simulate_laser_source_fails,
     ONE_PORT_DARK: simulate_one_port_dark,
+    THERMAL: simulate_thermal,
 }

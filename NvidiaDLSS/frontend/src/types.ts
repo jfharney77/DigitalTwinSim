@@ -267,3 +267,95 @@ export interface ScenarioInfo {
   basis: string;
   sources: SourceLink[];
 }
+
+// GET /api/pacing (DCI-353): the pace step with a render-time wobble.
+// Every figure is an estimate from the twin's own model.
+export interface PacingMetrics {
+  latencyMs: number;
+  judderMs: number;
+  p99Ms: number;
+  judderPx: number;
+  droppedShare: number;
+  shownPerS: number;
+}
+
+export interface PacingRow {
+  id: string;
+  label: string;
+  pacer: string;
+  multiplier: number;
+  meanMs: number;
+  cv: number;
+  utilisation: number;
+  vrr: PacingMetrics;
+  fixed: PacingMetrics;
+  basis: string;
+}
+
+export interface PacingPoint {
+  cv: number;
+  latencyMs: number;
+  judderMs: number;
+  droppedShare: number;
+}
+
+export interface PacingCurve {
+  id: string;
+  label: string;
+  points: PacingPoint[];
+}
+
+export interface PacingCheck {
+  id: string;
+  label: string;
+  formula: string;
+  closed: number;
+  simulated: number;
+  unit: string;
+  difference: number;
+  note: string;
+}
+
+export interface PacingRunLength {
+  frames: number;
+  everyMs: number;
+  shortMs: number;
+}
+
+export interface PacingInputs {
+  multiplier: number;
+  renderMs: number;
+  upscaleMs: number;
+  generateMs: number;
+  meanMs: number;
+  renderedPerS: number;
+  shownPerS: number;
+  panelHz: number;
+  slotMs: number;
+  utilisation: number;
+  holdBackIntervals: number;
+  holdBackMs: number;
+  cv: number;
+  alpha: number;
+  planShort: number;
+  capFps: number;
+  seed: number;
+  frames: number;
+  warmup: number;
+  panPxPerS: number;
+}
+
+export interface PacingResponse {
+  title: string;
+  intro: string;
+  lessons: string[];
+  runLengthNote: string;
+  assumptions: string;
+  inputs: PacingInputs;
+  rows: PacingRow[];
+  curves: PacingCurve[];
+  checks: PacingCheck[];
+  runLengths: PacingRunLength[];
+  correlated: PacingPoint[];
+  sources: { label: string; url: string }[];
+}

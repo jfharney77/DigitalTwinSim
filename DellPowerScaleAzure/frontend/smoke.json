@@ -31,13 +31,20 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        "[data-glyph='pipe'][data-used='0.8']",
+        "[data-glyph='gauge'][data-frac='0.5']",
+        "[data-glyph='lock']"
       ],
       "text": [
         "6 / 10",
         "The first sync: every file crosses the link",
         "8 Gb/s for 900 min",
-        "54.00 TB"
+        "54.00 TB",
+        "8 of 10 Gb/s",
+        "2 Gb/s left for",
+        "54 of 108 TB, 15 h",
+        "read-only copy"
       ],
       "play": {
         "click": "button:text-is('Step')",
@@ -70,10 +77,17 @@
       "svg": true,
       "visible": [
         ".phase",
-        ".poweron-desc"
+        ".poweron-desc",
+        "[data-glyph='pipe'][data-used='0']",
+        "[data-glyph='ring'][data-slug='0.025'][data-seed-turns='1.25']",
+        "[data-glyph='gauge'][data-frac='1']"
       ],
       "text": [
         "9 / 10",
+        "idle, 10 Gb/s",
+        "night 36 min, 2.16 TB",
+        "first copy 30 h, 1.25 days",
+        "+2.16 TB a night",
         "Cloud GPUs mount the same path",
         "read-only",
         "idle"

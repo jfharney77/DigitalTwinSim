@@ -2,6 +2,23 @@
  "_comment": "Shelf, list, launch and subscription prices stated in twin copy (DCI-315). `stated` is the amount exactly as the files in `statedIn` (relative to the twin) print it. `checked` is when the price or its source was last read, taken from the twin's sources.json or README or from the spec; the seed entries were not re-read for this file. `recheckBy` is 90 days later for retail and subscription prices, 180 for list and launch prices. `drift` records a different price seen since, while the copy is uncorrected. When a price moves, correct the copy, set `stated` and `checked`, move `recheckBy`, remove `drift` and append the old price to `history`. A twin that states a price registers it here. scenarios/prices.json is illustrative and out of scope. See what is due: python3 scripts/price_watch.py.",
  "entries": [
   {
+   "twin": "DellUltraSharp49",
+   "product": "Dell UltraSharp 49 Curved USB-C Hub Monitor (U4924DW)",
+   "kind": "retail",
+   "stated": "$1,499.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price beside Add to Cart",
+   "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-49-curved-usbc-monitor-u4924dw-1245cm49-black-/u4924dw_monitor/-",
+   "checked": "2026-12-18",
+   "recheckBy": "2027-03-18",
+   "history": []
+  },
+  {
    "twin": "DellAlienwareOLED39",
    "product": "Alienware 39 5K OLED Gaming Monitor (AW3926QW)",
    "kind": "retail",
@@ -238,6 +255,440 @@
    "seenAt": "Gamers Nexus review, as cited in the README",
    "checked": "2026-11-25",
    "recheckBy": "2027-05-24",
+   "history": []
+  },
+  {
+   "twin": "DellProMonitorArmMDA20",
+   "product": "Dell Pro Dual Monitor Arm (MDA20)",
+   "kind": "retail",
+   "stated": "$369.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/arm.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Add to Cart price",
+   "url": "https://www.dell.com/en-us/shop/armsstandsmounts/apd/dell-pro-dual-monitor-arm-mda20/gp1mk/-",
+   "checked": "2026-12-17",
+   "recheckBy": "2027-03-17",
+   "history": []
+  },
+  {
+   "twin": "DellPro5WirelessHeadset",
+   "product": "Dell Pro 5 Wireless ANC Headset (WL527); Dell's page also prints an estimated value of $229.99",
+   "kind": "retail",
+   "stated": "$209.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py",
+    "backend/app/pack.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell price",
+   "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-5-wireless-anc-headset-wl527/5dkng/-",
+   "checked": "2026-12-18",
+   "recheckBy": "2027-03-18",
+   "history": []
+  },
+  {
+   "twin": "DellPro5WirelessHeadset",
+   "product": "Dell Pro 3 Wireless ANC Headset (WL327)",
+   "kind": "retail",
+   "stated": "$139.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/catalog.py",
+    "backend/app/pack.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell price",
+   "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-3-wireless-anc-headset-wl327/jgvr2/-",
+   "checked": "2026-12-18",
+   "recheckBy": "2027-03-18",
+   "history": []
+  },
+  {
+   "twin": "DellPro5WirelessHeadset",
+   "product": "Dell Pro 5 Wireless Headset Charging Stand (HC527)",
+   "kind": "retail",
+   "stated": "$39.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US shop search results for HC527",
+   "url": "https://www.dell.com/en-us/shop/search/hc527",
+   "checked": "2026-12-18",
+   "recheckBy": "2027-03-18",
+   "history": []
+  },
+  {
+   "twin": "DellPro5WirelessSpeakerphone",
+   "product": "Dell Pro 5 Wireless Speakerphone (SL525)",
+   "kind": "retail",
+   "stated": "$189.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/engine.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell price",
+   "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-5-wireless-speakerphone-sl525/mt5d2/-",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-03-19",
+   "history": []
+  },
+  {
+   "twin": "DellProPremiumHeadset",
+   "product": "Dell Pro Premium Wireless ANC Headset (WL7024)",
+   "kind": "retail",
+   "stated": "$359.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/battery.py",
+    "backend/app/catalog.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell price",
+   "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-premium-wireless-anc-headset-wl7024/d9f09/-",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-03-19",
+   "history": []
+  },
+  {
+   "twin": "DellProPremiumHeadset",
+   "product": "Dell Pro 5 Wireless ANC Headset (WL527), in the comparison table",
+   "kind": "retail",
+   "stated": "$209.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/battery.py",
+    "backend/app/catalog.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell price",
+   "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-5-wireless-anc-headset-wl527/5dkng/-",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-03-19",
+   "history": []
+  },
+  {
+   "twin": "DellPowerSwitchN2248PX",
+   "product": "Dell PowerSwitch N2248PX-ON",
+   "kind": "retail",
+   "stated": "$7,959.00",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/engine.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com Canada (CAD), as recorded in spec DCI-382 on 2026-12-17; not re-read on 2026-12-18, when the store pages tried redirected to the store home page",
+   "checked": "2026-12-17",
+   "recheckBy": "2027-03-17",
+   "history": []
+  },
+  {
+   "twin": "DellProPrecision9T2",
+   "product": "Dell Pro Precision 9 T2 (PW9T2260), starting configuration",
+   "kind": "retail",
+   "stated": "$4,124.00",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price beside Add to Cart (Xeon 634, RTX A400, 16 GB, 750 W supply)",
+   "url": "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-precision-9-t2-desktop/spd/dell-pro-precision-pw9t2260-desktop",
+   "checked": "2026-12-18",
+   "recheckBy": "2027-03-18",
+   "history": []
+  },
+  {
+   "twin": "DellProPrecision9T2",
+   "product": "Dell Pro Precision 9 T2, 1,500 W supply option, step up from the 750 W default",
+   "kind": "retail",
+   "stated": "$40.00",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py",
+    "backend/app/tour.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Base Options: \"Dell Pro Precision 9 T2, 1500W PSU + $40.00\"",
+   "url": "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-precision-9-t2-desktop/spd/dell-pro-precision-pw9t2260-desktop",
+   "checked": "2026-12-18",
+   "recheckBy": "2027-03-18",
+   "history": []
+  },
+  {
+   "twin": "DellProPrecision9T2",
+   "product": "Dell Pro Precision 9 T2, 500 W supply option, step down from the 750 W default",
+   "kind": "retail",
+   "stated": "$400.00",
+   "statedIn": [
+    "README.md",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Base Options: \"Dell Pro Precision 9 T2, 500W PSU – $400.00\"",
+   "url": "https://www.dell.com/en-us/shop/desktop-computers/dell-pro-precision-9-t2-desktop/spd/dell-pro-precision-pw9t2260-desktop",
+   "checked": "2026-12-18",
+   "recheckBy": "2027-03-18",
+   "history": []
+  },
+  {
+   "twin": "DellAlienwareProMouse",
+   "product": "Alienware Pro Wireless Gaming Mouse",
+   "kind": "retail",
+   "stated": "$109.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/mouse.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price with Add to Cart",
+   "url": "https://www.dell.com/en-us/shop/mice/apd/alienware-pro-wireless-gaming-mouse/584rn/-",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-03-19",
+   "history": [
+    {
+     "date": "2026-11-27",
+     "note": "Spec DCI-347 recorded $129.99 (estimated value $149.99) from a copy of the page stored on this date. The twin was built on the $109.99 read on 2026-12-19 and never stated the older price."
+    }
+   ]
+  },
+  {
+   "twin": "DellProKM555",
+   "product": "Dell Pro 5 Silent Compact Keyboard and Mouse (KM555), English US",
+   "kind": "retail",
+   "stated": "$49.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price with Add to Cart",
+   "url": "https://www.dell.com/en-us/shop/keyboardsmice/apd/dell-pro-5-silent-compact-keyboard-and-mouse-km555-english-us/05v5m/-",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-03-19",
+   "history": [
+    {
+     "date": "2026-10-05",
+     "note": "Spec DCI-307 recorded $34.99 (estimated value $49.99) from a copy of the page stored on this date. The twin was built on the $49.99 read on 2026-12-19 and never stated the older price."
+    }
+   ]
+  },
+  {
+   "twin": "DellProKM746",
+   "product": "Dell Pro 7 Rechargeable Compact Keyboard and Mouse (KM746), US English",
+   "kind": "retail",
+   "stated": "$94.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price with Add to Cart",
+   "url": "https://www.dell.com/en-us/shop/keyboardsmice/apd/dell-pro-7-rechargeable-compact-keyboard-and-mouse-km746-us-english/f05j2/-",
+   "checked": "2026-12-18",
+   "recheckBy": "2027-03-18",
+   "history": [
+    {
+     "date": "2026-11-07",
+     "note": "Spec DCI-367 recorded $89.99 from a copy of the page stored on this date. The twin was built on the $94.99 read on 2026-12-18 and never stated the older price."
+    }
+   ]
+  },
+  {
+   "twin": "Dell15Laptop",
+   "product": "Dell 15 Laptop (DC15250), Core i7-1355U, 1 x 16 GB DDR5, 512 GB, FHD 120 Hz",
+   "kind": "retail",
+   "stated": "$1,099.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/profiles.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price with Add to Cart (offer id dc15250_fixed_39); the page also showed a technical-issue message beside the button",
+   "url": "https://www.dell.com/en-us/shop/laptop-computers/spd/dell15laptopdc15250",
+   "checked": "2026-12-18",
+   "recheckBy": "2027-03-18",
+   "history": [
+    {
+     "date": "2026-12-16",
+     "note": "Spec DCI-357 recorded the same $1,099.99 on this date."
+    }
+   ]
+  },
+  {
+   "twin": "DellUltraSharp34",
+   "product": "Dell UltraSharp 34 Curved Thunderbolt Hub Monitor (U3425WE)",
+   "kind": "retail",
+   "stated": "$984.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price beside Add to Cart (Estimated Value $1,049.99)",
+   "url": "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-34-curved-thunderbolt-hub-monitor-u3425we/u3425we_monitor/-",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-03-19",
+   "history": []
+  },
+  {
+   "twin": "DellUltraSharp326K",
+   "product": "Dell UltraSharp 32 6K Monitor (U3224KB)",
+   "kind": "retail",
+   "stated": "$2,499.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price; the page showed Temporarily Out of Stock",
+   "url": "https://www.dell.com/en-us/shop/dell-ultrasharp-32-6k-monitor-u3224kb/apd/210-bhbz/monitors-monitor-accessories",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-03-19",
+   "history": []
+  },
+  {
+   "twin": "DellAlienware25",
+   "product": "Alienware 25 320Hz Gaming Monitor (AW2525HM)",
+   "kind": "retail",
+   "stated": "$249.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/catalog.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price beside Add to Cart",
+   "url": "https://www.dell.com/en-us/shop/monitors/apd/alienware-25-320hz-gaming-monitor-aw2525hm/aw2525hm_monitor/-",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-03-19",
+   "history": []
+  },
+  {
+   "twin": "DellAlienware27QDOLED",
+   "product": "Alienware 27 4K QD-OLED Gaming Monitor (AW2725Q)",
+   "kind": "retail",
+   "stated": "$799.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/profiles.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price beside Add to Cart (Estimated Value $899.99, Save $100.00)",
+   "url": "https://www.dell.com/en-us/shop/monitors/apd/alienware-27-4k-qdoled-gaming-monitor-aw2725q/aw2725q_monitor/-",
+   "checked": "2026-12-18",
+   "recheckBy": "2027-03-18",
+   "history": []
+  },
+  {
+   "twin": "DellAlienware27QDOLED",
+   "product": "Alienware 27 280Hz QD-OLED Gaming Monitor (AW2725D)",
+   "kind": "retail",
+   "stated": "$549.99",
+   "statedIn": [
+    "README.md",
+    "backend/app/anatomy.py",
+    "backend/app/profiles.py",
+    "backend/app/usecases.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price beside Add to Cart",
+   "url": "https://www.dell.com/en-us/shop/monitors/apd/alienware-27-280hz-qdoled-gaming-monitor-aw2725d/aw2725d_monitor/-",
+   "checked": "2026-12-18",
+   "recheckBy": "2027-03-18",
+   "history": []
+  },
+  {
+   "twin": "DellPowerEdgeR7715",
+   "product": "PowerEdge R7715 Rack Server (default build, EPYC 9015)",
+   "kind": "list",
+   "stated": "$11,899.01",
+   "statedIn": [
+    "README.md",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Starting at, beside Add to Cart; the per-processor price differences in backend/app/menu.py were read from the same page",
+   "url": "https://www.dell.com/en-us/shop/dell-poweredge-servers/poweredge-r7715-rack-server/spd/poweredge-r7715/pe_r7715_tm_vi_vp_sb",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-06-17",
+   "history": []
+  },
+  {
+   "twin": "DellPowerEdgeR7715",
+   "product": "PowerEdge R7715 liquid cooling option",
+   "kind": "list",
+   "stated": "$851.96",
+   "statedIn": [
+    "README.md",
+    "frontend/src/components/LicenceControls.tsx",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Processor Thermal Configuration, Liquid Cooling, Dell Price +$851.96",
+   "url": "https://www.dell.com/en-us/shop/dell-poweredge-servers/poweredge-r7715-rack-server/spd/poweredge-r7715/pe_r7715_tm_vi_vp_sb",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-06-17",
+   "history": []
+  },
+  {
+   "twin": "DellPowerEdgeR5715",
+   "product": "PowerEdge R5715 Rack Server (default build, EPYC 9015)",
+   "kind": "list",
+   "stated": "$8,298.99",
+   "statedIn": [
+    "README.md",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Starting at",
+   "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r5715",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-06-17",
+   "history": []
+  },
+  {
+   "twin": "DellPowerEdgeR5715",
+   "product": "PowerEdge R5715: EPYC 9335 over the selected EPYC 9015",
+   "kind": "list",
+   "stated": "$3,393.59",
+   "statedIn": [
+    "README.md",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Processor, AMD EPYC 9335, Dell Price + $3,393.59; the other processors' differences in backend/app/product.py were read from the same page",
+   "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-r5715",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-06-17",
+   "history": []
+  },
+  {
+   "twin": "DellChromebook14",
+   "product": "Dell Chromebook 14 (CC14260), base build: N150, 4 GB, 64 GB eMMC",
+   "kind": "retail",
+   "stated": "$570.00",
+   "statedIn": [
+    "README.md",
+    "backend/app/catalog.py",
+    "backend/app/profiles.py",
+    "backend/app/usecases.py",
+    "sources.json"
+   ],
+   "seenAt": "dell.com US product page, Dell Price beside Add to Cart; the +$100.00, +$190.00 and +$20.00 option prices in backend/app/catalog.py and profiles.py were read from the same page",
+   "url": "https://www.dell.com/en-us/shop/dell-laptops/dell-chromebook-14-laptop/spd/chromebook-cc14260-laptop",
+   "checked": "2026-12-19",
+   "recheckBy": "2027-03-19",
    "history": []
   }
  ]

@@ -344,6 +344,45 @@ class Outcome(CamelModel):
     homeless_on_worst_loss: int = Field(ge=0)
     #: Fewest servers at which every single loss re-places, by this method.
     servers_for_n_plus_one: int = Field(ge=0)
+    #: The fewest servers the fleet's totals alone would need: the largest,
+    #: over the four resources, of the placeable fleet's total divided by one
+    #: server's limit, rounded up. A lower bound on any packing, not a count
+    #: first fit reaches; it ignores that a workload cannot be split.
+    volume_bound: int = Field(default=0, ge=0)
+    #: The resource whose total sets that bound (ties in the engine's
+    #: RESOURCES order), or None for an empty fleet.
+    volume_bound_by: OpenedBy | None = None
+
+
+class BoundRow(CamelModel):
+    """Whether one scenario's server count is proved the fewest (DCI-274).
+
+    ``bound_servers`` is a number no packing by any method can go below: the
+    larger of the volume bound (totals over one server's limits) and the
+    big-item bound (workloads over half a server in some resource cannot
+    share one). The spare a scenario may keep is not part of either count."""
+
+    scenario_id: str
+    #: Servers first-fit decreasing opened, without any spare.
+    packed_servers: int = Field(ge=0)
+    bound_servers: int = Field(ge=0)
+    bound_kind: Literal["volume", "big-item", "none"]
+    bound_resource: OpenedBy | None = None
+    volume_servers: int = Field(ge=0)
+    volume_resource: OpenedBy | None = None
+    big_item_servers: int = Field(ge=0)
+    big_item_resource: OpenedBy | None = None
+    #: packed_servers minus bound_servers. Zero proves the count.
+    servers_above_bound: int = Field(ge=0)
+    proved_fewest: bool
+    #: The reason in one sentence, leveled like the trace prose.
+    sentence: str
+
+
+class BoundsResponse(CamelModel):
+    rows: list[BoundRow]
+    #: What the two bounds are and what a zero does and does not prove.
+    note: str
 
 
 class PackResponse(CamelModel):

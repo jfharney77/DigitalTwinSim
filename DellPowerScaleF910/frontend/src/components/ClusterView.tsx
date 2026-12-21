@@ -1,4 +1,5 @@
-import type { ClusterAnatomy, ClusterRegion, PoolState, RegionKind } from "../types";
+import type { ClusterAnatomy, ClusterRegion, PoolHeal, PoolState, RegionKind } from "../types";
+import { healGauge } from "../healGauge";
 import {
   GHOST_ROOM,
   ghostFor,
@@ -41,6 +42,7 @@ export function ClusterView({
   onHover,
   pools,
   phase,
+  heal,
   camera: tourCamera,
   regionLook,
 }: {
@@ -62,6 +64,9 @@ export function ClusterView({
   // anatomy, use cases) it draws as before.
   pools?: readonly PoolState[];
   phase?: string;
+  // The step's heal figures (/api/heal). With them the map draws a fill
+  // gauge under each pool bar and a tick at the pool's heal line.
+  heal?: readonly PoolHeal[];
   // Tour mode: a camera box in the anatomy's own coordinates, and a per-region
   // look (ghosting + peel offset). Without them the map draws as before.
   camera?: { x: number; y: number; w: number; h: number };
@@ -293,6 +298,50 @@ export function ClusterView({
                 strokeWidth={0.18}
               />
             ))}
+          </g>
+        );
+      })}
+      {/* How full each pool is, and the heal line: the most it can hold and
+          still re-protect after losing a node (the twin's estimate). */}
+      {heal?.map((h) => {
+        const bar = byId.get(h.poolId);
+        const g = bar ? healGauge(bar, h) : null;
+        if (!g) return null;
+        return (
+          <g
+            key={`heal-${h.poolId}`}
+            className={g.over ? "heal-gauge over" : "heal-gauge"}
+            role="img"
+            aria-label={g.name}
+          >
+            <title>{g.name}</title>
+            <rect
+              x={g.track.x + MARGIN}
+              y={g.track.y + MARGIN}
+              width={g.track.w}
+              height={g.track.h}
+              rx={0.2}
+              fill="#16202e"
+              stroke="#8496ad"
+              strokeWidth={0.12}
+            />
+            <rect
+              className="heal-fill"
+              x={g.fill.x + MARGIN}
+              y={g.fill.y + MARGIN}
+              width={g.fill.w}
+              height={g.fill.h}
+              rx={0.2}
+              fill={g.over ? "#f2c063" : "#5fc4d4"}
+            />
+            <rect
+              className="heal-tick"
+              x={g.tickX + MARGIN - 0.15}
+              y={g.tickY1 + MARGIN}
+              width={0.3}
+              height={g.tickY2 - g.tickY1}
+              fill="#e8eef7"
+            />
           </g>
         );
       })}

@@ -52,6 +52,46 @@ via CXL; this twin removes one).
   256 for the family. The twin uses Dell's 192 for Dell's server and states
   both.
 
+## Bandwidth per core and loaded latency (DCI-385)
+
+`GET /api/bandwidth` (`backend/app/bandwidth.py`, pure) multiplies out what the
+engine already carried: 16 channels at 12,800 MT/s against the trace's 160
+threads. The trace page shows it as a panel under the yardstick. `/api/placement`
+is unchanged; the per-step demand and load are served in this answer's `steps`,
+not as new trace fields.
+
+| | Peak | Per core | Trace workload, load | Loaded latency | Every core busy |
+|---|---|---|---|---|---|
+| R9810, 1 x 16 channels, 12,800 MT/s, 192 cores | 1,638.4 GB/s | 8.53 GB/s | 31.25% | 121.4 ns | 37.5%, 125.0 ns |
+| R770, 2 x 8 channels, 6,400 MT/s, 172 P-cores | 819.2 GB/s | 4.76 GB/s | 62.5% | 151.7 ns | 67.2%, 161.2 ns |
+
+- Peak is `channels x 8 bytes x MT/s`. Demand is `threads x accesses/s x 64
+  bytes`: 160 x 40 M x 64 = 409.6 GB/s. Load is `demand / (0.80 x peak)`.
+  Latency is `110 + 50 x load / (2 x (1 - load))` ns, the M/D/1 waiting term.
+- Loading the R9810 to 90% takes 1,179.6 GB/s: 461 threads at the trace's
+  rate, on 192 cores with one thread each. On all 192 cores it takes 96 M
+  accesses a second per core (106.7 M to reach the ceiling), 2.4 times the
+  trace's rate. The workload is latency-bound on this machine.
+- **Sourced (read 2026-12-18):** The Register
+  (https://www.theregister.com/hpc/2026/08/25/intel-diamond-rapids-xeon-7-cpu-deep-dive/5292427):
+  16 channels of DDR5 at 8,000 MT/s, or 12,800 MT/s with MRDIMMs, and no
+  simultaneous multithreading. Chips and Cheese
+  (https://chipsandcheese.com/p/hot-chips-2026-intels-diamond-rapids): 1.6 TB/s
+  of memory bandwidth, and the family's top part at 256 cores (6.40 GB/s a core
+  on the same bus; Dell states up to 192 for the R9810). StorageReview
+  (https://www.storagereview.com/review/dell-poweredge-r770-review-modular-powerful-and-ai-ready):
+  the R770's 86 P-cores a processor, eight channels and 6,400 MT/s.
+- **Quoted, not re-read:** Dell's press release (12,800 MT/s, 192 cores, 2027)
+  and Techzine (16 channels) both returned 403 on 2026-12-18. The figures are
+  the ones the engine already carried from them.
+- **Estimates, labelled on the page:** the sustained share of peak (80%), the
+  idle latency (110 ns), the service scale (50 ns), one 64-byte line per access
+  (a floor: prefetch and write-backs can double it), and the workload. No
+  measured idle or loaded latency for Diamond Rapids has been published.
+- **Unpublished:** the R9810's module type, slot count and whether 12,800 MT/s
+  holds with two modules a channel. With ordinary DDR5 at 8,000 MT/s the peak
+  would be 1,024 GB/s.
+
 ## Sub-NUMA clustering, as a what-if (DCI-219)
 
 `GET /api/snc` runs the same trace with the socket split into 1, 2 or 4 memory

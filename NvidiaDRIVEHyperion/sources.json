@@ -174,5 +174,35 @@
    "backend/app/anatomy.py",
    "backend/app/doublefault.py"
   ]
+ },
+ {
+  "url": "https://arxiv.org/abs/1808.00869",
+  "label": "Huang, Zhang and Peng, 'Developing Robot Driver Etiquette Based on Naturalistic Human Driving Behavior', arXiv 1808.00869, 2018 (PDF text): mean lane-change duration on a highway",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "'the mean duration of lane change in highway (4.3s) is longer than the duration of lane change in local road (2.0s)' (section III, Duration of Lane Change)",
+   "Used only to say that the hold-cost table's 4 s lane change is brisk; the 4 s itself is this twin's estimate"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/holdcost.py"
+  ]
+ },
+ {
+  "url": "https://arxiv.org/abs/2108.06640",
+  "label": "Li, Yang, Pan and Ma, 'In-depth Analysis of Durations of Discretionary Lane Changes on Freeway Under Varying Traffic Conditions', arXiv 2108.06640 v3, 2022 (PDF text): lane-change durations in the highD data from German motorways",
+  "publisher": "arxiv.org",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "Table II, passenger cars, lane changes to the left: 1,355 samples, mean 7.568 s, median 7.400 s, minimum 3.560 s; to the right: mean 7.785 s",
+   "Used only to say that the hold-cost table's 4 s lane change is brisk; the 4 s itself is this twin's estimate"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/holdcost.py"
+  ]
  }
 ]

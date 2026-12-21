@@ -266,3 +266,36 @@ and protection inside a node are not modelled.
 ## Photos
 
 None. Wikimedia Commons was searched on 2026-11-27 by product name, by product family and through its Dell hardware categories. It holds no openly licensed photograph of this product, so the tour keeps the schematic and shows no look-alike (the rule is in [`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md)).
+
+## Where a rolling upgrade's hours go (DCI-285)
+
+`/#upgrade` works out how long a rolling upgrade takes and which stage sets
+it. Each host takes a turn of five stages: evacuate by vMotion, update and
+reboot, rejoin, vSAN resync, checks.
+
+- **Model** (`app/upgrade.py`, pure): the evacuation sends `R / (1 - rho)` of
+  memory, where `R` is the memory in use and `rho` is the guests' dirty rate
+  over the link's rate; at `rho >= 1` it never converges. Resync copies what
+  was written while the host was away.
+- **Read from VMware on 2026-12-19:** how pre-copy resends dirtied pages, with
+  a worked example (a 24 GB VM sends 24, 8, 3 and 1 GB, which is the formula
+  at `rho = 1/3`); that a dirty rate above the transmit rate cannot converge
+  and vSphere slows the guest; and vSAN's default 60-minute wait before it
+  rebuilds absent components.
+- **Estimates, all listed on the page as inputs:** 70% of memory in use, 80%
+  of line rate usable, 0.5 GB/s dirtied, 15 minutes to update and reboot, 60 s
+  to rejoin, 50 MB/s of missed writes, 1 GB/s resync, 2 minutes of checks.
+- **Results with the defaults (four hosts, 512 GB, 25 GbE):** 3.0 minutes to
+  evacuate, 21.8 minutes a host, 87.1 minutes in all, the reboot 69% of it. On
+  100 GbE the window is 77.7 minutes: 9.4 minutes or 10.8% shorter.
+- **Different from the spec:** its totals (20.8 and 83.1 minutes, 72%) leave
+  out the 60 s rejoin although its resync counts it. `tests/test_upgrade.py`
+  pins both sets.
+- **A floor:** the VxRail Manager update, cluster pre-checks and firmware that
+  reboots twice are not counted, and the page says so.
+- The spec's lab is a predict-then-reveal question on the page, not a graded
+  lab: VxRail is not a scenario app and has no `/api/labs`.
+- API: `GET /api/upgrade?hosts=&ram=&link=&dirty=&reboot=&level=`. The page
+  fetches the defaults once and works the sliders with `src/upgrade.ts`, which
+  `test/upgrade.test.ts` runs against a fixture that `tests/test_upgrade.py`
+  keeps equal to the backend. The first-run trace is unchanged.

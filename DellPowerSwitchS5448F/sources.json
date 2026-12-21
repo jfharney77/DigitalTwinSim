@@ -34,13 +34,23 @@
  },
  {
   "url": "https://www.dell.com/en-us/infohub/articles/dell-emc-smartfabric-os10-virtual-link-trunking-reference-architecture-guide-1",
-  "label": "Dell InfoHub — SmartFabric OS10 VLT reference architecture article (the backup link tells a VLTi failure from a peer failure; read through a summary)",
+  "label": "Dell InfoHub — SmartFabric OS10 VLT reference architecture article (the backup link tells a VLTi failure from a peer failure; opened and read in full on 2026-12-18 for the delay-restore text)",
   "publisher": "dell.com",
-  "howRead": "summarised",
-  "dateAccessed": "2026-12-12",
-  "supports": [],
+  "howRead": "opened",
+  "dateAccessed": "2026-12-18",
+  "supports": [
+   "The delay-restore timer command has a default value of 90 seconds",
+   "After a VLTi flap or node reboot the VLT port-channel is held down in the secondary node until the timer has passed, so MAC and ARP table synchronization can complete and the control protocols converge",
+   "In a highly scaled setup Dell recommends increasing the timer; its own example sets delay-restore 150",
+   "With IGMP snooping on the peers, delay-restore should not be less than the query interval",
+   "Heartbeat interval: 1 to 30 seconds, default 30",
+   "The page gives no permitted range for delay-restore and no figure for how long synchronization takes"
+  ],
   "citedIn": [
-   "backend/app/scenarios.py"
+   "README.md",
+   "backend/app/plan.py",
+   "backend/app/scenarios.py",
+   "spec_window.md"
   ]
  },
  {

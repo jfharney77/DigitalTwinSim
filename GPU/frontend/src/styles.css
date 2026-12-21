@@ -1712,3 +1712,189 @@ label.check input {
   min-width: 0;
   width: 100%;
 }
+
+/* DCI-386: the slice one compute step consumes. The marked block's outer
+   edges carry a bracket drawn as inset shadows, so the grid stays a CSS grid;
+   the marked cells also go bold, which is what survives at the compact size. */
+.matrix-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 1.4em;
+}
+.matrix-label .slice-tag {
+  white-space: nowrap;
+}
+.app.dell .matrix-label .slice-tag {
+  color: var(--dell-text);
+}
+.cell.slice {
+  --sl-n: 0px;
+  --sl-s: 0px;
+  --sl-w: 0px;
+  --sl-e: 0px;
+  font-weight: 700;
+  border-color: var(--bg);
+  box-shadow:
+    inset 0 var(--sl-n) 0 0 var(--bg),
+    inset 0 calc(-1 * var(--sl-s)) 0 0 var(--bg),
+    inset var(--sl-w) 0 0 0 var(--bg),
+    inset calc(-1 * var(--sl-e)) 0 0 0 var(--bg);
+}
+.cell.slice-n {
+  --sl-n: 2px;
+}
+.cell.slice-s {
+  --sl-s: 2px;
+}
+.cell.slice-w {
+  --sl-w: 2px;
+}
+.cell.slice-e {
+  --sl-e: 2px;
+}
+/* At the compact size a 2px bracket eats the digits: one pixel there. */
+.matrix-grid.compact .cell.slice-n {
+  --sl-n: 1px;
+}
+.matrix-grid.compact .cell.slice-s {
+  --sl-s: 1px;
+}
+.matrix-grid.compact .cell.slice-w {
+  --sl-w: 1px;
+}
+.matrix-grid.compact .cell.slice-e {
+  --sl-e: 1px;
+}
+
+/* DCI-360: the MMA step opened into a grid of multiply-add cells (a diagram:
+   dark palette). Cells fill toward the MMA colour as they add ranks and turn
+   the result colour when their sum is complete. */
+.pe-panel {
+  margin: 16px 0 0;
+  max-width: 520px;
+}
+.pe-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.app.dell .pe-head strong {
+  font-family: Roboto, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.pe-grid {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.pe-grid .pe-bg {
+  fill: var(--die);
+  stroke: var(--line);
+}
+.pe-grid .pe-cell {
+  fill: var(--core-off);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.pe-grid .pe-cell.part {
+  fill: color-mix(in srgb, var(--core-mma) calc(20% + var(--acc, 0) * 70%), var(--core-off));
+}
+.pe-grid .pe-cell.done {
+  fill: var(--core-hot);
+}
+.pe-grid .pe-cell.busy {
+  stroke: var(--txt-bright);
+}
+.pe-grid .pe-edge,
+.pe-grid .pe-axis {
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: 9px;
+  fill: var(--txt);
+}
+.pe-grid .pe-axis {
+  font-size: 8px;
+  fill: var(--txt-dim);
+}
+.pe-scrub {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  min-height: 44px;
+}
+.pe-scrub input {
+  flex: 1;
+  max-width: 260px;
+}
+.app.dell .pe-scrub .pe-now {
+  font-family: Roboto, system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--dell-text);
+  min-width: 9em;
+}
+.app.dell .pe-caption {
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+/* DCI-388: the rounded replay. A C cell that is off the exact sum carries a
+   corner mark; the panel's chart reuses the thermal strip's diagram classes
+   (exact sum = .th-sink, accumulator = .th-die). */
+.cell.c-wrong {
+  background-image: linear-gradient(225deg, var(--alarm) 0 7px, transparent 7px);
+  font-weight: 700;
+}
+.matrix-grid.compact .cell.c-wrong {
+  background-image: linear-gradient(225deg, var(--alarm) 0 5px, transparent 5px);
+}
+.num-panel .num-strip {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 8px 0 4px;
+}
+.app.dell .num-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 6px 0;
+}
+.app.dell .num-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--dell-text);
+}
+.app.dell .num-controls select {
+  min-width: 0;
+  width: 100%;
+}
+.app.dell .num-open,
+.app.dell .num-chunk-label {
+  display: block;
+  font-size: 13px;
+  color: var(--dell-text);
+  margin: 4px 0;
+}
+.app.dell .num-panel .stat span:last-child,
+.app.dell .num-panel .num-table td {
+  white-space: nowrap;
+}
+.app.dell .num-longer {
+  margin-top: 8px;
+}
+.app.dell .num-panel .num-table {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.app.dell .num-panel .num-table th,
+.app.dell .num-panel .num-table td {
+  padding: 2px 0 2px 6px;
+}

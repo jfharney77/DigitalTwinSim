@@ -83,6 +83,10 @@ export interface BootState {
   cableTotalW?: number | null;
   bundleCoreC?: number | null;
   cableNote?: string | null;
+  // Present only in the wifi-edge scenario, on the forwarding steps.
+  apGoodputMbps?: number | null;
+  apPortGbe?: number | null;
+  wifiNote?: string | null;
   // Present only in the reload scenario.
   devicesPowered?: number | null;
   devicesUp?: number | null;
@@ -252,4 +256,89 @@ export interface LabResult {
     fraction: number;
   } | null;
   metrics: Record<string, number>;
+}
+
+// --- Wi-Fi access-point planner (DCI-338; backend/app/wifi_edge.py) ---------
+
+export interface WifiRequest {
+  radiusM: number;
+  clients: number;
+  window: 64 | 256 | 1024;
+  fairness: "frame" | "airtime";
+  portGbe: 2.5 | 5 | 10;
+  q: number;
+  rho: number;
+  rearUplinks: boolean;
+  seed: number;
+}
+
+export interface WifiRing {
+  mcs: number | null;
+  innerM: number;
+  outerM: number;
+  sharePct: number;
+  rateMbps: number;
+}
+
+export interface WifiRadio {
+  bandGhz: number;
+  widthMhz: number;
+  frameMbps: number;
+  airtimeMbps: number;
+  edgeSnrDb: number;
+  edgeMcs: number | null;
+  rings: WifiRing[];
+  clients: { xM: number; yM: number; mcs: number | null }[];
+}
+
+export interface WifiPort {
+  portGbe: number;
+  ipGoodputGbps: number;
+  fits: boolean;
+  headroomPct: number;
+  layoutsOverPct: number;
+}
+
+export interface WifiUplink {
+  capacityGbps: number;
+  ipGoodputGbps: number;
+  peakGbps: number;
+  allPeakingGbps: number;
+  kMax: number;
+  pOverflow: number;
+  pOverflowIndependent: number;
+  meanPeaking: number;
+}
+
+export interface WifiReport {
+  request: WifiRequest;
+  radios: WifiRadio[];
+  apFrameMbps: number;
+  apAirtimeMbps: number;
+  apMbps: number;
+  ports: WifiPort[];
+  smallestPortGbe: number;
+  uplink: WifiUplink;
+  overflowByQ: { q: number; pOverflow: number }[];
+  sweep: { pathExp: number; window: number; apMbps: number; smallestPortGbe: number }[];
+  preambleLowMbps: number;
+  preambleHighMbps: number;
+}
+
+export interface WifiPage {
+  report: WifiReport;
+  presets: { id: string; title: string; request: WifiRequest }[];
+  contention: { stations: number; collisionP: number; goodputMbps: number; shareOfPhy: number }[];
+  windows: { window: number; mpdus: number; efficiency: number }[];
+  slowClient: {
+    fastClients: number;
+    frameMbps: number;
+    airtimeMbps: number;
+    penaltyPct: number;
+    slowestAirSharePct: number;
+    slowestBitSharePct: number;
+  };
+  explains: Explain[];
+  notes: string[];
+  sources: { label: string; url: string }[];
 }

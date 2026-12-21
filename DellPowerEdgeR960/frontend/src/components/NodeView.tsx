@@ -2,6 +2,8 @@ import type { NodeAnatomy, NodeRegion, RegionKind } from "../types";
 import { MapFrame, kindActiveFills, kindStyles, useAccessibleMap, usePanZoom } from "@twinsim/twin-ui";
 import { onlineSockets, pairLinks, ringArcs } from "../accessGlyphs";
 import { TrafficOverlay } from "./TrafficOverlay";
+import { CapOverlay } from "./CapOverlay";
+import type { SocketBar } from "../capBars";
 
 // Data-driven map renderer: draws whatever regions the backend sends, so a
 // different server is data (anatomy.py), not code. The `active` set lights
@@ -41,6 +43,7 @@ export function NodeView({
   camera: tourCamera,
   regionLook,
   traffic,
+  cap,
 }: {
   anatomy: NodeAnatomy;
   active?: Set<string>;
@@ -56,6 +59,9 @@ export function NodeView({
   // The trace page, while queries run (DCI-216): draw where the accesses go
   // over the floorplan. All three are trace fields.
   traffic?: { localPer10k: number; linkUtilPermille: number; activeRegions: string[] } | null;
+  // The power-cap page (DCI-253): a clock bar and a watts bar on each
+  // processor, and one sentence added to the map's description. Estimates.
+  cap?: { bars: SocketBar[]; summary: string } | null;
 }) {
   // The reader's camera (pan, zoom) until a tour brings its own; then the
   // keyboard and screen-reader structure of the map (twin-ui: a11y/, panzoom/).
@@ -114,7 +120,7 @@ export function NodeView({
     <svg
       {...a11yMap.svgProps}
       viewBox={viewBox}
-      aria-label={`${anatomy.name} map`}
+      aria-label={cap ? `${anatomy.name} map. ${cap.summary}` : `${anatomy.name} map`}
       onClick={() => onSelect?.(null)}
     >
       <rect
@@ -174,7 +180,8 @@ export function NodeView({
         // to a rotated label for tall-narrow blocks, else tooltip only.
         // Under the traffic overlay the processors and the links block give
         // up their own labels: the overlay writes on those rectangles.
-        const covered = !!traffic && (r.kind === "cpu" || r.kind === "interconnect");
+        const covered =
+          (!!traffic && (r.kind === "cpu" || r.kind === "interconnect")) || (!!cap && r.kind === "cpu");
         const len = r.label.length || 1;
         const hSize = Math.min(1.9, r.h * 0.45, (r.w - 1.6) / (len * 0.62));
         const vSize = Math.min(1.9, r.w * 0.42, (r.h - 1.6) / (len * 0.62));
@@ -278,6 +285,7 @@ export function NodeView({
           links={pairLinks(onlineSockets(traffic.activeRegions), traffic.linkUtilPermille)}
         />
       )}
+      {cap && <CapOverlay regions={anatomy.regions} margin={MARGIN} bars={cap.bars} />}
       {/* Orientation. */}
       <text x={MARGIN} y={H + 2.6} fill="#8494aa" fontSize={1.7} letterSpacing={0.3}>
         FRONT · air enters here

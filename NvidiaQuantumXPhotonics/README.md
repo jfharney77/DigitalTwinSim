@@ -182,6 +182,28 @@ ports, for a total of 144 ports, which cannot both hold; the twin follows the
 lane counts. Not found: any statement that the switch reports optical power
 per port or per laser, which would shorten the sequence.
 
+## Why liquid: `thermal`
+
+`GET /api/lightpath?scenario=thermal` (`#scenario=thermal`, and the "Why
+liquid?" button) follows the 576 micro-rings while traffic stops and returns,
+in this switch and in an air-cooled one that does not exist. Nothing fails.
+`GET /api/ring-lock` serves the panel under it: heater watts, lock lag and the
+temperature band, each against its own limit, for three published or textbook
+rings. Derivation, sources and deviations:
+[`spec_ring_lock.md`](spec_ring_lock.md).
+
+**Every number is a model's and none is NVIDIA's.** On the default ring the
+limit reached first is how wide a band a heater can cancel (19.8 K, against
+7.9 K with liquid and 27.8 K with air). Heater power is under 1% of the optics
+budget and the lock lag is a hundredth of a kelvin. A ring with a 32 mW heater
+would follow the air band too, and NVIDIA does not publish its heater's range.
+
+Tested: the liquid case never flips a lane or runs a heater to its end; the
+band is the nearest limit in all nine sweep cases; the review's own worked
+figures are reproduced; `tools/qxp_ring_tables.py` agrees by a different
+method; and no other trace carries the `thermal` field, so they are byte for
+byte as before.
+
 ## Where research changed the brief
 
 - **Which product.** The directory was first named for Spectrum-X Photonics

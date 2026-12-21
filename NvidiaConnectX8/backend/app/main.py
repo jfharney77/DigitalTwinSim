@@ -122,10 +122,10 @@ def post_regcache(inputs: CacheInputs, level: int = Level) -> CachePlan:
 @app.get("/api/path", response_model=PathPlan)
 def get_path(
     level: int = Level,
-    adapter_a: str = Query("gen6", alias="adapterA", pattern="^(gen5|gen6|gen5-aux)$"),
-    gpu_a: str = Query("gen5", alias="gpuA", pattern="^(gen5|gen6)$"),
-    adapter_b: str = Query("gen6", alias="adapterB", pattern="^(gen5|gen6|gen5-aux)$"),
-    gpu_b: str = Query("gen5", alias="gpuB", pattern="^(gen5|gen6)$"),
+    adapter_a: str = Query("gen6", alias="adapterA", pattern="^(gen4|gen5|gen6|gen5-aux)$"),
+    gpu_a: str = Query("gen5", alias="gpuA", pattern="^(gen4|gen5|gen6)$"),
+    adapter_b: str = Query("gen6", alias="adapterB", pattern="^(gen4|gen5|gen6|gen5-aux)$"),
+    gpu_b: str = Query("gen5", alias="gpuB", pattern="^(gen4|gen5|gen6)$"),
     payload_bytes: int = Query(0, alias="payloadBytes"),
 ) -> PathPlan:
     """The slowest hop between the two GPUs' memories (TI-066): the port,

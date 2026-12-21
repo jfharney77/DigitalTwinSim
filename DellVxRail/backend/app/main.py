@@ -17,9 +17,12 @@ from .models import (
     ClusterAnatomy,
     FirstRunResponse,
     Scenario,
+    UpgradeRequest,
+    UpgradeResponse,
     UseCase,
 )
 from . import maintenance, twonode
+from .upgrade import upgrade
 from .nodeadd import SCENARIOS as NODE_ADD_SCENARIOS, simulate_node_add
 from .tour import TOUR_RESPONSE
 from .usecases import USE_CASES
@@ -110,6 +113,23 @@ def get_twonode(level: int = Level) -> dict:
     """The eight up/down combinations of node A, node B and the witness, before
     vSAN recounts any votes, computed by ``twonode.available``. Numbers only."""
     return {"rows": twonode.truth_table()}
+
+
+# Where a rolling upgrade's hours go (DCI-285). One GET: the page fetches the
+# defaults once and moves its sliders with the same arithmetic in the browser
+# (frontend/src/upgrade.ts, pinned to this model by a fixture), so the hosted
+# site needs nothing but the snapshot.
+@app.get("/api/upgrade", response_model=UpgradeResponse)
+def get_upgrade(
+    level: int = Level,
+    hosts: int = Query(4, ge=3, le=64),
+    ram: int = Query(512, ge=64, le=4096),
+    link: int = Query(25, ge=1, le=400),
+    dirty: float = Query(0.5, ge=0.0, le=20.0),
+    reboot: int = Query(15, ge=1, le=240),
+) -> UpgradeResponse:
+    request = UpgradeRequest(hosts=hosts, ram=ram, link=link, dirty=dirty, reboot=reboot)
+    return leveled(upgrade(request), level)
 
 
 @app.get("/api/catalog", response_model=list[CatalogCategory])

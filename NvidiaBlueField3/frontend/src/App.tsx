@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TraceViz } from "@twinsim/twin-ui";
 import type { Viz } from "@twinsim/twin-ui";
-import { fetchAnatomy, fetchScenarios, fetchSlowPath, fetchTenant, fetchTour } from "./api";
+import {
+  fetchAnatomy,
+  fetchDataPath,
+  fetchScenarios,
+  fetchSlowPath,
+  fetchTenant,
+  fetchTour,
+} from "./api";
 import { AnatomyPage, KIND_LABEL } from "./components/AnatomyPage";
 import { CatalogPage } from "./components/CatalogPage";
 import { UseCasePage } from "./components/UseCasePage";
@@ -11,11 +18,21 @@ import { TenantControls } from "./components/TenantControls";
 import { TenantCounters } from "./components/TenantCounters";
 import { LevelControl } from "./components/LevelControl";
 import { SlowPathPanel } from "./components/SlowPathPanel";
+import { DataPathPanel } from "./components/DataPathPanel";
+import { defaultChoice, hostCoresCell, pick } from "./dataPathText";
 import { ThemeToggle } from "@twinsim/twin-ui";
 import { useLevel } from "./level";
 import { TourPlayer } from "@twinsim/twin-ui";
 import type { TourResponse } from "@twinsim/twin-ui";
-import type { DpuAnatomy, ModeRow, Scenario, SlowPathData, TenantState } from "./types";
+import type {
+  DataPathChoice,
+  DataPathData,
+  DpuAnatomy,
+  ModeRow,
+  Scenario,
+  SlowPathData,
+  TenantState,
+} from "./types";
 import { FlowLayer, FlowLegend, Legend } from "@twinsim/twin-ui";
 
 const MAX_DWELL = 6; // cap how long the UI lingers on a slow stage (pacing only)
@@ -98,6 +115,10 @@ export function App() {
   const [modes, setModes] = useState<ModeRow[]>([]);
   const [armTotal, setArmTotal] = useState(16);
   const [slowPath, setSlowPath] = useState<SlowPathData | null>(null);
+  // The data-path what-if (DCI-400). The choice lives here because the mode
+  // table in the side column shows the same position as the panel.
+  const [dataPath, setDataPath] = useState<DataPathData | null>(null);
+  const [dataPathChoice, setDataPathChoice] = useState<DataPathChoice | null>(null);
   // Which trace is playing: the happy path or the failure scenario. The hash
   // is the source of truth (the picker only rewrites it), so a scenario is
   // always a link somebody can share.
@@ -169,6 +190,17 @@ export function App() {
   useEffect(() => {
     fetchSlowPath()
       .then(setSlowPath)
+      .catch((e) => setError(String(e)));
+  }, [level]);
+
+  // Nor does the data-path what-if. A level change refetches the prose and
+  // keeps the position the reader chose: the numbers are the same at every level.
+  useEffect(() => {
+    fetchDataPath()
+      .then((d) => {
+        setDataPath(d);
+        setDataPathChoice((c) => c ?? defaultChoice(d));
+      })
       .catch((e) => setError(String(e)));
   }, [level]);
 
@@ -459,6 +491,13 @@ export function App() {
                   setCursor(i);
                 }}
               />
+              {dataPath && dataPathChoice && (
+                <DataPathPanel
+                  data={dataPath}
+                  choice={dataPathChoice}
+                  onChoice={setDataPathChoice}
+                />
+              )}
               {failing && activeScenario && (
                 <div className="mini an-hint scenario-reading">
                   <p>{activeScenario.reading}</p>
@@ -521,6 +560,11 @@ export function App() {
               }
               modes={modes}
               failing={failing}
+              whatIf={
+                dataPath && dataPathChoice
+                  ? hostCoresCell(pick(dataPath, dataPathChoice).point, dataPath.hostCores)
+                  : undefined
+              }
             />
             {selectedRegion && (
               <section className="an-panel">

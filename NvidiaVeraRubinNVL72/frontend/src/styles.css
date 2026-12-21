@@ -690,3 +690,42 @@ svg.ghost-swatch {
   margin: 8px 0;
   font-weight: 600;
 }
+/* DCI-263: the spares panel reuses .fault-compare's table. Weight marks the
+   best row; no colour does. */
+.spares-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 10px 0;
+}
+.spares-picks .field {
+  min-width: 200px;
+}
+.spares-lead,
+.spares-verdict {
+  font-weight: 600;
+}
+.spares-verdict {
+  margin: 8px 0;
+}
+.spares-best th,
+.spares-best td {
+  font-weight: 700;
+}
+.spares-panel h4 {
+  margin: 14px 0 4px;
+}
+.spares-inputs td:last-child {
+  min-width: 260px;
+}
+.spares-limits {
+  margin: 0;
+  padding-left: 18px;
+}
+.spares-repair button {
+  min-height: 44px;
+  min-width: 56px;
+}
+.spares-picks select {
+  min-height: 44px;
+}

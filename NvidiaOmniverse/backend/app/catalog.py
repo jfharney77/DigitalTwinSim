@@ -311,34 +311,46 @@ CATALOG: list[CatalogCategory] = [
                 id="other-arcs",
                 name="Inherits, relocates, specializes",
                 summary=(
-                    "The rest of the ordering. Real, used, and not modelled "
-                    "by this twin."
+                    "The rest of the ordering. Inherits and specializes are "
+                    "modelled and have a scenario; relocates is not."
                 ),
                 details=L(
                     standard=(
                         "Inherits lets many prims take opinions from a shared "
-                        "class prim. Specializes is a weaker, fallback form "
-                        "of inheritance. Relocates, a newer arc that moves a "
-                        "prim to a different path, is why the acronym is now "
-                        "LIVERPS where older material says LIVRPS. This "
-                        "twin's resolver implements none of these three and "
-                        "says so."
+                        "class prim: weaker than a prim's own local opinions, "
+                        "stronger than anything a reference brings, and "
+                        "applied again in every layer stack that references "
+                        "the asset. Specializes reaches as far and is the "
+                        "weakest arc of all, a default that shows only where "
+                        "nothing else has an opinion. Both are modelled in "
+                        "the engine and shown in the "
+                        "inherits-and-specializes scenario. Relocates, a "
+                        "newer arc that moves a prim to a different path, is "
+                        "why the acronym is now LIVERPS where older material "
+                        "says LIVRPS. This twin's resolver does not implement "
+                        "it."
                     ),
                     novice=(
-                        "OpenUSD has three more ways of combining layers, and "
-                        "this twin does not model them. Inherits lets many "
-                        "objects take values from one shared pattern. "
-                        "Specializes is a weaker, fall-back form of "
-                        "inheritance. Relocates is a newer one that moves an "
-                        "object to a different address. It is the reason the "
-                        "memory aid for the order of strength is now spelled "
-                        "LIVERPS, where older material says LIVRPS. This "
-                        "twin's engine carries out none of these, and says so."
+                        "OpenUSD has three more ways of combining layers. "
+                        "Inherits lets many objects take values from one "
+                        "shared pattern, so that one statement about the "
+                        "pattern reaches all of them. A statement made "
+                        "directly about one object still beats it. "
+                        "Specializes is the fall-back form: the pattern's "
+                        "value is used only where nobody else has said "
+                        "anything. The twin's scenario called One rule for "
+                        "every robot shows both. Relocates is a newer one "
+                        "that moves an object to a different address. It is "
+                        "the reason the memory aid for the order of strength "
+                        "is now spelled LIVERPS, where older material says "
+                        "LIVRPS. This twin's engine does not carry out "
+                        "relocates, and says so."
                     ),
                     expert=(
-                        "Not modelled: inherits (shared class prims), "
-                        "specializes (fallback inheritance) and relocates, the "
-                        "newer arc behind LIVERPS replacing LIVRPS."
+                        "Modelled: inherits (L > I > R, implied across "
+                        "references) and specializes (globally weakest). Not "
+                        "modelled: relocates, the newer arc behind LIVERPS "
+                        "replacing LIVRPS."
                     ),
                 ),
             ),
