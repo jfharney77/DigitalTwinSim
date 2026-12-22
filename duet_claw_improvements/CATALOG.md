@@ -378,6 +378,7 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 | DCI-403 | What still reaches the room from DellPowerEdgeXE8812's fanless rack: the trays' air term stays 0, but the rack's power shelves, busbar and warm skin put about 0.5 to 0.9 kW into the room if the shelves are liquid-cooled and 8.6 to 13.9 kW if they are air-cooled, so one unpublished fact decides between about 0.15 % and 4.5 % of facility power (estimates where marked) | Intelligence | P2 | Proposed | XL, **Deep reasoning** (~300k to 500k tokens) | 2026-12-17 | [spec](DCI-403-xe8812-what-still-reaches-the-room.md) |
 | DCI-404 | A clock for DellAlienware's battery: on the 280 W brick at full load the m18 R2's 97 Wh pack covers the 27.2 W shortfall for about 2 hours 13 minutes from 85.4 % before the EC stops hybrid power at 20 % and trims processor and graphics by 9.6 %; today a draining step lasts 1.5 times as long as a charging one because percent changes are per step, not per minute | Intelligence | P2 | Proposed | M | 2026-12-17 | [spec](DCI-404-alienware-a-clock-for-the-battery.md) |
 | DCI-405 | A mount record on every monitor twin: panel weight without stand, VESA pattern and Dell's source in one shared `twinkit` type, with a repo check that every monitor profile carries one (no monitor twin records either figure today) | Other | P3 | Proposed | S | 2026-12-17 | [spec](DCI-405-monitor-twins-mount-records.md) |
+| DCI-406 | A page of its own that draws the PowerEdge R740, R750, R760 and R770 to one scale: the width and length of every part, the gaps between parts, and what moved (supplies 5 mm apart in the R740 and 271 mm in the R770; memory slots 9.2 to 7.5 mm apart), with every figure marked published, standard, measured or estimate | Visual | P2 | Proposed | M | 2026-12-22 | [spec](DCI-406-server-layouts-r740-to-r770.md) |
 | DCI-001 | Die thermal network with leakage and throttling | Intelligence | — | Implemented (`8a5be8a`) | XL, **Deep reasoning** (~400k to 800k tokens) | 2026-12-04 | [spec](DCI-001-die-thermal-network.md) |
 | DCI-002 | PowerEdge R6715 twin: one socket, 1U, and the second DIMM per channel | New product | — | Implemented (`8a5be8a`) | L | 2026-12-04 | [spec](DCI-002-poweredge-r6715-twin.md) |
 | DCI-003 | Lane afterglow on the GPU die view | Visual | — | Implemented (`8a5be8a`) | M | 2026-12-04 | [spec](DCI-003-lane-afterglow.md) |
@@ -435,10 +436,10 @@ Every item has its own spec in this directory, named `DCI-NNN-short-slug.md`.
 Rows are in build order: items waiting to be built or finished first,
 highest priority first (within a priority, Approved and In progress items
 ahead of the Proposed ones), then the 53 Implemented items in ID order (52
-from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 405 items in all:
+from John's `8a5be8a`, and DCI-035 from his `15ddf9c5`). 406 items in all:
 53 Implemented, 91 In progress (DCI-008, DCI-033 and the 89 items
 `15ddf9c5` partly built; see the status note of 2026-12-12), 206
-Approved and 55 Proposed (DCI-351 to DCI-405, waiting on John). Nothing is
+Approved and 56 Proposed (DCI-351 to DCI-406, waiting on John). Nothing is
 Suspended or Declined.
 
 ## Next to build
@@ -811,6 +812,7 @@ built at once.
 - **DCI-403 (Proposed, needs John's approval):** look for PowerRack 9100 / XE8812 site-planning material (shelf rating and cooling, busbar voltage, rack size, supply temperature), write `DellPowerEdgeXE8812/spec_room.md` (Lemmas 1 to 4) and an independent `tools/xe8812_room_tables.py`, add `twinkit/air.py`, then `room.py` pinning 249.9 / 65.0 W busbar, the four surface cells and the four case totals behind optional fields, with `air_watts` still 0.
 - **DCI-404 (Proposed, needs John's approval):** add `dt_s` and `elapsed_s` and the energy rule behind `clock=True` in DellAlienware's engine (goldens unchanged with `clock=False`), then the `hybrid-endurance` scenario pinning 63.44 Wh, 133.0 minutes at an estimated 95 % path, scale 0.9036 and 120.5 / 134.5 W after the floor.
 - **DCI-405 (Proposed, needs John's approval):** write `twinkit/mount.py` with the U2724D row (4.49 kg, 6.56 kg, VESA 100 × 100), add a `mount` record from each monitor twin's Dell datasheet, and a repo-level test that fails on a monitor profile without one.
+- **DCI-406 (Proposed, needs John's approval):** port the finished reference page in `DCI-406-server-layouts/` to a root page `server-layouts.html` in the Dell skin, with `server_layouts.json` from a `gen_server_layouts.py` made from `measure.py`, its checks as `tests/test_server_layouts.py`, a link from `index.html` and an e2e check.
 
 Waiting on John, from `8a5be8a`'s record: DCI-020's eight trace verdicts
 (`docs/NVIDIA_TRACE_DECISIONS.md`), the compose `factory-fed-bad-day`
@@ -819,6 +821,15 @@ conflicts DCI-015 lists.
 
 ## Status notes
 
+- **2026-12-22, one item asked for by John (DCI-406).** Not a scheduled
+  batch: John asked in the channel for a spec that compares the layouts of
+  the PowerEdge R740, R750, R760 and R770 on a page of its own. DCI-406
+  (Visual) is that spec, with its data, measuring script and a finished
+  reference page in `DCI-406-server-layouts/`. Chassis sizes are Dell's;
+  most inside sizes are measured from Dell's top-view figures and marked
+  so. No open item was re-checked in this run. `add-ai-factory-twins` was
+  still at `5f368ec`. HarneyHome holds newer work that is not committed, so
+  the statuses in this file are behind that machine.
 
 - **2026-12-17 16:00 ET slot, eighty-first batch (DCI-401 to DCI-405).**
   Started from the channel because the scheduled 4:45 PM run could not
