@@ -40,6 +40,11 @@ COMPONENT=GPU BASE_URL=http://localhost:5173 npx playwright test -c e2e/playwrig
 `chromium-1243` build cached in `~/.cache/ms-playwright`. If that build is
 missing, the config falls back to `/usr/bin/google-chrome`.
 
+`SMOKE_LIVE=<dir>` answers a request for a live picture with the file of the
+same name in `<dir>` instead of a grey stand-in. Use it to judge whether the
+outlines sit on the right parts (`e2e/artifacts/<Component>/live-compare.png`).
+Keep that folder outside the repo: the pictures are the vendor's.
+
 ## Output
 
 - `e2e/artifacts/<Component>/<route>.png`: a screenshot of each route. The
@@ -202,6 +207,7 @@ activity ramps registered in `e2e/diagram_contrast.json`, sampled at 11 points.
 | `routes[].ignoreConsole` | no | Regexes; a problem line matching one is ignored for this route. |
 | `ignoreConsole` | no | The same, for every route. The match runs against the whole problem line, including its `(at <url>)` suffix. |
 | `ignoreApi` | no | Regexes matched against the URL of a failing `/api` request; matches are not reported. |
+| `livePictureHosts` | no | Hosts this twin may show a live picture from ([`docs/IMAGE_PIPELINE.md`](../docs/IMAGE_PIPELINE.md#live-pictures)). Each must also be in `LIVE_HOSTS` in the spec. Requests to them are answered with a grey stand-in, so the run needs no internet. |
 
 Add every `ignore*` entry with a comment in your report explaining why. They
 exist for failures outside the app, like a hotlinked image host that is

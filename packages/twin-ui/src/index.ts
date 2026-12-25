@@ -38,6 +38,11 @@ export type {
 // outlines it in the other. Hotspots are data (the anatomy Photo's `hotspots`).
 export { PhotoKey } from "./components/photokey";
 export type { PhotoKeyProps, PhotoKeyPhoto, PhotoKeyRegion, PhotoKeyLineArt, PhotoHotspot } from "./components/photokey";
+// LiveCompare: the vendor's own picture, loaded from the vendor's site and never
+// copied, beside the drawing, then every part of one next to the same part of the
+// other. Data: the anatomy's `livePictures` (backend: twinkit.poweredge).
+export { LiveCompare } from "./components/livecompare";
+export type { LiveCompareProps, LiveCompareRegion, LivePicture, LiveSpot } from "./components/livecompare";
 // Static hosting (docs/STATIC_HOSTING.md): the fetch shim a twin's api.ts uses
 // so the same build can run against a backend or with none.
 export { apiFetch, assetUrl, hostedHref, warmEngine, isStatic, bodyKey } from "./staticApi";

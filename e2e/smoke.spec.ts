@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { applyAllowList, formatFindings, scanSvgContrast, type Allow, type Verdict } from "./svg_contrast";
 
@@ -17,7 +17,15 @@ type Route = {
   play?: Play;
   ignoreConsole?: string[];
 };
-type Manifest = { routes: Route[]; ignoreConsole?: string[]; ignoreApi?: string[] };
+type Manifest = {
+  routes: Route[];
+  ignoreConsole?: string[];
+  ignoreApi?: string[];
+  /** Vendor hosts this twin may show a live picture from (docs/IMAGE_PIPELINE.md). */
+  livePictureHosts?: string[];
+};
+// The only hosts a manifest may name; the same list is LIVE_PICTURE_HOSTS in twinkit/poweredge.py.
+const LIVE_HOSTS = new Set(["dl.dell.com"]);
 
 // Playwright transpiles specs as CommonJS here (the root package.json has no
 // "type": "module"), so __dirname is the e2e/ directory.
@@ -80,7 +88,9 @@ function collect(page: Page, ignoreApi: RegExp[]) {
     if (!/^https?:/i.test(url)) return; // data: and blob: never leave the page
     let pageHost = "";
     try { pageHost = new URL(page.url()).host; } catch { /* about:blank before the first navigation */ }
-    if (pageHost && new URL(url).host !== pageHost) problems.push(`third-party image request: ${url}`);
+    const host = new URL(url).host;
+    if ((manifest.livePictureHosts ?? []).includes(host) && LIVE_HOSTS.has(host)) return;
+    if (pageHost && host !== pageHost) problems.push(`third-party image request: ${url}`);
   });
   page.on("requestfailed", (req) => {
     const url = req.url();
@@ -108,6 +118,20 @@ for (const route of manifest.routes) {
       (s) => new RegExp(s),
     );
     const problems = collect(page, ignoreApi);
+    // A live picture is answered here with a plain stand-in, so the run needs no
+    // internet and never depends on the vendor's server being up. SMOKE_LIVE=<dir>
+    // answers with <dir>/<last path segment> instead, to look at real alignment.
+    for (const host of manifest.livePictureHosts ?? []) {
+      await page.route(`https://${host}/**`, (r) => {
+        const dir = process.env.SMOKE_LIVE;
+        const file = dir ? join(dir, new URL(r.request().url()).pathname.split("/").pop() ?? "") : "";
+        if (file && existsSync(file)) return r.fulfill({ path: file });
+        return r.fulfill({
+          contentType: "image/svg+xml",
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900"><rect width="1200" height="900" fill="#8a94a3"/></svg>',
+        });
+      });
+    }
     const scheme = process.env.SMOKE_COLOR_SCHEME;
     if (scheme === "dark" || scheme === "light") await page.emulateMedia({ colorScheme: scheme });
 

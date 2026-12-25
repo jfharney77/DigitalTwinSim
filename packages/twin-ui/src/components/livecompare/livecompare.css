@@ -1,0 +1,140 @@
+/* LiveCompare: Dell clean-design skin, flat, no eyebrow text, no divider rules. */
+.lc {
+  font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+}
+.lc-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.lc .lc-pick .lc-tab {
+  font: inherit;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+  background: var(--dell-surface);
+  color: var(--dell-text);
+  cursor: pointer;
+}
+.lc .lc-pick .lc-tab.lc-tab-on,
+.lc .lc-pick .lc-tab.lc-tab-on:hover {
+  background: var(--dell-blue);
+  border-color: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+.lc-status,
+.lc-source,
+.lc-hidden {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-muted);
+  margin: 8px 0;
+}
+.lc-source a {
+  color: var(--dell-blue);
+}
+.lc .lc-title {
+  margin: 20px 0 10px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.lc-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px 20px;
+}
+.lc-part {
+  min-width: 0;
+}
+.lc-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.lc-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--die);
+}
+.lc-live {
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  box-sizing: border-box;
+}
+.lc-live img {
+  position: absolute;
+  max-width: none;
+}
+.lc-live svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lc-live polygon {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.lc-dark {
+  stroke: #0b1220;
+  stroke-width: 5px;
+}
+.lc-light {
+  stroke: #ffffff;
+  stroke-width: 2px;
+}
+.lc-none {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+.lc-on .lc-thumb {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 1px;
+}
+.lc .lc-part .lc-name {
+  display: block;
+  width: 100%;
+  padding: 8px 0 2px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dell-text);
+  cursor: pointer;
+}
+.lc .lc-part .lc-name:hover {
+  background: none;
+  color: var(--dell-blue);
+}
+.lc .lc-part .lc-name:focus-visible {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 2px;
+}
+.lc-vendor,
+.lc-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--dell-muted);
+}
+.lc-note {
+  color: var(--dell-text);
+}
