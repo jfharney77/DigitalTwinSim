@@ -140,8 +140,9 @@ Then **look at it**. Open `e2e/artifacts/<Twin>/live-compare.png` and check ever
 
 ## Step 10. Register and finish
 
-Run `gen_components`, `gen_thumbnails <Twin>`, `gen_components` again, `gen_sources`, `gen_og_tags`, `gen_ci`, `gen_docs`, `gen_root_pytest`, `gen_crossrefs` and `check_budgets --update <Twin>` from `scripts/`. Then:
+Run `gen_components`, `gen_thumbnails <Twin>`, `gen_components` again, `gen_sources`, `gen_og_tags`, `gen_ci`, `gen_docs`, `gen_root_pytest`, `gen_crossrefs`, `gen_glossary` and `check_budgets --update <Twin>` from `scripts/`. Then:
 
+- Add a row to `future_enhancements/assets/visual_adoption.json`, and the name to `enforce` in `e2e/svg_contrast.json` once every label passes.
 - Fill in `sources.json` by hand: `howRead`, `dateAccessed`, `supports`. Never mark a page `opened` that was not.
 - Write the README: the idea, how to start it, the act as a table, the invariants, and the three lists from step 3.
 - Set the spec's status to built. Give the owner the signature step id for the list in the root `CLAUDE.md`; do not edit that file by hand unless asked.
