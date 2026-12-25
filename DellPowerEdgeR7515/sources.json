@@ -1,0 +1,29 @@
+[
+ {
+  "url": "https://dl.dell.com/content/guides/public/Html/per7515_ism_pub/images/GUID-8D0DF0B8-BD19-4A2A-A886-1CDD6E7ADF59-low.jpg",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Which parts the machine has, their order from front to rear, and Dell's number for each"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7515/per7515_ism_pub/inside-the-system?guid=guid-596ff001-4545-48e9-868e-bed545953db3&lang=en-us",
+  "label": null,
+  "publisher": "Dell Technologies",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-25",
+  "supports": [
+   "Dell's names for the numbered parts of the figure"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

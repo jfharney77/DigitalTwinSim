@@ -23,7 +23,7 @@
  ],
  "size": {
   "width": 3270,
-  "height": 586,
+  "height": 806,
   "nodeWidth": 210,
   "nodeHeight": 16
  },
@@ -54,9 +54,9 @@
    "frontendPort": 5263,
    "description": "A full-tower gaming desktop whose seven fans all blow in: the case is pressurised, heated air leaves through fanless rear vents, and intake equals exhaust on every step.",
    "x": 2280,
-   "y": 258,
+   "y": 236,
    "column": 9,
-   "row": 9
+   "row": 8
   },
   {
    "id": "DellAlienwareOLED39",
@@ -90,9 +90,9 @@
    "frontendPort": 5180,
    "description": "AIOps observability: the life of one batch of telemetry becoming an insight.",
    "x": 1780,
-   "y": 126,
+   "y": 104,
    "column": 7,
-   "row": 3
+   "row": 2
   },
   {
    "id": "DellConnectrixDCX7",
@@ -126,9 +126,9 @@
    "frontendPort": 5231,
    "description": "A federated query that travels to the data: two sources filter for themselves, one ships everything, and nothing is copied first.",
    "x": 1530,
-   "y": 60,
+   "y": 82,
    "column": 6,
-   "row": 0
+   "row": 1
   },
   {
    "id": "DellDesksideAgenticAI",
@@ -138,9 +138,9 @@
    "frontendPort": 5242,
    "description": "An agent's task on a workstation under policy: a tool call is refused, no token goes to a cloud, and the queue is the price.",
    "x": 1530,
-   "y": 148,
+   "y": 170,
    "column": 6,
-   "row": 4
+   "row": 5
   },
   {
    "id": "DellExascale",
@@ -150,9 +150,9 @@
    "frontendPort": 5184,
    "description": "A parallel file system where metadata leaves the data path.",
    "x": 780,
-   "y": 60,
+   "y": 82,
    "column": 3,
-   "row": 0
+   "row": 1
   },
   {
    "id": "DellFortZero",
@@ -174,9 +174,9 @@
    "frontendPort": 5177,
    "description": "The BMC's own firmware bring-up, with the host powered off throughout.",
    "x": 1780,
-   "y": 192,
+   "y": 236,
    "column": 7,
-   "row": 6
+   "row": 8
   },
   {
    "id": "DellIR7000",
@@ -258,9 +258,9 @@
    "frontendPort": 5229,
    "description": "Four sleds in 2U that share two power supplies and four fans and nothing else — one faults, and three never notice.",
    "x": 280,
-   "y": 280,
+   "y": 368,
    "column": 1,
-   "row": 10
+   "row": 14
   },
   {
    "id": "DellPowerEdgeM9825",
@@ -282,9 +282,9 @@
    "frontendPort": 5252,
    "description": "A sled is replaced in a running modular chassis: the profile and its MAC addresses and WWNs belong to the slot, so the new sled logs in as the old one and nothing is re-entered.",
    "x": 280,
-   "y": 412,
+   "y": 500,
    "column": 1,
-   "row": 16
+   "row": 20
   },
   {
    "id": "DellPowerEdgeR570",
@@ -294,9 +294,57 @@
    "frontendPort": 5292,
    "description": "A one-socket 2U Xeon 6 server sized for a fleet: the core type sets the memory ceiling (1 TB on E-cores, 4 TB on P-cores), so it decides whether cores or memory run out first, and on Dell's default single 800 W supply one lost feed takes the whole fleet dark.",
    "x": 280,
-   "y": 456,
+   "y": 544,
    "column": 1,
-   "row": 18
+   "row": 22
+  },
+  {
+   "id": "DellPowerEdgeR640",
+   "name": "DellPowerEdgeR640",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5316,
+   "description": "The R740's processors and memory in half the height: twenty of them house forty processors in 20U instead of 40U, and give up a hundred card slots to do it.",
+   "x": 280,
+   "y": 60,
+   "column": 1,
+   "row": 0
+  },
+  {
+   "id": "DellPowerEdgeR650",
+   "name": "DellPowerEdgeR650",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5317,
+   "description": "A 1U server with three card slots and a RAID controller that uses none of them: the controller sits at the front beside the drives, so all three slots stay for the network.",
+   "x": 280,
+   "y": 82,
+   "column": 1,
+   "row": 1
+  },
+  {
+   "id": "DellPowerEdgeR6525",
+   "name": "DellPowerEdgeR6525",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5321,
+   "description": "A 1U two-socket AMD server whose firmware can cut each processor into one, two or four memory neighbourhoods: the sixteen channels never change, only how far each core has to reach.",
+   "x": 280,
+   "y": 104,
+   "column": 1,
+   "row": 2
+  },
+  {
+   "id": "DellPowerEdgeR660",
+   "name": "DellPowerEdgeR660",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5318,
+   "description": "Two 350 W processors in one rack unit: under full load the ledger of watts closes on every step, and the fans' own share grows fastest of all.",
+   "x": 280,
+   "y": 126,
+   "column": 1,
+   "row": 3
   },
   {
    "id": "DellPowerEdgeR6715",
@@ -306,9 +354,9 @@
    "frontendPort": 5287,
    "description": "A 1U one-socket AMD server whose second DIMM on a channel doubles that channel's capacity and slows the whole memory bus: 24 DIMMs hold twice the memory of 12 and carry a lower bandwidth ceiling.",
    "x": 280,
-   "y": 60,
+   "y": 610,
    "column": 1,
-   "row": 0
+   "row": 25
   },
   {
    "id": "DellPowerEdgeR6725",
@@ -318,9 +366,69 @@
    "frontendPort": 5295,
    "description": "A 1U two-socket server whose processor pick is also its cooling pick: Dell's own thermal tables send the 500 W EPYCs to liquid in four of eight drive chassis, and every other order to a named fan and room temperature.",
    "x": 280,
-   "y": 478,
+   "y": 522,
    "column": 1,
-   "row": 19
+   "row": 21
+  },
+  {
+   "id": "DellPowerEdgeR740",
+   "name": "DellPowerEdgeR740",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5314,
+   "description": "A 2U two-socket server that has to be switched off to change a boot drive: the BOSS card is on a riser under the lid, so the repair costs a shutdown, an open lid and a second power-on.",
+   "x": 280,
+   "y": 632,
+   "column": 1,
+   "row": 26
+  },
+  {
+   "id": "DellPowerEdgeR740xd",
+   "name": "DellPowerEdgeR740xd",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5315,
+   "description": "The same 2U server with drives in three places: twelve at the front, four over the processors and two at the back, and the four in the middle are the ones the fans have to answer for.",
+   "x": 280,
+   "y": 654,
+   "column": 1,
+   "row": 27
+  },
+  {
+   "id": "DellPowerEdgeR750",
+   "name": "DellPowerEdgeR750",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5313,
+   "description": "A 2U two-socket server that loses a boot drive and never stops: the BOSS-S2 card slides out of the back, so the same repair that takes its predecessor down costs no time off.",
+   "x": 280,
+   "y": 676,
+   "column": 1,
+   "row": 28
+  },
+  {
+   "id": "DellPowerEdgeR7515",
+   "name": "DellPowerEdgeR7515",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5319,
+   "description": "A one-socket 2U AMD server that feeds 24 NVMe drives from one processor: 128 PCIe lanes, 96 for the drives, 32 for the cards, and none stranded on a second socket.",
+   "x": 280,
+   "y": 698,
+   "column": 1,
+   "row": 29
+  },
+  {
+   "id": "DellPowerEdgeR7525",
+   "name": "DellPowerEdgeR7525",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5320,
+   "description": "A two-socket 2U AMD server where the same connectors carry either a link between the processors or drives: give up one link of four and 32 more lanes reach the devices.",
+   "x": 280,
+   "y": 720,
+   "column": 1,
+   "row": 30
   },
   {
    "id": "DellPowerEdgeR760",
@@ -330,9 +438,9 @@
    "frontendPort": 5174,
    "description": "A 2U rack server from AC to operating system — the chassis-twin pattern.",
    "x": 280,
-   "y": 390,
+   "y": 456,
    "column": 1,
-   "row": 15
+   "row": 18
   },
   {
    "id": "DellPowerEdgeR760Thermal",
@@ -342,9 +450,9 @@
    "frontendPort": 5203,
    "description": "The same R760 while it runs: configuration to power to heat to fan response — the physics-sim pattern.",
    "x": 280,
-   "y": 236,
+   "y": 302,
    "column": 1,
-   "row": 8
+   "row": 11
   },
   {
    "id": "DellPowerEdgeR770",
@@ -354,9 +462,9 @@
    "frontendPort": 5227,
    "description": "A 2U Xeon 6 server built from standard modules: the management card wakes alone and verifies the firmware before the processor board gets power.",
    "x": 280,
-   "y": 368,
+   "y": 412,
    "column": 1,
-   "row": 14
+   "row": 16
   },
   {
    "id": "DellPowerEdgeR7725",
@@ -366,9 +474,21 @@
    "frontendPort": 5240,
    "description": "A 2U AMD server whose 24 DIMM slots are full: CXL cards add memory the OS sees as a processor-less node, and placement decides speed, not fit.",
    "x": 280,
-   "y": 324,
+   "y": 434,
    "column": 1,
-   "row": 12
+   "row": 17
+  },
+  {
+   "id": "DellPowerEdgeR940",
+   "name": "DellPowerEdgeR940",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5322,
+   "description": "A 3U server that grows from two processors to four by adding a floor: an expansion module with two more sockets and 24 more memory slots sits on top of the first two.",
+   "x": 280,
+   "y": 742,
+   "column": 1,
+   "row": 31
   },
   {
    "id": "DellPowerEdgeR960",
@@ -378,9 +498,9 @@
    "frontendPort": 5293,
    "description": "A four-socket 4U server: one memory image, and most of it is remote to whichever core asks.",
    "x": 280,
-   "y": 522,
+   "y": 588,
    "column": 1,
-   "row": 21
+   "row": 24
   },
   {
    "id": "DellPowerEdgeR9810",
@@ -390,9 +510,9 @@
    "frontendPort": 5248,
    "description": "A single-socket 2U server, announced for 2027: sixteen memory channels and every card hang off one processor, so no memory access can cross a socket boundary.",
    "x": 280,
-   "y": 500,
+   "y": 566,
    "column": 1,
-   "row": 20
+   "row": 23
   },
   {
    "id": "DellPowerEdgeR9825",
@@ -402,9 +522,9 @@
    "frontendPort": 5247,
    "description": "One 3U server takes over a row of thirteen: the sum is checked first, every workload restarts once, and no old server is switched off until it is empty.",
    "x": 280,
-   "y": 346,
+   "y": 390,
    "column": 1,
-   "row": 13
+   "row": 15
   },
   {
    "id": "DellPowerEdgeT160",
@@ -414,9 +534,9 @@
    "frontendPort": 5288,
    "description": "A small tower with one power supply and one processor and no second of either, so its ledger is hours of downtime, not watts.",
    "x": 280,
-   "y": 258,
+   "y": 346,
    "column": 1,
-   "row": 9
+   "row": 13
   },
   {
    "id": "DellPowerEdgeT560",
@@ -426,9 +546,9 @@
    "frontendPort": 5250,
    "description": "A two-socket tower beside a desk for one office day: one wall socket and a person within earshot are the limits, and the quiet build asks nothing else of the building.",
    "x": 280,
-   "y": 302,
+   "y": 324,
    "column": 1,
-   "row": 11
+   "row": 12
   },
   {
    "id": "DellPowerEdgeXE7740",
@@ -438,9 +558,9 @@
    "frontendPort": 5294,
    "description": "An air-cooled 4U PCIe accelerator server filled two ways: eight 600 W cards or sixteen 75 W ones, and the same supply failure leaves the GPU zone 2,360 W short with the first and 1,240 W spare with the second.",
    "x": 280,
-   "y": 192,
+   "y": 258,
    "column": 1,
-   "row": 6
+   "row": 9
   },
   {
    "id": "DellPowerEdgeXE8812",
@@ -450,9 +570,9 @@
    "frontendPort": 5224,
    "description": "A fanless Vera Rubin NVL4 rack: every watt leaves in liquid, and the NVLink domain stops at four GPUs.",
    "x": 530,
-   "y": 82,
+   "y": 104,
    "column": 2,
-   "row": 1
+   "row": 2
   },
   {
    "id": "DellPowerEdgeXE9680",
@@ -462,9 +582,9 @@
    "frontendPort": 5201,
    "description": "Eight HGX GPUs fused by NVSwitch — and the NVLink domain stops at the chassis wall.",
    "x": 280,
-   "y": 148,
+   "y": 214,
    "column": 1,
-   "row": 4
+   "row": 7
   },
   {
    "id": "DellPowerEdgeXE9685L",
@@ -474,9 +594,9 @@
    "frontendPort": 5249,
    "description": "A 4U liquid-cooled 8-GPU server for a standard 19-inch rack: cold plates take 70% of the heat, twelve fans take the rest, and twelve of them still leave about 47 kW in air.",
    "x": 280,
-   "y": 82,
+   "y": 148,
    "column": 1,
-   "row": 1
+   "row": 4
   },
   {
    "id": "DellPowerEdgeXE9712",
@@ -486,9 +606,9 @@
    "frontendPort": 5181,
    "description": "A GB200 NVL72 rack whose fabric fuses 72 GPUs into one domain.",
    "x": 530,
-   "y": 104,
+   "y": 126,
    "column": 2,
-   "row": 2
+   "row": 3
   },
   {
    "id": "DellPowerEdgeXE9780",
@@ -498,9 +618,9 @@
    "frontendPort": 5239,
    "description": "An air-cooled 8-GPU server whose per-GPU network ports sit on the GPU board, so no PCIe slot is spent on GPU networking.",
    "x": 280,
-   "y": 170,
+   "y": 236,
    "column": 1,
-   "row": 5
+   "row": 8
   },
   {
    "id": "DellPowerEdgeXE9785L",
@@ -510,9 +630,9 @@
    "frontendPort": 5223,
    "description": "Eight AMD GPUs wired pair by pair, 28 links and no switch — and 2.3 TB of HBM in one box.",
    "x": 280,
-   "y": 126,
+   "y": 192,
    "column": 1,
-   "row": 3
+   "row": 6
   },
   {
    "id": "DellPowerEdgeXR8720t",
@@ -522,9 +642,9 @@
    "frontendPort": 5238,
    "description": "A Cloud RAN distributed unit in one sled: the accelerator is in the processor, the fronthaul ports are on its face, and no sector goes on air before the clock locks.",
    "x": 2530,
-   "y": 82,
+   "y": 104,
    "column": 10,
-   "row": 1
+   "row": 2
   },
   {
    "id": "DellPowerEdgeXR9700",
@@ -534,9 +654,9 @@
    "frontendPort": 5237,
    "description": "A sealed outdoor server at the cell site: no outside air ever passes through it, and the weather is its only heat sink.",
    "x": 2530,
-   "y": 104,
+   "y": 82,
    "column": 10,
-   "row": 2
+   "row": 1
   },
   {
    "id": "DellPowerFlex",
@@ -558,9 +678,9 @@
    "frontendPort": 5178,
    "description": "Rack-scale scale-out storage: drives hang off an InfiniBand fabric, not a director's bus.",
    "x": 780,
-   "y": 280,
+   "y": 302,
    "column": 3,
-   "row": 10
+   "row": 11
   },
   {
    "id": "DellPowerProtect",
@@ -594,9 +714,9 @@
    "frontendPort": 5253,
    "description": "Three factory-integrated racks from order to production: every connection inside a rack is made and tested at the factory, and the site lands only power, coolant and uplinks at the rack's edge.",
    "x": 530,
-   "y": 126,
+   "y": 82,
    "column": 2,
-   "row": 3
+   "row": 1
   },
   {
    "id": "DellPowerScale",
@@ -606,9 +726,9 @@
    "frontendPort": 5196,
    "description": "Scale-out NAS with one namespace: growing is adding a node, never a migration.",
    "x": 780,
-   "y": 170,
+   "y": 148,
    "column": 3,
-   "row": 5
+   "row": 4
   },
   {
    "id": "DellPowerScaleAzure",
@@ -630,9 +750,9 @@
    "frontendPort": 5258,
    "description": "One ransomware incident on a live scale-out NAS: the stolen account is denied on every share while everyone else keeps working, and the files it encrypted before the lock are counted.",
    "x": 2030,
-   "y": 126,
+   "y": 104,
    "column": 8,
-   "row": 3
+   "row": 2
   },
   {
    "id": "DellPowerScaleF910",
@@ -642,9 +762,9 @@
    "frontendPort": 5289,
    "description": "A cluster grows one node pool at a time: three denser F910 nodes join a running F600 cluster but not its pool, form a second pool because three like nodes are the minimum, and take one directory's data by policy while the namespace stays one.",
    "x": 780,
-   "y": 236,
+   "y": 258,
    "column": 3,
-   "row": 8
+   "row": 9
   },
   {
    "id": "DellPowerScaleH710",
@@ -654,9 +774,9 @@
    "frontendPort": 5296,
    "description": "A hybrid and an archive node on the same sixty disks: half the processor, and the file keeps its path.",
    "x": 780,
-   "y": 302,
+   "y": 280,
    "column": 3,
-   "row": 11
+   "row": 10
   },
   {
    "id": "DellPowerScaleMetadataIQ",
@@ -666,9 +786,9 @@
    "frontendPort": 5257,
    "description": "A metadata index built off the cluster: three PowerScale clusters export what changed on a schedule, and a question about a billion files is answered without opening a directory on any of them.",
    "x": 780,
-   "y": 82,
+   "y": 60,
    "column": 3,
-   "row": 1
+   "row": 0
   },
   {
    "id": "DellPowerStore",
@@ -678,9 +798,9 @@
    "frontendPort": 5175,
    "description": "An all-NVMe appliance whose two controller nodes bring up in lockstep.",
    "x": 780,
-   "y": 258,
+   "y": 236,
    "column": 3,
-   "row": 9
+   "row": 8
   },
   {
    "id": "DellPowerStoreElite",
@@ -702,9 +822,9 @@
    "frontendPort": 5178,
    "description": "A campus switch booting through ONIE into a disaggregated network OS.",
    "x": 1030,
-   "y": 258,
+   "y": 236,
    "column": 4,
-   "row": 9
+   "row": 8
   },
   {
    "id": "DellPowerSwitchS5448F",
@@ -714,9 +834,9 @@
    "frontendPort": 5255,
    "description": "A pair of top-of-rack leaves that every server sees as one switch: either can be reloaded for an upgrade and no server's bond goes down, at the price of half the rack's capacity while it is out.",
    "x": 1030,
-   "y": 280,
+   "y": 258,
    "column": 4,
-   "row": 10
+   "row": 9
   },
   {
    "id": "DellPowerSwitchSN6000",
@@ -726,9 +846,9 @@
    "frontendPort": 5185,
    "description": "A leaf/spine Ethernet AI fabric proving losslessness under congestion.",
    "x": 1030,
-   "y": 192,
+   "y": 214,
    "column": 4,
-   "row": 6
+   "row": 7
   },
   {
    "id": "DellPowerSwitchSN6600",
@@ -738,9 +858,9 @@
    "frontendPort": 5254,
    "description": "A rack of eight fanless switches on the coolant loop: the pipes are flooded and checked before the busbar goes live, links come up last, and every watt leaves in liquid.",
    "x": 1030,
-   "y": 104,
+   "y": 82,
    "column": 4,
-   "row": 2
+   "row": 1
   },
   {
    "id": "DellPowerSwitchZ9964F",
@@ -750,9 +870,9 @@
    "frontendPort": 5225,
    "description": "A 512-port switch that builds in two tiers what a 256-port switch needs three for.",
    "x": 1030,
-   "y": 214,
+   "y": 192,
    "column": 4,
-   "row": 7
+   "row": 6
   },
   {
    "id": "DellPrivateCloud",
@@ -762,9 +882,9 @@
    "frontendPort": 5198,
    "description": "Disaggregated pools under one control plane, with the hypervisor a swappable layer.",
    "x": 1530,
-   "y": 170,
+   "y": 148,
    "column": 6,
-   "row": 5
+   "row": 4
   },
   {
    "id": "DellPro14Premium",
@@ -810,9 +930,9 @@
    "frontendPort": 5222,
    "description": "A deskside superchip whose two memories are one address space, so a model bigger than the GPU's runs with nothing copied.",
    "x": 2280,
-   "y": 82,
+   "y": 104,
    "column": 9,
-   "row": 1
+   "row": 2
   },
   {
    "id": "DellProMaxPlus",
@@ -822,9 +942,9 @@
    "frontendPort": 5186,
    "description": "A discrete NPU whose weights cross the PCIe link exactly once and never leave.",
    "x": 2280,
-   "y": 126,
+   "y": 148,
    "column": 9,
-   "row": 3
+   "row": 4
   },
   {
    "id": "DellProMaxTowerT2",
@@ -834,9 +954,9 @@
    "frontendPort": 5234,
    "description": "A tower's power supply is chosen at purchase, and its rating decides which graphics cards the machine can ever run.",
    "x": 2280,
-   "y": 148,
+   "y": 126,
    "column": 9,
-   "row": 4
+   "row": 3
   },
   {
    "id": "DellProP27Conferencing",
@@ -870,9 +990,9 @@
    "frontendPort": 5266,
    "description": "A mobile workstation's memory upgrade: the LPDDR5X is on a screwed-down LPCAMM2 module beside the processor, so the module comes out and the mainboard stays.",
    "x": 2280,
-   "y": 236,
+   "y": 346,
    "column": 9,
-   "row": 8
+   "row": 13
   },
   {
    "id": "DellProPrecision7R1",
@@ -882,9 +1002,9 @@
    "frontendPort": 5251,
    "description": "A 1U rack workstation's session from a desk somewhere else: only pixels and input cross the link, and the GPU, the project data, the watts and the fan noise stay in the rack.",
    "x": 2280,
-   "y": 104,
+   "y": 82,
    "column": 9,
-   "row": 2
+   "row": 1
   },
   {
    "id": "DellProRugged14",
@@ -894,9 +1014,9 @@
    "frontendPort": 5243,
    "description": "A rugged laptop's shift on hot-swapped batteries: either pack can be pulled while the other carries the load, and the machine never turns off.",
    "x": 2280,
-   "y": 346,
+   "y": 280,
    "column": 9,
-   "row": 13
+   "row": 10
   },
   {
    "id": "DellQuantumX800",
@@ -906,9 +1026,9 @@
    "frontendPort": 5202,
    "description": "InfiniBand: lossless by construction, because no sender transmits without a credit.",
    "x": 1030,
-   "y": 126,
+   "y": 148,
    "column": 4,
-   "row": 3
+   "row": 4
   },
   {
    "id": "DellSafeBIOS",
@@ -942,9 +1062,9 @@
    "frontendPort": 5259,
    "description": "One failed drive's path to Dell support and back: every connection across the customer's firewall is opened by the gateway, and a remote session rides a tunnel the gateway dialled after the customer's policy approved it.",
    "x": 1780,
-   "y": 104,
+   "y": 126,
    "column": 7,
-   "row": 2
+   "row": 3
   },
   {
    "id": "DellSmartFabricManager",
@@ -1050,9 +1170,9 @@
    "frontendPort": 5272,
    "description": "A bare-metal tenant's life on a server whose network card is a second computer: the DPU boots first, the operator's policy lives on its Arm cores and hardware pipeline, and root on the host makes six attempts on it and changes nothing — in Zero Trust mode, not in the mode the card ships in.",
    "x": 1030,
-   "y": 236,
+   "y": 280,
    "column": 4,
-   "row": 8
+   "row": 10
   },
   {
    "id": "NvidiaConnectX8",
@@ -1062,9 +1182,9 @@
    "frontendPort": 5273,
    "description": "A network adapter's one transfer between two GPU servers: the kernel pins the memory and builds the connection, then steps aside, and 64 GB goes from GPU memory to GPU memory with no copy through host RAM and no system call per message.",
    "x": 1030,
-   "y": 82,
+   "y": 126,
    "column": 4,
-   "row": 1
+   "row": 3
   },
   {
    "id": "NvidiaDLSS",
@@ -1134,9 +1254,9 @@
    "frontendPort": 5275,
    "description": "A CPU-only server processor whose memory is on the module: no DIMM slots and a fifth of the memory watts by NVIDIA's claim, so 33 nodes fit a rack budget that holds 27 with DIMMs, and in the twin's what-if a memory fault costs the whole module.",
    "x": 280,
-   "y": 214,
+   "y": 280,
    "column": 1,
-   "row": 7
+   "row": 10
   },
   {
    "id": "NvidiaIGX",
@@ -1218,9 +1338,9 @@
    "frontendPort": 5286,
    "description": "An OpenUSD stage composed from three tools' layers and a reviewer's override: the stronger opinion wins when the stage is read, no weaker file is rewritten, and muting the override brings the earlier value back.",
    "x": 1530,
-   "y": 82,
+   "y": 60,
    "column": 6,
-   "row": 1
+   "row": 0
   },
   {
    "id": "NvidiaQuantumXPhotonics",
@@ -1230,9 +1350,9 @@
    "frontendPort": 5274,
    "description": "A co-packaged-optics switch with nothing plugged into its front: the optical engine sits beside the ASIC, the lasers stay in the faceplate, and the one repair that used to be a module swap is now inside the chassis.",
    "x": 1030,
-   "y": 170,
+   "y": 104,
    "column": 4,
-   "row": 5
+   "row": 2
   },
   {
    "id": "NvidiaReflex",
@@ -1254,9 +1374,9 @@
    "frontendPort": 5285,
    "description": "One day on a GPU pool shared by three teams: idle quota is lent to interruptible work and reclaimed within a minute when its owner asks, no GPU sits idle while a job that fits waits, and the borrower loses what it did since its last checkpoint.",
    "x": 1780,
-   "y": 82,
+   "y": 60,
    "column": 7,
-   "row": 1
+   "row": 0
   },
   {
    "id": "NvidiaTriton",
@@ -1314,9 +1434,9 @@
    "frontendPort": 5204,
    "description": "Client-device physics: PL2 burst, shared thermal budget, skin cap, tokens per joule.",
    "x": 2280,
-   "y": 280,
+   "y": 258,
    "column": 9,
-   "row": 10
+   "row": 9
   },
   {
    "id": "PhysicsCompute",
@@ -1326,9 +1446,9 @@
    "frontendPort": 5205,
    "description": "AI-compute physics across XE7745, XE9680 and a liquid-cooled XE9712.",
    "x": 280,
-   "y": 104,
+   "y": 170,
    "column": 1,
-   "row": 2
+   "row": 5
   },
   {
    "id": "PhysicsData",
@@ -1338,9 +1458,9 @@
    "frontendPort": 5210,
    "description": "A data pipeline whose constraint relocates, graded against planted ground truth.",
    "x": 1780,
-   "y": 60,
+   "y": 82,
    "column": 7,
-   "row": 0
+   "row": 1
   },
   {
    "id": "PhysicsDataDomain",
@@ -1374,9 +1494,9 @@
    "frontendPort": 5207,
    "description": "Flow and congestion physics, including the gray failure that reads green.",
    "x": 1030,
-   "y": 148,
+   "y": 170,
    "column": 4,
-   "row": 4
+   "row": 5
   },
   {
    "id": "PhysicsFleet",
@@ -1422,9 +1542,9 @@
    "frontendPort": 5212,
    "description": "A modular chassis where nothing belongs to a sled: shared fans, pooled PSUs.",
    "x": 280,
-   "y": 434,
+   "y": 478,
    "column": 1,
-   "row": 17
+   "row": 19
   },
   {
    "id": "PhysicsRackPower",
@@ -1446,9 +1566,9 @@
    "frontendPort": 5209,
    "description": "Attack timelines: blast radius, decision time, and the air gap holding.",
    "x": 2030,
-   "y": 104,
+   "y": 126,
    "column": 8,
-   "row": 2
+   "row": 3
   },
   {
    "id": "PhysicsStorage",
@@ -1458,9 +1578,9 @@
    "frontendPort": 5206,
    "description": "Capacity and performance physics: the queueing knee and the rebuild inversion.",
    "x": 780,
-   "y": 148,
+   "y": 170,
    "column": 3,
-   "row": 4
+   "row": 5
   },
   {
    "id": "PhysicsXR",
@@ -1482,9 +1602,9 @@
    "frontendPort": null,
    "description": "Archived spec: the AI data platform pipeline.",
    "x": 1780,
-   "y": 214,
+   "y": 192,
    "column": 7,
-   "row": 7
+   "row": 6
   },
   {
    "id": "archive/DellAPEX",
@@ -1506,9 +1626,9 @@
    "frontendPort": null,
    "description": "Archived spec: infrastructure automation.",
    "x": 1780,
-   "y": 236,
+   "y": 214,
    "column": 7,
-   "row": 8
+   "row": 7
   },
   {
    "id": "archive/DellPowerEdgeXE7745",
@@ -1518,9 +1638,9 @@
    "frontendPort": null,
    "description": "Archived spec: the PCIe-GPU AI server.",
    "x": 280,
-   "y": 544,
+   "y": 764,
    "column": 1,
-   "row": 22
+   "row": 32
   },
   {
    "id": "compose",
@@ -5778,7 +5898,17 @@
   }
  ],
  "isolated": [
+  "DellPowerEdgeR640",
+  "DellPowerEdgeR650",
+  "DellPowerEdgeR6525",
+  "DellPowerEdgeR660",
   "DellPowerEdgeR6715",
+  "DellPowerEdgeR740",
+  "DellPowerEdgeR740xd",
+  "DellPowerEdgeR750",
+  "DellPowerEdgeR7515",
+  "DellPowerEdgeR7525",
+  "DellPowerEdgeR940",
   "archive/DellAIDataPlatform",
   "archive/DellAPEX",
   "archive/DellAutomationStudio",
