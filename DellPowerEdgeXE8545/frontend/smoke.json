@@ -1,0 +1,80 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "room",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".tw-traceviz", ".verdict-panel", ".tw-controls-bar", ".thermo"],
+      "text": ["Two orders: 160 GB or 320 GB of GPU memory", "Your build, by Dell's tables", "35 °C, set by ASHRAE A2"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=two-ceilings",
+      "name": "phase-two-ceilings",
+      "svg": true,
+      "visible": [".phase", ".room-limit"],
+      "text": ["Twice the GPU memory, 7 °C less room: 35 °C against 28 °C", "28 °C, set by NVIDIA A100 80 GB, 500 W"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#step=3",
+      "name": "step-3",
+      "svg": true,
+      "visible": [".phase", ".may-lower"],
+      "text": ["The hall at 28 °C: 40 GB in support, 80 GB in support, iDRAC warns", "in support, iDRAC warns"]
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["The same hall at 1,800 m, 26 °C: 40 GB in support, 80 GB out of support", "the twin's assumed slope"]
+    },
+    {
+      "hash": "#build=80/7763/30/0",
+      "name": "build-eighty-warm",
+      "svg": true,
+      "visible": [".verdict-panel"],
+      "text": ["at 30 °C: out of support", "Max ambient support limit = 28 °C", "160 GB of GPU memory, ceiling 35 °C"]
+    },
+    {
+      "hash": "#build=40/7413/25/1600",
+      "name": "build-forty-high",
+      "svg": true,
+      "visible": [".verdict-panel"],
+      "text": ["32.67 °C, set by ASHRAE A2", "at 25 °C: in support"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "Dell Technologies · 4U two-socket air-cooled GPU server", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "GPU module", "Where it lives"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["Build sheet", "What you get", "Judge this build"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["Four GPUs, one board, no switch"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/twice-the-memory-less-room",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["Twice the memory, less room"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

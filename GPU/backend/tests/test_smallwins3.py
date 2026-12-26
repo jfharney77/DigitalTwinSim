@@ -106,6 +106,10 @@ def test_api_surface_snapshot() -> None:
         # DCI-118: the droop what-if and the ladder list, 26 -> 28.
         "/api/pdn",
         "/api/pdn/ladders",
+        # The photo comparison every twin carries (twinkit/photo_compare), three routes.
+        "/api/photo-compare",
+        "/api/photo-compare/photo",
+        "/api/photo-compare/run",
         "/api/profiles",
         "/api/profiles/default",
         "/api/simulate",

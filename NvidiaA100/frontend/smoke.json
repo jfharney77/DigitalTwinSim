@@ -1,0 +1,73 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "matmul",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".tw-traceviz", ".verdict-panel", ".tw-controls-bar", ".bits"],
+      "text": ["A program asks for one FP32 matmul: 8,192 x 8,192", "Your matmul, both ways", "8x the peak, 139x the error"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 3}
+    },
+    {
+      "hash": "#phase=eight-times",
+      "name": "phase-eight-times",
+      "svg": true,
+      "visible": [".phase", ".bits-dropped"],
+      "text": ["13 bits for eight times: 156 against 19.5 TFLOPS, error x 139", "TF32 Tensor Cores, 11 bits, 156 TFLOPS"],
+      "play": {"click": "button:text-is('Step')", "watch": ".phase", "times": 1}
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["Who decides: the library default (PyTorch matmuls: off since 1.12)"]
+    },
+    {
+      "hash": "#mm=64/mixed/4096",
+      "name": "run-short-sums",
+      "svg": true,
+      "visible": [".verdict-panel", ".err-tf32"],
+      "text": ["8x the peak, 1,791x the error", "every one exact in FP32"]
+    },
+    {
+      "hash": "#mm=4096/positive/16384",
+      "name": "run-long-positive",
+      "svg": true,
+      "visible": [".verdict-panel"],
+      "text": ["8x the peak, 5x the error"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": ["Overview", "NVIDIA · Data-center GPU, SXM4 module or PCIe card", "Sources"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": ["Categories", "Number formats", "Who picks TF32"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": ["What it uses", "What you get", "Run this matmul"]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "text": ["Two kinds of math on one chip"],
+      "play": {"click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2}
+    },
+    {
+      "hash": "#tour/thirteen-bits-for-eight-times",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["Thirteen bits for eight times"],
+      "play": {"click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1}
+    }
+  ]
+}

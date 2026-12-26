@@ -1,0 +1,51 @@
+[
+ {
+  "url": "https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/",
+  "label": null,
+  "publisher": "developer.nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-22",
+  "supports": [
+   "TF32: 8-bit exponent (same as FP32), 10-bit mantissa (same precision as FP16), 1 sign bit",
+   "TF32 Tensor Cores read FP32 data, keep FP32's range with reduced internal precision, and produce standard IEEE FP32 output",
+   "By default, TF32 Tensor Cores are used, with no adjustment to user scripts",
+   "Peaks: FP32 19.5, TF32 Tensor Core 156 (312 sparse), FP16/BF16 312, FP64 9.7 TFLOPS",
+   "108 SMs, 64 FP32 cores and 4 Tensor Cores per SM, 1410 MHz boost",
+   "54.2 billion transistors, 826 mm2, TSMC 7nm N7, 40 MB L2, 40 GB HBM2 at 1555 GB/s"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://docs.pytorch.org/docs/2.16/notes/cuda.html",
+  "label": null,
+  "publisher": "docs.pytorch.org",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-22",
+  "supports": [
+   "TF32 rounds input data to 10 bits of mantissa and accumulates with FP32 precision",
+   "matmul allow_tf32 defaults to True in 1.7 to 1.11 and False in 1.12 and later",
+   "cudnn allow_tf32 defaults to True",
+   "10240 x 10240 matmul: ~7x faster with TF32, relative error approximately 2 orders of magnitude larger"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/data-center/a100/",
+  "label": null,
+  "publisher": "nvidia.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-22",
+  "supports": [
+   "80 GB HBM2e, 2,039 GB/s SXM and 1,935 GB/s PCIe; 400 W SXM",
+   "NVLink 600 GB/s; PCIe Gen4 64 GB/s",
+   "Up to 20X higher performance over Volta with zero code changes (TF32)"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ }
+]

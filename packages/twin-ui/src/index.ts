@@ -107,3 +107,15 @@ export { canonical } from "./staticApi";
 // limiter. The data is twinkit.turbo's TurboResponse.
 export { TurboPanel, bindingSegments, BINDING_LABEL } from "./components/turbo";
 export type { TurboData, TurboProfile, TurboParameter, TurboBinding, TurboSample, TurboSegment } from "./components/turbo";
+// PhotoComparison: the twin's map against a photo of the product, verdict per
+// region, run from the page (twinkit/photo_compare, tools/photo_compare).
+export {
+  PhotoComparison,
+  VERDICT_LABEL,
+  VERDICT_COLOUR,
+  usePhotoVerdicts,
+  setPhotoVerdicts,
+  setShowPhotoVerdicts,
+  resetPhotoVerdicts,
+} from "./components/photocompare";
+export type { PhotoComparisonProps, PhotoCompareStatus, RegionVerdict, Verdict } from "./components/photocompare";

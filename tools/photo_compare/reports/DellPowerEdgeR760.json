@@ -1,0 +1,226 @@
+{
+ "twin": "DellPowerEdgeR760",
+ "product": "Dell PowerEdge R760",
+ "anatomy": "r760",
+ "date": "2026-12-22",
+ "provider": "cerebras",
+ "model": "qwen-3.8-27b",
+ "tokens": {
+  "input": 6271,
+  "output": 14903
+ },
+ "cost_usd": null,
+ "photo": {
+  "url": "https://www.storagereview.com/wp-content/uploads/2023/06/StorageReview-Dell-PowerEdge-R760-04.jpg",
+  "page": "https://www.storagereview.com/review/dell-poweredge-r760-review",
+  "source": "page",
+  "licence_class": "reference",
+  "licence": null,
+  "licence_family": null,
+  "author": null,
+  "commons": null,
+  "sha256": "cb1987103a97ea9a6a8570d07edce067266e4222f7013ab20e78f4c7b26b65c0",
+  "width": 1500,
+  "height": 985,
+  "judgement": {
+   "is_product": true,
+   "view": "angled",
+   "shows_internals": true,
+   "quality": "good",
+   "reason": "The image shows an open 2U rack server (Dell PowerEdge class) with its cover removed, viewed from an angled top-down perspective. Internal components are clearly visible: dual CPU sockets with aluminum heatsinks, multiple RAM DIMM modules, front hot-swap drive bays, and labeled riser cards (RISER 1, RISER 3). The photo is sharp and well-lit, making the internals easy to identify."
+  }
+ },
+ "region_ids": [
+  "backplane",
+  "fan-0",
+  "fan-1",
+  "fan-2",
+  "fan-3",
+  "fan-4",
+  "fan-5",
+  "perc",
+  "dimm-a1",
+  "cpu1",
+  "dimm-a2",
+  "dimm-b1",
+  "cpu2",
+  "dimm-b2",
+  "board",
+  "battery",
+  "idrac",
+  "boss",
+  "riser1",
+  "riser2",
+  "ocp",
+  "pdb",
+  "psu1",
+  "psu2"
+ ],
+ "unassessed": [
+  "cpu1"
+ ],
+ "unknown_ids": [],
+ "result": {
+  "photo_shows_product": true,
+  "photo_view": "angled",
+  "map_relation": "logical_diagram",
+  "regions": [
+   {
+    "id": "backplane",
+    "verdict": "match",
+    "photo_location": "left third, front row of drive bays",
+    "note": "The front 2.5\" bay row with black blanks and orange release levers is visible along the left edge; the backplane board itself is hidden behind the blanks, as expected."
+   },
+   {
+    "id": "fan-0",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The six-fan wall behind the drive bays is not distinguishable from this angled view; only a dark gap and cabling are seen."
+   },
+   {
+    "id": "fan-1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Fan modules are occluded by the drive bay row and viewing angle."
+   },
+   {
+    "id": "fan-2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Fan modules are occluded by the drive bay row and viewing angle."
+   },
+   {
+    "id": "fan-3",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Fan modules are occluded by the drive bay row and viewing angle."
+   },
+   {
+    "id": "fan-4",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Fan modules are occluded by the drive bay row and viewing angle."
+   },
+   {
+    "id": "fan-5",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Fan modules are occluded by the drive bay row and viewing angle."
+   },
+   {
+    "id": "perc",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The front PERC slot area sits between the drive rail and CPU 1; from this angle it is hidden behind the heatsink/rail and no card can be positively identified."
+   },
+   {
+    "id": "dimm-a1",
+    "verdict": "match",
+    "photo_location": "center, row of green DIMMs beside the front CPU",
+    "note": "A front-to-rear bank of DDR5 DIMMs (populated subset, white labels) is visible flanking the front heatsink, consistent with one 8-slot bank."
+   },
+   {
+    "id": "dimm-a2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The opposite memory bank of CPU 1 is on the far side and cannot be resolved from this viewpoint."
+   },
+   {
+    "id": "dimm-b1",
+    "verdict": "match",
+    "photo_location": "lower center, row of DIMMs beside the rear CPU",
+    "note": "A front-to-rear bank of green DDR5 DIMMs is visible flanking the rear heatsink, consistent with one 8-slot bank (partially populated)."
+   },
+   {
+    "id": "cpu2",
+    "verdict": "match",
+    "photo_location": "lower center, silver passive heatsink",
+    "note": "Second LGA heatsink with heat-pipe/fin stack visible at the rear of the CPU pair; passive cooling as described."
+   },
+   {
+    "id": "dimm-b2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The opposite memory bank of CPU 2 is hidden behind the heatsink/riser brackets from this angle."
+   },
+   {
+    "id": "board",
+    "verdict": "match",
+    "photo_location": "center of chassis, green PCB between CPUs and risers",
+    "note": "Green system board is visible across the middle of the chassis; exact PCH area is partly covered by DIMMs and brackets but the region matches."
+   },
+   {
+    "id": "battery",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Coin cell is too small and would be under/behind the riser area; not visible."
+   },
+   {
+    "id": "idrac",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "iDRAC module is in the rear area, hidden behind riser brackets and out of view."
+   },
+   {
+    "id": "boss",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Rear BOSS module area is not clearly in frame; cannot confirm presence or count."
+   },
+   {
+    "id": "riser1",
+    "verdict": "match",
+    "photo_location": "right side, bracket printed 'RISER 1'",
+    "note": "A full-length riser bracket/cover labelled Riser 1 is present on the near side of the riser column, matching the map's riser bay 1 position."
+   },
+   {
+    "id": "riser2",
+    "verdict": "match",
+    "photo_location": "right side, middle bracket",
+    "note": "A riser is populated in the second bay of the column; its printed label reads '3', so this unit uses a 1+3 riser config, but physically a riser occupies the slot the map draws."
+   },
+   {
+    "id": "ocp",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The rear I/O/OCP slot area below the risers is at the frame edge and not clearly visible."
+   },
+   {
+    "id": "pdb",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Rear power-distribution area is out of frame/hidden."
+   },
+   {
+    "id": "psu1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Rear PSU corner is outside the frame; no power supply visible."
+   },
+   {
+    "id": "psu2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Rear PSU corner is outside the frame; no power supply visible."
+   }
+  ],
+  "unmodelled": [
+   {
+    "name": "Additional PCIe riser bracket",
+    "photo_location": "far (top) edge of right side",
+    "note": "A third full-length riser bracket is visible beyond the two modelled bays (label mirrored/illegible, likely Riser 4 or 2), not represented in the map."
+   },
+   {
+    "name": "Blue I/O cabling",
+    "photo_location": "left-center, between drive row and CPUs",
+    "note": "Runs of blue SAS/backplane cables along the board edge are visible; no region models the cabling."
+   },
+   {
+    "name": "Spare drive blanks / black panels",
+    "photo_location": "extreme left, resting on chassis",
+    "note": "Several black 2.5\" blanking panels/boxes sit at the left edge, apparently spares, not part of any region."
+   }
+  ],
+  "summary": "Angled top view of the R760 with cover off: front drive bay row, two passive-cooled Xeon sockets with flanking DDR5 DIMM banks, and right-side riser brackets (labelled 1 and 3, plus a third unmodelled bracket) all match the logical map; fans, PERC, iDRAC, BOSS, OCP, PDB and both PSUs are hidden by the angle or out of frame at the rear."
+ }
+}

@@ -1,0 +1,76 @@
+/* Twin map against a product photo: PhotoComparison.tsx. */
+.pc-photo {
+  margin: 0 0 12px;
+}
+.pc-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.pc-photo figcaption {
+  margin-top: 4px;
+}
+.pc-group {
+  margin: 8px 0;
+}
+.pc-group summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+.pc-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.pc-list li {
+  margin: 0 0 6px;
+}
+.pc-region,
+.an-panel .pc-list button.pc-region {
+  font: inherit;
+  font-size: 14px;
+  color: var(--dell-text);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.an-panel .pc-list button.pc-region {
+  min-height: 0;
+  color: var(--dell-blue);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.pc-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background: var(--dell-muted);
+}
+.pc-match {
+  background: var(--dell-ok);
+}
+.pc-moved,
+.pc-wrong_size,
+.pc-wrong_count {
+  background: var(--dell-warning);
+}
+.pc-absent {
+  background: var(--dell-error);
+}
+.pc-not_visible,
+.pc-not_physical {
+  background: var(--dell-disabled);
+}
+.pc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+.pc-error {
+  color: var(--dell-error);
+}

@@ -31,9 +31,21 @@
   "feeds": 40,
   "argues with": 83,
   "completes": 39,
-  "mentions": 440
+  "mentions": 443
  },
  "nodes": [
+  {
+   "id": "DDR5DIMM",
+   "name": "DDR5DIMM",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5348,
+   "description": "One DDR5 registered DIMM from slot power to its first cache line: the board hands it 12 V and its own PMIC makes the 1.1 V rails, the module is two independent 40-bit subchannels sharing one RCD, each returns a whole 64-byte cache line in one 16-beat burst, and two of them double the requests in flight, not the 44.8 GB/s peak a DDR5-5600 module shares with any 64-bit channel at that rate.",
+   "x": 280,
+   "y": 742,
+   "column": 1,
+   "row": 31
+  },
   {
    "id": "Dell14S",
    "name": "Dell14S",
@@ -78,9 +90,9 @@
    "frontendPort": 5176,
    "description": "A gaming laptop's AC power path: adapter handshake, budget, charge, hybrid supplement.",
    "x": 2280,
-   "y": 412,
+   "y": 390,
    "column": 9,
-   "row": 16
+   "row": 15
   },
   {
    "id": "DellAlienware25",
@@ -102,9 +114,9 @@
    "frontendPort": 5329,
    "description": "Two 26.7-inch QD-OLED gaming monitors on one pan that speeds up: the 4K 240 Hz AW2725Q shows 1.5 times finer detail standing still, the QHD 280 Hz AW2725D shows more above about 55 mm/s, and the 4K panel asks the GPU for 1.93 times the pixels a second.",
    "x": 2280,
-   "y": 500,
+   "y": 522,
    "column": 9,
-   "row": 20
+   "row": 21
   },
   {
    "id": "DellAlienwareArea51",
@@ -114,9 +126,9 @@
    "frontendPort": 5263,
    "description": "A full-tower gaming desktop whose seven fans all blow in: the case is pressurised, heated air leaves through fanless rear vents, and intake equals exhaust on every step.",
    "x": 2280,
-   "y": 390,
+   "y": 412,
    "column": 9,
-   "row": 15
+   "row": 16
   },
   {
    "id": "DellAlienwareAurora",
@@ -126,9 +138,9 @@
    "frontendPort": 5337,
    "description": "A mid-size gaming desktop sold with an RTX 5060 Ti on a 500 W supply where NVIDIA's page asks for 600 W: on the twin's estimates the known build closes at 422 W of the 500, and Dell lists no supply for the RTX 5070 and 5080 builds.",
    "x": 2280,
-   "y": 610,
+   "y": 566,
    "column": 9,
-   "row": 25
+   "row": 23
   },
   {
    "id": "DellAlienwareOLED39",
@@ -426,9 +438,9 @@
    "frontendPort": 5308,
    "description": "A 1U one-socket Xeon 6 server whose front decides its back: Dell's thermal table runs a 250 W processor on standard fans behind eight E3.S drives but asks for the silver fans behind ten 2.5-inch drives, and 350 W needs the remote heatsink and the silver fans together.",
    "x": 280,
-   "y": 676,
+   "y": 654,
    "column": 1,
-   "row": 28
+   "row": 27
   },
   {
    "id": "DellPowerEdgeR570",
@@ -438,9 +450,9 @@
    "frontendPort": 5292,
    "description": "A one-socket 2U Xeon 6 server sized for a fleet: the core type sets the memory ceiling (1 TB on E-cores, 4 TB on P-cores), so it decides whether cores or memory run out first, and on Dell's default single 800 W supply one lost feed takes the whole fleet dark.",
    "x": 280,
-   "y": 610,
+   "y": 588,
    "column": 1,
-   "row": 25
+   "row": 24
   },
   {
    "id": "DellPowerEdgeR5715",
@@ -450,9 +462,9 @@
    "frontendPort": 5336,
    "description": "A 2U one-socket backup target with twelve 20 TB hard drives in RAID 6: the 8-core processor is enough and the disks set three clocks, about 12 minutes to land a night's new data, about an hour and a half to restore 1 TB and about a week to check every stored chunk, on the twin's drive estimates.",
    "x": 280,
-   "y": 104,
+   "y": 82,
    "column": 1,
-   "row": 2
+   "row": 1
   },
   {
    "id": "DellPowerEdgeR660xs",
@@ -474,9 +486,9 @@
    "frontendPort": 5346,
    "description": "A 1U one-socket AMD server with twelve DIMM slots on twelve channels: 192 GB and 3 TB have the same 460.8 GB/s ceiling, so module size is the only capacity choice, and because no slot is ever spare, growing a full board means taking every module out.",
    "x": 280,
-   "y": 720,
+   "y": 764,
    "column": 1,
-   "row": 30
+   "row": 32
   },
   {
    "id": "DellPowerEdgeR670",
@@ -498,9 +510,9 @@
    "frontendPort": 5287,
    "description": "A 1U one-socket AMD server whose second DIMM on a channel doubles that channel's capacity and slows the whole memory bus: 24 DIMMs hold twice the memory of 12 and carry a lower bandwidth ceiling.",
    "x": 280,
-   "y": 764,
+   "y": 786,
    "column": 1,
-   "row": 32
+   "row": 33
   },
   {
    "id": "DellPowerEdgeR6725",
@@ -510,9 +522,9 @@
    "frontendPort": 5295,
    "description": "A 1U two-socket server whose processor pick is also its cooling pick: Dell's own thermal tables send the 500 W EPYCs to liquid in four of eight drive chassis, and every other order to a named fan and room temperature.",
    "x": 280,
-   "y": 654,
+   "y": 610,
    "column": 1,
-   "row": 27
+   "row": 25
   },
   {
    "id": "DellPowerEdgeR760",
@@ -546,9 +558,9 @@
    "frontendPort": 5313,
    "description": "Four double-width GPUs at the front of a 2U server, so the processors breathe what the cards have warmed, and each riser belongs to one processor: four of the six card pairs cross between sockets, bridge or no bridge.",
    "x": 280,
-   "y": 808,
+   "y": 830,
    "column": 1,
-   "row": 34
+   "row": 35
   },
   {
    "id": "DellPowerEdgeR760xd2",
@@ -558,9 +570,9 @@
    "frontendPort": 5298,
    "description": "A 2U storage server with 24 hard drives standing in front of its processors: the air crosses two rows of disks first, Dell stops the processors at 185 W and bars 185 W at 45 °C, and a disk, not a processor, can be what sets the fans.",
    "x": 280,
-   "y": 82,
+   "y": 104,
    "column": 1,
-   "row": 1
+   "row": 2
   },
   {
    "id": "DellPowerEdgeR760xs",
@@ -570,9 +582,9 @@
    "frontendPort": 5312,
    "description": "The cheaper 2U Xeon server whose room-temperature limit is the lowest number in its row of Dell's table: the 12 x 3.5-inch cage, a boot card or a 75 W GPU can set it, not the processor.",
    "x": 280,
-   "y": 830,
+   "y": 852,
    "column": 1,
-   "row": 35
+   "row": 36
   },
   {
    "id": "DellPowerEdgeR7615",
@@ -582,9 +594,9 @@
    "frontendPort": 5311,
    "description": "A one-socket 2U AMD server whose 5600 and 6400 MT/s DIMMs all run at 4800, because the 4th-generation EPYC sets the memory speed, and whose GPU rules refuse the 12 x 3.5-inch chassis and rear drives and want HPR Gold fans and L-type heat sinks.",
    "x": 280,
-   "y": 786,
+   "y": 808,
    "column": 1,
-   "row": 33
+   "row": 34
   },
   {
    "id": "DellPowerEdgeR7625",
@@ -594,9 +606,9 @@
    "frontendPort": 5309,
    "description": "A 2U two-socket AMD server sold with one socket filled: Riser Config 9's three slots, twelve of the 24 DIMM slots and no GPU are what the empty socket costs, and a warm room then takes the 64 GB DIMMs, the GPUs and every processor over 200 W.",
    "x": 280,
-   "y": 852,
+   "y": 874,
    "column": 1,
-   "row": 36
+   "row": 37
   },
   {
    "id": "DellPowerEdgeR770",
@@ -606,9 +618,9 @@
    "frontendPort": 5227,
    "description": "A 2U Xeon 6 server built from standard modules: the management card wakes alone and verifies the firmware before the processor board gets power.",
    "x": 280,
-   "y": 500,
+   "y": 478,
    "column": 1,
-   "row": 20
+   "row": 19
   },
   {
    "id": "DellPowerEdgeR770AP",
@@ -618,9 +630,9 @@
    "frontendPort": 5299,
    "description": "A two-socket 2U Xeon 6 server with twelve memory channels a socket and one DIMM on each: it buys 1.5 times the bandwidth per socket, and because the cores grow with the channels, bandwidth per core stays where the R770 left it.",
    "x": 280,
-   "y": 566,
+   "y": 676,
    "column": 1,
-   "row": 23
+   "row": 28
   },
   {
    "id": "DellPowerEdgeR7715",
@@ -630,9 +642,9 @@
    "frontendPort": 5334,
    "description": "One AMD EPYC 9005 socket in 2U with 18 processors on Dell's menu, where a per-core software licence picks the part: on AMD's all-core clocks and Dell's listed prices the 160-core 9845 is cheapest per unit of work with no licence, the 64-core 9575F from about $268 per core per year, and the 16-core 9175F only above about $12,600 (the twin's model).",
    "x": 280,
-   "y": 874,
+   "y": 896,
    "column": 1,
-   "row": 37
+   "row": 38
   },
   {
    "id": "DellPowerEdgeR7725",
@@ -642,9 +654,9 @@
    "frontendPort": 5240,
    "description": "A 2U AMD server whose 24 DIMM slots are full: CXL cards add memory the OS sees as a processor-less node, and placement decides speed, not fit.",
    "x": 280,
-   "y": 478,
+   "y": 500,
    "column": 1,
-   "row": 19
+   "row": 20
   },
   {
    "id": "DellPowerEdgeR7725xd",
@@ -666,9 +678,9 @@
    "frontendPort": 5345,
    "description": "Four sockets and 64 DIMMs folded into 2U on two power supplies instead of four: redundant means one supply carries the whole box, a build that fits one 2,400 W supply at 200 to 240 V does not fit it at 100 to 120 V, and Dell rates the 1,800 W and 2,800 W supplies for 200 to 240 V only.",
    "x": 280,
-   "y": 742,
+   "y": 720,
    "column": 1,
-   "row": 31
+   "row": 30
   },
   {
    "id": "DellPowerEdgeR960",
@@ -690,9 +702,9 @@
    "frontendPort": 5248,
    "description": "A single-socket 2U server, announced for 2027: sixteen memory channels and every card hang off one processor, so no memory access can cross a socket boundary.",
    "x": 280,
-   "y": 588,
+   "y": 566,
    "column": 1,
-   "row": 24
+   "row": 23
   },
   {
    "id": "DellPowerEdgeR9825",
@@ -726,9 +738,9 @@
    "frontendPort": 5314,
    "description": "A one-socket tower that is a table-top office machine in every build Dell tested but one: adding a 60 W NVIDIA A2 takes the same chassis to 7.5 bels, Dell's unattended data center category, and capping the card buys one category back.",
    "x": 280,
-   "y": 896,
+   "y": 918,
    "column": 1,
-   "row": 38
+   "row": 39
   },
   {
    "id": "DellPowerEdgeT560",
@@ -755,6 +767,18 @@
    "row": 22
   },
   {
+   "id": "DellPowerEdgeXE8545",
+   "name": "DellPowerEdgeXE8545",
+   "family": "server",
+   "status": "built",
+   "frontendPort": 5349,
+   "description": "A 4U air-cooled server with four NVIDIA A100 SXM4 GPUs on NVLink and no switch, sold with 40 GB 400 W or 80 GB 500 W modules: the 80 GB build doubles the GPU memory to 320 GB and adds 400 W of GPU heat, and Dell's thermal table takes its room from ASHRAE A2's 35 °C to 28 °C, where iDRAC also moves its warning from 38 °C.",
+   "x": 280,
+   "y": 940,
+   "column": 1,
+   "row": 40
+  },
+  {
    "id": "DellPowerEdgeXE8640",
    "name": "DellPowerEdgeXE8640",
    "family": "server",
@@ -762,9 +786,9 @@
    "frontendPort": 5315,
    "description": "Four 700 W H100 GPUs cooled by liquid that never leaves the box: every watt still leaves as air, no facility water, on 3+1 power supplies.",
    "x": 280,
-   "y": 918,
+   "y": 962,
    "column": 1,
-   "row": 39
+   "row": 41
   },
   {
    "id": "DellPowerEdgeXE8812",
@@ -774,9 +798,9 @@
    "frontendPort": 5224,
    "description": "A fanless Vera Rubin NVL4 rack: every watt leaves in liquid, and the NVLink domain stops at four GPUs.",
    "x": 530,
-   "y": 126,
+   "y": 104,
    "column": 2,
-   "row": 3
+   "row": 2
   },
   {
    "id": "DellPowerEdgeXE9680",
@@ -810,9 +834,9 @@
    "frontendPort": 5181,
    "description": "A GB200 NVL72 rack whose fabric fuses 72 GPUs into one domain.",
    "x": 530,
-   "y": 104,
+   "y": 82,
    "column": 2,
-   "row": 2
+   "row": 1
   },
   {
    "id": "DellPowerEdgeXE9780",
@@ -990,9 +1014,9 @@
    "frontendPort": 5289,
    "description": "A cluster grows one node pool at a time: three denser F910 nodes join a running F600 cluster but not its pool, form a second pool because three like nodes are the minimum, and take one directory's data by policy while the namespace stays one.",
    "x": 780,
-   "y": 258,
+   "y": 236,
    "column": 3,
-   "row": 9
+   "row": 8
   },
   {
    "id": "DellPowerScaleH710",
@@ -1002,9 +1026,9 @@
    "frontendPort": 5296,
    "description": "A hybrid and an archive node on the same sixty disks: half the processor, and the file keeps its path.",
    "x": 780,
-   "y": 236,
+   "y": 258,
    "column": 3,
-   "row": 8
+   "row": 9
   },
   {
    "id": "DellPowerScaleMetadataIQ",
@@ -1050,9 +1074,9 @@
    "frontendPort": 5332,
    "description": "A campus switch booting through ONIE into a disaggregated network OS.",
    "x": 1030,
-   "y": 302,
+   "y": 258,
    "column": 4,
-   "row": 11
+   "row": 9
   },
   {
    "id": "DellPowerSwitchN2248PX",
@@ -1098,9 +1122,9 @@
    "frontendPort": 5321,
    "description": "A 1U 25GbE top-of-rack switch with 24 server ports and only four 100 GbE ports up: 1.5:1 alone becomes 3:1 when two of the four carry the VLT pair link, so the uplink count, not the speed, sets the rack's way out, and redundancy is paid for out of it.",
    "x": 1030,
-   "y": 368,
+   "y": 390,
    "column": 4,
-   "row": 14
+   "row": 15
   },
   {
    "id": "DellPowerSwitchS5232F",
@@ -1110,9 +1134,9 @@
    "frontendPort": 5343,
    "description": "A 1U 100GbE spine whose 32 ports are the size of the fabric: two spines hold 16 leaves and four hold 32 at the same 3:1, losing one spine takes half a leaf's uplink with two and a quarter with four, and Dell's pages print three packet rates for the one switch.",
    "x": 1030,
-   "y": 258,
+   "y": 280,
    "column": 4,
-   "row": 9
+   "row": 10
   },
   {
    "id": "DellPowerSwitchS5448F",
@@ -1134,9 +1158,9 @@
    "frontendPort": 5185,
    "description": "A leaf/spine Ethernet AI fabric proving losslessness under congestion.",
    "x": 1030,
-   "y": 214,
+   "y": 236,
    "column": 4,
-   "row": 7
+   "row": 8
   },
   {
    "id": "DellPowerSwitchSN6600",
@@ -1158,9 +1182,9 @@
    "frontendPort": 5322,
    "description": "A 1U 400GbE spine where the fans' direction decides which optics fit: Dell allows 15 W in all 32 ports and four 20 W ports only with I/O-to-PSU airflow, so the optics alone can reach 480 to 500 W, and a reverse-airflow switch refuses every high-power optic.",
    "x": 1030,
-   "y": 390,
+   "y": 368,
    "column": 4,
-   "row": 15
+   "row": 14
   },
   {
    "id": "DellPowerSwitchZ9964F",
@@ -1170,9 +1194,9 @@
    "frontendPort": 5225,
    "description": "A 512-port switch that builds in two tiers what a 256-port switch needs three for.",
    "x": 1030,
-   "y": 236,
+   "y": 214,
    "column": 4,
-   "row": 8
+   "row": 7
   },
   {
    "id": "DellPrivateCloud",
@@ -1206,9 +1230,9 @@
    "frontendPort": 5265,
    "description": "A litre-sized desktop built from laptop parts: the power supply is a brick outside the box, its 90 W rating is the budget for everything including the USB ports, and one blower holds sustained work to 95% of burst.",
    "x": 2280,
-   "y": 522,
+   "y": 500,
    "column": 9,
-   "row": 21
+   "row": 20
   },
   {
    "id": "DellPro5WirelessHeadset",
@@ -1302,9 +1326,9 @@
    "frontendPort": 5306,
    "description": "A three-litre workstation with a 70 W card and a desktop processor on one external adapter: on the 280 W adapter both chips get what they ask, and on the 180 W option the twin's sharing rule takes back the processor's burst to keep the card fed.",
    "x": 2280,
-   "y": 478,
+   "y": 456,
    "column": 9,
-   "row": 19
+   "row": 18
   },
   {
    "id": "DellProMaxPlus",
@@ -1410,9 +1434,9 @@
    "frontendPort": 5324,
    "description": "A Xeon 6 tower whose option list is the evidence for a power limit: Dell sells the 600 W RTX PRO 6000 alone and pairs it only as the 300 W Max-Q, and two 600 W cards beside the 250 W Xeon would leave 50 W of the 1,500 W supply for everything else.",
    "x": 2280,
-   "y": 566,
+   "y": 588,
    "column": 9,
-   "row": 23
+   "row": 24
   },
   {
    "id": "DellProPremiumHeadset",
@@ -1458,9 +1482,9 @@
    "frontendPort": 5344,
    "description": "A 14.6-litre business tower sold with a 180 W Bronze or a 360 W Platinum supply: the same order is built on both, the smaller one leaves about 80 W for a graphics card and refuses a 145 W one, and at the same DC load the Bronze supply keeps more of the wall's watts as heat.",
    "x": 2280,
-   "y": 588,
+   "y": 610,
    "column": 9,
-   "row": 24
+   "row": 25
   },
   {
    "id": "DellQuantumX800",
@@ -1554,9 +1578,9 @@
    "frontendPort": 5233,
    "description": "A Thunderbolt 5 dock's single plug-in: one cable, and the handshake on it decides whether the laptop gets 100, 240 or 300 W.",
    "x": 2280,
-   "y": 632,
+   "y": 654,
    "column": 9,
-   "row": 26
+   "row": 27
   },
   {
    "id": "DellUltraSharp326K",
@@ -1638,9 +1662,21 @@
    "frontendPort": 5173,
    "description": "Matmul on a GPU die: the pure-engine + SimState trace pattern every other component follows.",
    "x": 30,
-   "y": 82,
+   "y": 104,
    "column": 0,
-   "row": 1
+   "row": 2
+  },
+  {
+   "id": "NvidiaA100",
+   "name": "NvidiaA100",
+   "family": "accelerator",
+   "status": "built",
+   "frontendPort": 5350,
+   "description": "One FP32 matrix multiply on an NVIDIA A100, run on the FP32 cores and on the TF32 Tensor Cores: TF32 rounds every input from 24 significant bits to 11, multiplies exactly and adds in FP32, for 156 TFLOPS against 19.5, and on the twin's exact arithmetic the default matmul's error grows about 140 times; whether a program gets it is a library default, which PyTorch turned off for matmuls in version 1.12.",
+   "x": 30,
+   "y": 60,
+   "column": 0,
+   "row": 0
   },
   {
    "id": "NvidiaBlueField3",
@@ -1650,9 +1686,9 @@
    "frontendPort": 5272,
    "description": "A bare-metal tenant's life on a server whose network card is a second computer: the DPU boots first, the operator's policy lives on its Arm cores and hardware pipeline, and root on the host makes six attempts on it and changes nothing — in Zero Trust mode, not in the mode the card ships in.",
    "x": 1030,
-   "y": 280,
+   "y": 302,
    "column": 4,
-   "row": 10
+   "row": 11
   },
   {
    "id": "NvidiaConnectX8",
@@ -1674,9 +1710,9 @@
    "frontendPort": 5279,
    "description": "One second of 4K at 240 Hz as an exact pixel ledger: a quarter of the pixels in a quarter of the frames are rendered, the other fifteen sixteenths are inferred, and input is still read only once per rendered frame.",
    "x": 30,
-   "y": 104,
+   "y": 126,
    "column": 0,
-   "row": 2
+   "row": 3
   },
   {
    "id": "NvidiaDRIVEHyperion",
@@ -1722,9 +1758,9 @@
    "frontendPort": 5267,
    "description": "A graphics card fed by one 16-pin connector: two sense pins state the cable's limit before the card draws through it, the connector never carries more than that, and nothing on the card checks how six 12 V pins share the load.",
    "x": 2280,
-   "y": 456,
+   "y": 478,
    "column": 9,
-   "row": 18
+   "row": 19
   },
   {
    "id": "NvidiaGraceCPU",
@@ -1794,9 +1830,9 @@
    "frontendPort": 5282,
    "description": "One H100 cut into four GPU instances in hardware: one tenant saturates its slice and then faults, the other three never change, and the idle capacity next door cannot be lent — shown beside the same demand under time-slicing.",
    "x": 30,
-   "y": 60,
+   "y": 82,
    "column": 0,
-   "row": 0
+   "row": 1
   },
   {
    "id": "NvidiaNIM",
@@ -1842,9 +1878,9 @@
    "frontendPort": 5280,
    "description": "One mouse click's journey to photons as a timeline on one clock: when the GPU is the bottleneck Reflex makes the CPU wait before it samples input, so the frame never stands in the render queue, and the frame rate does not rise.",
    "x": 2280,
-   "y": 654,
+   "y": 632,
    "column": 9,
-   "row": 27
+   "row": 26
   },
   {
    "id": "NvidiaRunAI",
@@ -1866,9 +1902,9 @@
    "frontendPort": 5284,
    "description": "One arrival sequence served two ways from one model: the dynamic batcher holds a request up to 2 ms so several run as one batch, nothing is dropped and no request is held past the delay, and a lone request pays the wait for nothing.",
    "x": 1530,
-   "y": 126,
+   "y": 148,
    "column": 6,
-   "row": 3
+   "row": 4
   },
   {
    "id": "NvidiaVeraRubinNVL72",
@@ -1890,9 +1926,9 @@
    "frontendPort": 5219,
    "description": "The capstone: six coupled subsystems, and GPUs idle because data did not arrive.",
    "x": 530,
-   "y": 82,
+   "y": 126,
    "column": 2,
-   "row": 1
+   "row": 3
   },
   {
    "id": "PhysicsCDU",
@@ -1902,9 +1938,9 @@
    "frontendPort": 5216,
    "description": "A coolant distribution unit making three numbers equal, and the controller that decides what gives.",
    "x": 1280,
-   "y": 126,
+   "y": 104,
    "column": 5,
-   "row": 3
+   "row": 2
   },
   {
    "id": "PhysicsClient",
@@ -1986,9 +2022,9 @@
    "frontendPort": 5208,
    "description": "Fleet operations on a daily tick: admin hours, branch recovery, consumption crossover.",
    "x": 1530,
-   "y": 148,
+   "y": 126,
    "column": 6,
-   "row": 4
+   "row": 3
   },
   {
    "id": "PhysicsLifecycle",
@@ -2034,9 +2070,9 @@
    "frontendPort": 5217,
    "description": "Rack PDUs and UPS: phase balance, breaker curves, and the runtime a faded pack really delivers.",
    "x": 1280,
-   "y": 104,
+   "y": 126,
    "column": 5,
-   "row": 2
+   "row": 3
   },
   {
    "id": "PhysicsResilience",
@@ -2118,9 +2154,9 @@
    "frontendPort": null,
    "description": "Archived spec: the PCIe-GPU AI server.",
    "x": 280,
-   "y": 940,
+   "y": 984,
    "column": 1,
-   "row": 40
+   "row": 42
   },
   {
    "id": "compose",
@@ -2136,6 +2172,30 @@
   }
  ],
  "edges": [
+  {
+   "from": "DDR5DIMM",
+   "to": "DellPowerEdgeR6615",
+   "relation": "mentions",
+   "asserted": false,
+   "sentence": "The server twins (`DellPowerEdgeR6615`, `DellPowerEdgeR6715`, `DellPowerEdgeR770AP` and others) treat a DIMM as a slot and a capacity.",
+   "source": "DDR5DIMM/README.md"
+  },
+  {
+   "from": "DDR5DIMM",
+   "to": "DellPowerEdgeR6715",
+   "relation": "mentions",
+   "asserted": false,
+   "sentence": "The server twins (`DellPowerEdgeR6615`, `DellPowerEdgeR6715`, `DellPowerEdgeR770AP` and others) treat a DIMM as a slot and a capacity.",
+   "source": "DDR5DIMM/README.md"
+  },
+  {
+   "from": "DDR5DIMM",
+   "to": "DellPowerEdgeR770AP",
+   "relation": "mentions",
+   "asserted": false,
+   "sentence": "The server twins (`DellPowerEdgeR6615`, `DellPowerEdgeR6715`, `DellPowerEdgeR770AP` and others) treat a DIMM as a slot and a capacity.",
+   "source": "DDR5DIMM/README.md"
+  },
   {
    "from": "Dell27Plus4K",
    "to": "DellUltraSharp52",
@@ -6965,6 +7025,7 @@
   "DellPowerEdgeR7625",
   "DellPowerEdgeR7715",
   "DellPowerEdgeT360",
+  "DellPowerEdgeXE8545",
   "DellPowerEdgeXE8640",
   "DellPowerEdgeXR5610",
   "DellPowerSwitchN2248PX",
@@ -6973,6 +7034,7 @@
   "DellProKM746",
   "DellProRugged12Tablet",
   "DellUltraSharp326K",
+  "NvidiaA100",
   "archive/DellAIDataPlatform",
   "archive/DellAPEX",
   "archive/DellAutomationStudio",

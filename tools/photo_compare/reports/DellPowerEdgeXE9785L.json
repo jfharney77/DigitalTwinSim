@@ -1,0 +1,245 @@
+{
+ "twin": "DellPowerEdgeXE9785L",
+ "product": "Dell PowerEdge XE9785L",
+ "anatomy": "xe9785l",
+ "date": "2026-12-23",
+ "provider": "cerebras",
+ "model": "qwen-3.8-27b",
+ "tokens": {
+  "input": 5732,
+  "output": 12200
+ },
+ "cost_usd": null,
+ "photo": {
+  "url": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-enterprise-products/enterprise-systems/poweredge/xe9785l/mg/servers-pexe9785l-mi355x-8xu-2-gallery-4.psd?fmt=pjpg&pscan=auto&scl=1&hei=402&wid=1648&qlt=100,1&resMode=sharp2&size=1648,402&chrss=full",
+  "page": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe9785l",
+  "source": "page",
+  "licence_class": "reference",
+  "licence": null,
+  "licence_family": null,
+  "author": null,
+  "commons": null,
+  "sha256": "2e6b19ce4643e961da1a5416ce73df66bae667abdb088b7f45d6a19d9361e9fe",
+  "width": 1648,
+  "height": 402,
+  "judgement": {
+   "is_product": true,
+   "view": "rear",
+   "shows_internals": true,
+   "quality": "good",
+   "reason": "The image is a straight-on, high-resolution photo of server hardware (consistent with a rack-style PowerEdge server rear assembly), so it qualifies as a product photo. It is a flat, head-on view of the back face: large perforated cooling/ventilation grids, side fan-shroud panels with circular caps, and a central power/connectivity backplane with black edge connectors and small ports, with rack-ear tabs protruding at the left and right edges. The exposed frame rails, raw connector edges, and blue release clips indicate the external cover is off, i.e. internal components are visible. No on-image branding is legible, so the exact 'XE9785L' designation cannot be confirmed from pixels alone, but the visible hardware is a genuine product (server) rather than a chart, logo, or person."
+  }
+ },
+ "region_ids": [
+  "nvme-bay",
+  "fans-a",
+  "fans-b",
+  "coolant-supply",
+  "coolant-return",
+  "gpu-g1",
+  "gpu-g2",
+  "gpu-g3",
+  "gpu-g4",
+  "gpu-g5",
+  "gpu-g6",
+  "gpu-g7",
+  "gpu-g8",
+  "host-cpus",
+  "idrac",
+  "busbar",
+  "nic-g1",
+  "nic-g2",
+  "nic-g3",
+  "nic-g4",
+  "nic-g5",
+  "nic-g6",
+  "nic-g7",
+  "nic-g8"
+ ],
+ "unassessed": [],
+ "unknown_ids": [],
+ "result": {
+  "photo_shows_product": true,
+  "photo_view": "rear",
+  "map_relation": "logical_diagram",
+  "regions": [
+   {
+    "id": "nvme-bay",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal E1.S/U.2 drive bay is behind the chassis face; the far-left of the photo shows a round cap and rail, not drive cages."
+   },
+   {
+    "id": "fans-a",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Only an empty square-mesh grille is seen in the upper row; no fan blades are distinguishable through it, so the residual fan set is not visibly present as a component."
+   },
+   {
+    "id": "fans-b",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Lower-row grille shows at most faint circular outlines behind the mesh; the fan group itself is not clearly visible as a discrete part."
+   },
+   {
+    "id": "coolant-supply",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The supply manifold is an internal line; the photo shows only structural grilles, not the coolant path. (Round QD caps are the physical ends, listed under unmodelled.)"
+   },
+   {
+    "id": "coolant-return",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Return manifold is internal and not visible in this exterior view."
+   },
+   {
+    "id": "gpu-g1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "OAM accelerator is on the internal UBB baseboard, hidden by the chassis/cold plate."
+   },
+   {
+    "id": "gpu-g2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal OAM module, not visible from this exterior face."
+   },
+   {
+    "id": "gpu-g3",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal OAM module, not visible from this exterior face."
+   },
+   {
+    "id": "gpu-g4",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal OAM module, not visible from this exterior face."
+   },
+   {
+    "id": "gpu-g5",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal OAM module, not visible from this exterior face."
+   },
+   {
+    "id": "gpu-g6",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal OAM module, not visible from this exterior face."
+   },
+   {
+    "id": "gpu-g7",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal OAM module, not visible from this exterior face."
+   },
+   {
+    "id": "gpu-g8",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal OAM module, not visible from this exterior face."
+   },
+   {
+    "id": "host-cpus",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "EPYC socket and DIMMs are internal, covered by the chassis; nothing on this face corresponds to them."
+   },
+   {
+    "id": "idrac",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "BMC board is internal; only generic panel ports are visible, not the iDRAC module itself."
+   },
+   {
+    "id": "busbar",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The rack busbar clip engages on the rack-facing edge and is not shown on this face; the central black connector seen here is a different (unmodelled) connector."
+   },
+   {
+    "id": "nic-g1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Scale-out NIC is internal to the chassis; no NIC cage row is visible on this face."
+   },
+   {
+    "id": "nic-g2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal NIC, not visible from this view."
+   },
+   {
+    "id": "nic-g3",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal NIC, not visible from this view."
+   },
+   {
+    "id": "nic-g4",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal NIC, not visible from this view."
+   },
+   {
+    "id": "nic-g5",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal NIC, not visible from this view."
+   },
+   {
+    "id": "nic-g6",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal NIC, not visible from this view."
+   },
+   {
+    "id": "nic-g7",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal NIC, not visible from this view."
+   },
+   {
+    "id": "nic-g8",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Internal NIC, not visible from this view."
+   }
+  ],
+  "unmodelled": [
+   {
+    "name": "Perforated airflow grille panels",
+    "photo_location": "upper row (left and right blocks) and lower row (center and right blocks)",
+    "note": "Large square-mesh vent panels covering the fan area; not drawn as a physical panel in the map."
+   },
+   {
+    "name": "Round coolant blind-mate caps",
+    "photo_location": "four total: two on the far left (top and bottom) and two on the far right (top and bottom)",
+    "note": "Circular quick-disconnect couplings for the DCL loop; the map models only the supply/return lines, not these physical QD ports."
+   },
+   {
+    "name": "Central black connector block",
+    "photo_location": "center of the upper row and center of the lower row",
+    "note": "High-density vertical-finger connector on the face; not represented by any region (likely UBB/backplane or power connector)."
+   },
+   {
+    "name": "Side rails / mounting tabs",
+    "photo_location": "protruding at the left and right edges, mid-height",
+    "note": "Structural rack/engagement rails on the outer edges; not modeled."
+   },
+   {
+    "name": "Blue release latches",
+    "photo_location": "lower row, left-of-center and right-of-center",
+    "note": "Two blue-handled retention latches on the lower grille; not modeled."
+   },
+   {
+    "name": "Small square panel ports",
+    "photo_location": "around the upper-row central connector (two on its left, one on its right)",
+    "note": "Cut-out service/management ports on the face panel; not modeled as discrete parts."
+   }
+  ],
+  "summary": "The map is a logical block diagram (GPUs in a ring, coolant drawn as top/bottom manifold strips, NICs stacked on the right), whereas the photo is an exterior face of the chassis showing grilles, round coolant QD caps, central connectors, rails and latches. None of the internal modeled components (8 GPUs, CPUs, iDRAC, 8 NICs, NVMe bay, busbar clip) are visible on this face, so all are marked not_visible; the visible exterior hardware that the map does not model is listed in unmodelled."
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "twin": "DellPowerEdgeXE8545",
+ "product": "Dell PowerEdge XE8545",
+ "anatomy": "poweredge-xe8545",
+ "date": "2026-12-23",
+ "provider": "cerebras",
+ "model": "qwen-3.8-27b",
+ "tokens": {
+  "input": 4125,
+  "output": 13485
+ },
+ "cost_usd": null,
+ "photo": {
+  "url": "https://www.storagereview.com/wp-content/uploads/2021/03/StorageReview-DellEMC-XE8545-Top.jpg",
+  "page": "https://www.storagereview.com/news/dell-emc-poweredge-xe8545-with-amd-epyc-7003-announced",
+  "source": "page",
+  "licence_class": "reference",
+  "licence": null,
+  "licence_family": null,
+  "author": null,
+  "commons": null,
+  "sha256": "70f0f9c78bce0697d9c11f956c82c297b957c8b5c08fadd561e558652bf36902",
+  "width": 850,
+  "height": 477,
+  "judgement": {
+   "is_product": true,
+   "view": "overhead",
+   "shows_internals": true,
+   "quality": "good",
+   "reason": "Top-down shot of an open 2U server chassis with the cover removed, showing the green motherboard, white power-supply unit with warning labels, and PCIe riser cards labeled RISER 1/3/4—layout consistent with a Dell PowerEdge XE8545. Clearly an internal component view of the product itself, well lit and in focus."
+  }
+ },
+ "region_ids": [
+  "drives",
+  "cpu-fans",
+  "dimms1",
+  "cpu1",
+  "dimms2",
+  "cpu2",
+  "risers",
+  "gpu-fans",
+  "gpu1",
+  "gpu2",
+  "gpu3",
+  "gpu4",
+  "nvlink",
+  "psus"
+ ],
+ "unassessed": [],
+ "unknown_ids": [],
+ "result": {
+  "photo_shows_product": true,
+  "photo_view": "overhead",
+  "map_relation": "logical_diagram",
+  "regions": [
+   {
+    "id": "drives",
+    "verdict": "not_visible",
+    "photo_location": "left edge of chassis, behind the white label plate",
+    "note": "The front area shows a flat white backplate/label plate with warning labels and blue clips; the 10 individual 2.5-inch bays/caddies are not visible (empty cage or hidden), so the bays themselves cannot be confirmed."
+   },
+   {
+    "id": "cpu-fans",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "No fan wall is discernible between the front plate and the CPU area from this top-down angle; the six system fans are not visible."
+   },
+   {
+    "id": "dimms1",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "DIMMs around the upper CPU/heatsink area cannot be made out on the green PCB; possibly not populated or hidden, so not judged absent."
+   },
+   {
+    "id": "dimms2",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "No DIMMs discernible around the lower CPU/heatsink area either; conservatively treated as not visible rather than absent."
+   },
+   {
+    "id": "cpu1",
+    "verdict": "match",
+    "photo_location": "center-left, upper of the two large white heatsinks with diagram stickers",
+    "note": "The map is schematic and not to scale/orientation, but one of the two large CPU heatsinks is present at a plausible location behind the front area."
+   },
+   {
+    "id": "cpu2",
+    "verdict": "match",
+    "photo_location": "center-left, lower of the two large white heatsinks with diagram stickers",
+    "note": "Second large CPU heatsink visible, stacked vertically relative to the first (photo front is at left)."
+   },
+   {
+    "id": "risers",
+    "verdict": "match",
+    "photo_location": "right side, three white/black cards labelled RISER 1/2/3",
+    "note": "Riser cards are clearly present at the rear-right of the chassis as the map implies; the map's single region covers the PCIe/OCP riser group."
+   },
+   {
+    "id": "gpu-fans",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "Twelve GPU fans are not visible in this view; the lower-left area is occupied by heatsink/PCB and no fan stack can be identified."
+   },
+   {
+    "id": "gpu1",
+    "verdict": "match",
+    "photo_location": "center-right, top dark grey vented block with Dell emblem",
+    "note": "A100 SXM4 heatsinks appear as the large dark grey vented squares in the center-right column; one of them is present and correctly sited relative to the risers and CPUs (map is schematic)."
+   },
+   {
+    "id": "gpu2",
+    "verdict": "match",
+    "photo_location": "center-right, middle dark grey vented block with Dell emblem",
+    "note": "Second GPU heatsink visible in the column of GPU modules."
+   },
+   {
+    "id": "gpu3",
+    "verdict": "match",
+    "photo_location": "center-right, bottom dark grey vented block with Dell emblem",
+    "note": "Third GPU heatsink visible in the column of GPU modules."
+   },
+   {
+    "id": "gpu4",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "The map draws four A100 modules (2x2); only three dark grey heatsink blocks are clearly visible in the photo. The fourth is occluded or out of this view, so it is treated as not visible rather than absent."
+   },
+   {
+    "id": "nvlink",
+    "verdict": "not_physical",
+    "photo_location": "",
+    "note": "NVLink is a connectivity/fabric between the GPUs, not a discrete physical component placeable on the map; no separate physical part corresponds to this region."
+   },
+   {
+    "id": "psus",
+    "verdict": "not_visible",
+    "photo_location": "",
+    "note": "No PSU modules (black units with handles/vents) are visible; the rear-right edge is occupied by the riser cards, so the PSU bay is not visible from this viewpoint."
+   }
+  ],
+  "unmodelled": [
+   {
+    "name": "Main system board (green PCB)",
+    "photo_location": "center of chassis, under and between CPU and GPU areas",
+    "note": "The motherboard carrying the sockets, DIMM slots and GPU baseboard is a major physical part with no region of its own."
+   },
+   {
+    "name": "Front service label plate",
+    "photo_location": "left edge of chassis",
+    "note": "White plate with warning/spec labels and blue retaining clips; part of the front/drive assembly but not modelled separately from the bays."
+   },
+   {
+    "name": "Front carry handle / bracket",
+    "photo_location": "far left edge, grey bracket",
+    "note": "Chassis handle/bracket at the front edge, not represented by any region."
+   },
+   {
+    "name": "Blue latch clips / latches",
+    "photo_location": "scattered along front plate and GPU/riser edges",
+    "note": "Small blue retaining latches visible in several places; too minor for the region list but clearly present."
+   }
+  ],
+  "summary": "The photo is a top-down (overhead) view of the open XE8545 chassis with the front at the left; the twin's map is a schematic block layout that only loosely matches this orientation, so placement was judged on approximate position. The two CPU heatsinks, the riser cards at the right, and three of the four GPU heatsink blocks are identifiable; the drive bays, system/GPU fan walls, DIMMs, the fourth GPU and the PSU bay could not be seen from this viewpoint, and NVLink is a logical fabric rather than a physical part."
+ }
+}

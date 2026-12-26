@@ -1768,6 +1768,39 @@
    "flowReason": "The trace is a sequence of builds, and nothing moves between regions of the map.",
    "phoneBar": "adopted",
    "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DDR5DIMM",
+   "viz": "adopted",
+   "vizReason": "TraceViz: line charts of cache lines in flight, delivered against peak bandwidth, and the DRAM rail, or channels busy in the DDR4 and one-sided stories. Built with the twin on 2026-12-21.",
+   "compare": "na",
+   "compareReason": "One module; the DDR4 RDIMM is a second trace on the same map, not a second block map.",
+   "flow": "na",
+   "flowReason": "Data moves between the module and the slot edge, which the map lights as regions; no path between regions is drawn.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "DellPowerEdgeXE8545",
+   "viz": "adopted",
+   "vizReason": "TraceViz: a line chart of the hall's inlet against the 40 GB and 80 GB builds' ceilings. Built with the twin on 2026-12-22.",
+   "compare": "na",
+   "compareReason": "Both builds share one server and one map; the two verdicts sit side by side in the step panel, not in a second block map.",
+   "flow": "na",
+   "flowReason": "The trace is a room warming, and nothing moves between regions of the map.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
+  },
+  {
+   "twin": "NvidiaA100",
+   "viz": "adopted",
+   "vizReason": "TraceViz: line charts of significant bits kept, peak TFLOPS and error for the path each step is about. Built with the twin on 2026-12-22.",
+   "compare": "na",
+   "compareReason": "One chip; the two paths are two rows of one table, not two block maps.",
+   "flow": "na",
+   "flowReason": "The matmul's path is lit as regions per step; no data path between regions is drawn.",
+   "phoneBar": "adopted",
+   "phoneBarReason": "class tw-controls-bar on the playback button row, as in the template"
   }
  ]
 }

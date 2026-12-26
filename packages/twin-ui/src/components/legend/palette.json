@@ -228,6 +228,7 @@
     "dr": "other",
     "drive": "storage",
     "driver": "other",
+    "ecc-memory": "memory",
     "economics": "other",
     "ecore": "compute",
     "edge": "other",

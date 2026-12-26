@@ -1,0 +1,47 @@
+[
+ {
+  "url": "https://www.jedec.org/standards-documents/docs/jesd79-5c",
+  "label": null,
+  "publisher": "jedec.org",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-21",
+  "supports": [],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://www.rambus.com/blogs/get-ready-for-ddr5-dimm-chipsets/",
+  "label": null,
+  "publisher": "rambus.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-21",
+  "supports": [
+   "Two independent subchannels, each 40 bits wide: 32 data bits with eight ECC bits",
+   "DDR4 DIMMs have a 72-bit bus: 64 data bits plus eight ECC bits",
+   "BL16 lets a single burst access 64 bytes; DDR4 burst length is eight",
+   "A 12 V PMIC on the DIMM distributes the 1.1 V VDD supply",
+   "The two halves of the DIMM share the RCD",
+   "SPD hub and two temperature sensor ICs",
+   "DRAM densities up to 64 Gb in a single-die package"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ },
+ {
+  "url": "https://www.rambus.com/memory-interface-chips/ddr5-dimm-chipset/",
+  "label": null,
+  "publisher": "rambus.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-21",
+  "supports": [
+   "The first DDR5 DIMMs launched at 4800 MT/s",
+   "The SPD hub communicates over the I3C bus",
+   "Two temperature sensors per DIMM"
+  ],
+  "citedIn": [
+   "backend/app/product.py"
+  ]
+ }
+]

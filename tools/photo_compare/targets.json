@@ -1,0 +1,1743 @@
+{
+ "about": "One entry per component. hardware: whether there is an object to photograph. product: the search name. view: the side to look for (overhead, front, rear, side or any). anatomy: which map when /api/anatomy returns several (index or id; null is the first). urls: direct image URLs to try first. pages: extra web pages to take images from. exclude: image URLs never to use. Hand edits survive 'init'.",
+ "targets": {
+  "DDR5DIMM": {
+   "hardware": true,
+   "product": "DDR5 RDIMM",
+   "model": [
+    "ddr5"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "Dell14S": {
+   "hardware": true,
+   "product": "Dell 14S laptop",
+   "model": [
+    "14s",
+    "16s"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "Dell15Laptop": {
+   "hardware": true,
+   "product": "Dell 15 (DC15250)",
+   "model": [
+    "dc15250"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "Dell27Plus4K": {
+   "hardware": true,
+   "product": "Dell 27 Plus 4K Monitor",
+   "model": [
+    "s2725qs"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAIDataPlatform": {
+   "hardware": false,
+   "reason": "no backend (archived)"
+  },
+  "DellAPEX": {
+   "hardware": false,
+   "reason": "no backend (archived)"
+  },
+  "DellAlienware": {
+   "hardware": true,
+   "product": "Alienware m18 R2",
+   "model": [
+    "m18"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAlienware25": {
+   "hardware": true,
+   "product": "Alienware 25 320Hz Gaming Monitor",
+   "model": [
+    "320hz",
+    "aw2525hm"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAlienware27QDOLED": {
+   "hardware": true,
+   "product": "Alienware 27 4K QD-OLED Gaming Monitor",
+   "model": [
+    "aw2725q"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAlienwareArea51": {
+   "hardware": true,
+   "product": "Alienware Area-51 Desktop",
+   "model": [
+    "area51"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAlienwareAurora": {
+   "hardware": true,
+   "product": "Alienware Aurora Gaming Desktop",
+   "model": [
+    "aurora"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAlienwareOLED39": {
+   "hardware": true,
+   "product": "Alienware 39 5K OLED Gaming Monitor",
+   "model": [
+    "aw3926qw"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAlienwareProMouse": {
+   "hardware": true,
+   "product": "Alienware Pro Wireless Gaming Mouse",
+   "model": [
+    "aw620m",
+    "prowireless"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellAutomationStudio": {
+   "hardware": false,
+   "reason": "no backend (archived)"
+  },
+  "DellChromebook14": {
+   "hardware": true,
+   "product": "Dell Chromebook 14",
+   "model": [
+    "chromebook14",
+    "3445"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellCircularDesign": {
+   "hardware": false,
+   "reason": "a material ledger over a product's life"
+  },
+  "DellCloudIQ": {
+   "hardware": false,
+   "reason": "AIOps software service"
+  },
+  "DellConnectrixDCX7": {
+   "hardware": true,
+   "product": "Connectrix ED-DCX7-8B",
+   "model": [
+    "dcx7"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellConnectrixDS7710B": {
+   "hardware": true,
+   "product": "Connectrix DS-7710B",
+   "model": [
+    "7710b"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellCyberDetect": {
+   "hardware": false,
+   "reason": "detection software"
+  },
+  "DellDataLakehouse": {
+   "hardware": false,
+   "reason": "query federation software"
+  },
+  "DellDesksideAgenticAI": {
+   "hardware": false,
+   "reason": "agent software on a workstation"
+  },
+  "DellExascale": {
+   "hardware": false,
+   "reason": "parallel file system software"
+  },
+  "DellFortZero": {
+   "hardware": false,
+   "reason": "zero-trust architecture"
+  },
+  "DellIDRAC": {
+   "hardware": false,
+   "reason": "BMC firmware bring-up; the twin draws firmware stages, not a board"
+  },
+  "DellIR7000": {
+   "hardware": true,
+   "product": "Dell Integrated Rack 7000",
+   "model": [
+    "ir7000"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellMDR": {
+   "hardware": false,
+   "reason": "no backend (scaffold)"
+  },
+  "DellNativeEdge": {
+   "hardware": false,
+   "reason": "edge orchestration software"
+  },
+  "DellObjectScale": {
+   "hardware": false,
+   "reason": "object storage software"
+  },
+  "DellOpenManageEnterprise": {
+   "hardware": false,
+   "reason": "management software"
+  },
+  "DellPERC13": {
+   "hardware": true,
+   "product": "Dell PERC H975i Front",
+   "model": [
+    "h975i"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeC6600": {
+   "hardware": true,
+   "product": "Dell PowerEdge C6600",
+   "model": [
+    "c6600"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeHS5610": {
+   "hardware": true,
+   "product": "Dell PowerEdge HS5610",
+   "model": [
+    "hs5610"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeM9825": {
+   "hardware": true,
+   "product": "Dell PowerEdge M9825",
+   "model": [
+    "m9825",
+    "ir7000"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeMX7000": {
+   "hardware": true,
+   "product": "Dell PowerEdge MX7000",
+   "model": [
+    "mx7000"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR360": {
+   "hardware": true,
+   "product": "Dell PowerEdge R360",
+   "model": [
+    "r360"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR470": {
+   "hardware": true,
+   "product": "Dell PowerEdge R470",
+   "model": [
+    "r470"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR570": {
+   "hardware": true,
+   "product": "Dell PowerEdge R570",
+   "model": [
+    "r570"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR5715": {
+   "hardware": true,
+   "product": "Dell PowerEdge R5715",
+   "model": [
+    "r5715"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR660xs": {
+   "hardware": true,
+   "product": "Dell PowerEdge R660xs",
+   "model": [
+    "r660xs"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR6615": {
+   "hardware": true,
+   "product": "Dell PowerEdge R6615",
+   "model": [
+    "r6615"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR670": {
+   "hardware": true,
+   "product": "Dell PowerEdge R670",
+   "model": [
+    "r670"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR6715": {
+   "hardware": true,
+   "product": "Dell PowerEdge R6715",
+   "model": [
+    "r6715"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR6725": {
+   "hardware": true,
+   "product": "Dell PowerEdge R6725",
+   "model": [
+    "r6725"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR760": {
+   "hardware": true,
+   "product": "Dell PowerEdge R760",
+   "model": [
+    "r760"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR760Thermal": {
+   "hardware": true,
+   "product": "Dell PowerEdge R760",
+   "model": [
+    "r760"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR760xa": {
+   "hardware": true,
+   "product": "Dell PowerEdge R760xa",
+   "model": [
+    "r760xa"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR760xd2": {
+   "hardware": true,
+   "product": "Dell PowerEdge R760xd2",
+   "model": [
+    "r760xd2"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR760xs": {
+   "hardware": true,
+   "product": "Dell PowerEdge R760xs",
+   "model": [
+    "r760xs"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR7615": {
+   "hardware": true,
+   "product": "Dell PowerEdge R7615",
+   "model": [
+    "r7615"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR7625": {
+   "hardware": true,
+   "product": "Dell PowerEdge R7625",
+   "model": [
+    "r7625"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR770": {
+   "hardware": true,
+   "product": "Dell PowerEdge R770",
+   "model": [
+    "r770"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR770AP": {
+   "hardware": true,
+   "product": "Dell PowerEdge R770AP",
+   "model": [
+    "r770ap"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR7715": {
+   "hardware": true,
+   "product": "Dell PowerEdge R7715",
+   "model": [
+    "r7715"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR7725": {
+   "hardware": true,
+   "product": "Dell PowerEdge R7725",
+   "model": [
+    "r7725"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR7725xd": {
+   "hardware": true,
+   "product": "Dell PowerEdge R7725xd",
+   "model": [
+    "r7725xd"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR860": {
+   "hardware": true,
+   "product": "Dell PowerEdge R860",
+   "model": [
+    "r860"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR960": {
+   "hardware": true,
+   "product": "Dell PowerEdge R960",
+   "model": [
+    "r960"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR9810": {
+   "hardware": true,
+   "product": "Dell PowerEdge R9810",
+   "model": [
+    "r9810"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeR9825": {
+   "hardware": true,
+   "product": "Dell PowerEdge R9825",
+   "model": [
+    "r9825"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeT160": {
+   "hardware": true,
+   "product": "Dell PowerEdge T160",
+   "model": [
+    "t160"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeT360": {
+   "hardware": true,
+   "product": "Dell PowerEdge T360",
+   "model": [
+    "t360"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeT560": {
+   "hardware": true,
+   "product": "Dell PowerEdge T560",
+   "model": [
+    "t560"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeXE7740": {
+   "hardware": true,
+   "product": "Dell PowerEdge XE7740",
+   "model": [
+    "xe7740"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeXE7745": {
+   "hardware": false,
+   "reason": "no backend (archived)"
+  },
+  "DellPowerEdgeXE8545": {
+   "hardware": true,
+   "product": "Dell PowerEdge XE8545",
+   "model": [
+    "xe8545"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeXE8640": {
+   "hardware": true,
+   "product": "Dell PowerEdge XE8640",
+   "model": [
+    "xe8640"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [
+    "https://www.ithome.com.tw/review/157554",
+    "https://www.storagereview.com/?p=126123"
+   ],
+   "exclude": []
+  },
+  "DellPowerEdgeXE8812": {
+   "hardware": true,
+   "product": "Dell PowerEdge XE8812",
+   "model": [
+    "xe8812",
+    "nvl4"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeXE9680": {
+   "hardware": true,
+   "product": "Dell PowerEdge XE9680",
+   "model": [
+    "xe9680"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeXE9685L": {
+   "hardware": true,
+   "product": "Dell PowerEdge XE9685L",
+   "model": [
+    "xe9685l"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeXE9712": {
+   "hardware": true,
+   "product": "Dell PowerEdge XE9712",
+   "model": [
+    "xe9712",
+    "gb200",
+    "nvl72"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": [
+    "https://www.servethehome.com/wp-content/uploads/2025/07/Dell-CoreWeave-GB300-NVL72.jpg"
+   ]
+  },
+  "DellPowerEdgeXE9780": {
+   "hardware": true,
+   "product": "Dell PowerEdge XE9780",
+   "model": [
+    "xe9780",
+    "b300"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeXE9785L": {
+   "hardware": true,
+   "product": "Dell PowerEdge XE9785L",
+   "model": [
+    "xe9785l"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeXR5610": {
+   "hardware": true,
+   "product": "Dell PowerEdge XR5610",
+   "model": [
+    "xr5610"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeXR8720t": {
+   "hardware": true,
+   "product": "Dell PowerEdge XR8720t",
+   "model": [
+    "xr8720t"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerEdgeXR9700": {
+   "hardware": true,
+   "product": "Dell PowerEdge XR9700",
+   "model": [
+    "xr9700"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerFlex": {
+   "hardware": false,
+   "reason": "software-defined storage"
+  },
+  "DellPowerMax": {
+   "hardware": true,
+   "product": "Dell PowerMax 2500",
+   "model": [
+    "powermax2500",
+    "powermax"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerProtect": {
+   "hardware": true,
+   "product": "Dell PowerProtect Data Domain",
+   "model": [
+    "dd9910",
+    "datadomain"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerProtectDM5500": {
+   "hardware": true,
+   "product": "Dell PowerProtect DM5500",
+   "model": [
+    "dm5500"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerProtectOne": {
+   "hardware": false,
+   "reason": "protection policy software"
+  },
+  "DellPowerRack": {
+   "hardware": true,
+   "product": "Dell PowerRack",
+   "model": [
+    "powerrack"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerScale": {
+   "hardware": true,
+   "product": "Dell PowerScale F710",
+   "model": [
+    "f710"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerScaleAzure": {
+   "hardware": false,
+   "reason": "the file system on cloud virtual machines"
+  },
+  "DellPowerScaleCybersecurity": {
+   "hardware": false,
+   "reason": "an incident on a cluster; software"
+  },
+  "DellPowerScaleF910": {
+   "hardware": true,
+   "product": "Dell PowerScale F910",
+   "model": [
+    "f910"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerScaleH710": {
+   "hardware": true,
+   "product": "Dell PowerScale H710",
+   "model": [
+    "h710",
+    "a310"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerScaleMetadataIQ": {
+   "hardware": false,
+   "reason": "a metadata index service"
+  },
+  "DellPowerStore": {
+   "hardware": true,
+   "product": "Dell PowerStore 5200T base enclosure",
+   "model": [
+    "5200t"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerStoreElite": {
+   "hardware": true,
+   "product": "Dell PowerStore",
+   "model": [
+    "powerstore"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchE3200": {
+   "hardware": true,
+   "product": "Dell PowerSwitch E3200-ON",
+   "model": [
+    "e3200"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchN2248PX": {
+   "hardware": true,
+   "product": "Dell PowerSwitch N2248PX-ON",
+   "model": [
+    "n2248px"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchS3248T": {
+   "hardware": true,
+   "product": "Dell PowerSwitch S3248T-ON",
+   "model": [
+    "s3248t"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchS5212F": {
+   "hardware": true,
+   "product": "Dell PowerSwitch S5212F-ON",
+   "model": [
+    "s5212f"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchS5224F": {
+   "hardware": true,
+   "product": "Dell PowerSwitch S5224F-ON",
+   "model": [
+    "s5224f"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchS5232F": {
+   "hardware": true,
+   "product": "Dell PowerSwitch S5232F-ON",
+   "model": [
+    "s5232f"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchS5448F": {
+   "hardware": true,
+   "product": "Dell PowerSwitch S5448F-ON",
+   "model": [
+    "s5448f"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchSN6000": {
+   "hardware": true,
+   "product": "Dell PowerSwitch SN6000",
+   "model": [
+    "sn6000"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchSN6600": {
+   "hardware": true,
+   "product": "Dell PowerSwitch SN6600-LD",
+   "model": [
+    "sn6600"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchZ9432F": {
+   "hardware": true,
+   "product": "Dell PowerSwitch Z9432F-ON",
+   "model": [
+    "z9432f"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPowerSwitchZ9964F": {
+   "hardware": true,
+   "product": "Dell PowerSwitch Z9964F-ON",
+   "model": [
+    "z9964f"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPrivateCloud": {
+   "hardware": false,
+   "reason": "cloud control plane"
+  },
+  "DellPro14Premium": {
+   "hardware": true,
+   "product": "Dell Pro 14 Premium",
+   "model": [
+    "pa14260"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPro5Micro": {
+   "hardware": true,
+   "product": "Dell Pro 5 Micro",
+   "model": [
+    "p5m1260"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPro5WirelessHeadset": {
+   "hardware": true,
+   "product": "Dell Pro 5 Wireless ANC Headset",
+   "model": [
+    "wl527"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPro5WirelessSpeakerphone": {
+   "hardware": true,
+   "product": "Dell Pro 5 Wireless Speakerphone",
+   "model": [
+    "sl525"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellPro7Webcam": {
+   "hardware": true,
+   "product": "Dell Pro 7 Webcam 4K",
+   "model": [
+    "wb726"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProKM555": {
+   "hardware": true,
+   "product": "Dell Pro 5 Silent Compact Keyboard and Mouse",
+   "model": [
+    "km555"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProKM746": {
+   "hardware": true,
+   "product": "Dell Pro 7 Rechargeable Compact Keyboard and Mouse",
+   "model": [
+    "km746"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProMaxGB10": {
+   "hardware": true,
+   "product": "Dell Pro Max with GB10",
+   "model": [
+    "gb10"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProMaxGB300": {
+   "hardware": true,
+   "product": "Dell Pro Max with GB300",
+   "model": [
+    "gb300"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProMaxMicro": {
+   "hardware": true,
+   "product": "Dell Pro Max Micro",
+   "model": [
+    "promaxmicro"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProMaxPlus": {
+   "hardware": true,
+   "product": "Dell Pro Max 16 Plus",
+   "model": [
+    "promax16plus",
+    "promaxplus"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProMaxSlim": {
+   "hardware": true,
+   "product": "Dell Pro Max Slim",
+   "model": [
+    "promaxslim"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProMaxTowerT2": {
+   "hardware": true,
+   "product": "Dell Pro Max Tower T2",
+   "model": [
+    "promaxtower",
+    "t2"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProMonitorArmMDA20": {
+   "hardware": true,
+   "product": "Dell Pro Dual Monitor Arm",
+   "model": [
+    "mda20"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProP27Conferencing": {
+   "hardware": true,
+   "product": "Dell Pro 27 P2726DEB monitor",
+   "model": [
+    "p2726deb"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProPlusEarbuds": {
+   "hardware": true,
+   "product": "Dell Pro 5 Earbuds",
+   "model": [
+    "eb525"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProPrecision5": {
+   "hardware": true,
+   "product": "Dell Pro Precision 5 16",
+   "model": [
+    "proprecision5",
+    "precision5"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProPrecision7R1": {
+   "hardware": true,
+   "product": "Dell Pro Precision 7 R1 Rack",
+   "model": [
+    "precision7r1",
+    "7r1"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProPrecision9T2": {
+   "hardware": true,
+   "product": "Dell Pro Precision 9 T2",
+   "model": [
+    "precision9t2",
+    "9t2"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProPremiumHeadset": {
+   "hardware": true,
+   "product": "Dell Pro Premium Wireless ANC Headset",
+   "model": [
+    "wl7024"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProRugged12Tablet": {
+   "hardware": true,
+   "product": "Dell Pro Rugged 12 Tablet",
+   "model": [
+    "rugged12"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProRugged14": {
+   "hardware": true,
+   "product": "Dell Pro Rugged 14",
+   "model": [
+    "rugged14"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellProTower": {
+   "hardware": true,
+   "product": "Dell Pro Tower",
+   "model": [
+    "protower"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellQuantumX800": {
+   "hardware": true,
+   "product": "NVIDIA Quantum-X800 InfiniBand switch",
+   "model": [
+    "x800"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellSafeBIOS": {
+   "hardware": false,
+   "reason": "firmware verification service"
+  },
+  "DellSafeID": {
+   "hardware": false,
+   "reason": "a sign-in flow on a security chip; drawn as a data path"
+  },
+  "DellSecureConnectGateway": {
+   "hardware": false,
+   "reason": "support gateway software"
+  },
+  "DellSmartFabricManager": {
+   "hardware": false,
+   "reason": "fabric management software"
+  },
+  "DellTelecomBlocks": {
+   "hardware": false,
+   "reason": "no backend (scaffold)"
+  },
+  "DellThinClient": {
+   "hardware": true,
+   "product": "Dell Pro Micro Thin Client",
+   "model": [
+    "thinclient"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellThunderboltDock": {
+   "hardware": true,
+   "product": "Dell Pro Thunderbolt 5 Smart Dock",
+   "model": [
+    "sd25tb5"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellUltraSharp326K": {
+   "hardware": true,
+   "product": "Dell UltraSharp 32 6K Monitor",
+   "model": [
+    "u3224kb"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellUltraSharp34": {
+   "hardware": true,
+   "product": "Dell UltraSharp 34 Curved Thunderbolt Hub Monitor",
+   "model": [
+    "u3425we"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellUltraSharp49": {
+   "hardware": true,
+   "product": "Dell UltraSharp 49 Curved USB-C Hub Monitor",
+   "model": [
+    "u4924dw"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellUltraSharp52": {
+   "hardware": true,
+   "product": "Dell UltraSharp 52 Thunderbolt Hub Monitor",
+   "model": [
+    "u5226kw"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellVxRail": {
+   "hardware": true,
+   "product": "Dell VxRail",
+   "model": [
+    "vxrail"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "DellXPS14": {
+   "hardware": true,
+   "product": "Dell XPS 14",
+   "model": [
+    "xps14"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "GPU": {
+   "hardware": true,
+   "product": "NVIDIA H100 die",
+   "model": [
+    "h100",
+    "gh100"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaA100": {
+   "hardware": true,
+   "product": "NVIDIA A100",
+   "model": [
+    "a100"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaBlueField3": {
+   "hardware": true,
+   "product": "NVIDIA BlueField-3 DPU",
+   "model": [
+    "bluefield3"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaConnectX8": {
+   "hardware": true,
+   "product": "NVIDIA ConnectX-8 SuperNIC",
+   "model": [
+    "connectx8",
+    "cx8"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaDLSS": {
+   "hardware": false,
+   "reason": "rendering technique"
+  },
+  "NvidiaDRIVEHyperion": {
+   "hardware": true,
+   "product": "NVIDIA DRIVE Hyperion",
+   "model": [
+    "hyperion"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaGSync": {
+   "hardware": false,
+   "reason": "a display-timing feature"
+  },
+  "NvidiaGeForceNOW": {
+   "hardware": false,
+   "reason": "cloud streaming service"
+  },
+  "NvidiaGeForceRTX5090": {
+   "hardware": true,
+   "product": "NVIDIA GeForce RTX 5090",
+   "model": [
+    "rtx5090",
+    "5090"
+   ],
+   "view": "any",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaGraceCPU": {
+   "hardware": true,
+   "product": "NVIDIA Grace CPU Superchip",
+   "model": [
+    "gracecpu",
+    "grace"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaIGX": {
+   "hardware": true,
+   "product": "NVIDIA IGX Thor",
+   "model": [
+    "igx"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaJetsonAGXThor": {
+   "hardware": true,
+   "product": "NVIDIA Jetson AGX Thor",
+   "model": [
+    "t5000"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaJetsonOrinNanoSuper": {
+   "hardware": true,
+   "product": "NVIDIA Jetson Orin Nano Super Developer Kit",
+   "model": [
+    "orinnano"
+   ],
+   "view": "overhead",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaKyber800VDC": {
+   "hardware": true,
+   "product": "NVIDIA Kyber rack",
+   "model": [
+    "kyber"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaMIG": {
+   "hardware": false,
+   "reason": "a GPU partitioning feature"
+  },
+  "NvidiaNIM": {
+   "hardware": false,
+   "reason": "inference container"
+  },
+  "NvidiaOmniverse": {
+   "hardware": false,
+   "reason": "scene-description software"
+  },
+  "NvidiaQuantumXPhotonics": {
+   "hardware": true,
+   "product": "NVIDIA Quantum-X Photonics Q3450-LD",
+   "model": [
+    "q3450"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "NvidiaReflex": {
+   "hardware": false,
+   "reason": "a latency feature"
+  },
+  "NvidiaRunAI": {
+   "hardware": false,
+   "reason": "scheduler software"
+  },
+  "NvidiaTriton": {
+   "hardware": false,
+   "reason": "inference server software"
+  },
+  "NvidiaVeraRubinNVL72": {
+   "hardware": true,
+   "product": "NVIDIA Vera Rubin NVL72",
+   "model": [
+    "nvl72"
+   ],
+   "view": "front",
+   "anatomy": null,
+   "urls": [],
+   "pages": [],
+   "exclude": []
+  },
+  "PhysicsAIFactory": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsCDU": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsClient": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsCompute": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsData": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsDataDomain": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsDisplay": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsFabric": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsFleet": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsLifecycle": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsME5": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsMX7000": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsRackPower": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsResilience": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsStorage": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "PhysicsXR": {
+   "hardware": false,
+   "reason": "a physics app over several products, not one product"
+  },
+  "compose": {
+   "hardware": false,
+   "reason": "composition of other twins"
+  }
+ }
+}

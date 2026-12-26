@@ -845,6 +845,21 @@
    "frontend": 5347,
    "proxyDefault": 8174,
    "backend": 8174
+  },
+  "DDR5DIMM": {
+   "frontend": 5348,
+   "proxyDefault": 8175,
+   "backend": 8175
+  },
+  "DellPowerEdgeXE8545": {
+   "frontend": 5349,
+   "proxyDefault": 8176,
+   "backend": 8176
+  },
+  "NvidiaA100": {
+   "frontend": 5350,
+   "proxyDefault": 8177,
+   "backend": 8177
   }
  },
  "knownCollisions": {},

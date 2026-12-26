@@ -17,6 +17,16 @@
   }
  },
  "components": {
+  "DDR5DIMM": {
+   "bundleGzipBytes": {
+    "current": 84316,
+    "ceiling": 101180
+   },
+   "traceBytes": {
+    "current": 5403,
+    "ceiling": 7451
+   }
+  },
   "Dell14S": {
    "bundleGzipBytes": {
     "current": 84245,
@@ -55,26 +65,6 @@
    "traceBytes": {
     "current": 14029,
     "ceiling": 16835
-   }
-  },
-  "DellUltraSharp34": {
-   "bundleGzipBytes": {
-    "current": 85765,
-    "ceiling": 102918
-   },
-   "traceBytes": {
-    "current": 11479,
-    "ceiling": 13775
-   }
-  },
-  "DellUltraSharp326K": {
-   "bundleGzipBytes": {
-    "current": 86026,
-    "ceiling": 103232
-   },
-   "traceBytes": {
-    "current": 12706,
-    "ceiling": 15248
    }
   },
   "DellAlienware25": {
@@ -135,6 +125,16 @@
    "traceBytes": {
     "current": 14735,
     "ceiling": 17682
+   }
+  },
+  "DellChromebook14": {
+   "bundleGzipBytes": {
+    "current": 86934,
+    "ceiling": 104321
+   },
+   "traceBytes": {
+    "current": 34231,
+    "ceiling": 41078
    }
   },
   "DellCircularDesign": {
@@ -357,6 +357,16 @@
     "ceiling": 60903
    }
   },
+  "DellPowerEdgeR5715": {
+   "bundleGzipBytes": {
+    "current": 86330,
+    "ceiling": 103596
+   },
+   "traceBytes": {
+    "current": 18855,
+    "ceiling": 22626
+   }
+  },
   "DellPowerEdgeR660xs": {
    "bundleGzipBytes": {
     "current": 83501,
@@ -365,6 +375,16 @@
    "traceBytes": {
     "current": 10743,
     "ceiling": 12892
+   }
+  },
+  "DellPowerEdgeR6615": {
+   "bundleGzipBytes": {
+    "current": 85717,
+    "ceiling": 102861
+   },
+   "traceBytes": {
+    "current": 6072,
+    "ceiling": 8120
    }
   },
   "DellPowerEdgeR670": {
@@ -409,8 +429,8 @@
   },
   "DellPowerEdgeR760Thermal": {
    "bundleGzipBytes": {
-    "current": 75512,
-    "ceiling": 90615
+    "current": 93340,
+    "ceiling": 112008
    },
    "traceBytes": {
     "current": 462267,
@@ -485,6 +505,16 @@
    "traceBytes": {
     "current": 29099,
     "ceiling": 34919
+   }
+  },
+  "DellPowerEdgeR7715": {
+   "bundleGzipBytes": {
+    "current": 87198,
+    "ceiling": 104638
+   },
+   "traceBytes": {
+    "current": 60685,
+    "ceiling": 72822
    }
   },
   "DellPowerEdgeR7725": {
@@ -585,6 +615,16 @@
    "traceBytes": {
     "current": 15673,
     "ceiling": 18808
+   }
+  },
+  "DellPowerEdgeXE8545": {
+   "bundleGzipBytes": {
+    "current": 84490,
+    "ceiling": 101388
+   },
+   "traceBytes": {
+    "current": 12481,
+    "ceiling": 14978
    }
   },
   "DellPowerEdgeXE8640": {
@@ -987,16 +1027,6 @@
     "ceiling": 20732
    }
   },
-  "DellProPremiumHeadset": {
-   "bundleGzipBytes": {
-    "current": 87955,
-    "ceiling": 105546
-   },
-   "traceBytes": {
-    "current": 23268,
-    "ceiling": 27922
-   }
-  },
   "DellPro7Webcam": {
    "bundleGzipBytes": {
     "current": 86298,
@@ -1147,6 +1177,16 @@
     "ceiling": 24795
    }
   },
+  "DellProPremiumHeadset": {
+   "bundleGzipBytes": {
+    "current": 87955,
+    "ceiling": 105546
+   },
+   "traceBytes": {
+    "current": 23268,
+    "ceiling": 27922
+   }
+  },
   "DellProRugged12Tablet": {
    "bundleGzipBytes": {
     "current": 83477,
@@ -1247,6 +1287,26 @@
     "ceiling": 26145
    }
   },
+  "DellUltraSharp326K": {
+   "bundleGzipBytes": {
+    "current": 86026,
+    "ceiling": 103232
+   },
+   "traceBytes": {
+    "current": 12706,
+    "ceiling": 15248
+   }
+  },
+  "DellUltraSharp34": {
+   "bundleGzipBytes": {
+    "current": 85765,
+    "ceiling": 102918
+   },
+   "traceBytes": {
+    "current": 11479,
+    "ceiling": 13775
+   }
+  },
   "DellUltraSharp49": {
    "bundleGzipBytes": {
     "current": 85123,
@@ -1295,6 +1355,16 @@
    "traceBytes": {
     "current": 39924,
     "ceiling": 47909
+   }
+  },
+  "NvidiaA100": {
+   "bundleGzipBytes": {
+    "current": 84241,
+    "ceiling": 101090
+   },
+   "traceBytes": {
+    "current": 7632,
+    "ceiling": 9680
    }
   },
   "NvidiaBlueField3": {
@@ -1509,12 +1579,12 @@
   },
   "PhysicsCDU": {
    "bundleGzipBytes": {
-    "current": 82095,
-    "ceiling": 98514
+    "current": 99311,
+    "ceiling": 119174
    },
    "traceBytes": {
-    "current": 1162239,
-    "ceiling": 1394687
+    "current": 1160433,
+    "ceiling": 1392520
    }
   },
   "PhysicsClient": {
@@ -1665,46 +1735,6 @@
    "traceBytes": {
     "current": 2127591,
     "ceiling": 2553110
-   }
-  },
-  "DellPowerEdgeR7715": {
-   "bundleGzipBytes": {
-    "current": 87198,
-    "ceiling": 104638
-   },
-   "traceBytes": {
-    "current": 60685,
-    "ceiling": 72822
-   }
-  },
-  "DellChromebook14": {
-   "bundleGzipBytes": {
-    "current": 86934,
-    "ceiling": 104321
-   },
-   "traceBytes": {
-    "current": 34231,
-    "ceiling": 41078
-   }
-  },
-  "DellPowerEdgeR5715": {
-   "bundleGzipBytes": {
-    "current": 86330,
-    "ceiling": 103596
-   },
-   "traceBytes": {
-    "current": 18855,
-    "ceiling": 22626
-   }
-  },
-  "DellPowerEdgeR6615": {
-   "bundleGzipBytes": {
-    "current": 85717,
-    "ceiling": 102861
-   },
-   "traceBytes": {
-    "current": 6072,
-    "ceiling": 8120
    }
   }
  }

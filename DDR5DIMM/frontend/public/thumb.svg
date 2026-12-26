@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DDR5DIMM anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="14" y="65.1" width="292" height="69.7" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="18.4" y="78.2" width="100.2" height="30.5" rx="2" fill="#a76ff6"/>
+<rect x="201.4" y="78.2" width="100.2" height="30.5" rx="2" fill="#a76ff6"/>
+<rect x="18.4" y="119.6" width="130.7" height="13.1" rx="2" fill="#87e8a2"/>
+<rect x="170.9" y="119.6" width="130.7" height="13.1" rx="2" fill="#87e8a2"/>
+<rect x="120.8" y="78.2" width="24" height="30.5" rx="2" fill="#a76ff6"/>
+<rect x="175.3" y="78.2" width="24" height="30.5" rx="2" fill="#a76ff6"/>
+<rect x="148" y="80.4" width="24" height="24" rx="2" fill="#a76ff6"/>
+<rect x="96.8" y="66.2" width="30.5" height="10.9" rx="2" fill="#f25751"/>
+<rect x="192.7" y="66.2" width="26.1" height="10.9" rx="2" fill="#a9b1b6"/>
+<rect x="18.4" y="67.3" width="17.4" height="8.7" rx="2" fill="#a9b1b6"/>
+<rect x="284.2" y="67.3" width="17.4" height="8.7" rx="2" fill="#a9b1b6"/>
+</g>
+</svg>

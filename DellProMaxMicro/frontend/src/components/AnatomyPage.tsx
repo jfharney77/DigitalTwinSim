@@ -3,7 +3,7 @@ import { fetchAnatomy } from "../api";
 import { useLevel } from "../level";
 import { PowerMapView } from "./PowerMapView";
 import type { Photo, LaptopAnatomy, RegionKind } from "../types";
-import { kindSwatches } from "@twinsim/twin-ui";
+import { kindSwatches, PhotoComparison } from "@twinsim/twin-ui";
 import { ALL_KINDS, KIND_LABEL } from "../mapText";
 import { Legend } from "@twinsim/twin-ui";
 
@@ -137,6 +137,13 @@ export function AnatomyPage() {
             />
           </section>
         )}
+
+        {anatomy && (
+
+          <PhotoComparison regions={anatomy.regions} onSelect={setRegionId} />
+
+        )}
+
 
         {anatomy && anatomy.sources.length > 0 && (
           <section className="an-panel">

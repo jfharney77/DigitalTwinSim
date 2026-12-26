@@ -127,4 +127,14 @@ def make_app(
         def get_trace(level: int = Level) -> Any:
             return leveled(simulate(), level)
 
+    # Twin maps against product photos, on the anatomy page of every twin
+    # (twinkit/photo_compare/routes.py). Optional: a runtime without it, such
+    # as the in-browser engine of the static site, simply has no such routes.
+    try:
+        from .photo_compare.routes import mount as _mount_photo_compare
+
+        _mount_photo_compare(app)
+    except Exception:  # noqa: BLE001 - never stop a twin from starting
+        pass
+
     return app

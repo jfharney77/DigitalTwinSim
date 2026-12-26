@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 import "./isometric.css";
+import { SILENT, VERDICT_COLOUR, VERDICT_LABEL, usePhotoVerdicts } from "../photocompare/verdicts";
+import type { Verdict } from "../photocompare/verdicts";
 
 /**
  * IsoView — an optional isometric, explodable drawing of a chassis map
@@ -20,6 +22,11 @@ import "./isometric.css";
  * Every face of a box is a real SVG polygon in the region's own group, and
  * boxes are painted back to front, so what the pointer hits is what the eye
  * sees.
+ *
+ * Photo verdicts: when the page has a photo comparison (PhotoComparison) and
+ * the reader turns on "Photo verdicts" (IsoSwitch), each box is outlined in
+ * its verdict's colour, parts the photo cannot show are faded, and a key is
+ * drawn under the view. A tour (`camera` set) never shows them.
  */
 
 export interface IsoRegion {
@@ -148,6 +155,11 @@ export function IsoView<R extends IsoRegion>({
   // change when the reader explodes it or a tour peels a layer.
   const headroom = top + gap * (levels.length - 1 + (peeled ? 1 : 0));
 
+  const photo = usePhotoVerdicts();
+  const verdictOf = (id: string): Verdict | undefined =>
+    !camera && photo.show && photo.verdicts ? photo.verdicts[id] : undefined;
+  const shown = [...new Set(regions.map((r) => verdictOf(r.id)).filter((v): v is Verdict => !!v))];
+
   const box = camera ?? { x: 0, y: 0, w: width, h: height };
   const corners: [number, number][] = [
     project(box.x, box.y, 0),
@@ -168,6 +180,7 @@ export function IsoView<R extends IsoRegion>({
   ];
 
   return (
+    <>
     <svg
       className="iso-view"
       viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`}
@@ -187,8 +200,10 @@ export function IsoView<R extends IsoRegion>({
         const z1 = z0 + heightOf(r);
         const level = levels.indexOf(z0);
         const lift = (exploded ? level * gap : 0) + (isPeeled ? (level + 1) * gap : 0);
-        const stroke = isSel || isActive ? "var(--accent, #ffd23f)" : look.stroke;
-        const strokeWidth = isSel || isActive ? 0.5 : 0.25;
+        const verdict = verdictOf(r.id);
+        const stroke = isSel || isActive ? "var(--accent, #ffd23f)" : verdict ? VERDICT_COLOUR[verdict] : look.stroke;
+        const strokeWidth = isSel || isActive ? 0.5 : verdict ? 0.45 : 0.25;
+        const faded = verdict ? SILENT.has(verdict) : false;
         // The two side faces the viewer can see: y = y + h and x = x + w.
         const left: [number, number][] = [
           project(r.x, r.y + r.h, z1),
@@ -222,13 +237,14 @@ export function IsoView<R extends IsoRegion>({
             className="iso-region"
             data-iso-region={r.id}
             data-iso-level={level}
+            data-photo-verdict={verdict}
             role="button"
             tabIndex={0}
             aria-pressed={isSel}
-            aria-label={r.label || r.id}
+            aria-label={verdict ? `${r.label || r.id}: ${VERDICT_LABEL[verdict]}` : r.label || r.id}
             style={{
               transform: `translate(0px, ${-lift}px)`,
-              opacity: isPeeled ? 0.4 : 1,
+              opacity: isPeeled ? 0.4 : faded ? 0.45 : 1,
             }}
             onClick={(e) => {
               e.stopPropagation();
@@ -272,6 +288,20 @@ export function IsoView<R extends IsoRegion>({
         );
       })}
     </svg>
+    {shown.length > 0 && (
+      <div className="iso-verdict-key" aria-label="Photo verdict colours">
+        {(["match", "moved", "wrong_size", "wrong_count", "absent", "not_visible", "not_physical"] as Verdict[])
+          .filter((v) => shown.includes(v))
+          .map((v) => (
+            <span key={v}>
+              <i style={{ borderColor: VERDICT_COLOUR[v], opacity: SILENT.has(v) ? 0.6 : 1 }} />
+              {VERDICT_LABEL[v]}
+            </span>
+          ))}
+        <span className="iso-verdict-note">From the photo comparison beside the map.</span>
+      </div>
+    )}
+    </>
   );
 }
 
@@ -350,6 +380,7 @@ export function IsoSwitch({
   onExploded: (exploded: boolean) => void;
   note?: string;
 }) {
+  const photo = usePhotoVerdicts();
   return (
     <div className="iso-switch-block">
       <div className="iso-switch" role="group" aria-label="Map view">
@@ -367,6 +398,15 @@ export function IsoSwitch({
             onClick={() => onExploded(!exploded)}
           >
             Explode layers
+          </button>
+        )}
+        {mode === "iso" && photo.verdicts && Object.keys(photo.verdicts).length > 0 && (
+          <button
+            type="button"
+            aria-pressed={photo.show}
+            onClick={() => photo.setShow(!photo.show)}
+          >
+            Photo verdicts
           </button>
         )}
       </div>

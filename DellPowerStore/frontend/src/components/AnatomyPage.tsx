@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchAnatomy } from "../api";
-import { PhotoKey } from "@twinsim/twin-ui";
+import { PhotoKey, PhotoComparison } from "@twinsim/twin-ui";
 import { useLevel } from "../level";
 import { ChassisView } from "./ChassisView";
 import type { ChassisAnatomy, Photo, RegionKind } from "../types";
@@ -169,6 +169,13 @@ export function AnatomyPage() {
             />
           </section>
         )}
+
+        {anatomy && (
+
+          <PhotoComparison regions={anatomy.regions} onSelect={setRegionId} />
+
+        )}
+
 
         {anatomy && anatomy.sources.length > 0 && (
           <section className="an-panel">

@@ -30,11 +30,19 @@ from pydantic import BaseModel, ValidationError
 __all__ = ["api_routes", "route_params", "dispatch", "dispatch_json", "canonical", "body_key"]
 
 
+#: Routes every backend carries that are never snapshotted, pinned or budgeted:
+#: the photo comparison (twinkit/photo_compare/routes.py) answers from local,
+#: changing, partly copyrighted files.
+UNPINNED = ("/api/photo-compare",)
+
+
 def api_routes(app: Any) -> list[Any]:
-    """The component's own routes: anything under ``/api`` with an endpoint."""
+    """The component's own routes: anything under ``/api`` with an endpoint,
+    except the shared ones in :data:`UNPINNED`."""
     return [
         r for r in app.routes
         if getattr(r, "path", "").startswith("/api") and getattr(r, "endpoint", None)
+        and not getattr(r, "path", "").startswith(UNPINNED)
     ]
 
 

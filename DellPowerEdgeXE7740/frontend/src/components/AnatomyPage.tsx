@@ -6,7 +6,7 @@ import { PopulationSwitch } from "./PopulationSwitch";
 import { WiringPanel } from "./WiringPanel";
 import { withPopulation } from "../types";
 import type { Photo, PopulationId, ServerAnatomy, RegionKind } from "../types";
-import { kindSwatches } from "@twinsim/twin-ui";
+import { kindSwatches, PhotoComparison } from "@twinsim/twin-ui";
 import { Legend } from "@twinsim/twin-ui";
 
 const TOOLTIP_W = 280; // px; keep in sync with .an-tooltip width
@@ -229,6 +229,13 @@ export function AnatomyPage() {
             />
           </section>
         )}
+
+        {anatomy && (
+
+          <PhotoComparison regions={anatomy.regions} />
+
+        )}
+
 
         {anatomy && anatomy.sources.length > 0 && (
           <section className="an-panel">

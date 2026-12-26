@@ -9,6 +9,23 @@
   ],
   "components": [
     {
+      "name": "DDR5DIMM",
+      "directory": "DDR5DIMM",
+      "family": "server",
+      "status": "built",
+      "description": "One DDR5 registered DIMM from slot power to its first cache line: the board hands it 12 V and its own PMIC makes the 1.1 V rails, the module is two independent 40-bit subchannels sharing one RCD, each returns a whole 64-byte cache line in one 16-beat burst, and two of them double the requests in flight, not the 44.8 GB/s peak a DDR5-5600 module shares with any 64-bit channel at that rate.",
+      "backendPort": 8175,
+      "frontendPort": 5348,
+      "traceEndpoint": "/api/burst",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DDR5DIMM/frontend/public/thumb.svg"
+      }
+    },
+    {
       "name": "Dell14S",
       "directory": "Dell14S",
       "family": "client",
@@ -1034,6 +1051,23 @@
       "thumbnail": {
         "kind": "map",
         "src": "DellPowerEdgeXE7740/frontend/public/thumb.svg"
+      }
+    },
+    {
+      "name": "DellPowerEdgeXE8545",
+      "directory": "DellPowerEdgeXE8545",
+      "family": "server",
+      "status": "built",
+      "description": "A 4U air-cooled server with four NVIDIA A100 SXM4 GPUs on NVLink and no switch, sold with 40 GB 400 W or 80 GB 500 W modules: the 80 GB build doubles the GPU memory to 320 GB and adds 400 W of GPU heat, and Dell's thermal table takes its room from ASHRAE A2's 35 \u00b0C to 28 \u00b0C, where iDRAC also moves its warning from 38 \u00b0C.",
+      "backendPort": 8176,
+      "frontendPort": 5349,
+      "traceEndpoint": "/api/room",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "DellPowerEdgeXE8545/frontend/public/thumb.svg"
       }
     },
     {
@@ -2306,6 +2340,23 @@
         "kind": "photo",
         "src": "GPU/frontend/public/photos/gp100-package-640.webp",
         "credit": "FritzchensFritz \u00b7 CC0 \u00b7 Wikimedia Commons"
+      }
+    },
+    {
+      "name": "NvidiaA100",
+      "directory": "NvidiaA100",
+      "family": "accelerator",
+      "status": "built",
+      "description": "One FP32 matrix multiply on an NVIDIA A100, run on the FP32 cores and on the TF32 Tensor Cores: TF32 rounds every input from 24 significant bits to 11, multiplies exactly and adds in FP32, for 156 TFLOPS against 19.5, and on the twin's exact arithmetic the default matmul's error grows about 140 times; whether a program gets it is a library default, which PyTorch turned off for matmuls in version 1.12.",
+      "backendPort": 8177,
+      "frontendPort": 5350,
+      "traceEndpoint": "/api/matmul",
+      "aliases": [],
+      "decision": null,
+      "spec": null,
+      "thumbnail": {
+        "kind": "map",
+        "src": "NvidiaA100/frontend/public/thumb.svg"
       }
     },
     {
