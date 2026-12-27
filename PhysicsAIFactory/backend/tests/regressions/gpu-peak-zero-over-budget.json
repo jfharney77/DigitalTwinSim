@@ -1,0 +1,44 @@
+{
+  "property": "accepted-runs",
+  "reason": "gpuPeakW has no bound in the model; 0 W makes peak minus idle zero, and the power-cap solve at engine.py:251 divides by it on the first hour the facility is over budget (ZeroDivisionError, a 500 from POST /api/simulate)",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "compute": {
+        "racks": 1,
+        "gpusPerRack": 8,
+        "gpuPeakW": 0
+      },
+      "fabric": {
+        "type": "spectrum-x",
+        "oversubscription": 1.0
+      },
+      "data": {
+        "storageGbps": 16381.0
+      },
+      "facility": {
+        "mwBudget": 0.25,
+        "cooling": "air"
+      },
+      "resilience": {
+        "checkpointIntervalMin": 5,
+        "restartMin": 1,
+        "gpuMtbfH": 5190.0
+      },
+      "costs": {
+        "usdPerKwh": 1.0,
+        "capexMusdPerRack": 20.0,
+        "amortizationYears": 10.0
+      }
+    },
+    "job": {
+      "tokensPerGpuS": 1.0,
+      "dataGbpsPerGpu": 1.0,
+      "stateGbPerGpu": 3.0,
+      "rampH": 37
+    },
+    "durationH": 600,
+    "events": []
+  }
+}

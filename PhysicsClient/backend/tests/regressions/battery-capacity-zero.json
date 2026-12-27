@@ -1,0 +1,44 @@
+{
+  "property": "accepted-runs",
+  "reason": "batteryWh has no bound in the model; 0 Wh makes the pack capacity zero and the battery-percent readout at engine.py:383 divides by it on the first tick of a laptop (ZeroDivisionError, a 500 from POST /api/simulate)",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "product": "alienware",
+      "formFactor": "laptop",
+      "cpuPl1W": 0,
+      "gpuTgpW": 0,
+      "npu": false,
+      "ramGb": 8,
+      "nvmeCount": 1,
+      "batteryWh": 0,
+      "batteryHealthPct": 50,
+      "chargerW": 0,
+      "psuCapacityW": 0
+    },
+    "workload": {
+      "cpuPct": 0,
+      "gpuPct": 0,
+      "npuPct": 0,
+      "inference": false
+    },
+    "environment": {
+      "ambientC": 10.0,
+      "onLap": false,
+      "perfMode": "quiet",
+      "pluggedIn": false,
+      "startChargePct": 1
+    },
+    "durationS": 10,
+    "events": [
+      {
+        "atS": 0,
+        "action": "set-workload",
+        "value": null,
+        "mode": null,
+        "workload": null
+      }
+    ]
+  }
+}

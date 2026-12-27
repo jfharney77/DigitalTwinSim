@@ -1,0 +1,27 @@
+# DellPowerFlex — guidance for this directory
+
+Moved here from the repo-root `CLAUDE.md` so it is loaded only when work happens in this directory. The repo-wide rules (purity, reading levels, tours, smoke tests, static hosting) are in the root file.
+
+## DellPowerFlex — software-defined storage digital twin (sixteenth component)
+
+Same architecture, applied to **Dell PowerFlex**: shared block storage assembled out of ordinary servers' local NVMe, running over ordinary IP. Dell quotes 3 → 2,000+ nodes and past 240 million IOPS for the mirrored generations (through 4.x). PowerFlex 5.0 Ultra (scalable availability engine; announced May 2025, available October 2025) is the successor generation, not an add-on: erasure-coded only, greenfield, a 5- or 11-node minimum and 128 storage nodes per system. The third storage twin here, and the one that argues with the other two — PowerStore and PowerMax are controller architectures, and this is what happens when you delete the controller. See `DellPowerFlex/README.md`. Grounded in Dell's PowerFlex product page and rebuild technical overview, and WWT's 5.0 Ultra write-up.
+
+```
+DellPowerFlex/backend/   app/{models,anatomy,engine,catalog,usecases,main}.py + tests/
+DellPowerFlex/frontend/  src/{api,types}.ts, App.tsx, components/{ClusterView,AnatomyPage,CatalogPage,UseCasePage,ClusterControls,ClusterCounters}.tsx
+DellPowerFlex/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./DellPowerFlex/scripts/start_all.sh` (backend :8016 background, frontend :5189 foreground). Stop: `./DellPowerFlex/scripts/stop_all.sh`.
+- Backend tests: `cd DellPowerFlex/backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck/build: `cd DellPowerFlex/frontend && npm run build`
+- Vite proxies `/api` → `http://localhost:8016`. Trace endpoint is `GET /api/cluster` returning `ClusterResponse`.
+
+Key points beyond the chassis-twin pattern:
+
+- **Pool model shapes** (`models.py`): `ClusterAnatomy` / `ClusterRegion` / **`ClusterState`** (names deliberately mirror the VxRail twin's — both subjects are clusters; the apps are independent). `RegionKind` is pool-specific: `client · network · coordinator · node · protection · management` — `test_anatomy.py` asserts `kinds == EXPECTED_KINDS`, six identically-drawn nodes, and exactly one of every other kind. `ClusterState` carries `nodesOnline`, `iopsThousands`, `protectedPercent`, and **`rebuildParticipants`**, the field the twin exists for.
+- **Cluster trace** (`engine.py`, pure — AST-checked): phase order `off→cluster→pool→volumes→io→failure→rebuild→rebalanced→steady` never regresses. Signature invariants (`test_engine.py`): **every surviving node rebuilds** — `rebuildParticipants == nodesOnline` during rebuild, never a subset, which is why recovery gets *faster* as the pool grows (in a controller array this number is 1 at any scale); **no node is privileged** — the lit node set is always empty, all six, or all five survivors; **the failed node never comes back** (recovery is redistribution, not replacement); **service survives the failure** — I/O never stops and never falls below 70% of steady, so there is no failover pause to find; **protection dips and fully returns** (may fall, may not settle anywhere but 100) and recovers monotonically; **the coordinator is absent from the steady data path** — the metadata manager hands out the chunk map and goes dark.
+- **The `cycleCost` pattern is deliberately inverted.** Every other twin dwells on a recovery-ish stage (R760 memory training, SN6000 link training, Pro Max Plus model load). Here `test_building_the_pool_is_the_longest_stage_not_repairing_it` pins the unique max on the initial scatter *and* asserts rebuild costs strictly less — the scatter is slow so the repair can be fast, which is the product claim.
+- **Geometry carries the lesson** (`anatomy.py`, stylized 100×55 map): clients across the top, IP fabric, then a band of six identical servers — and no controller row, because there is no controller. `test_the_coordinator_is_the_smallest_thing_in_the_picture` pins the metadata manager smaller than any node (drawing it large would tell the reader something false about where bytes go), and `test_there_is_no_tier_between_clients_and_nodes` forbids anything but the fabric in that gap. `ClusterView.tsx` derives two link sets from region *kinds*: client-to-node paths always, and the many-to-many node-to-node recovery mesh only while rebuilding.
+- **Catalog (9 categories) and use cases (3)**: storage nodes, deployment topology (two-layer / hyperconverged / **mixed in one pool** — the option that justifies the architecture), protection (mesh mirroring through 4.x, erasure coding in 5.0 — successive generations — and fault sets), network fabric, client access (SDC vs NVMe/TCP), metadata management, data services, lifecycle, platform integration. Use cases: consolidating a database estate that cannot pause, a container platform growing a node at a time, and replacing every server without a migration project.
+- Copy spells out software-defined-storage vocabulary (SDS, SDC, metadata manager, mesh mirroring, erasure coding, fault set, two-layer vs hyperconverged) on first use. Cross-references PowerStore/PowerMax (the controller architectures it argues with), VxRail (hyperconverged), Exascale (PowerFlex is that rack's planned block tier, targeted 1H 2027), SN6000 (the fabric is part of the storage design), PowerProtect (replication is not a backup), and CloudIQ. IOPS/timings illustrative.

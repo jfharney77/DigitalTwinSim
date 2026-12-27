@@ -1,0 +1,664 @@
+/* Tokens and the shared page chrome come from @twinsim/twin-ui — imported
+   in main.tsx before this file. What stays here is this twin's own. */
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+body {
+  background: radial-gradient(1200px 600px at 70% -10%, var(--bg-glow) 0%, transparent 60%),
+    var(--bg);
+  color: var(--txt);
+  font-family: "SF Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+.app {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  height: 100vh;
+}
+@media (max-width: 880px) {
+  .app {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+}
+header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+header h1 {
+  font-size: 14px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  margin: 0;
+  font-weight: 600;
+  color: var(--txt);
+}
+header .sub {
+  margin-left: auto;
+  color: var(--txt-dim);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nav button {
+  padding: 5px 12px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--txt-dim);
+}
+.nav button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.stage {
+  position: relative;
+  overflow: auto;
+  padding: 20px;
+}
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.controls {
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow: auto;
+}
+@media (max-width: 880px) {
+  .controls {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+}
+.controls h2 {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--txt-dim);
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.btnrow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+button {
+  background: var(--die);
+  color: var(--txt);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px 14px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: 0.12s;
+}
+button:hover {
+  border-color: var(--accent);
+  color: var(--txt-bright);
+}
+button.primary {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+label.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--txt-dim);
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+select {
+  background: var(--die);
+  color: var(--txt);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+select:hover {
+  border-color: var(--accent);
+}
+.stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.stat span:last-child {
+  color: var(--accent);
+  text-align: right;
+}
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--txt-dim);
+}
+.legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  margin-right: 8px;
+  vertical-align: -1px;
+}
+.phase {
+  font-size: 12px;
+  color: var(--accent);
+  min-height: 16px;
+  letter-spacing: 0.06em;
+}
+.mini {
+  font-size: 10px;
+  color: var(--txt-dim);
+  line-height: 1.5;
+}
+
+/* --- Power-on trace playback --- */
+.poweron-desc {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* --- Chassis anatomy page --- */
+.an-hint {
+  margin-top: 10px;
+}
+.an-region {
+  cursor: pointer;
+}
+.an-region:hover > rect:first-of-type {
+  stroke: var(--accent);
+}
+.an-kind {
+  margin-bottom: 6px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.an-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--txt);
+}
+.an-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.an-sources a {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--mem-active);
+  text-decoration: none;
+}
+.an-sources a:hover {
+  color: var(--accent);
+}
+.an-tooltip {
+  position: fixed;
+  width: 280px;
+  z-index: 40;
+  pointer-events: none;
+  background: var(--panel);
+  border: 1px solid var(--wire);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 12px 40px var(--shadow-deep);
+}
+.an-tooltip-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.an-photo {
+  margin: 12px 0 0;
+}
+.an-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--die);
+  min-height: 40px;
+}
+.an-photo figcaption {
+  margin-top: 6px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--txt-dim);
+}
+.an-photo-small {
+  margin: 0;
+}
+.an-credit {
+  display: block;
+  margin-top: 3px;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--wire);
+}
+.an-error {
+  color: var(--core-hot);
+}
+
+/* --- Catalog page (Components & options) — appended by frontend-pages --- */
+.cat-section {
+  margin-bottom: 20px;
+  scroll-margin-top: 16px;
+}
+.cat-name {
+  margin: 0;
+  font-size: 15px;
+  color: var(--txt);
+}
+.cat-blurb {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--txt-dim);
+}
+.cat-limits {
+  margin-top: 4px;
+}
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.cat-card {
+  background: var(--die);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+.cat-card h4 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--txt);
+}
+.cat-summary {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--accent);
+}
+.cat-details {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--txt-dim);
+}
+.cat-index {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cat-index button {
+  text-align: left;
+}
+.cat-map svg {
+  margin-bottom: 8px;
+}
+
+.app.dell .cat-name {
+  color: var(--dell-text);
+  font-size: 20px;
+  font-weight: 500;
+}
+.app.dell .cat-blurb {
+  color: var(--dell-text);
+  font-size: 14px;
+}
+.app.dell .cat-limits {
+  color: var(--dell-muted);
+}
+.app.dell .cat-card {
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+}
+.app.dell .cat-card h4 {
+  color: var(--dell-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.app.dell .cat-summary {
+  color: var(--dell-blue);
+  font-size: 13px;
+}
+.app.dell .cat-details {
+  color: var(--dell-muted);
+  font-size: 13px;
+}
+.app.dell .cat-index button {
+  border: none;
+  background: none;
+  color: var(--dell-muted);
+  font-weight: 400;
+  padding: 4px 0;
+}
+.app.dell .cat-index button:hover {
+  color: var(--dell-blue);
+  background: none;
+}
+.app.dell .cat-index button.active {
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+
+/* --- Use-case page — appended by frontend-pages --- */
+.uc-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.uc-para {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--txt);
+}
+.uc-para:last-child {
+  margin-bottom: 0;
+}
+.uc-build {
+  margin-top: 20px;
+}
+.uc-build h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--txt);
+}
+.uc-build table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.uc-build th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--txt-dim);
+  padding: 6px 10px 6px 0;
+}
+.uc-build td {
+  vertical-align: top;
+  padding: 8px 10px 8px 0;
+  border-top: 1px solid var(--line);
+  color: var(--txt);
+  line-height: 1.5;
+}
+.uc-qty {
+  white-space: nowrap;
+  color: var(--accent);
+}
+.uc-part {
+  font-weight: 600;
+}
+.uc-cat {
+  color: var(--txt-dim);
+  white-space: nowrap;
+}
+.uc-why {
+  color: var(--txt-dim);
+}
+
+.app.dell .uc-para {
+  color: var(--dell-text);
+  font-size: 15px;
+}
+.app.dell .uc-build h3 {
+  color: var(--dell-text);
+  font-size: 20px;
+  font-weight: 500;
+}
+.app.dell .uc-build table {
+  font-size: 14px;
+}
+.app.dell .uc-build th {
+  color: var(--dell-muted);
+}
+.app.dell .uc-build td {
+  border-top: 1px solid var(--dell-border);
+  color: var(--dell-text);
+}
+.app.dell .uc-qty {
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.app.dell .uc-cat,
+.app.dell .uc-why {
+  color: var(--dell-muted);
+}
+.app.dell .uc-tabs button.active {
+  background: var(--dell-blue);
+  color: var(--dell-on-blue);
+}
+
+/* ---- Reading-level control -------------------------------------------
+   Shared verbatim across every twin in this repo. Sits in the header
+   beside the nav. Per the dell-clean-design skin: no eyebrow text, no
+   divider rules, no highlighted text — the active position is carried by
+   weight and the Dell blue, not by a background block. */
+.levelctl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.levelctl-caption {
+  color: var(--dell-muted);
+  font-size: 12px;
+  letter-spacing: normal;
+}
+.levelctl-scale {
+  display: flex;
+  gap: 2px;
+}
+.app.dell .levelctl-scale button {
+  background: none;
+  border: 1px solid var(--dell-border);
+  border-radius: 3px;
+  color: var(--dell-muted);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1;
+  padding: 4px 8px;
+  text-transform: none;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+.app.dell .levelctl-scale button:hover {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+}
+.app.dell .levelctl-scale button.active {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.app.dell .levelctl-scale button:focus-visible {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 1px;
+}
+.levelctl-name {
+  color: var(--dell-blue);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: normal;
+  min-width: 62px;
+}
+
+/* --- R760 thermal simulator layout (three columns, spec §7) ------------- */
+.thermal-app { display: block; }
+.thermal-grid {
+  display: grid;
+  grid-template-columns: 300px minmax(420px, 1fr) 340px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1100px) { .thermal-grid { grid-template-columns: 1fr; } }
+.thermal-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cfg-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.cfg-label { flex: 0 0 128px; font-size: 12px; color: var(--dell-muted); }
+.cfg-row select, .cfg-row input[type="range"] { flex: 1; min-width: 0; }
+.cfg-presets button { font-size: 12px; }
+.rule-ok { color: var(--dell-ok); margin-top: 4px; }
+.rule-warning { color: var(--dell-warning); margin-top: 4px; }
+.rule-error { color: var(--dell-error); margin-top: 4px; font-weight: 600; }
+.playback-row { align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.playback-row button.active { outline: 2px solid var(--dell-blue); }
+.region-card { margin-top: 8px; line-height: 1.5; }
+.event-log { max-height: 180px; overflow-y: auto; }
+.log-info { color: var(--dell-muted); }
+.log-warning { color: var(--dell-warning); }
+.log-critical { color: var(--dell-error); font-weight: 600; }
+.footnote { line-height: 1.5; opacity: 0.85; }
+.margin-bar { height: 6px; background: var(--dell-track); border-radius: 3px; margin: 2px 0 8px; }
+.margin-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+.fan-overhead { color: var(--dell-warning); font-weight: 600; }
+.explain-card { border-left: 3px solid var(--dell-blue); padding: 6px 8px; margin: 4px 0 8px; background: var(--dell-wash); line-height: 1.45; }
+.explain-eq { font-family: monospace; font-weight: 600; }
+.explain-live { font-family: monospace; color: var(--dell-blue); margin: 2px 0 4px; }
+.explain-chain { margin-top: 4px; font-style: italic; opacity: 0.8; }
+.strip-chart { margin-bottom: 8px; }
+.strip-title { display: flex; justify-content: space-between; }
+.scenario-list { display: flex; flex-direction: column; gap: 4px; }
+.scenario-list button { text-align: left; font-size: 12px; }
+.scenario-list button.active { outline: 2px solid var(--dell-blue); }
+.scenario-narration { margin-top: 8px; line-height: 1.5; }
+.scenario-narration p { margin: 0 0 6px; }
+.scenario-question { font-weight: 600; color: var(--dell-blue); }
+
+/* iDRAC mock-Redfish explorer */
+.redfish-json {
+  background: var(--die);
+  color: var(--code-txt);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  max-height: 480px;
+  overflow: auto;
+  white-space: pre;
+}
+
+/* V1/V9 product gallery */
+.product-gallery { padding-bottom: 10px; }
+.gallery-cards { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.gallery-card {
+  background: var(--die); border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; gap: 4px; color: inherit;
+}
+.gallery-card.active { border-color: var(--dell-blue); box-shadow: 0 0 0 1px var(--dell-blue); }
+.gallery-card-name { font-size: 11px; }
+.gallery-hero { display: flex; gap: 12px; align-items: flex-start; }
+.gallery-hero-text { flex: 1; min-width: 0; }
+.gallery-credit { color: var(--dell-muted); font-style: italic; margin-top: 4px; }
+
+/* V6 gauges */
+.gauge-row { display: flex; gap: 6px; margin-bottom: 8px; }
+.gauge { flex: 1; min-width: 0; }
+
+/* QA fixes: the dark-theme `label.field` column rule outranked .cfg-row, the
+   global `svg { width: 100% }` stretched gallery thumbnails over their text,
+   and the gauges draw white ink that needs the diagram's dark ground. */
+label.field.cfg-row { flex-direction: row; }
+.product-gallery svg { width: auto; flex: 0 0 auto; }
+.gauge { background: var(--die); border-radius: 4px; padding: 2px 0; }
+/* Narrow screens: let the header wrap instead of pushing the reading-level
+   control past the right edge. */
+@media (max-width: 700px) {
+  .app.dell header { flex-wrap: wrap; row-gap: 8px; }
+  .app.dell header h1 { flex-basis: 100%; }
+  .app.dell header .sub { margin-left: 0; }
+}
+/* The `var(--accent, #0672cb)` fallbacks never fired: --accent is the
+   diagram palette's yellow, which is unreadable as page-chrome ink on white.
+   Page chrome takes Dell blue. */
+.app.dell .scenario-question,
+.app.dell .explain-live { color: var(--dell-blue); }
+.app.dell .scenario-list button.active,
+.app.dell .playback-row button.active { outline-color: var(--dell-blue); }
+.app.dell .explain-card { border-left-color: var(--dell-blue); }
+/* The build column is 300px; a 128px label left the selects too narrow to
+   show their option text. */
+.cfg-label { flex-basis: 96px; }
+/* A disabled select (Detection under Cyber Detect) should read as fixed. */
+.cfg-row select:disabled { opacity: 0.6; cursor: not-allowed; }
+/* The 150px hero thumbnail left the product text a ~100px column in the
+   300px build column; let the text drop below it instead. */
+.gallery-hero { flex-wrap: wrap; }
+.gallery-hero-text { min-width: 160px; }
+
+/* --- Copy shelves and the gap gate on the map (DCI-056) --- */
+.rv-leaf {
+  transition: transform 320ms ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-leaf {
+    transition: none;
+  }
+}
+
+/* --- Restore order: the recovery curve and its inputs (DCI-090) --- */
+.ro-strip { margin: 6px 0 10px; }
+.ro-curve { width: 100%; height: 64px; display: block; }
+.ro-axis { display: flex; justify-content: space-between; }
+.ro-sum-title { margin-top: 8px; }
+.ro-against, .ro-verdict, .ro-note { margin-top: 4px; }
+.ro-systems { margin: 2px 0 8px; }
+.ro-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 6px 0; }
+.ro-edit-name { flex: 1 1 100%; color: var(--dell-muted); }
+.ro-edit label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ro-edit label:last-child { flex: 1 1 auto; min-width: 0; }
+.ro-edit input { width: 56px; }
+.ro-edit select { flex: 1 1 auto; min-width: 0; }

@@ -1,0 +1,90 @@
+[
+ {
+  "url": "https://infohub.delltechnologies.com/en-us/l/dell-emc-smartfabric-os10-virtual-link-trunking-reference-architecture-guide-1/best-practices-for-vlt-deployment-3/",
+  "label": "Dell InfoHub — SmartFabric OS10 VLT Reference Architecture Guide, best practices (delay-restore 90 s default, OOB backup link; read through search excerpts only)",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://infohub.delltechnologies.com/l/dell-emc-smartfabric-os10-switch-configuration-guide-for-vxrail/vlt-validation-commands-46",
+  "label": "Dell InfoHub — SmartFabric OS10 Switch Configuration Guide for VxRail (a VLT pair as the top-of-rack; title seen, page not opened)",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/contents/en-cy/videos/videoplayer/upgrade-smartfabric-os10-in-vlt-using-scp/6394778993112",
+  "label": "Dell support video — Upgrade SmartFabric OS10 in VLT using SCP (one switch at a time, secondary first; read through search excerpts only)",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/000181766/enterprise-sonic-distribution-versions",
+  "label": "Dell KB 000181766 — Enterprise SONiC Distribution versions (lists the S5448F-ON; read through search excerpts only)",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-ca/000317732/smartfabric-os10-virtual-link-trunking-layer-2-reference-architecture",
+  "label": "Dell KB 000317732 — SmartFabric OS10 Virtual Link Trunking Layer 2 Reference Architecture (VLTi, 30 s heartbeat, vlt-mac, non-preemptive election)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-gp/000213968/sonic-mclag-will-get-affected-when-keepalive-session-status-gets-down?lang=en",
+  "label": "Dell KB 000213968 — SONiC MC-LAG and the keepalive session (peer link, keepalive, MC-LAG system MAC; read through search excerpts only)",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/networking-s5448f-on/s5448f_on_warnings_pub",
+  "label": "Dell support — PowerSwitch S5448F-ON Warnings and Specifications (ports, 6 fan modules, 2 PSUs, weight)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.netsolutionworks.com/datasheets/dell-emc-powerswitch-s5448f-on-spec-sheet.pdf",
+  "label": "Dell — PowerSwitch S5448F-ON spec sheet (2022; read from a reseller's copy of Dell's PDF): ports, 16 Tb/s, power, CPU, OS options, VLT",
+  "publisher": "netsolutionworks.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

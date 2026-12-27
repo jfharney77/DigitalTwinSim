@@ -1,0 +1,244 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "root",
+      "svg": true,
+      "visible": [
+        ".an-region",
+        ".gauge",
+        ".strip-chart",
+        ".cfg-row select",
+        ".scenario-list button",
+        ".rv-shelf[data-shelf='backup'] .rv-tile",
+        ".rv-shelf[data-shelf='vault'] .rv-tile",
+        ".rv-gate",
+        ".rv-key"
+      ],
+      "text": [
+        "Guided scenarios",
+        "Instruments",
+        "Events land at the playback cursor",
+        "Production estate",
+        "Backups aren't enough",
+        "One stolen laptop",
+        "clean copy",
+        "empty slot"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=backups-arent-enough",
+      "name": "scenario-backups-arent-enough",
+      "svg": true,
+      "visible": [
+        ".an-region",
+        ".gauge",
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "How many intact copies existed",
+        "Cyber Vault"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=backups-arent-enough",
+      "name": "shelves-and-gate-mid-trace",
+      "svg": true,
+      "visible": [
+        ".rv-shelf[data-shelf='backup'] .rv-tile[data-copy-state='empty']",
+        ".rv-shelf[data-shelf='vault'] .rv-tile",
+        ".rv-gate[data-gate='open']",
+        ".rv-ring",
+        ".rv-key"
+      ],
+      "text": [
+        "no copies yet",
+        "corrupt copy"
+      ],
+      "play": {
+        "click": ".timeline svg",
+        "watch": ".event-cursor-note",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=rto-surprise",
+      "name": "scenario-rto-surprise",
+      "svg": true,
+      "visible": [
+        ".an-region",
+        ".gauge",
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "What fraction of the RTO was decision time",
+        "Restore pipe"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=ordered-recovery",
+      "name": "scenario-ordered-recovery",
+      "svg": true,
+      "visible": [
+        ".an-region",
+        ".gauge",
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".ro-strip[data-policy='as-planned']",
+        ".ro-curve .ro-line",
+        ".ro-curve .ro-ghost",
+        ".ro-system[data-system='erp']",
+        ".ro-policy[data-policy='one-block']",
+        ".ro-policy[data-policy='as-planned'][data-chosen='yes']",
+        ".ro-verdict[data-optimal='true']",
+        ".ro-edit[data-system='erp'] input",
+        "select.ro-order"
+      ],
+      "text": [
+        "what did restoring in the planned order change",
+        "Recovery curve",
+        "Weighted downtime",
+        "Cost per hour is your input",
+        "none costs less",
+        "976 unit-hours, 26% of one block",
+        "3,693"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=slow-burn",
+      "name": "scenario-slow-burn",
+      "svg": true,
+      "visible": [
+        ".an-region",
+        ".gauge",
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "How much older is the named clean point",
+        "Cyber Detect scan"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=two-am",
+      "name": "scenario-two-am",
+      "svg": true,
+      "visible": [
+        ".an-region",
+        ".gauge",
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "What was the time-to-contain on each preset",
+        "Response model"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=alert-fatigue",
+      "name": "scenario-alert-fatigue",
+      "svg": true,
+      "visible": [
+        ".an-region",
+        ".gauge",
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "How deep was the queue when the real alert arrived",
+        "Noise ("
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=stolen-laptop",
+      "name": "scenario-stolen-laptop",
+      "svg": true,
+      "visible": [
+        ".an-region",
+        ".gauge",
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "What did the flood reach under each architecture",
+        "Mark identity hostile"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Back within a day, losing as little as you can",
+        "Two a.m. Saturday: clean again in 30 hours"
+      ]
+    },
+    {
+      "hash": "#lab=back-within-a-day",
+      "name": "lab-back-within-a-day",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".script-row input"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {"hash": "#run=1.XVDRThsxEPyXfXalIw1Q_FaFCh4R0CfEw8Y3XKxe1tZ6fegU5d-RLxG0fdzRzOzMHCgkeYsD-QOxhl00BKsK8pShcQ-DkiMuBVbIX3WOthz-1Pxrgs735FdrR2HHMuBue8sz-cuuc9SjrxmPbDGRv1iAZhyTkH_jscARirHheUt-1RSDslh5gP4uUPLfHUXZpVqw4cwh2ryYt__7GDQVDE8Y9pCW6sKRpFjwc4RaWYjrzlHW1NdgrUp6h2ZNLQM5UpScpLSS5ycn0JLibptPjgqDtMSblCMatm7gFPG-4R4ScMtzId85KpASLU7RWn9HE9fRyJtWnI-nWcLXYkdHfdU2jtyTv151jjCdqrwciM87UZQQe0hLzLYIu2Y3ViwrH91f3JDEOMon9ccXVeo4_sNlM-yzfTs3_tTc_Kd5PX4A&t=60", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "h+60 · clean copy 12 h old"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
+  ]
+}

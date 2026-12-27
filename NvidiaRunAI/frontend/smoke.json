@@ -1,0 +1,338 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "schedule",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fleet-table"
+      ],
+      "text": [
+        "Telemetry",
+        "Three projects, 32 GPUs, nothing running"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=borrow",
+      "name": "phase-borrow",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Vision borrows 8 idle GPUs over quota"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Reclaimed: the borrowed GPUs go back to their owner"
+      ]
+    },
+    {
+      "hash": "",
+      "name": "checkpoint-switch",
+      "svg": true,
+      "visible": [
+        ".checkpoint-panel"
+      ],
+      "text": [
+        "Checkpoint intervals",
+        "Fixed, free writes"
+      ],
+      "play": {
+        "click": "button:text-is('From the interruption rate')",
+        "watch": ".checkpoint-panel",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#checkpoint=young&step=6",
+      "name": "checkpoint-young-reclaim",
+      "svg": true,
+      "visible": [
+        ".checkpoint-panel",
+        ".checkpoint-mean",
+        ".interval-table",
+        ".checkpoint-ledger",
+        ".checkpoint-estimates"
+      ],
+      "text": [
+        "7 / 9",
+        "12 x 8 = 96",
+        "Mean time a borrower runs before a reclaim: 250 min",
+        "Three inputs set these intervals and all three are estimates.",
+        "The day contains 1 reclaim",
+        "Young's interval",
+        "every 32 min"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#checkpoint=young&mb=960&step=8",
+      "name": "checkpoint-young-slider",
+      "svg": true,
+      "visible": [
+        ".checkpoint-mean",
+        ".interval-table"
+      ],
+      "text": [
+        "9 / 9",
+        "Mean time a borrower runs before a reclaim: 960 min",
+        "every 62 min"
+      ],
+      "play": {
+        "click": "button:text-is('Fixed, free writes')",
+        "watch": ".checkpoint-panel",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#topology=node&step=6",
+      "name": "topology-node",
+      "svg": true,
+      "visible": [
+        ".topology-panel",
+        ".topology-gangs",
+        ".topology-frag"
+      ],
+      "text": [
+        "Placement by server",
+        "Placed by server, best fit: no workload spans two servers.",
+        "Reclaimed: the borrowed GPUs go back to their owner"
+      ],
+      "play": {
+        "click": "button:text-is('First free GPU')",
+        "watch": ".topology-note",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#topology=node&day=the-split-gang&consolidate=off&step=6",
+      "name": "topology-split-gang-stranded",
+      "svg": true,
+      "visible": [
+        ".topology-panel",
+        ".gpu-stranded",
+        ".topology-consolidate input"
+      ],
+      "text": [
+        "gpusStrandedForGangs is 10",
+        "14:10: NLP's 8-GPU gang arrives"
+      ],
+      "play": {
+        "click": ".topology-consolidate input",
+        "watch": ".poweron-desc",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#topology=flat&day=the-split-gang&step=6",
+      "name": "topology-split-gang-flat",
+      "svg": true,
+      "visible": [
+        ".gang-split",
+        ".gang-split-label"
+      ],
+      "text": [
+        "servers 1, 2 and 4"
+      ]
+    },
+    {
+      "hash": "#power=70&step=4",
+      "name": "power-cap",
+      "svg": true,
+      "visible": [
+        ".power-panel",
+        ".power-clocks",
+        ".power-policy-table",
+        ".gpu-clock"
+      ],
+      "text": [
+        "Cap: 70% of the pool's full draw at 11:00",
+        "0.650",
+        "Borrowers first",
+        "Evict v-sweep instead"
+      ],
+      "play": {
+        "click": "button:text-is('Equal clocks')",
+        "watch": ".power-step",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=non-preemptible-over-quota",
+      "name": "scenario-non-preemptible",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note",
+        ".fleet-table"
+      ],
+      "text": [
+        "1 / 7",
+        "08:00: three workloads start inside quota",
+        "When it goes wrong: A job that cannot be interrupted asks to borrow"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=non-preemptible-over-quota&phase=waits",
+      "name": "scenario-non-preemptible-waits",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "3 / 7",
+        "10:00: the sweep may not borrow, and 8 idle GPUs stand beside it",
+        "18 + 14 = 32",
+        "This means a GPU sat idle while a job that fits was waiting"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA Run:ai \u00b7 one pool of GPUs, three projects, no fences",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Deserved quota",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A quota is a guarantee, not a fence",
+        "One pool, three projects"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/borrowed-then-returned",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Borrowed, then returned",
+        "A quota is a guarantee, not a fence."
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/in-quota-first",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Lose less at the reclaim",
+        "Draw the best fence",
+        "A guarantee without a fence"
+      ]
+    },
+    {
+      "hash": "#lab=lose-less-at-the-reclaim",
+      "name": "lab-lose-less-at-the-reclaim",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".lab-controls input",
+        ".fleet-table"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "End of day: the ledger"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "directory": "NvidiaNIM",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "h100-card-side",
+      "illustrates": "the gpu region (an example of a GPU the container finds on a host)",
+      "caption": "An NVIDIA H100 PCIe card, a data-centre GPU with 80 GB of memory. An example of what a NIM container finds when it inspects its host at startup; the twin itself names no GPU model.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_010.png",
+        "commons_title": "File:NVIDIA H100 (极客湾Geekerwan) 010.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/NVIDIA_H100_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_010.png",
+        "original_author_source": "YouTube: 这是史上最快GPU！我们测了四张H100！价值120万元！ – View/save archived versions on archive.org Archive link: https://web.archive.org/web/20240405133205/https://www.youtube.com/watch?v=-nb_DZAH-TM",
+        "width": 3840,
+        "height": 2160,
+        "bytes": 1360941,
+        "mime": "image/png",
+        "sha1": "bc69e4a4ae382760d80e8e4a9ccf97e563562e09",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/NVIDIA_H100_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_010.png/1920px-NVIDIA_H100_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_010.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "0b300302c8ef83eef9899c93f1f31cbb72d35168eb196d9540266fb64503a993"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 3.0",
+        "code": "cc-by-3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_010.png"
+      },
+      "author": "极客湾Geekerwan",
+      "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/h100-card-side-640.webp",
+          "url": "/photos/h100-card-side-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 5204,
+          "sha256": "907e84cde77a75dbb276ad0866ea5d4e2c16d99467d67fab6312e11a6725936a"
+        },
+        {
+          "path": "frontend/public/photos/h100-card-side-1600.webp",
+          "url": "/photos/h100-card-side-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 18372,
+          "sha256": "760f330e3168dd77b1af825dfc0f82b2fce67597abe618049d709ab74f9407b4"
+        }
+      ]
+    }
+  ]
+}

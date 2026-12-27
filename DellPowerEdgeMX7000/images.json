@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "m1000e-blades",
+      "commons": "File:Dell M1000e Blade Servers.jpg",
+      "illustrates": "the sled-sN regions (an earlier chassis generation standing in)",
+      "caption": "A Dell PowerEdge M1000e full of blade servers in 2008: the chassis generation the MX7000 replaced, not the MX7000 itself. The idea carried over: servers slide into numbered slots of a shared chassis and can be pulled out and replaced."
+    }
+  ]
+}

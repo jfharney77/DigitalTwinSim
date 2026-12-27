@@ -1,0 +1,120 @@
+{
+ "ledgers": [
+  {
+   "counterfactualLabel": "",
+   "counterfactualRows": [],
+   "counterfactualTotals": [],
+   "id": "wall-power",
+   "label": "",
+   "note": "The 140 W contract is Dell's figure. The draw on each step is illustrative.",
+   "rows": [
+    {
+     "field": "displayWatts",
+     "from": "Wall socket",
+     "to": "Display",
+     "values": null
+    },
+    {
+     "field": "hostWatts",
+     "from": "Wall socket",
+     "to": "Laptop on Thunderbolt",
+     "values": null
+    },
+    {
+     "field": "downstreamWatts",
+     "from": "Wall socket",
+     "to": "Downstream ports",
+     "values": null
+    },
+    {
+     "field": "lossWatts",
+     "from": "Wall socket",
+     "to": "Conversion loss",
+     "values": null
+    }
+   ],
+   "title": "The monitor's wall draw, by where it goes",
+   "totals": [
+    {
+     "field": "wallWatts",
+     "node": "Wall socket",
+     "side": "source",
+     "values": null
+    }
+   ],
+   "unit": "W"
+  }
+ ],
+ "trace": [
+  {
+   "displayWatts": 0.5,
+   "downstreamWatts": 0.0,
+   "hostWatts": 0.0,
+   "lossWatts": 0.0,
+   "wallWatts": 0.5
+  },
+  {
+   "displayWatts": 12.0,
+   "downstreamWatts": 0.0,
+   "hostWatts": 60.0,
+   "lossWatts": 4.8,
+   "wallWatts": 76.8
+  },
+  {
+   "displayWatts": 63.6,
+   "downstreamWatts": 0.0,
+   "hostWatts": 95.0,
+   "lossWatts": 7.6,
+   "wallWatts": 166.2
+  },
+  {
+   "displayWatts": 63.6,
+   "downstreamWatts": 6.0,
+   "hostWatts": 95.0,
+   "lossWatts": 8.08,
+   "wallWatts": 172.68
+  },
+  {
+   "displayWatts": 63.6,
+   "downstreamWatts": 6.0,
+   "hostWatts": 95.0,
+   "lossWatts": 8.08,
+   "wallWatts": 172.68
+  },
+  {
+   "displayWatts": 63.6,
+   "downstreamWatts": 6.0,
+   "hostWatts": 95.0,
+   "lossWatts": 8.08,
+   "wallWatts": 172.68
+  },
+  {
+   "displayWatts": 63.6,
+   "downstreamWatts": 6.0,
+   "hostWatts": 95.0,
+   "lossWatts": 8.08,
+   "wallWatts": 172.68
+  },
+  {
+   "displayWatts": 63.6,
+   "downstreamWatts": 6.0,
+   "hostWatts": 110.0,
+   "lossWatts": 9.28,
+   "wallWatts": 188.88
+  },
+  {
+   "displayWatts": 63.6,
+   "downstreamWatts": 6.0,
+   "hostWatts": 110.0,
+   "lossWatts": 9.28,
+   "wallWatts": 188.88
+  },
+  {
+   "displayWatts": 63.6,
+   "downstreamWatts": 33.0,
+   "hostWatts": 130.0,
+   "lossWatts": 13.04,
+   "wallWatts": 239.64
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+  "images": [],
+  "declined": [
+    {
+      "commons": "File:Disassembled QSFP transciever.jpg",
+      "reason": "Licence and provenance are fine (CC0, the uploader's own photograph), but it shows a 40 Gb/s QSFP module taken apart. This switch's cages take 800G/1.6T OSFP-class and QSFP-DD modules, a different form factor and generation, so the photo would be a look-alike of the part and not the part. Not shipped.",
+      "checked": "2026-11-27"
+    }
+  ]
+}

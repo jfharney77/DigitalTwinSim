@@ -1,0 +1,37 @@
+{
+  "property": "reach-within-estate",
+  "reason": "zero-trust reach is grants per user over segments, plus one, with no cap at the asset count (engine.py:365): 10 assets and 10 grants per user reports 11 assets reachable",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "product": "fortzero",
+      "estateTb": 1.0,
+      "changeGbDay": 10.0,
+      "backupEveryH": 1,
+      "retentionCopies": 1,
+      "dedupeRatio": 1.0,
+      "vault": false,
+      "vaultSyncEveryH": 6,
+      "restoreGbps": 1.0,
+      "detection": false,
+      "sensitivity": 1,
+      "response": "inhouse",
+      "noiseAlertsDay": 0,
+      "inhouseCapacityDay": 1,
+      "architecture": "zerotrust",
+      "assets": 10,
+      "grantsPerUser": 10,
+      "microsegSegments": 1,
+      "reviewCadenceDays": 0
+    },
+    "durationH": 24,
+    "events": [
+      {
+        "atH": 0,
+        "action": "compromise",
+        "value": null
+      }
+    ]
+  }
+}

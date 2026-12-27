@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "optiplex-3060-micro",
+      "commons": "File:Dell OptiPlex 3060 Micro (1).jpg",
+      "illustrates": "the litre-sized chassis and what is inside it: soc, sodimm-a, sodimm-b, m2-a, cooling, usb-ports",
+      "caption": "A Dell OptiPlex 3060 Micro, an earlier generation of Dell's one-litre desktop, not the Pro 5 Micro this twin models. There is no power supply in a case this size; it sits outside, as a brick."
+    }
+  ]
+}

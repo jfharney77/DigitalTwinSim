@@ -1,0 +1,212 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "pixels",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Every pixel rendered — 20 frames a second",
+        "Same second, seven settings",
+        "RTX 5090 rows at 4K"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=generate",
+      "name": "phase-generate",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Three frames generated for each one rendered — 1 pixel in 16",
+        "1 in 16",
+        "122,342,400 rendered + 367,027,200 upscaled + 1,468,108,800 generated = 1,957,478,400"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The cost: input is read 59 times a second, not 236",
+        "59 Hz / 236 Hz"
+      ]
+    },
+    {
+      "hash": "#phase=display",
+      "name": "phase-display-nvidia-costs",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The panel is sent 1,957,478,400 pixels; 122,342,400 were rendered",
+        "236 for 240 a second",
+        "33,177,600",
+        "RTX 5090 rows at 4K"
+      ]
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "A heavier scene: Dynamic Multi Frame Generation shifts to 6X",
+        "1 in 24"
+      ]
+    },
+    {
+      "hash": "#step=4",
+      "name": "flow",
+      "svg": true,
+      "visible": [
+        ".phase",
+        "[data-flow-legend]",
+        "[data-flow-path='upscaled-pixels']"
+      ],
+      "text": [
+        "Frames made by frame generation: 177 frames a second",
+        "Pixels filled in by Super Resolution: 367,027,200 pixels a second",
+        "faster means more, not a measured velocity"
+      ]
+    },
+    {
+      "hash": "#scenario=input-starved",
+      "name": "scenario-input-starved",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-note"
+      ],
+      "text": [
+        "1 / 4",
+        "Dynamic mode picks 5X: 48 rendered, 240 on the panel",
+        "When it goes wrong: The input starves",
+        "48 Hz / 240 Hz"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=input-starved&phase=starved",
+      "name": "scenario-input-starved-short",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "4 / 4",
+        "29 rendered at 6X: 174 frames for 240 slots",
+        "29 Hz / 174 Hz",
+        "547,430,400"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA DLSS 4.5 · Super Resolution, Ray Reconstruction, Multi Frame Generation",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Super Resolution mode",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One pixel in sixteen",
+        "One second of 4K, drawn the ordinary way"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/one-pixel-in-sixteen",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "One pixel in sixteen",
+        "Three frames generated for each one rendered — 1 pixel in 16"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/what-the-models-cost",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    }
+  ]
+}

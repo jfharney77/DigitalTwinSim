@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img">
+<title>DellProP27Conferencing anatomy map</title>
+<rect width="320" height="200" fill="#0f1722"/>
+<rect x="36.7" y="26" width="246.7" height="148" rx="3" fill="none" stroke="#243244"/>
+<g stroke="#0f1722" stroke-width="0.8" fill-opacity="0.9">
+<rect x="162.5" y="50.7" width="78.9" height="44.4" rx="2" fill="#59626e"/>
+<rect x="246.3" y="35.9" width="32.1" height="59.2" rx="2" fill="#f25751"/>
+<rect x="137.8" y="100" width="19.7" height="64.1" rx="2" fill="#59626e"/>
+<rect x="162.5" y="100" width="19.7" height="64.1" rx="2" fill="#87e8a2"/>
+<rect x="41.6" y="40.8" width="34.5" height="29.6" rx="2" fill="#70bbfb"/>
+<rect x="41.6" y="114.8" width="34.5" height="29.6" rx="2" fill="#70bbfb"/>
+<rect x="187.1" y="100" width="91.3" height="10.9" rx="2" fill="#59626e"/>
+<rect x="187.1" y="113.3" width="91.3" height="10.9" rx="2" fill="#59626e"/>
+<rect x="187.1" y="126.6" width="91.3" height="10.9" rx="2" fill="#59626e"/>
+<rect x="187.1" y="140" width="91.3" height="10.9" rx="2" fill="#87e8a2"/>
+<rect x="187.1" y="153.3" width="91.3" height="10.9" rx="2" fill="#87e8a2"/>
+<rect x="110.7" y="40.8" width="22.2" height="29.6" rx="2" fill="#87e8a2"/>
+<rect x="137.8" y="53.1" width="19.7" height="32.1" rx="2" fill="#59626e"/>
+<rect x="110.7" y="112.3" width="22.2" height="14.8" rx="2" fill="#59626e"/>
+<rect x="110.7" y="132.1" width="22.2" height="14.8" rx="2" fill="#87e8a2"/>
+<rect x="137.8" y="35.9" width="19.7" height="12.3" rx="2" fill="#f25751"/>
+<rect x="81.1" y="53.1" width="24.7" height="4.9" rx="1.2" fill="#87e8a2"/>
+<rect x="81.1" y="117.3" width="24.7" height="4.9" rx="1.2" fill="#87e8a2"/>
+<rect x="81.1" y="137" width="24.7" height="4.9" rx="1.2" fill="#87e8a2"/>
+</g>
+</svg>

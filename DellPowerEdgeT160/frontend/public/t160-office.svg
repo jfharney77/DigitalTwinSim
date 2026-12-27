@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Schematic: a small tower server with one wall socket, one cord, one power supply, one processor and a mirrored pair of drives">
+<title>The tower: one cord, one supply, one processor, a mirrored pair of drives (schematic by this project, not a Dell product image)</title>
+<rect width="320" height="200" rx="8" fill="#0d1420"/>
+<rect x="70" y="24" width="170" height="152" rx="5" fill="#101a2a" stroke="#3a4a6b" stroke-width="1.4"/>
+<text x="155" y="17" text-anchor="middle" fill="#7a90c0" font-family="monospace" font-size="9">TOWER, SIDE VIEW</text>
+<rect x="80" y="34" width="44" height="24" rx="2" fill="#241a2e" stroke="#5a4080"/>
+<text x="102" y="49" text-anchor="middle" fill="#a07ac9" font-family="monospace" font-size="8">DRIVE</text>
+<rect x="80" y="62" width="44" height="24" rx="2" fill="#241a2e" stroke="#5a4080"/>
+<text x="102" y="77" text-anchor="middle" fill="#a07ac9" font-family="monospace" font-size="8">COPY</text>
+<rect x="80" y="90" width="44" height="24" rx="2" fill="none" stroke="#3a3350" stroke-dasharray="3 2"/>
+<text x="102" y="105" text-anchor="middle" fill="#5d5672" font-family="monospace" font-size="8">EMPTY</text>
+<rect x="134" y="40" width="46" height="50" rx="2" fill="#2b1f14" stroke="#6b4a2b"/>
+<text x="157" y="62" text-anchor="middle" fill="#d6a56a" font-family="monospace" font-size="8">ONE</text>
+<text x="157" y="73" text-anchor="middle" fill="#d6a56a" font-family="monospace" font-size="8">CPU</text>
+<rect x="190" y="34" width="42" height="42" rx="2" fill="#3a2a12" stroke="#d6c860" stroke-width="1.4"/>
+<text x="211" y="52" text-anchor="middle" fill="#e6d98a" font-family="monospace" font-size="8">ONE</text>
+<text x="211" y="63" text-anchor="middle" fill="#e6d98a" font-family="monospace" font-size="8">SUPPLY</text>
+<rect x="190" y="84" width="42" height="30" rx="2" fill="#1d4a45" stroke="#4fa08a"/>
+<text x="211" y="102" text-anchor="middle" fill="#8fd6c0" font-family="monospace" font-size="8">ONE FAN</text>
+<rect x="190" y="122" width="42" height="18" rx="2" fill="#18222e" stroke="#4a5a70"/>
+<text x="211" y="134" text-anchor="middle" fill="#8ea0b8" font-family="monospace" font-size="8">iDRAC9</text>
+<rect x="272" y="44" width="22" height="22" rx="3" fill="#2a2412" stroke="#d6c860"/>
+<text x="283" y="80" text-anchor="middle" fill="#b9ad62" font-family="monospace" font-size="8">SOCKET</text>
+<line x1="232" y1="55" x2="272" y2="55" stroke="#d6c860" stroke-width="2"/>
+<text x="252" y="48" text-anchor="middle" fill="#b9ad62" font-family="monospace" font-size="7">1 CORD</text>
+<text x="155" y="192" text-anchor="middle" fill="#7f93ad" font-family="monospace" font-size="8">NO SECOND SUPPLY IS OFFERED</text>
+</svg>

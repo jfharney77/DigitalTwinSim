@@ -1,0 +1,197 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "watts",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".premise-note",
+        ".hero-caption"
+      ],
+      "text": [
+        "Telemetry",
+        "An empty rack with a power budget",
+        "DIMM slots",
+        "The memory fault and the module swap are the twin's what-if",
+        "eliminates the need to service or replace failed memory in the field",
+        "The module swap later in the trace is the twin's what-if",
+        "The memory fault and module swap near the end are the twin's what-if"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=load",
+      "name": "phase-load",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Full load: the memory is on the module and draws 32 W",
+        "468 + 32 + 100 = 600 W",
+        "33 (with DIMMs: 27)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".premise-note"
+      ],
+      "text": [
+        "The fix is the whole module: 480 GB and 144 cores leave together",
+        "480 GB + 144 cores",
+        "That is a what-if, not a reported event"
+      ]
+    },
+    {
+      "hash": "#scenario=memory-fault-on-module",
+      "name": "scenario-memory-fault",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note",
+        ".premise-note"
+      ],
+      "text": [
+        "1 / 5",
+        "A full rack: 33 nodes at load inside 20,000 W",
+        "When it goes wrong: A memory fault on the module",
+        "33 / 33"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=memory-fault-on-module&phase=swap",
+      "name": "scenario-memory-fault-swap",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "4 / 5",
+        "The replaced unit is the whole module: 480 GB and 144 cores",
+        "32 / 33",
+        "33 (with DIMMs: 27)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA Grace CPU Superchip · 144 cores with their memory on the module",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Memory placement: on the module or in slots",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The memory is on the module",
+        "A rack, and a limit on its power",
+        "the twin's what-if, not a reported event"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/memory-on-the-module",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Full load: the memory is on the module and draws 32 W",
+        "because the memory is on the module"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/memory-on-the-module",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#compare",
+      "name": "compare",
+      "svg": true,
+      "visible": [
+        ".compare-pane svg >> visible=true"
+      ],
+      "text": [
+        "Both maps show the same step",
+        "It is a yardstick computed by this twin"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".compare-step >> visible=true",
+        "times": 2
+      }
+    }
+  ]
+}

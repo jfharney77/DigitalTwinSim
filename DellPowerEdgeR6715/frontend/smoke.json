@@ -1,0 +1,137 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "populate",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz",
+        ".tw-ch-line",
+        ".pop-kits",
+        ".pop-contrast"
+      ],
+      "text": [
+        "Telemetry",
+        "An empty board",
+        "Every module Dell lists, at 12 and at 24 DIMMs",
+        "The same 1,536 GB on three machines",
+        "PowerEdge R7725 twin",
+        "PowerEdge R9810 twin",
+        "unpublished"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=onedpc",
+      "name": "phase-onedpc",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Twelve DIMMs: one on every channel",
+        "768 GB",
+        "499.2 GB/s"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=odd",
+      "name": "phase-odd",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "A thirteenth DIMM: not a build Dell allows",
+        "no: unbalanced"
+      ]
+    },
+    {
+      "hash": "#step=11",
+      "name": "step-11",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Twenty-four DIMMs: two on every channel",
+        "1,536 GB",
+        "384.0 GB/s",
+        "4,000 MT/s"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell PowerEdge R6715 · 1U one-socket server",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "How many DIMMs",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Every slot full: twice the memory, a slower bus",
+        "One processor in one rack unit"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/capacity-doubles-speed-drops",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Twenty-four DIMMs: two on every channel",
+        "Every slot full: twice the memory, a slower bus"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

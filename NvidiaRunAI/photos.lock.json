@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "directory": "NvidiaRunAI",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "dgx-b200-gpu-board",
+      "illustrates": "the node-pool region and its node regions (the GPUs inside one pool node)",
+      "caption": "The eight-GPU board of an NVIDIA DGX B200 server, out of its chassis. Run:ai is software; a node in the pool it schedules is a server built around a board like this one.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg",
+        "commons_title": "File:Nvidia DGX-B200-HGX.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Nvidia_DGX-B200-HGX.jpg",
+        "original_author_source": "Own work",
+        "width": 2977,
+        "height": 3021,
+        "bytes": 2263481,
+        "mime": "image/jpeg",
+        "sha1": "7218a10e0003d82cdded28cee84f67cdf9b69950",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Nvidia_DGX-B200-HGX.jpg/1920px-Nvidia_DGX-B200-HGX.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "0e67e080cc041de4a37c099f303124fa9918aca19b0ad8455080f1cfd656ad7e"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg"
+      },
+      "author": "Pokiiri",
+      "credit": "Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/dgx-b200-gpu-board-640.webp",
+          "url": "/photos/dgx-b200-gpu-board-640.webp",
+          "width": 640,
+          "height": 649,
+          "bytes": 102170,
+          "sha256": "9652b74ad6c7b3da4c3c53b3d8665b844d51203400362ef870a5b5a241d0634b"
+        },
+        {
+          "path": "frontend/public/photos/dgx-b200-gpu-board-1600.webp",
+          "url": "/photos/dgx-b200-gpu-board-1600.webp",
+          "width": 1600,
+          "height": 1623,
+          "bytes": 510712,
+          "sha256": "d679a4165e1d63f0ef4d1a35a2900634be60b35bb51d353b2aca36355ed0c6c6"
+        }
+      ]
+    }
+  ]
+}

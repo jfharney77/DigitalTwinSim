@@ -1,0 +1,90 @@
+[
+ {
+  "url": "https://builders.intel.com/docs/networkbuilders/enterprise-workstation-performance-for-space-limited-deployments-1787644024.pdf",
+  "label": "Intel — Enterprise Workstation Performance for Space-Limited Deployments: Dell Pro Precision 7 R1 Rack (solution brief, August 2026: 1:1 remote workflows, dimensions, weight, operating systems)",
+  "publisher": "builders.intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://builders.intel.com/ecosystem-engagement/solution-hub/edge-ai-catalog/partner-spotlight/dell-pro-precision-7-r1-rack-281",
+  "label": "Intel — partner spotlight: Dell Pro Precision 7 R1 Rack (listed for reference; not opened when this twin was written)",
+  "publisher": "builders.intel.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://cloud.watch.impress.co.jp/docs/news/2130355.html",
+  "label": "Impress Cloud Watch — Dell Technologies begins selling the Dell Pro Precision 7 R1 Rack (August 5, 2026, Japanese)",
+  "publisher": "cloud.watch.impress.co.jp",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-ca/shop/workstation/spd/dellproprecision71urackpw7r1260",
+  "label": "Dell Canada — Dell Pro Precision 7 R1 Rack (PW7R1260) product page and configurator (processors, graphics options, memory, storage, slots, ports, dimensions, weight, vPro options, supplies)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/density-by-design-inside-dell-pro-precision-7-r1/",
+  "label": "Dell blog — Density by Design: Inside Dell Pro Precision 7 R1 (May 18, 2026: 1U, RTX PRO 6000 Blackwell up to 300 W, 128 GB DDR5 ECC, 64 TB, two lockable bays, three PCIe slots, dual redundant 800 W, 35 °C, thermal tables, remote 1:1 deployments, available in July)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-Pro-Max-no-more-Leak-reveals-Dell-Pro-Precision-7-16-laptop-with-Intel-Panther-Lake-processors.1176556.0.html",
+  "label": "Notebookcheck — Dell Pro Max no more? Leak reveals Dell Pro Precision 7 16 (the Pro Max to Pro Precision naming)",
+  "publisher": "notebookcheck.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techfinitive.com/dell-pro-precision-7-r1-rack-workstation-now-available-to-order/",
+  "label": "TechFinitive — Dell Pro Precision 7 R1 rack workstation now available to order (UK pricing; not opened by this twin's author, HTTP 403)",
+  "publisher": "techfinitive.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techzine.eu/news/infrastructure/143076/dell-pro-precision-7-r1-1u-rack-workstation-now-available/",
+  "label": "Techzine — Dell Pro Precision 7 R1: 1U rack workstation now available (July 22, 2026)",
+  "publisher": "techzine.eu",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

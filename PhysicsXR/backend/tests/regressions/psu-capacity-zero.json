@@ -1,0 +1,37 @@
+{
+  "property": "accepted-runs",
+  "reason": "psuCapacityW has no bound in the model; 0 with two PSUs in 1+1 divides DC power by zero capacity in engine.py (ZeroDivisionError, a 500 from POST /api/simulate)",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "platform": "xr8000",
+      "cpuTdpW": 0,
+      "thermalConfig": "standard",
+      "dimms": 0,
+      "driveType": "ssd",
+      "drives": 0,
+      "accelsSingleWide": 0,
+      "ioCardW": 0,
+      "psuCount": 2,
+      "psuCapacityW": 0,
+      "redundancy": "1+1"
+    },
+    "workload": {
+      "cpuPct": 0,
+      "memPct": 0,
+      "storagePct": 0,
+      "accelPct": 0
+    },
+    "environment": {
+      "inletC": 0.0,
+      "altitudeM": 0,
+      "dust": "clean",
+      "filterMonths": 0.0,
+      "vibration": "none"
+    },
+    "durationS": 10,
+    "events": [],
+    "warmStart": false
+  }
+}

@@ -1,0 +1,313 @@
+"""Pure physics engine for the UltraSharp display simulator.
+
+``simulate(scenario)`` returns the deterministic 1 s-timestep trace of one
+monitor under brightness, content, dimming, hub, and standby events. Same
+purity rule as every twin: no FastAPI, no IO, no timers, no randomness.
+
+The whole model is one honest equation and its consequences:
+
+    backlight W = max backlight W × brightness × lit fraction
+
+where the lit fraction is the *content's* only when the panel can dim
+locally (mini-LED zones). An edge-lit strip lights the full field no
+matter what the picture shows, so its lit fraction is pinned at 1.0 —
+which is why dark mode saves real watts on one panel class and almost
+none on the other.
+
+Acoustics: this product's fan curve is a flat line at zero. There are no
+fans, no pumps, and nothing to spin — the M12 module's degenerate case,
+recorded here as a sentence rather than pretending to be a gauge.
+
+Identities asserted in the tests, house style:
+
+* **Power balance, every tick**: electronics + backlight + hub delivered
+  + downstream delivered + hub loss == DC, and AC == DC ÷ PSU efficiency.
+* **Heat vs delivery**: heat == DC − hub-delivered − downstream watts. Power a laptop
+  through the hub and the wall meter jumps, but most of those watts leave
+  over the cable instead of warming the room.
+* **Carbon closure** (in the Summary): embodied + use == lifetime, and
+  the shares sum to 100 — the Circular Design rule, one product at a time.
+"""
+
+from __future__ import annotations
+
+from .als import als_brightness, lag_weight
+from .constants import value as C
+from .models import (
+    CarbonBreakdown,
+    ContentProfile,
+    DisplayConfig,
+    LogEntry,
+    Scenario,
+    SimState,
+    Summary,
+)
+
+DT = 1.0  # sim timestep, seconds — playback pacing is the frontend's
+
+
+def _lit_fraction(content: ContentProfile) -> float:
+    return {
+        "dark": C("lit_dark"),
+        "mixed": C("lit_mixed"),
+        "bright": C("lit_bright"),
+        "hdr": C("lit_hdr"),
+    }[content]
+
+
+# Per-class constant names. The two original classes keep their original
+# constants (and so their original numbers); DCI-062 and DCI-132 add the
+# U4025QW and U2725QE classes, both edge-lit per Dell's own pages.
+CLASS_KEYS: dict[str, dict[str, str]] = {
+    "edge-27": {
+        "electronics": "edge_electronics_w", "backlight": "edge_backlight_max_w",
+        "hdr": "hdr_boost_edge", "hub": "hub_max_w", "standby": "standby_w",
+        "embodied": "embodied_edge_kg",
+    },
+    "miniled-32": {
+        "electronics": "mini_electronics_w", "backlight": "mini_backlight_max_w",
+        "hdr": "hdr_boost", "hub": "hub_max_w", "standby": "standby_w",
+        "embodied": "embodied_mini_kg",
+    },
+    # Embodied carbon: Dell's PCF datasheets for these two SKUs could not be
+    # read (HTTP 403, 2026-12-10), so each uses the nearest published class —
+    # the P3424WE (34-inch curved ultrawide) for the 40-inch curved panel,
+    # the S2722QC (27-inch 4K) for the 27-inch.
+    "ipsblack-40": {
+        "electronics": "u40_electronics_w", "backlight": "u40_backlight_max_w",
+        "hdr": "ipsblack_hdr_boost", "hub": "u40_hub_max_w",
+        "standby": "u40_standby_w", "embodied": "embodied_mini_kg",
+    },
+    "ipsblack-27als": {
+        "electronics": "als_electronics_w", "backlight": "als_backlight_max_w",
+        "hdr": "ipsblack_hdr_boost", "hub": "als_hub_max_w",
+        "standby": "als_standby_w", "embodied": "embodied_edge_kg",
+    },
+}
+
+# Downstream ports with a published power budget, per class (DCI-062).
+DOWNSTREAM_PORTS: dict[str, dict[str, str]] = {
+    "edge-27": {},
+    "miniled-32": {},
+    "ipsblack-40": {"tb4": "u40_downstream_tb_w", "usbc1": "u40_downstream_usbc_w",
+                    "usbc2": "u40_downstream_usbc_w"},
+    "ipsblack-27als": {"tb4": "als_downstream_tb_w"},
+}
+
+# Classes whose Dell product page lists an ambient light sensor (DCI-132).
+ALS_CLASSES = ("ipsblack-40", "ipsblack-27als")
+DEFAULT_LUX = 300.0  # an office, when the scenario names no room
+
+
+def class_value(model: str, key: str) -> float:
+    """One per-class constant: ``class_value("ipsblack-40", "hub")``."""
+    return C(CLASS_KEYS[model][key])
+
+
+def downstream_total_w(cfg: DisplayConfig) -> float:
+    """Watts the downstream ports hand out, each clamped to its rating;
+    a port the class does not have delivers nothing."""
+    if not cfg.downstream_w:
+        return 0.0
+    ports = DOWNSTREAM_PORTS[cfg.model]
+    total = 0.0
+    for port, w in sorted(cfg.downstream_w.items()):
+        if port in ports:
+            total += max(0.0, min(C(ports[port]), w))
+    return total
+
+
+def backlight_w(cfg: DisplayConfig, content: ContentProfile,
+                brightness_pct: float, dimming: bool) -> tuple[float, float]:
+    """(backlight watts, effective lit fraction) for the current frame."""
+    mini = cfg.model == "miniled-32"
+    max_w = class_value(cfg.model, "backlight")
+    content_lit = _lit_fraction(content)
+
+    if mini and dimming:
+        lit = max(C("zone_floor_fraction"), content_lit)
+    else:
+        # One global strip (or dimming off): the whole field is driven.
+        lit = 1.0
+
+    drive = brightness_pct / 100.0
+    if content == "hdr":
+        # HDR overdrives whatever is lit, regardless of the SDR brightness
+        # slider — highlights are mastered to the panel's peak.
+        drive = class_value(cfg.model, "hdr")
+        if not (mini and dimming):
+            lit = 1.0
+    return max_w * drive * lit, (content_lit if (mini and dimming) else 1.0)
+
+
+def _electronics_w(cfg: DisplayConfig) -> float:
+    return class_value(cfg.model, "electronics")
+
+
+def uses_als(scenario: Scenario) -> bool:
+    """True when the scenario opts into the room and the sensor (DCI-132);
+    only then does the trace carry ``ambientLux`` / ``autoBrightnessPct``."""
+    cfg = scenario.config
+    return (cfg.ambient_lux is not None or cfg.auto_brightness is not None
+            or cfg.als_range is not None
+            or any(e.action in ("set-ambient", "set-auto-brightness")
+                   for e in scenario.events))
+
+
+def simulate(scenario: Scenario) -> tuple[list[SimState], list[LogEntry], Summary]:
+    cfg = scenario.config
+    life = scenario.lifecycle
+    events = sorted(scenario.events, key=lambda e: e.at_s)
+
+    on = True
+    brightness = float(cfg.brightness_pct)
+    content: ContentProfile = cfg.content
+    dimming = cfg.local_dimming
+    hub_max = class_value(cfg.model, "hub")
+    hub_out = float(min(cfg.hub_laptop_w, hub_max))
+    downstream = downstream_total_w(cfg)
+    ds_on_wire = cfg.downstream_w is not None
+    # The room and the sensor (DCI-132). The sensor's brightness follows its
+    # target through a first-order lag, discretized backward-Euler so a
+    # passing cloud does not step the backlight.
+    als_on_wire = uses_als(scenario)
+    has_sensor = cfg.model in ALS_CLASSES
+    lux = float(cfg.ambient_lux) if cfg.ambient_lux is not None else DEFAULT_LUX
+    auto = bool(cfg.auto_brightness) and has_sensor
+    als_range = cfg.als_range or "mid"
+    # A dimensionless weight (s / s), used as a plain number on the plain
+    # brightness percentage.
+    alpha = lag_weight(DT, C("als_tau_s")) if has_sensor else 0.0
+    sensor_pct = 0.0
+
+    trace: list[SimState] = []
+    log: list[LogEntry] = []
+    cumulative_wh = 0.0
+    ei = 0
+    n_ticks = int(scenario.duration_s / DT)
+
+    zones = int(C("mini_zones"))
+    psu_eff = C("psu_efficiency")
+    hub_eff = C("hub_efficiency")
+
+    for tick in range(n_ticks + 1):
+        t = int(tick * DT)
+
+        while ei < len(events) and events[ei].at_s <= t:
+            e = events[ei]
+            ei += 1
+            if e.action == "set-brightness" and e.value is not None:
+                brightness = max(0.0, min(100.0, e.value))
+                log.append(LogEntry(t=t, severity="info",
+                                    message=f"Brightness set to {brightness:.0f}%"))
+            elif e.action == "set-content" and e.content is not None:
+                content = e.content
+                log.append(LogEntry(t=t, severity="info",
+                                    message=f"Content switched to {content}"))
+            elif e.action == "set-dimming" and e.value is not None:
+                dimming = bool(e.value)
+                log.append(LogEntry(t=t, severity="info",
+                                    message=("Local dimming on" if dimming
+                                             else "Local dimming off")))
+            elif e.action == "hub-plug" and e.value is not None:
+                hub_out = max(0.0, min(hub_max, e.value))
+                log.append(LogEntry(t=t, severity="info",
+                                    message=f"Laptop docked — {hub_out:.0f} W over USB-C"))
+            elif e.action == "hub-unplug":
+                hub_out = 0.0
+                log.append(LogEntry(t=t, severity="info",
+                                    message="Laptop undocked"))
+            elif e.action == "standby":
+                on = False
+                log.append(LogEntry(t=t, severity="info",
+                                    message="Display entered standby"))
+            elif e.action == "wake":
+                on = True
+                log.append(LogEntry(t=t, severity="info", message="Display woke"))
+            elif e.action == "set-ambient" and e.value is not None:
+                lux = max(0.0, e.value)
+                log.append(LogEntry(t=t, severity="info",
+                                    message=f"Room light now {lux:.0f} lux"))
+            elif e.action == "set-auto-brightness" and e.value is not None:
+                auto = bool(e.value) and has_sensor
+                log.append(LogEntry(
+                    t=t, severity="info",
+                    message=("Auto Brightness on" if auto else
+                             "Auto Brightness off" if has_sensor else
+                             "Auto Brightness ignored: this class has no "
+                             "ambient light sensor")))
+
+        # The sensor's brightness chases its target with a lag; at t = 0 it
+        # starts settled.
+        if has_sensor:
+            target = als_brightness(lux, als_range, C("als_range_shift_pct"))
+            sensor_pct = (target if tick == 0
+                          else sensor_pct + (target - sensor_pct) * alpha)
+        drive_pct = sensor_pct if auto else brightness
+
+        if on:
+            electronics = _electronics_w(cfg)
+            bl, content_lit = backlight_w(cfg, content, drive_pct, dimming)
+            out = hub_out
+            ds = downstream
+            passed = out + ds
+            hub_loss = passed / hub_eff - passed if passed > 0 else 0.0
+            dc = electronics + bl + out + ds + hub_loss
+            ac = dc / psu_eff
+            mini_dimming = cfg.model == "miniled-32" and dimming
+            lit = max(C("zone_floor_fraction"), content_lit) if mini_dimming else 1.0
+            zones_lit = round(zones * lit) if cfg.model == "miniled-32" else 0
+        else:
+            electronics = bl = out = ds = hub_loss = dc = 0.0
+            ac = class_value(cfg.model, "standby")
+            lit = 0.0
+            zones_lit = 0
+
+        cumulative_wh += ac * DT / 3600.0
+        trace.append(SimState(
+            t=t, on=on, brightness_pct=(int(round(drive_pct)) if auto else int(brightness)),
+            content=content,
+            electronics_w=round(electronics, 2), backlight_w=round(bl, 2),
+            hub_out_w=round(out, 2), hub_loss_w=round(hub_loss, 2),
+            dc_power_w=round(dc, 2), ac_power_w=round(ac, 2),
+            heat_w=round(dc - out - ds, 2),
+            lit_fraction=round(lit, 4), zones_lit=zones_lit,
+            cumulative_wh=round(cumulative_wh, 4),
+            downstream_w=round(ds, 2) if ds_on_wire else None,
+            ambient_lux=round(lux, 1) if als_on_wire else None,
+            auto_brightness_pct=(round(drive_pct, 2)
+                                 if als_on_wire and auto else None),
+        ))
+
+    # --- Lifetime carbon, from the steady on-state of this scenario --------
+    on_states = [s for s in trace if s.on]
+    steady = on_states[-1] if on_states else trace[-1]
+    avg_on_w = (
+        sum(s.ac_power_w for s in on_states) / len(on_states)
+        if on_states else 0.0
+    )
+    on_hours = life.hours_per_day * life.days_per_year
+    standby_hours = max(0.0, 24 * life.days_per_year - on_hours)
+    annual_kwh = (
+        avg_on_w * on_hours + class_value(cfg.model, "standby") * standby_hours
+    ) / 1000.0
+    use_kg = annual_kwh * life.service_years * life.grid_kgco2_per_kwh
+    embodied = class_value(cfg.model, "embodied")
+    lifetime = embodied + use_kg
+    carbon = CarbonBreakdown(
+        embodied_kg=round(embodied, 1),
+        use_kg=round(use_kg, 1),
+        lifetime_kg=round(embodied + round(use_kg, 1), 1),
+        embodied_pct=round(100.0 * embodied / lifetime, 1),
+        use_pct=round(100.0 - 100.0 * embodied / lifetime, 1),
+        annual_kwh=round(annual_kwh, 1),
+        avg_on_power_w=round(avg_on_w, 1),
+    )
+
+    summary = Summary(
+        peak_ac_w=round(max(s.ac_power_w for s in trace), 2),
+        steady_ac_w=round(steady.ac_power_w, 2),
+        standby_w=class_value(cfg.model, "standby"),
+        carbon=carbon,
+    )
+    return trace, log, summary

@@ -1,0 +1,81 @@
+{
+  "twin": "NvidiaGraceCPU",
+  "spec": "DCI-020",
+  "verdict": "relabel",
+  "reason": "The memory fault and whole-module swap are the twin's what-if. NVIDIA's datasheet says failed memory on this module needs no field service and NVIDIA describes no case where it does, so there is no sourced figure to rebuild on. The trace is kept byte-identical and the page names it a what-if above the fold, under the hero counter and in the first tour beat.",
+  "source": {
+    "title": "NVIDIA Grace CPU Superchip datasheet, October 2023 (Internet Archive capture of a reseller mirror; no copy on nvidia.com was found)",
+    "url": "https://web.archive.org/web/20251029203700/https://www.amax.com/content/files/2023/12/NVIDIA_Grace_CPU_Superchip_Datasheet.pdf",
+    "quote": "The co-packaged memory employs a novel provisioning and error-detection technique, which eliminates the need to service or replace failed memory in the field.",
+    "howRead": "PDF downloaded with curl, text extracted with mutool draw -F txt",
+    "dateRead": "2026-12-05"
+  },
+  "decided": "2026-12-05",
+  "decidedBy": "DCI-020 suggested verdict, carried out by agent settle; awaiting the owner's confirmation",
+  "headline": [
+    {
+      "what": "memory replaced to cure one fault (what-if)",
+      "where": "trace[phase=swap].memoryReplacedGb",
+      "phase": "swap",
+      "field": "memoryReplacedGb",
+      "value": 480,
+      "unit": "GB"
+    },
+    {
+      "what": "cores replaced with that memory (what-if)",
+      "where": "trace[phase=swap].coresReplacedWithMemory",
+      "phase": "swap",
+      "field": "coresReplacedWithMemory",
+      "value": 144,
+      "unit": "cores"
+    },
+    {
+      "what": "node out of service for the module swap (illustrative)",
+      "where": "trace[phase=swap].serviceMinutes",
+      "phase": "swap",
+      "field": "serviceMinutes",
+      "value": 120,
+      "unit": "min"
+    },
+    {
+      "what": "nodes within the 20,000 W budget",
+      "where": "trace[phase=load].nodesWithinBudget",
+      "phase": "load",
+      "field": "nodesWithinBudget",
+      "value": 33,
+      "unit": "nodes"
+    },
+    {
+      "what": "nodes within the budget with DIMMs (yardstick)",
+      "where": "trace[phase=load].cfNodesWithinBudget",
+      "phase": "load",
+      "field": "cfNodesWithinBudget",
+      "value": 27,
+      "unit": "nodes"
+    },
+    {
+      "what": "DIMM slots",
+      "where": "trace[phase=load].dimmSlots",
+      "phase": "load",
+      "field": "dimmSlots",
+      "value": 0,
+      "unit": "slots"
+    }
+  ],
+  "was": [],
+  "caveat": {
+    "mustContain": [
+      "what-if",
+      "NVIDIA"
+    ],
+    "shownIn": [
+      "GET /api/watts trace[0].description (first trace step)",
+      "GET /api/watts premise",
+      "GET /api/watts heroCaption",
+      "GET /api/tour first step script",
+      "GET /api/scenarios happy-path basis"
+    ]
+  },
+  "signatureClaimHolds": true,
+  "note": "No trace number moved: a digest of every field except the prose description equals the one computed from the engine committed at HEAD. Only step 0's description gained the caveat. The signature step memory-on-the-module (co-packaged LPDDR5X, no DIMM slots, 32 W of memory) rests on NVIDIA's product page and datasheet, both re-read on 2026-12-05. 33 against 27 nodes is the twin's arithmetic on NVIDIA's one-fifth ratio inside an illustrative 20,000 W budget and 100 W for the rest of the node, and is labelled so. What does not hold as a reported fact is the second half of the one-line description, that a memory fault costs the whole module: that is the what-if."
+}

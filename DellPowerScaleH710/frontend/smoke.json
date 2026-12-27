@@ -1,0 +1,213 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "file-trace",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".legend, .tw-legend",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-charts",
+        ".sweep-out",
+        ".file-chip",
+        ".policy-list li"
+      ],
+      "text": [
+        "Telemetry",
+        "A tier is the computer in front of the disks",
+        "A file is written and lands in the flash pool",
+        "1 / 7",
+        "path changes",
+        "/ifs/research/survey-2026/pass-0417.h5"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=policy-a",
+      "name": "file-trace-phase-policy-a",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "5 / 7",
+        "The job moves the file to the A310 pool",
+        "8,000 MB/s",
+        "the processors",
+        "/ifs/research/survey-2026/pass-0417.h5"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "file-trace-step-last",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "7 / 7",
+        "The job moves the file back to the H710 pool, same path"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=recall",
+      "name": "ceiling-sweep",
+      "svg": true,
+      "visible": [
+        ".sweep-out",
+        ".sweep-buttons button"
+      ],
+      "text": [
+        "Move the one constant",
+        "A read burst finds the file where it is",
+        "250 (trace)"
+      ],
+      "play": {
+        "click": ".sweep-buttons button:not(.active) >> nth=0",
+        "watch": ".sweep-out",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".an-panel .stat",
+        ".an-sources a"
+      ],
+      "text": [
+        "Overview",
+        "Specs",
+        "Sources",
+        "Dell PowerScale H710 and A310"
+      ]
+    },
+    {
+      "hash": "#anatomy/cpu-a310",
+      "name": "anatomy-cpu-a310",
+      "svg": true,
+      "visible": [
+        ".an-kind"
+      ],
+      "text": [
+        "8 cores per node",
+        "processors"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "svg": true,
+      "visible": [
+        ".cat-section .cat-card",
+        ".cat-index button"
+      ],
+      "text": [
+        "Categories",
+        "Node platform",
+        "PowerScale A310 (archive)"
+      ],
+      "play": {
+        "click": ".cat-index button >> nth=2",
+        "watch": ".cat-map .mini",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr",
+        ".uc-tabs button"
+      ],
+      "text": [
+        "Build sheet",
+        "What you get",
+        "A research archive whose files cool but never move house"
+      ],
+      "play": {
+        "click": ".uc-tabs button:not(.active) >> nth=0",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases/h-or-a",
+      "name": "usecases-h-or-a",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr"
+      ],
+      "text": [
+        "Choosing between H710 and A310 for the same petabyte",
+        "Build sheet"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One cluster, three pools, one namespace",
+        "The same disks, half the processor"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/same-disks-half-the-processor",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The job moves the file to the A310 pool",
+        "A tier is the computer in front of the disks"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/three-ceilings",
+      "name": "tour-question-beat",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Three ceilings, and the lowest one wins"
+      ]
+    }
+  ]
+}

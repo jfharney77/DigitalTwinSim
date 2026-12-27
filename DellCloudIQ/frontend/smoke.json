@@ -1,0 +1,143 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "pipeline",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-charts"
+      ],
+      "text": [
+        "Telemetry",
+        "health score"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#phase=detect",
+      "name": "pipeline-detect",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "risk detected"
+      ]
+    },
+    {
+      "hash": "#scenario=connected-no-data",
+      "name": "scenario-connected-no-data",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-picker"
+      ],
+      "text": [
+        "Connected, but no data arrives",
+        "minutes without data",
+        "no data"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=connected-no-data&phase=stale",
+      "name": "scenario-connected-no-data-stale",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".region-failed",
+        ".link-break"
+      ],
+      "text": [
+        "The portal lists the array as not sending data",
+        "listed: not sending data",
+        "What this failure is based on",
+        "upload refused at the company proxy"
+      ]
+    },
+    {
+      "hash": "#architecture",
+      "name": "architecture",
+      "svg": true,
+      "visible": [
+        ".an-desc"
+      ],
+      "text": [
+        "Overview",
+        "Facts",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#capabilities",
+      "name": "capabilities",
+      "visible": [
+        ".cat-card"
+      ],
+      "text": [
+        "Categories",
+        "Where it runs"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "visible": [
+        ".uc-part"
+      ],
+      "text": [
+        "Capabilities used",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "No box, just an estate",
+        "The score dips before anyone complains"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/analyze-dip",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "A risk crosses threshold",
+        "AIOps has the risk before the impact is felt"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

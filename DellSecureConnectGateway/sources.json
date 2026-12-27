@@ -1,0 +1,90 @@
+[
+ {
+  "url": "https://www.dell.com/community/en/conversations/secure-connect-gateway/remote-access-through-the-secure-connect-gateway/647fa33bf4ccf8a8de90c5de",
+  "label": "Dell Community — Remote access through the Secure Connect Gateway (Policy Manager is not required for remote access to work)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-in/000208160/secure-connect-gateway-invalid-host-and-port-details-re-enter-details-and-try-again",
+  "label": "Dell KB 000208160 — Secure Connect Gateway: invalid host and port details (enterprise servers and Global Access Servers on ports 443 and 8443; no TLS decryption)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-ca/secure-connect-gateway-ve/pm_5.x_ug/introduction",
+  "label": "Dell — Policy Manager 5.x for Secure Connect Gateway User's Guide",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/secure-connect-gateway/scg_iapg/policy-manager-for-secure-connect-gateway?guid=guid-dbfc55c0-2e5d-443e-98e2-b6bfb42e4890&lang=en-us",
+  "label": "Dell — Infrastructure and Alert Policy Guide: Policy Manager for Secure Connect Gateway (HTTPS listener, default port 8443; polling and caching; ask-for-approval email; cached policy enforced when Policy Manager is unavailable; denying file transfers blocks alerts)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/secure-connect-gateway/scg_iapg/remote-access?guid=guid-81884bd2-7037-46c5-bbfe-a15dd2495bbd&lang=en-us",
+  "label": "Dell — Secure Connect Gateway Infrastructure and Alert Policy Guide: Remote access (request published over MQTT; policy check if Policy Manager is enabled; mTLS WebSocket to a Global Access Server on port 443; forwarding to the device; session end)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/secure-connect-gateway/scg_ve_tsg/network-requirements?guid=guid-d092009c-cd78-4acc-ac8c-b90f6162c907&lang=en-us",
+  "label": "Dell — Secure Connect Gateway Virtual Edition Troubleshooting Guide: network requirements (5700 web interface, 9443 device registration and alerts, 8443 MQTT over TLS outbound, 8443 to Policy Manager)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/services/support/briefs-summaries/secure-connect-gateway-customer-faq.pdf",
+  "label": "Dell — Secure Connect Gateway customer FAQ, March 2026 (editions; retirement dates; remote support and Policy Manager limited to Virtual and Container editions; MQTT; TLS 1.3; audit; predictive cases; Dell Connectivity Client; site preparation time)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/services/support/industry-market/secure-connect-gateway-security-wp.pdf",
+  "label": "Dell — Secure Connect Gateway security white paper (all communication initiated outbound by the gateway; backend can never initiate inbound; remote access steps; Policy Manager caching and audit; certificate enrolment; TLS cipher suites)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "DellPERC13",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "perc-4e-dc-bbu",
+      "illustrates": "the controller, its cache and its stored-energy pack: roc, cache, energy-pack",
+      "caption": "A Dell PERC 4e/DC from 2004, a distant ancestor of PERC 13 and not the card this twin models. The cache memory sits on the daughterboard across the top, with a battery backup unit to hold it through a power cut; current PERCs save the cache to flash on stored energy instead.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:LSI_Logic_01-01037-07-2166.jpg",
+        "commons_title": "File:LSI Logic 01-01037-07-2166.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/LSI_Logic_01-01037-07-2166.jpg",
+        "original_author_source": "Own work",
+        "width": 5817,
+        "height": 4363,
+        "bytes": 16004943,
+        "mime": "image/jpeg",
+        "sha1": "23ef8191a503bead053819c1d50efc1b271c5c5d",
+        "sha256": "d4f8427cbb261a7ee6eb68f96d16a367080596c60f650e518ae36f23baa9babd"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:LSI_Logic_01-01037-07-2166.jpg"
+      },
+      "author": "© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)",
+      "credit": "© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/perc-4e-dc-bbu-640.webp",
+          "url": "/photos/perc-4e-dc-bbu-640.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 66370,
+          "sha256": "a02ab53714c3e4c94723674748868ba132c3ee7dad90e679f5565fb384b52890"
+        },
+        {
+          "path": "frontend/public/photos/perc-4e-dc-bbu-1600.webp",
+          "url": "/photos/perc-4e-dc-bbu-1600.webp",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 332342,
+          "sha256": "87262a7b2b19550db35838d503382d0e06b0cb18de445bb3dce96f1d855d3359"
+        }
+      ]
+    }
+  ]
+}

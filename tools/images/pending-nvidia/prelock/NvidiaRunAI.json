@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "id": "dgx-b200-gpu-board",
+   "caption": "The eight-GPU board of an NVIDIA DGX B200 server, out of its chassis. Run:ai is software; a node in the pool it schedules is a server built around a board like this one.",
+   "credit": "Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/dgx-b200-gpu-board-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:Nvidia DGX-B200-HGX.jpg"
+   }
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "id": "jetson-agx-orin-devkit",
+   "caption": "Not Thor: the Jetson AGX Orin Developer Kit, the generation before, with its box. The module with the processor, GPU and memory is inside, under the finned heatsink. No openly licensed photograph of the Jetson AGX Thor kit was found.",
+   "credit": "Auledas · CC BY 4.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/jetson-agx-orin-devkit-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:NVidia Jetson Orin AGX.png"
+   }
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "directory": "NvidiaDRIVEHyperion",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "drive-px-2015",
+      "illustrates": "the thor-a and thor-b regions (an early ancestor of the in-vehicle computer)",
+      "caption": "Not a DRIVE AGX Thor: NVIDIA DRIVE PX, the first computer in the DRIVE line, shown by NVIDIA at Computex in 2015, with two Tegra X1 processors on one board. Hyperion's two Thor computers are its descendants.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:NVIDIA_Drive_PX,_Computex_Taipei_20150601.jpg",
+        "commons_title": "File:NVIDIA Drive PX, Computex Taipei 20150601.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/NVIDIA_Drive_PX%2C_Computex_Taipei_20150601.jpg",
+        "original_author_source": "https://www.flickr.com/photos/nvidia-taiwan/19736333085",
+        "width": 3000,
+        "height": 2002,
+        "bytes": 1194167,
+        "mime": "image/jpeg",
+        "sha1": "3187fef93f4475cdb5e841c9dc04aee7363ec01e",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/NVIDIA_Drive_PX%2C_Computex_Taipei_20150601.jpg/1920px-NVIDIA_Drive_PX%2C_Computex_Taipei_20150601.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "ab0298327a3269cfd9a17a84518621d91d8d643c361d65c36a965ac4f332f83e"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 2.0",
+        "code": "cc-by-2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:NVIDIA_Drive_PX,_Computex_Taipei_20150601.jpg"
+      },
+      "author": "NVIDIA Taiwan",
+      "credit": "NVIDIA Taiwan · CC BY 2.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/drive-px-2015-640.webp",
+          "url": "/photos/drive-px-2015-640.webp",
+          "width": 640,
+          "height": 427,
+          "bytes": 31036,
+          "sha256": "0f61a5c45f4146a7da6c7891ef2d92683c1b7f8fe1d72f665ff415e9594a22d4"
+        },
+        {
+          "path": "frontend/public/photos/drive-px-2015-1600.webp",
+          "url": "/photos/drive-px-2015-1600.webp",
+          "width": 1600,
+          "height": 1068,
+          "bytes": 191410,
+          "sha256": "a675cfd87925c9284944b0f4fcd486d7ac6e86e347159b95dc6918bcb8915331"
+        }
+      ]
+    },
+    {
+      "id": "roof-lidar-volvo-ex90",
+      "illustrates": "the lidar region (an example of the sensor type)",
+      "caption": "A lidar above the windscreen of a Volvo EX90 (made by Luminar). An example of the sensor type on a production car; it is not a picture of the Hyperion reference sensor set.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Volvo_EX90_LiDAR_by_Luminar.jpg",
+        "commons_title": "File:Volvo EX90 LiDAR by Luminar.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Volvo_EX90_LiDAR_by_Luminar.jpg",
+        "original_author_source": "Own work",
+        "width": 4080,
+        "height": 3072,
+        "bytes": 3481103,
+        "mime": "image/jpeg",
+        "sha1": "5a11f8c7ce651751c5ed3323fddf1ef68e32b8b5",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Volvo_EX90_LiDAR_by_Luminar.jpg/1920px-Volvo_EX90_LiDAR_by_Luminar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "c7df4d19816ec0984b01b9ad2a0e03a1c72b617eb53047d1773cabe574e3015f"
+      },
+      "licence": {
+        "family": "cc0",
+        "name": "CC0",
+        "code": "cc0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "share_alike": false,
+        "attribution_required": false,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Volvo_EX90_LiDAR_by_Luminar.jpg"
+      },
+      "author": "Ciggsaftrcryi",
+      "credit": "Ciggsaftrcryi · CC0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/roof-lidar-volvo-ex90-640.webp",
+          "url": "/photos/roof-lidar-volvo-ex90-640.webp",
+          "width": 640,
+          "height": 482,
+          "bytes": 16564,
+          "sha256": "6935540e3556666d791dc9725bc416e91a0c89405b5b2e0dfd7e79d93aa6b245"
+        },
+        {
+          "path": "frontend/public/photos/roof-lidar-volvo-ex90-1600.webp",
+          "url": "/photos/roof-lidar-volvo-ex90-1600.webp",
+          "width": 1600,
+          "height": 1205,
+          "bytes": 73502,
+          "sha256": "0ecf310da9ad3d5742348266a4a9499ad294cce0954d875a6775623ca52c14b9"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://docs.tacc.utexas.edu/hpc/horizon/",
+  "label": "TACC Horizon user guide (node counts, XDR link speeds, topology)",
+  "publisher": "docs.tacc.utexas.edu",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/sharpum/3.16.0",
+  "label": "NVIDIA SHARP (in-network computing) documentation",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/xdrswitcheshw/introduction",
+  "label": "NVIDIA Q32xx/Q34xx XDR switch systems user manual (models, ports, cooling)",
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2025~11~dell-technologies-powers-taccs-new-supercomputer-horizon.htm",
+  "label": "Dell Technologies powers TACC's new supercomputer Horizon",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/networking/infiniband/ufm/",
+  "label": "NVIDIA UFM fabric management",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/networking/products/infiniband/quantum-x800/",
+  "label": "NVIDIA Quantum-X800 InfiniBand platform",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

@@ -1,0 +1,37 @@
+{
+  "property": "one-truck-per-fault",
+  "reason": "single-node edge site with manual ops: one fault increments truck_rolls in the outage branch and again in the remediation branch, so truck_rolls is 2 for 1 fault",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "product": "nativeedge",
+      "sites": 1,
+      "nodesPerSite": 1,
+      "opsMode": "manual",
+      "ftt": 1,
+      "stacks": 1,
+      "catalog": false,
+      "committedVms": 10,
+      "bufferPct": 0,
+      "demandCurve": "steady",
+      "siteClass": "factory",
+      "twoNodeHa": false,
+      "wanReliable": false,
+      "testGate": false
+    },
+    "workload": {
+      "vmsPerSite": 1,
+      "growthPctMonth": 0,
+      "vmSizeCapacity": 1
+    },
+    "durationD": 10,
+    "events": [
+      {
+        "atD": 0,
+        "action": "node-fault",
+        "value": null
+      }
+    ]
+  }
+}

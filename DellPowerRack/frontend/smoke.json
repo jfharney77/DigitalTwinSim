@@ -1,0 +1,167 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "delivery",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-viz",
+        ".tw-hero-counter"
+      ],
+      "text": [
+        "Telemetry",
+        "Ordered: three racks, nothing built"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=burnin",
+      "name": "phase-burnin",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Factory: each rack tested end to end"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=0",
+      "name": "step-0-nothing-made",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".factory-seal",
+        ".rack-ledger",
+        ".rack-ledger-zero"
+      ],
+      "text": [
+        "0 made at factory \u00b7 0 on site",
+        "in-rack work on site: 0"
+      ]
+    },
+    {
+      "hash": "#step=1",
+      "name": "step-1-factory-threads",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".factory-seal",
+        ".rack-ledger[data-rack='network']"
+      ],
+      "text": [
+        "20 made at factory \u00b7 0 on site",
+        "36 made at factory \u00b7 0 on site",
+        "14 made at factory \u00b7 0 on site"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7-ledger",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".factory-seal-tested",
+        ".factory-seal-text",
+        ".rack-ledger-zero"
+      ],
+      "text": [
+        "Tested at factory",
+        "20 made at factory \u00b7 3 on site",
+        "36 made at factory \u00b7 3 on site",
+        "14 made at factory \u00b7 2 on site",
+        "in-rack work on site: 0"
+      ]
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Online: workloads running, nothing cabled inside a rack on site"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell PowerRack \u00b7 compute, networking and storage",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Which PowerRack",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Three racks, and the line around each",
+        "Every cable inside, plugged in at the factory"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/nothing-cabled-on-site",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Online: workloads running, nothing cabled inside a rack on site",
+        "Nothing cabled inside a rack on site"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

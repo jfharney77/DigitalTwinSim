@@ -1,0 +1,214 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "expand",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".legend, .tw-legend",
+        ".tw-hero-row",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-charts",
+        ".pool-table",
+        ".scenario-switch button[aria-pressed='true']"
+      ],
+      "text": [
+        "Telemetry",
+        "A cluster grows one node pool at a time",
+        "Four F600 nodes, one node pool, 81% full",
+        "1 / 7",
+        "184.32 TB",
+        "Where the file data sits"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=pool",
+      "name": "expand-phase-pool",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "4 / 7",
+        "Three like nodes form a second node pool",
+        "921.6 TB"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "expand-step-last",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "7 / 7",
+        "One namespace over two pools",
+        "90 of 90 TB"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=single-node&phase=stranded",
+      "name": "expand-single-node-stranded",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pool-table .pool-waiting"
+      ],
+      "text": [
+        "4 / 4",
+        "One node cannot form a pool, so it stays unprovisioned",
+        "1, not writable"
+      ],
+      "play": {
+        "click": "button:text-is('Three F910 nodes')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".an-panel .stat",
+        ".an-sources a",
+        ".related-twins a"
+      ],
+      "text": [
+        "Overview",
+        "Specs",
+        "Sources",
+        "Related twins",
+        "Dell PowerScale F910 in a two-pool cluster",
+        "2U, based on the PowerEdge R760"
+      ]
+    },
+    {
+      "hash": "#anatomy/pool-f910",
+      "name": "anatomy-pool-f910",
+      "svg": true,
+      "visible": [
+        ".an-kind"
+      ],
+      "text": [
+        "Node pool: F910",
+        "node pool compatible with the F900"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "svg": true,
+      "visible": [
+        ".cat-section .cat-card",
+        ".cat-index button"
+      ],
+      "text": [
+        "Categories",
+        "How many nodes",
+        "Data placement"
+      ],
+      "play": {
+        "click": ".cat-index button >> nth=2",
+        "watch": ".cat-map .mini",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr",
+        ".uc-tabs button"
+      ],
+      "text": [
+        "Build sheet",
+        "What you get",
+        "A flash tier for training data, added to a cluster that is nearly full"
+      ],
+      "play": {
+        "click": ".uc-tabs button:not(.active) >> nth=0",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases/one-node-bought",
+      "name": "usecases-one-node-bought",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr"
+      ],
+      "text": [
+        "One node bought to save money, and nothing gained",
+        "Build sheet"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A cluster with one pool",
+        "A second pool beside the first"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/joins-the-cluster-not-the-pool",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Three like nodes form a second node pool",
+        "only compatible nodes join a pool"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/inside-the-f910",
+      "name": "tour-inside-the-f910",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Two rack units, 24 NVMe bays"
+      ]
+    }
+  ]
+}

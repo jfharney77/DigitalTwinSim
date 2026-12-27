@@ -1,0 +1,26 @@
+# DellPowerEdgeXE9712 — guidance for this directory
+
+Moved here from the repo-root `CLAUDE.md` so it is loaded only when work happens in this directory. The repo-wide rules (purity, reading levels, tours, smoke tests, static hosting) are in the root file.
+
+## DellPowerEdgeXE9712 — rack-scale AI digital twin (tenth component)
+
+Same architecture as the chassis twins, applied to the **Dell PowerEdge XE9712** — Dell's rack-scale AI system built around **NVIDIA GB200 NVL72** (Dell AI Factory with NVIDIA, 2024–25). The twist versus every earlier twin: the subject is an **integrated liquid-cooled rack**, not a box in a rack — 18 compute trays (36 NVIDIA Grace CPUs + 72 Blackwell GPUs as GB200 superchips), 9 NVLink switch trays, power shelves feeding a DC busbar, and an in-rack CDU. The "anatomy" is a front-of-rack elevation (4 of 18 compute trays and 2 blocks for the 9 switch trays are drawn — stylized), and the "power-on" trace ends with the signature move no other twin has: the NVLink fabric **fusing all 72 GPUs into one domain** that software sees as a single giant GPU. See `DellPowerEdgeXE9712/README.md`. Grounded in Dell's XE9712 product page, the OCP-2024 AI Factory announcement (IR7000/PowerCool), and NVIDIA's GB200 NVL72 page.
+
+```
+DellPowerEdgeXE9712/backend/   app/{models,anatomy,engine,catalog,usecases,main}.py + tests/
+DellPowerEdgeXE9712/frontend/  src/{api,types}.ts, App.tsx, components/{RackView,AnatomyPage,CatalogPage,UseCasePage,PowerOnControls,PowerOnCounters}.tsx
+DellPowerEdgeXE9712/scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./DellPowerEdgeXE9712/scripts/start_all.sh` (backend :8008 background, frontend :5181 foreground — the next free ports after CloudIQ's 8007/5180). Stop: `./DellPowerEdgeXE9712/scripts/stop_all.sh`.
+- Backend tests: `cd DellPowerEdgeXE9712/backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck/build: `cd DellPowerEdgeXE9712/frontend && npm run build`
+- Vite proxies `/api` → `http://localhost:8008`. Trace endpoint is `GET /api/poweron` returning `PowerOnResponse` (chassis-twin style).
+
+Key points beyond the chassis-twin pattern:
+
+- **Renamed model shapes** (`models.py`): `RackAnatomy` / `RackRegion` / `PowerOnState` (wire shape/camelCase identical to the chassis twins). `RegionKind` is rack-scale-AI-specific: `gpu · compute · network · nvswitch · cooling · power · management` — `test_anatomy.py` asserts `kinds == EXPECTED_KINDS`, exactly two `nvswitch` blocks, two `power` shelves, cooling ids exactly `{cdu, manifold}`, one `management` block, and gpu/compute/network on every tray. `PowerOnState` carries `powerWatts` (whole rack, →~120 kW) and **`gpusInDomain`** (0–72, replaces `fanPercent`/`progressPercent` — the number that matters here is how many GPUs the fabric has fused).
+- **Power-on trace** (`engine.py`, pure — AST-checked): phase order `off→power→coolant→trayboot→gpuinit→fabric→fused→ready` never regresses. Distinctive invariants (`test_engine.py`): **liquid before silicon** (first `coolant` step precedes first `trayboot` step — the inversion vs every air-cooled twin); **power is monotonic** to full load with its single biggest jump at `gpuinit` (the 72 ~1 kW Blackwells waking); **NVLink fabric training is the single longest stage** (`cycleCost` max, UI dwells — 5,000+ copper links); trays boot in **lockstep** (`-t1..-t4` suffix twins in `trayboot`/`gpuinit`); and the **fuse is atomic** — `gpusInDomain` is 0 for every step before `fused` and exactly 72 from then on, with the fuse step lighting every `gpu` region plus the `nvswitch` blocks (no partial domain, ever).
+- **Anatomy is one integrated rack** (`anatomy.py`, stylized 100×86 front elevation): power shelves + rack mgmt at top, identical GB200 trays above/below the mid-rack NVLink switch trays (physically central so all copper runs stay short enough to skip optics), CDU at bottom, vertical coolant `manifold` up the right edge. Four-tray symmetry mirrors VxRail's node symmetry. The only visual is the self-contained, honestly-credited schematic `frontend/public/xe9712-rack.svg` (not a Dell product image); `test_anatomy.py` only requires credit *when* a photo is present.
+- **Catalog (12 categories) and use cases (3) are backend data**: rack platform (GB200/GB300 NVL72), compute trays, GPUs (Blackwell/Blackwell Ultra), CPUs (Grace only — no Xeon/EPYC option, that's the point), NVLink scale-up fabric (switch trays + the 5,000-cable copper cartridge), scale-out networking (Quantum InfiniBand / Spectrum-X / BlueField-3), liquid cooling (PowerCool RCDU + eRDHx), power (shelves + busbar), management (BMC/OpenManage + NVIDIA Mission Control), external storage (PowerScale/ObjectScale — the trays carry only E1.S NVMe scratch drives), AI software (NVIDIA AI Enterprise/NIM + Dell AI Factory), delivery (IRSS factory integration + services). Use cases: 8-rack foundation-model training, single-GB300-rack real-time trillion-parameter inference, and a sovereign AI factory. `test_catalog.py` enforces resolvable ids/regions as elsewhere.
+- Copy spells out rack-scale-AI vocabulary (superchip, NVLink/NVLink-C2C, NVSwitch, CDU/RCDU, cold plate, busbar, DPU, RoCE, SHARP, NIM, IRSS) on first use; the anatomy page carries Dell + NVIDIA `sources`. Wattages/timings/counts are illustrative.

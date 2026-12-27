@@ -1,0 +1,355 @@
+# NVIDIA Omniverse — an OpenUSD stage, composed
+
+A narrative digital twin of the smallest piece of NVIDIA Omniverse that
+explains the rest: how an OpenUSD stage is composed from layers. Same
+architecture as the other twins in this repo (pure-engine FastAPI backend,
+React/Vite frontend in the house clean-design skin), on the
+`DellPrivateCloud/` template.
+
+## The one idea
+
+**Nobody overwrites anybody's file.**
+
+Omniverse is a set of libraries, a development kit (Kit SDK) and reference
+workflows for building simulation and digital-twin applications on OpenUSD,
+the scene description Pixar open-sourced in 2016. What every Omniverse
+application reads is a *stage*, and a stage is not a file. It is composed on
+demand from files called layers. Each layer holds opinions (one layer's
+statement of one value), OpenUSD orders the opinions by a fixed strength
+rule, and the strongest wins when the stage is read. The weaker layer's file
+is not modified. Take the stronger opinion away and the weaker one is what
+the stage reads again.
+
+The trace (`GET /api/compose`) is a factory-cell digital twin assembled by a
+CAD tool, a layout tool, a simulation tool and a reviewer, and it follows
+one value, the robot's speed limit:
+
+| Phase | What happens | Composed speed limit |
+|---|---|---|
+| `empty` | Three tools, a reviewer, no files | none |
+| `asset` | CAD exports `robot.usd` (2.0 m/s, 250 kg) | none (no stage) |
+| `root` | Layout tool authors the root layer `cell.usda` | none (no robot) |
+| `reference` | `layout.usda` references the robot and places it | 2.0 from `robot.usd` |
+| `simulate` | `sim.usda` listed above layout, sets 1.5 | 1.5 from `sim.usda` |
+| `override` | Reviewer writes `review.usda` (0.5), not yet listed | still 1.5 |
+| `resolve` | `review.usda` listed first; stage recomposed | 0.5 from `review.usda` |
+| `mute` | `review.usda` muted; no file written | 1.5 from `sim.usda` |
+| `update` | CAD re-exports `robot.usd` (2.5 m/s, 262 kg) | 1.5; mass reads 262 |
+
+The idea is carried three ways:
+
+- **Hero counters.** `sourceLayersModifiedByOthers` exists to be 0 and
+  `fileConversions` exists to be 0. Both are counted.
+- **Geometry.** Every layer is the same box, drawn in the engine's own
+  strength order; the referenced asset sits below the stack with a gap; each
+  tool sits beside the one file it owns; the composed stage is the only
+  thing (with the composition step) drawn across every layer.
+- **Tour.** The signature step `stronger-opinion-wins` pins trace step 6
+  (`resolve`), the step that makes the same claim.
+
+## The resolver is real, and a subset
+
+`backend/app/engine.py` holds a small layer model and a resolver over it.
+Every composed value in the trace comes out of that resolver; none is typed
+into a step.
+
+Modelled, correctly:
+
+- **Local (the L of LIVERPS)**: the root layer and its sublayers, gathered
+  depth-first in listed order, earlier stronger, as one layer stack.
+- **References (the R)**: a referenced prim's opinions arrive beneath every
+  local one, with paths translated (`/Robot/Gripper` is read as
+  `/Cell/Robot/Gripper`), and the target's own layer stack is resolved
+  recursively by the same rule.
+- **Layer muting**: a muted layer is skipped when the layer stack is built.
+
+Omitted, and said so in the engine, the catalog and the overview: inherits,
+variant sets, relocates, payloads, specializes; list-editing of reference
+lists (prepend/append/delete); time samples and value clips; layer offsets;
+instancing; the session layer; metadata resolution. Reference lists are
+explicit lists: a stronger layer's list replaces a weaker layer's, which is
+OpenUSD's rule for an explicit list. Where a prim's own reference and an
+ancestor's would both apply, the prim's own is stronger. That is OpenUSD's
+documented rule (glossary, "Direct Opinion"; AOUSD Core Specification,
+"Strength Ordering"), not a simplification. Values are default values:
+strongest wins, nothing merges.
+
+## Invariants (`backend/tests/`, 85 tests)
+
+Shared: `assert_trace_invariants` with a real `TraceProfile` (phase order,
+all nine phases reached, advancing clock, only real regions lit),
+`assert_deterministic`, `assert_engine_is_pure`, `assert_tour_invariants`.
+
+Engine (`test_engine.py`):
+
+- **Nobody modifies anybody's file**: `sourceLayersModifiedByOthers == 0` on
+  every step, while `editsByOwner` rises to 9, so the zero is not the zero
+  of nothing happening.
+- **The counter is counted, not declared**: every write goes through
+  `apply_edit`, which takes a SHA-256 of every file before and after. The
+  same ledger given a non-owner's write reads 1; a write that renames the
+  file's owner is still charged; a write that changes nothing is not an edit.
+- **Overwrite counterfactual**: the reviewer edits the file that holds the
+  value. Same model: the stage reads the same 0.5, the counter reads 1, and
+  the earlier 1.5 is in no file afterwards.
+- **Weaker files are byte-identical across the override**: the digests of
+  `sim.usda`, `layout.usda` and `robot.usd` at `resolve` equal those at
+  `simulate`.
+- **The stronger opinion wins**: at `resolve` the opinions are review 0.5
+  (local), sim 1.5 (local), asset 2.0 (reference), in that order.
+- **A file off the stage has no say**: `review.usda` is on disk for a whole
+  step before the composed value moves.
+- **Muting restores the earlier value and writes nothing**: every digest at
+  `mute` equals the one at `resolve`.
+- **A change beneath flows through where nobody overrides**: after the
+  re-export, mass reads 262 and the speed limit still reads 1.5.
+- **Exact arithmetic**: `opinionsAuthored == valuesResolved +
+  opinionsShadowed + opinionsIgnored` on every step, no tolerance; the
+  ignored count is recomputed independently from the ledger rows.
+- **Composition is the unique longest stage**: `cycleCost` is the number of
+  layer sites the resolver consulted (32 at `resolve`, 25 on the steps
+  either side). The honest cost of the idea is that the value is in no
+  single file.
+- **No conversions between tools, and the export is counted**:
+  `fileConversions == 0` on every step; `exportsToUsd` is 1, then 2 after
+  the re-export. `exchange_counterfactual()` gives each tool its own format
+  and the same counter reads 3.
+- Resolver checked directly: depth-first sublayers, swapping two sublayers
+  swaps the winner without changing a digest, local beats reference even
+  from the weakest sublayer, path translation, recursion into the
+  referenced layer's own stack, a direct reference over an ancestral one,
+  and a stronger layer's explicit reference list replacing a weaker one's.
+
+Anatomy (`test_anatomy.py`): strength is position never size; sublayer rows
+in the engine's `SUBLAYER_ORDER`; the asset below the stack with a wider
+gap; the root strip spans its sublayers and stops short of the asset; each
+tool level with the file it owns (owner map imported from the engine);
+authors, then files, then composition, then the stage; only the stage and
+the composition step span every layer; runtime above and storage below.
+
+Tour (`test_tour.py`): signature step pins `resolve` by label; it is the
+longest beat and pins the longest stage; no beat lights a file that does
+not exist yet; scripts at levels 1/3/5 with no code identifiers.
+
+## Run
+
+```
+./NvidiaOmniverse/scripts/start_all.sh   # backend :8113, frontend :5286
+./NvidiaOmniverse/scripts/stop_all.sh
+cd NvidiaOmniverse/backend && . .venv/bin/activate && python -m pytest -q
+cd NvidiaOmniverse/frontend && npm run build
+```
+
+Vite proxies `/api` to `http://localhost:8113`. Pages: `/` (the stage),
+`#anatomy`, `#components`, `#usecases`, `#tour`, `#tour/stronger-opinion-wins`;
+`#phase=<name>` and `#step=N` deep-link the trace.
+
+## Where research changed the brief
+
+- **`fileConversions` is zero only between tools.** The CAD export into USD
+  is itself a conversion out of a native format, and a lossy one. The twin
+  keeps `fileConversions` (layers a tool reads in a non-USD format, counted
+  from each staged layer's format) at 0 and adds `exportsToUsd`, which is 1
+  and then 2, and says so on every surface.
+- **"Removing the override restores the original" is done by muting, and the
+  value that returns is the previous winner.** With three opinions in play
+  the value that comes back is the simulation layer's 1.5, not the CAD
+  file's 2.0. OpenUSD's API documents muting as a call on the stage, and
+  NVIDIA's Learn OpenUSD says muting "is not recorded in any layer, it is
+  not saved". The twin says muting changes no file and that removing the
+  sublayer entry is the saved equivalent. **This is true of OpenUSD and not
+  of every Omniverse application:** Kit's `omni.kit.usd.layers` extension
+  documents a "global" muteness scope in which mute states "will be
+  persistent inside the customLayerData of root layer". Under that setting
+  the `mute` step would write `cell.usda`. The trace models OpenUSD's
+  behaviour (Kit's "local" scope), and the `mute` step, the tour, the
+  review-layer region and the catalog all say so.
+- **The override is written one step before it takes effect.** A layer that
+  is on disk and not in the stage's composition has no say, so `override`
+  and `resolve` are separate phases.
+- **The mnemonic has moved.** The OpenUSD glossary, NVIDIA's Learn OpenUSD
+  and the AOUSD Core Specification all write LIVERPS, adding relocates. The
+  twin uses LIVERPS, notes that older material says LIVRPS, and lists
+  relocates among the arcs it omits.
+- **A fourth step was added at the end** (`update`): the asset is
+  re-exported beneath the stack and nothing above is regenerated. It is the
+  `DellPrivateCloud/` claim in this medium.
+
+## Product shape, names that moved, and status (verified 27 November 2026)
+
+- **Omniverse Launcher**: deprecated 1 October 2025 (NVIDIA legacy-tools
+  page). Kit, templates and connectors are now obtained from GitHub and NGC.
+- **Nucleus**: Nucleus Workstation deprecated 1 October 2025; Nucleus Cache
+  and Navigator end-of-life; Enterprise Nucleus Server continues on NGC and
+  Live Sync runs through it. NVIDIA states no long-term plan for Nucleus in
+  the pages read. The twin does not claim ovstorage replaces it.
+- **Omniverse libraries**: ovrtx, ovphysx and ovstorage were early access
+  per NVIDIA's 8 April 2026 post, with a production release "later this
+  year". **That release has not happened.** On GitHub on 27 November 2026:
+  ovrtx 0.7.0 (14 November, flagged pre-release, README "currently
+  pre-release software", NVIDIA proprietary licence); ovphysx 0.8.0 (13
+  November, README "pre-release software and not yet mature", source Apache
+  2.0, binaries under the NVIDIA Omniverse licence); ovstorage 0.4.0 (15
+  October, "Preview", now on GitHub as well as NGC); ovstage 0.4.0
+  (pre-release, proprietary); ovnewton 0.3.0; ovui 0.3.1; ovstream 0.5.7.
+  NVIDIA's developer page is now titled "Omniverse Libraries" and calls the
+  libraries "part of NVIDIA Agent Toolkit".
+- **Kit SDK**: still NVIDIA's route for a new full application (April 2026
+  post). USD Composer and USD Explorer are Kit App Templates, not
+  installable apps. The `kit-app-template` repository has branches up to
+  110.4.1.
+- **Omniverse Cloud**: an editor's note on an NVIDIA blog post says "as of
+  July 24, 2025, NVIDIA Omniverse on cloud is being offered as a part of
+  NVIDIA DGX Cloud". The Omniverse on DGX Cloud documentation (first release
+  August 2025, newest release note February 2026, pages last updated 4 March
+  2026) is still served. NVIDIA's product page for it now redirects to the
+  general Omniverse page, and the old Omniverse Cloud page redirects to DGX
+  Cloud. No retirement notice was found. A January 2026 press report citing
+  The Information says the earlier Omniverse Cloud service ended in August
+  2025; NVIDIA has not confirmed it in anything read. The 2024 "Omniverse
+  Cloud APIs" are absent from the current developer page; no statement of
+  rename or withdrawal was found, and the catalog says their status is
+  unverified.
+- **Blueprints** listed on the developer page: Mega (multi-robot fleet
+  simulation), DSX (gigawatt-scale AI factories), GR00T-Mimic, interactive
+  fluid simulation digital twin.
+- **OpenUSD**: AOUSD Core Specification 1.0 announced 17 December 2025 (the
+  published document is v1.0.1, dated 12 December 2025). **Version 1.1.0 was
+  released on 13 August 2026** and is the current one. The OpenUSD
+  documentation read is for release 26.11.
+
+## Sourced / illustrative / the twin's own reading
+
+**Sourced:** the dates and statuses above; the strength ordering, that
+sublayers form one "local" layer stack gathered depth-first with the layer
+itself first and strongest, that local opinions beat those arriving across
+an arc, and that a direct reference beats an ancestral one (OpenUSD
+glossary, NVIDIA Learn OpenUSD, AOUSD Core Specification 1.1.0); that an
+explicit reference list in a stronger layer resets the list (glossary,
+"List Editing"); muted layers "do not participate in value resolution or
+composition" and the root layer cannot be muted (OpenUSD `UsdStage` API);
+muting is not saved in OpenUSD (NVIDIA Learn OpenUSD) and can be saved by
+Kit (Kit layers extension); `physics:mass` and `xformOp:translate` are real
+attribute names; OpenUSD's open-source release on 26 July 2016.
+
+**Illustrative:** the factory cell, every value in it (speeds, masses,
+positions, grip force), the `factory:` attributes, file names, elapsed
+minutes, and the 200-robot count in the second use case.
+
+**The twin's own reading, labelled in the copy:** that the layout tool owns
+the root layer and makes every edit to its sublayer list (OpenUSD assigns no
+owners); "layer sites consulted" as the measure of composition cost (a real
+implementation caches its prim indices, as the glossary says); the three
+counterfactual native formats. Direct references ranking above ancestral
+ones was listed here before this verification pass; it is documented
+OpenUSD behaviour and has moved to "sourced".
+
+**Unpublished or unverified:** whether and when the libraries reach a
+production (1.0) release; the present commercial status of Omniverse on DGX
+Cloud; the current status of the 2024 Omniverse Cloud APIs; the report that
+Omniverse Cloud ended in August 2025.
+
+**Use cases:** `commissioning-review` is representative (the trace itself).
+`fleet-in-a-facility` rests on NVIDIA listing the Mega blueprint; the
+configuration is representative. `library-in-an-existing-app` rests on
+NVIDIA's April 2026 post (route and partner names); the configuration is
+representative and describes no named company's product.
+
+## Sources
+
+Every source below was re-read on 27 November 2026 as raw page text
+(downloaded HTML converted to text locally), or as raw files from a Git
+repository, with no summarizing tool in between. `VERIFICATION.md` has one
+row per source and `sources.json` the machine-readable record.
+
+- NVIDIA Developer, Omniverse Libraries — https://developer.nvidia.com/omniverse
+- NVIDIA Developer blog, 8 April 2026, Omniverse libraries —
+  https://developer.nvidia.com/blog/integrate-physical-ai-capabilities-into-existing-apps-with-nvidia-omniverse-libraries/
+- NVIDIA Developer, Omniverse Launcher (deprecated) —
+  https://developer.nvidia.com/omniverse/legacy-tools
+- GitHub, ovrtx — https://github.com/NVIDIA-Omniverse/ovrtx
+- GitHub, ovphysx — https://github.com/NVIDIA-Omniverse/PhysX/tree/main/ovphysx
+- GitHub, ovstorage — https://github.com/NVIDIA-Omniverse/ovstorage
+- NVIDIA Learn OpenUSD, What is LIVERPS? —
+  https://docs.nvidia.com/learn-openusd/latest/creating-composition-arcs/strength-ordering/what-is-liverps.html
+- NVIDIA Learn OpenUSD, Edit Targets and Layer Muting —
+  https://docs.nvidia.com/learn-openusd/latest/beyond-basics/edit-targets-layer-muting.html
+- Omniverse Kit, `omni.kit.usd.layers` overview (page shows extension 2.4.4) —
+  https://docs-prod.omniverse.nvidia.com/kit/docs/omni.kit.usd.layers/latest/Overview.html
+- OpenUSD API, `UsdStage` (the `MuteLayer` text) —
+  https://openusd.org/release/api/class_usd_stage.html
+- OpenUSD glossary, read in full —
+  https://openusd.org/release/glossary.html
+- Pixar, 26 July 2016, open-source release —
+  https://openusd.org/release/press_opensource_release.html
+- Linux Foundation, 17 December 2025, AOUSD Core Specification 1.0 —
+  https://www.linuxfoundation.org/press/alliance-for-openusd-announces-core-specification-1.0-the-universal-language-for-building-3d-worlds
+- AOUSD, USD Core Specification 1.0.1 and 1.1.0 (Markdown, cloned) —
+  https://github.com/aousd/specifications-public
+- NVIDIA blog, Omniverse services on Microsoft Azure (the 24 July 2025
+  editor's note) —
+  https://blogs.nvidia.com/blog/omniverse-cloud-services-microsoft-azure/
+- NVIDIA documentation, Omniverse on DGX Cloud —
+  https://docs-prod.omniverse.nvidia.com/omniverse-dgxc/latest/index.html
+- NVIDIA newsroom, 18 March 2024, Omniverse Cloud APIs —
+  https://nvidianews.nvidia.com/news/omniverse-cloud-apis-industrial-digital-twin
+
+`docs.omniverse.nvidia.com` returned HTTP 403 to every request; the same
+pages were read at NVIDIA's `docs-prod.omniverse.nvidia.com` address.
+
+Read from one press report only, and labelled so in the catalog: the claim
+that Omniverse Cloud ended in August 2025 (Digital Today, 6 January 2026,
+citing The Information; The Information's article itself was not read).
+
+Not read: any blueprint's own page or repository; the NGC listings; the
+Autodesk and SideFX forum descriptions of muting and the developer-forum
+question on Nucleus's future that the first build saw in search excerpts
+(the catalog still mentions that the forum question exists; nothing else
+rests on them).
+
+## Cross-references
+
+`DellPrivateCloud/` (a layer of a stack is swapped and nothing beneath
+moves), `DellDataLakehouse/` (the data is never copied to be used),
+`DellPowerScale/` and `DellPowerScaleAzure/` (one namespace over many nodes;
+here one stage over many files), and `compose/` (this repository's own
+composition of twins, where one engine's trace becomes another's scenario
+and an identity is asserted across the seam).
+
+## Photos
+
+No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "Nvidia Omniverse". Omniverse is software; the results were people at events and unrelated artwork, and nothing shows hardware this twin draws.
+
+## Failure scenario: `broken-reference`
+
+`GET /api/compose?scenario=broken-reference` serves a second trace beside the
+happy path (`GET /api/scenarios` lists both; an unknown id is a 404;
+`#scenario=broken-reference` opens it in the UI, and `&phase=missing` pauses it
+where the file is gone). The CAD tool moves its own `robot.usd` away from the
+path `layout.usda` references, a tool reads the stage that composes without it,
+and the CAD tool puts the file back.
+
+| Step | Phase | Unresolved references | Prims | Values | Speed limit | Mass |
+|---|---|---|---|---|---|---|
+| 0 | composed | 0 | 5 | 7 | 1.5 m/s from sim.usda | 250 kg |
+| 1 | missing | 1 | 4 | 5 | 1.5 m/s from sim.usda | none |
+| 2 | reads | 1 | 4 | 5 | 1.5 m/s from sim.usda | none |
+| 3 | restored | 0 | 5 | 7 | 1.5 m/s from sim.usda | 250 kg |
+
+What must still hold, enforced in `backend/tests/test_scenarios.py`: the stage
+composes on every step; the unresolved reference is counted from the layers;
+`sourceLayersModifiedByOthers` is 0 throughout and the digests of `cell.usda`,
+`layout.usda` and `sim.usda` never change; the asset returns with the digest it
+left with; the happy path's trace is byte-identical to a pinned digest. The
+failure states carry three extra fields (`unresolvedReferences`,
+`missingFiles`, `primsOnStage`); the happy path's states do not. The engine is
+not edited: the resolver already skipped a missing reference target.
+
+**Documented** (OpenUSD API pages, read through a summarising fetch asked for
+verbatim quotations on 4 December 2026): `PcpErrorInvalidAssetPath` is the
+composition error for "invalid asset paths used by references or payloads", and
+`UsdStage::GetCompositionErrors` returns "all composition errors encountered
+when composing the prims and layer stacks on this stage". **This twin's
+reading:** that the rest of the stage composes and the prim keeps its local
+opinions (how OpenUSD is generally described; not quoted from a page read for
+this scenario), the story of a moved file, and every value and time.

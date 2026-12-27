@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG label contrast fixture</title>
+<style>
+  body { margin: 0; padding: 16px; background: #ffffff; color: #1a1a1a; font-family: sans-serif; }
+  svg { display: block; background: #0d1420; }
+  text { font-family: monospace; font-size: 14px; }
+  /* A lit-region pulse: the check measures its first frame (full opacity),
+     not wherever the pulse happens to be when the scan lands. */
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+  #pulse-group { animation: pulse 1.4s ease-in-out infinite; }
+</style>
+</head>
+<body>
+<main>
+<h1>SVG label contrast fixture</h1>
+<p>A test page for the rendered SVG contrast check (DCI-035). The diagram below paints
+labels on its own fills; the one marked bad sits on a fill too close to its colour.</p>
+<!-- Every label here is readable except #bad-label: light grey on the
+     FactoryView busy green, 2.35:1. #plated-label sits on a translucent plate
+     over the same green and passes. #halo-label is dark text with a light
+     halo stroke over a dark fill, which passes on the halo. -->
+<svg id="diagram" width="640" height="260" viewBox="0 0 640 260" role="img" aria-label="fixture diagram">
+  <rect x="10" y="10" width="200" height="80" fill="#233043"/>
+  <text id="good-label" x="30" y="55" fill="#e8eef7">idle block</text>
+
+  <rect x="220" y="10" width="200" height="80" fill="#5fae4e"/>
+  <text id="bad-label" x="240" y="55" fill="#e8eef7">busy block</text>
+
+  <rect x="430" y="10" width="200" height="80" fill="#5fae4e"/>
+  <rect x="440" y="38" width="120" height="24" fill="rgb(13, 20, 32)" fill-opacity="0.72"/>
+  <text id="plated-label" x="450" y="55" fill="#e8eef7">plated block</text>
+
+  <rect x="10" y="110" width="200" height="80" fill="#233043"/>
+  <text id="halo-label" x="30" y="155" fill="#1a1a1a" stroke="#ffffff" stroke-width="4"
+        paint-order="stroke">halo label</text>
+
+  <text id="canvas-label" x="240" y="155" fill="#9fb0c4">on the canvas</text>
+
+  <!-- No fill on the <text>: the glyphs are all in tspans that carry one
+       (the shared LedgerFlow labels). Judged by the tspans. -->
+  <text id="tspan-label" x="30" y="230"><tspan fill="#a9afb8">name </tspan><tspan fill="#e6e8eb">42 W</tspan></text>
+  <!-- A layer a tour has faded back: counted, not judged. -->
+  <g opacity="0.2"><rect x="220" y="200" width="200" height="50" fill="#5fae4e"/>
+    <text id="faded-label" x="240" y="230" fill="#e8eef7">faded block</text></g>
+
+  <g id="pulse-group"><rect x="430" y="200" width="200" height="50" fill="#233043"/>
+    <text id="pulse-label" x="450" y="230" fill="#9fb0c4">pulsing block</text></g>
+
+  <defs>
+    <linearGradient id="g"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  </defs>
+  <rect x="430" y="110" width="200" height="80" fill="url(#g)"/>
+  <text id="gradient-label" x="450" y="155" fill="#ffffff">gradient block</text>
+</svg>
+</main>
+</body>
+</html>

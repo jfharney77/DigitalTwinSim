@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Schematic: a host processor module and a separate management card joined by one standard connector, with standby power reaching only the card">
+<title>The server as modules: HPM, DC-SCI connector, DC-SCM (schematic by this project, not a Dell product image)</title>
+<rect width="320" height="200" rx="8" fill="#0d1420"/>
+<rect x="18" y="30" width="150" height="120" rx="5" fill="#101a2a" stroke="#3a4a6b" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text x="93" y="22" text-anchor="middle" fill="#7a90c0" font-family="monospace" font-size="9">HOST PROCESSOR MODULE</text>
+<rect x="30" y="42" width="126" height="16" rx="2" fill="#241f33" stroke="#4a4066"/>
+<rect x="55" y="64" width="76" height="22" rx="2" fill="#2b1f14" stroke="#6b4a2b"/>
+<text x="93" y="79" text-anchor="middle" fill="#e0a868" font-family="monospace" font-size="9">CPU 1</text>
+<rect x="55" y="94" width="76" height="22" rx="2" fill="#2b1f14" stroke="#6b4a2b"/>
+<text x="93" y="109" text-anchor="middle" fill="#e0a868" font-family="monospace" font-size="9">CPU 2</text>
+<rect x="30" y="122" width="126" height="16" rx="2" fill="#241f33" stroke="#4a4066"/>
+<text x="93" y="54" text-anchor="middle" fill="#8a7ab5" font-family="monospace" font-size="8">DDR5</text>
+<text x="93" y="134" text-anchor="middle" fill="#8a7ab5" font-family="monospace" font-size="8">DDR5</text>
+<rect x="176" y="76" width="22" height="28" rx="2" fill="#33301a" stroke="#d6c860" stroke-width="1.4"/>
+<text x="187" y="70" text-anchor="middle" fill="#d6c860" font-family="monospace" font-size="8">DC-SCI</text>
+<rect x="206" y="70" width="96" height="40" rx="4" fill="#1d4555" stroke="#4fa0c9" stroke-width="1.6"/>
+<text x="254" y="87" text-anchor="middle" fill="#9fd4f0" font-family="monospace" font-size="9">DC-SCM</text>
+<text x="254" y="100" text-anchor="middle" fill="#9fd4f0" font-family="monospace" font-size="8">iDRAC10 + root of trust</text>
+<rect x="206" y="128" width="96" height="24" rx="3" fill="#2b1a1a" stroke="#6b3a3a"/>
+<text x="254" y="144" text-anchor="middle" fill="#c97a6a" font-family="monospace" font-size="8">PSU standby output</text>
+<line x1="254" y1="128" x2="254" y2="112" stroke="#4fa0c9" stroke-width="1.6"/>
+<polygon points="254,110 250,117 258,117" fill="#4fa0c9"/>
+<text x="160" y="176" text-anchor="middle" fill="#8fa3bd" font-family="monospace" font-size="8.5">The card wakes first and verifies the host firmware.</text>
+<text x="160" y="189" text-anchor="middle" fill="#5a6b82" font-family="monospace" font-size="7.5">Schematic by this project, not a Dell product image</text>
+</svg>

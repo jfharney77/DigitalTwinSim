@@ -1,0 +1,267 @@
+"""Data models for the PowerSwitch SN6000 AI-fabric digital twin.
+
+Same conventions as the other twins in this repo: snake_case in Python,
+camelCase over the wire (activeRegions, fabricTbps, droppedPackets,
+regionIds, ...), so the React frontend can consume responses directly. None
+of the fields here camelize ambiguously (no embedded numbers/acronyms), so
+no explicit aliases are needed — if you add one that does, pin it with
+``Field(alias=...)`` and check frontend/src/types.ts by hand (see CLAUDE.md).
+
+The twist versus the E3200 campus-switch twin: that twin is one 1RU box
+booting a network OS. This one is a **fabric** — a leaf/spine topology of
+NVIDIA Spectrum-6-based PowerSwitch SN6000 switches (800 Gb/s ports, up to
+409.6 Tb/s of switching capacity, liquid cooling and co-packaged optics
+options) joining GPU racks into one training cluster. The XE9712 twin's
+NVLink domain stops at the rack wall; this is what carries traffic past it.
+
+The subject is therefore a *property*, not a box: an AI fabric's whole
+reason for existing is that it does not drop packets under the brutal
+many-to-one bursts that collective operations produce. ``dropped_packets``
+is on every state and is zero on every step — enforced in
+``tests/test_engine.py``.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import Field
+
+from twinkit.flow import FlowPath
+from twinkit.models import CamelModel
+from twinkit.viz import Viz
+
+RegionKind = Literal[
+    "spine",      # spine switches — every leaf connects to every one of them
+    "leaf",       # leaf (top-of-rack) switches — where the GPU racks attach
+    "endpoint",   # the GPU racks themselves, as fabric endpoints
+    "optics",     # the optics layer: transceivers or co-packaged optics
+    "telemetry",  # the congestion-control and telemetry engine
+    "cooling",    # liquid cooling for the switch silicon
+    "management", # fabric management / network OS control plane
+]
+
+# The fabric's life, in order: bring-up, then a training step's collective
+# and the congestion it provokes.
+FabricPhase = Literal[
+    "off",         # racked and cabled, dark
+    "power",       # switches power on, network OS boots
+    "linktrain",   # every leaf-to-spine and leaf-to-endpoint link trains
+    "topology",    # routing converges; the leaf/spine fabric becomes one fabric
+    "ready",       # fabric idle and ready, no job traffic yet
+    "collective",  # an all-reduce runs — every GPU exchanging gradients at once
+    "congestion",  # many-to-one flows converge on one spine link; buffers fill
+    "reroute",     # remote congestion news reaches adaptive routing; it clears
+    "steady",      # the training loop's traffic pattern, sustained
+    # --- the gray-link failure scenario (app/scenarios.py). Additive: the
+    # happy-path trace never enters these, and its tests pin that.
+    "degrade",     # one leaf-spine optic starts erring; FEC hides all of it
+    "blind",       # errors outrun FEC; the link stays UP; the job slows
+    "telemetry",   # per-link error counters name the port
+    "steer",       # routing is withdrawn from the sick link; it stays up
+    "drain",       # the operator shuts the port down on purpose (admin-down)
+    "replace",     # the optic is swapped and the link retrains
+    "restored",    # eight clean uplinks again
+]
+
+# What the switch reports for the sick link's operational state. "up" on the
+# blind steps is the whole point of the scenario.
+LinkStatus = Literal["up", "admin-down", "training"]
+
+
+class Photo(CamelModel):
+    """An image of the part; ``credit`` must always be rendered by the UI."""
+
+    url: str
+    caption: str
+    credit: str
+
+
+class FabricRegion(CamelModel):
+    id: str
+    kind: RegionKind
+    label: str
+    x: float
+    y: float
+    w: float
+    h: float
+    description: str
+    photo: Photo | None = None
+
+
+class SourceLink(CamelModel):
+    label: str
+    url: str
+
+
+class Stat(CamelModel):
+    label: str
+    value: str
+
+
+class FabricAnatomy(CamelModel):
+    """The leaf/spine topology map. ``width``/``height`` set the viewBox."""
+
+    id: str
+    name: str
+    vendor: str
+    form_factor: str
+    generation: str
+    year: int
+    width: float
+    height: float
+    regions: list[FabricRegion]
+    stats: list[Stat]
+    sources: list[SourceLink] = Field(default_factory=list)
+    overview: str
+    photo: Photo | None = None
+    # Where coolant, power or data travels on the map, and which trace
+    # field says how much (future_enhancements/11). Optional: empty draws
+    # the map exactly as before.
+    flow_paths: list[FlowPath] = Field(default_factory=list)
+
+
+class FabricState(CamelModel):
+    """One step of the fabric's life; pure data the renderer consumes.
+
+    ``dropped_packets`` exists to be zero. A lossless fabric is the whole
+    product claim, so the field is carried explicitly on every state and
+    asserted zero in the tests — including at peak congestion, where a
+    conventional Ethernet fabric would be discarding frames.
+    """
+
+    step: int
+    phase: FabricPhase
+    label: str
+    description: str
+    # Region ids in the fabric map lit up at this step.
+    active_regions: list[str]
+    # Aggregate traffic crossing the fabric, terabits per second.
+    fabric_tbps: int
+    # Utilization of the busiest link, percent — the number that matters,
+    # since a collective runs at the speed of its slowest path.
+    peak_link_percent: int = Field(ge=0, le=100)
+    # Packets discarded. Always zero: the fabric pauses or reroutes instead.
+    dropped_packets: int = 0
+    # Illustrative wall-clock seconds since power was applied.
+    elapsed_seconds: int
+    # UI dwell ticks; long stages (link training) get more.
+    cycle_cost: int = 1
+
+    # --- What losslessness costs. Zero drops is not free: the fabric buys it
+    # with marks and pauses, and these two rows are the Ethernet counterpart
+    # of the Quantum-X800 twin's sender-stall row. Illustrative.
+    # The busiest drawn leaf-spine link, as "<leaf id>:<spine id>", set only
+    # while it is saturated (>=90%) so the renderer can draw it hot.
+    hot_link: str | None = None
+    # Share of packets on the hot link carrying an ECN congestion mark.
+    ecn_marked_percent: int = Field(default=0, ge=0, le=100)
+    # PFC pause frames per second sent upstream from the hot port. Each one
+    # stops a whole traffic class on the link behind it, innocent flows too.
+    pfc_pauses_per_sec: int = 0
+
+    # --- Failure-scenario fields. Every one defaults to "nothing is wrong",
+    # so the happy-path trace is unchanged by their existence.
+    # The leaf-spine link under suspicion, as "<leaf id>:<spine id>".
+    sick_link: str | None = None
+    # What the switch reports for that link. A gray failure is "up".
+    sick_link_status: LinkStatus | None = None
+    # True once per-link error telemetry has named the port. Until then the
+    # renderer must draw the sick link exactly like a healthy one.
+    sick_link_located: bool = False
+    # True while routing is withdrawn from the sick link (no job traffic on it).
+    traffic_steered: bool = False
+    # Symbols the FEC corrected per second on the sick link's port, all eight
+    # lanes (DCI-033): computed by ``twinkit.linkphy`` from the link's SNR
+    # margin, never set by hand. A healthy 800 Gb/s port corrects millions a
+    # second, so this is never zero on a live link; 0 means shut or retraining.
+    symbol_errors_per_sec: int = 0
+    # The sick link's SNR margin over the FEC's design threshold, dB (the
+    # input every count on this row is computed from). None: no live link.
+    link_margin_db: float | None = None
+    # Codewords per second with more than 15 bad symbols: RS(544,514) cannot
+    # repair them, and every frame riding on one fails its frame check.
+    uncorrectable_codewords_per_sec: int = 0
+    # The port's per-codeword correction histogram, codewords per second in
+    # bins 0..15 corrected symbols and bin 16 uncorrectable (3 significant
+    # figures). Its tail, not a nonzero counter, is where health shows.
+    fec_histogram_per_sec: list[float] = Field(default_factory=list)
+    # The DCI-033 three-state policy on that margin: healthy above +0.5 dB,
+    # watch down to 0 dB, drain at or below it.
+    link_state: Literal["healthy", "watch", "drain"] | None = None
+    # Frames per second that arrived corrupt, were discarded by the frame
+    # check, and had to be sent again by the sending NIC. This is NOT
+    # ``dropped_packets``: that field counts congestion loss (a full buffer),
+    # which stays zero. Corruption loss is a different mechanism with a
+    # different cure, and the scenario exists to separate the two. Computed
+    # since DCI-033 as the frame loss ratio times the frames the link carries;
+    # under go-back-N each one also costs the frames sent behind it, which is
+    # where the throughput goes.
+    retransmits_per_sec: int = 0
+    # All-reduce completion time in milliseconds — the number the training
+    # team actually feels. 0 when no collective is being timed.
+    collective_ms: int = 0
+
+
+class FabricResponse(CamelModel):
+    trace: list[FabricState]
+    # Optional drawing declarations (twinkit.viz): which trace fields the
+    # shared LedgerFlow, TraceCharts and Timeline draw.
+    viz: Viz | None = None
+    # Which scenario this trace is; "healthy" is the original happy path.
+    scenario: str = "healthy"
+
+
+class Scenario(CamelModel):
+    """One selectable trace. ``sources`` back the failure's behaviour."""
+
+    id: str
+    name: str
+    summary: str
+    # The counter the scenario is about, as a wire field name of FabricState.
+    hero_field: str | None = None
+    hero_label: str | None = None
+    # Page prose that belongs to the scenario, leveled like everything else:
+    # the paragraph over the map, the note under the telemetry panel, and the
+    # playback hint (which names this scenario's longest stage).
+    intro: str = ""
+    telemetry_note: str = ""
+    playback_hint: str = ""
+    phases: list[str]
+    sources: list[SourceLink] = Field(default_factory=list)
+
+
+class CatalogOption(CamelModel):
+    id: str
+    name: str
+    summary: str  # one sentence
+    # A paragraph for a technically skilled reader new to AI networking;
+    # spell out jargon (leaf/spine, incast, RoCE, ECN/PFC, adaptive routing,
+    # CPO, SHARP, ...) on first use.
+    details: str
+
+
+class CatalogCategory(CamelModel):
+    id: str
+    name: str
+    blurb: str
+    limits: str  # e.g. "409.6 Tb/s switching capacity per system"
+    # Fabric regions this category slots into (ids from anatomy.py).
+    region_ids: list[str] = Field(default_factory=list)
+    options: list[CatalogOption]
+
+
+class UseCaseItem(CamelModel):
+    category_id: str
+    option_id: str
+    qty: int
+    rationale: str
+
+
+class UseCase(CamelModel):
+    id: str
+    title: str
+    summary: str
+    narrative: list[str]  # paragraphs
+    config: list[UseCaseItem]
+    outcomes: list[Stat] = Field(default_factory=list)

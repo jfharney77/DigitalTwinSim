@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" role="img" aria-labelledby="t d">
+  <title id="t">XE9685L heat split, schematic</title>
+  <desc id="d">A server outline. Parts under cold plates (eight GPUs, two processors, NVLink switches) send heat to a coolant loop: about 70 percent. All other parts send heat to air through fans: about 30 percent. Schematic by this project, not a Dell or NVIDIA product image.</desc>
+  <rect width="400" height="220" fill="#0d1420"/>
+  <rect x="20" y="30" width="250" height="150" rx="6" fill="none" stroke="#1f2935" stroke-width="2"/>
+  <!-- fans -->
+  <rect x="28" y="38" width="22" height="134" rx="3" fill="#122b2b" stroke="#2e5c54"/>
+  <text x="39" y="110" fill="#4fa08a" font-family="monospace" font-size="9" text-anchor="middle" transform="rotate(-90 39 110)">12 FANS</text>
+  <!-- liquid loop reach -->
+  <rect x="58" y="38" width="140" height="8" rx="2" fill="#10233a" stroke="#2e5580"/>
+  <rect x="58" y="164" width="140" height="8" rx="2" fill="#10233a" stroke="#2e5580"/>
+  <rect x="58" y="46" width="140" height="118" fill="#10233a" fill-opacity="0.35" stroke="#5a9ad6" stroke-dasharray="4 3"/>
+  <rect x="66" y="52" width="56" height="22" rx="3" fill="#241f33" stroke="#4a4066"/>
+  <rect x="130" y="52" width="56" height="22" rx="3" fill="#241f33" stroke="#4a4066"/>
+  <g fill="#2b1f14" stroke="#6b4a2b">
+    <rect x="66" y="82" width="24" height="34" rx="3"/><rect x="94" y="82" width="24" height="34" rx="3"/>
+    <rect x="122" y="82" width="24" height="34" rx="3"/><rect x="150" y="82" width="24" height="34" rx="3"/>
+    <rect x="66" y="122" width="24" height="34" rx="3"/><rect x="94" y="122" width="24" height="34" rx="3"/>
+    <rect x="122" y="122" width="24" height="34" rx="3"/><rect x="150" y="122" width="24" height="34" rx="3"/>
+  </g>
+  <rect x="178" y="82" width="14" height="74" rx="3" fill="#2b2414" stroke="#6b5a2b"/>
+  <!-- air-cooled rear -->
+  <rect x="206" y="38" width="56" height="40" rx="3" fill="#1f2433" stroke="#404a66"/>
+  <rect x="206" y="84" width="56" height="40" rx="3" fill="#232323" stroke="#4d4d4d"/>
+  <rect x="206" y="130" width="56" height="42" rx="3" fill="#2b1a1a" stroke="#6b3a3a"/>
+  <!-- outputs -->
+  <path d="M198 168 H300" stroke="#5a9ad6" stroke-width="5" fill="none"/>
+  <text x="306" y="165" fill="#5a9ad6" font-family="monospace" font-size="11">LIQUID</text>
+  <text x="306" y="179" fill="#5a9ad6" font-family="monospace" font-size="11">about 70%</text>
+  <path d="M270 70 H300" stroke="#c97a3a" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+  <text x="306" y="67" fill="#c97a3a" font-family="monospace" font-size="11">AIR</text>
+  <text x="306" y="81" fill="#c97a3a" font-family="monospace" font-size="11">about 30%</text>
+  <text x="20" y="20" fill="#8a9bb2" font-family="monospace" font-size="10">INSIDE THE DASHED BOX: COLD PLATES</text>
+  <text x="20" y="206" fill="#5a6b82" font-family="monospace" font-size="9">Schematic by this project. Not a Dell or NVIDIA product image.</text>
+</svg>

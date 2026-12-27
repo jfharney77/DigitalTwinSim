@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "dell-wd19-dock",
+      "commons": "File:Dell WD19 (model K20A)-5809.jpg",
+      "illustrates": "the dock and its one upstream cable: host-cable, pd-controller, power-stage, tb-router",
+      "caption": "A Dell WD19 (model K20A), an earlier USB-C dock from the same family, not the Thunderbolt 5 dock this twin models. The idea is the same: the one attached cable on the left carries power, displays and data to the laptop."
+    }
+  ]
+}

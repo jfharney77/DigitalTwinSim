@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "id": "hgx-b200-board",
+   "caption": "An NVIDIA HGX B200 baseboard on show at COMPUTEX 2024: eight data-centre GPUs under tall heatsinks. An example of the GPU hardware an inference server's model instance runs on; the twin names no GPU model.",
+   "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/hgx-b200-board-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 05.png"
+   }
+  }
+ ]
+}

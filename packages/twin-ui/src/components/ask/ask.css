@@ -1,0 +1,68 @@
+/* The Ask panel. Page chrome in the Dell clean-design skin: flat, theme
+ * tokens only, no rules between the parts. */
+.app.dell .tw-ask form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.app.dell .tw-ask-label {
+  color: var(--dell-muted);
+  font-size: 14px;
+}
+.app.dell .tw-ask textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  color: var(--dell-text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 8px 12px;
+  resize: vertical;
+}
+.app.dell .tw-ask textarea:focus-visible {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 1px;
+}
+.app.dell .tw-ask-answer p {
+  color: var(--dell-text);
+  font-size: 14px;
+  margin: 12px 0 0;
+  white-space: pre-wrap;
+}
+.app.dell .tw-ask-cites {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--dell-muted);
+  font-size: 12px;
+}
+.app.dell .tw-ask-cites button {
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.app.dell .tw-ask-source {
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  padding: 3px 8px;
+}
+.app.dell .tw-ask-answer p.tw-ask-flag {
+  color: var(--dell-warning);
+  font-size: 12px;
+  margin-top: 8px;
+}
+.app.dell .tw-ask-error {
+  color: var(--dell-error);
+  font-size: 14px;
+  margin: 12px 0 0;
+}
+.app.dell .tw-ask-note {
+  color: var(--dell-muted);
+  font-size: 12px;
+  margin: 12px 0 0;
+}

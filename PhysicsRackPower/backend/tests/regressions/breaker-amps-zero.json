@@ -1,0 +1,62 @@
+{
+  "property": "accepted-runs",
+  "reason": "breakerAmps has no bound in the model; 0 A divides the phase current by a zero breaker rating in engine.py (ZeroDivisionError, a 500 from POST /api/simulate)",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "loads": [
+        {
+          "label": "Server",
+          "powerW": 0.0,
+          "phase": "A"
+        },
+        {
+          "label": "Server",
+          "powerW": 0.0,
+          "phase": "A"
+        },
+        {
+          "label": "Server",
+          "powerW": 0.0,
+          "phase": "A"
+        },
+        {
+          "label": "Server",
+          "powerW": 0.0,
+          "phase": "A"
+        },
+        {
+          "label": "Server",
+          "powerW": 0.0,
+          "phase": "A"
+        },
+        {
+          "label": "Server",
+          "powerW": 0.0,
+          "phase": "A"
+        },
+        {
+          "label": "Server",
+          "powerW": 0.0,
+          "phase": "A"
+        },
+        {
+          "label": "Server",
+          "powerW": 0.0,
+          "phase": "A"
+        }
+      ],
+      "breakerAmps": 0,
+      "upsChemistry": "vrla",
+      "upsNameplateWh": 0,
+      "upsAgeYears": 0.0,
+      "startChargePct": 0.0
+    },
+    "environment": {
+      "roomTempC": 15.0
+    },
+    "durationS": 10,
+    "events": []
+  }
+}

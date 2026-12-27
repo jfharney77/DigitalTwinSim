@@ -1,0 +1,189 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "loop",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".basis-note"
+      ],
+      "text": [
+        "Telemetry",
+        "The period timer fires",
+        "network hops in the loop",
+        "mixed NVFP4 quantization in MAXN"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=reason",
+      "name": "phase-reason",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The vision-language backbone runs on the GPU",
+        "deadlines missed"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "step-6",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Joint targets leave on the CAN bus",
+        "46,900 µs / 50,000 µs"
+      ]
+    },
+    {
+      "hash": "#scenario=loop-overruns",
+      "name": "scenario-loop-overruns",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-note"
+      ],
+      "text": [
+        "The period timer fires",
+        "The same cycle with NVIDIA's own published stage times",
+        "past the deadline by"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=loop-overruns&phase=act",
+      "name": "scenario-loop-overruns-act",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-note"
+      ],
+      "text": [
+        "The action head overruns the period",
+        "91,000 µs / 50,000 µs",
+        "41,000 µs"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=developer-engine&phase=actuate",
+      "name": "scenario-developer-engine",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-note"
+      ],
+      "text": [
+        "one developer's self-reported 41 ms",
+        "not NVIDIA's software",
+        "48,000 µs / 50,000 µs"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA Jetson AGX Thor · Jetson T5000 module",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "The model in the loop",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The loop closes on the robot",
+        "A robot and its computer"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/loop-closes-on-the-robot",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Joint targets leave on the CAN bus",
+        "Network hops in the loop reads zero",
+        "its mixed NVFP4 build in MAXN"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/the-model-runs-on-the-module",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    }
+  ]
+}

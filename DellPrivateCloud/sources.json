@@ -1,0 +1,74 @@
+[
+ {
+  "url": "https://www.computerweekly.com/news/366624041/Dell-unveils-disaggregated-infrastructure-strategy",
+  "label": "Dell unveils disaggregated infrastructure strategy (Computer Weekly)",
+  "publisher": "computerweekly.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-private-cloud-expands-choice-with-nutanix-support/",
+  "label": "Dell — Dell Private Cloud expands choice with Nutanix support (10 Feb 2026; the Gartner 52% figure)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/rethinking-infrastructure-why-dell-private-cloud-outperforms-hci/",
+  "label": "Dell — why Dell Private Cloud outperforms HCI",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2025~09~dell-technologies-data-center-breakthroughs-power-smarter-faster-and-more-secure-private-clouds.htm",
+  "label": "Dell — private cloud announcements, 24 Sep 2025 (PowerStore, PowerFlex, PowerMax; Dell Automation Platform)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~05~dell-technologies-reimagines-the-modern-data-center-for-the-ai-era.htm",
+  "label": "Dell — data center announcements, 19 May 2026 (Azure Local June 2026; Nutanix with PowerStore July 2026)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/private-cloud-and-hci-solutions/sc/private-cloud-solutions",
+  "label": "Dell Private Cloud and HCI solutions",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

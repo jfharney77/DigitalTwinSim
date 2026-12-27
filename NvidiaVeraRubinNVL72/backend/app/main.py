@@ -1,0 +1,104 @@
+"""FastAPI app: serves the Vera Rubin NVL72 compute-tray anatomy, the
+assembly-and-service trace, catalog, use cases, and narrated tour. All
+content is static data + a pure engine — no state."""
+
+from __future__ import annotations
+
+from fastapi import HTTPException
+
+from twinkit.api import Level, make_app
+from twinkit.tour import TourResponse
+
+from .anatomy import ANATOMY, ASSEMBLE_INTRO, ASSEMBLE_INTRO_TITLE
+from .catalog import CATALOG
+from .engine import arithmetic, simulate
+from .leveling import leveled, leveled_all
+from .models import (
+    AssembleResponse,
+    CatalogCategory,
+    ScenarioInfo,
+    SeatCheckResponse,
+    TrayAnatomy,
+    UseCase,
+)
+from .scenarios import (
+    DEFAULT_ID,
+    SCENARIO,
+    SCENARIO_ID,
+    SCENARIOS,
+    simulate_module_not_seated,
+)
+from .tour import TOUR_RESPONSE
+from .usecases import USE_CASES
+from .viz import VIZ
+
+app = make_app(
+    title="NVIDIA Vera Rubin NVL72 Compute Tray Inside",
+    frontend_port=5277,
+)
+
+
+@app.get("/api/anatomy", response_model=TrayAnatomy)
+def get_anatomy(level: int = Level) -> TrayAnatomy:
+    return leveled(ANATOMY, level)
+
+
+@app.get("/api/assemble", response_model=AssembleResponse | SeatCheckResponse)
+def get_assemble(
+    level: int = Level, scenario: str = DEFAULT_ID
+) -> AssembleResponse | SeatCheckResponse:
+    """The trace. With no ``scenario`` (or ``assemble``) this is the
+    assembly and service exactly as before; ``?scenario=module-not-seated``
+    serves the failure trace, whose states carry the check's findings."""
+    if scenario == DEFAULT_ID:
+        return leveled(
+            AssembleResponse(
+                trace=simulate(),
+                viz=VIZ,
+                arithmetic=arithmetic(),
+                intro_title=ASSEMBLE_INTRO_TITLE,
+                intro=ASSEMBLE_INTRO,
+            ),
+            level,
+        )
+    if scenario == SCENARIO_ID:
+        return leveled(
+            SeatCheckResponse(
+                scenario=SCENARIO,
+                trace=simulate_module_not_seated(),
+                viz=VIZ,
+                arithmetic=arithmetic(),
+                intro_title=ASSEMBLE_INTRO_TITLE,
+                intro=ASSEMBLE_INTRO,
+            ),
+            level,
+        )
+    raise HTTPException(
+        status_code=404,
+        detail=f"unknown scenario {scenario!r}; see /api/scenarios",
+    )
+
+
+@app.get("/api/scenarios", response_model=list[ScenarioInfo])
+def get_scenarios(level: int = Level) -> list[ScenarioInfo]:
+    """The traces this twin can play: the assembly and its failure."""
+    return leveled_all(SCENARIOS, level)
+
+
+@app.get("/api/catalog", response_model=list[CatalogCategory])
+def get_catalog(level: int = Level) -> list[CatalogCategory]:
+    return leveled_all(CATALOG, level)
+
+
+@app.get("/api/usecases", response_model=list[UseCase])
+def get_usecases(level: int = Level) -> list[UseCase]:
+    return leveled_all(USE_CASES, level)
+
+
+@app.get("/api/tour", response_model=TourResponse)
+def get_tour(level: int = Level) -> TourResponse:
+    """The narrated tour: steps, the region-to-layer map, and the map bounds.
+
+    Pure data built once at import (``app/tour.py``); the frontend player owns
+    the clock."""
+    return leveled(TOUR_RESPONSE, level)

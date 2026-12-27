@@ -1,0 +1,250 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "dashboard",
+      "svg": true,
+      "visible": [
+        ".headline-grid .headline-tile",
+        ".scenario-list button",
+        ".scrub-field input[type=range]"
+      ],
+      "text": [
+        "tokens / second",
+        "GPU idle — waiting for data",
+        "Size the factory",
+        "Training job",
+        "Guided scenarios",
+        "Run summary",
+        "Strip charts — shared time axis",
+        "Explore the pieces"
+      ],
+      "play": {
+        "click": "button:text-is('×24 h')",
+        "watch": "header .sub",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=stand-up",
+      "name": "scenario-stand-up",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "Stand up an AI factory",
+        "Colossus"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".headline-grid",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=starved-cluster",
+      "name": "scenario-starved-cluster",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "The starved cluster"
+      ],
+      "play": {
+        "click": ".scenario-list button:text-is('Checkpoint Goldilocks')",
+        "watch": ".scenario-narration",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=checkpoint-goldilocks",
+      "name": "scenario-checkpoint-goldilocks",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "Checkpoint Goldilocks"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=warm-day",
+      "name": "scenario-warm-day",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration"
+      ],
+      "text": [
+        "Warm day at 90% of budget"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".an-panel:has(.scenario-list)",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Feed the cluster on its worst day",
+        "Checkpoint the giant"
+      ]
+    },
+    {
+      "hash": "#lab=feed-the-worst-day",
+      "name": "lab-feed-the-worst-day",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=starved-cluster&hour=300",
+      "name": "gauges-starved-hour",
+      "svg": true,
+      "visible": [
+        ".cg-gauge.cg-data .cg-short",
+        ".cg-gauge.cg-power",
+        ".factory-readout",
+        ".rack-lit"
+      ],
+      "text": [
+        "65% idle",
+        "comms tax",
+        "1/PUE"
+      ]
+    },
+    {
+      "hash": "#scenario=warm-day&hour=300",
+      "name": "gauges-capped-hour",
+      "svg": true,
+      "visible": [
+        ".cg-gauge.cg-power .cg-cap.cg-alarm",
+        ".factory-readout",
+        "select.cap-mode"
+      ],
+      "text": [
+        "at the wall",
+        "clock 97%",
+        "Power cap acts on"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".headline-grid",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=stand-up&hour=300",
+      "name": "racks-failure-hour",
+      "svg": true,
+      "visible": [
+        ".factory-racks .rack-lit",
+        ".factory-readout"
+      ],
+      "text": [
+        "8 racks running, 0 down"
+      ],
+      "play": {
+        "click": "button:text-is('Fail 2 racks of GPUs')",
+        "watch": ".factory-readout",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=starved-cluster&hour=300",
+      "name": "balancer-starved",
+      "svg": true,
+      "visible": [
+        ".balance-panel .balance-run"
+      ],
+      "text": [
+        "Balance this factory"
+      ],
+      "play": {
+        "click": "button:text-is('Balance this factory')",
+        "watch": ".balance-panel",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=warm-day&hour=300",
+      "name": "clock-cap-explained",
+      "svg": true,
+      "visible": [
+        ".headline-tile.warn",
+        ".cg-gauge.cg-power .cg-cap.cg-alarm"
+      ],
+      "text": [
+        "CAPPED · clock 97%",
+        "at the wall, clock 97%"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".headline-tile.warn",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#run=1.PZBBT-swEIT_y5xN5ZYWkI8caBGqVMEBPaF3cJxtMElsY6_LA5T__rQp4uaVd2Z2vm-4GI6-g_mGi2OqTPLsUj2Q7Z9hliutlczlQPnRuh7meqWQresLzM2k4GLhIiI7xsz-y7KP4Q_ZXGDWCs4m-revpf3VXyqcx4ePVxi90OLSWrZiUjhm29G2SeUcPikcbZO9k994olxqU1z2SWJglgr8mQgG79UGruOFbzBrnB88f87FbNrHVnbcEF0PuTkOPnQwGPx79S0Uxo_b2nbEMMvFalLIVPzgKbgZiHsl16foA98Hpnyyw94HmKszmz03xx3MRmuBlamwzTwvLDeTlKt5prKDWd9oBTpREGYvfxXeYiMB0l9KHyhvU5UjNgojjbexhvYuW3euqxeXAn9MO5jVWqGwZdo2vyqtwLGn8OPzBCMIp_8&t=60",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "hour 60"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=soft-errors-denver",
+      "name": "scenario-soft-errors-denver",
+      "svg": true,
+      "visible": [
+        ".soft-error-panel table"
+      ],
+      "text": [
+        "Site and soft errors",
+        "Verified checkpoints to keep",
+        "Illustrative"
+      ]
+    }
+  ]
+}

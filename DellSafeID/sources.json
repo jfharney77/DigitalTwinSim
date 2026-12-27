@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://blog.talosintelligence.com/revault-when-your-soc-turns-against-you-2",
+  "label": "ReVault, the second Cisco Talos post: firmware and exploitation detail (9 August 2025)",
+  "publisher": "blog.talosintelligence.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://blog.talosintelligence.com/revault-when-your-soc-turns-against-you/",
+  "label": "ReVault: when your SoC turns against you (Cisco Talos, 5 August 2025)",
+  "publisher": "blog.talosintelligence.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/how-it-works",
+  "label": "How Windows Hello for Business works (Microsoft Learn)",
+  "publisher": "learn.microsoft.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-vs-hp-pc-security-beyond-the-spec-sheet/",
+  "label": "Dell vs HP PC security, beyond the spec sheet (Dell blog, July 2026)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000276106/dsa-2025-053",
+  "label": "DSA-2025-053: ControlVault3 driver and firmware vulnerabilities (Dell)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-hk/solutions/business-solutions/technical-support/dell-safeid-datasheet.pdf",
+  "label": "Dell SafeID datasheet (Dell, 2026)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

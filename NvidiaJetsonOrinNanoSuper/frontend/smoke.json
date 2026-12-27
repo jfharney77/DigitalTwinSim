@@ -1,0 +1,195 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "modes",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Unpowered — the parts list is read",
+        "hardware changed"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=steady",
+      "name": "phase-steady",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Thermal steady state — ten minutes on, 70 C, no throttling",
+        "tokens per joule"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=5",
+      "name": "step-5",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".watt-bucket[data-budget='25'] .bucket-rim",
+        ".watt-bucket .bucket-rim-label:text-is('25 W')",
+        ".watt-bucket .bucket-segment-gpu[data-watts='14.0']",
+        ".watt-bucket .bucket-headroom[data-watts='1.0']",
+        ".clock-bars-lit[data-mode='mode-25w'] .clock-bar-cpu[data-mhz='1344']"
+      ],
+      "text": [
+        "25 W mode — the same model on the same parts, 1.4 times the rate",
+        "module 24.0 of 25 W · headroom 1.0 W"
+      ]
+    },
+    {
+      "hash": "#phase=low",
+      "name": "phase-low-bucket",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".watt-bucket .bucket-rim-label:text-is('15 W')",
+        ".clock-bars-lit[data-mode='mode-15w']"
+      ],
+      "text": [
+        "module 14.5 of 15 W · headroom 0.5 W",
+        "split illustrative"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=model-does-not-fit",
+      "name": "scenario-model-does-not-fit",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-picker"
+      ],
+      "text": [
+        "1 / 7",
+        "A model larger than the pool: the power mode changes nothing about fit",
+        "loads refused",
+        "memory short",
+        "Sources for this scenario"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=model-does-not-fit&phase=retry",
+      "name": "scenario-model-does-not-fit-retry",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".stat-bad"
+      ],
+      "text": [
+        "5 / 7",
+        "25 W mode: the same model, the same 1.2 GB too big",
+        "9.2 of 8 GB",
+        "1.2 GB",
+        "25W (nvpmodel -m 1)"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA Jetson Orin Nano Super Developer Kit · 8 GB module on the reference carrier",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Power mode",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The same silicon, a different power mode",
+        "A kit, and a table of power modes"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/same-silicon-new-budget",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "25 W mode — the same model on the same parts, 1.4 times the rate",
+        "The same silicon, a new budget"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/eight-gigabytes-shared",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    }
+  ]
+}

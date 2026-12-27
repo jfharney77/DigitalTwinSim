@@ -1,0 +1,97 @@
+[
+ {
+  "url": "https://hothardware.com/news/dell-announces-poweredge-ai-servers",
+  "label": "HotHardware: Dell announces PowerEdge AI servers with MI355X (3U, 128 GPUs per rack)",
+  "publisher": "hothardware.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/product-briefs/amd-instinct-miI355x-platform-brochure.pdf",
+  "label": "AMD Instinct MI355X platform datasheet (7 links x 153.6 GB/s, mesh, 1,400 W, PG25, 2.1 L/min)",
+  "publisher": "amd.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.amd.com/en/products/accelerators/instinct/mi350/mi355x/platform.html",
+  "label": "AMD Instinct MI355X platform page",
+  "publisher": "amd.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/powering-ai-from-development-to-deployment-with-dell-and-amd/",
+  "label": "Dell blog: Powering AI with Dell and AMD (IR7000, 8 compute-fabric slots, up to 96 GPUs per rack)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2025~05~dell-technologies-fuels-enterprise-ai-innovation-with-infrastructure-solutions-and-services.htm",
+  "label": "Dell press release, May 19, 2025 (XE9785 and XE9785L announced; 2H 2025)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2025~11~dell-technologies-accelerates-enterprise-ai-with-powerful-automated-solutions.htm",
+  "label": "Dell press release, Nov 17, 2025 (3 OU vs 10U; Pollara 400 AI NICs; XE9785L available)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe9785l",
+  "label": "Dell PowerEdge XE9785L product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xe-ai-spec-sheet.pdf",
+  "label": "Dell PowerEdge XE series AI spec sheet (XE9785L and XE9785 columns)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

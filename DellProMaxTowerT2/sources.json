@@ -1,0 +1,112 @@
+[
+ {
+  "url": "https://assets.grandandtoy.com/assets/Manufacturer-Brochure/10/85/1085901784.pdf",
+  "label": "Dell spec sheet (reseller mirror) — 32 L chassis, W880, 250 W with unlimited turbo duration, up to 1500 W",
+  "publisher": "assets.grandandtoy.com",
+  "howRead": "mirror",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.clearesult.com/80plus/program-details",
+  "label": "80 PLUS programme — certification levels (Platinum, 115 V: 90 / 92 / 89% at 20 / 50 / 100% load)",
+  "publisher": "clearesult.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~03~dell-reimagines-commercial-pcs-with-new-sleek-and-powerful-designs.htm",
+  "label": "Dell newsroom — Precision returns as Dell Pro Precision (March 16, 2026)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/cty/pdp/spd/dell-pro-max-fct2250-desktop",
+  "label": "Dell — Pro Max Tower T2 (FCT2250) product page: processors, graphics options, supplies",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-max-fct2250-desktop/dell-pro-max-tower-fct2250-owners-manual/power-ratings?guid=guid-9d08002d-dddc-43a3-9e26-279d290da460&lang=en-us",
+  "label": "Dell — FCT2250 owner's manual, power ratings (360 / 500 / 1500 W, input current, 12 V rails)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/dell-pro-max-fct2250-desktop/dell-pro-max-tower-fct2250-owners-manual/power-supply-connector?guid=guid-dd63dd50-6def-4215-ba73-01c1109947f0&lang=en-us",
+  "label": "Dell — FCT2250 owner's manual, power supply connectors (graphics 6-pin and 8-pin per supply)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/docs/processors/core-ultra/core-ultra-desktop-processors-series-2-brief.html",
+  "label": "Intel — Core Ultra 200S desktop processors brief (base power and maximum turbo power)",
+  "publisher": "intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html",
+  "label": "Intel ARK — Core Ultra 9 285K (125 W base, 250 W maximum turbo)",
+  "publisher": "intel.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.notebookcheck.net/Dell-unveils-next-gen-professional-Pro-Max-desktops-combines-AI-power-with-eco-friendliness.981642.0.html",
+  "label": "Notebookcheck — Dell unveils the Pro Max desktops, including the Tower T2 (March 2025)",
+  "publisher": "notebookcheck.net",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/",
+  "label": "NVIDIA — professional desktop GPUs (maximum power: RTX PRO 6000 Blackwell 600 W down to RTX A1000 50 W)",
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

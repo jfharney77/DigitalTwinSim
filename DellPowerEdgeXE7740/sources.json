@@ -1,0 +1,58 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/poweredge-xe7740",
+  "label": "Dell PowerEdge XE7740 product page (Dell USA)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Two Intel Xeon 6 processors, up to 86 cores each",
+   "RDIMM 4 TB (chosen over the spec sheet's 3 TB; see the memory conflict below)",
+   "8 x PCIe Gen 5 x16 DW-FHFL up to 600 W",
+   "Up to 8 x EDSFF E3.S Gen5 NVMe, max 122.88 TB",
+   "3200 W Titanium supplies",
+   "Up to 12 front fans and 4 mid-tray dual-fan modules",
+   "174.30 x 482.00 x 899.56 mm with bezel, 71.35 kg",
+   "Contact Sales, no price shown"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-xe7740/pexe7740_ism_pub",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "PSU specifications: eight supplies, PSU 1 and 2 in the CPU zone and PSU 3 to 8 in the GPU zone; N+N per zone (1+1, 3+3); at least one supply per zone for standby, GPU zone empty keeps the system on hold",
+   "PSU specifications: 3200 W on 220.1 to 240 V AC, 2900 W on 200 to 220 V AC",
+   "PSU-GPU configuration matrix: Not Redundant, PSU Redundant, A/B Grid policies; GPU power brake supported under PSU Redundant and A/B Grid; other components GPU fans 12 / 2160, baseboard 1 / 200, NIC 8 / 1000 (no unit printed, read as watts); 8 x H200 NVL (600 W), 16 x L4 (72 W); a 2400 W supply row",
+   "Expansion card specifications: GPU slots 21 to 36, x16, 75 W each; odd slots DW/SW, even slots SW; 21 to 28 on processor 0, 29 to 36 on processor 1",
+   "GPU specifications: H100, H200, L40S, RTX Pro 6000, Gaudi 3 double-wide (8x); L4 single-wide (16x)",
+   "Thermal restriction matrix: H200 NVL 30 C, L4 35 C, Gaudi 3 35 C, memory 35 C; Xeon 6787P 86 cores 350 W",
+   "Memory conflict: the spec sheet says 3 TB max and 'unregistered ECC DDR5 DIMMs only'; the product page says RDIMM 4 TB and the thermal table lists 128 GB RDIMM 6400. The twin uses 4 TB RDIMM.",
+   "The manual page metadata carries an 'AMD-9000series' keyword that contradicts every Intel text; ignored"
+  ],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-xe7740-spec-sheet.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "not-opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Returned HTTP 403 to the twin's builder; its figures are those recorded in DCI-037 and are used only where the product page or manual agrees",
+   "Memory: RDIMM 3 TB max, 4 TB with future 128 GB DIMMs (superseded by the product page)"
+  ],
+  "citedIn": [
+   "README.md"
+  ]
+ }
+]

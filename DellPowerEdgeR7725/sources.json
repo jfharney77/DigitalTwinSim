@@ -1,0 +1,204 @@
+[
+ {
+  "url": "https://arxiv.org/abs/2206.02878",
+  "label": "Maruf et al., TPP: Transparent Page Placement for CXL-Enabled Tiered-Memory (CPU-less NUMA node; ~100 ns DRAM, ~170-250 ns CXL)",
+  "publisher": "arxiv.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://arxiv.org/abs/2303.15375",
+  "label": "Sun et al., Demystifying CXL Memory with Genuine CXL-Ready Systems and Devices (measured latency and bandwidth of real CXL devices)",
+  "publisher": "arxiv.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.kernel.org/admin-guide/sysctl/kernel.html",
+  "label": "Linux kernel docs: kernel.numa_balancing, memory-tiering mode and the promotion rate limit",
+  "publisher": "docs.kernel.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.kernel.org/driver-api/cxl/allocation/reclaim.html",
+  "label": "Linux kernel docs: CXL reclaim and demotion",
+  "publisher": "docs.kernel.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.kernel.org/driver-api/cxl/devices/device-types.html",
+  "label": "Linux kernel docs: CXL device types (Type 3 memory expander)",
+  "publisher": "docs.kernel.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.kernel.org/driver-api/cxl/linux/dax-driver.html",
+  "label": "Linux kernel docs: CXL DAX driver (device memory handed to the page allocator)",
+  "publisher": "docs.kernel.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://docs.kernel.org/driver-api/cxl/linux/early-boot.html",
+  "label": "Linux kernel docs: CXL early boot (NUMA nodes from firmware tables, memory tiers)",
+  "publisher": "docs.kernel.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://siliconangle.com/2024/10/10/dell-introduces-amd-based-ai-servers-tightens-hugging-face-ties/",
+  "label": null,
+  "publisher": "siliconangle.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/work/lp/hmc-poweredge-memory",
+  "label": "Dell: PowerEdge memory page (CXL only on 17G servers in limited configurations; idle CXL latency up to 300 ns)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7725/cxl_user_guide_amd/Introduction?guid=guid-f82c7eb5-7b85-4923-b237-276503cc7262&lang=en-us",
+  "label": "Dell: CXL Memory Expansion Add-In Card User's Guide, introduction (card form factor, four RDIMM slots, how firmware presents the memory)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7725/cxl_user_guide_amd/server-hardware-configuration?guid=guid-2ac37950-69db-4267-9d59-4ad2b7c8955f&lang=en-us",
+  "label": "Dell: CXL card user's guide, server hardware configuration (supported servers, 4,400 MT/s running speed, the 3,072 GB build)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r7725/cxl_user_guide_amd/ubuntu-240401-features?guid=guid-cac00baa-64ba-46c1-9165-0e6fa66c24bf&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-in/products/servers/technical-support/poweredge-r7725-technical-guide.pdf",
+  "label": "Dell: PowerEdge R7725 Technical Guide, Rev. A05 (12 channels per CPU, 500 W TDP, CXL 2.0 Type 3 only, the two supported CXL builds and their rules)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/servers/technical-support/poweredge-r7725-spec-sheet.pdf",
+  "label": "Dell: PowerEdge R7725 spec sheet (2U, EPYC 9005 up to 192 cores, 24 DIMM slots, 6 TB, drive bays, PSUs, iDRAC10; no mention of CXL)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.itpro.com/infrastructure/servers-and-storage/dell-poweredge-r7725-review-a-mighty-amd-rack-server-with-an-astonishing-core-density",
+  "label": "ITPro: Dell PowerEdge R7725 review (40 E3.S drives, 6 TB of DDR5, 500 W processors)",
+  "publisher": "itpro.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-kernel-mm-numa",
+  "label": "Linux kernel ABI: /sys/kernel/mm/numa/demotion_enabled",
+  "publisher": "kernel.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/review/dell-poweredge-r7725-review-the-swiss-army-knife-of-ai-compute-and-nvme-storage",
+  "label": "StorageReview: Dell PowerEdge R7725 review (Dell restricts R7725 CXL to Type 3)",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

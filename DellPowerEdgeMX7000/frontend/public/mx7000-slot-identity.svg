@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-label="Schematic: a slot keeps its profile and addresses while the sled is replaced; mezzanine cards plug directly into Fabric A and B modules">
+  <rect width="640" height="300" fill="#0d1420"/>
+  <g font-family="Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#9fb0c8">
+    <text x="20" y="26" font-size="14" fill="#d7e1ef">One slot of an MX7000, before and after a sled swap</text>
+
+    <rect x="20" y="50" width="110" height="80" rx="6" fill="#1d2f4a" stroke="#4f8fd9"/>
+    <text x="75" y="80" text-anchor="middle" fill="#8fc0ff">Slot 3 profile</text>
+    <text x="75" y="98" text-anchor="middle" font-size="10">settings</text>
+    <text x="75" y="112" text-anchor="middle" font-size="10">2 MACs, 2 WWPNs</text>
+
+    <rect x="150" y="50" width="200" height="80" rx="6" fill="#241f33" stroke="#4a4066"/>
+    <text x="250" y="84" text-anchor="middle" fill="#b3a5dc">Sled, service tag A</text>
+    <text x="250" y="104" text-anchor="middle" font-size="10">presents the slot's addresses</text>
+    <rect x="360" y="50" width="70" height="80" rx="6" fill="#16281a" stroke="#3a6647"/>
+    <text x="395" y="94" text-anchor="middle" fill="#7fca9a">Mezz</text>
+
+    <rect x="20" y="170" width="110" height="80" rx="6" fill="#1d2f4a" stroke="#4f8fd9"/>
+    <text x="75" y="200" text-anchor="middle" fill="#8fc0ff">Slot 3 profile</text>
+    <text x="75" y="218" text-anchor="middle" font-size="10">the same record</text>
+    <text x="75" y="232" text-anchor="middle" font-size="10">the same addresses</text>
+
+    <rect x="150" y="170" width="200" height="80" rx="6" fill="#241f33" stroke="#4a4066" stroke-dasharray="6 4"/>
+    <text x="250" y="204" text-anchor="middle" fill="#b3a5dc">Sled, service tag B</text>
+    <text x="250" y="224" text-anchor="middle" font-size="10">presents the slot's addresses</text>
+    <rect x="360" y="170" width="70" height="80" rx="6" fill="#16281a" stroke="#3a6647"/>
+    <text x="395" y="214" text-anchor="middle" fill="#7fca9a">Mezz</text>
+
+    <rect x="440" y="44" width="34" height="212" rx="5" fill="#2b2414" stroke="#6b5a2b"/>
+    <text x="457" y="150" text-anchor="middle" fill="#c9a85a" transform="rotate(-90 457 150)">Fabric A module</text>
+    <rect x="482" y="44" width="34" height="212" rx="5" fill="#2b2414" stroke="#6b5a2b"/>
+    <text x="499" y="150" text-anchor="middle" fill="#c9a85a" transform="rotate(-90 499 150)">Fabric B module</text>
+    <text x="478" y="276" text-anchor="middle" font-size="10">cards plug straight in: no midplane</text>
+
+    <rect x="540" y="44" width="80" height="212" rx="5" fill="#12282e" stroke="#2e5666"/>
+    <text x="580" y="140" text-anchor="middle" fill="#4fa0c9">Network</text>
+    <text x="580" y="158" text-anchor="middle" fill="#4fa0c9">and SAN</text>
+    <text x="580" y="182" text-anchor="middle" font-size="10">see no change</text>
+
+    <text x="20" y="290" font-size="10" fill="#5a6b82">Schematic illustration by this project, not a Dell product image</text>
+  </g>
+</svg>

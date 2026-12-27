@@ -1,0 +1,32 @@
+{
+ "images": [
+  {
+   "id": "connectx3-card",
+   "caption": "Not a ConnectX-8: a Mellanox ConnectX-3 adapter (model CX311A, one 10 Gb/s port), an ancestor five generations back in the same line, from before NVIDIA bought Mellanox. The shape of the job is unchanged: a PCIe edge connector on one side, a cage for the cable on the other, one chip under the heatsink between them.",
+   "credit": "Fastily · CC BY-SA 4.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/connectx3-card-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:Mellanox CX311A 1 2024-02-29.jpeg"
+   }
+  },
+  {
+   "id": "connectx7-ports-dgx-spark",
+   "caption": "Not a ConnectX-8: the back of an NVIDIA DGX Spark desktop. The two wide cages on the right are the QSFP ports of its built-in ConnectX-7, the generation before. A cable between two cages like these is the link this twin's transfer crosses.",
+   "credit": "Daniel Lu (User:dllu) · CC BY-SA 4.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/connectx7-ports-dgx-spark-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:Nvidia DGX Spark rear ports dllu.jpg"
+   }
+  }
+ ]
+}

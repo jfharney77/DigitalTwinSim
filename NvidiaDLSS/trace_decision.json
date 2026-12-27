@@ -1,0 +1,78 @@
+{
+ "twin": "NvidiaDLSS",
+ "spec": "DCI-020",
+ "verdict": "rebuild",
+ "reason": "The trace's frame generation time (2.4 ms per rendered frame at 4X) was below every figure NVIDIA publishes. The engine now uses NVIDIA's GeForce RTX 5090 rows at 3840 x 2160: 3.32 ms for 4X frame generation and 1.05 ms for Super Resolution Preset M. No other constant was changed.",
+ "source": {
+  "title": "NVIDIA, DLSS Frame Generation SDK Programming Guide, version 310.7.0, section Performance, table Execution Time (RTX 5090, 4k: 2x Cost 1.72 ms, 4x Cost 3.32 ms)",
+  "url": "https://github.com/NVIDIA/DLSS/blob/main/doc/DLSS-FG%20Programming%20Guide.pdf",
+  "howRead": "PDF downloaded with curl from raw.githubusercontent.com, text extracted with mutool draw -F txt, table read as raw text",
+  "dateRead": "2026-12-05"
+ },
+ "alsoRead": [
+  {
+   "title": "NVIDIA, DLSS Super Resolution Programming Guide (31 March 2026), DLSS Execution Times & GPU RAM Usage (RTX 5090, Preset M, 3840x2160: 1.05 ms)",
+   "url": "https://github.com/NVIDIA/DLSS/blob/main/doc/DLSS_Programming_Guide_Release.pdf",
+   "howRead": "PDF downloaded with curl, text extracted with mutool draw -F txt",
+   "dateRead": "2026-12-05"
+  }
+ ],
+ "decided": "2026-12-05",
+ "decidedBy": "DCI-020 suggested verdict, carried out by agent settle; awaiting the owner's confirmation",
+ "headline": [
+  {
+   "what": "4X frame generation time per rendered frame (NVIDIA, RTX 5090, 4k)",
+   "where": "engine.NVIDIA_FG_US_4K_RTX_5090[4]; trace[phase=generate].generateUs / renderedFrames",
+   "value": 3320,
+   "unit": "us"
+  },
+  {
+   "what": "Super Resolution time per frame (NVIDIA, RTX 5090, Preset M, 3840x2160)",
+   "where": "engine.UPSCALE_US_PER_FRAME; trace[phase=generate].upscaleUs / renderedFrames",
+   "value": 1050,
+   "unit": "us"
+  },
+  {
+   "what": "rendered frames a second at 4X",
+   "where": "trace[phase=generate].renderedFrames",
+   "value": 59,
+   "unit": "frames"
+  },
+  {
+   "what": "displayed frames a second at 4X",
+   "where": "trace[phase=generate].framesOut",
+   "value": 236,
+   "unit": "frames"
+  },
+  {
+   "what": "rendered share denominator at 4X (the signature claim)",
+   "where": "trace[phase=generate].renderedShareDen",
+   "value": 16,
+   "unit": "1 in N"
+  }
+ ],
+ "was": [
+  {
+   "what": "4X frame generation time per rendered frame (illustrative)",
+   "value": 2400,
+   "unit": "us"
+  },
+  {
+   "what": "Super Resolution time per frame (illustrative)",
+   "value": 1600,
+   "unit": "us"
+  },
+  {
+   "what": "rendered frames a second at 4X",
+   "value": 60,
+   "unit": "frames"
+  },
+  {
+   "what": "displayed frames a second at 4X",
+   "value": 240,
+   "unit": "frames"
+  }
+ ],
+ "signatureClaimHolds": true,
+ "note": "One pixel in sixteen holds exactly: it is render scale squared over the multiplier and does not depend on the frame count. What no longer holds is the secondary claim that the ledger meets the panel: at NVIDIA's costs the second fits 59 rendered frames at 4X, so 236 of 240 slots are filled (228 at 6X). The 3X, 5X and 6X generation times are the twin's straight line through NVIDIA's 2X and 4X figures; NVIDIA publishes none. Reading NVIDIA's '4x Cost (ms)' as a cost per rendered frame is the twin's reading of the table heading."
+}

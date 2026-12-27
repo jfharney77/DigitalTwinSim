@@ -1,0 +1,592 @@
+#!/usr/bin/env python3
+"""Generate components.json from what is actually on disk.
+
+CLAUDE.md listed the components in prose, and the prose drifted. This reads
+the directories, ports.json, and each backend's main.py, and writes the
+machine-readable index that scripts/dev.sh, the CI table generator and the
+CustomerSetup link tests all read instead.
+
+Editorial fields — the one-line description, the hardware family, and the
+status — are held in the table below, because no amount of reading the source
+tells you whether a component is the pattern others follow or an experiment
+nobody finished. Everything else is scanned.
+
+    python3 scripts/gen_components.py           # rewrite components.json
+    python3 scripts/gen_components.py --check    # fail if it would change
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+# name -> (family, status, one-line description)
+#
+# status: reference (the pattern others follow) | built | partial | scaffold |
+#         archived. See docs/LIFECYCLE.md.
+EDITORIAL: dict[str, tuple[str, str, str]] = {
+    # --- the reference implementations ---------------------------------------
+    "GPU": ("accelerator", "reference",
+            "Matmul on a GPU die: the pure-engine + SimState trace pattern every other component follows."),
+    "DellPowerEdgeR760": ("server", "reference",
+            "A 2U rack server from AC to operating system — the chassis-twin pattern."),
+    "DellPowerEdgeR760Thermal": ("server", "reference",
+            "The same R760 while it runs: configuration to power to heat to fan response — the physics-sim pattern."),
+
+    # --- storage --------------------------------------------------------------
+    "DellPowerStore": ("storage", "built",
+            "An all-NVMe appliance whose two controller nodes bring up in lockstep."),
+    "DellPowerStoreElite": ("storage", "built",
+            "A next-generation appliance joining a live cluster: modernization with zero downtime."),
+    "DellPowerMax": ("storage", "built",
+            "Rack-scale scale-out storage: drives hang off an InfiniBand fabric, not a director's bus."),
+    "DellPowerScale": ("storage", "built",
+            "Scale-out NAS with one namespace: growing is adding a node, never a migration."),
+    "DellPowerFlex": ("storage", "built",
+            "Software-defined block storage: delete the controller and every node rebuilds."),
+    "DellExascale": ("storage", "built",
+            "A parallel file system where metadata leaves the data path."),
+    "DellPowerProtect": ("resilience", "built",
+            "Backup, dedupe, and an air gap the attack cannot cross."),
+    "DellCyberDetect": ("resilience", "built",
+            "Byte-level ransomware detection: which snapshot is the last clean one?"),
+
+    # --- compute --------------------------------------------------------------
+    "DellPowerEdgeXE9680": ("server", "built",
+            "Eight HGX GPUs fused by NVSwitch — and the NVLink domain stops at the chassis wall."),
+    "DellPowerEdgeXE9712": ("rack", "built",
+            "A GB200 NVL72 rack whose fabric fuses 72 GPUs into one domain."),
+    "DellProMaxPlus": ("client", "built",
+            "A discrete NPU whose weights cross the PCIe link exactly once and never leave."),
+    "DellAlienware": ("client", "built",
+            "A gaming laptop's AC power path: adapter handshake, budget, charge, hybrid supplement."),
+
+    # --- fabric and network ---------------------------------------------------
+    "DellPowerSwitchE3200": ("network", "built",
+            "A campus switch booting through ONIE into a disaggregated network OS."),
+    "DellPowerSwitchSN6000": ("network", "built",
+            "A leaf/spine Ethernet AI fabric proving losslessness under congestion."),
+    "DellQuantumX800": ("network", "built",
+            "InfiniBand: lossless by construction, because no sender transmits without a credit."),
+
+    # --- facility -------------------------------------------------------------
+    "DellIR7000": ("facility", "built",
+            "A liquid-cooling loop commissioned and ramped: heat in equals heat out, exactly."),
+
+    # --- platform and software ------------------------------------------------
+    "DellIDRAC": ("management", "built",
+            "The BMC's own firmware bring-up, with the host powered off throughout."),
+    "DellCloudIQ": ("management", "built",
+            "AIOps observability: the life of one batch of telemetry becoming an insight."),
+    "DellNativeEdge": ("edge", "built",
+            "Zero-touch edge onboarding: one human action, and it never increments again."),
+    "DellVxRail": ("platform", "built",
+            "A hyperconverged cluster's first run, ending in one vSAN datastore."),
+    "DellPrivateCloud": ("platform", "built",
+            "Disaggregated pools under one control plane, with the hypervisor a swappable layer."),
+    "DellFortZero": ("resilience", "built",
+            "Zero trust: a decision architecture with a centre and no inside."),
+    "DellCircularDesign": ("lifecycle", "partial",
+            "A product's material ledger, which closes rather than ends."),
+
+    # --- the physics suite ----------------------------------------------------
+    "PhysicsClient": ("client", "built",
+            "Client-device physics: PL2 burst, shared thermal budget, skin cap, tokens per joule."),
+    "PhysicsCompute": ("server", "built",
+            "AI-compute physics across XE7745, XE9680 and a liquid-cooled XE9712."),
+    "PhysicsStorage": ("storage", "built",
+            "Capacity and performance physics: the queueing knee and the rebuild inversion."),
+    "PhysicsFabric": ("network", "built",
+            "Flow and congestion physics, including the gray failure that reads green."),
+    "PhysicsFleet": ("platform", "built",
+            "Fleet operations on a daily tick: admin hours, branch recovery, consumption crossover."),
+    "PhysicsResilience": ("resilience", "built",
+            "Attack timelines: blast radius, decision time, and the air gap holding."),
+    "PhysicsData": ("management", "built",
+            "A data pipeline whose constraint relocates, graded against planted ground truth."),
+    "PhysicsLifecycle": ("lifecycle", "built",
+            "Telecom and sustainability on a daily tick, with a carbon ledger that closes."),
+    "PhysicsMX7000": ("server", "built",
+            "A modular chassis where nothing belongs to a sled: shared fans, pooled PSUs."),
+    "PhysicsXR": ("edge", "built",
+            "The R760 thermal engine with the environment unlocked to hostile ranges."),
+    "PhysicsME5": ("storage", "built",
+            "Classic RAID with nothing in the way: write penalty and the rebuild window."),
+    "PhysicsDataDomain": ("resilience", "built",
+            "Deduplication as arithmetic: the ratio is emergent, never configured."),
+    "PhysicsCDU": ("facility", "built",
+            "A coolant distribution unit making three numbers equal, and the controller that decides what gives."),
+    "PhysicsRackPower": ("facility", "built",
+            "Rack PDUs and UPS: phase balance, breaker curves, and the runtime a faded pack really delivers."),
+    "PhysicsDisplay": ("client", "built",
+            "Display physics, small on purpose: backlight, local dimming, and embodied carbon."),
+    "PhysicsAIFactory": ("rack", "built",
+            "The capstone: six coupled subsystems, and GPUs idle because data did not arrive."),
+
+    # --- built September 2026: five recent products ---------------------------
+    "DellProMaxGB300": ("client", "built",
+            "A deskside superchip whose two memories are one address space, so a model bigger than the GPU's runs with nothing copied."),
+    "DellPowerEdgeXE9785L": ("server", "built",
+            "Eight AMD GPUs wired pair by pair, 28 links and no switch — and 2.3 TB of HBM in one box."),
+    "DellPowerEdgeXE8812": ("rack", "built",
+            "A fanless Vera Rubin NVL4 rack: every watt leaves in liquid, and the NVLink domain stops at four GPUs."),
+    "DellPowerSwitchZ9964F": ("network", "built",
+            "A 512-port switch that builds in two tiers what a 256-port switch needs three for."),
+    "DellXPS14": ("client", "built",
+            "A thin laptop's day on battery: the big cores sleep, and the low-power island carries the light work."),
+
+    # --- the composition layer ------------------------------------------------
+    "compose": ("composition", "built",
+            "Two engines at once: one twin's trace becomes another's scenario, with an identity asserted across the seam."),
+
+    # --- specced, not built ---------------------------------------------------
+    "DellAIDataPlatform": ("management", "archived",
+            "Archived spec: the AI data platform pipeline."),
+    "DellAPEX": ("platform", "archived",
+            "Archived spec: consumption-model infrastructure."),
+    "DellAutomationStudio": ("management", "archived",
+            "Archived spec: infrastructure automation."),
+    "DellMDR": ("resilience", "scaffold", "Spec only: managed detection and response."),
+    "DellObjectScale": ("storage", "built",
+            "An object's life in a bucket with no directories: the whole key is hashed once at 1 object and at 120 million, listing reads every key a thousand at a time, and a metadata search reads only what matches."),
+    "DellPowerEdgeXE7745": ("server", "archived",
+            "Archived spec: the PCIe-GPU AI server."),
+    "DellTelecomBlocks": ("network", "scaffold", "Spec only: telecom infrastructure blocks."),
+    # --- the November 2026 ten ------------------------------------------------
+    "DellPowerEdgeR770": ("server", "built",
+            "A 2U Xeon 6 server built from standard modules: the management card wakes alone and verifies the firmware before the processor board gets power."),
+    "DellPowerEdgeM9825": ("rack", "built",
+            "A CPU-only liquid-cooled rack: 36,864 cores online only because the power shelves and the coolant can both pay for them."),
+    "DellPowerEdgeC6600": ("server", "built",
+            "Four sleds in 2U that share two power supplies and four fans and nothing else — one faults, and three never notice."),
+    "DellPowerProtectOne": ("resilience", "built",
+            "A protection policy written once on one control plane: it makes its own storage, and nobody carries a setting between two consoles."),
+    "DellDataLakehouse": ("platform", "built",
+            "A federated query that travels to the data: two sources filter for themselves, one ships everything, and nothing is copied first."),
+    "DellConnectrixDCX7": ("network", "built",
+            "A Fibre Channel director where a host must log in before it can speak, and may speak only to what it was zoned with."),
+    "DellThunderboltDock": ("client", "built",
+            "A Thunderbolt 5 dock's single plug-in: one cable, and the handshake on it decides whether the laptop gets 100, 240 or 300 W."),
+    "DellProMaxTowerT2": ("client", "built",
+            "A tower's power supply is chosen at purchase, and its rating decides which graphics cards the machine can ever run."),
+    "DellThinClient": ("client", "built",
+            "A thin client's session from power on to power cut: the work is kept across the link, and the device holds nothing of yours."),
+    "DellPowerScaleAzure": ("storage", "built",
+            "OneFS on Azure virtual machines: the same file system with the hardware deleted, and a first sync the link decides."),
+    # --- the November 2026 second ten -----------------------------------------
+    "DellPowerEdgeXR9700": ("edge", "built",
+            "A sealed outdoor server at the cell site: no outside air ever passes through it, and the weather is its only heat sink."),
+    "DellPowerEdgeXR8720t": ("edge", "built",
+            "A Cloud RAN distributed unit in one sled: the accelerator is in the processor, the fronthaul ports are on its face, and no sector goes on air before the clock locks."),
+    "DellPowerEdgeXE9780": ("server", "built",
+            "An air-cooled 8-GPU server whose per-GPU network ports sit on the GPU board, so no PCIe slot is spent on GPU networking."),
+    "DellPowerEdgeR7725": ("server", "built",
+            "A 2U AMD server whose 24 DIMM slots are full: CXL cards add memory the OS sees as a processor-less node, and placement decides speed, not fit."),
+    "DellProMaxGB10": ("client", "built",
+            "Two small workstations on one cable run a model neither can hold alone: the pool doubles, the address spaces stay two, and the pair is slower per token."),
+    "DellDesksideAgenticAI": ("platform", "built",
+            "An agent's task on a workstation under policy: a tool call is refused, no token goes to a cloud, and the queue is the price."),
+    "DellProRugged14": ("client", "built",
+            "A rugged laptop's shift on hot-swapped batteries: either pack can be pulled while the other carries the load, and the machine never turns off."),
+    "DellAlienwareOLED39": ("client", "built",
+            "An OLED monitor's session: every pixel is its own light, black costs nothing, and each pixel wears with the light it has emitted."),
+    "DellOpenManageEnterprise": ("management", "built",
+            "A firmware baseline's life across a fleet: drift is computed from inventory, staged, and closed at a reboot window somebody chose."),
+    "DellPERC13": ("storage", "built",
+            "A RAID controller's write through a power cut: acknowledged from cache, saved to flash on stored energy, and replayed when power returns."),
+    # --- the November 2026 twenty ----------------------------------------------
+    "DellPowerEdgeR9825": ("server", "built",
+            "One 3U server takes over a row of thirteen: the sum is checked first, every workload restarts once, and no old server is switched off until it is empty."),
+    "DellPowerEdgeR9810": ("server", "built",
+            "A single-socket 2U server, announced for 2027: sixteen memory channels and every card hang off one processor, so no memory access can cross a socket boundary."),
+    "DellPowerEdgeXE9685L": ("server", "built",
+            "A 4U liquid-cooled 8-GPU server for a standard 19-inch rack: cold plates take 70% of the heat, twelve fans take the rest, and twelve of them still leave about 47 kW in air."),
+    "DellPowerEdgeT560": ("server", "built",
+            "A two-socket tower beside a desk for one office day: one wall socket and a person within earshot are the limits, and the quiet build asks nothing else of the building."),
+    "DellProPrecision7R1": ("client", "built",
+            "A 1U rack workstation's session from a desk somewhere else: only pixels and input cross the link, and the GPU, the project data, the watts and the fan noise stay in the rack."),
+    "DellPowerEdgeMX7000": ("server", "built",
+            "A sled is replaced in a running modular chassis: the profile and its MAC addresses and WWNs belong to the slot, so the new sled logs in as the old one and nothing is re-entered."),
+    "DellPowerRack": ("rack", "built",
+            "Three factory-integrated racks from order to production: every connection inside a rack is made and tested at the factory, and the site lands only power, coolant and uplinks at the rack's edge."),
+    "DellPowerSwitchSN6600": ("network", "built",
+            "A rack of eight fanless switches on the coolant loop: the pipes are flooded and checked before the busbar goes live, links come up last, and every watt leaves in liquid."),
+    "DellPowerSwitchS5448F": ("network", "built",
+            "A pair of top-of-rack leaves that every server sees as one switch: either can be reloaded for an upgrade and no server's bond goes down, at the price of half the rack's capacity while it is out."),
+    "DellSmartFabricManager": ("management", "built",
+            "A fabric intent's life on a SONiC fabric manager: nine values become every switch's configuration, the cabling is checked against the blueprint, and a crossed pair is caught before anything is pushed."),
+    "DellPowerScaleMetadataIQ": ("storage", "built",
+            "A metadata index built off the cluster: three PowerScale clusters export what changed on a schedule, and a question about a billion files is answered without opening a directory on any of them."),
+    "DellPowerScaleCybersecurity": ("resilience", "built",
+            "One ransomware incident on a live scale-out NAS: the stolen account is denied on every share while everyone else keeps working, and the files it encrypted before the lock are counted."),
+    "DellSecureConnectGateway": ("management", "built",
+            "One failed drive's path to Dell support and back: every connection across the customer's firewall is opened by the gateway, and a remote session rides a tunnel the gateway dialled after the customer's policy approved it."),
+    "DellSafeBIOS": ("resilience", "built",
+            "A PC's firmware checked from outside the PC: the device measures its BIOS, Dell's cloud holds the reference and decides, and a tampered image that reports itself healthy still fails."),
+    "DellSafeID": ("resilience", "built",
+            "A fingerprint sign-in on a PC with a separate security chip: the template is stored and matched off the host, the operating system gets only an answer, and malware that owns the host finds no credential."),
+    "DellUltraSharp52": ("client", "built",
+            "A 52-inch 6K monitor that is the desk's hub: four computers share one panel and one keyboard with no dock, and the regions always sum to the panel's 15,728,640 pixels."),
+    "DellAlienwareArea51": ("client", "built",
+            "A full-tower gaming desktop whose seven fans all blow in: the case is pressurised, heated air leaves through fanless rear vents, and intake equals exhaust on every step."),
+    "DellPro14Premium": ("client", "built",
+            "A commercial laptop repaired where it sits: Windows will not boot, and IT reaches the management engine over home Wi-Fi to power it on, see the screen below the OS and fix it — on AC and known Wi-Fi only, never over the 5G modem."),
+    "DellPro5Micro": ("client", "built",
+            "A litre-sized desktop built from laptop parts: the power supply is a brick outside the box, its 90 W rating is the budget for everything including the USB ports, and one blower holds sustained work to 95% of burst."),
+    "DellProPrecision5": ("client", "built",
+            "A mobile workstation's memory upgrade: the LPDDR5X is on a screwed-down LPCAMM2 module beside the processor, so the module comes out and the mainboard stays."),
+    # --- the November 2026 NVIDIA twenty --------------------------------------
+    "NvidiaGeForceRTX5090": ("client", "built",
+            "A graphics card fed by one 16-pin connector: two sense pins state the cable's limit before the card draws through it, the connector never carries more than that, and nothing on the card checks how six 12 V pins share the load."),
+    "NvidiaJetsonAGXThor": ("edge", "built",
+            "A robot's control cycle as a time ledger: sensors in, a vision-language-action model on the module's own GPU, commands out, all inside one 50 ms period with no network hop — and the same cycle offloaded to a faster remote GPU finishes late."),
+    "NvidiaJetsonOrinNanoSuper": ("edge", "built",
+            "An edge AI kit whose \"Super\" upgrade was a software update: one command moves the same module from a 15 W to a 25 W power mode, the same model runs faster on an unchanged parts list, and the 8 GB of shared memory still decides which models fit."),
+    "NvidiaDRIVEHyperion": ("edge", "built",
+            "A driverless car's two computers on one drive: the one in charge faults at 90 km/h, the other was already computing and takes over after a 120 ms hold, and it stops the car instead of finishing the trip."),
+    "NvidiaIGX": ("edge", "built",
+            "An industrial and medical edge computer follows one video frame from camera to display, then its AI stack hangs: a safety island on the same chip and a separate safety microcontroller stop the machine anyway, at the price of a heartbeat timeout."),
+    "NvidiaBlueField3": ("network", "built",
+            "A bare-metal tenant's life on a server whose network card is a second computer: the DPU boots first, the operator's policy lives on its Arm cores and hardware pipeline, and root on the host makes six attempts on it and changes nothing — in Zero Trust mode, not in the mode the card ships in."),
+    "NvidiaConnectX8": ("network", "built",
+            "A network adapter's one transfer between two GPU servers: the kernel pins the memory and builds the connection, then steps aside, and 64 GB goes from GPU memory to GPU memory with no copy through host RAM and no system call per message."),
+    "NvidiaQuantumXPhotonics": ("network", "built",
+            "A co-packaged-optics switch with nothing plugged into its front: the optical engine sits beside the ASIC, the lasers stay in the faceplate, and the one repair that used to be a module swap is now inside the chassis."),
+    "NvidiaGraceCPU": ("server", "built",
+            "A CPU-only server processor whose memory is on the module: no DIMM slots and a fifth of the memory watts by NVIDIA's claim, so 33 nodes fit a rack budget that holds 27 with DIMMs, and in the twin's what-if a memory fault costs the whole module."),
+    "NvidiaKyber800VDC": ("facility", "built",
+            "One megawatt's path from the grid to a GPU at 800 V DC, announced and not yet in volume service: the only AC-to-DC conversion is in the facility, the rack busbar carries 1,250 A where 54 V would need about 18,519 A, and every stage's loss is a ledger row that closes exactly."),
+    "NvidiaVeraRubinNVL72": ("rack", "built",
+            "One compute tray of NVIDIA's Vera Rubin NVL72 rack, assembled and then serviced: every module blind-mates to a midplane for signals and for liquid, no cable is inside the tray, and the same five modules wired the older way would need at least 10 cables and 10 hoses."),
+    "NvidiaGSync": ("client", "built",
+            "A stretch of 68 uneven frames shown three ways: a fixed refresh tears them or makes them wait, variable refresh does neither inside the panel's range, and below the minimum the display repeats frames while above the maximum the old trade returns."),
+    "NvidiaDLSS": ("accelerator", "built",
+            "One second of 4K at 240 Hz as an exact pixel ledger: a quarter of the pixels in a quarter of the frames are rendered, the other fifteen sixteenths are inferred, and input is still read only once per rendered frame."),
+    "NvidiaReflex": ("client", "built",
+            "One mouse click's journey to photons as a timeline on one clock: when the GPU is the bottleneck Reflex makes the CPU wait before it samples input, so the frame never stands in the render queue, and the frame rate does not rise."),
+    "NvidiaGeForceNOW": ("platform", "built",
+            "A cloud-gaming stream followed one click at a time: seven stages from input to photon sum exactly to the round trip, the network spends more than half of it, and when the path narrows the stream gives up resolution to keep its frames on time."),
+    "NvidiaMIG": ("accelerator", "built",
+            "One H100 cut into four GPU instances in hardware: one tenant saturates its slice and then faults, the other three never change, and the idle capacity next door cannot be lent — shown beside the same demand under time-slicing."),
+    "NvidiaNIM": ("platform", "built",
+            "One model's container from `docker run` to ready on two hosts: the image carries a manifest and no weights, picks a profile after it sees the GPUs, downloads it once into a host cache, and the application's request never changes."),
+    "NvidiaTriton": ("platform", "built",
+            "One arrival sequence served two ways from one model: the dynamic batcher holds a request up to 2 ms so several run as one batch, nothing is dropped and no request is held past the delay, and a lone request pays the wait for nothing."),
+    "NvidiaRunAI": ("management", "built",
+            "One day on a GPU pool shared by three teams: idle quota is lent to interruptible work and reclaimed within a minute when its owner asks, no GPU sits idle while a job that fits waits, and the borrower loses what it did since its last checkpoint."),
+    "NvidiaOmniverse": ("platform", "built",
+            "An OpenUSD stage composed from three tools' layers and a reviewer's override: the stronger opinion wins when the stage is read, no weaker file is rewritten, and muting the override brings the earlier value back."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR7725: write the description ---
+    "DellPowerEdgeR6715": ("server", "built",
+            "A 1U one-socket AMD server whose second DIMM on a channel doubles that channel's capacity and slows the whole memory bus: 24 DIMMs hold twice the memory of 12 and carry a lower bandwidth ceiling."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeT560: write the description ---
+    "DellPowerEdgeT160": ("server", "built",
+            "A small tower with one power supply and one processor and no second of either, so its ledger is hours of downtime, not watts."),
+
+    # --- generated by scripts/new_twin.py from DellPowerScale: write the description ---
+    "DellPowerScaleF910": ("storage", "built",
+            "A cluster grows one node pool at a time: three denser F910 nodes join a running F600 cluster but not its pool, form a second pool because three like nodes are the minimum, and take one directory's data by policy while the namespace stays one."),
+
+    # --- generated by scripts/new_twin.py from DellThunderboltDock: write the description ---
+    "DellProPlusEarbuds": ("client", "built",
+            "One pair of earbuds and up to eight paired hosts: two hold a link at once, and only one is ever heard, so a call on the laptop takes the audio from the phone's music."),
+
+    # --- generated by scripts/new_twin.py from DellUltraSharp52: write the description ---
+    "DellProP27Conferencing": ("client", "built",
+            "One video call on a shared desk: the camera, microphones and speakers sit behind the monitor's USB hub, so switching the hub to another computer takes all three from the call at once, and closing the shutter blanks the image while the camera stays connected."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR770: write the description ---
+    "DellPowerEdgeR570": ("server", "built",
+            "A one-socket 2U Xeon 6 server sized for a fleet: the core type sets the memory ceiling (1 TB on E-cores, 4 TB on P-cores), so it decides whether cores or memory run out first, and on Dell's default single 800 W supply one lost feed takes the whole fleet dark."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR9825: write the description ---
+    "DellPowerEdgeR960": ("server", "built",
+            "A four-socket 4U server: one memory image, and most of it is remote to whichever core asks."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeXE9680: write the description ---
+    "DellPowerEdgeXE7740": ("server", "built",
+            "An air-cooled 4U PCIe accelerator server filled two ways: eight 600 W cards or sixteen 75 W ones, and the same supply failure leaves the GPU zone 2,360 W short with the first and 1,240 W spare with the second."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR7725: write the description ---
+    "DellPowerEdgeR6725": ("server", "built",
+            "A 1U two-socket server whose processor pick is also its cooling pick: Dell's own thermal tables send the 500 W EPYCs to liquid in four of eight drive chassis, and every other order to a named fan and room temperature."),
+
+    # --- generated by scripts/new_twin.py from DellPowerScale: write the description ---
+    "DellPowerScaleH710": ("storage", "built",
+            "A hybrid and an archive node on the same sixty disks: half the processor, and the file keeps its path."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR6715: write the description ---
+    "DellPowerEdgeHS5610": ("server", "built",
+            "A 1U cloud-scale server serviced two ways: on blind-mate power rails a DIMM swap never sends the technician into the hot aisle, and the one hot-aisle trip left is the first power-on that Dell's own procedure still asks for."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR6725: write the description ---
+    "DellPowerEdgeR760xd2": ("server", "built",
+            "A 2U storage server with 24 hard drives standing in front of its processors: the air crosses two rows of disks first, Dell stops the processors at 185 W and bars 185 W at 45 \u00b0C, and a disk, not a processor, can be what sets the fans."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR6715: write the description ---
+    "DellPowerEdgeR770AP": ("server", "built",
+            "A two-socket 2U Xeon 6 server with twelve memory channels a socket and one DIMM on each: it buys 1.5 times the bandwidth per socket, and because the cores grow with the channels, bandwidth per core stays where the R770 left it."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR6725: write the description ---
+    "DellPowerEdgeR360": ("server", "built",
+            "A 1U one-socket server for a room that is not a data hall: a 95 W processor, a BOSS-N1 boot card or an A2 GPU each hold it to the A2 room, the 700 W supply refuses a 120 V outlet, and when the closet's cooling stops the class it bought decides how long it has."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR6725: write the description ---
+    "DellPowerEdgeXR5610": ("edge", "built",
+            "A 1U short-depth edge server ordered front- or rear-accessed for good: the same L4 is supported to 50 \u00b0C cabled from the front and 40 \u00b0C from the back, so which way it faces is a thermal choice made on the order form."),
+
+    # --- generated by scripts/new_twin.py from DellPowerSwitchS5448F: write the description ---
+    "DellPowerSwitchS5212F": ("network", "built",
+            "A half-width 25GbE top-of-rack switch whose twelve server ports and three uplinks both add to 300 Gb/s, so one switch is non-blocking: two share one rack unit as a VLT pair, the pair link spends a third of each switch's uplink, and a fan fault that replaces a whole switch takes no server down."),
+
+    # --- generated by scripts/new_twin.py from DellConnectrixDCX7: write the description ---
+    "DellConnectrixDS7710B": ("network", "built",
+            "An 8-to-24-port 64G Fibre Channel switch in 1U with one power-and-fan unit: the switch is not redundant, the SAN is, so two switches on fabrics that never meet leave every host a path when one stops, and a ninth device's port stays dark until a Ports on Demand kit is applied."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeHS5610: write the description ---
+    "DellPowerEdgeR670": ("server", "built",
+            "A 1U two-socket Xeon 6 server with up to twenty-two E3.S drives: every drive, slot and network card is wired to one processor's PCIe lanes, the drives can read about seven times what one network card sends, and a second card on the other socket stops the bytes crossing between them."),
+
+    # --- generated by scripts/new_twin.py from DellProRugged14: write the description ---
+    "DellProRugged12Tablet": ("client", "built",
+            "A sealed rugged tablet in the sun: with no open air path every watt leaves through the shell, so the processor, the 1,200-nit backlight and the sunlight on its face share one heat budget, and in direct summer sun either the brightness or the clock gives way."),
+
+    # --- generated by scripts/new_twin.py from DellPro5Micro: write the description ---
+    "DellProMaxMicro": ("client", "built",
+            "A three-litre workstation with a 70 W card and a desktop processor on one external adapter: on the 280 W adapter both chips get what they ask, and on the 180 W option the twin's sharing rule takes back the processor's burst to keep the card fed."),
+
+    # --- generated by scripts/new_twin.py from DellProPlusEarbuds: write the description ---
+    "DellPro7Webcam": ("client", "built",
+            "A 4K webcam through one evening call: each frame keeps only the light that lands on a pixel during its exposure, 60 fps caps that at 16.7 ms, and as the room darkens 4K at 60 fps shows more noise than 1080p at 30."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR670: write the description ---
+    "DellPowerEdgeR470": ("server", "built",
+            "A 1U one-socket Xeon 6 server whose front decides its back: Dell's thermal table runs a 250 W processor on standard fans behind eight E3.S drives but asks for the silver fans behind ten 2.5-inch drives, and 350 W needs the remote heatsink and the silver fans together."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR360: write the description ---
+    "DellPowerEdgeR7625": ("server", "built",
+            "A 2U two-socket AMD server sold with one socket filled: Riser Config 9's three slots, twelve of the 24 DIMM slots and no GPU are what the empty socket costs, and a warm room then takes the 64 GB DIMMs, the GPUs and every processor over 200 W."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR360: write the description ---
+    "DellPowerEdgeR660xs": ("server", "built",
+            "A 1U Xeon server whose A3 and A4 ratings are worth nothing at the top of its altitude range: Dell's three class slopes meet near 3,000 m, so the five degrees a 150 W processor buys at sea level shrink to 3.3 in Denver and to none at 3,000 m."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR760xd2: write the description ---
+    "DellPowerEdgeR7615": ("server", "built",
+            "A one-socket 2U AMD server whose 5600 and 6400 MT/s DIMMs all run at 4800, because the 4th-generation EPYC sets the memory speed, and whose GPU rules refuse the 12 x 3.5-inch chassis and rear drives and want HPR Gold fans and L-type heat sinks."),
+
+    # --- generated by scripts/new_twin.py from DellPowerEdgeR7615: write the description ---
+    "DellPowerEdgeR760xs": ("server", "built",
+            "The cheaper 2U Xeon server whose room-temperature limit is the lowest number in its row of Dell's table: the 12 x 3.5-inch cage, a boot card or a 75 W GPU can set it, not the processor."),
+}
+
+#: Former directory names. scripts/dev.sh and scripts/smoke.sh accept them, so a
+#: link or a habit formed before a rename still lands on the component.
+ALIASES: dict[str, list[str]] = {
+    "NvidiaVeraRubinNVL72": ["NvidiaVeraRubinNVL144"],
+    "NvidiaQuantumXPhotonics": ["NvidiaSpectrumXPhotonics"],
+    "DellPowerScaleAzure": ["DellAPEXFileAzure"],
+}
+
+#: Every scaffold and every archived spec carries a dated decision, so a row in
+#: the table is never a spec nobody has looked at since it was written.
+#: name -> (date decided, decision, why). Decisions: build | keep | archive.
+SCAFFOLD_DECISIONS: dict[str, tuple[str, str, str]] = {
+    "DellObjectScale": ("2026-11-25", "build",
+        "Object storage is the one storage idea no built twin carries; built from its spec in November 2026."),
+    "DellTelecomBlocks": ("2026-11-25", "keep",
+        "PhysicsLifecycle carries its numbers and the XR8720t and XR9700 twins its hardware, but no narrative twin "
+        "tells the Open RAN block story. Build when a telecom round is planned."),
+    "DellMDR": ("2026-11-25", "keep",
+        "PhysicsResilience has an MDR personality, but a managed service's hand-off between customer and "
+        "analyst has no narrative twin. Build after DellSecureConnectGateway's pattern."),
+    "DellPowerEdgeXE7745": ("2026-11-25", "archive",
+        "Covered by the XE7745 personality in PhysicsCompute and by the XE9680, XE9780 and XE9785L twins."),
+    "DellAIDataPlatform": ("2026-11-25", "archive",
+        "DellDataLakehouse is the product Dell now titles AI Data Platform, and PhysicsData carries the pipeline."),
+    "DellAPEX": ("2026-11-25", "archive",
+        "The consumption crossover is PhysicsFleet's APEX personality; DellPowerScaleAzure is the built APEX-era twin."),
+    "DellAutomationStudio": ("2026-11-25", "archive",
+        "PhysicsFleet carries its arithmetic, and DellOpenManageEnterprise and DellSmartFabricManager are the "
+        "built declared-intent twins."),
+}
+
+SKIP = {"future_enhancements", "CustomerSetup", "physics_specs", "tools", "packages", "scripts", "twinkit", "docs", "archive", "duet_claw_improvements"}
+
+#: Where archived components live. Nothing is there yet; see docs/LIFECYCLE.md
+#: and DEFERRED_ACTIONS.md.
+ARCHIVE = ROOT / "archive"
+
+
+def lifecycle_problems(components: list[dict]) -> list[str]:
+    """The two lifecycle rules docs/LIFECYCLE.md makes checkable.
+
+    A ``partial`` component says what it is missing at the top of its README,
+    and an ``archived`` one lives under archive/ — so the top level only shows
+    live work and the archive is labeled rather than silently rotting.
+    """
+    problems = []
+    for c in components:
+        in_archive = c["directory"].startswith("archive/")
+        if c["status"] == "archived" and not in_archive:
+            problems.append(f"{c['name']} is archived but not under archive/")
+        if in_archive and c["status"] != "archived":
+            problems.append(f"{c['name']} is under archive/ but marked {c['status']}")
+        if c["status"] in ("scaffold", "archived") and c["name"] not in SCAFFOLD_DECISIONS:
+            problems.append(f"{c['name']} is {c['status']} with no dated entry in SCAFFOLD_DECISIONS")
+        want = {"archived": {"archive"}, "scaffold": {"keep", "build"}}.get(c["status"])
+        if want and c["name"] in SCAFFOLD_DECISIONS and SCAFFOLD_DECISIONS[c["name"]][1] not in want:
+            problems.append(f"{c['name']} is {c['status']} but its decision is {SCAFFOLD_DECISIONS[c['name']][1]}")
+        if c["status"] == "partial":
+            readme = ROOT / c["directory"] / "README.md"
+            head = readme.read_text().splitlines()[:6] if readme.exists() else []
+            if "## What's missing" not in head:
+                problems.append(
+                    f"{c['name']} is partial but its README does not open with a "
+                    "\"## What's missing\" block"
+                )
+    return problems
+
+
+def trace_endpoint(directory: pathlib.Path) -> str | None:
+    """The route a component serves its trace on.
+
+    Every component names that route for its own domain — /api/poweron,
+    /api/boot, /api/thermal, /api/join, /api/namespace — which is part of what
+    the component is rather than boilerplate, so it is scanned rather than
+    assumed. The trace route is the one whose response model is the
+    component's ``*Response``; /api/anatomy and /api/catalog return their own
+    shapes and are not it.
+    """
+    main = directory / "backend" / "app" / "main.py"
+    if not main.exists():
+        return None
+    routes = [
+        (path, model)
+        for path, model in re.findall(
+            r'@app\.(?:get|post)\("(/api/[a-z_]+)"(?:, response_model=(\w+))?',
+            main.read_text(),
+        )
+        # /api/tour returns the shared TourResponse (narrated tour mode), not
+        # the component's trace.
+        if path not in ("/api/health", "/api/levels", "/api/tour")
+    ]
+    for path, model in routes:
+        if model and model.endswith("Response"):
+            return path
+    return routes[0][0] if routes else None
+
+
+def thumbnail(directory: pathlib.Path) -> dict | None:
+    """The small picture the landing page shows for a component, if it has one.
+
+    A locked photograph where the component has one (the first entry of its
+    ``photos.lock.json``, at its narrowest width, with the lock's credit line),
+    otherwise the anatomy-map icon ``scripts/gen_thumbnails.py`` drew. Computed
+    here on every run, so a component that gains a photo changes kind the next
+    time this is run and nothing has to be told. ``src`` is relative to the
+    repository root, which is also how the hosted site lays it out.
+    """
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from twinkit import images
+
+    lay = images.layout(ROOT, directory)
+    if lay.lock.exists():
+        for e in images.load_lock(lay).get("images", []):
+            files = sorted(e.get("files", []), key=lambda f: f["width"])
+            credit = (e.get("credit") or "").strip()
+            if files and credit and (directory / files[0]["path"]).is_file():
+                return {
+                    "kind": "photo",
+                    "src": (directory / files[0]["path"]).relative_to(ROOT).as_posix(),
+                    "credit": credit,
+                }
+    drawn = directory / "frontend" / "public" / "thumb.svg"
+    if drawn.is_file():
+        return {"kind": "map", "src": drawn.relative_to(ROOT).as_posix()}
+    return None
+
+
+def build() -> dict:
+    ports = json.loads((ROOT / "ports.json").read_text())["twins"]
+    components = []
+    unknown = []
+    entries = sorted(ROOT.iterdir())
+    if ARCHIVE.is_dir():
+        entries += sorted(ARCHIVE.iterdir())
+    for entry in entries:
+        if not entry.is_dir() or entry.name.startswith(".") or entry.name in SKIP:
+            continue
+        if not (entry / "backend").exists() and not list(entry.glob("*spec*.md")):
+            continue
+        editorial = EDITORIAL.get(entry.name)
+        if editorial is None:
+            unknown.append(entry.name)
+            continue
+        family, status, description = editorial
+        port = ports.get(entry.name, {})
+        components.append({
+            "name": entry.name,
+            "directory": str(entry.relative_to(ROOT)),
+            "family": family,
+            "status": status,
+            "description": description,
+            "backendPort": port.get("backend"),
+            "frontendPort": port.get("frontend"),
+            "traceEndpoint": trace_endpoint(entry),
+            "aliases": ALIASES.get(entry.name, []),
+            "decision": (
+                dict(zip(("date", "decision", "why"), SCAFFOLD_DECISIONS[entry.name]))
+                if entry.name in SCAFFOLD_DECISIONS else None
+            ),
+            "spec": next((str(p.relative_to(ROOT)) for p in sorted(entry.glob("*spec*.md"))), None),
+        })
+        thumb = thumbnail(entry)
+        if thumb:
+            components[-1]["thumbnail"] = thumb
+    if unknown:
+        raise SystemExit(
+            "components.json has no entry for: " + ", ".join(unknown) +
+            "\nAdd it to EDITORIAL in scripts/gen_components.py."
+        )
+    problems = lifecycle_problems(components)
+    if problems:
+        raise SystemExit("lifecycle rules broken:\n  " + "\n  ".join(problems))
+    return {
+        "_comment": (
+            "Generated by scripts/gen_components.py — do not hand-edit. "
+            "Ports come from ports.json, trace endpoints from each backend's main.py, "
+            "and the family/status/description from the EDITORIAL table in that script. "
+            "The optional thumbnail is a locked photo (photos.lock.json) or the map icon "
+            "scripts/gen_thumbnails.py draws. "
+            "Statuses are documented in docs/LIFECYCLE.md."
+        ),
+        "statuses": ["reference", "built", "partial", "scaffold", "archived"],
+        "components": components,
+    }
+
+
+def main() -> int:
+    target = ROOT / "components.json"
+    payload = json.dumps(build(), indent=2) + "\n"
+    if "--check" in sys.argv:
+        current = target.read_text() if target.exists() else ""
+        if current != payload:
+            print("components.json is stale — run python3 scripts/gen_components.py")
+            return 1
+        print("components.json is current")
+        return 0
+    target.write_text(payload)
+    print(f"wrote {target.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

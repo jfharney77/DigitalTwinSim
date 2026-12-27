@@ -1,0 +1,134 @@
+[
+ {
+  "url": "https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf",
+  "label": null,
+  "publisher": "conferences.sigcomm.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://grouper.ieee.org/groups/802/3/ck/public/19_05/nicholl_3ck_01b_0519.pdf",
+  "label": null,
+  "publisher": "grouper.ieee.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/MMS1V00WM10/Specifications",
+  "label": null,
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://networking-docs.nvidia.com/xdrswitcheshw/introduction",
+  "label": null,
+  "publisher": "networking-docs.nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2026~03~dell-ai-factory-with-nvidia-delivers-proven-path-to-enterprise-ai-roi.htm",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/networking-n3200-series/",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/networking-n3200-series/n3200-on_e3200-on_install_pub/poe-budget-specifications?guid=guid-20cfc11e-210e-4984-85ad-82e8110525d1&lang=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell-powerswitch-e3200-specsheet.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/networking/technical-support/dell-powerswitch-sn6000-series-spec-sheet.pdf",
+  "label": null,
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.ieee802.org/3/cd/public/adhoc/archive/nicholl_062817_3cd_adhoc.pdf",
+  "label": null,
+  "publisher": "ieee802.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.ieee802.org/3/df/public/adhoc/logic/22_0630/opsasnick_3df_logic_220630a.pdf",
+  "label": null,
+  "publisher": "ieee802.org",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/constants.py"
+  ]
+ },
+ {
+  "url": "https://www.nvidia.com/en-us/networking/products/infiniband/quantum-x800/",
+  "label": null,
+  "publisher": "nvidia.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

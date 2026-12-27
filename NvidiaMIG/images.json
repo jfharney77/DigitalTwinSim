@@ -1,0 +1,17 @@
+{
+  "images": [
+    {
+      "id": "h100-card",
+      "commons": "File:NVIDIA H100 (极客湾Geekerwan) 018.png",
+      "illustrates": "the heatsink and host-link regions (the parts of the card that stay shared)",
+      "caption": "An NVIDIA H100 PCIe card, the GPU this twin slices. MIG divides what is on the die under the shroud. The heatsink that fills the card and the PCIe edge connector at the bottom are one each, and every instance shares them."
+    }
+  ],
+  "declined": [
+    {
+      "commons": "File:Nvidia Tesla A100.png",
+      "reason": "Commons tags it CC BY-SA 4.0, but the stated author is Nvidia, the stated source is an nvidia.com marketing page, and the permission field is empty. Nothing shows NVIDIA released it under that licence (GPU/images.json declines it for the same reason).",
+      "checked": "2026-11-30"
+    }
+  ]
+}

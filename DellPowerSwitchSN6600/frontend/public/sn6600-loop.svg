@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" role="img" aria-label="Schematic: one fanless switch on a coolant loop">
+  <rect width="640" height="260" fill="#0d1420"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#9fb0c8">
+    <rect x="20" y="40" width="26" height="180" rx="4" fill="#12233a" stroke="#3d5a9e"/>
+    <text x="33" y="30" text-anchor="middle" fill="#4f7cff">cold</text>
+    <rect x="594" y="40" width="26" height="180" rx="4" fill="#2b1a1a" stroke="#6b3a3a"/>
+    <text x="607" y="30" text-anchor="middle" fill="#c97a6a">warm</text>
+    <rect x="80" y="70" width="480" height="120" rx="6" fill="#111a28" stroke="#2b3950"/>
+    <rect x="96" y="86" width="170" height="52" rx="4" fill="#16281a" stroke="#3a6647"/>
+    <text x="181" y="116" text-anchor="middle" fill="#6ab585">64 OSFP cages</text>
+    <rect x="278" y="86" width="130" height="52" rx="4" fill="#241f33" stroke="#4a4066"/>
+    <text x="343" y="116" text-anchor="middle" fill="#8a7ab5">Spectrum-6</text>
+    <rect x="420" y="86" width="90" height="52" rx="4" fill="#2b2412" stroke="#6b5a2b"/>
+    <text x="465" y="116" text-anchor="middle" fill="#c9a94f">CPU + BMC</text>
+    <rect x="96" y="148" width="414" height="24" rx="4" fill="#12282e" stroke="#2e5666"/>
+    <text x="303" y="165" text-anchor="middle" fill="#4fa0c9">cold-plate circuit · PG25 · 5.7 l/min</text>
+    <path d="M46 160 H96" stroke="#4f7cff" stroke-width="3" fill="none"/>
+    <path d="M510 160 H594" stroke="#c97a6a" stroke-width="3" fill="none"/>
+    <circle cx="68" cy="160" r="6" fill="#0d1420" stroke="#4f7cff" stroke-width="2"/>
+    <circle cx="574" cy="160" r="6" fill="#0d1420" stroke="#c97a6a" stroke-width="2"/>
+    <text x="320" y="58" text-anchor="middle">PowerSwitch SN6600-LD · 2RU · no fan units, no power supplies</text>
+    <text x="320" y="216" text-anchor="middle">UQD8 couplers: one cold, one hot</text>
+    <text x="320" y="246" text-anchor="middle" fill="#5a6b82">Schematic by this project. Not a Dell or NVIDIA product image. Plate layout is illustrative.</text>
+  </g>
+</svg>

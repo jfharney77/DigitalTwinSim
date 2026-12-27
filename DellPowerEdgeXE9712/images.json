@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "gb200-board",
+      "commons": "File:AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 07.png",
+      "illustrates": "the cpu-tN and gpu-tN regions of each compute tray",
+      "caption": "A bare NVIDIA GB200 board shown at COMPUTEX 2024, with the cold plates off: two Blackwell GPU packages beside one Grace CPU (labels added by the video's makers). Each XE9712 compute tray carries two of these; this is NVIDIA's board, not a photo of the Dell rack."
+    }
+  ]
+}

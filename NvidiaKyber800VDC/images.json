@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "gb200-nvl72-rack",
+      "commons": "File:Nvidia DGX GB200.jpg",
+      "illustrates": "the ghost-shelf region (the in-rack power shelves 800 V DC removes)",
+      "caption": "Not a Kyber rack, which is announced and not in service: a GB200 NVL72 rack as built today. The four dark rows of fan-faced modules near the top are power shelves, the AC-to-DC stage that 800 V DC distribution moves out of the rack."
+    }
+  ]
+}

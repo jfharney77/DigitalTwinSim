@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "DellPowerEdgeXE9712",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "gb200-board",
+      "illustrates": "the cpu-tN and gpu-tN regions of each compute tray",
+      "caption": "A bare NVIDIA GB200 board shown at COMPUTEX 2024, with the cold plates off: two Blackwell GPU packages beside one Grace CPU (labels added by the video's makers). Each XE9712 compute tray carries two of these; this is NVIDIA's board, not a photo of the Dell rack.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_07.png",
+        "commons_title": "File:AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 07.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_%28%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan%29_07.png",
+        "original_author_source": "YouTube: AI助手能帮我超频？COMPUTEX NV展区体验 – View/save archived versions on archive.org https://web.archive.org/web/20240609091545/https://www.youtube.com/watch?v=L-6aiERFADQ",
+        "width": 3840,
+        "height": 2160,
+        "bytes": 7263628,
+        "mime": "image/png",
+        "sha1": "2a6bb5b43a88dde47e0a56a3f470608934535305",
+        "sha256": "4f6f505193db199bec396d7ca2a3f75d5c8658da73efce1b2b6d36e6cc37feb0"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 3.0",
+        "code": "cc-by-3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:AI%E5%8A%A9%E6%89%8B%E8%83%BD%E5%B8%AE%E6%88%91%E8%B6%85%E9%A2%91%EF%BC%9FCOMPUTEX_NV%E5%B1%95%E5%8C%BA%E4%BD%93%E9%AA%8C_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_07.png"
+      },
+      "author": "极客湾Geekerwan",
+      "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/gb200-board-640.webp",
+          "url": "/photos/gb200-board-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 38626,
+          "sha256": "5695967cd700ca23abc2d3332f9ef1535f07b73e0ecbdf50e6ac5b4afc4a89e0"
+        },
+        {
+          "path": "frontend/public/photos/gb200-board-1600.webp",
+          "url": "/photos/gb200-board-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 151892,
+          "sha256": "095d9572dd0c1ed2a1693e0563df952e17c38cf4c681834cff07e211a7c6a177"
+        }
+      ]
+    }
+  ]
+}

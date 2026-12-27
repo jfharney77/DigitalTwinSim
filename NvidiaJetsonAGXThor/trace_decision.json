@@ -1,0 +1,147 @@
+{
+ "twin": "NvidiaJetsonAGXThor",
+ "spec": "DCI-020",
+ "verdict": "both",
+ "reason": "The default trace now rests on NVIDIA's own published inference time for GR00T on Jetson AGX Thor instead of one developer's self-reported 41 ms. The developer's trace stays selectable as the developer-engine scenario, and NVIDIA's slower N1.6 figure stays as the loop-overruns failure scenario.",
+ "source": {
+  "title": "NVIDIA Jetson AI Lab, GR00T N1.7 on Thor (TensorRT optimized + mixed NVFP4, MAXN, JetPack 7.2: backbone 13.6 ms, action head 17.2 ms, 39.9 ms end to end, 25.1 Hz)",
+  "url": "https://www.jetson-ai-lab.com/tutorials/groot_n17_on_thor/",
+  "howRead": "curl, tags stripped locally, read as raw page text",
+  "dateRead": "2026-12-05"
+ },
+ "alsoRead": [
+  {
+   "title": "NVIDIA Isaac-GR00T, main branch deployment guide (N1.7 table: AGX Thor MAXN 106.8 / 100.5 / 76.8 / 35.6 ms; RTX PRO 6000 Blackwell Server Edition 24.7 ms TensorRT)",
+   "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/scripts/deployment/README.md",
+   "howRead": "raw Markdown from raw.githubusercontent.com",
+   "dateRead": "2026-12-05"
+  },
+  {
+   "title": "NVIDIA Isaac-GR00T, main branch README (~28 Hz on Thor, ~40 Hz on RTX PRO 6000; action_horizon 16 to 40)",
+   "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/main/README.md",
+   "howRead": "raw Markdown",
+   "dateRead": "2026-12-05"
+  },
+  {
+   "title": "NVIDIA Isaac-GR00T, n1d6 branch deployment guide (N1.6 on Thor with TensorRT: 5 + 38 + 49 = 92 ms)",
+   "url": "https://github.com/NVIDIA/Isaac-GR00T/blob/n1d6/scripts/deployment/README.md",
+   "howRead": "raw Markdown",
+   "dateRead": "2026-12-05"
+  }
+ ],
+ "decided": "2026-12-05",
+ "decidedBy": "DCI-020 suggested verdict, carried out by agent settle; awaiting the owner's confirmation",
+ "headline": [
+  {
+   "what": "on-board inference per cycle (NVIDIA's end-to-end figure)",
+   "where": "arithmetic.onboardInferenceUs",
+   "value": 39900,
+   "unit": "us"
+  },
+  {
+   "what": "backbone stage (NVIDIA's backbone figure)",
+   "where": "trace[phase=reason].durationUs",
+   "value": 13600,
+   "unit": "us"
+  },
+  {
+   "what": "action stage (NVIDIA's 17.2 ms action head plus the 9.1 ms of its call it leaves unattributed)",
+   "where": "trace[phase=act].durationUs",
+   "value": 26300,
+   "unit": "us"
+  },
+  {
+   "what": "work per cycle",
+   "where": "arithmetic.workUs",
+   "value": 46900,
+   "unit": "us"
+  },
+  {
+   "what": "slack: the margin by which the loop closes",
+   "where": "arithmetic.slackUs",
+   "value": 3100,
+   "unit": "us"
+  },
+  {
+   "what": "deadlines missed on the robot at the end of the cycle",
+   "where": "trace[-1].deadlinesMissed",
+   "value": 0,
+   "unit": "count"
+  },
+  {
+   "what": "remote inference (NVIDIA, RTX PRO 6000 Blackwell Server Edition, TensorRT)",
+   "where": "arithmetic.remoteInferenceUs",
+   "value": 24700,
+   "unit": "us"
+  },
+  {
+   "what": "offloaded cycle total",
+   "where": "arithmetic.offloadedTotalUs",
+   "value": 65700,
+   "unit": "us"
+  },
+  {
+   "what": "actions per chunk (GR00T N1.7)",
+   "where": "arithmetic.actionsPerChunk",
+   "value": 40,
+   "unit": "count"
+  }
+ ],
+ "was": [
+  {
+   "what": "on-board inference per cycle (independent developer, FlashRT, GR00T N1.6)",
+   "value": 41000,
+   "unit": "us"
+  },
+  {
+   "what": "backbone stage",
+   "value": 15000,
+   "unit": "us"
+  },
+  {
+   "what": "action stage",
+   "value": 26000,
+   "unit": "us"
+  },
+  {
+   "what": "work per cycle",
+   "value": 48000,
+   "unit": "us"
+  },
+  {
+   "what": "slack",
+   "value": 2000,
+   "unit": "us"
+  },
+  {
+   "what": "remote inference (same developer, RTX 5090)",
+   "value": 13000,
+   "unit": "us"
+  },
+  {
+   "what": "offloaded cycle total",
+   "value": 54000,
+   "unit": "us"
+  },
+  {
+   "what": "actions per chunk",
+   "value": 16,
+   "unit": "count"
+  }
+ ],
+ "counterfactuals": [
+  {
+   "scenario": "developer-engine",
+   "what": "the former default, byte-identical: one developer's 41 ms for N1.6",
+   "closes": true
+  },
+  {
+   "scenario": "loop-overruns",
+   "what": "NVIDIA's N1.6 with TensorRT, 38 + 49 ms: 94 ms of work, one deadline missed",
+   "closes": false
+  }
+ ],
+ "configurationOnScreen": "GR00T N1.7 on Jetson AGX Thor with TensorRT and mixed NVFP4 quantization in MAXN",
+ "signatureClaimHolds": true,
+ "note": "The signature claim (the loop closes on the robot, no deadline missed, no network hop) holds on NVIDIA's figure by 3,100 us, and only for NVIDIA's mixed NVFP4 TensorRT build measured in MAXN, a mode NVIDIA calls experimental. NVIDIA's FP8 (about 44 ms), unquantized TensorRT (76.8 to 81 ms) and N1.6 (92 ms) figures all miss the 50 ms period with the twin's other stages unchanged. No other constant was changed: the period, the sensing and checking stages, the round trip, the codec and the watts are as before. The Isaac-GR00T deployment guide's 35.6 ms for the same build has no stage breakdown, so the Jetson AI Lab recipe's 39.9 ms, which has one and is the slower of the two, was used. The remote figure comes from a different NVIDIA table (two cameras, against one on board)."
+}

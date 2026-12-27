@@ -1,0 +1,33 @@
+{
+  "property": "every-tick",
+  "reason": "Facility water stepped to 16 C, above the 15.24 C coolant return: the valve shuts, no facility water flows, and the stagnant return pipe reads 16 C. The temperature-cross bound was asserted on water that never passed the plates; it now applies only with facility flow.",
+  "found": "2026-12-05",
+  "xfail": false,
+  "scenario": {
+    "config": {
+      "trayGroups": 1,
+      "pumps": 2,
+      "flowSetpointLpm": 200,
+      "minSupplyC": 15.0,
+      "policy": "coordinated"
+    },
+    "workload": {
+      "utilPct": 0
+    },
+    "environment": {
+      "facilitySupplyC": 8.0,
+      "dewPointC": 2.0,
+      "facilityFlowPct": 10.0,
+      "hxFoulingPct": 0.0
+    },
+    "durationS": 10,
+    "events": [
+      {
+        "atS": 0,
+        "action": "set-facility-supply",
+        "index": null,
+        "value": 16.0
+      }
+    ]
+  }
+}

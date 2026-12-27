@@ -1,0 +1,126 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "poweron",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".legend, .tw-legend", ".tw-traceviz .tw-tl", ".tw-traceviz .tw-viz"],
+      "text": ["AC connected", "1 / 14", "NVRAM write cache"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 3 }
+    },
+    {
+      "hash": "#phase=drives",
+      "name": "poweron-phase-drives",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc"],
+      "text": ["7 / 14", "NVMe discovery — both nodes see every drive"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+    },
+    {
+      "hash": "#step=13",
+      "name": "poweron-step-last",
+      "svg": true,
+      "visible": [".phase"],
+      "text": ["14 / 14", "Serving I/O — active/active"],
+      "play": { "click": "button:text-is('Reset')", "watch": ".phase", "times": 1 }
+    },
+    {
+      "hash": "#scenario=node-loss-failover",
+      "name": "scenario-node-loss",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc"],
+      "text": ["1 / 10", "Serving I/O from both nodes", "acknowledged writes lost"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 2 }
+    },
+    {
+      "hash": "#scenario=node-loss-failover&phase=degraded",
+      "name": "scenario-node-loss-degraded",
+      "svg": true,
+      "visible": [".phase", ".poweron-desc", ".region-failed >> nth=0"],
+      "text": ["5 / 10", "One node serves every volume", "acknowledged writes lost", "1 of 2"],
+      "play": { "click": "button:text-is('Step')", "watch": ".phase", "times": 1 }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [".an-panel .stat", ".an-sources a"],
+      "text": ["Controller nodes", "Drive slots", "PowerStore 5200T base enclosure"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy-photo-key",
+      "svg": true,
+      "visible": [".pk-photo img", ".pk-photo figcaption", ".pk-credit", ".pk-hotspot >> nth=0", ".pk-schematic svg"],
+      "text": ["Dell Technologies product image", "Point at a part in the photo or the diagram"]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy-line-art",
+      "svg": true,
+      "visible": [".pk-tabs [role='tab'] >> nth=0", "button[role='tab']:text-is('Rear, drawn')", ".pk-credit"],
+      "play": { "click": "button[role='tab']:text-is('Rear, drawn')", "watch": ".pk-photo figcaption", "times": 1 }
+    },
+    {
+      "hash": "#anatomy/cpu-a",
+      "name": "anatomy-cpu-a",
+      "svg": true,
+      "visible": [".an-kind"],
+      "text": ["Xeon · Node A", "node CPU"]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "svg": true,
+      "visible": [".cat-section .cat-card", ".cat-index button"],
+      "text": ["Appliance model", "NVRAM write cache", "Clustering (scale-out)"],
+      "play": { "click": ".cat-index button >> nth=2", "watch": ".cat-map .mini", "times": 1 }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "svg": true,
+      "visible": [".uc-build table tbody tr", ".uc-tabs button"],
+      "text": ["VMware storage consolidation"],
+      "play": { "click": ".uc-tabs button:not(.active) >> nth=0", "watch": ".an-hero h2", "times": 1 }
+    },
+    {
+      "hash": "#usecases/edge-file",
+      "name": "usecases-edge-file",
+      "svg": true,
+      "visible": [".uc-build table tbody tr"],
+      "text": ["Edge site: block + file from one box"]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases-write-burst",
+      "svg": true,
+      "visible": [".wb-lab .wb-chart svg polyline >> nth=0", ".wb-table tbody tr >> nth=2", ".wb-badge >> nth=0", ".wb-verdict"],
+      "text": ["Write burst against the destage", "196 of 360 GB", "5.3 s", "unlimited", "estimate"],
+      "play": { "click": ".wb-data button[aria-pressed='false'] >> nth=1", "watch": ".wb-verdict", "times": 1 }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases-write-burst-dials",
+      "svg": true,
+      "visible": [".wb-rate-dial button >> nth=0", ".wb-length-dial button >> nth=0", ".wb-nodes button >> nth=1"],
+      "play": { "click": ".wb-rate-dial button[aria-pressed='false'] >> nth=3", "watch": ".wb-acked", "times": 1 }
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [".tour-caption"],
+      "play": { "click": "button:text-is('Next')", "watch": ".tour-caption", "times": 2 },
+      "text": ["Two copies before the answer", "Twenty-five slots, all NVMe"]
+    },
+    {
+      "hash": "#tour/mirrored-ack",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [".tour-caption", ".tour-step-current"],
+      "text": ["NVRAM write cache initializes", "Only then is the host acknowledged"],
+      "play": { "click": "button:text-is('Previous')", "watch": ".tour-caption", "times": 1 }
+    }
+  ]
+}

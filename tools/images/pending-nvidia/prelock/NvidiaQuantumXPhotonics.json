@@ -1,0 +1,46 @@
+{
+ "images": [
+  {
+   "id": "quantum-x800-opened",
+   "caption": "Not the co-packaged switch: an NVIDIA Quantum-X800 InfiniBand switch of the pluggable generation, opened at COMPUTEX 2024. Blue cable bundles carry the signals between the switch chips (under the square frames) and the transceiver cages at the faceplate on the left. Co-packaged optics shortens that electrical run to the width of a package.",
+   "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/quantum-x800-opened-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 11.png"
+   }
+  },
+  {
+   "id": "qsfp-opened",
+   "caption": "A pluggable optical module with its shell off: a 40 Gb/s QSFP cable end, far slower than this switch's ports but the same idea. The gold edge contacts plug into a faceplate cage; the small board converts between electrical signals and light for the fibres. This is the part a co-packaged switch deletes.",
+   "credit": "Dragon Sully · CC0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/qsfp-opened-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:Disassembled QSFP transciever.jpg"
+   }
+  },
+  {
+   "id": "mtp-connector",
+   "caption": "An MPO fibre connector (US Conec's MTP brand; this one holds 8 fibres, the switch's hold 12). With no transceiver cages, connectors of this kind are what the faceplate carries.",
+   "credit": "Kirnehkrib · CC BY-SA 3.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/mtp-connector-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:MTP-Connector.jpg"
+   }
+  }
+ ]
+}

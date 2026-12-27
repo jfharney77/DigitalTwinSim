@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DigitalTwinSim — how the twins refer to each other</title>
+<style>
+  :root {
+    --dell-blue: #0672cb; --dell-blue-hover: #0059a8; --dell-tint: #ebf5fc;
+    --dell-text: #161616; --dell-muted: #636363; --dell-border: #d2d2d2;
+    --dell-page: #f5f6f7; --dell-error: #ce1126;
+    /* The diagram stays dark, like every twin's. One colour per relation,
+       and one dash pattern each, so the relation reads without colour. */
+    --bg: #0a0e14; --panel: #11161f; --txt: #cdd6e3; --txt-dim: #7a8aa0;
+    --rel-feeds: #ffd23f; --rel-argues: #ff8a5c; --rel-completes: #5fd0a8; --rel-mentions: #5d6f8a;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--dell-page); color: var(--dell-text);
+         font-family: "Roboto", "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1480px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { color: var(--dell-blue); font-size: 28px; font-weight: 500; }
+  h2 { font-size: 18px; font-weight: 500; margin: 0 0 8px; }
+  p.lede { margin: 12px 0 0; max-width: 92ch; color: var(--dell-muted); line-height: 1.55; }
+  a { color: var(--dell-blue); text-decoration: none; }
+  a:hover { color: var(--dell-blue-hover); text-decoration: underline; }
+  .filters { display: grid; gap: 10px; margin-top: 16px; }
+  .filters .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .filters .name { font-size: 13px; color: var(--dell-muted); min-width: 64px; }
+  .filters button { font: inherit; font-size: 13px; line-height: 1; padding: 7px 12px; border-radius: 16px;
+                    border: 1px solid var(--dell-border); background: #fff; color: var(--dell-text); cursor: pointer; }
+  .filters button:hover { border-color: var(--dell-blue); color: var(--dell-blue); }
+  .filters button[aria-pressed="true"] { background: var(--dell-blue); border-color: var(--dell-blue); color: #fff; }
+  .filters button:focus-visible, .side a:focus-visible, .side button:focus-visible { outline: 2px solid var(--dell-blue); outline-offset: 2px; }
+  .filters .n { opacity: .75; margin-left: 4px; font-size: 12px; }
+  .filters .key { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+  #shown { font-size: 13px; color: var(--dell-muted); margin-top: 10px; min-height: 1.4em; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; margin-top: 12px; align-items: start; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .stage { background: var(--bg); border-radius: 4px; overflow: auto; max-height: 78vh; }
+  .stage svg { display: block; }
+  .stage:focus-visible { outline: 2px solid var(--dell-blue); outline-offset: 2px; }
+  .side { background: #fff; border: 1px solid var(--dell-border); border-radius: 4px; padding: 16px;
+          position: sticky; top: 12px; max-height: 78vh; overflow: auto; }
+  .side p { font-size: 14px; line-height: 1.5; margin-top: 8px; }
+  .side .muted { color: var(--dell-muted); font-size: 13px; }
+  .side ul { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 8px; }
+  .side li button { font: inherit; font-size: 13px; text-align: left; width: 100%; padding: 8px 10px; cursor: pointer;
+                    border: 1px solid var(--dell-border); border-radius: 4px; background: #fff; color: var(--dell-text); line-height: 1.4; }
+  .side li button:hover { border-color: var(--dell-blue); }
+  .side .rel { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 10px; background: var(--dell-page);
+               color: var(--dell-muted); margin-right: 6px; white-space: nowrap; }
+  .side blockquote { margin: 10px 0 0; padding: 10px 12px; background: var(--dell-page); border-radius: 4px; font-size: 14px; line-height: 1.5; }
+  .side code { font-size: 12px; overflow-wrap: anywhere; }
+  .isolated { margin-top: 24px; font-size: 14px; line-height: 1.55; max-width: 110ch; }
+  .note { background: var(--dell-tint); border-radius: 6px; padding: 14px 16px; margin-top: 20px; max-width: 110ch; line-height: 1.5; font-size: 14px; }
+  /* The drawing. */
+  .col-title { font: 500 12px ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: var(--txt-dim); letter-spacing: .06em; }
+  .node rect { fill: var(--panel); stroke: #2b3a4f; stroke-width: 1; }
+  .node text { font: 11px ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: var(--txt); pointer-events: none; }
+  .node { cursor: pointer; outline: none; }
+  .node:hover rect, .node:focus-visible rect { stroke: #fff; stroke-width: 1.5; }
+  .node.on rect { stroke: #fff; stroke-width: 2; fill: #1b2740; }
+  .node.dim { opacity: .28; }
+  .node.archived text { fill: var(--txt-dim); }
+  .edge { fill: none; stroke-width: 1.2; opacity: .5; }
+  .edge.feeds { stroke: var(--rel-feeds); }
+  .edge.argues { stroke: var(--rel-argues); stroke-dasharray: 6 4; }
+  .edge.completes { stroke: var(--rel-completes); stroke-dasharray: 2 3; }
+  .edge.mentions { stroke: var(--rel-mentions); opacity: .3; }
+  .edge.on { opacity: 1; stroke-width: 2.4; }
+  .edge.dim { opacity: .05; }
+  .hit { fill: none; stroke: transparent; stroke-width: 9; cursor: pointer; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>How the twins refer to each other</h1>
+  <p class="lede">
+    One block per component, a column per family, and a line wherever one component's README or
+    backend prose names another. Choose a component to see what it refers to and what refers to
+    it; choose a line to read the sentence that makes the reference. The lines are found by
+    <code>scripts/gen_crossrefs.py</code>, which looks for directory names, so a reference
+    written only as a product name ("the IR7000") is not drawn. Back to
+    <a href="index.html">all twins</a>.
+  </p>
+
+  <div class="filters" id="filters">
+    <div class="row" role="group" aria-label="Filter by family" id="f-family"><span class="name">Family</span></div>
+    <div class="row" role="group" aria-label="Filter by relation" id="f-relation"><span class="name">Relation</span></div>
+  </div>
+  <div id="shown" role="status" aria-live="polite"></div>
+
+  <div class="layout">
+    <div class="stage" id="stage" tabindex="0" aria-label="The cross-reference map. Scrolls sideways."></div>
+    <aside class="side" id="side" aria-live="polite">
+      <h2>Nothing chosen</h2>
+      <p class="muted">Choose a component in the map, or a line between two.</p>
+    </aside>
+  </div>
+
+  <div class="isolated" id="isolated"></div>
+  <div class="note">
+    A solid line is <b>feeds</b>, long dashes are <b>argues with</b>, dots are <b>completes</b>, and a
+    faint line is a plain <b>mention</b>. A "feeds" line between two physics apps, or from one into
+    <code>compose</code>'s chains, is a coupling with an identity asserted in a test. Every other
+    label is read from the words of one sentence, which is shown so you can judge it.
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var REL_CLASS = { "feeds": "feeds", "argues with": "argues", "completes": "completes", "mentions": "mentions" };
+  var REL_VAR = { "feeds": "--rel-feeds", "argues with": "--rel-argues", "completes": "--rel-completes", "mentions": "--rel-mentions" };
+  var chosen = { family: "all", relation: "all" };
+  var selected = null;            // a node id, or null
+  var data, nodeEl = {}, edgeEls = [], byId = {};
+
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function h(name, attrs, text) {
+    var e = document.createElement(name);
+    for (var k in (attrs || {})) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function draw() {
+    var S = data.size, svg = el("svg", {
+      width: S.width, height: S.height, viewBox: "0 0 " + S.width + " " + S.height,
+      role: "group", "aria-label": data.nodes.length + " components and " + data.edges.length + " references"
+    });
+    data.families.forEach(function (f, i) {
+      svg.appendChild(el("text", { x: 30 + i * 250, y: 34, "class": "col-title" }, f.toUpperCase()));
+    });
+    var edgeLayer = el("g", {}), nodeLayer = el("g", {});
+    data.edges.forEach(function (e, i) {
+      var a = byId[e.from], b = byId[e.to];
+      var right = b.x >= a.x;
+      var x0 = right ? a.x + S.nodeWidth : a.x, x1 = right ? b.x : b.x + S.nodeWidth;
+      if (a.column === b.column) { x0 = a.x + S.nodeWidth; x1 = b.x + S.nodeWidth; }
+      var y0 = a.y + S.nodeHeight / 2, y1 = b.y + S.nodeHeight / 2;
+      var bend = a.column === b.column ? 26 + Math.min(40, Math.abs(a.row - b.row) * 3) : Math.max(30, Math.abs(x1 - x0) * 0.45);
+      var c0 = a.column === b.column ? x0 + bend : x0 + (right ? bend : -bend);
+      var c1 = a.column === b.column ? x1 + bend : x1 - (right ? bend : -bend);
+      var d = "M" + x0 + " " + y0 + "C" + c0 + " " + y0 + " " + c1 + " " + y1 + " " + x1 + " " + y1;
+      var line = el("path", { d: d, "class": "edge " + REL_CLASS[e.relation] });
+      var hit = el("path", { d: d, "class": "hit" });
+      hit.appendChild(el("title", {}, e.from + " → " + e.to + " (" + e.relation + ")"));
+      hit.addEventListener("click", function () { showEdge(i); });
+      edgeLayer.appendChild(line); edgeLayer.appendChild(hit);
+      edgeEls.push({ line: line, hit: hit, edge: e });
+    });
+    data.nodes.forEach(function (n) {
+      var g = el("g", { "class": "node" + (n.status === "archived" ? " archived" : ""), tabindex: 0, role: "button",
+                        "aria-label": n.name + ", " + n.family + ". Show its references.", "data-id": n.id });
+      g.appendChild(el("rect", { x: n.x, y: n.y, width: S.nodeWidth, height: S.nodeHeight, rx: 2 }));
+      g.appendChild(el("text", { x: n.x + 6, y: n.y + 12 }, n.name));
+      g.addEventListener("click", function () { select(n.id); });
+      g.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(n.id); }
+      });
+      nodeLayer.appendChild(g);
+      nodeEl[n.id] = g;
+    });
+    svg.appendChild(edgeLayer); svg.appendChild(nodeLayer);
+    document.getElementById("stage").appendChild(svg);
+  }
+
+  function edgeVisible(e) {
+    if (chosen.relation !== "all" && e.relation !== chosen.relation) return false;
+    if (chosen.family !== "all" && byId[e.from].family !== chosen.family && byId[e.to].family !== chosen.family) return false;
+    return true;
+  }
+
+  function apply() {
+    var n = 0;
+    edgeEls.forEach(function (x) {
+      var show = edgeVisible(x.edge);
+      x.line.hidden = !show; x.hit.hidden = !show;
+      x.line.toggleAttribute("hidden", !show); x.hit.toggleAttribute("hidden", !show);
+      var touches = selected && (x.edge.from === selected || x.edge.to === selected);
+      x.line.classList.toggle("on", !!touches);
+      x.line.classList.toggle("dim", !!selected && !touches);
+      if (show) n++;
+    });
+    var near = {};
+    if (selected) {
+      near[selected] = true;
+      edgeEls.forEach(function (x) {
+        if (!edgeVisible(x.edge)) return;
+        if (x.edge.from === selected) near[x.edge.to] = true;
+        if (x.edge.to === selected) near[x.edge.from] = true;
+      });
+    }
+    data.nodes.forEach(function (node) {
+      var g = nodeEl[node.id];
+      g.classList.toggle("on", node.id === selected);
+      g.classList.toggle("dim", selected ? !near[node.id] : (chosen.family !== "all" && node.family !== chosen.family));
+    });
+    document.getElementById("shown").textContent =
+      n === data.edges.length ? n + " references" : n + " of " + data.edges.length + " references shown";
+  }
+
+  function twinLink(n) {
+    if (!n.frontendPort) return h("span", { "class": "muted" }, "No running twin (" + n.status + ").");
+    var a = h("a", { href: "http://localhost:" + n.frontendPort + "/", "data-twin-start": n.id }, "Open " + n.name);
+    return a;
+  }
+
+  function select(id) {
+    selected = selected === id ? null : id;
+    apply();
+    var side = document.getElementById("side");
+    side.textContent = "";
+    if (!selected) {
+      side.appendChild(h("h2", {}, "Nothing chosen"));
+      side.appendChild(h("p", { "class": "muted" }, "Choose a component in the map, or a line between two."));
+      return;
+    }
+    var n = byId[id];
+    side.appendChild(h("h2", {}, n.name));
+    side.appendChild(h("p", {}, n.description));
+    var open = h("p"); open.appendChild(twinLink(n)); side.appendChild(open);
+    var out = [], inn = [];
+    edgeEls.forEach(function (x, i) {
+      if (!edgeVisible(x.edge)) return;
+      if (x.edge.from === id) out.push(i);
+      if (x.edge.to === id) inn.push(i);
+    });
+    if (chosen.family !== "all" || chosen.relation !== "all") {
+      side.appendChild(h("p", { "class": "muted" }, "Counted with the filters above applied."));
+    }
+    [["It refers to", out, "to"], ["Referred to by", inn, "from"]].forEach(function (part) {
+      side.appendChild(h("p", { "class": "muted" }, part[0] + " " + part[1].length + (part[1].length === 1 ? " component" : " components")));
+      if (!part[1].length) return;
+      var ul = h("ul");
+      part[1].forEach(function (i) {
+        var e = edgeEls[i].edge, li = h("li"), b = h("button", { type: "button" });
+        b.appendChild(h("span", { "class": "rel" }, e.relation));
+        b.appendChild(document.createTextNode(byId[e[part[2]]].name));
+        b.addEventListener("click", function () { showEdge(i); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      side.appendChild(ul);
+    });
+    if (window.TWIN_REWRITE) window.TWIN_REWRITE(side);
+  }
+
+  function showEdge(i) {
+    var e = edgeEls[i].edge, side = document.getElementById("side");
+    edgeEls.forEach(function (x, j) { x.line.classList.toggle("on", j === i); x.line.classList.toggle("dim", j !== i); });
+    side.textContent = "";
+    side.appendChild(h("h2", {}, byId[e.from].name + " → " + byId[e.to].name));
+    var p = h("p"); p.appendChild(h("span", { "class": "rel" }, e.relation));
+    p.appendChild(document.createTextNode(e.asserted ? "Asserted by a test in compose." : "Read from this sentence:"));
+    side.appendChild(p);
+    side.appendChild(h("blockquote", {}, e.sentence));
+    var src = h("p", { "class": "muted" }); src.appendChild(document.createTextNode("In "));
+    src.appendChild(h("code", {}, e.source)); side.appendChild(src);
+    var back = h("ul");
+    [e.from, e.to].forEach(function (id) {
+      var li = h("li"), b = h("button", { type: "button" }, "Show " + byId[id].name);
+      b.addEventListener("click", function () { selected = null; select(id); });
+      li.appendChild(b); back.appendChild(li);
+    });
+    side.appendChild(back);
+  }
+
+  function chipRow(host, key, values, counts, total) {
+    [["all", total]].concat(values.map(function (v) { return [v, counts[v] || 0]; })).forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-value", pair[0]);
+      b.setAttribute("aria-pressed", pair[0] === "all" ? "true" : "false");
+      if (key === "relation" && pair[0] !== "all") {
+        var k = h("span", { "class": "key" });
+        k.style.borderTopColor = "var(" + REL_VAR[pair[0]] + ")";
+        k.style.borderTopStyle = pair[0] === "argues with" ? "dashed" : pair[0] === "completes" ? "dotted" : "solid";
+        b.appendChild(k);
+      }
+      b.appendChild(document.createTextNode(pair[0] === "all" ? "All" : pair[0]));
+      b.appendChild(h("span", { "class": "n" }, String(pair[1])));
+      b.addEventListener("click", function () {
+        chosen[key] = pair[0];
+        [].forEach.call(host.querySelectorAll("button"), function (o) {
+          o.setAttribute("aria-pressed", o === b ? "true" : "false");
+        });
+        apply();
+        if (selected) { var id = selected; selected = null; select(id); }
+      });
+      host.appendChild(b);
+    });
+  }
+
+  fetch("crossrefs.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+    data = d;
+    d.nodes.forEach(function (n) { byId[n.id] = n; });
+    var fam = {};
+    d.nodes.forEach(function (n) { fam[n.family] = (fam[n.family] || 0) + 1; });
+    chipRow(document.getElementById("f-family"), "family", d.families, fam, d.nodes.length);
+    chipRow(document.getElementById("f-relation"), "relation", d.relations, d.counts, d.edges.length);
+    draw();
+    apply();
+    var iso = document.getElementById("isolated");
+    iso.textContent = d.isolated.length
+      ? "Isolated, with no reference in or out (" + d.isolated.length + "): " + d.isolated.join(", ") + "."
+      : "No component is isolated: every one refers to another or is referred to.";
+    var want = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+    if (byId[want]) { select(want); nodeEl[want].scrollIntoView({ block: "center", inline: "center" }); }
+  }, function () {
+    document.getElementById("shown").textContent =
+      "crossrefs.json could not be read. Serve the repository root over HTTP (python3 -m http.server) instead of opening the file.";
+  });
+})();
+</script>
+</body>
+</html>

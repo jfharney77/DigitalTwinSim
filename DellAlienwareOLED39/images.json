@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "oled-subpixels",
+      "commons": "File:OLED SUBPIXELS.jpg",
+      "illustrates": "the px-rNcN pixel regions",
+      "caption": "A generic example, not this monitor: the subpixels of an LG C1 television, a WOLED panel like the one this twin models, photographed close up. Each dot is its own light source, and the dark patches are pixels that are simply switched off."
+    }
+  ]
+}

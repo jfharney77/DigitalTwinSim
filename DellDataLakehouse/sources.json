@@ -1,0 +1,145 @@
+[
+ {
+  "url": "https://blocksandfiles.com/2025/10/22/dell-adds-search-and-analytics-engines-to-ai-data-platform/",
+  "label": "Blocks & Files, Oct 2025 — Dell adds search and analytics engines to AI Data Platform (Agentic Layer, MCP server)",
+  "publisher": "blocksandfiles.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dell.starburst.io/latest/connector.html",
+  "label": "Dell Data Analytics Engine documentation, powered by Starburst — connectors",
+  "publisher": "dell.starburst.io",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://starburst.io/blog/dell-data-lakehouse-ai",
+  "label": "Starburst — Dell Data Lakehouse launch post, March 2024 (90% / 53% claims)",
+  "publisher": "starburst.io",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/admin/dynamic-filtering.html",
+  "label": "Trino documentation — dynamic filtering",
+  "publisher": "trino.io",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/connector/iceberg.html",
+  "label": "Trino documentation — Iceberg connector (file statistics, table maintenance)",
+  "publisher": "trino.io",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/connector/postgresql.html",
+  "label": "Trino documentation — PostgreSQL connector (which predicates are pushed down)",
+  "publisher": "trino.io",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/optimizer/pushdown.html",
+  "label": "Trino documentation — pushdown (predicate, projection, aggregation, join, limit, top-N)",
+  "publisher": "trino.io",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://trino.io/docs/current/overview/concepts.html",
+  "label": "Trino documentation — concepts (coordinator, workers, connectors, splits)",
+  "publisher": "trino.io",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-uk/blog/dell-data-lakehouse-going-warp-speed/",
+  "label": "Dell blog — Dell Data Lakehouse going Warp Speed (index and cache layer; 3x to 5x claim and its test basis)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/two-years-in-how-dell-and-starburst-are-removing-the-data-bottleneck-for-enterprise-ai/",
+  "label": "Dell blog, July 2026 — Two years in: how Dell and Starburst are removing the data bottleneck for enterprise AI",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000223035/dell-data-lakehouse-documentation-index",
+  "label": "Dell Data Lakehouse documentation index (versions 1.0 to 1.9)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/storage/technical-support/dell-data-lakehouse-spec-sheet.pdf",
+  "label": "Dell AI Data Platform specification sheet (April 2026) — DDAE660 nodes, storage, table formats, connectors, access control",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techtarget.com/searchstorage/news/366640330/Dell-Data-Orchestration-Engine-joins-AI-data-pipeline-fray",
+  "label": "TechTarget — Dell Data Orchestration Engine joins AI data pipeline fray (GTC 2026)",
+  "publisher": "techtarget.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

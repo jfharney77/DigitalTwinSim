@@ -1,0 +1,94 @@
+[
+ {
+  "url": "https://datacentremagazine.com/news/dell-poweredge-xr9700-conquers-harsh-edge-environments",
+  "label": null,
+  "publisher": "datacentremagazine.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://investors.delltechnologies.com/node/19171",
+  "label": null,
+  "publisher": "investors.delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://itdaily.com/news/datacenter/dell-poweredge-xr9700-outdoor/",
+  "label": "ITdaily: Dell launches PowerEdge XR9700, x86 server for extreme outdoor environments",
+  "publisher": "itdaily.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://the-mobile-network.com/?p=24539",
+  "label": "The Mobile Network: Dell takes Cloud RAN outdoors with liquid-cooled servers (heater module, about 18 kg, 10-year support)",
+  "publisher": "the-mobile-network.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.businesswire.com/news/home/20260225863901/en",
+  "label": null,
+  "publisher": "businesswire.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ },
+ {
+  "url": "https://www.fierce-network.com/broadband/dell-debuts-ruggedized-outdoor-server-cloud-ran-and-edge-ai",
+  "label": "Fierce Network: Dell debuts ruggedized outdoor server for cloud RAN and edge AI",
+  "publisher": "fierce-network.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.storagereview.com/news/poweredge-xr9700-closed-loop-liquid-cooling-meets-outdoor-edge-compute",
+  "label": "StorageReview: PowerEdge XR9700, closed-loop liquid cooling meets outdoor edge compute",
+  "publisher": "storagereview.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.techfinitive.com/reviews/dell-poweredge-xr9700-one-of-the-most-impressive-things-i-saw-at-mwc-2026/",
+  "label": null,
+  "publisher": "techfinitive.com",
+  "howRead": "not-opened",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md"
+  ]
+ }
+]

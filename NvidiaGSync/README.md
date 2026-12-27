@@ -1,0 +1,317 @@
+# NvidiaGSync — NVIDIA G-SYNC variable-refresh digital twin
+
+Same architecture as the other twins in this repo, applied to **NVIDIA
+G-SYNC**, NVIDIA's variable refresh rate (VRR) technology. G-SYNC is a GPU
+feature and a display certification, not one device, so the "anatomy" is the
+signal chain from the game to the panel and the trace is a stretch of frames.
+
+**Status: shipping, in its third form.** G-SYNC launched in 2013 as a
+dedicated module inside the monitor. Since January 2019 most G-SYNC monitors
+are *G-SYNC Compatible*: standard Adaptive-Sync displays with no NVIDIA
+hardware, validated by NVIDIA. In August 2024 NVIDIA and MediaTek announced
+G-SYNC integrated into MediaTek's display scalers; the first such monitors,
+with **G-SYNC Pulsar**, went on sale on 7 January 2026 (Acer, AOC, ASUS, MSI;
+27-inch 2560 x 1440 IPS, 360 Hz, from $599, all NVIDIA's figures). They are
+still the only four as of 27 November 2026, and NVIDIA has updated their
+firmware three times (1.1.4, 1.1.6, 1.1.8 on its update page). The twin builds
+on that current form and draws the 2013 module as history.
+
+**The 48 Hz floor is the twin's, not these monitors'.** TFTCentral reports
+that since firmware 1.1.4 they offer the driver a 1 to 360 Hz range, and
+NVIDIA's own monitor list gives all four 1 to 360 Hz (its 18 November
+2026 list also carries a fifth Pulsar model, the 5K AOC AGP327KG, listed only
+as 144Hz). A 48 Hz
+minimum is real on other shipped monitors: the same list gives it for 1,053
+of its 1,258 G-SYNC Compatible monitors, 20 of them at 48 to 360 Hz. The
+twin's panel pairs Pulsar's ceiling and strobing with that minimum, which no
+shipped monitor does. See "Trace decision" and "Where the documents differ
+from the model" below.
+
+The one idea: **the display waits for the GPU.** A fixed-refresh display scans
+out on its own clock, so a frame that finishes mid-scan either tears (shown at
+once) or waits for the next refresh. With variable refresh the display starts
+its scan when the frame arrives. The hero counters are `tornFrames` and
+`msWaitedForRefresh`: what the variable-refresh path did to frames that arrived
+inside the panel's range. They are computed from the run and are zero on every
+step. The fixed-refresh columns beside them, computed by the same model from
+the same frames, are not.
+
+The trace is **68 frames with fixed, uneven render times**, presented three
+ways by three functions that share every assumption (`present_tearing`,
+`present_vsync`, `present_variable` in `backend/app/engine.py`). Time is kept
+in integer ticks of 1/72,000 s, which every refresh rate used divides (a
+360 Hz scan is 200 ticks), so every ledger is exact.
+
+```
+backend/   app/{models,anatomy,engine,catalog,usecases,leveling,tour,main}.py + tests/
+frontend/  src/{api,types,level}.ts, App.tsx, components/{ChainView,AnatomyPage,
+           CatalogPage,UseCasePage,FrameControls,FrameCounters,LevelControl}.tsx
+scripts/   start_backend.sh, start_frontend.sh, start_all.sh, stop_all.sh
+```
+
+- Run: `./scripts/start_all.sh` (backend :8105 background, frontend :5278
+  foreground). Stop: `./scripts/stop_all.sh`.
+- Backend tests: `cd backend && . .venv/bin/activate && python -m pytest -q`
+- Frontend typecheck/build: `cd frontend && npm run build`
+- Vite proxies `/api` → `http://localhost:8105` (override with `API_TARGET`).
+  Trace endpoint is `GET /api/frames` returning `FramesResponse`; also
+  `/api/anatomy`, `/api/catalog`, `/api/usecases`, `/api/tour`, `/api/levels`,
+  `/api/health`. Pages: `/` (the frames), `#anatomy`, `#components`,
+  `#usecases`, `#tour`, `#tour/<stepId>`, and `#phase=<name>` / `#step=N` deep
+  links.
+
+Phase order: `idle → matched → uneven → low → ceiling → pulsar`.
+
+| Step | Phase | Frames | Fixed 360 Hz, V-SYNC off | Fixed 360 Hz, V-SYNC on | Variable refresh |
+|---|---|---|---|---|---|
+| 0 | idle | none | — | — | — |
+| 1 | matched | 12 at 180 fps (exactly two scans each) | 0 torn | 0 ms | 0 torn, 0 ms |
+| 2 | uneven | 16 at 100 to 250 fps | 16 torn | 21.5 ms | 0 torn, 0 ms |
+| 3 | low | 8 at 25 to 44 fps (max dwell) | 6 torn | 7.9 ms | 13 repeat scans, 1 collision, 1.39 ms |
+| 4 | ceiling | 16 at 379 to 600 fps | 15 torn | 10.4 ms | 10.4 ms (or 16 tears with V-SYNC off) |
+| 5 | pulsar | 16 at 100 to 300 fps, backlight strobing | 16 torn | 21.4 ms | 0 torn, 0 ms, 16 strobed scans |
+
+Totals: 53 torn or 61.2 ms waited on the fixed refresh; on variable refresh 0
+and 0 for the 44 in-range frames and 11.8 ms at the two edges. The same frames
+on a 60 Hz fixed display wait 753 ms in this model.
+
+## Invariants (enforced in `backend/tests/`)
+
+- **Inside the range nothing tears and nothing waits.** `tornFrames` and
+  `msWaitedForRefresh` are 0 on every step (the model fields are constrained to
+  0) and are recomputed in the tests from the per-frame records; in-range
+  frames are scanned the tick they arrive. A sweep over generated frame lists
+  shows the same for any in-range list, and for every in-band frame of a mixed
+  list.
+- **The counterfactuals are not zero.** The same 16 uneven frames tear 16 times
+  with V-SYNC off and wait 1,550 ticks with it on; tearing never waits and
+  waiting never tears.
+- **The zeros are computed.** When frames take exactly two scan periods, all
+  three presentations give zero.
+- **One model, three presentations**: every path renders the same frames and
+  the same render ticks at every step.
+- **The time ledger closes exactly**: `elapsed == render + wait` on every path
+  at every step and for any frame list, in integer ticks. V-SYNC costs exactly
+  the time it waited.
+- **Scan ledgers close**: `scans == frames + repeatScans` on the V-SYNC and
+  variable paths; the fixed display's elapsed time is a whole number of scans.
+- **Every frame is in exactly one band** (in / below / above); 44 + 8 + 16.
+- **The panel's limits are honoured**: no two scan starts on the variable path
+  are closer than one scan (200 ticks) or further apart than the hold limit
+  (1,500 ticks), for the trace and for swept lists; the same holds for NVIDIA's
+  example range of 60 to 144 Hz.
+- **Below the floor the display repeats frames** (13 repeat scans); a frame
+  that meets a repeat waits less than one scan, and that wait is booked outside
+  the hero counters.
+- **Above the ceiling variable refresh is V-SYNC at the maximum rate**: the
+  variable and fixed V-SYNC paths wait the same 747 ticks.
+- **The below-floor step is the unique longest stage** (`cycleCost`), and the
+  longest in the trace's own time.
+- **Pulsar**: strobes only from 90 fps up; backlight on-time is exactly a
+  quarter of the strobed time.
+- **Geometry**: every kind drawn once; the cable is the boundary between
+  computer and monitor; the only `timing` region (the thing that starts a
+  scan) is on the GPU's side and nothing on the monitor's side is one; the
+  signal path reads left to right; the panel is the largest region; the
+  backlight lies under it at the same width; the 2013 module is drawn above
+  the scaler, off the signal path, and no trace step lights it.
+- Tour: signature step `display-waits-for-the-gpu` pins the trace step labelled
+  "Uneven frames — the display waits for the GPU"; its lit path starts at the
+  scan trigger and ends at the panel; every number a script quotes is checked
+  against the engine.
+
+## Trace decision (DCI-020, 5 December 2026): relabel
+
+The trace keeps every number. What changed is how it is named on screen. The
+hero text above the map, the first trace step, the first tour beat, both hero
+counter captions and all three lab statements now say that the panel is the
+twin's own (48 to 360 Hz), where the 48 Hz minimum comes from (NVIDIA's
+G-SYNC monitor list, read 5 December 2026: 1,053 of 1,258 G-SYNC Compatible
+monitors), and that the January 2026 Pulsar monitors are listed at 1 to 360 Hz.
+
+The verdict is the one DCI-020 suggested, carried out before the owner
+confirmed it. It is recorded in `trace_decision.json` and kept by
+`backend/tests/test_trace_decision.py`, which asserts the headline figures, a
+numbers-only digest of the trace taken before the edit, and the presence of
+the caveat at every reading level. The repo-wide table is
+[`docs/NVIDIA_TRACE_DECISIONS.md`](../docs/NVIDIA_TRACE_DECISIONS.md).
+
+What the list does not settle: it gives the range a monitor accepts, not what
+the monitor does with a frame slower than its minimum. That G-SYNC Compatible
+monitors repeat frames below 48 Hz is still the twin's reading of NVIDIA's
+2.4 to 1 rule.
+
+## Where research changed the brief
+
+- **The hero counters are scoped to in-range frames.** The brief asked for
+  counters that are zero inside the range; a cumulative variable-refresh
+  counter stops being zero at the edges, so the two heroes cover in-range
+  frames and the edge waits are reported separately (`msWaitedOutsideRange`).
+- **Below the floor is not free even with frame repetition.** A scan cannot be
+  interrupted, so a frame that arrives during a repeat waits. The trace
+  includes one such collision instead of presenting LFC as costless.
+- **A frame that follows a slow frame is classed "below"** while the display is
+  still placing repeats, so the zero claim is stated only where it holds.
+- **The fixed-refresh comparison is at 360 Hz**, the same panel with VRR off,
+  where the V-SYNC wait is at most 2.78 ms. A 60/144/360 Hz table is served
+  beside it because the wait, unlike the tearing, shrinks with refresh rate.
+- **Pulsar was added as a step**; the brief did not ask for one in the trace.
+- **"G-SYNC Compatible" requires a 2.4:1 range**, which the brief did not
+  mention; a test runs the model on NVIDIA's 60 to 144 Hz example.
+
+## Sourced, illustrative, unpublished
+
+A source-verification pass on 27 November 2026 re-read every source; the
+per-source record is in `VERIFICATION.md` and `sources.json`.
+
+**Sourced (raw page text read on 27 November 2026):**
+
+- Pulsar availability 7 January 2026 (article dated 5 January), four brands,
+  27-inch 2560 x 1440 IPS, 360 Hz, 500 nits peak HDR, from $599 in the United
+  States; pulse is 25% of the frame time in a rolling scan; default window
+  90 FPS to maximum; MediaTek scaler integration; Ambient Adaptive Technology;
+  63 more G-SYNC Compatible displays; "over 1,000 Hz" effective motion
+  clarity, which is NVIDIA's claim and labelled so (NVIDIA).
+- MediaTek integration announced 20 August 2024, "eliminates the need for a
+  separate G-SYNC module" (NVIDIA blog). That post expected the monitors
+  "later this year"; they arrived in January 2026.
+- Tier descriptions on NVIDIA's product page; G-SYNC Compatible from the first
+  2019 driver, range at least 2.4:1 so the monitor "can operate in VRR at any
+  game frame rate", 1 Hz to maximum for G-SYNC processors, over 300 tests,
+  G-SYNC since 2013; 503 tested, 28 passed, 273 failed on range (NVIDIA, 2019
+  articles, historical).
+- The V-SYNC choice above the range: driver 353.06, 31 May 2015, V-SYNC off
+  disables G-SYNC above the maximum refresh rate (NVIDIA). The automatic cap
+  below the refresh rate with V-SYNC on and Reflex or Ultra Low Latency Mode
+  (NVIDIA's latency guide, 2020).
+- Firmware 1.1.4, 1.1.6 and 1.1.8 for the four Pulsar monitors (NVIDIA's
+  update page).
+- Ten backlight segments, compensation pulse, 75 fps setting, variable and
+  position-dependent overdrive, ULMB 2014 / ULMB 2 2023, GeForce-only, the
+  module described as expensive (TFTCentral's Pulsar article).
+- **The launch monitors' variable refresh range**: 75 to 360 Hz with LFC below
+  on the launch firmware, and "the full intended 1 – 360Hz VRR range from the
+  driver" with LFC "not used at any frame rate any more" since firmware 1.1.4;
+  two HDMI 2.1 ports limited to 120 Hz; $650 in March 2026 (TFTCentral's
+  review of the ASUS ROG Strix Pulsar XG27AQNGV).
+- **What the 2013-era module did below the panel's minimum**: the module, with
+  a local frame buffer, re-scanned the panel itself; doubling from about 37
+  frames a second, 14 frames a second drawn four times on a 30 to 144 Hz
+  monitor; repeats "centered within the incoming frames" (PC Perspective,
+  March 2015; the last point is the author's reply in the comments).
+
+**Illustrative (the twin's numbers):** every render time; the 48 Hz panel
+floor; the tick of 1/72,000 s; a scan taking exactly one ceiling period with
+no separate blanking; the cycle costs.
+
+**Where the documents differ from the model, stated in the copy as well:**
+
+- The 48 Hz floor is not a figure for the Pulsar monitors. They report 1 to
+  360 Hz to the driver (TFTCentral), so on them the driver never sees a floor.
+  The twin's floor stands for the panel's own hold limit, which is not
+  published. The below-floor step is therefore a model of frame repetition in
+  general, not a description of what those monitors do at 25 to 44 frames a
+  second.
+- The repeat-placement rule (previous interval as the guess, divided by the
+  smallest whole number that fits) matches PC Perspective's measurement in
+  spacing repeats evenly and in allowing a collision, and differs in the
+  count: the measured module repeated more often than the minimum required.
+- On module-based monitors the repeat scans were started by the module, on
+  the monitor's side of the cable. The map's single `timing` region on the
+  GPU's side describes frames inside the range.
+- Pulsar's default: NVIDIA says it "works from 90 FPS"; TFTCentral describes
+  the setting as the rate it turns off at (active from 91). The engine
+  strobes at exactly 90, following NVIDIA.
+
+**The twin's reading, not documented vendor behaviour:** that frame repetition
+is how a "1 Hz" range is met on current monitors; that 2.4:1 exists to leave
+room for frame doubling (NVIDIA gives the purpose, not the means); each Pulsar
+pulse as a quarter of the interval just measured; the GPU blocking on the flip
+with V-SYNC on; that above the ceiling every waiting frame would tear with
+V-SYNC off (a count for this run, not a re-simulation).
+
+**Unpublished or not found:** the hold limit of the Pulsar monitors' panel;
+whether their scaler re-scans the panel by itself at low frame rates; NVIDIA's
+repeat-placement algorithm; which G-SYNC features beyond Pulsar are in the
+scaler (NVIDIA says "the full suite"); how G-SYNC ULTIMATE is defined today;
+any new Pulsar monitor after the first four (none found in November 2026).
+
+## Sources
+
+Opened and read as raw text on 27 November 2026:
+
+- https://www.nvidia.com/en-us/geforce/news/g-sync-pulsar-gaming-monitors-available-january-7-2026/
+- https://blogs.nvidia.com/blog/mediatek-g-sync-displays/
+- https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/
+- https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/update/
+- https://www.nvidia.com/en-us/geforce/news/g-sync-ces-2019-announcements/
+- https://www.nvidia.com/en-us/geforce/news/g-sync-compatible-validation/
+- https://www.nvidia.com/en-us/geforce/news/g-sync-gets-even-better/
+- https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide/
+- https://tftcentral.co.uk/articles/nvidia-g-sync-pulsar-explored-a-new-standard-for-monitor-motion-blur-reduction
+- https://tftcentral.co.uk/reviews/asus-rog-strix-pulsar-xg27aqngv
+- https://pcper.com/2015/03/dissecting-g-sync-and-freesync-how-the-technologies-differ/
+
+Opened and read as raw data on 5 December 2026 (the list's JSON data file, counted locally):
+
+- https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/specs/
+
+Read through a summarising fetch, quotations only (27 November 2026):
+
+- https://vesa.org/featured-articles/vesa-adds-adaptive-sync-to-popular-displayport-video-standard/ (summarised)
+- https://www.hdmi.org/spec21sub/variablerefreshrate (summarised)
+
+Neither page describes the blanking mechanism, so how DisplayPort Adaptive-Sync
+and HDMI VRR are signalled is still stated from general knowledge, and the
+copy says so.
+
+Still unavailable:
+
+- https://blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/ could not be opened (HTTP 403, again). Nothing is attributed to it any more except that it is the usual reference for a manual frame-rate cap; no figure is quoted from it.
+- https://www.anandtech.com/show/21528/nvidia-mediatek-gsync-scaler could not be opened (the site has closed and the address redirects to its forums). The module's internals are described only as far as PC Perspective measured them.
+- Firmware 1.1.10 (reported for 11 September 2026 by Guru3D, Club386 and TweakTown) was seen in search excerpts only; those pages returned HTTP 403 and NVIDIA's update page text lists 1.1.8 as the newest.
+
+Not modelled: scan-out blanking, overdrive, Pulsar's rolling sections and
+brightness compensation, frame pacing in the game, NVIDIA Reflex, HDR.
+
+Cross-references: `DellAlienwareOLED39/` (a display twin whose panel has no
+backlight to strobe; this twin's template), `DellUltraSharp52/` (one panel
+shared by four computers), `PhysicsDisplay/` (what a backlight costs in
+watts), `DellAlienwareArea51/` (the desktop on the GPU side of this cable).
+
+## Photos
+
+No photograph ships. Wikimedia Commons was searched on 2026-11-27 and 2026-11-30 for "G-Sync", "G-Sync monitor", "G-Sync module board", "ROG Swift monitor", "PG278Q", "Acer Predator XB monitor" and "gaming monitor 360Hz". No photograph of a G-SYNC module, a G-SYNC monitor or a Pulsar display was found. One screenshot of the NVIDIA app was looked at and declined ([`images.json`](images.json), `declined`).
+
+## Failure scenario: `below-the-floor`
+
+`GET /api/frames?scenario=below-the-floor` serves a second trace beside the
+happy path (`GET /api/scenarios` lists both; an unknown id is a 404;
+`#scenario=below-the-floor` opens it in the UI, and `&phase=held` pauses it
+where every frame is shown twice). Thirty frames slide from 90 frames a second
+through the 48 Hz floor and are held at 30 and then 15 frames a second.
+
+| Step | Phase | Frames | Variable refresh |
+|---|---|---|---|
+| 0 | idle | none | nothing |
+| 1 | falling | 8 at 90 to 50 fps, in range | 0 repeats, 0 torn, 0 ms |
+| 2 | crossing | 4 at 46 to 34 fps | 6 repeat scans, 2 collisions, 2.639 ms waited |
+| 3 | held | 12 at 30 fps (max dwell) | 13 repeat scans, 0 collisions |
+| 4 | deep | 6 at 15 fps | 18 repeat scans, 0 collisions |
+
+What must still hold, enforced in `backend/tests/test_scenarios.py`: no frame
+is torn on the variable-refresh path; the repeat count is exact (37 repeat
+scans, recounted from the list of scan starts, and `scans == frames + repeats`
+on every step); no two scans are closer than 200 ticks or further apart than
+1,500; the time ledger closes on all three paths; the happy path's trace is
+byte-identical to a digest pinned before the engine was touched.
+
+**Documented:** a variable-refresh display re-scans the previous frame below
+its minimum, and PC Perspective measured the 2013-era module doing so.
+**This twin's reading:** the 48 Hz floor, every frame time, and the placement
+rule. The January 2026 Pulsar monitors do not behave this way (1 to 360 Hz
+since firmware 1.1.4, per TFTCentral), and the UI copy says so.
+
+The engine change is a refactor only: `simulate()` now calls
+`build_trace(phase_frames, describe, active, cycle_cost, pulsar_phases)`, and
+`app/scenarios.py` runs the same function over its own frames and prose.

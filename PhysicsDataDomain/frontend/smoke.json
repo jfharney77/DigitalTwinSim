@@ -1,0 +1,195 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "root",
+      "svg": true,
+      "visible": [
+        "svg",
+        ".scenario-list button",
+        ".stat",
+        ".playback-row input[type=range]"
+      ],
+      "text": [
+        "Data Domain \u00b7 Dedupe Physics",
+        "Guided scenarios",
+        "Instruments",
+        "dedupe ratio (emergent)",
+        "Planning review",
+        "Why 30 backups fit in 2\u00d7"
+      ],
+      "play": {
+        "click": ".scenario-list button >> nth=0",
+        "watch": ".an-panel:has(.scenario-list)",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#",
+      "name": "root-explain",
+      "svg": true,
+      "visible": [
+        ".stat"
+      ],
+      "text": [
+        "Explain mode",
+        "dedupe ratio (emergent)"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".thermal-col:has(.stat)",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=thirty-fulls",
+      "name": "scenario-thirty-fulls",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-question"
+      ],
+      "text": [
+        "How many terabytes did backup #30 actually add to the store?"
+      ],
+      "play": {
+        "click": "button:text-is('Reset (clear events)')",
+        "watch": ".an-panel:has(.scenario-list)",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=encrypted-source",
+      "name": "scenario-encrypted-source",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-question"
+      ],
+      "text": [
+        "The encrypted-source mistake"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=entropy-alarm",
+      "name": "scenario-entropy-alarm",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-question"
+      ],
+      "text": [
+        "Entropy as a smoke alarm"
+      ],
+      "play": {
+        "click": ".scenario-list button:not(.active) >> nth=0",
+        "watch": ".scenario-narration",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=index-knee",
+      "name": "scenario-index-knee",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-question",
+        ".stream-factors",
+        ".io-per-chunk",
+        ".ingest-limit"
+      ],
+      "text": [
+        "The index is on disk, and the disk gets slower",
+        "disk reads per 1,000 chunks",
+        "Summary Vector",
+        "dedupe",
+        "compression"
+      ]
+    },
+    {
+      "hash": "#scenario=retention-dial",
+      "name": "scenario-retention-dial",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-question"
+      ],
+      "text": [
+        "Retention is the ratio's engine"
+      ]
+    },
+    {
+      "hash": "#scenario=licence-bump",
+      "name": "scenario-licence-bump",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-question",
+        ".tier-picker",
+        ".licence-slider"
+      ],
+      "text": [
+        "The licence fills before the disks do",
+        "Installed disks",
+        "Add 4 TBu licence now",
+        "Order a shelf now (21-day lead)"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=installed-ceiling",
+      "name": "scenario-installed-ceiling",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-question"
+      ],
+      "text": [
+        "Past the licence, a shelf has to arrive",
+        "installed disks"
+      ]
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "How long can the branch box remember?",
+        "The alarm that came late"
+      ]
+    },
+    {
+      "hash": "#lab=branch-box-memory",
+      "name": "lab-branch-box-memory",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {"hash": "#run=1.TYyxCgIxEAX_5dUpcojFpdUPsLATizW7eoGQC8nmIBz5d1Eby2GG2UE5x0DJCxyY53myMGBSqqJwO5hC7KeF0ksuXuEmA0la1ty_eLAGzxbj9QF3tMOAWyENazpTrz8tmyStcLe7QfWLcIvyORdRSf_pGG8&t=30", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "day 30 · ratio 38.0× · store 2% full"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
+  ]
+}

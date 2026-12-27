@@ -1,0 +1,50 @@
+.tw-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.tw-mapframe {
+  position: relative;
+}
+/* Keyboard focus. The diagram itself takes an ordinary outline. A region does
+   not: browsers scale an outline drawn inside an SVG with the drawing, so a
+   2px ring becomes a slab across the map. The region's own first rectangle is
+   restroked instead, at a fixed 3px whatever the zoom. */
+svg.tw-map:focus {
+  outline: none;
+}
+svg.tw-map:focus-visible {
+  outline: 2px solid var(--map-focus);
+  outline-offset: 2px;
+}
+svg.tw-map [data-map-region]:focus,
+svg.tw-map [data-map-region]:focus-visible {
+  outline: none;
+}
+svg.tw-map [data-map-region]:focus-visible > rect:first-of-type {
+  stroke: #ffffff;
+  stroke-width: 3px;
+  stroke-dasharray: none;
+  vector-effect: non-scaling-stroke;
+}
+/* State is never hue alone. A region that is absent or hypothetical is
+   outlined in dots; a failed one in dashes; a lit one is brighter (the view's
+   own active fill) and carries a heavier outline. */
+svg.tw-map [data-ghost] > rect:first-of-type {
+  stroke-dasharray: 1.5 4;
+  stroke-linecap: round;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+svg.tw-map .region-failed > rect:first-of-type {
+  stroke-dasharray: 7 4;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}

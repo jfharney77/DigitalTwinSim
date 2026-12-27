@@ -1,0 +1,194 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "frames",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "torn frames, in range",
+        "The desktop — the display on its own clock",
+        "which NVIDIA's monitor list gives for 1,053 of its 1,258 G-SYNC Compatible monitors",
+        "the twin's illustrative 48 to 360 Hz range",
+        "The Pulsar monitors themselves are listed at 1 to 360 Hz."
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=uneven",
+      "name": "phase-uneven",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".frame-lanes"
+      ],
+      "text": [
+        "Uneven frames — the display waits for the GPU",
+        "16 of 16 frames tear",
+        "The same frames, three ways"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=3",
+      "name": "step-3",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Below the floor — the display repeats frames",
+        "13 repeat scans"
+      ]
+    },
+    {
+      "hash": "#scenario=below-the-floor",
+      "name": "scenario-below-the-floor",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".scenario-note"
+      ],
+      "text": [
+        "The desktop, before the frame rate falls",
+        "The frame rate slides under the panel",
+        "Watch: repeat scans"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=below-the-floor&phase=held",
+      "name": "scenario-below-the-floor-held",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".frame-lanes",
+        ".scenario-note"
+      ],
+      "text": [
+        "Held at 30 frames a second: every frame shown twice",
+        "13 repeat scans"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA G-SYNC · variable refresh rate",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "The refresh range",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The display waits for the GPU",
+        "Two clocks that do not agree",
+        "a 360 Hz ceiling with a 48 Hz minimum"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/display-waits-for-the-gpu",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Uneven frames — the display waits for the GPU",
+        "Milliseconds waited for a refresh: 0"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Cap under the ceiling",
+        "Move the floor",
+        "Fit a narrower panel"
+      ]
+    },
+    {
+      "hash": "#lab=cap-under-the-ceiling",
+      "name": "lab-cap-under-the-ceiling",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".lab-controls select"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "Frames with the backlight strobing"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    }
+  ]
+}

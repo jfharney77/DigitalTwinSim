@@ -1,0 +1,43 @@
+/* The theme control. Matches the reading-level control it sits beside. */
+.themectl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.themectl-caption {
+  color: var(--dell-muted);
+  font-size: 12px;
+  letter-spacing: normal;
+}
+.themectl-scale {
+  display: flex;
+  gap: 2px;
+}
+.app.dell .themectl-scale button {
+  background: none;
+  border: 1px solid var(--dell-border);
+  border-radius: 3px;
+  color: var(--dell-muted);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1;
+  padding: 4px 8px;
+  text-transform: none;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+.app.dell .themectl-scale button:hover {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+}
+.app.dell .themectl-scale button.active {
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+  font-weight: 700;
+}
+.app.dell .themectl-scale button:focus-visible {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 1px;
+}

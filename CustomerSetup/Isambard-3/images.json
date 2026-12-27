@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "id": "national-composites-centre-2017",
+   "commons": "File:National Composites Centre, from north-east.jpg",
+   "illustrates": "photo strip on setup.html: the site that hosts Isambard 3",
+   "caption": "The National Composites Centre on the Bristol and Bath Science Park, in April 2017. Isambard 3's modular data centre was put on this site years later and is not in the picture."
+  }
+ ],
+ "declined": [
+  {
+   "source_page": "https://bristol.ac.uk/news/2024/november/gw4-isambard-3.html",
+   "file_url": "https://bristol.ac.uk/news/2024/november/gw4-isambard-3.html",
+   "reason": "The University of Bristol's photo \"Isambard 3 Data Centre\" (\"Image credit: Christy Nunns\") is the real machine room, but the page footer reads \"Copyright © 2026 University of Bristol. All rights reserved.\" and states no reuse licence. Needs the university's permission.",
+   "checked": "2026-11-30"
+  }
+ ]
+}

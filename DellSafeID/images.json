@@ -1,0 +1,10 @@
+{
+  "images": [],
+  "declined": [
+    {
+      "commons": "File:Dell laptop with fingerprint reader.jpg",
+      "reason": "Licence is acceptable (the uploader's own 2007 photograph, CC BY-SA 3.0 after licence migration), but the photo is a dark, soft shot of a whole consumer Dell laptop in which the fingerprint reader cannot be made out. It would not illustrate the sensor or the security chip this twin is about. Not shipped.",
+      "checked": "2026-11-27"
+    }
+  ]
+}

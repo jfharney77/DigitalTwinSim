@@ -1,0 +1,110 @@
+[
+ {
+  "url": "https://infohub.delltechnologies.com/en-us/l/dell-objectscale-general-best-practices-1/objectscale-extensions-1/",
+  "label": "Dell Info Hub — ObjectScale General Best Practices: metadata search limits and Object Lock (read as a search excerpt)",
+  "publisher": "infohub.delltechnologies.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.blocksandfiles.com/flash/2026/11/16/dell-ai-factory-news-blast-headlined-by-liquid-cooled-storage/5310114",
+  "label": "Blocks & Files (16 November 2026): Exascale as a hardware base for ObjectScale, PowerScale and Lightning personalities",
+  "publisher": "blocksandfiles.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/activate-more-data-spend-less/",
+  "label": "Dell blog — Activate More Data, Spend Less (26 August 2026): ObjectScale X7700 and the 4.4 features, with Dell's listing-speed footnote",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-ai-data-platform-innovations-announced-at-supercomputing-2025/",
+  "label": "Dell blog — Dell AI Data Platform Innovations Announced at SuperComputing 2025: S3 Tables and S3 Vector described",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/power-ai-innovation-all-flash-objectscale-xf960-with-4-1/",
+  "label": "Dell blog — Power AI Innovation: All-Flash ObjectScale XF960 with 4.1 (read as a search excerpt)",
+  "publisher": "dell.com",
+  "howRead": "search-excerpt",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-exascale-storage-platform",
+  "label": "Dell Info Hub — Dell Exascale Storage Platform (H04744.2, November 2026): ObjectScale as a personality on the PowerEdge R7725xd",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-objectscale-high-availability-design-1",
+  "label": "Dell Info Hub — Dell ObjectScale High Availability Design (H16344.14, May 2026): tables, partitions, vnest, journal, write acknowledgement (first half read)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-objectscale-release-contents",
+  "label": "Dell Info Hub — Dell ObjectScale Release Contents (updated November 2026): releases 4.0 to 4.4, platforms, S3 Tables and S3 over RDMA status",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-objectscale-technical-faq",
+  "label": "Dell Info Hub — Dell ObjectScale Technical FAQ (October 2026): durability, chunk size, erasure coding schemes, no object limit per bucket (first 100,000 characters read)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "README.md",
+   "backend/app/anatomy.py"
+  ]
+ }
+]

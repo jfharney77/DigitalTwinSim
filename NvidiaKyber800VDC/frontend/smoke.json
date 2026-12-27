@@ -1,0 +1,265 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "powerpath",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".xsec-svg"
+      ],
+      "text": [
+        "Telemetry",
+        "De-energised: a megawatt rack and no power yet",
+        "The megawatt's ledger, both ways"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=load",
+      "name": "phase-load",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".xsec-svg",
+        ".xsec-bar-cf"
+      ],
+      "text": [
+        "One megawatt on the busbar: 1,250 A, not 18,519 A",
+        "Busbar copper, cut across and drawn to scale",
+        "3,822 W",
+        "258 W",
+        "6,173 mm²"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Steady state: both ledgers close"
+      ]
+    },
+    {
+      "hash": "#scenario=rectifier-trips",
+      "name": "scenario-rectifier-trips",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-basis"
+      ],
+      "text": [
+        "A rectifier trips at full load",
+        "Full load: a megawatt on the busbar, four modules sharing it",
+        "watts the ledger cannot account for",
+        "Documented"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=rectifier-trips&phase=shed",
+      "name": "scenario-rectifier-trips-shed",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".region-failed >> nth=0"
+      ],
+      "text": [
+        "The rack sheds a quarter: 750 kW on the busbar, storage off",
+        "224,149",
+        "4 / 5"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA 800 VDC power architecture · Kyber rack",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Deployment stage",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A megawatt rack, and nothing switched on",
+        "The alternating current ends at the building's edge"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/same-megawatt-fewer-amps",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "One megawatt on the busbar: 1,250 A, not 18,519 A",
+        "The same megawatt, fewer amps"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/no-power-shelf-in-the-rack",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#compare",
+      "name": "compare",
+      "svg": true,
+      "visible": [
+        ".compare-pane svg >> visible=true"
+      ],
+      "text": [
+        "Both maps show the same step"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".compare-step >> visible=true",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Fewer amps, less copper",
+        "Spend the points where they count",
+        "A capped grid feed"
+      ]
+    },
+    {
+      "hash": "#lab=fewer-amps-less-copper",
+      "name": "lab-fewer-amps-less-copper",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".lab-controls input"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "Steady state: the ledger closes",
+        "54 V DC path (yours)"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#swing",
+      "name": "power-swing",
+      "svg": true,
+      "visible": [
+        ".swing-chart-power svg",
+        ".swing-chart-layers svg",
+        ".swing-chart-volts svg",
+        ".swing-layer-capacitor",
+        ".swing-layer-battery",
+        ".swing-basis-illustrative"
+      ],
+      "text": [
+        "A two-second training step",
+        "Whose numbers these are",
+        "8.7 kW",
+        "11.2 kJ",
+        "0.175 F"
+      ],
+      "play": {
+        "click": ".swing-presets button:nth-child(2)",
+        "watch": ".swing-grid-pp",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#swing/checkpoint",
+      "name": "power-swing-checkpoint",
+      "svg": true,
+      "visible": [
+        ".swing-chart-power svg",
+        ".swing-tau-table"
+      ],
+      "text": [
+        "Sixty seconds of training, then a checkpoint",
+        "316.5 kW",
+        "8.54 MJ"
+      ]
+    }
+  ]
+}

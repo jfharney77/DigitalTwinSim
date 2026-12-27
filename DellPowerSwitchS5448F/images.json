@@ -1,0 +1,10 @@
+{
+  "images": [],
+  "declined": [
+    {
+      "commons": "File:QSFP28-100G-LR4.jpg",
+      "reason": "Licence and provenance are fine (CC BY-SA 4.0, the uploader's own photograph), but it shows a 100G QSFP28 module. This switch's ports are SFP56-DD (server side) and QSFP56-DD (uplinks), which are different form factors, so the photo would be a look-alike of the part and not the part. Not shipped.",
+      "checked": "2026-11-27"
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+import type { Viz } from "@twinsim/twin-ui";
+// Wire types for the Vera Rubin NVL72 compute-tray visualizer. These mirror the
+// pydantic models in backend/app/models.py, which serialize snake_case → camelCase.
+
+export type RegionKind =
+  | "midplane"
+  | "compute"
+  | "network"
+  | "dpu"
+  | "power"
+  | "liquid"
+  | "rackpower"
+  | "rackspine"
+  | "rackcoolant"
+  | "fabric";
+
+export interface Photo {
+  url: string;
+  caption: string;
+  credit: string;
+}
+
+export interface TrayRegion {
+  id: string;
+  kind: RegionKind;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  description: string;
+  // True for everything inside the tray's sheet metal; the outline is
+  // derived from it.
+  inTray: boolean;
+  photo: Photo | null;
+  // Optional depth for the isometric view, in map units.
+  z?: number | null;
+  height?: number | null;
+}
+
+export type Medium = "power" | "data" | "management" | "coolant";
+
+export interface Connection {
+  id: string;
+  source: string;
+  target: string;
+  carrier: "electrical" | "fluid";
+  media: Medium[];
+  // internal: a module to the manifold and midplane assembly. edge: tray to rack.
+  scope: "internal" | "edge";
+  // How the Vera Rubin (midplane) design makes the join.
+  join: "blindmate" | "cable" | "hose";
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+}
+
+export interface TrayAnatomy {
+  id: string;
+  name: string;
+  vendor: string;
+  formFactor: string;
+  generation: string;
+  year: number;
+  width: number;
+  height: number;
+  regions: TrayRegion[];
+  connections: Connection[];
+  stats: Stat[];
+  sources: SourceLink[];
+  overview: string;
+  photo: Photo | null;
+}
+
+export type AssemblePhase =
+  | "kit"
+  | "midplane"
+  | "compute"
+  | "frontbays"
+  | "test"
+  | "insert"
+  | "fabric"
+  | "run"
+  | "fault"
+  | "service"
+  | "returned"
+  // The module-not-seated failure scenario's own steps.
+  | "check-fails"
+  | "held"
+  | "reseat"
+  | "retest";
+
+// One internal join as the cabled counterfactual would make it.
+export interface Ghost {
+  connection: string;
+  kind: "cable" | "hose";
+  count: number;
+}
+
+export interface AssembleState {
+  step: number;
+  phase: AssemblePhase;
+  label: string;
+  description: string;
+  activeRegions: string[];
+  // Ids of every connection mated right now, from the engine's ledger.
+  matedConnections: string[];
+  partsSeated: number;
+  internalMates: number;
+  matesMadeTotal: number;
+  // Exists to be zero: counted from the ledger, not written down.
+  internalCablesInTray: number;
+  internalHosesInTray: number;
+  // The same seated modules under the cabled design.
+  cfInternalCables: number;
+  cfInternalHoses: number;
+  edgeMates: number;
+  faceplateCables: number;
+  assemblySeconds: number;
+  cfAssemblySeconds: number;
+  serviceSeconds: number;
+  cfServiceSeconds: number;
+  matesDisturbed: number;
+  cfCablesDisturbed: number;
+  cfHosesDisturbed?: number;
+  // DCI-111: the counterfactual as drawable data. Strand counts sum to
+  // cfInternalCables / cfInternalHoses (and, for the disturbed list, to
+  // cfCablesDisturbed / cfHosesDisturbed) on every step.
+  cfGhosts?: Ghost[];
+  cfGhostsDisturbed?: Ghost[];
+  // Internal connection ids mated since the last whole-tray test.
+  unverifiedMates?: string[];
+  trayTested: boolean;
+  trayInRack: boolean;
+  trayServing: boolean;
+  elapsedSeconds: number;
+  cycleCost: number;
+  // Only on the module-not-seated failure trace: what the mate check found.
+  matesExpected?: number;
+  matesVerified?: number;
+  modulesExpected?: number;
+  modulesDetected?: number;
+  modulesNotSeated?: string[];
+  mateCheck?: "not-run" | "failed" | "passed";
+  mainPowerApplied?: boolean;
+  checksRun?: number;
+}
+
+export interface Arithmetic {
+  seatSeconds: number;
+  cableSeconds: number;
+  hoseSeconds: number;
+  parts: number;
+  internalMates: number;
+  cfCables: number;
+  cfHoses: number;
+  assemblySeconds: number;
+  cfAssemblySeconds: number;
+}
+
+export interface AssembleResponse {
+  trace: AssembleState[];
+  viz?: Viz | null;
+  arithmetic: Arithmetic | null;
+  // Leveled landing prose for the Assembly page (backend/app/anatomy.py).
+  introTitle: string;
+  intro: string;
+  // Present only on a failure scenario's response.
+  scenario?: ScenarioInfo;
+}
+
+// One trace this twin can play (GET /api/scenarios).
+export interface ScenarioInfo {
+  id: string;
+  name: string;
+  summary: string;
+  heroMetric: string;
+  // What is documented and what is this twin's reading.
+  basis: string;
+  sources: SourceLink[];
+}
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  summary: string;
+  details: string;
+}
+
+export interface CatalogCategory {
+  id: string;
+  name: string;
+  blurb: string;
+  limits: string;
+  regionIds: string[];
+  options: CatalogOption[];
+}
+
+export interface UseCaseItem {
+  categoryId: string;
+  optionId: string;
+  qty: number;
+  rationale: string;
+}
+
+export interface UseCase {
+  id: string;
+  title: string;
+  summary: string;
+  narrative: string[];
+  config: UseCaseItem[];
+  outcomes: Stat[];
+}

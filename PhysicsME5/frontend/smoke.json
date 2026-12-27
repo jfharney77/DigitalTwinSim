@@ -1,0 +1,266 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "root",
+      "svg": true,
+      "visible": [
+        ".scenario-list button",
+        ".cfg-presets button",
+        ".playback-row input[type=range]"
+      ],
+      "text": [
+        "Instruments",
+        "k asked",
+        "TB usable",
+        "Configuration rules",
+        "RAID write penalty",
+        "time to data loss (model)",
+        "chance of loss in 5 years",
+        "not a Dell durability figure"
+      ],
+      "play": {
+        "click": ".playback-row button.primary",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=write-penalty",
+      "name": "scenario-write-penalty",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active"
+      ],
+      "text": [
+        "each host write becomes 2 disk I/Os",
+        "Write penalty at this level: ×2",
+        "k asked"
+      ],
+      "play": {
+        "click": ".scenario-list button:not(.active) >> nth=0",
+        "watch": ".scenario-narration",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=rebuild-20tb",
+      "name": "scenario-rebuild-20tb",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active",
+        ".rebuild-caption"
+      ],
+      "text": [
+        "One 20 TB NL-SAS member fails",
+        "Write penalty at this level: ×6",
+        "k asked",
+        "RAID 6 rebuild reads 10 drives × 20 TB to write 1 × 20 TB",
+        "The same 11 drives at each RAID level",
+        "reads 9 drives end to end and meets a sector it cannot read"
+      ],
+      "play": {
+        "click": ".playback-row button:text-is('×60')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=mirror-rebuild",
+      "name": "scenario-mirror-rebuild",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active",
+        ".rebuild-caption"
+      ],
+      "text": [
+        "A member fails at t+5 min on a RAID 10 group",
+        "RAID 10 rebuild reads 1 drive × 2 TB to write 1 × 2 TB",
+        "mirror partner, slot 5",
+        "k asked"
+      ],
+      "play": {
+        "click": ".playback-row button:text-is('×60')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=second-failure",
+      "name": "scenario-second-failure",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active"
+      ],
+      "text": [
+        "A member fails at t+1 h and a second at t+25 h",
+        "k asked"
+      ],
+      "play": {
+        "click": ".playback-row button:text-is('×60')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=controller-failover",
+      "name": "scenario-controller-failover",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active"
+      ],
+      "text": [
+        "A controller drops at t+120",
+        "k asked"
+      ],
+      "play": {
+        "click": ".playback-row button:text-is('Reset')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=flash-ceiling",
+      "name": "scenario-flash-ceiling",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active"
+      ],
+      "text": [
+        "24 SSDs under an all-read burst",
+        "k asked"
+      ],
+      "play": {
+        "click": "button:text-is('Explain mode')",
+        "watch": ".an-panel:has(> h2:text-is('Instruments'))",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=distributed-rebuild",
+      "name": "scenario-distributed-rebuild",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active",
+        ".adapt-readout"
+      ],
+      "text": [
+        "ADAPT 8+2 on 24 × 2 TB 10k drives",
+        "Write penalty at this level: ×6",
+        "ADAPT rebuild vs a hot spare",
+        "2.56× faster",
+        "spare space (on every drive)",
+        "k asked"
+      ],
+      "play": {
+        "click": ".playback-row button:text-is('×60')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=cache-failover",
+      "name": "scenario-cache-failover",
+      "svg": true,
+      "visible": [
+        ".scenario-narration",
+        ".scenario-list button.active",
+        ".cache-readout",
+        ".cache-curve"
+      ],
+      "text": [
+        "22 × 2 TB 10k drives in RAID 6 with a 1.6 TB read",
+        "read cache hit ratio",
+        "78% when warm",
+        "Dell's cap",
+        "k asked"
+      ],
+      "play": {
+        "click": ".playback-row button:text-is('×60')",
+        "watch": "header .sub",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Pay the write tax",
+        "Close the rebuild window",
+        "Size for the worst day",
+        "The smallest read cache"
+      ]
+    },
+    {
+      "hash": "#lab=pay-the-write-tax",
+      "name": "lab-pay-the-write-tax",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#lab=smallest-read-cache",
+      "name": "lab-smallest-read-cache",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "smallest SSD read"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#run=1.RY7BasMwEET_Zc5bkE0aiq6hhZIacsit9CBL60ZY0ZqV7FJC_r2oFHqbmTcwc4OXPMVP2FtTVSUl1gLbE4LGjQ-y5grb7_78efxn5--FYXEJ4aEzMwgXKfU1V9bJ-UZeDiBcJXCCxfD8aPodCOpieOPtN-wMCGVxygXW3AlhVVej5CHmtmoIvHGuBfb9g1Cjn4eY19rqHeFLdE7iQrs_JvHzcYR9Isg0sXI4RlkK7J6g7MLJ17Zx_wE&t=62",
+      "name": "shared-run",
+      "svg": true,
+      "visible": [
+        ".run-tools .run-csv",
+        ".run-tools .run-share",
+        ".run-csv-size"
+      ],
+      "text": [
+        "Download CSV",
+        "Copy link to this moment",
+        "t+1.0 h · online · 2.0k IOPS"
+      ],
+      "play": {
+        "click": ".run-share",
+        "watch": ".run-tools",
+        "times": 1
+      }
+    }
+  ]
+}

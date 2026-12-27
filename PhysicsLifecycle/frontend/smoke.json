@@ -1,0 +1,217 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "root",
+      "svg": true,
+      "visible": [
+        ".an-region",
+        ".gauge svg",
+        ".timeline svg",
+        ".scenario-list button"
+      ],
+      "text": [
+        "Build-out",
+        "Instruments",
+        "Guided scenarios",
+        "sites up",
+        "Operate"
+      ],
+      "play": {
+        "click": ".gallery-card >> nth=1",
+        "watch": ".thermal-col .an-panel h2 >> nth=0",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=hundred-sites",
+      "name": "scenario-hundred-sites",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".an-region"
+      ],
+      "text": [
+        "Roll out 100 sites",
+        "Operate"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=heatwave",
+      "name": "scenario-heatwave",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".an-region"
+      ],
+      "text": [
+        "Heatwave",
+        "Operate"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=friday-patch",
+      "name": "scenario-friday-patch",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".an-region"
+      ],
+      "text": [
+        "The Friday-night patch",
+        "Operate"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=sealed-vs-serviceable",
+      "name": "scenario-sealed-vs-serviceable",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".an-region",
+        ".replace-panel",
+        ".ledger-bar[data-ledger-row='a'] .ledger-device",
+        ".ledger-bar[data-ledger-row='b'] .ledger-device",
+        ".ledger-caption",
+        ".crisis-strip .crisis-pin",
+        ".compare-panel"
+      ],
+      "text": [
+        "Sealed vs serviceable, 8 years",
+        "Design decisions",
+        "No replacement can repay its manufacture",
+        "useful years",
+        "kgCO2e/kWh",
+        "this build",
+        "Laptop · sealed",
+        "whole device"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=grid-matters",
+      "name": "scenario-grid-matters",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".an-region",
+        ".ledger-bar[data-ledger-row='a'] .ledger-device",
+        ".ledger-caption",
+        ".crisis-strip .crisis-pin"
+      ],
+      "text": [
+        "Grid matters",
+        "Design decisions",
+        "per useful-year",
+        "bar axis 0 to 1000 kgCO2e"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=battery-year",
+      "name": "scenario-battery-year",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".scenario-narration",
+        ".an-region",
+        ".ledger-bar[data-ledger-row='a'] .ledger-device",
+        ".ledger-caption",
+        ".crisis-strip .crisis-pin"
+      ],
+      "text": [
+        "The battery year",
+        "Design decisions",
+        "per useful-year",
+        "bar axis 0 to 1000 kgCO2e"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=keep-or-replace",
+      "name": "scenario-keep-or-replace",
+      "svg": true,
+      "visible": [
+        ".scenario-list button.active",
+        ".replace-panel",
+        ".replace-table tr.replace-best"
+      ],
+      "text": [
+        "Keep or replace",
+        "would have to use about 36% less",
+        "Replace every",
+        "lowest"
+      ],
+      "play": {
+        "click": "button:text-is('Pause')",
+        "watch": ".playback-row button.primary",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Spend the outage budget",
+        "The fleet you cannot redesign"
+      ]
+    },
+    {
+      "hash": "#lab=outage-budget",
+      "name": "lab-outage-budget",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {"hash": "#run=1.hZDBTgJBEET_pc5jshD1MFe9EaIBL8Z46J0pYMLszqanFySEfzeKYDx57Xrdr9JHhNKv0hr-COn7UfJsv4G_bxxaMaMeFhyyBEqbCW860iFspNZUFwyHkBkv48ghl8O8RMKjzSVsKxz4Yewj4wu74UKuklZ72vfUV4pW-FuHtaYID9lRZU04DEWtzkscs-hlcdASx2DwMGaG0l01Kt2yhC3tt4-yK8YFO8Yklkp_CWoyVvhJ0zjUQZQPMkhIdrgCY1uDppZan6nLZJzBT5uTQxz1-9Qj_GTaOHDH3ir82xESzo6fP9ycLQ5iX3DjsJM8Ev6uObl_6Ns_9PvpEw&t=38", "name": "shared-run", "svg": true, "visible": [".run-tools .run-csv", ".run-tools .run-share", ".run-csv-size"], "text": ["Download CSV", "Copy link to this moment", "day 38 · coverage 100%"], "play": {"click": ".run-share", "watch": ".run-tools", "times": 1}}
+  ]
+}

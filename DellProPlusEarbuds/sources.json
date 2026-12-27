@@ -1,0 +1,62 @@
+[
+ {
+  "url": "https://dl.dell.com/content/manual15092354-dell-pro-plus-earbuds-eb525-user-s-guide.pdf?language=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Product named Dell Pro Plus Earbuds EB525 in the guide",
+   "USB wireless audio receiver listed as a labelled part of the case",
+   "Opening the case lid pairs the earbuds with the receiver automatically; receiver LED turns blue when connected",
+   "Receiver is the recommended mode on a computer; the mute button does not sync with the system over Bluetooth",
+   "Bluetooth only for wireless communication",
+   "Range 30 m",
+   "Controls: single pinch answers, double pinch ends, 2 s pinch and hold cycles ANC on, off, transparency; double pinch on both is multi-device toggling",
+   "Bluetooth pairing by holding the case button for 3 s; factory reset clears the device list",
+   "Firmware by Dell Display and Peripheral Manager or Dell Audio",
+   "IP54 earbuds, case not water resistant; M ear tips fitted",
+   "Battery: up to 8 h playback, 5 h talk; 32 h and 15 h with the case; 5 minute charge gives 1 h",
+   "USB-C and wireless charging of the case; 11.6 mm speaker; 6 g per earbud, 50.4 g case"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://dl.dell.com/content/manual5560296-dell-audio-mobile-app-user-s-guide.pdf?language=en-us",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Dell Audio lists equaliser presets, sidetone, microphone noise cancellation and in-ear detection",
+   "Device updates in Dell Audio for the EB525"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/clientaudiovideo/apd/dell-pro-5-earbuds-eb525/n65pt/-",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Current product name Dell Pro 5 Earbuds - EB525; tech specs still say Pro Plus Earbuds - EB525",
+   "Pairs with up to 8 devices, 2 simultaneously; Maximum Number of Simultaneous Connections 2; Multipoint",
+   "Bluetooth 5.3",
+   "Dell Wireless Audio Receiver - HR024 in the package",
+   "World's first Microsoft Teams Open Office certified earbuds (footnote: internal analysis of publicly available data, July 2025); Zoom certified",
+   "Adaptive ANC and Enhanced transparency mode, switched by a pinch",
+   "AI-powered microphone that recognises the wearer's voice and filters background noise; voice processing unit; MEMS",
+   "IP54; four ear-tip sizes XS, S, M, L",
+   "Dell Display and Peripheral Manager: controls, equaliser presets, firmware; Dell Device Management Console for a fleet",
+   "Battery with ANC on: 8 h and 33 h with case playback; 5 h and 16.5 h with case talk"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

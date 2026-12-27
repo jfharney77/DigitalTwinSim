@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "DellPowerEdgeMX7000",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "m1000e-blades",
+      "illustrates": "the sled-sN regions (an earlier chassis generation standing in)",
+      "caption": "A Dell PowerEdge M1000e full of blade servers in 2008: the chassis generation the MX7000 replaced, not the MX7000 itself. The idea carried over: servers slide into numbered slots of a shared chassis and can be pulled out and replaced.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Dell_M1000e_Blade_Servers.jpg",
+        "commons_title": "File:Dell M1000e Blade Servers.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Dell_M1000e_Blade_Servers.jpg",
+        "original_author_source": "https://www.flickr.com/photos/chrisdag/3105140796/",
+        "width": 1494,
+        "height": 1635,
+        "bytes": 1051675,
+        "mime": "image/jpeg",
+        "sha1": "3f0caf6cc3e63351add22ba1a65cb15003bd56f7",
+        "sha256": "4647ee97f4fdd7f5de0fe0b86071896943d9491f4af5cdddc45b63ebd17c3ede"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 2.0",
+        "code": "cc-by-2.0",
+        "url": "https://creativecommons.org/licenses/by/2.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Dell_M1000e_Blade_Servers.jpg"
+      },
+      "author": "ChrisDag",
+      "credit": "ChrisDag · CC BY 2.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/m1000e-blades-640.webp",
+          "url": "/photos/m1000e-blades-640.webp",
+          "width": 640,
+          "height": 700,
+          "bytes": 87410,
+          "sha256": "cc391150665757aeea4c6b8d0ae290cb925a89668c7b0f648962972d54b4c3ac"
+        },
+        {
+          "path": "frontend/public/photos/m1000e-blades-1494.webp",
+          "url": "/photos/m1000e-blades-1494.webp",
+          "width": 1494,
+          "height": 1635,
+          "bytes": 241584,
+          "sha256": "3b2216fba796f0ef55a66fc052e5b38acd99b4079ebe7a5c8029702de3029dc7"
+        }
+      ]
+    }
+  ]
+}

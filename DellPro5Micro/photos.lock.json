@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "DellPro5Micro",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "optiplex-3060-micro",
+      "illustrates": "the litre-sized chassis and what is inside it: soc, sodimm-a, sodimm-b, m2-a, cooling, usb-ports",
+      "caption": "A Dell OptiPlex 3060 Micro, an earlier generation of Dell's one-litre desktop, not the Pro 5 Micro this twin models. There is no power supply in a case this size; it sits outside, as a brick.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Dell_OptiPlex_3060_Micro_(1).jpg",
+        "commons_title": "File:Dell OptiPlex 3060 Micro (1).jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Dell_OptiPlex_3060_Micro_%281%29.jpg",
+        "original_author_source": "Own work",
+        "width": 2309,
+        "height": 1343,
+        "bytes": 340103,
+        "mime": "image/jpeg",
+        "sha1": "754376060f607e28277dc5155db939776bab2c73",
+        "sha256": "d3eb312513efccf0fd5864d0647472aa31b75f42b9f85163964ccaa883d535a8"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Dell_OptiPlex_3060_Micro_(1).jpg"
+      },
+      "author": "Cjp24",
+      "credit": "Cjp24 · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/optiplex-3060-micro-640.webp",
+          "url": "/photos/optiplex-3060-micro-640.webp",
+          "width": 640,
+          "height": 372,
+          "bytes": 18774,
+          "sha256": "bcfaf3e5c611fe35106d745917ae57e42ae7567c104b5a35dcd7da0644776175"
+        },
+        {
+          "path": "frontend/public/photos/optiplex-3060-micro-1600.webp",
+          "url": "/photos/optiplex-3060-micro-1600.webp",
+          "width": 1600,
+          "height": 931,
+          "bytes": 107716,
+          "sha256": "2d3a6e771a6b0c931ece82cee4f0bf5c55d75ef13995a27df1b3e60b1fac45c1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "images": [],
+  "declined": [
+    {
+      "commons": "File:AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 11.png",
+      "reason": "Licence is acceptable (CC BY 3.0, a reviewed YouTube still from the Geekerwan channel) and Commons files it under 'NVIDIA Quantum-X800', but the frame shows an open switch on a stand whose sign is illegible, and neither the file description nor the frame says which switch it is. It may be a Spectrum-X800 Ethernet switch. A caption could not state the model truthfully, so it is not shipped.",
+      "checked": "2026-11-27"
+    }
+  ]
+}

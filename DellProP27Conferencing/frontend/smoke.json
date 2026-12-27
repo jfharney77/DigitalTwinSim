@@ -1,0 +1,146 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "call",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".tw-traceviz",
+        ".tw-lf-flow",
+        ".tw-ch-line",
+        ".tw-hero-counter"
+      ],
+      "text": [
+        "Telemetry",
+        "Monitor in standby, laptop not plugged in",
+        "devices split between computers",
+        "Where each device is"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=shutter",
+      "name": "phase-shutter",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Shutter closed: the camera stays, the image goes",
+        "shutter closed, no image",
+        "3 of 3"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=kvm",
+      "name": "phase-kvm",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Switch to the desktop: every device moves at once",
+        "0 of 3",
+        "23 W monitor"
+      ]
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Switch back: the devices return, the call has not taken them",
+        "3 back on the laptop, waiting to be reselected"
+      ]
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The call ends; the desk stays as it is",
+        "78.9 W of 205"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell Pro P 27 USB-C Hub Conferencing Monitor · P2726DEB",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Manual shutter",
+        "Source: Dell User's Guide, rev A00 (Polish translation), read 2026-12-05",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The call's devices follow the switch",
+        "A call room inside a monitor"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/call-follows-the-switch",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The call's devices follow the switch",
+        "Switch to the desktop: every device moves at once"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

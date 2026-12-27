@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "orin-nx-module",
+      "commons": "File:Nvidia Jetson Orin NX on a motherboard Computex 2025.jpg",
+      "illustrates": "the module regions (cpu, gpu, memory)",
+      "caption": "A Jetson Orin NX module in its edge socket on another maker's carrier board, at Computex 2025. It is the Orin Nano's sibling, not the Orin Nano itself: the same module format and the same Orin family of chips. Processor, graphics and memory are all on this one small board, which is why a power mode is a software setting."
+    }
+  ]
+}

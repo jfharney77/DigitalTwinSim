@@ -1,0 +1,170 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "power",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fit-table"
+      ],
+      "text": [
+        "Telemetry",
+        "Seated in the slot, no cable yet",
+        "Every sense code, the same card",
+        "The same total, shared two ways"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=sense",
+      "name": "phase-sense",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The sense pins are read \u2014 the limit exists before the load"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=7",
+      "name": "step-7",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Full power \u2014 575 W, and the connector is under its limit"
+      ]
+    },
+    {
+      "hash": "#scenario=half-seated-connector",
+      "name": "scenario-half-seated",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fit-table",
+        ".scenario-basis"
+      ],
+      "text": [
+        "Plug not fully seated",
+        "Seated in the slot, no cable yet",
+        "drawn above the sensed limit",
+        "Documented"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=half-seated-connector&phase=sense",
+      "name": "scenario-half-seated-sense",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".fit-table",
+        ".region-failed >> nth=0"
+      ],
+      "text": [
+        "The sense pins read open/open: the limit is 0 W",
+        "a card that ignored the pins"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA GeForce RTX 5090 \u00b7 graphics card",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Cable sense code",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "The sense pins set the limit",
+        "A graphics card, drawn by where its power comes in"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/sense-pins-set-the-limit",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "The sense pins are read \u2014 the limit exists before the load",
+        "The sense pins set the limit"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/one-plug-sixteen-pins",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    }
+  ]
+}

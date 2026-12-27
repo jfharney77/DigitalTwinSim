@@ -1,0 +1,42 @@
+{
+  "property": "score-every-tick",
+  "reason": "on the tick a restore completes, corruption_score is computed before recovery zeroes corrupted_tb (engine.py Detection before Recovery): the state at hour 9 reports score 100 with 0 TB corrupted",
+  "found": "2026-12-05",
+  "xfail": true,
+  "scenario": {
+    "config": {
+      "product": "powerprotect",
+      "estateTb": 1.0,
+      "changeGbDay": 10.0,
+      "backupEveryH": 1,
+      "retentionCopies": 1,
+      "dedupeRatio": 1.0,
+      "vault": false,
+      "vaultSyncEveryH": 6,
+      "restoreGbps": 1.0,
+      "detection": false,
+      "sensitivity": 1,
+      "response": "inhouse",
+      "noiseAlertsDay": 0,
+      "inhouseCapacityDay": 1,
+      "architecture": "perimeter",
+      "assets": 10,
+      "grantsPerUser": 1,
+      "microsegSegments": 1,
+      "reviewCadenceDays": 0
+    },
+    "durationH": 24,
+    "events": [
+      {
+        "atH": 2,
+        "action": "attempt-restore",
+        "value": null
+      },
+      {
+        "atH": 2,
+        "action": "incident",
+        "value": null
+      }
+    ]
+  }
+}

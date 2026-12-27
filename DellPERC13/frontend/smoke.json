@@ -1,0 +1,209 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "write",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".day-desc",
+        ".tw-traceviz",
+        ".tw-controls-bar",
+        ".tw-ledgerflow",
+        ".tw-hero-counter",
+        ".pack-gauge[data-armed='no']",
+        ".write-ledger"
+      ],
+      "text": [
+        "Telemetry",
+        "Power on — the energy pack is empty",
+        "Same power cut, three policies",
+        "Is the pack big enough?",
+        "arm 384 J",
+        "one save 307 J",
+        "lost 0"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=ack",
+      "name": "phase-ack",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Acknowledged from cache — the drives have seen none of it",
+        "acknowledged writes lost"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=2",
+      "name": "step-2-under-the-line",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pack-gauge[data-armed='no'][data-fill='0.4560'][data-arm='0.4800']",
+        ".write-ledger[data-lost='0']"
+      ],
+      "text": [
+        "365 J now",
+        "arm 384 J",
+        "one save 307 J",
+        "aged 560 J",
+        "illustrative"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "step-8-half-saved",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".save-stroke[data-save='0.500']",
+        ".pack-gauge-spent",
+        ".ledger-cache"
+      ],
+      "text": [
+        "646 J · 154 J spent",
+        "in cache 20,480",
+        "in flash 0",
+        "lost 0"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=9",
+      "name": "step-9",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".save-stroke[data-save='1.000']",
+        ".pack-gauge[data-armed='yes'] .pack-gauge-spent",
+        ".ledger-flash"
+      ],
+      "text": [
+        "The save completes — every acknowledged write is in flash",
+        "the energy pack alone",
+        "493 J · 307 J spent",
+        "in flash 20,480",
+        "in cache 0",
+        "lost 0"
+      ]
+    },
+    {
+      "hash": "#phase=dark",
+      "name": "phase-dark",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".save-stroke",
+        ".flash-keeps",
+        ".ledger-unacked"
+      ],
+      "text": [
+        "Dark for three days",
+        "keeps the image",
+        "never acknowledged 384",
+        "0 J now",
+        "lost 0"
+      ]
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "Dell PERC H975i Front · PERC 13",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Write cache policy",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Acknowledged means kept",
+        "Between the host and the drives"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/acknowledged-means-kept",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current",
+        ".write-ledger",
+        ".pack-gauge"
+      ],
+      "text": [
+        "Acknowledged means kept",
+        "The save completes — every acknowledged write is in flash"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/no-promise-without-the-energy",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    }
+  ]
+}

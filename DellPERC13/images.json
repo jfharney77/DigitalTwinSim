@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "perc-4e-dc-bbu",
+      "commons": "File:LSI Logic 01-01037-07-2166.jpg",
+      "illustrates": "the controller, its cache and its stored-energy pack: roc, cache, energy-pack",
+      "caption": "A Dell PERC 4e/DC from 2004, a distant ancestor of PERC 13 and not the card this twin models. The cache memory sits on the daughterboard across the top, with a battery backup unit to hold it through a power cut; current PERCs save the cache to flash on stored energy instead."
+    }
+  ]
+}

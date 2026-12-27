@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "directory": "NvidiaDLSS",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "rtx5090-palit-card",
+      "illustrates": "the tensor-cores and vram regions (the graphics card they are inside)",
+      "caption": "A GeForce RTX 5090 (a Palit GameRock card). DLSS is software; this is the kind of hardware it runs on. The tensor cores and the video memory this map draws are under the cooler.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png",
+        "commons_title": "File:Palit GeForce RTX 5090 Gamerock 20250530 HOF4166 RAW-Export.png",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png",
+        "original_author_source": "Own work",
+        "width": 7220,
+        "height": 4958,
+        "bytes": 30757849,
+        "mime": "image/png",
+        "sha1": "d2068137714b90d63f9a7f744607885290b01fa1",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png/1920px-Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "3e71c49dac0d8d63cbede247c2fb952caa663de7596956eac957db5efed27e2a"
+      },
+      "licence": {
+        "family": "cc-by",
+        "name": "CC BY 4.0",
+        "code": "cc-by-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0",
+        "share_alike": false,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Palit_GeForce_RTX_5090_Gamerock_20250530_HOF4166_RAW-Export.png"
+      },
+      "author": "PantheraLeo1359531",
+      "credit": "PantheraLeo1359531 · CC BY 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": null,
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/rtx5090-palit-card-640.webp",
+          "url": "/photos/rtx5090-palit-card-640.webp",
+          "width": 640,
+          "height": 439,
+          "bytes": 46532,
+          "sha256": "49f4fde2897ae15b68a47ad75cfd91e1b0829430cd253040b99ef028e6a9f84f"
+        },
+        {
+          "path": "frontend/public/photos/rtx5090-palit-card-1600.webp",
+          "url": "/photos/rtx5090-palit-card-1600.webp",
+          "width": 1600,
+          "height": 1098,
+          "bytes": 166402,
+          "sha256": "d25631f2c2b8be523234d6356dc62b03442ca974b52eb63fdc9d701418c758bc"
+        }
+      ]
+    }
+  ]
+}

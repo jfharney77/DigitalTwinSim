@@ -1,0 +1,282 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "poweron",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".legend, .tw-legend",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-charts"
+      ],
+      "text": [
+        "Telemetry",
+        "GPUs in NVLink domain",
+        "1 / 8",
+        "0 / 72",
+        "Rack integrated, facility connected"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=coolant",
+      "name": "poweron-phase-coolant",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".rack-rung-verified rect",
+        ".rack-seal-open .rack-seal-label",
+        ".rack-rungs-label"
+      ],
+      "text": [
+        "3 / 8",
+        "liquid before silicon",
+        "coolant loop priming",
+        "0 in the domain",
+        "14 trays not drawn"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=fused",
+      "name": "poweron-phase-fused",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".rack-seal-closed .rack-seal-label",
+        ".rack-pip-lit",
+        ".rack-stub"
+      ],
+      "text": [
+        "7 / 8",
+        "72 / 72",
+        "domain fused \u2014 72 GPUs, one domain"
+      ]
+    },
+    {
+      "hash": "#step=7",
+      "name": "poweron-step-last",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "8 / 8",
+        "accepting jobs",
+        "72 / 72"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=coolant-fault",
+      "name": "scenario-coolant-fault",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".scenario-select",
+        ".scenario-summary a"
+      ],
+      "text": [
+        "1 / 15",
+        "coolant branches verified",
+        "0 / 18",
+        "Modelled on"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#scenario=coolant-fault&phase=flowfault",
+      "name": "scenario-coolant-fault-flowfault",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".region-failed",
+        ".stat-fault",
+        ".legend-failed",
+        ".rack-rung-faulted rect",
+        ".rack-rung-verified rect"
+      ],
+      "text": [
+        "4 / 15",
+        "17 / 18",
+        "branch failed verification",
+        "Tray branch fails verification"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#scenario=coolant-fault&phase=leak",
+      "name": "scenario-coolant-fault-leak",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".region-failed",
+        ".rack-rung-faulted rect",
+        ".rack-pip-lit",
+        ".rack-seal-open .rack-seal-label"
+      ],
+      "text": [
+        "13 / 15",
+        "68 / 72",
+        "0 / 72",
+        "leak under load",
+        "0 in the domain"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".an-panel .stat",
+        ".an-sources a"
+      ],
+      "text": [
+        "Overview",
+        "Specs",
+        "Sources",
+        "PowerEdge XE9712 \u00b7 GB200 NVL72 rack"
+      ]
+    },
+    {
+      "hash": "#anatomy/cdu",
+      "name": "anatomy-cdu",
+      "svg": true,
+      "visible": [
+        ".an-kind"
+      ],
+      "text": [
+        "CDU (liquid cooling)",
+        "liquid cooling"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "svg": true,
+      "visible": [
+        ".cat-section .cat-card",
+        ".cat-index button"
+      ],
+      "text": [
+        "Categories",
+        "Rack platform",
+        "NVLink scale-up fabric"
+      ],
+      "play": {
+        "click": ".cat-index button >> nth=2",
+        "watch": ".cat-map .mini",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr",
+        ".uc-tabs button"
+      ],
+      "text": [
+        "Build sheet",
+        "What you get",
+        "Foundation-model training"
+      ],
+      "play": {
+        "click": ".uc-tabs button:not(.active) >> nth=0",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases/sovereign",
+      "name": "usecases-sovereign",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr"
+      ],
+      "text": [
+        "Sovereign AI factory",
+        "Build sheet"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      },
+      "text": [
+        "The rack is the computer",
+        "Seventy-two GPUs, one domain"
+      ]
+    },
+    {
+      "hash": "#tour/atomic-fuse",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current",
+        ".rack-seal-closed .rack-seal-label"
+      ],
+      "text": [
+        "One NVLink domain \u2014 every one of 72 GPUs reaches every other",
+        "the fuse is atomic"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/gb200-tray",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,475 @@
+{
+ "about": "One fixture list for the static file-naming contract (docs/STATIC_HOSTING.md). Three implementations must give these names: staticApi.ts (safe, queryName, bodyKey), scripts/build_static.py (safe, query_name) and twinkit/static_dispatch.py (canonical, body_key). Read by test/staticnaming.test.ts, test/dom/staticApi.test.ts and test/test_static_naming.py. 'divergent' lists inputs where the implementations disagree today; each side's tests expect the disagreement, so fixing one moves the case up into the agreed lists.",
+ "safe": [
+  {
+   "value": "gpu-fault",
+   "name": "gpu-fault"
+  },
+  {
+   "value": "A.b_c-9",
+   "name": "A.b_c-9"
+  },
+  {
+   "value": "two words",
+   "name": "two_words"
+  },
+  {
+   "value": "a/b",
+   "name": "a_b"
+  },
+  {
+   "value": "a&b=c",
+   "name": "a_b_c"
+  },
+  {
+   "value": "é",
+   "name": "_"
+  },
+  {
+   "value": "日本",
+   "name": "__"
+  },
+  {
+   "value": "",
+   "name": ""
+  },
+  {
+   "value": "..",
+   "name": ".."
+  },
+  {
+   "value": "a\tb",
+   "name": "a_b"
+  },
+  {
+   "value": "x__y",
+   "name": "x__y"
+  },
+  {
+   "value": "50%",
+   "name": "50_"
+  },
+  {
+   "value": "-",
+   "name": "-"
+  },
+  {
+   "value": "warm water 30C",
+   "name": "warm_water_30C"
+  },
+  {
+   "value": "../etc",
+   "name": ".._etc"
+  },
+  {
+   "value": "UPPER.lower",
+   "name": "UPPER.lower"
+  },
+  {
+   "value": "a\\b",
+   "name": "a_b"
+  },
+  {
+   "value": "1,000",
+   "name": "1_000"
+  }
+ ],
+ "queryName": [
+  {
+   "query": {},
+   "name": "_"
+  },
+  {
+   "query": {
+    "level": "3"
+   },
+   "name": "level-3"
+  },
+  {
+   "query": {
+    "scenario": "psu-fault",
+    "level": "1"
+   },
+   "name": "level-1__scenario-psu-fault"
+  },
+  {
+   "query": {
+    "b": "2",
+    "a": "1",
+    "B": "3"
+   },
+   "name": "B-3__a-1__b-2"
+  },
+  {
+   "query": {
+    "product": "pro max"
+   },
+   "name": "product-pro_max"
+  },
+  {
+   "query": {
+    "k": ""
+   },
+   "name": "k-"
+  },
+  {
+   "query": {
+    "a b": "c/d"
+   },
+   "name": "a_b-c_d"
+  },
+  {
+   "query": {
+    "level": "3",
+    "Level": "4"
+   },
+   "name": "Level-4__level-3"
+  },
+  {
+   "query": {
+    "a-b": "c",
+    "a": "b-c"
+   },
+   "name": "a-b-c__a-b-c"
+  },
+  {
+   "query": {
+    "é": "x",
+    "z": "y"
+   },
+   "name": "z-y___-x"
+  },
+  {
+   "query": {
+    "10": "a",
+    "9": "b"
+   },
+   "name": "10-a__9-b"
+  },
+  {
+   "query": {
+    "level": "5",
+    "scenario": "gpu-fault",
+    "product": "alienware"
+   },
+   "name": "level-5__product-alienware__scenario-gpu-fault"
+  },
+  {
+   "query": {
+    "scenario": "a.b_c"
+   },
+   "name": "scenario-a.b_c"
+  },
+  {
+   "query": {
+    "level": "3",
+    "scenario": "x y",
+    "zone": "é"
+   },
+   "name": "level-3__scenario-x_y__zone-_"
+  }
+ ],
+ "bodyKey": [
+  {
+   "body": {},
+   "canonical": "{}",
+   "key": "5465b825"
+  },
+  {
+   "body": [],
+   "canonical": "[]",
+   "key": "741638a5"
+  },
+  {
+   "body": null,
+   "canonical": "null",
+   "key": "77074ba4"
+  },
+  {
+   "body": {
+    "loadPct": 21
+   },
+   "canonical": "{\"loadPct\":21}",
+   "key": "a8a9b2c1"
+  },
+  {
+   "body": {
+    "b": 2.0,
+    "a": [
+     1.5
+    ]
+   },
+   "canonical": "{\"a\":[1.5],\"b\":2}",
+   "key": "462f0936"
+  },
+  {
+   "body": {
+    "config": {
+     "x": 1.0,
+     "y": 0.25,
+     "s": "é—"
+    },
+    "events": [
+     {
+      "t": 60,
+      "k": true,
+      "n": null
+     }
+    ]
+   },
+   "canonical": "{\"config\":{\"s\":\"é—\",\"x\":1,\"y\":0.25},\"events\":[{\"k\":true,\"n\":null,\"t\":60}]}",
+   "key": "c70ea4ab"
+  },
+  {
+   "body": {
+    "z": {
+     "b": 1,
+     "a": 2
+    },
+    "a": [
+     {
+      "d": 1,
+      "c": 2
+     }
+    ]
+   },
+   "canonical": "{\"a\":[{\"c\":2,\"d\":1}],\"z\":{\"a\":2,\"b\":1}}",
+   "key": "23e8a41e"
+  },
+  {
+   "body": {
+    "s": "line\nbreak \"q\" \\ /"
+   },
+   "canonical": "{\"s\":\"line\\nbreak \\\"q\\\" \\\\ /\"}",
+   "key": "8a105e7d"
+  },
+  {
+   "body": {
+    "s": "😀"
+   },
+   "canonical": "{\"s\":\"😀\"}",
+   "key": "eb56f505"
+  },
+  {
+   "body": {
+    "n": -0.5,
+    "m": 0,
+    "big": 123456789012
+   },
+   "canonical": "{\"big\":123456789012,\"m\":0,\"n\":-0.5}",
+   "key": "e2a07354"
+  },
+  {
+   "body": {
+    "f": 1e+21
+   },
+   "canonical": "{\"f\":1e+21}",
+   "key": "14d75f4f"
+  },
+  {
+   "body": {
+    "f": 0.1
+   },
+   "canonical": "{\"f\":0.1}",
+   "key": "7f0a6736"
+  },
+  {
+   "body": {
+    "f": 123456.789
+   },
+   "canonical": "{\"f\":123456.789}",
+   "key": "60f66d6c"
+  },
+  {
+   "body": {
+    "f": -0.0
+   },
+   "canonical": "{\"f\":0}",
+   "key": "e41af30d"
+  },
+  {
+   "body": {
+    "s": " \u0001"
+   },
+   "canonical": "{\"s\":\" \\u0001\"}",
+   "key": "0134d435"
+  },
+  {
+   "body": {
+    "t": [
+     1,
+     [
+      2,
+      [
+       3.0
+      ]
+     ]
+    ]
+   },
+   "canonical": "{\"t\":[1,[2,[3]]]}",
+   "key": "77714be5"
+  },
+  {
+   "body": {
+    "f": 5e-324
+   },
+   "canonical": "{\"f\":5e-324}",
+   "key": "bc42e909"
+  },
+  {
+   "body": {
+    "f": 1.7976931348623157e+308
+   },
+   "canonical": "{\"f\":1.7976931348623157e+308}",
+   "key": "6719c378"
+  },
+  {
+   "body": {
+    "f": 0.0001
+   },
+   "canonical": "{\"f\":0.0001}",
+   "key": "bceaaf3e"
+  },
+  {
+   "body": {
+    "f": 999999999999999.0
+   },
+   "canonical": "{\"f\":999999999999999}",
+   "key": "7fbbf4a2"
+  },
+  {
+   "body": {
+    "B": 1,
+    "a": 2,
+    "A": 3,
+    "b": 4
+   },
+   "canonical": "{\"A\":3,\"B\":1,\"a\":2,\"b\":4}",
+   "key": "55da50b5"
+  },
+  {
+   "body": {
+    "ambientC": 35.0,
+    "loadPct": 80,
+    "fans": [
+     100.0,
+     100.0,
+     0.0
+    ],
+    "name": "hot aisle",
+    "liquid": false
+   },
+   "canonical": "{\"ambientC\":35,\"fans\":[100,100,0],\"liquid\":false,\"loadPct\":80,\"name\":\"hot aisle\"}",
+   "key": "54b99162"
+  }
+ ],
+ "divergent": {
+  "safe": [
+   {
+    "value": "😀",
+    "python": "_",
+    "browser": "__",
+    "why": "A character outside the Basic Multilingual Plane is two UTF-16 code units, so the browser's regex (no u flag) writes two underscores where Python's re.sub writes one."
+   }
+  ],
+  "queryName": [
+   {
+    "query": {
+     "😀": "1",
+     "Ａ": "2"
+    },
+    "python": "_-2___-1",
+    "browser": "__-1___-2",
+    "why": "Keys are sorted by UTF-16 code unit in the browser and by code point in Python, and the astral key is two underscores in one and one in the other."
+   }
+  ],
+  "bodyKey": [
+   {
+    "body": {
+     "f": 1e-07
+    },
+    "python": {
+     "canonical": "{\"f\":1e-07}",
+     "key": "78c20b01"
+    },
+    "browser": {
+     "canonical": "{\"f\":1e-7}",
+     "key": "57f34977"
+    },
+    "why": "Python writes 1e-07, JSON.stringify writes 1e-7."
+   },
+   {
+    "body": {
+     "f": 2.5e-05
+    },
+    "python": {
+     "canonical": "{\"f\":2.5e-05}",
+     "key": "e84dcbe3"
+    },
+    "browser": {
+     "canonical": "{\"f\":0.000025}",
+     "key": "de95c818"
+    },
+    "why": "Python switches to exponent form below 1e-4 (2.5e-05); JavaScript keeps decimals down to 1e-6 (0.000025)."
+   },
+   {
+    "body": {
+     "f": 1000000000000000.0
+    },
+    "python": {
+     "canonical": "{\"f\":1000000000000000.0}",
+     "key": "82046274"
+    },
+    "browser": {
+     "canonical": "{\"f\":1000000000000000}",
+     "key": "c5e8856e"
+    },
+    "why": "canonical() only folds integral floats below 1e15, so Python writes 1000000000000000.0 and the browser 1000000000000000."
+   },
+   {
+    "body": {
+     "f": 1e+16
+    },
+    "python": {
+     "canonical": "{\"f\":1e+16}",
+     "key": "d1e59cbd"
+    },
+    "browser": {
+     "canonical": "{\"f\":10000000000000000}",
+     "key": "9ca08b98"
+    },
+    "why": "Python writes 1e+16; JavaScript writes integers out in full up to 1e21."
+   },
+   {
+    "body": {
+     "10": 1,
+     "9": 2
+    },
+    "python": {
+     "canonical": "{\"10\":1,\"9\":2}",
+     "key": "138c526c"
+    },
+    "browser": {
+     "canonical": "{\"9\":2,\"10\":1}",
+     "key": "6c2e4812"
+    },
+    "why": "A JavaScript object lists integer-like keys first in numeric order whatever order they were inserted in, so canonical() in staticApi.ts cannot key-sort them; Python sorts them as strings."
+   },
+   {
+    "body": {
+     "😀": 1,
+     "Ａ": 2
+    },
+    "python": {
+     "canonical": "{\"Ａ\":2,\"😀\":1}",
+     "key": "1a3fc2f6"
+    },
+    "browser": {
+     "canonical": "{\"😀\":1,\"Ａ\":2}",
+     "key": "874988f0"
+    },
+    "why": "Keys are sorted by UTF-16 code unit in the browser and by code point in Python."
+   }
+  ]
+ }
+}

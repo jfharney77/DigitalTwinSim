@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" role="img" aria-label="Schematic: one processor socket with sixteen memory channels, beside a two-socket layout with a link between the sockets">
+  <rect width="400" height="200" fill="#0d1420"/>
+  <g font-family="monospace" font-size="9" fill="#8fa3bd">
+    <text x="100" y="18" text-anchor="middle">one socket</text>
+    <text x="300" y="18" text-anchor="middle">two sockets (for comparison)</text>
+  </g>
+  <g stroke="#4a4066" fill="#241f33">
+    <rect x="30" y="30" width="140" height="22" rx="3"/>
+    <rect x="30" y="148" width="140" height="22" rx="3"/>
+    <rect x="215" y="30" width="75" height="22" rx="3"/>
+    <rect x="215" y="148" width="75" height="22" rx="3"/>
+    <rect x="310" y="30" width="75" height="22" rx="3"/>
+    <rect x="310" y="148" width="75" height="22" rx="3"/>
+  </g>
+  <g stroke="#6b4a2b" fill="#2b1f14">
+    <rect x="60" y="70" width="80" height="60" rx="4"/>
+    <rect x="225" y="75" width="55" height="50" rx="4"/>
+    <rect x="320" y="75" width="55" height="50" rx="4"/>
+  </g>
+  <g stroke="#8a7ab5" stroke-width="1.2">
+    <line x1="100" y1="52" x2="100" y2="70"/><line x1="100" y1="130" x2="100" y2="148"/>
+    <line x1="252" y1="52" x2="252" y2="75"/><line x1="252" y1="125" x2="252" y2="148"/>
+    <line x1="347" y1="52" x2="347" y2="75"/><line x1="347" y1="125" x2="347" y2="148"/>
+  </g>
+  <line x1="280" y1="100" x2="320" y2="100" stroke="#d6c860" stroke-width="2" stroke-dasharray="4 3"/>
+  <g font-family="monospace" font-size="8" fill="#e0a868" text-anchor="middle">
+    <text x="100" y="103">CPU</text><text x="252" y="103">CPU 1</text><text x="347" y="103">CPU 2</text>
+  </g>
+  <g font-family="monospace" font-size="8" fill="#8a7ab5" text-anchor="middle">
+    <text x="100" y="44">8 channels</text><text x="100" y="162">8 channels</text>
+  </g>
+  <text x="300" y="92" font-family="monospace" font-size="7" fill="#d6c860" text-anchor="middle">link</text>
+  <text x="200" y="192" font-family="monospace" font-size="7" fill="#5a6b82" text-anchor="middle">Schematic by this project. Not a Dell product image. Not to scale.</text>
+</svg>

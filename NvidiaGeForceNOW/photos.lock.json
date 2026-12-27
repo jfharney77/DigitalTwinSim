@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "directory": "NvidiaGeForceNOW",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "shield-tv-2017",
+      "illustrates": "the app and controls regions (a client device and its input)",
+      "caption": "An NVIDIA SHIELD TV (2017) and its remote: one of the devices the GeForce NOW app runs on. A box this size decodes video and sends input; the graphics card is in a data centre.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:NVIDIA_SHIELD_TV_2017_with_controller.jpg",
+        "commons_title": "File:NVIDIA SHIELD TV 2017 with controller.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/1/11/NVIDIA_SHIELD_TV_2017_with_controller.jpg",
+        "original_author_source": "Own work",
+        "width": 4032,
+        "height": 3024,
+        "bytes": 3067123,
+        "mime": "image/jpeg",
+        "sha1": "b3427ba62ae1c318fbf47a150c6b722fa046cdb3",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/NVIDIA_SHIELD_TV_2017_with_controller.jpg/1920px-NVIDIA_SHIELD_TV_2017_with_controller.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "4fdf1b297c0984d7acde71bb30cae7b32cbe46bcbf03a5ca210a9c708fb28f4a"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:NVIDIA_SHIELD_TV_2017_with_controller.jpg"
+      },
+      "author": "Premeditated",
+      "credit": "Premeditated · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/shield-tv-2017-640.webp",
+          "url": "/photos/shield-tv-2017-640.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 80110,
+          "sha256": "c598013efb0ad496ee6a70d2ff0e035027e7a383cd500c72d0a52bafdf45d3fa"
+        },
+        {
+          "path": "frontend/public/photos/shield-tv-2017-1600.webp",
+          "url": "/photos/shield-tv-2017-1600.webp",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 496058,
+          "sha256": "8f9fd938256c33742aaab57748406af87f8e5028aa5b9f7df5dbcacf597933f9"
+        }
+      ]
+    }
+  ]
+}

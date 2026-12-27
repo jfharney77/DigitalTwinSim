@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "directory": "DellPowerScale",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "powerscale-f600-nodes",
+      "illustrates": "node-1..node-6 and their media-N drive regions",
+      "caption": "Three Dell PowerScale F600 all-flash nodes racked as one cluster. Each 1U node holds its own NVMe drives behind the bezel; the twin draws six such nodes.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:Dell_PowerScale_F600_nodes_in_storage_cluster.jpg",
+        "commons_title": "File:Dell PowerScale F600 nodes in storage cluster.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Dell_PowerScale_F600_nodes_in_storage_cluster.jpg",
+        "original_author_source": "Own work",
+        "width": 4624,
+        "height": 2604,
+        "bytes": 3182502,
+        "mime": "image/jpeg",
+        "sha1": "7cd91982a71a98dd959ad0e4691f4a27a9ae7b98",
+        "sha256": "7325de5a1578ef621328fc0d6a89b9ae594de1153624d2de0867ae3ffab0f9a3"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:Dell_PowerScale_F600_nodes_in_storage_cluster.jpg"
+      },
+      "author": "Btrs",
+      "credit": "Btrs · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-27",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "frontend/public/photos/powerscale-f600-nodes-640.webp",
+          "url": "/photos/powerscale-f600-nodes-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 52616,
+          "sha256": "e5c6957edb6ac253b7d483762ca1a98fcb53c49ba565668b24ae89171665591f"
+        },
+        {
+          "path": "frontend/public/photos/powerscale-f600-nodes-1600.webp",
+          "url": "/photos/powerscale-f600-nodes-1600.webp",
+          "width": 1600,
+          "height": 901,
+          "bytes": 181026,
+          "sha256": "6343171e72dd273ebbf3c17e4dafb2d8c1af7d4a464946ad1959adbce07a6347"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "pool",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".legend, .tw-legend",
+        ".tw-traceviz .tw-tl",
+        ".tw-traceviz .tw-charts"
+      ],
+      "text": [
+        "There is no controller",
+        "Telemetry",
+        "Servers racked, drives unpooled",
+        "1 / 9"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=rebuild",
+      "name": "pool-phase-rebuild",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "7 / 9",
+        "Every surviving node rebuilds a sliver",
+        "every survivor"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=6",
+      "name": "pool-protection-compare",
+      "svg": true,
+      "visible": [
+        ".pf-panel[data-nodes='11']",
+        ".pf-table tr[data-scheme='ec82']"
+      ],
+      "text": [
+        "The same failure under PowerFlex 5.0's erasure coding",
+        "2.7 h (160 min), 240 TB read",
+        "2 more node failures",
+        "20 min, 30 TB read"
+      ],
+      "play": {
+        "click": "button:text-is('6 nodes')",
+        "watch": ".pf-lead",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=8",
+      "name": "pool-step-last",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".flow-legend"
+      ],
+      "text": [
+        "9 / 9",
+        "one fewer server",
+        "Client I/O to the five nodes that stay up"
+      ],
+      "play": {
+        "click": "button:text-is('Reset')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "visible": [
+        ".an-panel .stat",
+        ".an-sources a"
+      ],
+      "text": [
+        "Overview",
+        "Specs",
+        "Sources",
+        "software-defined block storage pool"
+      ]
+    },
+    {
+      "hash": "#anatomy/mdm",
+      "name": "anatomy-mdm",
+      "svg": true,
+      "visible": [
+        ".an-kind"
+      ],
+      "text": [
+        "Metadata manager"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "svg": true,
+      "visible": [
+        ".cat-section .cat-card",
+        ".cat-index button"
+      ],
+      "text": [
+        "Categories",
+        "Storage nodes",
+        "Data protection"
+      ],
+      "play": {
+        "click": ".cat-index button >> nth=2",
+        "watch": ".cat-map .mini",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr",
+        ".uc-tabs button"
+      ],
+      "text": [
+        "What you get",
+        "Consolidating a database estate that cannot pause"
+      ],
+      "play": {
+        "click": ".uc-tabs button:not(.active) >> nth=0",
+        "watch": ".an-hero h2",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#usecases/refresh-without-migration",
+      "name": "usecases-refresh",
+      "svg": true,
+      "visible": [
+        ".uc-build table tbody tr"
+      ],
+      "text": [
+        "Replacing every server in the pool without a migration project"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Six ordinary servers",
+        "The row where the controller isn't"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/no-controller",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Nodes join \u2014 a metadata manager is elected",
+        "Manager, not controller"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

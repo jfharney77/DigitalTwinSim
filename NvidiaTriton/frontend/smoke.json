@@ -1,0 +1,281 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "batch",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "Server up, no requests yet"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=stream",
+      "name": "phase-stream",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Three requests inside one delay window leave as one batch"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=2",
+      "name": "step-2",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "A lone request is held for companions that never come"
+      ]
+    },
+    {
+      "hash": "#step=12",
+      "name": "step-12",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Ledgers closed: 68 in, 68 answered, 0 dropped, 0 held past the delay"
+      ]
+    },
+    {
+      "hash": "#scenario=queue-overflows",
+      "name": "scenario-queue-overflows",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "The queue overflows",
+        "Loaded with a queue limit of 16; nothing sent yet",
+        "What still holds"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=queue-overflows&phase=overflow",
+      "name": "scenario-queue-overflows-first-rejection",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "The queue is full: the first request is rejected",
+        "rejected (queue full)",
+        "expected 0"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA Dynamo-Triton \u00b7 dynamic batching path",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "The queue delay",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "Requests wait a little so they can ride together",
+        "One model, set up two ways"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/waits-to-ride-together",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Three requests inside one delay window leave as one batch",
+        "They wait a little, and ride together"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/waits-to-ride-together",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#compare",
+      "name": "compare",
+      "svg": true,
+      "visible": [
+        ".compare-pane svg >> visible=true"
+      ],
+      "text": [
+        "Both maps show the same step"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".compare-step >> visible=true",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Keep pace with the stream",
+        "Spare the lone request",
+        "Shed the least"
+      ]
+    },
+    {
+      "hash": "#lab=keep-pace-with-the-stream",
+      "name": "lab-keep-pace-with-the-stream",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".lab-controls input"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "Ledgers closed"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#frontier",
+      "name": "frontier",
+      "svg": true,
+      "visible": [
+        ".frontier-chart svg",
+        ".frontier-pick",
+        ".frontier-table",
+        ".frontier-target"
+      ],
+      "text": [
+        "What the delay buys",
+        "Recommended delay: 4,000 \u00b5s",
+        "GPU time per request (\u00b5s)",
+        "Every figure on this page is illustrative",
+        "What this does not capture"
+      ],
+      "play": {
+        "click": "button:text-is('Bursts of 16')",
+        "watch": ".frontier-pick",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#generate",
+      "name": "generate",
+      "svg": true,
+      "visible": [
+        ".slot-strip[data-strategy='V1']",
+        ".generate-table",
+        ".generate-kv"
+      ],
+      "text": [
+        "For a model that writes, the batch should not wait for its longest reply",
+        "2,893 empty slot-steps",
+        "guaranteed_no_evict",
+        "max_utilization",
+        "prefill is not modelled"
+      ],
+      "play": {
+        "click": "button:text-is('inflight_fused_batching')",
+        "watch": ".generate-strip-note",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/writes-without-waiting",
+      "name": "tour-generate",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "For a model that writes, the batch should not wait for its longest reply"
+      ]
+    }
+  ]
+}

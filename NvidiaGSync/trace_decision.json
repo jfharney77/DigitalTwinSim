@@ -1,0 +1,31 @@
+{
+  "twin": "NvidiaGSync",
+  "spec": "DCI-020",
+  "verdict": "relabel",
+  "reason": "A 48 Hz variable-refresh minimum is real on shipped monitors, but not on the ones the twin draws. NVIDIA's own monitor list gives 48 Hz as the minimum for 1,053 of its 1,258 G-SYNC Compatible monitors (20 of them 48 to 360 Hz) and lists the four 360 Hz G-SYNC Pulsar monitors at 1 to 360 Hz (a fifth Pulsar model, the 5K AOC AGP327KG, is listed only as 144Hz). The trace keeps its numbers and is named on screen as the twin's own panel: Pulsar's 360 Hz ceiling and strobing with the common G-SYNC Compatible 48 Hz minimum, a pairing no shipped monitor has.",
+  "source": {
+    "title": "NVIDIA, G-SYNC monitor list (variable refresh range per model), data file g-sync-monitors-specs-18112026.json",
+    "url": "https://www.nvidia.com/en-us/geforce/products/g-sync-monitors/specs/",
+    "dataUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/geforce/geforce-gsync-product-page/g-sync-monitors-specs-18112026.json",
+    "howRead": "The page was downloaded with curl; it loads its table from the JSON data file named in its source, which was downloaded and counted with a local script (1,381 rows).",
+    "dateRead": "2026-12-05"
+  },
+  "decided": "2026-12-05",
+  "decidedBy": "DCI-020 suggested verdict, carried out by agent settle; awaiting the owner's confirmation",
+  "headline": [
+    {"what": "variable refresh minimum of the twin's panel", "where": "GET /api/frames -> minRefreshHz", "value": 48, "unit": "Hz"},
+    {"what": "variable refresh maximum of the twin's panel", "where": "GET /api/frames -> maxRefreshHz", "value": 360, "unit": "Hz"},
+    {"what": "repeat scans in the below-range step", "where": "GET /api/frames -> trace[phase=low].repeatedScans", "value": 13, "unit": "scans"},
+    {"what": "torn frames inside the range, variable refresh, last step", "where": "GET /api/frames -> trace[-1].tornFrames", "value": 0, "unit": "frames"}
+  ],
+  "was": [
+    {"what": "variable refresh minimum of the twin's panel", "value": 48, "unit": "Hz"}
+  ],
+  "traceNumbersSha256": "424e5102f1305c0be41b7b1c0ea49a45f12dfaceb0e7384e98ee2d56b8542b39",
+  "caveat": {
+    "mustMention": ["48", "G-SYNC Compatible", "1 to 360 Hz"],
+    "where": ["GET /api/frames -> intro (the hero text above the map)", "GET /api/frames -> trace[0].description", "GET /api/tour -> steps[0].script", "GET /api/frames -> viz.heroCounters[*].meaning (48 to 360 Hz, illustrative)", "GET /api/labs -> each goal statement (48)"]
+  },
+  "signatureClaimHolds": true,
+  "note": "No trace number moved. Only prose changed, so the happy-path prose digests in tests/test_scenarios.py were re-pinned; the numbers-only digest above was taken before the edit and is asserted in tests/test_trace_decision.py. The signature step display-waits-for-the-gpu is about frames inside the range and is unaffected. Listed range is what a monitor accepts from the driver; the list does not say how a monitor handles frames below it."
+}

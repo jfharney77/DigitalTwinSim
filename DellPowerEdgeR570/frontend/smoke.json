@@ -1,0 +1,155 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "pack",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".pack-desc",
+        ".pack-inputs",
+        ".pack-compare",
+        ".tw-traceviz",
+        ".tw-ledgerflow",
+        ".tw-hero-counter",
+        ".tw-controls-bar"
+      ],
+      "text": [
+        "Telemetry",
+        "Inputs",
+        "The fleet, and no servers yet",
+        "The same fleet on each processor"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#step=5",
+      "name": "memory-opens-server-2",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".rack-view"
+      ],
+      "text": [
+        "db-05 opens server 2: memory ran out first"
+      ]
+    },
+    {
+      "hash": "#scenario=memory-heavy--p-core-86--single-800&phase=packed",
+      "name": "p-core-binds-on-cores",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".rack-view",
+        ".pack-compare-shown"
+      ],
+      "text": [
+        "Packed: 3 servers"
+      ]
+    },
+    {
+      "hash": "#phase=outcome",
+      "name": "single-supply-dark",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Every server is dark"
+      ]
+    },
+    {
+      "hash": "#scenario=memory-heavy--e-core-144--redundant-800&phase=outcome",
+      "name": "redundant-stays-up",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "Every server is still running, on one supply"
+      ]
+    },
+    {
+      "hash": "#scenario=inference--p-core-86--redundant-1500&phase=packed",
+      "name": "inference-accelerators",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".rack-view"
+      ],
+      "text": [
+        "Packed: 2 servers"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "PowerEdge R570 · 2U server with one Xeon 6 socket",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "Processor",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "A 2U server with one processor"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/memory-runs-out-first",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Memory runs out first",
+        "db-05 opens server 2: memory ran out first"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    }
+  ]
+}

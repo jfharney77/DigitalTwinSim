@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "directory": "CustomerSetup/Isambard-3",
+  "generated_by": "scripts/fetch_images.py",
+  "images": [
+    {
+      "id": "national-composites-centre-2017",
+      "illustrates": "photo strip on setup.html: the site that hosts Isambard 3",
+      "caption": "The National Composites Centre on the Bristol and Bath Science Park, in April 2017. Isambard 3's modular data centre was put on this site years later and is not in the picture.",
+      "source": {
+        "kind": "commons",
+        "page": "https://commons.wikimedia.org/wiki/File:National_Composites_Centre,_from_north-east.jpg",
+        "commons_title": "File:National Composites Centre, from north-east.jpg",
+        "file_url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/National_Composites_Centre%2C_from_north-east.jpg",
+        "original_author_source": "Own work",
+        "width": 6016,
+        "height": 3384,
+        "bytes": 1716215,
+        "mime": "image/jpeg",
+        "sha1": "37579f02d207dd42e267368bfd80293a7c72f117",
+        "fetched": {
+          "kind": "thumbnail",
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/National_Composites_Centre%2C_from_north-east.jpg/1920px-National_Composites_Centre%2C_from_north-east.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "width": 1920,
+          "note": "Wikimedia's standard-size thumbnail of the file; sha1 above is the original's and was not checked against these bytes, sha256 below is of them"
+        },
+        "sha256": "c8184657cf699663ba3cf9c974aff0baae1a0eff07209d4a78147059a71abcf2"
+      },
+      "licence": {
+        "family": "cc-by-sa",
+        "name": "CC BY-SA 4.0",
+        "code": "cc-by-sa-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "share_alike": true,
+        "attribution_required": true,
+        "stated_at": "https://commons.wikimedia.org/wiki/File:National_Composites_Centre,_from_north-east.jpg"
+      },
+      "author": "Rwendland",
+      "credit": "Rwendland · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Resized and converted to WebP; otherwise unaltered.",
+      "derived_licence_note": "The WebP files are resized copies of a work under CC BY-SA 4.0 and are offered under the same licence, CC BY-SA 4.0.",
+      "fetched": "2026-11-30",
+      "converted_with": "Pillow 10.4.0, WebP quality 82",
+      "files": [
+        {
+          "path": "photos/national-composites-centre-2017-640.webp",
+          "url": "photos/national-composites-centre-2017-640.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 28428,
+          "sha256": "282863374e630dbba32c2c90ca5040ccb449754662354a04993dcb3ccd65d4a2"
+        },
+        {
+          "path": "photos/national-composites-centre-2017-1600.webp",
+          "url": "photos/national-composites-centre-2017-1600.webp",
+          "width": 1600,
+          "height": 900,
+          "bytes": 171708,
+          "sha256": "0dbb59f9fc8bd21fee347b70ef3c5854b56c4d3a0a5716b4314d5c05fc43a43c"
+        }
+      ]
+    }
+  ]
+}

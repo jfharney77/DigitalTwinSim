@@ -1,0 +1,5 @@
+{
+  "params": {
+    "preset": ["training-step", "checkpoint", "step-and-checkpoint"]
+  }
+}

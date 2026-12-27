@@ -1,0 +1,117 @@
+[
+ {
+  "url": "https://dl.dell.com/content/manual48189498-dell-poweredge-r570-installation-and-service-manual.pdf?language=en-us",
+  "label": "Dell: PowerEdge R570 Installation and Service Manual, Rev. A02, December 2025 (PDF)",
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "The PowerEdge R570 system is a 2U server that supports one Intel Xeon 6 E-core processor with up to 144 cores",
+   "One Intel Xeon 6 P-core processor with up to 86 cores with R1S option (R1S is not defined in the manual)",
+   "16 DIMM slots; 16 DDR5 DIMM slots at 6400 MT/s (1DPC) and 5200 MT/s (2DPC), not hot pluggable",
+   "Memory ceiling with an E-core processor: 1 TB (16 x 64 GB RDIMM), Table 24; the E-core rows list 32 GB and 64 GB modules only",
+   "Memory ceiling with a P-core processor: 4 TB (16 x 256 GB RDIMM), Table 24; 256 GB 8R modules in a set of 16 only",
+   "Memory population guides, Tables 84 and 85: which module counts each core type allows",
+   "The PowerEdge R570 system supports up to two AC or DC power supply units; the system requires one PSU for normal operation",
+   "PSU ratings listed: 800 W, 1100 W, 1400 W, 1500 W, 1800 W; a 1500 W AC unit is degraded to 1050 W at 100 to 120 Vac",
+   "The PSU blank must be installed in the second PSU bay in a non-redundant configuration",
+   "Up to three NVIDIA L40S 48 GB 350 W double-width GPUs; up to three NVIDIA H100 NVL 94 GB 400 W; up to four NVIDIA L4 24 GB 72 W single-width",
+   "All DW GPU cards require 1U height heat sink, HPR Gold fans and GPU shroud; DW GPU is only supported in the cold aisle 8 x E3 configuration",
+   "The system supports up to six cooling fans (HPR Silver, HPR Gold); upgrade table fits 5 Silver or 6 Gold fans by drive configuration",
+   "Inside the system, Figures 15 and 16: drive backplane, DIMM slots, processor heatsink module, OCP NIC, BOSS-N1 DC-MHS, PSU 1, PSU 2, DC-SCM, power interposer board, HPM, cooling fans, risers",
+   "Expansion slot table: every slot connects to Processor 0",
+   "Minimum iDRAC, BIOS and FPGA versions differ by core type; procedure for switching between E-core and P-core processors",
+   "Maximum weight 31 kg with 12 x 3.5-inch drives"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-my/shop/ipovw/poweredge-r570",
+  "label": "Dell Malaysia: PowerEdge R570 overview and specification table (read through a summariser)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Maximum memory 1 TB on the E-core processor and 4 TB on the P-core processor with R1S",
+   "Air cooling with four hot-plug fans (the manual says up to six)",
+   "Height 86.80 mm; weight 31 kg",
+   "Up to two OCP 3.0 NIC cards, front or rear",
+   "Hot-swap redundant power supplies rated 800 W to 1800 W"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-poweredge-servers/new-poweredge-r570-rack-server/spd/poweredge-r570/na_promo_per570_2",
+  "label": "Dell US store: PowerEdge R570 configurator (default build and processor list; read through a summariser)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Default power supply: Single, Non-Redundant (1+0), 800 W mixed mode",
+   "Dual, Fully Redundant (1+1) is offered for the 800 W, 1100 W and 1500 W units",
+   "Processor options, E-core: 6740E: 96C/96T; 6780E: 144C/144T; 6766E: 144C/144T; 6731E: 96C/96T",
+   "Processor options, P-core: 6787P: 86C/172T; 6761P: 64C/128T; 6767P: 64C/128T",
+   "Default processor 6505P: 12C/24T, 150 W; default memory one 16 GB RDIMM; iDRAC10 Core",
+   "Starting at $8,599.01 (not shown in the twin)"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r570/r570_ism_pub/environmental-specifications?guid=guid-74e7eb85-2de5-4890-8f65-b63e06d0eade&lang=en-us",
+  "label": "Dell manual: environmental specifications (read through a summariser)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "ASHRAE A2 operating range 10 to 35 °C with no direct sunlight on the equipment"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r570/r570_ism_pub/gpu-specifications?guid=guid-0e6b3720-5463-4d19-9956-fae48b1c0c4f&lang=en-us",
+  "label": "Dell manual: GPU specifications (read through a summariser)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "The same GPU list as the PDF: four L4, three L40S, three H100 NVL"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r570/r570_ism_pub/memory-specifications?guid=guid-23e47419-0ac3-48df-a913-fed0dbb0c211&lang=en-us",
+  "label": "Dell manual: memory specifications (ceilings by core type; read through a summariser)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "The same memory table as the PDF's Table 24; the summary lost the column alignment, so the PDF is the copy relied on"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/manuals/en-us/poweredge-r570/r570_ism_pub/psu-specifications?guid=guid-74349844-d0d8-4aee-b32c-4ac4278a6240&lang=en-us",
+  "label": "Dell manual: PSU specifications (read through a summariser)",
+  "publisher": "dell.com",
+  "howRead": "summarised",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "The same PSU table as the PDF's Table 20; 1500 W AC units deliver 1050 W at low line"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

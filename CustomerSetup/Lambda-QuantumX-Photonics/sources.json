@@ -1,0 +1,66 @@
+[
+  {
+    "url": "https://lambda.com/blog/unbox-one-of-nvidias-first-co-packaged-optics-samples-with-lambda",
+    "title": "Unbox one of NVIDIA's first co-packaged optics switches with us",
+    "publisher": "Lambda",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Published June 1, 2026; an engineering sample of the Quantum-X InfiniBand Photonics Q3450-LD, shown installed in a rack",
+      "4U, liquid cooled, 144 x 800G InfiniBand, 144 MPO connectors, 115.2 Tb/s, built on the Quantum-X800 ASIC",
+      "18 removable external laser modules, each feeding eight MPO ports; lasers external to stay field-serviceable, the rest of the optical path in the sealed package",
+      "48 V DC busbar; four UDQ4 liquid connections with dual internal loops",
+      "3.95 kW against 7.0 kW for a standard switch (3.05 kW saved)",
+      "Planning table: 10,368 GB300 NVL72 GPUs, 216 CPO switches, 658 kW freed; CPO does not automatically add deployable GPUs",
+      "Lambda and NVIDIA worked together on rack design, power delivery, cooling and fibre termination; the infrastructure model is familiar from GB300 NVL72 racks"
+    ]
+  },
+  {
+    "url": "https://lambda.com/blog/lambda-at-gtc-2026-building-the-superintelligence-cloud",
+    "title": "Lambda at NVIDIA GTC 2026: building the Superintelligence Cloud",
+    "publisher": "Lambda",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Published March 16, 2026; an AI factory with 10,000+ NVIDIA GB300 GPUs",
+      "One of the largest deployments of NVIDIA Quantum-X InfiniBand Photonics co-packaged optics switches to date, described as running in production",
+      "Lambda hosts NVIDIA GB300 NVL72 clusters"
+    ]
+  },
+  {
+    "url": "https://www.glennklockwood.com/garden/spectrum-x-photonics",
+    "title": "Spectrum-X Photonics (notes)",
+    "publisher": "Glenn K. Lockwood",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Lambda was one of the first GPU cloud providers to deploy the Quantum-X Photonics switch in production alongside GB300 NVL72, in June 2026"
+    ]
+  },
+  {
+    "url": "https://wccftech.com/nvidia-first-co-packaged-optics-switch-lands-at-lambda-cutting-3kw-per-rack/",
+    "title": "NVIDIA's First Co-Packaged Optics Switch Lands at Lambda, Cutting 3kW Per Rack and Freeing Power for 3,137 Extra GPUs",
+    "publisher": "Wccftech",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Trade-press confirmation (June 11, 2026) of Lambda's teardown figures: engineering samples, 144 ports, 18 laser modules, 3.95 kW against 7.0 kW, the sizing table"
+    ]
+  },
+  {
+    "url": "https://nvidianews.nvidia.com/news/nvidia-spectrum-x-co-packaged-optics-networking-switches-ai-factories",
+    "title": "NVIDIA Announces Spectrum-X Photonics, Co-Packaged Optics Networking Switches to Scale AI Factories to Millions of GPUs",
+    "publisher": "NVIDIA",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "Quantum-X Photonics InfiniBand switches: 144 ports of 800 Gb/s, liquid-cooled design (announced March 18, 2025)",
+      "The switch is NVIDIA hardware"
+    ]
+  },
+  {
+    "url": "https://www.nvidia.com/en-us/data-center/gb300-nvl72/",
+    "title": "NVIDIA GB300 NVL72",
+    "publisher": "NVIDIA",
+    "dateAccessed": "2026-11-25",
+    "supports": [
+      "72 Blackwell Ultra GPUs and 36 Grace CPUs per fully liquid-cooled rack",
+      "ConnectX-8 SuperNICs provide 800 Gb/s of connectivity per GPU, with Quantum-X800 InfiniBand or Spectrum-X Ethernet"
+    ]
+  }
+]

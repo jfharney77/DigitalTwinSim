@@ -1,0 +1,32 @@
+{
+ "images": [
+  {
+   "id": "gb200-tray-cables",
+   "caption": "Not a Vera Rubin tray: a GB200 NVL72 compute tray, the generation before, opened at COMPUTEX 2024. Braided cable bundles run from the processor boards across the tray. Vera Rubin's midplane replaces runs like these with a printed circuit board.",
+   "credit": "极客湾Geekerwan · CC BY 3.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/gb200-tray-cables-1600.webp",
+     "width": 1600
+    }
+   ],
+   "source": {
+    "commons_title": "File:AI助手能帮我超频？COMPUTEX NV展区体验 (极客湾Geekerwan) 06.png"
+   }
+  },
+  {
+   "id": "gb200-nvl72-rack",
+   "caption": "Not a Vera Rubin rack: a GB200 NVL72 rack, the generation before, seen from the front. Compute trays sit above and below a block of NVLink switch trays; a Vera Rubin NVL72 tray slides into a rack of the same kind and meets its spine, coolant and busbar at the back.",
+   "credit": "Pokiiri · CC BY-SA 4.0 · Wikimedia Commons",
+   "files": [
+    {
+     "url": "/photos/gb200-nvl72-rack-1348.webp",
+     "width": 1348
+    }
+   ],
+   "source": {
+    "commons_title": "File:Nvidia DGX GB200.jpg"
+   }
+  }
+ ]
+}

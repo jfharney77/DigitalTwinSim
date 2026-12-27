@@ -1,0 +1,167 @@
+[
+ {
+  "url": "https://www.blocksandfiles.com/ai-ml/2025/05/20/dell-intros-all-flash-powerprotect-target-backup-appliance/1605446",
+  "label": "Blocks & Files — Dell intros all-flash PowerProtect appliance, DD9910F (20 May 2025)",
+  "publisher": "blocksandfiles.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/Data-Domain/Free-space-is-decreasing-constantly/td-p/7054720",
+  "label": "Dell Community: free space is decreasing constantly (2015, unanswered - the symptom as an administrator reports it)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/cleaning.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/achieving-cyber-resilience-with-dell-powerprotect-2/",
+  "label": "Dell blog — September 2025 software update: CyberSense for Commvault client-direct Oracle backups",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/achieving-cyber-resilience-with-dell-powerprotect/",
+  "label": "Dell blog — all-flash Data Domain announcement: 4× restores, 2× replication, 2.8× analytics (May 2025)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/dt/corporate/newsroom/announcements/detailpage.press-releases~usa~2025~09~dell-technologies-data-center-breakthroughs-power-smarter-faster-and-more-secure-private-clouds.htm",
+  "label": "Dell press release — DD3410, 8 to 32 TBu, available Q1 2026 (24 Sept 2025)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/power-protect-dd3410",
+  "label": "Dell PowerProtect Data Domain DD3410 product page (8 TB to 40 TB usable)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/ipovw/power-protect-dd9910f",
+  "label": "Dell PowerProtect Data Domain DD9910F All-Flash product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/storage-servers-and-networking-for-business/sf/powerprotect-cyber-recovery",
+  "label": "Dell PowerProtect Cyber Recovery",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/storage-servers-and-networking-for-business/sf/powerprotect-data-domain",
+  "label": "Dell PowerProtect Data Domain",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000012089/1327-scheduling-cleaning-on-a-ddr",
+  "label": "Dell KB 000012089: scheduling cleaning (default Tuesday 06:00, 50% throttle; daily cleaning fragments data)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/cleaning.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000015007/71716-cleaning-not-recovering-disk-space",
+  "label": "Dell KB 000015007: cleaning not recovering disk space",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/cleaning.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000054303/data-domain-how-to-resolve-issues-with-high-space-utilisation-or-a-lack-of-available-capacity-on-data-domain-restorers-ddrs",
+  "label": "Dell KB 000054303: how to solve high space consumption on Data Domain",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/cleaning.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000079803/data-domain-retention-lock-frequently-asked-questions-faq",
+  "label": "Dell KB 000079803: Retention Lock frequently asked questions",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/cleaning.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000434998/data-domain-cyber-recovery-vault-has-inaccurate-cleaning-estimate",
+  "label": "Dell KB 000434998: the cleaning estimate on a Cyber Recovery vault (a related case)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/cleaning.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/products/cyber-resilience/technical-support/dell-powerprotect-data-domain-family-datasheet.pdf",
+  "label": "Dell Data Domain family data sheet",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

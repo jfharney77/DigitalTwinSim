@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Schematic: a PC measures its firmware and sends the measurement across its edge to Dell's cloud, where it is compared with a known-good measurement and a verdict is returned">
+<title>Off-host BIOS verification: the device measures, Dell's cloud decides (schematic by this project, not a Dell product image)</title>
+<rect width="320" height="200" rx="8" fill="#0d1420"/>
+<rect x="14" y="26" width="150" height="130" rx="5" fill="#101a2a" stroke="#3a4a6b" stroke-width="1.4"/>
+<text x="89" y="19" text-anchor="middle" fill="#7a90c0" font-family="monospace" font-size="9">THE DEVICE</text>
+<rect x="24" y="36" width="130" height="16" rx="2" fill="#1a2233" stroke="#3a4a6b"/>
+<text x="89" y="47" text-anchor="middle" fill="#7a90c0" font-family="monospace" font-size="8">Windows</text>
+<rect x="24" y="58" width="130" height="24" rx="2" fill="#1d4555" stroke="#4fa0c9" stroke-width="1.4"/>
+<text x="89" y="73" text-anchor="middle" fill="#9fd4f0" font-family="monospace" font-size="8">Trusted Device app: measures</text>
+<line x1="24" y1="92" x2="154" y2="92" stroke="#5a6b82" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="89" y="102" text-anchor="middle" fill="#5a6b82" font-family="monospace" font-size="7">below the operating system</text>
+<rect x="24" y="108" width="84" height="38" rx="2" fill="#2b1f14" stroke="#6b4a2b"/>
+<text x="66" y="130" text-anchor="middle" fill="#e0a868" font-family="monospace" font-size="9">BIOS image</text>
+<rect x="114" y="108" width="40" height="38" rx="2" fill="#33301a" stroke="#7a7030"/>
+<text x="134" y="125" text-anchor="middle" fill="#d6c860" font-family="monospace" font-size="7">own</text>
+<text x="134" y="135" text-anchor="middle" fill="#d6c860" font-family="monospace" font-size="7">checks</text>
+<rect x="172" y="26" width="10" height="130" rx="2" fill="#241f33" stroke="#8a7ab5" stroke-width="1.2"/>
+<text x="177" y="19" text-anchor="middle" fill="#8a7ab5" font-family="monospace" font-size="7">EDGE</text>
+<rect x="192" y="26" width="114" height="44" rx="4" fill="#16281a" stroke="#3a6647"/>
+<text x="249" y="45" text-anchor="middle" fill="#6ab585" font-family="monospace" font-size="8">Known-good</text>
+<text x="249" y="57" text-anchor="middle" fill="#6ab585" font-family="monospace" font-size="8">measurements (Dell)</text>
+<rect x="192" y="80" width="114" height="34" rx="4" fill="#1d4555" stroke="#4fa0c9" stroke-width="1.6"/>
+<text x="249" y="101" text-anchor="middle" fill="#9fd4f0" font-family="monospace" font-size="8">Comparison: pass / fail</text>
+<rect x="192" y="124" width="114" height="32" rx="4" fill="#2b1a1a" stroke="#6b3a3a"/>
+<text x="249" y="144" text-anchor="middle" fill="#c97a6a" font-family="monospace" font-size="8">Fleet console</text>
+<line x1="154" y1="70" x2="190" y2="92" stroke="#4fa0c9" stroke-width="1.6"/>
+<polygon points="192,94 184,93 188,87" fill="#4fa0c9"/>
+<line x1="249" y1="70" x2="249" y2="78" stroke="#6ab585" stroke-width="1.4"/>
+<text x="160" y="176" text-anchor="middle" fill="#8fa3bd" font-family="monospace" font-size="8.5">The device supplies a measurement. It does not decide.</text>
+<text x="160" y="189" text-anchor="middle" fill="#5a6b82" font-family="monospace" font-size="7.5">Schematic by this project, not a Dell product image</text>
+</svg>

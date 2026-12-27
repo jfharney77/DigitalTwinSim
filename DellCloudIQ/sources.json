@@ -1,0 +1,123 @@
+[
+ {
+  "url": "https://vepimg.b8cdn.com/uploads/vjfnew/743/content/docs/1588809544h15691-emc-cloudiq-overview.pdf",
+  "label": "Dell EMC CloudIQ: a detailed review (H15691) — Connectivity categories, Last Contact Time, grey dash / grey number Health Score, 5-minute and hourly collection, ports 443 and 8443",
+  "publisher": "vepimg.b8cdn.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/community/en/conversations/dell-openmanage-enterprise/ome-not-updating-anything-to-apex-aiops/67efba72457e32024d38a05d",
+  "label": "Dell Community — OME not updating anything to APEX AIOps (plugin installed, devices managed, nothing arrives; unresolved)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/blog/dell-s-aiops-assistant-just-got-smarter-here-s-how/",
+  "label": "Dell blog, Oct 2025 — AIOps Assistant and Infrastructure Context Awareness (133,000+ articles)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/dell-aiops/sl/aiops",
+  "label": "Dell AIOps (CloudIQ) product page",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000022684/dell-emc-unity-cloud-iq-is-not-sending-data-to-emc-user-correctable",
+  "label": "Dell KB 000022684 — CloudIQ is not sending data to Dell Technologies (Dell sign-in required)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000181685/cloudiq-me4-how-to-troubleshoot-cloudiq-upload-failures",
+  "label": "Dell KB 000181685 — PowerVault ME4: troubleshooting CloudIQ upload failures (outbound 443, proxy, DNS, collection disabled; 15/60-minute sends)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000196110/cloudiq-cloudiq-collector-shows-connection-in-triuble-after-port-changes",
+  "label": "Dell KB 000196110 — CloudIQ Collector shows Connection in Trouble after a gateway port change",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/scenarios.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000223022/cloudiq-general-procedures-to-enable-cybersecurity-ransomware-incident-detection-for-powermax-in-cloudiq",
+  "label": "Dell KB — ransomware incident detection for PowerMax in CloudIQ",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/support/kbdoc/en-us/000304306/apex-aiops-observability-how-do-i-install-the-new-apex-aiops-observability-collector-v1-17-0",
+  "label": "Dell AIOps: install the AIOps Collector (KB)",
+  "publisher": "dell.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/asset/en-us/services/support/briefs-summaries/secure-connect-gateway-customer-faq.pdf",
+  "label": "Secure Connect Gateway — customer FAQ (connectivity, security, remote support)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.delltechnologies.com/assetlink/doc/en-gb/dell-aiops-infrastructure-observability-sb-dl11i2fc-original.pdf",
+  "label": "Dell AIOps for Infrastructure Observability — solution brief (health score, 10× survey claim, ProSupport)",
+  "publisher": "delltechnologies.com",
+  "howRead": "unrecorded",
+  "dateAccessed": null,
+  "supports": [],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

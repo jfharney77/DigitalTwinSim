@@ -1,0 +1,88 @@
+[
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-onefs-operating-system",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "\"The cluster is managed as a single file system\"",
+   "\"A cluster comprises a minimum of three F-series nodes, or one or more H and A-series chassis\"",
+   "\"The cluster can scale out as high as 252 nodes.\"",
+   "No protection-overhead table was found in the text read, so the usable-capacity fraction is this twin's derivation"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/powerscale-all-flash-f210-f710-f910",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "\"The PowerScale F910 is a 2U chassis based on the PowerEdge R760.\"",
+   "\"The F910 supports 24 NVME SSDs per node\"",
+   "Spec table: \"Dual Socket - Intel Sapphire Rapids 6442Y (2.6G/24C)\", \"Dual Rank DDR5 RDIMMs 512 GB (16 x 32 GB)\", \"Journal\" = \"1 x 32 GB SDPM\", \"Front-end networking\" = \"2 x 100 GbE or 25 GbE\", \"Infrastructure networking\" = \"2 x 100 GbE\"",
+   "\"The F210 and F710 have a single BBU, while the F910 has dual BBUs.\"",
+   "\"The F210 and F710 require OneFS 9.7 at minimum, while the F910 requires OneFS 9.8 at minimum.\"",
+   "\"A minimum of 3 nodes is required to create a new node pool for the F210, F710, and F910.\"",
+   "\"The F910 is node pool compatible with the F900.\"",
+   "\"Clusters that have F600s are not node pool compatible with the F710, requiring a separate node pool for the F710 with a minimum of 3 nodes.\"",
+   "Table 1, cluster density per rack unit: F910 360 TB, F710 307 TB, F600 245 TB",
+   "\"All 3 platforms provide inline data reduction, which is enabled by default.\"",
+   "ConnectX-6 Dx dual port 100GbE and ConnectX-6 Lx dual port 25GbE options",
+   "Not stated on this page: any rule for the F910 with the F600, any condition on the F900 pairing, power draw"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/infohub/articles/storage-tiering-with-dell-powerscale-smartpools",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "Read verbatim to about character 119,800 of 224,452; the remainder was not used",
+   "\"Node pools are groups of disk pools, spread across similar storage nodes (equivalence classes)\"",
+   "\"Nodes are not provisioned (not associated with each other and not writable) until at least three nodes\"",
+   "\"it remains unprovisioned until the minimum node pool node membership for like nodes is met\"",
+   "\"To reside in the same node pool, nodes must have a set of core attributes in common\" (the list includes family, chassis size, generation and RAM capacity)",
+   "\"In almost all cases, a file exists in its entirety within a node pool, and not across node pools.\"",
+   "\"File pools allow data to be automatically moved from one type of storage to another within a single cluster\"",
+   "\"While a job is in progress, all data is available to users and applications.\" and \"There are no stubs.\"",
+   "\"it is automatically written to the node pool specified in that policy\" and \"It does not require a SmartPools job to run.\" (path-based policies)",
+   "\"The schedule is configurable through standard Job Engine means, defaulting to daily at 10 p.m.\"",
+   "\"Data movement is parallelized, using the resources of multiple nodes for speedy job completion.\"",
+   "\"These disk pools are protected by default at +2d:1n\"",
+   "\"Each cluster operates within a single volume and namespace with the file system distributed across all nodes.\"",
+   "Example: data on a path moves to another node pool \"when the data is older than 30 days\""
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ },
+ {
+  "url": "https://www.dell.com/en-us/shop/povw/powerscale-f910",
+  "label": null,
+  "publisher": "dell.com",
+  "howRead": "opened",
+  "dateAccessed": "2026-12-05",
+  "supports": [
+   "\"2U Form Factor\", \"24x2.5\\\" NVMe SSD drives\"",
+   "Media types: \"3.84 TB (TLC)\", \"7.68 TB (TLC)\", \"15.36 TB (QLC)\", \"30.72 TB (QLC)\"",
+   "Raw node capacity \"92 TB ~ 2.9 PB\"; nodes per cluster \"3 up to 252\"",
+   "\"2 Intel Xeon CPUs, 2.6GHz/24C\", \"512 GB DRAM DDR5\"",
+   "\"OneFS 9.8 or later. Upgrades are non-disruptive.\"",
+   "\"1400 W\", \"Dual redundant power supplies\"; max power consumption (200-240V per node) \"@25C - 877 Watts\", \"@35C - 913 Watts\"",
+   "\"Weight: 32.75 kg / 72.2 lbs.\"; height 86.8 mm, width 482 mm, depth 772.13 mm with bezel",
+   "The linked spec sheet PDF (h15963) returned HTTP 403 and was not read"
+  ],
+  "citedIn": [
+   "backend/app/anatomy.py"
+  ]
+ }
+]

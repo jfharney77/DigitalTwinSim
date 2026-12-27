@@ -1,0 +1,127 @@
+{
+  "property": "more-bays",
+  "reason": "nine compute sleds used to pass validation and crash the engine with IndexError (a 500). Fixed 2026-12-05: ChassisConfig.sleds has max_length 8, so this payload must be a validation error.",
+  "found": "2026-12-05",
+  "xfail": false,
+  "scenario": {
+    "config": {
+      "sleds": [
+        {
+          "kind": "compute",
+          "cpuTdpW": 205,
+          "dimms": 16,
+          "drives": 2,
+          "ownerSlot": null
+        },
+        {
+          "kind": "compute",
+          "cpuTdpW": 205,
+          "dimms": 16,
+          "drives": 2,
+          "ownerSlot": null
+        },
+        {
+          "kind": "compute",
+          "cpuTdpW": 205,
+          "dimms": 16,
+          "drives": 2,
+          "ownerSlot": null
+        },
+        {
+          "kind": "compute",
+          "cpuTdpW": 205,
+          "dimms": 16,
+          "drives": 2,
+          "ownerSlot": null
+        },
+        {
+          "kind": "compute",
+          "cpuTdpW": 205,
+          "dimms": 16,
+          "drives": 2,
+          "ownerSlot": null
+        },
+        {
+          "kind": "compute",
+          "cpuTdpW": 205,
+          "dimms": 16,
+          "drives": 2,
+          "ownerSlot": null
+        },
+        {
+          "kind": "compute",
+          "cpuTdpW": 205,
+          "dimms": 16,
+          "drives": 2,
+          "ownerSlot": null
+        },
+        {
+          "kind": "compute",
+          "cpuTdpW": 205,
+          "dimms": 16,
+          "drives": 2,
+          "ownerSlot": null
+        },
+        {
+          "kind": "compute",
+          "cpuTdpW": 205,
+          "dimms": 16,
+          "drives": 2,
+          "ownerSlot": null
+        }
+      ],
+      "psuCount": 6,
+      "redundancy": "grid",
+      "powerCapW": 0
+    },
+    "workload": {
+      "loads": [
+        {
+          "cpuPct": 0,
+          "memPct": 0,
+          "storagePct": 0
+        },
+        {
+          "cpuPct": 0,
+          "memPct": 0,
+          "storagePct": 0
+        },
+        {
+          "cpuPct": 0,
+          "memPct": 0,
+          "storagePct": 0
+        },
+        {
+          "cpuPct": 0,
+          "memPct": 0,
+          "storagePct": 0
+        },
+        {
+          "cpuPct": 0,
+          "memPct": 0,
+          "storagePct": 0
+        },
+        {
+          "cpuPct": 0,
+          "memPct": 0,
+          "storagePct": 0
+        },
+        {
+          "cpuPct": 0,
+          "memPct": 0,
+          "storagePct": 0
+        },
+        {
+          "cpuPct": 0,
+          "memPct": 0,
+          "storagePct": 0
+        }
+      ]
+    },
+    "environment": {
+      "inletC": 22.0
+    },
+    "durationS": 10,
+    "events": []
+  }
+}

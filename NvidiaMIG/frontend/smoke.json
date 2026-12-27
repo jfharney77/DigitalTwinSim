@@ -1,0 +1,337 @@
+{
+  "routes": [
+    {
+      "hash": "",
+      "name": "slice",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "Telemetry",
+        "One whole GPU, MIG mode off",
+        "neighbours disturbed"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 3
+      }
+    },
+    {
+      "hash": "#phase=fault",
+      "name": "phase-fault",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".slice-wall .slice-cross",
+        ".slice-wall .slice-fill",
+        ".slice-ghost-zero"
+      ],
+      "text": [
+        "Instance 2 faults; three neighbours are unchanged"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#phase=saturate",
+      "name": "phase-saturate",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".slice-wall .slice-fill",
+        ".slice-wall .slice-idle",
+        ".slice-wall-mark",
+        ".slice-queue-label",
+        ".slice-ghost",
+        ".wall-legend",
+        ".repart-note"
+      ],
+      "text": [
+        "the idle slices next door stay idle",
+        "30%",
+        "+300 queued",
+        "Idle, and it cannot be lent",
+        "so the answer here is to wait"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#step=3",
+      "name": "step-3",
+      "svg": true,
+      "visible": [
+        ".phase"
+      ],
+      "text": [
+        "A 1g.20gb instance at position 6 closes the ledger",
+        "8 + 0 free = 8"
+      ]
+    },
+    {
+      "hash": "#step=4",
+      "name": "step-4-running",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".slice-wall .slice-fill",
+        ".slice-ghost"
+      ],
+      "text": [
+        "Work on the map"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=uncontained-memory-error",
+      "name": "scenario-uncontained",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc",
+        ".scenario-note"
+      ],
+      "text": [
+        "1 / 4",
+        "Four tenants running in four GPU instances",
+        "When it goes wrong: An error MIG cannot contain"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#scenario=uncontained-memory-error&phase=reset",
+      "name": "scenario-uncontained-reset",
+      "svg": true,
+      "visible": [
+        ".phase",
+        ".poweron-desc"
+      ],
+      "text": [
+        "3 / 4",
+        "The GPU is reset: all four tenants stop",
+        "RESET \u00b7 0 of 122 asked",
+        "0 / 0 of 700"
+      ],
+      "play": {
+        "click": "button:text-is('Step')",
+        "watch": ".phase",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#anatomy",
+      "name": "anatomy",
+      "svg": true,
+      "text": [
+        "Overview",
+        "NVIDIA Multi-Instance GPU \u00b7 one H100 cut four ways",
+        "Sources"
+      ]
+    },
+    {
+      "hash": "#components",
+      "name": "components",
+      "text": [
+        "Categories",
+        "GPU instance profiles",
+        "Where it lives"
+      ]
+    },
+    {
+      "hash": "#usecases",
+      "name": "usecases",
+      "text": [
+        "Build sheet",
+        "What you get"
+      ]
+    },
+    {
+      "hash": "#tour",
+      "name": "tour",
+      "svg": true,
+      "visible": [
+        ".tour-caption"
+      ],
+      "text": [
+        "One instance faults; three are unchanged",
+        "One GPU, more than one user"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 2
+      }
+    },
+    {
+      "hash": "#tour/sliced-in-hardware",
+      "name": "tour-signature",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "One instance faults; three are unchanged",
+        "neighbours disturbed"
+      ],
+      "play": {
+        "click": "button:text-is('Previous')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/what-stays-shared",
+      "name": "tour-photo",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        "button:text-is('Show the photo')"
+      ],
+      "play": {
+        "click": "button:text-is('Show the photo')",
+        "watch": ".tour-stage",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#tour/seven-free-and-still-no",
+      "name": "tour-placement",
+      "svg": true,
+      "visible": [
+        ".tour-caption",
+        ".tour-step-current"
+      ],
+      "text": [
+        "Seven slices free, and still no",
+        "Seven of eight memory slices are free"
+      ],
+      "play": {
+        "click": "button:text-is('Next')",
+        "watch": ".tour-caption",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#labs",
+      "name": "labs",
+      "svg": true,
+      "visible": [
+        ".lab-panel",
+        ".lab-list button"
+      ],
+      "text": [
+        "Memory decides the profile",
+        "A bigger slice for the busy tenant",
+        "Stranded by memory"
+      ]
+    },
+    {
+      "hash": "#lab=memory-decides-the-profile",
+      "name": "lab-memory-decides-the-profile",
+      "svg": true,
+      "visible": [
+        ".lab-goal",
+        ".lab-run",
+        ".lab-list button.active",
+        ".lab-controls select"
+      ],
+      "text": [
+        "Run and grade",
+        "No grade yet",
+        "Serving again",
+        "out of memory"
+      ],
+      "play": {
+        "click": ".lab-run",
+        "watch": ".lab-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#plan",
+      "name": "plan",
+      "svg": true,
+      "visible": [
+        ".plan-panel",
+        ".plan-lanes",
+        ".plan-stranded"
+      ],
+      "text": [
+        "Try a layout",
+        "The mix fits, but not where first-fit put it",
+        "4g.40gb refused",
+        "7 of 8",
+        "Slices free, still refused",
+        "1g.10gb at position 6",
+        "not a model of the NVIDIA driver",
+        "compute instances"
+      ],
+      "play": {
+        "click": "button:text-is('1g.10gb, then two 3g.40gb')",
+        "watch": ".plan-verdict",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#plan=two-then-four",
+      "name": "plan-own-list",
+      "svg": true,
+      "visible": [
+        ".plan-panel",
+        ".plan-requests"
+      ],
+      "text": [
+        "2g.20gb at position 4",
+        "4g.40gb at position 0"
+      ],
+      "play": {
+        "click": "button:text-is('Add 1g.10gb')",
+        "watch": ".plan-results",
+        "times": 1
+      }
+    },
+    {
+      "hash": "#repartition",
+      "name": "repartition",
+      "svg": true,
+      "visible": [
+        ".repart-panel",
+        ".repart-lanes .repart-kept",
+        ".repart-lanes .repart-rebuilt",
+        ".repart-table",
+        ".repart-slider"
+      ],
+      "text": [
+        "Repartition or wait",
+        "Wait. A 10-minute drain leaves 20 of the backlog's 30 minutes",
+        "4g.40gb at 0 (tenant 2), 2g.20gb at 4 (tenant 3), 1g.20gb at 6 (tenant 4); tenant 1 evicted",
+        "6.05 drain times",
+        "322 \u00d7 drain time",
+        "The drain time is an estimate"
+      ],
+      "play": {
+        "click": ".repart-scope",
+        "watch": ".repart-table",
+        "times": 1
+      }
+    }
+  ]
+}

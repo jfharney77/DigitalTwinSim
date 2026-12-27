@@ -1,0 +1,29 @@
+{
+  "twin": "NvidiaReflex",
+  "spec": "DCI-020",
+  "verdict": "rebuild",
+  "reason": "The default trace added stage times and called the sum click-to-photon latency (25 ms). NVIDIA says its pipeline stages overlap between simulation and the end of GPU render, so that adding stage latencies does not give a correct total. That is a model error, not a scenario. The trace now gives every stage a start and an end on one clock, models the three overlaps NVIDIA's text names (simulation with render submission, submission with the driver, the driver with GPU render when the GPU is free), and reports latency as the interval from the first start to the last end. Stage durations are unchanged. NVIDIA publishes no overlap amounts; the 0.5 ms used for each is the twin's and is labelled illustrative.",
+  "source": {
+    "title": "NVIDIA, Introducing NVIDIA Reflex (September 1, 2020), section 'Diving Into PC Latency and Overlap'; and NVIDIA Reflex SDK Integration Guide, document v1.6",
+    "url": "https://www.nvidia.com/en-us/geforce/news/reflex-low-latency-platform/",
+    "alsoRead": "https://github.com/NVIDIA-RTX/REFLEX/blob/main/NVIDIA%20Reflex%20SDK%20Integration%20Guide.pdf",
+    "howRead": "Both fetched with curl on the date below. HTML stripped to text locally; PDF text extracted with mutool. Quotations in VERIFICATION.md are copied from that text.",
+    "dateRead": "2026-12-05"
+  },
+  "decided": "2026-12-05",
+  "decidedBy": "DCI-020 suggested verdict, carried out by agent settle; awaiting the owner's confirmation",
+  "headline": [
+    {"what": "Click to photons, Reflex on (interval on one clock)", "where": "GET /api/click endToEndMs; trace[9].clickAgeMs", "value": 23.5, "unit": "ms"},
+    {"what": "Sum of the stage times, Reflex on (shown beside the latency, never as it)", "where": "GET /api/click stageSumMs; trace[9].stageSumMs", "value": 25.0, "unit": "ms"},
+    {"what": "Click to photons, Reflex off", "where": "GET /api/click cfEndToEndMs", "value": 40.0, "unit": "ms"},
+    {"what": "Saved by Reflex", "where": "GET /api/click savedMs", "value": 16.5, "unit": "ms"},
+    {"what": "Time in the render queue, Reflex on", "where": "trace[*].msWaitingInRenderQueue", "value": 0.0, "unit": "ms"}
+  ],
+  "was": [
+    {"what": "Click to photons, Reflex on (a sum of stage times)", "value": 25.0, "unit": "ms"},
+    {"what": "Click to photons, Reflex off", "value": 40.0, "unit": "ms"},
+    {"what": "Saved by Reflex", "value": 15.0, "unit": "ms"}
+  ],
+  "signatureClaimHolds": true,
+  "note": "The signature step queue-deleted still shows 0 ms in the render queue with Reflex on, against 10 ms queued after 6 ms blocked with it off, and the frame rate is 100 per second in both runs. What no longer holds is the README's former invariant 'the ledger sums exactly': the sum of stage times is now shown as a wrong answer (25 ms) beside the right one (23.5 ms). NVIDIA names which stages overlap, not by how much, so the overlap amounts remain the twin's. Overlap between the CPU section and the render queue with Reflex off, which NVIDIA also mentions, is not modelled."
+}

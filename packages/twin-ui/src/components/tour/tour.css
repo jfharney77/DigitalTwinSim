@@ -1,0 +1,356 @@
+/* Tour player chrome, in the Dell clean-design skin: flat white panels,
+   Roboto, Dell blue, 2-4px radii. No eyebrow text, no step numbering, no
+   divider rules, no highlighted text. The stage (the twin's own diagram)
+   stays dark — it is the diagram. Every colour falls back so the player also
+   renders outside `.app.dell`. */
+
+.tour {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  padding: 24px 32px;
+  align-items: start;
+  font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  color: var(--dell-text);
+}
+@media (max-width: 980px) {
+  .tour {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+}
+
+.tour-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tour-stage {
+  position: relative;
+  background: var(--die);
+  /* A dark surface: whatever text it holds starts from the diagram's text
+     colour, not the page's. */
+  color: var(--txt);
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 12px;
+}
+.tour-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--tour-aspect, 2);
+}
+
+.tour-caption {
+  margin: 0;
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+  padding: 16px 20px;
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 5.5em;
+}
+.tour-caption strong {
+  font-weight: 500;
+}
+.tour-caption.tour-caption-over {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  min-height: 0;
+  background: var(--overlay);
+  border-color: transparent;
+  color: var(--txt);
+  font-size: 15px;
+}
+
+/* An inset, not a cover: the photo sits in a corner so the diagram the step is
+   about stays in view. Many photos are a predecessor or a generic part, and the
+   caption says which, so the caption is never clipped (the figure scrolls). */
+.tour-photo {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: min(44%, 440px);
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  background: var(--overlay-solid);
+  border: 1px solid var(--overlay-line);
+  border-radius: 4px;
+  animation: tour-fade 0.4s ease-out;
+}
+@media (max-width: 700px) {
+  .tour-photo {
+    width: calc(100% - 24px);
+    max-height: 60%;
+  }
+}
+.tour-reduced .tour-photo {
+  animation: none;
+}
+.tour-photo img {
+  width: 100%;
+  height: auto;
+  flex: none;
+  border-radius: 2px;
+}
+.tour-photo figcaption {
+  color: var(--txt);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.tour-credit {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--txt-dim);
+}
+@keyframes tour-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.tour-takeover {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-blue);
+  border-radius: 4px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+.tour-takeover span {
+  margin-right: auto;
+}
+
+.tour-transport {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+  padding: 14px 18px;
+}
+.tour-buttons,
+.tour-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.tour-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--dell-muted);
+}
+.tour-options select {
+  width: auto;
+  padding: 6px 8px;
+}
+
+.tour-scrub {
+  position: relative;
+  padding-bottom: 8px;
+}
+.tour-scrub input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--dell-blue);
+}
+.tour-ticks {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 6px;
+  pointer-events: none;
+}
+.tour-tick {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 6px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--dell-border);
+}
+.tour-tick-past {
+  background: var(--dell-blue);
+}
+
+.tour-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+  padding: 20px 22px;
+}
+.tour-side h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--dell-text);
+}
+.tour-intro,
+.tour-keys {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-muted);
+}
+.tour-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tour .tour-steps button.tour-step {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 7px 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--dell-text);
+}
+.tour .tour-steps button.tour-step:hover {
+  background: transparent;
+  border-color: var(--dell-border);
+  color: var(--dell-blue);
+}
+.tour .tour-steps button.tour-step.tour-step-current {
+  color: var(--dell-blue);
+  font-weight: 500;
+  border-color: var(--dell-blue);
+}
+.tour-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tour-sources a {
+  font-size: 13px;
+  color: var(--dell-blue);
+}
+
+/* A step's question (spec 29). Flat, like the take-over notice it sits beside;
+   every colour is a theme token, so dark mode follows. The button rules carry
+   three classes because `.app.dell button` restyles every button. */
+.tour-question {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--dell-surface);
+  border: 1px solid var(--dell-blue);
+  border-radius: 4px;
+  padding: 16px 20px;
+}
+.tour-question-prompt {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--dell-text);
+}
+.tour-question-prompt:focus-visible {
+  outline: 2px solid var(--dell-blue);
+  outline-offset: 4px;
+}
+.tour-choices,
+.tour-choices-done {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tour .tour-question button.tour-choice {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  white-space: normal;
+  background: transparent;
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--dell-text);
+}
+.tour .tour-question button.tour-choice:hover,
+.tour .tour-question button.tour-choice:focus-visible {
+  background: transparent;
+  border-color: var(--dell-blue);
+  color: var(--dell-blue);
+}
+.tour-choice-done {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  border: 1px solid var(--dell-border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--dell-text);
+}
+.tour-choice-done.tour-choice-right {
+  border-color: var(--dell-blue);
+}
+.tour-choice-mark {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dell-text);
+}
+.tour-question-result {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--dell-text);
+}
+.tour-question-result strong {
+  font-weight: 500;
+}
+.tour-question-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.tour-question-hint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dell-muted);
+}

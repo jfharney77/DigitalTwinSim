@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" font-family="Roboto, Helvetica, Arial, sans-serif">
+<title>One GPU cut into four GPU instances (schematic by this project, not an NVIDIA image)</title>
+<rect width="640" height="380" fill="#0d1420"/>
+<text x="20" y="28" fill="#c8d4e4" font-size="15">One H100 80 GB in MIG mode: four instances, four lanes</text>
+<rect x="20" y="60" width="30" height="270" rx="4" fill="#16202e" stroke="#3a4a5e" stroke-width="2"/>
+<text transform="rotate(-90 39 195)" x="39" y="195" text-anchor="middle" fill="#8a9ab0" font-size="12">PCIe to host</text>
+<rect x="60" y="60" width="30" height="270" rx="4" fill="#16202e" stroke="#6b3a3a" stroke-width="2"/>
+<text transform="rotate(-90 79 195)" x="79" y="195" text-anchor="middle" fill="#8a9ab0" font-size="12">Power</text>
+<rect x="100" y="60" width="30" height="270" rx="4" fill="#16202e" stroke="#2e5c54" stroke-width="2"/>
+<text transform="rotate(-90 119 195)" x="119" y="195" text-anchor="middle" fill="#8a9ab0" font-size="12">Heat sink</text>
+<rect x="150" y="60" width="470" height="60" rx="5" fill="#111a28" stroke="#243246"/>
+<rect x="160" y="68" width="110" height="44" rx="3" fill="#241f33" stroke="#4a4066"/>
+<text x="215.0" y="94" text-anchor="middle" fill="#8a7ab5" font-size="11">SMs 2/7</text>
+<rect x="285" y="68" width="56" height="44" rx="3" fill="#2b2414" stroke="#6b5a2b"/>
+<text x="313" y="94" text-anchor="middle" fill="#c9a85a" font-size="10">L2</text>
+<rect x="355" y="68" width="130" height="44" rx="3" fill="#12282e" stroke="#2e5666"/>
+<text x="420" y="94" text-anchor="middle" fill="#4fa0c9" font-size="11">Memory 20 GB (2/8)</text>
+<rect x="500" y="68" width="110" height="44" rx="3" fill="#16281a" stroke="#3a6647"/>
+<text x="555" y="94" text-anchor="middle" fill="#6ab585" font-size="11">Engines · 2g.20gb</text>
+<rect x="150" y="130" width="470" height="60" rx="5" fill="#111a28" stroke="#243246"/>
+<rect x="160" y="138" width="110" height="44" rx="3" fill="#241f33" stroke="#4a4066"/>
+<text x="215.0" y="164" text-anchor="middle" fill="#8a7ab5" font-size="11">SMs 2/7</text>
+<rect x="285" y="138" width="56" height="44" rx="3" fill="#2b2414" stroke="#6b5a2b"/>
+<text x="313" y="164" text-anchor="middle" fill="#c9a85a" font-size="10">L2</text>
+<rect x="355" y="138" width="130" height="44" rx="3" fill="#12282e" stroke="#2e5666"/>
+<text x="420" y="164" text-anchor="middle" fill="#4fa0c9" font-size="11">Memory 20 GB (2/8)</text>
+<rect x="500" y="138" width="110" height="44" rx="3" fill="#16281a" stroke="#3a6647"/>
+<text x="555" y="164" text-anchor="middle" fill="#6ab585" font-size="11">Engines · 2g.20gb</text>
+<rect x="150" y="200" width="470" height="60" rx="5" fill="#111a28" stroke="#243246"/>
+<rect x="160" y="208" width="110" height="44" rx="3" fill="#241f33" stroke="#4a4066"/>
+<text x="215.0" y="234" text-anchor="middle" fill="#8a7ab5" font-size="11">SMs 2/7</text>
+<rect x="285" y="208" width="56" height="44" rx="3" fill="#2b2414" stroke="#6b5a2b"/>
+<text x="313" y="234" text-anchor="middle" fill="#c9a85a" font-size="10">L2</text>
+<rect x="355" y="208" width="130" height="44" rx="3" fill="#12282e" stroke="#2e5666"/>
+<text x="420" y="234" text-anchor="middle" fill="#4fa0c9" font-size="11">Memory 20 GB (2/8)</text>
+<rect x="500" y="208" width="110" height="44" rx="3" fill="#16281a" stroke="#3a6647"/>
+<text x="555" y="234" text-anchor="middle" fill="#6ab585" font-size="11">Engines · 2g.20gb</text>
+<rect x="150" y="270" width="470" height="60" rx="5" fill="#111a28" stroke="#243246"/>
+<rect x="160" y="278" width="55" height="44" rx="3" fill="#241f33" stroke="#4a4066"/>
+<text x="187.5" y="304" text-anchor="middle" fill="#8a7ab5" font-size="11">SMs 1/7</text>
+<rect x="285" y="278" width="28" height="44" rx="3" fill="#2b2414" stroke="#6b5a2b"/>
+<text x="299" y="304" text-anchor="middle" fill="#c9a85a" font-size="10">L2</text>
+<rect x="355" y="278" width="130" height="44" rx="3" fill="#12282e" stroke="#2e5666"/>
+<text x="420" y="304" text-anchor="middle" fill="#4fa0c9" font-size="11">Memory 20 GB (2/8)</text>
+<rect x="500" y="278" width="110" height="44" rx="3" fill="#16281a" stroke="#3a6647"/>
+<text x="555" y="304" text-anchor="middle" fill="#6ab585" font-size="11">Engines · 1g.20gb</text>
+<text x="20" y="356" fill="#5a6b82" font-size="11">Shared by all four: host link, power, cooling. Memory: 20 + 20 + 20 + 20 = 80 GB. SM slices: 2 + 2 + 2 + 1 = 7.</text>
+<text x="20" y="372" fill="#5a6b82" font-size="10">Schematic illustration by this project, not an NVIDIA image. Logical layout, not die positions.</text>
+</svg>

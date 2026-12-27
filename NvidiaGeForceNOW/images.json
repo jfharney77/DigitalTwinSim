@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "id": "shield-tv-2017",
+      "commons": "File:NVIDIA SHIELD TV 2017 with controller.jpg",
+      "illustrates": "the app and controls regions (a client device and its input)",
+      "caption": "An NVIDIA SHIELD TV (2017) and its remote: one of the devices the GeForce NOW app runs on. A box this size decodes video and sends input; the graphics card is in a data centre."
+    }
+  ]
+}

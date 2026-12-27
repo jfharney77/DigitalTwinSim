@@ -1,0 +1,10 @@
+{
+  "images": [],
+  "declined": [
+    {
+      "commons": "File:AMD Epyc 9754 in Dual-CPU-Socket-Serversystem (极客湾Geekerwan) 05.png",
+      "reason": "Licence is acceptable (CC BY 3.0, a reviewed YouTube still), but this frame is a title graphic from the video, not a photograph of a processor or socket, and the series shows an EPYC 9754 in another maker's board, not this server. Not shipped.",
+      "checked": "2026-11-27"
+    }
+  ]
+}
