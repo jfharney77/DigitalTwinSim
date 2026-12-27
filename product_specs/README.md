@@ -1,6 +1,6 @@
-# Product specs: 60 more Dell products
+# Product specs: 65 more Dell products
 
-One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 50 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
+One file per product, written with the skill in [`.claude/skills/dell-digital-twin/SKILL.md`](../.claude/skills/dell-digital-twin/SKILL.md) from 2026-12-25 on. The first ten are built. The other 55 are proposed. Numbers 36 and up were added in batches of five, from 2026-12-27.
 
 None of them was a twin, an archived spec or an item in `duet_claw_improvements/CATALOG.md` when it was added.
 
@@ -72,3 +72,8 @@ None of them was a twin, an archived spec or an item in `duet_claw_improvements/
 | 58 | [Dell Pro Precision 9 T4](DellProPrecision9T4.md) | client | proposed | Runs a large model nearly three times as fast with a second graphics card, because only then does the model fit | `now-it-fits` |
 | 59 | [Dell 32 Plus 4K QD-OLED (S3225QC)](DellS3225QC.md) | client | proposed | Aims its sound at one head and follows it, so the best seat moves with you and there is only one | `the-spot-follows-you` |
 | 60 | [PowerSwitch SN5600D](DellPowerSwitchSN5600D.md) | network | proposed | Has no power supply of its own, so it is lighter and simpler, and goes dark with everything else on the same bar | `nothing-of-its-own` |
+| 61 | [PowerPath](DellPowerPath.md) | storage | proposed | Benches a path that fails one time in a hundred, because a path that is nearly fine hurts more than a dead one | `nearly-fine-is-worse` |
+| 62 | [PowerFlex for Public Cloud](DellPowerFlexPublicCloud.md) | platform | proposed | Keeps a third of its disks empty, so that every block can get its second copy back after a whole zone goes dark | `the-room-kept-for-the-bad-day` |
+| 63 | [PowerSwitch N3208PX-ON](DellPowerSwitchN3208PX.md) | network | proposed | Can power two hungry devices by itself and all eight with two bricks beside it | `the-bricks-are-the-budget` |
+| 64 | [Open Server Manager](DellOpenServerManager.md) | management | proposed | Can be swapped for iDRAC and back again, but only on a server that left the factory with the part for it | `chosen-on-the-order-form` |
+| 65 | [Dell Pro 7-in-1 Travel Hub (DA326)](DellProTravelHubDA326.md) | client | proposed | Takes its own share of the charger first, so a 100 watt charger is an 85 watt one | `the-hub-eats-first` |
